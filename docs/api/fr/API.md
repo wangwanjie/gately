@@ -3099,6 +3099,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `domains` | Tableau de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
 | `group` | string |

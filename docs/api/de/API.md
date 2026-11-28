@@ -3099,6 +3099,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `domains` | Array von string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
 | `group` | string |

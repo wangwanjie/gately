@@ -3099,6 +3099,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `domains` | Array de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
 | `group` | string |

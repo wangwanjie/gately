@@ -3099,6 +3099,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `domains` | Lista de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
 | `group` | string |

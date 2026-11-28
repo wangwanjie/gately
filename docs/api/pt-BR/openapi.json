@@ -4959,6 +4959,9 @@
           "errorPage": {
             "$ref": "#/components/schemas/webservice.ErrorPageOptions"
           },
+          "forwardAdminCookies": {
+            "type": "boolean"
+          },
           "forwardAuth": {
             "$ref": "#/components/schemas/webservice.ForwardAuth"
           },
