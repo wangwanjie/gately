@@ -10,5 +10,6 @@ DEST="${GATELY_DEPLOY_DEST:-/data/gately-website/site/}"
 cd "$(dirname "$0")/.."
 pnpm build
 # --delete 保证删除的页面同步消失；ACME 验证目录在 /data/gately-website/acme，不受影响
-rsync -az --delete -e "ssh -p ${PORT}" .vitepress/dist/ "${HOST}:${DEST}"
+# videos/ 的 mp4 被 .gitignore 忽略，只存在于部分机器上，排除后不会被 --delete 清掉（需要更新视频时单独 rsync public/videos/）
+rsync -az --delete --exclude videos/ -e "ssh -p ${PORT}" .vitepress/dist/ "${HOST}:${DEST}"
 echo "已部署到 ${HOST}:${DEST}"
