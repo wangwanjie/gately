@@ -186,6 +186,8 @@
   "optH2CHelp": "Pour les backends qui ne parlent que h2c, comme les services gRPC (gestion et signalisation NetBird, par exemple). Le backend doit prendre en charge h2c, sinon les requêtes échouent ; les requêtes de mise à niveau comme WebSocket passent automatiquement par une connexion HTTP/1.1. Les backends HTTPS négocient HTTP/2 automatiquement.",
   "optPassAuthCookies": "Transmettre les cookies de connexion Gately",
   "optPassAuthCookiesHelp": "La connexion est gérée par le Gately du backend : ce site n'applique pas d'authentification et transmet tels quels les cookies d'authentification unique et de session émis par ce Gately. À activer uniquement si le backend est votre propre Gately",
+  "optForwardAdminCookies": "Transmettre les cookies d'administration",
+  "optForwardAdminCookiesHelp": "Le backend aboutit à l'administration de cette instance : transmet tels quels la session d'administration et le cookie d'entrée sécurisée. À activer seulement si un autre programme (comme SafeLine) précède votre propre administration Gately",
   "locations": "Backends par chemin",
   "locationTargetsPlaceholder": "Adresses de backend séparées par des virgules ; vide pour utiliser celles du site",
   "locationHeadersPlaceholder": "En-têtes supplémentaires, un Key: Value par ligne",

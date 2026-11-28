@@ -186,6 +186,8 @@
   "optH2CHelp": "gRPC 서비스(NetBird 관리·시그널 등)처럼 h2c만 지원하는 백엔드용입니다. 백엔드가 h2c를 지원하지 않으면 요청이 실패하며, WebSocket 등 업그레이드 요청은 자동으로 HTTP/1.1 연결을 사용합니다. HTTPS 백엔드는 HTTP/2가 자동 협상되므로 필요 없습니다.",
   "optPassAuthCookies": "Gately 로그인 쿠키 전달",
   "optPassAuthCookiesHelp": "로그인은 백엔드 Gately가 담당합니다. 이 사이트는 인증을 하지 않고, 백엔드 Gately가 발급한 싱글 사인온·세션 쿠키를 그대로 넘깁니다. 백엔드가 직접 운영하는 Gately일 때만 켜세요",
+  "optForwardAdminCookies": "관리 쿠키 전달",
+  "optForwardAdminCookiesHelp": "백엔드가 최종적으로 이 인스턴스의 관리 화면으로 연결됨: 관리 로그인 세션과 보안 진입 쿠키를 그대로 전달합니다. 중간 프로그램(SafeLine 등) 뒤가 자신의 Gately 관리 화면일 때만 켜세요",
   "locations": "경로별 백엔드",
   "locationTargetsPlaceholder": "백엔드 주소, 쉼표로 구분; 비우면 사이트 백엔드 사용",
   "locationHeadersPlaceholder": "추가 요청 헤더, 한 줄에 Key: Value 하나",

@@ -186,6 +186,8 @@
   "optH2CHelp": "适用于只讲 h2c 的后端，如 gRPC 服务（NetBird 管理/信令等）。后端必须支持 h2c，否则请求失败；WebSocket 等协议升级请求自动改用 HTTP/1.1 连接。HTTPS 后端会自动协商 HTTP/2，无需此选项。",
   "optPassAuthCookies": "转发 Gately 登录 Cookie",
   "optPassAuthCookiesHelp": "登录由后端 Gately 负责：本站点不开认证，后端 Gately 签发的单点登录与会话 Cookie 原样转给它。只在后端是自己的 Gately 时开启",
+  "optForwardAdminCookies": "转发后台 Cookie",
+  "optForwardAdminCookiesHelp": "后端最终回到本实例管理后台：把后台登录会话与安全入口标记原样转给后端。只在中间程序（如雷池）后面是自己的 Gately 后台时开启",
   "locations": "分路径后端",
   "locationTargetsPlaceholder": "后端地址，多个用逗号分隔；留空沿用站点后端",
   "locationHeadersPlaceholder": "附加请求头，每行一个 Key: Value",

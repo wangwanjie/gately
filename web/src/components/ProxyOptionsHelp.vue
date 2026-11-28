@@ -66,6 +66,7 @@ const items = [
   { id: 'sniFromHost', label: 'web.optSniFromHost' },
   { id: 'h2c', label: 'web.optH2C' },
   { id: 'passAuthCookies', label: 'web.optPassAuthCookies' },
+  { id: 'forwardAdminCookies', label: 'web.optForwardAdminCookies' },
 ]
 </script>
 

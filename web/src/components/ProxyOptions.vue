@@ -26,6 +26,9 @@
       <!-- 认证交给后端 Gately 时才能转发登录 Cookie，本站点开了认证就不可勾选 -->
       <el-checkbox v-model="site.passAuthCookies" :disabled="authOn && !site.passAuthCookies">{{ t('web.optPassAuthCookies') }}</el-checkbox>
       <div v-if="site.passAuthCookies" class="form-help opt-help">{{ t('web.optPassAuthCookiesHelp') }}</div>
+      <!-- 后端经过其他程序（如雷池）再回到本实例后台时，后台 Cookie 默认被剥离，开启后原样转发 -->
+      <el-checkbox v-model="site.forwardAdminCookies" data-test="opt-forward-admin">{{ t('web.optForwardAdminCookies') }}</el-checkbox>
+      <div v-if="site.forwardAdminCookies" class="form-help opt-help">{{ t('web.optForwardAdminCookiesHelp') }}</div>
     </div>
     <div v-if="site.type !== 'proxy'" class="form-help">{{ t('web.optUserRoutesOnly') }}</div>
   </el-form-item>
@@ -48,6 +51,7 @@ export interface ProxyFields {
   upstreamSniFromHost: boolean
   upstreamH2c: boolean
   passAuthCookies: boolean
+  forwardAdminCookies: boolean
 }
 
 const { t } = useI18n()
@@ -58,7 +62,7 @@ defineProps<{ authOn: boolean }>()
 // advCount 为已勾选的高级选项数；组件在打开编辑框时创建，已有勾选时默认展开
 const advCount = computed(() => {
   const v = site.value
-  return [v.insecureSkipVerify, v.useTargetHost, v.disableKeepAlives, v.sendProxyProtocol, v.upstreamSniFromHost, v.upstreamH2c, v.passAuthCookies].filter(Boolean).length
+  return [v.insecureSkipVerify, v.useTargetHost, v.disableKeepAlives, v.sendProxyProtocol, v.upstreamSniFromHost, v.upstreamH2c, v.passAuthCookies, v.forwardAdminCookies].filter(Boolean).length
 })
 const advOpen = ref(advCount.value > 0)
 // 编辑框不销毁，打开另一个站点时（站点对象被整体替换）按该站点重新决定是否展开

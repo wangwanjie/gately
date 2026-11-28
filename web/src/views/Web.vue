@@ -832,6 +832,7 @@ interface Site {
   upstreamH2c: boolean
   // 后端是负责认证的另一台 Gately 时，把 Gately 登录 Cookie 原样转发给它
   passAuthCookies: boolean
+  forwardAdminCookies: boolean
   locations: Location[]
   userRoutes: UserRoute[]
   // 把认证用户的身份信息写入请求头传给后端
@@ -1238,6 +1239,7 @@ function emptySite(): Site {
     upstreamSniFromHost: false,
     upstreamH2c: false,
     passAuthCookies: false,
+    forwardAdminCookies: false,
     locations: [],
     userRoutes: [],
     identityHeaders: [],

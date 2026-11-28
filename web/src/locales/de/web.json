@@ -186,6 +186,8 @@
   "optH2CHelp": "Für Backends, die nur h2c sprechen, etwa gRPC-Dienste (z. B. NetBird Management und Signal). Das Backend muss h2c unterstützen, sonst schlagen Anfragen fehl; WebSocket- und andere Upgrade-Anfragen nutzen automatisch eine HTTP/1.1-Verbindung. HTTPS-Backends handeln HTTP/2 automatisch aus.",
   "optPassAuthCookies": "Gately-Anmelde-Cookies weiterleiten",
   "optPassAuthCookiesHelp": "Die Anmeldung übernimmt das Backend-Gately: Diese Site authentifiziert nicht selbst und reicht die vom Backend-Gately ausgestellten Single-Sign-on- und Sitzungs-Cookies unverändert durch. Nur aktivieren, wenn das Backend Ihr eigenes Gately ist",
+  "optForwardAdminCookies": "Admin-Cookies weiterleiten",
+  "optForwardAdminCookiesHelp": "Das Backend führt am Ende zur Verwaltung dieser Instanz: Admin-Sitzung und Cookie des sicheren Eingangs unverändert durchreichen. Nur aktivieren, wenn ein anderes Programm (z. B. SafeLine) vor Ihrer eigenen Gately-Verwaltung steht",
   "locations": "Backends pro Pfad",
   "locationTargetsPlaceholder": "Backend-Adressen, durch Komma getrennt; leer = Backends der Site",
   "locationHeadersPlaceholder": "Zusätzliche Request-Header, ein Key: Value pro Zeile",
