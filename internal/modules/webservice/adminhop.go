@@ -20,7 +20,7 @@ type ctxKeyListenerKey struct{}
 func markAdminHop(out *http.Request, dest adminDest, up *url.URL, site string, att *proxyAttempt) {
 	outer, fromOuter := hops.Decode(out.Header.Get(hops.Header))
 	out.Header.Del(hops.Header)
-	if dest == destOther {
+	if dest == destOther || dest == destForwarded {
 		return
 	}
 	ctx := out.Context()

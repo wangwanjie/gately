@@ -593,6 +593,8 @@ type upstreamRoundTripper struct {
 	log    func(r *http.Request) *logbuf.Logger
 	// site 为站点 key，发往本实例管理后台的请求据此说明访问路径
 	site string
+	// forwardAdmin 为站点的转发后台 Cookie 设置，见 Site.ForwardAdminCookies
+	forwardAdmin bool
 }
 
 func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -624,7 +626,7 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 		}
 		// 后台登录 Cookie 只交给本实例的管理后台，按实际发往的后端判断（换后端重试时重新判断）；
 		// 发往管理后台（或本实例的另一个 Web 服务监听器）时附带访问路径（经过的监听与站点），管理界面据此识别保存会不会影响当前访问
-		dest := stripAdminCookies(out, up.url)
+		dest := stripAdminCookies(out, up.url, rt.forwardAdmin)
 		markAdminHop(out, dest, up.url, rt.site, att)
 		resp, err := tr.RoundTrip(out)
 		if err == nil || !dialFailed(err) || req.Context().Err() != nil || (body != nil && body.read.Load()) {
@@ -674,7 +676,7 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 		stripLocationPrefix(pr.Out.URL, strip)
 		target(pr, up)
 	}
-	rt := &upstreamRoundTripper{trs: map[*upstream]*http.Transport{}, pool: p, target: retarget, log: h.reqLog, site: s.Key}
+	rt := &upstreamRoundTripper{trs: map[*upstream]*http.Transport{}, pool: p, target: retarget, log: h.reqLog, site: s.Key, forwardAdmin: s.ForwardAdminCookies}
 	for _, up := range p.ups {
 		tr := h.transportFor(s, up)
 		rt.trs[up] = tr

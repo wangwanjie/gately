@@ -41,9 +41,14 @@ func hasAdminCookie(h http.Header) bool {
 // 后端是本实例的 Web 服务监听器时（443 站点 → 本机 444 监听器 → 管理后台），请求仍在本进程内，Cookie 原样交给下一跳，
 // 由那一跳按它自己的后端再判断，否则第一跳就剥掉，经过两层站点登录后台会一直 401。
 // 返回带着后台 Cookie 的请求发往哪里（见 adminDest）。
-func stripAdminCookies(r *http.Request, up *url.URL) adminDest {
+//
+// forward 为站点的「转发后台 Cookie」：后端经由其他程序回到本实例后台时不剥离（返回 destForwarded）。
+func stripAdminCookies(r *http.Request, up *url.URL, forward bool) adminDest {
 	if !hasAdminCookie(r.Header) {
 		return destOther
+	}
+	if forward {
+		return destForwarded
 	}
 	if upstreamMatches(r.Context(), up, httpx.IsAdminAddr) {
 		return destAdmin
@@ -67,6 +72,8 @@ const (
 	destAdmin
 	// destWebListen 为本实例的另一个 Web 服务监听器：Cookie 原样交给下一层，由它再判断
 	destWebListen
+	// destForwarded 为站点设置了转发后台 Cookie：Cookie 原样交给后端，后端到本实例后台之间的链路 Gately 不可见，不附访问路径
+	destForwarded
 )
 
 // upstreamIsAdmin 判断后端地址是否为本实例的管理后台：主机名解析出的全部地址都必须落在后台的监听上

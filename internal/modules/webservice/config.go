@@ -74,6 +74,11 @@ type Site struct {
 	// 用于后端是另一台 Gately 并由它负责认证的场景（如公网 Gately 只做 WAF、内网 Gately 负责登录）；
 	// 默认去掉这些 Cookie，避免把登录凭据交给后端程序。本站点启用认证时不能开启，否则会把本机签发的凭据转给后端
 	PassAuthCookies bool `json:"passAuthCookies"`
+	// ForwardAdminCookies 为 true 时把本实例管理后台的 Cookie（登录会话、安全入口标记、第三方登录随机数）原样转发给后端，
+	// 用于后端最终仍是本实例管理后台、但中间隔着其他程序的场景（如 域名站点 → 雷池 → Gately 后台）：
+	// 默认只有后端地址就是本实例后台（或本实例的 Web 监听器）时才转发，其他后端一律剥离这些 Cookie。
+	// 后端不是通往本实例后台的链路时不要开启，否则后台会话会交给后端程序
+	ForwardAdminCookies bool `json:"forwardAdminCookies"`
 	// Locations 为按路径前缀分到不同后端的规则，最长前缀优先，未命中时使用站点后端
 	Locations []Location `json:"locations"`
 	// UserRoutes 为按认证用户分到不同后端的规则，需启用认证，见 UserRoute
