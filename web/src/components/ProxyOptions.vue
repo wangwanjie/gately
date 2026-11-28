@@ -85,6 +85,9 @@ watch(site, () => {
 /* 选项说明紧跟在对应选项下面，与复选框文字对齐 */
 .opt-help {
   margin: -4px 0 4px 24px;
+  /* 列容器按内容宽度排版（align-items: flex-start），长说明不限宽会超出容器被裁掉右侧 */
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere;
 }
 .opt-adv-btn {
   display: inline-flex;
