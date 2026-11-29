@@ -2771,6 +2771,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `requestHeaders` | Array of string |
 | `stripPrefix` | boolean |
 | `targets` | Array of string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 

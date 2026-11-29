@@ -2771,6 +2771,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `requestHeaders` | 陣列 of string |
 | `stripPrefix` | boolean |
 | `targets` | 陣列 of string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 

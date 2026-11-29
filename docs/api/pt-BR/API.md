@@ -2771,6 +2771,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `requestHeaders` | Array de string |
 | `stripPrefix` | boolean |
 | `targets` | Array de string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 

@@ -124,6 +124,7 @@
 - 反向代理公網網站或第三方服務：開「Host 使用後端位址」；
 - 後端前面還有按 SNI 分流的服務（如 frp `vhost_https`）：開「使用造訪網域作為 SNI」。
 - 後端是明文連接埠上的 gRPC 服務（如 NetBird）：勾選「http:// 後端使用明文 HTTP/2（h2c）」，健康檢查選 TCP 模式。
+- 一個網域同時提供網頁和 gRPC（如 NetBird 自建服務）：站點後端填 Dashboard（如 `http://127.0.0.1:8080`，只講 HTTP/1.1），站點的 h2c 保持關閉；在「分路徑後端」新增 `/signalexchange.SignalExchange/`、`/management.ManagementService/`、`/api`、`/oauth2`、`/relay`、`/ws-proxy` 六條路徑，後端都填合併服務（如 `http://127.0.0.1:8081`），並把前兩條 gRPC 路徑的「該路徑使用 h2c」選為開啟。
 - 公網 Gately 只做 WAF、內網 Gately 負責登入：公網站點不開認證，開「轉發 Gately 登入 Cookie」，需要真實 IP 時再開「向後端傳送 PROXY v2」，並在內網 Gately 上接收 PROXY 協定、把公網 Gately 加入可信來源。
 
 訪客以 HTTPS 存取時，後端回傳的跳轉（`Location`）如果是指向同一網域和連接埠的 `http://` 絕對位址，Gately 會改成 `https://` 再交給瀏覽器，相當於 nginx 的 `proxy_redirect http:// https://`。不讀取 `X-Forwarded-Proto` 的後端（如未開啟轉發標頭處理的 Spring Boot / Tomcat 應用）在登入回呼等跳轉後因此不會掉到 http；指向其他網域或其他連接埠的跳轉原樣保留。
@@ -429,6 +430,7 @@ https://auth.example.com/__gately_auth/oauth/callback
 | `targets` | 該路徑的後端，寫法與站台後端相同；留空時使用站台後端，只追加下面的請求標頭 |
 | `requestHeaders` | 該路徑追加的請求標頭，每行 `Key: Value`；在站台請求標頭之後套用，同名時以路徑的為準 |
 | `stripPrefix` | 開啟後轉發時去掉路徑前綴：`/api/zyqd/abc` 發往後端為 `/abc`，相當於 nginx 的 `proxy_pass http://後端/;`。後端位址自帶的路徑會接在去掉前綴後的路徑前面；查詢字串原樣保留。預設關閉 |
+| `upstreamH2c` | 該路徑是否使用明文 HTTP/2（h2c）連線 http:// 後端：不填沿用站點設定，`true` 開啟，`false` 關閉。網頁與 gRPC 共用一個網域時（如 NetBird），站點保持關閉，只替 gRPC 路徑設為 `true`。路徑沿用站點後端、只改 h2c 時，會為這條路徑單獨建立到同一後端的連線 |
 
 - 最長前綴優先；預設路徑原樣轉發，開啟 `stripPrefix` 後去掉前綴再轉發（路徑先依 `//`、`.`、`..` 正規化再去前綴，無法藉由點段越過前綴）；
 - 匯入 nginx 時，`location /api/ { proxy_pass http://後端/; }` 這類帶 URI 的 `proxy_pass` 會轉換為開啟 `stripPrefix` 的規則，URI 與前綴相同或沒有 URI 時保持原樣轉發；

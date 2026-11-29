@@ -2771,6 +2771,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `requestHeaders` | Tableau de string |
 | `stripPrefix` | boolean |
 | `targets` | Tableau de string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 

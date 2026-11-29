@@ -2771,6 +2771,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `requestHeaders` | Lista de string |
 | `stripPrefix` | boolean |
 | `targets` | Lista de string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 

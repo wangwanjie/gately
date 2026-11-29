@@ -4184,6 +4184,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "upstreamH2c": {
+            "type": "boolean"
           }
         },
         "type": "object"

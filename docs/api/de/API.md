@@ -2771,6 +2771,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `requestHeaders` | Array von string |
 | `stripPrefix` | boolean |
 | `targets` | Array von string |
+| `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
 
