@@ -105,13 +105,16 @@ func (h *siteHandler) buildUserRoutes() error {
 		if len(h.locations) > 0 {
 			locs := make([]*locationHandler, 0, len(h.locations))
 			for _, l := range h.locations {
-				if l.pool != nil {
+				if l.ownTargets {
 					locs = append(locs, l)
 					continue
 				}
 				ls := s
+				if l.h2c != nil {
+					ls.UpstreamH2C = *l.h2c
+				}
 				ls.RequestHeaders = append(append([]string{}, h.site.RequestHeaders...), l.headers...)
-				locs = append(locs, &locationHandler{prefix: l.prefix, stripPrefix: l.stripPrefix, headers: l.headers, handler: h.newProxy(ls, p, stripPrefixIf(l))})
+				locs = append(locs, &locationHandler{prefix: l.prefix, stripPrefix: l.stripPrefix, headers: l.headers, h2c: l.h2c, handler: h.newProxy(ls, p, stripPrefixIf(l))})
 			}
 			handler = h.dispatchLocations(locs, handler)
 		}

@@ -20,6 +20,9 @@ type Location struct {
 	StripPrefix bool `json:"stripPrefix"`
 	// RequestHeaders 追加在站点请求头之后，同名时覆盖站点的设置
 	RequestHeaders []string `json:"requestHeaders"`
+	// UpstreamH2C 为该路径单独指定 http:// 后端是否按明文 HTTP/2（h2c）连接：nil 沿用站点设置，true/false 覆盖站点设置。
+	// 用于同一个站点里 gRPC 路径需要 h2c、网页路径只讲 HTTP/1.1 的场景（如 NetBird 的 Management/Signal 与 Dashboard 共用一个域名）
+	UpstreamH2C *bool `json:"upstreamH2c,omitempty"`
 }
 
 // locationHandler 是编译后的分路径规则。
@@ -29,8 +32,12 @@ type locationHandler struct {
 	stripPrefix bool
 	// headers 为该路径追加的请求头，按用户分流时为沿用站点后端的路径重建处理器
 	headers []string
-	// pool 为该路径自己的后端，沿用站点后端时为 nil
-	pool    *pool
+	// pool 为该路径自己的连接池：自带后端，或沿用站点后端但 h2c 设置与站点不同时才有；与站点共用时为 nil
+	pool *pool
+	// ownTargets 为该路径自带后端；沿用站点后端的路径在按用户分流时要换成规则的后端
+	ownTargets bool
+	// h2c 为该路径对 h2c 的覆盖（nil 沿用站点），按用户分流重建沿用站点后端的路径时需要
+	h2c     *bool
 	handler http.Handler
 }
 
@@ -63,8 +70,8 @@ func (s *Site) validateLocations() error {
 		if err := validateHeaderLines(l.RequestHeaders); err != nil {
 			return err
 		}
-		if len(l.Targets) == 0 && len(l.RequestHeaders) == 0 && !l.StripPrefix {
-			return fmt.Errorf("路径 %s 需要填写后端、请求头或开启去掉前缀", l.Prefix)
+		if len(l.Targets) == 0 && len(l.RequestHeaders) == 0 && !l.StripPrefix && l.UpstreamH2C == nil {
+			return fmt.Errorf("路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀", l.Prefix)
 		}
 	}
 	return nil
@@ -76,9 +83,15 @@ func (h *siteHandler) buildLocations() error {
 		s := h.site
 		// 请求头先应用站点的，再应用路径的，同名时以路径为准
 		s.RequestHeaders = append(append([]string{}, h.site.RequestHeaders...), loc.RequestHeaders...)
+		if loc.UpstreamH2C != nil {
+			s.UpstreamH2C = *loc.UpstreamH2C
+		}
 		p := h.pool
-		if len(loc.Targets) > 0 {
-			s.Targets = loc.Targets
+		// 自带后端，或 h2c 与站点不同（连接方式不同，不能共用站点的连接池）时，该路径用自己的后端组
+		if len(loc.Targets) > 0 || s.UpstreamH2C != h.site.UpstreamH2C {
+			if len(loc.Targets) > 0 {
+				s.Targets = loc.Targets
+			}
 			var err error
 			if p, err = newPool(s, h.log); err != nil {
 				return err
@@ -86,7 +99,7 @@ func (h *siteHandler) buildLocations() error {
 			p.site = siteLabel(h.site) + " " + loc.Prefix
 			p.scope, p.match = scopeLocation, loc.Prefix
 		}
-		lh := &locationHandler{prefix: loc.Prefix, headers: loc.RequestHeaders, stripPrefix: loc.StripPrefix, handler: h.newProxy(s, p, stripPrefixOf(loc))}
+		lh := &locationHandler{prefix: loc.Prefix, headers: loc.RequestHeaders, stripPrefix: loc.StripPrefix, ownTargets: len(loc.Targets) > 0, h2c: loc.UpstreamH2C, handler: h.newProxy(s, p, stripPrefixOf(loc))}
 		if p != h.pool {
 			lh.pool = p
 		}
