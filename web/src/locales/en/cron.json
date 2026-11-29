@@ -28,5 +28,13 @@
   "deactivated": "Disabled",
   "lastFailed": "Last run failed",
   "scheduled": "Scheduled",
-  "started": "Execution started"
+  "started": "Execution started",
+  "retries": "Retry on failure",
+  "retriesHelp": "How many times to retry automatically after a failed run; 0 disables retries. The task stays in the running state while retrying.",
+  "retryInterval": "Retry interval",
+  "seconds": "seconds",
+  "failNotify": "Failure notice",
+  "failNotifyHelp": "When the task still fails after its retries are used up, a \"Scheduled task: run failed\" event is published. Add a rule in the notification center to pick a channel. Manual runs do not notify.",
+  "goNotify": "Open notification center",
+  "attempts": "{n} attempts"
 }

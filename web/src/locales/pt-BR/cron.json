@@ -28,5 +28,13 @@
   "deactivated": "Desativada",
   "lastFailed": "Última execução falhou",
   "scheduled": "Agendada",
-  "started": "Execução iniciada"
+  "started": "Execução iniciada",
+  "retries": "Repetir em caso de falha",
+  "retriesHelp": "Quantas vezes repetir automaticamente após uma execução com falha; 0 desativa. A tarefa permanece em execução durante as repetições.",
+  "retryInterval": "Intervalo entre tentativas",
+  "seconds": "segundos",
+  "failNotify": "Aviso de falha",
+  "failNotifyHelp": "Se a tarefa continuar falhando após esgotar as repetições, o evento \"Tarefa agendada: execução falhou\" é publicado. Adicione uma regra na central de notificações para escolher o canal. Execuções manuais não notificam.",
+  "goNotify": "Abrir central de notificações",
+  "attempts": "{n} tentativas"
 }

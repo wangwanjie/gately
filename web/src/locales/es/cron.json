@@ -28,5 +28,13 @@
   "deactivated": "Desactivada",
   "lastFailed": "Falló la última ejecución",
   "scheduled": "Programada",
-  "started": "Ejecución iniciada"
+  "started": "Ejecución iniciada",
+  "retries": "Reintentar al fallar",
+  "retriesHelp": "Número de reintentos automáticos tras una ejecución fallida; 0 desactiva los reintentos. La tarea sigue en ejecución mientras reintenta.",
+  "retryInterval": "Intervalo de reintento",
+  "seconds": "segundos",
+  "failNotify": "Aviso de fallo",
+  "failNotifyHelp": "Si la tarea sigue fallando tras agotar los reintentos, se publica el evento «Tarea programada: ejecución fallida». Añada una regla en el centro de notificaciones para elegir el canal. Las ejecuciones manuales no notifican.",
+  "goNotify": "Abrir centro de notificaciones",
+  "attempts": "{n} intentos"
 }

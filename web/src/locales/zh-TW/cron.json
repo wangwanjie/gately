@@ -28,5 +28,13 @@
   "deactivated": "已停用",
   "lastFailed": "上次失敗",
   "scheduled": "已排程",
-  "started": "已開始執行"
+  "started": "已開始執行",
+  "retries": "失敗重試",
+  "retriesHelp": "執行失敗後自動重試的次數，0 為不重試；重試期間任務保持執行中",
+  "retryInterval": "重試間隔",
+  "seconds": "秒",
+  "failNotify": "失敗通知",
+  "failNotifyHelp": "任務（重試用盡後）仍然失敗時發布「計劃任務：執行失敗」事件，在通知中心新增規則選擇渠道即可收到；手動執行不通知。",
+  "goNotify": "前往通知中心",
+  "attempts": "嘗試 {n} 次"
 }

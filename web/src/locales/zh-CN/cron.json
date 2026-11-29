@@ -28,5 +28,13 @@
   "deactivated": "已停用",
   "lastFailed": "上次失败",
   "scheduled": "已排期",
-  "started": "已开始执行"
+  "started": "已开始执行",
+  "retries": "失败重试",
+  "retriesHelp": "执行失败后自动重试的次数，0 为不重试；重试期间任务保持执行中",
+  "retryInterval": "重试间隔",
+  "seconds": "秒",
+  "failNotify": "失败通知",
+  "failNotifyHelp": "任务（重试用尽后）仍然失败时发布「计划任务：执行失败」事件，在通知中心添加规则选择渠道即可收到；手动执行不通知。",
+  "goNotify": "前往通知中心",
+  "attempts": "尝试 {n} 次"
 }

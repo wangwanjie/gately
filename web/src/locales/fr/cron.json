@@ -28,5 +28,13 @@
   "deactivated": "Désactivée",
   "lastFailed": "Dernière exécution en échec",
   "scheduled": "Planifiée",
-  "started": "Exécution lancée"
+  "started": "Exécution lancée",
+  "retries": "Nouvel essai en cas d'échec",
+  "retriesHelp": "Nombre de nouvelles tentatives automatiques après un échec ; 0 les désactive. La tâche reste en cours d'exécution pendant les nouvelles tentatives.",
+  "retryInterval": "Intervalle entre tentatives",
+  "seconds": "secondes",
+  "failNotify": "Notification d'échec",
+  "failNotifyHelp": "Si la tâche échoue encore après les nouvelles tentatives, l'événement « Tâche planifiée : exécution échouée » est publié. Ajoutez une règle dans le centre de notifications pour choisir le canal. Les exécutions manuelles ne notifient pas.",
+  "goNotify": "Ouvrir le centre de notifications",
+  "attempts": "{n} tentatives"
 }

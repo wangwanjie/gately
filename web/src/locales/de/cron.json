@@ -28,5 +28,13 @@
   "deactivated": "Deaktiviert",
   "lastFailed": "Letzte Ausführung fehlgeschlagen",
   "scheduled": "Geplant",
-  "started": "Ausführung gestartet"
+  "started": "Ausführung gestartet",
+  "retries": "Wiederholung bei Fehler",
+  "retriesHelp": "Anzahl automatischer Wiederholungen nach einem Fehlschlag; 0 deaktiviert Wiederholungen. Die Aufgabe bleibt während der Wiederholungen im Zustand „läuft“.",
+  "retryInterval": "Wiederholungsintervall",
+  "seconds": "Sekunden",
+  "failNotify": "Fehlerbenachrichtigung",
+  "failNotifyHelp": "Schlägt die Aufgabe nach allen Wiederholungen weiter fehl, wird das Ereignis „Geplante Aufgabe: Ausführung fehlgeschlagen“ veröffentlicht. Legen Sie im Benachrichtigungscenter eine Regel mit Kanal an. Manuelle Ausführungen benachrichtigen nicht.",
+  "goNotify": "Benachrichtigungscenter öffnen",
+  "attempts": "{n} Versuche"
 }

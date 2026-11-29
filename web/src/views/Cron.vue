@@ -73,6 +73,20 @@
           <el-input v-model="editing.command" type="textarea" :rows="4" class="mono" :placeholder="t('cron.commandPlaceholder')" />
         </el-form-item>
         <WebhookEditor v-else v-model="editing.http" :variables="['time', 'taskName']" />
+        <el-form-item :label="t('cron.retries')">
+          <el-input-number v-model="editing.retries" :min="0" :max="5" controls-position="right" @change="onRetriesChange" />
+          <div class="form-help">{{ t('cron.retriesHelp') }}</div>
+        </el-form-item>
+        <el-form-item v-if="editing.retries > 0" :label="t('cron.retryInterval')">
+          <el-input-number v-model="editing.retryInterval" :min="1" :max="3600" controls-position="right" />
+          <span class="unit">{{ t('cron.seconds') }}</span>
+        </el-form-item>
+        <el-form-item :label="t('cron.failNotify')">
+          <div class="form-help">
+            {{ t('cron.failNotifyHelp') }}
+            <router-link to="/notify">{{ t('cron.goNotify') }}</router-link>
+          </div>
+        </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
@@ -88,7 +102,7 @@
           v-for="(r, i) in history"
           :key="i"
           :type="r.ok ? 'success' : 'danger'"
-          :timestamp="new Date(r.start).toLocaleString() + ` · ${r.durationMs}ms` + (r.manual ? ' · ' + t('cron.manual') : '')"
+          :timestamp="new Date(r.start).toLocaleString() + ` · ${r.durationMs}ms` + (r.manual ? ' · ' + t('cron.manual') : '') + ((r.attempts ?? 1) > 1 ? ' · ' + t('cron.attempts', { n: r.attempts }) : '')"
         >
           <pre class="output mono">{{ r.output || t('cron.noOutput') }}</pre>
         </el-timeline-item>
@@ -129,6 +143,7 @@ interface Run {
   ok: boolean
   output: string
   manual: boolean
+  attempts?: number
 }
 
 interface Task {
@@ -142,6 +157,9 @@ interface Task {
   command: string
   http: WebhookConfig
   remark: string
+  // retries 为失败后自动重试的次数（0 不重试），retryInterval 为两次尝试之间的秒数
+  retries: number
+  retryInterval: number
 }
 
 interface TaskView extends Task {
@@ -185,6 +203,15 @@ function empty(): Task {
     command: '',
     http: { enable: true, url: '', method: 'GET', headers: [], body: '', successContent: [], timeout: 0, insecureSkipVerify: false },
     remark: '',
+    retries: 0,
+    retryInterval: 10,
+  }
+}
+
+// 把重试次数调到大于 0 时，间隔至少为 1 秒
+function onRetriesChange() {
+  if (editing.value.retries > 0 && !(editing.value.retryInterval >= 1)) {
+    editing.value.retryInterval = 10
   }
 }
 
@@ -306,6 +333,10 @@ onMounted(() => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.unit {
+  margin-left: 8px;
+  color: var(--el-text-color-secondary);
 }
 .output {
   margin: 0;
