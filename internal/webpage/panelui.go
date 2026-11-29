@@ -261,6 +261,11 @@ el.appendChild(item(T.local,cur<0,"option",function(){setEngine(-1,true);closePo
 engines.forEach(function(e,i){el.appendChild(item(e.n,cur===i,"option",function(){setEngine(i,true);closePop(true);q.focus()}))});listNav(el)})});
 if(go){go.addEventListener("click",function(){openWeb();q.focus()})}}
 q.addEventListener("input",apply);
+// double click or right click on an empty spot while searching clears the keyword and returns to the panel
+function blankSpot(t){return !(t&&t.closest&&t.closest(".card,header,input,textarea,select,button,a,.pop,.chm,.chp,.fold,.empty"))}
+function clearSearch(){q.value="";apply();q.blur()}
+document.addEventListener("dblclick",function(e){if(q.value&&blankSpot(e.target)){clearSearch()}});
+document.addEventListener("contextmenu",function(e){if(q.value&&blankSpot(e.target)){e.preventDefault();clearSearch()}});
 document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==q&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
 q.addEventListener("keydown",function(e){if(e.key==="Escape"&&!openPop){q.value="";apply();q.blur()}else if(e.key==="Enter"){if(e.isComposing){return}
 if(cur>=0){e.preventDefault();openWeb();return}
