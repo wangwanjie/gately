@@ -148,6 +148,7 @@ WAF 攔截和上游狀態變動可能頻繁發生，建議為這類規則設定 
 | `process.exited` | 子程序異常結束 | 錯誤 | 由 Gately 託管的子程序異常結束並將自動重新啟動，來源為該程序的日誌名稱 |
 | `backup.done` | 備份：完成 | 資訊 | 排程或手動備份全部目的地成功，見 [設定備份](/zh-TW/docs/modules/backup) |
 | `backup.failed` | 備份：失敗 | 錯誤 | 備份打包失敗，或任一目的地寫入失敗 |
+| `cron.failed` | 計劃任務：執行失敗 | 錯誤 | 計劃任務的定時執行在用盡重試次數後仍失敗，來源為任務名稱，附帶 `task`、`attempts`、`error` 欄位；手動執行不發布，見[工具](/docs/modules/tools) |
 | `auth.failed` | 驗證：連續失敗 | 警告 | 管理後台每次登入失敗（密碼、兩步驟驗證碼或 Passkey 驗證不通過）都會發布，附帶 `ip` 欄位；不想每次都收到時，在規則裡設定「靜默(秒)」，或交給入侵防護依次數封鎖 |
 | `fileauth.failed` | 檔案服務：登入失敗 | 警告 | WebDAV、FTP、SMB 登入失敗，或因失敗次數過多被拒絕，來源為服務名稱，附帶 `ip`、`service`（`WebDAV`、`FTP` 或 `SMB`）欄位，提交了使用者名稱時還有 `user` 欄位。同一來源每 5 秒最多發布一次，入侵防護可依此計數封鎖，見[入侵防護](/zh-TW/docs/modules/guard) |
 | `auth.banned` | 驗證：IP 已被封鎖 | 警告 | Web 服務驗證連續失敗觸發自動封鎖 |
