@@ -516,6 +516,13 @@ func TestRequestSecureAssumeHTTPS(t *testing.T) {
 	if !requestSecure(r) || !cookieSecure(r) {
 		t.Fatal("开启后可信代理（回环）转来的请求应视为 HTTPS")
 	}
+	// 不带 X-Forwarded-Proto 的可信对端请求是明文直连（如经 Docker 网关映射的 http://IP:端口），仍按明文处理，
+	// 否则 Secure 的登录 Cookie 会被浏览器丢弃
+	direct := httptest.NewRequest("GET", "/", nil)
+	direct.RemoteAddr = "127.0.0.1:1234"
+	if requestSecure(direct) || cookieSecure(direct) {
+		t.Fatal("开启后不带 X-Forwarded-Proto 的可信对端请求不应视为 HTTPS")
+	}
 	r.RemoteAddr = "8.8.4.4:1234"
 	if requestSecure(r) || cookieSecure(r) {
 		t.Fatal("开启后非可信来源的请求仍不应视为 HTTPS")

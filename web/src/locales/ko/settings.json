@@ -111,7 +111,7 @@
     "trustedProxiesPlaceholder": "IP 또는 CIDR, 예: 172.17.0.1",
     "trustedProxiesHelp": "이 호스트 외부의 프록시 주소(예: Docker 브리지 게이트웨이, 다른 리버스 프록시 서버).",
     "assumeHttps": "HTTPS로 간주",
-    "assumeHttpsHelp": "신뢰하는 프록시가 전달한 요청을 항상 HTTPS로 간주합니다. 로그인 쿠키에 Secure가 붙고 보안 점수가 평문 HTTP를 더 이상 경고하지 않습니다. frp처럼 X-Forwarded-Proto를 http로 바꾸는 경로로 접속할 때 켜고, 바깥 구간이 실제로 HTTPS일 때만 사용하세요.",
+    "assumeHttpsHelp": "신뢰하는 프록시가 전달하고 X-Forwarded-Proto 헤더가 있는 요청을 HTTPS로 간주합니다(이 헤더가 없는 평문 직접 접속은 HTTP 그대로입니다). 로그인 쿠키에 Secure가 붙고 보안 점수가 평문 HTTP를 더 이상 경고하지 않습니다. frp처럼 X-Forwarded-Proto를 http로 바꾸는 경로로 접속할 때 켜고, 바깥 구간이 실제로 HTTPS일 때만 사용하세요.",
     "deny": {
       "label": "미승인 접근 응답",
       "modes": {

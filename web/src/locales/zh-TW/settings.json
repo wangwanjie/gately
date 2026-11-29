@@ -111,7 +111,7 @@
     "trustedProxiesPlaceholder": "IP 或 CIDR，例如 172.17.0.1",
     "trustedProxiesHelp": "本機以外的代理位址，例如 Docker 橋接閘道或另一台反向代理伺服器。",
     "assumeHttps": "視為 HTTPS 存取",
-    "assumeHttpsHelp": "可信代理轉來的請求一律視為 HTTPS：登入 Cookie 加 Secure，安全評分不再提示明文 HTTP。經 frp 等會把 X-Forwarded-Proto 改寫成 http 的鏈路存取時開啟；僅在外層確實是 HTTPS 時使用。",
+    "assumeHttpsHelp": "可信代理轉來、帶有 X-Forwarded-Proto 的請求視為 HTTPS（不帶該標頭的明文直連仍按 HTTP）：登入 Cookie 加 Secure，安全評分不再提示明文 HTTP。經 frp 等會把 X-Forwarded-Proto 改寫成 http 的鏈路存取時開啟；僅在外層確實是 HTTPS 時使用。",
     "deny": {
       "label": "未授權存取回應",
       "modes": {

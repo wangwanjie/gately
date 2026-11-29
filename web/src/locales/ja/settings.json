@@ -111,7 +111,7 @@
     "trustedProxiesPlaceholder": "IP または CIDR（例：172.17.0.1）",
     "trustedProxiesHelp": "このホスト以外のプロキシアドレス（Docker ブリッジのゲートウェイや別のリバースプロキシなど）。",
     "assumeHttps": "HTTPS として扱う",
-    "assumeHttpsHelp": "信頼できるプロキシ経由のリクエストを常に HTTPS として扱います。ログイン Cookie に Secure が付き、セキュリティスコアが平文 HTTP を警告しなくなります。frp など X-Forwarded-Proto を http に書き換える経路で利用する場合に有効にし、外側が実際に HTTPS のときだけ使ってください。",
+    "assumeHttpsHelp": "信頼できるプロキシ経由で X-Forwarded-Proto ヘッダーを持つリクエストを HTTPS として扱います（このヘッダーのない平文の直接アクセスは HTTP のまま）。ログイン Cookie に Secure が付き、セキュリティスコアが平文 HTTP を警告しなくなります。frp など X-Forwarded-Proto を http に書き換える経路で利用する場合に有効にし、外側が実際に HTTPS のときだけ使ってください。",
     "deny": {
       "label": "未認可アクセスへの応答",
       "modes": {

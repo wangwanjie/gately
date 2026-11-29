@@ -111,7 +111,7 @@
     "trustedProxiesPlaceholder": "IP ou CIDR, ex. 172.17.0.1",
     "trustedProxiesHelp": "Adresses de proxys hors de cet hôte, comme la passerelle du pont Docker ou un autre proxy inverse.",
     "assumeHttps": "Considérer comme HTTPS",
-    "assumeHttpsHelp": "Les requêtes relayées par un proxy de confiance sont toujours considérées comme HTTPS : le cookie de connexion reçoit Secure et le score de sécurité n’avertit plus d’un HTTP en clair. À activer lorsque vous accédez à l’interface via frp ou un autre relais qui réécrit X-Forwarded-Proto en http ; à utiliser seulement si la connexion extérieure est réellement en HTTPS.",
+    "assumeHttpsHelp": "Les requêtes relayées par un proxy de confiance avec un en-tête X-Forwarded-Proto sont considérées comme HTTPS (les accès directs en clair sans cet en-tête restent en HTTP) : le cookie de connexion reçoit Secure et le score de sécurité n’avertit plus d’un HTTP en clair. À activer lorsque vous accédez à l’interface via frp ou un autre relais qui réécrit X-Forwarded-Proto en http ; à utiliser seulement si la connexion extérieure est réellement en HTTPS.",
     "deny": {
       "label": "Réponse non autorisée",
       "modes": {

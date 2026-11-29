@@ -198,8 +198,8 @@ func requestSecure(r *http.Request) bool {
 		return true
 	}
 	peer := httpx.PeerIP(r)
-	// 开启“可信代理视为 HTTPS”后不再依赖协议头（frp 等会把它改写成 http）
-	if httpx.AssumesHTTPS(peer) {
+	// 开启“可信代理视为 HTTPS”后不再看协议头的值（frp 等会把它改写成 http），只要求请求经代理转来（带有该头）
+	if httpx.AssumesHTTPS(r) {
 		return true
 	}
 	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") && httpx.TrustsPeer(peer)

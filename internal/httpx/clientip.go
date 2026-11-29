@@ -78,10 +78,12 @@ func SetAssumeHTTPS(v bool) {
 	assumeHTTPS.Store(v)
 }
 
-// AssumesHTTPS 判断来自该 TCP 对端的请求是否应视为 HTTPS：开关已开启，且对端是可信代理。
-// 非可信对端（例如直接访问管理端口的明文请求）不受影响。
-func AssumesHTTPS(ip string) bool {
-	return assumeHTTPS.Load() && TrustsPeer(ip)
+// AssumesHTTPS 判断请求是否应视为 HTTPS：开关已开启、对端是可信代理，且请求带有 X-Forwarded-Proto
+// （frp 等转发链路一定会带上，只是值被改写成了 http）。不带该头的请求是明文直连
+// （例如经 Docker 网关映射端口用 http://IP:端口 打开后台，对端同样是可信的网关地址），仍按明文处理，
+// 否则登录 Cookie 带 Secure 会被浏览器在 http 下丢弃，登录后一直回到登录页。非可信对端不受影响。
+func AssumesHTTPS(r *http.Request) bool {
+	return assumeHTTPS.Load() && r.Header.Get("X-Forwarded-Proto") != "" && TrustsPeer(PeerIP(r))
 }
 
 // ClientIP 返回请求的客户端地址。对端为可信代理时，从 X-Forwarded-For（自右向左跳过可信代理）与 X-Real-IP 中取得真实地址；
