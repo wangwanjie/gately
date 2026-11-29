@@ -399,12 +399,22 @@
                     </div>
                     <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
                     <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
+                    <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
+                    <div class="location-h2c">
+                      <span class="location-h2c-label">{{ t('web.locationH2c') }}</span>
+                      <el-select :model-value="h2cMode(loc)" size="small" class="location-h2c-select" data-test="loc-h2c" @update:model-value="setH2cMode(loc, $event as string)">
+                        <el-option value="inherit" :label="t('web.locationH2cInherit')" />
+                        <el-option value="on" :label="t('web.locationH2cOn')" />
+                        <el-option value="off" :label="t('web.locationH2cOff')" />
+                      </el-select>
+                    </div>
                     <!-- 该路径追加的请求头，与站点请求头共用预设和校验 -->
                     <HeaderEditor v-model="loc.requestHeaders" direction="request" :placeholder="t('web.locationHeadersPlaceholder')" :show-help="false" />
                   </div>
                   <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
                   <div class="form-help">{{ t('web.locationsHelp') }}</div>
                   <div class="form-help">{{ t('web.locationStripHelp') }}</div>
+                  <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
                 </div>
               </el-form-item>
             </template>
@@ -802,6 +812,7 @@ import { loadForwardSources } from '../forwardSources'
 import { useFormLayout } from '../composables/useIsMobile'
 import { validateForm } from '../composables/useFormValidate'
 import { useListText, splitLines } from '../composables/useListText'
+import { h2cMode, setH2cMode } from '../locationH2c'
 import ListInput from '../components/ListInput.vue'
 import HeaderEditor from '../components/HeaderEditor.vue'
 import ContentTypeInput from '../components/ContentTypeInput.vue'
@@ -911,6 +922,8 @@ interface Location {
   targets: string[] | null
   stripPrefix: boolean
   requestHeaders: string[] | null
+  // 该路径的 h2c 设置：未设置沿用站点，true/false 覆盖站点
+  upstreamH2c?: boolean | null
 }
 
 // IdentityField 为身份请求头可传递的字段
@@ -2545,6 +2558,19 @@ onMounted(async () => {
 .location-prefix {
   width: 120px;
   flex: none;
+}
+.location-h2c {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.location-h2c-label {
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+}
+.location-h2c-select {
+  width: 180px;
 }
 .user-route-users {
   width: 200px;
