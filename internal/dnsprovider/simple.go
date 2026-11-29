@@ -367,7 +367,8 @@ func dynv6SameAddr(cur, want string) bool {
 }
 
 // syncApexRecords 把 records 中名称为空（根域名）且类型相同、地址不同的记录改成目标地址，返回是否有改动。
-func (d *dynv6) syncApexRecords(ctx context.Context, zpath string, r Record) bool {
+// 读取或修改失败时返回错误：调用方把这次同步记为失败，下一轮重试；否则记录会被当成已同步，旧地址一直留着
+func (d *dynv6) syncApexRecords(ctx context.Context, zpath string, r Record) (bool, error) {
 	var recs []struct {
 		ID   int64  `json:"id"`
 		Name string `json:"name"`
@@ -375,18 +376,19 @@ func (d *dynv6) syncApexRecords(ctx context.Context, zpath string, r Record) boo
 		Data string `json:"data"`
 	}
 	if err := d.do(ctx, http.MethodGet, zpath, nil, &recs); err != nil {
-		return false
+		return false, err
 	}
 	changed := false
 	for _, rec := range recs {
 		if (rec.Name != "" && rec.Name != "@") || rec.Type != r.Type || dynv6SameAddr(rec.Data, r.Value) {
 			continue
 		}
-		if err := d.do(ctx, http.MethodPatch, zpath+"/"+strconv.FormatInt(rec.ID, 10), map[string]string{"data": r.Value}, nil); err == nil {
-			changed = true
+		if err := d.do(ctx, http.MethodPatch, zpath+"/"+strconv.FormatInt(rec.ID, 10), map[string]string{"data": r.Value}, nil); err != nil {
+			return changed, err
 		}
+		changed = true
 	}
-	return changed
+	return changed, nil
 }
 
 func (d *dynv6) Upsert(ctx context.Context, r Record) (string, error) {
@@ -410,8 +412,13 @@ func (d *dynv6) Upsert(ctx context.Context, r Record) (string, error) {
 			action = ActionUpdated
 		}
 		// zone 的 ipv4address / ipv6prefix 更新后，records 里已存在的同类型根记录可能仍是旧地址
-		// （dynv6 不保证两处联动），这里一并校正；只改已有记录，不创建，失败不影响 zone 更新结果
-		if d.syncApexRecords(ctx, zonePath+"/records", r) {
+		// （dynv6 不保证两处联动），这里一并校正；只改已有记录，不创建。校正失败时整次同步算失败，
+		// 下一轮 zone 已是新地址、只重试记录
+		changed, err := d.syncApexRecords(ctx, zonePath+"/records", r)
+		if err != nil {
+			return "", err
+		}
+		if changed {
 			action = ActionUpdated
 		}
 		return action, nil

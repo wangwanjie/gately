@@ -530,6 +530,49 @@ func TestDynv6RootSyncsRecords(t *testing.T) {
 	}
 }
 
+// 根记录校正失败时整次同步报错（记为失败、下一轮重试），下一轮 zone 已是新地址、只重试记录。
+func TestDynv6RootRecordSyncFailureReported(t *testing.T) {
+	zone := map[string]any{"id": 7, "ipv4address": "", "ipv6prefix": "2001:db8::1"}
+	recs := []map[string]any{{"id": 1, "name": "", "type": "AAAA", "data": "2001:db8::old"}}
+	failRec := true
+	var zonePatches int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/zones/by-name/my.dynv6.net":
+			_ = json.NewEncoder(w).Encode(zone)
+		case r.Method == "GET" && r.URL.Path == "/zones/7/records":
+			_ = json.NewEncoder(w).Encode(recs)
+		case r.Method == "PATCH" && r.URL.Path == "/zones/7":
+			zonePatches++
+			for k, v := range readJSON(t, r) {
+				zone[k] = v
+			}
+			_, _ = w.Write([]byte(`{}`))
+		case r.Method == "PATCH" && r.URL.Path == "/zones/7/records/1":
+			if failRec {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"error":"denied"}`))
+				return
+			}
+			recs[0]["data"] = readJSON(t, r)["data"]
+			_, _ = w.Write([]byte(`{}`))
+		default:
+			t.Errorf("意外请求 %s %s", r.Method, r.URL)
+		}
+	}))
+	defer srv.Close()
+	p, _ := New("dynv6", Credentials{Secret: "tok"}, srv.Client())
+	p.(*dynv6).endpoint = srv.URL
+	rec := Record{Zone: "my.dynv6.net", Sub: "@", Type: "AAAA", Value: "2001:db8::2"}
+	if _, err := p.Upsert(context.Background(), rec); err == nil {
+		t.Fatal("根记录校正失败时应返回错误")
+	}
+	failRec = false
+	if got, err := p.Upsert(context.Background(), rec); err != nil || got != ActionUpdated || zonePatches != 1 || recs[0]["data"] != "2001:db8::2" {
+		t.Fatalf("下一轮应只校正记录: %v %v zone=%d recs=%v", got, err, zonePatches, recs)
+	}
+}
+
 // 子域名 AAAA 记录：不存在时创建，地址相同时不重复更新，不同时 PATCH。
 func TestDynv6SubdomainAAAA(t *testing.T) {
 	recs := []map[string]any{}
