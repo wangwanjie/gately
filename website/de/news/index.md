@@ -7,6 +7,10 @@ description: Release-Ankündigungen und Versionshinweise zu jeder Gately-Version
 
 Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Downloads jeder Version finden Sie unter [GitHub Releases](https://github.com/wangwanjie/gately/releases).
 
+## [v0.6.9](/de/news/v0.6.9)
+
+29. November 2026 · Benutzer der Dateidienste erhalten eine Notiz, einen Aktivierungsschalter und die Verzeichniswahl aus den Speicher-Einbindungen; geplante Aufgaben wiederholen bei Fehlern und melden anhaltende Fehler; Pfadregeln können h2c einzeln festlegen; frpc-Schalter für Verschlüsselung und Komprimierung; Sites können Admin-Cookies weiterleiten und vertrauenswürdige Proxys als HTTPS behandeln; behebt den nicht aktualisierten dynv6-AAAA-Eintrag, den WAF-Speicherfehler unter Windows, die Anmeldung über FN Connect auf fnOS und mehr.
+
 ## [v0.6.8.8](/de/news/v0.6.8.8)
 
 25. November 2026 · Site-Domains erlauben einen Platzhalter in jedem Segment (audiobook.*); Gruppen im Navigationspanel können nur nach Anmeldung sichtbar gemacht und umbenannt werden, Link-Symbole erhalten Symbol-Websites und Ränder entfernen; die Übersicht kann die öffentliche IP abfragen; Upload und Download folgen überall der Sicht von Gately; behebt verlorene Query-Parameter mit Semikolon im Reverse-Proxy und Weiterleitungen des Backends auf http unter HTTPS.

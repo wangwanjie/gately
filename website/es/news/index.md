@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.6.9](/es/news/v0.6.9)
+
+29 de noviembre de 2026 · Los usuarios de los servicios de archivos ganan nota, interruptor de activación y selección de directorio desde los montajes de almacenamiento; las tareas programadas reintentan al fallar y avisan si siguen fallando; las reglas de ruta pueden fijar h2c por separado; interruptores de cifrado y compresión de frpc; los sitios pueden reenviar las cookies de administración y los proxies de confianza pueden tratarse como HTTPS; corrige el registro AAAA de dynv6 que no se actualizaba, el error al guardar el WAF en Windows, el inicio de sesión por FN Connect en fnOS y más.
+
 ## [v0.6.8.8](/es/news/v0.6.8.8)
 
 25 de noviembre de 2026 · Los dominios de sitio admiten un comodín en cualquier segmento (audiobook.*); los grupos del panel de navegación pueden hacerse visibles tras iniciar sesión y renombrarse, y los iconos de enlace incorporan Sitios de iconos y Recortar márgenes; la vista general puede obtener la IP pública; la subida y la bajada siguen en todas partes el punto de vista de Gately; corrige que el proxy inverso perdía parámetros de consulta con punto y coma y que el backend redirigía a http bajo HTTPS.

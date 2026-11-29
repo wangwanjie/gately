@@ -7,6 +7,10 @@ description: Gately 各版本的发布公告与更新说明。
 
 重要版本的发布公告如下，每个版本的完整变更与下载文件见 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.6.9](/news/v0.6.9)
+
+2026 年 11 月 29 日 · 文件服务用户新增备注、启用开关与从存储挂载选目录；计划任务失败重试与失败通知；路径规则可单独设置 h2c；frpc 加密与压缩开关；站点转发管理 Cookie、可信代理视为 HTTPS；修复 dynv6 AAAA 记录不更新、Windows 下 WAF 保存报错、飞牛 FN Connect 无法登录等问题。
+
 ## [v0.6.8.8](/news/v0.6.8.8)
 
 2026 年 11 月 25 日 · 站点域名支持任意一段通配（audiobook.*）；导航面板分组可设为登录后可见、可改名，链接图标新增图标网站与去除留白；概览可获取公网 IP；上下行统一按 Gately 视角；修复反代丢失含分号的查询参数与 HTTPS 下后端跳回 http。

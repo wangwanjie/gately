@@ -7,6 +7,10 @@ description: Anúncios e notas de cada versão do Gately.
 
 Abaixo estão os anúncios das versões principais. Veja as [GitHub Releases](https://github.com/wangwanjie/gately/releases) para as mudanças completas e os downloads de cada versão.
 
+## [v0.6.9](/pt-BR/news/v0.6.9)
+
+29 de novembro de 2026 · Os usuários dos serviços de arquivos ganham observação, chave de ativação e escolha de diretório a partir dos pontos de montagem de armazenamento; as tarefas agendadas repetem em caso de falha e notificam se ainda falharem; as regras de caminho podem definir h2c separadamente; chaves de criptografia e compressão do frpc; os sites podem encaminhar os cookies de administração e os proxies confiáveis podem ser tratados como HTTPS; corrige o registro AAAA do dynv6 que não atualizava, o erro ao salvar o WAF no Windows, o login via FN Connect no fnOS e mais.
+
 ## [v0.6.8.8](/pt-BR/news/v0.6.8.8)
 
 25 de novembro de 2026 · Os domínios de site aceitam curinga em qualquer segmento (audiobook.*); os grupos do painel de navegação podem ficar visíveis após login e ser renomeados, e os ícones de link ganham Sites de ícones e Remover margens; a visão geral pode consultar o IP público; upload e download seguem em todo lugar o ponto de vista do Gately; corrige o proxy reverso que perdia parâmetros de consulta com ponto e vírgula e o backend que redirecionava para http sob HTTPS.

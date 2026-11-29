@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.6.9](/en/news/v0.6.9)
+
+November 29, 2026 · File service users gain a note, an enable switch and a picker for storage mounts; scheduled tasks retry on failure and notify when they still fail; path rules can set h2c on their own; frpc encrypt and compress switches; sites can forward admin cookies and trusted proxies can be treated as HTTPS; fixes the dynv6 AAAA record not updating, the WAF save error on Windows, FN Connect sign-in on fnOS and more.
+
 ## [v0.6.8.8](/en/news/v0.6.8.8)
 
 November 25, 2026 · Site domains accept a wildcard on any segment (audiobook.*); navigation panel groups can be set to visible after sign-in and renamed, and link icons gain Icon sites and Trim margins; the overview can look up the public IP; upload and download follow Gately's own point of view everywhere; fixes the reverse proxy dropping query parameters that contain semicolons and backends redirecting to http under HTTPS.
