@@ -29,8 +29,10 @@ const (
 	ProcessExited   = "process.exited"
 	BackupDone      = "backup.done"
 	BackupFailed    = "backup.failed"
-	AuthFailed      = "auth.failed"
-	AuthBanned      = "auth.banned"
+	// CronFailed 为计划任务的定时执行在用尽重试次数后仍然失败
+	CronFailed = "cron.failed"
+	AuthFailed = "auth.failed"
+	AuthBanned = "auth.banned"
 	// FileAuthFailed 由文件服务（WebDAV、FTP、SMB）发布：登录失败或因失败过多被拒绝（入侵防护可按此计数封禁）
 	FileAuthFailed = "fileauth.failed"
 	// AuthFlood 为陌生来源的登录失败总量超过全局预算（疑似分布式爆破），此后陌生地址的登录暂时受限
@@ -92,6 +94,7 @@ var Catalog = []TypeInfo{
 	{ProcessExited, "子进程异常退出", LevelError},
 	{BackupDone, "备份：完成", LevelInfo},
 	{BackupFailed, "备份：失败", LevelError},
+	{CronFailed, "计划任务：执行失败", LevelError},
 	{AuthFailed, "认证：连续失败", LevelWarn},
 	{FileAuthFailed, "文件服务：登录失败", LevelWarn},
 	{AuthBanned, "认证：IP 已被封禁", LevelWarn},

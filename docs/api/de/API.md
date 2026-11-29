@@ -1133,6 +1133,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `key` | string |
 | `name` | string |
 | `remark` | string |
+| `retries` | integer |
+| `retryInterval` | integer |
 | `spec` | string |
 | `type` | string |
 

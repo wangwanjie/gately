@@ -1133,6 +1133,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `key` | string |
 | `name` | string |
 | `remark` | string |
+| `retries` | integer |
+| `retryInterval` | integer |
 | `spec` | string |
 | `type` | string |
 

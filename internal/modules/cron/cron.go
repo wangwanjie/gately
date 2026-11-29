@@ -14,6 +14,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -33,6 +34,17 @@ const (
 // 每个任务保留的执行记录数
 const historySize = 20
 
+// 失败重试的上限：次数与间隔（秒）。重试期间任务保持运行中，上限避免一个任务长期占用调度。
+const (
+	maxRetries       = 5
+	maxRetryInterval = 3600
+	// defaultRetryInterval 为开启重试但未填写间隔时使用的秒数
+	defaultRetryInterval = 10
+)
+
+// retryUnit 是重试间隔的时间单位，测试中缩短以免等待。
+var retryUnit = time.Second
+
 // parser 支持可选的秒字段（6 段）与 @every、@daily 等描述符。
 var parser = robfig.NewParser(robfig.SecondOptional | robfig.Minute | robfig.Hour | robfig.Dom | robfig.Month | robfig.Dow | robfig.Descriptor)
 
@@ -49,6 +61,9 @@ type Task struct {
 	Command string         `json:"command"`
 	HTTP    webhook.Config `json:"http"`
 	Remark  string         `json:"remark"`
+	// Retries 为失败后的自动重试次数（0 不重试），RetryInterval 为两次尝试之间的间隔秒数
+	Retries       int `json:"retries"`
+	RetryInterval int `json:"retryInterval"`
 }
 
 // Run 是一次执行记录。
@@ -58,6 +73,8 @@ type Run struct {
 	OK       bool      `json:"ok"`
 	Output   string    `json:"output"`
 	Manual   bool      `json:"manual"`
+	// Attempts 为本次执行实际尝试的次数（含重试），无重试时为 1
+	Attempts int `json:"attempts"`
 }
 
 type fileConfig struct {
@@ -72,6 +89,18 @@ func (t *Task) Validate() error {
 	t.Name = strings.TrimSpace(t.Name)
 	if t.Name == "" {
 		return errors.New("名称不能为空")
+	}
+	if t.Retries < 0 || t.Retries > maxRetries {
+		return fmt.Errorf("重试次数需在 0 到 %d 之间", maxRetries)
+	}
+	if t.RetryInterval < 0 || t.RetryInterval > maxRetryInterval {
+		return fmt.Errorf("重试间隔需在 0 到 %d 秒之间", maxRetryInterval)
+	}
+	if t.Retries > 0 && t.RetryInterval == 0 {
+		t.RetryInterval = defaultRetryInterval
+	}
+	if t.Retries == 0 {
+		t.RetryInterval = 0
 	}
 	t.Spec = strings.TrimSpace(t.Spec)
 	if _, err := parser.Parse(t.Spec); err != nil {
@@ -105,6 +134,8 @@ type Module struct {
 	history map[string][]Run
 	running map[string]bool
 	ctx     context.Context
+	// stopCh 在 Stop 时关闭，让重试等待立即结束，避免关闭被长间隔拖住
+	stopCh chan struct{}
 }
 
 // New 创建模块。
@@ -130,6 +161,7 @@ func (m *Module) Start(ctx context.Context) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.ctx = ctx
+	m.stopCh = make(chan struct{})
 	m.sched = robfig.New(robfig.WithParser(parser))
 	for _, t := range m.cfg.Tasks {
 		if t.Enable {
@@ -144,6 +176,13 @@ func (m *Module) Start(ctx context.Context) error {
 func (m *Module) Stop() error {
 	m.mu.Lock()
 	s := m.sched
+	if m.stopCh != nil {
+		select {
+		case <-m.stopCh:
+		default:
+			close(m.stopCh)
+		}
+	}
 	m.mu.Unlock()
 	if s != nil {
 		<-s.Stop().Done()
@@ -205,26 +244,40 @@ func (m *Module) execute(key string, manual bool) {
 
 	log := m.logs.Logger(task.Name)
 	start := time.Now()
+	total := 1 + task.Retries
 	var out string
 	var err error
-	switch task.Type {
-	case TypeHTTP:
-		var res *webhook.Result
-		res, err = webhook.Send(ctx, task.HTTP, map[string]string{"time": start.Format("2006-01-02 15:04:05"), "taskName": task.Name})
-		if res != nil {
-			out = fmt.Sprintf("HTTP %d %s", res.StatusCode, res.Body)
+	var notes []string
+	attempts := 0
+	for attempts < total {
+		attempts++
+		out, err = m.attempt(ctx, task, start)
+		if err == nil {
+			break
 		}
-	default:
-		var b []byte
-		b, err = script.Run(task.Command, map[string]string{"taskName": task.Name})
-		out = string(b)
+		if attempts >= total {
+			break
+		}
+		wait := time.Duration(task.RetryInterval) * retryUnit
+		log.Errorf("第 %d 次尝试失败: %v，%s 后重试（%d/%d）", attempts, err, wait, attempts, task.Retries)
+		notes = append(notes, fmt.Sprintf("第 %d 次尝试失败：%s", attempts, firstLine(err.Error()+"\n"+out)))
+		if !m.waitRetry(ctx, key, wait) {
+			notes = append(notes, "重试已取消")
+			break
+		}
 	}
-	run := Run{Start: start, Duration: time.Since(start).Milliseconds(), OK: err == nil, Output: script.Summarize([]byte(out), 4000), Manual: manual}
+	run := Run{Start: start, Duration: time.Since(start).Milliseconds(), OK: err == nil, Output: script.Summarize([]byte(out), 4000), Manual: manual, Attempts: attempts}
 	if err != nil {
 		run.Output = strings.TrimSpace(err.Error() + "\n" + run.Output)
-		log.Errorf("执行失败（%dms）: %v", run.Duration, err)
+		log.Errorf("执行失败（%dms，共尝试 %d 次）: %v", run.Duration, attempts, err)
+	} else if attempts > 1 {
+		log.Infof("执行完成（%dms，第 %d 次尝试成功）", run.Duration, attempts)
 	} else {
 		log.Infof("执行完成（%dms）", run.Duration)
+	}
+	if len(notes) > 0 {
+		run.Output = strings.Join(notes, "\n") + "\n" + run.Output
+		run.Output = strings.TrimSpace(run.Output)
 	}
 	m.mu.Lock()
 	delete(m.running, key)
@@ -234,6 +287,70 @@ func (m *Module) execute(key string, manual bool) {
 	}
 	m.history[key] = h
 	m.mu.Unlock()
+	// 只有最终失败的定时执行才通知；手动执行的结果用户当场可见
+	if err != nil && !manual {
+		events.Publish(events.Event{
+			Type:    events.CronFailed,
+			Source:  task.Name,
+			Level:   events.LevelError,
+			Title:   "计划任务执行失败：" + task.Name,
+			Message: fmt.Sprintf("计划任务 %s 执行失败（共尝试 %d 次）：%s", task.Name, attempts, firstLine(run.Output)),
+			Fields:  map[string]string{"task": task.Name, "attempts": fmt.Sprint(attempts), "error": script.Summarize([]byte(run.Output), 500)},
+		})
+	}
+}
+
+// attempt 执行一次尝试，返回输出与错误。
+func (m *Module) attempt(ctx context.Context, task *Task, start time.Time) (string, error) {
+	switch task.Type {
+	case TypeHTTP:
+		res, err := webhook.Send(ctx, task.HTTP, map[string]string{"time": start.Format("2006-01-02 15:04:05"), "taskName": task.Name})
+		out := ""
+		if res != nil {
+			out = fmt.Sprintf("HTTP %d %s", res.StatusCode, res.Body)
+		}
+		return out, err
+	default:
+		b, err := script.Run(task.Command, map[string]string{"taskName": task.Name})
+		return string(b), err
+	}
+}
+
+// waitRetry 等待重试间隔，期间模块停止或任务被删除时返回 false。
+func (m *Module) waitRetry(ctx context.Context, key string, d time.Duration) bool {
+	m.mu.Lock()
+	stop := m.stopCh
+	m.mu.Unlock()
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-stop:
+		return false
+	case <-timer.C:
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i := range m.cfg.Tasks {
+		if m.cfg.Tasks[i].Key == key {
+			return true
+		}
+	}
+	return false
+}
+
+// firstLine 返回文本的第一个非空行，截断到 200 个字符。
+func firstLine(s string) string {
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			if r := []rune(l); len(r) > 200 {
+				return string(r[:200]) + "…"
+			}
+			return l
+		}
+	}
+	return ""
 }
 
 // TaskView 是带运行状态的任务。

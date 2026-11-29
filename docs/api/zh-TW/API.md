@@ -1133,6 +1133,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `key` | string |
 | `name` | string |
 | `remark` | string |
+| `retries` | integer |
+| `retryInterval` | integer |
 | `spec` | string |
 | `type` | string |
 

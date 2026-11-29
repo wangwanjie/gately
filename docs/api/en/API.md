@@ -1133,6 +1133,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `key` | string |
 | `name` | string |
 | `remark` | string |
+| `retries` | integer |
+| `retryInterval` | integer |
 | `spec` | string |
 | `type` | string |
 

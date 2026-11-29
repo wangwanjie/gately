@@ -219,6 +219,12 @@
           "remark": {
             "type": "string"
           },
+          "retries": {
+            "type": "integer"
+          },
+          "retryInterval": {
+            "type": "integer"
+          },
           "spec": {
             "type": "string"
           },
