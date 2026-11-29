@@ -191,32 +191,61 @@ func TestHTTPTaskRetry(t *testing.T) {
 	expectNoEvent(t, ev)
 }
 
-func TestRetryAbortedWhenTaskDeleted(t *testing.T) {
+// 删除、停用或修改任务会立即结束按旧配置进行中的重试（间隔再长也不等），不发失败通知；任务已删除时不留执行历史。
+func TestRetryAbortedWhenTaskChanged(t *testing.T) {
 	old := retryUnit
-	retryUnit = 50 * time.Millisecond
+	retryUnit = time.Hour
 	defer func() { retryUnit = old }()
-	ev := collectEvents(t)
-	m := newModule(t)
-	m.cfg.Tasks = []Task{{Key: "d", Name: "gone", Spec: "@daily", Command: "exit 1", Retries: 5, RetryInterval: 1}}
-	done := make(chan struct{})
-	go func() { m.execute("d", false); close(done) }()
-	time.Sleep(20 * time.Millisecond)
-	m.mu.Lock()
-	m.cfg.Tasks = nil
-	m.mu.Unlock()
-	select {
-	case <-done:
-	case <-time.After(3 * time.Second):
-		t.Fatal("任务删除后重试应立即终止")
-	}
-	h := m.history["d"]
-	if len(h) != 1 || h[0].OK || h[0].Attempts != 1 || !strings.Contains(h[0].Output, "重试已取消") {
-		t.Fatalf("应记录一次失败并注明取消: %+v", h)
-	}
-	select {
-	case <-ev:
-	case <-time.After(2 * time.Second):
-		t.Fatal("取消重试时仍应通知最终失败")
+	for _, tc := range []struct {
+		name    string
+		change  func(m *Module)
+		history int
+	}{
+		{"删除", func(m *Module) { m.cfg.Tasks = nil; m.abortLocked("d"); delete(m.history, "d") }, 0},
+		{"停用", func(m *Module) { m.cfg.Tasks[0].Enable = false; m.changedLocked("d") }, 1},
+		{"修改", func(m *Module) { m.cfg.Tasks[0].Command = "true"; m.changedLocked("d") }, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ev := collectEvents(t)
+			m := newModule(t)
+			m.cfg.Tasks = []Task{{Key: "d", Name: "gone", Enable: true, Spec: "@daily", Command: "exit 1", Retries: 5, RetryInterval: 3600}}
+			done := make(chan struct{})
+			go func() { m.execute("d", false); close(done) }()
+			deadline := time.Now().Add(3 * time.Second)
+			for {
+				m.mu.Lock()
+				_, ok := m.aborts["d"]
+				m.mu.Unlock()
+				if ok || time.Now().After(deadline) {
+					break
+				}
+				time.Sleep(5 * time.Millisecond)
+			}
+			time.Sleep(100 * time.Millisecond)
+			m.mu.Lock()
+			tc.change(m)
+			m.mu.Unlock()
+			select {
+			case <-done:
+			case <-time.After(3 * time.Second):
+				t.Fatal("重试应立即终止")
+			}
+			m.mu.Lock()
+			h := m.history["d"]
+			running := m.running["d"]
+			_, left := m.aborts["d"]
+			m.mu.Unlock()
+			if running || left {
+				t.Fatalf("执行结束后应清除运行标记与取消通道: running=%v abort=%v", running, left)
+			}
+			if len(h) != tc.history {
+				t.Fatalf("执行历史应有 %d 条: %+v", tc.history, h)
+			}
+			if tc.history > 0 && (h[0].OK || h[0].Attempts != 1 || !strings.Contains(h[0].Output, "重试已取消")) {
+				t.Fatalf("应记录一次失败并注明取消: %+v", h)
+			}
+			expectNoEvent(t, ev)
+		})
 	}
 }
 
@@ -281,3 +310,4 @@ func TestSkipWhileRunningDuringRetry(t *testing.T) {
 		t.Fatalf("应只有一条历史: %+v", m.history["k"])
 	}
 }
+

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -133,14 +134,16 @@ type Module struct {
 	entries map[string]robfig.EntryID
 	history map[string][]Run
 	running map[string]bool
-	ctx     context.Context
+	// aborts 为正在执行的任务的取消通道：任务被删除、修改或停用时关闭，让重试等待立即结束
+	aborts map[string]chan struct{}
+	ctx    context.Context
 	// stopCh 在 Stop 时关闭，让重试等待立即结束，避免关闭被长间隔拖住
 	stopCh chan struct{}
 }
 
 // New 创建模块。
 func New() *Module {
-	return &Module{entries: map[string]robfig.EntryID{}, history: map[string][]Run{}, running: map[string]bool{}}
+	return &Module{entries: map[string]robfig.EntryID{}, history: map[string][]Run{}, running: map[string]bool{}, aborts: map[string]chan struct{}{}}
 }
 
 // ID 实现 module.Module。
@@ -212,8 +215,18 @@ func (m *Module) unscheduleLocked(key string) {
 	}
 }
 
+// abortLocked 结束任务正在进行的重试等待（任务被删除、修改或停用时调用）。调用方需持有 mu。
+func (m *Module) abortLocked(key string) {
+	if ch, ok := m.aborts[key]; ok {
+		close(ch)
+		delete(m.aborts, key)
+	}
+}
+
 func (m *Module) changedLocked(key string) {
 	m.unscheduleLocked(key)
+	// 修改或停用后，按旧配置进行中的重试不再继续
+	m.abortLocked(key)
 	for _, t := range m.cfg.Tasks {
 		if t.Key == key && t.Enable {
 			m.scheduleLocked(t)
@@ -236,7 +249,10 @@ func (m *Module) execute(key string, manual bool) {
 		return
 	}
 	m.running[key] = true
+	abort := make(chan struct{})
+	m.aborts[key] = abort
 	ctx := m.ctx
+	stop := m.stopCh
 	m.mu.Unlock()
 	if ctx == nil {
 		ctx = context.Background()
@@ -249,6 +265,7 @@ func (m *Module) execute(key string, manual bool) {
 	var err error
 	var notes []string
 	attempts := 0
+	canceled := false
 	for attempts < total {
 		attempts++
 		out, err = m.attempt(ctx, task, start)
@@ -261,8 +278,9 @@ func (m *Module) execute(key string, manual bool) {
 		wait := time.Duration(task.RetryInterval) * retryUnit
 		log.Errorf("第 %d 次尝试失败: %v，%s 后重试（%d/%d）", attempts, err, wait, attempts, task.Retries)
 		notes = append(notes, fmt.Sprintf("第 %d 次尝试失败：%s", attempts, firstLine(err.Error()+"\n"+out)))
-		if !m.waitRetry(ctx, key, wait) {
+		if !waitRetry(ctx, stop, abort, wait) {
 			notes = append(notes, "重试已取消")
+			canceled = true
 			break
 		}
 	}
@@ -281,14 +299,21 @@ func (m *Module) execute(key string, manual bool) {
 	}
 	m.mu.Lock()
 	delete(m.running, key)
-	h := append(m.history[key], run)
-	if len(h) > historySize {
-		h = h[len(h)-historySize:]
+	if m.aborts[key] == abort {
+		delete(m.aborts, key)
 	}
-	m.history[key] = h
+	// 任务已被删除时不再写回执行历史，免得留下孤立记录
+	if slices.ContainsFunc(m.cfg.Tasks, func(t Task) bool { return t.Key == key }) {
+		h := append(m.history[key], run)
+		if len(h) > historySize {
+			h = h[len(h)-historySize:]
+		}
+		m.history[key] = h
+	}
 	m.mu.Unlock()
-	// 只有最终失败的定时执行才通知；手动执行的结果用户当场可见
-	if err != nil && !manual {
+	// 只有最终失败的定时执行才通知；手动执行的结果用户当场可见。
+	// 重试因任务被删除、修改、停用或模块停止（重启、升级）而取消时也不通知：这些都不是任务本身失败
+	if err != nil && !manual && !canceled {
 		events.Publish(events.Event{
 			Type:    events.CronFailed,
 			Source:  task.Name,
@@ -316,11 +341,8 @@ func (m *Module) attempt(ctx context.Context, task *Task, start time.Time) (stri
 	}
 }
 
-// waitRetry 等待重试间隔，期间模块停止或任务被删除时返回 false。
-func (m *Module) waitRetry(ctx context.Context, key string, d time.Duration) bool {
-	m.mu.Lock()
-	stop := m.stopCh
-	m.mu.Unlock()
+// waitRetry 等待重试间隔，期间模块停止（ctx 结束或 stop 关闭）或任务被删除、修改、停用（abort 关闭）时立即返回 false。
+func waitRetry(ctx context.Context, stop, abort <-chan struct{}, d time.Duration) bool {
 	timer := time.NewTimer(d)
 	defer timer.Stop()
 	select {
@@ -328,16 +350,11 @@ func (m *Module) waitRetry(ctx context.Context, key string, d time.Duration) boo
 		return false
 	case <-stop:
 		return false
+	case <-abort:
+		return false
 	case <-timer.C:
+		return true
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	for i := range m.cfg.Tasks {
-		if m.cfg.Tasks[i].Key == key {
-			return true
-		}
-	}
-	return false
 }
 
 // firstLine 返回文本的第一个非空行，截断到 200 个字符。
@@ -383,6 +400,7 @@ func (m *Module) Routes(r module.Router) {
 		Changed:  m.changedLocked,
 		Removed: func(key string) {
 			m.unscheduleLocked(key)
+			m.abortLocked(key)
 			delete(m.history, key)
 		},
 	}
