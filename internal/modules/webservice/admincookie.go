@@ -1,7 +1,11 @@
 package webservice
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
@@ -159,4 +163,40 @@ func resolveUpstreamIPs(ctx context.Context, host string) []netip.Addr {
 	upstreamIPCache[host] = upstreamIPEntry{ips: ips, exp: now.Add(upstreamIPTTL)}
 	upstreamIPMu.Unlock()
 	return ips
+}
+
+// authorizeForwardAdmin 限制 API 令牌改动开启了「转发后台 Cookie」的站点。
+// 开启后管理员浏览器带的后台会话会原样发给站点后端：令牌若能新建这样的站点、或把已开启站点的后端改成自己的服务器，
+// 就能拿到管理员会话，进而调用令牌本身无权访问的接口（令牌管理、系统设置等）。
+// 因此令牌请求中开启该开关的站点必须是已有的同一站点、已开启且内容完全不变；新增与复制的监听（old 为 nil）一律不允许。
+// 关闭该开关、以及其余站点的改动不受影响。登录会话不做限制。
+func authorizeForwardAdmin(r *http.Request, old, l *Listener) error {
+	if !auth.IsToken(r.Context()) {
+		return nil
+	}
+	if l.Default.ForwardAdminCookies && (old == nil || !sameSite(&old.Default, &l.Default)) {
+		return errors.New("默认站点开启了转发后台 Cookie，只能在登录会话中修改，API 令牌不能修改")
+	}
+	for i := range l.Sites {
+		s := &l.Sites[i]
+		if !s.ForwardAdminCookies {
+			continue
+		}
+		if old != nil {
+			if j := slices.IndexFunc(old.Sites, func(o Site) bool { return o.Key == s.Key }); j >= 0 && sameSite(&old.Sites[j], s) {
+				continue
+			}
+		}
+		return fmt.Errorf("站点 %s 开启了转发后台 Cookie，只能在登录会话中新建或修改，API 令牌不能修改", strings.Join(s.Domains, ", "))
+	}
+	return nil
+}
+
+// sameSite 判断两个站点配置是否完全相同（按 JSON 比较，忽略分享链接：它们不改变请求发往哪个后端）
+func sameSite(a, b *Site) bool {
+	x, y := *a, *b
+	x.ShareLinks, y.ShareLinks = nil, nil
+	ja, err1 := json.Marshal(&x)
+	jb, err2 := json.Marshal(&y)
+	return err1 == nil && err2 == nil && bytes.Equal(ja, jb)
 }

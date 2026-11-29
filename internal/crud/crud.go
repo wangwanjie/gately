@@ -71,6 +71,9 @@ type Collection[T any] struct {
 	// 把 dst 中仍为占位符的密钥恢复为模板的值，使密钥不必经过浏览器；并清除不应随复制带走的系统维护字段，
 	// 例如已签发的证书、下载记录。只读取 src，不要让 dst 与 src 共用切片或映射；可为 nil
 	Copy func(src, dst *T)
+	// Authorize 在新增、复制、修改的校验之后（持锁）调用，按请求身份检查本次改动是否允许，返回错误时以 403 拒绝：
+	// 例如某些设置只允许登录会话开启。old 为修改前的条目，新增与复制时为 nil（副本按新条目处理）；可为 nil
+	Authorize func(r *http.Request, old, it *T) error
 
 	// viewOnly 为 View 输出结构比条目多出的顶层 JSON 键（运行状态、统计等只读展示字段），首次需要时按类型计算后缓存；
 	// viewOnlyDone 表示已计算。均由 Mu 保护
@@ -224,6 +227,9 @@ func (c *Collection[T]) create(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	if !c.authorizeLocked(w, r, nil, &it) {
+		return
+	}
 	c.insertLocked(w, it, len(*c.Items))
 }
 
@@ -260,7 +266,22 @@ func (c *Collection[T]) copyItem(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	if !c.authorizeLocked(w, r, nil, &it) {
+		return
+	}
 	c.insertLocked(w, it, c.index(key)+1)
+}
+
+// authorizeLocked 调用 Authorize，拒绝时写入 403 并返回 false。调用方需持有 Mu。
+func (c *Collection[T]) authorizeLocked(w http.ResponseWriter, r *http.Request, old, it *T) bool {
+	if c.Authorize == nil {
+		return true
+	}
+	if err := c.Authorize(r, old, it); err != nil {
+		httpx.Error(w, http.StatusForbidden, "%v", err)
+		return false
+	}
+	return true
 }
 
 // insertLocked 检查数量上限与引用后，为已校验的条目分配新 key 并插入到 at 位置，保存失败时回滚。调用方需持有 Mu。
@@ -318,6 +339,9 @@ func (c *Collection[T]) update(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := c.Validate(&it); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	if !c.authorizeLocked(w, r, &old, &it) {
 		return
 	}
 	if c.Check != nil {

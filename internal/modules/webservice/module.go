@@ -498,6 +498,8 @@ func (m *Module) Routes(r module.Router) {
 			// 副本中仍为掩码的站点用户密码沿用模板的值
 			m.restoreListenerUsers(src, dst)
 		},
+		// 「转发后台 Cookie」会把管理员会话交给后端，只允许登录会话开启或改动（见 authorizeForwardAdmin）
+		Authorize: authorizeForwardAdmin,
 		View:    m.viewLocked,
 		Changed: m.restartLocked,
 		// 监听已不在配置中，按配置重启即停止；经 restartLocked 以便批量修改期间同样暂缓
