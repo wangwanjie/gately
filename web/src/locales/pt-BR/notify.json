@@ -80,7 +80,7 @@
   "tpl": {
     "critical": {
       "name": "Falhas críticas",
-      "desc": "Falhas de DDNS, renovação de certificados, upstream, processos, backups e contêineres"
+      "desc": "Falhas de DDNS, renovação de certificados, upstream, processos, backups, contêineres e tarefas agendadas"
     },
     "cert": {
       "name": "Expiração de certificados",

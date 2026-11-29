@@ -80,7 +80,7 @@
   "tpl": {
     "critical": {
       "name": "Kritische Ausfälle",
-      "desc": "Fehler bei DDNS, Zertifikatserneuerung, Upstream, Prozessen, Backups und Containern"
+      "desc": "Fehler bei DDNS, Zertifikatserneuerung, Upstream, Prozessen, Backups, Containern und geplanten Aufgaben"
     },
     "cert": {
       "name": "Zertifikatsablauf",

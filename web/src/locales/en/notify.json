@@ -80,7 +80,7 @@
   "tpl": {
     "critical": {
       "name": "Critical failures",
-      "desc": "DDNS, certificate renewal, upstream, process, backup and container failures"
+      "desc": "DDNS, certificate renewal, upstream, process, backup, container and scheduled task failures"
     },
     "cert": {
       "name": "Certificate expiry",

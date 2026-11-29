@@ -80,7 +80,7 @@
   "tpl": {
     "critical": {
       "name": "Pannes critiques",
-      "desc": "Échecs DDNS, renouvellement de certificats, amont, processus, sauvegardes et conteneurs"
+      "desc": "Échecs DDNS, renouvellement de certificats, amont, processus, sauvegardes, conteneurs et tâches planifiées"
     },
     "cert": {
       "name": "Expiration des certificats",

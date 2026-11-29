@@ -426,7 +426,7 @@ const kinds = computed(() => [
 
 // 内置规则模板：点击后预填表单，仍需选择渠道后保存
 const ruleTemplates = computed(() => [
-  { id: 'critical', name: t('notify.tpl.critical.name'), desc: t('notify.tpl.critical.desc'), events: ['ddns.failed', 'ssl.renew_failed', 'ssl.deploy_failed', 'upstream.down', 'process.exited', 'backup.failed', 'docker.exited'], minLevel: 'warn', silence: 600 },
+  { id: 'critical', name: t('notify.tpl.critical.name'), desc: t('notify.tpl.critical.desc'), events: ['ddns.failed', 'ssl.renew_failed', 'ssl.deploy_failed', 'upstream.down', 'process.exited', 'backup.failed', 'docker.exited', 'cron.failed'], minLevel: 'warn', silence: 600 },
   { id: 'cert', name: t('notify.tpl.cert.name'), desc: t('notify.tpl.cert.desc'), events: ['ssl.expiring', 'ssl.renew_failed', 'ssl.deploy_failed'], minLevel: 'warn', silence: 86400 },
   { id: 'address', name: t('notify.tpl.address.name'), desc: t('notify.tpl.address.desc'), events: ['ddns.changed', 'stun.changed'], minLevel: 'info', silence: 0 },
   { id: 'health', name: t('notify.tpl.health.name'), desc: t('notify.tpl.health.desc'), events: ['upstream.down', 'upstream.up', 'docker.exited', 'process.exited'], minLevel: 'info', silence: 300 },
