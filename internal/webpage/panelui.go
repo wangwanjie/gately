@@ -145,8 +145,9 @@ html.hasbg.app .nm{text-shadow:0 1px 3px var(--bg),0 0 1px var(--bg)}
 html.app .card .lock{top:1px;right:auto;left:max(1px,calc(50% - var(--is,64px) / 2 - 6px));width:16px;height:16px;padding:2px;border-radius:50%;background:var(--card);color:var(--muted);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 html.app .grid .card.sm .tx{display:flex}
 html.app.an .grid .card:not(.wd) .tx{display:none}
-html.app .grid .card.wd,html.app .grid .card.wd.link:hover{grid-column:span 2;flex-direction:row;align-self:start;align-items:center;gap:10px;height:var(--is,64px);padding:0 12px 0 max(2px,calc((100% - var(--gap,10px)) / 4 - var(--is,64px) / 2));border-radius:calc(var(--is,64px) * .24);background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:0 8px 18px -12px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:left}
+html.app .grid .card.wd,html.app .grid .card.wd.link:hover{grid-column:span 2;flex-direction:row;align-self:start;align-items:center;gap:10px;height:var(--is,64px);margin:6px var(--ins,0px) 0;padding:0 12px 0 0;border-radius:calc(var(--is,64px) * .24);background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:0 8px 18px -12px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:left}
 html.app .grid .card.wd.link:hover,html.app .grid .card.wd.multi:hover{transform:none;background:color-mix(in srgb,var(--hover) 84%,transparent);box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}
+html.app .grid .card.wd,html.app .grid .card.xl{--ins:max(0px,calc((100% - var(--gap,10px)) / 4 - var(--is,64px) / 2))}
 html.app .card.wd .icw{width:var(--is,64px);height:100%;flex:none}
 html.app .grid .card.wd .ic,html.app .grid .card.wd:hover .ic,html.app .grid .card.wd:hover .mb{box-shadow:none;transform:none}
 html.app .card.wd .tx{flex:1;width:auto;min-width:0;align-items:flex-start}
@@ -154,12 +155,13 @@ html.app .card.wd .nm{font-size:13.5px;font-weight:600}
 html.app .card.wd .ds{display:block;max-width:100%}
 html.hasbg.app .card.wd .nm{text-shadow:none}
 html.app .card.wd .lock{top:6px;right:6px;left:auto}
-html.app .grid .card.xl,html.app .grid .card.xl.link:hover{grid-column:span 2;grid-row:span 2;justify-content:center}
+html.app .grid .card.xl,html.app .grid .card.xl.link:hover{grid-column:span 2;grid-row:span 2;justify-content:flex-start;align-items:flex-start;padding:6px 2px 4px var(--ins,0px)}
+html.app .card.xl .tx{width:min(calc(var(--is,64px) * 2),100%)}
 html.app .card.xl .icw{width:min(calc(var(--is,64px) * 2),100%)}
 html.app .card.xl .ic{--s:calc(var(--is,64px) * 2)}
 html.app .card.xl .nm{font-size:13.5px;font-weight:600}
 html.app .card.xl .ds{display:none}
-html.app .card.xl .lock{left:max(1px,calc(50% - var(--is,64px) - 6px))}
+html.app .card.xl .lock{left:max(1px,calc(var(--ins,0px) - 6px))}
 html.ad .card.multi a.hit{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card.multi .hit{cursor:pointer}
 .st .seg{gap:6px}
@@ -202,7 +204,8 @@ html.app .card.wd .icw{width:var(--is,56px)}
 html.app .card.wd .nm{font-size:13px}
 html.app .card.xl .icw{width:min(calc(var(--is,56px) * 2),100%)}
 html.app .card.xl .ic{--s:calc(var(--is,56px) * 2)}
-html.app .card.xl .lock{left:max(1px,calc(50% - var(--is,56px) - 6px))}
+html.app .grid .card.wd,html.app .grid .card.xl{--ins:max(0px,calc((100% - var(--gap,10px)) / 4 - var(--is,56px) / 2))}
+html.app .card.xl .tx{width:min(calc(var(--is,56px) * 2),100%)}
 .chm.in::before{background:rgba(0,0,0,.42)}
 .chp,.chm.up .chp{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:78vh;padding:6px 10px calc(12px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;opacity:1;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .chp::before{content:"";display:block;width:38px;height:4px;margin:4px auto 6px;border-radius:2px;background:var(--line)}
