@@ -136,7 +136,7 @@ Lors de la création d'une règle, cliquez sur un modèle pour préremplir les �
 | Type d'événement | Nom | Niveau | Déclencheur |
 | --- | --- | --- | --- |
 | `ddns.changed` | DNS dynamique : enregistrement mis à jour | Info | Une tâche DDNS a mis à jour son enregistrement avec succès |
-| `ddns.failed` | DNS dynamique : échec de la mise à jour | Erreur | Une tâche DDNS n'a pas pu mettre à jour son enregistrement |
+| `ddns.failed` | DNS dynamique : échec de la mise à jour | Erreur | Une tâche DDNS a échoué sur plusieurs tours consécutifs (3 de suite, ou 2 étalés sur plus de 5 minutes) ; envoyée une fois par série d'échecs |
 | `stun.changed` | STUN : adresse de traversée modifiée | Info | L'adresse de traversée d'une règle STUN a changé |
 | `ssl.expiring` | Certificat : expire bientôt | Avertissement | Moins de 7 jours de validité restants ; chaque certificat est rappelé au plus une fois toutes les 24 heures |
 | `ssl.renew_failed` | Certificat : échec du renouvellement | Erreur | L'émission ou le renouvellement du certificat a échoué |

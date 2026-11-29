@@ -38,6 +38,7 @@ Gately 執行在網路邊界，經手 DNS 服務商金鑰、憑證私鑰與各�
 - 飛牛統一閘道：飛牛安裝包經飛牛統一閘道存取時，由飛牛負責存取控制，只有飛牛管理員能開啟；「飛牛登入狀態自動登入」預設關閉，開啟後已登入的飛牛管理員以 Gately 管理員身分直接登入（略過兩步驟驗證），一般飛牛使用者仍需登入，詳見 [飛牛 fnOS 原生應用](/zh-TW/docs/guide/install#fnos)；
 - 經飛牛統一閘道存取時，修改狀態的請求與 WebSocket 連線只接受管理介面自身頁面發出的請求：瀏覽器標明同源（`Sec-Fetch-Site: same-origin`），或者頁面來源此前已由管理員工作階段或管理員的密碼、Passkey 登入確認過；同一台 NAS 其他連接埠上的頁面不能借用管理員的登入狀態。經 HTTP 位址（如飛牛的 5000 連接埠、飛牛 App 關閉 HTTPS 時）存取時瀏覽器不傳送 `Sec-Fetch-Site`，管理介面的請求會帶上專用請求標頭 `X-Gately-Page` 表明來源，其他頁面無法帶上它（需先通過跨域預檢，而管理介面不放行）。經閘道的登入限流按飛牛使用者計算；
 - 內容安全政策：管理介面的頁面只載入自身的指令碼，不能被其他站台嵌入，介面回應不載入任何資源；登入 Cookie 帶 `HttpOnly` 與 `SameSite=Strict`，經 HTTPS 存取（包括可信代理或飛牛統一閘道轉送的 HTTPS）時帶 `Secure`；
+- 視為 HTTPS 存取：「設定 → 存取限制」中的「視為 HTTPS 存取」（`assumeProxyHttps`）開啟後，可信代理轉來且帶 `X-Forwarded-Proto` 標頭的請求一律視為 HTTPS，登入 Cookie 帶 `Secure`，安全評分不再提示明文 HTTP。外層為 HTTPS 站點、經 frp 存取管理介面時（frp 的 vhost 會把 `X-Forwarded-Proto` 改寫成 `http`）使用；預設關閉，只對可信代理的請求生效。管理介面同時經可信代理（例如 Docker 閘道）以明文 http 開啟時請保持關閉，瀏覽器不會在 http 下保存帶 `Secure` 的 Cookie，登入狀態無法保持；
 - 功能模組開關：在「設定 → 功能模組」關閉不用的模組後，該模組不啟動服務、不提供管理介面，可縮小暴露面；[自訂建置](/zh-TW/docs/modules/#custom-build)可以在編譯時直接去掉不用的模組；
 - 多權杖 API：每個權杖只擁有建立時勾選的模組讀寫權限，可設定到期時間，並記錄最近使用的來源 IP；帳號、兩步驟驗證、權杖管理以及備份、還原、重新啟動、系統設定介面只接受登入工作階段，詳見 [API 權杖與 OpenAPI](/zh-TW/docs/reference/api)；
 - 站台存取控制：驗證失敗自動封鎖、GeoIP 國家過濾、路徑規則，詳見 [Web 服務](/zh-TW/docs/modules/web)；

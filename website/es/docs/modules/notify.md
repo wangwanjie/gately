@@ -136,7 +136,7 @@ Al crear una regla, puedes pulsar una plantilla para rellenar los eventos, el ni
 | Tipo de evento | Nombre | Nivel | Desencadenante |
 | --- | --- | --- | --- |
 | `ddns.changed` | DNS dinámico: registro actualizado | Info | Una tarea DDNS actualizó su registro correctamente |
-| `ddns.failed` | DNS dinámico: fallo de actualización | Error | Una tarea DDNS no pudo actualizarse |
+| `ddns.failed` | DNS dinámico: fallo de actualización | Error | Una tarea DDNS falló varias rondas seguidas (3 consecutivas, o 2 que abarcan más de 5 minutos); se envía una vez por racha de fallos |
 | `stun.changed` | STUN: dirección de traversal modificada | Info | Cambió la dirección de traversal de una regla STUN |
 | `ssl.expiring` | Certificado: caduca pronto | Advertencia | Quedan menos de 7 días de validez; cada certificado se recuerda como máximo una vez cada 24 horas |
 | `ssl.renew_failed` | Certificado: fallo de renovación | Error | Falló la emisión o la renovación de un certificado |

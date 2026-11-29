@@ -82,6 +82,8 @@ Les lignes en double avec des enregistrements existants sont ignorées. Les lign
 
 Un Webhook peut être appelé lorsque l'IP change ou qu'une synchronisation échoue. Si l'adresse de rappel est inaccessible en direct, le champ « Proxy » du Webhook permet de choisir le proxy global de mise à jour ou de saisir une adresse de proxy `http://`, `https://` ou `socks5://` ; les requêtes HTTP de la traversée STUN et des tâches planifiées offrent la même option.
 
+La notification d'échec de synchronisation (`ddns.failed`) n'est envoyée qu'après 3 tours échoués consécutifs, ou 2 tours échoués étalés sur plus de 5 minutes, et une seule fois par série d'échecs ; une synchronisation réussie remet le compteur à zéro. Le journal enregistre toujours chaque échec. Les appels à l'API du fournisseur DNS qui échouent avec un HTTP 5xx, un délai dépassé ou une erreur de connexion sont retentés sur place jusqu'à 2 fois avec une courte temporisation ; les 4xx ne sont pas retentés.
+
 ## Notes {#remark}
 
 Les enregistrements peuvent avoir une note, écrite chez le fournisseur DNS lors de la synchronisation et visible dans la liste des enregistrements de sa console. Une note d’enregistrement vide reprend celle de la tâche ; si les deux sont vides, la note existante chez le fournisseur n’est pas modifiée. Modifier seulement la note déclenche aussi une synchronisation. Au-delà de 100 caractères, le reste n’est pas écrit (limite de l’offre gratuite Cloudflare). Chez Alibaba Cloud, la note est limitée à 50 caractères parmi le chinois, les lettres latines, les chiffres et `_ - , . ，。` ; les espaces et autres symboles deviennent des tirets bas.

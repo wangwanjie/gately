@@ -136,7 +136,7 @@ When creating a rule, click a template to prefill the events, level and silence 
 | Event type | Name | Level | Trigger |
 | --- | --- | --- | --- |
 | `ddns.changed` | Dynamic DNS: record updated | Info | A DDNS task updated its record successfully |
-| `ddns.failed` | Dynamic DNS: update failed | Error | A DDNS task failed to update |
+| `ddns.failed` | Dynamic DNS: update failed | Error | A DDNS task failed over several consecutive rounds (3 in a row, or 2 spanning more than 5 minutes); sent once per failure streak |
 | `stun.changed` | STUN: traversal address changed | Info | The traversal address of a STUN rule changed |
 | `ssl.expiring` | Certificate: expiring soon | Warning | Less than 7 days of validity left; each certificate is reminded at most once every 24 hours |
 | `ssl.renew_failed` | Certificate: renewal failed | Error | Certificate issuance or renewal failed |

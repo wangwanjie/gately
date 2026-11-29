@@ -136,7 +136,7 @@ Beim Anlegen einer Regel können Sie eine Vorlage anklicken, die Ereignisse, Stu
 | Ereignistyp | Name | Stufe | Auslöser |
 | --- | --- | --- | --- |
 | `ddns.changed` | Dynamisches DNS: Eintrag aktualisiert | Info | Eine DDNS-Aufgabe hat ihren Eintrag erfolgreich aktualisiert |
-| `ddns.failed` | Dynamisches DNS: Aktualisierung fehlgeschlagen | Fehler | Eine DDNS-Aufgabe konnte nicht aktualisieren |
+| `ddns.failed` | Dynamisches DNS: Aktualisierung fehlgeschlagen | Fehler | Eine DDNS-Aufgabe scheiterte über mehrere Durchläufe in Folge (3 hintereinander oder 2 über mehr als 5 Minuten); einmal pro Fehlerserie |
 | `stun.changed` | STUN: Traversal-Adresse geändert | Info | Die Traversal-Adresse einer STUN-Regel hat sich geändert |
 | `ssl.expiring` | Zertifikat: läuft bald ab | Warnung | Weniger als 7 Tage Gültigkeit übrig; pro Zertifikat wird höchstens alle 24 Stunden erinnert |
 | `ssl.renew_failed` | Zertifikat: Erneuerung fehlgeschlagen | Fehler | Ausstellung oder Erneuerung des Zertifikats ist fehlgeschlagen |

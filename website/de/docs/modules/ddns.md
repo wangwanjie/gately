@@ -82,6 +82,8 @@ Zeilen, die vorhandene Einträge doppeln, werden übersprungen. Ungültige Zeile
 
 Bei einer IP-Änderung oder einer fehlgeschlagenen Synchronisierung kann ein Webhook aufgerufen werden. Ist die Callback-Adresse direkt nicht erreichbar, wählen Sie im Webhook unter „Proxy“ den globalen Update-Proxy oder tragen eine Proxy-Adresse mit `http://`, `https://` oder `socks5://` ein; STUN-Traversal und HTTP-Anfragen geplanter Aufgaben bieten dieselbe Option.
 
+Die Benachrichtigung bei Synchronisierungsfehlern (`ddns.failed`) wird erst nach 3 aufeinanderfolgenden fehlgeschlagenen Durchläufen oder 2 fehlgeschlagenen Durchläufen über mehr als 5 Minuten gesendet, und nur einmal pro Fehlerserie; eine erfolgreiche Synchronisierung setzt den Zähler zurück. Das Protokoll hält weiterhin jeden Fehler fest. DNS-Anbieter-API-Aufrufe, die mit HTTP 5xx, Zeitüberschreitung oder Verbindungsfehler scheitern, werden bis zu 2-mal mit kurzer Wartezeit direkt wiederholt; 4xx wird nicht wiederholt.
+
 ## Notizen {#remark}
 
 Einträge können eine Notiz haben, die beim Synchronisieren beim DNS-Anbieter gespeichert wird und in dessen Eintragsliste sichtbar ist. Ist die Eintragsnotiz leer, wird die Aufgabennotiz verwendet; sind beide leer, bleibt eine vorhandene Notiz beim Anbieter unverändert. Auch eine reine Änderung der Notiz löst eine Synchronisierung aus. Alles über 100 Zeichen wird nicht übertragen (Grenze des kostenlosen Cloudflare-Tarifs). Bei Alibaba Cloud sind Notizen auf 50 Zeichen aus Chinesisch, lateinischen Buchstaben, Ziffern und `_ - , . ，。` begrenzt; Leerzeichen und andere Symbole werden zu Unterstrichen.

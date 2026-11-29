@@ -136,7 +136,7 @@ Ao criar uma regra, clique em um modelo para preencher eventos, nível e tempo d
 | Tipo de evento | Nome | Nível | Gatilho |
 | --- | --- | --- | --- |
 | `ddns.changed` | DNS dinâmico: registro atualizado | Info | Uma tarefa de DDNS atualizou o seu registro com sucesso |
-| `ddns.failed` | DNS dinâmico: falha na atualização | Erro | Uma tarefa de DDNS falhou ao atualizar |
+| `ddns.failed` | DNS dinâmico: falha na atualização | Erro | Uma tarefa de DDNS falhou em várias rodadas seguidas (3 consecutivas, ou 2 em mais de 5 minutos); enviada uma vez por sequência de falhas |
 | `stun.changed` | STUN: endereço de travessia alterado | Info | O endereço de travessia de uma regra STUN mudou |
 | `ssl.expiring` | Certificado: expira em breve | Aviso | Restam menos de 7 dias de validade; cada certificado é lembrado no máximo uma vez a cada 24 horas |
 | `ssl.renew_failed` | Certificado: falha na renovação | Erro | A emissão ou renovação do certificado falhou |

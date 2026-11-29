@@ -82,6 +82,8 @@ Lines that duplicate existing records are skipped. Invalid lines are listed with
 
 A Webhook can be called when the IP changes or a sync fails. When the callback URL is unreachable directly, choose the global update proxy under the Webhook's "Proxy" or enter a `http://`, `https://` or `socks5://` proxy address; STUN rules and the HTTP requests of scheduled tasks offer the same option.
 
+The sync-failure notification (`ddns.failed`) is sent only after 3 consecutive failed rounds, or 2 failed rounds spanning more than 5 minutes, and only once per failure streak; a successful sync resets the count. The log still records every failure. DNS provider API calls that fail with HTTP 5xx, timeouts or connection errors are retried in place up to 2 times with a short backoff; 4xx is not retried.
+
 ## Remarks {#remark}
 
 Records can have a remark, which is written to the DNS provider when syncing so you can see it in the provider's record list. An empty record remark uses the task remark; when both are empty the existing remark at the provider is left unchanged. Changing only the remark also triggers a sync. Anything past 100 characters is not written (the Cloudflare free plan limit). Alibaba Cloud remarks are limited to 50 characters of Chinese, English letters, digits and `_ - , . ，。`; spaces and other symbols become underscores.
