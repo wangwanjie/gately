@@ -368,7 +368,7 @@ func redactURLError(err error) error {
 	if u, perr := url.Parse(ue.URL); perr == nil && u.Host != "" {
 		ue.URL = u.Scheme + "://" + u.Host
 	} else {
-		ue.URL = "(地址已隐藏)"
+		ue.URL = "(hidden)"
 	}
 	return err
 }
