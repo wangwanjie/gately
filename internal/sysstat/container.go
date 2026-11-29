@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 )
 
 // containerEnv 是判断容器环境所需的信息，便于在测试里注入。
@@ -64,6 +65,17 @@ func detectContainer(e containerEnv) bool {
 
 // InContainer 判断 Gately 是否运行在容器中。
 func InContainer() bool {
+	inContainerOnce.Do(func() { inContainer = detectInContainer() })
+	return inContainer
+}
+
+// inContainer 缓存容器判断结果：依据的文件与环境变量在进程运行期间不变，概览每次请求不必重读
+var (
+	inContainerOnce sync.Once
+	inContainer     bool
+)
+
+func detectInContainer() bool {
 	exe, _ := os.Executable()
 	env := containerEnv{
 		MarkerExists: func(p string) bool {
