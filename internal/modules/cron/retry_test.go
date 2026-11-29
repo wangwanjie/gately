@@ -3,6 +3,7 @@ package cron
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -311,3 +312,30 @@ func TestSkipWhileRunningDuringRetry(t *testing.T) {
 	}
 }
 
+// HTTP 任务连接失败时，执行历史与失败通知不带地址中的路径和查询串（常含令牌）
+func TestHTTPErrorRedactsURL(t *testing.T) {
+	fastRetry(t)
+	ev := collectEvents(t)
+	m := newModule(t)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := l.Addr().String()
+	_ = l.Close()
+	target := "http://" + addr + "/bot123:SECRETTOKEN/sendMessage?key=SECRETKEY"
+	m.cfg.Tasks = []Task{{Key: "h", Name: "hook", Spec: "@daily", Type: TypeHTTP, HTTP: webhook.Config{Enable: true, URL: target, Method: "GET"}}}
+	m.execute("h", false)
+	h := m.history["h"]
+	if len(h) != 1 || h[0].OK || !strings.Contains(h[0].Output, addr) || strings.Contains(h[0].Output, "SECRET") {
+		t.Fatalf("执行历史应只含主机: %+v", h)
+	}
+	select {
+	case e := <-ev:
+		if strings.Contains(e.Message+e.Fields["error"], "SECRET") {
+			t.Fatalf("失败通知不应含地址中的密钥: %+v", e)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("应发布失败事件")
+	}
+}

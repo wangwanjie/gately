@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -334,7 +335,7 @@ func (m *Module) attempt(ctx context.Context, task *Task, start time.Time) (stri
 		if res != nil {
 			out = fmt.Sprintf("HTTP %d %s", res.StatusCode, res.Body)
 		}
-		return out, err
+		return out, redactURLError(err)
 	default:
 		b, err := script.Run(task.Command, map[string]string{"taskName": task.Name})
 		return string(b), err
@@ -355,6 +356,21 @@ func waitRetry(ctx context.Context, stop, abort <-chan struct{}, d time.Duration
 	case <-timer.C:
 		return true
 	}
+}
+
+// redactURLError 把连接失败等错误中的完整地址换成只含协议与主机的形式：
+// 地址的路径与查询串里常有密钥（如 Telegram 的 /bot<令牌>/、?key=），执行历史与失败通知（会推送到外部渠道）都不应带上
+func redactURLError(err error) error {
+	var ue *url.Error
+	if err == nil || !errors.As(err, &ue) {
+		return err
+	}
+	if u, perr := url.Parse(ue.URL); perr == nil && u.Host != "" {
+		ue.URL = u.Scheme + "://" + u.Host
+	} else {
+		ue.URL = "(地址已隐藏)"
+	}
+	return err
 }
 
 // firstLine 返回文本的第一个非空行，截断到 200 个字符。
