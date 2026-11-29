@@ -500,8 +500,8 @@ func (m *Module) Routes(r module.Router) {
 		},
 		// 「转发后台 Cookie」会把管理员会话交给后端，只允许登录会话开启或改动（见 authorizeForwardAdmin）
 		Authorize: authorizeForwardAdmin,
-		View:    m.viewLocked,
-		Changed: m.restartLocked,
+		View:      m.viewLocked,
+		Changed:   m.restartLocked,
 		// 监听已不在配置中，按配置重启即停止；经 restartLocked 以便批量修改期间同样暂缓
 		Removed: m.restartLocked,
 	}
