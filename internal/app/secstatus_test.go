@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/auth"
+	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/modules/portforward"
 	"github.com/wangwanjie/gately/internal/webauthn"
@@ -498,5 +499,25 @@ func TestRequestSecure(t *testing.T) {
 	r.RemoteAddr = "8.8.4.4:1234"
 	if requestSecure(r) {
 		t.Fatal("非可信代理带来的 X-Forwarded-Proto 不应采信")
+	}
+}
+
+// 开启“可信代理视为 HTTPS”后，frp 等把 X-Forwarded-Proto 改写成 http 的链路也算 HTTPS，登录 Cookie 带 Secure；
+// 非可信来源与未开启时保持原判定。
+func TestRequestSecureAssumeHTTPS(t *testing.T) {
+	defer httpx.SetAssumeHTTPS(false)
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("X-Forwarded-Proto", "http")
+	r.RemoteAddr = "127.0.0.1:1234"
+	if requestSecure(r) || cookieSecure(r) {
+		t.Fatal("未开启时 X-Forwarded-Proto 为 http 不应算 HTTPS")
+	}
+	httpx.SetAssumeHTTPS(true)
+	if !requestSecure(r) || !cookieSecure(r) {
+		t.Fatal("开启后可信代理（回环）转来的请求应视为 HTTPS")
+	}
+	r.RemoteAddr = "8.8.4.4:1234"
+	if requestSecure(r) || cookieSecure(r) {
+		t.Fatal("开启后非可信来源的请求仍不应视为 HTTPS")
 	}
 }

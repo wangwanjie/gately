@@ -110,6 +110,8 @@
     "trustedProxies": "Weitere vertrauenswürdige Proxys",
     "trustedProxiesPlaceholder": "IP oder CIDR, z. B. 172.17.0.1",
     "trustedProxiesHelp": "Proxy-Adressen außerhalb dieses Hosts, etwa das Docker-Bridge-Gateway oder ein weiterer Reverse-Proxy.",
+    "assumeHttps": "Als HTTPS behandeln",
+    "assumeHttpsHelp": "Von einem vertrauenswürdigen Proxy weitergeleitete Anfragen gelten immer als HTTPS: Das Login-Cookie erhält Secure und die Sicherheitsbewertung warnt nicht mehr vor unverschlüsseltem HTTP. Aktivieren, wenn der Zugriff über frp oder einen anderen Hop erfolgt, der X-Forwarded-Proto auf http umschreibt; nur verwenden, wenn die äußere Verbindung wirklich HTTPS ist.",
     "deny": {
       "label": "Antwort bei unbefugtem Zugriff",
       "modes": {

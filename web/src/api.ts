@@ -270,6 +270,8 @@ export interface SystemSettings {
   gatewayAvailable?: boolean
   // 为 true 时不信任本机反向代理传来的客户端地址
   disableProxyHeaders: boolean
+  // 为 true 时可信代理转来的请求一律视为 HTTPS（frp 等会改写 X-Forwarded-Proto 的链路）
+  assumeProxyHttps?: boolean
   trustedProxies: string[] | null
   maxLoginFailures: number
   lockMinutes: number

@@ -54,6 +54,10 @@ type Settings struct {
 	DisableProxyHeaders bool `json:"disableProxyHeaders"`
 	// TrustedProxies 为本机之外额外信任的代理地址（IP 或 CIDR），例如 Docker 网桥网关 172.17.0.1
 	TrustedProxies []string `json:"trustedProxies"`
+	// AssumeProxyHTTPS 为 true 时，可信代理（本机与额外可信代理）转来的请求一律视为 HTTPS：登录 Cookie 加 Secure，
+	// 设置页不再提示“明文 HTTP 访问”。用于 frp 等会把 X-Forwarded-Proto 改写成 http 的转发链路，
+	// 仅在外层确实是 HTTPS 时开启。需要同时信任本机代理（DisableProxyHeaders 为 false）。
+	AssumeProxyHTTPS bool `json:"assumeProxyHttps"`
 	// MaxLoginFailures / LockMinutes 为登录限流参数
 	MaxLoginFailures int `json:"maxLoginFailures"`
 	LockMinutes      int `json:"lockMinutes"`
@@ -281,6 +285,7 @@ func (a *App) applyRuntime() {
 	// 已通过 Validate，解析不会失败
 	extra, _ := httpx.ParsePrefixes(s.TrustedProxies)
 	httpx.SetProxyTrust(!s.DisableProxyHeaders, extra)
+	httpx.SetAssumeHTTPS(s.AssumeProxyHTTPS)
 	// 出站请求限制随设置立即生效，已缓存的客户端在下次建立连接时读取
 	outbound.SetRestricted(s.RestrictOutbound)
 	// 时区变化时才替换 time.Local：它是全局变量，其他协程随时在读，未改时不重复写

@@ -110,6 +110,8 @@
     "trustedProxies": "额外可信代理",
     "trustedProxiesPlaceholder": "IP 或 CIDR，例如 172.17.0.1",
     "trustedProxiesHelp": "本机之外的代理地址，例如 Docker 网桥网关或另一台反向代理服务器。",
+    "assumeHttps": "视为 HTTPS 访问",
+    "assumeHttpsHelp": "可信代理转来的请求一律视为 HTTPS：登录 Cookie 加 Secure，安全评分不再提示明文 HTTP。经 frp 等会把 X-Forwarded-Proto 改写成 http 的链路访问时开启；仅在外层确实是 HTTPS 时使用。",
     "deny": {
       "label": "未授权访问响应",
       "modes": {

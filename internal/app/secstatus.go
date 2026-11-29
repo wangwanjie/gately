@@ -194,7 +194,15 @@ func (a *App) handleSecurityStatus(w http.ResponseWriter, r *http.Request) {
 // requestSecure 判断访问后台的请求是否经 HTTPS。X-Forwarded-Proto 只在请求来自可信代理时采信，
 // 访客自己带上该头不能把评分里的 HTTPS 项变成通过。
 func requestSecure(r *http.Request) bool {
-	return r.TLS != nil || (strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") && httpx.TrustsPeer(httpx.PeerIP(r)))
+	if r.TLS != nil {
+		return true
+	}
+	peer := httpx.PeerIP(r)
+	// 开启“可信代理视为 HTTPS”后不再依赖协议头（frp 等会把它改写成 http）
+	if httpx.AssumesHTTPS(peer) {
+		return true
+	}
+	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") && httpx.TrustsPeer(peer)
 }
 
 // ---- 密码强度预检 ----

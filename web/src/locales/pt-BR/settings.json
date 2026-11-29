@@ -110,6 +110,8 @@
     "trustedProxies": "Proxies confiáveis adicionais",
     "trustedProxiesPlaceholder": "IP ou CIDR, ex.: 172.17.0.1",
     "trustedProxiesHelp": "Endereços de proxy fora deste host, como o gateway da bridge do Docker ou outro proxy reverso.",
+    "assumeHttps": "Tratar como HTTPS",
+    "assumeHttpsHelp": "As requisições repassadas por um proxy confiável são sempre tratadas como HTTPS: o cookie de login recebe Secure e a pontuação de segurança deixa de alertar sobre HTTP sem criptografia. Ative ao acessar por frp ou outro salto que reescreve X-Forwarded-Proto como http; use apenas quando a conexão externa for realmente HTTPS.",
     "deny": {
       "label": "Resposta não autorizada",
       "modes": {

@@ -281,6 +281,10 @@
                 <el-select v-model="trustedProxies" multiple filterable allow-create default-first-option :reserve-keyword="false" :placeholder="t('settings.restrict.trustedProxiesPlaceholder')" class="w-480" />
                 <div class="help">{{ t('settings.restrict.trustedProxiesHelp') }}</div>
               </el-form-item>
+              <el-form-item v-if="trustProxy" :label="t('settings.restrict.assumeHttps')">
+                <el-switch v-model="form.assumeProxyHttps" data-test="assume-https" />
+                <span class="help">{{ t('settings.restrict.assumeHttpsHelp') }}</span>
+              </el-form-item>
               <!-- 未授权访问（封禁、仅内网拦截、未通过安全入口）的响应方式，用于隐藏管理端口 -->
               <el-form-item :label="t('settings.restrict.deny.label')">
                 <el-select v-model="denyModeSel" class="w-280" data-test="deny-mode">

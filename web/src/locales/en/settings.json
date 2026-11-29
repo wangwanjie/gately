@@ -110,6 +110,8 @@
     "trustedProxies": "Additional trusted proxies",
     "trustedProxiesPlaceholder": "IP or CIDR, e.g. 172.17.0.1",
     "trustedProxiesHelp": "Proxy addresses outside this host, such as a Docker bridge gateway or another reverse proxy server.",
+    "assumeHttps": "Treat as HTTPS",
+    "assumeHttpsHelp": "Requests relayed by a trusted proxy are always treated as HTTPS: the login cookie gets Secure and the security score stops warning about plain HTTP. Turn it on when you reach the UI through frp or another hop that rewrites X-Forwarded-Proto to http; use it only when the outer connection really is HTTPS.",
     "deny": {
       "label": "Unauthorized response",
       "modes": {

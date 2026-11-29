@@ -69,6 +69,21 @@ func TrustsPeer(ip string) bool {
 	return t.enable && trustedProxy(ip, t)
 }
 
+// assumeHTTPS 记录“可信代理转来的请求一律视为 HTTPS”开关。
+var assumeHTTPS atomic.Bool
+
+// SetAssumeHTTPS 设置是否把可信代理转来的请求视为 HTTPS。
+// 用于 frp 等会把 X-Forwarded-Proto 改写成 http 的转发链路：外层已经是 HTTPS，但到达本机时协议头丢失。
+func SetAssumeHTTPS(v bool) {
+	assumeHTTPS.Store(v)
+}
+
+// AssumesHTTPS 判断来自该 TCP 对端的请求是否应视为 HTTPS：开关已开启，且对端是可信代理。
+// 非可信对端（例如直接访问管理端口的明文请求）不受影响。
+func AssumesHTTPS(ip string) bool {
+	return assumeHTTPS.Load() && TrustsPeer(ip)
+}
+
 // ClientIP 返回请求的客户端地址。对端为可信代理时，从 X-Forwarded-For（自右向左跳过可信代理）与 X-Real-IP 中取得真实地址；
 // 否则返回对端地址。
 //
