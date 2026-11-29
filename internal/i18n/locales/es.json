@@ -3543,6 +3543,7 @@
   "超过补推保留时长，放弃补推": "Se superó el plazo de reenvío; se abandona",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "La ruta %s necesita un tiempo de caché al ignorar las directivas de caché del backend",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "El tiempo de caché de la ruta %s debe estar entre 0 y 30 días",
+  "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "La ruta %s necesita un backend, cabeceras de petición, un ajuste de h2c o activar «Quitar el prefijo»",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "La ruta %s necesita un backend, cabeceras de petición o activar «Quitar el prefijo»",
   "路径 %s 需要填写后端或请求头": "La ruta %s necesita backends o cabeceras",
   "路径不存在": "La ruta no existe",

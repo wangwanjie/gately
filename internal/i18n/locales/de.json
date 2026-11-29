@@ -3543,6 +3543,7 @@
   "超过补推保留时长，放弃补推": "Aufbewahrungsdauer überschritten, aufgegeben",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "Pfad %s benötigt eine Cache-Dauer, wenn die Cache-Anweisungen des Backends ignoriert werden",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "Die Cache-Dauer für Pfad %s muss zwischen 0 und 30 Tagen liegen",
+  "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "Pfad %s braucht ein Backend, Request-Header, eine h2c-Einstellung oder das aktivierte Entfernen des Präfixes",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "Pfad %s braucht ein Backend, Request-Header oder das aktivierte Entfernen des Präfixes",
   "路径 %s 需要填写后端或请求头": "Pfad %s braucht Backends oder Request-Header",
   "路径不存在": "Pfad existiert nicht",

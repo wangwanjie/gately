@@ -3543,6 +3543,7 @@
   "超过补推保留时长，放弃补推": "Durée de renvoi dépassée, abandon",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "Le chemin %s nécessite une durée de cache lorsque les directives de cache du backend sont ignorées",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "La durée de cache du chemin %s doit être comprise entre 0 et 30 jours",
+  "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "Le chemin %s nécessite un backend, des en-têtes de requête, un réglage h2c ou l'activation de « Retirer le préfixe »",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "Le chemin %s nécessite un backend, des en-têtes de requête ou l'activation de « Retirer le préfixe »",
   "路径 %s 需要填写后端或请求头": "Le chemin %s nécessite des backends ou des en-têtes",
   "路径不存在": "Le chemin n'existe pas",

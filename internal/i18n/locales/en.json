@@ -3543,6 +3543,7 @@
   "超过补推保留时长，放弃补推": "Resend window exceeded, giving up",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "Path %s needs a cache time when ignoring the backend's cache directives",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "Cache time for path %s must be between 0 and 30 days",
+  "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "Path %s needs a backend, request headers, an h2c setting or Strip prefix turned on",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "Path %s needs a backend, request headers or Strip prefix turned on",
   "路径 %s 需要填写后端或请求头": "Path %s needs backends or request headers",
   "路径不存在": "Path does not exist",
