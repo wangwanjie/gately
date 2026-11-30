@@ -188,7 +188,8 @@ func TestSniffIcon(t *testing.T) {
 	for in, want := range map[string]string{
 		"\x89PNG\r\n\x1a\n": "image/png", "\xff\xd8\xff\xe0": "image/jpeg", "GIF89a....": "image/gif",
 		"RIFF\x00\x00\x00\x00WEBPVP8 ": "image/webp", "<svg/>": "image/svg+xml", "  <?xml version='1.0'?><svg/>": "image/svg+xml",
-		"<?xml version='1.0'?><html/>": "", "<html>": "", "": "",
+		"<?xml version='1.0'?><html/>": "", "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\"><svg/>": "image/svg+xml",
+		"<!-- made by x --><svg/>": "image/svg+xml", "<!-- x --><html/>": "", "<html>": "", "": "",
 	} {
 		if got, _ := sniffIcon([]byte(in)); got != want {
 			t.Errorf("%q = %q，期望 %q", in, got, want)

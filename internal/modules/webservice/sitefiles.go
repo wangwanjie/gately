@@ -125,7 +125,8 @@ func sniffIcon(b []byte) (ct string, sandbox bool) {
 		head = head[:1024]
 	}
 	h := strings.ToLower(string(bytes.TrimPrefix(bytes.TrimSpace(head), []byte("\xef\xbb\xbf"))))
-	if utf8.Valid(b) && (strings.HasPrefix(h, "<svg") || strings.HasPrefix(h, "<?xml") && strings.Contains(h, "<svg")) {
+	// 常见导出工具会在 <svg 前加 XML 声明、DOCTYPE 或注释，这些开头也按 SVG 识别（前 1KB 内须出现 <svg）
+	if utf8.Valid(b) && (strings.HasPrefix(h, "<svg") || (strings.HasPrefix(h, "<?xml") || strings.HasPrefix(h, "<!doctype svg") || strings.HasPrefix(h, "<!--")) && strings.Contains(h, "<svg")) {
 		return "image/svg+xml", true
 	}
 	return "", false
