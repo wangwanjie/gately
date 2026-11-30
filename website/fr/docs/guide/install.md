@@ -152,7 +152,7 @@ L'accès via la passerelle est contrôlé par fnOS, et seuls les administrateurs
 
 ### Connexion avec votre session d'administrateur fnOS
 
-Activez « Connexion via fnOS » dans « Paramètres → Contrôle d'accès » et les administrateurs déjà connectés à fnOS entrent dans Gately directement depuis l'icône du bureau, sans mot de passe ni code à deux facteurs :
+Activez « Connexion via fnOS » dans « Paramètres → Accès d'administration » et les administrateurs déjà connectés à fnOS entrent dans Gately directement depuis l'icône du bureau, sans mot de passe ni code à deux facteurs :
 
 - Seuls les administrateurs fnOS sont connectés automatiquement, en tant qu'administrateur Gately ; les utilisateurs fnOS ordinaires saisissent toujours un nom d'utilisateur et un mot de passe ;
 - Cela s'applique uniquement à l'accès via la passerelle unifiée ; l'accès direct sur le port 16680 exige toujours une connexion normale ;
@@ -201,7 +201,7 @@ Par défaut, Gately interroge GitHub toutes les 12 heures pour lire la liste des
 - **Mise à jour de sécurité** : si la version actuelle se trouve dans la plage concernée d'un avis, ou si une version plus récente comporte une section de correctifs de sécurité dans ses notes, un bandeau rouge en haut liste les avis et versions concernés. Une alerte de sécurité ne peut être reportée que de 24 heures et réapparaît aussitôt qu'un nouveau problème de sécurité survient ;
 - **Notifications** : une nouvelle version ou un nouveau problème de sécurité publie l'événement `system.update` / `system.security`, et une nouvelle version d'un programme géré publie `program.update`. Ajoutez une règle avec le modèle « Mises à jour » dans [Notifications](/fr/docs/modules/notify) pour les recevoir. Chaque version et chaque problème de sécurité ne sont notifiés qu'une fois, même après un redémarrage.
 
-Le résultat est enregistré dans `update-check.json` du répertoire de configuration et réévalué pour la nouvelle version après une mise à jour, sans nouvelle vérification. La première vérification a lieu environ 3 minutes après le démarrage (ou attend que 12 heures se soient écoulées depuis la dernière réussie) et, en cas d'échec, est relancée au bout d'une heure ; GitHub est contacté via le proxy de mise à jour décrit plus bas. Vous pouvez la désactiver dans la page À propos ou dans Réglages → Réseau et exécution ; GitHub n'est alors contacté que lorsque vous cliquez sur « Rechercher des mises à jour ». La vérification automatique se contente d'avertir : elle ne télécharge ni n'installe rien. Le bouton **Rechercher des mises à jour** n'est affiché qu'aux administrateurs ; les comptes en lecture seule et les jetons d'API n'ayant que des droits de lecture qui appellent l'API de vérification reçoivent le dernier résultat sans contacter GitHub.
+Le résultat est enregistré dans `update-check.json` du répertoire de configuration et réévalué pour la nouvelle version après une mise à jour, sans nouvelle vérification. La première vérification a lieu environ 3 minutes après le démarrage (ou attend que 12 heures se soient écoulées depuis la dernière réussie) et, en cas d'échec, est relancée au bout d'une heure ; GitHub est contacté via le proxy de mise à jour décrit plus bas. Vous pouvez la désactiver dans la page À propos ; GitHub n'est alors contacté que lorsque vous cliquez sur « Rechercher des mises à jour ». La vérification automatique se contente d'avertir : elle ne télécharge ni n'installe rien. Le bouton **Rechercher des mises à jour** n'est affiché qu'aux administrateurs ; les comptes en lecture seule et les jetons d'API n'ayant que des droits de lecture qui appellent l'API de vérification reçoivent le dernier résultat sans contacter GitHub.
 
 ### Mise à niveau en ligne {#online-upgrade}
 
@@ -214,7 +214,7 @@ Les installations binaires Linux (systemd, conteneurs LXC de PVE, OpenWrt déplo
 
 Tout se déroule dans une boîte de dialogue : elle affiche d’abord les notes de version, puis, une fois la mise à niveau lancée, l’étape en cours, la progression et la vitesse du téléchargement. Tant que le binaire n’est pas remplacé (récupération, téléchargement et vérification), vous pouvez cliquer sur « Annuler la mise à niveau » à tout moment ; le binaire actuel reste intact.
 
-Si GitHub est difficile à joindre, définissez un **proxy de mise à jour** sur la page À propos ou dans Réglages → Réseau et exécution. Il prend en charge `http://`, `https://` et `socks5://`, et la recherche comme le téléchargement passent par lui. Vide, Gately se connecte directement et tient toujours compte de la variable d'environnement `HTTPS_PROXY`.
+Si GitHub est difficile à joindre, définissez un **proxy de mise à jour** sur la page À propos. Il prend en charge `http://`, `https://` et `socks5://`, et la recherche comme le téléchargement passent par lui. Vide, Gately se connecte directement et tient toujours compte de la variable d'environnement `HTTPS_PROXY`.
 
 Sans accès à Internet, récupérez le tar.gz sur la [page de téléchargement](/fr/download) et cliquez sur « Téléverser un paquet de mise à niveau » dans la page À propos. Toute version est acceptée, ce qui permet aussi de revenir à une version antérieure.
 

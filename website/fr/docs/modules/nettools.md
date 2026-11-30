@@ -1,6 +1,6 @@
 # Diagnostic réseau
 
-Exécutez Ping, traceroute, test de port, requête DNS, test de débit et analyse du réseau local dans votre navigateur. Emplacement dans le menu : « Outils → Diagnostic réseau » dans la barre latérale.
+Exécutez Ping, traceroute, test de port, requête DNS, test de débit et analyse du réseau local dans votre navigateur. Emplacement dans le menu : l'onglet « Diagnostic réseau » de la page « Supervision et diagnostic → Diagnostic » de la barre latérale (`#/diagnostics/nettools`).
 
 ## Tâches en arrière-plan
 
@@ -96,7 +96,7 @@ Les outils de diagnostic s'exécutent sur l'hôte ou le conteneur où tourne Gat
 
 ## Auto-diagnostic réseau
 
-Le bouton « Auto-diagnostic » de la page « Vue d'ensemble » (également accessible depuis le guide de premier démarrage) vérifie en une fois les problèmes courants de réseau et de configuration. Les éléments problématiques apparaissent en premier, accompagnés de conseils :
+Le bouton « Auto-diagnostic » de la page « Vue d'ensemble » (également accessible depuis le guide de premier démarrage) et l'onglet « Auto-vérification » de « Supervision et diagnostic → Diagnostic » (qui s'exécute à l'ouverture) vérifient en une fois les problèmes courants de réseau et de configuration. Les éléments problématiques apparaissent en premier, accompagnés de conseils :
 
 | Vérification | Description |
 | --- | --- |
