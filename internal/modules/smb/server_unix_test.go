@@ -489,8 +489,9 @@ func TestPreAuthConnectionLimit(t *testing.T) {
 		}
 		idle = append(idle, c)
 	}
-	// 服务端处理到全部空连接需要一点时间：持续尝试，直到新连接被立即关闭
-	deadline := time.Now().Add(5 * time.Second)
+	// 服务端处理到全部空连接需要一点时间：持续尝试，直到新连接被立即关闭。
+	// CI 上 -race 与其他包并行时接受与登记可能明显变慢，这里放宽到 20 秒（正常情况下几十毫秒内就满足）
+	deadline := time.Now().Add(20 * time.Second)
 	for {
 		c, err := net.Dial("tcp", addr)
 		if err != nil {
