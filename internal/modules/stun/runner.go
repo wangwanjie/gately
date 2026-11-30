@@ -323,18 +323,21 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 		"port":     strconv.Itoa(int(addr.Port())),
 		"ipAddr":   s,
 	}
-	hook := r.rule.Webhook
-	if r.rule.UseGlobalWebhook {
-		hook = r.settings.Webhook
-	}
+	hooks := r.webhooks()
 	// 通知在后台执行，不阻塞穿透会话
 	go func() {
-		if hook.Enable {
+		for _, h := range hooks {
 			hctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 60*time.Second)
-			defer cancel()
-			if _, err := webhook.Send(hctx, hook, vars); err != nil {
+			_, err := webhook.Send(hctx, h.cfg, vars)
+			cancel()
+			switch {
+			case err != nil && h.global:
+				r.log.Errorf("全局 Webhook 调用失败: %v", err)
+			case err != nil:
 				r.log.Errorf("Webhook 调用失败: %v", err)
-			} else {
+			case h.global:
+				r.log.Infof("全局 Webhook 调用成功")
+			default:
 				r.log.Infof("Webhook 调用成功")
 			}
 		}
@@ -342,6 +345,23 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 			r.runScript(vars)
 		}
 	}()
+}
+
+type namedHook struct {
+	global bool
+	cfg    webhook.Config
+}
+
+// webhooks 返回本次要调用的 Webhook：勾选「使用全局」时包含全局 Webhook，规则自有 Webhook 启用时也包含，两者互不排斥。
+func (r *runner) webhooks() []namedHook {
+	var out []namedHook
+	if r.rule.UseGlobalWebhook && r.settings.Webhook.Enable {
+		out = append(out, namedHook{true, r.settings.Webhook})
+	}
+	if r.rule.Webhook.Enable {
+		out = append(out, namedHook{false, r.rule.Webhook})
+	}
+	return out
 }
 
 // runScript 执行用户脚本，变量通过环境变量传入（脚本中可用 ${port} 等写法）。

@@ -1022,6 +1022,8 @@
   "入侵防护规则": "regra de prevenção de intrusões",
   "入侵防护：IP 已被封禁": "Prevenção de intrusão: IP bloqueado",
   "入口点格式错误: %w": "Formato de entrypoint inválido: %w",
+  "全局 Webhook 调用失败: %v": "Falha na chamada do Webhook global: %v",
+  "全局 Webhook 调用成功": "Chamada do Webhook global bem-sucedida",
   "全局 Webhook: %v": "Webhook global: %v",
   "全局设置": "Configurações globais",
   "全局设置已更新": "Configurações globais atualizadas",

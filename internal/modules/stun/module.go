@@ -55,6 +55,7 @@ func (m *Module) Init(env module.Env) error {
 		return err
 	}
 	m.cfg.Settings.normalize()
+	m.cfg.migrateWebhookBoth()
 	// 加载后补全默认值；只改内存，不回写文件，下次保存时随其他改动一并写入
 	for _, msg := range normalizeLoaded(m.cfg.Rules) {
 		m.logs.Add(logbuf.LevelError, "", "规则配置无效，已跳过（在界面中修改并保存后恢复）: "+msg)

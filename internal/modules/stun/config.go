@@ -81,6 +81,7 @@ type Rule struct {
 	// DisableCheck 关闭通道有效性检测（连接自身公网地址验证可达）
 	DisableCheck bool `json:"disableCheck"`
 
+	// UseGlobalWebhook 与 Webhook.Enable 相互独立：两个都开时地址变化会分别发送到全局与自有 Webhook
 	UseGlobalWebhook bool           `json:"useGlobalWebhook"`
 	Webhook          webhook.Config `json:"webhook"`
 	// WebhookOnlyOnChange 为 true 时只在公网地址变化时触发通知
@@ -114,6 +115,23 @@ type Settings struct {
 type fileConfig struct {
 	Settings Settings `json:"settings"`
 	Rules    []Rule   `json:"rules"`
+	// WebhookBoth 标记规则的「使用全局 Webhook」与自有 Webhook 已可同时生效（#138）。
+	// 旧版本里勾选全局后自有 Webhook 被忽略，旧配置中可能残留已启用的自有 Webhook；
+	// 缺该标记时加载会把这类残留关闭，保持原有通知行为，之后由用户自行决定是否两个都开
+	WebhookBoth bool `json:"webhookBoth"`
+}
+
+// migrateWebhookBoth 对缺 WebhookBoth 标记的旧配置，把「使用全局」的规则上残留的自有 Webhook 关闭。
+func (c *fileConfig) migrateWebhookBoth() {
+	if c.WebhookBoth {
+		return
+	}
+	for i := range c.Rules {
+		if c.Rules[i].UseGlobalWebhook {
+			c.Rules[i].Webhook.Enable = false
+		}
+	}
+	c.WebhookBoth = true
 }
 
 // 默认值均为第三方公共服务，用户可在设置中修改
