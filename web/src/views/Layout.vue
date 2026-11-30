@@ -73,6 +73,8 @@
           <HoldBanner v-if="role === 'admin'" />
           <!-- 自动检查发现新版本或当前版本受安全问题影响时提示 -->
           <UpdateBanner :is-admin="role === 'admin'" />
+          <!-- 赞助提示只在概览页显示，规则见 sponsorBanner.ts -->
+          <SponsorBanner v-if="role === 'admin' && route.name === 'overview'" />
         </div>
         <!-- pageKey 只在命令面板跳到当前页面并带新参数时变化，让只在挂载时读取参数的页面重新挂载 -->
         <router-view v-slot="{ Component }">
@@ -97,6 +99,7 @@
 import Onboarding from '../components/Onboarding.vue'
 import DemoBanner from '../components/DemoBanner.vue'
 import UpdateBanner from '../components/UpdateBanner.vue'
+import SponsorBanner from '../components/SponsorBanner.vue'
 import SecurityBanner from '../components/SecurityBanner.vue'
 import ForcePasswordDialog from '../components/ForcePasswordDialog.vue'
 import ConfigConfirmDialog from '../components/ConfigConfirmDialog.vue'

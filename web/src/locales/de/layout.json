@@ -18,5 +18,12 @@
     "view": "Ansehen",
     "snooze": "Morgen erinnern",
     "skip": "Diese Version überspringen"
+  },
+  "sponsor": {
+    "text": "Gately ist kostenlos und Open Source, wird von einer Person in der Freizeit entwickelt, und jede Version kostet viele Stunden. Wenn es Ihnen hilft, sorgt Ihre Unterstützung dafür, dass es weitergeht.",
+    "go": "Unterstützen",
+    "done": "Schon unterstützt",
+    "later": "Später",
+    "release": "Entwicklung unterstützen"
   }
 }

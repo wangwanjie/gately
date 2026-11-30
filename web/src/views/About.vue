@@ -206,12 +206,13 @@ import AppLogo from '../components/AppLogo.vue'
 import UpdateDialog from '../components/UpdateDialog.vue'
 import SecurityNotice from '../components/SecurityNotice.vue'
 import { copyText } from '../composables/useClipboard'
+import { sponsorUrl as sponsorPage } from '../sponsorBanner'
 
 const { t, locale } = useI18n()
 
 const REPO = 'https://github.com/wangwanjie/gately'
 // 官网赞助页：简体中文在站点根，其余语言在同名子目录（与管理界面语言代码一致）
-const sponsorUrl = computed(() => (locale.value === 'zh-CN' ? 'https://gately.cn/sponsor' : `https://gately.cn/${locale.value}/sponsor`))
+const sponsorUrl = computed(() => sponsorPage(locale.value))
 const DOCKER_CMD = `docker run -d --name gately --network host \\
   -v ./gately-data:/etc/gately \\
   -v /var/run/docker.sock:/var/run/docker.sock \\

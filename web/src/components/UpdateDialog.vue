@@ -63,6 +63,8 @@
     <template #footer>
       <div class="foot">
         <a v-if="mode === 'release' && info?.url" :href="info.url" target="_blank" rel="noopener" class="release-link">{{ t('about.viewRelease') }}</a>
+        <!-- 发版说明旁放赞助入口：用户看新版本内容时最容易产生支持的意愿 -->
+        <a v-if="mode === 'release'" :href="sponsorLink" target="_blank" rel="noopener" class="release-link sponsor-link">♥ {{ t('layout.sponsor.release') }}</a>
         <span class="spacer" />
         <template v-if="mode === 'release' && canUpgrade">
           <el-button @click="visible = false">{{ t('about.upgrade.later') }}</el-button>
@@ -92,9 +94,11 @@ import { renderMarkdown } from '../markdown'
 import AppLogo from './AppLogo.vue'
 import RestartOverlay from './RestartOverlay.vue'
 import SecurityNotice from './SecurityNotice.vue'
+import { sponsorUrl } from '../sponsorBanner'
 
 const props = defineProps<{ isAdmin: boolean }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const sponsorLink = computed(() => sponsorUrl(locale.value))
 
 type Phase = 'uploading' | Exclude<UpgradeStatus['state'], ''>
 
@@ -544,6 +548,9 @@ defineExpose({ showRelease, upload, resume })
 .release-link {
   font-size: 13px;
   text-decoration: none;
+}
+.sponsor-link {
+  color: var(--el-color-danger);
 }
 .foot .el-button + .el-button {
   margin-left: 0;

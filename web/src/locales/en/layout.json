@@ -18,5 +18,12 @@
     "view": "View",
     "snooze": "Remind me tomorrow",
     "skip": "Skip this version"
+  },
+  "sponsor": {
+    "text": "Gately is free and open source, built by one developer in spare time, and every release takes many hours. If it helps you, a sponsorship keeps it going.",
+    "go": "Sponsor",
+    "done": "I've sponsored",
+    "later": "Later",
+    "release": "Sponsor development"
   }
 }

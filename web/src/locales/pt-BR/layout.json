@@ -18,5 +18,12 @@
     "view": "Ver",
     "snooze": "Lembrar amanhã",
     "skip": "Ignorar esta versão"
+  },
+  "sponsor": {
+    "text": "O Gately é gratuito e de código aberto, desenvolvido por uma pessoa no tempo livre, e cada versão exige muitas horas. Se ele é útil para você, seu apoio ajuda o projeto a continuar.",
+    "go": "Apoiar",
+    "done": "Já apoiei",
+    "later": "Mais tarde",
+    "release": "Apoiar o desenvolvimento"
   }
 }

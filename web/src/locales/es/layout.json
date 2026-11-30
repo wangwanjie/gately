@@ -18,5 +18,12 @@
     "view": "Ver",
     "snooze": "Recordar mañana",
     "skip": "Omitir esta versión"
+  },
+  "sponsor": {
+    "text": "Gately es gratuito y de código abierto, lo desarrolla una sola persona en su tiempo libre y cada versión lleva muchas horas. Si te resulta útil, tu patrocinio ayuda a que siga adelante.",
+    "go": "Patrocinar",
+    "done": "Ya patrociné",
+    "later": "Más tarde",
+    "release": "Patrocinar el desarrollo"
   }
 }
