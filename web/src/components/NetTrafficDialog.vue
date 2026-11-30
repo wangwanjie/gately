@@ -199,7 +199,11 @@ function disabledDate(d: Date): boolean {
   return d.getTime() > Date.now() + 86400000
 }
 
+// seq 为请求序号：快速切换天数、日期或网卡时只采用最后一次请求的结果，避免晚到的旧响应覆盖新状态
+let seq = 0
+
 async function load() {
+  const my = ++seq
   loading.value = true
   hover.value = -1
   try {
@@ -212,11 +216,18 @@ async function load() {
     if (nic.value) {
       q.set('nic', nic.value)
     }
-    data.value = await api.get<View>('/api/system/nettraffic?' + q.toString())
+    const res = await api.get<View>('/api/system/nettraffic?' + q.toString())
+    if (my === seq) {
+      data.value = res
+    }
   } catch (e) {
-    ElMessage.error(errorText(e))
+    if (my === seq) {
+      ElMessage.error(errorText(e))
+    }
   } finally {
-    loading.value = false
+    if (my === seq) {
+      loading.value = false
+    }
   }
 }
 
