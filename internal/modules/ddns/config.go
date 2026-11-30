@@ -93,6 +93,8 @@ const (
 	defaultTimeout  = 20
 	// maxRemarkLen 为写到服务商的备注最大字符数，与 Cloudflare 免费套餐记录备注的上限一致
 	maxRemarkLen = 100
+	// DefaultRemark 为记录备注与任务备注都留空时写到服务商处的备注
+	DefaultRemark = "GatelyDDNS"
 )
 
 // normalizeLoaded 对从配置文件加载的任务逐个执行 Validate，补全默认值并规范化字段，
@@ -119,12 +121,16 @@ func normalizeLoaded(tasks []Task) []string {
 	return bad
 }
 
-// remarkOf 返回同步到服务商的备注：记录备注优先，留空时用任务备注；
+// remarkOf 返回同步到服务商的备注：记录备注优先，留空时用任务备注，再留空用默认备注 DefaultRemark
+// （含从 Lucky 迁移来的记录，原先服务商处的 LuckyDDNS 会被改为默认备注）；
 // 过长时截断，避免因备注超出服务商限制导致解析更新失败。
 func (t *Task) remarkOf(r Record) string {
 	s := strings.TrimSpace(r.Remark)
 	if s == "" {
 		s = strings.TrimSpace(t.Remark)
+	}
+	if s == "" {
+		s = DefaultRemark
 	}
 	if utf8.RuneCountInString(s) > maxRemarkLen {
 		s = string([]rune(s)[:maxRemarkLen])

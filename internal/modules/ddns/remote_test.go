@@ -283,3 +283,34 @@ func TestSettingsDeleteRemote(t *testing.T) {
 		t.Fatalf("设置应已落盘: %+v", m2.cfg.Settings)
 	}
 }
+
+// 记录备注与任务备注都留空时使用默认备注；旧状态没有记录同步过的备注，升级后补同步一次。
+func TestDefaultRemarkResyncs(t *testing.T) {
+	fp, _ := setupFakes(t)
+	task := sampleTask()
+	_ = task.Validate()
+	r := newRunner(task, testLogger(), nil, nil)
+	r.syncOnce(context.Background(), false)
+	for _, c := range fp.calls {
+		if c.Remark != DefaultRemark {
+			t.Fatalf("默认备注应为 %q，实际 %q", DefaultRemark, c.Remark)
+		}
+	}
+	// 模拟旧版本状态：同步过但没有备注字段
+	r.mu.Lock()
+	for k, st := range r.state.Records {
+		st.Remark = ""
+		r.state.Records[k] = st
+	}
+	r.mu.Unlock()
+	before := fp.callCount()
+	r.syncOnce(context.Background(), false)
+	if fp.callCount() == before {
+		t.Fatal("旧状态应补同步一次备注")
+	}
+	before = fp.callCount()
+	r.syncOnce(context.Background(), false)
+	if fp.callCount() != before {
+		t.Fatal("备注已同步后不应再次同步")
+	}
+}

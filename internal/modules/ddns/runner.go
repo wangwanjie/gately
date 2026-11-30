@@ -27,6 +27,9 @@ type RecordState struct {
 	LastAction string    `json:"lastAction,omitempty"`
 	LastError  string    `json:"lastError,omitempty"`
 	LastCheck  time.Time `json:"lastCheck,omitzero"`
+	// Remark 为最近一次成功同步到服务商的备注；与当前应写入的备注不同时重新同步一次，
+	// 旧状态文件没有该字段，升级后会补同步一次，把服务商处的旧备注（如 LuckyDDNS）改掉
+	Remark string `json:"remark,omitempty"`
 	// FailCount 为连续失败的轮数，成功后清零；FirstFail 为这一串失败中第一次失败的时间；
 	// Alerted 表示这一串失败已发过通知，恢复前不再重复发送。旧状态文件没有这些字段，按 0 处理
 	FailCount int       `json:"failCount,omitempty"`
@@ -280,7 +283,8 @@ func (r *runner) syncOnce(ctx context.Context, force bool) {
 		r.mu.Lock()
 		st := r.state.Records[rec.Key]
 		r.mu.Unlock()
-		due := force || st.Value != value || st.LastError != "" || st.LastSync.IsZero() ||
+		remark := t.remarkOf(rec)
+		due := force || st.Value != value || st.LastError != "" || st.LastSync.IsZero() || st.Remark != remark ||
 			(forceAfter > 0 && time.Since(st.LastSync) >= forceAfter)
 		if !due {
 			r.setRecord(rec.Key, func(s *RecordState) { s.LastCheck = time.Now() })
@@ -289,7 +293,7 @@ func (r *runner) syncOnce(ctx context.Context, force bool) {
 		cctx, cancel := context.WithTimeout(ctx, timeout*3)
 		// 保存时已转小写；旧配置可能还带大写字母，同步前再转一次
 		action, err := dnsprovider.UpsertWithRetry(cctx, provider, dnsprovider.Record{
-			Zone: rec.Zone, Sub: strings.ToLower(rec.Sub), Type: rec.Type, Value: value, TTL: rec.TTL, Line: rec.Line, Remark: t.remarkOf(rec),
+			Zone: rec.Zone, Sub: strings.ToLower(rec.Sub), Type: rec.Type, Value: value, TTL: rec.TTL, Line: rec.Line, Remark: remark,
 		})
 		cancel()
 		if err != nil && ctx.Err() != nil {
@@ -328,6 +332,7 @@ func (r *runner) syncOnce(ctx context.Context, force bool) {
 		now := time.Now()
 		r.setRecord(rec.Key, func(s *RecordState) {
 			s.Value, s.LastSync, s.LastAction, s.LastError, s.LastCheck = value, now, action, "", now
+			s.Remark = remark
 			s.FailCount, s.FirstFail, s.Alerted = 0, time.Time{}, false
 		})
 		switch action {
