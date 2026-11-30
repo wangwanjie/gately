@@ -150,6 +150,11 @@ func convertLuckyRules(raw json.RawMessage, ipFilter map[string]luckyimport.IPFi
 		}
 		r.Webhook = luckyWebhook(lr.WebhookEnable, lr.WebhookURL, lr.WebhookMethod, lr.WebhookHeaders, lr.WebhookRequestBody,
 			lr.WebhookDisableCallbackSuccessContentCheck, lr.WebhookSuccessContent, lr.WebhookInsecureSkipVerify, lr.WebHookTimeout)
+		if r.UseGlobalWebhook {
+			// Lucky 勾选全局 Webhook 后自有配置被隐藏、不再生效，但仍可能残留为启用；
+			// Gately 中两者会同时生效，导入时关闭残留的自有 Webhook，与 migrateWebhookBoth 对旧配置的处理一致
+			r.Webhook.Enable = false
+		}
 		o := lr.Options
 		if o.TCPListenTLS || o.TCPRelayTLS || o.TCPStreamEncryptionSource || o.TCPStreamEncryptionAccept {
 			warn("TLS/流加密选项暂不支持，已按明文转发导入")

@@ -2,6 +2,7 @@ package stun
 
 import (
 	"context"
+	"encoding/json"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -107,4 +108,24 @@ func TestWebhookGlobalAndOwnEndToEnd(t *testing.T) {
 		defer mu.Unlock()
 		return globalHits >= 1 && ownHits >= 1
 	})
+}
+
+// Lucky 规则勾选全局 Webhook 时残留的自有 Webhook 在导入时关闭，避免导入后两处同时通知
+func TestConvertLuckyGlobalWebhookDisablesOwn(t *testing.T) {
+	raw := json.RawMessage(`[
+	 {"Name":"g","Enable":true,"StunType":"tcp4","UseGlobalStunServerList":true,"TargetAddressList":["192.168.1.2"],"TargetPort":22,
+	  "GlobalWebhook":true,"WebhookEnable":true,"WebhookURL":"http://stale.invalid/"},
+	 {"Name":"o","Enable":true,"StunType":"tcp4","UseGlobalStunServerList":true,"TargetAddressList":["192.168.1.2"],"TargetPort":23,
+	  "WebhookEnable":true,"WebhookURL":"http://own.invalid/"}
+	]`)
+	rules, _, _, err := convertLuckyRules(raw, nil)
+	if err != nil || len(rules) != 2 {
+		t.Fatalf("导入失败: %v %d", err, len(rules))
+	}
+	if !rules[0].UseGlobalWebhook || rules[0].Webhook.Enable {
+		t.Fatalf("勾选全局的规则应关闭残留的自有 Webhook: %+v", rules[0].Webhook)
+	}
+	if !rules[1].Webhook.Enable {
+		t.Fatalf("未勾选全局的规则应保留自有 Webhook: %+v", rules[1].Webhook)
+	}
 }
