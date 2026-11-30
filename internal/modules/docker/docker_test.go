@@ -61,6 +61,15 @@ func (f *fakeDocker) handler(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(list)
 	case len(parts) == 3 && parts[0] == "containers" && parts[2] == "json":
 		c, ok := f.containers[parts[1]]
+		if !ok && len(parts[1]) >= 4 {
+			// 与 Docker 一致：唯一的 ID 前缀也能查到容器
+			for id, v := range f.containers {
+				if strings.HasPrefix(id, parts[1]) {
+					c, ok = v, true
+					break
+				}
+			}
+		}
 		if !ok {
 			w.WriteHeader(404)
 			_, _ = w.Write([]byte(`{"message":"no such container"}`))

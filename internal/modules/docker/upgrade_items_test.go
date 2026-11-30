@@ -117,3 +117,26 @@ func TestMarkPendingSkipped(t *testing.T) {
 		t.Errorf("中断后等待中的项应标为跳过: %+v", it)
 	}
 }
+
+// 同一容器的短 ID 与完整 ID 一起提交时按完整 ID 去重，只升级一次
+func TestBatchUpgradeDedupesShortID(t *testing.T) {
+	f, host := startFake(t)
+	var good string
+	for id := range f.containers {
+		good = id
+	}
+	if len(good) <= 12 {
+		t.Skip("假容器 ID 太短")
+	}
+	_, api := ctrAPI(t, host)
+	rec := api("POST", "/containers/upgrade-batch", "application/json", jsonBody(map[string]any{"ids": []string{good[:12], good}}))
+	if rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	var out map[string]string
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	task := ctrWaitTask(t, out["task"])
+	if len(task.Items) != 1 || task.Items[0].ID != good || task.Items[0].State != itemDone {
+		t.Fatalf("短 ID 与完整 ID 应合并为一项并升级成功: %+v", task.Items)
+	}
+}

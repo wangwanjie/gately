@@ -828,6 +828,22 @@ func dedupeIDs(in []string) []string {
 	return out
 }
 
+// resolveContainerIDs 把容器 ID（短 ID、完整 ID 或名称）换成完整 ID 后去重并保持顺序；查不到的保持原值，留给任务记为失败。
+func (m *Module) resolveContainerIDs(ctx context.Context, c *Client, ids []string) []string {
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if info, err := c.Inspect(ctx, id); err == nil {
+			var full string
+			decodeField(info, "Id", &full)
+			if full != "" {
+				id = full
+			}
+		}
+		out = append(out, id)
+	}
+	return dedupeIDs(out)
+}
+
 func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		IDs []string `json:"ids"`
@@ -849,6 +865,9 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "一次最多升级 %d 个容器", maxBatchUpgrade)
 		return
 	}
+	// 短 ID、完整 ID 与容器名可能指向同一个容器：先换成完整 ID 再去重，避免同一容器被升级两次
+	// （第二次时旧容器已被重建，会记成失败并连带跳过 Gately 自身）
+	ids = m.resolveContainerIDs(r.Context(), c, ids)
 	id := m.startTask("upgrade", fmt.Sprintf("批量升级 %d 个容器", len(ids)), func(ctx context.Context, progress func(string)) error {
 		failed := 0
 		setItems(ctx, ids)
