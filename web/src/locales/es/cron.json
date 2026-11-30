@@ -34,7 +34,7 @@
   "retryInterval": "Intervalo de reintento",
   "seconds": "segundos",
   "failNotify": "Aviso de fallo",
-  "failNotifyHelp": "Si la tarea sigue fallando tras agotar los reintentos, se publica el evento «Tarea programada: ejecución fallida». Añada una regla en el centro de notificaciones para elegir el canal. Las ejecuciones manuales no notifican.",
+  "failNotifyHelp": "Avisa si la tarea sigue fallando tras agotar los reintentos. Compruebe que el evento «Tarea programada: ejecución fallida» está suscrito en el centro de notificaciones con un canal. Desactivado, esta tarea no avisa de sus fallos; las ejecuciones manuales no notifican.",
   "goNotify": "Abrir centro de notificaciones",
   "attempts": "{n} intentos"
 }

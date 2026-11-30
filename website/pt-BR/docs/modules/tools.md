@@ -237,7 +237,7 @@ Execute comandos ou envie requisições HTTP em um agendamento cron.
 - Se a execução anterior da mesma tarefa ainda não terminou, o novo disparo é ignorado;
 - Cada tarefa guarda os seus últimos 20 registros de execução, incluindo hora de início, duração, sucesso ou falha, se foi disparada manualmente e a saída (um resumo de até 4000 caracteres);
 - Uma tarefa pode repetir em caso de falha: `retries` (0 a 5) e `retryInterval` (segundos, 1 a 3600; 10 se as repetições forem ativadas sem intervalo). A tarefa permanece em execução durante as repetições, então disparos que chegarem nesse período também são ignorados; cada execução ocupa uma única entrada do histórico, com o número de tentativas;
-- Quando uma execução agendada continua falhando após esgotar as repetições, o evento `cron.failed` é publicado. Adicione na central de notificações uma regra que o assine (ou `cron.*`) para recebê-lo pelo canal escolhido; falhas de execuções manuais não notificam.
+- Quando uma execução agendada continua falhando após esgotar as repetições, o evento `cron.failed` é publicado. Adicione na central de notificações uma regra que o assine (ou `cron.*`) para recebê-lo pelo canal escolhido; falhas de execuções manuais não notificam. O interruptor "Aviso de falha" no editor da tarefa vem ativado por padrão; desativá-lo silencia só essa tarefa (campo `muteFail`) e as demais não mudam.
 - O formulário de criação valida e interpreta a expressão.
 
 ## Visão geral e logs do sistema

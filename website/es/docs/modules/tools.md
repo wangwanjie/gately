@@ -237,7 +237,7 @@ Ejecuta comandos o envía peticiones HTTP según una programación cron.
 - Si la ejecución anterior de la misma tarea no ha terminado, se omite el nuevo disparo;
 - Cada tarea conserva sus últimos 20 registros de ejecución, con la hora de inicio, la duración, éxito o fallo, si se activó manualmente y la salida (un resumen de hasta 4000 caracteres);
 - Una tarea puede reintentar al fallar: `retries` (0 a 5) y `retryInterval` (segundos, 1 a 3600; 10 si se activan los reintentos sin indicar intervalo). La tarea sigue en ejecución mientras reintenta, por lo que los disparos que lleguen entretanto también se omiten; cada ejecución ocupa una sola entrada del historial con el número de intentos;
-- Si una ejecución programada sigue fallando tras agotar los reintentos, se publica el evento `cron.failed`. Añada en el centro de notificaciones una regla que lo suscriba (o `cron.*`) para recibirlo por el canal elegido; los fallos de ejecuciones manuales no notifican.
+- Si una ejecución programada sigue fallando tras agotar los reintentos, se publica el evento `cron.failed`. Añada en el centro de notificaciones una regla que lo suscriba (o `cron.*`) para recibirlo por el canal elegido; los fallos de ejecuciones manuales no notifican. El interruptor «Aviso de fallo» del editor de tareas está activado por defecto; al desactivarlo solo se silencia esa tarea (campo `muteFail`) y las demás no cambian.
 - El formulario de creación valida e interpreta la expresión.
 
 ## Resumen y registros del sistema

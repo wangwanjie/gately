@@ -1134,6 +1134,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |
 | `retries` | integer |

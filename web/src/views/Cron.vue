@@ -82,7 +82,8 @@
           <span class="unit">{{ t('cron.seconds') }}</span>
         </el-form-item>
         <el-form-item :label="t('cron.failNotify')">
-          <div class="form-help">
+          <el-switch v-model="failNotify" />
+          <div v-if="failNotify" class="form-help">
             {{ t('cron.failNotifyHelp') }}
             <router-link to="/notify">{{ t('cron.goNotify') }}</router-link>
           </div>
@@ -113,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { CalendarClock, CopyPlus, History, Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
@@ -160,6 +161,8 @@ interface Task {
   // retries 为失败后自动重试的次数（0 不重试），retryInterval 为两次尝试之间的秒数
   retries: number
   retryInterval: number
+  // muteFail 为 true 时该任务失败不发通知；界面上的“失败通知”开关是它的反面，缺省为开
+  muteFail?: boolean
 }
 
 interface TaskView extends Task {
@@ -205,8 +208,17 @@ function empty(): Task {
     remark: '',
     retries: 0,
     retryInterval: 10,
+    muteFail: false,
   }
 }
+
+// 失败通知开关，与后端的 muteFail 相反
+const failNotify = computed({
+  get: () => !editing.value.muteFail,
+  set: (v: boolean) => {
+    editing.value.muteFail = !v
+  },
+})
 
 // 把重试次数调到大于 0 时，间隔至少为 1 秒
 function onRetriesChange() {

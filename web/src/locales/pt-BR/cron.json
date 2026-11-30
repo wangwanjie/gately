@@ -34,7 +34,7 @@
   "retryInterval": "Intervalo entre tentativas",
   "seconds": "segundos",
   "failNotify": "Aviso de falha",
-  "failNotifyHelp": "Se a tarefa continuar falhando após esgotar as repetições, o evento \"Tarefa agendada: execução falhou\" é publicado. Adicione uma regra na central de notificações para escolher o canal. Execuções manuais não notificam.",
+  "failNotifyHelp": "Avisa se a tarefa continuar falhando após esgotar as repetições. Confirme que o evento \"Tarefa agendada: execução falhou\" está assinado na central de notificações com um canal. Desativado, esta tarefa não avisa falhas; execuções manuais não notificam.",
   "goNotify": "Abrir central de notificações",
   "attempts": "{n} tentativas"
 }

@@ -34,7 +34,7 @@
   "retryInterval": "Intervalle entre tentatives",
   "seconds": "secondes",
   "failNotify": "Notification d'échec",
-  "failNotifyHelp": "Si la tâche échoue encore après les nouvelles tentatives, l'événement « Tâche planifiée : exécution échouée » est publié. Ajoutez une règle dans le centre de notifications pour choisir le canal. Les exécutions manuelles ne notifient pas.",
+  "failNotifyHelp": "Notifie si la tâche échoue encore après les nouvelles tentatives. Vérifiez que l'événement « Tâche planifiée : exécution échouée » est souscrit dans le centre de notifications avec un canal. Désactivé, cette tâche ne notifie jamais ses échecs ; les exécutions manuelles ne notifient pas.",
   "goNotify": "Ouvrir le centre de notifications",
   "attempts": "{n} tentatives"
 }

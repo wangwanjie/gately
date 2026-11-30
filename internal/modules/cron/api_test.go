@@ -42,12 +42,12 @@ func TestAPIRetryFields(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	code, body := post(t, srv.URL+"/api/cron/tasks", `{"name":"a","spec":"@daily","type":"command","command":"true","retries":3}`)
+	code, body := post(t, srv.URL+"/api/cron/tasks", `{"name":"a","spec":"@daily","type":"command","command":"true","retries":3,"muteFail":true}`)
 	if code != 200 {
 		t.Fatalf("创建失败: %d %s", code, body)
 	}
 	var created TaskView
-	if err := json.Unmarshal([]byte(body), &created); err != nil || created.Retries != 3 || created.RetryInterval != defaultRetryInterval {
+	if err := json.Unmarshal([]byte(body), &created); err != nil || created.Retries != 3 || created.RetryInterval != defaultRetryInterval || !created.MuteFail {
 		t.Fatalf("应保存重试次数并补默认间隔: %v %+v", err, created)
 	}
 
@@ -58,7 +58,7 @@ func TestAPIRetryFields(t *testing.T) {
 	var list []TaskView
 	_ = json.NewDecoder(resp.Body).Decode(&list)
 	resp.Body.Close()
-	if len(list) != 1 || list[0].Retries != 3 || list[0].RetryInterval != defaultRetryInterval {
+	if len(list) != 1 || list[0].Retries != 3 || list[0].RetryInterval != defaultRetryInterval || !list[0].MuteFail {
 		t.Fatalf("读回字段不对: %+v", list)
 	}
 
@@ -85,7 +85,7 @@ func TestAPIRetryFields(t *testing.T) {
 	if _, err := m2.store.Load(ID, &m2.cfg); err != nil {
 		t.Fatal(err)
 	}
-	if len(m2.cfg.Tasks) != 1 || m2.cfg.Tasks[0].Retries != 3 || m2.cfg.Tasks[0].RetryInterval != defaultRetryInterval {
+	if len(m2.cfg.Tasks) != 1 || m2.cfg.Tasks[0].Retries != 3 || m2.cfg.Tasks[0].RetryInterval != defaultRetryInterval || !m2.cfg.Tasks[0].MuteFail {
 		t.Fatalf("重启后配置丢失: %+v", m2.cfg.Tasks)
 	}
 }

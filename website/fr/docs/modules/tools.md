@@ -237,7 +237,7 @@ Exécutez des commandes ou envoyez des requêtes HTTP selon un calendrier cron.
 - Si l'exécution précédente de la même tâche n'est pas terminée, le nouveau déclenchement est ignoré ;
 - Chaque tâche conserve ses 20 derniers enregistrements d'exécution, incluant l'heure de début, la durée, le succès ou l'échec, si elle a été déclenchée manuellement, et la sortie (un résumé de 4000 caractères maximum) ;
 - Une tâche peut être relancée en cas d'échec : `retries` (0 à 5) et `retryInterval` (secondes, 1 à 3600 ; 10 si les nouvelles tentatives sont activées sans intervalle). La tâche reste en cours d'exécution pendant les nouvelles tentatives, donc les déclenchements qui arrivent entre-temps sont aussi ignorés ; chaque exécution occupe une seule entrée d'historique indiquant le nombre de tentatives ;
-- Quand une exécution planifiée échoue encore après les nouvelles tentatives, l'événement `cron.failed` est publié. Ajoutez dans le centre de notifications une règle qui y souscrit (ou à `cron.*`) pour le recevoir par le canal choisi ; les échecs des exécutions manuelles ne notifient pas.
+- Quand une exécution planifiée échoue encore après les nouvelles tentatives, l'événement `cron.failed` est publié. Ajoutez dans le centre de notifications une règle qui y souscrit (ou à `cron.*`) pour le recevoir par le canal choisi ; les échecs des exécutions manuelles ne notifient pas. Le commutateur « Notification d'échec » de l'éditeur de tâche est activé par défaut ; le désactiver ne rend silencieuse que cette tâche (champ `muteFail`), les autres restent inchangées.
 - Le formulaire de création valide et analyse l'expression.
 
 ## Vue d'ensemble et journaux système

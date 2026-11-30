@@ -146,6 +146,32 @@ func TestFailureWithoutRetryPublishes(t *testing.T) {
 	}
 }
 
+func TestMuteFailSuppressesNotification(t *testing.T) {
+	fastRetry(t)
+	ev := collectEvents(t)
+	m := newModule(t)
+	m.cfg.Tasks = []Task{
+		{Key: "q", Name: "quiet", Spec: "@daily", Command: "exit 1", Retries: 1, RetryInterval: 1, MuteFail: true},
+		{Key: "l", Name: "loud", Spec: "@daily", Command: "exit 1"},
+	}
+	m.execute("q", false)
+	h := m.history["q"]
+	if len(h) != 1 || h[0].OK || h[0].Attempts != 2 {
+		t.Fatalf("关闭通知不影响重试与历史: %+v", h)
+	}
+	expectNoEvent(t, ev)
+	m.execute("l", false)
+	select {
+	case e := <-ev:
+		if e.Source != "loud" {
+			t.Fatalf("只应通知未关闭的任务: %+v", e)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("默认任务失败应通知")
+	}
+	expectNoEvent(t, ev)
+}
+
 func TestSuccessPublishesNothing(t *testing.T) {
 	ev := collectEvents(t)
 	m := newModule(t)

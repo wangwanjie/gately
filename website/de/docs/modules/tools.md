@@ -237,7 +237,7 @@ Führen Sie Befehle aus oder senden Sie HTTP-Anfragen nach einem Cron-Zeitplan.
 - Ist der vorherige Lauf derselben Aufgabe noch nicht beendet, wird der neue Auslöser übersprungen;
 - Jede Aufgabe behält ihre letzten 20 Laufprotokolle mit Startzeit, Dauer, Erfolg oder Fehler, ob manuell ausgelöst, sowie der Ausgabe (eine Zusammenfassung von bis zu 4000 Zeichen);
 - Eine Aufgabe kann bei Fehlern wiederholt werden: `retries` (0 bis 5) und `retryInterval` (Sekunden, 1 bis 3600; 10, wenn Wiederholungen ohne Intervall aktiviert werden). Die Aufgabe bleibt während der Wiederholungen im Zustand „läuft“, dazwischen fällige Auslösungen werden ebenfalls übersprungen; jeder Lauf belegt einen einzigen Protokolleintrag mit der Anzahl der Versuche;
-- Schlägt ein geplanter Lauf nach allen Wiederholungen weiter fehl, wird das Ereignis `cron.failed` veröffentlicht. Legen Sie im Benachrichtigungscenter eine Regel an, die es (oder `cron.*`) abonniert, um es über den gewählten Kanal zu erhalten; Fehler manueller Läufe benachrichtigen nicht.
+- Schlägt ein geplanter Lauf nach allen Wiederholungen weiter fehl, wird das Ereignis `cron.failed` veröffentlicht. Legen Sie im Benachrichtigungscenter eine Regel an, die es (oder `cron.*`) abonniert, um es über den gewählten Kanal zu erhalten; Fehler manueller Läufe benachrichtigen nicht. Der Schalter „Fehlerbenachrichtigung“ im Aufgabeneditor ist standardmäßig an; ausgeschaltet verstummt nur diese Aufgabe (Aufgabenfeld `muteFail`), andere Aufgaben bleiben unberührt.
 - Das Erstellungsformular validiert und parst den Ausdruck.
 
 ## Übersicht und Systemprotokolle

@@ -1134,6 +1134,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |
 | `retries` | integer |

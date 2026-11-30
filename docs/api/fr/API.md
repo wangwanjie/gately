@@ -1134,6 +1134,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |
 | `retries` | integer |

@@ -219,6 +219,9 @@
           "key": {
             "type": "string"
           },
+          "muteFail": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },

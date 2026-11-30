@@ -1134,6 +1134,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |
 | `retries` | integer |

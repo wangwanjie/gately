@@ -34,7 +34,7 @@
   "retryInterval": "Wiederholungsintervall",
   "seconds": "Sekunden",
   "failNotify": "Fehlerbenachrichtigung",
-  "failNotifyHelp": "Schlägt die Aufgabe nach allen Wiederholungen weiter fehl, wird das Ereignis „Geplante Aufgabe: Ausführung fehlgeschlagen“ veröffentlicht. Legen Sie im Benachrichtigungscenter eine Regel mit Kanal an. Manuelle Ausführungen benachrichtigen nicht.",
+  "failNotifyHelp": "Benachrichtigt, wenn die Aufgabe nach allen Wiederholungen weiter fehlschlägt. Das Ereignis „Geplante Aufgabe: Ausführung fehlgeschlagen“ muss im Benachrichtigungscenter mit einem Kanal abonniert sein. Ausgeschaltet meldet diese Aufgabe keine Fehler; manuelle Ausführungen benachrichtigen nicht.",
   "goNotify": "Benachrichtigungscenter öffnen",
   "attempts": "{n} Versuche"
 }

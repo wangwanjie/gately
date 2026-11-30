@@ -66,6 +66,8 @@ type Task struct {
 	// Retries 为失败后的自动重试次数（0 不重试），RetryInterval 为两次尝试之间的间隔秒数
 	Retries       int `json:"retries"`
 	RetryInterval int `json:"retryInterval"`
+	// MuteFail 为 true 时该任务最终失败也不发布 cron.failed 事件；默认 false，已有任务保持通知
+	MuteFail bool `json:"muteFail"`
 }
 
 // Run 是一次执行记录。
@@ -312,9 +314,9 @@ func (m *Module) execute(key string, manual bool) {
 		m.history[key] = h
 	}
 	m.mu.Unlock()
-	// 只有最终失败的定时执行才通知；手动执行的结果用户当场可见。
+	// 只有最终失败的定时执行才通知（任务关闭失败通知时也不发）；手动执行的结果用户当场可见。
 	// 重试因任务被删除、修改、停用或模块停止（重启、升级）而取消时也不通知：这些都不是任务本身失败
-	if err != nil && !manual && !canceled {
+	if err != nil && !manual && !canceled && !task.MuteFail {
 		events.Publish(events.Event{
 			Type:    events.CronFailed,
 			Source:  task.Name,
