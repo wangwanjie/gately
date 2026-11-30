@@ -18,7 +18,7 @@
         :disabled-date="disabledDate"
         @change="load"
       />
-      <el-select v-if="(data?.nics.length ?? 0) > 1" v-model="nic" size="small" class="f-nic" clearable :placeholder="t('netTraffic.allNics')" @change="load">
+      <el-select v-if="(data?.nics.length ?? 0) > 1 || nic" v-model="nic" size="small" class="f-nic" clearable :placeholder="t('netTraffic.allNics')" @change="load">
         <el-option v-for="n in data?.nics ?? []" :key="n.name" :label="n.name" :value="n.name" />
       </el-select>
       <el-button v-if="date" size="small" :icon="ArrowLeft" @click="backToDaily">{{ t('netTraffic.backToDays') }}</el-button>
