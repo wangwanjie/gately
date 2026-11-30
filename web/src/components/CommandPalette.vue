@@ -69,12 +69,13 @@
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeftRight, Globe, Search, Server, ShieldCheck, Settings } from 'lucide-vue-next'
+import { ArrowLeftRight, Globe, Search, Server, ShieldCheck, Settings, SlidersHorizontal } from 'lucide-vue-next'
 import { api } from '../api'
 import { useIsMobile } from '../composables/useIsMobile'
 import { isReadonly, itemEnabled, moduleEnabled, navByPath, navGroups, pathEnabled, type NavItem } from '../nav'
 import { certEntries, ddnsEntries, forwardEntries, moveIndex, search, siteEntries, type EntryKind, type PaletteEntry } from '../palette'
 import { bumpPageKey } from '../composables/usePalette'
+import { pageKeywords, settingsFeatures } from '../paletteFeatures'
 
 const visible = defineModel<boolean>({ default: false })
 
@@ -103,8 +104,9 @@ const settingsTabs: [string, string][] = [
 function pageItemEntry(groupKey: string, item: NavItem): PaletteEntry {
   const hub = item.hub && item.hub !== item.path ? navByPath(item.hub) : undefined
   const sub = [groupKey ? t(groupKey) : '', hub ? t(hub.titleKey) : ''].filter(Boolean).join(' · ')
-  // 关键词带上路由路径，输入英文路径（如 audit、webdav）也能找到
-  return { id: 'page:' + item.path, kind: 'page', title: t(item.titleKey), sub, path: item.path, keywords: item.path.replace(/[/-]/g, ' ') }
+  // 关键词带上路由路径（输入英文路径如 audit、webdav 也能找到）与该页功能的同义词（如搜「内网穿透」找到 frp）
+  const keywords = `${item.path.replace(/[/-]/g, ' ')} ${pageKeywords[item.path] ?? ''}`.trim()
+  return { id: 'page:' + item.path, kind: 'page', title: t(item.titleKey), sub, path: item.path, keywords }
 }
 
 const pageEntries = computed<PaletteEntry[]>(() => {
@@ -124,6 +126,27 @@ const pageEntries = computed<PaletteEntry[]>(() => {
     }
   }
   return out
+})
+
+// 设置页里的功能项：只有能进入设置页的管理员才有；定时备份依赖备份模块
+const featureEntries = computed<PaletteEntry[]>(() => {
+  const settings = navByPath('/settings')
+  if (!settings || !itemEnabled(settings)) {
+    return []
+  }
+  const tabName = Object.fromEntries(settingsTabs.map(([tab, key]) => [tab, t(key)]))
+  return settingsFeatures
+    .filter((f) => f.anchor !== 'sec-backupschedule' || moduleEnabled('backup'))
+    .map((f) => ({
+      id: 'feature:' + f.anchor,
+      kind: 'feature' as const,
+      title: t(f.titleKey),
+      // 副文字写明所在位置：设置 › 标签页
+      sub: `${t('nav.items.settings.title')} › ${tabName[f.tab]}`,
+      path: '/settings',
+      query: { tab: f.tab, focus: f.anchor },
+      keywords: f.keywords,
+    }))
 })
 
 // ---------- 配置数据条目：打开面板时按需读取各模块的列表接口，缓存一分钟 ----------
@@ -175,11 +198,11 @@ async function loadData() {
 
 // pathOf 返回各类数据所在的页面，用于判断当前身份能否进入
 function pathOf(kind: EntryKind): string {
-  return { page: '/overview', site: '/web', forward: '/portforward', ddns: '/ddns', cert: '/ssl' }[kind]
+  return { page: '/overview', feature: '/settings', site: '/web', forward: '/portforward', ddns: '/ddns', cert: '/ssl' }[kind]
 }
 
 // 空查询时只列页面，避免一打开就铺满配置数据
-const results = computed(() => (query.value.trim() ? search([...pageEntries.value, ...dataEntries.value], query.value) : search(pageEntries.value, '', 50)))
+const results = computed(() => (query.value.trim() ? search([...pageEntries.value, ...featureEntries.value, ...dataEntries.value], query.value) : search(pageEntries.value, '', 50)))
 
 // 改了查询词时回到第一条；配置数据读取完成后列表变短时把选中项收回范围内
 watch(query, () => {
@@ -196,6 +219,7 @@ watch(
 
 const kindKeys: Record<EntryKind, string> = {
   page: 'palette.kinds.page',
+  feature: 'palette.kinds.feature',
   site: 'palette.kinds.site',
   forward: 'palette.kinds.forward',
   ddns: 'palette.kinds.ddns',
@@ -206,7 +230,7 @@ function kindLabel(kind: EntryKind): string {
   return t(kindKeys[kind])
 }
 
-const kindIcons: Record<EntryKind, Component> = { page: Settings, site: Server, forward: ArrowLeftRight, ddns: Globe, cert: ShieldCheck }
+const kindIcons: Record<EntryKind, Component> = { page: Settings, feature: SlidersHorizontal, site: Server, forward: ArrowLeftRight, ddns: Globe, cert: ShieldCheck }
 
 // iconOf 页面条目用页面自己的图标，数据条目用所在模块的图标
 function iconOf(e: PaletteEntry): Component {

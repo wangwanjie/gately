@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="bk">
+  <el-card id="sec-backupschedule" shadow="never" class="bk">
     <template #header>
       <div class="head">
         <span class="title"><CalendarClock :size="16" />{{ t('backupSchedule.title') }}</span>

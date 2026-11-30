@@ -1,7 +1,7 @@
 {
   "open": "搜尋",
   "ariaLabel": "全域搜尋",
-  "placeholder": "搜尋頁面、站點、規則、憑證…",
+  "placeholder": "搜尋頁面、設定項、站點、規則、憑證…",
   "empty": "沒有符合的結果",
   "loading": "正在載入設定資料…",
   "hintSelect": "選擇",
@@ -9,6 +9,7 @@
   "hintClose": "關閉",
   "kinds": {
     "page": "頁面",
+    "feature": "設定項",
     "site": "站點",
     "forward": "連接埠轉送",
     "ddns": "動態網域",

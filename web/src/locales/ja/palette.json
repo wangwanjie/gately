@@ -1,7 +1,7 @@
 {
   "open": "検索",
   "ariaLabel": "グローバル検索",
-  "placeholder": "ページ、サイト、ルール、証明書を検索…",
+  "placeholder": "ページ、設定項目、サイト、ルール、証明書を検索…",
   "empty": "一致する結果はありません",
   "loading": "設定データを読み込み中…",
   "hintSelect": "選択",
@@ -9,6 +9,7 @@
   "hintClose": "閉じる",
   "kinds": {
     "page": "ページ",
+    "feature": "設定項目",
     "site": "サイト",
     "forward": "ポート転送",
     "ddns": "ダイナミック DNS",

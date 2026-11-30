@@ -1,7 +1,8 @@
 // 全局搜索（命令面板）纯函数测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { certEntries, ddnsEntries, forwardEntries, moveIndex, recordName, score, search, siteEntries } from '../src/palette.ts'
+import { certEntries, ddnsEntries, forwardEntries, isSubsequence, moveIndex, recordName, score, search, siteEntries } from '../src/palette.ts'
+import { pageKeywords, settingsFeatures } from '../src/paletteFeatures.ts'
 import { isPaletteShortcut } from '../src/composables/usePalette.ts'
 
 const page = (title, path, extra = {}) => ({ id: 'page:' + path, kind: 'page', title, sub: '', path, ...extra })
@@ -107,4 +108,66 @@ test('快捷键：⌘K 与 Ctrl+K，终端内只认 ⌘K', () => {
   assert.equal(isPaletteShortcut(k({}), false), false)
   assert.equal(isPaletteShortcut(k({ ctrlKey: true, shiftKey: true }), false), false)
   assert.equal(isPaletteShortcut(k({ ctrlKey: true, key: 'j' }), false), false)
+})
+
+// 用与界面相同的方式把功能项转成条目（标题直接用键名占位，同义词参与匹配）
+const featureOf = (anchor) => {
+  const f = settingsFeatures.find((x) => x.anchor === anchor)
+  return { id: 'feature:' + anchor, kind: 'feature', title: f.titleKey.split('.').slice(-2, -1)[0], sub: '', path: '/settings', query: { tab: f.tab, focus: f.anchor }, keywords: f.keywords }
+}
+
+test('功能项：自动备份、passkey、安全入口等能通过同义词搜到', () => {
+  const entries = settingsFeatures.map((f) => featureOf(f.anchor))
+  const hit = (q) => search(entries, q).map((e) => e.id)
+  assert.ok(hit('自动备份').includes('feature:sec-backupschedule'))
+  assert.ok(hit('passkey').includes('feature:sec-passkey'))
+  assert.ok(hit('指纹').includes('feature:sec-passkey'))
+  assert.ok(hit('2fa').includes('feature:sec-twofactor'))
+  assert.ok(hit('改密码').includes('feature:sec-account'))
+  assert.ok(hit('时区').includes('feature:sec-timezone'))
+  assert.ok(hit('自动回滚').includes('feature:sec-confirm'))
+  assert.ok(hit('lucky 导入').includes('feature:sec-import'))
+})
+
+test('功能项锚点唯一且以 sec- 开头，页签合法', () => {
+  const tabs = ['account', 'access', 'runtime', 'modules', 'backup', 'diagnostics']
+  const anchors = settingsFeatures.map((f) => f.anchor)
+  assert.equal(new Set(anchors).size, anchors.length)
+  for (const f of settingsFeatures) {
+    assert.ok(f.anchor.startsWith('sec-'), f.anchor)
+    assert.ok(tabs.includes(f.tab), f.anchor)
+    assert.ok(f.titleKey && f.keywords, f.anchor)
+  }
+})
+
+test('页面同义词：搜功能说法能找到对应页面', () => {
+  const entries = Object.keys(pageKeywords).map((path) => ({ id: 'page:' + path, kind: 'page', title: path, sub: '', path, keywords: pageKeywords[path] }))
+  assert.ok(search(entries, '内网穿透').some((e) => e.path === '/frp'))
+  assert.ok(search(entries, '自动续期').some((e) => e.path === '/ssl'))
+  assert.ok(search(entries, '远程开机').some((e) => e.path === '/wol'))
+  assert.ok(search(entries, '定时任务').some((e) => e.path === '/cron'))
+})
+
+test('模糊匹配：标题内按序缩写可命中，且排在直接包含之后', () => {
+  assert.ok(isSubsequence('tsc', 'tailscale'))
+  assert.ok(!isSubsequence('tsx', 'tailscale'))
+  const a = page('Tailscale', '/mesh/tailscale')
+  const b = page('Tailscale 备注', '/x', { sub: '' })
+  assert.ok(score(a, 'tsc') > 0)
+  assert.ok(score(a, 'tail') > score(a, 'tsc'))
+  assert.equal(score(b, 'tzz'), 0)
+  // 单字符不走模糊匹配
+  assert.equal(score(a, 'z'), 0)
+})
+
+test('功能项排在页面之后、站点之前', () => {
+  const entries = [
+    { id: 'site:a', kind: 'site', title: 'nas.example.com', sub: '备份站', path: '/web' },
+    { id: 'feature:x', kind: 'feature', title: '定时备份', sub: '', path: '/settings' },
+    page('备份与迁移', '/settings'),
+  ]
+  assert.deepEqual(
+    search(entries, '备份').map((e) => e.id),
+    ['page:/settings', 'feature:x', 'site:a'],
+  )
 })

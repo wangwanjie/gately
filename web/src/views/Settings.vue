@@ -108,7 +108,7 @@
           </el-dialog>
 
           <!-- 退出所有设备：使全部管理界面会话失效，API 令牌不受影响 -->
-          <div class="g-card">
+          <div id="sec-sessions" class="g-card">
             <div class="g-card-head">
               <div class="g-card-title"><LogOut :size="16" />{{ t('settings.sessions.title') }}</div>
             </div>
@@ -151,7 +151,7 @@
           </div>
         </div>
 
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-thirdlogin" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><KeyRound :size="16" />{{ t('settings.thirdLogin.title') }}</div>
             <StatusBadge :type="login.enable ? 'ok' : 'off'" :text="login.enable ? t('common.enabled') : t('settings.notEnabled')" />
@@ -182,7 +182,7 @@
         </div>
 
         <!-- 单令牌已升级为多令牌 + 权限控制，管理入口迁移到独立页面 -->
-        <div class="g-card">
+        <div id="sec-apitoken" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Code2 :size="16" />{{ t('settings.apiToken.title') }}</div>
           </div>
@@ -216,7 +216,7 @@
             <div class="form-help">{{ t('changeset.help') }}</div>
           </div>
         </div>
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-listen" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Network :size="16" />{{ t('settings.listen.title') }}</div>
           </div>
@@ -230,12 +230,12 @@
                 <el-input v-model="form.httpsListen" :placeholder="t('settings.listen.httpsPlaceholder')" class="w-280 mono" />
                 <span class="help"><el-tag size="small" type="warning">{{ t('settings.listen.needRestart') }}</el-tag> {{ t('settings.listen.httpsHelp') }}</span>
               </el-form-item>
-              <el-form-item :label="t('settings.listen.forceHttps')">
+              <el-form-item id="sec-forcehttps" :label="t('settings.listen.forceHttps')">
                 <el-switch v-model="form.forceHTTPS" :disabled="!form.httpsListen && !form.forceHTTPS" />
                 <span class="help">{{ t('settings.listen.forceHttpsHelp') }}</span>
               </el-form-item>
               <!-- 保存可能切断访问路径的配置后，限时确认管理界面仍可访问，超时自动回滚 -->
-              <el-form-item :label="t('settings.confirm.label')">
+              <el-form-item id="sec-confirm" :label="t('settings.confirm.label')">
                 <el-switch v-model="confirmOn" data-test="confirm-switch" />
                 <template v-if="confirmOn">
                   <el-input-number v-model="confirmValue" :min="30" :max="600" :step="10" class="limit-num" data-test="confirm-timeout" />
@@ -246,7 +246,7 @@
             </el-form>
           </div>
         </div>
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-restrict" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><DoorClosed :size="16" />{{ t('settings.restrict.title') }}</div>
           </div>
@@ -264,16 +264,16 @@
                   </template>
                 </i18n-t>
               </el-form-item>
-              <el-form-item :label="t('settings.restrict.lanOnly')">
+              <el-form-item id="sec-lanonly" :label="t('settings.restrict.lanOnly')">
                 <el-switch v-model="form.lanOnly" />
                 <span class="help">{{ t('settings.restrict.lanOnlyHelp') }}</span>
               </el-form-item>
               <!-- 仅飞牛 fpk 包（统一网关方式运行）显示 -->
-              <el-form-item v-if="form.gatewayAvailable" :label="t('settings.restrict.gatewaySSO')">
+              <el-form-item v-if="form.gatewayAvailable" id="sec-gatewaysso" :label="t('settings.restrict.gatewaySSO')">
                 <el-switch v-model="form.gatewaySSO" />
                 <span class="help">{{ t('settings.restrict.gatewaySSOHelp') }}</span>
               </el-form-item>
-              <el-form-item :label="t('settings.restrict.trustProxy')">
+              <el-form-item id="sec-trustproxy" :label="t('settings.restrict.trustProxy')">
                 <el-switch v-model="trustProxy" />
                 <span class="help">{{ t('settings.restrict.trustProxyHelp') }}</span>
               </el-form-item>
@@ -286,7 +286,7 @@
                 <span class="help">{{ t('settings.restrict.assumeHttpsHelp') }}</span>
               </el-form-item>
               <!-- 未授权访问（封禁、仅内网拦截、未通过安全入口）的响应方式，用于隐藏管理端口 -->
-              <el-form-item :label="t('settings.restrict.deny.label')">
+              <el-form-item id="sec-deny" :label="t('settings.restrict.deny.label')">
                 <el-select v-model="denyModeSel" class="w-280" data-test="deny-mode">
                   <el-option v-for="m in denyModes" :key="m.value" :value="m.value" :label="m.label" />
                 </el-select>
@@ -325,13 +325,13 @@
       <!-- ============ 网络与运行 ============ -->
       <el-tab-pane name="runtime">
         <template #label><span class="tab-label"><Cpu :size="15" />{{ t('settings.tabs.runtime') }}</span></template>
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-network" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Globe :size="16" />{{ t('settings.network.title') }}</div>
           </div>
           <div class="g-card-body">
             <el-form :model="form" label-width="140px" :label-position="labelPosition">
-              <el-form-item :label="t('settings.network.dnsServers')">
+              <el-form-item id="sec-dns" :label="t('settings.network.dnsServers')">
                 <el-select
                   v-model="dnsServers"
                   multiple
@@ -346,26 +346,26 @@
                 </el-select>
                 <div class="form-help">{{ t('settings.network.dnsHelp') }}</div>
               </el-form-item>
-              <el-form-item :label="t('settings.network.autoUpdateCheck')">
+              <el-form-item id="sec-updatecheck" :label="t('settings.network.autoUpdateCheck')">
                 <el-switch :model-value="!form.disableUpdateCheck" @update:model-value="setAutoUpdateCheck" />
                 <div class="form-help">{{ t('settings.network.autoUpdateCheckHelp') }}</div>
               </el-form-item>
-              <el-form-item :label="t('settings.network.updateProxy')">
+              <el-form-item id="sec-updateproxy" :label="t('settings.network.updateProxy')">
                 <el-input v-model="form.updateProxy" clearable :placeholder="t('settings.network.updateProxyPlaceholder')" class="w-480" />
                 <div class="form-help">{{ t('settings.network.updateProxyHelp') }}</div>
               </el-form-item>
-              <el-form-item :label="t('settings.network.restrictOutbound')">
+              <el-form-item id="sec-outbound" :label="t('settings.network.restrictOutbound')">
                 <el-switch v-model="form.restrictOutbound" />
                 <span class="help">{{ t('settings.network.restrictOutboundSwitch') }}</span>
                 <div class="form-help">{{ t('settings.network.restrictOutboundHelp') }}</div>
               </el-form-item>
-              <el-form-item :label="t('settings.network.timeZone')">
+              <el-form-item id="sec-timezone" :label="t('settings.network.timeZone')">
                 <el-select v-model="form.timeZone" filterable allow-create default-first-option clearable value-on-clear="" :placeholder="t('settings.network.timeZonePlaceholder')" class="w-280">
                   <el-option v-for="z in timeZones" :key="z.value" :label="`${z.label}  ${z.value}`" :value="z.value" />
                 </el-select>
                 <div class="form-help">{{ t('settings.network.timeZoneHelp', { zone: info?.timeZone || '-' }) }}</div>
               </el-form-item>
-              <el-form-item :label="t('settings.network.serverLanguage')">
+              <el-form-item id="sec-language" :label="t('settings.network.serverLanguage')">
                 <el-select v-model="form.language" class="w-280" :empty-values="[null, undefined]">
                   <el-option value="" :label="t('settings.network.serverLanguageAuto')" />
                   <el-option v-for="l in locales" :key="l.code" :value="l.code" :label="l.name" />
@@ -376,14 +376,14 @@
           </div>
         </div>
         <StorageUsageCard :active="tab === 'runtime'" />
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-runtime" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Gauge :size="16" />{{ t('settings.runtime.title') }}</div>
           </div>
           <div class="g-card-body">
             <el-form :model="form" label-width="140px" :label-position="labelPosition">
               <!-- 日志级别：空值为默认（环境变量 GATELY_LOG_LEVEL，未设置为 info），保存后立即生效 -->
-              <el-form-item :label="t('settings.runtime.logLevel')">
+              <el-form-item id="sec-loglevel" :label="t('settings.runtime.logLevel')">
                 <el-select v-model="logLevel" class="w-280" :empty-values="[null, undefined]" data-testid="log-level">
                   <el-option value="" :label="t('settings.runtime.logLevelDefault')" />
                   <el-option value="debug" :label="t('settings.runtime.logLevelDebug')" />
@@ -397,7 +397,7 @@
                 <el-input-number v-model="form.logLines" :min="100" :max="20000" :step="500" />
                 <span class="help">{{ t('settings.runtime.logLinesHelp') }}</span>
               </el-form-item>
-              <el-form-item :label="t('settings.runtime.logPersist')">
+              <el-form-item id="sec-logpersist" :label="t('settings.runtime.logPersist')">
                 <el-switch v-model="logPersist" />
                 <span class="help">{{ t('settings.runtime.logPersistHelp') }}</span>
               </el-form-item>
@@ -429,7 +429,7 @@
             </el-form>
           </div>
         </div>
-        <div class="g-card">
+        <div id="sec-restart" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><RotateCw :size="16" />{{ t('settings.restart.title') }}</div>
           </div>
@@ -444,7 +444,7 @@
       <!-- ============ 功能模块 ============ -->
       <el-tab-pane name="modules">
         <template #label><span class="tab-label"><Blocks :size="15" />{{ t('settings.tabs.modules') }}</span></template>
-        <div v-if="form" class="g-card">
+        <div v-if="form" id="sec-modules" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Blocks :size="16" />{{ t('settings.modules.title') }}</div>
           </div>
@@ -471,7 +471,7 @@
       <!-- ============ 备份与迁移 ============ -->
       <el-tab-pane name="backup">
         <template #label><span class="tab-label"><ArchiveRestore :size="15" />{{ t('settings.tabs.backup') }}</span></template>
-        <div class="g-card">
+        <div id="sec-import" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Import :size="16" />{{ t('settings.import.title') }}</div>
           </div>
@@ -534,7 +534,7 @@
         </div>
 
         <div class="grid-2">
-          <div class="g-card">
+          <div id="sec-backup" class="g-card">
             <div class="g-card-head">
               <div class="g-card-title"><DownloadCloud :size="16" />{{ t('settings.backup.title') }}</div>
             </div>
@@ -543,7 +543,7 @@
               <el-button type="primary" plain :icon="Download" :loading="downloading" @click="downloadBackup">{{ t('settings.backup.download') }}</el-button>
             </div>
           </div>
-          <div class="g-card">
+          <div id="sec-restore" class="g-card">
             <div class="g-card-head">
               <div class="g-card-title"><UploadCloud :size="16" />{{ t('settings.restore.title') }}</div>
             </div>
@@ -689,17 +689,22 @@ function goFix(id: string) {
 
 function focusAnchor(tabName: string, anchor: string) {
   tab.value = tabName
-  // 页签内容在切换后才渲染，等两帧再定位
-  nextTick(() => {
-    setTimeout(() => {
-      const el = document.getElementById(anchor)
-      if (!el) {
-        return
+  // 页签内容在切换后才渲染，设置数据也可能还在加载（卡片带 v-if），每 150ms 重试一次，最多等约 3 秒
+  let tries = 0
+  const attempt = () => {
+    const el = document.getElementById(anchor)
+    if (!el) {
+      if (++tries < 20) {
+        setTimeout(attempt, 150)
       }
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      el.classList.add('sec-flash')
-      setTimeout(() => el.classList.remove('sec-flash'), 1800)
-    }, 120)
+      return
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('sec-flash')
+    setTimeout(() => el.classList.remove('sec-flash'), 1800)
+  }
+  nextTick(() => {
+    setTimeout(attempt, 120)
   })
 }
 

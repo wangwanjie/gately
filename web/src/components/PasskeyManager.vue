@@ -1,5 +1,5 @@
 <template>
-  <div class="g-card">
+  <div id="sec-passkey" class="g-card">
     <div class="g-card-head">
       <div class="g-card-title"><Fingerprint :size="16" />{{ t('passkey.title') }}</div>
       <StatusBadge :type="list.length ? 'ok' : 'off'" :text="list.length ? t('passkey.count', { count: list.length }) : t('settings.notEnabled')" />

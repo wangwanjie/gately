@@ -1,7 +1,7 @@
 {
   "open": "Pesquisar",
   "ariaLabel": "Pesquisa global",
-  "placeholder": "Pesquisar páginas, sites, regras, certificados…",
+  "placeholder": "Buscar páginas, configurações, sites, regras, certificados…",
   "empty": "Nenhum resultado",
   "loading": "Carregando dados de configuração…",
   "hintSelect": "Selecionar",
@@ -9,6 +9,7 @@
   "hintClose": "Fechar",
   "kinds": {
     "page": "Páginas",
+    "feature": "Configurações",
     "site": "Sites",
     "forward": "Encaminhamento de portas",
     "ddns": "DNS dinâmico",

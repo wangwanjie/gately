@@ -1,7 +1,8 @@
 // 全局搜索（命令面板）的纯函数：条目生成与匹配排序，不依赖 Vue，便于单元测试。
 
 // 条目类别：页面（含汇总页标签、设置页标签）与各模块的配置数据
-export type EntryKind = 'page' | 'site' | 'forward' | 'ddns' | 'cert'
+// feature 为设置页里的具体功能项（自动备份、Passkey 等），直达对应卡片
+export type EntryKind = 'page' | 'feature' | 'site' | 'forward' | 'ddns' | 'cert'
 
 export interface PaletteEntry {
   // 列表里的唯一标识
@@ -23,8 +24,23 @@ export function normalize(s: string): string {
   return s.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
+// isSubsequence 判断 word 的字符是否按顺序出现在 text 中（如 tsc 匹配 tailscale），用于缩写与漏字的模糊匹配
+export function isSubsequence(word: string, text: string): boolean {
+  let i = 0
+  for (const ch of text) {
+    if (ch === word[i]) {
+      i++
+      if (i === word.length) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
 // score 计算条目与查询的匹配分数，越大越靠前；不匹配时返回 0。
-// 查询按空格拆成多个词，每个词都要出现在标题、副文字或关键词中；标题开头匹配优先，其次标题内匹配，再次副文字与关键词。
+// 查询按空格拆成多个词，每个词都要命中；标题开头匹配优先，其次标题内匹配，再次副文字与关键词，
+// 最后是标题内的按序缩写匹配（至少两个字符）。
 export function score(e: PaletteEntry, query: string): number {
   const words = normalize(query).split(' ').filter(Boolean)
   if (words.length === 0) {
@@ -40,6 +56,8 @@ export function score(e: PaletteEntry, query: string): number {
       total += 20
     } else if (rest.includes(w)) {
       total += 5
+    } else if (w.length >= 2 && isSubsequence(w, title)) {
+      total += 2
     } else {
       return 0
     }
@@ -50,7 +68,7 @@ export function score(e: PaletteEntry, query: string): number {
 
 // search 返回匹配的条目：页面排在数据之前，同类按分数降序；每类最多 perKind 条
 export function search(entries: PaletteEntry[], query: string, perKind = 8): PaletteEntry[] {
-  const order: EntryKind[] = ['page', 'site', 'forward', 'ddns', 'cert']
+  const order: EntryKind[] = ['page', 'feature', 'site', 'forward', 'ddns', 'cert']
   const scored = entries.map((e) => ({ e, s: score(e, query) })).filter((x) => x.s > 0)
   const out: PaletteEntry[] = []
   for (const kind of order) {

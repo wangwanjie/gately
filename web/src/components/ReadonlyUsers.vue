@@ -1,5 +1,5 @@
 <template>
-  <div class="g-card">
+  <div id="sec-readonly" class="g-card">
     <div class="g-card-head">
       <div class="g-card-title"><Eye :size="16" />{{ t('users.title') }}</div>
       <span class="g-card-desc">{{ t('users.count', { count: list.length }) }}</span>
