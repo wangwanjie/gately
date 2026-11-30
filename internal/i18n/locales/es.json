@@ -901,6 +901,7 @@
   "任何有效的 API 令牌均可访问，无需特定权限。": "Cualquier token de API válido puede acceder; no se requiere un permiso específico.",
   "任务不存在": "La tarea no existe",
   "任务已中断": "Tarea detenida",
+  "任务已中断，未升级": "Tarea interrumpida, no actualizado",
   "任务已结束": "La tarea ya terminó",
   "任务未运行": "La tarea no se está ejecutando",
   "任务正在执行": "La tarea se está ejecutando",

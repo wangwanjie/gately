@@ -88,3 +88,32 @@ func TestSetItemSafe(t *testing.T) {
 	setItem(context.Background(), 0, itemDone, "")
 	setItems(context.Background(), []string{"a"})
 }
+
+// 任务被中断时，还没处理的对象标为跳过并带原因；未中断时不改动
+func TestMarkPendingSkipped(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.WithValue(context.Background(), taskIDKey{}, "t-mark"))
+	tasks.mu.Lock()
+	tasks.tasks["t-mark"] = &Task{ID: "t-mark"}
+	tasks.mu.Unlock()
+	defer func() {
+		tasks.mu.Lock()
+		delete(tasks.tasks, "t-mark")
+		tasks.mu.Unlock()
+	}()
+	setItems(ctx, []string{"a", "b", "c"})
+	setItem(ctx, 0, itemDone, "")
+	markPendingSkipped(ctx, "中断")
+	tasks.mu.Lock()
+	if tasks.tasks["t-mark"].Items[1].State != itemPending {
+		t.Error("未中断时不应改动")
+	}
+	tasks.mu.Unlock()
+	cancel()
+	markPendingSkipped(ctx, "中断")
+	tasks.mu.Lock()
+	defer tasks.mu.Unlock()
+	it := tasks.tasks["t-mark"].Items
+	if it[0].State != itemDone || it[1].State != itemSkipped || it[2].Error != "中断" {
+		t.Errorf("中断后等待中的项应标为跳过: %+v", it)
+	}
+}

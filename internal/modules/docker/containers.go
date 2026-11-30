@@ -852,6 +852,8 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 	id := m.startTask("upgrade", fmt.Sprintf("批量升级 %d 个容器", len(ids)), func(ctx context.Context, progress func(string)) error {
 		failed := 0
 		setItems(ctx, ids)
+		// 任务被中断时，还没轮到的容器标为跳过：否则界面一直显示「等待中」，「重试失败项」也不会带上它们
+		defer markPendingSkipped(ctx, "任务已中断，未升级")
 		// 自身所在的容器放到最后升级：辅助容器重建时 Gately 会重启，任务随之结束
 		var self, selfLabel string
 		selfIdx := -1

@@ -75,6 +75,23 @@ func setItem(ctx context.Context, idx int, state, errMsg string) {
 	}
 }
 
+// markPendingSkipped 把 ctx 对应任务中仍为等待中的对象标为跳过；任务未被中断时不处理。
+func markPendingSkipped(ctx context.Context, reason string) {
+	if ctx.Err() == nil {
+		return
+	}
+	id, _ := ctx.Value(taskIDKey{}).(string)
+	tasks.mu.Lock()
+	defer tasks.mu.Unlock()
+	if t, ok := tasks.tasks[id]; ok {
+		for i := range t.Items {
+			if t.Items[i].State == itemPending || t.Items[i].State == itemRunning {
+				t.Items[i].State, t.Items[i].Error = itemSkipped, reason
+			}
+		}
+	}
+}
+
 // 任务状态
 const (
 	taskRunning   = "running"

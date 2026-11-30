@@ -901,6 +901,7 @@
   "任何有效的 API 令牌均可访问，无需特定权限。": "Any valid API token can access this endpoint; no specific permission is required.",
   "任务不存在": "Task does not exist",
   "任务已中断": "Task stopped",
+  "任务已中断，未升级": "Task interrupted, not upgraded",
   "任务已结束": "The task has already finished",
   "任务未运行": "Task is not running",
   "任务正在执行": "Task is running",
