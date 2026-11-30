@@ -158,6 +158,15 @@ Chaque ligne reçoit un retour immédiat. Le rouge signale un enregistrement qui
 
 Pour les sites « Texte fixe », le `Content-Type` se choisit parmi les types courants ou se saisit librement. L'interface vérifie le format `type/sous-type; paramètre=valeur`, signale qu'un `text/*` sans `charset` peut mal afficher le texte non anglais, et utilise `text/plain; charset=utf-8` si le champ est vide.
 
+### robots.txt et icône du site {#site-files}
+
+Se règle sous les en-têtes dans la fenêtre d'édition du site et vaut pour tous les types de site sauf « Fermer la connexion ».
+
+- **robots.txt** : « Ne pas modifier » conserve ce que le site sert ; « Bloquer les robots » fait répondre à Gately `User-agent: *` / `Disallow: /` ; « Personnalisé » accepte le contenu complet (jusqu'à 16 Ko).
+- **Icône du site** : téléversez une image et Gately répond lui-même à `/favicon.ico`, en remplaçant le fichier du même nom du backend. Utile pour les sites qui ne peuvent pas changer leur icône. PNG, ICO, JPEG, GIF, WebP et SVG jusqu'à 64 Ko (les images matricielles sont réduites à 128 pixels au plus lors du téléversement). Les icônes vers lesquelles une page pointe avec `<link rel="icon">` ne sont pas touchées.
+
+Les deux fichiers ne répondent qu'à `GET` et `HEAD` sur le chemin exact, n'atteignent jamais le backend et n'exigent pas de connexion (robots et navigateurs les demandent sans identifiants) ; le contrôle d'accès et le WAF restent appliqués. robots.txt n'est qu'une demande aux robots qui la respectent et n'arrête pas les autres clients ; pour restreindre l'accès, utilisez l'authentification ou le contrôle d'accès.
+
 ### Panneaux de navigation {#nav-panel}
 
 L'onglet « Panneaux de navigation » (`#/web/panels`), en haut de la page « Web → Services Web » de la barre latérale, gère la bibliothèque de panneaux. Chaque panneau est un ensemble de liens regroupés. Ajoutez un site du service Web de type « Panneau de navigation », choisissez le panneau, et la racine du site (`/` ou `/index.html`) affiche la page ; les autres chemins renvoient 404. L’authentification, le contrôle d’accès par IP, le filtre par pays et le WAF du site s’appliquent normalement. Une page d’accueil est en général réservée à soi : activez l’authentification Web ou une liste blanche d’IP. Les modifications d’un panneau prennent effet dès l’enregistrement, sans redémarrer l’écoute.

@@ -3114,6 +3114,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `domains` | Array of string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `favicon` | string |
 | `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
@@ -3147,6 +3148,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `requestHeaders` | Array of string |
 | `responseHeaders` | Array of string |
 | `rewrites` | Array of `webservice.Rewrite` |
+| `robots` | string |
+| `robotsText` | string |
 | `root` | string |
 | `rules` | Array of `webservice.PathRule` |
 | `sendProxyProtocol` | boolean |

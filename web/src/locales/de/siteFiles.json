@@ -1,0 +1,15 @@
+{
+  "divider": "Von Gately ausgelieferte Dateien",
+  "robots": "robots.txt",
+  "robotsOff": "Unverändert",
+  "robotsDisallow": "Crawler sperren",
+  "robotsCustom": "Benutzerdefiniert",
+  "robotsPlaceholder": "User-agent: *\nDisallow: /private/",
+  "robotsHelp": "Gately beantwortet /robots.txt selbst, ohne das Backend zu kontaktieren und ohne Anmeldung. „Unverändert“ übernimmt, was die Site ausliefert. Die Datei ist nur eine Bitte an Crawler und hält Clients, die sie ignorieren, nicht auf; zur Zugriffsbeschränkung Authentifizierung oder Zugriffskontrolle verwenden.",
+  "favicon": "Site-Symbol",
+  "upload": "Symbol hochladen",
+  "clear": "Entfernen",
+  "faviconHelp": "Gately beantwortet /favicon.ico selbst und ersetzt die gleichnamige Datei des Backends, ohne Anmeldung. Nützlich für Sites, die ihr Symbol nicht ändern können. PNG, ICO, JPEG, GIF, WebP und SVG bis 64 KB (Bitmaps werden automatisch verkleinert). Symbole, auf die eine Seite per <link rel=\"icon\"> verweist, bleiben unberührt.",
+  "tooLarge": "Das Symbol ist zu groß; decodiert sind höchstens {size} erlaubt",
+  "decodeFailed": "Dieses Bild konnte nicht gelesen werden"
+}

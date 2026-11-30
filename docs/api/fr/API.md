@@ -3114,6 +3114,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `domains` | Tableau de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `favicon` | string |
 | `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
@@ -3147,6 +3148,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `requestHeaders` | Tableau de string |
 | `responseHeaders` | Tableau de string |
 | `rewrites` | Tableau de `webservice.Rewrite` |
+| `robots` | string |
+| `robotsText` | string |
 | `root` | string |
 | `rules` | Tableau de `webservice.PathRule` |
 | `sendProxyProtocol` | boolean |

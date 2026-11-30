@@ -3114,6 +3114,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `domains` | 陣列 of string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `favicon` | string |
 | `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
@@ -3147,6 +3148,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `requestHeaders` | 陣列 of string |
 | `responseHeaders` | 陣列 of string |
 | `rewrites` | 陣列 of `webservice.Rewrite` |
+| `robots` | string |
+| `robotsText` | string |
 | `root` | string |
 | `rules` | 陣列 of `webservice.PathRule` |
 | `sendProxyProtocol` | boolean |

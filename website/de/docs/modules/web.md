@@ -158,6 +158,15 @@ Unter jeder Zeile erscheint sofort eine Rückmeldung. Rot heißt, dass das Speic
 
 Bei „Fester Text“-Sites lässt sich `Content-Type` aus gängigen Typen wählen oder frei eingeben. Die Oberfläche prüft das Format `Typ/Subtyp; Parameter=Wert`, weist bei `text/*` ohne `charset` auf mögliche Darstellungsfehler nicht-englischer Texte hin und verwendet bei leerem Feld `text/plain; charset=utf-8`.
 
+### robots.txt und Site-Symbol {#site-files}
+
+Wird in der Bearbeitung der Site unterhalb der Header eingestellt und gilt für alle Site-Typen außer „Verbindung trennen“.
+
+- **robots.txt**: „Unverändert“ belässt, was die Site ausliefert; „Crawler sperren“ lässt Gately `User-agent: *` / `Disallow: /` ausliefern; „Benutzerdefiniert“ nimmt den vollständigen Inhalt (bis 16 KB).
+- **Site-Symbol**: Bild hochladen, Gately beantwortet `/favicon.ico` selbst und ersetzt die gleichnamige Datei des Backends. Nützlich für Sites, die ihr Symbol nicht ändern können. PNG, ICO, JPEG, GIF, WebP und SVG bis 64 KB (Bitmaps werden beim Hochladen auf höchstens 128 Pixel verkleinert). Symbole, auf die eine Seite per `<link rel="icon">` verweist, bleiben unberührt.
+
+Beide Dateien beantworten nur `GET` und `HEAD` auf dem exakten Pfad, erreichen nie das Backend und brauchen keine Anmeldung (Crawler und Browser fragen sie ohne Zugangsdaten ab); Zugriffskontrolle und WAF gelten weiterhin. robots.txt ist nur eine Bitte an Crawler, die sich daran halten, und hält andere Clients nicht auf; zur Zugriffsbeschränkung Authentifizierung oder Zugriffskontrolle verwenden.
+
 ### Navigationspanels {#nav-panel}
 
 Der Tab „Navigationspanels“ oben auf der Seite „Web → Web-Dienste“ in der Seitenleiste (`#/web/panels`) verwaltet die Panel-Bibliothek. Ein Panel ist eine Sammlung gruppierter Links. Fügen Sie im Webdienst eine Site vom Typ „Navigationspanel“ hinzu und wählen Sie das Panel; der Stammpfad der Site (`/` oder `/index.html`) zeigt dann die Seite, andere Pfade liefern 404. Authentifizierung, IP-Zugriffskontrolle, Länderfilter und WAF der Site gelten wie gewohnt. Eine Startseite ist meist nur für Sie selbst gedacht, aktivieren Sie daher Web-Authentifizierung oder eine IP-Allowlist. Änderungen an einem Panel wirken sofort nach dem Speichern, ohne Neustart des Listeners.

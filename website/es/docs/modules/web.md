@@ -158,6 +158,15 @@ Cada fila recibe información al instante. El rojo indica que el guardado fallar
 
 En los sitios de «Texto fijo», el `Content-Type` se elige entre los tipos habituales o se escribe a mano. La interfaz comprueba el formato `tipo/subtipo; parámetro=valor`, avisa de que un `text/*` sin `charset` puede mostrar mal el texto no inglés y usa `text/plain; charset=utf-8` si se deja vacío.
 
+### robots.txt e icono del sitio {#site-files}
+
+Se configura debajo de las cabeceras en el diálogo de edición del sitio y vale para todos los tipos de sitio salvo «Cerrar conexión».
+
+- **robots.txt**: «Sin cambios» deja lo que sirva el sitio; «Bloquear rastreadores» hace que Gately responda `User-agent: *` / `Disallow: /`; «Personalizado» admite el contenido completo (hasta 16 KB).
+- **Icono del sitio**: sube una imagen y Gately responde `/favicon.ico` por sí mismo, sustituyendo el archivo del mismo nombre del backend. Útil para sitios que no pueden cambiar su icono. PNG, ICO, JPEG, GIF, WebP y SVG de hasta 64 KB (los mapas de bits se reducen a 128 píxeles como máximo al subirlos). Los iconos a los que apunta una página con `<link rel="icon">` no se ven afectados.
+
+Ambos archivos responden solo a `GET` y `HEAD` en la ruta exacta, nunca llegan al backend y no exigen inicio de sesión (los rastreadores y navegadores los piden sin credenciales); el control de acceso y el WAF siguen aplicándose. robots.txt es solo una petición a los rastreadores que la respetan y no detiene a otros clientes; para restringir el acceso usa autenticación o control de acceso.
+
 ### Paneles de navegación {#nav-panel}
 
 La pestaña «Paneles de navegación» (`#/web/panels`), en la parte superior de la página «Web → Servicios web» de la barra lateral, gestiona la biblioteca de paneles. Cada panel es un conjunto de enlaces agrupados. Añade un sitio del servicio web de tipo «Panel de navegación», elige el panel y la ruta raíz del sitio (`/` o `/index.html`) mostrará la página; las demás rutas devuelven 404. La autenticación, el control de acceso por IP, el filtro por país y el WAF del sitio se aplican como siempre. Una página de inicio suele ser solo para ti, así que activa la autenticación web o una lista blanca de IP. Los cambios del panel surten efecto al guardarlos, sin reiniciar el oyente.

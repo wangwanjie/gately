@@ -1,0 +1,15 @@
+{
+  "divider": "站点自带文件",
+  "robots": "robots.txt",
+  "robotsOff": "不处理",
+  "robotsDisallow": "禁止爬虫",
+  "robotsCustom": "自定义",
+  "robotsPlaceholder": "User-agent: *\nDisallow: /private/",
+  "robotsHelp": "由 Gately 直接响应 /robots.txt，不经过后端，访问前无需登录。选“不处理”时交给站点原有内容。该文件只是对爬虫的声明，不能阻止不遵守约定的访问；需要真正限制访问请使用认证或访问控制。",
+  "favicon": "站点图标",
+  "upload": "上传图标",
+  "clear": "清除",
+  "faviconHelp": "由 Gately 直接响应 /favicon.ico，覆盖后端的同名文件，访问前无需登录，适合自身不能修改图标的站点。支持 PNG、ICO、JPEG、GIF、WebP、SVG，最大 64 KB（位图自动缩小）。页面里用 <link rel=\"icon\"> 指向其他地址的图标不受影响。",
+  "tooLarge": "图标过大，解码后需不超过 {size}",
+  "decodeFailed": "无法读取这张图片"
+}

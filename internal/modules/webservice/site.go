@@ -83,6 +83,8 @@ type siteHandler struct {
 	log        *logbuf.Logger
 	auth       *authenticator
 	handler    http.Handler
+	// robotsFile 与 faviconFile 为站点自带的 robots.txt 与 favicon.ico 响应，未设置时为 nil
+	robotsFile, faviconFile *siteFile
 	// pipeline 为 WAF（可选）→ 跨域 → 认证 → 站点处理器
 	pipeline http.Handler
 	// inner 为不经过 WAF 的跨域 → 认证 → 站点处理器，带本实例管理员登录态的请求走这里（见 ServeHTTP）
@@ -313,6 +315,7 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	if s.Compress && (s.Type != TypeRedirect || len(s.UserRoutes) > 0) {
 		h.handler = httpcompress.Handler(h.handler)
 	}
+	h.robotsFile, h.faviconFile = compileSiteFiles(&s)
 	h.pipeline = http.HandlerFunc(h.serveInner)
 	h.inner = h.pipeline
 	// WAF 放在认证之前，登录页同样受保护
@@ -1299,6 +1302,10 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 	}
 	// 放行入口的页面与探测地址（站点开启了放行入口时）
 	if h.handleKnock(rec, r) {
+		return
+	}
+	// 站点自带的 robots.txt 与 favicon.ico 直接响应，不需要认证（爬虫与浏览器不会带登录凭据）
+	if h.serveSiteFile(rec, r) {
 		return
 	}
 	// 登录页等认证保留路径始终交给认证器处理，其余路径按规则决定是否需要认证

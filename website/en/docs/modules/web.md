@@ -158,6 +158,15 @@ Each row gets live feedback. Red means saving fails or the header cannot take ef
 
 For "Fixed text" sites, `Content-Type` can be picked from common types or typed in. The interface checks the `type/subtype; param=value` format, warns that non-English text may be garbled when `text/*` declares no `charset`, and uses `text/plain; charset=utf-8` when empty.
 
+### robots.txt and site icon {#site-files}
+
+Set below the headers on the site's edit dialog; available for every site type except Close connection.
+
+- **robots.txt**: "Leave as is" keeps whatever the site serves; "Block crawlers" makes Gately answer `User-agent: *` / `Disallow: /`; "Custom" takes the full content (up to 16 KB).
+- **Site icon**: upload an image and Gately answers `/favicon.ico` itself, replacing the backend's file of the same name. Useful for sites that cannot change their own icon. PNG, ICO, JPEG, GIF, WebP and SVG up to 64 KB (bitmaps are shrunk to at most 128 pixels on upload). Icons that a page points to with `<link rel="icon">` are not affected.
+
+Both files answer only `GET` and `HEAD` on the exact path, never reach the backend and need no login (crawlers and browsers request them without credentials); access control and the WAF still apply. robots.txt is only a request to well-behaved crawlers and cannot stop other clients; use authentication or access control to restrict access.
+
 ### Navigation panels {#nav-panel}
 
 The “Navigation panels” tab at the top of the sidebar page “Web → Web Services” (`#/web/panels`) manages the panel library. Each panel is a set of grouped links. Add a Web service site of type “Navigation panel”, choose the panel, and the site's root path (`/` or `/index.html`) shows the page; other paths return 404. The site's authentication, IP access control, country filter and WAF apply as usual. A start page is usually for yourself, so turn on web authentication or an IP allowlist. Changes to a panel take effect as soon as they are saved, without restarting the listener.

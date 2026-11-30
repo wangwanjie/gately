@@ -631,6 +631,9 @@
             <el-form-item :label="t('web.responseHeaders')">
               <HeaderEditor v-model="site.responseHeaders" direction="response" :placeholder="t('web.responseHeadersPlaceholder')" />
             </el-form-item>
+            <!-- robots.txt 与 favicon.ico 由 Gately 直接响应（#137） -->
+            <el-divider content-position="left">{{ t('siteFiles.divider') }}</el-divider>
+            <SiteFiles v-model:site="site" />
           </el-tab-pane>
         </el-tabs>
       </el-form>
@@ -822,6 +825,7 @@ import HeaderEditor from '../components/HeaderEditor.vue'
 import ContentTypeInput from '../components/ContentTypeInput.vue'
 import ProxyOptions from '../components/ProxyOptions.vue'
 import ErrorPagePicker from '../components/ErrorPagePicker.vue'
+import SiteFiles from '../components/SiteFiles.vue'
 import ErrorPagesManager from '../components/ErrorPagesManager.vue'
 import { emptyErrorPage, normalizeErrorPage, type ErrorPageOptions } from '../errorPages'
 import { builtinLoginStyles, LOGIN_STYLE_DEFAULT } from '../loginPage'
@@ -918,6 +922,10 @@ interface Site {
   rewrites: Rewrite[]
   // errorPage 为 404 与 5xx 错误页的样式与拦截后端错误的设置
   errorPage: ErrorPageOptions
+  // robots 为站点自带的 robots.txt 模式（空为不处理，disallow 禁止爬虫，custom 使用 robotsText），favicon 为上传的站点图标（data: 地址）
+  robots: string
+  robotsText: string
+  favicon: string
   // loginStyle 为网页认证页面的样式：空为跟随全局外观，default 为默认样式，其余为内置样式
   loginStyle: string
 }
@@ -1311,6 +1319,9 @@ function emptySite(): Site {
     cache: { enable: false, ttl: 0, maxMb: 64, rules: [] },
     rewrites: [],
     errorPage: emptyErrorPage(),
+    robots: '',
+    robotsText: '',
+    favicon: '',
     loginStyle: '',
   }
 }
@@ -2146,6 +2157,9 @@ function openSite(l: ListenerView, row?: SiteRow, copy = false) {
   draft.cache = { ...defaults.cache, ...(draft.cache ?? {}) }
   draft.cache.rules = (draft.cache.rules ?? []).map((r) => ({ ...r }))
   draft.errorPage = normalizeErrorPage(draft.errorPage)
+  draft.robots = draft.robots ?? ''
+  draft.robotsText = draft.robotsText ?? ''
+  draft.favicon = draft.favicon ?? ''
   draft.loginStyle = draft.loginStyle ?? ''
   draft.knock = draft.knock ?? ''
   draft.knockLan = !!draft.knockLan

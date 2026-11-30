@@ -3114,6 +3114,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `domains` | Array de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `favicon` | string |
 | `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
@@ -3147,6 +3148,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `requestHeaders` | Array de string |
 | `responseHeaders` | Array de string |
 | `rewrites` | Array de `webservice.Rewrite` |
+| `robots` | string |
+| `robotsText` | string |
 | `root` | string |
 | `rules` | Array de `webservice.PathRule` |
 | `sendProxyProtocol` | boolean |

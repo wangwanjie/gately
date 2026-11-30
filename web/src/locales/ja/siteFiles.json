@@ -1,0 +1,15 @@
+{
+  "divider": "Gately が返すファイル",
+  "robots": "robots.txt",
+  "robotsOff": "そのまま",
+  "robotsDisallow": "クローラーを拒否",
+  "robotsCustom": "カスタム",
+  "robotsPlaceholder": "User-agent: *\nDisallow: /private/",
+  "robotsHelp": "Gately が /robots.txt に直接応答します。バックエンドには接続せず、ログインも不要です。「そのまま」はサイトが返す内容をそのまま使います。このファイルはクローラーへのお願いであり、無視するクライアントは止められません。アクセスを制限するには認証またはアクセス制御を使ってください。",
+  "favicon": "サイトアイコン",
+  "upload": "アイコンをアップロード",
+  "clear": "クリア",
+  "faviconHelp": "Gately が /favicon.ico に直接応答し、バックエンドの同名ファイルを置き換えます。ログインは不要で、自分でアイコンを変更できないサイトに便利です。PNG、ICO、JPEG、GIF、WebP、SVG に対応し、最大 64 KB（ビットマップは自動で縮小）。ページが <link rel=\"icon\"> で指す別のアイコンには影響しません。",
+  "tooLarge": "アイコンが大きすぎます。デコード後 {size} 以内にしてください",
+  "decodeFailed": "この画像を読み込めませんでした"
+}

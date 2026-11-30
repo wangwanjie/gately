@@ -3114,6 +3114,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `domains` | Lista de string |
 | `enable` | boolean |
 | `errorPage` | `webservice.ErrorPageOptions` |
+| `favicon` | string |
 | `forwardAdminCookies` | boolean |
 | `forwardAuth` | `webservice.ForwardAuth` |
 | `forwardedHeaders` | boolean |
@@ -3147,6 +3148,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `requestHeaders` | Lista de string |
 | `responseHeaders` | Lista de string |
 | `rewrites` | Lista de `webservice.Rewrite` |
+| `robots` | string |
+| `robotsText` | string |
 | `root` | string |
 | `rules` | Lista de `webservice.PathRule` |
 | `sendProxyProtocol` | boolean |

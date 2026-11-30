@@ -158,6 +158,15 @@ Cada linha recebe retorno imediato. Vermelho indica que salvar vai falhar ou o c
 
 Em sites de "Texto fixo", o `Content-Type` pode ser escolhido entre os tipos comuns ou digitado. A interface verifica o formato `tipo/subtipo; parâmetro=valor`, avisa que `text/*` sem `charset` pode corromper texto não inglês e usa `text/plain; charset=utf-8` quando vazio.
 
+### robots.txt e ícone do site {#site-files}
+
+Configurado abaixo dos cabeçalhos na janela de edição do site, vale para todos os tipos de site exceto «Encerrar conexão».
+
+- **robots.txt**: «Não alterar» mantém o que o site serve; «Bloquear rastreadores» faz o Gately responder `User-agent: *` / `Disallow: /`; «Personalizado» aceita o conteúdo completo (até 16 KB).
+- **Ícone do site**: envie uma imagem e o Gately responde `/favicon.ico` por conta própria, substituindo o arquivo de mesmo nome do backend. Útil para sites que não conseguem mudar o próprio ícone. PNG, ICO, JPEG, GIF, WebP e SVG de até 64 KB (imagens bitmap são reduzidas a no máximo 128 pixels no envio). Ícones apontados pela página com `<link rel="icon">` não são afetados.
+
+Os dois arquivos respondem apenas a `GET` e `HEAD` no caminho exato, nunca chegam ao backend e não exigem login (rastreadores e navegadores os pedem sem credenciais); o controle de acesso e o WAF continuam valendo. robots.txt é apenas um pedido aos rastreadores que o respeitam e não impede outros clientes; para restringir o acesso, use autenticação ou controle de acesso.
+
 ### Painéis de navegação {#nav-panel}
 
 A aba “Painéis de navegação”, no topo da página “Web → Serviços Web” da barra lateral (`#/web/panels`), gerencia a biblioteca de painéis. Cada painel é um conjunto de links agrupados. Adicione um site do serviço Web do tipo “Painel de navegação”, escolha o painel, e o caminho raiz do site (`/` ou `/index.html`) mostra a página; outros caminhos retornam 404. Autenticação, controle de acesso por IP, filtro por país e WAF do site valem normalmente. Uma página inicial costuma ser só para você, então ative a autenticação web ou uma lista de IPs permitidos. Mudanças no painel valem assim que salvas, sem reiniciar o listener.

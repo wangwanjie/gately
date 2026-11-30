@@ -189,6 +189,11 @@ type Site struct {
 	// ErrorPage 为 404 与 5xx 错误页的样式，以及（反向代理站点）拦截后端错误的设置，见 errorpages.go。
 	// 默认站点的设置同时用于没有任何站点匹配时的 404（默认站点未启用时同样生效）
 	ErrorPage ErrorPageOptions `json:"errorPage"`
+	// Robots 为站点自带的 robots.txt：空为不处理，disallow 为禁止所有爬虫，custom 为使用 RobotsText；
+	// Favicon 为站点图标（data: 地址，上传的图片），响应 /favicon.ico。见 sitefiles.go
+	Robots     string `json:"robots"`
+	RobotsText string `json:"robotsText"`
+	Favicon    string `json:"favicon"`
 	// LoginStyle 为网页认证页面（登录、修改密码、Passkey 管理）的样式：空为跟随全局外观设置，
 	// default 为默认样式，其余为内置样式 ID；品牌项与自定义 CSS 始终使用全局设置，见 loginpage.go
 	LoginStyle string `json:"loginStyle"`
@@ -677,6 +682,9 @@ func (s *Site) validate(isDefault bool) error {
 		return err
 	}
 	if err := s.ErrorPage.validate(); err != nil {
+		return err
+	}
+	if err := s.validateSiteFiles(); err != nil {
 		return err
 	}
 	if err := s.validateKnock(isDefault); err != nil {

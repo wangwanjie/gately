@@ -1,0 +1,15 @@
+{
+  "divider": "Arquivos servidos pelo Gately",
+  "robots": "robots.txt",
+  "robotsOff": "Não alterar",
+  "robotsDisallow": "Bloquear rastreadores",
+  "robotsCustom": "Personalizado",
+  "robotsPlaceholder": "User-agent: *\nDisallow: /private/",
+  "robotsHelp": "O Gately responde /robots.txt por conta própria, sem consultar o backend e sem exigir login. “Não alterar” mantém o que o site serve. O arquivo é apenas um pedido aos rastreadores que o respeitam e não impede quem o ignora; para restringir o acesso, use autenticação ou controle de acesso.",
+  "favicon": "Ícone do site",
+  "upload": "Enviar ícone",
+  "clear": "Limpar",
+  "faviconHelp": "O Gately responde /favicon.ico por conta própria e substitui o arquivo de mesmo nome do backend, sem exigir login. Útil para sites que não conseguem mudar o próprio ícone. PNG, ICO, JPEG, GIF, WebP e SVG de até 64 KB (imagens bitmap são reduzidas automaticamente). Ícones apontados pela página com <link rel=\"icon\"> não são afetados.",
+  "tooLarge": "O ícone é grande demais; depois de decodificado deve ter no máximo {size}",
+  "decodeFailed": "Não foi possível ler esta imagem"
+}

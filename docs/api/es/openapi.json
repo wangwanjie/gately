@@ -4991,6 +4991,9 @@
           "errorPage": {
             "$ref": "#/components/schemas/webservice.ErrorPageOptions"
           },
+          "favicon": {
+            "type": "string"
+          },
           "forwardAdminCookies": {
             "type": "boolean"
           },
@@ -5119,6 +5122,12 @@
               "$ref": "#/components/schemas/webservice.Rewrite"
             },
             "type": "array"
+          },
+          "robots": {
+            "type": "string"
+          },
+          "robotsText": {
+            "type": "string"
           },
           "root": {
             "type": "string"

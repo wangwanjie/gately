@@ -1,0 +1,15 @@
+{
+  "divider": "Files served by Gately",
+  "robots": "robots.txt",
+  "robotsOff": "Leave as is",
+  "robotsDisallow": "Block crawlers",
+  "robotsCustom": "Custom",
+  "robotsPlaceholder": "User-agent: *\nDisallow: /private/",
+  "robotsHelp": "Gately answers /robots.txt itself, without contacting the backend and without requiring a login. \"Leave as is\" keeps whatever the site serves. The file is a request to well-behaved crawlers and cannot stop clients that ignore it; use authentication or access control to restrict access.",
+  "favicon": "Site icon",
+  "upload": "Upload icon",
+  "clear": "Clear",
+  "faviconHelp": "Gately answers /favicon.ico itself, replacing the backend's file of the same name, without requiring a login. Useful for sites that cannot change their own icon. PNG, ICO, JPEG, GIF, WebP and SVG, up to 64 KB (bitmaps are shrunk automatically). Icons that a page points to with <link rel=\"icon\"> are not affected.",
+  "tooLarge": "The icon is too large; it must be at most {size} once decoded",
+  "decodeFailed": "This image could not be read"
+}
