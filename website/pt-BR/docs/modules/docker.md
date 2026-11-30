@@ -45,7 +45,7 @@ Os projetos Compose são agregados a partir de labels dos contêineres, como `co
 - A lista mostra tags, tamanho, data de criação, número de contêineres que referenciam cada imagem e se ela é dangling. Os detalhes incluem histórico de camadas, variáveis de ambiente, portas expostas e mais;
 - **Pull**: autentica com as contas de registry das configurações em "Sistema". Se o pull direto falhar e houver endereços de mirror configurados, eles são tentados em ordem e a imagem recebe de volta a tag com o nome original. A busca no Docker Hub é compatível;
 - Push, adicionar tag, excluir (opcionalmente forçado), build (Dockerfile inline ou URL Git, com argumentos de build) e importar e exportar tar (formato `docker save`);
-- **Verificação de atualizações**: verifique um único contêiner ou use "Verificar todas as atualizações"; os resultados são marcados em cada contêiner;
+- **Verificação de atualizações**: verifique um único contêiner ou use "Verificar todas as atualizações"; os resultados são marcados em cada contêiner; o andamento da verificação e das atualizações em lote aparece em um banner acima da lista, e cada linha mostra Aguardando, Atualizando, Atualizado ou Falhou; o filtro "Atualizáveis" mostra só os contêineres com versão nova, "Atualizar todos" no banner os atualiza de uma vez e os que falharam podem ser repetidos com "Tentar novamente os que falharam";
 - **Upgrade em um clique**: baixa a nova imagem e recria o contêiner com a configuração existente; um upgrade com falha sofre rollback automático para o contêiner original. A seleção múltipla para upgrades em lote é compatível;
 - "Limpar dangling" remove com um clique todas as imagens sem tag e não utilizadas.
 

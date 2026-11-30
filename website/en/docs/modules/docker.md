@@ -45,7 +45,7 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 - The list shows tags, size, creation time, the number of containers referencing each image and dangling status. Details include layer history, environment variables, exposed ports and more;
 - **Pull**: authenticates with the registry accounts in the "System" settings. If a direct pull fails and mirror addresses are configured, they are tried in order and the image is re-tagged with its original name. Docker Hub search is supported;
 - Push, add tag, delete (optionally forced), build (inline Dockerfile or Git URL, with build arguments), and import and export tar (`docker save` format);
-- **Update check**: check a single container or use "Check all updates"; results are marked on each container;
+- **Update check**: check a single container or use "Check all updates"; results are marked on each container; progress of the check and of batch upgrades appears in a banner above the list, and each container row shows waiting, upgrading, updated or failed; the "Upgradable" filter shows only containers with a new version, "Upgrade all" on the banner upgrades them in one click, and failures can be retried with "Retry failed";
 - **One-click upgrade**: pulls the new image and recreates the container with its existing configuration; a failed upgrade rolls back to the original container automatically. Multi-select for batch upgrades is supported;
 - "Clean dangling" removes all untagged, unused images in one click.
 
