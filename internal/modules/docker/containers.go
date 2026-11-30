@@ -811,6 +811,23 @@ func (m *Module) handleCheckAll(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]string{"task": id})
 }
 
+// maxBatchUpgrade 是一次批量升级的容器数量上限。
+const maxBatchUpgrade = 200
+
+// dedupeIDs 去掉空值与重复项并保持顺序。
+func dedupeIDs(in []string) []string {
+	seen := make(map[string]bool, len(in))
+	out := make([]string, 0, len(in))
+	for _, id := range in {
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	return out
+}
+
 func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		IDs []string `json:"ids"`
@@ -819,7 +836,8 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
-	if len(req.IDs) == 0 {
+	ids := dedupeIDs(req.IDs)
+	if len(ids) == 0 {
 		httpx.Error(w, http.StatusBadRequest, "请选择要升级的容器")
 		return
 	}
@@ -827,12 +845,17 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	ids := append([]string{}, req.IDs...)
+	if len(ids) > maxBatchUpgrade {
+		httpx.Error(w, http.StatusBadRequest, "一次最多升级 %d 个容器", maxBatchUpgrade)
+		return
+	}
 	id := m.startTask("upgrade", fmt.Sprintf("批量升级 %d 个容器", len(ids)), func(ctx context.Context, progress func(string)) error {
 		failed := 0
+		setItems(ctx, ids)
 		// 自身所在的容器放到最后升级：辅助容器重建时 Gately 会重启，任务随之结束
 		var self, selfLabel string
-		for _, cid := range ids {
+		selfIdx := -1
+		for idx, cid := range ids {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
@@ -850,23 +873,27 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			if isSelfContainer(cid) {
-				self, selfLabel = cid, label
+				self, selfLabel, selfIdx = cid, label, idx
 				continue
 			}
 			release, ok := m.acquire(cid)
 			if !ok {
 				failed++
 				progress(fmt.Sprintf("%s: 正在被其它操作占用，已跳过", label))
+				setItem(ctx, idx, itemSkipped, "正在被其它操作占用")
 				continue
 			}
 			progress(fmt.Sprintf("%s: 开始升级", label))
+			setItem(ctx, idx, itemRunning, "")
 			newID, err := m.upgrade(ctx, c, cid)
 			release()
 			if err != nil {
 				failed++
 				progress(fmt.Sprintf("%s: 升级失败 %v", label, err))
+				setItem(ctx, idx, itemFailed, err.Error())
 				continue
 			}
+			setItem(ctx, idx, itemDone, "")
 			m.mu.Lock()
 			delete(m.updates, cid)
 			m.mu.Unlock()
@@ -877,21 +904,27 @@ func (m *Module) handleUpgradeBatch(w http.ResponseWriter, r *http.Request) {
 				// 其它容器有失败时先保留 Gately，便于查看任务结果
 				failed++
 				progress(fmt.Sprintf("%s: 其它容器升级失败，Gately 自身暂不升级，请处理后单独升级", selfLabel))
+				setItem(ctx, selfIdx, itemSkipped, "其它容器升级失败，Gately 自身暂不升级")
 			} else if release, ok := m.acquire(self); !ok {
 				failed++
 				progress(fmt.Sprintf("%s: 正在被其它操作占用，已跳过", selfLabel))
+				setItem(ctx, selfIdx, itemSkipped, "正在被其它操作占用")
 			} else {
 				progress(fmt.Sprintf("%s: 开始升级 Gately 自身", selfLabel))
+				setItem(ctx, selfIdx, itemRunning, "")
 				res, err := m.startSelfUpgrade(ctx, c, self)
 				release()
 				switch {
 				case err != nil:
 					failed++
 					progress(fmt.Sprintf("%s: 升级失败 %v", selfLabel, err))
+					setItem(ctx, selfIdx, itemFailed, err.Error())
 				case res.UpToDate:
 					progress(fmt.Sprintf("%s: 已是最新", selfLabel))
+					setItem(ctx, selfIdx, itemDone, "")
 				default:
 					progress(fmt.Sprintf("%s: 已交由辅助容器重建，Gately 即将重启", selfLabel))
+					setItem(ctx, selfIdx, itemDone, "")
 				}
 			}
 		}

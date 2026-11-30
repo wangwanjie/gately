@@ -25,10 +25,54 @@ type Task struct {
 	Finished time.Time `json:"finished,omitempty"`
 	// Cancelling 表示已请求取消、任务正在收尾（例如等待 compose 进程退出）
 	Cancelling bool `json:"cancelling,omitempty"`
+	// Items 是批量任务中每个对象的进度（目前用于批量升级），界面据此在列表行内显示状态
+	Items []TaskItem `json:"items,omitempty"`
 
 	// cancel 取消任务的 context；cancelled 记录是否由用户取消
 	cancel    context.CancelFunc
 	cancelled bool
+}
+
+// TaskItem 是批量任务中单个对象的进度。
+type TaskItem struct {
+	ID    string `json:"id"`
+	State string `json:"state"` // pending / running / done / failed / skipped
+	Error string `json:"error,omitempty"`
+}
+
+// 批量任务中单个对象的状态
+const (
+	itemPending = "pending"
+	itemRunning = "running"
+	itemDone    = "done"
+	itemFailed  = "failed"
+	itemSkipped = "skipped"
+)
+
+// taskIDKey 在任务的 context 中记录任务 ID，任务函数据此更新自己的 Items。
+type taskIDKey struct{}
+
+// setItems 为 ctx 对应的任务设置初始的对象列表（均为等待中）。
+func setItems(ctx context.Context, ids []string) {
+	id, _ := ctx.Value(taskIDKey{}).(string)
+	tasks.mu.Lock()
+	defer tasks.mu.Unlock()
+	if t, ok := tasks.tasks[id]; ok {
+		t.Items = make([]TaskItem, len(ids))
+		for i, v := range ids {
+			t.Items[i] = TaskItem{ID: v, State: itemPending}
+		}
+	}
+}
+
+// setItem 更新 ctx 对应任务中某个对象的状态；found 为 false 说明列表里没有该对象。
+func setItem(ctx context.Context, idx int, state, errMsg string) {
+	id, _ := ctx.Value(taskIDKey{}).(string)
+	tasks.mu.Lock()
+	defer tasks.mu.Unlock()
+	if t, ok := tasks.tasks[id]; ok && idx >= 0 && idx < len(t.Items) {
+		t.Items[idx].State, t.Items[idx].Error = state, errMsg
+	}
 }
 
 // 任务状态
@@ -60,6 +104,7 @@ func (m *Module) startTask(kind, title string, fn func(ctx context.Context, prog
 	// 取消任务即取消该 context：拉取、推送、构建等 Docker 请求随之断开，Docker 会中止对应操作；
 	// compose 命令先收到中断信号，由它自行收尾。重建容器的关键步骤使用独立超时，不会因取消停在一半
 	ctx, cancel := context.WithTimeout(context.Background(), waitTimeout)
+	ctx = context.WithValue(ctx, taskIDKey{}, id)
 	t := &Task{ID: id, Kind: kind, Title: title, Status: taskRunning, Lines: []string{}, Started: time.Now(), cancel: cancel}
 	tasks.tasks[id] = t
 	tasks.prune()
@@ -159,6 +204,7 @@ func (s *taskStore) snapshot(id string) (Task, bool) {
 	}
 	c := *t
 	c.Lines = append([]string{}, t.Lines...)
+	c.Items = append([]TaskItem(nil), t.Items...)
 	return c, true
 }
 
@@ -170,6 +216,7 @@ func (m *Module) registerTaskRoutes(add func(pattern string, h http.HandlerFunc)
 		for _, t := range tasks.tasks {
 			c := *t
 			c.Lines = nil // 列表不带进度行，详情接口再取
+			c.Items = nil
 			out = append(out, c)
 		}
 		tasks.mu.Unlock()

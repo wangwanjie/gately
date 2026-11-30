@@ -12,7 +12,7 @@
 | POST | `/prune` | `{target:"containers"|"images"|"networks"|"volumes"|"buildcache", all?:bool}` → `{deleted:number,spaceReclaimed:number}`；images 的 all=true 清理全部未使用的映像檔，否則僅清理懸空映像檔 |
 | GET/PUT | `/settings` | `{host, mirrors:string[], registries:[{server,username,password}], autoCheckHours:number}`。GET 時 registries[].password 以 `"******"` 回傳，PUT 收到 `"******"` 表示保留原值 |
 | GET | `/tasks` | 任務清單（不含 lines） |
-| GET | `/tasks/{id}` | 任務詳情 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],started,finished}`；`cancelling` 為 true 表示已請求中斷、任務正在收尾 |
+| GET | `/tasks/{id}` | 任務詳情 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],items?[],started,finished}`；`cancelling` 為 true 表示已請求中斷、任務正在收尾 |
 | POST | `/tasks/{id}/cancel` | 中斷進行中的任務，回傳任務詳情（`cancelling:true`）；任務結束後狀態為 `cancelled`。拉取/推送/建置隨請求斷開而中止；compose 先收到中斷訊號（相當於 Ctrl+C），30 秒內未結束則強制終止；批次升級在目前的容器完成後停止。任務不存在回傳 404，已結束回傳 409 |
 | DELETE | `/tasks` | 清除已結束的任務 |
 | GET | `/logs` | 模組操作日誌（既有） |
@@ -38,7 +38,7 @@
 | GET | `/containers/{id}/exec` | WebSocket，查詢參數 `cmd`（預設 `/bin/sh`，可含以空格分隔的參數）、`cols`、`rows`、`user`。協定與 Web 終端機一致：用戶端送出文字 JSON `{"t":"i","d":"輸入"}` / `{"t":"r","c":cols,"r":rows}`，伺服器端送出二進位輸出；錯誤提示以文字 `{"d":"..."}` 送出。容器未執行時拒絕 |
 | POST | `/containers/check-all` | 逐一檢查所有執行中容器的映像檔更新（任務），回傳 `{task}`；結果寫入各容器的 `update` 欄位 |
 | POST | `/containers/{id}/check` `/upgrade` | 既有，保持不變 |
-| POST | `/containers/upgrade-batch` | `{ids:string[]}` 依序升級（任務），回傳 `{task}` |
+| POST | `/containers/upgrade-batch` | `{ids:string[]}` 依序升級（任務），回傳 `{task}`；任務詳情裡的 `items`（僅批次升級）依請求的容器逐一記錄進度 `{id,state:"pending"|"running"|"done"|"failed"|"skipped",error?}`，`ids` 去重後最多 200 個，超出回傳 400 |
 
 `{id}` 可以是完整 ID、ID 前綴或容器名稱，伺服器端會先解析為完整 ID。容器正在升級或編輯重建時，對它的啟停、刪除、`edit` 與 `upgrade` 會回傳 409。Gately 自身所在的容器拒絕 stop、kill、pause、刪除與 `edit`；對它執行 `upgrade` 時先拉取新映像，有新版本才交給臨時輔助容器重建，回傳 `{id, self: true, upToDate}`，`upToDate` 為 false 時 Gately 隨後重新啟動；`upgrade-batch` 把它放在最後，其他容器有失敗時不升級它；自身所在的 Compose 專案拒絕 stop、pause、`down`、`up` 與刪除。
 

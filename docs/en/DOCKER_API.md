@@ -12,7 +12,7 @@ Long-running operations (pulling/pushing/building images, compose up, and so on)
 | POST | `/prune` | `{target:"containers"|"images"|"networks"|"volumes"|"buildcache", all?:bool}` → `{deleted:number,spaceReclaimed:number}`; for images, `all=true` removes all unused images, otherwise only dangling images |
 | GET/PUT | `/settings` | `{host, mirrors:string[], registries:[{server,username,password}], autoCheckHours:number}`. GET returns registries[].password as `"******"`; when PUT receives `"******"`, the existing value is kept |
 | GET | `/tasks` | Task list (without lines) |
-| GET | `/tasks/{id}` | Task details `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],started,finished}`; `cancelling` is true when an interrupt has been requested and the task is winding down |
+| GET | `/tasks/{id}` | Task details `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],items?[],started,finished}`; `cancelling` is true when an interrupt has been requested and the task is winding down |
 | POST | `/tasks/{id}/cancel` | Interrupt a running task and return its details (`cancelling:true`); once it ends, its status is `cancelled`. Pulls, pushes and builds stop as their Docker requests are closed; compose first receives an interrupt signal (like Ctrl+C) and is killed if it has not exited within 30 seconds; a batch upgrade stops after the current container. Returns 404 if the task does not exist and 409 if it has already finished |
 | DELETE | `/tasks` | Clear finished tasks |
 | GET | `/logs` | Module operation log (existing) |
@@ -38,7 +38,7 @@ Long-running operations (pulling/pushing/building images, compose up, and so on)
 | GET | `/containers/{id}/exec` | WebSocket. Query parameters: `cmd` (default `/bin/sh`; may contain space-separated arguments), `cols`, `rows`, `user`. The protocol matches the Web Terminal: the client sends text JSON `{"t":"i","d":"input"}` / `{"t":"r","c":cols,"r":rows}`, and the server sends binary output; error messages are sent as text `{"d":"..."}`. Rejected if the container is not running |
 | POST | `/containers/check-all` | Check every running container for image updates one by one (a task); returns `{task}`; results are written to each container's `update` field |
 | POST | `/containers/{id}/check` `/upgrade` | Existing; unchanged |
-| POST | `/containers/upgrade-batch` | `{ids:string[]}` upgrades them in sequence (a task); returns `{task}` |
+| POST | `/containers/upgrade-batch` | `{ids:string[]}` upgrades them in sequence (a task); returns `{task}`; the task detail's `items` (batch upgrade only) records each requested container as `{id,state:"pending"|"running"|"done"|"failed"|"skipped",error?}`; `ids` are de-duplicated and limited to 200, more returns 400 |
 
 `{id}` can be a full ID, an ID prefix or a container name; the server resolves it to the full ID first. While a container is being upgraded or recreated by an edit, start, stop, delete, `edit` and `upgrade` requests for it return 409. For the container Gately itself runs in, stop, kill, pause, delete and `edit` are rejected; `upgrade` pulls the new image first and, only when there is a new version, hands the recreation to a temporary helper container, returning `{id, self: true, upToDate}` (when `upToDate` is false Gately restarts shortly afterwards); `upgrade-batch` handles it last and leaves it alone when another container failed; for the Compose project Gately itself belongs to, stop, pause, `down`, `up` and delete are rejected.
 

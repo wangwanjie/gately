@@ -12,7 +12,7 @@
 | POST | `/prune` | `{target:"containers"|"images"|"networks"|"volumes"|"buildcache", all?:bool}` → `{deleted:number,spaceReclaimed:number}`; images에서 `all=true`이면 사용하지 않는 이미지를 모두 정리하고, 그렇지 않으면 dangling 이미지만 정리합니다 |
 | GET/PUT | `/settings` | `{host, mirrors:string[], registries:[{server,username,password}], autoCheckHours:number}`. GET은 registries[].password를 `"******"`로 반환하고, PUT에서 `"******"`를 받으면 기존 값을 유지합니다 |
 | GET | `/tasks` | 작업 목록(lines 제외) |
-| GET | `/tasks/{id}` | 작업 상세 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],started,finished}`. `cancelling`이 true이면 중단이 요청되어 작업이 마무리 중임을 뜻합니다 |
+| GET | `/tasks/{id}` | 작업 상세 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],items?[],started,finished}`. `cancelling`이 true이면 중단이 요청되어 작업이 마무리 중임을 뜻합니다 |
 | POST | `/tasks/{id}/cancel` | 진행 중인 작업을 중단하고 작업 상세(`cancelling:true`)를 반환합니다. 작업이 끝나면 상태는 `cancelled`가 됩니다. 풀/푸시/빌드는 요청이 끊기면서 중지됩니다. compose는 먼저 인터럽트 신호(Ctrl+C와 같음)를 받고, 30초 안에 종료되지 않으면 강제 종료됩니다. 일괄 업그레이드는 현재 컨테이너를 마친 뒤 멈춥니다. 작업이 없으면 404, 이미 끝났으면 409를 반환합니다 |
 | DELETE | `/tasks` | 끝난 작업 지우기 |
 | GET | `/logs` | 모듈 작업 로그(기존) |
@@ -38,7 +38,7 @@
 | GET | `/containers/{id}/exec` | WebSocket. 쿼리 매개변수는 `cmd`(기본값 `/bin/sh`, 공백으로 구분한 인수 포함 가능), `cols`, `rows`, `user`입니다. 프로토콜은 웹 터미널과 같습니다. 클라이언트는 텍스트 JSON `{"t":"i","d":"입력"}` / `{"t":"r","c":cols,"r":rows}`를 보내고, 서버는 바이너리 출력을 보냅니다. 오류 메시지는 텍스트 `{"d":"..."}`로 보냅니다. 컨테이너가 실행 중이 아니면 거부합니다 |
 | POST | `/containers/check-all` | 실행 중인 모든 컨테이너의 이미지 업데이트를 하나씩 확인합니다(작업). `{task}`를 반환하며 결과는 각 컨테이너의 `update` 필드에 기록됩니다 |
 | POST | `/containers/{id}/check` `/upgrade` | 기존과 동일 |
-| POST | `/containers/upgrade-batch` | `{ids:string[]}`를 순서대로 업그레이드합니다(작업). `{task}`를 반환합니다 |
+| POST | `/containers/upgrade-batch` | `{ids:string[]}`를 순서대로 업그레이드합니다(작업). `{task}`를 반환합니다; 작업 상세의 `items`(일괄 업그레이드만)는 요청한 컨테이너별 진행 상황 `{id,state:"pending"|"running"|"done"|"failed"|"skipped",error?}`을 기록합니다. `ids`는 중복을 제거하고 최대 200개이며, 초과하면 400을 반환합니다 |
 
 `{id}`에는 전체 ID, ID 접두사, 컨테이너 이름을 모두 쓸 수 있으며 서버가 먼저 전체 ID로 변환합니다. 컨테이너가 업그레이드 중이거나 편집으로 재생성 중이면 해당 컨테이너에 대한 시작·중지, 삭제, `edit`, `upgrade`는 409를 반환합니다. Gately 자신이 실행 중인 컨테이너는 stop, kill, pause, 삭제, `edit`를 거부합니다. `upgrade`는 먼저 새 이미지를 가져오고 새 버전이 있을 때만 임시 도우미 컨테이너에 재생성을 맡기며 `{id, self: true, upToDate}`를 반환합니다(`upToDate`가 false이면 곧이어 Gately가 재시작됩니다). `upgrade-batch`는 이 컨테이너를 마지막에 처리하고 다른 컨테이너가 실패하면 업그레이드하지 않습니다. 자신이 속한 Compose 프로젝트는 stop, pause, `down`, `up`, 삭제를 거부합니다.
 

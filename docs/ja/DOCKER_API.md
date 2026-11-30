@@ -12,7 +12,7 @@
 | POST | `/prune` | `{target:"containers"|"images"|"networks"|"volumes"|"buildcache", all?:bool}` → `{deleted:number,spaceReclaimed:number}`。イメージの場合、`all=true` で未使用のイメージをすべて削除し、指定しなければ dangling イメージのみを削除します |
 | GET/PUT | `/settings` | `{host, mirrors:string[], registries:[{server,username,password}], autoCheckHours:number}`。GET は registries[].password を `"******"` として返し、PUT で `"******"` を受け取った場合は既存の値を保持します |
 | GET | `/tasks` | タスク一覧（lines を含まない） |
-| GET | `/tasks/{id}` | タスクの詳細 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],started,finished}`。`cancelling` が true の場合は中断が要求され、タスクが終了処理中であることを示します |
+| GET | `/tasks/{id}` | タスクの詳細 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],items?[],started,finished}`。`cancelling` が true の場合は中断が要求され、タスクが終了処理中であることを示します |
 | POST | `/tasks/{id}/cancel` | 実行中のタスクを中断し、タスクの詳細（`cancelling:true`）を返します。終了後のステータスは `cancelled` になります。pull / push / ビルドはリクエストの切断とともに中止されます。compose にはまず割り込みシグナル（Ctrl+C 相当）を送り、30 秒以内に終了しなければ強制終了します。一括アップグレードは処理中のコンテナが終わった時点で停止します。タスクが存在しない場合は 404、すでに終了している場合は 409 を返します |
 | DELETE | `/tasks` | 完了したタスクを消去 |
 | GET | `/logs` | モジュールの操作ログ（既存） |
@@ -38,7 +38,7 @@
 | GET | `/containers/{id}/exec` | WebSocket。クエリパラメーター：`cmd`（既定は `/bin/sh`。スペース区切りの引数を含められます）、`cols`、`rows`、`user`。プロトコルは Web ターミナルと同じで、クライアントはテキストの JSON `{"t":"i","d":"input"}` / `{"t":"r","c":cols,"r":rows}` を送り、サーバーはバイナリで出力を送ります。エラーメッセージはテキスト `{"d":"..."}` で送られます。コンテナが実行中でなければ拒否されます |
 | POST | `/containers/check-all` | 実行中のすべてのコンテナについて、イメージの更新を 1 つずつ確認します（タスク）。`{task}` を返し、結果は各コンテナの `update` フィールドに書き込まれます |
 | POST | `/containers/{id}/check` `/upgrade` | 既存。変更なし |
-| POST | `/containers/upgrade-batch` | `{ids:string[]}` を順にアップグレードします（タスク）。`{task}` を返します |
+| POST | `/containers/upgrade-batch` | `{ids:string[]}` を順にアップグレードします（タスク）。`{task}` を返します。タスク詳細の `items`（一括アップグレードのみ）は要求されたコンテナごとの進捗 `{id,state:"pending"|"running"|"done"|"failed"|"skipped",error?}` を記録します。`ids` は重複を除いて最大 200 個で、超えると 400 を返します |
 
 `{id}` には完全な ID、ID の接頭辞、コンテナ名のいずれも指定でき、サーバー側で先に完全な ID に解決します。コンテナのアップグレード中または編集による再作成中は、そのコンテナに対する起動・停止、削除、`edit`、`upgrade` は 409 を返します。Gately 自身が動いているコンテナでは stop、kill、pause、削除、`edit` を拒否します。`upgrade` は先に新しいイメージを取得し、新しいバージョンがある場合のみ一時的なヘルパーコンテナに再作成を任せ、`{id, self: true, upToDate}` を返します（`upToDate` が false のときは直後に Gately が再起動します）。`upgrade-batch` ではこのコンテナを最後に処理し、他のコンテナが失敗した場合は更新しません。自身が属する Compose プロジェクトでは stop、pause、`down`、`up`、削除を拒否します。
 

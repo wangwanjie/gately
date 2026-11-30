@@ -12,7 +12,7 @@
 | POST | `/prune` | `{target:"containers"|"images"|"networks"|"volumes"|"buildcache", all?:bool}` → `{deleted:number,spaceReclaimed:number}`；images 的 all=true 清理全部未使用镜像，否则仅悬空镜像 |
 | GET/PUT | `/settings` | `{host, mirrors:string[], registries:[{server,username,password}], autoCheckHours:number}`。GET 时 registries[].password 以 `"******"` 返回，PUT 收到 `"******"` 表示保留原值 |
 | GET | `/tasks` | 任务列表（不含 lines） |
-| GET | `/tasks/{id}` | 任务详情 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],started,finished}`；`cancelling` 为 true 表示已请求中断、任务正在收尾 |
+| GET | `/tasks/{id}` | 任务详情 `{id,kind,title,status:"running"|"done"|"error"|"cancelled",cancelling?,error,lines[],items?[],started,finished}`；`cancelling` 为 true 表示已请求中断、任务正在收尾 |
 | POST | `/tasks/{id}/cancel` | 中断进行中的任务，返回任务详情（`cancelling:true`）；任务结束后状态为 `cancelled`。拉取/推送/构建随请求断开而中止；compose 先收到中断信号（相当于 Ctrl+C），30 秒内未退出则强制结束；批量升级在当前容器完成后停止。任务不存在返回 404，已结束返回 409 |
 | DELETE | `/tasks` | 清除已结束任务 |
 | GET | `/logs` | 模块操作日志（已有） |
@@ -38,7 +38,7 @@
 | GET | `/containers/{id}/exec` | WebSocket，查询参数 `cmd`（默认 `/bin/sh`，可含空格分隔参数）、`cols`、`rows`、`user`。协议与 Web 终端一致：客户端发文本 JSON `{"t":"i","d":"输入"}` / `{"t":"r","c":cols,"r":rows}`，服务端发二进制输出；错误提示发文本 `{"d":"..."}`。容器未运行时拒绝 |
 | POST | `/containers/check-all` | 逐个检查所有运行中容器的镜像更新（任务），返回 `{task}`；结果写入各容器 `update` 字段 |
 | POST | `/containers/{id}/check` `/upgrade` | 已有，保持不变 |
-| POST | `/containers/upgrade-batch` | `{ids:string[]}` 依次升级（任务），返回 `{task}` |
+| POST | `/containers/upgrade-batch` | `{ids:string[]}` 依次升级（任务），返回 `{task}`；任务详情里的 `items`（仅批量升级）按请求的容器逐个记录进度 `{id,state:"pending"|"running"|"done"|"failed"|"skipped",error?}`，`ids` 去重后最多 200 个，超出返回 400 |
 
 `{id}` 可以是完整 ID、ID 前缀或容器名称，服务端先解析为完整 ID。容器正在升级或编辑重建时，对它的启停、删除、`edit` 与 `upgrade` 返回 409。Gately 自身所在的容器拒绝 stop、kill、pause、删除与 `edit`；对它执行 `upgrade` 时先拉取新镜像，有新版本才交给临时辅助容器重建，返回 `{id, self: true, upToDate}`，`upToDate` 为 false 时 Gately 随后重启；`upgrade-batch` 把它放在最后，其它容器有失败时不升级它；自身所在的 Compose 项目拒绝 stop、pause、`down`、`up` 与删除。
 
