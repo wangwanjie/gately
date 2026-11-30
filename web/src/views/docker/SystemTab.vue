@@ -77,7 +77,7 @@
       </div>
     </div>
 
-    <UnusedVolumesDialog v-model="volumesVisible" :volumes="disk?.unusedVolumes || []" :total="disk?.volumes.count ? disk.volumes.reclaimable : 0" @deleted="load" />
+    <UnusedVolumesDialog v-model="volumesVisible" :volumes="disk?.unusedVolumes || []" @deleted="load" />
     <SettingsPanel @saved="onSaved" />
     <TaskHistory ref="history" />
     <LogCard url="/api/docker/logs" :title="t('docker.system.logTitle')" clearable />
