@@ -13,8 +13,7 @@
     "access": "Contrôle d'accès",
     "runtime": "Réseau et exécution",
     "modules": "Modules",
-    "backup": "Sauvegarde et migration",
-    "diagnostics": "Diagnostic"
+    "backup": "Sauvegarde et migration"
   },
   "admin": {
     "title": "Compte administrateur",

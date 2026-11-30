@@ -71,5 +71,6 @@
     "guardTrapSkipped": "Hay servicios escuchando en estos puertos y usarlos como trampa bloquearía visitantes legítimos. Se omitieron.",
     "guardScanUnavailable": "Consulta la página de Prevención de intrusiones para ver el estado del cortafuegos y cómo solucionarlo.",
     "guardJailError": "Comprueba la ruta del archivo de registro, la unidad de servicio o el nombre del contenedor. Si Gately se ejecuta en un contenedor, monta en él el directorio de registros."
-  }
+  },
+  "pageDesc": "Comprueba direcciones públicas, puertos ocupados, reloj, resolución DDNS, certificados y estado de los módulos para encontrar problemas de configuración"
 }

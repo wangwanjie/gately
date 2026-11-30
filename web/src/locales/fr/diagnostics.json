@@ -19,5 +19,6 @@
   "openIssue": "Ouvrir une issue",
   "previewTitle": "Aperçu du paquet de diagnostic",
   "previewHint": "Voici tout ce qui sera exporté. Il n'y a aucun fichier caché.",
-  "downloadFailed": "Échec de l'export ({status})"
+  "downloadFailed": "Échec de l'export ({status})",
+  "pageDesc": "En cas de problème, exportez un paquet de diagnostic anonymisé et joignez-le à une issue"
 }

@@ -13,8 +13,7 @@
     "access": "访问控制",
     "runtime": "网络与运行",
     "modules": "功能模块",
-    "backup": "备份与迁移",
-    "diagnostics": "诊断"
+    "backup": "备份与迁移"
   },
   "admin": {
     "title": "管理员账号",

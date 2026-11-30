@@ -39,6 +39,7 @@ test('旧地址全部重定向到新位置', () => {
     '/fileusers': '/files/users',
     '/audit': '/logs/audit',
     '/history': '/logs/history',
+    '/nettools': '/diagnostics/nettools',
   }
   assert.deepEqual(legacyRoutes, expected)
   for (const [from, to] of Object.entries(expected)) {
@@ -85,6 +86,7 @@ test('hubOf 识别汇总页与标签', () => {
   assert.equal(hubOf('/web'), '/web')
   assert.equal(hubOf('/web/panels'), '/web')
   assert.equal(hubOf('/logs/audit'), '/logs')
+  assert.equal(hubOf('/diagnostics/nettools'), '/diagnostics')
   assert.equal(hubOf('/ssl'), '')
   assert.equal(hubOf('/webdav'), '')
 })
@@ -112,6 +114,6 @@ test('侧边栏入口数量收敛', () => {
     const path = s.match(/path: '([^']*)'/)[1]
     return !hub || hub[1] === path
   })
-  assert.equal(items.length, 42)
+  assert.equal(items.length, 45)
   assert.equal(sidebar.length, 27)
 })

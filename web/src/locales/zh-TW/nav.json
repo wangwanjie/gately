@@ -6,7 +6,9 @@
     "tunnel": "組網與穿透",
     "web": "Web",
     "storage": "檔案服務",
-    "tools": "工具",
+    "host": "主機管理",
+    "automation": "自動化",
+    "monitor": "監控與診斷",
     "system": "系統"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "網路診斷",
       "desc": "Ping、路由追蹤、連接埠探測、DNS 與區域網路掃描"
+    },
+    "diagnostics": {
+      "title": "診斷"
+    },
+    "selfcheck": {
+      "title": "系統自檢"
+    },
+    "diagBundle": {
+      "title": "診斷包"
     },
     "docker": {
       "title": "Docker 管理",

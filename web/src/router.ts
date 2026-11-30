@@ -74,6 +74,17 @@ const router = createRouter({
             { path: 'history', name: 'history', component: () => import('./views/History.vue'), meta: { titleKey: 'nav.items.history.title' } },
           ],
         },
+        {
+          path: 'diagnostics',
+          component: Hub,
+          meta: { hub: '/diagnostics' },
+          children: [
+            { path: '', name: 'diagnostics', redirect: () => hubLanding('/diagnostics') },
+            { path: 'nettools', name: 'nettools', component: () => import('./views/NetTools.vue'), meta: { titleKey: 'nav.items.nettools.title' } },
+            { path: 'selfcheck', name: 'selfcheck', component: () => import('./views/SelfCheckPage.vue'), meta: { titleKey: 'nav.items.selfcheck.title' } },
+            { path: 'bundle', name: 'diagbundle', component: () => import('./views/DiagBundle.vue'), meta: { titleKey: 'nav.items.diagBundle.title' } },
+          ],
+        },
         // 合并前的旧地址：重定向到新位置，查询参数与锚点原样保留
         ...Object.entries(legacyRoutes).map(([from, to]) => ({ path: from.slice(1), redirect: to })),
         { path: 'ssl', name: 'ssl', component: () => import('./views/SSL.vue'), meta: { titleKey: 'nav.items.ssl.title' } },
@@ -89,7 +100,6 @@ const router = createRouter({
         { path: 'storage', name: 'storage', component: () => import('./views/Storage.vue'), meta: { titleKey: 'nav.items.storage.title' } },
         { path: 'filebrowser', name: 'filebrowser', component: () => import('./views/FileBrowser.vue'), meta: { titleKey: 'nav.items.filebrowser.title' } },
         { path: 'cron', name: 'cron', component: () => import('./views/Cron.vue'), meta: { titleKey: 'nav.items.cron.title' } },
-        { path: 'nettools', name: 'nettools', component: () => import('./views/NetTools.vue'), meta: { titleKey: 'nav.items.nettools.title' } },
         { path: 'notify', name: 'notify', component: () => import('./views/Notify.vue'), meta: { titleKey: 'nav.items.notify.title' } },
         { path: 'perf', name: 'perf', component: () => import('./views/Perf.vue'), meta: { titleKey: 'nav.items.perf.title' } },
         { path: 'api-tokens', name: 'api-tokens', component: () => import('./views/ApiTokens.vue'), meta: { titleKey: 'nav.items.apiTokens.title' } },

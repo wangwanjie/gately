@@ -578,12 +578,6 @@
         <BackupSchedule v-if="moduleEnabled('backup')" />
       </el-tab-pane>
 
-      <!-- ============ 诊断 ============ -->
-      <el-tab-pane name="diagnostics">
-        <template #label><span class="tab-label"><Stethoscope :size="15" />{{ t('settings.tabs.diagnostics') }}</span></template>
-        <DiagnosticsCard />
-      </el-tab-pane>
-
     </el-tabs>
 
     <!-- 自定义页面预览：iframe 不带任何 sandbox 许可，页面中的脚本、表单与外部资源都不会执行 -->
@@ -598,7 +592,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import BackupSchedule from '../components/BackupSchedule.vue'
-import DiagnosticsCard from '../components/DiagnosticsCard.vue'
 import StorageUsageCard from '../components/StorageUsageCard.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLeaveGuard } from '../composables/useLeaveGuard'
@@ -636,7 +629,6 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Stethoscope,
   TriangleAlert,
   UploadCloud,
   UserRound,
@@ -667,13 +659,17 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { labelPosition } = useFormLayout()
-const tabs = ['account', 'access', 'runtime', 'modules', 'backup', 'diagnostics']
+const tabs = ['account', 'access', 'runtime', 'modules', 'backup']
 const tab = ref(typeof route.query.tab === 'string' && tabs.includes(route.query.tab) ? route.query.tab : 'account')
 const overlay = ref<InstanceType<typeof RestartOverlay>>()
 
 // “关于”已独立成页，兼容旧链接
 if (route.query.tab === 'about') {
   router.replace('/about')
+}
+// 导出诊断包已移到「监控与诊断 › 诊断」，兼容旧链接
+if (route.query.tab === 'diagnostics') {
+  router.replace('/diagnostics/bundle')
 }
 
 // 标签页与地址栏同步，便于从用户菜单直接跳转

@@ -6,7 +6,9 @@
     "tunnel": "组网与穿透",
     "web": "Web",
     "storage": "文件服务",
-    "tools": "工具",
+    "host": "主机管理",
+    "automation": "自动化",
+    "monitor": "监控与诊断",
     "system": "系统"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "网络诊断",
       "desc": "Ping、路由追踪、端口探测、DNS 与局域网扫描"
+    },
+    "diagnostics": {
+      "title": "诊断"
+    },
+    "selfcheck": {
+      "title": "系统自检"
+    },
+    "diagBundle": {
+      "title": "诊断包"
     },
     "docker": {
       "title": "Docker 管理",

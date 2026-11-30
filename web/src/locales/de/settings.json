@@ -13,8 +13,7 @@
     "access": "Zugriffskontrolle",
     "runtime": "Netzwerk & Laufzeit",
     "modules": "Module",
-    "backup": "Sicherung & Migration",
-    "diagnostics": "Diagnose"
+    "backup": "Sicherung & Migration"
   },
   "admin": {
     "title": "Administratorkonto",

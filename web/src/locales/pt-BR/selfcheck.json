@@ -71,5 +71,6 @@
     "guardTrapSkipped": "Há serviços escutando nessas portas, e usá-las como armadilha bloquearia visitantes legítimos. Elas foram ignoradas.",
     "guardScanUnavailable": "Veja na página Prevenção de intrusão o status do firewall e como corrigir.",
     "guardJailError": "Verifique o caminho do arquivo de log, a unidade de serviço ou o nome do contêiner. Se o Gately roda em um contêiner, monte nele o diretório de logs."
-  }
+  },
+  "pageDesc": "Verifica endereços públicos, portas em uso, relógio, resolução DDNS, certificados e o estado dos módulos para encontrar problemas de configuração"
 }

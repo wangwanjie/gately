@@ -6,7 +6,9 @@
     "tunnel": "Rede e túneis",
     "web": "Web",
     "storage": "Serviços de arquivos",
-    "tools": "Ferramentas",
+    "host": "Hosts",
+    "automation": "Automação",
+    "monitor": "Monitoramento e diagnóstico",
     "system": "Sistema"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "Diagnóstico de rede",
       "desc": "Ping, traceroute, teste de porta, DNS e varredura da rede local"
+    },
+    "diagnostics": {
+      "title": "Diagnóstico"
+    },
+    "selfcheck": {
+      "title": "Autoverificação"
+    },
+    "diagBundle": {
+      "title": "Pacote de diagnóstico"
     },
     "docker": {
       "title": "Gerenciamento do Docker",

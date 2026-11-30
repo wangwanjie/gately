@@ -1,6 +1,7 @@
 <template>
   <el-card shadow="never" class="diag">
-    <template #header>
+    <!-- 诊断页已有同名页头，那里不再显示卡片标题 -->
+    <template v-if="!hideTitle" #header>
       <div class="head">
         <span class="title"><Stethoscope :size="16" />{{ t('diagnostics.title') }}</span>
       </div>
@@ -72,6 +73,9 @@ interface PreviewFile {
   size: number
   content: string
 }
+
+// hideTitle 为 true 时不显示卡片标题（所在页面的页头已是同一标题）
+defineProps<{ hideTitle?: boolean }>()
 
 const { t } = useI18n()
 

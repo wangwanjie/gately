@@ -71,5 +71,6 @@
     "guardTrapSkipped": "Auf diesen Ports lauschen Dienste; als Köder würden sie legitime Besucher sperren. Sie wurden übersprungen.",
     "guardScanUnavailable": "Status der Firewall und Abhilfe finden Sie auf der Seite Einbruchschutz.",
     "guardJailError": "Prüfen Sie Pfad der Protokolldatei, Diensteinheit oder Containernamen. Läuft Gately in einem Container, muss das Protokollverzeichnis hineingemountet werden."
-  }
+  },
+  "pageDesc": "Prüft öffentliche Adressen, Portbelegung, Uhrzeit, DDNS-Auflösung, Zertifikate und Modulstatus, um Konfigurationsprobleme zu finden"
 }

@@ -13,8 +13,7 @@
     "access": "접근 제어",
     "runtime": "네트워크 및 실행",
     "modules": "기능 모듈",
-    "backup": "백업 및 마이그레이션",
-    "diagnostics": "진단"
+    "backup": "백업 및 마이그레이션"
   },
   "admin": {
     "title": "관리자 계정",

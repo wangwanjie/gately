@@ -130,7 +130,7 @@ test('功能项：自动备份、passkey、安全入口等能通过同义词搜�
 })
 
 test('功能项锚点唯一且以 sec- 开头，页签合法', () => {
-  const tabs = ['account', 'access', 'runtime', 'modules', 'backup', 'diagnostics']
+  const tabs = ['account', 'access', 'runtime', 'modules', 'backup']
   const anchors = settingsFeatures.map((f) => f.anchor)
   assert.equal(new Set(anchors).size, anchors.length)
   for (const f of settingsFeatures) {

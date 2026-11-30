@@ -6,7 +6,9 @@
     "tunnel": "ネットワーク接続と NAT 越え",
     "web": "Web",
     "storage": "ファイルサービス",
-    "tools": "ツール",
+    "host": "ホスト管理",
+    "automation": "自動化",
+    "monitor": "監視と診断",
     "system": "システム"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "ネットワーク診断",
       "desc": "Ping、トレースルート、ポート確認、DNS、LAN スキャン"
+    },
+    "diagnostics": {
+      "title": "診断"
+    },
+    "selfcheck": {
+      "title": "セルフチェック"
+    },
+    "diagBundle": {
+      "title": "診断パッケージ"
     },
     "docker": {
       "title": "Docker 管理",

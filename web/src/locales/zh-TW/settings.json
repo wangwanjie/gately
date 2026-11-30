@@ -13,8 +13,7 @@
     "access": "存取控制",
     "runtime": "網路與執行",
     "modules": "功能模組",
-    "backup": "備份與遷移",
-    "diagnostics": "診斷"
+    "backup": "備份與遷移"
   },
   "admin": {
     "title": "管理員帳號",

@@ -19,5 +19,6 @@
   "openIssue": "Issue erstellen",
   "previewTitle": "Vorschau des Diagnosepakets",
   "previewHint": "Das ist alles, was exportiert wird. Es gibt keine versteckten Dateien.",
-  "downloadFailed": "Export fehlgeschlagen ({status})"
+  "downloadFailed": "Export fehlgeschlagen ({status})",
+  "pageDesc": "Bei Problemen ein anonymisiertes Diagnosepaket exportieren und einem Issue anhängen"
 }

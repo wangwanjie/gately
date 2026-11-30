@@ -13,8 +13,7 @@
     "access": "アクセス制御",
     "runtime": "ネットワークと実行",
     "modules": "機能モジュール",
-    "backup": "バックアップと移行",
-    "diagnostics": "診断"
+    "backup": "バックアップと移行"
   },
   "admin": {
     "title": "管理者アカウント",

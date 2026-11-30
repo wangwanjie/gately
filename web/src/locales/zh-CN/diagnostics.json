@@ -19,5 +19,6 @@
   "openIssue": "去提交 issue",
   "previewTitle": "诊断包内容预览",
   "previewHint": "以下就是将要导出的全部内容，没有其他隐藏文件。",
-  "downloadFailed": "导出失败 ({status})"
+  "downloadFailed": "导出失败 ({status})",
+  "pageDesc": "遇到问题时导出脱敏的诊断包，附在 issue 中帮助定位"
 }

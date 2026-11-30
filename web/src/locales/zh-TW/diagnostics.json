@@ -19,5 +19,6 @@
   "openIssue": "前往提交 issue",
   "previewTitle": "診斷包內容預覽",
   "previewHint": "以下就是將要匯出的全部內容，沒有其他隱藏檔案。",
-  "downloadFailed": "匯出失敗 ({status})"
+  "downloadFailed": "匯出失敗 ({status})",
+  "pageDesc": "遇到問題時匯出去識別化的診斷包，附在 issue 中協助定位"
 }

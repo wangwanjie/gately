@@ -6,7 +6,9 @@
     "tunnel": "Networking & Tunnels",
     "web": "Web",
     "storage": "File Services",
-    "tools": "Tools",
+    "host": "Hosts",
+    "automation": "Automation",
+    "monitor": "Monitoring & Diagnostics",
     "system": "System"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "Network Diagnostics",
       "desc": "Ping, traceroute, port probe, DNS and LAN scan"
+    },
+    "diagnostics": {
+      "title": "Diagnostics"
+    },
+    "selfcheck": {
+      "title": "Self-check"
+    },
+    "diagBundle": {
+      "title": "Diagnostics bundle"
     },
     "docker": {
       "title": "Docker Management",

@@ -8,7 +8,7 @@ export interface FeatureDef {
   // 标题的翻译键
   titleKey: string
   // 所在设置页标签
-  tab: 'account' | 'access' | 'runtime' | 'modules' | 'backup' | 'diagnostics'
+  tab: 'account' | 'access' | 'runtime' | 'modules' | 'backup'
   // 额外匹配词（同义词、英文名、常见说法），空格分隔
   keywords: string
 }
@@ -83,7 +83,9 @@ export const pageKeywords: Record<string, string> = {
   '/filebrowser': '文件管理器 网页文件管理 在线文件 file browser 上传 下载 在线编辑',
   '/wol': '网络唤醒 远程开机 开机 关机 唤醒 魔术包 wake on lan wol 小爱 巴法云 睡眠 重启',
   '/terminal': '终端 ssh 远程终端 命令行 sftp 网页终端 web terminal shell 服务器连接 文件传输',
-  '/nettools': '网络工具 诊断 ping 测速 traceroute 路由追踪 dns查询 端口扫描 tcping 抓包 nettools',
+  '/diagnostics/nettools': '网络工具 诊断 ping 测速 traceroute 路由追踪 dns查询 端口扫描 tcping 抓包 nettools',
+  '/diagnostics/selfcheck': '自检 系统自检 体检 检查配置 公网ip 端口占用 证书过期 时钟 self check health check',
+  '/diagnostics/bundle': '诊断包 导出诊断 排错 反馈问题 提交issue 日志打包 diagnostics bundle support',
   '/docker': '容器 镜像 compose 编排 docker 日志 终端 升级容器 清理 磁盘占用 卷 网络 资源占用 podman',
   '/cron': '计划任务 定时任务 cron 脚本 定时 命令 任务重试 失败通知 schedule task',
   '/notify': '通知 推送 提醒 邮件 smtp webhook 钉钉 企业微信 飞书 telegram bark server酱 pushplus 通知渠道 notify',

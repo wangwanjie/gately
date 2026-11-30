@@ -6,7 +6,9 @@
     "tunnel": "연결 및 터널링",
     "web": "Web",
     "storage": "파일 서비스",
-    "tools": "도구",
+    "host": "호스트 관리",
+    "automation": "자동화",
+    "monitor": "모니터링 및 진단",
     "system": "시스템"
   },
   "items": {
@@ -123,6 +125,15 @@
     "nettools": {
       "title": "네트워크 진단",
       "desc": "Ping, 경로 추적, 포트 확인, DNS, LAN 스캔"
+    },
+    "diagnostics": {
+      "title": "진단"
+    },
+    "selfcheck": {
+      "title": "자체 점검"
+    },
+    "diagBundle": {
+      "title": "진단 패키지"
     },
     "docker": {
       "title": "Docker 관리",

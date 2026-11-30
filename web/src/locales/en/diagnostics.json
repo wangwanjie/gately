@@ -19,5 +19,6 @@
   "openIssue": "Open an issue",
   "previewTitle": "Diagnostics bundle preview",
   "previewHint": "This is everything that will be exported. There are no hidden files.",
-  "downloadFailed": "Export failed ({status})"
+  "downloadFailed": "Export failed ({status})",
+  "pageDesc": "When something goes wrong, export a redacted diagnostics bundle and attach it to an issue"
 }

@@ -71,5 +71,6 @@
     "guardTrapSkipped": "Services listen on these ports, so trapping them would ban legitimate visitors. They were skipped.",
     "guardScanUnavailable": "See the Intrusion Prevention page for the firewall status and how to fix it.",
     "guardJailError": "Check the log file path, service unit or container name. When Gately runs in a container, mount the log directory into it."
-  }
+  },
+  "pageDesc": "Check public addresses, port usage, clock, DDNS resolution, certificates and module status to find configuration problems"
 }

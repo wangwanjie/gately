@@ -1,5 +1,32 @@
 <template>
-  <el-dialog v-model="visible" :title="t('selfcheck.title')" width="min(720px, 94vw)" append-to-body @opened="run">
+  <!-- inline 为诊断页内嵌模式：不用对话框，结果列表直接显示在页面里；默认为概览等处的对话框 -->
+  <div v-if="inline" class="g-card inline-card">
+    <div class="g-card-head">
+      <span v-if="summary" class="summary">{{ summary }}</span>
+      <span v-else />
+      <el-button :icon="RefreshCw" :loading="loading" @click="run">{{ t('selfcheck.rerun') }}</el-button>
+    </div>
+    <div class="g-card-body">
+      <p class="intro">{{ t('selfcheck.intro') }}</p>
+      <div v-loading="loading" class="list inline-list">
+        <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + r.status">
+          <span class="icon">
+            <CircleCheck v-if="r.status === 'ok'" :size="17" />
+            <Info v-else-if="r.status === 'info'" :size="17" />
+            <TriangleAlert v-else-if="r.status === 'warn'" :size="17" />
+            <CircleX v-else :size="17" />
+          </span>
+          <div class="text">
+            <div class="msg">{{ message(r) }}</div>
+            <div v-if="hint(r)" class="hint">{{ hint(r) }}</div>
+          </div>
+        </div>
+        <div v-if="!loading && !results.length && !error" class="empty">{{ t('selfcheck.empty') }}</div>
+        <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
+      </div>
+    </div>
+  </div>
+  <el-dialog v-else v-model="visible" :title="t('selfcheck.title')" width="min(720px, 94vw)" append-to-body @opened="run">
     <p class="intro">{{ t('selfcheck.intro') }}</p>
     <div v-loading="loading" class="list">
       <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + r.status">
@@ -26,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleCheck, CircleX, Info, RefreshCw, TriangleAlert } from 'lucide-vue-next'
 import { api } from '../api'
@@ -37,6 +64,9 @@ interface CheckResult {
   status: 'ok' | 'info' | 'warn' | 'fail'
   params?: Record<string, string>
 }
+
+// inline 为 true 时内嵌在页面中显示（诊断页），挂载后自动运行一次
+const props = defineProps<{ inline?: boolean }>()
 
 const { t } = useI18n()
 const visible = ref(false)
@@ -159,6 +189,12 @@ function open() {
   visible.value = true
 }
 
+onMounted(() => {
+  if (props.inline) {
+    void run()
+  }
+})
+
 defineExpose({ open })
 </script>
 
@@ -210,6 +246,9 @@ defineExpose({ open })
   padding: 24px;
   text-align: center;
   color: var(--el-text-color-placeholder);
+}
+.inline-list {
+  max-height: none;
 }
 .summary {
   margin-right: 12px;

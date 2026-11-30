@@ -19,5 +19,6 @@
   "openIssue": "issue を作成",
   "previewTitle": "診断パッケージのプレビュー",
   "previewHint": "これがエクスポートされるすべての内容です。隠しファイルはありません。",
-  "downloadFailed": "エクスポートに失敗しました ({status})"
+  "downloadFailed": "エクスポートに失敗しました ({status})",
+  "pageDesc": "問題が起きたときに匿名化した診断パッケージをエクスポートし、issue に添付します"
 }

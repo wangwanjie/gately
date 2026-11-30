@@ -40,6 +40,9 @@ import {
   Workflow,
   Footprints,
   LayoutGrid,
+  ListChecks,
+  PackageOpen,
+  Stethoscope,
 } from 'lucide-vue-next'
 
 export interface NavItem {
@@ -131,24 +134,41 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    titleKey: 'nav.groups.tools',
+    // 主机管理：操作其他机器与容器（进容器、SSH 登录主机、远程开关机）
+    titleKey: 'nav.groups.host',
     items: [
-      { path: '/wol', titleKey: 'nav.items.wol.title', icon: Power, moduleId: 'wol', descKey: 'nav.items.wol.desc' },
-      { path: '/terminal', titleKey: 'nav.items.terminal.title', icon: SquareTerminal, moduleId: 'webterminal', descKey: 'nav.items.terminal.desc' },
-      { path: '/nettools', titleKey: 'nav.items.nettools.title', icon: Activity, moduleId: 'nettools', descKey: 'nav.items.nettools.desc' },
       { path: '/docker', titleKey: 'nav.items.docker.title', icon: Container, moduleId: 'docker', descKey: 'nav.items.docker.desc' },
-      { path: '/cron', titleKey: 'nav.items.cron.title', icon: CalendarClock, moduleId: 'cron', descKey: 'nav.items.cron.desc' },
+      { path: '/terminal', titleKey: 'nav.items.terminal.title', icon: SquareTerminal, moduleId: 'webterminal', descKey: 'nav.items.terminal.desc' },
+      { path: '/wol', titleKey: 'nav.items.wol.title', icon: Power, moduleId: 'wol', descKey: 'nav.items.wol.desc' },
     ],
   },
   {
-    titleKey: 'nav.groups.system',
+    // 自动化：Gately 按时间或事件主动做事（计划任务的失败通知、各模块告警都经通知中心推送）
+    titleKey: 'nav.groups.automation',
     items: [
+      { path: '/cron', titleKey: 'nav.items.cron.title', icon: CalendarClock, moduleId: 'cron', descKey: 'nav.items.cron.desc' },
       { path: '/notify', titleKey: 'nav.items.notify.title', icon: Bell, moduleId: 'notify', descKey: 'nav.items.notify.desc' },
+    ],
+  },
+  {
+    // 监控与诊断：出问题时查看发生了什么、哪里坏了
+    titleKey: 'nav.groups.monitor',
+    items: [
       { path: '/perf', titleKey: 'nav.items.perf.title', icon: Gauge, moduleId: 'perf', descKey: 'nav.items.perf.desc' },
       { path: '/logs', titleKey: 'nav.items.logsHub.title', icon: ScrollText, hubRoot: true },
       { path: '/logs/system', titleKey: 'nav.items.logs.title', icon: ScrollText, hub: '/logs' },
       { path: '/logs/audit', titleKey: 'nav.items.audit.title', icon: ClipboardList, adminOnly: true, hub: '/logs' },
       { path: '/logs/history', titleKey: 'nav.items.history.title', icon: History, adminOnly: true, hub: '/logs' },
+      { path: '/diagnostics', titleKey: 'nav.items.diagnostics.title', icon: Stethoscope, hubRoot: true },
+      { path: '/diagnostics/nettools', titleKey: 'nav.items.nettools.title', icon: Activity, moduleId: 'nettools', descKey: 'nav.items.nettools.desc', hub: '/diagnostics' },
+      { path: '/diagnostics/selfcheck', titleKey: 'nav.items.selfcheck.title', icon: ListChecks, hub: '/diagnostics' },
+      // 诊断包原在设置页（仅管理员），接口包含配置结构，保持仅管理员可见
+      { path: '/diagnostics/bundle', titleKey: 'nav.items.diagBundle.title', icon: PackageOpen, adminOnly: true, hub: '/diagnostics' },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.system',
+    items: [
       { path: '/settings', titleKey: 'nav.items.settings.title', icon: Settings, adminOnly: true },
       { path: '/api-tokens', titleKey: 'nav.items.apiTokens.title', icon: KeyRound, adminOnly: true, hidden: true },
       { path: '/api-docs', titleKey: 'nav.items.apiDocs.title', icon: BookOpen, hidden: true },

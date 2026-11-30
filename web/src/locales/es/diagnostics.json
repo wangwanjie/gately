@@ -19,5 +19,6 @@
   "openIssue": "Abrir un issue",
   "previewTitle": "Vista previa del paquete de diagnóstico",
   "previewHint": "Esto es todo lo que se exportará. No hay archivos ocultos.",
-  "downloadFailed": "Error al exportar ({status})"
+  "downloadFailed": "Error al exportar ({status})",
+  "pageDesc": "Si algo falla, exporta un paquete de diagnóstico anonimizado y adjúntalo a un issue"
 }
