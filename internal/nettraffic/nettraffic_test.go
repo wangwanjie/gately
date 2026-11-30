@@ -171,3 +171,45 @@ func TestClear(t *testing.T) {
 		t.Fatalf("清空后应无数据: %+v", res)
 	}
 }
+
+// 超长的损坏行只跳过这一行，后面的记录照常读取，整理重写后不丢数据
+func TestLoadSkipsOverlongLine(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nettraffic.jsonl")
+	now := time.Now()
+	h1 := strconv.FormatInt(hourOf(now.Add(-48*time.Hour)), 10)
+	h2 := strconv.FormatInt(hourOf(now.Add(-24*time.Hour)), 10)
+	content := `{"t":` + h1 + `,"n":{"eth0":[5,1]}}` + "\n" + strings.Repeat("x", maxLineBytes+10) + "\n" + `{"t":` + h2 + `,"n":{"eth0":[7,3]}}` + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := New(path, 90, nil)
+	if res := r.Daily(now, 7, "", time.Local); res.Rx != 12 || res.Tx != 4 {
+		t.Fatalf("超长行之后的记录不应丢失: %+v", res)
+	}
+	b, _ := os.ReadFile(path)
+	if strings.Contains(string(b), "xxx") || !strings.Contains(string(b), `[7,3]`) {
+		t.Fatalf("整理后应只剩有效记录: %d 字节", len(b))
+	}
+}
+
+// 已有文件读不了（这里用同名目录模拟）时不整理重写，后续只追加
+func TestLoadErrorNoRewrite(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nettraffic.jsonl")
+	if err := os.Mkdir(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var warned []string
+	r := New(path, 90, func(f string, a ...any) { warned = append(warned, f) })
+	if !r.noRewrite {
+		t.Fatal("读取失败后应禁止整理重写")
+	}
+	r.Sample(time.Now(), cur(0, 0))
+	r.Sample(time.Now(), cur(10, 10))
+	r.Flush()
+	if fi, err := os.Stat(path); err != nil || !fi.IsDir() {
+		t.Fatalf("原路径不应被替换: %v", err)
+	}
+	if len(warned) == 0 {
+		t.Fatal("应记录警告")
+	}
+}

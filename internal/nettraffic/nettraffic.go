@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -63,6 +64,9 @@ type Recorder struct {
 	compacted time.Time
 	fileSize  int64
 	saveErr   string
+	// noRewrite 为启动时读取已有文件失败（权限、I/O 错误等）：此后只追加、不整理重写，
+	// 避免用只读到一部分（或为空）的内存数据覆盖原文件
+	noRewrite bool
 }
 
 // New 创建记录器并加载 path 中已有的记录；path 为空时只在内存中记录。days 为保留天数，0 表示默认值。
@@ -173,7 +177,7 @@ func (r *Recorder) flushLocked(now time.Time) {
 		r.pending = map[int64]bucket{}
 		return
 	}
-	if now.Sub(r.compacted) >= 24*time.Hour {
+	if now.Sub(r.compacted) >= 24*time.Hour && !r.noRewrite {
 		r.pruneLocked(now)
 		if err := r.rewriteLocked(); err != nil {
 			r.fail(err)
@@ -281,6 +285,17 @@ func sortedHours(m map[int64]bucket) []int64 {
 	return hs
 }
 
+// loadLine 解析一行并合并到内存；损坏的行忽略。
+func (r *Recorder) loadLine(b []byte) {
+	var l line
+	if json.Unmarshal(bytes.TrimSpace(b), &l) != nil || l.T <= 0 {
+		return
+	}
+	for name, v := range l.N {
+		addTo(r.hours, floorHour(l.T), name, v[0], v[1])
+	}
+}
+
 // load 读取已有记录并合并同一小时的多行，损坏的行跳过。
 func (r *Recorder) load(now time.Time) {
 	if r.path == "" {
@@ -288,18 +303,41 @@ func (r *Recorder) load(now time.Time) {
 	}
 	f, err := os.Open(r.path)
 	if err != nil {
+		if !os.IsNotExist(err) {
+			// 文件存在但读不了：不能整理重写，否则会用空数据覆盖历史
+			r.noRewrite = true
+			r.fail(err)
+		}
 		return
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64<<10), maxLineBytes)
-	for sc.Scan() {
-		var l line
-		if json.Unmarshal(sc.Bytes(), &l) != nil || l.T <= 0 {
+	rd := bufio.NewReaderSize(f, 64<<10)
+	var cur []byte
+	skipping := false
+	for {
+		part, err := rd.ReadSlice('\n')
+		switch {
+		case err == bufio.ErrBufferFull:
+			// 行比缓冲区长：继续拼接，超过上限的行整行跳过（损坏的文件不会耗尽内存，也不会截断后面的记录）
+			if !skipping {
+				cur = append(cur, part...)
+				if len(cur) > maxLineBytes {
+					cur, skipping = nil, true
+				}
+			}
 			continue
+		case err != nil && err != io.EOF:
+			// I/O 错误：已读到的部分可用，但不能据此重写文件
+			r.noRewrite = true
+			r.fail(err)
+			return
 		}
-		for name, v := range l.N {
-			addTo(r.hours, floorHour(l.T), name, v[0], v[1])
+		if !skipping {
+			r.loadLine(append(cur, part...))
+		}
+		cur, skipping = cur[:0], false
+		if err == io.EOF {
+			break
 		}
 	}
 	// 启动时整理一次：丢弃过期记录并合并重复小时
