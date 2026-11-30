@@ -342,13 +342,35 @@ func textEscaper(contentType string) func(string) string {
 	}
 }
 
+// hasWildcardDomain 判断站点是否有带 * 的域名规则；没有域名的站点（默认站点）按完整域名捕获，视为有。
+func hasWildcardDomain(domains []string) bool {
+	if len(domains) == 0 {
+		return true
+	}
+	for _, d := range domains {
+		if strings.Contains(d, "*") {
+			return true
+		}
+	}
+	return false
+}
+
 // expandRequestVars 按本次请求展开文本中的变量。escape 为空时原样代入。
 func expandRequestVars(s *Site, r *http.Request, tmpl string, escape func(string) string) (string, error) {
 	if !strings.Contains(tmpl, "{") {
 		return tmpl, nil
 	}
 	q := redirectRequest{r: r, wildcard: wildcardPart(s.Domains, hostOnly(r.Host))}
+	keepOne := !hasWildcardDomain(s.Domains)
 	return expandVars(tmpl, func(name string) (string, bool, error) {
+		switch name {
+		case "1":
+			// 站点只有精确域名时没有可捕获的部分：{1} 原样保留，
+			// 避免升级前已写在固定文本里的 {1}（如脚本正则 /\d{1}/）被替换成空串
+			if keepOne {
+				return "", false, nil
+			}
+		}
 		v, ok, err := q.lookup(name)
 		if ok && escape != nil {
 			v = escape(v)

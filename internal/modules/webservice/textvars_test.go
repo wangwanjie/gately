@@ -112,6 +112,18 @@ func TestProxyRequestHeaderVars(t *testing.T) {
 	}
 }
 
+// 精确域名站点没有可捕获的 {1}，原样保留（兼容升级前写在固定文本里的 /\d{1}/）
+func TestTextExactDomainKeepsOne(t *testing.T) {
+	l := Listener{
+		Sites:   []Site{{Enable: true, Domains: []string{"exact.test"}, Type: TypeText, StatusCode: 200, ContentType: "text/plain", Text: `re=/\d{1}/ h={host}`}},
+		Default: Site{Enable: true, Type: TypeText, Text: "default", StatusCode: 404},
+	}
+	addr, _ := startRunner(t, l, nil, nil)
+	if _, body := get(t, noRedirect(), addr, "exact.test", "/", nil); body != `re=/\d{1}/ h=exact.test` {
+		t.Fatalf("精确域名站点的 {1} 应原样保留: %q", body)
+	}
+}
+
 // 保存校验：文本中的 {2}、JS 正则等字面内容原样保留，不拦保存
 func TestTextValidateKeepsBraces(t *testing.T) {
 	s := Site{Enable: true, Domains: []string{"a.test"}, Type: TypeText, StatusCode: 200, ContentType: "text/javascript", Text: "/a{2}/.test(x); {1} {nope}"}
