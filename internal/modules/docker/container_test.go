@@ -429,7 +429,7 @@ func TestDiskUsageFrom(t *testing.T) {
 	raw := `{"LayersSize":1000,"Images":[{"Size":600,"Containers":1},{"Size":500,"Containers":0},{"Size":-1,"Containers":0}],
 	"Containers":[{"SizeRw":10,"State":"running"},{"SizeRw":-1,"State":"exited"},{"SizeRw":5,"State":"exited"}],
 	"Volumes":[{"UsageData":{"Size":100,"RefCount":1}},{"UsageData":{"Size":-1,"RefCount":0}},{"UsageData":{"Size":50,"RefCount":0}},{"UsageData":null}],
-	"BuildCache":[{"Size":30,"InUse":false},{"Size":20,"InUse":true}]}`
+	"BuildCache":[{"Size":30,"InUse":false},{"Size":20,"InUse":true},{"Size":400,"InUse":false,"Shared":true},{"Size":400,"InUse":false,"Shared":true}]}`
 	if err := json.Unmarshal([]byte(raw), &df); err != nil {
 		t.Fatal(err)
 	}
@@ -438,7 +438,7 @@ func TestDiskUsageFrom(t *testing.T) {
 		Images:     UsageItem{Count: 3, Size: 1000, Reclaimable: 500},
 		Containers: UsageItem{Count: 3, Size: 15, Reclaimable: 5},
 		Volumes:    UsageItem{Count: 4, Size: 150, Reclaimable: 50},
-		BuildCache: UsageItem{Count: 2, Size: 50, Reclaimable: 30},
+		BuildCache: UsageItem{Count: 4, Size: 50, Reclaimable: 30}, // 共享层不重复累加
 	}
 	if u != want {
 		t.Errorf("磁盘占用 = %+v 期望 %+v", u, want)

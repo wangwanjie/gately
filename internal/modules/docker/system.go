@@ -187,8 +187,9 @@ type dfResponse struct {
 		} `json:"UsageData"`
 	} `json:"Volumes"`
 	BuildCache []struct {
-		Size  int64 `json:"Size"`
-		InUse bool  `json:"InUse"`
+		Size   int64 `json:"Size"`
+		InUse  bool  `json:"InUse"`
+		Shared bool  `json:"Shared"`
 	} `json:"BuildCache"`
 }
 
@@ -238,6 +239,10 @@ func diskUsageFrom(df dfResponse) DiskUsage {
 	}
 	u.BuildCache.Count = len(df.BuildCache)
 	for _, b := range df.BuildCache {
+		// 与 docker system df 一致：共享层已计入其父记录，不重复累加
+		if b.Shared {
+			continue
+		}
 		u.BuildCache.Size += pos(b.Size)
 		if !b.InUse {
 			u.BuildCache.Reclaimable += pos(b.Size)
