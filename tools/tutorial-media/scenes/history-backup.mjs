@@ -119,7 +119,7 @@ await shot(page, 'history-backup-target', td)
 await page.keyboard.press('Escape')
 
 // 8. 诊断包
-await go(page, 'settings?tab=diagnostics')
+await go(page, 'diagnostics/bundle')
 await hideToast()
 await shot(page, 'history-backup-diagnostics', page.locator('.el-card, .g-card', { hasText: '导出诊断包' }).last())
 await browser.close()

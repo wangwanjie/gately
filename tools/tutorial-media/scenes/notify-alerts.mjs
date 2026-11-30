@@ -43,6 +43,8 @@ async function openChannel(kind) {
 await reset('notify')
 await fakeWrites(page)
 const testBtn = page.locator('.el-button').filter({ hasText: /^测试$/ }).first()
+// lib.mjs 默认隐藏全部消息提示，这一张要展示「测试通知已发送」，单独放开
+await page.addStyleTag({ content: '.el-message{display:flex!important}' })
 await testBtn.click()
 await page.locator('.el-message').first().waitFor()
 await mark(page, testBtn)
