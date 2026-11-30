@@ -3160,6 +3160,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `trustBackendAuth` | boolean |
 | `type` | string |
 | `upstreamH2c` | boolean |
+| `upstreamProxy` | string |
 | `upstreamSniFromHost` | boolean |
 | `useTargetHost` | boolean |
 | `userHeader` | string |

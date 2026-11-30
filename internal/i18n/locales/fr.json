@@ -1383,6 +1383,7 @@
   "后端 %s 不可用：%s": "Backend %s indisponible : %s",
   "后端 %s 已恢复": "Backend %s rétabli",
   "后端 TLS 握手超时需在 1 到 %d 秒之间（0 为默认 10 秒）": "Le délai de négociation TLS avec le backend doit être compris entre 1 et %d secondes (0 pour la valeur par défaut de 10 secondes)",
+  "后端代理地址中的密码已隐藏且找不到原密码，请重新填写完整的代理地址": "Le mot de passe de l'adresse du proxy backend est masqué et l'original est introuvable ; saisissez à nouveau l'adresse complète du proxy",
   "后端地址 %q 需为 http(s)://主机:端口": "L'adresse du backend %q doit être de la forme http(s)://hôte:port",
   "后端地址为空": "L'adresse du backend est vide",
   "后端服务响应超时": "Le service backend n'a pas répondu à temps",

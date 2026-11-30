@@ -3160,6 +3160,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `trustBackendAuth` | boolean |
 | `type` | string |
 | `upstreamH2c` | boolean |
+| `upstreamProxy` | string |
 | `upstreamSniFromHost` | boolean |
 | `useTargetHost` | boolean |
 | `userHeader` | string |

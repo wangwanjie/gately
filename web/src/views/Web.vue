@@ -171,6 +171,7 @@
                 <el-tag v-if="item.item.site.knockGrant?.rule" size="small" type="success" data-test="site-knock-grant-tag">{{ t('siteKnock.grantTag') }}</el-tag>
                 <el-tag v-if="item.item.site.sendProxyProtocol" size="small" type="info">PROXY v2</el-tag>
                 <el-tag v-if="item.item.site.upstreamH2c" size="small" type="info">h2c</el-tag>
+                <el-tag v-if="item.item.site.upstreamProxy" size="small" type="info" data-test="site-proxy-tag">{{ t('web.upstreamProxyTag') }}</el-tag>
                 <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger">{{ t('web.upstreamsDown', { count: downCount(l, item.item) }) }}</el-tag>
                 <el-tag v-if="item.item.site.insecureSkipVerify" size="small" type="info">{{ t('web.skipVerifyTag') }}</el-tag>
                 <el-tag v-if="item.item.site.waf && wafAvailable" size="small" :type="wafInstances.some((w) => w.key === item.item.site.waf) ? 'danger' : 'info'">
@@ -844,6 +845,8 @@ interface Site {
   // 连接 HTTPS 后端时使用访客域名作为 SNI（后端按 SNI 分流时需要）
   upstreamSniFromHost: boolean
   upstreamH2c: boolean
+  // 连接后端使用的出站代理，留空直连
+  upstreamProxy?: string
   // 后端是负责认证的另一台 Gately 时，把 Gately 登录 Cookie 原样转发给它
   passAuthCookies: boolean
   forwardAdminCookies: boolean

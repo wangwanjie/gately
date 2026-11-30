@@ -70,11 +70,13 @@ func maskListenerUsers(l Listener) Listener {
 		sites := make([]Site, len(l.Sites))
 		for i, s := range l.Sites {
 			s.Users = maskSiteUsers(s.Users)
+			s.UpstreamProxy = maskUpstreamProxy(s.UpstreamProxy)
 			sites[i] = s
 		}
 		l.Sites = sites
 	}
 	l.Default.Users = maskSiteUsers(l.Default.Users)
+	l.Default.UpstreamProxy = maskUpstreamProxy(l.Default.UpstreamProxy)
 	return l
 }
 

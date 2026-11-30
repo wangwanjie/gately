@@ -23,6 +23,10 @@
       <div class="form-help opt-help">{{ t('web.optSniFromHostHelp') }}</div>
       <el-checkbox v-model="site.upstreamH2c" data-test="opt-h2c">{{ t('web.optH2C') }}</el-checkbox>
       <div class="form-help opt-help" data-test="opt-h2c-help">{{ t('web.optH2CHelp') }}</div>
+      <!-- 后端只能经代理到达时填写（如反代境外站点）；留空直连，update 用设置里的更新代理 -->
+      <div class="opt-label">{{ t('web.optUpstreamProxy') }}</div>
+      <el-input v-model="site.upstreamProxy" clearable autocomplete="off" spellcheck="false" :placeholder="t('web.optUpstreamProxyPlaceholder')" data-test="opt-upstream-proxy" />
+      <div class="form-help opt-help opt-help-flush" data-test="opt-upstream-proxy-help">{{ t('web.optUpstreamProxyHelp') }}</div>
       <!-- 认证交给后端 Gately 时才能转发登录 Cookie，本站点开了认证就不可勾选 -->
       <el-checkbox v-model="site.passAuthCookies" :disabled="authOn && !site.passAuthCookies">{{ t('web.optPassAuthCookies') }}</el-checkbox>
       <div v-if="site.passAuthCookies" class="form-help opt-help">{{ t('web.optPassAuthCookiesHelp') }}</div>
@@ -50,6 +54,7 @@ export interface ProxyFields {
   sendProxyProtocol: boolean
   upstreamSniFromHost: boolean
   upstreamH2c: boolean
+  upstreamProxy?: string
   passAuthCookies: boolean
   forwardAdminCookies: boolean
 }
@@ -62,7 +67,7 @@ defineProps<{ authOn: boolean }>()
 // advCount 为已勾选的高级选项数；组件在打开编辑框时创建，已有勾选时默认展开
 const advCount = computed(() => {
   const v = site.value
-  return [v.insecureSkipVerify, v.useTargetHost, v.disableKeepAlives, v.sendProxyProtocol, v.upstreamSniFromHost, v.upstreamH2c, v.passAuthCookies, v.forwardAdminCookies].filter(Boolean).length
+  return [v.insecureSkipVerify, v.useTargetHost, v.disableKeepAlives, v.sendProxyProtocol, v.upstreamSniFromHost, v.upstreamH2c, !!v.upstreamProxy, v.passAuthCookies, v.forwardAdminCookies].filter(Boolean).length
 })
 const advOpen = ref(advCount.value > 0)
 // 编辑框不销毁，打开另一个站点时（站点对象被整体替换）按该站点重新决定是否展开
@@ -88,6 +93,19 @@ watch(site, () => {
   /* 列容器按内容宽度排版（align-items: flex-start），长说明不限宽会超出容器被裁掉右侧 */
   max-width: calc(100% - 24px);
   overflow-wrap: anywhere;
+}
+.opt-label {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+}
+/* 输入框下方的说明与输入框左对齐，不再缩进到复选框文字位置 */
+.opt-help-flush {
+  margin: 0 0 4px 0;
+  max-width: 100%;
+}
+.opt-adv .el-input {
+  max-width: 420px;
 }
 .opt-adv-btn {
   display: inline-flex;

@@ -5168,6 +5168,9 @@
           "upstreamH2c": {
             "type": "boolean"
           },
+          "upstreamProxy": {
+            "type": "string"
+          },
           "upstreamSniFromHost": {
             "type": "boolean"
           },

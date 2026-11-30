@@ -26,6 +26,7 @@ import (
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/iplist"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/proxyx"
 	"github.com/wangwanjie/gately/internal/resolver"
 	"github.com/wangwanjie/gately/internal/webpage"
 	"github.com/wangwanjie/gately/internal/webprobe"
@@ -405,6 +406,8 @@ type transportKey struct {
 	sendProxy    bool
 	disableKA    bool
 	h2c          bool
+	// proxy 为站点配置的后端代理设置（原样，update 在拨号时才解析）
+	proxy string
 }
 
 // keyedTransport 是一个后端连接池与它的连接设置。
@@ -417,6 +420,7 @@ func newTransportKey(s Site, up *upstream) transportKey {
 	return transportKey{
 		scheme: up.url.Scheme, host: up.url.Host, timeouts: s.Timeouts, insecure: s.InsecureSkipVerify,
 		sendProxy: s.SendProxyProtocol, disableKA: s.DisableKeepAlives, h2c: s.UpstreamH2C && up.url.Scheme == "http",
+		proxy: s.UpstreamProxy,
 	}
 }
 
@@ -564,7 +568,14 @@ func newTransport(s Site, up *upstream) *http.Transport {
 		DisableKeepAlives: s.DisableKeepAlives || s.SendProxyProtocol,
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			// 每次拨号取带当前解析器的副本：后端写域名时会解析，避免与保存 DNS 设置竞争
-			c, err := resolver.Dialer(dialer).DialContext(ctx, network, target)
+			var c net.Conn
+			var err error
+			if u, _ := proxyx.Resolve(s.UpstreamProxy); u != nil {
+				// 经代理建连：拨号超时与直连一致；代理解析域名，目标地址仍是后端配置的地址
+				c, err = proxyx.Dial(ctx, s.UpstreamProxy, target, s.Timeouts.connect())
+			} else {
+				c, err = resolver.Dialer(dialer).DialContext(ctx, network, target)
+			}
 			if err != nil || !s.SendProxyProtocol {
 				return c, err
 			}

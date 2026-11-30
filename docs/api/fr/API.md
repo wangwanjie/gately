@@ -3160,6 +3160,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `trustBackendAuth` | boolean |
 | `type` | string |
 | `upstreamH2c` | boolean |
+| `upstreamProxy` | string |
 | `upstreamSniFromHost` | boolean |
 | `useTargetHost` | boolean |
 | `userHeader` | string |

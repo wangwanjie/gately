@@ -70,6 +70,11 @@ type Site struct {
 	// 用于 gRPC 等只讲 h2c 的后端（如 NetBird 管理/信令服务）；https:// 后端始终按 ALPN 协商，不受影响。
 	// 后端必须支持 h2c，不支持时请求会失败；h2c 连接上没有 WebSocket 升级
 	UpstreamH2C bool `json:"upstreamH2c"`
+	// UpstreamProxy 为连接后端时使用的出站代理：留空直连；update 使用全局设置中的更新代理；
+	// 也可填 http://、https://、socks5://（socks5h://）开头的代理地址，可带 用户名:密码@。
+	// 用于后端在代理之后才能到达的场景（如把境外站点反代出来）；http、https 代理用 CONNECT 隧道，域名由代理解析。
+	// 健康检查与分路径、按用户分流的后端同样经该代理
+	UpstreamProxy string `json:"upstreamProxy,omitempty"`
 	// PassAuthCookies 为 true 时把 Gately 的登录 Cookie（单点登录、站点会话、第三方登录随机数）原样转发给后端，
 	// 用于后端是另一台 Gately 并由它负责认证的场景（如公网 Gately 只做 WAF、内网 Gately 负责登录）；
 	// 默认去掉这些 Cookie，避免把登录凭据交给后端程序。本站点启用认证时不能开启，否则会把本机签发的凭据转给后端

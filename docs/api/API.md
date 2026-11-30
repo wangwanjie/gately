@@ -3160,6 +3160,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `trustBackendAuth` | boolean |
 | `type` | string |
 | `upstreamH2c` | boolean |
+| `upstreamProxy` | string |
 | `upstreamSniFromHost` | boolean |
 | `useTargetHost` | boolean |
 | `userHeader` | string |

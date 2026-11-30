@@ -3160,6 +3160,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `trustBackendAuth` | boolean |
 | `type` | string |
 | `upstreamH2c` | boolean |
+| `upstreamProxy` | string |
 | `upstreamSniFromHost` | boolean |
 | `useTargetHost` | boolean |
 | `userHeader` | string |

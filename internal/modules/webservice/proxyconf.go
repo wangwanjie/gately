@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // 负载均衡策略
@@ -266,6 +268,14 @@ func (s *Site) validateProxyExtras() error {
 		return fmt.Errorf("未知的负载均衡策略 %q", s.LBPolicy)
 	}
 	if err := s.Timeouts.validate(); err != nil {
+		return err
+	}
+	// 后端代理：direct 与留空等价，统一存为空
+	s.UpstreamProxy = proxyx.Normalize(s.UpstreamProxy)
+	if s.UpstreamProxy == proxyx.Direct {
+		s.UpstreamProxy = ""
+	}
+	if err := proxyx.Validate(s.UpstreamProxy); err != nil {
 		return err
 	}
 	h := &s.Health

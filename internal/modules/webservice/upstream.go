@@ -17,6 +17,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 const (
@@ -99,14 +100,16 @@ type pool struct {
 	h2c bool
 	// proxyProto 为 true 时后端要求 PROXY 头，HTTP 检查改用 TCP
 	proxyProto bool
-	log        *logbuf.Logger
-	started    sync.Once
+	// proxy 为站点的后端代理设置，健康检查与转发走同一条路径
+	proxy   string
+	log     *logbuf.Logger
+	started sync.Once
 	// scope、match 为该组后端所属的分流（见 UpstreamStatus），站点后端为空
 	scope, match string
 }
 
 func newPool(s Site, log *logbuf.Logger) (*pool, error) {
-	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, log: log}
+	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
 	for _, t := range s.Targets {
 		spec, err := parseUpstream(t)
 		if err != nil {
@@ -321,7 +324,13 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 			}
 			host = net.JoinHostPort(u.url.Hostname(), port)
 		}
-		c, err := (&net.Dialer{}).DialContext(ctx, "tcp", host)
+		var c net.Conn
+		var err error
+		if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
+			c, err = proxyx.Dial(ctx, p.proxy, host, 0)
+		} else {
+			c, err = (&net.Dialer{}).DialContext(ctx, "tcp", host)
+		}
 		if err != nil {
 			return err
 		}
@@ -335,6 +344,12 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 	}
 	req.Header.Set("User-Agent", "Gately-HealthCheck")
 	tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: p.skipTLS}, DisableKeepAlives: true}
+	if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
+		// 后端只能经代理到达时，健康检查也经代理
+		tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
+			return proxyx.Dial(ctx, p.proxy, addr, 0)
+		}
+	}
 	if p.h2c && u.url.Scheme == "http" {
 		var protos http.Protocols
 		protos.SetUnencryptedHTTP2(true)

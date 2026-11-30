@@ -484,7 +484,12 @@ func (m *Module) Routes(r module.Router) {
 		Enabled: func(l *Listener) *bool { return &l.Enable },
 		Validate: func(l *Listener) error {
 			// 站点用户密码在接口中显示为掩码：提交的掩码或留空沿用已保存的密码（修改时为同一监听，新增与复制时按用户名查找）
-			m.restoreListenerUsers(m.findListenerLocked(l.Key), l)
+			old := m.findListenerLocked(l.Key)
+			m.restoreListenerUsers(old, l)
+			// 后端代理地址里的密码同样显示为掩码，提交的掩码沿用已保存的密码
+			if err := m.restoreListenerProxies(old, l); err != nil {
+				return err
+			}
 			if err := l.Validate(); err != nil {
 				return err
 			}
@@ -497,6 +502,8 @@ func (m *Module) Routes(r module.Router) {
 			dst.dropShareLinks()
 			// 副本中仍为掩码的站点用户密码沿用模板的值
 			m.restoreListenerUsers(src, dst)
+			// 找不到原密码时保持掩码，保存副本时由校验提示重新填写
+			_ = m.restoreListenerProxies(src, dst)
 		},
 		// 「转发后台 Cookie」会把管理员会话交给后端，只允许登录会话开启或改动（见 authorizeForwardAdmin）
 		Authorize: authorizeForwardAdmin,

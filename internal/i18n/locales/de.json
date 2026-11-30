@@ -1383,6 +1383,7 @@
   "后端 %s 不可用：%s": "Backend %s nicht verfügbar: %s",
   "后端 %s 已恢复": "Backend %s wiederhergestellt",
   "后端 TLS 握手超时需在 1 到 %d 秒之间（0 为默认 10 秒）": "Der TLS-Handshake-Timeout zum Backend muss 1 bis %d Sekunden betragen (0 für den Standard von 10 Sekunden)",
+  "后端代理地址中的密码已隐藏且找不到原密码，请重新填写完整的代理地址": "Das Passwort in der Backend-Proxy-Adresse ist ausgeblendet und das ursprüngliche wurde nicht gefunden; bitte die vollständige Proxy-Adresse erneut eingeben",
   "后端地址 %q 需为 http(s)://主机:端口": "Die Backend-Adresse %q muss http(s)://Host:Port lauten",
   "后端地址为空": "Backend-Adresse ist leer",
   "后端服务响应超时": "Zeitüberschreitung beim Backend-Dienst",
