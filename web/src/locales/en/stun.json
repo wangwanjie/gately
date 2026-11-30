@@ -66,6 +66,7 @@
   "tabNotify": "Notifications",
   "onlyOnChange": "Notify only when the address changes",
   "useGlobalWebhook": "Use global Webhook",
+  "useGlobalWebhookHelp": "Can be enabled together with the rule's own Webhook below; both are notified when the address changes",
   "runScript": "Run script",
   "scriptContent": "Script",
   "settingsTitle": "STUN global settings",

@@ -66,6 +66,7 @@
   "tabNotify": "Уведомления",
   "onlyOnChange": "Уведомлять только при смене адреса",
   "useGlobalWebhook": "Использовать глобальный Webhook",
+  "useGlobalWebhookHelp": "Можно включить вместе с собственным Webhook правила ниже; при смене адреса уведомляются оба",
   "runScript": "Выполнить скрипт",
   "scriptContent": "Скрипт",
   "settingsTitle": "Глобальные настройки STUN",

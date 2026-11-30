@@ -66,6 +66,7 @@
   "tabNotify": "알림",
   "onlyOnChange": "주소가 바뀔 때만 알림",
   "useGlobalWebhook": "전역 Webhook 사용",
+  "useGlobalWebhookHelp": "아래 규칙 전용 Webhook과 함께 켤 수 있으며, 주소가 바뀌면 둘 다 알립니다",
   "runScript": "스크립트 실행",
   "scriptContent": "스크립트 내용",
   "settingsTitle": "STUN 전역 설정",

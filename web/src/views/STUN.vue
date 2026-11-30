@@ -182,8 +182,11 @@
 
           <el-tab-pane :label="t('stun.tabNotify')" name="notify">
             <el-form-item :label="t('stun.onlyOnChange')"><el-switch v-model="editing.webhookOnlyOnChange" /></el-form-item>
-            <el-form-item :label="t('stun.useGlobalWebhook')"><el-switch v-model="editing.useGlobalWebhook" /></el-form-item>
-            <WebhookEditor v-if="!editing.useGlobalWebhook" v-model="editing.webhook" :variables="vars" />
+            <el-form-item :label="t('stun.useGlobalWebhook')">
+              <el-switch v-model="editing.useGlobalWebhook" />
+              <span class="help">{{ t('stun.useGlobalWebhookHelp') }}</span>
+            </el-form-item>
+            <WebhookEditor v-model="editing.webhook" :variables="vars" />
             <el-divider />
             <el-form-item :label="t('stun.runScript')"><el-switch v-model="editing.scriptEnable" /></el-form-item>
             <el-form-item v-if="editing.scriptEnable" :label="t('stun.scriptContent')">

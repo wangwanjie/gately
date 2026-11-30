@@ -66,6 +66,7 @@
   "tabNotify": "通知",
   "onlyOnChange": "仅地址变化时通知",
   "useGlobalWebhook": "使用全局 Webhook",
+  "useGlobalWebhookHelp": "可与下方自有 Webhook 同时启用，地址变化时两处都会通知",
   "runScript": "执行脚本",
   "scriptContent": "脚本内容",
   "settingsTitle": "STUN 全局设置",

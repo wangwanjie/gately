@@ -66,6 +66,7 @@
   "tabNotify": "通知",
   "onlyOnChange": "僅位址變動時通知",
   "useGlobalWebhook": "使用全域 Webhook",
+  "useGlobalWebhookHelp": "可與下方自有 Webhook 同時啟用，位址變化時兩處都會通知",
   "runScript": "執行指令碼",
   "scriptContent": "指令碼內容",
   "settingsTitle": "STUN 全域設定",

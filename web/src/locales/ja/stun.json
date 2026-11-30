@@ -66,6 +66,7 @@
   "tabNotify": "通知",
   "onlyOnChange": "アドレス変更時のみ通知",
   "useGlobalWebhook": "全体の Webhook を使用",
+  "useGlobalWebhookHelp": "下のルール専用 Webhook と同時に有効にでき、アドレス変化時に両方へ通知します",
   "runScript": "スクリプトを実行",
   "scriptContent": "スクリプトの内容",
   "settingsTitle": "STUN 全体設定",

@@ -66,6 +66,7 @@
   "tabNotify": "Notificações",
   "onlyOnChange": "Notificar somente quando o endereço mudar",
   "useGlobalWebhook": "Usar Webhook global",
+  "useGlobalWebhookHelp": "Pode ser ativado junto com o Webhook próprio da regra abaixo; ambos são notificados quando o endereço muda",
   "runScript": "Executar script",
   "scriptContent": "Script",
   "settingsTitle": "Configurações globais do STUN",
