@@ -92,7 +92,7 @@ Bei STARTTLS oder SSL/TLS wird das Serverzertifikat standardmäßig geprüft. Ve
 
 Ist ein Benachrichtigungsdienst direkt nicht erreichbar und nur über einen Proxy zugänglich (etwa Telegram, Discord, Slack), können Benachrichtigungen über einen Proxy laufen:
 
-- **Globaler Proxy**: Unter „Benachrichtigungseinstellungen“ im Seitenkopf legen Sie den Standard-Proxy aller Kanäle fest. Zur Wahl stehen „Kein Proxy“, „Globalen Update-Proxy verwenden“ (der Proxy für die Update-Prüfung aus den [Systemeinstellungen](/de/docs/guide/configuration); Änderungen gelten sofort, ist er leer, entspricht das „Kein Proxy“) und „Eigener Proxy“.
+- **Globaler Proxy**: Unter „Benachrichtigungseinstellungen“ im Seitenkopf legen Sie den Standard-Proxy aller Kanäle fest. Zur Wahl stehen „Kein Proxy“, „Globalen Update-Proxy verwenden“ (der [Update-Proxy](/de/docs/guide/install#online-upgrade) für die Update-Prüfung auf der Seite „Über“; Änderungen gelten sofort, ist er leer, entspricht das „Kein Proxy“) und „Eigener Proxy“.
 - **Kanal-Proxy**: Im Bearbeitungsfenster jedes Kanals steht „Proxy“ standardmäßig auf „Benachrichtigungseinstellungen folgen“. Sie können dort einzeln „Direkt (ohne Proxy)“, „Globalen Update-Proxy verwenden“ oder einen eigenen Proxy wählen, was die globale Einstellung überschreibt. Selbst gehostete Dienste im LAN wie ntfy oder Gotify lassen sich auf direkt stellen.
 - Proxy-Adressen unterstützen `http://`, `https://`, `socks5://` und `socks5h://`, optional mit Benutzername und Passwort, etwa `http://user:pass@127.0.0.1:7890`; auf der Kanalkarte wird das Passwort ausgeblendet.
 - Bei „Kein Proxy“ befolgen HTTP-Kanäle Umgebungsvariablen wie `HTTPS_PROXY` und `NO_PROXY`, E-Mail verbindet direkt, wie bisher; „Direkt“ liest auch die Umgebungsvariablen nicht.

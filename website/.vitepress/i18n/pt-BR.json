@@ -296,7 +296,7 @@
       },
       {
         "q": "Ele é compatível com o fnOS?",
-        "a": "Sim. Cada versão inclui pacotes offline para o fnOS (.fpk), que você instala manualmente pela Central de aplicativos. O Gately se integra ao gateway unificado do fnOS, então abre pelo ícone na área de trabalho e também funciona pelo seu domínio remoto do fnOS. Ative Entrar com o fnOS em Configurações → Controle de acesso e os administradores que já estão conectados ao fnOS entram direto, sem senha nem código de verificação em dois fatores."
+        "a": "Sim. Cada versão inclui pacotes offline para o fnOS (.fpk), que você instala manualmente pela Central de aplicativos. O Gately se integra ao gateway unificado do fnOS, então abre pelo ícone na área de trabalho e também funciona pelo seu domínio remoto do fnOS. Ative Entrar com o fnOS em Configurações → Acesso administrativo e os administradores que já estão conectados ao fnOS entram direto, sem senha nem código de verificação em dois fatores."
       },
       {
         "q": "Por que a rede host é recomendada para redirecionamento de portas e STUN?",

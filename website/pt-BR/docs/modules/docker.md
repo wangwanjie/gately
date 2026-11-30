@@ -1,6 +1,6 @@
 # Docker
 
-Gerencie contêineres, projetos Compose, imagens, redes e volumes do host por meio do socket do Docker. O ponto de entrada é "Docker" na barra lateral, e a página se divide em seis abas: "Contêineres", "Compose", "Imagens", "Redes", "Volumes" e "Sistema". Quando o Docker não pode ser acessado, o topo da página mostra os detalhes do erro e um botão de atalho para abrir as configurações.
+Gerencie contêineres, projetos Compose, imagens, redes e volumes do host por meio do socket do Docker. O ponto de entrada é "Hosts → Gerenciamento do Docker" na barra lateral, e a página se divide em seis abas: "Contêineres", "Compose", "Imagens", "Redes", "Volumes" e "Sistema". Quando o Docker não pode ser acessado, o topo da página mostra os detalhes do erro e um botão de atalho para abrir as configurações.
 
 ## Ativação
 

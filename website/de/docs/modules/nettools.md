@@ -1,6 +1,6 @@
 # Netzwerkdiagnose
 
-Führen Sie Ping, Traceroute, Portprüfung, DNS-Abfrage, Geschwindigkeitstest und LAN-Scan im Browser aus. Menüpunkt: „Werkzeuge → Netzwerkdiagnose“ in der Seitenleiste.
+Führen Sie Ping, Traceroute, Portprüfung, DNS-Abfrage, Geschwindigkeitstest und LAN-Scan im Browser aus. Menüpunkt: Tab „Netzwerkdiagnose“ der Seite „Überwachung & Diagnose → Diagnose“ in der Seitenleiste (`#/diagnostics/nettools`).
 
 ## Hintergrundaufgaben
 
@@ -96,7 +96,7 @@ Die Diagnosetools laufen auf dem Host oder Container, auf dem Gately läuft, dah
 
 ## Netzwerk-Selbsttest
 
-Die Schaltfläche „Selbsttest“ auf der Übersichtsseite (auch im Einrichtungsassistenten beim ersten Start erreichbar) prüft gängige Netzwerk- und Konfigurationsprobleme in einem Durchgang. Probleme werden zuerst aufgeführt, jeweils mit einem Lösungsvorschlag:
+Die Schaltfläche „Selbsttest“ auf der Übersichtsseite (auch im Einrichtungsassistenten beim ersten Start erreichbar) und der Tab „Selbsttest“ unter „Überwachung & Diagnose → Diagnose“ (läuft beim Öffnen) prüfen gängige Netzwerk- und Konfigurationsprobleme in einem Durchgang. Probleme werden zuerst aufgeführt, jeweils mit einem Lösungsvorschlag:
 
 | Prüfung | Beschreibung |
 | --- | --- |

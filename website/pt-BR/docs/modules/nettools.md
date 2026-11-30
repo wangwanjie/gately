@@ -1,6 +1,6 @@
 # Diagnóstico de rede
 
-Execute Ping, traceroute, sondagem de portas, consulta DNS, teste de velocidade e varredura da rede local no navegador. Local no menu: "Ferramentas → Diagnóstico de rede" na barra lateral.
+Execute Ping, traceroute, sondagem de portas, consulta DNS, teste de velocidade e varredura da rede local no navegador. Local no menu: a aba "Diagnóstico de rede" da página "Monitoramento e diagnóstico → Diagnóstico" na barra lateral (`#/diagnostics/nettools`).
 
 ## Tarefas em segundo plano
 

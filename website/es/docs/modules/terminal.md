@@ -1,6 +1,6 @@
 # Terminal web
 
-Conéctate desde el navegador a servidores SSH y Telnet o al shell local. Las sesiones se conservan en el servidor y se pueden volver a conectar tras una desconexión. El punto de entrada es «Terminal web» en la barra lateral.
+Conéctate desde el navegador a servidores SSH y Telnet o al shell local. Las sesiones se conservan en el servidor y se pueden volver a conectar tras una desconexión. El punto de entrada es «Equipos → Terminal web» en la barra lateral.
 
 ## Tipos de conexión
 

@@ -1,6 +1,6 @@
 # Performances
 
-Performances réunit sur une page les données de l'hôte, du processus Gately et de chaque site, et envoie une alerte via le [Centre de notifications](/fr/docs/modules/notify) quand une métrique reste au-dessus de son seuil, puis un avis de rétablissement quand la condition cesse. Ouvrez-le depuis la barre latérale, Système → Performances.
+Performances réunit sur une page les données de l'hôte, du processus Gately et de chaque site, et envoie une alerte via le [Centre de notifications](/fr/docs/modules/notify) quand une métrique reste au-dessus de son seuil, puis un avis de rétablissement quand la condition cesse. Ouvrez-le depuis la barre latérale, Supervision et diagnostic → Performances.
 
 Il couvre des cas comme un CPU saturé en pleine nuit, un afflux de connexions sur un site ou un backend qui ralentit sans que personne ne s'en aperçoive, et ne conserve ses données qu'en mémoire. Pour un historique de plus de 24 heures, une agrégation entre instances ou des requêtes complexes, utilisez [Prometheus et Grafana](/fr/docs/reference/monitoring).
 

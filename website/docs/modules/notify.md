@@ -1,6 +1,6 @@
 # 通知中心
 
-通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「系统」分组 → 「通知中心」。
+通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「自动化」分组 → 「通知中心」。
 
 ## 工作方式
 
