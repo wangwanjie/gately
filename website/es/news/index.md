@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.7.0](/es/news/v0.7.0)
+
+1 de diciembre de 2026 · La barra lateral de la interfaz de administración se reagrupa por finalidad y se añade una página de Diagnóstico; estadísticas de tráfico de las tarjetas de red en el resumen; proxy de salida para sitios web, robots.txt y favicon propios de cada sitio, variables en el texto fijo y en las cabeceras de petición; copia de seguridad por correo; banner de progreso de actualizaciones de Docker y uso de disco rediseñado; los webhooks STUN global y propio actúan a la vez; interruptor de aviso de fallo por tarea programada; la búsqueda global lleva directamente a los ajustes.
+
 ## [v0.6.9](/es/news/v0.6.9)
 
 29 de noviembre de 2026 · Los usuarios de los servicios de archivos ganan nota, interruptor de activación y selección de directorio desde los montajes de almacenamiento; las tareas programadas reintentan al fallar y avisan si siguen fallando; las reglas de ruta pueden fijar h2c por separado; interruptores de cifrado y compresión de frpc; los sitios pueden reenviar las cookies de administración y los proxies de confianza pueden tratarse como HTTPS; corrige el registro AAAA de dynv6 que no se actualizaba, el error al guardar el WAF en Windows, el inicio de sesión por FN Connect en fnOS y más.

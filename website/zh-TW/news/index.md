@@ -7,6 +7,10 @@ description: Gately 各版本的發布公告與更新說明。
 
 重要版本的發布公告如下，每個版本的完整變更與下載檔案見 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.7.0](/zh-TW/news/v0.7.0)
+
+2026 年 12 月 1 日 · 管理介面側邊欄依用途重新分組並新增診斷頁；概覽網卡流量統計；Web 服務出站代理、站點自帶 robots.txt 與圖示、固定文字與請求標頭變數；郵件備份；Docker 升級進度橫幅與磁碟佔用重做；STUN 全域與自有 Webhook 同時生效；排程工作單獨的失敗通知開關；全域搜尋可直達設定項。
+
 ## [v0.6.9](/zh-TW/news/v0.6.9)
 
 2026 年 11 月 29 日 · 檔案服務使用者新增備註、啟用開關與從儲存掛載選目錄；計劃任務失敗重試與失敗通知；路徑規則可單獨設定 h2c；frpc 加密與壓縮開關；站點轉發後台 Cookie、可信代理視為 HTTPS；修復 dynv6 AAAA 記錄不更新、Windows 下 WAF 儲存報錯、飛牛 FN Connect 無法登入等問題。

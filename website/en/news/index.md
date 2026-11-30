@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.7.0](/en/news/v0.7.0)
+
+December 1, 2026 · The admin sidebar is regrouped by purpose with a new Diagnostics page; network traffic statistics on the overview; outbound proxy for web sites, per-site robots.txt and favicon, variables in fixed text and request headers; email backups; a Docker upgrade progress banner and a reworked disk usage view; global and own STUN webhooks both take effect; a separate failure-notice switch for scheduled tasks; global search jumps straight to settings.
+
 ## [v0.6.9](/en/news/v0.6.9)
 
 November 29, 2026 · File service users gain a note, an enable switch and a picker for storage mounts; scheduled tasks retry on failure and notify when they still fail; path rules can set h2c on their own; frpc encrypt and compress switches; sites can forward admin cookies and trusted proxies can be treated as HTTPS; fixes the dynv6 AAAA record not updating, the WAF save error on Windows, FN Connect sign-in on fnOS and more.

@@ -98,8 +98,8 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.6.9 : remarques et activation des utilisateurs de fichiers, nouvelles tentatives des tâches planifiées, h2c par chemin, chiffrement frpc →",
-      "link": "/fr/news/v0.6.9"
+      "text": "v0.7.0 : barre latérale regroupée et page Diagnostic, statistiques de trafic des cartes réseau, proxy sortant par site, sauvegarde par e-mail →",
+      "link": "/fr/news/v0.7.0"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",

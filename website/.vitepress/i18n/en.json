@@ -98,8 +98,8 @@
   "home": {
     "pill": "Free and open source · Apache-2.0",
     "announce": {
-      "text": "v0.6.9 released: file service user remarks and enable switch, scheduled task retries, per-path h2c, frpc encryption →",
-      "link": "/en/news/v0.6.9"
+      "text": "v0.7.0 released: sidebar regrouping and Diagnostics page, network traffic stats, site outbound proxy, email backup →",
+      "link": "/en/news/v0.7.0"
     },
     "titleLine1": "One gateway for your self-hosted services",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, NAT traversal, WAF and bans, in one binary",
