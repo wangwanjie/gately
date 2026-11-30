@@ -1,6 +1,6 @@
 # Docker
 
-Manage containers, Compose projects, images, networks and volumes on the host through the Docker socket. The entry point is "Docker" in the sidebar, and the page is split into six tabs: "Containers", "Compose", "Images", "Networks", "Volumes" and "System". When Docker cannot be reached, the top of the page shows the error details and a shortcut button to open the settings.
+Manage containers, Compose projects, images, networks and volumes on the host through the Docker socket. The entry point is "Hosts → Docker Management" in the sidebar, and the page is split into six tabs: "Containers", "Compose", "Images", "Networks", "Volumes" and "System". When Docker cannot be reached, the top of the page shows the error details and a shortcut button to open the settings.
 
 ## Enabling
 

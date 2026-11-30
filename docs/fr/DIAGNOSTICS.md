@@ -1,6 +1,6 @@
 # Paquet de diagnostic
 
-Quand Gately se comporte mal, exportez un paquet de diagnostic depuis **Paramètres → Diagnostic** et joignez-le à votre [ticket GitHub](https://github.com/wangwanjie/gately/issues/new). Il aide les mainteneurs à trouver la cause sans vous demander de captures d'écran ni de journaux copiés-collés.
+Quand Gately se comporte mal, exportez un paquet de diagnostic depuis **Supervision et diagnostic → Diagnostic → Paquet de diagnostic** et joignez-le à votre [ticket GitHub](https://github.com/wangwanjie/gately/issues/new). Il aide les mainteneurs à trouver la cause sans vous demander de captures d'écran ni de journaux copiés-collés.
 
 Le paquet est généré sur votre propre machine et n'est jamais envoyé nulle part. Cliquez sur **Prévisualiser le contenu** avant de le télécharger pour voir exactement ce qui sera exporté. Le zip ne contient que du texte brut et du JSON : vous pouvez aussi le décompresser et relire chaque fichier.
 

@@ -1,6 +1,6 @@
 # Pacote de diagnóstico
 
-Quando o Gately apresentar problemas, exporte um pacote de diagnóstico em **Configurações → Diagnóstico** e anexe-o à sua [issue no GitHub](https://github.com/wangwanjie/gately/issues/new). Ele ajuda os mantenedores a encontrar a causa sem pedir capturas de tela e logs copiados e colados.
+Quando o Gately apresentar problemas, exporte um pacote de diagnóstico em **Monitoramento e diagnóstico → Diagnóstico → Pacote de diagnóstico** e anexe-o à sua [issue no GitHub](https://github.com/wangwanjie/gately/issues/new). Ele ajuda os mantenedores a encontrar a causa sem pedir capturas de tela e logs copiados e colados.
 
 O pacote é gerado na sua própria máquina e nunca é enviado a lugar nenhum. Clique em **Visualizar conteúdo** antes de baixar para ver exatamente o que será exportado. O zip contém apenas texto simples e JSON, então você também pode descompactá-lo e revisar cada arquivo.
 

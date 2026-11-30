@@ -1,6 +1,6 @@
 # Diagnosepaket
 
-Wenn Gately Probleme macht, exportieren Sie unter **Einstellungen → Diagnose** ein Diagnosepaket und hängen es an Ihr [GitHub-Issue](https://github.com/wangwanjie/gately/issues/new) an. Damit finden die Maintainer die Ursache, ohne Sie um Screenshots und kopierte Logs bitten zu müssen.
+Wenn Gately Probleme macht, exportieren Sie unter **Überwachung & Diagnose → Diagnose → Diagnosepaket** ein Diagnosepaket und hängen es an Ihr [GitHub-Issue](https://github.com/wangwanjie/gately/issues/new) an. Damit finden die Maintainer die Ursache, ohne Sie um Screenshots und kopierte Logs bitten zu müssen.
 
 Das Paket wird auf Ihrem eigenen Rechner erzeugt und nirgendwohin hochgeladen. Klicken Sie vor dem Download auf **Inhalt ansehen**, um genau zu sehen, was exportiert wird. Die ZIP-Datei enthält nur reinen Text und JSON, Sie können sie also auch entpacken und jede Datei prüfen.
 

@@ -1,6 +1,6 @@
 # Network Diagnostics
 
-Run Ping, traceroute, port probe, DNS lookup, speed test and LAN scan in your browser. Menu location: "Tools → Network Diagnostics" in the sidebar.
+Run Ping, traceroute, port probe, DNS lookup, speed test and LAN scan in your browser. Menu location: the "Network diagnostics" tab of the sidebar page "Monitoring & Diagnostics → Diagnostics" (`#/diagnostics/nettools`).
 
 ## Background tasks
 
@@ -96,7 +96,7 @@ The diagnostic tools run on the host or container where Gately runs, so results 
 
 ## Network self-check
 
-The "Self-check" button on the overview page (also offered in the first-start onboarding guide) checks common network and configuration problems in one go. Items that need attention are listed first, with suggestions:
+The "Self-check" button on the overview page (also offered in the first-start onboarding guide) and the "Self-check" tab of "Monitoring & Diagnostics → Diagnostics" (which runs on entry) check common network and configuration problems in one go. Items that need attention are listed first, with suggestions:
 
 | Check | Description |
 | --- | --- |

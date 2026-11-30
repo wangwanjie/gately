@@ -1,6 +1,6 @@
 # Web Terminal
 
-Connect to SSH and Telnet servers or the local shell from your browser. Sessions are persisted on the server and can be reattached after a disconnect. The entry point is "Web Terminal" in the sidebar.
+Connect to SSH and Telnet servers or the local shell from your browser. Sessions are persisted on the server and can be reattached after a disconnect. The entry point is "Hosts → Web Terminal" in the sidebar.
 
 ## Connection types
 

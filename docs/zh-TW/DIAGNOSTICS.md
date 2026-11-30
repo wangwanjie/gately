@@ -1,6 +1,6 @@
 # 診斷包
 
-遇到問題時，在 **設定 → 診斷** 中匯出診斷包，附在 [GitHub issue](https://github.com/wangwanjie/gately/issues/new) 裡，維護者就能直接找出原因，不必再向你索取截圖和日誌。
+遇到問題時，在 **監控與診斷 → 診斷 → 診斷包** 中匯出診斷包，附在 [GitHub issue](https://github.com/wangwanjie/gately/issues/new) 裡，維護者就能直接找出原因，不必再向你索取截圖和日誌。
 
 診斷包在你自己的機器上產生，不會上傳到任何地方。下載前點擊 **預覽內容**，可以看到將要匯出的全部檔案；zip 內只有純文字和 JSON，解壓縮後也能逐一檢查。
 
