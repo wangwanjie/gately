@@ -10,10 +10,11 @@
   },
   "tabs": {
     "account": "帳號與安全",
-    "access": "存取控制",
-    "runtime": "網路與執行",
+    "access": "管理入口",
+    "runtime": "一般",
     "modules": "功能模組",
-    "backup": "備份與遷移"
+    "backup": "備份與遷移",
+    "api": "API"
   },
   "admin": {
     "title": "管理員帳號",

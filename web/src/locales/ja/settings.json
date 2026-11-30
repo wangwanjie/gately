@@ -10,10 +10,11 @@
   },
   "tabs": {
     "account": "アカウントとセキュリティ",
-    "access": "アクセス制御",
-    "runtime": "ネットワークと実行",
+    "access": "管理画面アクセス",
+    "runtime": "一般",
     "modules": "機能モジュール",
-    "backup": "バックアップと移行"
+    "backup": "バックアップと移行",
+    "api": "API"
   },
   "admin": {
     "title": "管理者アカウント",

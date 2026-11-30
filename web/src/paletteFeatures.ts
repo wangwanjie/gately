@@ -3,10 +3,10 @@
 // 以及各功能页的同义词。只含静态数据，标题复用界面已有的翻译键，同义词写中英文两套，任何界面语言下都能搜到。
 
 // SettingsTab 为设置页的标签名，与 Settings.vue 的 tabs 一致
-export type SettingsTab = 'account' | 'access' | 'runtime' | 'modules' | 'backup'
+export type SettingsTab = 'account' | 'access' | 'runtime' | 'modules' | 'backup' | 'api'
 
 // settingsTabs 为设置页的全部标签，顺序与页面一致
-export const settingsTabs: SettingsTab[] = ['account', 'access', 'runtime', 'modules', 'backup']
+export const settingsTabs: SettingsTab[] = ['account', 'access', 'runtime', 'modules', 'backup', 'api']
 
 // FeatureDef 描述一个功能项：在设置页里的给出 tab，在其他页面里的给出 path（与可选的 query）
 export interface FeatureDef {
@@ -40,8 +40,9 @@ export const settingsFeatures: FeatureDef[] = [
   { anchor: 'sec-readonly', titleKey: 'users.title', tab: 'account', keywords: '只读用户 只读 访客账号 子账号 观察者 readonly read-only viewer' },
   { anchor: 'sec-loginprotect', titleKey: 'settings.loginProtect.title', tab: 'account', keywords: '防爆破 暴力破解 锁定 失败次数 登录失败 会话有效期 登录有效期 失败预算 陌生地址 brute force lockout login limit session timeout' },
   { anchor: 'sec-thirdlogin', titleKey: 'settings.thirdLogin.title', tab: 'account', keywords: '第三方登录 单点登录 oauth oidc github google 微信 sso social login' },
-  { anchor: 'sec-apitoken', titleKey: 'settings.apiToken.title', tab: 'account', keywords: '令牌 token 接口令牌 开放接口 密钥 api key 自动化 脚本' },
-  // ---- 访问控制 ----
+  // ---- API ----
+  { anchor: 'sec-apitoken', titleKey: 'settings.apiToken.title', tab: 'api', keywords: '令牌 token 接口令牌 开放接口 密钥 api key 自动化 脚本' },
+  // ---- 管理入口 ----
   { anchor: 'sec-listen', titleKey: 'settings.listen.title', tab: 'access', keywords: '管理端口 后台端口 监听端口 监听地址 修改端口 http https 管理界面 port listen bind' },
   { anchor: 'sec-forcehttps', titleKey: 'settings.listen.forceHttps', tab: 'access', keywords: '强制https 跳转https http跳转 重定向 redirect https only' },
   { anchor: 'sec-confirm', titleKey: 'settings.confirm.label', tab: 'access', keywords: '配置确认 保存确认 自动回滚 回滚 改配置断连 防断连 超时回滚 rollback confirm revert' },
@@ -51,7 +52,7 @@ export const settingsFeatures: FeatureDef[] = [
   { anchor: 'sec-gatewaysso', titleKey: 'settings.restrict.gatewaySSO', tab: 'access', keywords: '飞牛 fnos 自动登录 免登录 登录态 sso gateway' },
   { anchor: 'sec-trustproxy', titleKey: 'settings.restrict.trustProxy', tab: 'access', keywords: '可信代理 信任代理 反向代理 真实ip x-forwarded-for proxy protocol trusted proxy' },
   { anchor: 'sec-deny', titleKey: 'settings.restrict.deny.label', tab: 'access', keywords: '未授权 拒绝访问 隐藏端口 伪装 404 403 断开连接 拒绝页面 unauthorized deny hide' },
-  // ---- 网络与运行 ----
+  // ---- 常规 ----
   { anchor: 'sec-network', titleKey: 'settings.network.title', tab: 'runtime', keywords: '网络设置 网络 network' },
   { anchor: 'sec-dns', titleKey: 'settings.network.dnsServers', tab: 'runtime', keywords: 'dns 域名解析服务器 解析 nameserver resolver 8.8.8.8 114' },
   // 检查更新与更新代理在关于页（版本与更新）

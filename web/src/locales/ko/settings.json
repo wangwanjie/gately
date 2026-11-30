@@ -10,10 +10,11 @@
   },
   "tabs": {
     "account": "계정 및 보안",
-    "access": "접근 제어",
-    "runtime": "네트워크 및 실행",
+    "access": "관리 접속",
+    "runtime": "일반",
     "modules": "기능 모듈",
-    "backup": "백업 및 마이그레이션"
+    "backup": "백업 및 마이그레이션",
+    "api": "API"
   },
   "admin": {
     "title": "관리자 계정",

@@ -98,6 +98,7 @@ const settingsTabKeys: Record<SettingsTab, string> = {
   runtime: 'settings.tabs.runtime',
   modules: 'settings.tabs.modules',
   backup: 'settings.tabs.backup',
+  api: 'settings.tabs.api',
 }
 
 // pageItemEntry 生成一个页面条目：副文字为所在分组，汇总页标签再加上汇总页名称

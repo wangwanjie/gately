@@ -147,7 +147,7 @@ test('移出设置页的功能项跳到所在页面', () => {
   const at = (anchor) => featureTarget(settingsFeatures.find((f) => f.anchor === anchor))
   assert.deepEqual(at('sec-loglevel'), { path: '/logs/system', query: { settings: '1' } })
   assert.deepEqual(at('sec-updatecheck'), { path: '/about', query: {} })
-  assert.deepEqual(at('sec-apitoken'), { path: '/settings', query: { tab: 'account', focus: 'sec-apitoken' } })
+  assert.deepEqual(at('sec-apitoken'), { path: '/settings', query: { tab: 'api', focus: 'sec-apitoken' } })
   assert.deepEqual(at('sec-timezone'), { path: '/settings', query: { tab: 'runtime', focus: 'sec-timezone' } })
 })
 

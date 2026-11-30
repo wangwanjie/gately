@@ -181,23 +181,10 @@
           </div>
         </div>
 
-        <!-- 单令牌已升级为多令牌 + 权限控制，管理入口迁移到独立页面 -->
-        <div id="sec-apitoken" class="g-card">
-          <div class="g-card-head">
-            <div class="g-card-title"><Code2 :size="16" />{{ t('settings.apiToken.title') }}</div>
-          </div>
-          <div class="g-card-body">
-            <p class="desc token-moved">{{ t('settings.apiToken.desc') }}</p>
-            <div class="token-links">
-              <router-link to="/api-tokens"><el-button type="primary" :icon="KeyRound">{{ t('settings.apiToken.manage') }}</el-button></router-link>
-              <router-link to="/api-docs"><el-button :icon="BookOpen">{{ t('settings.apiToken.docs') }}</el-button></router-link>
-            </div>
-          </div>
-        </div>
         <SaveBar :dirty="dirty" :saving="saving" @save="saveSettings" @reset="resetSettings" />
       </el-tab-pane>
 
-      <!-- ============ 访问控制 ============ -->
+      <!-- ============ 管理入口（管理界面监听与访问限制） ============ -->
       <el-tab-pane name="access">
         <template #label><span class="tab-label"><ShieldCheck :size="15" />{{ t('settings.tabs.access') }}</span></template>
         <!-- 当前访问路径：修改其中经过的转发、监听或站点时，保存前会提醒 -->
@@ -322,9 +309,9 @@
         <SaveBar :dirty="dirty" :saving="saving" @save="saveSettings" @reset="resetSettings" />
       </el-tab-pane>
 
-      <!-- ============ 网络与运行 ============ -->
+      <!-- ============ 常规（DNS、出站限制、时区、语言、运行参数、重启） ============ -->
       <el-tab-pane name="runtime">
-        <template #label><span class="tab-label"><Cpu :size="15" />{{ t('settings.tabs.runtime') }}</span></template>
+        <template #label><span class="tab-label"><SlidersHorizontal :size="15" />{{ t('settings.tabs.runtime') }}</span></template>
         <div v-if="form" id="sec-network" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><Globe :size="16" />{{ t('settings.network.title') }}</div>
@@ -526,6 +513,25 @@
         <BackupSchedule v-if="moduleEnabled('backup')" />
       </el-tab-pane>
 
+      <!-- ============ API ============ -->
+      <!-- API 令牌与接口文档：令牌管理与文档是独立页面，这里固定一个入口 -->
+      <el-tab-pane name="api">
+        <template #label><span class="tab-label"><Code2 :size="15" />{{ t('settings.tabs.api') }}</span></template>
+        <!-- 单令牌已升级为多令牌 + 权限控制，管理入口迁移到独立页面 -->
+        <div id="sec-apitoken" class="g-card">
+          <div class="g-card-head">
+            <div class="g-card-title"><Code2 :size="16" />{{ t('settings.apiToken.title') }}</div>
+          </div>
+          <div class="g-card-body">
+            <p class="desc token-moved">{{ t('settings.apiToken.desc') }}</p>
+            <div class="token-links">
+              <router-link to="/api-tokens"><el-button type="primary" :icon="KeyRound">{{ t('settings.apiToken.manage') }}</el-button></router-link>
+              <router-link to="/api-docs"><el-button :icon="BookOpen">{{ t('settings.apiToken.docs') }}</el-button></router-link>
+            </div>
+          </div>
+        </div>
+      </el-tab-pane>
+
     </el-tabs>
 
     <!-- 自定义页面预览：iframe 不带任何 sandbox 许可，页面中的脚本、表单与外部资源都不会执行 -->
@@ -555,7 +561,7 @@ import {
   CircleCheck,
   Code2,
   Copy,
-  Cpu,
+  SlidersHorizontal,
   DoorClosed,
   Download,
   DownloadCloud,
@@ -607,7 +613,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { labelPosition } = useFormLayout()
-const tabs = ['account', 'access', 'runtime', 'modules', 'backup']
+const tabs = ['account', 'access', 'runtime', 'modules', 'backup', 'api']
 const tab = ref(typeof route.query.tab === 'string' && tabs.includes(route.query.tab) ? route.query.tab : 'account')
 const overlay = ref<InstanceType<typeof RestartOverlay>>()
 

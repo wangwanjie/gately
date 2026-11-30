@@ -10,10 +10,11 @@
   },
   "tabs": {
     "account": "Conta e segurança",
-    "access": "Controle de acesso",
-    "runtime": "Rede e execução",
+    "access": "Acesso administrativo",
+    "runtime": "Geral",
     "modules": "Módulos",
-    "backup": "Backup e migração"
+    "backup": "Backup e migração",
+    "api": "API"
   },
   "admin": {
     "title": "Conta de administrador",
