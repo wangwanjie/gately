@@ -142,7 +142,9 @@ function groupUpgradable(items: ContainerView[]): number {
 
 // 当前一轮的状态放在模块级（dockerFlow），离开页面再回来仍能看到进度
 const flow = dockerFlow
-const flowBusy = computed(() => flow.value?.status === 'running')
+// submitting 为批量升级请求已发出、还没拿到任务 ID：防止连点「全部升级」「重试失败项」提交两轮
+const submitting = ref(false)
+const flowBusy = computed(() => submitting.value || flow.value?.status === 'running')
 const flowItems = computed<FlowItem[]>(() => (flow.value?.kind === 'upgrade' ? toFlowItems(flow.value.items, flow.value.names) : []))
 const flowByName = computed(() => new Map(flowItems.value.map((it) => [it.name, it])))
 
@@ -467,7 +469,7 @@ function retryFailed() {
 
 // batchUpgrade 提交批量升级任务；传入 confirmMsg 时先让用户确认
 async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) {
-  if (!ids.length) {
+  if (!ids.length || flowBusy.value) {
     return
   }
   if (ids.length > MAX_BATCH) {
@@ -486,6 +488,10 @@ async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) 
       return
     }
   }
+  if (flowBusy.value) {
+    return
+  }
+  submitting.value = true
   try {
     const r = await api.post<{ task: string }>('/api/docker/containers/upgrade-batch', { ids })
     const names: Record<string, string> = {}
@@ -507,6 +513,8 @@ async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) 
     } : undefined, true)
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    submitting.value = false
   }
 }
 
