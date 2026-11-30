@@ -672,3 +672,53 @@ func TestDenyNormalizeLegacy(t *testing.T) {
 		t.Fatal("自定义页面的无效状态码应被拒绝")
 	}
 }
+
+// TestSafePathCookieSemantics 固定安全入口的语义（issue #144）：
+// 没有入口 Cookie 的浏览器访问任何其他路径都得到 404；访问入口路径后写入 Cookie 并跳到首页，
+// 带 Cookie 的浏览器之后访问任意路径都能进入单页应用（由前端路由处理），换一个无 Cookie 的客户端仍被拦截。
+func TestSafePathCookieSemantics(t *testing.T) {
+	_, srv, c := loginApp(t)
+	if code, body := putSettings(t, c, srv.URL, func(s *settingsView) { s.SafePath = "/entry-144" }); code != 200 {
+		t.Fatalf("保存失败 %d %s", code, body)
+	}
+	noRedirect := func(jar http.CookieJar) *http.Client {
+		return &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	}
+	status := func(cl *http.Client, path string) int {
+		t.Helper()
+		resp, err := cl.Get(srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	jar, _ := cookiejar.New(nil)
+	fresh := noRedirect(jar)
+	for _, p := range []string{"/", "/abc", "/login", "/assets/a.js", "/api/system/info"} {
+		if got := status(fresh, p); got != http.StatusNotFound {
+			t.Fatalf("无入口 Cookie 访问 %s 应为 404，实际 %d", p, got)
+		}
+	}
+	resp, err := fresh.Get(srv.URL + "/entry-144")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/" {
+		t.Fatalf("访问入口应跳转到首页，实际 %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if !strings.Contains(strings.Join(resp.Header.Values("Set-Cookie"), ";"), entryCookie+"=") {
+		t.Fatal("访问入口应写入入口 Cookie")
+	}
+	// 越过入口后到达应用本身：未登录的接口返回 401（不再是入口的 404），任意路径都不再被入口拦截
+	if got := status(fresh, "/api/system/info"); got != http.StatusUnauthorized {
+		t.Fatalf("带入口 Cookie 的未登录接口应为 401，实际 %d", got)
+	}
+	// 另一个没有 Cookie 的客户端（相当于无痕窗口）仍被拦截
+	jar2, _ := cookiejar.New(nil)
+	if got := status(noRedirect(jar2), "/abc"); got != http.StatusNotFound {
+		t.Fatalf("无痕窗口访问应为 404，实际 %d", got)
+	}
+}
