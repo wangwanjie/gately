@@ -1,6 +1,6 @@
 # Docker
 
-Verwalten Sie Container, Compose-Projekte, Images, Netzwerke und Volumes des Hosts über den Docker-Socket. Der Einstieg ist „Docker“ in der Seitenleiste; die Seite gliedert sich in sechs Tabs: „Container“, „Compose“, „Images“, „Netzwerke“, „Volumes“ und „System“. Ist Docker nicht erreichbar, zeigt der Seitenanfang die Fehlerdetails und eine Schaltfläche, die direkt zu den Einstellungen führt.
+Verwalten Sie Container, Compose-Projekte, Images, Netzwerke und Volumes des Hosts über den Docker-Socket. Der Einstieg ist „Hosts → Docker-Verwaltung“ in der Seitenleiste; die Seite gliedert sich in sechs Tabs: „Container“, „Compose“, „Images“, „Netzwerke“, „Volumes“ und „System“. Ist Docker nicht erreichbar, zeigt der Seitenanfang die Fehlerdetails und eine Schaltfläche, die direkt zu den Einstellungen führt.
 
 ## Aktivieren
 

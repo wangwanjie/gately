@@ -1,6 +1,6 @@
 # Web-Terminal
 
-Verbinden Sie sich aus dem Browser mit SSH- und Telnet-Servern oder der lokalen Shell. Sitzungen bleiben auf dem Server erhalten und lassen sich nach einem Verbindungsabbruch wieder anbinden. Der Einstieg ist „Web-Terminal“ in der Seitenleiste.
+Verbinden Sie sich aus dem Browser mit SSH- und Telnet-Servern oder der lokalen Shell. Sitzungen bleiben auf dem Server erhalten und lassen sich nach einem Verbindungsabbruch wieder anbinden. Der Einstieg ist „Hosts → Web-Terminal“ in der Seitenleiste.
 
 ## Verbindungstypen
 

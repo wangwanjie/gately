@@ -152,7 +152,7 @@ Den Zugriff über das Gateway kontrolliert fnOS; nur fnOS-Administratoren könne
 
 ### Anmeldung mit der fnOS-Administratorsitzung
 
-Aktivieren Sie „Mit fnOS anmelden“ unter „Einstellungen → Zugriffskontrolle“, dann gelangen bei fnOS angemeldete Administratoren über das Desktop-Symbol direkt in Gately, ohne Passwort und Bestätigungscode:
+Aktivieren Sie „Mit fnOS anmelden“ unter „Einstellungen → Verwaltungszugang“, dann gelangen bei fnOS angemeldete Administratoren über das Desktop-Symbol direkt in Gately, ohne Passwort und Bestätigungscode:
 
 - Angemeldet werden nur fnOS-Administratoren, und zwar als Gately-Administrator; normale fnOS-Benutzer geben weiterhin Benutzername und Passwort ein;
 - Es gilt nur für den Zugriff über das einheitliche Gateway; der direkte Zugriff auf Port 16680 erfordert weiterhin eine normale Anmeldung;
@@ -201,7 +201,7 @@ Standardmäßig ruft Gately alle 12 Stunden GitHub ab, liest die Release-Liste v
 - **Sicherheitsupdate**: Liegt die aktuelle Version im betroffenen Bereich eines Hinweises oder enthält eine neuere Version in ihren Release Notes einen Abschnitt mit Sicherheitskorrekturen, listet ein roter Hinweis oben die Hinweise und Versionen auf. Ein Sicherheitshinweis lässt sich nur um 24 Stunden verschieben und erscheint sofort wieder, wenn ein neues Sicherheitsproblem auftaucht;
 - **Benachrichtigungen**: Eine neue Version oder ein neues Sicherheitsproblem veröffentlicht das Ereignis `system.update` / `system.security`, eine neue Version eines verwalteten Programms `program.update`. Legen Sie unter [Benachrichtigungen](/de/docs/modules/notify) eine Regel mit der Vorlage „Updates“ an, um sie zu erhalten. Jede Version und jedes Sicherheitsproblem wird nur einmal gemeldet, auch nach einem Neustart.
 
-Das Ergebnis wird in `update-check.json` im Konfigurationsverzeichnis gespeichert und nach einem Upgrade ohne erneute Prüfung für die neue Version neu bewertet. Die erste Prüfung erfolgt etwa 3 Minuten nach dem Start (oder wartet, bis 12 Stunden seit der letzten erfolgreichen Prüfung vergangen sind); eine fehlgeschlagene Prüfung wird nach einer Stunde wiederholt. GitHub wird über den unten beschriebenen Update-Proxy erreicht. Die automatische Prüfung lässt sich auf der Seite „Über“ oder unter Einstellungen → Netzwerk & Laufzeit abschalten; dann wird GitHub nur beim Klick auf „Nach Updates suchen“ kontaktiert. Die automatische Prüfung meldet nur und lädt oder installiert nie etwas. Die Schaltfläche **Nach Updates suchen** sehen nur Administratoren; schreibgeschützte Konten und API-Tokens mit nur Leserechten erhalten beim Aufruf der Prüfschnittstelle das letzte Ergebnis, ohne GitHub abzufragen.
+Das Ergebnis wird in `update-check.json` im Konfigurationsverzeichnis gespeichert und nach einem Upgrade ohne erneute Prüfung für die neue Version neu bewertet. Die erste Prüfung erfolgt etwa 3 Minuten nach dem Start (oder wartet, bis 12 Stunden seit der letzten erfolgreichen Prüfung vergangen sind); eine fehlgeschlagene Prüfung wird nach einer Stunde wiederholt. GitHub wird über den unten beschriebenen Update-Proxy erreicht. Die automatische Prüfung lässt sich auf der Seite „Über“ abschalten; dann wird GitHub nur beim Klick auf „Nach Updates suchen“ kontaktiert. Die automatische Prüfung meldet nur und lädt oder installiert nie etwas. Die Schaltfläche **Nach Updates suchen** sehen nur Administratoren; schreibgeschützte Konten und API-Tokens mit nur Leserechten erhalten beim Aufruf der Prüfschnittstelle das letzte Ergebnis, ohne GitHub abzufragen.
 
 ### Online-Upgrade {#online-upgrade}
 
@@ -214,7 +214,7 @@ Linux-Binärinstallationen (systemd, PVE-LXC-Container, manuell eingerichtetes O
 
 Alles läuft in einem Dialog ab: Er zeigt zuerst die Versionshinweise und nach dem Start den aktuellen Schritt sowie Fortschritt und Geschwindigkeit des Downloads. Bis die Binärdatei ersetzt wird (Abruf, Download und Prüfung), können Sie jederzeit auf „Upgrade abbrechen“ klicken; die aktuelle Binärdatei bleibt dabei unverändert.
 
-Ist GitHub schlecht erreichbar, legen Sie auf der Seite „Über“ oder unter Einstellungen → Netzwerk & Laufzeit einen **Update-Proxy** fest. Unterstützt werden `http://`, `https://` und `socks5://`; Update-Prüfung und Download laufen beide darüber. Ist das Feld leer, verbindet Gately direkt und beachtet weiterhin die Umgebungsvariable `HTTPS_PROXY`.
+Ist GitHub schlecht erreichbar, legen Sie auf der Seite „Über“ einen **Update-Proxy** fest. Unterstützt werden `http://`, `https://` und `socks5://`; Update-Prüfung und Download laufen beide darüber. Ist das Feld leer, verbindet Gately direkt und beachtet weiterhin die Umgebungsvariable `HTTPS_PROXY`.
 
 Ohne Internetzugang laden Sie das tar.gz von der [Download-Seite](/de/download) und klicken auf der Seite „Über“ auf „Upgrade-Paket hochladen“. Jede Version wird akzeptiert, sodass Sie auch auf eine ältere zurückgehen können.
 
