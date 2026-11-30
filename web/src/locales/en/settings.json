@@ -241,7 +241,11 @@
     "gcPercent": "GC percent",
     "gcPercentHelp": "0 means default: 200 with at least 1 GiB of available memory, otherwise 100; lowering it reduces memory use but increases CPU overhead",
     "maxProcs": "Max CPU cores",
-    "maxProcsHelp": "0 means automatic ({count} cores on this machine)"
+    "maxProcsHelp": "0 means automatic ({count} cores on this machine)",
+    "netTraffic": "NIC traffic statistics",
+    "netTrafficHelp": "Samples the interfaces shown on the overview every minute and accumulates them by the hour; view them by day or hour under Traffic stats on the overview. When off, nothing new is recorded and existing records are kept",
+    "netTrafficDays": "Traffic statistics retention (days)",
+    "netTrafficDaysHelp": "Older records are deleted automatically; 0 means the default of 90 days, up to 365"
   },
   "restart": {
     "title": "Restart",

@@ -1,0 +1,22 @@
+{
+  "title": "Statistiques de trafic",
+  "unsupported": "Ce système ne peut pas lire les compteurs des interfaces : le trafic ne peut pas être enregistré",
+  "disabled": "Les statistiques de trafic sont désactivées. Aucune nouvelle donnée n'est enregistrée ; les enregistrements existants restent consultables. Activez-les dans Paramètres → Réseau et exécution",
+  "saveError": "Échec de l'écriture des statistiques sur le disque : {error}",
+  "lastDays": "{n} derniers jours",
+  "pickDay": "Voir un jour",
+  "allNics": "Toutes les interfaces",
+  "backToDays": "Retour aux jours",
+  "received": "Téléchargement (reçu)",
+  "sent": "Envoi (émis)",
+  "peak": "Pic {size}",
+  "peakNone": "Aucun trafic",
+  "clickHint": "Cliquez sur un jour pour voir son trafic heure par heure",
+  "tip": "{label} : descendant {rx}, montant {tx}",
+  "empty": "Aucun enregistrement pour le moment. Les compteurs sont échantillonnés chaque minute et cumulés par heure ; revenez dans un instant",
+  "clear": "Vider les enregistrements",
+  "clearConfirm": "Tous les enregistrements de trafic seront supprimés et ne pourront pas être récupérés. Continuer ?",
+  "cleared": "Vidé",
+  "scope": "Même périmètre que l'aperçu : uniquement les interfaces qu'il affiche (les interfaces virtuelles comme docker et veth sont masquées), avec tout le trafic, y compris celui qui ne passe pas par le proxy de Gately. Après un redémarrage du système, les compteurs repartent de 0 et le trafic pendant que Gately ne tourne pas n'est pas rattrapé. Les jours et les heures suivent le fuseau horaire du serveur.",
+  "since": "Plus ancien enregistrement : {time}. Conservé {days} jours, {size} utilisés"
+}

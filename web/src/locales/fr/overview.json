@@ -54,5 +54,6 @@
     "configDir": "Répertoire de configuration"
   },
   "peakAvg": "Pic / moy.",
-  "peakRate": "Pic ↓{rx} ↑{tx}"
+  "peakRate": "Pic ↓{rx} ↑{tx}",
+  "trafficStats": "Statistiques de trafic"
 }

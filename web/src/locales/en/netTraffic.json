@@ -1,0 +1,22 @@
+{
+  "title": "Traffic statistics",
+  "unsupported": "This system cannot read NIC counters, so traffic cannot be recorded",
+  "disabled": "Traffic statistics are turned off. No new data is recorded; existing records can still be viewed. Turn it on under Settings → Network & runtime",
+  "saveError": "Failed to write statistics to disk: {error}",
+  "lastDays": "Last {n} days",
+  "pickDay": "View a single day",
+  "allNics": "All interfaces",
+  "backToDays": "Back to days",
+  "received": "Download (received)",
+  "sent": "Upload (sent)",
+  "peak": "Peak {size}",
+  "peakNone": "No traffic yet",
+  "clickHint": "Click a day to see its hourly traffic",
+  "tip": "{label}: down {rx}, up {tx}",
+  "empty": "No records yet. Counters are sampled every minute and accumulated by the hour; check back shortly",
+  "clear": "Clear records",
+  "clearConfirm": "All NIC traffic records will be deleted and cannot be recovered. Continue?",
+  "cleared": "Cleared",
+  "scope": "Same scope as the overview: only the interfaces shown there (virtual interfaces such as docker and veth are hidden), including all traffic that does not pass through the Gately proxy. After a system restart the NIC counters start from 0, and traffic while Gately is not running is not back-filled. Days and hours follow the server time zone.",
+  "since": "Earliest record: {time}. Kept for {days} days, using {size}"
+}

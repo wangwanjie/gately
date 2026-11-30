@@ -1,0 +1,22 @@
+{
+  "title": "Estatísticas de tráfego",
+  "unsupported": "Este sistema não consegue ler os contadores das interfaces, então o tráfego não pode ser registrado",
+  "disabled": "As estatísticas de tráfego estão desativadas. Nenhum dado novo é registrado; os registros existentes ainda podem ser consultados. Ative em Configurações → Rede e execução",
+  "saveError": "Falha ao gravar as estatísticas no disco: {error}",
+  "lastDays": "Últimos {n} dias",
+  "pickDay": "Ver um dia",
+  "allNics": "Todas as interfaces",
+  "backToDays": "Voltar aos dias",
+  "received": "Download (recebido)",
+  "sent": "Upload (enviado)",
+  "peak": "Pico {size}",
+  "peakNone": "Sem tráfego",
+  "clickHint": "Clique em um dia para ver o tráfego por hora",
+  "tip": "{label}: download {rx}, upload {tx}",
+  "empty": "Ainda não há registros. Os contadores são amostrados a cada minuto e acumulados por hora; volte daqui a pouco",
+  "clear": "Limpar registros",
+  "clearConfirm": "Todos os registros de tráfego das interfaces serão excluídos e não poderão ser recuperados. Continuar?",
+  "cleared": "Limpo",
+  "scope": "Mesmo escopo da visão geral: apenas as interfaces exibidas ali (interfaces virtuais como docker e veth ficam ocultas), com todo o tráfego, inclusive o que não passa pelo proxy do Gately. Após reiniciar o sistema, os contadores recomeçam em 0 e o tráfego enquanto o Gately não está em execução não é recuperado. Dias e horas seguem o fuso horário do servidor.",
+  "since": "Registro mais antigo: {time}. Mantido por {days} dias, ocupando {size}"
+}

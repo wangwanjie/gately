@@ -54,5 +54,6 @@
     "configDir": "Config directory"
   },
   "peakAvg": "Peak / avg",
-  "peakRate": "Peak ↓{rx} ↑{tx}"
+  "peakRate": "Peak ↓{rx} ↑{tx}",
+  "trafficStats": "Traffic stats"
 }

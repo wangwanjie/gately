@@ -54,5 +54,6 @@
     "configDir": "配置目录"
   },
   "peakAvg": "峰值 / 均值",
-  "peakRate": "峰值 ↓{rx} ↑{tx}"
+  "peakRate": "峰值 ↓{rx} ↑{tx}",
+  "trafficStats": "流量统计"
 }

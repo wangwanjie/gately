@@ -241,7 +241,11 @@
     "gcPercent": "Pourcentage GC",
     "gcPercentHelp": "0 correspond à la valeur par défaut : 200 avec au moins 1 Gio de mémoire disponible, sinon 100 ; le réduire diminue l’usage mémoire mais augmente la charge CPU",
     "maxProcs": "Nombre max. de cœurs CPU",
-    "maxProcsHelp": "0 signifie automatique ({count} cœurs sur cette machine)"
+    "maxProcsHelp": "0 signifie automatique ({count} cœurs sur cette machine)",
+    "netTraffic": "Statistiques de trafic des interfaces",
+    "netTrafficHelp": "Échantillonne chaque minute les interfaces affichées dans l'aperçu et les cumule par heure ; consultez-les par jour ou par heure dans Statistiques de trafic de l'aperçu. Désactivé, plus rien n'est enregistré et les enregistrements existants sont conservés",
+    "netTrafficDays": "Conservation des statistiques de trafic (jours)",
+    "netTrafficDaysHelp": "Les enregistrements plus anciens sont supprimés automatiquement ; 0 correspond à la valeur par défaut de 90 jours, jusqu'à 365"
   },
   "restart": {
     "title": "Redémarrage",

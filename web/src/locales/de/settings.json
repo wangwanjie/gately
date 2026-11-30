@@ -241,7 +241,11 @@
     "gcPercent": "GC-Prozentsatz",
     "gcPercentHelp": "0 bedeutet Standard: 200 bei mindestens 1 GiB verfügbarem Speicher, sonst 100; ein niedrigerer Wert senkt den Speicherverbrauch, erhöht aber den CPU-Aufwand",
     "maxProcs": "Max. CPU-Kerne",
-    "maxProcsHelp": "0 bedeutet automatisch ({count} Kerne auf diesem Rechner)"
+    "maxProcsHelp": "0 bedeutet automatisch ({count} Kerne auf diesem Rechner)",
+    "netTraffic": "Verkehrsstatistik der Netzwerkschnittstellen",
+    "netTrafficHelp": "Fragt die in der Übersicht angezeigten Schnittstellen jede Minute ab und summiert sie stundenweise; Ansicht nach Tag oder Stunde unter Verkehrsstatistik in der Übersicht. Im ausgeschalteten Zustand wird nichts Neues erfasst, vorhandene Einträge bleiben erhalten",
+    "netTrafficDays": "Aufbewahrung der Verkehrsstatistik (Tage)",
+    "netTrafficDaysHelp": "Ältere Einträge werden automatisch gelöscht; 0 steht für den Standard von 90 Tagen, höchstens 365"
   },
   "restart": {
     "title": "Neustart",

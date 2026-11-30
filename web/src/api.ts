@@ -293,6 +293,9 @@ export interface SystemSettings {
   disableLogPersist: boolean
   // 每个日志文件的大小上限（MB），0 为默认 2 MB
   logFileMB: number
+  // 为 true 时不再记录网卡流量统计（已有记录保留）；保留天数 0 为默认 90 天
+  disableNetTraffic: boolean
+  netTrafficDays: number
   // 访问日志（Web 服务）归档的保留天数与总大小（MB），0 为默认值
   accessLogDays: number
   accessLogMB: number

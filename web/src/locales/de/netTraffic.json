@@ -1,0 +1,22 @@
+{
+  "title": "Verkehrsstatistik",
+  "unsupported": "Dieses System kann die Zähler der Netzwerkschnittstellen nicht lesen, daher lässt sich kein Verkehr erfassen",
+  "disabled": "Die Verkehrsstatistik ist ausgeschaltet. Es werden keine neuen Daten erfasst; vorhandene Einträge bleiben einsehbar. Einschalten unter Einstellungen → Netzwerk & Laufzeit",
+  "saveError": "Statistik konnte nicht auf die Festplatte geschrieben werden: {error}",
+  "lastDays": "Letzte {n} Tage",
+  "pickDay": "Einzelnen Tag ansehen",
+  "allNics": "Alle Schnittstellen",
+  "backToDays": "Zurück zu Tagen",
+  "received": "Download (empfangen)",
+  "sent": "Upload (gesendet)",
+  "peak": "Spitze {size}",
+  "peakNone": "Noch kein Verkehr",
+  "clickHint": "Auf einen Tag klicken, um den Stundenverkehr zu sehen",
+  "tip": "{label}: Download {rx}, Upload {tx}",
+  "empty": "Noch keine Einträge. Die Zähler werden jede Minute abgefragt und stundenweise summiert; schauen Sie gleich noch einmal nach",
+  "clear": "Einträge leeren",
+  "clearConfirm": "Alle Verkehrsdaten der Schnittstellen werden gelöscht und lassen sich nicht wiederherstellen. Fortfahren?",
+  "cleared": "Geleert",
+  "scope": "Gleicher Umfang wie die Übersicht: nur die dort angezeigten Schnittstellen (virtuelle Schnittstellen wie docker und veth sind ausgeblendet), einschließlich des gesamten Verkehrs, der nicht über den Proxy von Gately läuft. Nach einem Systemneustart beginnen die Zähler bei 0, und Verkehr, während Gately nicht läuft, wird nicht nachgetragen. Tage und Stunden richten sich nach der Zeitzone des Servers.",
+  "since": "Ältester Eintrag: {time}. Aufbewahrung {days} Tage, belegt {size}"
+}

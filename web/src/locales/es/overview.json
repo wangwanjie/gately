@@ -54,5 +54,6 @@
     "configDir": "Directorio de configuración"
   },
   "peakAvg": "Pico / media",
-  "peakRate": "Pico ↓{rx} ↑{tx}"
+  "peakRate": "Pico ↓{rx} ↑{tx}",
+  "trafficStats": "Estadísticas de tráfico"
 }

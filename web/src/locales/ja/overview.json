@@ -54,5 +54,6 @@
     "configDir": "設定ディレクトリ"
   },
   "peakAvg": "ピーク / 平均",
-  "peakRate": "ピーク ↓{rx} ↑{tx}"
+  "peakRate": "ピーク ↓{rx} ↑{tx}",
+  "trafficStats": "トラフィック統計"
 }

@@ -90,7 +90,11 @@
       </div>
 
       <div class="gauge-card">
-        <div class="gauge-head"><Activity :size="15" />{{ t('overview.network') }}</div>
+        <div class="gauge-head">
+          <Activity :size="15" />{{ t('overview.network') }}
+          <!-- 按天或按小时查看网卡流量 -->
+          <el-button class="traffic-btn" text size="small" :icon="BarChart3" @click="trafficDialog?.open()">{{ t('overview.trafficStats') }}</el-button>
+        </div>
         <div class="net-rates">
           <div class="net-rate">
             <span class="net-dot rx" /><ArrowDown :size="14" />
@@ -226,6 +230,7 @@
     </section>
 
     <SelfCheck ref="selfCheck" />
+    <NetTrafficDialog ref="trafficDialog" />
   </div>
 </template>
 
@@ -238,6 +243,7 @@ import {
   Activity,
   ArrowDown,
   ArrowUp,
+  BarChart3,
   Boxes,
   Container,
   Cpu,
@@ -257,6 +263,7 @@ import { api, formatBytes, formatDuration, formatRate, type Status } from '../ap
 import RingGauge from '../components/RingGauge.vue'
 import SelfCheck from '../components/SelfCheck.vue'
 import Sparkline from '../components/Sparkline.vue'
+import NetTrafficDialog from '../components/NetTrafficDialog.vue'
 import ManagedProcList from '../components/ManagedProcList.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import { navByModule, sessionRole } from '../nav'
@@ -270,6 +277,7 @@ const INTERVAL = 3000
 const HISTORY = 60
 
 const selfCheck = ref<InstanceType<typeof SelfCheck>>()
+const trafficDialog = ref<InstanceType<typeof NetTrafficDialog>>()
 const status = ref<Status>()
 const now = ref(Date.now())
 const hist = reactive({ cpu: [] as number[], mem: [] as number[], rx: [] as number[], tx: [] as number[] })
@@ -717,6 +725,11 @@ onBeforeUnmount(() => {
   height: 2px;
   background: linear-gradient(90deg, var(--el-color-primary), var(--g-chart-2), transparent);
   opacity: 0.75;
+}
+.traffic-btn {
+  margin-left: auto;
+  height: 22px;
+  padding: 0 6px;
 }
 .net-peak {
   margin-top: 10px;

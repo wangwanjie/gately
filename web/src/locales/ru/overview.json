@@ -54,5 +54,6 @@
     "configDir": "Каталог конфигурации"
   },
   "peakAvg": "Пик / сред.",
-  "peakRate": "Пик ↓{rx} ↑{tx}"
+  "peakRate": "Пик ↓{rx} ↑{tx}",
+  "trafficStats": "Статистика трафика"
 }

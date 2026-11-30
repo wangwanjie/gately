@@ -241,7 +241,11 @@
     "gcPercent": "GC 百分比",
     "gcPercentHelp": "0 為預設：可用記憶體不少於 1 GiB 時為 200，否則為 100；調小可降低記憶體占用，但增加 CPU 開銷",
     "maxProcs": "最大 CPU 核心數",
-    "maxProcsHelp": "0 為自動（本機 {count} 核）"
+    "maxProcsHelp": "0 為自動（本機 {count} 核）",
+    "netTraffic": "網卡流量統計",
+    "netTrafficHelp": "每分鐘取樣概覽顯示的網卡並按小時累計，可在概覽的「流量統計」中按天或按小時檢視；關閉後不再記錄，既有記錄保留",
+    "netTrafficDays": "流量統計保留天數",
+    "netTrafficDaysHelp": "超過天數的記錄自動刪除；0 為預設 90 天，最大 365"
   },
   "restart": {
     "title": "重新啟動",

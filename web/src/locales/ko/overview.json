@@ -54,5 +54,6 @@
     "configDir": "설정 디렉터리"
   },
   "peakAvg": "최고 / 평균",
-  "peakRate": "최고 ↓{rx} ↑{tx}"
+  "peakRate": "최고 ↓{rx} ↑{tx}",
+  "trafficStats": "트래픽 통계"
 }

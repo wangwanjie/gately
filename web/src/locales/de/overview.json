@@ -54,5 +54,6 @@
     "configDir": "Konfigurationsverzeichnis"
   },
   "peakAvg": "Spitze / Ø",
-  "peakRate": "Spitze ↓{rx} ↑{tx}"
+  "peakRate": "Spitze ↓{rx} ↑{tx}",
+  "trafficStats": "Verkehrsstatistik"
 }

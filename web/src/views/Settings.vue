@@ -397,6 +397,14 @@
                 <el-input-number v-model="form.logLines" :min="100" :max="20000" :step="500" />
                 <span class="help">{{ t('settings.runtime.logLinesHelp') }}</span>
               </el-form-item>
+              <el-form-item :label="t('settings.runtime.netTraffic')">
+                <el-switch v-model="netTraffic" />
+                <span class="help">{{ t('settings.runtime.netTrafficHelp') }}</span>
+              </el-form-item>
+              <el-form-item v-if="netTraffic" :label="t('settings.runtime.netTrafficDays')">
+                <el-input-number v-model="form.netTrafficDays" :min="0" :max="365" />
+                <span class="help">{{ t('settings.runtime.netTrafficDaysHelp') }}</span>
+              </el-form-item>
               <el-form-item id="sec-logpersist" :label="t('settings.runtime.logPersist')">
                 <el-switch v-model="logPersist" />
                 <span class="help">{{ t('settings.runtime.logPersistHelp') }}</span>
@@ -821,6 +829,16 @@ const logPersist = computed({
   set: (v: boolean) => {
     if (form.value) {
       form.value.disableLogPersist = !v
+    }
+  },
+})
+
+// 界面上用"流量统计"开关，配置中存的是关闭标志（默认记录）
+const netTraffic = computed({
+  get: () => !form.value?.disableNetTraffic,
+  set: (v: boolean) => {
+    if (form.value) {
+      form.value.disableNetTraffic = !v
     }
   },
 })
