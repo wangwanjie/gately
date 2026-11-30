@@ -453,7 +453,9 @@
             <template v-if="site.type === 'text'">
               <el-form-item :label="t('web.statusCode')"><el-input-number v-model="site.statusCode" :min="100" :max="599" /></el-form-item>
               <el-form-item label="Content-Type"><ContentTypeInput v-model="site.contentType" /></el-form-item>
-              <el-form-item :label="t('web.content')"><el-input v-model="site.text" type="textarea" :rows="4" /></el-form-item>
+              <el-form-item :label="t('web.content')"><el-input v-model="site.text" type="textarea" :rows="4" />
+                <div class="form-help">{{ t('web.textVarsHelp') }}</div>
+              </el-form-item>
             </template>
             <el-form-item :label="t('web.accessLog')"><el-switch v-model="site.accessLog" /></el-form-item>
             <el-form-item :label="t('common.enable')"><el-switch v-model="site.enable" /></el-form-item>
@@ -623,6 +625,7 @@
           <el-tab-pane v-if="site.type !== 'close'" :label="t('web.tabHeaders')" name="headers">
             <el-form-item :label="t('web.requestHeaders')">
               <HeaderEditor v-model="site.requestHeaders" direction="request" :placeholder="t('web.requestHeadersPlaceholder')" />
+              <div class="form-help">{{ t('web.headerVarsHelp') }}</div>
             </el-form-item>
             <el-form-item :label="t('web.responseHeaders')">
               <HeaderEditor v-model="site.responseHeaders" direction="response" :placeholder="t('web.responseHeadersPlaceholder')" />
