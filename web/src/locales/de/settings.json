@@ -98,7 +98,7 @@
     "safePath": "Sicherer Einstieg",
     "safePathPlaceholder": "Leer lassen zum Deaktivieren, z. B. /my-entry",
     "random": "Zufällig erzeugen",
-    "safePathHelp": "Nach dem Festlegen müssen Sie {url} aufrufen, um die Konsole zu öffnen; jeder andere Pfad wird gemäß „Antwort bei unbefugtem Zugriff“ behandelt (standardmäßig 404), sodass Scanner die Konsole nicht finden. Merken Sie sich Ihre Einstiegsadresse.",
+    "safePathHelp": "Nach dem Festlegen müssen Sie {url} aufrufen, um die Konsole zu öffnen; jeder andere Pfad wird gemäß „Antwort bei unbefugtem Zugriff“ behandelt (standardmäßig 404), sodass Scanner die Konsole nicht finden. Merken Sie sich Ihre Einstiegsadresse. Nach dem Aufruf des Einstiegs merkt sich der Browser ihn (Cookie, ein Jahr gültig, für alle Ports desselben Hosts) und jeder Pfad öffnet die Konsole in diesem Browser; prüfen Sie im privaten Fenster.",
     "urlPrefix": "http://IP:Port",
     "entryName": "einstieg",
     "lanOnly": "Nur LAN-Zugriff",

@@ -98,7 +98,7 @@
     "safePath": "Entrada segura",
     "safePathPlaceholder": "Deixe em branco para desativar, ex.: /minha-entrada",
     "random": "Gerar aleatoriamente",
-    "safePathHelp": "Depois de definida, você precisa acessar {url} para abrir o console; qualquer outro caminho é tratado conforme \"Resposta não autorizada\" (404 por padrão), o que impede que scanners encontrem o console. Guarde o endereço da sua entrada.",
+    "safePathHelp": "Depois de definida, você precisa acessar {url} para abrir o console; qualquer outro caminho é tratado conforme \"Resposta não autorizada\" (404 por padrão), o que impede que scanners encontrem o console. Guarde o endereço da sua entrada. Depois de visitar a entrada, o navegador a memoriza (cookie válido por um ano, compartilhado por todas as portas do mesmo host) e qualquer caminho abre o console nesse navegador; verifique em uma janela privativa.",
     "urlPrefix": "http://IP:porta",
     "entryName": "entrada",
     "lanOnly": "Acesso somente pela rede local",

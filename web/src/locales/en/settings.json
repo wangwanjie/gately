@@ -98,7 +98,7 @@
     "safePath": "Secure entry",
     "safePathPlaceholder": "Leave empty to disable, e.g. /my-entry",
     "random": "Generate randomly",
-    "safePathHelp": "Once set, you must visit {url} to open the console; any other path is handled by \"Unauthorized response\" (404 by default), which keeps scanners from finding the console. Remember your entry address.",
+    "safePathHelp": "Once set, you must visit {url} to open the console; any other path is handled by \"Unauthorized response\" (404 by default), which keeps scanners from finding the console. Remember your entry address. After you visit the entry, the browser remembers it (a cookie valid for one year, shared by all ports on the same host) and any path then opens the console in that browser; verify in a private window.",
     "urlPrefix": "http://IP:port",
     "entryName": "entry",
     "lanOnly": "LAN access only",
