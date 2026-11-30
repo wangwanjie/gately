@@ -197,7 +197,15 @@ func (r *Recorder) flushLocked(now time.Time) {
 		r.fail(err)
 		return
 	}
+	var before int64 = -1
+	if fi, serr := f.Stat(); serr == nil {
+		before = fi.Size()
+	}
 	n, err := f.Write(buf.Bytes())
+	if err != nil && n > 0 && before >= 0 {
+		// 只写进去一部分（如磁盘满）：截回写入前的长度，避免下次整段重写时重复记账、半行与下一行粘连
+		_ = f.Truncate(before)
+	}
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
@@ -239,7 +247,20 @@ func (r *Recorder) rewriteLocked() error {
 		buf.WriteByte('\n')
 	}
 	tmp := r.path + ".tmp"
-	if err := os.WriteFile(tmp, buf.Bytes(), 0o600); err != nil {
+	// 先写临时文件并 fsync 再改名：断电时不会留下 0 字节文件把历史清空
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(buf.Bytes())
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
 		return err
 	}
 	if err := os.Rename(tmp, r.path); err != nil {
