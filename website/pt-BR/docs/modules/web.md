@@ -101,6 +101,15 @@ O destino de um site de redirecionamento pode usar as variáveis a seguir:
 
 Exemplo: a CDN da Cloudflare envia `*.example.com` para a porta 2053 desta máquina, e esse listener tem um site de redirecionamento para `*.example.com` com o destino `https://{1}.v4.example.com:{STUN_web_PORT}{path}{args}`. Acessar `zly.example.com/a?b=1` redireciona para `https://zly.v4.example.com:<porta STUN>/a?b=1`; a regra STUN web encaminha para outro listener, onde ficam os sites de proxy reverso dos domínios sob `*.v4.example.com`.
 
+### Variáveis do texto fixo e dos cabeçalhos de requisição {#text-vars}
+
+O conteúdo e os cabeçalhos de resposta dos sites de texto fixo, e os cabeçalhos de requisição dos sites de proxy reverso (incluindo regras de caminho), aceitam as mesmas variáveis das [variáveis de redirecionamento](#redirect-vars), substituídas a cada requisição. Por exemplo, o cabeçalho `X-Tenant: {1}` entrega ao backend o subdomínio coberto pelo domínio curinga `*.app.example.com`.
+
+- O endereço do backend do proxy reverso permanece fixo e não aceita variáveis: deixar um trecho do domínio escolher o backend permitiria a qualquer visitante indicar um destino de conexão interno, e verificações de saúde e balanceamento precisam de endereços conhecidos de antemão. Para enviar cada subdomínio a um backend diferente, crie um site por subdomínio ou use regras de caminho;
+- O conteúdo do texto fixo escapa os valores conforme o Content-Type: `text/html`, XML e SVG escapam `< > & " '`, JSON escapa para uso dentro de uma string e os demais tipos saem como estão;
+- Quando uma regra STUN referenciada ainda não tem endereço público, o texto fixo retorna 503 e a linha do cabeçalho de requisição é ignorada; um domínio de visitante com caracteres ilegais retorna 400 no texto fixo;
+- `{xxx}` desconhecidos e números a partir de `{2}` permanecem como estão, portanto regex JS como `a{2}` e conteúdo JSON não são afetados.
+
 ### Opções do proxy reverso {#proxy-options}
 
 São as "Opções" da aba "Básico" do editor de sites. O ícone de interrogação ao lado mostra uma explicação curta na interface e leva a esta seção.

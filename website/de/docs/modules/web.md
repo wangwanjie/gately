@@ -101,6 +101,15 @@ Das Ziel einer Weiterleitungs-Site kann die folgenden Variablen verwenden:
 
 Beispiel: Das Cloudflare-CDN leitet `*.example.com` an Port 2053 dieses Rechners, und dieser Listener hat eine Weiterleitungs-Site für `*.example.com` mit dem Ziel `https://{1}.v4.example.com:{STUN_web_PORT}{path}{args}`. Ein Aufruf von `zly.example.com/a?b=1` wird an `https://zly.v4.example.com:<STUN-Port>/a?b=1` weitergeleitet; die STUN-Regel web leitet an einen anderen Listener weiter, der Reverse-Proxy-Sites für die Domains unter `*.v4.example.com` hat.
 
+### Variablen in festem Text und Anfrage-Headern {#text-vars}
+
+Inhalt und Antwort-Header von Festtext-Sites sowie die Anfrage-Header von Reverse-Proxy-Sites (einschließlich Pfadregeln) akzeptieren dieselben Variablen wie die [Weiterleitungsvariablen](#redirect-vars) und werden je Anfrage ersetzt. Der Anfrage-Header `X-Tenant: {1}` reicht zum Beispiel die von der Wildcard-Domain `*.app.example.com` erfasste Subdomain an das Backend weiter.
+
+- Die Backend-Adresse des Reverse-Proxys bleibt fest und nimmt keine Variablen: Bestimmte ein Domain-Fragment das Backend, könnte jeder Besucher ein internes Verbindungsziel wählen, und Health-Checks wie Lastverteilung brauchen vorab bekannte Adressen. Für unterschiedliche Backends je Subdomain legen Sie je Subdomain eine Site an oder nutzen Pfadregeln;
+- Der Inhalt fester Texte maskiert Variablenwerte nach Content-Type: `text/html`, XML und SVG maskieren `< > & " '`, JSON maskiert für die Verwendung in einem String, andere Typen bleiben unverändert;
+- Hat eine referenzierte STUN-Regel noch keine öffentliche Adresse, liefert der feste Text 503 und die Anfrage-Header-Zeile wird übersprungen; eine Besucher-Domain mit unzulässigen Zeichen ergibt beim festen Text 400;
+- Unbekannte `{xxx}` und `{2}` ff. bleiben unverändert, JS-Regex wie `a{2}` und JSON-Inhalte sind also nicht betroffen.
+
 ### Reverse-Proxy-Optionen {#proxy-options}
 
 Das sind die „Optionen“ im Tab „Allgemein“ des Site-Editors. Das Fragezeichen daneben zeigt in der Oberfläche eine Kurzbeschreibung und verlinkt auf diesen Abschnitt.

@@ -101,6 +101,15 @@ El destino de un sitio de redirección puede usar las siguientes variables:
 
 Ejemplo: la CDN de Cloudflare envía `*.example.com` al puerto 2053 de este equipo, y ese escucha tiene un sitio de redirección para `*.example.com` con el destino `https://{1}.v4.example.com:{STUN_web_PORT}{path}{args}`. Visitar `zly.example.com/a?b=1` redirige a `https://zly.v4.example.com:<puerto STUN>/a?b=1`; la regla STUN web reenvía a otro escucha, donde se crean sitios de proxy inverso para los dominios bajo `*.v4.example.com`.
 
+### Variables del texto fijo y de las cabeceras de petición {#text-vars}
+
+El contenido y las cabeceras de respuesta de los sitios de texto fijo, y las cabeceras de petición de los sitios de proxy inverso (incluidas las reglas de ruta), admiten las mismas variables que las [variables de redirección](#redirect-vars), sustituidas en cada petición. Por ejemplo, la cabecera `X-Tenant: {1}` entrega al backend el subdominio cubierto por el dominio comodín `*.app.example.com`.
+
+- La dirección del backend del proxy inverso es fija y no admite variables: dejar que un fragmento del dominio elija el backend permitiría a cualquier visitante señalar un destino de conexión interno, y las comprobaciones de salud y el balanceo necesitan direcciones conocidas de antemano. Para enviar cada subdominio a un backend distinto, cree un sitio por subdominio o use reglas de ruta;
+- El contenido del texto fijo escapa los valores según el Content-Type: `text/html`, XML y SVG escapan `< > & " '`, JSON escapa para usarse dentro de una cadena y los demás tipos se escriben tal cual;
+- Si una regla STUN referenciada aún no tiene dirección pública, el texto fijo devuelve 503 y la línea de cabecera de petición se omite; un dominio de visitante con caracteres no válidos devuelve 400 en el texto fijo;
+- Los `{xxx}` desconocidos y los números desde `{2}` se conservan tal cual, así que regex de JS como `a{2}` y el contenido JSON no se ven afectados.
+
 ### Opciones del proxy inverso {#proxy-options}
 
 Son las «Opciones» de la pestaña «Básico» del editor de sitios. El icono de interrogación junto a ellas muestra una explicación breve en la interfaz y enlaza con esta sección.

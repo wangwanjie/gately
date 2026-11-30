@@ -101,6 +101,15 @@ La cible d'un site de redirection peut utiliser les variables suivantes :
 
 Exemple : le CDN Cloudflare envoie `*.example.com` vers le port 2053 de cette machine, et cet écouteur a un site de redirection pour `*.example.com` avec la cible `https://{1}.v4.example.com:{STUN_web_PORT}{path}{args}`. Visiter `zly.example.com/a?b=1` redirige vers `https://zly.v4.example.com:<port STUN>/a?b=1` ; la règle STUN web transfère vers un autre écouteur, où des sites de proxy inverse sont créés pour les domaines sous `*.v4.example.com`.
 
+### Variables du texte fixe et des en-têtes de requête {#text-vars}
+
+Le contenu et les en-têtes de réponse des sites de texte fixe, ainsi que les en-têtes de requête des sites reverse proxy (règles de chemin comprises), acceptent les mêmes variables que les [variables de redirection](#redirect-vars), remplacées à chaque requête. Par exemple, l'en-tête de requête `X-Tenant: {1}` transmet au backend le sous-domaine couvert par le domaine générique `*.app.example.com`.
+
+- L'adresse du backend du reverse proxy reste fixe et n'accepte pas de variables : laisser un fragment de domaine choisir le backend permettrait à n'importe quel visiteur de désigner une cible de connexion interne, et les contrôles de santé et la répartition de charge exigent des adresses connues à l'avance. Pour router chaque sous-domaine vers un backend différent, créez un site par sous-domaine ou utilisez des règles de chemin ;
+- Le contenu du texte fixe échappe les valeurs selon le Content-Type : `text/html`, XML et SVG échappent `< > & " '`, JSON échappe pour un usage dans une chaîne, les autres types sont écrits tels quels ;
+- Si une règle STUN référencée n'a pas encore d'adresse publique, le texte fixe renvoie 503 et la ligne d'en-tête de requête est ignorée ; un domaine de visiteur contenant des caractères illégaux renvoie 400 pour le texte fixe ;
+- Les `{xxx}` inconnus et les numéros à partir de `{2}` restent tels quels : les regex JS comme `a{2}` et le contenu JSON ne sont pas affectés.
+
 ### Options du proxy inverse {#proxy-options}
 
 Ce sont les « Options » de l'onglet « Général » de l'éditeur de site. L'icône point d'interrogation à côté affiche une courte explication dans l'interface et renvoie à cette section.

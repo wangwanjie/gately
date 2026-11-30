@@ -101,6 +101,15 @@ The target of a redirect site can use the following variables:
 
 Example: Cloudflare CDN sends `*.example.com` to port 2053 on this machine, and that listener has a redirect site for `*.example.com` with the target `https://{1}.v4.example.com:{STUN_web_PORT}{path}{args}`. Visiting `zly.example.com/a?b=1` redirects to `https://zly.v4.example.com:<STUN port>/a?b=1`; the STUN rule web forwards to another listener, which has reverse proxy sites for the domains under `*.v4.example.com`.
 
+### Fixed text and request header variables {#text-vars}
+
+The content and response headers of fixed-text sites, and the request headers of reverse-proxy sites (including path rules), accept the same variables as [redirect variables](#redirect-vars), expanded per request. For example, the request header `X-Tenant: {1}` hands the subdomain matched by the wildcard domain `*.app.example.com` to the backend.
+
+- The reverse-proxy backend address stays fixed and takes no variables: letting a domain fragment choose the backend would let any visitor pick an internal connection target, and health checks and load balancing need addresses known in advance. To route subdomains to different backends, create one site per subdomain or use path rules;
+- Fixed-text content escapes variable values by Content-Type: `text/html`, XML and SVG escape `< > & " '`, JSON escapes for use inside a string, other types are written as-is;
+- When a referenced STUN rule has no public address yet, fixed text returns 503 and the request-header line is skipped; a visitor domain with illegal characters returns 400 for fixed text;
+- Unknown `{xxx}` and `{2}` onwards stay as written, so JS regexes like `a{2}` and JSON content are unaffected.
+
 ### Reverse proxy options {#proxy-options}
 
 These are the "Options" on the "Basic" tab of the site editor. The question mark icon next to them shows a short explanation in the interface and links to this section.
