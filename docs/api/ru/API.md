@@ -931,6 +931,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/backup/run` | `backup:write` | Выполнить резервное копирование сейчас |
 | GET | `/api/backup/status` | `backup:read` | Результат последней резервной копии и время следующего запуска |
 | GET | `/api/backup/mounts` | `backup:read` | Точки монтирования хранилищ, доступные как назначение резервных копий |
+| GET | `/api/backup/mail-channels` | `backup:read` | Почтовые каналы, пригодные как места назначения копий (из центра уведомлений) |
 | GET | `/api/backup/local` | Только сессия входа | Список локальных файлов резервных копий |
 | GET | `/api/backup/local/{name}` | Только сессия входа | Скачать локальный файл резервной копии |
 
@@ -1078,9 +1079,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| Поле | Тип |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 

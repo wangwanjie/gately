@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"github.com/wangwanjie/gately/internal/backup"
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mailer"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/modules/storage"
 )
@@ -164,5 +166,110 @@ func TestSecrets(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &got)
 	if rec.Code != 200 || got["password"] != "pw" {
 		t.Fatalf("应返回口令明文: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// fakeMailer 记录发出的邮件。
+type fakeMailer struct {
+	sent []mailer.Attachment
+	subj []string
+	keys []string
+	err  error
+}
+
+func (f *fakeMailer) MailChannels() []mailer.Channel {
+	return []mailer.Channel{{Key: "m1", Name: "邮箱", To: "a@example.com"}}
+}
+func (f *fakeMailer) SendMail(_ context.Context, key, subject, _ string, att *mailer.Attachment) error {
+	if f.err != nil {
+		return f.err
+	}
+	f.keys = append(f.keys, key)
+	f.subj = append(f.subj, subject)
+	f.sent = append(f.sent, *att)
+	return nil
+}
+
+func TestMailTargetValidate(t *testing.T) {
+	ok := Target{Name: "邮件", Kind: KindMail, Channel: " m1 ", Mount: "x", Dir: "y"}
+	if err := ok.Validate(); err != nil || ok.Channel != "m1" || ok.Mount != "" || ok.Dir != "" {
+		t.Fatalf("邮件目的地规范化: %+v %v", ok, err)
+	}
+	if err := (&Target{Name: "邮件", Kind: KindMail}).Validate(); err == nil {
+		t.Fatal("邮件目的地必须选择渠道")
+	}
+	if err := (&Target{Name: "x", Kind: "ftp"}).Validate(); err == nil {
+		t.Fatal("未知类型应被拒绝")
+	}
+	old := Target{Name: "旧", Mount: "m", Dir: "/d/"}
+	if err := old.Validate(); err != nil || old.Kind != KindMount || old.Dir != "d" {
+		t.Fatalf("旧配置（无 kind）应按挂载点处理: %+v %v", old, err)
+	}
+}
+
+// TestMailTargetRequiresPassword：未设置口令时绝不发出明文备份；设置口令后发送加密附件。
+func TestMailTargetRequiresPassword(t *testing.T) {
+	m, _ := newModule(t, nil)
+	fm := &fakeMailer{}
+	m.SetMailer(fm)
+	m.cfg.Settings.LocalEnable = false
+	m.cfg.Targets = []Target{{Key: "t1", Name: "邮件", Enable: true, Kind: KindMail, Channel: "m1"}}
+
+	st := m.Run(true)
+	if len(st.Results) != 1 || st.Results[0].OK || !strings.Contains(st.Results[0].Error, "口令") {
+		t.Fatalf("无口令应失败并提示口令: %+v", st.Results)
+	}
+	if len(fm.sent) != 0 {
+		t.Fatal("未加密备份不应发出")
+	}
+
+	m.cfg.Settings.Password = "pw-12345678"
+	st = m.Run(true)
+	if len(st.Results) != 1 || !st.Results[0].OK {
+		t.Fatalf("设置口令后应成功: %+v", st.Results)
+	}
+	if len(fm.sent) != 1 || !strings.HasSuffix(fm.sent[0].Name, backup.ExtEncrypted) || fm.keys[0] != "m1" {
+		t.Fatalf("附件应为加密备份: %+v %v", fm.sent, fm.keys)
+	}
+	if _, err := backup.Parse(fm.sent[0].Data, "pw-12345678"); err != nil {
+		t.Fatalf("附件应能用口令解开: %v", err)
+	}
+	if _, err := backup.Parse(fm.sent[0].Data, ""); err == nil {
+		t.Fatal("附件不应能无口令解开")
+	}
+}
+
+func TestMailTargetFailures(t *testing.T) {
+	m, _ := newModule(t, nil)
+	m.cfg.Settings.LocalEnable = false
+	m.cfg.Settings.Password = "pw-12345678"
+	m.cfg.Targets = []Target{{Key: "t1", Name: "邮件", Enable: true, Kind: KindMail, Channel: "m1"}}
+	// 通知中心未编译
+	if st := m.Run(false); st.Results[0].OK || !strings.Contains(st.Results[0].Error, "通知中心") {
+		t.Fatalf("无邮件能力应失败: %+v", st.Results)
+	}
+	// 发送失败原样返回
+	m.SetMailer(&fakeMailer{err: errors.New("535 auth failed")})
+	if st := m.Run(false); st.Results[0].OK || !strings.Contains(st.Results[0].Error, "535") {
+		t.Fatalf("发送失败应记录: %+v", st.Results)
+	}
+	// 超过附件上限
+	if r := m.writeMail(m.cfg.Targets[0], "n.zip.enc", make([]byte, maxMailBytes+1), true); r.OK || !strings.Contains(r.Error, "上限") {
+		t.Fatalf("超限应拒绝: %+v", r)
+	}
+}
+
+func TestMailChannelsEndpoint(t *testing.T) {
+	m, _ := newModule(t, nil)
+	w := httptest.NewRecorder()
+	m.handleMailChannels(w, httptest.NewRequest("GET", "/mail-channels", nil))
+	if !strings.Contains(w.Body.String(), "[]") {
+		t.Fatalf("无邮件能力应返回空列表: %s", w.Body.String())
+	}
+	m.SetMailer(&fakeMailer{})
+	w = httptest.NewRecorder()
+	m.handleMailChannels(w, httptest.NewRequest("GET", "/mail-channels", nil))
+	if !strings.Contains(w.Body.String(), "m1") {
+		t.Fatalf("应列出渠道: %s", w.Body.String())
 	}
 }

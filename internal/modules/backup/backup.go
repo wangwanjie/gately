@@ -24,6 +24,7 @@ import (
 	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mailer"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/modules/storage"
 )
@@ -62,15 +63,31 @@ type Settings struct {
 	LocalEnable bool `json:"localEnable"`
 }
 
-// Target 是一个远程备份目的地，写入存储挂载中的某个挂载点。
+// 目的地类型
+const (
+	// KindMount 写入存储挂载中的挂载点（默认，旧配置没有 kind 字段时即此类型）
+	KindMount = "mount"
+	// KindMail 作为附件发送到通知中心的邮件渠道
+	KindMail = "mail"
+)
+
+// maxMailBytes 为邮件附件的大小上限：常见邮箱的附件上限为 20~25 MB，base64 编码后体积增加约三分之一，
+// 超过本上限的备份不再尝试发送，直接在结果里提示，避免长时间上传后被对方服务器拒收。
+const maxMailBytes = 15 << 20
+
+// Target 是一个远程备份目的地：写入存储挂载中的某个挂载点，或发送到邮件渠道。
 type Target struct {
 	Key    string `json:"key"`
 	Name   string `json:"name"`
 	Enable bool   `json:"enable"`
-	// Mount 为存储挂载中的挂载点 key
+	// Kind 为 mount（默认）或 mail
+	Kind string `json:"kind,omitempty"`
+	// Mount 为存储挂载中的挂载点 key（kind=mount）
 	Mount string `json:"mount"`
-	// Dir 为挂载点内的目录，留空为根目录
+	// Dir 为挂载点内的目录，留空为根目录（kind=mount）
 	Dir string `json:"dir"`
+	// Channel 为通知中心邮件渠道的 key，收件人取该渠道配置（kind=mail）
+	Channel string `json:"channel,omitempty"`
 }
 
 type fileConfig struct {
@@ -128,10 +145,23 @@ func (t *Target) Validate() error {
 	if t.Name == "" {
 		return errors.New("名称不能为空")
 	}
-	if strings.TrimSpace(t.Mount) == "" {
-		return errors.New("请选择存储挂载点")
+	switch t.Kind {
+	case "", KindMount:
+		t.Kind = KindMount
+		if strings.TrimSpace(t.Mount) == "" {
+			return errors.New("请选择存储挂载点")
+		}
+		t.Dir = strings.Trim(strings.TrimSpace(t.Dir), "/")
+		t.Channel = ""
+	case KindMail:
+		if strings.TrimSpace(t.Channel) == "" {
+			return errors.New("请选择邮件渠道")
+		}
+		t.Channel = strings.TrimSpace(t.Channel)
+		t.Mount, t.Dir = "", ""
+	default:
+		return fmt.Errorf("目的地类型无效: %s", t.Kind)
 	}
-	t.Dir = strings.Trim(strings.TrimSpace(t.Dir), "/")
 	return nil
 }
 
@@ -142,7 +172,9 @@ type Module struct {
 	logs    *logbuf.Buffer
 	log     *logbuf.Logger
 	storage Storage
-	cfg     fileConfig
+	// mail 为通知中心的邮件发送能力，通知模块未编译时为 nil
+	mail mailer.Sender
+	cfg  fileConfig
 
 	cron    *robfig.Cron
 	entry   robfig.EntryID
@@ -154,6 +186,11 @@ type Module struct {
 // New 创建模块。st 为存储挂载模块，可为 nil（此时只支持本地目录）。
 func New(st Storage) *Module {
 	return &Module{storage: st, now: time.Now}
+}
+
+// SetMailer 设置邮件发送能力（通知中心的邮件渠道），须在 Start 之前调用。
+func (m *Module) SetMailer(s mailer.Sender) {
+	m.mail = s
 }
 
 // ID 实现 module.Module。
@@ -250,6 +287,10 @@ func (m *Module) Run(manual bool) Status {
 			results = append(results, m.writeLocal(name, data, st.Keep))
 		}
 		for _, t := range targets {
+			if t.Kind == KindMail {
+				results = append(results, m.writeMail(t, name, data, st.Password != ""))
+				continue
+			}
 			results = append(results, m.writeTarget(t, name, data, st.Keep))
 		}
 		if len(results) == 0 {
@@ -348,6 +389,34 @@ func (m *Module) writeTarget(t Target, name string, data []byte, keep int) Resul
 	return res
 }
 
+// writeMail 把备份作为附件发送到邮件渠道。备份里有会话签名密钥等全部密钥，邮件会经过第三方服务器
+// 并长期留存，所以只发送已加密的备份，未设置备份口令时直接失败。
+func (m *Module) writeMail(t Target, name string, data []byte, encrypted bool) Result {
+	res := Result{Target: t.Name, File: name}
+	if m.mail == nil {
+		res.Error = "通知中心未编译，无法发送邮件"
+		return res
+	}
+	if !encrypted {
+		res.Error = "发送邮件前必须先设置备份加密口令，未加密的备份不会通过邮件发送"
+		return res
+	}
+	if len(data) > maxMailBytes {
+		res.Error = fmt.Sprintf("备份文件 %.1f MB 超过邮件附件上限 %d MB", float64(len(data))/(1<<20), maxMailBytes>>20)
+		return res
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	// 邮件主题与正文用英文：收件人的邮件客户端语言与管理界面语言无关，也避免进入后端译文目录
+	text := "Gately configuration backup (encrypted)\nFile: " + name + "\nTo restore, import it in Settings > Backup and enter the backup password."
+	if err := m.mail.SendMail(ctx, t.Channel, "Gately configuration backup "+name, text, &mailer.Attachment{Name: name, Data: data}); err != nil {
+		res.Error = err.Error()
+		return res
+	}
+	res.OK = true
+	return res
+}
+
 // settingsView 隐藏口令，仅告知是否已设置。
 type settingsView struct {
 	Settings
@@ -375,6 +444,8 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("POST /run", m.handleRun)
 	r.HandleFunc("GET /status", m.handleStatus)
 	r.HandleFunc("GET /mounts", m.handleMounts)
+	r.HandleFunc("GET /mail-channels", m.handleMailChannels)
+	module.DocOf(r, "GET /mail-channels", module.Doc{Summary: "可作为备份目的地的邮件渠道（来自通知中心）", Resp: []mailer.Channel{}})
 	r.HandleFunc("GET /local", m.handleLocalList)
 	r.HandleFunc("GET /local/{name}", m.handleLocalDownload)
 	module.DocOf(r, "GET /settings", module.Doc{Summary: "备份设置", Resp: &settingsView{}})
@@ -449,6 +520,14 @@ func (m *Module) handleMounts(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	httpx.OK(w, m.storage.MountList())
+}
+
+func (m *Module) handleMailChannels(w http.ResponseWriter, _ *http.Request) {
+	if m.mail == nil {
+		httpx.OK(w, []mailer.Channel{})
+		return
+	}
+	httpx.OK(w, m.mail.MailChannels())
 }
 
 func (m *Module) handleLocalList(w http.ResponseWriter, _ *http.Request) {

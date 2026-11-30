@@ -931,6 +931,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/backup/run` | `backup:write` | 立即備份一次 |
 | GET | `/api/backup/status` | `backup:read` | 最近一次備份結果與下次執行時間 |
 | GET | `/api/backup/mounts` | `backup:read` | 可作為備份目的地的儲存掛載點 |
+| GET | `/api/backup/mail-channels` | `backup:read` | 可作為備份目的地的郵件渠道（來自通知中心） |
 | GET | `/api/backup/local` | 僅登入工作階段 | 本機備份檔案清單 |
 | GET | `/api/backup/local/{name}` | 僅登入工作階段 | 下載本機備份檔案 |
 
@@ -1078,9 +1079,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 欄位 | 類型 |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| 欄位 | 類型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 

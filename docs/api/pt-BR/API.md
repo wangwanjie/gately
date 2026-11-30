@@ -931,6 +931,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/backup/run` | `backup:write` | Fazer um backup agora |
 | GET | `/api/backup/status` | `backup:read` | Resultado do último backup e horário da próxima execução |
 | GET | `/api/backup/mounts` | `backup:read` | Pontos de montagem de armazenamento que podem ser destino de backup |
+| GET | `/api/backup/mail-channels` | `backup:read` | Canais de e-mail usáveis como destino de backup (da central de notificações) |
 | GET | `/api/backup/local` | Somente sessão de login | Lista de arquivos de backup locais |
 | GET | `/api/backup/local/{name}` | Somente sessão de login | Baixar arquivo de backup local |
 
@@ -1078,9 +1079,11 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 

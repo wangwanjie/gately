@@ -36,5 +36,15 @@
   "dirPlaceholder": "如 gately-backups，留空為根目錄",
   "mountDeleted": "（掛載點已刪除）",
   "targetsFailed": "{count} 個目的地備份失敗",
-  "done": "備份完成"
+  "done": "備份完成",
+  "kind": "類型",
+  "kindMount": "儲存掛載",
+  "kindMail": "郵件",
+  "mailChannel": "郵件渠道",
+  "mailChannelPlaceholder": "選擇「通知中心」裡的郵件渠道",
+  "noMailChannels": "尚無可用的郵件渠道，請先到「通知中心」新增並啟用郵件渠道",
+  "mailHelp": "備份會作為附件寄到該渠道設定的收件人。郵件會經過第三方伺服器並長期保留，只寄送加密備份，必須先設定加密口令；附件超過 15 MB 時不寄送",
+  "mailNeedPassword": "寄送郵件需要先設定上方的「加密口令」",
+  "mailChannelDeleted": "（渠道已刪除）",
+  "mailTo": "收件人：{to}"
 }

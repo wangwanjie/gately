@@ -931,6 +931,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/backup/run` | `backup:write` | Hacer una copia de seguridad ahora |
 | GET | `/api/backup/status` | `backup:read` | Resultado de la última copia de seguridad y hora de la próxima ejecución |
 | GET | `/api/backup/mounts` | `backup:read` | Puntos de montaje de almacenamiento que pueden usarse como destino de copia de seguridad |
+| GET | `/api/backup/mail-channels` | `backup:read` | Canales de correo utilizables como destino de copias (del centro de notificaciones) |
 | GET | `/api/backup/local` | Solo sesión iniciada | Lista de archivos de copia de seguridad locales |
 | GET | `/api/backup/local/{name}` | Solo sesión iniciada | Descargar un archivo de copia de seguridad local |
 
@@ -1078,9 +1079,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 

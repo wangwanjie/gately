@@ -36,5 +36,15 @@
   "dirPlaceholder": "ex.: gately-backups; deixe em branco para a raiz",
   "mountDeleted": "(montagem removida)",
   "targetsFailed": "Falha no backup de {count} destino(s)",
-  "done": "Backup concluído"
+  "done": "Backup concluído",
+  "kind": "Tipo",
+  "kindMount": "Montagem de armazenamento",
+  "kindMail": "E-mail",
+  "mailChannel": "Canal de e-mail",
+  "mailChannelPlaceholder": "Escolha um canal de e-mail da central de notificações",
+  "noMailChannels": "Nenhum canal de e-mail disponível. Adicione e ative um primeiro na central de notificações",
+  "mailHelp": "O backup é enviado como anexo aos destinatários do canal. O e-mail passa por servidores de terceiros e fica guardado por muito tempo, por isso só backups criptografados são enviados: defina antes a senha de criptografia. Anexos acima de 15 MB não são enviados",
+  "mailNeedPassword": "Defina antes a «senha de criptografia» acima para enviar por e-mail",
+  "mailChannelDeleted": "(canal excluído)",
+  "mailTo": "Para: {to}"
 }

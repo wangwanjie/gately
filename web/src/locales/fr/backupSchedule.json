@@ -36,5 +36,15 @@
   "dirPlaceholder": "p. ex. gately-backups ; laisser vide pour la racine",
   "mountDeleted": "(montage retiré)",
   "targetsFailed": "Échec de la sauvegarde vers {count} destination(s)",
-  "done": "Sauvegarde terminée"
+  "done": "Sauvegarde terminée",
+  "kind": "Type",
+  "kindMount": "Montage de stockage",
+  "kindMail": "E-mail",
+  "mailChannel": "Canal e-mail",
+  "mailChannelPlaceholder": "Choisir un canal e-mail du centre de notifications",
+  "noMailChannels": "Aucun canal e-mail disponible. Ajoutez-en et activez-en un d'abord dans le centre de notifications",
+  "mailHelp": "La sauvegarde est envoyée en pièce jointe aux destinataires du canal. Les e-mails transitent par des serveurs tiers et sont conservés longtemps : seules les sauvegardes chiffrées sont envoyées, définissez d'abord le mot de passe de chiffrement. Les pièces jointes de plus de 15 Mo ne sont pas envoyées",
+  "mailNeedPassword": "Définissez d'abord le « mot de passe de chiffrement » ci-dessus pour envoyer par e-mail",
+  "mailChannelDeleted": "(canal supprimé)",
+  "mailTo": "À : {to}"
 }

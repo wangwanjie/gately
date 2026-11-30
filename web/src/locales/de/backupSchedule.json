@@ -36,5 +36,15 @@
   "dirPlaceholder": "z. B. gately-backups; leer lassen für das Stammverzeichnis",
   "mountDeleted": "(Einbindung entfernt)",
   "targetsFailed": "Sicherung auf {count} Ziel(e) fehlgeschlagen",
-  "done": "Sicherung abgeschlossen"
+  "done": "Sicherung abgeschlossen",
+  "kind": "Typ",
+  "kindMount": "Speicher-Einhängung",
+  "kindMail": "E-Mail",
+  "mailChannel": "E-Mail-Kanal",
+  "mailChannelPlaceholder": "E-Mail-Kanal aus dem Benachrichtigungscenter wählen",
+  "noMailChannels": "Kein E-Mail-Kanal verfügbar. Zuerst im Benachrichtigungscenter hinzufügen und aktivieren",
+  "mailHelp": "Das Backup wird als Anhang an die Empfänger des Kanals gesendet. E-Mails laufen über fremde Server und bleiben lange gespeichert, daher werden nur verschlüsselte Backups gesendet: zuerst das Verschlüsselungspasswort setzen. Anhänge über 15 MB werden nicht gesendet",
+  "mailNeedPassword": "Für den E-Mail-Versand zuerst oben das „Verschlüsselungspasswort“ setzen",
+  "mailChannelDeleted": "(Kanal gelöscht)",
+  "mailTo": "An: {to}"
 }

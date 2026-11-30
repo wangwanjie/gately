@@ -92,6 +92,9 @@
       },
       "backup.Target": {
         "properties": {
+          "channel": {
+            "type": "string"
+          },
           "dir": {
             "type": "string"
           },
@@ -99,6 +102,9 @@
             "type": "boolean"
           },
           "key": {
+            "type": "string"
+          },
+          "kind": {
             "type": "string"
           },
           "mount": {
@@ -1755,6 +1761,20 @@
             "type": "string"
           },
           "rule": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "mailer.Channel": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         },
@@ -7930,6 +7950,67 @@
           }
         ],
         "summary": "列出模組日誌的全部來源",
+        "tags": [
+          "設定備份"
+        ],
+        "x-required-scope": "backup:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/backup/mail-channels": {
+      "get": {
+        "description": "所需權限：`backup:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/mailer.Channel"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "可作為備份目的地的郵件渠道（來自通知中心）",
         "tags": [
           "設定備份"
         ],

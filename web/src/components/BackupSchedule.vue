@@ -39,7 +39,8 @@
       <el-switch :model-value="tg.enable" :aria-label="t('common.toggleItem', { name: tg.name || '-' })" size="small" @change="(v: string | number | boolean) => toggleTarget(tg, Boolean(v))" />
       <div class="t-main">
         <div class="t-name">{{ tg.name }}</div>
-        <div class="t-sub mono">{{ mountName(tg.mount) }}:/{{ tg.dir }}</div>
+        <div v-if="tg.kind === 'mail'" class="t-sub">{{ mailName(tg.channel) }}</div>
+        <div v-else class="t-sub mono">{{ mountName(tg.mount) }}:/{{ tg.dir }}</div>
       </div>
       <el-button text size="small" :icon="Pencil" :title="t('common.edit')" :aria-label="t('common.edit')" @click="openTarget(tg)" />
       <el-button text size="small" :icon="CopyPlus" :title="t('common.duplicate')" :aria-label="t('common.duplicate')" @click="openTarget(tg, true)" />
@@ -76,6 +77,23 @@
       <CopyHint :from="copyTargetFrom" />
       <el-form :model="editingTarget" label-width="90px" :label-position="labelPosition">
         <el-form-item :label="t('common.name')"><el-input v-model="editingTarget.name" /></el-form-item>
+        <el-form-item :label="t('backupSchedule.kind')">
+          <el-radio-group v-model="editingTarget.kind">
+            <el-radio-button value="mount">{{ t('backupSchedule.kindMount') }}</el-radio-button>
+            <el-radio-button value="mail">{{ t('backupSchedule.kindMail') }}</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <template v-if="editingTarget.kind === 'mail'">
+          <el-form-item :label="t('backupSchedule.mailChannel')">
+            <el-select v-model="editingTarget.channel" style="width: 100%" :placeholder="t('backupSchedule.mailChannelPlaceholder')">
+              <el-option v-for="c in mailChannels" :key="c.key" :label="`${c.name}（${c.to}）`" :value="c.key" />
+            </el-select>
+            <div v-if="!mailChannels.length" class="form-help">{{ t('backupSchedule.noMailChannels') }}</div>
+            <div class="form-help">{{ t('backupSchedule.mailHelp') }}</div>
+            <div v-if="!settings.hasPassword && !settings.password" class="form-help warn">{{ t('backupSchedule.mailNeedPassword') }}</div>
+          </el-form-item>
+        </template>
+        <template v-else>
         <el-form-item :label="t('backupSchedule.mount')">
           <el-select v-model="editingTarget.mount" style="width: 100%" :placeholder="t('backupSchedule.mountPlaceholder')">
             <el-option v-for="m in mounts" :key="m.key" :label="t('backupSchedule.mountLabel', { name: m.name, type: m.type === 'webdav' ? 'WebDAV' : m.type === 'smb' ? 'SMB' : t('backupSchedule.localType') })" :value="m.key" :disabled="m.readOnly || !m.enable" />
@@ -83,6 +101,7 @@
           <div v-if="!mounts.length" class="form-help">{{ t('backupSchedule.noMounts') }}</div>
         </el-form-item>
         <el-form-item :label="t('backupSchedule.dir')"><el-input v-model="editingTarget.dir" :placeholder="t('backupSchedule.dirPlaceholder')" /></el-form-item>
+        </template>
         <el-form-item :label="t('common.enable')"><el-switch v-model="editingTarget.enable" /></el-form-item>
       </el-form>
       <template #footer>
@@ -119,8 +138,15 @@ interface Target {
   key?: string
   name: string
   enable: boolean
+  kind?: string
   mount: string
   dir: string
+  channel?: string
+}
+interface MailChannel {
+  key: string
+  name: string
+  to: string
 }
 interface Mount {
   key: string
@@ -154,6 +180,7 @@ const { isMobile, labelPosition } = useFormLayout()
 const settings = reactive<Settings>({ enable: false, schedule: '0 3 * * *', keep: 7, password: '', localEnable: true })
 const targets = ref<Target[]>([])
 const mounts = ref<Mount[]>([])
+const mailChannels = ref<MailChannel[]>([])
 const status = ref<Status>({ running: false, manual: false, results: [] })
 const localFiles = ref<LocalFile[]>([])
 const saving = ref(false)
@@ -166,11 +193,16 @@ const copyTargetFrom = ref<CopySource | null>(null)
 const polling = usePolling(loadLive, 15000)
 
 function emptyTarget(): Target {
-  return { name: '', enable: true, mount: '', dir: 'gately-backups' }
+  return { name: '', enable: true, kind: 'mount', mount: '', dir: 'gately-backups', channel: '' }
 }
 
 function mountName(key: string) {
   return mounts.value.find((m) => m.key === key)?.name ?? t('backupSchedule.mountDeleted')
+}
+
+function mailName(key?: string) {
+  const c = mailChannels.value.find((x) => x.key === key)
+  return c ? `${c.name} · ${t('backupSchedule.mailTo', { to: c.to })}` : t('backupSchedule.mailChannelDeleted')
 }
 
 function formatSize(n: number) {
@@ -244,7 +276,7 @@ async function runNow() {
 
 // openTarget 打开目的地编辑框：copy 为 true 时以 tg 为模板新建副本
 function openTarget(tg?: Target, copy = false) {
-  editingTarget.value = tg ? { ...tg } : emptyTarget()
+  editingTarget.value = tg ? { ...emptyTarget(), ...tg, kind: tg.kind || 'mount' } : emptyTarget()
   copyTargetFrom.value = null
   if (tg && copy) {
     copyTargetFrom.value = { key: tg.key ?? '', name: tg.name }
@@ -290,6 +322,7 @@ async function removeTarget(tg: Target) {
 onMounted(async () => {
   try {
     mounts.value = await api.get<Mount[]>('/api/backup/mounts')
+    mailChannels.value = await api.get<MailChannel[]>('/api/backup/mail-channels')
     await loadSettings()
     await loadLive()
   } catch (e) {
@@ -339,6 +372,9 @@ onMounted(async () => {
 .t-main {
   flex: 1;
   min-width: 0;
+}
+.form-help.warn {
+  color: var(--el-color-warning);
 }
 .t-name {
   font-size: 13px;

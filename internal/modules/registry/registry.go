@@ -31,6 +31,8 @@ type wiring struct {
 	waf webservice.WAFProvider
 	// files 为存储挂载模块，备份模块用它把备份写到挂载的存储上
 	files module.Module
+	// notifier 为通知中心模块；配置备份的邮件目的地借它发信，未编译时为 nil
+	notifier module.Module
 	// 以下由 Web 终端提供：经 SSH 连接上传文件并执行命令、列出 SSH 连接
 	sshPush    func(ctx context.Context, conn, dir string, files []ssl.RemoteFile, command string) (string, error)
 	sshTargets func() []ssl.SSHTarget

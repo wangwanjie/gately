@@ -92,6 +92,9 @@
       },
       "backup.Target": {
         "properties": {
+          "channel": {
+            "type": "string"
+          },
           "dir": {
             "type": "string"
           },
@@ -99,6 +102,9 @@
             "type": "boolean"
           },
           "key": {
+            "type": "string"
+          },
+          "kind": {
             "type": "string"
           },
           "mount": {
@@ -1755,6 +1761,20 @@
             "type": "string"
           },
           "rule": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "mailer.Channel": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         },
@@ -7930,6 +7950,67 @@
           }
         ],
         "summary": "Listar todos los orígenes de los registros del módulo",
+        "tags": [
+          "Copia de seguridad de la configuración"
+        ],
+        "x-required-scope": "backup:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/backup/mail-channels": {
+      "get": {
+        "description": "Permiso necesario: `backup:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/mailer.Channel"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Canales de correo utilizables como destino de copias (del centro de notificaciones)",
         "tags": [
           "Copia de seguridad de la configuración"
         ],

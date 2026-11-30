@@ -36,5 +36,15 @@
   "dirPlaceholder": "e.g. gately-backups; leave empty for the root",
   "mountDeleted": "(mount removed)",
   "targetsFailed": "{count} destination(s) failed to back up",
-  "done": "Backup completed"
+  "done": "Backup completed",
+  "kind": "Type",
+  "kindMount": "Storage mount",
+  "kindMail": "Email",
+  "mailChannel": "Email channel",
+  "mailChannelPlaceholder": "Pick an email channel from Notifications",
+  "noMailChannels": "No email channel available. Add and enable one in Notifications first",
+  "mailHelp": "The backup is sent as an attachment to the recipients configured on that channel. Email passes through third-party servers and is kept for a long time, so only encrypted backups are sent: set the encryption password first. Attachments over 15 MB are not sent",
+  "mailNeedPassword": "Set the encryption password above before sending by email",
+  "mailChannelDeleted": "(channel deleted)",
+  "mailTo": "To: {to}"
 }

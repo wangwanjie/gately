@@ -36,5 +36,15 @@
   "dirPlaceholder": "p. ej. gately-backups; déjalo vacío para la raíz",
   "mountDeleted": "(montaje eliminado)",
   "targetsFailed": "Falló la copia en {count} destinos",
-  "done": "Copia de seguridad completada"
+  "done": "Copia de seguridad completada",
+  "kind": "Tipo",
+  "kindMount": "Montaje de almacenamiento",
+  "kindMail": "Correo",
+  "mailChannel": "Canal de correo",
+  "mailChannelPlaceholder": "Elige un canal de correo del centro de notificaciones",
+  "noMailChannels": "No hay canales de correo disponibles. Añade y activa uno primero en el centro de notificaciones",
+  "mailHelp": "La copia se envía como adjunto a los destinatarios del canal. El correo pasa por servidores de terceros y se conserva mucho tiempo, así que solo se envían copias cifradas: define antes la contraseña de cifrado. Los adjuntos de más de 15 MB no se envían",
+  "mailNeedPassword": "Define antes la «contraseña de cifrado» de arriba para enviar por correo",
+  "mailChannelDeleted": "(canal eliminado)",
+  "mailTo": "Para: {to}"
 }

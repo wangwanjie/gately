@@ -931,6 +931,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/backup/run` | `backup:write` | 지금 백업 실행 |
 | GET | `/api/backup/status` | `backup:read` | 최근 백업 결과와 다음 실행 시간 |
 | GET | `/api/backup/mounts` | `backup:read` | 백업 대상으로 사용할 수 있는 스토리지 마운트 지점 |
+| GET | `/api/backup/mail-channels` | `backup:read` | 백업 대상으로 쓸 수 있는 이메일 채널(알림 센터) |
 | GET | `/api/backup/local` | 로그인 세션 전용 | 로컬 백업 파일 목록 |
 | GET | `/api/backup/local/{name}` | 로그인 세션 전용 | 로컬 백업 파일 다운로드 |
 
@@ -1078,9 +1079,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 

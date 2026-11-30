@@ -8,5 +8,14 @@ import (
 )
 
 func init() {
-	register(part{id: notify.ID, order: order(notify.ID), create: func(*wiring) module.Module { return notify.New() }})
+	var n *notify.Module
+	register(part{
+		id:    notify.ID,
+		order: order(notify.ID),
+		prepare: func(w *wiring) {
+			n = notify.New()
+			w.notifier = n
+		},
+		create: func(*wiring) module.Module { return n },
+	})
 }

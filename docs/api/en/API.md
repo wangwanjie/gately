@@ -931,6 +931,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/backup/run` | `backup:write` | Run a backup now |
 | GET | `/api/backup/status` | `backup:read` | Latest backup result and next run time |
 | GET | `/api/backup/mounts` | `backup:read` | Storage mount points that can serve as backup destinations |
+| GET | `/api/backup/mail-channels` | `backup:read` | Email channels usable as backup destinations (from Notifications) |
 | GET | `/api/backup/local` | Login sessions only | List of local backup files |
 | GET | `/api/backup/local/{name}` | Login sessions only | Download a local backup file |
 
@@ -1078,9 +1079,11 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `channel` | string |
 | `dir` | string |
 | `enable` | boolean |
 | `key` | string |
+| `kind` | string |
 | `mount` | string |
 | `name` | string |
 
@@ -1784,6 +1787,14 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `addr` | string |
 | `rule` | string |
+
+### mailer.Channel
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `to` | string |
 
 ### netbird.ConnView
 
