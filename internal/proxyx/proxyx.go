@@ -201,16 +201,31 @@ func Client(setting string, timeout time.Duration, insecure bool) *http.Client {
 // Dial 按代理设置建立到 addr 的 TCP 连接：http、https 代理使用 CONNECT 隧道，socks5 代理由代理解析域名。
 // 未设置代理（含 update 而更新代理为空）时直连，不读取环境变量，与此前 SMTP 等直连行为保持一致。
 func Dial(ctx context.Context, setting, addr string, timeout time.Duration) (net.Conn, error) {
+	return dial(ctx, setting, addr, timeout, true)
+}
+
+// DialUpstream 与 Dial 相同，但不受「限制出站访问内网」开关约束，供反向代理连接后端使用：
+// 后端本来就多在内网，直连后端同样不受该开关限制；经代理时目标域名往往只有代理那一侧能解析，
+// 本机预先解析既会失败，也会把后端域名泄露给本机 DNS。
+func DialUpstream(ctx context.Context, setting, addr string, timeout time.Duration) (net.Conn, error) {
+	return dial(ctx, setting, addr, timeout, false)
+}
+
+// dial 为 Dial 与 DialUpstream 的实现；guard 为 true 时执行出站限制检查。
+func dial(ctx context.Context, setting, addr string, timeout time.Duration, guard bool) (net.Conn, error) {
 	// 拨号器都取带当前解析器的副本，避免与保存 DNS 设置竞争（见 resolver.Dialer）
 	d := resolver.Dialer(&net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second})
 	u, _ := Resolve(setting)
 	if u == nil {
+		if !guard {
+			return d.DialContext(ctx, "tcp", addr)
+		}
 		// 直连时在拨号层校验解析后的真实 IP（开关关闭时无影响）
 		guarded := resolver.Dialer(outbound.NewDialer(timeout))
 		return guarded.DialContext(ctx, "tcp", addr)
 	}
 	// 经代理时连接由代理建立，本机拨号层看不到真实目标，开关开启时先检查目标主机
-	if host, _, err := net.SplitHostPort(addr); err == nil {
+	if host, _, err := net.SplitHostPort(addr); err == nil && guard {
 		if err := outbound.CheckHost(ctx, host); err != nil {
 			return nil, err
 		}

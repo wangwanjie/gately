@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/outbound"
 )
 
 // startConnectProxy 启动一个 HTTP CONNECT 代理：把隧道目标统一改接到 realAddr（模拟只有代理能到达的后端），
@@ -208,6 +210,26 @@ func TestUpstreamProxySocks5(t *testing.T) {
 	}
 	if got := <-targets; got != "only-behind-proxy.invalid:8080" {
 		t.Fatalf("SOCKS5 目标应为域名，实际 %q", got)
+	}
+}
+
+// 「限制出站访问内网」开关不影响反代后端：经代理连接内网后端、只有代理能解析的域名都照常工作。
+func TestUpstreamProxyIgnoresOutboundRestriction(t *testing.T) {
+	outbound.SetRestricted(true)
+	defer outbound.SetRestricted(false)
+	_, real := proxyBackend(t)
+	var hits atomic.Int32
+	proxy := startConnectProxy(t, real, "", &hits, make(chan string, 4))
+	l := Listener{Sites: []Site{
+		{Enable: true, Domains: []string{"p.test"}, Targets: []string{"http://only-behind-proxy.invalid:8080"}, UpstreamProxy: "http://" + proxy},
+		{Enable: true, Domains: []string{"ip.test"}, Targets: []string{"http://127.0.0.1:9"}, UpstreamProxy: "http://" + proxy},
+	}}
+	addr, _ := startRunner(t, l, nil, nil)
+	for _, h := range []string{"p.test", "ip.test"} {
+		resp, body := get(t, http.DefaultClient, addr, h, "/x", nil)
+		if resp.StatusCode != 200 || !strings.HasPrefix(body, "via-proxy") {
+			t.Fatalf("%s 开启出站限制后经代理仍应访问成功: %d %q", h, resp.StatusCode, body)
+		}
 	}
 }
 

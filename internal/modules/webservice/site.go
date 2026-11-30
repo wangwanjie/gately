@@ -575,7 +575,7 @@ func newTransport(s Site, up *upstream) *http.Transport {
 			var err error
 			if u, _ := proxyx.Resolve(s.UpstreamProxy); u != nil {
 				// 经代理建连：拨号超时与直连一致；代理解析域名，目标地址仍是后端配置的地址
-				c, err = proxyx.Dial(ctx, s.UpstreamProxy, target, s.Timeouts.connect())
+				c, err = proxyx.DialUpstream(ctx, s.UpstreamProxy, target, s.Timeouts.connect())
 			} else {
 				c, err = resolver.Dialer(dialer).DialContext(ctx, network, target)
 			}

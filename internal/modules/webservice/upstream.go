@@ -327,7 +327,7 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 		var c net.Conn
 		var err error
 		if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
-			c, err = proxyx.Dial(ctx, p.proxy, host, 0)
+			c, err = proxyx.DialUpstream(ctx, p.proxy, host, 0)
 		} else {
 			c, err = (&net.Dialer{}).DialContext(ctx, "tcp", host)
 		}
@@ -347,7 +347,7 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 	if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
 		// 后端只能经代理到达时，健康检查也经代理
 		tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
-			return proxyx.Dial(ctx, p.proxy, addr, 0)
+			return proxyx.DialUpstream(ctx, p.proxy, addr, 0)
 		}
 	}
 	if p.h2c && u.url.Scheme == "http" {
