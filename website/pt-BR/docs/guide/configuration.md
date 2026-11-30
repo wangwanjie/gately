@@ -89,6 +89,16 @@ A altura da área de logs pode ser ajustada: arraste a barra abaixo dela (em tel
 - As mensagens são exportadas no idioma da interface; contas somente leitura e tokens de API só com permissão de leitura também podem exportar, e senhas e tokens em endereços ficam ocultos como na visualização;
 - A API é `GET /api/logs/export` e `GET /api/<módulo>/logs/export`, com `format` igual a `csv` ou `jsonl` e os demais parâmetros de filtro iguais aos da visualização de logs; a API da lista de origens é `GET /api/logs/sources` e `GET /api/<módulo>/logs/sources`.
 
+## Estatísticas de tráfego das interfaces {#net-traffic}
+
+O cartão Rede da visão geral tem o botão Estatísticas de tráfego, que mostra o tráfego das interfaces por dia ou por hora:
+
+- A cada minuto o Gately lê os bytes recebidos e enviados acumulados das interfaces exibidas na visão geral, soma-os por hora e os acrescenta a `nettraffic.jsonl` no diretório de configuração (gravado a cada 10 minutos e ao sair). Interfaces virtuais como docker e veth ficam ocultas como na visão geral, e todo o tráfego é contado, inclusive o que não passa pelo proxy do Gately;
+- Por padrão são mostrados os últimos 30 dias, uma barra por dia (7 a 365 dias à escolha). Clique em um dia, ou escolha um dia no campo de data, para ver o tráfego por hora; com mais de uma interface, é possível ver apenas uma;
+- Dias e horas seguem o fuso horário atual do servidor. Após reiniciar o sistema, os contadores recomeçam em 0 e o novo valor é contado como está; o tráfego enquanto o Gately não está em execução não é recuperado; se o sistema não puder ler os contadores (por exemplo macOS), a janela avisa;
+- Os registros ficam 90 dias por padrão e ocupam muito pouco (cerca de 100 bytes por hora por interface). O interruptor de estatísticas de tráfego e a retenção (até 365 dias) ficam em Configurações → Rede e execução; desativado, nada novo é registrado e os registros existentes são mantidos, e a janela tem o botão Limpar registros;
+- A API é `GET /api/system/nettraffic` (parâmetros `days`, `date` e `nic`); para limpar, use `DELETE /api/system/nettraffic`. Veja a [referência da API](/pt-BR/docs/reference/api-reference).
+
 ## Confirmação após salvar e reversão automática {#confirm}
 
 Ao administrar o Gately remotamente por um domínio, alterar o encaminhamento de portas, o roteamento por protocolo, o serviço web ou as configurações globais pode cortar o próprio caminho usado pela interface de administração. Por isso, depois de salvar essas configurações, a interface verifica por uma conexão recém-aberta se ainda alcança o Gately:

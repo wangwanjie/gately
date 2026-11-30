@@ -89,6 +89,16 @@ Die Höhe des Protokollbereichs lässt sich anpassen: Ziehen Sie die Leiste daru
 - Meldungen werden in der Oberflächensprache exportiert; auch Nur-Lese-Konten und API-Tokens mit reiner Leseberechtigung können exportieren, und Passwörter und Tokens in Adressen werden wie bei der Anzeige ausgeblendet;
 - Die API ist `GET /api/logs/export` und `GET /api/<Modul>/logs/export`, mit `format` gleich `csv` oder `jsonl` und den übrigen Filterparametern wie beim Anzeigen der Protokolle; die API für die Quellenliste ist `GET /api/logs/sources` und `GET /api/<Modul>/logs/sources`.
 
+## Verkehrsstatistik der Netzwerkschnittstellen {#net-traffic}
+
+Die Karte Netzwerk in der Übersicht hat die Schaltfläche Verkehrsstatistik, die den Schnittstellenverkehr nach Tag oder Stunde zeigt:
+
+- Einmal pro Minute liest Gately die kumulierten empfangenen und gesendeten Bytes der in der Übersicht angezeigten Schnittstellen, summiert sie stundenweise und hängt sie an `nettraffic.jsonl` im Konfigurationsverzeichnis an (geschrieben alle 10 Minuten und beim Beenden). Virtuelle Schnittstellen wie docker und veth sind wie in der Übersicht ausgeblendet; gezählt wird der gesamte Verkehr, auch der, der nicht über den Proxy von Gately läuft;
+- Standardmäßig werden die letzten 30 Tage mit einem Balken pro Tag gezeigt (7 bis 365 Tage wählbar). Ein Klick auf einen Tag oder die Auswahl eines Tages im Datumsfeld zeigt den Stundenverkehr dieses Tages; bei mehreren Schnittstellen lässt sich eine einzelne ansehen;
+- Tage und Stunden richten sich nach der aktuellen Zeitzone des Servers. Nach einem Systemneustart beginnen die Zähler bei 0 und der neue Wert wird unverändert gezählt; Verkehr, während Gately nicht läuft, wird nicht nachgetragen; kann das System die Zähler nicht lesen (zum Beispiel macOS), weist das Fenster darauf hin;
+- Die Einträge werden standardmäßig 90 Tage aufbewahrt und belegen sehr wenig Platz (etwa 100 Byte pro Stunde und Schnittstelle). Schalter und Aufbewahrung (bis 365 Tage) stehen unter Einstellungen → Netzwerk & Laufzeit; im ausgeschalteten Zustand wird nichts Neues erfasst und vorhandene Einträge bleiben erhalten, und das Fenster bietet Einträge leeren;
+- Die API ist `GET /api/system/nettraffic` (Parameter `days`, `date` und `nic`); Leeren erfolgt mit `DELETE /api/system/nettraffic`. Siehe die [API-Referenz](/de/docs/reference/api-reference).
+
 ## Bestätigung nach dem Speichern und automatische Rücksetzung {#confirm}
 
 Wenn Sie Gately aus der Ferne über eine Domain verwalten, können Änderungen an Portweiterleitung, Protokoll-Routing, Webdienst oder globalen Einstellungen genau den Weg kappen, über den die Verwaltungsoberfläche läuft. Deshalb prüft die Oberfläche nach dem Speichern dieser Einstellungen über eine neu geöffnete Verbindung, ob Gately noch erreichbar ist:

@@ -89,6 +89,16 @@ The log area can be resized: drag the bar below it (on touch screens, press and 
 - Messages are exported in the interface language; read-only accounts and API tokens with only read permission can also export, and passwords and tokens in addresses are hidden just as when viewing;
 - The API is `GET /api/logs/export` and `GET /api/<module>/logs/export`, with `format` set to `csv` or `jsonl` and the other filter parameters the same as for viewing logs; the source list API is `GET /api/logs/sources` and `GET /api/<module>/logs/sources`.
 
+## NIC traffic statistics {#net-traffic}
+
+The Network card on the overview has a Traffic stats button that shows interface traffic by day or by hour:
+
+- Once a minute Gately reads the cumulative received and sent bytes of the interfaces shown on the overview, adds them up by the hour and appends them to `nettraffic.jsonl` in the config directory (written every 10 minutes and on exit). Virtual interfaces such as docker and veth are hidden as on the overview, and all traffic is counted, including traffic that does not pass through the Gately proxy;
+- By default the last 30 days are shown, one bar per day (7 to 365 days can be chosen). Click a day, or pick a day in the date box, to see its hourly traffic; with more than one interface you can look at just one;
+- Days and hours follow the server's current time zone. After a system restart the NIC counters start from 0 and the new value is counted as is; traffic while Gately is not running is not back-filled; when the system cannot read NIC counters (for example macOS) the dialog says so;
+- Records are kept for 90 days by default and take very little space (about 100 bytes per hour per interface). The NIC traffic statistics switch and the retention (up to 365 days) are under Settings → Network & runtime; when off, nothing new is recorded and existing records are kept, and the dialog has a Clear records button;
+- The API is `GET /api/system/nettraffic` (`days`, `date` and `nic` parameters); clearing uses `DELETE /api/system/nettraffic`. See the [API reference](/en/docs/reference/api-reference).
+
 ## Confirm after saving and automatic rollback {#confirm}
 
 When you manage Gately remotely through a domain, changing port forwarding, protocol routing, the web service or global settings can cut off the very path the admin UI uses. So after saving these, the admin UI checks over a freshly opened connection that it can still reach Gately:

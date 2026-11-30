@@ -89,6 +89,16 @@ La hauteur de la zone des journaux est réglable : faites glisser la barre situ�
 - Les messages sont exportés dans la langue de l'interface ; les comptes en lecture seule et les jetons d'API disposant seulement de la permission de lecture peuvent aussi exporter, et les mots de passe et jetons présents dans les adresses sont masqués comme à l'affichage ;
 - L'API est `GET /api/logs/export` et `GET /api/<module>/logs/export`, avec `format` à `csv` ou `jsonl` et les autres paramètres de filtre identiques à ceux de la consultation des journaux ; l'API de la liste des sources est `GET /api/logs/sources` et `GET /api/<module>/logs/sources`.
 
+## Statistiques de trafic des interfaces {#net-traffic}
+
+La carte Réseau de l'aperçu a un bouton Statistiques de trafic qui affiche le trafic des interfaces par jour ou par heure :
+
+- Chaque minute, Gately lit les octets reçus et envoyés cumulés des interfaces affichées dans l'aperçu, les additionne par heure et les ajoute à `nettraffic.jsonl` dans le répertoire de configuration (écriture toutes les 10 minutes et à la sortie). Les interfaces virtuelles comme docker et veth sont masquées comme dans l'aperçu, et tout le trafic est compté, y compris celui qui ne passe pas par le proxy de Gately ;
+- Par défaut, les 30 derniers jours sont affichés, une barre par jour (7 à 365 jours au choix). Cliquez sur un jour, ou choisissez un jour dans le sélecteur de date, pour voir son trafic heure par heure ; avec plusieurs interfaces, vous pouvez n'en regarder qu'une ;
+- Les jours et les heures suivent le fuseau horaire actuel du serveur. Après un redémarrage du système, les compteurs repartent de 0 et la nouvelle valeur est comptée telle quelle ; le trafic pendant que Gately ne tourne pas n'est pas rattrapé ; si le système ne peut pas lire les compteurs (par exemple macOS), la fenêtre l'indique ;
+- Les enregistrements sont conservés 90 jours par défaut et occupent très peu de place (environ 100 octets par heure et par interface). L'interrupteur des statistiques de trafic et la durée de conservation (jusqu'à 365 jours) se trouvent dans Paramètres → Réseau et exécution ; désactivé, plus rien n'est enregistré et les enregistrements existants sont conservés, et la fenêtre propose Vider les enregistrements ;
+- L'API est `GET /api/system/nettraffic` (paramètres `days`, `date` et `nic`) ; pour vider, utilisez `DELETE /api/system/nettraffic`. Voir la [référence de l'API](/fr/docs/reference/api-reference).
+
 ## Confirmation après enregistrement et retour automatique {#confirm}
 
 Lorsque vous administrez Gately à distance via un domaine, modifier la redirection de ports, le routage par protocole, le service web ou les paramètres globaux peut couper le chemin même qu’emprunte l’interface d’administration. Après l’enregistrement de ces réglages, l’interface vérifie donc, via une connexion nouvellement ouverte, qu’elle atteint toujours Gately :

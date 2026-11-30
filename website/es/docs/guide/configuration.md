@@ -89,6 +89,16 @@ La altura del área de registros se puede ajustar: arrastra la barra situada deb
 - Los mensajes se exportan en el idioma de la interfaz; las cuentas de solo lectura y los tokens de API con permiso solo de lectura también pueden exportar, y las contraseñas y tokens de las direcciones se ocultan igual que al verlos;
 - La API es `GET /api/logs/export` y `GET /api/<módulo>/logs/export`, con `format` igual a `csv` o `jsonl` y el resto de parámetros de filtro iguales que al ver los registros; la API de la lista de orígenes es `GET /api/logs/sources` y `GET /api/<módulo>/logs/sources`.
 
+## Estadísticas de tráfico de interfaces {#net-traffic}
+
+La tarjeta Red del resumen tiene un botón Estadísticas de tráfico que muestra el tráfico de las interfaces por día o por hora:
+
+- Cada minuto Gately lee los bytes recibidos y enviados acumulados de las interfaces que muestra el resumen, los suma por horas y los añade a `nettraffic.jsonl` en el directorio de configuración (se escribe cada 10 minutos y al salir). Las interfaces virtuales como docker y veth se ocultan igual que en el resumen, y se cuenta todo el tráfico, incluido el que no pasa por el proxy de Gately;
+- De forma predeterminada se muestran los últimos 30 días, una barra por día (se pueden elegir de 7 a 365 días). Haz clic en un día, o elige un día en el selector de fecha, para ver su tráfico por horas; con más de una interfaz puedes ver solo una;
+- Los días y las horas siguen la zona horaria actual del servidor. Tras reiniciar el sistema los contadores empiezan en 0 y el valor nuevo se suma tal cual; el tráfico mientras Gately no está en ejecución no se recupera; si el sistema no puede leer los contadores (por ejemplo macOS), la ventana lo indica;
+- Los registros se conservan 90 días por defecto y ocupan muy poco (unos 100 bytes por hora e interfaz). El interruptor de estadísticas de tráfico y la retención (hasta 365 días) están en Ajustes → Red y ejecución; al desactivarlo no se registra nada nuevo y se conservan los registros existentes, y la ventana tiene un botón Vaciar registros;
+- La API es `GET /api/system/nettraffic` (parámetros `days`, `date` y `nic`); para vaciar se usa `DELETE /api/system/nettraffic`. Consulta la [referencia de la API](/es/docs/reference/api-reference).
+
 ## Confirmación tras guardar y reversión automática {#confirm}
 
 Al administrar Gately a distancia mediante un dominio, cambiar el reenvío de puertos, el enrutamiento por protocolo, el servicio web o los ajustes globales puede cortar el propio camino que usa la interfaz de administración. Por eso, tras guardar estos ajustes, la interfaz comprueba con una conexión recién abierta que sigue llegando a Gately:
