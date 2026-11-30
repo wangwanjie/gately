@@ -124,6 +124,20 @@ func TestTextExactDomainKeepsOne(t *testing.T) {
 	}
 }
 
+// {time} 在正文与响应头中显示空格（%20 写法只用于跳转地址）
+func TestTextTimeVarPlainSpace(t *testing.T) {
+	l := Listener{
+		Sites: []Site{{Enable: true, Domains: []string{"*.time.test"}, Type: TypeText, StatusCode: 200, ContentType: "text/plain",
+			Text: "t={time}", ResponseHeaders: []string{"X-T: {time}"}}},
+		Default: Site{Enable: true, Type: TypeText, Text: "default", StatusCode: 404},
+	}
+	addr, _ := startRunner(t, l, nil, nil)
+	resp, body := get(t, noRedirect(), addr, "a.time.test", "/", nil)
+	if strings.Contains(body, "%20") || strings.Contains(resp.Header.Get("X-T"), "%20") || !strings.Contains(body, " ") {
+		t.Fatalf("{time} 不应含 %%20: %q hdr=%q", body, resp.Header.Get("X-T"))
+	}
+}
+
 // 保存校验：文本中的 {2}、JS 正则等字面内容原样保留，不拦保存
 func TestTextValidateKeepsBraces(t *testing.T) {
 	s := Site{Enable: true, Domains: []string{"a.test"}, Type: TypeText, StatusCode: 200, ContentType: "text/javascript", Text: "/a{2}/.test(x); {1} {nope}"}

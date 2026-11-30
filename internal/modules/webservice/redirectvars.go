@@ -370,6 +370,13 @@ func expandRequestVars(s *Site, r *http.Request, tmpl string, escape func(string
 			if keepOne {
 				return "", false, nil
 			}
+		case "time":
+			// 正文与请求头中直接显示空格；跳转地址里的 %20 写法只用于 URL
+			v := time.Now().Format("2006-01-02 15:04:05")
+			if escape != nil {
+				v = escape(v)
+			}
+			return v, true, nil
 		}
 		v, ok, err := q.lookup(name)
 		if ok && escape != nil {
