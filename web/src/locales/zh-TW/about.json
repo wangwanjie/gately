@@ -64,7 +64,7 @@
     "label": "更新代理：",
     "none": "直連",
     "title": "更新代理",
-    "help": "檢查更新與線上升級存取 GitHub 時使用，支援 http://、https:// 與 socks5://。留空時直連，仍會遵循 HTTPS_PROXY 環境變數。也可在「設定 → 網路與執行」中修改。",
+    "help": "檢查更新與線上升級存取 GitHub 時使用，支援 http://、https:// 與 socks5://。留空時直連，仍會遵循 HTTPS_PROXY 環境變數。",
     "saved": "更新代理已儲存"
   },
   "promiseTitle": "透明度承諾",

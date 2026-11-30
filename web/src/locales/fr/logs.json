@@ -1,5 +1,9 @@
 {
   "title": "Journaux système",
   "desc": "Consultez au même endroit les journaux d'exécution de Gately et ceux de chaque module. Par défaut, ils sont écrits dans logs/ du répertoire de configuration et survivent aux redémarrages ; la persistance peut être désactivée dans les paramètres.",
-  "system": "Système"
+  "system": "Système",
+  "settings": {
+    "button": "Paramètres des journaux",
+    "title": "Paramètres des journaux"
+  }
 }

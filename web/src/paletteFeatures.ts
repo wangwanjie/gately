@@ -1,16 +1,34 @@
-// 全局搜索的「功能项」索引：把设置页里的具体功能（自动备份、Passkey、安全入口等）登记为可直达的条目，
+// 全局搜索的「功能项」索引：把设置页里的具体功能（自动备份、Passkey、安全入口等）以及放在其他页面里的
+// 全局设置（日志设置、更新检查等）登记为可直达的条目，
 // 以及各功能页的同义词。只含静态数据，标题复用界面已有的翻译键，同义词写中英文两套，任何界面语言下都能搜到。
 
-// FeatureDef 描述设置页里的一个功能项
+// SettingsTab 为设置页的标签名，与 Settings.vue 的 tabs 一致
+export type SettingsTab = 'account' | 'access' | 'runtime' | 'modules' | 'backup'
+
+// settingsTabs 为设置页的全部标签，顺序与页面一致
+export const settingsTabs: SettingsTab[] = ['account', 'access', 'runtime', 'modules', 'backup']
+
+// FeatureDef 描述一个功能项：在设置页里的给出 tab，在其他页面里的给出 path（与可选的 query）
 export interface FeatureDef {
-  // 设置页里的锚点（元素 id，必须以 sec- 开头，设置页按它滚动并高亮）
+  // 唯一标识，以 sec- 开头；在设置页里时同时是元素 id，设置页按它滚动并高亮
   anchor: string
   // 标题的翻译键
   titleKey: string
   // 所在设置页标签
-  tab: 'account' | 'access' | 'runtime' | 'modules' | 'backup'
+  tab?: SettingsTab
+  // 不在设置页时所在的页面路径，以及打开该处需要的查询参数（如 ?settings=1 打开日志设置对话框）
+  path?: string
+  query?: Record<string, string>
   // 额外匹配词（同义词、英文名、常见说法），空格分隔
   keywords: string
+}
+
+// featureTarget 返回功能项的跳转位置：设置页里的跳到对应标签并定位锚点，其他页面里的跳到该页面
+export function featureTarget(f: FeatureDef): { path: string; query: Record<string, string> } {
+  if (f.path) {
+    return { path: f.path, query: f.query ?? {} }
+  }
+  return { path: '/settings', query: { tab: f.tab ?? 'account', focus: f.anchor } }
 }
 
 export const settingsFeatures: FeatureDef[] = [
@@ -36,14 +54,16 @@ export const settingsFeatures: FeatureDef[] = [
   // ---- 网络与运行 ----
   { anchor: 'sec-network', titleKey: 'settings.network.title', tab: 'runtime', keywords: '网络设置 网络 network' },
   { anchor: 'sec-dns', titleKey: 'settings.network.dnsServers', tab: 'runtime', keywords: 'dns 域名解析服务器 解析 nameserver resolver 8.8.8.8 114' },
-  { anchor: 'sec-updatecheck', titleKey: 'settings.network.autoUpdateCheck', tab: 'runtime', keywords: '检查更新 新版本 升级提示 安全公告 update check upgrade' },
-  { anchor: 'sec-updateproxy', titleKey: 'settings.network.updateProxy', tab: 'runtime', keywords: '更新代理 代理 出站代理 proxy 下载代理' },
+  // 检查更新与更新代理在关于页（版本与更新）
+  { anchor: 'sec-updatecheck', titleKey: 'settings.network.autoUpdateCheck', path: '/about', keywords: '检查更新 新版本 升级提示 安全公告 update check upgrade' },
+  { anchor: 'sec-updateproxy', titleKey: 'settings.network.updateProxy', path: '/about', keywords: '更新代理 代理 出站代理 proxy 下载代理' },
   { anchor: 'sec-outbound', titleKey: 'settings.network.restrictOutbound', tab: 'runtime', keywords: '出站限制 内网请求 ssrf 禁止访问内网 outbound restrict' },
   { anchor: 'sec-timezone', titleKey: 'settings.network.timeZone', tab: 'runtime', keywords: '时区 时间 北京时间 timezone time zone' },
   { anchor: 'sec-language', titleKey: 'settings.network.serverLanguage', tab: 'runtime', keywords: '语言 服务端语言 通知语言 language locale 多语言' },
-  { anchor: 'sec-runtime', titleKey: 'settings.runtime.title', tab: 'runtime', keywords: '运行参数 性能 内存 cpu gc 并发 日志 runtime performance' },
-  { anchor: 'sec-loglevel', titleKey: 'settings.runtime.logLevel', tab: 'runtime', keywords: '日志级别 调试日志 debug info warn error 详细日志 log level' },
-  { anchor: 'sec-logpersist', titleKey: 'settings.runtime.logPersist', tab: 'runtime', keywords: '日志保存 日志落盘 日志文件 日志持久化 日志目录 访问日志 保留天数 log file persist retention' },
+  { anchor: 'sec-runtime', titleKey: 'settings.runtime.title', tab: 'runtime', keywords: '运行参数 性能 内存 cpu gc 并发 runtime performance' },
+  // 日志设置在日志页的「日志设置」对话框
+  { anchor: 'sec-loglevel', titleKey: 'settings.runtime.logLevel', path: '/logs/system', query: { settings: '1' }, keywords: '日志级别 调试日志 debug info warn error 详细日志 log level' },
+  { anchor: 'sec-logpersist', titleKey: 'settings.runtime.logPersist', path: '/logs/system', query: { settings: '1' }, keywords: '日志保存 日志落盘 日志文件 日志持久化 日志目录 访问日志 保留天数 log file persist retention' },
   { anchor: 'sec-restart', titleKey: 'settings.restart.title', tab: 'runtime', keywords: '重启 重新启动 重启程序 restart reboot' },
   // ---- 功能模块 ----
   { anchor: 'sec-modules', titleKey: 'settings.modules.title', tab: 'modules', keywords: '模块开关 启用模块 关闭模块 隐藏功能 功能开关 按需加载 modules enable disable' },

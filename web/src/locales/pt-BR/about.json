@@ -64,7 +64,7 @@
     "label": "Proxy de atualização: ",
     "none": "direto",
     "title": "Proxy de atualização",
-    "help": "Usado para acessar o GitHub ao verificar atualizações e atualizar online. Suporta http://, https:// e socks5://. Deixe vazio para conexão direta; a variável de ambiente HTTPS_PROXY continua valendo. Também pode ser alterado em Configurações → Rede e execução.",
+    "help": "Usado para acessar o GitHub ao verificar atualizações e atualizar online. Suporta http://, https:// e socks5://. Deixe vazio para conexão direta; a variável de ambiente HTTPS_PROXY continua valendo.",
     "saved": "Proxy de atualização salvo"
   },
   "promiseTitle": "Nosso compromisso de transparência",

@@ -1,7 +1,7 @@
 {
   "title": "Verkehrsstatistik",
   "unsupported": "Dieses System kann die Zähler der Netzwerkschnittstellen nicht lesen, daher lässt sich kein Verkehr erfassen",
-  "disabled": "Die Verkehrsstatistik ist ausgeschaltet. Es werden keine neuen Daten erfasst; vorhandene Einträge bleiben einsehbar. Einschalten unter Einstellungen → Netzwerk & Laufzeit",
+  "disabled": "Die Verkehrsstatistik ist ausgeschaltet. Es werden keine neuen Daten erfasst; vorhandene Einträge bleiben einsehbar. Administratoren können sie unten in diesem Fenster einschalten",
   "saveError": "Statistik konnte nicht auf die Festplatte geschrieben werden: {error}",
   "lastDays": "Letzte {n} Tage",
   "pickDay": "Einzelnen Tag ansehen",

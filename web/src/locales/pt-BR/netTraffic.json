@@ -1,7 +1,7 @@
 {
   "title": "Estatísticas de tráfego",
   "unsupported": "Este sistema não consegue ler os contadores das interfaces, então o tráfego não pode ser registrado",
-  "disabled": "As estatísticas de tráfego estão desativadas. Nenhum dado novo é registrado; os registros existentes ainda podem ser consultados. Ative em Configurações → Rede e execução",
+  "disabled": "As estatísticas de tráfego estão desativadas. Nenhum dado novo é registrado; os registros existentes ainda podem ser consultados. Administradores podem ativá-las na parte inferior desta janela",
   "saveError": "Falha ao gravar as estatísticas no disco: {error}",
   "lastDays": "Últimos {n} dias",
   "pickDay": "Ver um dia",

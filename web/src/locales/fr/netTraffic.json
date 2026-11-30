@@ -1,7 +1,7 @@
 {
   "title": "Statistiques de trafic",
   "unsupported": "Ce système ne peut pas lire les compteurs des interfaces : le trafic ne peut pas être enregistré",
-  "disabled": "Les statistiques de trafic sont désactivées. Aucune nouvelle donnée n'est enregistrée ; les enregistrements existants restent consultables. Activez-les dans Paramètres → Réseau et exécution",
+  "disabled": "Les statistiques de trafic sont désactivées. Aucune nouvelle donnée n'est enregistrée ; les enregistrements existants restent consultables. Les administrateurs peuvent les activer en bas de cette fenêtre",
   "saveError": "Échec de l'écriture des statistiques sur le disque : {error}",
   "lastDays": "{n} derniers jours",
   "pickDay": "Voir un jour",

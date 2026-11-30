@@ -1,5 +1,9 @@
 {
   "title": "Systemprotokolle",
   "desc": "Laufzeitprotokolle von Gately und Protokolle einzelner Module an einem Ort ansehen. Standardmäßig werden sie nach logs/ im Konfigurationsverzeichnis geschrieben und überstehen Neustarts; die Speicherung lässt sich in den Einstellungen abschalten.",
-  "system": "System"
+  "system": "System",
+  "settings": {
+    "button": "Protokolleinstellungen",
+    "title": "Protokolleinstellungen"
+  }
 }

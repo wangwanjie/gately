@@ -76,7 +76,7 @@ import { isReadonly, itemEnabled, moduleEnabled, navByPath, navGroups, pathEnabl
 import { certEntries, ddnsEntries, forwardEntries, moveIndex, search, siteEntries, type EntryKind, type PaletteEntry } from '../palette'
 import { bumpPageKey } from '../composables/usePalette'
 import { confirmDiscardChanges } from '../composables/useLeaveGuard'
-import { pageKeywords, settingsFeatures } from '../paletteFeatures'
+import { featureTarget, pageKeywords, settingsFeatures, settingsTabs, type SettingsTab } from '../paletteFeatures'
 
 const visible = defineModel<boolean>({ default: false })
 
@@ -92,13 +92,13 @@ const listEl = ref<HTMLElement>()
 // ---------- 页面条目：侧边栏入口、汇总页标签、隐藏页面与设置页标签 ----------
 
 // 设置页的标签与名称键名（只有管理员能进入设置页）
-const settingsTabs: [string, string][] = [
-  ['account', 'settings.tabs.account'],
-  ['access', 'settings.tabs.access'],
-  ['runtime', 'settings.tabs.runtime'],
-  ['modules', 'settings.tabs.modules'],
-  ['backup', 'settings.tabs.backup'],
-]
+const settingsTabKeys: Record<SettingsTab, string> = {
+  account: 'settings.tabs.account',
+  access: 'settings.tabs.access',
+  runtime: 'settings.tabs.runtime',
+  modules: 'settings.tabs.modules',
+  backup: 'settings.tabs.backup',
+}
 
 // pageItemEntry 生成一个页面条目：副文字为所在分组，汇总页标签再加上汇总页名称
 function pageItemEntry(groupKey: string, item: NavItem): PaletteEntry {
@@ -119,8 +119,8 @@ const pageEntries = computed<PaletteEntry[]>(() => {
       }
       out.push(pageItemEntry(g.titleKey, item))
       if (item.path === '/settings') {
-        for (const [tab, key] of settingsTabs) {
-          out.push({ id: 'page:/settings?tab=' + tab, kind: 'page', title: t(key), sub: t('nav.items.settings.title'), path: '/settings', query: { tab }, keywords: 'settings ' + tab })
+        for (const tab of settingsTabs) {
+          out.push({ id: 'page:/settings?tab=' + tab, kind: 'page', title: t(settingsTabKeys[tab]), sub: t('nav.items.settings.title'), path: '/settings', query: { tab }, keywords: 'settings ' + tab })
         }
       }
     }
@@ -128,26 +128,38 @@ const pageEntries = computed<PaletteEntry[]>(() => {
   return out
 })
 
-// 设置页里的功能项：只有能进入设置页的管理员才有；定时备份依赖备份模块
+// 全局设置的功能项：都是管理员设置，只有能进入设置页的管理员才有；定时备份依赖备份模块
 const featureEntries = computed<PaletteEntry[]>(() => {
   const settings = navByPath('/settings')
   if (!settings || !itemEnabled(settings)) {
     return []
   }
-  const tabName = Object.fromEntries(settingsTabs.map(([tab, key]) => [tab, t(key)]))
   return settingsFeatures
     .filter((f) => f.anchor !== 'sec-backupschedule' || moduleEnabled('backup'))
-    .map((f) => ({
-      id: 'feature:' + f.anchor,
-      kind: 'feature' as const,
-      title: t(f.titleKey),
-      // 副文字写明所在位置：设置 › 标签页
-      sub: `${t('nav.items.settings.title')} › ${tabName[f.tab]}`,
-      path: '/settings',
-      query: { tab: f.tab, focus: f.anchor },
-      keywords: f.keywords,
-    }))
+    .map((f) => {
+      const target = featureTarget(f)
+      return {
+        id: 'feature:' + f.anchor,
+        kind: 'feature' as const,
+        title: t(f.titleKey),
+        // 副文字写明所在位置：设置 › 标签页，或其他页面的名称
+        sub: f.path ? featureLocation(f.path) : `${t('nav.items.settings.title')} › ${t(settingsTabKeys[f.tab ?? 'account'])}`,
+        path: target.path,
+        query: target.query,
+        keywords: f.keywords,
+      }
+    })
 })
+
+// featureLocation 为不在设置页的功能项所在页面：汇总页里的标签写成「汇总页 › 标签」
+function featureLocation(path: string): string {
+  const item = navByPath(path)
+  if (!item) {
+    return ''
+  }
+  const hub = item.hub && item.hub !== item.path ? navByPath(item.hub) : undefined
+  return hub ? `${t(hub.titleKey)} › ${t(item.titleKey)}` : t(item.titleKey)
+}
 
 // ---------- 配置数据条目：打开面板时按需读取各模块的列表接口，缓存一分钟 ----------
 

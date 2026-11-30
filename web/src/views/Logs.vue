@@ -1,6 +1,9 @@
 <template>
   <div class="logs-page">
-    <PageHeader :title="t('logs.title')" :desc="t('logs.desc')" :icon="ScrollText" />
+    <PageHeader :title="t('logs.title')" :desc="t('logs.desc')" :icon="ScrollText">
+      <!-- 日志级别、保留与归档设置，仅管理员可改 -->
+      <el-button v-if="!isReadonly" :icon="Settings2" data-test="log-settings" @click="settingsVisible = true">{{ t('logs.settings.button') }}</el-button>
+    </PageHeader>
     <!-- 来源较多，单独占一行并允许横向滚动，避免被页头的 flex 布局撑出页面 -->
     <div class="sources-row">
       <el-segmented v-model="source" :options="sources" class="sources" />
@@ -11,6 +14,7 @@
         <LogViewer :key="url" :url="url" :clearable="source !== 'system'" fill />
       </div>
     </div>
+    <LogSettingsDialog v-if="!isReadonly" v-model="settingsVisible" />
   </div>
 </template>
 
@@ -18,10 +22,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ScrollText } from 'lucide-vue-next'
+import { ScrollText, Settings2 } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import LogViewer from '../components/LogViewer.vue'
-import { moduleEnabled, navItems } from '../nav'
+import LogSettingsDialog from '../components/LogSettingsDialog.vue'
+import { isReadonly, moduleEnabled, navItems } from '../nav'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -39,6 +44,13 @@ const url = computed(() => (source.value === 'system' ? '/api/logs' : `/api/${so
 
 // 来源写入地址栏，刷新或分享链接时保持选择
 watch(source, (v) => router.replace({ query: v === 'system' ? {} : { source: v } }))
+
+// 日志设置对话框；全局搜索带 ?settings=1 跳来时直接打开，打开后移除参数，刷新不会重复弹出
+const settingsVisible = ref(route.query.settings === '1' && !isReadonly.value)
+if (route.query.settings !== undefined) {
+  const { settings: _s, ...rest } = route.query
+  router.replace({ query: rest })
+}
 </script>
 
 <style scoped>

@@ -97,6 +97,19 @@
       </span>
     </div>
 
+    <!-- 记录开关与保留天数：原在设置页「网络与运行」，放到查看流量的地方就近修改，仅管理员可改 -->
+    <div v-if="isAdmin && data?.supported && cfg" class="cfg" data-test="nettraffic-settings">
+      <span class="cfg-item">
+        {{ t('settings.runtime.netTraffic') }}
+        <el-switch v-model="cfg.enabled" size="small" :loading="cfgSaving" @change="saveCfg" />
+      </span>
+      <span v-if="cfg.enabled" class="cfg-item">
+        {{ t('settings.runtime.netTrafficDays') }}
+        <el-input-number v-model="cfg.days" size="small" :min="0" :max="365" controls-position="right" class="cfg-days" @change="saveCfg" />
+      </span>
+      <span class="cfg-help">{{ t('settings.runtime.netTrafficDaysHelp') }}</span>
+    </div>
+
     <div class="note">
       <div>{{ t('netTraffic.scope') }}</div>
       <div v-if="data?.since">{{ t('netTraffic.since', { time: new Date(data.since * 1000).toLocaleString(), days: data.days, size: formatBytes(data.fileBytes) }) }}</div>
@@ -114,7 +127,9 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown, ArrowLeft, ArrowUp, RefreshCw, Trash2 } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { api, errorText, formatBytes } from '../api'
+import { api, errorText, formatBytes, type SystemSettings } from '../api'
+import { sessionRole } from '../nav'
+import { patchSystemSettings } from '../systemSettings'
 import { useFormLayout } from '../composables/useIsMobile'
 
 interface Point {
@@ -259,7 +274,47 @@ async function clear() {
   }
 }
 
+// ---- 记录开关与保留天数（全局设置 disableNetTraffic / netTrafficDays） ----
+// 只读账号不能读写全局设置，不显示也不请求
+const isAdmin = computed(() => sessionRole.value === 'admin')
+const cfg = ref<{ enabled: boolean; days: number }>()
+const cfgSaving = ref(false)
+
+async function loadCfg() {
+  if (!isAdmin.value) {
+    return
+  }
+  try {
+    const s = await api.get<SystemSettings>('/api/system/settings')
+    cfg.value = { enabled: !s.disableNetTraffic, days: s.netTrafficDays }
+  } catch {
+    // 读取失败时只是不显示设置行，不影响查看流量
+    cfg.value = undefined
+  }
+}
+
+async function saveCfg() {
+  const c = cfg.value
+  if (!c) {
+    return
+  }
+  cfgSaving.value = true
+  try {
+    await patchSystemSettings({ disableNetTraffic: !c.enabled, netTrafficDays: c.days ?? 0 })
+    ElMessage.success(t('settings.save.saved'))
+    // 开关状态影响顶部「已关闭」提示与保留天数说明，重新读取一次
+    await load()
+  } catch (e) {
+    ElMessage.error(errorText(e))
+    await loadCfg()
+  } finally {
+    cfgSaving.value = false
+  }
+}
+
 function open() {
+  cfg.value = undefined
+  void loadCfg()
   date.value = null
   nic.value = ''
   data.value = undefined
@@ -431,6 +486,30 @@ defineExpose({ open })
 }
 .nic.on {
   background: var(--el-color-primary-light-9);
+}
+.cfg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--el-fill-color-light);
+  font-size: 13px;
+}
+.cfg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cfg-days {
+  width: 110px;
+}
+.cfg-help {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 .note {
   margin-top: 12px;

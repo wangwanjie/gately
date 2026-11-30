@@ -64,7 +64,7 @@
     "label": "Proxy de mise à jour : ",
     "none": "direct",
     "title": "Proxy de mise à jour",
-    "help": "Utilisé pour joindre GitHub lors de la recherche de mises à jour et de la mise à niveau en ligne. Prend en charge http://, https:// et socks5://. Laissez vide pour une connexion directe ; la variable d’environnement HTTPS_PROXY reste prise en compte. Modifiable aussi dans Réglages → Réseau et exécution.",
+    "help": "Utilisé pour joindre GitHub lors de la recherche de mises à jour et de la mise à niveau en ligne. Prend en charge http://, https:// et socks5://. Laissez vide pour une connexion directe ; la variable d’environnement HTTPS_PROXY reste prise en compte.",
     "saved": "Proxy de mise à jour enregistré"
   },
   "promiseTitle": "Notre engagement de transparence",

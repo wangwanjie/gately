@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { certEntries, ddnsEntries, forwardEntries, isSubsequence, moveIndex, recordName, score, search, siteEntries } from '../src/palette.ts'
-import { pageKeywords, settingsFeatures } from '../src/paletteFeatures.ts'
+import { featureTarget, pageKeywords, settingsFeatures, settingsTabs } from '../src/paletteFeatures.ts'
 import { isPaletteShortcut } from '../src/composables/usePalette.ts'
 
 const page = (title, path, extra = {}) => ({ id: 'page:' + path, kind: 'page', title, sub: '', path, ...extra })
@@ -113,7 +113,7 @@ test('快捷键：⌘K 与 Ctrl+K，终端内只认 ⌘K', () => {
 // 用与界面相同的方式把功能项转成条目（标题直接用键名占位，同义词参与匹配）
 const featureOf = (anchor) => {
   const f = settingsFeatures.find((x) => x.anchor === anchor)
-  return { id: 'feature:' + anchor, kind: 'feature', title: f.titleKey.split('.').slice(-2, -1)[0], sub: '', path: '/settings', query: { tab: f.tab, focus: f.anchor }, keywords: f.keywords }
+  return { id: 'feature:' + anchor, kind: 'feature', title: f.titleKey.split('.').slice(-2, -1)[0], sub: '', ...featureTarget(f), keywords: f.keywords }
 }
 
 test('功能项：自动备份、passkey、安全入口等能通过同义词搜到', () => {
@@ -129,15 +129,26 @@ test('功能项：自动备份、passkey、安全入口等能通过同义词搜�
   assert.ok(hit('lucky 导入').includes('feature:sec-import'))
 })
 
-test('功能项锚点唯一且以 sec- 开头，页签合法', () => {
-  const tabs = ['account', 'access', 'runtime', 'modules', 'backup']
+test('功能项锚点唯一且以 sec- 开头，位置合法', () => {
   const anchors = settingsFeatures.map((f) => f.anchor)
   assert.equal(new Set(anchors).size, anchors.length)
   for (const f of settingsFeatures) {
     assert.ok(f.anchor.startsWith('sec-'), f.anchor)
-    assert.ok(tabs.includes(f.tab), f.anchor)
+    // 设置页里的给出页签，其他页面里的给出路径，二者只能有一个
+    assert.ok(!!f.tab !== !!f.path, f.anchor)
+    if (f.tab) {
+      assert.ok(settingsTabs.includes(f.tab), f.anchor)
+    }
     assert.ok(f.titleKey && f.keywords, f.anchor)
   }
+})
+
+test('移出设置页的功能项跳到所在页面', () => {
+  const at = (anchor) => featureTarget(settingsFeatures.find((f) => f.anchor === anchor))
+  assert.deepEqual(at('sec-loglevel'), { path: '/logs/system', query: { settings: '1' } })
+  assert.deepEqual(at('sec-updatecheck'), { path: '/about', query: {} })
+  assert.deepEqual(at('sec-apitoken'), { path: '/settings', query: { tab: 'account', focus: 'sec-apitoken' } })
+  assert.deepEqual(at('sec-timezone'), { path: '/settings', query: { tab: 'runtime', focus: 'sec-timezone' } })
 })
 
 test('页面同义词：搜功能说法能找到对应页面', () => {

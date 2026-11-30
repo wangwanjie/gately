@@ -64,7 +64,7 @@
     "label": "Update proxy: ",
     "none": "direct",
     "title": "Update proxy",
-    "help": "Used to reach GitHub when checking for updates and upgrading online. Supports http://, https:// and socks5://. Leave empty to connect directly; the HTTPS_PROXY environment variable is still honored. You can also change it under Settings → Network & Runtime.",
+    "help": "Used to reach GitHub when checking for updates and upgrading online. Supports http://, https:// and socks5://. Leave empty to connect directly; the HTTPS_PROXY environment variable is still honored.",
     "saved": "Update proxy saved"
   },
   "promiseTitle": "Our Transparency Promise",

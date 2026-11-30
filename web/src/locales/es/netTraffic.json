@@ -1,7 +1,7 @@
 {
   "title": "Estadísticas de tráfico",
   "unsupported": "Este sistema no puede leer los contadores de las interfaces, por lo que no se puede registrar el tráfico",
-  "disabled": "Las estadísticas de tráfico están desactivadas. No se registran datos nuevos; los registros existentes se pueden consultar. Actívalas en Ajustes → Red y ejecución",
+  "disabled": "Las estadísticas de tráfico están desactivadas. No se registran datos nuevos; los registros existentes se pueden consultar. Los administradores pueden activarlas en la parte inferior de esta ventana",
   "saveError": "No se pudieron escribir las estadísticas en disco: {error}",
   "lastDays": "Últimos {n} días",
   "pickDay": "Ver un día",

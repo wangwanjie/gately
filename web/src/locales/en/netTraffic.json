@@ -1,7 +1,7 @@
 {
   "title": "Traffic statistics",
   "unsupported": "This system cannot read NIC counters, so traffic cannot be recorded",
-  "disabled": "Traffic statistics are turned off. No new data is recorded; existing records can still be viewed. Turn it on under Settings → Network & runtime",
+  "disabled": "Traffic statistics are turned off. No new data is recorded; existing records can still be viewed. Admins can turn it on at the bottom of this window",
   "saveError": "Failed to write statistics to disk: {error}",
   "lastDays": "Last {n} days",
   "pickDay": "View a single day",

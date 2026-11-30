@@ -346,14 +346,6 @@
                 </el-select>
                 <div class="form-help">{{ t('settings.network.dnsHelp') }}</div>
               </el-form-item>
-              <el-form-item id="sec-updatecheck" :label="t('settings.network.autoUpdateCheck')">
-                <el-switch :model-value="!form.disableUpdateCheck" @update:model-value="setAutoUpdateCheck" />
-                <div class="form-help">{{ t('settings.network.autoUpdateCheckHelp') }}</div>
-              </el-form-item>
-              <el-form-item id="sec-updateproxy" :label="t('settings.network.updateProxy')">
-                <el-input v-model="form.updateProxy" clearable :placeholder="t('settings.network.updateProxyPlaceholder')" class="w-480" />
-                <div class="form-help">{{ t('settings.network.updateProxyHelp') }}</div>
-              </el-form-item>
               <el-form-item id="sec-outbound" :label="t('settings.network.restrictOutbound')">
                 <el-switch v-model="form.restrictOutbound" />
                 <span class="help">{{ t('settings.network.restrictOutboundSwitch') }}</span>
@@ -382,50 +374,6 @@
           </div>
           <div class="g-card-body">
             <el-form :model="form" label-width="140px" :label-position="labelPosition">
-              <!-- 日志级别：空值为默认（环境变量 GATELY_LOG_LEVEL，未设置为 info），保存后立即生效 -->
-              <el-form-item id="sec-loglevel" :label="t('settings.runtime.logLevel')">
-                <el-select v-model="logLevel" class="w-280" :empty-values="[null, undefined]" data-testid="log-level">
-                  <el-option value="" :label="t('settings.runtime.logLevelDefault')" />
-                  <el-option value="debug" :label="t('settings.runtime.logLevelDebug')" />
-                  <el-option value="info" :label="t('settings.runtime.logLevelInfo')" />
-                  <el-option value="warn" :label="t('settings.runtime.logLevelWarn')" />
-                  <el-option value="error" :label="t('settings.runtime.logLevelError')" />
-                </el-select>
-                <div class="form-help">{{ t('settings.runtime.logLevelHelp') }}</div>
-              </el-form-item>
-              <el-form-item :label="t('settings.runtime.logLines')">
-                <el-input-number v-model="form.logLines" :min="100" :max="20000" :step="500" />
-                <span class="help">{{ t('settings.runtime.logLinesHelp') }}</span>
-              </el-form-item>
-              <el-form-item :label="t('settings.runtime.netTraffic')">
-                <el-switch v-model="netTraffic" />
-                <span class="help">{{ t('settings.runtime.netTrafficHelp') }}</span>
-              </el-form-item>
-              <el-form-item v-if="netTraffic" :label="t('settings.runtime.netTrafficDays')">
-                <el-input-number v-model="form.netTrafficDays" :min="0" :max="365" />
-                <span class="help">{{ t('settings.runtime.netTrafficDaysHelp') }}</span>
-              </el-form-item>
-              <el-form-item id="sec-logpersist" :label="t('settings.runtime.logPersist')">
-                <el-switch v-model="logPersist" />
-                <span class="help">{{ t('settings.runtime.logPersistHelp') }}</span>
-              </el-form-item>
-              <el-form-item v-if="logPersist" :label="t('settings.runtime.logFileMB')">
-                <el-input-number v-model="form.logFileMB" :min="0" :max="100" />
-                <span class="help">{{ t('settings.runtime.logFileMBHelp') }}</span>
-              </el-form-item>
-              <!-- 访问日志（Web 服务）按天归档压缩，单独设置保留天数与总大小；0 表示默认值 -->
-              <el-form-item v-if="logPersist" :label="t('settings.runtime.accessLogDays')">
-                <el-input-number v-model="form.accessLogDays" :min="0" :max="3650" />
-                <span class="help">{{ t('settings.runtime.accessLogDaysHelp') }}</span>
-              </el-form-item>
-              <el-form-item v-if="logPersist" :label="t('settings.runtime.accessLogMB')">
-                <el-input-number v-model="form.accessLogMB" :min="0" :max="102400" :step="16" />
-                <span class="help">{{ t('settings.runtime.accessLogMBHelp') }}</span>
-              </el-form-item>
-              <el-form-item v-if="logPersist" :label="t('settings.runtime.logDir')">
-                <el-input v-model="form.logDir" class="w-480 mono" clearable :placeholder="t('settings.runtime.logDirPlaceholder')" />
-                <div class="form-help">{{ t('settings.runtime.logDirHelp') }}</div>
-              </el-form-item>
               <el-form-item :label="t('settings.runtime.gcPercent')">
                 <el-input-number v-model="form.gcPercent" :min="0" :max="1000" :step="10" />
                 <span class="help">{{ t('settings.runtime.gcPercentHelp') }}</span>
@@ -811,37 +759,6 @@ const dnsServers = computed({
   },
 })
 
-// 日志级别：debug、info、warn、error，空串为默认。字段由后端的设置接口返回，表单类型里没有单独声明，这里按字符串读写
-type LogLevelForm = { logLevel?: string }
-const logLevel = computed({
-  get: () => (form.value as LogLevelForm | null)?.logLevel ?? '',
-  set: (v: string) => {
-    if (form.value) {
-      ;(form.value as LogLevelForm).logLevel = v
-    }
-  },
-})
-
-// 界面上用"日志落盘"开关，配置中存的是关闭标志（默认落盘）
-const logPersist = computed({
-  get: () => !form.value?.disableLogPersist,
-  set: (v: boolean) => {
-    if (form.value) {
-      form.value.disableLogPersist = !v
-    }
-  },
-})
-
-// 界面上用"流量统计"开关，配置中存的是关闭标志（默认记录）
-const netTraffic = computed({
-  get: () => !form.value?.disableNetTraffic,
-  set: (v: boolean) => {
-    if (form.value) {
-      form.value.disableNetTraffic = !v
-    }
-  },
-})
-
 // 界面上用"信任"开关，配置中存的是关闭标志（默认信任）
 const trustProxy = computed({
   get: () => !form.value?.disableProxyHeaders,
@@ -897,13 +814,6 @@ async function saveSettings() {
     ElMessage.error((e as Error).message)
   } finally {
     saving.value = false
-  }
-}
-
-// setAutoUpdateCheck 切换“自动检查更新”：设置中保存的是关闭标记 disableUpdateCheck，默认开启
-function setAutoUpdateCheck(v: string | number | boolean) {
-  if (form.value) {
-    form.value.disableUpdateCheck = !v
   }
 }
 

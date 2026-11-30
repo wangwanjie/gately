@@ -1,0 +1,142 @@
+<template>
+  <!-- 日志设置：日志级别、内存保留行数、日志落盘与访问日志归档；原在设置页「网络与运行」，移到日志页就近修改 -->
+  <el-dialog v-model="visible" :title="t('logs.settings.title')" width="640px" :fullscreen="isMobile" append-to-body>
+    <el-form v-if="form" v-loading="loading" :model="form" label-width="140px" :label-position="labelPosition">
+      <!-- 日志级别：空值为默认（环境变量 GATELY_LOG_LEVEL，未设置为 info），保存后立即生效 -->
+      <el-form-item :label="t('settings.runtime.logLevel')">
+        <el-select v-model="form.logLevel" class="w-280" :empty-values="[null, undefined]" data-testid="log-level">
+          <el-option value="" :label="t('settings.runtime.logLevelDefault')" />
+          <el-option value="debug" :label="t('settings.runtime.logLevelDebug')" />
+          <el-option value="info" :label="t('settings.runtime.logLevelInfo')" />
+          <el-option value="warn" :label="t('settings.runtime.logLevelWarn')" />
+          <el-option value="error" :label="t('settings.runtime.logLevelError')" />
+        </el-select>
+        <div class="form-help">{{ t('settings.runtime.logLevelHelp') }}</div>
+      </el-form-item>
+      <el-form-item :label="t('settings.runtime.logLines')">
+        <el-input-number v-model="form.logLines" :min="100" :max="20000" :step="500" />
+        <div class="form-help">{{ t('settings.runtime.logLinesHelp') }}</div>
+      </el-form-item>
+      <!-- 界面上用「日志落盘」开关，配置中存的是关闭标志（默认落盘） -->
+      <el-form-item :label="t('settings.runtime.logPersist')">
+        <el-switch v-model="form.logPersist" />
+        <div class="form-help">{{ t('settings.runtime.logPersistHelp') }}</div>
+      </el-form-item>
+      <template v-if="form.logPersist">
+        <el-form-item :label="t('settings.runtime.logFileMB')">
+          <el-input-number v-model="form.logFileMB" :min="0" :max="100" />
+          <div class="form-help">{{ t('settings.runtime.logFileMBHelp') }}</div>
+        </el-form-item>
+        <!-- 访问日志（Web 服务）按天归档压缩，单独设置保留天数与总大小；0 表示默认值 -->
+        <el-form-item :label="t('settings.runtime.accessLogDays')">
+          <el-input-number v-model="form.accessLogDays" :min="0" :max="3650" />
+          <div class="form-help">{{ t('settings.runtime.accessLogDaysHelp') }}</div>
+        </el-form-item>
+        <el-form-item :label="t('settings.runtime.accessLogMB')">
+          <el-input-number v-model="form.accessLogMB" :min="0" :max="102400" :step="16" />
+          <div class="form-help">{{ t('settings.runtime.accessLogMBHelp') }}</div>
+        </el-form-item>
+        <el-form-item :label="t('settings.runtime.logDir')">
+          <el-input v-model="form.logDir" class="mono" clearable :placeholder="t('settings.runtime.logDirPlaceholder')" />
+          <div class="form-help">{{ t('settings.runtime.logDirHelp') }}</div>
+        </el-form-item>
+      </template>
+    </el-form>
+    <div v-else v-loading="loading" class="placeholder" />
+    <template #footer>
+      <el-button @click="visible = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" :disabled="!form" @click="save">{{ t('common.save') }}</el-button>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+import { api, type SystemSettings } from '../api'
+import { useFormLayout } from '../composables/useIsMobile'
+import { patchSystemSettings } from '../systemSettings'
+
+// LogForm 为对话框里编辑的日志相关字段；logLevel 由后端设置接口返回，SystemSettings 类型里没有单独声明
+interface LogForm {
+  logLevel: string
+  logLines: number
+  logPersist: boolean
+  logFileMB: number
+  accessLogDays: number
+  accessLogMB: number
+  logDir: string
+}
+
+const visible = defineModel<boolean>({ default: false })
+const { t } = useI18n()
+const { isMobile, labelPosition } = useFormLayout()
+const form = ref<LogForm>()
+const loading = ref(false)
+const saving = ref(false)
+
+// load 每次打开时读取最新的全局设置
+async function load() {
+  loading.value = true
+  try {
+    const s = await api.get<SystemSettings & { logLevel?: string }>('/api/system/settings')
+    form.value = {
+      logLevel: s.logLevel ?? '',
+      logLines: s.logLines,
+      logPersist: !s.disableLogPersist,
+      logFileMB: s.logFileMB,
+      accessLogDays: s.accessLogDays,
+      accessLogMB: s.accessLogMB,
+      logDir: s.logDir ?? '',
+    }
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+    visible.value = false
+  } finally {
+    loading.value = false
+  }
+}
+
+// 每次变为可见时读取；用 watch 而非对话框的 open 事件：从全局搜索带 ?settings=1 跳来时对话框一挂载就是打开状态，不会触发 open
+watch(
+  visible,
+  (v) => {
+    if (v) {
+      void load()
+    }
+  },
+  { immediate: true },
+)
+
+async function save() {
+  const f = form.value
+  if (!f) {
+    return
+  }
+  saving.value = true
+  try {
+    const r = await patchSystemSettings({
+      logLevel: f.logLevel,
+      logLines: f.logLines,
+      disableLogPersist: !f.logPersist,
+      logFileMB: f.logFileMB,
+      accessLogDays: f.accessLogDays,
+      accessLogMB: f.accessLogMB,
+      logDir: f.logDir.trim(),
+    })
+    ElMessage.success(r.restartRequired ? t('settings.save.savedNeedRestart') : t('settings.save.saved'))
+    visible.value = false
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<style scoped>
+.placeholder {
+  min-height: 160px;
+}
+</style>
