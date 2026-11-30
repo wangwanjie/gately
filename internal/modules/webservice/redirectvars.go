@@ -358,7 +358,8 @@ func expandRequestVars(s *Site, r *http.Request, tmpl string, escape func(string
 }
 
 // applyHeadersVars 与 applyHeaders 相同，值中的变量按本次请求展开。
-// 变量无法确定时（如引用的 STUN 规则暂无地址）跳过该行，避免把半成品值发给对方。
+// 变量无法确定时（如引用的 STUN 规则暂无地址、访客 Host 不合法）删除该头：避免把半成品值发给对方，
+// 也避免访客自带的同名请求头原样透传到后端（例如伪造 X-Tenant）。
 func applyHeadersVars(h http.Header, list []string, s *Site, r *http.Request) {
 	for _, line := range list {
 		k, v, ok := strings.Cut(line, ":")
@@ -372,6 +373,7 @@ func applyHeadersVars(h http.Header, list []string, s *Site, r *http.Request) {
 		}
 		nv, err := expandRequestVars(s, r, v, nil)
 		if err != nil {
+			h.Del(k)
 			continue
 		}
 		h.Set(k, nv)

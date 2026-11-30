@@ -105,6 +105,11 @@ func TestProxyRequestHeaderVars(t *testing.T) {
 	if got.Get("X-Tenant") != "acme" {
 		t.Fatalf("同名请求头应被覆盖: %v", got)
 	}
+	// 变量展开失败（Host 含 & 等非法字符、STUN 无地址）时，访客自带的同名头也必须删掉，不能透传
+	_, _ = get(t, noRedirect(), addr, "x&y.app.test", "/", map[string]string{"X-Tenant": "victim", "X-Bad": "forged"})
+	if got.Get("X-Tenant") != "" || got.Get("X-Bad") != "" {
+		t.Fatalf("展开失败时应删除访客自带的同名头: %v", got)
+	}
 }
 
 // 保存校验：文本中的 {2}、JS 正则等字面内容原样保留，不拦保存
