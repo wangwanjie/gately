@@ -13,6 +13,11 @@
   <a href="https://hub.docker.com/r/vanjayak/gately"><img src="https://img.shields.io/docker/pulls/vanjayak/gately?style=flat-square&color=0e7c66&logo=docker&logoColor=white" alt="Docker pulls"></a>
 </p>
 
+<p align="center">
+  <a href="https://gately.cn/sponsor"><img src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9%20Gately-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="赞助 Gately" height="32"></a><br>
+  <sub>Gately 免费开源，由个人业余开发维护，每个版本都要投入大量时间。如果它帮到了你，请作者喝杯咖啡，支持它持续更新。</sub>
+</p>
+
 # Gately
 
 **装在 NAS、软路由或云服务器上的网络网关：反向代理、HTTPS 证书、动态域名、内网穿透、WAF 和入侵防护，一个程序，全部在浏览器里配置。**

@@ -13,6 +13,11 @@
   <a href="https://hub.docker.com/r/vanjayak/gately"><img src="https://img.shields.io/docker/pulls/vanjayak/gately?style=flat-square&color=0e7c66&logo=docker&logoColor=white" alt="Docker pulls"></a>
 </p>
 
+<p align="center">
+  <a href="https://gately.cn/ko/sponsor"><img src="https://img.shields.io/badge/Gately%20%ED%9B%84%EC%9B%90-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Gately 후원" height="32"></a><br>
+  <sub>Gately는 개인이 여가 시간에 개발하는 무료 오픈소스입니다. 도움이 되었다면 커피 한 잔으로 개발을 이어가게 해 주세요.</sub>
+</p>
+
 # Gately
 
 **웹 UI를 갖춘 셀프 호스팅 게이트웨이: 리버스 프록시, 자동 HTTPS, 동적 DNS, NAT 통과, WAF, fail2ban 방식 차단을 바이너리 하나에 담았습니다.**

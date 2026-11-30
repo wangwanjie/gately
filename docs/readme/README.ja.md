@@ -13,6 +13,11 @@
   <a href="https://hub.docker.com/r/vanjayak/gately"><img src="https://img.shields.io/docker/pulls/vanjayak/gately?style=flat-square&color=0e7c66&logo=docker&logoColor=white" alt="Docker pulls"></a>
 </p>
 
+<p align="center">
+  <a href="https://gately.cn/ja/sponsor"><img src="https://img.shields.io/badge/Gately%20%E3%82%92%E6%94%AF%E6%8F%B4-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Gately を支援" height="32"></a><br>
+  <sub>Gately は無料のオープンソースで、個人が余暇に開発しています。役に立ったら、コーヒー一杯分の支援が開発の継続を支えます。</sub>
+</p>
+
 # Gately
 
 **Web UI を備えたセルフホスト型ゲートウェイ。リバースプロキシ、自動 HTTPS、ダイナミック DNS、NAT 越え、WAF、fail2ban 風のブロックを 1 つのバイナリにまとめました。**

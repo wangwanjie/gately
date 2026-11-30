@@ -13,6 +13,11 @@
   <a href="https://hub.docker.com/r/vanjayak/gately"><img src="https://img.shields.io/docker/pulls/vanjayak/gately?style=flat-square&color=0e7c66&logo=docker&logoColor=white" alt="Docker pulls"></a>
 </p>
 
+<p align="center">
+  <a href="https://gately.cn/es/sponsor"><img src="https://img.shields.io/badge/Patrocinar%20Gately-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Patrocinar Gately" height="32"></a><br>
+  <sub>Gately es gratuito y lo desarrolla una sola persona en su tiempo libre. Si te ahorra tiempo, un café ayuda a que siga adelante.</sub>
+</p>
+
 # Gately
 
 **Una pasarela autoalojada con interfaz web: proxy inverso, HTTPS automático, DNS dinámico, traversal de NAT, WAF y bloqueos al estilo fail2ban en un solo binario.**

@@ -13,6 +13,11 @@
   <a href="https://hub.docker.com/r/vanjayak/gately"><img src="https://img.shields.io/docker/pulls/vanjayak/gately?style=flat-square&color=0e7c66&logo=docker&logoColor=white" alt="Docker pulls"></a>
 </p>
 
+<p align="center">
+  <a href="https://gately.cn/ru/sponsor"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C%20Gately-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Поддержать Gately" height="32"></a><br>
+  <sub>Gately бесплатен, его в свободное время развивает один человек. Если проект экономит вам время, чашка кофе помогает ему развиваться дальше.</sub>
+</p>
+
 # Gately
 
 **Самохостинговый шлюз с веб-интерфейсом: обратный прокси, автоматический HTTPS, динамический DNS, обход NAT, WAF и блокировки в духе fail2ban в одном бинарном файле.**
