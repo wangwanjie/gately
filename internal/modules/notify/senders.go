@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -23,6 +25,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/mailer"
 	"github.com/wangwanjie/gately/internal/proxyx"
 	"github.com/wangwanjie/gately/internal/webhook"
 )
@@ -295,6 +298,11 @@ const (
 )
 
 func sendSMTP(ctx context.Context, ch Channel, msg Message) error {
+	return smtpDeliver(ctx, ch, msg.Title, msg.Text, nil)
+}
+
+// smtpDeliver 经渠道发送一封邮件，att 非空时作为附件。
+func smtpDeliver(ctx context.Context, ch Channel, subject, text string, att *mailer.Attachment) error {
 	addr := net.JoinHostPort(ch.Host, strconv.Itoa(ch.Port))
 	tlsCfg := &tls.Config{ServerName: ch.Host, InsecureSkipVerify: ch.InsecureSkipVerify} //nolint:gosec // 用户为自建邮件服务显式开启
 	// 配置了代理时经代理建立 TCP 连接（http/https 代理用 CONNECT，socks5 由代理解析域名），否则直连
@@ -302,7 +310,12 @@ func sendSMTP(ctx context.Context, ch Channel, msg Message) error {
 	if err != nil {
 		return err
 	}
-	_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
+	// 带附件时按 50 KB/s 的最低速度放宽整体截止时间，避免大备份文件在慢链路上被 30 秒截断
+	deadline := 30 * time.Second
+	if att != nil {
+		deadline += time.Duration(len(att.Data)/(50<<10)) * time.Second
+	}
+	_ = conn.SetDeadline(time.Now().Add(deadline))
 	if ch.Security == SecurityTLS {
 		tc := tls.Client(conn, tlsCfg)
 		if err := tc.HandshakeContext(ctx); err != nil {
@@ -352,24 +365,54 @@ func sendSMTP(ctx context.Context, ch Channel, msg Message) error {
 	if err != nil {
 		return err
 	}
-	var buf bytes.Buffer
-	buf.WriteString("From: " + from + "\r\n")
-	buf.WriteString("To: " + strings.Join(rcpts, ", ") + "\r\n")
-	buf.WriteString("Subject: =?UTF-8?B?" + base64.StdEncoding.EncodeToString([]byte(msg.Title)) + "?=\r\n")
-	buf.WriteString("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n")
-	enc := base64.StdEncoding.EncodeToString([]byte(msg.Text))
-	for len(enc) > 76 {
-		buf.WriteString(enc[:76] + "\r\n")
-		enc = enc[76:]
-	}
-	buf.WriteString(enc + "\r\n")
-	if _, err := w.Write(buf.Bytes()); err != nil {
+	buf := buildMIME(from, rcpts, subject, text, att)
+	if _, err := w.Write(buf); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
 		return err
 	}
 	return c.Quit()
+}
+
+// wrapBase64 把数据编码为 base64 并按 76 字符折行。
+func wrapBase64(b []byte) string {
+	enc := base64.StdEncoding.EncodeToString(b)
+	var sb strings.Builder
+	sb.Grow(len(enc) + len(enc)/76*2 + 2)
+	for len(enc) > 76 {
+		sb.WriteString(enc[:76] + "\r\n")
+		enc = enc[76:]
+	}
+	sb.WriteString(enc + "\r\n")
+	return sb.String()
+}
+
+// buildMIME 组装邮件内容：无附件时为单段 text/plain，有附件时为 multipart/mixed。
+// 主题与附件名均由程序生成并做编码，不含用户可控的换行，不会造成头部注入。
+func buildMIME(from string, rcpts []string, subject, text string, att *mailer.Attachment) []byte {
+	var buf bytes.Buffer
+	buf.WriteString("From: " + from + "\r\n")
+	buf.WriteString("To: " + strings.Join(rcpts, ", ") + "\r\n")
+	buf.WriteString("Subject: =?UTF-8?B?" + base64.StdEncoding.EncodeToString([]byte(subject)) + "?=\r\n")
+	buf.WriteString("MIME-Version: 1.0\r\n")
+	if att == nil {
+		buf.WriteString("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n")
+		buf.WriteString(wrapBase64([]byte(text)))
+		return buf.Bytes()
+	}
+	var rnd [12]byte
+	_, _ = rand.Read(rnd[:])
+	boundary := "gately-" + hex.EncodeToString(rnd[:])
+	buf.WriteString("Content-Type: multipart/mixed; boundary=\"" + boundary + "\"\r\n\r\n")
+	buf.WriteString("--" + boundary + "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n")
+	buf.WriteString(wrapBase64([]byte(text)))
+	name := mime.QEncoding.Encode("utf-8", att.Name)
+	buf.WriteString("--" + boundary + "\r\nContent-Type: application/octet-stream; name=\"" + name + "\"\r\n")
+	buf.WriteString("Content-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"" + name + "\"\r\n\r\n")
+	buf.WriteString(wrapBase64(att.Data))
+	buf.WriteString("--" + boundary + "--\r\n")
+	return buf.Bytes()
 }
 
 // truncate 按字符数截断，超出时追加省略号。
