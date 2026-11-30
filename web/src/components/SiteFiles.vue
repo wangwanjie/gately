@@ -13,10 +13,13 @@
           type="textarea"
           :rows="6"
           class="mono robots-text"
-          maxlength="16384"
           :placeholder="t('siteFiles.robotsPlaceholder')"
           data-test="site-robots-text"
         />
+        <!-- 后端按 UTF-8 字节限制 16 KB（中文每字 3 字节），按字符计数的 maxlength 会放行超限内容，这里显示字节用量 -->
+        <div class="robots-bytes" :class="{ over: robotsBytes > MAX_ROBOTS_BYTES }" data-test="site-robots-bytes">
+          {{ formatBytes(robotsBytes) }} / {{ formatBytes(MAX_ROBOTS_BYTES) }}
+        </div>
       </template>
       <div v-if="site.robots === 'disallow'" class="mono robots-preview" data-test="site-robots-preview">User-agent: *<br />Disallow: /</div>
       <div class="form-help">{{ t('siteFiles.robotsHelp') }}</div>
@@ -39,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Upload } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
@@ -48,6 +51,10 @@ import { formatBytes } from '../api'
 const { t } = useI18n()
 const site = defineModel<{ robots: string; robotsText: string; favicon: string }>('site', { required: true })
 const fileInput = ref<HTMLInputElement>()
+
+// robots.txt 自定义内容的上限（UTF-8 字节，与后端一致）
+const MAX_ROBOTS_BYTES = 16 * 1024
+const robotsBytes = computed(() => new TextEncoder().encode(site.value.robotsText || '').length)
 
 // 后端对解码后的图标限制为 64 KB；位图缩小到最长边 128 像素以内再保存，ICO 与 SVG 原样保存
 const MAX_BYTES = 64 * 1024
@@ -115,6 +122,16 @@ async function onFile(e: Event) {
 </script>
 
 <style scoped>
+.robots-bytes {
+  width: 100%;
+  text-align: right;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  margin-top: 2px;
+}
+.robots-bytes.over {
+  color: var(--el-color-danger);
+}
 .robots-mode {
   margin-bottom: 8px;
 }
