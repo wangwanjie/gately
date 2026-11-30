@@ -177,7 +177,7 @@ HTTP-01 验证在这种「HTTP 端口跳转」配置下照常工作：验证请�
 证书签好后，管理界面也可以走 HTTPS：
 
 1. 再申请一张 `gately.example.com` 的证书（或者直接用泛域名证书），并在局域网 DNS 里把 `gately.example.com` 指向 Gately 所在设备；
-2. 「设置 → 访问控制 → 管理界面监听」的「HTTPS 监听」填 `:16643`，点「保存设置」后按提示重启；
+2. 「设置 → 管理入口 → 管理界面监听」的「HTTPS 监听」填 `:16643`，点「保存设置」后按提示重启；
 3. 用 `https://gately.example.com:16643` 访问管理界面。证书按访问域名从「SSL 证书」里选择，所以要用证书里的域名访问；确认无误后可以打开「强制 HTTPS」，让 HTTP 访问自动跳转。
 
 管理界面通过 HTTPS 域名访问后，就可以按[安装后的第一步](/docs/tutorials/getting-started)注册 Passkey 了。
