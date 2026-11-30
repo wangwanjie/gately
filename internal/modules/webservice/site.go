@@ -276,11 +276,23 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	case TypePanel:
 		h.handler = h.newPanel(s)
 	case TypeText:
+		escape := textEscaper(s.ContentType)
 		h.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			applyHeaders(w.Header(), s.ResponseHeaders)
+			// 正文与响应头中的变量按本次请求展开（{host}、{1}、{path}、{ClientIP} 等），见 redirectvars.go
+			body, err := expandRequestVars(&s, r, s.Text, escape)
+			if errors.Is(err, errBadHost) {
+				writeErrorPage(h.errPage, w, r, http.StatusBadRequest, "请求无效", "请求的域名不合法")
+				return
+			}
+			if err != nil {
+				h.reqLog(r).Warnf("固定文本暂不可用: %v", err)
+				writeErrorPage(h.errPage, w, r, http.StatusServiceUnavailable, "内容暂不可用", "页面内容暂时无法确定，请稍后重试。")
+				return
+			}
+			applyHeadersVars(w.Header(), s.ResponseHeaders, &s, r)
 			w.Header().Set("Content-Type", s.ContentType)
 			w.WriteHeader(s.StatusCode)
-			_, _ = w.Write([]byte(s.Text))
+			_, _ = w.Write([]byte(body))
 		})
 	}
 	// 按用户分流：命中规则的用户反向代理到规则的后端，其余请求交给上面按站点类型建好的处理器（#79）
@@ -724,7 +736,8 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 					return c.Name == adminBridgeCookie && httpx.OwnAdminBridge(c.Value)
 				})
 			}
-			applyHeaders(pr.Out.Header, s.RequestHeaders)
+			// 请求头值中的 {host}、{1}、{ClientIP} 等变量按本次访客请求展开，见 redirectvars.go
+			applyHeadersVars(pr.Out.Header, s.RequestHeaders, &s, pr.In)
 		},
 		ModifyResponse: func(resp *http.Response) error {
 			// 101 协议升级时反向代理接管连接后直接写出后端响应头，不经过 WriteHeader，认证标记钩子不会执行；

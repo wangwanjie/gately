@@ -1,8 +1,10 @@
 package webservice
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net"
 	"net/http"
 	"net/netip"
@@ -316,4 +318,62 @@ func redirectTarget(s *Site, r *http.Request) (string, error) {
 		u.RawQuery = r.URL.RawQuery
 	}
 	return u.String(), nil
+}
+
+// textEscaper 按 Content-Type 返回变量值的转义函数：HTML/XML 转义 < > & " '，
+// JSON 转义为字符串字面量内可用的形式，其余原样。变量值可能来自访客请求（路径、查询串、域名），
+// 不转义会让固定文本页面反射出脚本。
+func textEscaper(contentType string) func(string) string {
+	ct := strings.ToLower(contentType)
+	switch {
+	case strings.Contains(ct, "html"), strings.Contains(ct, "xml"), strings.Contains(ct, "svg"):
+		return html.EscapeString
+	case strings.Contains(ct, "json"):
+		return func(v string) string {
+			b, err := json.Marshal(v)
+			if err != nil || len(b) < 2 {
+				return ""
+			}
+			return string(b[1 : len(b)-1])
+		}
+	}
+	return func(v string) string {
+		return v
+	}
+}
+
+// expandRequestVars 按本次请求展开文本中的变量。escape 为空时原样代入。
+func expandRequestVars(s *Site, r *http.Request, tmpl string, escape func(string) string) (string, error) {
+	if !strings.Contains(tmpl, "{") {
+		return tmpl, nil
+	}
+	q := redirectRequest{r: r, wildcard: wildcardPart(s.Domains, hostOnly(r.Host))}
+	return expandVars(tmpl, func(name string) (string, bool, error) {
+		v, ok, err := q.lookup(name)
+		if ok && escape != nil {
+			v = escape(v)
+		}
+		return v, ok, err
+	})
+}
+
+// applyHeadersVars 与 applyHeaders 相同，值中的变量按本次请求展开。
+// 变量无法确定时（如引用的 STUN 规则暂无地址）跳过该行，避免把半成品值发给对方。
+func applyHeadersVars(h http.Header, list []string, s *Site, r *http.Request) {
+	for _, line := range list {
+		k, v, ok := strings.Cut(line, ":")
+		if !ok {
+			continue
+		}
+		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+		if v == "" {
+			h.Del(k)
+			continue
+		}
+		nv, err := expandRequestVars(s, r, v, nil)
+		if err != nil {
+			continue
+		}
+		h.Set(k, nv)
+	}
 }
