@@ -79,5 +79,8 @@
   "copyHintSecrets": "未修改的密碼、權杖等金鑰沿用原項目的值。",
   "autoFirewall": "自動放行防火牆",
   "firewallTag": "防火牆",
-  "pageRange": "第 {from}–{to} 筆，共 {total} 筆"
+  "pageRange": "第 {from}–{to} 筆，共 {total} 筆",
+  "leaveTitle": "未儲存的修改",
+  "leaveConfirm": "目前頁面有未儲存的修改，離開後這些修改會遺失。",
+  "leaveDiscard": "放棄修改並離開"
 }

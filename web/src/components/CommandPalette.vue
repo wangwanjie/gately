@@ -75,6 +75,7 @@ import { useIsMobile } from '../composables/useIsMobile'
 import { isReadonly, itemEnabled, moduleEnabled, navByPath, navGroups, pathEnabled, type NavItem } from '../nav'
 import { certEntries, ddnsEntries, forwardEntries, moveIndex, search, siteEntries, type EntryKind, type PaletteEntry } from '../palette'
 import { bumpPageKey } from '../composables/usePalette'
+import { confirmDiscardChanges } from '../composables/useLeaveGuard'
 import { pageKeywords, settingsFeatures } from '../paletteFeatures'
 
 const visible = defineModel<boolean>({ default: false })
@@ -269,6 +270,10 @@ async function go(e: PaletteEntry) {
   visible.value = false
   const sameQuery = JSON.stringify(e.query ?? {}) === JSON.stringify(route.query)
   if (route.path === e.path && e.query && !sameQuery) {
+    // 重新挂载不经过路由离开守卫，有未保存的修改（如设置页）时先询问，取消则留在原处
+    if (!(await confirmDiscardChanges())) {
+      return
+    }
     // 已在目标页时页面不会重新挂载，部分页面只在挂载时读取参数（如 Web 服务页打开站点编辑框），这里让它重新挂载一次
     bumpPageKey()
   }

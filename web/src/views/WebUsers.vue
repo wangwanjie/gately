@@ -119,9 +119,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { onBeforeRouteLeave } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, UserCog, UsersRound } from 'lucide-vue-next'
 import { api } from '../api'
@@ -130,6 +129,7 @@ import GroupHeader from '../components/GroupHeader.vue'
 import { useCollapsed } from '../composables/useCollapsed'
 import { buildSections } from '../groupSort'
 import SaveBar from '../components/SaveBar.vue'
+import { useLeaveGuard } from '../composables/useLeaveGuard'
 import SharedUsers from '../components/SharedUsers.vue'
 import ListInput from '../components/ListInput.vue'
 import { splitCommasOrSpaces } from '../composables/useListText'
@@ -361,24 +361,8 @@ async function save() {
   }
 }
 
-// 有未保存的修改时，离开页面前确认，避免误操作丢失修改
-onBeforeRouteLeave(async () => {
-  if (!dirty.value) {
-    return true
-  }
-  try {
-    await ElMessageBox.confirm(t('webUsers.leaveConfirm'), t('webUsers.leaveTitle'), { type: 'warning', confirmButtonText: t('webUsers.leave'), cancelButtonText: t('common.cancel') })
-    return true
-  } catch {
-    return false
-  }
-})
-
-function onBeforeUnload(e: BeforeUnloadEvent) {
-  if (dirty.value) {
-    e.preventDefault()
-  }
-}
+// 有未保存的修改时，离开页面、刷新或经全局搜索跳转前确认，避免误操作丢失修改
+useLeaveGuard(() => dirty.value)
 
 // lookStyle 为当前生效的登录页样式（全局设置），lookVisible 为外观对话框
 const lookStyle = ref('')
@@ -393,11 +377,9 @@ async function loadLook() {
 }
 
 onMounted(() => {
-  window.addEventListener('beforeunload', onBeforeUnload)
   load()
   loadLook()
 })
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
 </script>
 
 <style scoped>

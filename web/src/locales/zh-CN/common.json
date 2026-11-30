@@ -79,5 +79,8 @@
   "copyHintSecrets": "未修改的密码、令牌等密钥沿用原条目的值。",
   "autoFirewall": "自动放行防火墙",
   "firewallTag": "防火墙",
-  "pageRange": "第 {from}–{to} 条，共 {total} 条"
+  "pageRange": "第 {from}–{to} 条，共 {total} 条",
+  "leaveTitle": "未保存的修改",
+  "leaveConfirm": "当前页面有未保存的修改，离开后这些修改会丢失。",
+  "leaveDiscard": "放弃修改并离开"
 }

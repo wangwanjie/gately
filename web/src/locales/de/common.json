@@ -79,5 +79,8 @@
   "copyHintSecrets": "Nicht geänderte Passwörter, Token und andere Geheimnisse werden vom Original übernommen.",
   "autoFirewall": "Firewall-Port freigeben",
   "firewallTag": "Firewall",
-  "pageRange": "{from}–{to} von {total}"
+  "pageRange": "{from}–{to} von {total}",
+  "leaveTitle": "Ungespeicherte Änderungen",
+  "leaveConfirm": "Diese Seite hat ungespeicherte Änderungen, die beim Verlassen verloren gehen.",
+  "leaveDiscard": "Verwerfen und verlassen"
 }

@@ -601,6 +601,7 @@ import BackupSchedule from '../components/BackupSchedule.vue'
 import DiagnosticsCard from '../components/DiagnosticsCard.vue'
 import StorageUsageCard from '../components/StorageUsageCard.vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useLeaveGuard } from '../composables/useLeaveGuard'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
 import { ElMessage, ElMessageBox, type InputInstance, type UploadUserFile } from 'element-plus'
@@ -731,6 +732,8 @@ const form = ref<SystemSettings>()
 const savedJSON = ref('')
 const saving = ref(false)
 const dirty = computed(() => !!form.value && JSON.stringify(normalized(form.value)) !== savedJSON.value)
+// 有未保存的修改时，离开设置页、刷新或经全局搜索跳到其他设置项前确认，避免修改被静默丢弃
+useLeaveGuard(() => dirty.value)
 
 // 陌生来源失败预算：0 为默认值 20，负数为关闭
 const globalLimitOn = computed({

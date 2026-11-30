@@ -25,8 +25,5 @@
     "disableConfirm": "Ces sites s'authentifient uniquement avec les utilisateurs partagés. Les décocher désactive aussi leur authentification et tout le monde pourra y accéder sans se connecter : {sites}. Enregistrer quand même ?",
     "disableOk": "Désactiver et enregistrer",
     "sep": ", "
-  },
-  "leaveTitle": "Modifications non enregistrées",
-  "leaveConfirm": "Cette page contient des modifications non enregistrées qui seront perdues si vous la quittez.",
-  "leave": "Abandonner et quitter"
+  }
 }

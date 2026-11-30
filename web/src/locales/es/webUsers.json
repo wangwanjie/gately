@@ -25,8 +25,5 @@
     "disableConfirm": "Estos sitios solo se autentican con usuarios compartidos. Al desmarcarlos también se desactiva su autenticación y cualquiera podrá acceder sin iniciar sesión: {sites}. ¿Guardar de todos modos?",
     "disableOk": "Desactivar y guardar",
     "sep": ", "
-  },
-  "leaveTitle": "Cambios sin guardar",
-  "leaveConfirm": "Esta página tiene cambios sin guardar que se perderán si sale.",
-  "leave": "Descartar y salir"
+  }
 }

@@ -79,5 +79,8 @@
   "copyHintSecrets": "変更していないパスワードやトークンなどの秘密情報は元の項目の値を引き継ぎます。",
   "autoFirewall": "ファイアウォールを自動で開放",
   "firewallTag": "ファイアウォール",
-  "pageRange": "{total} 件中 {from}–{to} 件"
+  "pageRange": "{total} 件中 {from}–{to} 件",
+  "leaveTitle": "未保存の変更",
+  "leaveConfirm": "このページには未保存の変更があります。移動すると変更は失われます。",
+  "leaveDiscard": "破棄して移動"
 }

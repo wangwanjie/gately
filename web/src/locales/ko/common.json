@@ -79,5 +79,8 @@
   "copyHintSecrets": "변경하지 않은 비밀번호, 토큰 등의 비밀 값은 원래 항목의 값을 그대로 사용합니다.",
   "autoFirewall": "방화벽 자동 허용",
   "firewallTag": "방화벽",
-  "pageRange": "총 {total}개 중 {from}–{to}"
+  "pageRange": "총 {total}개 중 {from}–{to}",
+  "leaveTitle": "저장하지 않은 변경",
+  "leaveConfirm": "이 페이지에 저장하지 않은 변경이 있으며 나가면 사라집니다.",
+  "leaveDiscard": "버리고 나가기"
 }

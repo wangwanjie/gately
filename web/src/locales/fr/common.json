@@ -79,5 +79,8 @@
   "copyHintSecrets": "Les mots de passe, jetons et autres secrets non modifiés sont repris de l'original.",
   "autoFirewall": "Ouvrir le port dans le pare-feu",
   "firewallTag": "Pare-feu",
-  "pageRange": "{from}–{to} sur {total}"
+  "pageRange": "{from}–{to} sur {total}",
+  "leaveTitle": "Modifications non enregistrées",
+  "leaveConfirm": "Cette page contient des modifications non enregistrées qui seront perdues si vous la quittez.",
+  "leaveDiscard": "Abandonner et quitter"
 }

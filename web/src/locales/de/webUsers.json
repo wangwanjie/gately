@@ -25,8 +25,5 @@
     "disableConfirm": "Diese Sites authentifizieren nur über gemeinsame Benutzer. Beim Abwählen wird auch ihre Authentifizierung ausgeschaltet, sodass jeder ohne Anmeldung darauf zugreifen kann: {sites}. Trotzdem speichern?",
     "disableOk": "Auth ausschalten und speichern",
     "sep": ", "
-  },
-  "leaveTitle": "Ungespeicherte Änderungen",
-  "leaveConfirm": "Diese Seite hat ungespeicherte Änderungen, die beim Verlassen verloren gehen.",
-  "leave": "Verwerfen und verlassen"
+  }
 }

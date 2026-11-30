@@ -79,5 +79,8 @@
   "copyHintSecrets": "Las contraseñas, tokens y demás secretos que no modifiques se toman del original.",
   "autoFirewall": "Abrir puerto en el cortafuegos",
   "firewallTag": "Cortafuegos",
-  "pageRange": "{from}–{to} de {total}"
+  "pageRange": "{from}–{to} de {total}",
+  "leaveTitle": "Cambios sin guardar",
+  "leaveConfirm": "Esta página tiene cambios sin guardar que se perderán si sale.",
+  "leaveDiscard": "Descartar y salir"
 }

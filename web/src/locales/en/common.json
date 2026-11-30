@@ -79,5 +79,8 @@
   "copyHintSecrets": "Passwords, tokens and other secrets you leave unchanged are taken from the original.",
   "autoFirewall": "Open firewall port",
   "firewallTag": "Firewall",
-  "pageRange": "{from}–{to} of {total}"
+  "pageRange": "{from}–{to} of {total}",
+  "leaveTitle": "Unsaved changes",
+  "leaveConfirm": "This page has unsaved changes that will be lost if you leave.",
+  "leaveDiscard": "Discard and leave"
 }

@@ -79,5 +79,8 @@
   "copyHintSecrets": "Senhas, tokens e outros segredos que você não alterar são mantidos do original.",
   "autoFirewall": "Liberar porta no firewall",
   "firewallTag": "Firewall",
-  "pageRange": "{from}–{to} de {total}"
+  "pageRange": "{from}–{to} de {total}",
+  "leaveTitle": "Alterações não salvas",
+  "leaveConfirm": "Esta página tem alterações não salvas que serão perdidas se você sair.",
+  "leaveDiscard": "Descartar e sair"
 }

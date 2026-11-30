@@ -25,8 +25,5 @@
     "disableConfirm": "These sites authenticate only with shared users. Clearing them also turns off their authentication, so anyone can access them without signing in: {sites}. Save anyway?",
     "disableOk": "Turn off auth and save",
     "sep": ", "
-  },
-  "leaveTitle": "Unsaved changes",
-  "leaveConfirm": "This page has unsaved changes that will be lost if you leave.",
-  "leave": "Discard and leave"
+  }
 }
