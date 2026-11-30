@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/nettraffic"
 	"github.com/wangwanjie/gately/internal/outbound"
 	"github.com/wangwanjie/gately/internal/resolver"
 	"github.com/wangwanjie/gately/internal/sysstat"
@@ -105,6 +106,10 @@ type Settings struct {
 	// AccessLogMB 为访问日志当前文件与全部压缩归档的总大小上限（MB），0 表示默认：32 MB，
 	// 但不超过日志所在分区容量的 5%，闪存很小的路由器上自动调低
 	AccessLogMB int `json:"accessLogMB"`
+	// DisableNetTraffic 为 true 时不再记录网卡流量统计，已有记录保留；默认记录
+	DisableNetTraffic bool `json:"disableNetTraffic"`
+	// NetTrafficDays 为网卡流量统计的保留天数，0 表示默认 90 天
+	NetTrafficDays int `json:"netTrafficDays"`
 	// LogDir 为运行日志的保存目录（绝对路径），为空时使用配置目录下的 logs/。
 	// 修改后新日志写入新目录，原目录中的日志文件保留不动
 	LogDir string `json:"logDir"`
@@ -255,6 +260,9 @@ func (s *Settings) Validate() error {
 	if s.AccessLogMB != 0 && (s.AccessLogMB < minAccessLogMB || s.AccessLogMB > maxAccessLogMB) {
 		return fmt.Errorf("访问日志总大小应在 %d~%d MB 之间", minAccessLogMB, maxAccessLogMB)
 	}
+	if s.NetTrafficDays < 0 || s.NetTrafficDays > nettraffic.MaxDays {
+		return fmt.Errorf("网卡流量统计保留天数应在 1~%d 之间", nettraffic.MaxDays)
+	}
 	if err := validateLogDir(s.LogDir); err != nil {
 		return err
 	}
@@ -303,6 +311,9 @@ func (a *App) applyRuntime() {
 		e.logs.Resize(s.LogLines)
 	}
 	a.applyLogPersist(s)
+	if a.netTraffic != nil {
+		a.netTraffic.SetDays(s.NetTrafficDays)
+	}
 	if s.GCPercent > 0 {
 		debug.SetGCPercent(s.GCPercent)
 	} else {

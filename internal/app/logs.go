@@ -103,6 +103,8 @@ func (a *App) closeLogs() {
 	for _, e := range a.modules {
 		e.logs.ClosePersist()
 	}
+	// 网卡流量统计随日志一起落盘，重启与退出前都会经过这里
+	a.netTraffic.Flush()
 	a.echo.Flush()
 }
 

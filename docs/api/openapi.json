@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "删除全部网卡流量记录，仅登录会话可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "清空网卡流量统计",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "按小时记录概览展示的网卡的收发字节（隐藏 docker、veth 等虚拟网卡，包含 Gately 代理之外的全部流量），按服务器当前时区的日期汇总。参数：`days` 返回最近几天（含今天）每天一个点，1~365，默认 30；`date`（YYYY-MM-DD）返回该日每小时一个点（24 个，`label` 为 00~23），带 `date` 时忽略 `days`；`nic` 只统计指定网卡。返回 `points`（`label`、`rx` 收到、`tx` 发出，字节）、范围内的合计 `rx`、`tx`、范围内出现过的网卡及各自合计 `nics`（不受 `nic` 过滤影响，按流量降序）、最早记录的时间 `since`（Unix 秒，没有记录为 0）、是否开启 `enabled`、是否支持读取网卡计数 `supported`，以及保留天数 `days` 与文件大小 `fileBytes`。系统重启后网卡计数从 0 开始，按新值计入；Gately 未运行期间的流量不会补记。保留天数与开关见 `PUT /api/system/settings` 的 `netTrafficDays`（默认 90）与 `disableNetTraffic`。\n\n所需权限：`status:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "查询网卡流量统计",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "仅登录会话可用。全新安装且尚未完成引导时 `pending` 为 true（显示「开始使用」清单）；`scenePending` 为 true 时需要先选择使用场景（只在全新安装、配置目录里还没有任何配置文件时出现）；`scenes` 为选择的使用场景，`done` 为手动标记完成的清单项。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",

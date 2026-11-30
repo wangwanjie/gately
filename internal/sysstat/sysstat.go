@@ -391,6 +391,22 @@ func fillProcess(p *Process) {
 	}
 }
 
+// Counters 返回概览展示的各网卡的累计收发字节（[收, 发]），筛选规则与概览一致。
+// 只读网卡计数，不做 CPU 与进程采样；不支持读取计数的平台返回空。
+func Counters() map[string][2]uint64 {
+	raw := readRaw()
+	out := map[string][2]uint64{}
+	if len(raw.ifBytes) == 0 {
+		return out
+	}
+	for _, it := range interfaces(raw, rawSample{}) {
+		if _, ok := raw.ifBytes[it.Name]; ok {
+			out[it.Name] = [2]uint64{it.RxBytes, it.TxBytes}
+		}
+	}
+	return out
+}
+
 // DiskUsage 返回 dir 所在分区的容量，不支持的平台或读取失败时返回 nil。
 func DiskUsage(dir string) *Disk {
 	return diskUsage(dir)

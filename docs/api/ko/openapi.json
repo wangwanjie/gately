@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "모든 NIC 트래픽 기록을 삭제합니다. 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "NIC 트래픽 통계 비우기",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "개요에 표시되는 네트워크 인터페이스(docker, veth 같은 가상 인터페이스는 제외)의 송수신 바이트를 시간 단위로 기록하고, 서버의 현재 시간대 날짜별로 집계합니다. Gately 프록시를 거치지 않는 트래픽도 포함됩니다. 매개변수: `days`는 오늘을 포함한 최근 N일을 하루 한 점으로 반환합니다(1~365, 기본 30). `date`(YYYY-MM-DD)는 해당 날짜를 시간별 24개 점으로 반환하며(`label`은 00~23) 지정하면 `days`는 무시됩니다. `nic`는 지정한 인터페이스만 집계합니다. 반환값: `points`(`label`, `rx` 수신, `tx` 송신, 바이트), 범위 내 합계 `rx`·`tx`, 범위 내에 나타난 인터페이스와 각 합계 `nics`(`nic` 필터의 영향을 받지 않으며 트래픽 내림차순), 가장 오래된 기록 시각 `since`(Unix 초, 기록이 없으면 0), 사용 여부 `enabled`, NIC 카운터를 읽을 수 있는지 `supported`, 보관 일수 `days`와 파일 크기 `fileBytes`. 시스템을 재시작하면 NIC 카운터가 0부터 다시 시작하며 새 값을 그대로 더합니다. Gately가 실행되지 않은 동안의 트래픽은 보충되지 않습니다. 스위치와 보관 일수는 `PUT /api/system/settings`의 `disableNetTraffic`와 `netTrafficDays`(기본 90)입니다.\n\n필요한 권한: `status:read`.",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "NIC 트래픽 통계 조회",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "로그인 세션에서만 사용할 수 있습니다. 새로 설치했고 안내를 마치지 않았으면 `pending`이 true(「시작하기」 체크리스트 표시)이고, `scenePending`이 true이면 먼저 용도를 골라야 합니다(새로 설치해 설정 디렉터리에 설정 파일이 아직 없을 때만). `scenes`는 고른 용도, `done`은 수동으로 완료 표시한 항목입니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",

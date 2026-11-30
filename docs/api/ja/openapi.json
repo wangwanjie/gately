@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "すべての NIC トラフィック記録を削除します。ログインセッションのみ使用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "NIC トラフィック統計を消去",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "概要に表示されるネットワークインターフェース（docker や veth などの仮想インターフェースは除く）の送受信バイト数を 1 時間ごとに記録し、サーバーの現在のタイムゾーンの日付で集計します。Gately のプロキシを通らないトラフィックも含みます。パラメーター：`days` は今日を含む直近の日数ぶん、1 日 1 点を返します（1~365、既定 30）。`date`（YYYY-MM-DD）はその日の 1 時間ごと 24 点を返し（`label` は 00~23）、指定すると `days` は無視されます。`nic` は指定したインターフェースのみ集計します。返却値：`points`（`label`、`rx` 受信、`tx` 送信、バイト）、範囲内の合計 `rx`・`tx`、範囲内に現れたインターフェースと各合計 `nics`（`nic` の絞り込みの影響を受けず、トラフィックの多い順）、最も古い記録の時刻 `since`（Unix 秒、記録なしは 0）、有効かどうか `enabled`、NIC カウンターを読み取れるか `supported`、保存日数 `days` とファイルサイズ `fileBytes`。システム再起動後は NIC カウンターが 0 から始まり、新しい値をそのまま加算します。Gately が動作していない間のトラフィックは補完されません。スイッチと保存日数は `PUT /api/system/settings` の `disableNetTraffic` と `netTrafficDays`（既定 90）です。\n\n必要な権限: `status:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "NIC トラフィック統計を取得",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "ログインセッションのみ利用できます。新規インストールでガイドが未完了のとき `pending` が true（「はじめに」チェックリストを表示）、`scenePending` が true のときは先に用途を選ぶ必要があります（新規インストールで設定ディレクトリに設定ファイルがまだ無い場合のみ）。`scenes` は選んだ用途、`done` は手動で完了にした項目です。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",

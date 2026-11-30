@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "Supprime tous les enregistrements de trafic des interfaces. Réservé aux sessions de connexion.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Vider les statistiques de trafic des interfaces",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "Enregistre par heure les octets reçus et envoyés des interfaces affichées dans l'aperçu (les interfaces virtuelles comme docker et veth sont masquées ; le trafic qui ne passe pas par le proxy de Gately est inclus) et les regroupe par date dans le fuseau horaire actuel du serveur. Paramètres : `days` renvoie un point par jour pour les N derniers jours, aujourd'hui compris, 1~365, 30 par défaut ; `date` (YYYY-MM-DD) renvoie un point par heure de ce jour (24 points, `label` 00~23) et remplace `days` ; `nic` ne compte que l'interface indiquée. Renvoie `points` (`label`, `rx` reçu, `tx` envoyé, en octets), les totaux `rx` et `tx` de la plage, les interfaces vues dans la plage avec leurs totaux `nics` (non affectés par le filtre `nic`, triées par trafic décroissant), `since` (secondes Unix de l'enregistrement le plus ancien, 0 s'il n'y en a pas), `enabled`, `supported` (si les compteurs des interfaces sont lisibles), ainsi que la durée de conservation `days` et la taille du fichier `fileBytes`. Après un redémarrage du système, les compteurs repartent de 0 et la nouvelle valeur est comptée telle quelle ; le trafic pendant que Gately ne tourne pas n'est pas rattrapé. L'interrupteur et la conservation sont `disableNetTraffic` et `netTrafficDays` (90 par défaut) dans `PUT /api/system/settings`.\n\nPermission requise : `status:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consulter les statistiques de trafic des interfaces",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "Sessions connectées uniquement. `pending` vaut true sur une nouvelle installation dont la prise en main n’est pas terminée (la liste Bien démarrer est affichée) ; `scenePending` vaut true quand l’usage reste à choisir (uniquement sur une nouvelle installation dont le dossier de configuration ne contenait encore aucun fichier) ; `scenes` liste les usages choisis et `done` les éléments marqués comme faits.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",

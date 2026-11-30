@@ -57,6 +57,7 @@ func init() {
 	demoFull["/api/perf/sites"] = demoPerfSites
 	demoFull["/api/perf/processes"] = demoPerfProcesses
 	demoFull["/api/system/public-ip"] = demoPublicIP
+	demoFull["/api/system/nettraffic"] = demoNetTraffic
 }
 
 // ---- 中间件 ----

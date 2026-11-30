@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "Deletes all NIC traffic records. Login sessions only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Clear NIC traffic statistics",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "Records the received and sent bytes of the interfaces shown on the overview (virtual interfaces such as docker and veth are hidden; traffic that does not go through Gately's proxy is included), grouped by date in the server's current time zone. Parameters: `days` returns one point per day for the last N days including today, 1~365, default 30; `date` (YYYY-MM-DD) returns one point per hour of that day (24 points, `label` 00~23) and overrides `days`; `nic` counts only the given interface. Returns `points` (`label`, `rx` received, `tx` sent, in bytes), the totals `rx` and `tx` for the range, the interfaces seen in the range with their totals `nics` (not affected by the `nic` filter, sorted by traffic descending), `since` (Unix seconds of the earliest record, 0 when none), `enabled`, `supported` (whether NIC counters can be read), plus the retention `days` and the file size `fileBytes`. After a system restart the NIC counters start from 0 and the new value is counted as is; traffic while Gately is not running is not back-filled. The switch and retention are `disableNetTraffic` and `netTrafficDays` (default 90) in `PUT /api/system/settings`.\n\nRequired permission: `status:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Query NIC traffic statistics",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "Sign-in sessions only. `pending` is true on a fresh install whose onboarding is not finished (the Getting started checklist is shown); `scenePending` is true when the usage scene still has to be chosen (only on a fresh install whose config directory had no configuration files yet); `scenes` lists the chosen scenes and `done` the checklist items marked as done.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",

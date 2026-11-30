@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "Löscht alle Netzwerkschnittstellen-Verkehrsdaten. Nur in Anmeldesitzungen verfügbar.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Verkehrsstatistik der Netzwerkschnittstellen leeren",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "Erfasst stündlich die empfangenen und gesendeten Bytes der in der Übersicht angezeigten Netzwerkschnittstellen (virtuelle Schnittstellen wie docker und veth sind ausgeblendet; Verkehr, der nicht über den Proxy von Gately läuft, ist enthalten) und fasst sie nach Datum in der aktuellen Zeitzone des Servers zusammen. Parameter: `days` liefert einen Punkt pro Tag für die letzten N Tage einschließlich heute, 1~365, Standard 30; `date` (YYYY-MM-DD) liefert einen Punkt pro Stunde dieses Tages (24 Punkte, `label` 00~23) und überschreibt `days`; `nic` zählt nur die angegebene Schnittstelle. Liefert `points` (`label`, `rx` empfangen, `tx` gesendet, in Byte), die Summen `rx` und `tx` des Bereichs, die im Bereich aufgetretenen Schnittstellen mit ihren Summen `nics` (vom Filter `nic` unberührt, nach Verkehr absteigend), `since` (Unix-Sekunden des ältesten Eintrags, 0 ohne Daten), `enabled`, `supported` (ob die Zähler der Schnittstellen gelesen werden können) sowie die Aufbewahrungsdauer `days` und die Dateigröße `fileBytes`. Nach einem Systemneustart beginnen die Zähler bei 0 und der neue Wert wird unverändert gezählt; Verkehr, während Gately nicht läuft, wird nicht nachgetragen. Schalter und Aufbewahrung sind `disableNetTraffic` und `netTrafficDays` (Standard 90) in `PUT /api/system/settings`.\n\nErforderliche Berechtigung: `status:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verkehrsstatistik der Netzwerkschnittstellen abfragen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "Nur für angemeldete Sitzungen. `pending` ist true bei einer Neuinstallation mit unvollständiger Einführung (die Checkliste „Erste Schritte“ wird angezeigt); `scenePending` ist true, solange der Einsatzzweck noch gewählt werden muss (nur bei einer Neuinstallation, deren Konfigurationsverzeichnis noch keine Konfigurationsdateien enthielt); `scenes` enthält die gewählten Einsatzzwecke, `done` die als erledigt markierten Punkte.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",

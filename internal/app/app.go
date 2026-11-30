@@ -36,6 +36,7 @@ import (
 	"github.com/wangwanjie/gately/internal/loginips"
 	"github.com/wangwanjie/gately/internal/luckyimport"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/nettraffic"
 	"github.com/wangwanjie/gately/internal/openports"
 	"github.com/wangwanjie/gately/internal/proxyx"
 	"github.com/wangwanjie/gately/internal/sysstat"
@@ -140,7 +141,9 @@ type App struct {
 	startTime time.Time
 	// hostStats 采集概览页展示的主机信息，保存上一次采样用于计算使用率与速率
 	hostStats *sysstat.Collector
-	logger    *log.Logger
+	// netTraffic 按小时记录网卡收发流量，概览的“流量统计”据此查询
+	netTraffic *nettraffic.Recorder
+	logger     *log.Logger
 	// echo 把运行日志异步回显到标准错误输出，退出与重启前要 Flush
 	echo *logbuf.Echo
 	// pendingTOTP 是生成后尚未确认的两步验证密钥
@@ -234,6 +237,7 @@ func New(opts Options) (_ *App, err error) {
 	}
 	a.settings.normalize()
 	a.bootSettings = a.settings
+	a.netTraffic = a.newNetTraffic()
 	a.sysLogs.SetEcho(echo)
 	a.sysLogs.SetMinLevel(effectiveLogLevel(a.settings))
 	// 先按设置开启日志落盘并恢复上次的日志，后续初始化过程中的日志也能写入文件
@@ -420,6 +424,8 @@ func (a *App) Handler() http.Handler {
 	rec.docs["GET /api/system/settings/secrets"] = module.Doc{Summary: "查看第三方登录 Client Secret 明文", Resp: map[string]string{}}
 	rec.add("GET /api/system/info", a.handleSystemInfo, "")
 	rec.add("GET /api/system/storage", a.handleStorageUsage, "")
+	rec.add("GET /api/system/nettraffic", a.handleNetTraffic, "")
+	rec.add("DELETE /api/system/nettraffic", a.handleNetTrafficClear, "")
 	rec.add("GET /api/system/update", a.handleCheckUpdate, "")
 	rec.add("GET /api/system/update/state", a.handleUpdateState, "")
 	rec.add("POST /api/system/upgrade", a.handleUpgrade, "")
@@ -545,6 +551,9 @@ func (a *App) run(parent context.Context) error {
 		a.sysLogs.Add(logbuf.LevelInfo, "", "以下功能模块已关闭，未启动："+strings.Join(disabled, "、"))
 	}
 	go a.watchAccountReset(ctx)
+	if !demo.Enabled() {
+		go a.runNetTraffic(ctx)
+	}
 	// 待确认的配置变更在模块启动后开始计时：通知中心此时已订阅事件，可以发出回滚通知
 	a.startConfirm()
 	defer a.stopConfirmTimer()

@@ -958,6 +958,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/system/settings/secrets` | Somente sessão de login | Ver Client Secrets do login de terceiros em texto puro |
 | GET | `/api/system/info` | `status:read` | Ver informações do sistema |
 | GET | `/api/system/storage` | `system:read` | Ver uso de armazenamento |
+| GET | `/api/system/nettraffic` | `status:read` | Consultar estatísticas de tráfego das interfaces |
+| DELETE | `/api/system/nettraffic` | Somente sessão de login | Limpar estatísticas de tráfego das interfaces |
 | GET | `/api/system/update` | `status:read` | Verificar novas versões e avisos de segurança |
 | GET | `/api/system/update/state` | `status:read` | Ver o resultado da última verificação de atualizações |
 | POST | `/api/system/upgrade` | Somente sessão de login | Atualizar online para a versão mais recente |

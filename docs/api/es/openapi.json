@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "Elimina todos los registros de tráfico de las interfaces. Solo disponible en sesiones de inicio de sesión.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Vaciar estadísticas de tráfico de interfaces",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "Registra por horas los bytes recibidos y enviados de las interfaces que muestra el resumen (se ocultan las interfaces virtuales como docker y veth; incluye el tráfico que no pasa por el proxy de Gately) y los agrupa por fecha en la zona horaria actual del servidor. Parámetros: `days` devuelve un punto por día de los últimos N días incluido hoy, 1~365, por defecto 30; `date` (YYYY-MM-DD) devuelve un punto por hora de ese día (24 puntos, `label` 00~23) e ignora `days`; `nic` cuenta solo la interfaz indicada. Devuelve `points` (`label`, `rx` recibido, `tx` enviado, en bytes), los totales `rx` y `tx` del rango, las interfaces vistas en el rango con sus totales `nics` (no les afecta el filtro `nic`, ordenadas por tráfico descendente), `since` (segundos Unix del registro más antiguo, 0 si no hay), `enabled`, `supported` (si se pueden leer los contadores de la interfaz), además de los días de retención `days` y el tamaño del archivo `fileBytes`. Tras reiniciar el sistema los contadores empiezan en 0 y el valor nuevo se suma tal cual; el tráfico mientras Gately no está en ejecución no se recupera. El interruptor y la retención son `disableNetTraffic` y `netTrafficDays` (por defecto 90) en `PUT /api/system/settings`.\n\nPermiso necesario: `status:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consultar estadísticas de tráfico de interfaces",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "Solo sesiones iniciadas. `pending` es true en una instalación nueva cuya guía no ha terminado (se muestra la lista Primeros pasos); `scenePending` es true cuando aún hay que elegir el escenario de uso (solo en una instalación nueva cuyo directorio de configuración no tenía archivos de configuración); `scenes` contiene los escenarios elegidos y `done` los elementos marcados como hechos.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",

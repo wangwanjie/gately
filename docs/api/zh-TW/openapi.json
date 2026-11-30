@@ -44631,6 +44631,101 @@
         "x-token-allowed": true
       }
     },
+    "/api/system/nettraffic": {
+      "delete": {
+        "description": "刪除全部網卡流量記錄，僅登入工作階段可用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "summary": "清空網卡流量統計",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "get": {
+        "description": "按小時記錄概覽顯示的網卡的收發位元組（隱藏 docker、veth 等虛擬網卡，包含 Gately 代理之外的全部流量），按伺服器目前時區的日期彙總。參數：`days` 回傳最近幾天（含今天）每天一個點，1~365，預設 30；`date`（YYYY-MM-DD）回傳該日每小時一個點（24 個，`label` 為 00~23），帶 `date` 時忽略 `days`；`nic` 只統計指定網卡。回傳 `points`（`label`、`rx` 收到、`tx` 發出，位元組）、範圍內的合計 `rx`、`tx`、範圍內出現過的網卡及各自合計 `nics`（不受 `nic` 過濾影響，按流量降序）、最早記錄的時間 `since`（Unix 秒，沒有記錄為 0）、是否開啟 `enabled`、是否支援讀取網卡計數 `supported`，以及保留天數 `days` 與檔案大小 `fileBytes`。系統重新啟動後網卡計數從 0 開始，按新值計入；Gately 未執行期間的流量不會補記。保留天數與開關見 `PUT /api/system/settings` 的 `netTrafficDays`（預設 90）與 `disableNetTraffic`。\n\n所需權限：`status:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "查詢網卡流量統計",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "status:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/system/onboarding": {
       "get": {
         "description": "僅登入工作階段可用。全新安裝且尚未完成引導時 `pending` 為 true（顯示「開始使用」清單）；`scenePending` 為 true 時需要先選擇使用場景（只在全新安裝、設定目錄裡還沒有任何設定檔時出現）；`scenes` 為選擇的使用場景，`done` 為手動標記完成的清單項。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
