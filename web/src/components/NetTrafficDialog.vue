@@ -194,9 +194,9 @@ function tip(p: Point): string {
   return t('netTraffic.tip', { label: labelOf(p), rx: formatBytes(p.rx), tx: formatBytes(p.tx) })
 }
 
-// 不能选未来的日期
+// 不能选未来的日期；后端按服务器时区划分日期，浏览器与服务器时区可能不同，多放宽一天（未来的日期只会是空数据）
 function disabledDate(d: Date): boolean {
-  return d.getTime() > Date.now()
+  return d.getTime() > Date.now() + 86400000
 }
 
 async function load() {
