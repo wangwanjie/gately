@@ -307,6 +307,18 @@ onMounted(load)
   .h-num {
     font-size: 22px;
   }
+  /* 窄屏下「逐个确认」放到数值下一行并允许换行，俄文等长文案不会伸出卡片 */
+  .row .vol-btn {
+    display: flex;
+    margin: 2px 0 0 auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: right;
+    height: auto;
+  }
+  .row .vol-btn :deep(span) {
+    white-space: normal;
+  }
   .p-btns .el-button {
     flex: 1 1 100%;
     min-height: 40px;
