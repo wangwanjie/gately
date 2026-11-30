@@ -390,7 +390,10 @@ Please report bugs in [GitHub Issues](https://github.com/wangwanjie/gately/issue
 
 ## Sponsor
 
-Every Gately feature is free. If it helps you, you can sponsor development with USDT, [Afdian](https://ifdian.net/a/gately) or WeChat Pay; addresses and QR codes are on the [sponsor page](https://gately.cn/en/sponsor).
+Every Gately feature is free. If it helps you, you can sponsor development with USDT, [Afdian](https://ifdian.net/a/gately) or WeChat Pay; addresses and QR codes are on the [sponsor page](https://gately.cn/en/sponsor). Leave the name you would like shown in your sponsorship message and it will be added to the [thanks list](https://gately.cn/en/sponsor#thanks).
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## License
 

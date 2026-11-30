@@ -366,7 +366,10 @@ Issues и pull request приветствуются. Требования к к�
 
 ## Поддержать
 
-Все функции Gately бесплатны. Если проект вам полезен, поддержать разработку можно через USDT, [Afdian](https://ifdian.net/a/gately) или WeChat Pay; адреса и QR-коды — на [странице поддержки](https://gately.cn/ru/sponsor).
+Все функции Gately бесплатны. Если проект вам полезен, поддержать разработку можно через USDT, [Afdian](https://ifdian.net/a/gately) или WeChat Pay; адреса и QR-коды — на [странице поддержки](https://gately.cn/ru/sponsor). Укажите в сообщении к платежу имя для публикации, и оно появится в [благодарностях](https://gately.cn/ru/sponsor#thanks).
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## Лицензия
 

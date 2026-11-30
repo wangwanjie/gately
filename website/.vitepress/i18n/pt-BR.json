@@ -442,6 +442,8 @@
     "cryptoWarn": "Antes de enviar, confira se a rede corresponde ao endereço: ERC20 e Arbitrum One usam o mesmo endereço, e o endereço TRC20 começa com T. Fundos enviados pela rede errada ou em outro token não podem ser recuperados.",
     "copy": "Copiar",
     "copied": "Copiado",
-    "note": "Todos os recursos do Gately são gratuitos para todos, e apoiar é totalmente voluntário. As doações cobrem equipamentos de teste, servidores e domínios, e dão ao autor mais tempo para manutenção e novos recursos. Obrigado a todas as pessoas que apoiam o projeto!"
+    "note": "Todos os recursos do Gately são gratuitos para todos, e apoiar é totalmente voluntário. As doações cobrem equipamentos de teste, servidores e domínios, e dão ao autor mais tempo para manutenção e novos recursos. Obrigado a todas as pessoas que apoiam o projeto!",
+    "thanksTitle": "Agradecimentos",
+    "thanksDesc": "Obrigado a cada apoiador. Deixe na mensagem do apoio o nome que deseja exibir (e, se quiser, um link) e ele aparecerá aqui e no README do GitHub; sem mensagem, você permanece anônimo."
   }
 }

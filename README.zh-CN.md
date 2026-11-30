@@ -392,7 +392,10 @@ Bug 请提交到 [GitHub Issues](https://github.com/wangwanjie/gately/issues)，
 
 ## 赞助
 
-Gately 的全部功能免费开放。如果它帮到了你，欢迎通过 [爱发电](https://ifdian.net/a/gately)、微信或 USDT 赞助，收款码与地址见[官网赞助页](https://gately.cn/sponsor)。
+Gately 的全部功能免费开放。如果它帮到了你，欢迎通过 [爱发电](https://ifdian.net/a/gately)、微信或 USDT 赞助，收款码与地址见[官网赞助页](https://gately.cn/sponsor)。赞助时在留言里写下希望公开的昵称，会列入[致谢名单](https://gately.cn/sponsor#thanks)。
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## 许可证
 

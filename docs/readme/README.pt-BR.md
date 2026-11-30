@@ -366,7 +366,10 @@ Relate bugs no [GitHub Issues](https://github.com/wangwanjie/gately/issues) e an
 
 ## Apoiar
 
-Todos os recursos do Gately são gratuitos. Se ele for útil para você, é possível apoiar o desenvolvimento com USDT, [Afdian](https://ifdian.net/a/gately) ou WeChat Pay; endereços e QR codes estão na [página de apoio](https://gately.cn/pt-BR/sponsor).
+Todos os recursos do Gately são gratuitos. Se ele for útil para você, é possível apoiar o desenvolvimento com USDT, [Afdian](https://ifdian.net/a/gately) ou WeChat Pay; endereços e QR codes estão na [página de apoio](https://gately.cn/pt-BR/sponsor). Deixe na mensagem do apoio o nome que deseja exibir e ele aparecerá nos [agradecimentos](https://gately.cn/pt-BR/sponsor#thanks).
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## Licença
 

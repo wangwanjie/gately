@@ -366,7 +366,10 @@ Issue と Pull Request を歓迎します。コード、モジュール、テス
 
 ## スポンサー
 
-Gately のすべての機能は無料です。役に立ったと感じたら、USDT、[愛発電](https://ifdian.net/a/gately)、WeChat Pay で開発を支援できます。アドレスと QR コードは[スポンサーページ](https://gately.cn/ja/sponsor)にあります。
+Gately のすべての機能は無料です。役に立ったと感じたら、USDT、[愛発電](https://ifdian.net/a/gately)、WeChat Pay で開発を支援できます。アドレスと QR コードは[スポンサーページ](https://gately.cn/ja/sponsor)にあります。支援時のメッセージに公開してよい名前を書いていただければ、[謝辞](https://gately.cn/ja/sponsor#thanks)に掲載します。
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## ライセンス
 

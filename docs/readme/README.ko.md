@@ -366,7 +366,10 @@ make lint     # gofmt, go vet, 프런트엔드 타입 검사
 
 ## 후원
 
-Gately의 모든 기능은 무료입니다. 도움이 되었다면 USDT, [아이파뎬](https://ifdian.net/a/gately), WeChat Pay로 개발을 후원할 수 있으며, 주소와 QR 코드는 [후원 페이지](https://gately.cn/ko/sponsor)에 있습니다.
+Gately의 모든 기능은 무료입니다. 도움이 되었다면 USDT, [아이파뎬](https://ifdian.net/a/gately), WeChat Pay로 개발을 후원할 수 있으며, 주소와 QR 코드는 [후원 페이지](https://gately.cn/ko/sponsor)에 있습니다. 후원 메시지에 공개할 닉네임을 남겨 주시면 [감사 명단](https://gately.cn/ko/sponsor#thanks)에 올려 드립니다.
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## 라이선스
 

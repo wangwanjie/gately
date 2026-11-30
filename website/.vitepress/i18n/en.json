@@ -442,6 +442,8 @@
     "cryptoWarn": "Before sending, make sure the network matches the address: ERC20 and Arbitrum One share one address, and the TRC20 address starts with T. Funds sent on the wrong network or as another token cannot be recovered.",
     "copy": "Copy",
     "copied": "Copied",
-    "note": "Every Gately feature is free for everyone, and sponsoring is entirely voluntary. Donations cover test hardware, servers and domains, and give the author more time for maintenance and new features. Thank you to every supporter!"
+    "note": "Every Gately feature is free for everyone, and sponsoring is entirely voluntary. Donations cover test hardware, servers and domains, and give the author more time for maintenance and new features. Thank you to every supporter!",
+    "thanksTitle": "Thanks",
+    "thanksDesc": "Thank you to every sponsor. Leave the name you would like shown (and optionally a link) in your sponsorship message and it will be listed here and in the GitHub README; without a message you stay anonymous."
   }
 }

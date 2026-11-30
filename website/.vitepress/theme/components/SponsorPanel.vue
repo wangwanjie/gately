@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useData } from 'vitepress'
 import { copyText } from '../clipboard'
+import sponsorData from '../sponsors.json'
 
 const { frontmatter, lang } = useData()
 // 文案由 config.mts 的 transformPageData 按页面语言注入
@@ -20,6 +21,9 @@ const cryptoQrs = [
   { src: '/donate/usdt-trc20.png', label: 'USDT · TRC20' },
   { src: '/donate/usdt-evm.png', label: 'USDT · ERC20 / Arbitrum One' }
 ]
+
+// 致谢名单：只列愿意公开的赞助者，数据在 sponsors.json 维护
+const sponsors = (sponsorData.sponsors ?? []) as { name: string; url?: string }[]
 
 // 中文用户优先展示国内渠道，其他语言优先展示 USDT
 const cryptoFirst = computed(() => !String(lang.value).toLowerCase().startsWith('zh'))
@@ -84,6 +88,17 @@ async function copy(key: string, text: string, e: MouseEvent) {
       <p class="warn">{{ s.cryptoWarn }}</p>
     </section>
 
+    <section id="thanks" class="card thanks">
+      <h2>{{ s.thanksTitle }}</h2>
+      <ul v-if="sponsors.length" class="names">
+        <li v-for="p in sponsors" :key="p.name">
+          <a v-if="p.url" :href="p.url" target="_blank" rel="noreferrer nofollow">{{ p.name }}</a>
+          <span v-else>{{ p.name }}</span>
+        </li>
+      </ul>
+      <p class="desc">{{ s.thanksDesc }}</p>
+    </section>
+
     <p class="note">{{ s.note }}</p>
   </div>
 </template>
@@ -112,5 +127,9 @@ async function copy(key: string, text: string, e: MouseEvent) {
 .copy { padding: 3px 12px; border-radius: 999px; border: 1px solid var(--vp-c-divider); font-size: 12px; color: var(--vp-c-text-1); background: var(--vp-c-bg-soft); cursor: pointer; }
 .copy:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .warn { margin: 12px 0 0; font-size: 13px; color: var(--vp-c-warning-1); line-height: 1.7; }
+.thanks .desc { margin: 0; }
+.names { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; padding: 0; }
+.names li { margin: 0; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); font-size: 14px; }
+.names a { text-decoration: none; }
 .note { margin: 0; color: var(--vp-c-text-2); font-size: 14px; line-height: 1.7; }
 </style>

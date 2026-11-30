@@ -368,7 +368,10 @@ Bug 請提交到 [GitHub Issues](https://github.com/wangwanjie/gately/issues)，
 
 ## 贊助
 
-Gately 的全部功能免費開放。如果它幫到了你，歡迎透過 USDT、[愛發電](https://ifdian.net/a/gately)或微信贊助，收款碼與地址見[官網贊助頁](https://gately.cn/zh-TW/sponsor)。
+Gately 的全部功能免費開放。如果它幫到了你，歡迎透過 USDT、[愛發電](https://ifdian.net/a/gately)或微信贊助，收款碼與地址見[官網贊助頁](https://gately.cn/zh-TW/sponsor)。贊助時在留言裡寫下希望公開的暱稱，會列入[致謝名單](https://gately.cn/zh-TW/sponsor#thanks)。
+
+<!-- sponsors:start -->
+<!-- sponsors:end -->
 
 ## 授權條款
 
