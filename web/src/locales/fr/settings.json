@@ -1,6 +1,6 @@
 {
   "title": "Paramètres",
-  "desc": "Sécurité du compte, contrôle d'accès, paramètres d'exécution, sauvegarde et migration, et informations système",
+  "desc": "Sécurité du compte, accès d'administration, paramètres généraux, modules, sauvegarde et migration, et API",
   "currentPassword": "Mot de passe actuel",
   "notEnabled": "Non activé",
   "restartBanner": {

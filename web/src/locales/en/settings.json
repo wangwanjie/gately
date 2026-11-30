@@ -1,6 +1,6 @@
 {
   "title": "Settings",
-  "desc": "Account security, access control, runtime parameters, backup and migration, and system information",
+  "desc": "Account security, admin access, general settings, modules, backup and migration, and API",
   "currentPassword": "Current password",
   "notEnabled": "Not enabled",
   "restartBanner": {

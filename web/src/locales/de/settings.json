@@ -1,6 +1,6 @@
 {
   "title": "Einstellungen",
-  "desc": "Kontosicherheit, Zugriffskontrolle, Laufzeitparameter, Sicherung und Migration sowie Systeminformationen",
+  "desc": "Kontosicherheit, Verwaltungszugang, allgemeine Einstellungen, Module, Sicherung und Migration sowie API",
   "currentPassword": "Aktuelles Passwort",
   "notEnabled": "Nicht aktiviert",
   "restartBanner": {

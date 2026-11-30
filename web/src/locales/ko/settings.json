@@ -1,6 +1,6 @@
 {
   "title": "설정",
-  "desc": "계정 보안, 접근 제어, 실행 매개변수, 백업 및 마이그레이션, 시스템 정보",
+  "desc": "계정 보안, 관리 접속, 일반 설정, 기능 모듈, 백업 및 마이그레이션, API",
   "currentPassword": "현재 비밀번호",
   "notEnabled": "사용 안 함",
   "restartBanner": {

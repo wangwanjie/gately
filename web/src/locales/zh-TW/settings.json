@@ -1,6 +1,6 @@
 {
   "title": "設定",
-  "desc": "帳號安全、存取控制、執行參數、備份遷移與系統資訊",
+  "desc": "帳號安全、管理入口、一般設定、功能模組、備份遷移與 API",
   "currentPassword": "目前密碼",
   "notEnabled": "未啟用",
   "restartBanner": {

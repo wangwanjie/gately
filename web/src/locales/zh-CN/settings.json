@@ -1,6 +1,6 @@
 {
   "title": "设置",
-  "desc": "账号安全、访问控制、运行参数、备份迁移与系统信息",
+  "desc": "账号安全、管理入口、常规设置、功能模块、备份迁移与 API",
   "currentPassword": "当前密码",
   "notEnabled": "未启用",
   "restartBanner": {

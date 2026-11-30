@@ -1,6 +1,6 @@
 {
   "title": "Configurações",
-  "desc": "Segurança da conta, controle de acesso, parâmetros de execução, backup e migração, e informações do sistema",
+  "desc": "Segurança da conta, acesso administrativo, configurações gerais, módulos, backup e migração, e API",
   "currentPassword": "Senha atual",
   "notEnabled": "Não ativado",
   "restartBanner": {

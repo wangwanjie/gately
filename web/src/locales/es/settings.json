@@ -1,6 +1,6 @@
 {
   "title": "Ajustes",
-  "desc": "Seguridad de la cuenta, control de acceso, parámetros de ejecución, copia de seguridad y migración, e información del sistema",
+  "desc": "Seguridad de la cuenta, acceso de administración, ajustes generales, módulos, copia de seguridad y migración, y API",
   "currentPassword": "Contraseña actual",
   "notEnabled": "No activado",
   "restartBanner": {
