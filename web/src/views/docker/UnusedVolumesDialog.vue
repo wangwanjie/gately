@@ -69,8 +69,9 @@ async function remove() {
       try {
         // 不加 force：卷在确认期间被容器使用时由 Docker 拒绝删除
         await api.del(`/api/docker/volumes/${encodeURIComponent(n)}`)
-      } catch {
-        failed.push(n)
+      } catch (e) {
+        // 带上 Docker 返回的原因（如 volume is in use），便于判断是否在确认期间被容器使用
+        failed.push(`${n}（${(e as Error).message}）`)
       }
     }
   } finally {
