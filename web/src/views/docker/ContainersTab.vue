@@ -99,7 +99,7 @@ import { reportError } from './state'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
-import { checkProgress, retryIds, summarize, toFlowItems, upgradableIds, type FlowItem, type FlowSummary, type TaskItem } from './upgradeFlow'
+import { checkProgress, dockerFlow, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary } from './upgradeFlow'
 
 const { t } = useI18n()
 
@@ -140,18 +140,8 @@ function groupUpgradable(items: ContainerView[]): number {
 
 // ---------- 检查更新与批量升级的进度（横幅 + 列表行内状态） ----------
 
-interface Flow {
-  kind: 'check' | 'upgrade'
-  taskId: string
-  // 开始时的容器 ID -> 名称：升级会重建容器并换新 ID，列表行按名称对应
-  names: Record<string, string>
-  runningTotal: number
-  status: 'running' | 'done' | 'error' | 'cancelled'
-  error: string
-  lines: string[]
-  items: TaskItem[]
-}
-const flow = ref<Flow | null>(null)
+// 当前一轮的状态放在模块级（dockerFlow），离开页面再回来仍能看到进度
+const flow = dockerFlow
 const flowBusy = computed(() => flow.value?.status === 'running')
 const flowItems = computed<FlowItem[]>(() => (flow.value?.kind === 'upgrade' ? toFlowItems(flow.value.items, flow.value.names) : []))
 const flowByName = computed(() => new Map(flowItems.value.map((it) => [it.name, it])))
@@ -183,14 +173,9 @@ watch(
     return f ? trackedTasks.find((x) => x.id === f.taskId) : undefined
   },
   (task) => {
-    const f = flow.value
-    if (!f || !task) {
-      return
+    if (task) {
+      syncFlow(task)
     }
-    f.status = task.status
-    f.error = task.error ?? ''
-    f.lines = [...(task.lines ?? [])]
-    f.items = (task.items ?? []).map((it) => ({ ...it }))
   },
   { deep: true },
 )
@@ -449,6 +434,8 @@ async function checkAll() {
     const r = await api.post<{ task: string }>('/api/docker/containers/check-all')
     flow.value = { kind: 'check', taskId: r.task, names: {}, runningTotal: runningCount.value, status: 'running', error: '', lines: [], items: [] }
     trackTask(r.task, t('docker.container.list.checkAllTask'), (task) => {
+      // 任务条目可能已被挤出最近列表，结束时直接用最终快照收尾，横幅不会卡在进行中
+      syncFlow(task)
       checkingAll.value = false
       if (task.status === 'cancelled') {
         flow.value = null
@@ -507,6 +494,7 @@ async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) 
     }
     flow.value = { kind: 'upgrade', taskId: r.task, names, runningTotal: 0, status: 'running', error: '', lines: [], items: ids.map((id) => ({ id, state: 'pending' as const })) }
     trackTask(r.task, t('docker.container.list.batchTask'), (task) => {
+      syncFlow(task)
       // 包含自身且任务成功时 Gately 会随后重启（自身已是最新时等待层几秒后直接刷新）
       if (withSelf && task.status === 'done') {
         overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))

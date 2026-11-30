@@ -1,5 +1,6 @@
 // 镜像更新检查与批量升级的界面状态：把后台任务的进度整理成横幅与列表行要展示的内容。
-import type { ContainerView } from './types'
+import { ref } from 'vue'
+import type { ContainerView, DockerTask } from './types'
 
 export type ItemState = 'pending' | 'running' | 'done' | 'failed' | 'skipped'
 
@@ -81,4 +82,33 @@ export function percent(done: number, total: number): number {
     return 0
   }
   return Math.max(0, Math.min(100, Math.round((done / total) * 100)))
+}
+
+// Flow 是一轮检查更新或批量升级在界面上的状态
+export interface Flow {
+  kind: 'check' | 'upgrade'
+  taskId: string
+  // 开始时的容器 ID -> 名称：升级会重建容器并换新 ID，列表行按名称对应
+  names: Record<string, string>
+  runningTotal: number
+  status: 'running' | 'done' | 'error' | 'cancelled'
+  error: string
+  lines: string[]
+  items: TaskItem[]
+}
+
+// dockerFlow 放在模块级：离开 Docker 页再回来时横幅与行内进度继续显示，
+// 进行中的一轮也会继续禁用「检查更新」「升级所选」，避免重复提交（任务本身由 tasks.ts 全局轮询）
+export const dockerFlow = ref<Flow | null>(null)
+
+// syncFlow 把任务快照同步到当前一轮的界面状态；任务不是当前这一轮时忽略
+export function syncFlow(task: DockerTask & { items?: TaskItem[] }) {
+  const f = dockerFlow.value
+  if (!f || f.taskId !== task.id) {
+    return
+  }
+  f.status = task.status as Flow['status']
+  f.error = task.error ?? ''
+  f.lines = [...(task.lines ?? [])]
+  f.items = (task.items ?? []).map((it) => ({ ...it }))
 }
