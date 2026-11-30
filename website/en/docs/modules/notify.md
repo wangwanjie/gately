@@ -92,7 +92,7 @@ With STARTTLS or SSL/TLS the server certificate is verified by default. When a s
 
 When the notification service cannot be reached directly and only works through a proxy (for example Telegram, Discord or Slack), notifications can go through a proxy:
 
-- **Global proxy**: under "Notification settings" in the page header, set the default proxy for all channels: "No proxy", "Use the global update proxy" (reuses the proxy used for update checks in [System settings](/en/docs/guide/configuration); changes take effect immediately, and an empty update proxy behaves like no proxy) or "Custom proxy".
+- **Global proxy**: under "Notification settings" in the page header, set the default proxy for all channels: "No proxy", "Use the global update proxy" (reuses the [update proxy](/en/docs/guide/install#online-upgrade) used for update checks on the About page; changes take effect immediately, and an empty update proxy behaves like no proxy) or "Custom proxy".
 - **Channel proxy**: the "Proxy" field in each channel's editor defaults to "Follow notification settings". You can also pick "Direct (no proxy)", "Use the global update proxy" or a custom proxy for that channel, which overrides the global setting. Self-hosted ntfy, Gotify and similar services on the LAN can be set to direct.
 - Proxy addresses support `http://`, `https://`, `socks5://` and `socks5h://`, and may include a username and password, such as `http://user:pass@127.0.0.1:7890`; channel cards hide the password when they show the proxy.
 - With "No proxy", HTTP channels follow environment variables such as `HTTPS_PROXY` and `NO_PROXY`, and email connects directly, as before; "Direct" does not read the environment variables either.
