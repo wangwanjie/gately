@@ -4,10 +4,13 @@ import { ElMessage } from 'element-plus'
 import { api } from '../../api'
 import { t } from '../../i18n'
 import type { DockerTask } from './types'
+import type { TaskItem } from './upgradeFlow'
 
 export interface TrackedTask extends DockerTask {
   // 用户是否已关闭该条浮条
   dismissed: boolean
+  // 批量任务中每个对象的进度（批量升级）
+  items?: TaskItem[]
 }
 
 export const trackedTasks = reactive<TrackedTask[]>([])
@@ -67,8 +70,9 @@ async function poll(id: string) {
 }
 
 // trackTask 开始跟踪一个任务，结束（成功或失败）后调用 onEnd；onLost 在任务记录不存在（如 Gately 已重启）时调用。
-export function trackTask(id: string, title: string, onEnd?: (task: DockerTask) => void, onLost?: () => void) {
-  trackedTasks.unshift({ id, kind: '', title, status: 'running', started: new Date().toISOString(), lines: [], dismissed: false })
+// silent 为 true 时不显示右下角浮条（页面内另有进度展示，任务记录仍可在任务历史里查看）。
+export function trackTask(id: string, title: string, onEnd?: (task: DockerTask) => void, onLost?: () => void, silent = false) {
+  trackedTasks.unshift({ id, kind: '', title, status: 'running', started: new Date().toISOString(), lines: [], dismissed: silent })
   if (trackedTasks.length > 5) {
     trackedTasks.length = 5
   }

@@ -7,16 +7,34 @@
         <el-radio-button value="running">{{ t('common.running') }}</el-radio-button>
         <el-radio-button value="stopped">{{ t('common.stopped') }}</el-radio-button>
         <el-radio-button value="problem">{{ t('docker.container.list.problem') }}</el-radio-button>
+        <el-radio-button value="upgrade">{{ t('dockerUpdate.filterUpgradable') }} {{ upgradable.length }}</el-radio-button>
       </el-radio-group>
       <el-checkbox v-model="grouped">{{ t('docker.container.list.groupByProject') }}</el-checkbox>
       <CompactToggle v-model="compact" />
       <div class="t-ops">
         <el-button type="primary" :icon="Plus" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button>
-        <el-button :icon="SearchCheck" :loading="checkingAll" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
-        <el-button :icon="ArrowUpCircle" :disabled="!selected.length" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
+        <el-button :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
+        <el-button :icon="ArrowUpCircle" :disabled="!selected.length || flowBusy" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
+
+    <UpdateBanner
+      v-if="banner"
+      :phase="banner.phase"
+      :check-done="banner.checkDone"
+      :check-total="banner.checkTotal"
+      :upgradable="upgradable.length"
+      :running="runningCount"
+      :summary="banner.summary"
+      :aborted="banner.aborted"
+      :error="banner.error"
+      :lines="banner.lines"
+      @upgrade-all="upgradeAll"
+      @retry="retryFailed"
+      @cancel="cancelFlow"
+      @close="closeFlow"
+    />
 
     <div v-loading="loading && !containers.length" class="groups">
       <el-empty v-if="!loading && !filtered.length" :description="t('docker.container.list.empty')" />
@@ -25,9 +43,10 @@
           <ChevronRight :size="16" class="chev" :class="{ open: !collapsed[g.key] }" />
           <span class="g-name">{{ g.name }}</span>
           <span class="g-count">{{ t('docker.container.list.groupCount', { total: g.items.length, running: g.items.filter((c) => c.state === 'running').length }) }}</span>
+          <span v-if="groupUpgradable(g.items)" class="g-upd">{{ t('dockerUpdate.groupUpgradable', { count: groupUpgradable(g.items) }) }}</span>
         </button>
         <div v-show="!grouped || !collapsed[g.key]" class="card-list" :class="{ 'is-compact': compact }">
-          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" @command="onCommand" @select="onSelect" />
+          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" @command="onCommand" @select="onSelect" />
         </div>
       </div>
     </div>
@@ -63,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUpCircle, ChevronRight, Plus, RefreshCw, Search, SearchCheck } from 'lucide-vue-next'
@@ -77,8 +96,10 @@ import ContainerDetail from './ContainerDetail.vue'
 import ContainerForm from './ContainerForm.vue'
 import { isProblem } from './format'
 import { reportError } from './state'
-import { trackTask } from './tasks'
+import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
+import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
+import { checkProgress, retryIds, summarize, toFlowItems, upgradableIds, type FlowItem, type FlowSummary, type TaskItem } from './upgradeFlow'
 
 const { t } = useI18n()
 
@@ -109,6 +130,80 @@ const commitBusy = ref(false)
 const commitForm = reactive({ repo: '', tag: 'latest', comment: '', pause: true })
 
 const selected = computed(() => Array.from(selectedIds.value))
+const upgradable = computed(() => upgradableIds(containers.value))
+const upgradableSet = computed(() => new Set(upgradable.value))
+const runningCount = computed(() => containers.value.filter((c) => c.state === 'running').length)
+
+function groupUpgradable(items: ContainerView[]): number {
+  return items.filter((c) => upgradableSet.value.has(c.id)).length
+}
+
+// ---------- 检查更新与批量升级的进度（横幅 + 列表行内状态） ----------
+
+interface Flow {
+  kind: 'check' | 'upgrade'
+  taskId: string
+  // 开始时的容器 ID -> 名称：升级会重建容器并换新 ID，列表行按名称对应
+  names: Record<string, string>
+  runningTotal: number
+  status: 'running' | 'done' | 'error' | 'cancelled'
+  error: string
+  lines: string[]
+  items: TaskItem[]
+}
+const flow = ref<Flow | null>(null)
+const flowBusy = computed(() => flow.value?.status === 'running')
+const flowItems = computed<FlowItem[]>(() => (flow.value?.kind === 'upgrade' ? toFlowItems(flow.value.items, flow.value.names) : []))
+const flowByName = computed(() => new Map(flowItems.value.map((it) => [it.name, it])))
+
+const emptySummary: FlowSummary = { total: 0, done: 0, failed: 0, skipped: 0, running: 0, pending: 0, finished: 0, current: '' }
+
+const banner = computed(() => {
+  const f = flow.value
+  if (!f) {
+    return null
+  }
+  const summary = f.kind === 'upgrade' ? summarize(flowItems.value) : emptySummary
+  const prog = checkProgress(f.lines, f.runningTotal)
+  let phase: BannerPhase
+  if (f.status === 'running') {
+    phase = f.kind === 'check' ? 'checking' : 'upgrading'
+  } else if (f.kind === 'check') {
+    phase = f.status === 'done' ? 'checked' : 'error'
+  } else {
+    phase = f.items.length ? 'finished' : 'error'
+  }
+  return { phase, checkDone: prog.done, checkTotal: prog.total, summary, aborted: f.status === 'cancelled', error: f.error, lines: f.lines }
+})
+
+// 同步后台任务的进度到界面状态；轮询由 tasks.ts 完成，任务条目被挤出最近列表后保留最后一次的数据
+watch(
+  () => {
+    const f = flow.value
+    return f ? trackedTasks.find((x) => x.id === f.taskId) : undefined
+  },
+  (task) => {
+    const f = flow.value
+    if (!f || !task) {
+      return
+    }
+    f.status = task.status
+    f.error = task.error ?? ''
+    f.lines = [...(task.lines ?? [])]
+    f.items = (task.items ?? []).map((it) => ({ ...it }))
+  },
+  { deep: true },
+)
+
+function closeFlow() {
+  flow.value = null
+}
+
+function cancelFlow() {
+  if (flow.value) {
+    cancelTask(flow.value.taskId)
+  }
+}
 
 const filtered = computed(() => {
   const k = keyword.value.trim().toLowerCase()
@@ -120,6 +215,10 @@ const filtered = computed(() => {
       return false
     }
     if (stateFilter.value === 'problem' && !isProblem(c)) {
+      return false
+    }
+    // 可升级：升级过程中与结束后仍显示本轮处理过的容器，便于看到每个的结果
+    if (stateFilter.value === 'upgrade' && !upgradableSet.value.has(c.id) && !flowByName.value.has(c.name)) {
       return false
     }
     return !k || c.name.toLowerCase().includes(k) || c.image.toLowerCase().includes(k) || (c.project ?? '').toLowerCase().includes(k)
@@ -348,41 +447,83 @@ async function checkAll() {
   checkingAll.value = true
   try {
     const r = await api.post<{ task: string }>('/api/docker/containers/check-all')
-    trackTask(r.task, t('docker.container.list.checkAllTask'), () => {
+    flow.value = { kind: 'check', taskId: r.task, names: {}, runningTotal: runningCount.value, status: 'running', error: '', lines: [], items: [] }
+    trackTask(r.task, t('docker.container.list.checkAllTask'), (task) => {
       checkingAll.value = false
+      if (task.status === 'cancelled') {
+        flow.value = null
+      }
       load()
-    })
+    }, undefined, true)
   } catch (e) {
     checkingAll.value = false
     ElMessage.error((e as Error).message)
   }
 }
 
-async function upgradeSelected() {
-  const withSelf = containers.value.some((c) => c.self && selectedIds.value.has(c.id))
-  let msg = t('docker.container.list.batchConfirm', { count: selected.value.length })
-  if (withSelf) {
-    msg += ' ' + t('docker.container.list.batchSelfNote')
-  }
-  await confirmThen(msg, t('docker.container.list.batchTitle'), async () => {
-    try {
-      const r = await api.post<{ task: string }>('/api/docker/containers/upgrade-batch', { ids: selected.value })
-      trackTask(r.task, t('docker.container.list.batchTask'), (task) => {
-        // 包含自身且任务成功时 Gately 会随后重启（自身已是最新时等待层几秒后直接刷新）
-        if (withSelf && task.status === 'done') {
-          overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))
-          return
-        }
-        load()
-      }, withSelf ? () => {
-        // 没轮询到 done 时 Gately 已重启（标签页在后台被节流或网络慢），新进程里查不到旧任务，同样显示等待层
-        overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))
-      } : undefined)
-    } catch (e) {
-      ElMessage.error((e as Error).message)
-    }
-  })
+function upgradeSelected() {
+  return batchUpgrade(selected.value, t('docker.container.list.batchConfirm', { count: selected.value.length }), t('docker.container.list.batchTitle'))
 }
+
+// 全部升级：升级所有有新版本的容器
+function upgradeAll() {
+  return batchUpgrade(upgradable.value, t('dockerUpdate.upgradeAllConfirm', { count: upgradable.value.length }), t('docker.container.list.batchTitle'))
+}
+
+// 重试上一轮升级失败或被跳过的容器（它们仍是原容器，ID 不变），上一轮已经确认过，不再询问
+function retryFailed() {
+  const ids = retryIds(flowItems.value).filter((id) => containers.value.some((c) => c.id === id))
+  if (ids.length) {
+    return batchUpgrade(ids)
+  }
+}
+
+// batchUpgrade 提交批量升级任务；传入 confirmMsg 时先让用户确认
+async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) {
+  if (!ids.length) {
+    return
+  }
+  if (ids.length > MAX_BATCH) {
+    ElMessage.warning(t('dockerUpdate.tooMany', { max: MAX_BATCH }))
+    return
+  }
+  const withSelf = containers.value.some((c) => c.self && ids.includes(c.id))
+  if (confirmMsg) {
+    let msg = confirmMsg
+    if (withSelf) {
+      msg += ' ' + t('docker.container.list.batchSelfNote')
+    }
+    try {
+      await ElMessageBox.confirm(msg, title ?? t('docker.container.list.batchTitle'), { type: 'warning' })
+    } catch {
+      return
+    }
+  }
+  try {
+    const r = await api.post<{ task: string }>('/api/docker/containers/upgrade-batch', { ids })
+    const names: Record<string, string> = {}
+    for (const c of containers.value) {
+      names[c.id] = c.name
+    }
+    flow.value = { kind: 'upgrade', taskId: r.task, names, runningTotal: 0, status: 'running', error: '', lines: [], items: ids.map((id) => ({ id, state: 'pending' as const })) }
+    trackTask(r.task, t('docker.container.list.batchTask'), (task) => {
+      // 包含自身且任务成功时 Gately 会随后重启（自身已是最新时等待层几秒后直接刷新）
+      if (withSelf && task.status === 'done') {
+        overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))
+        return
+      }
+      load()
+    }, withSelf ? () => {
+      // 没轮询到 done 时 Gately 已重启（标签页在后台被节流或网络慢），新进程里查不到旧任务，同样显示等待层
+      overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))
+    } : undefined, true)
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
+
+// 与后端一次批量升级的数量上限一致
+const MAX_BATCH = 200
 
 defineExpose({ reload: load })
 onMounted(load)
@@ -440,6 +581,14 @@ onMounted(load)
 .g-count {
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+.g-upd {
+  padding: 0 6px;
+  border: 1px solid var(--el-text-color-primary);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
 }
 .dlg-text {
   margin: 0 0 12px;

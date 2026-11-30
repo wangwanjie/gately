@@ -9,14 +9,27 @@
     </template>
     <template #sub>{{ c.status }}</template>
     <template #status>
-      <StatusBadge v-bind="containerBadge(c.state, c.status)" />
+      <span class="stat">
+        <!-- 升级流程中的状态放在标题右侧：紧凑视图下镜像一栏会被截断，这里始终可见 -->
+        <template v-if="flow">
+          <StatusBadge v-if="flow.state === 'pending'" type="pending" :text="t('dockerUpdate.pending')" />
+          <StatusBadge v-else-if="flow.state === 'running'" type="running" :text="t('dockerUpdate.running')" />
+          <StatusBadge v-else-if="flow.state === 'done'" type="ok" :text="t('dockerUpdate.done')" />
+          <StatusBadge v-else-if="flow.state === 'skipped'" type="warn" :text="t('dockerUpdate.skipped')" :title="flow.error" />
+          <StatusBadge v-else type="error" :text="t('dockerUpdate.failed')" :title="flow.error" />
+        </template>
+        <StatusBadge v-bind="containerBadge(c.state, c.status)" />
+      </span>
     </template>
     <Field :label="t('docker.container.card.image')" mono>
       {{ c.image }}
-      <div v-if="c.update" class="upd">
-        <StatusBadge v-if="c.update.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
-        <StatusBadge v-else-if="c.update.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
-        <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
+      <div v-if="flow ? !!flow.error && (flow.state === 'failed' || flow.state === 'skipped') : !!c.update" class="upd">
+        <div v-if="flow" class="upd-err">{{ flow.error }}</div>
+        <template v-else>
+          <StatusBadge v-if="c.update?.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
+          <StatusBadge v-else-if="c.update?.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
+          <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
+        </template>
       </div>
     </Field>
     <Field :label="t('docker.container.card.ports')" mono>
@@ -63,10 +76,11 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { containerBadge, isTcpPort, openPort } from './format'
 import type { ContainerView } from './types'
+import type { FlowItem } from './upgradeFlow'
 
 const { t } = useI18n()
 
-defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean }>()
+defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean; flow?: FlowItem }>()
 const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id: string, v: boolean] }>()
 </script>
 
@@ -76,6 +90,19 @@ const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id
 }
 .upd {
   margin-top: 4px;
+}
+.stat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.upd-err {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--el-color-danger);
+  word-break: break-all;
 }
 .port {
   color: var(--el-color-primary);
