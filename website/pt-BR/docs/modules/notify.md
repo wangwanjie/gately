@@ -1,6 +1,6 @@
 # Central de notificações
 
-A Central de notificações assina o barramento interno de eventos do Gately e, de acordo com as suas regras, envia eventos como mudanças de DDNS, expiração de certificados, bloqueios do WAF e falhas de processos para Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu e e-mail. A interface de administração fica no grupo "Sistema" da barra lateral → "Notificações".
+A Central de notificações assina o barramento interno de eventos do Gately e, de acordo com as suas regras, envia eventos como mudanças de DDNS, expiração de certificados, bloqueios do WAF e falhas de processos para Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu e e-mail. A interface de administração fica no grupo "Automação" da barra lateral → "Notificações".
 
 ## Como funciona
 
@@ -92,7 +92,7 @@ Com STARTTLS ou SSL/TLS o certificado do servidor é verificado por padrão. Se 
 
 Quando o serviço de notificação não é alcançável diretamente e só pode ser acessado por um proxy (por exemplo Telegram, Discord, Slack), as notificações podem passar por um proxy:
 
-- **Proxy global**: em "Configurações de notificação", no cabeçalho da página, define-se o proxy padrão de todos os canais. As opções são "Sem proxy", "Usar o proxy global de atualização" (o proxy da verificação de atualização nas [configurações do sistema](/pt-BR/docs/guide/configuration); as mudanças valem na hora, e se ele estiver vazio equivale a "Sem proxy") e "Proxy personalizado".
+- **Proxy global**: em "Configurações de notificação", no cabeçalho da página, define-se o proxy padrão de todos os canais. As opções são "Sem proxy", "Usar o proxy global de atualização" (o [proxy de atualização](/pt-BR/docs/guide/install) da verificação de atualização, definido na página Sobre; as mudanças valem na hora, e se ele estiver vazio equivale a "Sem proxy") e "Proxy personalizado".
 - **Proxy do canal**: na janela de edição de cada canal, "Proxy" vem como "Seguir as configurações de notificação". Também é possível escolher individualmente "Direto (sem proxy)", "Usar o proxy global de atualização" ou um proxy personalizado, o que substitui a configuração global. Serviços hospedados na rede local, como ntfy e Gotify, podem ficar em conexão direta.
 - Os endereços de proxy aceitam `http://`, `https://`, `socks5://` e `socks5h://`, com usuário e senha opcionais, como `http://user:pass@127.0.0.1:7890`; no cartão do canal a senha fica oculta.
 - Com "Sem proxy", os canais HTTP seguem variáveis de ambiente como `HTTPS_PROXY` e `NO_PROXY`, e o e-mail conecta direto, como antes; "Direto" também ignora as variáveis de ambiente.
