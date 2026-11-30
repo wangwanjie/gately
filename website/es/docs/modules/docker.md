@@ -1,6 +1,6 @@
 # Docker
 
-Gestiona contenedores, proyectos Compose, imágenes, redes y volúmenes del host a través del socket de Docker. El punto de entrada es «Docker» en la barra lateral, y la página se divide en seis pestañas: «Contenedores», «Compose», «Imágenes», «Redes», «Volúmenes» y «Sistema». Cuando no se puede acceder a Docker, la parte superior de la página muestra los detalles del error y un botón de acceso directo para abrir los ajustes.
+Gestiona contenedores, proyectos Compose, imágenes, redes y volúmenes del host a través del socket de Docker. El punto de entrada es «Equipos → Gestión de Docker» en la barra lateral, y la página se divide en seis pestañas: «Contenedores», «Compose», «Imágenes», «Redes», «Volúmenes» y «Sistema». Cuando no se puede acceder a Docker, la parte superior de la página muestra los detalles del error y un botón de acceso directo para abrir los ajustes.
 
 ## Activación
 

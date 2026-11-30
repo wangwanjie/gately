@@ -1,6 +1,6 @@
 # Diagnóstico de red
 
-Ejecuta Ping, traceroute, sondeo de puertos, consultas DNS, prueba de velocidad y escaneo de la red local desde el navegador. Ubicación en el menú: «Herramientas → Diagnóstico de red» en la barra lateral.
+Ejecuta Ping, traceroute, sondeo de puertos, consultas DNS, prueba de velocidad y escaneo de la red local desde el navegador. Ubicación en el menú: la pestaña «Diagnóstico de red» de la página «Monitorización y diagnóstico → Diagnóstico» de la barra lateral (`#/diagnostics/nettools`).
 
 ## Tareas en segundo plano
 
@@ -96,7 +96,7 @@ Las herramientas de diagnóstico se ejecutan en el host o contenedor donde se ej
 
 ## Autodiagnóstico de red
 
-El botón «Autodiagnóstico» de la página «Resumen» (también disponible en la guía del primer arranque) revisa de una vez los problemas de red y configuración más comunes. Los elementos con problemas aparecen primero, con una recomendación para resolverlos:
+El botón «Autodiagnóstico» de la página «Resumen» (también disponible en la guía del primer arranque) y la pestaña «Autocomprobación» de «Monitorización y diagnóstico → Diagnóstico» (que se ejecuta al entrar) revisan de una vez los problemas de red y configuración más comunes. Los elementos con problemas aparecen primero, con una recomendación para resolverlos:
 
 | Comprobación | Descripción |
 | --- | --- |

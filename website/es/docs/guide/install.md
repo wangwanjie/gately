@@ -152,7 +152,7 @@ El acceso a través de la pasarela lo controla fnOS, y solo los administradores 
 
 ### Iniciar sesión con tu sesión de administrador de fnOS
 
-Activa «Iniciar sesión con fnOS» en «Ajustes → Control de acceso» y los administradores que tengan la sesión iniciada en fnOS entrarán en Gately directamente desde el icono del escritorio, sin contraseña ni código de verificación en dos pasos:
+Activa «Iniciar sesión con fnOS» en «Ajustes → Acceso de administración» y los administradores que tengan la sesión iniciada en fnOS entrarán en Gately directamente desde el icono del escritorio, sin contraseña ni código de verificación en dos pasos:
 
 - Solo los administradores de fnOS inician sesión de esta forma, como administrador de Gately; los usuarios normales de fnOS siguen introduciendo usuario y contraseña;
 - Solo se aplica al acceso a través de la pasarela unificada; el acceso directo por el puerto 16680 sigue requiriendo un inicio de sesión normal;
@@ -201,7 +201,7 @@ Por defecto, Gately consulta GitHub cada 12 horas para leer la lista de versione
 - **Actualización de seguridad**: si la versión actual está dentro del rango afectado de un aviso, o una versión más reciente incluye en sus notas una sección de correcciones de seguridad, un aviso rojo en la parte superior enumera los avisos y versiones. El aviso de seguridad solo se puede posponer 24 horas y vuelve de inmediato si aparece un problema de seguridad nuevo;
 - **Notificaciones**: una versión nueva o un problema de seguridad nuevo publica el evento `system.update` / `system.security`, y una versión nueva de un programa gestionado publica `program.update`. Añade una regla con la plantilla «Actualizaciones» en [Notificaciones](/es/docs/modules/notify) para recibirlas. Cada versión y cada problema de seguridad se notifica una sola vez, también tras reiniciar.
 
-El resultado se guarda en `update-check.json` en el directorio de configuración y, tras actualizar, se vuelve a evaluar para la nueva versión sin otra comprobación. La primera comprobación se hace unos 3 minutos después del arranque (o espera hasta que pasen 12 horas desde la última correcta) y, si falla, se reintenta al cabo de una hora; GitHub se consulta a través del proxy de actualización descrito abajo. Puedes desactivarla en la página Acerca de o en Ajustes → Red y ejecución; entonces GitHub solo se consulta al pulsar «Buscar actualizaciones». La comprobación automática solo avisa: nunca descarga ni instala nada. El botón **Buscar actualizaciones** solo se muestra a los administradores; las cuentas de solo lectura y los tokens de API con solo permisos de lectura que llaman a la API de comprobación reciben el último resultado sin contactar con GitHub.
+El resultado se guarda en `update-check.json` en el directorio de configuración y, tras actualizar, se vuelve a evaluar para la nueva versión sin otra comprobación. La primera comprobación se hace unos 3 minutos después del arranque (o espera hasta que pasen 12 horas desde la última correcta) y, si falla, se reintenta al cabo de una hora; GitHub se consulta a través del proxy de actualización descrito abajo. Puedes desactivarla en la página Acerca de; entonces GitHub solo se consulta al pulsar «Buscar actualizaciones». La comprobación automática solo avisa: nunca descarga ni instala nada. El botón **Buscar actualizaciones** solo se muestra a los administradores; las cuentas de solo lectura y los tokens de API con solo permisos de lectura que llaman a la API de comprobación reciben el último resultado sin contactar con GitHub.
 
 ### Actualización en línea {#online-upgrade}
 
@@ -214,7 +214,7 @@ Las instalaciones binarias en Linux (systemd, contenedores LXC de PVE, OpenWrt d
 
 Todo ocurre en un cuadro de diálogo: primero muestra las notas de la versión y, al empezar, el paso actual, el progreso y la velocidad de descarga. Hasta que se reemplaza el binario (obtención, descarga y verificación) puedes pulsar «Cancelar actualización» en cualquier momento, sin que el binario actual cambie.
 
-Si cuesta acceder a GitHub, configura un **proxy de actualización** en la página Acerca de o en Ajustes → Red y ejecución. Admite `http://`, `https://` y `socks5://`, y tanto la búsqueda como la descarga pasan por él. Si está vacío, Gately conecta directamente y sigue respetando la variable de entorno `HTTPS_PROXY`.
+Si cuesta acceder a GitHub, configura un **proxy de actualización** en la página Acerca de. Admite `http://`, `https://` y `socks5://`, y tanto la búsqueda como la descarga pasan por él. Si está vacío, Gately conecta directamente y sigue respetando la variable de entorno `HTTPS_PROXY`.
 
 Sin acceso a internet, descarga el tar.gz desde la [página de descargas](/es/download) y pulsa «Subir paquete de actualización» en la página Acerca de. Se acepta cualquier versión, así que también sirve para volver a una anterior.
 

@@ -18,7 +18,7 @@ Ejecuta `gately reset-totp` en el servidor (con Docker, `docker exec -it gately 
 
 ## ¿Es compatible con fnOS?
 
-Sí. Cada versión incluye paquetes sin conexión para fnOS (`.fpk`) que se instalan manualmente desde el Centro de aplicaciones. Gately se integra en la pasarela unificada de fnOS, de modo que se abre desde el icono del escritorio y también funciona a través de tu dominio remoto de fnOS. Activa «Iniciar sesión con fnOS» en «Ajustes → Control de acceso» y los administradores de fnOS con la sesión iniciada entran directamente, sin contraseña ni código de verificación en dos pasos. Consulta [Aplicación nativa para fnOS](/es/docs/guide/install#fnos).
+Sí. Cada versión incluye paquetes sin conexión para fnOS (`.fpk`) que se instalan manualmente desde el Centro de aplicaciones. Gately se integra en la pasarela unificada de fnOS, de modo que se abre desde el icono del escritorio y también funciona a través de tu dominio remoto de fnOS. Activa «Iniciar sesión con fnOS» en «Ajustes → Acceso de administración» y los administradores de fnOS con la sesión iniciada entran directamente, sin contraseña ni código de verificación en dos pasos. Consulta [Aplicación nativa para fnOS](/es/docs/guide/install#fnos).
 
 ## ¿Es compatible con OpenWrt / iStoreOS?
 
