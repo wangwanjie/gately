@@ -138,11 +138,28 @@ export interface DiskItem {
   reclaimable: number
 }
 
+export interface UnusedVolume {
+  name: string
+  // -1 表示 Docker 未能统计大小
+  size: number
+  anonymous: boolean
+}
+
+export interface DockerDisk {
+  path: string
+  total: number
+  used: number
+  free: number
+}
+
 export interface DiskUsage {
   images: DiskItem
   containers: DiskItem
   volumes: DiskItem
   buildCache: DiskItem
+  unusedVolumes: UnusedVolume[]
+  // Docker 数据目录所在分区；Docker 在远端或目录不可见时缺省
+  disk?: DockerDisk
 }
 
 export interface DockerSettings {

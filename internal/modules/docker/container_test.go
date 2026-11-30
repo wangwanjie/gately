@@ -8,11 +8,14 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -428,20 +431,63 @@ func TestDiskUsageFrom(t *testing.T) {
 	var df dfResponse
 	raw := `{"LayersSize":1000,"Images":[{"Size":600,"Containers":1},{"Size":500,"Containers":0},{"Size":-1,"Containers":0}],
 	"Containers":[{"SizeRw":10,"State":"running"},{"SizeRw":-1,"State":"exited"},{"SizeRw":5,"State":"exited"}],
-	"Volumes":[{"UsageData":{"Size":100,"RefCount":1}},{"UsageData":{"Size":-1,"RefCount":0}},{"UsageData":{"Size":50,"RefCount":0}},{"UsageData":null}],
+	"Volumes":[{"Name":"used","UsageData":{"Size":100,"RefCount":1}},{"Name":"unknown","UsageData":{"Size":-1,"RefCount":0}},
+	{"Name":"data","UsageData":{"Size":50,"RefCount":0}},{"Name":"anon","Labels":{"com.docker.volume.anonymous":""},"UsageData":{"Size":70,"RefCount":0}},{"Name":"nil","UsageData":null}],
 	"BuildCache":[{"Size":30,"InUse":false},{"Size":20,"InUse":true},{"Size":400,"InUse":false,"Shared":true},{"Size":400,"InUse":false,"Shared":true}]}`
 	if err := json.Unmarshal([]byte(raw), &df); err != nil {
 		t.Fatal(err)
 	}
 	u := diskUsageFrom(df)
-	want := DiskUsage{
-		Images:     UsageItem{Count: 3, Size: 1000, Reclaimable: 500},
-		Containers: UsageItem{Count: 3, Size: 15, Reclaimable: 5},
-		Volumes:    UsageItem{Count: 4, Size: 150, Reclaimable: 50},
-		BuildCache: UsageItem{Count: 4, Size: 50, Reclaimable: 30}, // 共享层不重复累加
+	if u.Images != (UsageItem{Count: 3, Size: 1000, Reclaimable: 500}) {
+		t.Errorf("镜像 = %+v", u.Images)
 	}
-	if u != want {
-		t.Errorf("磁盘占用 = %+v 期望 %+v", u, want)
+	if u.Containers != (UsageItem{Count: 3, Size: 15, Reclaimable: 5}) {
+		t.Errorf("容器 = %+v", u.Containers)
+	}
+	if u.Volumes != (UsageItem{Count: 5, Size: 220, Reclaimable: 120}) {
+		t.Errorf("卷 = %+v", u.Volumes)
+	}
+	// 共享层不重复累加，与 docker system df 一致
+	if u.BuildCache != (UsageItem{Count: 4, Size: 50, Reclaimable: 30}) {
+		t.Errorf("构建缓存 = %+v", u.BuildCache)
+	}
+	// 未使用卷按大小降序，匿名卷带标记，大小未知的排在最后
+	want := []UnusedVolume{{Name: "anon", Size: 70, Anonymous: true}, {Name: "data", Size: 50}, {Name: "unknown", Size: -1}}
+	if len(u.UnusedVolumes) != len(want) {
+		t.Fatalf("未使用卷 = %+v", u.UnusedVolumes)
+	}
+	for i := range want {
+		if u.UnusedVolumes[i] != want[i] {
+			t.Errorf("未使用卷[%d] = %+v 期望 %+v", i, u.UnusedVolumes[i], want[i])
+		}
+	}
+}
+
+func TestDiskUsageFromUnusedVolumesCapped(t *testing.T) {
+	var df dfResponse
+	for i := 0; i < maxUnusedVolumes+50; i++ {
+		df.Volumes = append(df.Volumes, struct {
+			Name      string            `json:"Name"`
+			Labels    map[string]string `json:"Labels"`
+			UsageData *struct {
+				Size     int64 `json:"Size"`
+				RefCount int64 `json:"RefCount"`
+			} `json:"UsageData"`
+		}{Name: fmt.Sprintf("v%d", i), UsageData: &struct {
+			Size     int64 `json:"Size"`
+			RefCount int64 `json:"RefCount"`
+		}{Size: int64(i)}})
+	}
+	u := diskUsageFrom(df)
+	if len(u.UnusedVolumes) != maxUnusedVolumes {
+		t.Fatalf("应截断到 %d 项: %d", maxUnusedVolumes, len(u.UnusedVolumes))
+	}
+	// 统计仍覆盖全部卷，截断只影响列表
+	if u.Volumes.Count != maxUnusedVolumes+50 || u.UnusedVolumes[0].Name != fmt.Sprintf("v%d", maxUnusedVolumes+49) {
+		t.Errorf("统计或排序错误: %+v %+v", u.Volumes, u.UnusedVolumes[0])
+	}
+	if empty := diskUsageFrom(dfResponse{}); empty.UnusedVolumes == nil {
+		t.Error("没有未使用卷时应返回空数组而不是 null")
 	}
 }
 
@@ -1504,5 +1550,67 @@ func TestExecWebSocketRejectsStopped(t *testing.T) {
 	typ, data, err := ws.Read(ctx)
 	if err != nil || typ != websocket.MessageText || !strings.Contains(string(data), `"d":"容器未运行`) {
 		t.Errorf("容器未运行应发送文本提示: %v %q %v", typ, data, err)
+	}
+}
+
+// unixDockerFake 在 unix 套接字上提供给定路径的 JSON 响应（路径不含 API 版本前缀）。
+func unixDockerFake(t *testing.T, routes map[string]any) string {
+	t.Helper()
+	sock := filepath.Join(t.TempDir(), "d.sock")
+	ln, err := net.Listen("unix", sock)
+	if err != nil {
+		t.Skip("当前环境不支持 unix socket:", err)
+	}
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		v, ok := routes[strings.TrimPrefix(r.URL.Path, "/v"+apiVersion)]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(v)
+	})}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	return "unix://" + sock
+}
+
+func TestHandleDiskUsageWatermark(t *testing.T) {
+	root := t.TempDir()
+	df := map[string]any{"BuildCache": []any{map[string]any{"Size": 5, "Shared": true}, map[string]any{"Size": 7}}}
+	for name, tc := range map[string]struct {
+		rootDir  string
+		tcp      bool
+		wantDisk bool
+	}{
+		"本机可见的数据目录": {root, false, true},
+		"数据目录不可见":   {filepath.Join(root, "missing"), false, false},
+		"相对路径":      {"var/lib/docker", false, false},
+		"远程 Docker": {root, true, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			routes := map[string]any{"/system/df": df, "/info": map[string]any{"DockerRootDir": tc.rootDir}}
+			var host string
+			if tc.tcp {
+				_, host = newCtrFake(t, map[string]http.HandlerFunc{"GET /system/df": ctrJSON(df), "GET /info": ctrJSON(routes["/info"])})
+			} else {
+				host = unixDockerFake(t, routes)
+			}
+			m := newModule(t, host)
+			rec := httptest.NewRecorder()
+			m.handleDiskUsage(rec, httptest.NewRequest(http.MethodGet, "/disk-usage", nil))
+			var got DiskUsage
+			if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
+				t.Fatalf("响应错误: %d %s", rec.Code, rec.Body.String())
+			}
+			if (got.Disk != nil) != tc.wantDisk {
+				t.Errorf("Disk = %+v，期望存在 %v", got.Disk, tc.wantDisk)
+			}
+			if tc.wantDisk && (got.Disk.Total == 0 || got.Disk.Used > got.Disk.Total) {
+				t.Errorf("容量不合理: %+v", got.Disk)
+			}
+			if got.BuildCache.Size != 7 {
+				t.Errorf("构建缓存应跳过共享层: %+v", got.BuildCache)
+			}
+		})
 	}
 }

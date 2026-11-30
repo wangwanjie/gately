@@ -25,15 +25,49 @@
       <div class="g-card-head">
         <div class="g-card-title"><HardDrive :size="16" />{{ t('docker.system.diskTitle') }}</div>
       </div>
-      <div v-if="disk" class="g-card-body disks">
-        <div v-for="d in diskItems" :key="d.key" class="disk">
-          <RingGauge :value="pct(d.item)" :size="64" :stroke="7" />
-          <div class="d-main">
-            <div class="d-name">{{ d.name }} <span class="muted">{{ t('docker.system.items', { count: d.item.count }) }}</span></div>
-            <div class="d-size">{{ formatBytes(d.item.size) }}</div>
-            <div class="d-rec muted">{{ t('docker.system.reclaimable', { size: formatBytes(d.item.reclaimable) }) }}</div>
+      <div v-if="disk && summary" class="g-card-body space">
+        <div v-if="level !== undefined" class="watermark">
+          <div class="w-head">
+            <span>{{ t('docker.system.watermark', { path: disk.disk?.path }) }}</span>
+            <span class="muted">{{ t('docker.system.watermarkValue', { used: formatSI(disk.disk?.used || 0), total: formatSI(disk.disk?.total || 0), percent: Math.round(level) }) }}</span>
+          </div>
+          <el-progress :percentage="Math.round(level)" :show-text="false" :stroke-width="8" :status="level >= 90 ? 'exception' : level >= 75 ? 'warning' : undefined" />
+        </div>
+        <div class="headline">
+          <div>
+            <div class="h-label muted">{{ t('docker.system.safeReclaimable') }}</div>
+            <div class="h-num">{{ formatSI(summary.safeReclaimable) }}</div>
+          </div>
+          <div class="h-total muted">{{ t('docker.system.dockerTotal', { size: formatSI(summary.total) }) }}</div>
+        </div>
+        <div class="stack" role="img" :aria-label="t('docker.system.composition')">
+          <span v-for="r in summary.rows" :key="r.key" class="seg" :class="r.key" :style="{ width: r.share + '%' }" :title="`${rowName(r.key)} ${formatSI(r.item.size)}`" />
+        </div>
+        <div class="legend">
+          <span v-for="r in summary.rows" :key="r.key"><i class="dot" :class="r.key" />{{ rowName(r.key) }} {{ Math.round(r.share) }}%</span>
+        </div>
+        <div class="rows">
+          <div class="row row-head muted">
+            <span>{{ t('docker.system.colType') }}</span>
+            <span class="num">{{ t('docker.system.colSize') }}</span>
+            <span class="num">{{ t('docker.system.colReclaimPct') }}</span>
+            <span class="num">{{ t('docker.system.colReclaimable') }}</span>
+          </div>
+          <div v-for="r in summary.rows" :key="r.key" class="row" :data-row="r.key">
+            <span class="name">
+              <i class="dot" :class="r.key" />{{ rowName(r.key) }}
+              <span class="muted">{{ t('docker.system.items', { count: r.item.count }) }}</span>
+              <el-tag v-if="r.needConfirm" size="small" type="warning" effect="plain">{{ t('docker.system.needConfirm') }}</el-tag>
+            </span>
+            <span class="num">{{ formatSI(r.item.size) }}</span>
+            <span class="num">{{ Math.round(r.reclaimPct) }}%</span>
+            <span class="num">
+              {{ formatSI(r.item.reclaimable) }}
+              <el-button v-if="r.needConfirm && r.item.reclaimable > 0" class="vol-btn" size="small" link type="warning" @click="volumesVisible = true">{{ t('docker.system.reviewVolumes') }}</el-button>
+            </span>
           </div>
         </div>
+        <div class="muted foot">{{ t('docker.system.unitNote') }}</div>
       </div>
       <div class="g-card-body prune">
         <div class="p-title">{{ t('docker.system.prune') }}</div>
@@ -43,6 +77,7 @@
       </div>
     </div>
 
+    <UnusedVolumesDialog v-model="volumesVisible" :volumes="disk?.unusedVolumes || []" :total="disk?.volumes.count ? disk.volumes.reclaimable : 0" @deleted="load" />
     <SettingsPanel @saved="onSaved" />
     <TaskHistory ref="history" />
     <LogCard url="/api/docker/logs" :title="t('docker.system.logTitle')" clearable />
@@ -57,12 +92,14 @@ import { Eraser, HardDrive, RefreshCw, Server } from 'lucide-vue-next'
 import { api } from '../../api'
 import Field from '../../components/Field.vue'
 import LogCard from '../../components/LogCard.vue'
-import RingGauge from '../../components/RingGauge.vue'
 import SettingsPanel from './SettingsPanel.vue'
+import UnusedVolumesDialog from './UnusedVolumesDialog.vue'
 import TaskHistory from './TaskHistory.vue'
+import { diskLevel, formatSI, summarize } from './diskUsage'
+import type { DiskKey } from './diskUsage'
 import { formatBytes } from './format'
 import { dockerInfo, reportError } from './state'
-import type { DiskItem, DiskUsage } from './types'
+import type { DiskUsage } from './types'
 
 const { t } = useI18n()
 
@@ -87,26 +124,15 @@ const prunes = computed<PruneDef[]>(() => [
   { key: 'dangling', label: t('docker.system.pruneDangling'), target: 'images', tip: t('docker.system.pruneDanglingTip') },
   { key: 'allImages', label: t('docker.system.pruneAllImages'), target: 'images', all: true, tip: t('docker.system.pruneAllImagesTip') },
   { key: 'networks', label: t('docker.system.pruneNetworks'), target: 'networks', tip: t('docker.system.pruneNetworksTip') },
-  { key: 'volumes', label: t('docker.system.pruneVolumes'), target: 'volumes', tip: t('docker.system.pruneVolumesTip') },
   { key: 'buildCache', label: t('docker.system.pruneBuildCache'), target: 'buildcache', tip: t('docker.system.pruneBuildCacheTip') },
 ])
 
-const diskItems = computed(() => {
-  const d = disk.value
-  if (!d) {
-    return []
-  }
-  return [
-    { key: 'images', name: t('docker.system.images'), item: d.images },
-    { key: 'containers', name: t('docker.system.containers'), item: d.containers },
-    { key: 'volumes', name: t('docker.system.volumes'), item: d.volumes },
-    { key: 'buildCache', name: t('docker.system.buildCache'), item: d.buildCache },
-  ]
-})
+const summary = computed(() => (disk.value ? summarize(disk.value) : undefined))
+const level = computed(() => (disk.value ? diskLevel(disk.value) : undefined))
+const volumesVisible = ref(false)
 
-// 可回收占比，总量为 0 时按 0 处理
-function pct(i: DiskItem): number {
-  return i.size > 0 ? (i.reclaimable / i.size) * 100 : 0
+function rowName(key: DiskKey): string {
+  return key === 'images' ? t('docker.system.images') : key === 'containers' ? t('docker.system.containers') : key === 'volumes' ? t('docker.system.volumes') : t('docker.system.buildCache')
 }
 
 async function load() {
@@ -156,28 +182,99 @@ onMounted(load)
   gap: 12px 20px;
   padding: 14px 16px;
 }
-.disks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
-}
-.disk {
+.space {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
 }
-.d-name {
-  font-weight: 600;
+.w-head,
+.headline {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
   font-size: 13px;
 }
-.d-size {
-  font-size: 18px;
+.h-num {
+  font-size: 26px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.d-rec {
+.h-label,
+.h-total,
+.foot {
   font-size: 12px;
+}
+.stack {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--g-border);
+}
+.seg {
+  height: 100%;
+  min-width: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.images {
+  background: var(--el-color-primary);
+}
+.containers {
+  background: var(--el-color-success);
+}
+.volumes {
+  background: var(--el-color-warning);
+}
+.buildCache {
+  background: var(--el-color-info);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--g-border);
+  font-size: 13px;
+}
+.row-head {
+  border-top: 0;
+  font-size: 12px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.name .dot {
+  margin-right: 0;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.vol-btn {
+  margin-left: 6px;
 }
 .prune {
   border-top: 1px solid var(--g-border);
@@ -201,14 +298,14 @@ onMounted(load)
     padding: 12px;
     gap: 10px 12px;
   }
-  .disks {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+  .row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
   }
-  .disk {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+  .row > :nth-child(3) {
+    display: none;
+  }
+  .h-num {
+    font-size: 22px;
   }
   .p-btns .el-button {
     flex: 1 1 100%;

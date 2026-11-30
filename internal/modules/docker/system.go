@@ -6,12 +6,16 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/sysstat"
 )
 
 // 本文件实现系统信息、磁盘占用、清理与模块设置接口。
@@ -167,6 +171,20 @@ type DiskUsage struct {
 	Containers UsageItem `json:"containers"`
 	Volumes    UsageItem `json:"volumes"`
 	BuildCache UsageItem `json:"buildCache"`
+	// UnusedVolumes 是未被任何容器引用的卷，按大小降序，最多 maxUnusedVolumes 项；界面据此让用户逐个确认后再删除。
+	UnusedVolumes []UnusedVolume `json:"unusedVolumes"`
+	// Disk 是 Docker 数据目录所在分区的容量；Docker 在远端或数据目录对本进程不可见时为空。
+	Disk *sysstat.Disk `json:"disk,omitempty"`
+}
+
+// maxUnusedVolumes 限制响应中未使用卷的条数，卷很多时避免响应过大。
+const maxUnusedVolumes = 200
+
+// UnusedVolume 是一个未被容器引用的卷。Size 为 -1 表示 Docker 未能统计大小。
+type UnusedVolume struct {
+	Name      string `json:"name"`
+	Size      int64  `json:"size"`
+	Anonymous bool   `json:"anonymous"`
 }
 
 // dfResponse 是 /system/df 的响应子集。
@@ -181,6 +199,8 @@ type dfResponse struct {
 		State  string `json:"State"`
 	} `json:"Containers"`
 	Volumes []struct {
+		Name      string            `json:"Name"`
+		Labels    map[string]string `json:"Labels"`
 		UsageData *struct {
 			Size     int64 `json:"Size"`
 			RefCount int64 `json:"RefCount"`
@@ -235,7 +255,16 @@ func diskUsageFrom(df dfResponse) DiskUsage {
 		u.Volumes.Size += pos(v.UsageData.Size)
 		if v.UsageData.RefCount == 0 {
 			u.Volumes.Reclaimable += pos(v.UsageData.Size)
+			_, anon := v.Labels["com.docker.volume.anonymous"]
+			u.UnusedVolumes = append(u.UnusedVolumes, UnusedVolume{Name: v.Name, Size: v.UsageData.Size, Anonymous: anon})
 		}
+	}
+	sort.SliceStable(u.UnusedVolumes, func(i, j int) bool { return u.UnusedVolumes[i].Size > u.UnusedVolumes[j].Size })
+	if len(u.UnusedVolumes) > maxUnusedVolumes {
+		u.UnusedVolumes = u.UnusedVolumes[:maxUnusedVolumes]
+	}
+	if u.UnusedVolumes == nil {
+		u.UnusedVolumes = []UnusedVolume{}
 	}
 	u.BuildCache.Count = len(df.BuildCache)
 	for _, b := range df.BuildCache {
@@ -264,7 +293,27 @@ func (m *Module) handleDiskUsage(w http.ResponseWriter, r *http.Request) {
 		writeCtrErr(w, err)
 		return
 	}
-	httpx.OK(w, diskUsageFrom(df))
+	u := diskUsageFrom(df)
+	u.Disk = m.dockerRootDisk(ctx, c)
+	httpx.OK(w, u)
+}
+
+// dockerRootDisk 返回 Docker 数据目录所在分区的容量。只在 Docker 通过本机 unix 套接字连接、
+// 且数据目录对本进程可见时返回；远程 Docker 或容器内看不到该目录时返回 nil，避免把别的分区当成 Docker 的。
+func (m *Module) dockerRootDisk(ctx context.Context, c *Client) *sysstat.Disk {
+	if c.network != "unix" {
+		return nil
+	}
+	var info struct {
+		DockerRootDir string `json:"DockerRootDir"`
+	}
+	if err := c.do(ctx, http.MethodGet, "/info", nil, &info); err != nil || !filepath.IsAbs(info.DockerRootDir) {
+		return nil
+	}
+	if st, err := os.Stat(info.DockerRootDir); err != nil || !st.IsDir() {
+		return nil
+	}
+	return sysstat.DiskUsage(info.DockerRootDir)
 }
 
 // ---------- 清理 ----------

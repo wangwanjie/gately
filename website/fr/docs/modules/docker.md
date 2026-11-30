@@ -59,8 +59,8 @@ Les projets Compose sont agrégés à partir des labels des conteneurs tels que 
 L'onglet « Système » contient :
 
 - Infos sur l'hôte et Docker : version, version de l'API, OS et architecture, noyau, CPU et mémoire, pilote de stockage, répertoire de données, nombre de conteneurs et d'images, version du CLI Compose ;
-- Utilisation du disque : nombre, taille et espace récupérable pour les images, conteneurs, volumes et le cache de build ;
-- Nettoyage : conteneurs arrêtés, images orphelines, toutes les images inutilisées, réseaux inutilisés, volumes inutilisés (les données sont définitivement perdues), cache de build ;
+- Répartition de l'espace : occupation et taille totale de la partition contenant le répertoire de données de Docker (quand Docker est local), plus nombre, taille, part récupérable et espace récupérable pour les images, conteneurs, volumes et le cache de build. Les tailles sont en unités décimales comme `docker system df`, les couches partagées du cache ne sont comptées qu'une fois, et l'espace récupérable en haut exclut les volumes ;
+- Nettoyage : conteneurs arrêtés, images orphelines, toutes les images inutilisées, réseaux inutilisés, cache de build. Les volumes peuvent contenir de vraies données et sont exclus du nettoyage en un clic : « Vérifier un par un… » sur la ligne des volumes permet de les choisir par nom et taille (aucun coché par défaut ; Docker refuse de supprimer un volume encore utilisé) ;
 - Paramètres :
 
 | Champ | Description |

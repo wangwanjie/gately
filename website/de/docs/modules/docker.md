@@ -59,8 +59,8 @@ Compose-Projekte werden aus Container-Labels wie `com.docker.compose.project` zu
 Der Tab „System“ enthält:
 
 - Host- und Docker-Informationen: Version, API-Version, Betriebssystem und Architektur, Kernel, CPU und Arbeitsspeicher, Storage-Treiber, Datenverzeichnis, Anzahl der Container und Images, Version der Compose-CLI;
-- Speicherbelegung: Anzahl, Größe und freigebbarer Platz für Images, Container, Volumes und Build-Cache;
-- Bereinigung: gestoppte Container, Dangling-Images, alle ungenutzten Images, ungenutzte Netzwerke, ungenutzte Volumes (Daten gehen dauerhaft verloren), Build-Cache;
+- Speicheraufteilung: Belegung und Gesamtgröße der Partition mit dem Docker-Datenverzeichnis (wenn Docker lokal läuft) sowie Anzahl, Größe, freigebbarer Anteil und freigebbarer Platz für Images, Container, Volumes und Build-Cache. Größen in Dezimaleinheiten wie bei `docker system df`, gemeinsame Build-Cache-Schichten werden einmal gezählt; der freigebbare Platz oben enthält keine Volumes;
+- Bereinigung: gestoppte Container, Dangling-Images, alle ungenutzten Images, ungenutzte Netzwerke, Build-Cache. Volumes können echte Daten enthalten und gehören nicht zur Ein-Klick-Bereinigung: Über „Einzeln prüfen …“ in der Volume-Zeile wählen Sie ungenutzte Volumes mit Name und Größe einzeln aus (standardmäßig keines ausgewählt; Docker verweigert das Löschen noch genutzter Volumes);
 - Einstellungen:
 
 | Feld | Beschreibung |

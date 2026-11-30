@@ -59,8 +59,8 @@ Los proyectos Compose se agregan a partir de etiquetas de contenedor como `com.d
 La pestaña «Sistema» contiene:
 
 - Información del host y de Docker: versión, versión de la API, SO y arquitectura, kernel, CPU y memoria, driver de almacenamiento, directorio de datos, número de contenedores e imágenes, versión de la CLI de Compose;
-- Uso de disco: número, tamaño y espacio recuperable de imágenes, contenedores, volúmenes y caché de compilación;
-- Limpieza: contenedores detenidos, imágenes dangling, todas las imágenes sin usar, redes sin usar, volúmenes sin usar (los datos se pierden de forma permanente) y caché de compilación;
+- Desglose del espacio: uso y tamaño total de la partición con el directorio de datos de Docker (si Docker es local), más número, tamaño, porcentaje recuperable y espacio recuperable de imágenes, contenedores, volúmenes y caché de compilación. Los tamaños usan unidades decimales como `docker system df`, las capas compartidas de la caché se cuentan una vez y el espacio recuperable de arriba no incluye volúmenes;
+- Limpieza: contenedores detenidos, imágenes dangling, todas las imágenes sin usar, redes sin usar y caché de compilación. Los volúmenes pueden contener datos reales y quedan fuera de la limpieza con un clic: con «Revisar uno a uno…» en la fila de volúmenes se eligen por nombre y tamaño (ninguno marcado por defecto; Docker rechaza borrar volúmenes en uso);
 - Ajustes:
 
 | Campo | Descripción |

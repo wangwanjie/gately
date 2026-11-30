@@ -59,8 +59,8 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 The "System" tab contains:
 
 - Host and Docker info: version, API version, OS and architecture, kernel, CPU and memory, storage driver, data directory, container and image counts, Compose CLI version;
-- Disk usage: count, size and reclaimable space for images, containers, volumes and build cache;
-- Cleanup: stopped containers, dangling images, all unused images, unused networks, unused volumes (data is lost permanently), build cache;
+- Space breakdown: used and total size of the partition holding Docker's data directory (shown when Docker runs locally), plus count, size, reclaimable share and reclaimable space for images, containers, volumes and build cache. Sizes use decimal units like `docker system df`, shared build cache layers are counted once, and the reclaimable space at the top excludes volumes;
+- Cleanup: stopped containers, dangling images, all unused images, unused networks, build cache. Volumes may hold real data and are not part of one-click cleanup: use "Review one by one…" on the volumes row to pick unused volumes by name and size (none selected by default; Docker refuses to delete volumes that are still in use);
 - Settings:
 
 | Field | Description |

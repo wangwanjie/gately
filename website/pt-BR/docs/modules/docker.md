@@ -59,8 +59,8 @@ Os projetos Compose são agregados a partir de labels dos contêineres, como `co
 A aba "Sistema" contém:
 
 - Informações do host e do Docker: versão, versão da API, SO e arquitetura, kernel, CPU e memória, driver de armazenamento, diretório de dados, quantidade de contêineres e imagens, versão do Compose CLI;
-- Uso de disco: quantidade, tamanho e espaço recuperável de imagens, contêineres, volumes e cache de build;
-- Limpeza: contêineres parados, imagens dangling, todas as imagens não utilizadas, redes não utilizadas, volumes não utilizados (os dados são perdidos de forma permanente), cache de build;
+- Composição do espaço: uso e tamanho total da partição com o diretório de dados do Docker (quando o Docker é local), mais quantidade, tamanho, percentual recuperável e espaço recuperável de imagens, contêineres, volumes e cache de build. Os tamanhos usam unidades decimais como `docker system df`, camadas compartilhadas do cache contam uma vez e o espaço recuperável no topo não inclui volumes;
+- Limpeza: contêineres parados, imagens dangling, todas as imagens não utilizadas, redes não utilizadas e cache de build. Volumes podem conter dados reais e ficam fora da limpeza com um clique: use «Revisar um a um…» na linha de volumes para escolher por nome e tamanho (nenhum marcado por padrão; o Docker recusa apagar volumes em uso);
 - Configurações:
 
 | Campo | Descrição |
