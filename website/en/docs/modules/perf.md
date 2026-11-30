@@ -1,6 +1,6 @@
 # Performance
 
-Performance puts the host, the Gately process and every site on one page, and sends an alert through the [Notification Center](/en/docs/modules/notify) when a metric stays over its threshold, followed by a recovery notice when the condition clears. Open it from the sidebar under System → Performance.
+Performance puts the host, the Gately process and every site on one page, and sends an alert through the [Notification Center](/en/docs/modules/notify) when a metric stays over its threshold, followed by a recovery notice when the condition clears. Open it from the sidebar under Monitoring & Diagnostics → Performance.
 
 It covers cases such as the CPU maxing out at night, a site's connections surging or a backend slowing down without anyone noticing, and keeps its data in memory only. For history longer than 24 hours, aggregation across instances or complex queries, use [Prometheus and Grafana](/en/docs/reference/monitoring).
 
