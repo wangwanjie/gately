@@ -97,3 +97,33 @@ func TestGoTags(t *testing.T) {
 		t.Fatalf("标签拼接错误: %s", got)
 	}
 }
+
+func TestRoundKB(t *testing.T) {
+	cases := map[int64]int{0: 0, 31: 0, 32: 64, 100: 128, 37824: 37824, 37850: 37824, 37860: 37888}
+	for in, want := range cases {
+		if got := roundKB(in); got != want {
+			t.Fatalf("roundKB(%d) = %d，期望 %d", in, got, want)
+		}
+	}
+}
+
+// 依赖者要连同一起去掉：备份依赖存储挂载
+func TestDependents(t *testing.T) {
+	m := loadManifest(t)
+	if got := dependents(m, "storage"); !slices.Equal(got, []string{"backup"}) {
+		t.Fatalf("storage 的依赖者不对: %v", got)
+	}
+	if got := dependents(m, "frp"); len(got) != 0 {
+		t.Fatalf("frp 不应有依赖者: %v", got)
+	}
+}
+
+// 只改写 baseSizeKB 与对应 id 的 sizeKB，其余内容与逗号保持不变
+func TestApplySizes(t *testing.T) {
+	raw := "{\n  \"baseSizeKB\": 1,\n  \"modules\": [\n    {\n      \"id\": \"a\",\n      \"sizeKB\": 5,\n      \"x\": 1\n    },\n    {\n      \"id\": \"core\",\n      \"core\": true\n    }\n  ],\n  \"languages\": [\n    {\n      \"id\": \"zh\",\n      \"sizeKB\": 7\n    }\n  ]\n}"
+	got := applySizes(raw, measured{Base: 640, Modules: map[string]int{"a": 128}, Langs: map[string]int{"zh": 1472}})
+	want := strings.NewReplacer("\"baseSizeKB\": 1", "\"baseSizeKB\": 640", "\"sizeKB\": 5", "\"sizeKB\": 128", "\"sizeKB\": 7", "\"sizeKB\": 1472").Replace(raw)
+	if got != want {
+		t.Fatalf("改写结果不对:\n%s", got)
+	}
+}

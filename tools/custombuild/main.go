@@ -7,6 +7,12 @@
 //	go run ./tools/custombuild resolve -modules ddns,frp,guard -lang cjk-en -targets linux-arm64
 //	go run ./tools/custombuild build -version v0.6.4 -modules ddns,frp -lang zh -targets linux-arm64,fnos-arm -out dist
 //
+// 体积数据（baseSizeKB 与各模块、语言档位的 sizeKB）由 measure 实测，发版前运行一次并提交：
+//
+//	go run ./tools/custombuild measure -write
+//
+// measure 会重新构建 web/dist（按各语言档位裁剪，结束时恢复全部语言），逐项编译 linux/arm64 并取体积差。
+//
 // -modules 为要包含的可选模块（逗号分隔，all 表示全部，留空表示只有核心模块），核心模块总是包含。
 // resolve 输出一行 JSON，字段见 resolved；build 的产物见 build.go。
 package main
@@ -72,8 +78,8 @@ type resolved struct {
 }
 
 func main() {
-	if len(os.Args) < 2 || (os.Args[1] != "resolve" && os.Args[1] != "build") {
-		fmt.Fprintln(os.Stderr, "用法: custombuild resolve|build [选项]，选项见 -h")
+	if len(os.Args) < 2 || (os.Args[1] != "resolve" && os.Args[1] != "build" && os.Args[1] != "measure") {
+		fmt.Fprintln(os.Stderr, "用法: custombuild resolve|build|measure [选项]，选项见 -h")
 		os.Exit(2)
 	}
 	cmd := os.Args[1]
@@ -85,6 +91,9 @@ func main() {
 	version := fs.String("version", "", "build：版本号，例如 v0.6.4")
 	out := fs.String("out", "dist", "build：产物目录")
 	skipWeb := fs.Bool("skip-web", false, "build：跳过前端构建（web/dist 已按同一语言档位构建过）")
+	write := fs.Bool("write", false, "measure：把实测体积写回 modules.json（不加则只打印）")
+	goos := fs.String("goos", "linux", "measure：测量的 GOOS")
+	goarch := fs.String("goarch", "arm64", "measure：测量的 GOARCH")
 	_ = fs.Parse(os.Args[2:])
 	raw, err := os.ReadFile(*path)
 	if err != nil {
@@ -93,6 +102,20 @@ func main() {
 	var m manifest
 	if err := json.Unmarshal(raw, &m); err != nil {
 		fail(fmt.Errorf("解析 %s 失败: %w", *path, err))
+	}
+	if cmd == "measure" {
+		res, err := measure(m, *goos, *goarch)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Printf("baseSizeKB=%d\n", res.Base)
+		if *write {
+			if err := os.WriteFile(*path, []byte(applySizes(string(raw), res)), 0o644); err != nil {
+				fail(err)
+			}
+			fmt.Println("已写回", *path)
+		}
+		return
 	}
 	r, err := resolve(m, *mods, *lang, *targets)
 	if err != nil {
