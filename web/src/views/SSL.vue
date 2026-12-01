@@ -244,11 +244,12 @@
               <!-- 经 SSH 部署依赖 Web 终端的连接，重启容器依赖 Docker 管理；定制构建没有对应模块时不提供，已保存的部署仍然显示 -->
               <el-radio-button v-if="moduleBuilt('webterminal') || d.type === 'ssh'" value="ssh">{{ t('ssl.deploySSH') }}</el-radio-button>
               <el-radio-button v-if="moduleBuilt('docker') || d.type === 'docker'" value="docker">{{ t('ssl.deployDocker') }}</el-radio-button>
+              <el-radio-button v-if="moduleBuilt('storage') || d.type === 'storage'" value="storage">{{ t('ssl.deployStorage') }}</el-radio-button>
             </el-radio-group>
             <el-input v-model="d.remark" size="small" :placeholder="t('common.remark')" class="deploy-remark" />
             <el-button text type="danger" size="small" :icon="Trash2" :aria-label="t('ssl.deleteDeploy')" @click="editing.deploys.splice(i, 1)" />
           </div>
-          <template v-if="d.type === 'ssh' || d.type === 'local'">
+          <template v-if="d.type === 'ssh' || d.type === 'local' || d.type === 'storage'">
             <el-form-item v-if="d.type === 'ssh'" :label="t('ssl.deployConnection')">
               <el-select v-model="d.connection" filterable :placeholder="t('ssl.deployConnectionPlaceholder')" :no-data-text="t('ssl.deployNoConnections')" class="full">
                 <el-option v-for="o in targets.ssh" :key="o.key" :label="o.name" :value="o.key">
@@ -259,8 +260,18 @@
               </el-select>
               <div v-if="d.connection && targets.ssh.find((o) => o.key === d.connection && !o.trusted)" class="form-help warn">{{ t('ssl.deployUntrustedHelp') }}</div>
             </el-form-item>
-            <el-form-item :label="d.type === 'ssh' ? t('ssl.deployDir') : t('ssl.deployLocalDir')">
-              <el-input v-model="d.dir" class="mono" placeholder="/etc/nginx/certs" />
+            <el-form-item v-if="d.type === 'storage'" :label="t('ssl.deployStorageMount')">
+              <el-select v-model="d.connection" filterable :placeholder="t('ssl.deployStorageMountPlaceholder')" :no-data-text="t('ssl.deployNoStorages')" class="full">
+                <el-option v-for="o in targets.storages" :key="o.key" :label="o.name" :value="o.key" :disabled="!o.enable || o.readOnly">
+                  <span>{{ o.name }}</span>
+                  <span class="opt-meta mono">{{ o.type }}</span>
+                  <span v-if="!o.enable || o.readOnly" class="opt-warn">{{ o.readOnly ? t('ssl.deployStorageReadOnly') : t('ssl.deployStorageDisabled') }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item :label="d.type === 'ssh' ? t('ssl.deployDir') : d.type === 'storage' ? t('ssl.deployStorageDir') : t('ssl.deployLocalDir')">
+              <el-input v-model="d.dir" class="mono" :placeholder="d.type === 'storage' ? 'certs' : '/etc/nginx/certs'" />
+              <div v-if="d.type === 'storage'" class="form-help warn">{{ t('ssl.deployStorageHelp') }}</div>
             </el-form-item>
             <el-form-item :label="t('ssl.deployFileNames')">
               <div class="deploy-names">
@@ -269,7 +280,7 @@
               </div>
               <div class="form-help">{{ t('ssl.deployFileNamesHelp') }}</div>
             </el-form-item>
-            <el-form-item :label="d.type === 'ssh' ? t('ssl.deployCommand') : t('ssl.deployLocalCommand')">
+            <el-form-item v-if="d.type !== 'storage'" :label="d.type === 'ssh' ? t('ssl.deployCommand') : t('ssl.deployLocalCommand')">
               <el-input v-model="d.command" type="textarea" :rows="2" class="mono" :placeholder="d.type === 'ssh' ? 'systemctl reload nginx' : 'docker exec nginx nginx -s reload'" />
               <div class="form-help">{{ d.type === 'ssh' ? t('ssl.deployCommandHelp') : t('ssl.deployLocalCommandHelp') }}</div>
             </el-form-item>
@@ -394,7 +405,7 @@ interface Cert {
 // Deploy 是证书变化后自动执行的部署目标：复制到本机目录、经 SSH 上传到远程主机，或重启本机容器
 interface Deploy {
   enable: boolean
-  type: 'local' | 'ssh' | 'docker'
+  type: 'local' | 'ssh' | 'docker' | 'storage'
   remark: string
   connection: string
   dir: string
@@ -424,6 +435,7 @@ interface DeployTargets {
   ssh: { key: string; name: string; host: string; trusted: boolean }[]
   containers: string[]
   containersError?: string
+  storages: { key: string; name: string; type: string; enable: boolean; readOnly: boolean }[]
 }
 
 const certs = ref<CertView[]>([])
@@ -457,7 +469,7 @@ const settings = ref<RenewSettings>()
 // renewSettings 为当前生效的续签设置，用于显示横幅
 const renewSettings = ref<RenewSettings>()
 const enabling = ref(false)
-const targets = ref<DeployTargets>({ ssh: [], containers: [] })
+const targets = ref<DeployTargets>({ ssh: [], containers: [], storages: [] })
 const deploying = ref('')
 const { t } = useI18n()
 const route = useRoute()
@@ -603,6 +615,10 @@ function deployTitle(d: Deploy) {
   if (d.type === 'local') {
     return t('ssl.deployLocalTitle', { dir: d.dir })
   }
+  if (d.type === 'storage') {
+    const mount = targets.value.storages.find((o) => o.key === d.connection)?.name ?? d.connection
+    return t('ssl.deployStorageTitle', { mount, dir: d.dir })
+  }
   const name = targets.value.ssh.find((o) => o.key === d.connection)?.name ?? d.connection
   return `${name}:${d.dir}`
 }
@@ -654,7 +670,7 @@ async function loadTargets() {
   try {
     targets.value = await api.get<DeployTargets>('/api/ssl/deploy-targets')
   } catch {
-    targets.value = { ssh: [], containers: [] }
+    targets.value = { ssh: [], containers: [], storages: [] }
   }
 }
 

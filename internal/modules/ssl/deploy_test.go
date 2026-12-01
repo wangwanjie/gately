@@ -362,3 +362,103 @@ func TestDeployOnChange(t *testing.T) {
 		t.Fatalf("手动部署成功后应清除错误: %+v", st)
 	}
 }
+
+func TestDeployStorageValidate(t *testing.T) {
+	d := Deploy{Type: DeployStorage, Connection: " m1 ", Dir: `\certs//wild/./`, Command: "x", Containers: []string{"a"}}
+	if err := d.validate("nas.example.com"); err != nil {
+		t.Fatal(err)
+	}
+	if d.Connection != "m1" || d.Dir != "certs/wild" || d.Command != "" || d.Containers != nil {
+		t.Fatalf("字段未整理: %+v", d)
+	}
+	root := Deploy{Type: DeployStorage, Connection: "m1", Dir: "  "}
+	if err := root.validate("nas.example.com"); err != nil || root.Dir != "" {
+		t.Fatalf("目录为空应表示根目录: %v %q", err, root.Dir)
+	}
+	for _, bad := range []Deploy{
+		{Type: DeployStorage, Dir: "certs"},
+		{Type: DeployStorage, Connection: "m1", Dir: "a/../../b"},
+		{Type: DeployStorage, Connection: "m1", Dir: `a\..\b`},
+	} {
+		bad := bad
+		if err := bad.validate("nas.example.com"); err == nil {
+			t.Fatalf("应拒绝: %+v", bad)
+		}
+	}
+}
+
+func TestDeployStorage(t *testing.T) {
+	m := newTestModule(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(func() {
+		cancel()
+		m.wg.Wait()
+	})
+	m.ctx = ctx
+	var mu sync.Mutex
+	got := map[string][]byte{}
+	var failWith error
+	m.SetDeployers(Deployers{
+		PutFile: func(mount, dir, name string, data []byte) error {
+			mu.Lock()
+			defer mu.Unlock()
+			if failWith != nil {
+				return failWith
+			}
+			got[mount+"|"+dir+"|"+name] = data
+			return nil
+		},
+		StorageMounts: func() []StorageMount { return []StorageMount{{Key: "m1", Name: "内网 WebDAV"}} },
+	})
+	now := time.Now()
+	c, k := selfSigned(t, []string{"nas.example.com"}, now, now.Add(24*time.Hour))
+	cert := Cert{
+		Key: "a", Remark: "nas.example.com", Enable: true, Source: SourceUpload, CertPEM: c, KeyPEM: k,
+		Deploys: []Deploy{{Enable: true, Type: DeployStorage, Connection: "m1", Dir: "certs"}},
+	}
+	if err := cert.Validate(m.cfg.Settings); err != nil {
+		t.Fatal(err)
+	}
+	m.mu.Lock()
+	m.cfg.Certs = []Cert{cert}
+	m.changedLocked("a")
+	m.mu.Unlock()
+	waitDeploys(t, m)
+
+	mu.Lock()
+	for _, name := range []string{"nas.example.com.crt", "nas.example.com.pem", "nas.example.com.key"} {
+		if len(got["m1|certs|"+name]) == 0 {
+			t.Fatalf("存储中缺少 %s: %v", name, got)
+		}
+	}
+	mu.Unlock()
+	m.mu.Lock()
+	hash := m.cfg.Certs[0].Deploys[0].DeployedHash
+	m.mu.Unlock()
+	if hash == "" {
+		t.Fatal("部署成功后应记录摘要")
+	}
+
+	// 目标目录不同则摘要不同，会重新部署
+	other := cert
+	other.Deploys = []Deploy{{Enable: true, Type: DeployStorage, Connection: "m1", Dir: "other"}}
+	if deployHash(&cert, &cert.Deploys[0]) == deployHash(&other, &other.Deploys[0]) {
+		t.Fatal("目录变化应改变部署摘要")
+	}
+
+	// 写入失败时记录错误且不记录摘要
+	mu.Lock()
+	failWith = errors.New("挂载点为只读")
+	mu.Unlock()
+	job := newDeployJobLocked(&other, 0)
+	if err := m.runDeploy(ctx, job); err == nil || !strings.Contains(err.Error(), "只读") {
+		t.Fatalf("应返回写入错误: %v", err)
+	}
+
+	// 部署目标列表包含存储挂载点
+	w := httptest.NewRecorder()
+	m.handleDeployTargets(w, httptest.NewRequest(http.MethodGet, "/deploy/targets", nil))
+	if !strings.Contains(w.Body.String(), "内网 WebDAV") {
+		t.Fatalf("目标列表缺少存储挂载点: %s", w.Body.String())
+	}
+}

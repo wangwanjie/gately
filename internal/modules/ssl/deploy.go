@@ -30,6 +30,8 @@ const (
 	DeployDocker = "docker"
 	// DeployLocal 把证书复制到本机目录，再在本机执行命令
 	DeployLocal = "local"
+	// DeployStorage 把证书写入存储挂载点（本地目录、WebDAV 等），对端从同一存储读取即可使用
+	DeployStorage = "storage"
 )
 
 // reFileName 限制自定义文件名只含常见字符，不能带路径分隔符
@@ -46,9 +48,10 @@ type Deploy struct {
 	Enable bool   `json:"enable"`
 	Type   string `json:"type"`
 	Remark string `json:"remark"`
-	// Connection 为 Web 终端中 SSH 连接的 key，复用其地址、认证、代理与已记录的主机密钥
+	// Connection 为 Web 终端中 SSH 连接的 key，复用其地址、认证、代理与已记录的主机密钥；
+	// 存储部署时为存储挂载点的 key
 	Connection string `json:"connection"`
-	// Dir 为证书目录（绝对路径）：SSH 部署为远程主机上的目录，本机部署为本机目录。
+	// Dir 为证书目录：SSH 部署为远程主机上的绝对路径，本机部署为本机绝对路径，存储部署为挂载点内的目录（可为空表示根目录）。
 	// 默认文件名与证书映射相同：<备注>.crt/.key/.pem/_issuerCertificate.crt
 	Dir string `json:"dir"`
 	// CertName / KeyName 为自定义的证书（完整链）与私钥文件名，需同时填写；填写后只写这两个文件
@@ -85,6 +88,15 @@ type SSHTarget struct {
 	Trusted bool   `json:"trusted"`
 }
 
+// StorageMount 是可作为证书部署目标的存储挂载点。
+type StorageMount struct {
+	Key      string `json:"key"`
+	Name     string `json:"name"`
+	Type     string `json:"type"`
+	Enable   bool   `json:"enable"`
+	ReadOnly bool   `json:"readOnly"`
+}
+
 // Deployers 由主程序注入，连接 Web 终端与 Docker 模块，避免证书模块直接依赖它们。
 type Deployers struct {
 	// Push 经 SSH 连接上传文件并执行命令，返回命令输出
@@ -95,6 +107,10 @@ type Deployers struct {
 	SSHTargets func() []SSHTarget
 	// Containers 列出本机容器名称
 	Containers func(ctx context.Context) ([]string, error)
+	// PutFile 把文件写入存储挂载点的目录，目录不存在时逐级创建
+	PutFile func(mount, dir, name string, data []byte) error
+	// StorageMounts 列出存储挂载点
+	StorageMounts func() []StorageMount
 }
 
 // SetDeployers 注入部署能力，需在 Start 之前调用。
@@ -131,6 +147,22 @@ func (d *Deploy) validate(remark string) error {
 		}
 		d.Dir = filepath.Clean(d.Dir)
 		d.Connection, d.Containers = "", nil
+	case DeployStorage:
+		if err := d.validateFileNames(remark); err != nil {
+			return err
+		}
+		if strings.TrimSpace(d.Connection) == "" {
+			return errors.New("请选择存储挂载点")
+		}
+		d.Connection = strings.TrimSpace(d.Connection)
+		dir := strings.TrimSpace(strings.ReplaceAll(d.Dir, "\\", "/"))
+		for _, seg := range strings.Split(dir, "/") {
+			if seg == ".." {
+				return errors.New("存储目录不能包含 ..")
+			}
+		}
+		d.Dir = strings.Trim(path.Clean("/"+dir), "/")
+		d.Containers, d.Command = nil, ""
 	case DeployDocker:
 		var names []string
 		for _, n := range d.Containers {
@@ -239,6 +271,9 @@ func (m *Module) deployStateLocked(key string, i int) *DeployState {
 func newDeployJobLocked(c *Cert, i int) deployJob {
 	d := c.Deploys[i]
 	job := deployJob{certKey: c.Key, index: i, hash: deployHash(c, &d), target: d, label: label(c)}
+	if d.Type == DeployStorage {
+		job.files, _, _ = deployFiles(c, &d)
+	}
 	if d.Type == DeploySSH || d.Type == DeployLocal {
 		files, certName, keyName := deployFiles(c, &d)
 		job.files = files
@@ -345,6 +380,16 @@ func (m *Module) runDeploy(parent context.Context, job deployJob) error {
 			return err
 		}
 		log.Infof("证书已更新，已重启容器 %s", strings.Join(job.target.Containers, ", "))
+	case DeployStorage:
+		if dep.PutFile == nil {
+			return errors.New("当前环境不支持部署到存储")
+		}
+		for _, f := range job.files {
+			if err := dep.PutFile(job.target.Connection, job.target.Dir, f.Name, f.Data); err != nil {
+				return fmt.Errorf("写入 %s 失败: %w", f.Name, err)
+			}
+		}
+		log.Infof("证书已写入存储 %s /%s", storageMountName(dep, job.target.Connection), job.target.Dir)
 	case DeployLocal:
 		if err := writeLocalFiles(job.target.Dir, job.files); err != nil {
 			return err
@@ -430,6 +475,8 @@ func deployName(d *Deploy) string {
 		return "Docker " + strings.Join(d.Containers, ", ")
 	case DeployLocal:
 		return "Local " + d.Dir
+	case DeployStorage:
+		return "Storage /" + d.Dir
 	}
 	return "SSH " + d.Dir
 }
@@ -437,6 +484,17 @@ func deployName(d *Deploy) string {
 func sshTargetName(dep Deployers, key string) string {
 	if dep.SSHTargets != nil {
 		for _, t := range dep.SSHTargets() {
+			if t.Key == key {
+				return t.Name
+			}
+		}
+	}
+	return key
+}
+
+func storageMountName(dep Deployers, key string) string {
+	if dep.StorageMounts != nil {
+		for _, t := range dep.StorageMounts() {
 			if t.Key == key {
 				return t.Name
 			}
@@ -502,7 +560,10 @@ func (m *Module) handleDeployTargets(w http.ResponseWriter, r *http.Request) {
 	m.mu.Lock()
 	dep := m.deployers
 	m.mu.Unlock()
-	out := map[string]any{"ssh": []SSHTarget{}, "containers": []string{}}
+	out := map[string]any{"ssh": []SSHTarget{}, "containers": []string{}, "storages": []StorageMount{}}
+	if dep.StorageMounts != nil {
+		out["storages"] = dep.StorageMounts()
+	}
 	if dep.SSHTargets != nil {
 		out["ssh"] = dep.SSHTargets()
 	}
