@@ -988,7 +988,7 @@ func TestImportLuckyBaseDNSFormats(t *testing.T) {
 	}
 	a.logger = log.New(io.Discard, "", 0)
 	doc := luckyimport.Document{"AdminWebListenPort": json.RawMessage(`16601`), "CustomDNSList": json.RawMessage(`"114.114.114.114\ndefault\ndoh3@223.5.5.5"`)}
-	rep := a.importLuckyBase(doc, luckyimport.Options{}, false)
+	rep := a.importLuckyBase(doc, luckyimport.Options{}, false, "192.168.1.5", false)
 	if rep == nil {
 		t.Fatal("应识别为基础设置")
 	}
@@ -1000,6 +1000,56 @@ func TestImportLuckyBaseDNSFormats(t *testing.T) {
 	got := a.settingsSnapshot().DNSServers
 	if len(got) != 2 || got[0] != "114.114.114.114" || got[1] != "doh@223.5.5.5" {
 		t.Fatalf("DNS 导入结果错误: %v", got)
+	}
+}
+
+// Lucky 关闭「允许外网访问」时，只有导入请求来自内网才开启仅限内网，避免导入后管理员被 403 挡在外面
+func TestImportLuckyBaseLANOnly(t *testing.T) {
+	cases := []struct {
+		name, ip string
+		gateway  bool
+		want     bool
+	}{
+		{"内网 IPv4", "192.168.1.5", false, true},
+		{"回环", "127.0.0.1", false, true},
+		{"IPv6 公网", "2408:8207::1", false, false},
+		{"公网 IPv4", "8.8.8.8", false, false},
+		{"经统一网关", "192.168.1.5", true, false},
+		{"来源未知", "", false, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.logger = log.New(io.Discard, "", 0)
+			doc := luckyimport.Document{"AdminWebListenPort": json.RawMessage(`16601`), "AllowInternetaccess": json.RawMessage(`false`)}
+			rep := a.importLuckyBase(doc, luckyimport.Options{}, false, c.ip, c.gateway)
+			if got := a.settingsSnapshot().LANOnly; got != c.want {
+				t.Fatalf("LANOnly = %v，期望 %v", got, c.want)
+			}
+			found := false
+			for _, w := range rep.Warnings {
+				if strings.Contains(w, "允许外网访问") {
+					found = true
+				}
+			}
+			if !found {
+				t.Fatalf("应提示「允许外网访问」已关闭: %v", rep.Warnings)
+			}
+		})
+	}
+	// 允许外网访问为 true 时不动当前设置
+	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.logger = log.New(io.Discard, "", 0)
+	doc := luckyimport.Document{"AdminWebListenPort": json.RawMessage(`16601`), "AllowInternetaccess": json.RawMessage(`true`)}
+	a.importLuckyBase(doc, luckyimport.Options{}, false, "192.168.1.5", false)
+	if a.settingsSnapshot().LANOnly {
+		t.Fatal("允许外网访问时不应开启仅限内网")
 	}
 }
 

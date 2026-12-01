@@ -1319,6 +1319,8 @@
   "原规则启用了黑名单模式，但本次导入没有 Lucky 的 IP 过滤配置（lucky_ipfilter），未设置来源 IP 名单，请注意暴露面": "The original rule used blocklist mode, but this import has no Lucky IP filter config (lucky_ipfilter), so no source IP list was set; mind the exposure",
   "原规则黑名单中的条目都无法导入，未设置来源 IP 名单，请注意暴露面": "None of the entries in the original rule's blocklist can be imported, so no source IP list was set; mind the exposure",
   "原配置关闭了 TLS，Gately 使用 frp 默认的 TLS，需确认 frps 端兼容": "TLS was disabled in the original config; Gately uses the frp default TLS, make sure the frps side is compatible",
+  "原配置关闭了「允许外网访问」，已开启「仅限内网访问」：公网地址（包括 IPv6 公网地址、域名与反向代理的来源）访问管理界面会返回 403，可在设置中关闭": "The original config had \"Allow Internet access\" turned off, so \"LAN only\" is now on: requests from public addresses (including public IPv6, domain names and reverse proxy sources) get 403 on the admin UI. You can turn it off in Settings.",
+  "原配置关闭了「允许外网访问」，当前不是从内网地址导入，未开启「仅限内网访问」，如需限制请在设置中手动开启": "The original config had \"Allow Internet access\" turned off. This import did not come from a LAN address, so \"LAN only\" was not enabled. Turn it on manually in Settings if you need the restriction.",
   "原配置未设置控制台账号密码，frp 默认为 admin / admin，请导入后立即修改": "The original config set no console credentials; frp defaults to admin / admin, change them right after importing",
   "参数 `ip`。返回首次与最近访问、保留期内每天的请求与拦截数 `daily`、状态码分布、拦截原因、访问过的站点、请求最多的路径、身份（`kind` 为 user 或 admin）与 User-Agent，以及是否封禁中。": "Parameter `ip`. Returns first and last visit, per-day request and blocked counts over the retention period in `daily`, status code distribution, block reasons, sites visited, most requested paths, identities (`kind` is user or admin) and User-Agents, and whether the address is currently banned.",
   "参数无效": "Invalid parameter",

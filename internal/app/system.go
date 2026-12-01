@@ -276,7 +276,7 @@ type luckyBase struct {
 // viaToken 为 true（请求来自 API 令牌）时一项都不导入：这些设置（仅内网访问、DNS 服务器、登录失败上限、
 // 会话有效期、后台第三方登录的允许列表与跳过两步验证）在 /api/system/settings 下只允许登录会话修改，
 // 导入不能成为令牌绕过这条限制的途径。
-func (a *App) importLuckyBase(doc luckyimport.Document, opts luckyimport.Options, viaToken bool) *luckyimport.Report {
+func (a *App) importLuckyBase(doc luckyimport.Document, opts luckyimport.Options, viaToken bool, clientIP string, viaGateway bool) *luckyimport.Report {
 	if _, ok := doc["AdminWebListenPort"]; !ok {
 		return nil
 	}
@@ -291,8 +291,17 @@ func (a *App) importLuckyBase(doc luckyimport.Document, opts luckyimport.Options
 	}
 	rep := &luckyimport.Report{Module: "settings", Title: "全局设置", Found: 1, Imported: 1}
 	s := a.settingsSnapshot()
-	if lb.AllowInternetaccess != nil {
-		s.LANOnly = !*lb.AllowInternetaccess
+	if lb.AllowInternetaccess != nil && *lb.AllowInternetaccess {
+		s.LANOnly = false
+	} else if lb.AllowInternetaccess != nil && !s.LANOnly {
+		// 仅限内网会让来源为公网地址（IPv6 公网地址、域名、反代）的访问直接得到 403。
+		// 只有当前导入请求本身来自内网地址时才开启，否则导入后管理员自己也进不去
+		if !viaGateway && isPrivate(clientIP) {
+			s.LANOnly = true
+			rep.Warnings = append(rep.Warnings, "原配置关闭了「允许外网访问」，已开启「仅限内网访问」：公网地址（包括 IPv6 公网地址、域名与反向代理的来源）访问管理界面会返回 403，可在设置中关闭")
+		} else {
+			rep.Warnings = append(rep.Warnings, "原配置关闭了「允许外网访问」，当前不是从内网地址导入，未开启「仅限内网访问」，如需限制请在设置中手动开启")
+		}
 	}
 	if lb.MaxConsecutiveLoginFailures > 0 && lb.MaxConsecutiveLoginFailures <= 100 {
 		s.MaxLoginFailures = lb.MaxConsecutiveLoginFailures
