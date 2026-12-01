@@ -37,18 +37,21 @@ import (
 // 只在 Linux 二进制部署（systemd、PVE LXC、手动安装的 OpenWrt 等）中开放：下载与本机平台对应的发布包，
 // 先用编进程序的公钥验证 checksums.txt 的 minisign 签名（checksums.txt.minisig），再核对其中的 SHA-256，试运行新二进制确认能在本机执行并读出版本号，
 // 再原地替换可执行文件并以相同参数重启。旧版本保留为同目录下的 <文件名>.old，便于手动回滚。
-// Docker 镜像、飞牛 fnOS 安装包与 OpenWrt 的 ipk / apk 安装包分别由镜像更新、应用中心与包管理器负责升级，
-// 不提供在线升级：原地替换会让包管理器记录的版本与实际运行的版本不一致。
+// Docker 镜像与飞牛 fnOS 安装包分别由镜像更新与应用中心负责升级，不提供在线升级。
+// OpenWrt 的 ipk / apk 安装包同样不原地替换可执行文件（会让包管理器记录的版本与实际运行的版本不一致），
+// 而是下载发布页对应架构的安装包，核对签名与 SHA-256 后交给 opkg / apk 安装，由安装包自带的脚本重启服务。
 
 // 不支持在线升级的原因，前端据此显示对应的升级方式
 const (
 	upgradeReasonOS       = "os"       // 非 Linux 系统
 	upgradeReasonDocker   = "docker"   // 运行在 Docker / Podman 容器中
 	upgradeReasonFnOS     = "fnos"     // 飞牛 fnOS 安装包
-	upgradeReasonOpkg     = "opkg"     // OpenWrt 24.10 及以前的 ipk 安装包
-	upgradeReasonApk      = "apk"      // OpenWrt 25.12 起的 apk 安装包
+	upgradeReasonOpkg     = "opkg"     // OpenWrt 24.10 及以前的 ipk 安装包（系统里找不到 opkg 命令时才作为不可升级的原因）
+	upgradeReasonApk      = "apk"      // OpenWrt 25.12 起的 apk 安装包（系统里找不到 apk 命令时才作为不可升级的原因）
 	upgradeReasonReadonly = "readonly" // 可执行文件所在目录不可写
 	upgradeReasonCustom   = "custom"   // 定制构建（去掉了部分模块或语言），在线升级下载的发布页完整包会装回全部功能
+	// upgradeReasonPackage 仅用于拒绝上传升级包：安装包部署只能经包管理器升级
+	upgradeReasonPackage = "package"
 )
 
 const (
@@ -64,6 +67,10 @@ var (
 	upgradeGOOS       = runtime.GOOS
 	upgradeGOARCH     = runtime.GOARCH
 	upgradeExecutable = os.Executable
+	// upgradeLookPath 在 PATH 中查找包管理器命令
+	upgradeLookPath = exec.LookPath
+	// runPackageInstaller 用包管理器安装本地安装包，返回包管理器的输出
+	runPackageInstaller = runPackageInstallerCmd
 	// containerMarkers 存在任一文件即视为运行在 Docker / Podman 容器中。
 	// 这两个文件由容器运行时在创建容器时生成，PVE 用 OCI 镜像创建的 LXC 中不存在，仍可在线升级
 	containerMarkers = []string{"/.dockerenv", "/run/.containerenv"}
@@ -80,8 +87,9 @@ var upgradeReasonText = map[string]string{
 	upgradeReasonOS:       "在线升级只支持 Linux，请下载新版本后手动替换程序",
 	upgradeReasonDocker:   "运行在容器中，请拉取新镜像后重建容器",
 	upgradeReasonFnOS:     "飞牛 fnOS 安装包请在应用中心手动安装新版 .fpk",
-	upgradeReasonOpkg:     "通过 OpenWrt 安装包安装，请下载新版 .ipk 后用 opkg install 升级",
-	upgradeReasonApk:      "通过 OpenWrt 安装包安装，请下载新版 .apk 后用 apk add --allow-untrusted 升级",
+	upgradeReasonOpkg:     "通过 OpenWrt 安装包安装，但系统中找不到 opkg 命令，请下载新版 .ipk 后手动安装升级",
+	upgradeReasonApk:      "通过 OpenWrt 安装包安装，但系统中找不到 apk 命令，请下载新版 .apk 后手动安装升级",
+	upgradeReasonPackage:  "通过 OpenWrt 安装包安装，不支持上传升级包替换程序，请在线升级，或下载新版安装包后用 opkg install / apk add --allow-untrusted 升级",
 	upgradeReasonReadonly: "程序所在目录不可写，无法在线升级",
 	upgradeReasonCustom:   "这是定制构建，在线升级会装回完整版本；请到 https://build.gately.cn 用相同选项生成新版本后上传升级包",
 }
@@ -94,6 +102,8 @@ type upgradeSupport struct {
 	Executable string `json:"executable,omitempty"`
 	// Custom 为定制构建：可以上传升级包，但不提供在线下载升级
 	Custom bool `json:"custom,omitempty"`
+	// Package 为 OpenWrt 安装包部署所用的包管理器（opkg / apk）：在线升级下载安装包并交给它安装，不支持上传升级包
+	Package string `json:"package,omitempty"`
 }
 
 func (a *App) upgradeSupport() upgradeSupport {
@@ -125,8 +135,12 @@ func (a *App) deployUpgradeSupport() upgradeSupport {
 	if a.opts.GatewaySocket != "" || os.Getenv("TRIM_APPDEST") != "" || strings.HasPrefix(exe, "/var/apps/") {
 		return upgradeSupport{Reason: upgradeReasonFnOS, Executable: exe}
 	}
-	if reason := openwrtPackageReason(exe); reason != "" {
-		return upgradeSupport{Reason: reason, Executable: exe}
+	if mgr := openwrtPackageReason(exe); mgr != "" {
+		// 安装包部署经包管理器在线升级；系统里找不到包管理器命令时无法升级，提示手动安装
+		if _, err := upgradeLookPath(mgr); err != nil {
+			return upgradeSupport{Reason: mgr, Executable: exe}
+		}
+		return upgradeSupport{Supported: true, Executable: exe, Package: mgr}
 	}
 	if !dirWritable(filepath.Dir(exe)) {
 		return upgradeSupport{Reason: upgradeReasonReadonly, Executable: exe}
@@ -458,6 +472,11 @@ func (a *App) beginUpgrade(w http.ResponseWriter, online bool) (upgradeSupport, 
 		httpx.Error(w, http.StatusConflict, "%s", upgradeReasonText[upgradeReasonCustom])
 		return sup, false
 	}
+	// 安装包部署的程序由包管理器记录，上传升级包原地替换会让记录与实际版本不一致
+	if !online && sup.Package != "" {
+		httpx.Error(w, http.StatusConflict, "%s", upgradeReasonText[upgradeReasonPackage])
+		return sup, false
+	}
 	if !a.upgrading.CompareAndSwap(false, true) {
 		httpx.Error(w, http.StatusConflict, "正在升级中，请稍候")
 		return sup, false
@@ -516,7 +535,7 @@ func (a *App) handleUpgrade(w http.ResponseWriter, r *http.Request) {
 	})
 	// 先取状态再启动后台升级：后台协程可能立即进入下载阶段，响应应固定为刚开始时的 checking
 	st := a.upgradeSnapshot()
-	go a.runUpgrade(sup.Executable)
+	go a.runUpgrade(sup.Executable, sup.Package)
 	httpx.WriteJSON(w, http.StatusAccepted, st)
 }
 
@@ -558,11 +577,11 @@ func (a *App) handleUpgradeCancel(w http.ResponseWriter, r *http.Request) {
 }
 
 // runUpgrade 执行在线升级；失败时记录原因并释放升级锁，成功后安排重启（升级锁保持到进程重启）。
-func (a *App) runUpgrade(exe string) {
+func (a *App) runUpgrade(exe, pkgMgr string) {
 	ctx, cancel := context.WithTimeout(context.Background(), upgradeTimeout)
 	defer cancel()
 	a.setUpgradeStatus(func(*upgradeStatus) { a.upgradeCancel = cancel })
-	to, err := a.downloadAndInstall(ctx, exe)
+	to, err := a.downloadAndInstall(ctx, exe, pkgMgr)
 	if err != nil {
 		canceled := errors.Is(ctx.Err(), context.Canceled)
 		a.setUpgradeStatus(func(st *upgradeStatus) {
@@ -586,12 +605,18 @@ func (a *App) runUpgrade(exe string) {
 	a.setUpgradeStatus(func(st *upgradeStatus) {
 		st.State, st.To = upgradeStateRestarting, to
 	})
-	a.sysLogs.Add(logbuf.LevelWarn, "system", fmt.Sprintf("已升级 %s → %s，旧版本保留为 %s，正在重启", version.Version, to, exe+".old"))
+	if pkgMgr != "" {
+		// 安装包升级后服务通常已由安装脚本重启；仍在运行到这里说明脚本没有重启本进程，补一次重启以执行新程序
+		a.sysLogs.Add(logbuf.LevelWarn, "system", fmt.Sprintf("已通过 %s 升级 %s → %s，正在重启", pkgMgr, version.Version, to))
+	} else {
+		a.sysLogs.Add(logbuf.LevelWarn, "system", fmt.Sprintf("已升级 %s → %s，旧版本保留为 %s，正在重启", version.Version, to, exe+".old"))
+	}
 	a.scheduleRestart()
 }
 
-// downloadAndInstall 下载最新版本、校验并替换可执行文件，返回新版本号。
-func (a *App) downloadAndInstall(ctx context.Context, exe string) (string, error) {
+// downloadAndInstall 下载最新版本、校验并安装，返回新版本号。
+// pkgMgr 非空时下载对应架构的 OpenWrt 安装包并交给包管理器安装，否则替换可执行文件。
+func (a *App) downloadAndInstall(ctx context.Context, exe, pkgMgr string) (string, error) {
 	client := a.updateClient()
 	rel, err := fetchLatestRelease(ctx, client)
 	if err != nil {
@@ -601,6 +626,10 @@ func (a *App) downloadAndInstall(ctx context.Context, exe string) (string, error
 		return "", fmt.Errorf("当前版本 %s 已是最新，无需升级", version.Version)
 	}
 	name := fmt.Sprintf("gately_%s_%s_%s.tar.gz", rel.TagName, upgradeGOOS, upgradeGOARCH)
+	if pkgMgr != "" {
+		// 安装包名为 gately_<标签>_openwrt_<Go 架构>.ipk / .apk，opkg 用 ipk，apk 用 apk
+		name = fmt.Sprintf("gately_%s_openwrt_%s.%s", rel.TagName, upgradeGOARCH, packageExt(pkgMgr))
+	}
 	pkg, sums := rel.asset(name), rel.asset("checksums.txt")
 	if pkg == nil || sums == nil {
 		return "", fmt.Errorf("版本 %s 中缺少 %s 或 checksums.txt", rel.TagName, name)
@@ -636,16 +665,89 @@ func (a *App) downloadAndInstall(ctx context.Context, exe string) (string, error
 	if got := hex.EncodeToString(sum[:]); got != want {
 		return "", fmt.Errorf("%s 的 SHA-256 校验失败，下载内容可能被篡改或不完整", name)
 	}
-	bin, err := extractBinary(data)
-	if err != nil {
-		return "", err
+	var bin []byte
+	if pkgMgr == "" {
+		if bin, err = extractBinary(data); err != nil {
+			return "", err
+		}
 	}
 	// 进入安装阶段后不再响应取消，这里先确认此前没有被取消
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 	a.setUpgradeStatus(func(st *upgradeStatus) { st.State = upgradeStateInstalling })
+	if pkgMgr != "" {
+		if err := installPackage(pkgMgr, data); err != nil {
+			return "", err
+		}
+		return rel.TagName, nil
+	}
 	return installBinary(ctx, exe, bin)
+}
+
+// packageExt 返回包管理器使用的安装包扩展名。
+func packageExt(mgr string) string {
+	if mgr == upgradeReasonApk {
+		return "apk"
+	}
+	return "ipk"
+}
+
+// installPackage 把安装包写入临时目录并交给包管理器安装。
+// 安装脚本会停止并重启 Gately 服务，当前进程随之退出，所以包管理器放进独立会话运行并把输出写到文件，
+// 不依赖本进程；包管理器安装失败（此时旧服务仍在运行）时返回其输出的末尾，便于排查。
+func installPackage(mgr string, data []byte) error {
+	if err := demo.Check(); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp("", "gately-upgrade-*."+packageExt(mgr))
+	if err != nil {
+		return fmt.Errorf("无法写入安装包: %v", err)
+	}
+	path := f.Name()
+	_, err = f.Write(data)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(path)
+		if errors.Is(err, syscall.ENOSPC) {
+			return fmt.Errorf("临时目录空间不足，升级需要约 %d MB 可用空间", len(data)>>20+1)
+		}
+		return fmt.Errorf("写入安装包失败: %v", err)
+	}
+	out, err := runPackageInstaller(mgr, path)
+	if err != nil {
+		return fmt.Errorf("%s 安装新版本失败: %v: %s", mgr, err, out)
+	}
+	return nil
+}
+
+// runPackageInstallerCmd 运行 opkg / apk 安装本地安装包。命令放进新会话，由 sh 在安装结束后删除安装包；
+// 输出写入临时日志文件而不是管道，进程被安装脚本停止后也不会因管道断开而中断安装。
+func runPackageInstallerCmd(mgr, path string) (string, error) {
+	logFile, err := os.CreateTemp("", "gately-upgrade-*.log")
+	if err != nil {
+		os.Remove(path)
+		return "", err
+	}
+	defer os.Remove(logFile.Name())
+	args := []string{"install", path}
+	if mgr == upgradeReasonApk {
+		args = []string{"add", "--allow-untrusted", path}
+	}
+	// 位置参数：$1 为安装包路径，$2 为日志路径，其后是包管理器命令与参数；装完（无论成败）删除安装包，成功时再删除日志
+	// （成功时安装脚本会停掉本进程，只有这个独立的 sh 还能清理；失败时日志留给本进程读出后删除）
+	cmd := exec.Command("sh", append([]string{"-c", `p=$1; l=$2; shift 2; "$@"; rc=$?; rm -f "$p"; [ $rc -eq 0 ] && rm -f "$l"; exit $rc`, "sh", path, logFile.Name(), mgr}, args...)...)
+	cmd.Stdout, cmd.Stderr = logFile, logFile
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	runErr := cmd.Run()
+	logFile.Close()
+	tail, _ := os.ReadFile(logFile.Name())
+	if len(tail) > 600 {
+		tail = tail[len(tail)-600:]
+	}
+	return strings.TrimSpace(string(tail)), runErr
 }
 
 // firstSignedRelease 是第一个带发布签名的版本。不低于它的版本缺少签名文件时拒绝升级：

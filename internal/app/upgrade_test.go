@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -117,7 +118,8 @@ func setupUpgrade(t *testing.T) string {
 	oldGOOS, oldExe, oldMarkers, oldVer, oldAPI := upgradeGOOS, upgradeExecutable, containerMarkers, version.Version, releaseAPI
 	oldReleases, oldAdvisories := releasesAPI, advisoriesAPI
 	oldPkgExe, oldOpkg, oldApk := packagedExecutable, opkgControlFile, apkInstalledDB
-	oldKeys := upgradeTrustedKeys
+	oldKeys, oldLook, oldRun := upgradeTrustedKeys, upgradeLookPath, runPackageInstaller
+	upgradeLookPath = func(name string) (string, error) { return "/usr/bin/" + name, nil }
 	// 默认信任测试密钥，签名用例用 testReleaseKey 签名
 	upgradeTrustedKeys = []string{testReleaseKey.Public().String()}
 	upgradeGOOS = "linux"
@@ -136,7 +138,7 @@ func setupUpgrade(t *testing.T) string {
 		upgradeGOOS, upgradeExecutable, containerMarkers, version.Version, releaseAPI = oldGOOS, oldExe, oldMarkers, oldVer, oldAPI
 		packagedExecutable, opkgControlFile, apkInstalledDB = oldPkgExe, oldOpkg, oldApk
 		releasesAPI, advisoriesAPI = oldReleases, oldAdvisories
-		upgradeTrustedKeys = oldKeys
+		upgradeTrustedKeys, upgradeLookPath, runPackageInstaller = oldKeys, oldLook, oldRun
 	})
 	return exe
 }
@@ -170,7 +172,12 @@ func signWith(k *minisign.PrivateKey) func([]byte) []byte {
 // fakeReleaseSigned 同 fakeRelease；sign 非空时发布中带 checksums.txt.minisig，内容为 sign(实际提供的 checksums.txt)。
 func fakeReleaseSigned(t *testing.T, tag string, pkg []byte, sumOverride string, sign func(sums []byte) []byte) *httptest.Server {
 	t.Helper()
-	name := fmt.Sprintf("gately_%s_linux_%s.tar.gz", tag, upgradeGOARCH)
+	return fakeReleaseNamed(t, tag, fmt.Sprintf("gately_%s_linux_%s.tar.gz", tag, upgradeGOARCH), pkg, sumOverride, sign)
+}
+
+// fakeReleaseNamed 同 fakeReleaseSigned，发布中的升级包文件名由 name 指定（OpenWrt 安装包用）。
+func fakeReleaseNamed(t *testing.T, tag, name string, pkg []byte, sumOverride string, sign func(sums []byte) []byte) *httptest.Server {
+	t.Helper()
 	sum := sha256.Sum256(pkg)
 	hexSum := hex.EncodeToString(sum[:])
 	if sumOverride != "" {
@@ -509,7 +516,7 @@ func TestUpgradeCustomBuild(t *testing.T) {
 	}
 }
 
-// OpenWrt 的 ipk / apk 安装包应提示用包管理器升级，并拒绝在线升级与上传升级
+// OpenWrt 的 ipk / apk 安装包经包管理器在线升级，拒绝上传升级；找不到包管理器命令时提示手动安装
 func TestUpgradeOpenWrtPackage(t *testing.T) {
 	setupUpgrade(t)
 	_, srv, c := loginApp(t)
@@ -538,12 +545,19 @@ func TestUpgradeOpenWrtPackage(t *testing.T) {
 		t.Fatalf("未安装 gately 包时不应拒绝在线升级，实际原因 %q", r)
 	}
 	_ = os.WriteFile(apkInstalledDB, []byte("P:busybox\nV:1.37.0-r1\n\nP:gately\nV:0.5.4-r1\nA:noarch\n"), 0o644)
+	// 系统里找不到包管理器时无法在线升级，提示手动安装
+	upgradeLookPath = func(string) (string, error) { return "", errors.New("not found") }
 	if r := reason(); r != upgradeReasonApk {
-		t.Fatalf("apk 安装应提示用 apk 升级，实际 %q", r)
+		t.Fatalf("没有 apk 命令时应提示手动安装，实际 %q", r)
 	}
 	if code, _ := doJSON(t, c, "POST", srv.URL+"/api/system/upgrade", nil); code != http.StatusConflict {
-		t.Fatalf("安装包部署应拒绝在线升级，实际 %d", code)
+		t.Fatalf("没有包管理器时应拒绝在线升级，实际 %d", code)
 	}
+	upgradeLookPath = func(name string) (string, error) { return "/usr/bin/" + name, nil }
+	if r := reason(); r != "" {
+		t.Fatalf("有 apk 命令时应支持在线升级，实际原因 %q", r)
+	}
+	// 安装包部署拒绝上传升级包（原地替换会让包管理器记录与实际版本不一致）
 	code, _ := uploadFiles(t, c, srv.URL+"/api/system/upgrade/upload", "file", map[string][]byte{"gately": []byte("x")})
 	if code != http.StatusConflict {
 		t.Fatalf("安装包部署应拒绝上传升级，实际 %d", code)
@@ -551,14 +565,115 @@ func TestUpgradeOpenWrtPackage(t *testing.T) {
 
 	_ = os.MkdirAll(filepath.Dir(opkgControlFile), 0o755)
 	_ = os.WriteFile(opkgControlFile, []byte("Package: gately\n"), 0o644)
+	upgradeLookPath = func(string) (string, error) { return "", errors.New("not found") }
 	if r := reason(); r != upgradeReasonOpkg {
-		t.Fatalf("opkg 安装应提示用 opkg 升级，实际 %q", r)
+		t.Fatalf("没有 opkg 命令时应提示手动安装，实际 %q", r)
 	}
 
 	// 程序不在安装包路径时（另行手动部署的副本）仍可在线升级
 	packagedExecutable += ".pkg"
 	if r := reason(); r != "" {
 		t.Fatalf("手动部署的副本应支持在线升级，实际原因 %q", r)
+	}
+}
+
+// 安装包部署的在线升级：下载对应架构的 ipk / apk，核对校验值后交给 opkg / apk 安装，不替换可执行文件。
+func TestUpgradeOpenWrtPackageOnline(t *testing.T) {
+	for _, tc := range []struct{ mgr, ext string }{{upgradeReasonOpkg, "ipk"}, {upgradeReasonApk, "apk"}} {
+		t.Run(tc.mgr, func(t *testing.T) {
+			exe := setupUpgrade(t)
+			if tc.mgr == upgradeReasonOpkg {
+				_ = os.MkdirAll(filepath.Dir(opkgControlFile), 0o755)
+				_ = os.WriteFile(opkgControlFile, []byte("Package: gately\n"), 0o644)
+			} else {
+				_ = os.MkdirAll(filepath.Dir(apkInstalledDB), 0o755)
+				_ = os.WriteFile(apkInstalledDB, []byte("P:gately\nV:0.1.0-r1\n"), 0o644)
+			}
+			pkg := []byte("fake-package-" + tc.ext)
+			fakeReleaseNamed(t, "v0.2.0", fmt.Sprintf("gately_v0.2.0_openwrt_%s.%s", upgradeGOARCH, tc.ext), pkg, "", nil)
+			var gotMgr, gotPath string
+			var gotData []byte
+			runPackageInstaller = func(mgr, path string) (string, error) {
+				gotMgr, gotPath = mgr, path
+				gotData, _ = os.ReadFile(path)
+				return "", nil
+			}
+			a, srv, c := loginApp(t)
+			if code, body := doJSON(t, c, "POST", srv.URL+"/api/system/upgrade", nil); code != http.StatusAccepted {
+				t.Fatalf("应在后台开始: %d %s", code, body)
+			}
+			st := waitUpgrade(t, c, srv.URL)
+			if st.State != upgradeStateRestarting || st.To != "v0.2.0" {
+				t.Fatalf("在线升级失败: %+v", st)
+			}
+			if gotMgr != tc.mgr || !strings.HasSuffix(gotPath, "."+tc.ext) || !bytes.Equal(gotData, pkg) {
+				t.Fatalf("应把下载的安装包交给 %s 安装: mgr=%q path=%q data=%q", tc.mgr, gotMgr, gotPath, gotData)
+			}
+			if got, _ := os.ReadFile(exe); string(got) != "old-binary" {
+				t.Fatal("安装包部署不应直接替换可执行文件")
+			}
+			select {
+			case <-a.restartCh:
+			case <-time.After(3 * time.Second):
+				t.Fatal("安装完成后进程仍在运行时应请求重启")
+			}
+		})
+	}
+}
+
+// 包管理器安装失败时升级失败并带出其输出，升级锁释放允许重试；校验值不符时不会调用包管理器。
+func TestUpgradeOpenWrtPackageFailures(t *testing.T) {
+	setupUpgrade(t)
+	_ = os.MkdirAll(filepath.Dir(opkgControlFile), 0o755)
+	_ = os.WriteFile(opkgControlFile, []byte("Package: gately\n"), 0o644)
+	name := fmt.Sprintf("gately_v0.2.0_openwrt_%s.ipk", upgradeGOARCH)
+	_, srv, c := loginApp(t)
+	called := false
+	runPackageInstaller = func(mgr, path string) (string, error) {
+		called = true
+		return "Collected errors: wrong architecture", errors.New("exit status 1")
+	}
+
+	fakeReleaseNamed(t, "v0.2.0", name, []byte("pkg"), "0000", nil)
+	doJSON(t, c, "POST", srv.URL+"/api/system/upgrade", nil)
+	if st := waitUpgrade(t, c, srv.URL); st.State != upgradeStateFailed || !strings.Contains(st.Error, "SHA-256") || called {
+		t.Fatalf("校验失败应终止且不调用 opkg: %+v called=%v", st, called)
+	}
+
+	fakeReleaseNamed(t, "v0.2.0", name, []byte("pkg"), "", nil)
+	doJSON(t, c, "POST", srv.URL+"/api/system/upgrade", nil)
+	if st := waitUpgrade(t, c, srv.URL); st.State != upgradeStateFailed || !strings.Contains(st.Error, "wrong architecture") {
+		t.Fatalf("opkg 失败应带出其输出: %+v", st)
+	}
+}
+
+// runPackageInstallerCmd 以正确参数调用包管理器，输出带回，安装包无论成败都会被删除。
+func TestRunPackageInstallerCmd(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("依赖 sh")
+	}
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho \"args: $*\"\n[ \"$1\" = add ] && exit 3\nexit 0\n"
+	for _, n := range []string{"opkg", "apk"} {
+		if err := os.WriteFile(filepath.Join(bin, n), []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	for _, tc := range []struct {
+		mgr, want string
+		fail      bool
+	}{{"opkg", "args: install ", false}, {"apk", "args: add --allow-untrusted ", true}} {
+		pkg := filepath.Join(t.TempDir(), "gately-test."+packageExt(tc.mgr))
+		_ = os.WriteFile(pkg, []byte("x"), 0o644)
+		out, err := runPackageInstallerCmd(tc.mgr, pkg)
+		// 成功时日志由 sh 删除（本进程可能已被安装脚本停掉），只有失败才带出输出
+		if (tc.fail && !strings.Contains(out, tc.want+pkg)) || (err != nil) != tc.fail {
+			t.Fatalf("%s: out=%q err=%v", tc.mgr, out, err)
+		}
+		if _, statErr := os.Stat(pkg); !os.IsNotExist(statErr) {
+			t.Fatalf("%s: 安装包应被删除", tc.mgr)
+		}
 	}
 }
 
