@@ -218,6 +218,8 @@ Linux 執行檔部署（systemd、PVE LXC 容器、手動部署的 OpenWrt 等�
 
 無法連網時，從 [下載頁](/zh-TW/download) 取得 tar.gz，在「關於」頁點擊「上傳升級包」即可升級。上傳不限制版本高低，也可以用來回退到舊版本。
 
+透過 OpenWrt 的 `.ipk` / `.apk` 安裝套件安裝的 Gately 同樣可以線上升級：Gately 會下載對應架構的 `gately_<版本>_openwrt_<架構>.ipk` 或 `.apk`，同樣驗證簽章並核對 SHA-256 後，交給 `opkg install` 或 `apk add --allow-untrusted` 安裝，由安裝套件自帶的腳本重新啟動服務，套件管理器中的版本記錄保持一致，設定保留。這類部署不提供「上傳升級包」，離線時請自行下載安裝套件並用套件管理器安裝。
+
 [自訂建置](/zh-TW/docs/modules/#custom-build)不提供線上升級：線上升級下載的是完整版本，會把去掉的模組裝回去。新版本發佈後請到 [build.gately.cn](https://build.gately.cn) 以相同選項（「關於」頁的連結已帶上）重新產生，再上傳升級包；Docker 自訂映像檔直接拉取新標籤。
 
 線上升級只由管理員手動觸發，Gately 不會自動下載或安裝任何版本。新版本啟動異常時，可以用保留的舊版本手動回退（以 systemd 部署為例）：

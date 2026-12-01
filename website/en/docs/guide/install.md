@@ -216,6 +216,8 @@ If GitHub is hard to reach, set an **update proxy** on the About page. It suppor
 
 Without internet access, get the tar.gz from the [download page](/en/download) and click "Upload upgrade package" on the About page. Uploads accept any version, so you can also roll back to an older release.
 
+Gately installed from the OpenWrt `.ipk` / `.apk` package can also upgrade online: it downloads `gately_<version>_openwrt_<arch>.ipk` or `.apk` for the device, verifies the signature and SHA-256 in the same way, and hands the package to `opkg install` or `apk add --allow-untrusted`. The package script restarts the service, the version recorded by the package manager stays correct and the configuration is kept. These installs have no "Upload upgrade package" option; when offline, download the package yourself and install it with the package manager.
+
 [Custom builds](/en/docs/modules/#custom-build) do not offer online upgrade: it downloads the full edition and would bring back the modules you left out. When a new version is released, rebuild with the same options on [build.gately.cn](https://build.gately.cn) (the link on the About page already carries them) and upload the upgrade package; for a custom Docker image, just pull the new tag.
 
 Online upgrades only run when an admin starts them; Gately never downloads or installs a version on its own. If the new version fails to start, roll back manually with the kept copy (systemd example):

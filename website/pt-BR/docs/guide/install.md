@@ -218,6 +218,8 @@ Se o GitHub estiver difícil de acessar, defina um **proxy de atualização** na
 
 Sem acesso à internet, baixe o tar.gz na [página de download](/pt-BR/download) e clique em "Enviar pacote de atualização" na página Sobre. Qualquer versão é aceita, então também dá para voltar a uma anterior.
 
+O Gately instalado pelo pacote `.ipk` / `.apk` do OpenWrt também se atualiza online: ele baixa `gately_<versão>_openwrt_<arquitetura>.ipk` ou `.apk`, verifica a assinatura e o SHA-256 como acima e entrega o pacote ao `opkg install` ou `apk add --allow-untrusted`. O script do pacote reinicia o serviço, a versão registrada pelo gerenciador de pacotes continua correta e a configuração é mantida. Essas instalações não têm «Enviar pacote de atualização»; offline, baixe o pacote e instale-o com o gerenciador de pacotes.
+
 [Builds personalizados](/pt-BR/docs/modules/#custom-build) não têm atualização online: ela baixa a edição completa, o que traria de volta os módulos removidos. Quando sair uma nova versão, gere-o de novo em [build.gately.cn](https://build.gately.cn) com as mesmas opções (o link na página Sobre já as inclui) e use "Enviar pacote de atualização"; imagens Docker personalizadas basta baixar com a nova tag.
 
 A atualização online só roda quando um administrador a inicia; o Gately nunca baixa nem instala versões por conta própria. Se a nova versão não iniciar, reverta manualmente com a cópia guardada (exemplo com systemd):

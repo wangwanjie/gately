@@ -218,6 +218,8 @@ Si cuesta acceder a GitHub, configura un **proxy de actualización** en la pági
 
 Sin acceso a internet, descarga el tar.gz desde la [página de descargas](/es/download) y pulsa «Subir paquete de actualización» en la página Acerca de. Se acepta cualquier versión, así que también sirve para volver a una anterior.
 
+Gately instalado desde el paquete `.ipk` / `.apk` de OpenWrt también se actualiza en línea: descarga `gately_<versión>_openwrt_<arquitectura>.ipk` o `.apk`, verifica la firma y el SHA-256 igual que arriba y entrega el paquete a `opkg install` o `apk add --allow-untrusted`. El script del paquete reinicia el servicio, la versión registrada por el gestor de paquetes sigue siendo correcta y la configuración se conserva. Estas instalaciones no tienen «Subir paquete de actualización»; sin conexión, descarga el paquete y instálalo con el gestor de paquetes.
+
 Las [compilaciones personalizadas](/es/docs/modules/#custom-build) no ofrecen actualización en línea: esta descarga la edición completa y volvería a instalar los módulos que quitaste. Cuando salga una versión nueva, vuelve a generarla en [build.gately.cn](https://build.gately.cn) con las mismas opciones (el enlace de la página Acerca de ya las incluye) y sube el paquete de actualización; con una imagen Docker personalizada, basta con descargar la nueva etiqueta.
 
 La actualización en línea solo se ejecuta cuando un administrador la inicia; Gately nunca descarga ni instala versiones por su cuenta. Si la nueva versión no arranca, vuelve atrás manualmente con la copia conservada (ejemplo con systemd):

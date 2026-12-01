@@ -218,6 +218,8 @@ Ist GitHub schlecht erreichbar, legen Sie auf der Seite „Über“ einen **Upda
 
 Ohne Internetzugang laden Sie das tar.gz von der [Download-Seite](/de/download) und klicken auf der Seite „Über“ auf „Upgrade-Paket hochladen“. Jede Version wird akzeptiert, sodass Sie auch auf eine ältere zurückgehen können.
 
+Ein über das OpenWrt-Paket (`.ipk` / `.apk`) installiertes Gately lässt sich ebenfalls online aktualisieren: Gately lädt `gately_<Version>_openwrt_<Architektur>.ipk` bzw. `.apk` herunter, prüft Signatur und SHA-256 wie oben und übergibt das Paket an `opkg install` bzw. `apk add --allow-untrusted`. Das Paketskript startet den Dienst neu, die vom Paketmanager gespeicherte Version bleibt korrekt und die Konfiguration bleibt erhalten. Für solche Installationen gibt es kein „Upgrade-Paket hochladen“; offline laden Sie das Paket selbst herunter und installieren es mit dem Paketmanager.
+
 [Benutzerdefinierte Builds](/de/docs/modules/#custom-build) bieten kein Online-Upgrade: Es lädt die Vollversion herunter und würde die weggelassenen Module zurückbringen. Erzeugen Sie nach einem neuen Release auf [build.gately.cn](https://build.gately.cn) eine neue Version mit denselben Optionen (der Link auf der Seite „Über“ enthält sie bereits) und laden Sie sie als Upgrade-Paket hoch; benutzerdefinierte Docker-Images ziehen Sie einfach mit dem neuen Tag.
 
 Online-Upgrades laufen nur, wenn ein Administrator sie startet; Gately lädt oder installiert nie von selbst eine Version. Startet die neue Version nicht, gehen Sie mit der behaltenen Kopie manuell zurück (Beispiel mit systemd):
