@@ -17,6 +17,7 @@
     "now": "Actualizar ahora",
     "title": "Actualización en línea",
     "confirm": "Gately descargará {latest} desde GitHub, verificará su SHA-256, lo probará, reemplazará {exe} y se reiniciará. La versión anterior se conserva como {exe}.old. Exporta una copia de seguridad de la configuración antes de actualizar.",
+    "confirmPackage": "Gately descargará el paquete {pkg} de {latest} desde GitHub, verificará su firma y SHA-256 y lo instalará con {mgr}. El script del paquete reinicia el servicio y la configuración se conserva. Exporta una copia de seguridad de la configuración antes de actualizar.",
     "confirmButton": "Actualizar y reiniciar",
     "restarting": "Actualizado a {version}, reiniciando…",
     "upload": "Subir paquete de actualización",
@@ -25,8 +26,8 @@
       "os": "La actualización en línea solo funciona en Linux. Descarga la nueva versión y reemplaza el binario manualmente.",
       "docker": "Se ejecuta en un contenedor. Descarga la nueva imagen y vuelve a crear el contenedor (mantén montado el directorio de configuración).",
       "fnos": "Para el paquete de fnOS, instala manualmente el nuevo .fpk en el Centro de aplicaciones; la configuración se conserva.",
-      "opkg": "Instalado con el paquete .ipk de OpenWrt. Descarga el nuevo .ipk y actualiza con opkg install; la configuración se conserva.",
-      "apk": "Instalado con el paquete .apk de OpenWrt. Descarga el nuevo .apk y actualiza con apk add --allow-untrusted; la configuración se conserva.",
+      "opkg": "Instalado desde el paquete .ipk de OpenWrt, pero no se encontró el comando opkg. Descarga el nuevo .ipk e instálalo manualmente; la configuración se conserva.",
+      "apk": "Instalado desde el paquete .apk de OpenWrt, pero no se encontró el comando apk. Descarga el nuevo .apk e instálalo manualmente; la configuración se conserva.",
       "readonly": "El directorio del ejecutable no tiene permiso de escritura, así que no se puede actualizar en línea. Reemplaza el binario manualmente.",
       "custom": "Esta es una compilación personalizada y la actualización en línea instalaría la edición completa. Genera la nueva versión con las mismas opciones en build.gately.cn y súbela en la página Acerca de."
     },

@@ -17,6 +17,7 @@
     "now": "Atualizar agora",
     "title": "Atualização online",
     "confirm": "O Gately vai baixar {latest} do GitHub, conferir o SHA-256, executar em teste, substituir {exe} e reiniciar. A versão anterior fica guardada como {exe}.old. Exporte um backup da configuração antes de atualizar.",
+    "confirmPackage": "O Gately vai baixar o pacote {pkg} de {latest} do GitHub, conferir a assinatura e o SHA-256 e instalá-lo com {mgr}. O script do pacote reinicia o serviço e a configuração é mantida. Exporte um backup da configuração antes de atualizar.",
     "confirmButton": "Atualizar e reiniciar",
     "restarting": "Atualizado para {version}, reiniciando…",
     "upload": "Enviar pacote de atualização",
@@ -25,8 +26,8 @@
       "os": "A atualização online só funciona no Linux. Baixe a nova versão e substitua o binário manualmente.",
       "docker": "Rodando em um contêiner. Baixe a nova imagem e recrie o contêiner (mantenha o diretório de configuração montado).",
       "fnos": "Para o pacote do fnOS, instale manualmente o novo .fpk na Central de Aplicativos; a configuração é mantida.",
-      "opkg": "Instalado pelo pacote .ipk do OpenWrt. Baixe o novo .ipk e atualize com opkg install; a configuração é mantida.",
-      "apk": "Instalado pelo pacote .apk do OpenWrt. Baixe o novo .apk e atualize com apk add --allow-untrusted; a configuração é mantida.",
+      "opkg": "Instalado pelo pacote .ipk do OpenWrt, mas o comando opkg não foi encontrado. Baixe o novo .ipk e instale manualmente; a configuração é mantida.",
+      "apk": "Instalado pelo pacote .apk do OpenWrt, mas o comando apk não foi encontrado. Baixe o novo .apk e instale manualmente; a configuração é mantida.",
       "readonly": "O diretório do executável não permite gravação, então a atualização online está indisponível. Substitua o binário manualmente.",
       "custom": "Esta é uma compilação personalizada, e a atualização online instalaria a edição completa. Gere a nova versão com as mesmas opções em build.gately.cn e envie-a na página Sobre."
     },

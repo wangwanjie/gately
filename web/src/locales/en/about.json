@@ -17,6 +17,7 @@
     "now": "Upgrade now",
     "title": "Online upgrade",
     "confirm": "Gately will download {latest} from GitHub, verify its SHA-256, test-run it, replace {exe} and restart. The previous version is kept as {exe}.old. Export a configuration backup before upgrading.",
+    "confirmPackage": "Gately will download the {pkg} package of {latest} from GitHub, verify its signature and SHA-256, and install it with {mgr}. The package script restarts the service and your config is kept. Export a configuration backup before upgrading.",
     "confirmButton": "Upgrade and restart",
     "restarting": "Upgraded to {version}, restarting…",
     "upload": "Upload upgrade package",
@@ -25,8 +26,8 @@
       "os": "Online upgrade is only supported on Linux. Download the new version and replace the binary manually.",
       "docker": "Running in a container. Pull the new image and recreate the container (keep the config directory mounted).",
       "fnos": "For the fnOS package, install the new .fpk manually in the App Center; your configuration is kept.",
-      "opkg": "Installed from the OpenWrt .ipk package. Download the new .ipk and upgrade with opkg install; your config is kept.",
-      "apk": "Installed from the OpenWrt .apk package. Download the new .apk and upgrade with apk add --allow-untrusted; your config is kept.",
+      "opkg": "Installed from the OpenWrt .ipk package, but the opkg command was not found. Download the new .ipk and install it manually; your config is kept.",
+      "apk": "Installed from the OpenWrt .apk package, but the apk command was not found. Download the new .apk and install it manually; your config is kept.",
       "readonly": "The directory of the executable is not writable, so online upgrade is unavailable. Replace the binary manually.",
       "custom": "This is a custom build, and online upgrade would install the full edition. Generate the new version with the same options at build.gately.cn, then upload it on the About page."
     },

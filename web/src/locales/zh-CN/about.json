@@ -17,6 +17,7 @@
     "now": "立即升级",
     "title": "在线升级",
     "confirm": "将从 GitHub 下载 {latest}，核对 SHA-256 并试运行后替换 {exe}，随后自动重启。旧版本保留为 {exe}.old，升级前建议先导出配置备份。",
+    "confirmPackage": "将从 GitHub 下载 {latest} 的 {pkg} 安装包，核对签名与 SHA-256 后交给 {mgr} 安装，安装脚本会自动重启服务，配置会保留。升级前建议先导出配置备份。",
     "confirmButton": "升级并重启",
     "restarting": "已升级到 {version}，正在重启…",
     "upload": "上传升级包",
@@ -25,8 +26,8 @@
       "os": "在线升级只支持 Linux，请下载新版本后手动替换程序。",
       "docker": "运行在容器中，请拉取新镜像后重建容器（配置目录保持挂载即可）。",
       "fnos": "飞牛 fnOS 安装包请在应用中心手动安装新版 .fpk，配置会自动保留。",
-      "opkg": "通过 OpenWrt 的 ipk 安装包安装，请下载新版 .ipk 后执行 opkg install 升级，配置会自动保留。",
-      "apk": "通过 OpenWrt 的 apk 安装包安装，请下载新版 .apk 后执行 apk add --allow-untrusted 升级，配置会自动保留。",
+      "opkg": "通过 OpenWrt 的 ipk 安装包安装，但系统中找不到 opkg 命令，请下载新版 .ipk 后手动安装，配置会自动保留。",
+      "apk": "通过 OpenWrt 的 apk 安装包安装，但系统中找不到 apk 命令，请下载新版 .apk 后手动安装，配置会自动保留。",
       "readonly": "程序所在目录不可写，无法在线升级，请手动替换程序。",
       "custom": "这是定制构建，在线升级会装回完整版本。请到 build.gately.cn 用相同选项生成新版本，再在关于页上传升级包。"
     },

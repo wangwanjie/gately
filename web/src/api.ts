@@ -362,6 +362,8 @@ export interface SelfUpgrade {
   executable?: string
   // 定制构建：可以上传升级包，但不提供在线下载升级（发布页的完整版本会装回全部功能）
   custom?: boolean
+  // OpenWrt 安装包部署所用的包管理器：在线升级下载安装包交给它安装，不支持上传升级包
+  package?: 'opkg' | 'apk'
 }
 
 // UpgradeStatus 对应 GET /api/system/upgrade/status：在线升级任务的进度。

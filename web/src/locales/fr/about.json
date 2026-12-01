@@ -17,6 +17,7 @@
     "now": "Mettre à niveau",
     "title": "Mise à niveau en ligne",
     "confirm": "Gately va télécharger {latest} depuis GitHub, vérifier son SHA-256, le tester, remplacer {exe} puis redémarrer. La version précédente est conservée sous {exe}.old. Exportez une sauvegarde de la configuration avant la mise à niveau.",
+    "confirmPackage": "Gately va télécharger le paquet {pkg} de {latest} depuis GitHub, vérifier sa signature et son SHA-256, puis l'installer avec {mgr}. Le script du paquet redémarre le service et la configuration est conservée. Exportez une sauvegarde de la configuration avant la mise à jour.",
     "confirmButton": "Mettre à niveau et redémarrer",
     "restarting": "Mis à niveau vers {version}, redémarrage…",
     "upload": "Téléverser un paquet de mise à niveau",
@@ -25,8 +26,8 @@
       "os": "La mise à niveau en ligne ne fonctionne que sous Linux. Téléchargez la nouvelle version et remplacez le binaire manuellement.",
       "docker": "Exécution dans un conteneur. Récupérez la nouvelle image et recréez le conteneur (gardez le répertoire de configuration monté).",
       "fnos": "Pour le paquet fnOS, installez manuellement le nouveau .fpk dans le Centre d’applications ; la configuration est conservée.",
-      "opkg": "Installé via le paquet .ipk d'OpenWrt. Téléchargez le nouveau .ipk et mettez à jour avec opkg install ; la configuration est conservée.",
-      "apk": "Installé via le paquet .apk d'OpenWrt. Téléchargez le nouveau .apk et mettez à jour avec apk add --allow-untrusted ; la configuration est conservée.",
+      "opkg": "Installé depuis le paquet .ipk d'OpenWrt, mais la commande opkg est introuvable. Téléchargez le nouveau .ipk et installez-le manuellement ; la configuration est conservée.",
+      "apk": "Installé depuis le paquet .apk d'OpenWrt, mais la commande apk est introuvable. Téléchargez le nouveau .apk et installez-le manuellement ; la configuration est conservée.",
       "readonly": "Le répertoire de l’exécutable n’est pas accessible en écriture : mise à niveau en ligne impossible. Remplacez le binaire manuellement.",
       "custom": "Il s'agit d'une version personnalisée : la mise à jour en ligne installerait l'édition complète. Générez la nouvelle version avec les mêmes options sur build.gately.cn, puis téléversez-la depuis la page À propos."
     },

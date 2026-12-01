@@ -37,7 +37,10 @@
       <!-- renderMarkdown 先整体转义再生成受控标签，链接仅限 http/https，可安全用于 v-html -->
       <div v-if="info.notes" class="notes md" v-html="notesHTML" />
       <div v-else class="notes empty">{{ t('about.upgrade.noNotes') }}</div>
-      <div v-if="canUpgrade" class="note">{{ t('about.upgrade.confirm', { latest: info.latest, exe: info.selfUpgrade?.executable ?? 'gately' }) }}</div>
+      <div v-if="canUpgrade && info.selfUpgrade?.package" class="note">
+        {{ t('about.upgrade.confirmPackage', { latest: info.latest, pkg: info.selfUpgrade.package === 'apk' ? '.apk' : '.ipk', mgr: info.selfUpgrade.package }) }}
+      </div>
+      <div v-else-if="canUpgrade" class="note">{{ t('about.upgrade.confirm', { latest: info.latest, exe: info.selfUpgrade?.executable ?? 'gately' }) }}</div>
       <el-alert v-else-if="info.selfUpgrade?.reason || info.selfUpgrade?.custom" type="info" :closable="false" show-icon class="reason">
         {{ t(`about.upgrade.reason.${info.selfUpgrade.reason || 'custom'}`) }}
       </el-alert>

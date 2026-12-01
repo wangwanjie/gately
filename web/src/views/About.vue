@@ -49,7 +49,7 @@
           {{ t('about.proxy.label') }}<span class="mono">{{ proxy || t('about.proxy.none') }}</span>
           <el-button link type="primary" @click="openProxy">{{ t('common.edit') }}</el-button>
         </span>
-        <el-button v-if="info?.selfUpgrade?.supported" link type="primary" :icon="Upload" @click="fileInput?.click()">
+        <el-button v-if="info?.selfUpgrade?.supported && !info.selfUpgrade.package" link type="primary" :icon="Upload" @click="fileInput?.click()">
           {{ t('about.upgrade.upload') }}
         </el-button>
         <input ref="fileInput" type="file" accept=".gz,.tgz,application/gzip,application/octet-stream" hidden @change="upgradeUpload" />
