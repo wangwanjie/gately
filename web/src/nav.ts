@@ -8,6 +8,7 @@ import {
   Bird,
   BookOpen,
   Bell,
+  BellRing,
   Cable,
   CalendarClock,
   ClipboardList,
@@ -148,6 +149,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { path: '/cron', titleKey: 'nav.items.cron.title', icon: CalendarClock, moduleId: 'cron', descKey: 'nav.items.cron.desc' },
       { path: '/notify', titleKey: 'nav.items.notify.title', icon: Bell, moduleId: 'notify', descKey: 'nav.items.notify.desc' },
+      { path: '/ntfy', titleKey: 'nav.items.ntfy.title', icon: BellRing, moduleId: 'ntfy', descKey: 'nav.items.ntfy.desc' },
     ],
   },
   {

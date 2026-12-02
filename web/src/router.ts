@@ -101,6 +101,7 @@ const router = createRouter({
         { path: 'filebrowser', name: 'filebrowser', component: () => import('./views/FileBrowser.vue'), meta: { titleKey: 'nav.items.filebrowser.title' } },
         { path: 'cron', name: 'cron', component: () => import('./views/Cron.vue'), meta: { titleKey: 'nav.items.cron.title' } },
         { path: 'notify', name: 'notify', component: () => import('./views/Notify.vue'), meta: { titleKey: 'nav.items.notify.title' } },
+        { path: 'ntfy', name: 'ntfy', component: () => import('./views/Ntfy.vue'), meta: { titleKey: 'nav.items.ntfy.title' } },
         { path: 'perf', name: 'perf', component: () => import('./views/Perf.vue'), meta: { titleKey: 'nav.items.perf.title' } },
         { path: 'api-tokens', name: 'api-tokens', component: () => import('./views/ApiTokens.vue'), meta: { titleKey: 'nav.items.apiTokens.title' } },
         { path: 'api-docs', name: 'api-docs', component: () => import('./views/ApiDocs.vue'), meta: { titleKey: 'nav.items.apiDocs.title' } },

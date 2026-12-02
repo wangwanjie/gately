@@ -212,6 +212,7 @@
       "geoip": "База GeoIP",
       "programs": "Управляемые программы",
       "filebrowser": "Данные File Browser",
+      "ntfy": "Данные ntfy",
       "config": "Файлы конфигурации",
       "other": "Прочее"
     }

@@ -147,6 +147,10 @@
       "title": "Notificações",
       "desc": "Envie eventos para Telegram, e-mail, WeCom e mais"
     },
+    "ntfy": {
+      "title": "Servidor push ntfy",
+      "desc": "ntfy próprio com instalação em um clique"
+    },
     "perf": {
       "title": "Desempenho",
       "desc": "Tendências de desempenho e alertas por limite"

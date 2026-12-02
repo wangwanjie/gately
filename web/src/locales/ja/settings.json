@@ -212,6 +212,7 @@
       "geoip": "GeoIP データベース",
       "programs": "管理プログラム",
       "filebrowser": "File Browser データ",
+      "ntfy": "ntfy データ",
       "config": "設定ファイル",
       "other": "その他"
     }

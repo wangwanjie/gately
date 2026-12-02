@@ -147,6 +147,10 @@
       "title": "通知中心",
       "desc": "事件推送到 Telegram、電子郵件、企業微信等"
     },
+    "ntfy": {
+      "title": "ntfy 推送服務",
+      "desc": "自建 ntfy，一鍵安裝"
+    },
     "perf": {
       "title": "效能監控",
       "desc": "效能趨勢與門檻告警"

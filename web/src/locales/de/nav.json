@@ -147,6 +147,10 @@
       "title": "Benachrichtigungen",
       "desc": "Ereignisse an Telegram, E-Mail, WeCom und mehr senden"
     },
+    "ntfy": {
+      "title": "ntfy-Push-Server",
+      "desc": "Eigenes ntfy, Installation per Klick"
+    },
     "perf": {
       "title": "Leistung",
       "desc": "Leistungsverläufe und Schwellwert-Warnungen"

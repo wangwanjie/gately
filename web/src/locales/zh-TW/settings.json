@@ -212,6 +212,7 @@
       "geoip": "GeoIP 資料庫",
       "programs": "託管程式",
       "filebrowser": "File Browser 資料",
+      "ntfy": "ntfy 資料",
       "config": "設定檔",
       "other": "其他"
     }

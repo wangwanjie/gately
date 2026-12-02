@@ -212,6 +212,7 @@
       "geoip": "GeoIP 데이터베이스",
       "programs": "관리 프로그램",
       "filebrowser": "File Browser 데이터",
+      "ntfy": "ntfy 데이터",
       "config": "설정 파일",
       "other": "기타"
     }
