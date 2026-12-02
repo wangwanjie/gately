@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/luckyimport"
 	"github.com/wangwanjie/gately/internal/resolver"
+	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/version"
 )
 
@@ -232,10 +233,15 @@ func (a *App) handleSystemInfo(w http.ResponseWriter, r *http.Request) {
 	if demo.Enabled() {
 		host, configDir = "gately-demo", "/data"
 	}
+	// serverName 为生效的服务器名称（自定义名称优先，否则为主机名），customServerName 为自定义的原值
+	name := servername.Get()
+	if demo.Enabled() {
+		name = host
+	}
 	httpx.OK(w, map[string]any{
 		"version": version.Version, "commit": version.Commit, "buildDate": version.BuildDate,
 		"goVersion": runtime.Version(), "os": runtime.GOOS, "arch": runtime.GOARCH,
-		"hostname": host, "pid": os.Getpid(), "startTime": a.startTime, "configDir": configDir,
+		"hostname": host, "serverName": name, "customServerName": servername.Custom(), "pid": os.Getpid(), "startTime": a.startTime, "configDir": configDir,
 		"goroutines": runtime.NumGoroutine(), "memSys": ms.Sys, "memAlloc": ms.Alloc,
 		"numCPU": runtime.NumCPU(), "maxProcs": runtime.GOMAXPROCS(0), "timeZone": time.Local.String(),
 		"inDocker": fileExists("/.dockerenv"), "selfUpgrade": a.upgradeSupport(), "build": a.buildProfile(),

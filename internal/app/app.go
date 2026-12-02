@@ -39,6 +39,7 @@ import (
 	"github.com/wangwanjie/gately/internal/nettraffic"
 	"github.com/wangwanjie/gately/internal/openports"
 	"github.com/wangwanjie/gately/internal/proxyx"
+	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
 	"github.com/wangwanjie/gately/internal/version"
@@ -332,6 +333,8 @@ func New(opts Options) (_ *App, err error) {
 	for _, msg := range fileusers.Default.HiddenNotes() {
 		a.sysLogs.Add(logbuf.LevelInfo, "", msg)
 	}
+	// 通知中心曾单独设置服务器名称，先迁移为全局名称，模块初始化时不再读取旧字段
+	a.migrateLegacyServerName()
 	// 需要迁移配置的模块先迁移，再统一初始化：迁移可能改写其他模块的配置文件
 	inherits, err := a.migrateModules(opts.Modules)
 	if err != nil {
@@ -397,6 +400,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("PUT /api/account", a.handleAccount, "")
 	rec.add("POST /api/account/sessions/revoke", a.handleRevokeSessions, "")
 	rec.add("PUT /api/account/ui-language", a.handleUILanguage, "")
+	rec.add("PUT /api/system/server-name", a.handleServerName, "")
 	rec.add("GET /api/system/security", a.handleSecurityStatus, "")
 	rec.add("POST /api/account/password-check", a.handlePasswordCheck, "")
 	rec.add("GET /api/account/password-login", a.handlePasswordLoginGet, "")
@@ -829,6 +833,9 @@ func (a *App) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"timeZone":   zoneLabel(),
 		"configDir":  a.opts.ConfigDir,
 		"host":       hostForRequest(r, a.hostStats.Snapshot()),
+		// serverName 为生效的服务器名称，customServerName 为自定义的原值（未设置时为空）
+		"serverName":       servername.Get(),
+		"customServerName": servername.Custom(),
 	})
 }
 

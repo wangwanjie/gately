@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -26,6 +27,7 @@ import (
 	"github.com/wangwanjie/gately/internal/nettraffic"
 	"github.com/wangwanjie/gately/internal/outbound"
 	"github.com/wangwanjie/gately/internal/resolver"
+	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
 )
@@ -76,6 +78,9 @@ type Settings struct {
 	Language string `json:"language"`
 	// UILanguage 为最近一次登录管理界面时界面使用的语言，由服务端在登录成功时记录，客户端提交的值被忽略
 	UILanguage string `json:"uiLanguage,omitempty"`
+	// ServerName 为自定义的服务器名称：概览页展示，通知、邮件、Webhook 等需要区分服务器的地方统一使用；
+	// 为空时使用系统主机名
+	ServerName string `json:"serverName"`
 	// TimeZone 为 IANA 时区名，例如 Asia/Shanghai；为空使用系统时区
 	TimeZone string `json:"timeZone"`
 	// DNSServers 为自定义 DNS 服务器，影响所有出站域名解析（DDNS、Webhook、ACME 等）；
@@ -175,6 +180,8 @@ func (s *Settings) normalize() {
 	s.ThirdLogin.Normalize()
 	s.Language = i18n.Normalize(s.Language)
 	s.UILanguage = i18n.Normalize(s.UILanguage)
+	// 名称不合法时留给 Validate 报错，这里只去空白
+	s.ServerName = strings.TrimSpace(s.ServerName)
 	// 去空、去重并排序，便于比较是否变化
 	var off []string
 	for _, id := range s.DisabledModules {
@@ -192,6 +199,9 @@ func (s *Settings) normalize() {
 // Validate 校验设置。
 func (s *Settings) Validate() error {
 	s.normalize()
+	if _, err := servername.Normalize(s.ServerName); err != nil {
+		return err
+	}
 	for _, addr := range []string{s.Listen, s.HTTPSListen} {
 		if addr == "" {
 			continue
@@ -288,6 +298,7 @@ func (a *App) applyRuntime() {
 	s := a.settingsSnapshot()
 	i18n.SetServerLang(s.Language)
 	i18n.SetUILang(s.UILanguage)
+	servername.Set(s.ServerName)
 	a.auth.SetLimits(s.MaxLoginFailures, time.Duration(s.LockMinutes)*time.Minute)
 	a.applyLoginBudget(s)
 	// 已通过 Validate，解析不会失败
@@ -640,4 +651,86 @@ func (a *App) handleUILanguage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.OK(w, map[string]string{"uiLanguage": lang})
+}
+
+// handleServerName 修改自定义服务器名称（概览页就地编辑），留空恢复为系统主机名。
+// 单独成接口：概览页只需改这一项，不必带上全部全局设置，也不触发设置页的访问确认与回滚流程。
+func (a *App) handleServerName(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ServerName string `json:"serverName"`
+	}
+	if err := httpx.ReadJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	name, err := servername.Normalize(req.ServerName)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	if err := a.setServerName(name); err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	a.sysLogs.Add(logbuf.LevelInfo, "settings", "服务器名称已更新")
+	httpx.OK(w, map[string]string{"serverName": servername.Get(), "custom": name})
+}
+
+// setServerName 保存自定义服务器名称并立即生效；名称没变时不写配置文件。
+func (a *App) setServerName(name string) error {
+	a.settingsMu.Lock()
+	defer a.settingsMu.Unlock()
+	if a.settings.ServerName == name {
+		servername.Set(name)
+		return nil
+	}
+	next := a.settings
+	next.ServerName = name
+	// 命令行 -listen 覆盖时写回配置文件中的原地址
+	if a.opts.Listen != "" {
+		next.Listen = a.fileListen
+	}
+	if err := a.store.Save(settingsName, next); err != nil {
+		return err
+	}
+	a.settings.ServerName = name
+	servername.Set(name)
+	return nil
+}
+
+// migrateLegacyServerName 把通知中心里单独设置的服务器名称迁移为全局服务器名称。
+// 只在全局名称为空时迁移，迁移后从通知配置中删掉旧字段，避免用户清空全局名称后旧值又冒出来。
+func (a *App) migrateLegacyServerName() {
+	if a.settings.ServerName != "" {
+		return
+	}
+	var raw map[string]json.RawMessage
+	if ok, err := a.store.Load("notify", &raw); err != nil || !ok {
+		return
+	}
+	var cfg map[string]json.RawMessage
+	if json.Unmarshal(raw["settings"], &cfg) != nil {
+		return
+	}
+	var legacy string
+	if json.Unmarshal(cfg["serverName"], &legacy) != nil {
+		return
+	}
+	delete(cfg, "serverName")
+	if b, err := json.Marshal(cfg); err == nil {
+		raw["settings"] = b
+		if err := a.store.Save("notify", raw); err != nil {
+			a.sysLogs.Add(logbuf.LevelWarn, "settings", "清理通知中心的旧服务器名称失败: "+err.Error())
+			return
+		}
+	}
+	name, err := servername.Normalize(legacy)
+	if err != nil || name == "" {
+		return
+	}
+	if err := a.setServerName(name); err != nil {
+		a.sysLogs.Add(logbuf.LevelWarn, "settings", "迁移通知中心的服务器名称失败: "+err.Error())
+		return
+	}
+	a.sysLogs.Add(logbuf.LevelInfo, "settings", "已把通知中心的服务器名称迁移为全局服务器名称")
 }
