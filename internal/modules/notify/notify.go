@@ -7,13 +7,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
 	"strings"
 	"sync"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
@@ -22,6 +19,7 @@ import (
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/proxyx"
+	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/webhook"
 )
 
@@ -74,27 +72,14 @@ type Settings struct {
 	// Proxy 为各渠道默认使用的代理：留空时 HTTP 渠道遵循 HTTPS_PROXY 等环境变量、邮件直连；
 	// update 为复用全局设置中的更新代理；也可以填写 http://、https://、socks5:// 开头的代理地址
 	Proxy string `json:"proxy"`
-	// ServerName 为通知中显示的服务器名称，用于区分多台服务器发出的通知；留空使用主机名
-	ServerName string `json:"serverName"`
 	// Retries 为推送失败后的重试次数，0 为不重试，未设置时为 defaultRetries
 	Retries *int `json:"retries,omitempty"`
 	// BackfillHours 为重试用尽后等待补推的最长时间（小时）：期间渠道恢复即补发，0 为不补推，未设置时为 defaultBackfillHours
 	BackfillHours *int `json:"backfillHours,omitempty"`
 }
 
-// maxServerNameLen 为服务器名称的最大字符数
-const maxServerNameLen = 64
-
 // Validate 校验并规范化全局设置。
 func (s *Settings) Validate() error {
-	s.ServerName = strings.TrimSpace(s.ServerName)
-	if utf8.RuneCountInString(s.ServerName) > maxServerNameLen {
-		return fmt.Errorf("服务器名称不能超过 %d 个字符", maxServerNameLen)
-	}
-	// 名称会写进邮件标题等头部，拒绝换行等控制字符，防止头部注入
-	if strings.IndexFunc(s.ServerName, unicode.IsControl) >= 0 {
-		return errors.New("服务器名称不能包含控制字符")
-	}
 	if s.Retries != nil && (*s.Retries < 0 || *s.Retries > maxRetries) {
 		return fmt.Errorf("重试次数应在 0~%d 之间", maxRetries)
 	}
@@ -107,21 +92,6 @@ func (s *Settings) Validate() error {
 		s.Proxy = ""
 	}
 	return proxyx.Validate(s.Proxy)
-}
-
-// hostname 返回本机主机名；测试可替换。
-var hostname = os.Hostname
-
-// serverName 返回通知中显示的服务器名称：设置了名称时用设置值，否则用主机名，都取不到时为空。
-func serverName(s Settings) string {
-	if s.ServerName != "" {
-		return s.ServerName
-	}
-	h, err := hostname()
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(h)
 }
 
 // effectiveProxy 返回渠道实际使用的代理设置：渠道未设置时跟随全局设置。
@@ -501,7 +471,7 @@ func (m *Module) process(e events.Event, async bool) {
 		return
 	}
 	m.mu.Lock()
-	server := serverName(m.cfg.Settings)
+	server := servername.Get()
 	m.mu.Unlock()
 	msg := NewMessage(e, server)
 	for _, d := range m.plan(e) {
@@ -635,7 +605,7 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("GET /event-types", m.handleEventTypes)
 	r.HandleFunc("GET /history", m.handleHistory)
 	r.HandleFunc("POST /channels/{key}/test", m.handleTest)
-	module.DocOf(r, "GET /settings", module.Doc{Summary: "读取通知设置", Resp: settingsView{}})
+	module.DocOf(r, "GET /settings", module.Doc{Summary: "读取通知设置", Resp: Settings{}})
 	module.DocOf(r, "PUT /settings", module.Doc{Summary: "保存通知设置", Req: Settings{}, Resp: Settings{}})
 	module.DocOf(r, "GET /event-types", module.Doc{Summary: "可订阅的事件类型", Resp: []events.TypeInfo{}})
 	module.DocOf(r, "GET /history", module.Doc{Summary: "最近的投递记录", Resp: []Record{}})
@@ -646,18 +616,11 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "DELETE /pending", module.Doc{Summary: "清空等待补推的通知"})
 }
 
-// settingsView 是读取通知设置的响应：附带本机主机名，供界面提示服务器名称留空时的取值。
-type settingsView struct {
-	Settings
-	Hostname string `json:"hostname"`
-}
-
 func (m *Module) handleGetSettings(w http.ResponseWriter, _ *http.Request) {
 	m.mu.Lock()
 	s := m.cfg.Settings
 	m.mu.Unlock()
-	h, _ := hostname()
-	httpx.OK(w, settingsView{Settings: s, Hostname: h})
+	httpx.OK(w, s)
 }
 
 func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
@@ -709,7 +672,7 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 	}
-	server := serverName(m.cfg.Settings)
+	server := servername.Get()
 	m.mu.Unlock()
 	if ch == nil {
 		httpx.Error(w, http.StatusNotFound, "渠道不存在")

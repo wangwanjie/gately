@@ -28,7 +28,7 @@ O conteúdo das notificações e os logs usam o idioma do servidor definido em "
 
 ## Nome do servidor {#server-name}
 
-Cada notificação traz o nome do servidor que a enviou: o título fica no formato `[Gately · fnOS-B760] Certificado prestes a expirar` e o corpo contém a linha "Servidor: fnOS-B760", então notificações de vários servidores na mesma caixa de e-mail ou grupo são fáceis de distinguir. Defina o nome em **Nome do servidor** nas **Configurações de notificação** no cabeçalho da página; se ficar vazio, é usado o nome de host da máquina (o do host quando o Docker usa a rede host), e o título continua `[Gately]` se não houver nome de host. O nome tem no máximo 64 caracteres e não pode conter caracteres de controle como quebras de linha.
+Cada notificação traz o nome do servidor que a enviou: o título fica no formato `[Gately · fnOS-B760] Certificado prestes a expirar` e o corpo contém a linha "Servidor: fnOS-B760", então notificações de vários servidores na mesma caixa de e-mail ou grupo são fáceis de distinguir. O nome é o nome global do servidor do Gately: altere-o com o botão de lápis ao lado do nome do servidor no topo da página Visão geral; notificações, e-mails e backups o usam; se ficar vazio, é usado o nome de host da máquina (o do host quando o Docker usa a rede host), e o título continua `[Gately]` se não houver nome de host. O nome tem no máximo 64 caracteres e não pode conter caracteres de controle como quebras de linha.
 
 ## Canais
 

@@ -28,7 +28,7 @@ Benachrichtigungen und Logs verwenden die Serversprache aus den „Systemeinstel
 
 ## Servername {#server-name}
 
-Jede Benachrichtigung enthält den Namen des sendenden Servers: Der Titel lautet etwa `[Gately · fnOS-B760] Zertifikat läuft bald ab`, und der Text enthält die Zeile „Server: fnOS-B760“. So lassen sich Benachrichtigungen mehrerer Server im selben Postfach oder Chat leicht unterscheiden. Der Name wird unter **Servername** in den **Benachrichtigungseinstellungen** im Seitenkopf festgelegt; bleibt er leer, wird der Hostname des Rechners verwendet (bei Docker mit Host-Netzwerk der Hostname des Hosts), und ohne Hostnamen bleibt der Titel `[Gately]`. Der Name darf höchstens 64 Zeichen lang sein und keine Steuerzeichen wie Zeilenumbrüche enthalten.
+Jede Benachrichtigung enthält den Namen des sendenden Servers: Der Titel lautet etwa `[Gately · fnOS-B760] Zertifikat läuft bald ab`, und der Text enthält die Zeile „Server: fnOS-B760“. So lassen sich Benachrichtigungen mehrerer Server im selben Postfach oder Chat leicht unterscheiden. Der Name ist der globale Servername von Gately: Er wird über die Stift-Schaltfläche neben dem Servernamen oben auf der Übersichtsseite geändert und von Benachrichtigungen, E-Mails und Sicherungen gemeinsam verwendet; bleibt er leer, wird der Hostname des Rechners verwendet (bei Docker mit Host-Netzwerk der Hostname des Hosts), und ohne Hostnamen bleibt der Titel `[Gately]`. Der Name darf höchstens 64 Zeichen lang sein und keine Steuerzeichen wie Zeilenumbrüche enthalten.
 
 ## Kanäle
 

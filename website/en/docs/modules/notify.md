@@ -28,7 +28,7 @@ Notification content and logs use the server language from "System settings". Wh
 
 ## Server name {#server-name}
 
-Every notification carries the name of the server that sent it: the title looks like `[Gately · fnOS-B760] Certificate expiring soon` and the body contains a "Server: fnOS-B760" line, so notifications from several servers delivered to the same mailbox or chat are easy to tell apart. Set the name under **Server name** in the page header's **Notification settings**; when it is empty the machine's hostname is used (the host's hostname when Docker uses host networking), and the title stays `[Gately]` if no hostname is available. The name is at most 64 characters and cannot contain control characters such as line breaks.
+Every notification carries the name of the server that sent it: the title looks like `[Gately · fnOS-B760] Certificate expiring soon` and the body contains a "Server: fnOS-B760" line, so notifications from several servers delivered to the same mailbox or chat are easy to tell apart. The name is Gately's global server name: click the pencil button next to the server name at the top of the Overview page to change it, and notifications, emails and backups all use it; when it is empty the machine's hostname is used (the host's hostname when Docker uses host networking), and the title stays `[Gately]` if no hostname is available. The name is at most 64 characters and cannot contain control characters such as line breaks.
 
 ## Channels
 
