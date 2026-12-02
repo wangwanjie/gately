@@ -18,6 +18,7 @@ import (
 	"github.com/wangwanjie/gately/internal/mailer"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/modules/storage"
+	"github.com/wangwanjie/gately/internal/servername"
 )
 
 // fakeStorage 把写入保存在内存里。
@@ -52,6 +53,9 @@ func (f *fakeStorage) RemoveFile(mount, p string) error {
 
 func newModule(t *testing.T, st Storage) (*Module, string) {
 	t.Helper()
+	// 固定全局服务器名称，避免测试结果随运行机器的主机名变化
+	servername.Set("test-host")
+	t.Cleanup(func() { servername.Set("") })
 	dir := t.TempDir()
 	s, err := config.Open(dir)
 	if err != nil {
@@ -84,7 +88,7 @@ func TestRunLocalPrunesOldBackups(t *testing.T) {
 		t.Fatalf("应只保留 2 份，实际 %d", len(entries))
 	}
 	// 保留的应是最新的两份
-	if entries[0].Name() != backup.Name(base.Add(48*time.Hour), false) {
+	if entries[0].Name() != backup.Name("test-host", base.Add(48*time.Hour), false) {
 		t.Fatalf("保留了错误的文件: %s", entries[0].Name())
 	}
 }
@@ -237,6 +241,14 @@ func TestMailTargetRequiresPassword(t *testing.T) {
 	if _, err := backup.Parse(fm.sent[0].Data, ""); err == nil {
 		t.Fatal("附件不应能无口令解开")
 	}
+
+	// 有服务器标识时，附件名与主题都带上它，收件人能区分来源
+	servername.Set("hk-main")
+	t.Cleanup(func() { servername.Set("") })
+	m.Run(true)
+	if len(fm.sent) != 2 || !strings.Contains(fm.sent[1].Name, "-hk-main-") || !strings.Contains(fm.subj[1], "[hk-main]") {
+		t.Fatalf("附件名和主题应带服务器标识: %v %v", fm.sent[1].Name, fm.subj)
+	}
 }
 
 func TestMailTargetFailures(t *testing.T) {
@@ -254,7 +266,7 @@ func TestMailTargetFailures(t *testing.T) {
 		t.Fatalf("发送失败应记录: %+v", st.Results)
 	}
 	// 超过附件上限
-	if r := m.writeMail(m.cfg.Targets[0], "n.zip.enc", make([]byte, maxMailBytes+1), true); r.OK || !strings.Contains(r.Error, "上限") {
+	if r := m.writeMail(m.cfg.Targets[0], "", "n.zip.enc", make([]byte, maxMailBytes+1), true); r.OK || !strings.Contains(r.Error, "上限") {
 		t.Fatalf("超限应拒绝: %+v", r)
 	}
 }
@@ -271,5 +283,35 @@ func TestMailChannelsEndpoint(t *testing.T) {
 	m.handleMailChannels(w, httptest.NewRequest("GET", "/mail-channels", nil))
 	if !strings.Contains(w.Body.String(), "m1") {
 		t.Fatalf("应列出渠道: %s", w.Body.String())
+	}
+}
+
+func TestRunNamesFilesWithServerLabel(t *testing.T) {
+	fs := &fakeStorage{files: map[string][]byte{}}
+	m, dir := newModule(t, fs)
+	m.cfg.Settings.Keep = 1
+	m.cfg.Targets = []Target{{Key: "t", Name: "NAS", Enable: true, Mount: "m", Dir: "bk"}}
+	// 另一台服务器已在同一目录留有备份，本机清理不得删除
+	other := backup.Name("other.example.com", time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC), false)
+	fs.files["bk/"+other] = []byte("x")
+	servername.Set("NAS.example.com")
+	t.Cleanup(func() { servername.Set("") })
+	base := time.Date(2026, 1, 1, 3, 0, 0, 0, time.Local)
+	for i := 0; i < 2; i++ {
+		at := base.Add(time.Duration(i) * 24 * time.Hour)
+		m.now = func() time.Time { return at }
+		if st := m.Run(false); !st.Results[0].OK {
+			t.Fatalf("备份失败: %+v", st.Results)
+		}
+	}
+	entries, _ := os.ReadDir(filepath.Join(dir, localDirName))
+	if len(entries) != 1 || !strings.Contains(entries[0].Name(), "-nas.example.com-") {
+		t.Fatalf("本地文件名应带服务器标识: %v", entries)
+	}
+	if _, ok := fs.files["bk/"+other]; !ok {
+		t.Fatalf("不应清理其他服务器的备份: %v", fs.files)
+	}
+	if len(fs.files) != 2 {
+		t.Fatalf("远程应剩本机 1 份加其他服务器 1 份: %v", fs.files)
 	}
 }

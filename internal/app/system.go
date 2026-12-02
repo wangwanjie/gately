@@ -52,7 +52,7 @@ func (a *App) handleBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+backup.Name(now, false)+`"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="`+backup.Name(backup.ServerLabel(), now, false)+`"`)
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(data)
 	a.sysLogs.Add(logbuf.LevelInfo, "system", "已导出配置备份")

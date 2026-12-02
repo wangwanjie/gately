@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"path"
 	"path/filepath"
@@ -19,6 +20,8 @@ import (
 	"time"
 
 	"golang.org/x/crypto/scrypt"
+
+	"github.com/wangwanjie/gately/internal/servername"
 )
 
 // 文件名约定
@@ -50,18 +53,91 @@ var ErrPasswordRequired = errors.New("备份已加密，需要提供备份口令
 // ErrBadPassword 表示口令错误或备份已损坏。
 var ErrBadPassword = errors.New("备份口令错误或文件已损坏")
 
-// Name 生成备份文件名。
-func Name(now time.Time, encrypted bool) string {
+// stampLayout 是文件名中的时间戳格式，固定 15 个字符。
+const stampLayout = "20060102-150405"
+
+// maxLabelLen 限制服务器标识的长度，避免文件名过长。
+const maxLabelLen = 48
+
+// Name 生成备份文件名。label 为服务器标识（见 SanitizeLabel），非空时写在时间戳之前，
+// 多台服务器备份到同一个目录或邮箱时可从文件名区分来源。
+func Name(label string, now time.Time, encrypted bool) string {
 	ext := ExtZip
 	if encrypted {
 		ext = ExtEncrypted
 	}
-	return NamePrefix + now.Format("20060102-150405") + ext
+	if label == "" {
+		return NamePrefix + now.Format(stampLayout) + ext
+	}
+	return NamePrefix + label + "-" + now.Format(stampLayout) + ext
+}
+
+// SanitizeLabel 把主机名、域名或 IP（可带端口）规范为可用于文件名的服务器标识：
+// 去掉端口，只保留字母、数字、点和连字符，其余字符（如 IPv6 的冒号）替换为连字符，统一小写。
+// 无法得到有效标识时返回空串。
+func SanitizeLabel(host string) string {
+	host = strings.TrimSpace(host)
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	var b strings.Builder
+	for _, r := range strings.ToLower(host) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9', r == '.':
+			b.WriteRune(r)
+		default:
+			b.WriteRune('-')
+		}
+	}
+	out := strings.Trim(b.String(), "-.")
+	if len(out) > maxLabelLen {
+		out = strings.Trim(out[:maxLabelLen], "-.")
+	}
+	return out
+}
+
+// ServerLabel 返回当前服务器写入备份文件名的标识：取全局服务器名称并按 SanitizeLabel 规范，
+// 名称全是中文等无法写入文件名的字符时回退到系统主机名。
+func ServerLabel() string {
+	if l := SanitizeLabel(servername.Get()); l != "" {
+		return l
+	}
+	return SanitizeLabel(servername.Hostname())
 }
 
 // IsBackupName 判断文件名是否为本包生成的备份。
 func IsBackupName(name string) bool {
 	return strings.HasPrefix(name, NamePrefix) && (strings.HasSuffix(name, ExtZip) || strings.HasSuffix(name, ExtEncrypted))
+}
+
+// stampOf 取出备份文件名中的时间戳，供跨服务器标识排序；格式不符时返回整个文件名。
+func stampOf(name string) string {
+	base := strings.TrimSuffix(strings.TrimSuffix(name, ExtEncrypted), ExtZip)
+	if len(base) >= len(stampLayout) {
+		return base[len(base)-len(stampLayout):]
+	}
+	return base
+}
+
+// IsOwnName 判断文件名是否为服务器标识 label 生成的备份：前缀后恰好是时间戳加扩展名。
+// label 为空时只匹配没有标识的旧命名。
+func IsOwnName(name, label string) bool {
+	if !IsBackupName(name) {
+		return false
+	}
+	rest := strings.TrimPrefix(name, NamePrefix)
+	if label != "" {
+		if !strings.HasPrefix(rest, label+"-") {
+			return false
+		}
+		rest = strings.TrimPrefix(rest, label+"-")
+	}
+	ext := ExtZip
+	if strings.HasSuffix(rest, ExtEncrypted) {
+		ext = ExtEncrypted
+	}
+	return len(rest) == len(stampLayout)+len(ext) && strings.HasSuffix(rest, ext)
 }
 
 // Collect 读取配置目录下全部 *.json。
@@ -227,21 +303,37 @@ func Parse(data []byte, password string) (map[string][]byte, error) {
 	return out, nil
 }
 
-// Pick 返回 names 中应被删除的旧备份：只统计备份文件，按文件名（含时间）倒序保留 keep 个。
-// keep 小于 1 时不删除任何文件。
+// Pick 返回 names 中应被删除的旧备份：只统计备份文件，按时间倒序保留 keep 个。
+// keep 小于 1 时不删除任何文件。用于只存放本机备份的目录（服务器标识可能变化，所以不按标识过滤）。
 func Pick(names []string, keep int) []string {
+	return pick(names, keep, IsBackupName)
+}
+
+// PickOwn 与 Pick 相同，但只统计服务器标识为 label 的备份，用于多台服务器共用的目录，
+// 避免清理掉其他服务器的备份。
+func PickOwn(names []string, keep int, label string) []string {
+	return pick(names, keep, func(n string) bool { return IsOwnName(n, label) })
+}
+
+func pick(names []string, keep int, own func(string) bool) []string {
 	if keep < 1 {
 		return nil
 	}
-	var own []string
+	var mine []string
 	for _, n := range names {
-		if IsBackupName(n) {
-			own = append(own, n)
+		if own(n) {
+			mine = append(mine, n)
 		}
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(own)))
-	if len(own) <= keep {
+	sort.Slice(mine, func(i, j int) bool {
+		a, b := stampOf(mine[i]), stampOf(mine[j])
+		if a != b {
+			return a > b
+		}
+		return mine[i] > mine[j]
+	})
+	if len(mine) <= keep {
 		return nil
 	}
-	return own[keep:]
+	return mine[keep:]
 }
