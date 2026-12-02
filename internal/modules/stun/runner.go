@@ -90,6 +90,9 @@ type runner struct {
 	port int
 	// lastPublished 用于判断地址是否变化
 	lastPublished string
+	// lastNotified 为最近一次已触发通知的公网地址，启动时从 notified 读取，跨重启保留
+	lastNotified string
+	notified     *notifiedStore
 	// lastFirewall 为上次记录到日志的放行结果，相同结果不重复记录
 	lastFirewall string
 	// serverIdx 记住上次成功的 STUN 服务器，下次优先使用
@@ -313,9 +316,14 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 			Title: "STUN 公网地址变化：" + r.rule.Name, Message: "当前公网地址 " + s,
 			Fields: map[string]string{"ipAddr": s, "ip": addr.Addr().String(), "ruleKey": r.rule.Key}})
 	}
-	if !changed && r.rule.WebhookOnlyOnChange {
+	r.mu.Lock()
+	skip := r.rule.WebhookOnlyOnChange && s == r.lastNotified
+	r.lastNotified = s
+	r.mu.Unlock()
+	if skip {
 		return
 	}
+	r.notified.set(r.rule.Key, s)
 	vars := map[string]string{
 		"ruleName": r.rule.Name,
 		"time":     time.Now().Format("2006-01-02 15:04:05"),
