@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Montajes de almacenamiento | `storage:read`、`storage:write` |
 | `notify` | Centro de notificaciones | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Rendimiento | `perf:read`、`perf:write` |
 | `nettools` | Diagnóstico de red | `nettools:read`、`nettools:write` |
 | `backup` | Copia de seguridad de la configuración | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar una notificación de prueba al canal |
 | GET | `/api/notify/pending` | `notify:read` | Notificaciones pendientes |
 | DELETE | `/api/notify/pending` | `notify:write` | Borrar notificaciones pendientes |
+
+## ntfy
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Ver los registros de ejecución del módulo |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Listar todos los orígenes de los registros del módulo |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Exportar registros del módulo |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Vaciar los registros de ejecución del módulo |
+| GET | `/api/ntfy/server` | `ntfy:read` | Leer la configuración y el estado del servidor ntfy |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Guardar la configuración del servidor ntfy e iniciarlo o detenerlo según corresponda |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Ver la contraseña de administrador y el token de acceso en texto claro |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Reiniciar el servidor ntfy |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Leer los ajustes del programa ntfy |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Guardar los ajustes del programa ntfy |
+| GET | `/api/ntfy/install` | `ntfy:read` | Ver la información de instalación y el progreso de un programa gestionado |
+| POST | `/api/ntfy/install` | `ntfy:write` | Instalar o actualizar en línea un programa gestionado |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Buscar actualizaciones de un programa gestionado |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Cambiar a una versión anterior guardada |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Desinstalar un programa gestionado |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Eliminar una versión anterior guardada |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Restaurar los ajustes predeterminados del módulo |
 
 ## Rendimiento
 
@@ -2006,6 +2029,20 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| Campo | Tipo |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

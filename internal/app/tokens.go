@@ -47,7 +47,7 @@ type scopeDomain struct {
 var execDomains = map[string]bool{
 	"ddns": true, "cron": true, "guard": true, "stun": true, "ssl": true, "webterminal": true,
 	"docker": true, "frp": true, "filebrowser": true, "cloudflared": true,
-	"tailscale": true, "netbird": true,
+	"tailscale": true, "netbird": true, "ntfy": true,
 }
 
 // fileDomains 是写权限可以读取或修改服务器上文件的模块：存储挂载（挂载任意目录后在文件管理中读写）、

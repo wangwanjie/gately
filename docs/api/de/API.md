@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Speicher-Einbindungen | `storage:read`、`storage:write` |
 | `notify` | Benachrichtigungszentrale | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Leistung | `perf:read`、`perf:write` |
 | `nettools` | Netzwerkdiagnose | `nettools:read`、`nettools:write` |
 | `backup` | Konfigurations-Backup | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Testbenachrichtigung an einen Kanal senden |
 | GET | `/api/notify/pending` | `notify:read` | Ausstehende Benachrichtigungen |
 | DELETE | `/api/notify/pending` | `notify:write` | Ausstehende Benachrichtigungen löschen |
+
+## ntfy
+
+| Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | Laufzeitprotokolle eines Moduls anzeigen |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | Alle Quellen der Modulprotokolle auflisten |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Modulprotokolle exportieren |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Modulprotokolle leeren |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy-Serverkonfiguration und Status lesen |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy-Serverkonfiguration speichern und bei Bedarf starten oder stoppen |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Admin-Passwort und Zugriffstoken im Klartext anzeigen |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy-Server neu starten |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy-Programmeinstellungen lesen |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy-Programmeinstellungen speichern |
+| GET | `/api/ntfy/install` | `ntfy:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
+| POST | `/api/ntfy/install` | `ntfy:write` | Verwaltetes Programm online installieren oder aktualisieren |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Verwaltetes Programm auf Updates prüfen |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Zu einer gespeicherten früheren Version wechseln |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Verwaltetes Programm deinstallieren |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Gespeicherte frühere Version löschen |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Standardeinstellungen des Moduls wiederherstellen |
 
 ## Leistung
 
@@ -2006,6 +2029,20 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| Feld | Typ |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

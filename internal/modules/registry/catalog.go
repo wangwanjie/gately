@@ -32,6 +32,7 @@ var Catalog = []Info{
 	{ID: "filebrowser", Title: "File Browser"},
 	{ID: "storage", Title: "存储挂载"},
 	{ID: "notify", Title: "通知中心"},
+	{ID: "ntfy", Title: "ntfy"},
 	{ID: "perf", Title: "性能监控"},
 	{ID: "nettools", Title: "网络诊断"},
 	{ID: "backup", Title: "配置备份"},

@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | ストレージマウント | `storage:read`、`storage:write` |
 | `notify` | 通知センター | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | パフォーマンス監視 | `perf:read`、`perf:write` |
 | `nettools` | ネットワーク診断 | `nettools:read`、`nettools:write` |
 | `backup` | 設定バックアップ | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | チャネルにテスト通知を送信 |
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
+
+## ntfy
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | モジュールの実行ログを表示 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | モジュールログのすべてのソースを一覧表示 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | モジュールログをエクスポート |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | モジュールの実行ログを消去 |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy サーバーの設定と動作状態を取得 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy サーバーの設定を保存し、必要に応じて起動・停止する |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 管理者パスワードとアクセストークンを平文で表示 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy サーバーを再起動 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy プログラムの設定を取得 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy プログラムの設定を保存 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 管理プログラムのインストール情報と進捗を表示 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 管理プログラムをオンラインでインストールまたは更新 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 管理プログラムの更新を確認 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 保存された旧バージョンに切り替え |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 管理プログラムをアンインストール |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 保存された旧バージョンを削除 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | モジュールのデフォルト設定に戻す |
 
 ## パフォーマンス監視
 
@@ -2006,6 +2029,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| フィールド | 型 |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

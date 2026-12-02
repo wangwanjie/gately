@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 스토리지 마운트 | `storage:read`、`storage:write` |
 | `notify` | 알림 센터 | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 성능 모니터링 | `perf:read`、`perf:write` |
 | `nettools` | 네트워크 진단 | `nettools:read`、`nettools:write` |
 | `backup` | 설정 백업 | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 채널로 테스트 알림 전송 |
 | GET | `/api/notify/pending` | `notify:read` | 재전송 대기 알림 |
 | DELETE | `/api/notify/pending` | `notify:write` | 재전송 대기 알림 비우기 |
+
+## ntfy
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | 모듈 실행 로그 보기 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | 모듈 로그 내보내기 |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/ntfy/server` | `ntfy:read` | ntfy 서버 설정과 실행 상태 조회 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | ntfy 서버 설정을 저장하고 필요에 따라 시작·중지 |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 관리자 비밀번호와 액세스 토큰 평문 보기 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | ntfy 서버 재시작 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | ntfy 프로그램 설정 조회 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | ntfy 프로그램 설정 저장 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 관리 프로그램 온라인 설치 또는 업데이트 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 관리 프로그램 업데이트 확인 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 저장된 이전 버전으로 전환 |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 관리 프로그램 제거 |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 저장된 이전 버전 삭제 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | 모듈 기본 설정 복원 |
 
 ## 성능 모니터링
 
@@ -2006,6 +2029,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| 필드 | 타입 |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

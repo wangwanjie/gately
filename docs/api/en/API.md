@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Storage Mounts | `storage:read`、`storage:write` |
 | `notify` | Notification center | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performance | `perf:read`、`perf:write` |
 | `nettools` | Network diagnostics | `nettools:read`、`nettools:write` |
 | `backup` | Configuration backup | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Send a test notification to a channel |
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |
+
+## ntfy
+
+| Method | Path | Required permission | Description |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | View module runtime logs |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | List all sources of module logs |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | Export module logs |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | Clear module runtime logs |
+| GET | `/api/ntfy/server` | `ntfy:read` | Read the ntfy server configuration and status |
+| PUT | `/api/ntfy/server` | `ntfy:write` | Save the ntfy server configuration and start or stop it as needed |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | Reveal the admin password and access token |
+| POST | `/api/ntfy/restart` | `ntfy:write` | Restart the ntfy server |
+| GET | `/api/ntfy/settings` | `ntfy:read` | Read ntfy program settings |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | Save ntfy program settings |
+| GET | `/api/ntfy/install` | `ntfy:read` | View the install info and progress of a managed program |
+| POST | `/api/ntfy/install` | `ntfy:write` | Install or update a managed program online |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | Check a managed program for updates |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | Switch to a saved previous version |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | Uninstall a managed program |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | Delete a saved previous version |
+| POST | `/api/ntfy/reset` | `ntfy:write` | Restore the module default settings |
 
 ## Performance
 
@@ -2006,6 +2029,20 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| Field | Type |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

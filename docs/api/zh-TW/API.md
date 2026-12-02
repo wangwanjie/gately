@@ -55,6 +55,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 儲存掛載 | `storage:read`、`storage:write` |
 | `notify` | 通知中心 | `notify:read`、`notify:write` |
+| `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 效能監控 | `perf:read`、`perf:write` |
 | `nettools` | 網路診斷 | `nettools:read`、`nettools:write` |
 | `backup` | 設定備份 | `backup:read`、`backup:write` |
@@ -867,6 +868,28 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 向管道傳送測試通知 |
 | GET | `/api/notify/pending` | `notify:read` | 等待補推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待補推的通知 |
+
+## ntfy
+
+| 方法 | 路徑 | 所需權限 | 說明 |
+| --- | --- | --- | --- |
+| GET | `/api/ntfy/logs` | `ntfy:read` | 檢視模組執行日誌 |
+| GET | `/api/ntfy/logs/sources` | `ntfy:read` | 列出模組日誌的全部來源 |
+| GET | `/api/ntfy/logs/export` | `ntfy:read` | 匯出模組執行日誌 |
+| DELETE | `/api/ntfy/logs` | `ntfy:write` | 清空模組執行日誌 |
+| GET | `/api/ntfy/server` | `ntfy:read` | 讀取 ntfy 服務設定與執行狀態 |
+| PUT | `/api/ntfy/server` | `ntfy:write` | 儲存 ntfy 服務設定並按需啟停 |
+| GET | `/api/ntfy/server/secrets` | `ntfy:write` | 查看管理員密碼與存取權杖明文 |
+| POST | `/api/ntfy/restart` | `ntfy:write` | 重新啟動 ntfy 服務 |
+| GET | `/api/ntfy/settings` | `ntfy:read` | 讀取 ntfy 程式設定 |
+| PUT | `/api/ntfy/settings` | `ntfy:write` | 儲存 ntfy 程式設定 |
+| GET | `/api/ntfy/install` | `ntfy:read` | 檢視託管程式的安裝資訊與進度 |
+| POST | `/api/ntfy/install` | `ntfy:write` | 線上安裝或更新託管程式 |
+| POST | `/api/ntfy/install/check` | `ntfy:write` | 檢查託管程式的更新 |
+| POST | `/api/ntfy/install/rollback` | `ntfy:write` | 切換到保存的舊版本 |
+| DELETE | `/api/ntfy/install` | `ntfy:write` | 解除安裝託管程式 |
+| DELETE | `/api/ntfy/install/backups/{id}` | `ntfy:write` | 刪除保存的舊版本 |
+| POST | `/api/ntfy/reset` | `ntfy:write` | 恢復模組預設設定 |
 
 ## 效能監控
 
@@ -2006,6 +2029,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rule` | string |
 | `title` | string |
 | `type` | string |
+
+### ntfy.Server
+
+| 欄位 | 類型 |
+| --- | --- |
+| `adminPassword` | string |
+| `adminUser` | string |
+| `baseUrl` | string |
+| `behindProxy` | boolean |
+| `enable` | boolean |
+| `listenIp` | string |
+| `port` | integer |
+| `remark` | string |
+| `token` | string |
 
 ### perf.AlertState
 

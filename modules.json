@@ -480,6 +480,24 @@
       "sizeKB": 256
     },
     {
+      "id": "ntfy",
+      "group": "system",
+      "core": false,
+      "tag": "no_ntfy",
+      "title": {
+        "zh-CN": "ntfy 推送服务",
+        "zh-TW": "ntfy 推送服務",
+        "en": "ntfy push server"
+      },
+      "desc": {
+        "zh-CN": "一键安装自建 ntfy 推送服务，通知中心可直接使用",
+        "zh-TW": "一鍵安裝自建 ntfy 推送服務，通知中心可直接使用",
+        "en": "One-click self-hosted ntfy push server for the notification center"
+      },
+      "requires": [],
+      "sizeKB": 128
+    },
+    {
       "id": "perf",
       "group": "system",
       "core": false,
@@ -765,6 +783,7 @@
         "filebrowser",
         "storage",
         "notify",
+        "ntfy",
         "perf",
         "nettools",
         "backup"

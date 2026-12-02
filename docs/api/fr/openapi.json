@@ -2282,6 +2282,38 @@
         },
         "type": "object"
       },
+      "ntfy.Server": {
+        "properties": {
+          "adminPassword": {
+            "type": "string"
+          },
+          "adminUser": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "behindProxy": {
+            "type": "boolean"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "listenIp": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "perf.AlertState": {
         "properties": {
           "firedAt": {
@@ -9009,7 +9041,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `cloudflared:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `cloudflared:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -9744,7 +9776,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `cloudflared:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `cloudflared:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -18238,7 +18270,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `easytier:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `easytier:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -19822,7 +19854,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `easytier:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `easytier:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -20094,7 +20126,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `filebrowser:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `filebrowser:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -21610,7 +21642,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `filebrowser:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `filebrowser:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -22837,7 +22869,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `frp:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `frp:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -24292,7 +24324,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `frp:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `frp:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -29860,7 +29892,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `netbird:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `netbird:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -31505,7 +31537,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `netbird:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `netbird:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -34855,6 +34887,1171 @@
           "Centre de notifications"
         ],
         "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install": {
+      "delete": {
+        "description": "Supprime le programme installé dans bin sous le répertoire de configuration et toutes les versions précédentes conservées, puis redémarre les processus qui l'utilisent : un programme du même nom dans le PATH est utilisé s'il existe, sinon les processus ne peuvent pas démarrer. Les paramètres du module ne changent pas ; utilisez `POST /api/{module}/reset` pour les effacer.\n\nPermission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Désinstaller un programme géré",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Voir les informations d'installation et la progression d'un programme géré",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Corps `{\"version\": \"\", \"proxy\": \"\"}` : un `version` vide installe la dernière version stable (rien n'est téléchargé si elle est déjà installée, `stage` vaut alors uptodate), sinon la version indiquée ; `proxy` est le proxy de téléchargement (http, https ou socks5), conservé pour la prochaine fois ; vide, le paramètre global `updateProxy` s'applique. Le téléchargement est vérifié par son SHA-256 et installé dans bin sous le répertoire de configuration, la version existante rejoint les versions précédentes et les processus utilisant le programme sont redémarrés. Répond immédiatement ; suivez la progression avec `GET /api/{module}/install`.\n\nPermission requise : `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Installer ou mettre à jour en ligne un programme géré",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/backups/{id}": {
+      "delete": {
+        "description": "Permission requise : `ntfy:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Supprimer une version précédente conservée",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/check": {
+      "post": {
+        "description": "Aucun corps de requête. Interroge la dernière version stable en amont (via le proxy de téléchargement du programme, ou le réglage global `updateProxy` s'il n'y en a pas) sans télécharger ni modifier le programme installé ; renvoie la même chose que `GET /api/{module}/install`, où `latest` vaut `{version, checkedAt, error, hasUpdate}` et `hasUpdate` indique que la dernière version est plus récente que celle installée dans bin. Avec la vérification automatique des mises à jour activée, Gately effectue aussi cette vérification périodiquement pour les programmes gérés installés. Renvoie 409 si une vérification est déjà en cours.\n\nPermission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vérifier les mises à jour d'un programme géré",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/install/rollback": {
+      "post": {
+        "description": "Corps `{\"id\": \"\u003cID de version précédente\u003e\"}`. La version actuelle est conservée comme version précédente pour pouvoir y revenir ; les processus utilisant le programme sont ensuite redémarrés.\n\nPermission requise : `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revenir à une version précédente conservée",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs": {
+      "delete": {
+        "description": "Supprime aussi les fichiers journaux sur disque, les fichiers tournés, les archives et la liste des sources.\n\nPermission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vider les journaux d'exécution d'un module",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Prend en charge la récupération incrémentale avec le paramètre `since`, qui renvoie les journaux dont le numéro de séquence est supérieur à cette valeur ; `before` renvoie les journaux dont le numéro de séquence est inférieur à cette valeur, pour charger les entrées plus anciennes ; `limit` ne renvoie que les entrées les plus récentes et, si la mémoire n’en contient pas assez, recherche aussi dans l’historique conservé dans les fichiers journaux. Paramètres de filtre : `level` niveau minimal, `source` source, `q` mots-clés (séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un `-` initial exclut), `ip` adresse du client (adresse complète, CIDR ou partie d’adresse, séparées par des virgules), `host` nom du site ou domaine (correspondance partielle), `site` nom du site (correspondance exacte, ne renvoie que le journal d'accès de ce site), `status` code d’état (par exemple `404`, `4xx`, `500-599`), `from` et `to` plage horaire (RFC 3339 ou horodatage en millisecondes). `exclude` liste les termes à exclure : les entrées contenant l’un d’eux ne sont pas renvoyées ; même syntaxe que `q`, le `-` initial est facultatif.\n\nPermission requise : `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Récupération incrémentale : ne renvoie que les journaux dont le numéro de séquence est supérieur à cette valeur",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Charger les journaux plus anciens : ne renvoie que les journaux dont le numéro de séquence est inférieur à cette valeur",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Nombre maximal d'entrées renvoyées, en prenant les plus récentes qui correspondent ; 0 ou absent signifie sans limite",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Niveau minimal : debug, info, warn ou error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Étiquette de source, correspondance exacte sans tenir compte de la casse",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés : séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un - initial exclut",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés exclus : séparés par des espaces, les guillemets doubles regroupent une expression ; une entrée contenant l’un d’eux est exclue ; s’applique avec q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Adresse du client : adresse complète, CIDR ou partie d'adresse, séparées par des virgules ; le préfixe ! ou - exclut",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partie du nom du site ou du domaine",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nom du site, correspondance exacte sans tenir compte de la casse ; ne renvoie que les journaux d'accès de ce site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clé de l’écouteur des services Web, correspondance exacte ; distingue les sites ou écouteurs de même nom (par exemple des écouteurs IPv4 et IPv6 séparés)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Code d’état comme 404, 4xx, 500-599, séparés par des virgules",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "À 1, masque les journaux d'accès des sources bannies : les requêtes refusées à cause du bannissement et toutes celles des sources encore bannies, y compris celles qui l'ont déclenché (n'affecte que la réponse ; les journaux sont conservés)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Avec 1, masque les requêtes portant une session de la console d'administration, c'est-à-dire les journaux d'accès produits par les administrateurs qui accèdent à la console via un site du Service Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de début, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de fin, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consulter les journaux d'exécution d'un module",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/export": {
+      "get": {
+        "description": "Renvoie en flux, en pièce jointe, tous les journaux correspondant aux filtres, du plus ancien au plus récent, y compris les fichiers tournés et les archives compressées sur disque. `format` vaut `jsonl` (par défaut, un objet JSON par ligne) ou `csv` (UTF-8 avec BOM ; les cellules commençant par = + - @ sont préfixées d’une apostrophe pour empêcher l’injection de formules). Les paramètres de filtre sont les mêmes que pour consulter les journaux. Pour les identités en lecture seule, les identifiants sont masqués dans l’export comme lors de la consultation. `lang` définit la langue du contenu exporté (par exemple `en`) ; par défaut, Accept-Language est utilisé.\n\nPermission requise : `ntfy:read`.",
+        "parameters": [
+          {
+            "description": "Format d'export : jsonl (par défaut, un objet JSON par ligne) ou csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Langue du contenu exporté, par exemple en ; par défaut, Accept-Language est utilisé",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Niveau minimal : debug, info, warn ou error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Étiquette de source, correspondance exacte sans tenir compte de la casse",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés : séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un - initial exclut",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés exclus : séparés par des espaces, les guillemets doubles regroupent une expression ; une entrée contenant l’un d’eux est exclue ; s’applique avec q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Adresse du client : adresse complète, CIDR ou partie d'adresse, séparées par des virgules ; le préfixe ! ou - exclut",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partie du nom du site ou du domaine",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nom du site, correspondance exacte sans tenir compte de la casse ; ne renvoie que les journaux d'accès de ce site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clé de l’écouteur des services Web, correspondance exacte ; distingue les sites ou écouteurs de même nom (par exemple des écouteurs IPv4 et IPv6 séparés)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Code d’état comme 404, 4xx, 500-599, séparés par des virgules",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "À 1, masque les journaux d'accès des sources bannies : les requêtes refusées à cause du bannissement et toutes celles des sources encore bannies, y compris celles qui l'ont déclenché (n'affecte que la réponse ; les journaux sont conservés)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Avec 1, masque les requêtes portant une session de la console d'administration, c'est-à-dire les journaux d'accès produits par les administrateurs qui accèdent à la console via un site du Service Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de début, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de fin, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exporter les journaux du module",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/sources": {
+      "get": {
+        "description": "Renvoie un tableau des libellés de source triés par nom : les sources apparues dans les journaux (conservées après redémarrage lorsqu’ils sont enregistrés sur disque) et celles de la configuration du module (par exemple tous les écouteurs et listes d’IP des Services Web), pour filtrer avec `source`. Les sources sont traduites dans la langue de la requête comme les journaux.\n\nPermission requise : `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Lister toutes les sources des journaux du module",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/reset": {
+      "post": {
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rétablir les paramètres par défaut du module",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/restart": {
+      "post": {
+        "description": "Permission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Redémarrer le serveur ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server": {
+      "get": {
+        "description": "Permission requise : `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Lire la configuration et l'état du serveur ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permission requise : `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ntfy.Server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enregistrer la configuration du serveur ntfy et le démarrer ou l'arrêter selon le cas",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/server/secrets": {
+      "get": {
+        "description": "Permission requise : `ntfy:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Afficher en clair le mot de passe administrateur et le jeton d'accès",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/settings": {
+      "get": {
+        "description": "Renvoie le chemin de l'exécutable utilisé, sa version et l'emplacement cible de l'installation en ligne.\n\nPermission requise : `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Lire les réglages du programme ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permission requise : `ntfy:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enregistrer les réglages du programme ntfy",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:write",
         "x-token-allowed": true
       }
     },
@@ -45850,7 +47047,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `tailscale:read`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy. Renvoie les versions installées dans le dossier bin du répertoire de configuration, les anciennes versions conservées (`backups`, 3 au maximum), le proxy de téléchargement propre au programme `proxy`, la plateforme actuelle et l'avancement de l'installation `state` (`stage` vaut checking, downloading, verifying, extracting, done, uptodate ou failed). Si `unsupported` n'est pas vide, l'amont ne fournit aucun programme pour la plateforme actuelle.\n\nPermission requise : `tailscale:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -47495,7 +48692,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier et File Browser ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `tailscale:write`.",
+        "description": "Disponible pour frp, les tunnels Cloudflare, Tailscale, NetBird, EasyTier, File Browser et ntfy ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately : le fichier de configuration de frp, le dossier de données de chaque instance File Browser (utilisateurs, liens de partage et cache), l'état de connexion dans le dossier d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, il se déconnecte d'abord ; les dossiers d'état personnalisés et un tailscaled du système ne sont pas touchés), ainsi que l'état de connexion et les clés dans le dossier d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, il se déconnecte d'abord et cette machine est retirée du réseau ; les dossiers d'état personnalisés et un service NetBird du système ne sont pas touchés). L'ancienne configuration reste dans l'historique et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation passe par `DELETE /api/{module}/install`.\n\nPermission requise : `tailscale:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -61702,6 +62899,9 @@
       "name": "Centre de notifications"
     },
     {
+      "name": "ntfy"
+    },
+    {
       "name": "Performances"
     },
     {
@@ -61751,6 +62951,7 @@
     "filebrowser",
     "storage",
     "notify",
+    "ntfy",
     "perf",
     "nettools",
     "backup",
