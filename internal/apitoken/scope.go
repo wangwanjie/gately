@@ -72,6 +72,8 @@ var sessionOnly = map[string]bool{
 	"POST /api/system/public-ip": true,
 	// 清空网卡流量统计只在管理界面中进行；读取按状态读权限
 	"DELETE /api/system/nettraffic": true,
+	// 服务器名称属于全局设置，决定备份文件的标识（共用目录里按标识清理旧备份），与其他全局设置一样只允许会话修改
+	"PUT /api/system/server-name": true,
 }
 
 // sensitiveGetSuffix 列出会返回敏感内容或建立交互通道的 GET 路径片段，这些接口按写权限处理。

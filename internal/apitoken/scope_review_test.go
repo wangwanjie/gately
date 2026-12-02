@@ -63,6 +63,7 @@ func TestRequiredSessionOnly(t *testing.T) {
 		{"PUT", "/api/tailscale/settings", Denied},
 		{"PUT", "/api/netbird/settings", Denied},
 		{"GET", "/api/backup/secrets", Denied},
+		{"PUT", "/api/system/server-name", Denied},
 		{"GET", "/api/easytier/settings", "easytier:read"},
 		{"GET", "/api/tailscale/settings", "tailscale:read"},
 		{"GET", "/api/netbird/settings", "netbird:read"},
