@@ -99,6 +99,25 @@ Quando o serviço de notificação não é alcançável diretamente e só pode s
 - O e-mail também funciona por proxy: por um proxy `http(s)://`, um túnel até a porta do servidor de e-mail é aberto com o método CONNECT (o proxy precisa permitir essa porta, e proxies comuns como o Clash permitem por padrão); por um proxy `socks5://`, o próprio proxy resolve o nome do servidor. STARTTLS / SSL e autenticação ocorrem depois, dentro do túnel, e o proxy não vê o conteúdo do e-mail.
 - Quando a conexão com o proxy falha, o registro de envio e a mensagem do teste mostram "Falha na conexão pelo proxy …", com a senha do proxy substituída por `xxxxx`.
 
+## Servidor push ntfy {#ntfy}
+
+Configure em **Servidor push ntfy**, no grupo Automação. O Gately hospeda o [ntfy](https://ntfy.sh), um serviço push próprio: instale o app ntfy no celular, assine um tópico e receba o que a Central de notificações envia, sem servidores de terceiros.
+
+O programa não vem embutido no Gately. O cartão **Instalação online** no fim da página baixa o ntfy do GitHub para `bin/ntfy` no diretório de configuração, com atualização, versão específica, proxy de download próprio, reversão e desinstalação; o servidor reinicia após atualizar ou reverter. Veja [Instalação online, atualização e reversão](/pt-BR/docs/modules/tunnels#install). Você também pode colocar o programa manualmente e informar o caminho. O pacote do ntfy para macOS contém apenas o cliente, sem servidor, então não é possível hospedá-lo no macOS.
+
+| Campo | Padrão | Descrição |
+| --- | --- | --- |
+| `enable` | desligado | Ligado, o Gately inicia e supervisiona o processo ntfy |
+| `listenIp` / `port` | vazio / 2586 | Endereço e porta de escuta; se o acesso for só pelo proxy reverso do serviço Web, `listenIp` pode ser `127.0.0.1` |
+| `baseUrl` | vazio | URL externa usada pelos clientes para acessar o ntfy, como `https://ntfy.example.com`. Necessária para anexos e para push no iOS e no navegador |
+| `behindProxy` | desligado | Confia em `X-Forwarded-For`; ligue atrás de um proxy reverso |
+| `adminUser` / `adminPassword` | `admin` / gerada | Conta de administrador. A senha tem pelo menos 8 caracteres, é gerada se ficar vazia ao salvar e é sincronizada com o ntfy a cada inicialização |
+
+- O ntfy nega acesso anônimo por padrão (`auth-default-access: deny-all`), então publicar e assinar exigem conta ou token de acesso. O Gately gera um token de acesso para o administrador; o valor pode ser exibido em **Token de acesso**.
+- No cartão **Canal da Central de notificações**, informe um tópico e clique em **Adicionar como canal de notificação** para criar na Central de notificações um canal ntfy que aponta para o ntfy local e usa o token de acesso acima. No app ntfy do celular, adicione seu próprio servidor (URL externa e conta de administrador) e assine o mesmo tópico para receber as mensagens.
+- O arquivo de configuração, a base de usuários e o cache de mensagens ficam em `ntfy/` no diretório de configuração, e o arquivo de configuração tem modo 0600; a senha do administrador é gravada como hash bcrypt, nunca em texto claro. **Restaurar padrões** no cabeçalho exclui esse diretório; veja [Restaurar padrões](/pt-BR/docs/modules/tunnels#reset).
+- Para acesso externo, adicione um site de proxy reverso no [serviço Web](/pt-BR/docs/modules/web) apontando para `http://127.0.0.1:2586`, proteja-o com HTTPS e ligue **Atrás de um proxy reverso**. O WebSocket e as assinaturas longas do ntfy exigem tempos limite de leitura e escrita do site suficientemente longos.
+
 ## Regras
 
 Clique em "Adicionar regra":
