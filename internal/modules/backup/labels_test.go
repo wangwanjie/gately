@@ -1,6 +1,8 @@
 package backup
 
 import (
+	"encoding/json"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
@@ -54,5 +56,39 @@ func TestOwnLabelsPruneAcrossLabelChanges(t *testing.T) {
 	got := backup.PickOwn(names, 2, "c2", "c1")
 	if len(got) != 2 || !backup.IsOwnName(got[0], "c1") || !backup.IsOwnName(got[1], "c1") {
 		t.Fatalf("应按时间合并清理本服务器各标识的备份，保留最新 2 份: %v", got)
+	}
+}
+
+// 本地备份列表按文件名中的时间戳倒序，标识以数字开头或混有无标识旧文件时也不乱序。
+func TestLocalListSortsByStamp(t *testing.T) {
+	m, dir := newModule(t, nil)
+	local := filepath.Join(dir, localDirName)
+	if err := os.MkdirAll(local, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	want := []string{
+		backup.Name("10.0.0.1", at.Add(3*time.Hour), false),
+		backup.Name("", at.Add(2*time.Hour), false),
+		backup.Name("zz", at.Add(time.Hour), false),
+		backup.Name("10.0.0.1", at, false),
+	}
+	for _, n := range want {
+		if err := os.WriteFile(filepath.Join(local, n), []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	m.handleLocalList(rec, httptest.NewRequest("GET", "/api/backup/local", nil))
+	var files []LocalFile
+	if err := json.Unmarshal(rec.Body.Bytes(), &files); err != nil {
+		t.Fatalf("%v: %s", err, rec.Body.String())
+	}
+	var got []string
+	for _, f := range files {
+		got = append(got, f.Name)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("排序不符:\n%v\n期望\n%v", got, want)
 	}
 }

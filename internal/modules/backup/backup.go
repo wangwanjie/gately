@@ -557,7 +557,14 @@ func (m *Module) handleLocalList(w http.ResponseWriter, _ *http.Request) {
 			out = append(out, LocalFile{Name: e.Name(), Size: info.Size(), ModTime: info.ModTime()})
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name > out[j].Name })
+	// 按文件名里的时间戳倒序：带服务器标识与无标识的旧文件混在一起时，按整个文件名排序不是时间顺序
+	sort.Slice(out, func(i, j int) bool {
+		a, b := backup.StampOf(out[i].Name), backup.StampOf(out[j].Name)
+		if a != b {
+			return a > b
+		}
+		return out[i].Name > out[j].Name
+	})
 	httpx.OK(w, out)
 }
 

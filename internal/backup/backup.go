@@ -111,8 +111,8 @@ func IsBackupName(name string) bool {
 	return strings.HasPrefix(name, NamePrefix) && (strings.HasSuffix(name, ExtZip) || strings.HasSuffix(name, ExtEncrypted))
 }
 
-// stampOf 取出备份文件名中的时间戳，供跨服务器标识排序；格式不符时返回整个文件名。
-func stampOf(name string) string {
+// StampOf 取出备份文件名中的时间戳，供跨服务器标识排序；格式不符时返回整个文件名。
+func StampOf(name string) string {
 	base := strings.TrimSuffix(strings.TrimSuffix(name, ExtEncrypted), ExtZip)
 	if len(base) >= len(stampLayout) {
 		return base[len(base)-len(stampLayout):]
@@ -334,7 +334,7 @@ func pick(names []string, keep int, own func(string) bool) []string {
 		}
 	}
 	sort.Slice(mine, func(i, j int) bool {
-		a, b := stampOf(mine[i]), stampOf(mine[j])
+		a, b := StampOf(mine[i]), StampOf(mine[j])
 		if a != b {
 			return a > b
 		}
