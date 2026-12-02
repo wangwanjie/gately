@@ -44,7 +44,7 @@ func validUITheme(t uiTheme) bool {
 	return t.Radius == "" || t.Radius == "sharp" || t.Radius == "round"
 }
 
-// handleUIThemeGet 返回服务端保存的主题偏好；从未保存过时返回空对象字段（family 为空）。
+// handleUIThemeGet 返回服务端保存的主题偏好；从未保存过时返回空对象字段（family 为空）。只读账号也可读取。
 func (a *App) handleUIThemeGet(w http.ResponseWriter, r *http.Request) {
 	var t uiTheme
 	if _, err := a.store.Load(uiThemeName, &t); err != nil {

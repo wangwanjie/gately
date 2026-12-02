@@ -19,7 +19,8 @@ import (
 // 管理员与 API 令牌（自带权限范围，上下文中没有角色）不受影响。
 func (a *App) roleGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if auth.RoleFromContext(r.Context()) == auth.RoleReadonly {
+		// 读取主题偏好位于禁止令牌访问的 /api/account 下，只读账号也要能读到，才能沿用管理员保存的主题
+		if auth.RoleFromContext(r.Context()) == auth.RoleReadonly && !(r.Method == http.MethodGet && r.URL.Path == "/api/account/ui-theme") {
 			need := apitoken.Required(r.Method, r.URL.Path)
 			if need != apitoken.Any && (need == apitoken.Denied || !strings.HasSuffix(need, ":"+apitoken.LevelRead)) {
 				httpx.Error(w, http.StatusForbidden, "只读账号不能执行此操作")

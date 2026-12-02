@@ -796,6 +796,13 @@ func TestReadonlyUser(t *testing.T) {
 	if code, _ := doJSON(t, ro, "GET", srv.URL+"/api/portforward/rules", nil); code != 200 {
 		t.Fatalf("只读账号应能查看规则，实际 %d", code)
 	}
+	// 只读账号能读取管理员保存的主题偏好，但不能修改
+	if code, body := doJSON(t, ro, "GET", srv.URL+"/api/account/ui-theme", nil); code != 200 {
+		t.Fatalf("只读账号应能读取主题偏好，实际 %d %s", code, body)
+	}
+	if code, _ := doJSON(t, ro, "PUT", srv.URL+"/api/account/ui-theme", map[string]string{"family": "nord", "mode": "dark"}); code != 403 {
+		t.Fatalf("只读账号不能修改主题偏好，实际 %d", code)
+	}
 	rule := map[string]any{"name": "x", "enable": false, "protocols": []string{"tcp4"}, "listenAddress": "127.0.0.1",
 		"listenPorts": strconv.Itoa(freeTCPPort(t)), "targetAddresses": []string{"127.0.0.1"}, "targetPorts": "80"}
 	for _, c := range []struct{ method, path string }{
