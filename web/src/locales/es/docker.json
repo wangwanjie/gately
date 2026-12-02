@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "Dirección de la réplica, p. ej. mirror.example.com",
     "addMirror": "Añadir réplica",
     "mirrorHelp": "Réplicas de respaldo de Gately: si falla una descarga, se prueban en orden y tras el éxito se restaura el nombre original de la imagen; funcionan de forma independiente de las réplicas del daemon",
+    "proxy": "Proxy de red",
+    "proxyHelp": "Gately descarga las imágenes a través de este proxy al hacer pull, actualizar y comprobar actualizaciones, y las importa en Docker; el daemon no necesita proxy. Vacío = desactivado; si falla, se usa el pull directo del daemon y luego las réplicas de respaldo. Solo referencias con etiqueta",
     "registries": "Registros privados",
     "serverPlaceholder": "Dirección del registro registry.example.com",
     "username": "Usuario",

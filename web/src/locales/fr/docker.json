@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "Adresse du miroir, p. ex. mirror.example.com",
     "addMirror": "Ajouter un miroir",
     "mirrorHelp": "Miroirs de secours de Gately : si un téléchargement échoue, ils sont essayés dans l'ordre et le nom d'image d'origine est rétabli en cas de succès ; ils fonctionnent indépendamment des miroirs du démon",
+    "proxy": "Proxy réseau",
+    "proxyHelp": "Gately télécharge les images via ce proxy lors des pulls, mises à niveau et vérifications de mise à jour, puis les importe dans Docker ; le démon n'a besoin d'aucun proxy. Vide = désactivé ; en cas d'échec, pull direct du démon puis miroirs de secours. Références avec tag uniquement",
     "registries": "Registres privés",
     "serverPlaceholder": "Adresse du registre registry.example.com",
     "username": "Nom d'utilisateur",

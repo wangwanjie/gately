@@ -24,6 +24,12 @@
             <div class="form-help">{{ t('docker.settings.daemonMirrorsHelp') }}</div>
           </div>
         </el-form-item>
+        <el-form-item :label="t('docker.settings.proxy')">
+          <div class="full">
+            <ProxyInput v-model="s.proxy" :owner="s" />
+            <div class="form-help">{{ t('docker.settings.proxyHelp') }}</div>
+          </div>
+        </el-form-item>
         <el-form-item :label="t('docker.settings.mirrors')">
           <div class="full">
             <div v-for="(m, idx) in s.mirrors" :key="idx" class="row">
@@ -58,6 +64,7 @@ import { ElMessage } from 'element-plus'
 import { Plus, Save, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
+import ProxyInput from '../../components/ProxyInput.vue'
 import SecretInput from '../../components/SecretInput.vue'
 import { secretOf } from '../../secrets'
 import type { DockerInfo, DockerSettings } from './types'
@@ -66,7 +73,7 @@ const { t } = useI18n()
 
 const emit = defineEmits<{ saved: [] }>()
 const { labelPosition } = useFormLayout()
-const s = reactive<DockerSettings>({ host: '', mirrors: [], registries: [], autoCheckHours: 0 })
+const s = reactive<DockerSettings>({ host: '', mirrors: [], registries: [], proxy: '', autoCheckHours: 0 })
 const loaded = ref(false)
 const loading = ref(false)
 const saving = ref(false)
@@ -88,7 +95,7 @@ async function load() {
   void loadDaemonMirrors()
   try {
     const r = await api.get<DockerSettings>('/api/docker/settings')
-    Object.assign(s, { ...r, mirrors: r.mirrors ?? [], registries: r.registries ?? [] })
+    Object.assign(s, { ...r, proxy: r.proxy ?? '', mirrors: r.mirrors ?? [], registries: r.registries ?? [] })
     loaded.value = true
   } catch (e) {
     ElMessage.error((e as Error).message)

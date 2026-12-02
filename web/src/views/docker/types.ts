@@ -166,6 +166,7 @@ export interface DockerSettings {
   host: string
   mirrors: string[]
   registries: { server: string; username: string; password: string }[]
+  proxy: string
   autoCheckHours: number
 }
 

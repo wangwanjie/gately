@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "Endereço do espelho, ex.: mirror.example.com",
     "addMirror": "Adicionar espelho",
     "mirrorHelp": "Espelhos de reserva do Gately: se o download falhar, eles são tentados em ordem e o nome original da imagem é restaurado após o sucesso; funcionam de forma independente dos espelhos do daemon",
+    "proxy": "Proxy de rede",
+    "proxyHelp": "O Gately baixa as imagens por este proxy ao fazer pull, atualizar e verificar atualizações, e as importa no Docker; o daemon não precisa de proxy. Vazio = desativado; se falhar, tenta o pull direto do daemon e depois os espelhos de reserva. Apenas referências com tag",
     "registries": "Registros privados",
     "serverPlaceholder": "Endereço do registro registry.example.com",
     "username": "Nome de usuário",

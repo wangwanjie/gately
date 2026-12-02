@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "Mirror-Adresse, z. B. mirror.example.com",
     "addMirror": "Mirror hinzufügen",
     "mirrorHelp": "Gately-Ausweich-Mirrors: Schlägt ein Abruf fehl, werden diese Mirrors der Reihe nach versucht und nach Erfolg wird der ursprüngliche Image-Name wiederhergestellt; sie arbeiten unabhängig von den Daemon-Mirrors",
+    "proxy": "Netzwerk-Proxy",
+    "proxyHelp": "Gately lädt Images beim Pull, Upgrade und der Update-Prüfung über diesen Proxy herunter und importiert sie in Docker; der Daemon braucht keinen Proxy. Leer = aus; bei Fehlern folgen direkter Daemon-Pull und Ausweich-Mirrors. Nur Referenzen mit Tag",
     "registries": "Private Registrys",
     "serverPlaceholder": "Registry-Adresse registry.example.com",
     "username": "Benutzername",

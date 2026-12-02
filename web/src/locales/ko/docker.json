@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "미러 가속 주소. 예: mirror.example.com",
     "addMirror": "가속 주소 추가",
     "mirrorHelp": "Gately 대체 미러: 풀에 실패하면 이 주소들을 차례로 시도하고, 성공하면 원래 이미지 이름으로 자동 복원합니다. 데몬 미러와 독립적으로 동작합니다",
+    "proxy": "네트워크 프록시",
+    "proxyHelp": "이미지 풀·업그레이드·업데이트 확인 시 Gately가 이 프록시로 내려받아 Docker에 가져옵니다. 데몬에 프록시를 설정할 필요가 없습니다. 비워 두면 사용하지 않으며, 실패하면 데몬 직접 풀과 대체 미러 순으로 시도합니다. 태그가 있는 참조만 지원",
     "registries": "프라이빗 레지스트리",
     "serverPlaceholder": "레지스트리 주소 registry.example.com",
     "username": "사용자 이름",

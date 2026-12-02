@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "镜像加速地址，例如 mirror.example.com",
     "addMirror": "添加加速地址",
     "mirrorHelp": "Gately 的回退加速：拉取失败时依次尝试这些地址，成功后自动改回原镜像名，与守护进程加速相互独立",
+    "proxy": "网络代理",
+    "proxyHelp": "Gately 拉取、升级与检查更新镜像时经此代理下载，再导入 Docker，守护进程无需配置代理。留空不使用；代理失败时依次回退到守护进程直接拉取与回退加速。仅支持带标签的镜像引用",
     "registries": "私有仓库",
     "serverPlaceholder": "仓库地址 registry.example.com",
     "username": "用户名",

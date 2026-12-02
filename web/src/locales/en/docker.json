@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "Mirror address, e.g. mirror.example.com",
     "addMirror": "Add mirror",
     "mirrorHelp": "Gately fallback mirrors: if a pull fails, these mirrors are tried in order and the original image name is restored after success; they work independently of the daemon mirrors",
+    "proxy": "Network proxy",
+    "proxyHelp": "Gately downloads images through this proxy when pulling, upgrading and checking for updates, then imports them into Docker, so the daemon needs no proxy setup. Leave empty to disable; if the proxy fails, it falls back to a direct daemon pull and then the fallback mirrors. Tagged image references only",
     "registries": "Private registries",
     "serverPlaceholder": "Registry address registry.example.com",
     "username": "Username",

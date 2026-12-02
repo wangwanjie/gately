@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "映像檔加速位址，例如 mirror.example.com",
     "addMirror": "新增加速位址",
     "mirrorHelp": "Gately 的備援加速：拉取失敗時依序嘗試這些位址，成功後自動改回原映像檔名稱，與守護行程加速彼此獨立",
+    "proxy": "網路代理",
+    "proxyHelp": "Gately 拉取、升級與檢查更新映像檔時經此代理下載，再匯入 Docker，守護行程無需設定代理。留空不使用；代理失敗時依序回退到守護行程直接拉取與備援加速。僅支援帶標籤的映像檔參照",
     "registries": "私有儲存庫",
     "serverPlaceholder": "儲存庫位址 registry.example.com",
     "username": "使用者名稱",

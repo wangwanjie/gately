@@ -426,6 +426,8 @@
     "mirrorPlaceholder": "ミラーのアドレス（例: mirror.example.com）",
     "addMirror": "ミラーを追加",
     "mirrorHelp": "Gately のフォールバックミラー：取得に失敗した場合はこれらのアドレスを順に試し、成功後は元のイメージ名に自動で戻します。デーモンのミラーとは独立して動作します",
+    "proxy": "ネットワークプロキシ",
+    "proxyHelp": "イメージの取得・アップグレード・更新確認時に、Gately がこのプロキシ経由でダウンロードして Docker に取り込みます。デーモン側のプロキシ設定は不要です。空欄で無効。失敗時はデーモンの直接取得、続いてフォールバックミラーを試します。タグ付きの参照のみ対応",
     "registries": "プライベートレジストリ",
     "serverPlaceholder": "レジストリのアドレス registry.example.com",
     "username": "ユーザー名",
