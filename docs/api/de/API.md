@@ -1045,6 +1045,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | PUT | `/api/account` | Nur Anmeldesitzung | Administrator-Benutzername und -Passwort ändern |
 | POST | `/api/account/sessions/revoke` | Nur Anmeldesitzung | Von allen Geräten abmelden |
 | PUT | `/api/account/ui-language` | Nur Anmeldesitzung | Sprache der Verwaltungsoberfläche speichern |
+| GET | `/api/account/ui-theme` | Nur Anmeldesitzung | Design-Einstellungen der Verwaltungsoberfläche lesen |
+| PUT | `/api/account/ui-theme` | Nur Anmeldesitzung | Design-Einstellungen der Verwaltungsoberfläche speichern |
 | POST | `/api/account/password-check` | Nur Anmeldesitzung | Passwortstärke vorab prüfen |
 | GET | `/api/account/password-login` | Nur Anmeldesitzung | Prüfen, ob die Passwortanmeldung deaktiviert ist |
 | PUT | `/api/account/password-login` | Nur Anmeldesitzung | Passwortanmeldung des Administrators deaktivieren oder aktivieren |

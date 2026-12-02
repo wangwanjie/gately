@@ -1045,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | 仅登录会话 | 修改管理员用户名与密码 |
 | POST | `/api/account/sessions/revoke` | 仅登录会话 | 退出所有设备 |
 | PUT | `/api/account/ui-language` | 仅登录会话 | 记录管理界面语言 |
+| GET | `/api/account/ui-theme` | 仅登录会话 | 读取管理界面主题偏好 |
+| PUT | `/api/account/ui-theme` | 仅登录会话 | 保存管理界面主题偏好 |
 | POST | `/api/account/password-check` | 仅登录会话 | 预检密码强度 |
 | GET | `/api/account/password-login` | 仅登录会话 | 查看密码登录是否已关闭 |
 | PUT | `/api/account/password-login` | 仅登录会话 | 关闭或开启管理员的密码登录 |

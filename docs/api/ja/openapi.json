@@ -7154,6 +7154,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "サーバーに保存されたテーマ設定 `{\"family\", \"mode\", \"accent\", \"radius\"}` を返し、パソコンやスマートフォンなど複数のデバイスで見た目を揃えます。未保存の場合 `family` は空です。ログインセッションのみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "管理画面のテーマ設定を取得",
+        "tags": [
+          "アカウント"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "リクエストボディ `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` は `light`、`dark`、`auto`、`accent` は空または `#rrggbb`、`radius` は空、`sharp` または `round`。管理画面でテーマを切り替えたときに呼び出され、他のデバイスは次回開いたときにそれを引き継ぎます。管理者のログインセッションのみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "管理画面のテーマ設定を保存",
+        "tags": [
+          "アカウント"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "ログインセッション（管理者）でのみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",

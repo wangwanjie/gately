@@ -7154,6 +7154,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "Gibt die auf dem Server gespeicherten Design-Einstellungen `{\"family\", \"mode\", \"accent\", \"radius\"}` zurück, damit die Verwaltungsoberfläche auf Computer, Smartphone und anderen Geräten gleich aussieht; `family` ist leer, wenn noch nichts gespeichert wurde. Nur Anmeldesitzungen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Design-Einstellungen der Verwaltungsoberfläche lesen",
+        "tags": [
+          "Konto"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Anfragekörper `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` ist `light`, `dark` oder `auto`, `accent` ist leer oder `#rrggbb`, `radius` ist leer, `sharp` oder `round`. Wird aufgerufen, wenn die Verwaltungsoberfläche das Design wechselt; andere Geräte übernehmen es beim nächsten Öffnen. Nur Administrator-Anmeldesitzungen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Design-Einstellungen der Verwaltungsoberfläche speichern",
+        "tags": [
+          "Konto"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "Nur für Anmeldesitzungen (Administrator) verfügbar.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",

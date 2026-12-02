@@ -7154,6 +7154,105 @@
         "x-token-allowed": false
       }
     },
+    "/api/account/ui-theme": {
+      "get": {
+        "description": "서버에 저장된 테마 설정 `{\"family\", \"mode\", \"accent\", \"radius\"}`을 반환하여 컴퓨터, 휴대폰 등 여러 기기에서 모양이 같아지도록 합니다. 저장된 적이 없으면 `family`는 비어 있습니다. 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "관리 화면 테마 설정 조회",
+        "tags": [
+          "계정"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "요청 본문 `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode`는 `light`, `dark`, `auto`, `accent`는 비어 있거나 `#rrggbb`, `radius`는 비어 있거나 `sharp` 또는 `round`입니다. 관리 화면에서 테마를 바꿀 때 호출되며, 다른 기기는 다음에 열 때 이를 따릅니다. 관리자 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "관리 화면 테마 설정 저장",
+        "tags": [
+          "계정"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/account/users": {
       "get": {
         "description": "로그인 세션(관리자)에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",

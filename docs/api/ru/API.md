@@ -1045,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | Только сессия входа | Изменить имя пользователя и пароль администратора |
 | POST | `/api/account/sessions/revoke` | Только сессия входа | Выйти на всех устройствах |
 | PUT | `/api/account/ui-language` | Только сессия входа | Сохранить язык панели управления |
+| GET | `/api/account/ui-theme` | Только сессия входа | Получить настройки темы интерфейса управления |
+| PUT | `/api/account/ui-theme` | Только сессия входа | Сохранить настройки темы интерфейса управления |
 | POST | `/api/account/password-check` | Только сессия входа | Предварительная проверка надёжности пароля |
 | GET | `/api/account/password-login` | Только сессия входа | Проверить, отключён ли вход по паролю |
 | PUT | `/api/account/password-login` | Только сессия входа | Отключить или включить вход администратора по паролю |

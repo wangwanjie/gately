@@ -1045,6 +1045,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | PUT | `/api/account` | Solo sesión iniciada | Modificar el usuario y la contraseña del administrador |
 | POST | `/api/account/sessions/revoke` | Solo sesión iniciada | Cerrar sesión en todos los dispositivos |
 | PUT | `/api/account/ui-language` | Solo sesión iniciada | Registrar el idioma de la consola de administración |
+| GET | `/api/account/ui-theme` | Solo sesión iniciada | Leer las preferencias de tema de la interfaz de administración |
+| PUT | `/api/account/ui-theme` | Solo sesión iniciada | Guardar las preferencias de tema de la interfaz de administración |
 | POST | `/api/account/password-check` | Solo sesión iniciada | Comprobar previamente la seguridad de la contraseña |
 | GET | `/api/account/password-login` | Solo sesión iniciada | Consultar si el inicio de sesión con contraseña está desactivado |
 | PUT | `/api/account/password-login` | Solo sesión iniciada | Desactivar o activar el inicio de sesión con contraseña del administrador |

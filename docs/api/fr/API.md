@@ -1045,6 +1045,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/account` | Session connectée uniquement | Modifier le nom d'utilisateur et le mot de passe de l'administrateur |
 | POST | `/api/account/sessions/revoke` | Session connectée uniquement | Se déconnecter de tous les appareils |
 | PUT | `/api/account/ui-language` | Session connectée uniquement | Enregistrer la langue de la console d'administration |
+| GET | `/api/account/ui-theme` | Session connectée uniquement | Lire les préférences de thème de l’interface d’administration |
+| PUT | `/api/account/ui-theme` | Session connectée uniquement | Enregistrer les préférences de thème de l’interface d’administration |
 | POST | `/api/account/password-check` | Session connectée uniquement | Vérifier à l'avance la robustesse du mot de passe |
 | GET | `/api/account/password-login` | Session connectée uniquement | Consulter si la connexion par mot de passe est désactivée |
 | PUT | `/api/account/password-login` | Session connectée uniquement | Désactiver ou réactiver la connexion par mot de passe de l'administrateur |

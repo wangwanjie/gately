@@ -1045,6 +1045,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/account` | ログインセッションのみ | 管理者のユーザー名とパスワードを変更 |
 | POST | `/api/account/sessions/revoke` | ログインセッションのみ | すべてのデバイスからログアウト |
 | PUT | `/api/account/ui-language` | ログインセッションのみ | 管理画面の言語を記録 |
+| GET | `/api/account/ui-theme` | ログインセッションのみ | 管理画面のテーマ設定を取得 |
+| PUT | `/api/account/ui-theme` | ログインセッションのみ | 管理画面のテーマ設定を保存 |
 | POST | `/api/account/password-check` | ログインセッションのみ | パスワード強度を事前チェックする |
 | GET | `/api/account/password-login` | ログインセッションのみ | パスワードログインが無効かどうかを確認する |
 | PUT | `/api/account/password-login` | ログインセッションのみ | 管理者のパスワードログインを無効または有効にする |

@@ -1045,6 +1045,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/account` | Somente sessão de login | Modificar usuário e senha do administrador |
 | POST | `/api/account/sessions/revoke` | Somente sessão de login | Sair de todos os dispositivos |
 | PUT | `/api/account/ui-language` | Somente sessão de login | Registrar o idioma do console de administração |
+| GET | `/api/account/ui-theme` | Somente sessão de login | Ler as preferências de tema da interface de administração |
+| PUT | `/api/account/ui-theme` | Somente sessão de login | Salvar as preferências de tema da interface de administração |
 | POST | `/api/account/password-check` | Somente sessão de login | Verificar previamente a força da senha |
 | GET | `/api/account/password-login` | Somente sessão de login | Consultar se o login por senha está desativado |
 | PUT | `/api/account/password-login` | Somente sessão de login | Desativar ou ativar o login por senha do administrador |

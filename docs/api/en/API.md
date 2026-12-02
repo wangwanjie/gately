@@ -1045,6 +1045,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/account` | Login sessions only | Change the administrator username and password |
 | POST | `/api/account/sessions/revoke` | Login sessions only | Sign out of all devices |
 | PUT | `/api/account/ui-language` | Login sessions only | Record the admin console language |
+| GET | `/api/account/ui-theme` | Login sessions only | Read the admin UI theme preferences |
+| PUT | `/api/account/ui-theme` | Login sessions only | Save the admin UI theme preferences |
 | POST | `/api/account/password-check` | Login sessions only | Pre-check password strength |
 | GET | `/api/account/password-login` | Login sessions only | Check whether password login is turned off |
 | PUT | `/api/account/password-login` | Login sessions only | Turn administrator password login off or on |
