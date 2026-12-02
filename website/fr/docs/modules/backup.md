@@ -6,7 +6,7 @@ Toute la configuration de Gately est stockée dans des fichiers `*.json` du rép
 
 Une sauvegarde est un fichier zip contenant tous les `*.json` situés à la racine du répertoire de configuration (compte, règles des modules, certificats, hachages de jetons, etc.). Elle inclut les hachages de mots de passe, les secrets, les hachages des jetons d'API et les clés privées des certificats ; conservez-la donc avec soin. Les journaux d'exécution (`logs/`) et le journal d'audit (`audit.log`) ne sont pas inclus.
 
-Le format du nom de fichier est `gately-backup-YYYYMMDD-HHMMSS.zip`, et les sauvegardes chiffrées utilisent `gately-backup-YYYYMMDD-HHMMSS.zip.enc`.
+Le format du nom de fichier est `gately-backup-YYYYMMDD-HHMMSS.zip`, et les sauvegardes chiffrées utilisent `gately-backup-YYYYMMDD-HHMMSS.zip.enc`. Le nom de fichier contient le nom global du serveur (modifiable sur la page Vue d'ensemble ; le nom d'hôte est utilisé s'il n'est pas défini) et devient `gately-backup-SERVEUR-YYYYMMDD-HHMMSS.zip`. Seuls les lettres, chiffres, points et traits d'union sont conservés dans le nom de fichier ; si le nom ne comporte que d'autres caractères (par exemple du chinois), le nom d'hôte est utilisé. L'objet et le corps du courriel portent le même nom, ce qui permet de distinguer plusieurs serveurs sauvegardant dans le même dossier ou la même boîte ; le nettoyage ne touche que les fichiers portant le même nom.
 
 ## Sauvegarde et restauration manuelles
 

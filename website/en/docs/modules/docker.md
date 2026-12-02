@@ -44,6 +44,7 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 
 - The list shows tags, size, creation time, the number of containers referencing each image and dangling status. Details include layer history, environment variables, exposed ports and more;
 - **Pull**: authenticates with the registry accounts in the "System" settings. If a direct pull fails and mirror addresses are configured, they are tried in order and the image is re-tagged with its original name. Docker Hub search is supported;
+- **Network proxy**: with `proxy` set, Gately downloads images through the proxy when pulling, upgrading and checking for updates, then imports them into the Docker daemon, so the daemon needs no proxy setup. If the proxy fails, it falls back to a direct daemon pull, then to the mirror addresses. Only tagged references are supported, not `@sha256` digests;
 - Push, add tag, delete (optionally forced), build (inline Dockerfile or Git URL, with build arguments), and import and export tar (`docker save` format);
 - **Update check**: check a single container or use "Check all updates"; results are marked on each container; progress of the check and of batch upgrades appears in a banner above the list, and each container row shows waiting, upgrading, updated or failed; the "Upgradable" filter shows only containers with a new version, "Upgrade all" on the banner upgrades them in one click, and failures can be retried with "Retry failed";
 - **One-click upgrade**: pulls the new image and recreates the container with its existing configuration; a failed upgrade rolls back to the original container automatically. Multi-select for batch upgrades is supported;
@@ -67,6 +68,7 @@ The "System" tab contains:
 | --- | --- |
 | `host` | Docker address, default `unix:///var/run/docker.sock` |
 | `mirrors` | List of mirror addresses, tried in order when a direct pull fails. Independent of `registry-mirrors` in `/etc/docker/daemon.json`, which Docker uses automatically and the settings page shows read-only as "Daemon mirrors" |
+| `proxy` | Network proxy; empty means off. `direct` connects directly, `update` reuses the global update proxy, or enter an `http://`, `https://` or `socks5://` address. When set, pulls, upgrades and update checks download through the proxy and import into the daemon. Tagged references only (no `@sha256` digests) |
 | `registries` | Private registry credentials (`server`, `username`, `password`); the password is masked in the UI |
 | `autoCheckHours` | When greater than 0, container image updates are checked automatically at this interval in hours; 0 turns it off; newer images publish a `docker.update` event, once per new image |
 

@@ -6,7 +6,7 @@ Gately의 모든 설정은 설정 디렉터리의 `*.json` 파일에 저장됩�
 
 백업 파일은 zip이며 설정 디렉터리 최상위의 모든 `*.json`(계정, 각 모듈 규칙, 인증서, 토큰 해시 등)을 담고 있습니다. 비밀번호 해시, 키, API 토큰 해시, 인증서 개인 키가 들어 있으므로 안전하게 보관하세요. 실행 로그(`logs/`)와 작업 감사 로그(`audit.log`)는 백업에 포함되지 않습니다.
 
-파일 이름 형식은 `gately-backup-YYYYMMDD-HHMMSS.zip`이고, 암호화 백업은 `gately-backup-YYYYMMDD-HHMMSS.zip.enc`입니다.
+파일 이름 형식은 `gately-backup-YYYYMMDD-HHMMSS.zip`이고, 암호화 백업은 `gately-backup-YYYYMMDD-HHMMSS.zip.enc`입니다. 파일 이름에는 전역 서버 이름(개요 페이지에서 변경하며, 설정하지 않으면 호스트 이름)이 들어가 `gately-backup-서버이름-YYYYMMDD-HHMMSS.zip` 형태가 됩니다. 파일 이름에는 영문자, 숫자, 점, 하이픈만 남기고, 이름이 중국어 등 다른 문자로만 이루어져 있으면 호스트 이름을 사용합니다. 메일 제목과 본문에도 같은 이름이 들어가므로 여러 서버가 같은 폴더나 메일함에 백업해도 출처를 구분할 수 있으며, 오래된 백업 정리는 같은 이름의 파일만 대상으로 합니다.
 
 ## 수동 백업과 복원
 

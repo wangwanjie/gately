@@ -6,7 +6,7 @@ Gately 的全部設定都儲存在設定目錄下的 `*.json` 檔案中。備份
 
 備份包是一個 zip 檔案，包含設定目錄根部的全部 `*.json`（帳號、各模組規則、憑證、權杖雜湊等）。其中有密碼雜湊、金鑰、API 權杖雜湊與憑證私鑰，需要妥善保存。執行日誌（`logs/`）與操作稽核日誌（`audit.log`）不在備份中。
 
-檔名格式為 `gately-backup-YYYYMMDD-HHMMSS.zip`，加密備份為 `gately-backup-YYYYMMDD-HHMMSS.zip.enc`。
+檔名格式為 `gately-backup-YYYYMMDD-HHMMSS.zip`，加密備份為 `gately-backup-YYYYMMDD-HHMMSS.zip.enc`。檔名裡會帶上全域伺服器名稱（在概覽頁修改，未設定時為主機名稱），變為 `gately-backup-伺服器名稱-YYYYMMDD-HHMMSS.zip`，檔名中只保留字母、數字、點和連字號，名稱全是中文等字元時改用主機名稱；郵件主旨和內文也帶上該名稱，多台伺服器備份到同一個目錄或信箱時可以區分來源；清理舊備份只處理同一名稱的檔案。
 
 ## 手動備份與還原
 

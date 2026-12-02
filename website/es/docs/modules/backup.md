@@ -6,7 +6,7 @@ Toda la configuración de Gately se guarda en archivos `*.json` del directorio d
 
 Una copia es un archivo zip que contiene todos los `*.json` de la raíz del directorio de configuración (cuenta, reglas de los módulos, certificados, hashes de tokens, etc.). Incluye hashes de contraseñas, secretos, hashes de tokens de API y claves privadas de certificados, así que guárdala con cuidado. Los registros de ejecución (`logs/`) y el registro de auditoría (`audit.log`) no se incluyen.
 
-El formato del nombre de archivo es `gately-backup-YYYYMMDD-HHMMSS.zip`, y las copias cifradas usan `gately-backup-YYYYMMDD-HHMMSS.zip.enc`.
+El formato del nombre de archivo es `gately-backup-YYYYMMDD-HHMMSS.zip`, y las copias cifradas usan `gately-backup-YYYYMMDD-HHMMSS.zip.enc`. El nombre de archivo incluye el nombre global del servidor (se cambia en la página de resumen; si no está definido se usa el nombre del host), con el formato `gately-backup-SERVIDOR-YYYYMMDD-HHMMSS.zip`. En el nombre solo se conservan letras, dígitos, puntos y guiones; si el nombre se compone únicamente de otros caracteres (por ejemplo chino), se usa el nombre del host. El asunto y el cuerpo del correo llevan el mismo nombre, de modo que varios servidores que copian a la misma carpeta o buzón siguen siendo distinguibles; la limpieza solo afecta a los archivos con el mismo nombre.
 
 ## Copia y restauración manuales
 

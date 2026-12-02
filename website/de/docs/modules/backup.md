@@ -6,7 +6,7 @@ Die gesamte Konfiguration von Gately liegt in `*.json`-Dateien im Konfigurations
 
 Eine Sicherung ist eine Zip-Datei mit allen `*.json` im Stammverzeichnis des Konfigurationsverzeichnisses (Konto, Modulregeln, Zertifikate, Token-Hashes und so weiter). Sie enthält Passwort-Hashes, Secrets, API-Token-Hashes und private Zertifikatsschlüssel, bewahren Sie sie daher sorgfältig auf. Laufzeitprotokolle (`logs/`) und das Audit-Protokoll (`audit.log`) sind nicht enthalten.
 
-Das Dateinamensformat lautet `gately-backup-YYYYMMDD-HHMMSS.zip`, verschlüsselte Sicherungen heißen `gately-backup-YYYYMMDD-HHMMSS.zip.enc`.
+Das Dateinamensformat lautet `gately-backup-YYYYMMDD-HHMMSS.zip`, verschlüsselte Sicherungen heißen `gately-backup-YYYYMMDD-HHMMSS.zip.enc`. Der Dateiname enthält den globalen Servernamen (auf der Übersichtsseite änderbar, ohne Eintrag der Hostname) und lautet dann `gately-backup-SERVER-YYYYMMDD-HHMMSS.zip`. Im Dateinamen bleiben nur Buchstaben, Ziffern, Punkte und Bindestriche erhalten; besteht der Name nur aus anderen Zeichen (zum Beispiel Chinesisch), wird der Hostname verwendet. Betreff und Text der E-Mail tragen denselben Namen, sodass sich bei mehreren Servern im selben Ordner oder Postfach die Herkunft unterscheiden lässt; beim Bereinigen werden nur Dateien mit demselben Namen berücksichtigt.
 
 ## Manuelle Sicherung und Wiederherstellung
 

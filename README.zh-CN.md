@@ -163,7 +163,7 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 <details>
 <summary><b>完整功能清单</b></summary>
 
-几个模块共用同样的基础能力：STUN 穿透、端口转发、协议分流支持来源 IP 白名单 / 黑名单与优先拒绝名单（可引用订阅 IP 列表），并自动在本机防火墙放行各自的端口。Tailscale、NetBird、EasyTier、frp、Cloudflare 隧道与 File Browser 运行外部程序，由 Gately 在线安装、更新、回滚与卸载，并且都带「恢复默认配置」。
+几个模块共用同样的基础能力：STUN 穿透、端口转发、协议分流支持来源 IP 白名单 / 黑名单与优先拒绝名单（可引用订阅 IP 列表），并自动在本机防火墙放行各自的端口。Tailscale、NetBird、EasyTier、frp、Cloudflare 隧道、File Browser 与 ntfy 运行外部程序，由 Gately 在线安装、更新、回滚与卸载，并且都带「恢复默认配置」。
 
 | 模块 | 能力 |
 | --- | --- |
@@ -191,13 +191,14 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 | Docker：升级自身 | 升级 Gately 自身所在的容器（经临时辅助容器，失败时恢复旧容器） |
 | Web 终端 | SSH（主机密钥首次信任）、Telnet、本机 Shell（默认关闭）；代理、持久会话、SFTP 文件管理、2FA 与协议确认、快捷命令、分屏；手机上长按选择复制、粘贴面板与剪贴板记录 |
 | 网络诊断 | Ping、路由追踪、端口探测、DNS 查询、测速、局域网扫描 |
-| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留） |
+| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留）；可一键添加本机 ntfy 为渠道 |
 | 配置备份 | 加密备份（scrypt + AES-GCM）、保留策略、定时备份到本地目录或存储挂载点 |
 | 命令行与 MCP | `gately ctl` 调用运行中的实例，`gately mcp` 以 stdio 提供 MCP 服务（默认只读）；`gately rollback` 在服务器上撤销配置修改，管理界面打不开时同样可用 |
 | 网络唤醒 | 魔术包广播、在线探测；巴法云语音控制（小爱同学、小度、Google Assistant） |
 | 网络唤醒：关机 | 远程关机、重启与睡眠：设备上的客户端（Windows/Linux/macOS/OpenWrt，主动连接，无需开放端口）、Web 终端 SSH 命令或 HTTP 请求 |
 | WebDAV、FTP、SMB | 多用户、独立目录、只读，三个服务共用一份共享用户；FTP 另有 FTPS 与被动端口范围；SMB 另有按用户共享多个目录、SMB 2/3、加密与 Bonjour 发现 |
 | File Browser | 托管 FileBrowser Quantum 网页文件管理器：多实例、多个共享目录与只读、账号密码或反向代理认证 |
+| ntfy | 托管自建 ntfy 推送服务器：在线安装、监听地址与外部地址、管理员账号与访问令牌、日志；一键添加为通知中心渠道 |
 | 存储挂载 | 本地目录、远程 WebDAV 与 SMB 共享挂载，在线文件管理 |
 | 计划任务 | cron 表达式，命令或 HTTP 请求，执行记录 |
 | 列表管理 | 规则、实例、证书、解析记录、终端连接与 API 令牌等列表统一支持分组、手动排序（拖动或箭头，可多选批量移动）与搜索，多选后可批量启停、删除；Web 服务站点还能批量增删或替换域名、批量修改选项，并可通过编辑、批量或拖动移到其他监听；多数列表可切换卡片/紧凑视图；调整顺序与分组不重启服务，手机上也能操作；多数条目可复制为副本再修改，密码等密钥沿用原条目 |

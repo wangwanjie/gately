@@ -44,6 +44,7 @@ Los proyectos Compose se agregan a partir de etiquetas de contenedor como `com.d
 
 - La lista muestra etiquetas, tamaño, fecha de creación, número de contenedores que hacen referencia a cada imagen y estado dangling. Los detalles incluyen el historial de capas, variables de entorno, puertos expuestos y más;
 - **Descargar (pull)**: se autentica con las cuentas de registro de los ajustes de «Sistema». Si falla una descarga directa y hay direcciones de mirror configuradas, se prueban en orden y la imagen se vuelve a etiquetar con su nombre original. Se admite la búsqueda en Docker Hub;
+- **Proxy de red**: con `proxy` configurado, Gately descarga las imágenes a través del proxy al hacer pull, actualizar y comprobar actualizaciones, y las importa en el daemon de Docker, que no necesita configuración de proxy. Si el proxy falla, se usa el pull directo del daemon y después las direcciones de mirror. Solo se admiten referencias con etiqueta, no digests `@sha256`;
 - Push, añadir etiqueta, eliminar (opcionalmente forzando), compilar (Dockerfile en línea o URL de Git, con argumentos de compilación) e importar y exportar tar (formato `docker save`);
 - **Comprobación de actualizaciones**: comprueba un contenedor concreto o usa «Comprobar todas las actualizaciones»; los resultados se marcan en cada contenedor; el progreso de la comprobación y de las actualizaciones por lotes aparece en un banner sobre la lista y cada fila muestra En espera, Actualizando, Actualizado o Error; el filtro «Actualizables» muestra solo los contenedores con versión nueva, «Actualizar todos» en el banner los actualiza de una vez y los fallidos se pueden repetir con «Reintentar fallidos»;
 - **Actualización con un clic**: descarga la nueva imagen y recrea el contenedor con su configuración actual; si la actualización falla, se revierte automáticamente al contenedor original. Se admite la selección múltiple para actualizaciones por lotes;
@@ -67,6 +68,7 @@ La pestaña «Sistema» contiene:
 | --- | --- |
 | `host` | Dirección de Docker, por defecto `unix:///var/run/docker.sock` |
 | `mirrors` | Lista de direcciones de mirror, que se prueban en orden cuando falla una descarga directa. Son independientes de `registry-mirrors` en `/etc/docker/daemon.json`, que Docker usa automáticamente y la página de ajustes muestra en solo lectura como «Réplicas del daemon» |
+| `proxy` | Proxy de red; vacío = desactivado. `direct` conecta directamente, `update` reutiliza el proxy de actualización global, o una dirección `http://`, `https://` o `socks5://`. Con él, pull, actualización y comprobación de actualizaciones descargan por el proxy e importan en el daemon. Solo referencias con etiqueta (sin digests `@sha256`) |
 | `registries` | Credenciales de registros privados (`server`, `username`, `password`); la contraseña se enmascara en la interfaz |
 | `autoCheckHours` | Si es mayor que 0, las actualizaciones de las imágenes de los contenedores se comprueban automáticamente con este intervalo en horas; 0 lo desactiva; las imágenes más recientes publican un evento `docker.update`, una vez por imagen nueva |
 

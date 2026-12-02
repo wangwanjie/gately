@@ -44,6 +44,7 @@ Os projetos Compose são agregados a partir de labels dos contêineres, como `co
 
 - A lista mostra tags, tamanho, data de criação, número de contêineres que referenciam cada imagem e se ela é dangling. Os detalhes incluem histórico de camadas, variáveis de ambiente, portas expostas e mais;
 - **Pull**: autentica com as contas de registry das configurações em "Sistema". Se o pull direto falhar e houver endereços de mirror configurados, eles são tentados em ordem e a imagem recebe de volta a tag com o nome original. A busca no Docker Hub é compatível;
+- **Proxy de rede**: com `proxy` definido, o Gately baixa as imagens pelo proxy ao fazer pull, atualizar e verificar atualizações, e as importa no daemon do Docker, que não precisa de configuração de proxy. Se o proxy falhar, tenta o pull direto do daemon e depois os endereços de mirror. Só há suporte a referências com tag, não a digests `@sha256`;
 - Push, adicionar tag, excluir (opcionalmente forçado), build (Dockerfile inline ou URL Git, com argumentos de build) e importar e exportar tar (formato `docker save`);
 - **Verificação de atualizações**: verifique um único contêiner ou use "Verificar todas as atualizações"; os resultados são marcados em cada contêiner; o andamento da verificação e das atualizações em lote aparece em um banner acima da lista, e cada linha mostra Aguardando, Atualizando, Atualizado ou Falhou; o filtro "Atualizáveis" mostra só os contêineres com versão nova, "Atualizar todos" no banner os atualiza de uma vez e os que falharam podem ser repetidos com "Tentar novamente os que falharam";
 - **Upgrade em um clique**: baixa a nova imagem e recria o contêiner com a configuração existente; um upgrade com falha sofre rollback automático para o contêiner original. A seleção múltipla para upgrades em lote é compatível;
@@ -67,6 +68,7 @@ A aba "Sistema" contém:
 | --- | --- |
 | `host` | Endereço do Docker, padrão `unix:///var/run/docker.sock` |
 | `mirrors` | Lista de endereços de mirror, tentados em ordem quando o pull direto falha. Independentes de `registry-mirrors` em `/etc/docker/daemon.json`, que o Docker usa automaticamente e a página de configurações mostra somente leitura como "Espelhos do daemon" |
+| `proxy` | Proxy de rede; vazio = desativado. `direct` conecta diretamente, `update` reutiliza o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`. Definido, pull, atualização e verificação de atualizações baixam pelo proxy e importam no daemon. Apenas referências com tag (sem digests `@sha256`) |
 | `registries` | Credenciais de registries privados (`server`, `username`, `password`); a senha é mascarada na interface |
 | `autoCheckHours` | Quando maior que 0, as atualizações de imagens dos contêineres são verificadas automaticamente nesse intervalo em horas; 0 desativa; imagens mais recentes publicam um evento `docker.update`, uma vez por imagem nova |
 

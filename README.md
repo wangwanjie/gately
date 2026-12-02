@@ -163,7 +163,7 @@ Run several frpc and frps instances side by side, next to Tailscale and cloudfla
 <details>
 <summary><b>Full feature list</b></summary>
 
-Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel and File Browser run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
+Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser and ntfy run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
 
 | Module | Capabilities |
 | --- | --- |
@@ -191,13 +191,14 @@ Several modules share the same building blocks. STUN traversal, port forwarding 
 | Docker: self upgrade | Upgrade the container Gately itself runs in through a temporary helper container, restoring the old container on failure |
 | Web terminal | SSH (trust host key on first use), Telnet, local shell (off by default); proxies, persistent sessions, SFTP file manager, 2FA and protocol confirmation, quick commands, split panes; long-press select and copy on phones, paste panel and clipboard history |
 | Network diagnostics | Ping, traceroute, port probe, DNS lookup, speed test, LAN scan |
-| Notification center | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, email; severity levels, wildcard, and silencing / dedup rules; global or per-channel proxy (HTTP and SOCKS5); built-in rule templates (critical failures, certificate expiry, address changes, sign-ins, configuration changes, version updates); alerts for admin sign-ins from new addresses; failed pushes are retried, then queued and resent once the channel recovers (kept across restarts) |
+| Notification center | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, email; severity levels, wildcard, and silencing / dedup rules; global or per-channel proxy (HTTP and SOCKS5); built-in rule templates (critical failures, certificate expiry, address changes, sign-ins, configuration changes, version updates); alerts for admin sign-ins from new addresses; failed pushes are retried, then queued and resent once the channel recovers (kept across restarts); the local ntfy server can be added as a channel with one click |
 | Config backup | Encrypted backups (scrypt + AES-GCM), retention policy, scheduled backups to a local directory or storage mount |
 | CLI and MCP | `gately ctl` talks to a running instance; `gately mcp` serves MCP over stdio (read-only by default); `gately rollback` undoes a config change on the server, also when the admin UI cannot be reached |
 | Wake-on-LAN | Magic packet broadcast, online detection; Bemfa voice control (Xiao AI, Xiaodu, Google Assistant) |
 | Wake-on-LAN: shutdown | Remote shutdown, reboot and sleep through an agent on the device (Windows/Linux/macOS/OpenWrt, connects out, no open port needed), a Web terminal SSH command or an HTTP request |
 | WebDAV, FTP, SMB | Multiple users, per-user directories, read-only mode; shared users common to the three services; FTP adds FTPS and passive port ranges; SMB adds per-user shares backed by one or more directories, SMB 2/3, encryption and Bonjour discovery |
 | File Browser | Hosts the FileBrowser Quantum web file manager: multiple instances, several shared directories with read-only mode, password or reverse proxy auth |
+| ntfy | Hosts a self-run ntfy push server: online install, listen address and external URL, admin account and access token, logs; one click adds it as a Notification Center channel |
 | Storage mounts | Local directories, remote WebDAV mounts and SMB shares, online file manager |
 | Scheduled tasks | Cron expressions, commands or HTTP requests, run history |
 | List management | Rules, instances, certificates, DNS records, terminal connections, API tokens and other lists share grouping, manual sorting (drag or arrows, with multi-select) and search, with bulk enable, disable and delete; Web service sites also support bulk adding, removing or replacing domains, bulk option changes and moving to another listener (by editing, in bulk or by dragging); most lists switch between card and compact views; reordering or regrouping never restarts a service, and it all works on phones; most entries can be duplicated as a starting point, reusing their saved secrets |
