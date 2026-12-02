@@ -55,5 +55,7 @@
   },
   "peakAvg": "ピーク / 平均",
   "peakRate": "ピーク ↓{rx} ↑{tx}",
-  "trafficStats": "トラフィック統計"
+  "trafficStats": "トラフィック統計",
+  "serverNameEdit": "サーバー名を編集（概要・通知・メール・バックアップで共通に使用。Webhook テンプレートでは {'{'}server{'}'} が使えます）",
+  "serverNameHostname": "システムのホスト名: {host}"
 }

@@ -55,5 +55,7 @@
   },
   "peakAvg": "峰值 / 均值",
   "peakRate": "峰值 ↓{rx} ↑{tx}",
-  "trafficStats": "流量统计"
+  "trafficStats": "流量统计",
+  "serverNameEdit": "修改服务器名称（概览、通知、邮件、备份等统一使用，Webhook 模板可用 {'{'}server{'}'}）",
+  "serverNameHostname": "系统主机名：{host}"
 }

@@ -151,6 +151,9 @@ export interface Status {
   timeZone: string
   configDir: string
   host: HostStats
+  // 生效的服务器名称（自定义名称优先，否则为主机名）与自定义的原值
+  serverName?: string
+  customServerName?: string
 }
 
 // HostStats 对应 /api/status 中的 host：主机与进程资源占用，不支持的字段缺省。

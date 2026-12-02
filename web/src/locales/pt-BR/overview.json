@@ -55,5 +55,7 @@
   },
   "peakAvg": "Pico / média",
   "peakRate": "Pico ↓{rx} ↑{tx}",
-  "trafficStats": "Estatísticas de tráfego"
+  "trafficStats": "Estatísticas de tráfego",
+  "serverNameEdit": "Editar o nome do servidor (usado na visão geral, nas notificações, nos e-mails e nos backups; modelos de Webhook podem usar {'{'}server{'}'})",
+  "serverNameHostname": "Nome de host do sistema: {host}"
 }

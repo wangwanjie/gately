@@ -55,5 +55,7 @@
   },
   "peakAvg": "Pic / moy.",
   "peakRate": "Pic ↓{rx} ↑{tx}",
-  "trafficStats": "Statistiques de trafic"
+  "trafficStats": "Statistiques de trafic",
+  "serverNameEdit": "Modifier le nom du serveur (utilisé dans la vue d'ensemble, les notifications, les e-mails et les sauvegardes ; les modèles Webhook peuvent utiliser {'{'}server{'}'})",
+  "serverNameHostname": "Nom d'hôte du système : {host}"
 }

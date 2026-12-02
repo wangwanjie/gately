@@ -55,5 +55,7 @@
   },
   "peakAvg": "峰值 / 平均",
   "peakRate": "峰值 ↓{rx} ↑{tx}",
-  "trafficStats": "流量統計"
+  "trafficStats": "流量統計",
+  "serverNameEdit": "修改伺服器名稱（總覽、通知、郵件、備份等統一使用，Webhook 範本可用 {'{'}server{'}'}）",
+  "serverNameHostname": "系統主機名稱：{host}"
 }

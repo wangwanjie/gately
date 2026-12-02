@@ -55,5 +55,7 @@
   },
   "peakAvg": "Peak / avg",
   "peakRate": "Peak ↓{rx} ↑{tx}",
-  "trafficStats": "Traffic stats"
+  "trafficStats": "Traffic stats",
+  "serverNameEdit": "Edit server name (used by the overview, notifications, emails and backups; Webhook templates can use {'{'}server{'}'})",
+  "serverNameHostname": "System hostname: {host}"
 }

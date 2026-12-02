@@ -55,5 +55,7 @@
   },
   "peakAvg": "Spitze / Ø",
   "peakRate": "Spitze ↓{rx} ↑{tx}",
-  "trafficStats": "Verkehrsstatistik"
+  "trafficStats": "Verkehrsstatistik",
+  "serverNameEdit": "Servernamen ändern (wird in Übersicht, Benachrichtigungen, E-Mails und Sicherungen verwendet; Webhook-Vorlagen können {'{'}server{'}'} nutzen)",
+  "serverNameHostname": "System-Hostname: {host}"
 }

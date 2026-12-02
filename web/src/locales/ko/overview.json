@@ -55,5 +55,7 @@
   },
   "peakAvg": "최고 / 평균",
   "peakRate": "최고 ↓{rx} ↑{tx}",
-  "trafficStats": "트래픽 통계"
+  "trafficStats": "트래픽 통계",
+  "serverNameEdit": "서버 이름 편집(개요, 알림, 메일, 백업에서 공통으로 사용하며 Webhook 템플릿에서는 {'{'}server{'}'} 변수를 쓸 수 있습니다)",
+  "serverNameHostname": "시스템 호스트 이름: {host}"
 }

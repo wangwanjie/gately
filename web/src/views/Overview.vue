@@ -9,7 +9,18 @@
         <div class="hero-icon"><Server :size="26" :stroke-width="1.8" /></div>
         <div class="hero-text">
           <div class="hero-name">
-            {{ host?.hostname || '-' }}
+            <!-- 服务器名称：自定义名称优先，未设置时为主机名；管理员可就地修改 -->
+            <template v-if="!nameEditing">
+              <span :title="status?.customServerName ? t('overview.serverNameHostname', { host: host?.hostname || '-' }) : ''">{{ status?.serverName || host?.hostname || '-' }}</span>
+              <el-tooltip v-if="sessionRole === 'admin' && status" :content="t('overview.serverNameEdit')" placement="top">
+                <button type="button" class="name-edit" :aria-label="t('overview.serverNameEdit')" @click="startEditName"><Pencil :size="14" /></button>
+              </el-tooltip>
+            </template>
+            <span v-else class="name-form">
+              <el-input v-model="nameDraft" size="small" maxlength="64" clearable class="name-input" :placeholder="host?.hostname || ''" @keyup.enter="saveName" @keyup.esc="nameEditing = false" />
+              <el-button size="small" type="primary" :loading="nameSaving" @click="saveName">{{ t('common.save') }}</el-button>
+              <el-button size="small" @click="nameEditing = false">{{ t('common.cancel') }}</el-button>
+            </span>
             <span v-if="host?.inContainer" class="chip"><Container :size="12" />{{ t('overview.inContainer') }}</span>
           </div>
           <div class="hero-sub">{{ platformLine }}</div>
@@ -254,6 +265,7 @@ import {
   Layers,
   MemoryStick,
   Network,
+  Pencil,
   Power,
   RefreshCw,
   Server,
@@ -369,6 +381,31 @@ async function loadPublicIP() {
     lookup.value = await api.get<PublicIPLookup>('/api/system/public-ip')
   } catch {
     // 读取失败时只是不显示查询结果
+  }
+}
+
+// ---- 服务器名称 ----
+const nameEditing = ref(false)
+const nameSaving = ref(false)
+const nameDraft = ref('')
+
+function startEditName() {
+  nameDraft.value = status.value?.customServerName ?? ''
+  nameEditing.value = true
+}
+
+// 保存自定义服务器名称：留空恢复为主机名；通知、邮件、备份等都使用这个名称
+async function saveName() {
+  nameSaving.value = true
+  try {
+    await api.put('/api/system/server-name', { serverName: nameDraft.value.trim() })
+    nameEditing.value = false
+    await load()
+    ElMessage.success(t('common.saved'))
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    nameSaving.value = false
   }
 }
 
@@ -647,6 +684,33 @@ onBeforeUnmount(() => {
   font-weight: 700;
   line-height: 1.25;
   word-break: break-all;
+}
+.name-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+}
+.name-edit:hover {
+  background: var(--el-fill-color);
+  color: var(--el-color-primary);
+}
+.name-form {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.name-input {
+  width: 240px;
+  max-width: 100%;
 }
 .chip {
   display: inline-flex;
