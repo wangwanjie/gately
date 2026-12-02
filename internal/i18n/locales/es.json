@@ -2419,6 +2419,7 @@
   "本地目录需为已存在的绝对路径": "El directorio local debe ser una ruta absoluta existente",
   "本地端口无效": "Puerto local no válido",
   "本地路径不是目录": "La ruta local no es un directorio",
+  "本地镜像已是最新：%s": "La imagen local ya está actualizada: %s",
   "本机 Shell 未开启，无法管理本机文件": "El shell local no está activado; no se pueden administrar archivos locales",
   "本机 Shell 未开启，请在 Web 终端设置中允许后再使用": "El shell local no está activado; permítalo en los ajustes del terminal web antes de usarlo",
   "本机 Shell 运行在 Gately 所在的容器内：在这里停止或重建本容器（如 docker compose up -d、docker restart）时，命令会随 Gately 一起被终止，容器会停在中间状态。升级 Gately 请使用 Docker 管理中该容器的升级功能，或在宿主机上执行。": "Esta shell local se ejecuta dentro del contenedor de Gately: si detienes o recreas este contenedor desde aquí (p. ej. docker compose up -d, docker restart), el comando termina junto con Gately y el contenedor queda a medias. Actualiza Gately con la acción de actualizar de este contenedor en Docker o ejecuta los comandos en el host.",

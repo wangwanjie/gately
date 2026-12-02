@@ -2,6 +2,8 @@ package docker
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -18,8 +20,16 @@ import (
 	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
-// proxyPullTag 是代理拉取导入守护进程时使用的临时标签，导入后立即改回原名并删除。
-const proxyPullTag = "gately.invalid/proxy-pull:tmp"
+// proxyPullRepo 是代理拉取导入守护进程时使用的临时仓库名，导入后立即改回原名并删除。
+const proxyPullRepo = "gately.invalid/proxy-pull"
+
+// newProxyPullTag 为每次拉取生成独立的临时标签：多个拉取任务（手动拉取、升级、检查更新）可能同时进行，
+// 共用一个标签时后导入的镜像会覆盖先导入的，先完成的任务就会把别人的镜像改成自己的名字。
+func newProxyPullTag() string {
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return proxyPullRepo + ":" + hex.EncodeToString(b[:])
+}
 
 // proxySetting 返回模块配置的网络代理（未规整的原始值）。
 func (m *Module) proxySetting() string {
@@ -127,7 +137,15 @@ func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, progre
 	if err != nil {
 		return fmt.Errorf("经代理获取镜像失败: %w", err)
 	}
-	tmp, _ := name.NewTag(proxyPullTag)
+	// 本地已有同一镜像（镜像 ID 即配置摘要）时无需重复下载与导入，自动检查更新时尤其如此
+	if want, e := img.ConfigName(); e == nil {
+		if have, e := c.ImageID(ctx, ref); e == nil && have == want.String() {
+			progress(fmt.Sprintf("本地镜像已是最新：%s", ref))
+			return nil
+		}
+	}
+	tmpRef := newProxyPullTag()
+	tmp, _ := name.NewTag(tmpRef)
 
 	pr, pw := io.Pipe()
 	cw := &countWriter{w: pw, progress: progress, last: time.Now()}
@@ -153,11 +171,13 @@ func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, progre
 	if tg == "" {
 		tg = "latest"
 	}
-	if e := c.resImageTag(ctx, proxyPullTag, repo, tg); e != nil {
-		return fmt.Errorf("经代理拉取成功，但 tag 回 %s 失败: %w", ref, e)
+	tagErr := c.resImageTag(ctx, tmpRef, repo, tg)
+	// 无论改名是否成功都删除临时标签，避免留下孤立镜像名
+	if _, e := c.resImageRemove(ctx, tmpRef, false); e != nil {
+		m.logWarn("删除临时标签 %s 失败: %v", tmpRef, e)
 	}
-	if _, e := c.resImageRemove(ctx, proxyPullTag, false); e != nil {
-		m.logWarn("删除临时标签 %s 失败: %v", proxyPullTag, e)
+	if tagErr != nil {
+		return fmt.Errorf("经代理拉取成功，但 tag 回 %s 失败: %w", ref, tagErr)
 	}
 	progress(fmt.Sprintf("经代理拉取完成，共传输 %s", humanBytes(cw.n.Load())))
 	return nil

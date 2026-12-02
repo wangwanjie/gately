@@ -65,6 +65,8 @@ func TestPullViaProxy(t *testing.T) {
 	var mu sync.Mutex
 	var calls []string
 	var loaded int64
+	var localID string // GET /images/<ref>/json 返回的本地镜像 ID，空表示本地没有
+	var tmpTags []string
 	sock := filepath.Join(t.TempDir(), "d.sock")
 	ln, err := net.Listen("unix", sock)
 	if err != nil {
@@ -79,6 +81,15 @@ func TestPullViaProxy(t *testing.T) {
 		calls = append(calls, r.Method+" "+r.URL.Path)
 		mu.Unlock()
 		switch {
+		case r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/images/") && strings.HasSuffix(r.URL.Path, "/json"):
+			mu.Lock()
+			id := localID
+			mu.Unlock()
+			if id == "" {
+				http.Error(w, `{"message":"No such image"}`, http.StatusNotFound)
+				return
+			}
+			_, _ = w.Write([]byte(`{"Id":"` + id + `"}`))
 		case strings.HasSuffix(r.URL.Path, "/info"):
 			_, _ = w.Write([]byte(`{"OSType":"linux","Architecture":"x86_64"}`))
 		case strings.HasSuffix(r.URL.Path, "/images/load"):
@@ -88,6 +99,9 @@ func TestPullViaProxy(t *testing.T) {
 			mu.Unlock()
 			_, _ = w.Write([]byte(`{"stream":"Loaded image"}` + "\n"))
 		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/tag"):
+			mu.Lock()
+			tmpTags = append(tmpTags, r.URL.Path)
+			mu.Unlock()
 			w.WriteHeader(http.StatusCreated)
 		default:
 			_, _ = w.Write([]byte("[]"))
@@ -110,7 +124,6 @@ func TestPullViaProxy(t *testing.T) {
 		t.Fatal("下载请求没有经过代理")
 	}
 	mu.Lock()
-	defer mu.Unlock()
 	if loaded == 0 {
 		t.Fatal("没有导入镜像数据")
 	}
@@ -120,6 +133,30 @@ func TestPullViaProxy(t *testing.T) {
 	}
 	if strings.Contains(joined, "/images/create") {
 		t.Fatal("代理成功后不应再让守护进程直接拉取")
+	}
+	mu.Unlock()
+
+	// 第二次拉取：临时标签与第一次不同（并发拉取互不覆盖）
+	if err := m.pullImageWithMirrors(t.Context(), c, ref, func(string) {}); err != nil {
+		t.Fatalf("第二次经代理拉取失败: %v", err)
+	}
+	mu.Lock()
+	if len(tmpTags) != 2 || tmpTags[0] == tmpTags[1] || !strings.Contains(tmpTags[0], "proxy-pull") {
+		t.Fatalf("每次拉取应使用独立的临时标签: %v", tmpTags)
+	}
+	// 本地已有同一镜像时不再下载与导入
+	cfg, _ := img.ConfigName()
+	localID = cfg.String()
+	loaded = 0
+	calls = nil
+	mu.Unlock()
+	if err := m.pullImageWithMirrors(t.Context(), c, ref, func(string) {}); err != nil {
+		t.Fatalf("本地已是最新时拉取失败: %v", err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if loaded != 0 || strings.Contains(strings.Join(calls, "\n"), "/images/load") {
+		t.Fatalf("本地已是同一镜像时不应再导入: %v", calls)
 	}
 }
 
