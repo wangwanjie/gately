@@ -28,6 +28,9 @@ type Settings struct {
 	Mirrors []string `json:"mirrors"`
 	// Registries 是私有仓库认证信息，拉取与推送时通过 X-Registry-Auth 传给 Docker
 	Registries []Registry `json:"registries"`
+	// Proxy 是模块级网络代理，用于拉取镜像、升级与检查更新：空值不使用，direct 直连，update 使用全局更新代理，
+	// 或 http://、https://、socks5:// 地址。由 Gately 经代理下载镜像后导入守护进程，守护进程无需配置代理
+	Proxy string `json:"proxy"`
 	// AutoCheckHours 大于 0 时按该间隔自动检查容器镜像更新
 	AutoCheckHours int `json:"autoCheckHours"`
 }

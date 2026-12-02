@@ -15,6 +15,7 @@ import (
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/proxyx"
 	"github.com/wangwanjie/gately/internal/sysstat"
 )
 
@@ -410,6 +411,7 @@ func maskSettings(s Settings) Settings {
 func mergeSettings(old, in Settings) Settings {
 	out := in
 	out.Host = strings.TrimSpace(in.Host)
+	out.Proxy = proxyx.Normalize(in.Proxy)
 	out.Mirrors = []string{}
 	seen := map[string]bool{}
 	for _, mir := range in.Mirrors {
@@ -466,6 +468,10 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	if err := proxyx.Validate(in.Proxy); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
 	m.mu.Lock()
 	s := mergeSettings(m.settings, in)
 	if err := m.store.Save(ID, s); err != nil {
@@ -477,6 +483,6 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	m.mu.Unlock()
 	// 自动检查间隔可能变化
 	m.restartAutoCheck()
-	m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("设置已修改：镜像加速 %d 个，仓库账号 %d 个，自动检查间隔 %d 小时", len(s.Mirrors), len(s.Registries), s.AutoCheckHours))
+	m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("设置已修改：镜像加速 %d 个，仓库账号 %d 个，自动检查间隔 %d 小时，网络代理 %s", len(s.Mirrors), len(s.Registries), s.AutoCheckHours, proxyx.Describe(s.Proxy)))
 	httpx.OK(w, maskSettings(s))
 }

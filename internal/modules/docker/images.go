@@ -229,11 +229,22 @@ func (m *Module) pullOnce(ctx context.Context, c *Client, ref string, progress f
 	return err
 }
 
-// pullImageWithMirrors 拉取镜像；直接拉取失败且配置了镜像加速时依次尝试各加速地址，
+// pullImageWithMirrors 拉取镜像；配置了模块代理时优先经代理拉取；直接拉取失败且配置了镜像加速时依次尝试各加速地址，
 // 成功后 tag 回原名并删除加速地址标签。其他功能（如检查更新）也可复用该方法。
 func (m *Module) pullImageWithMirrors(ctx context.Context, c *Client, ref string, progress func(string)) error {
 	if progress == nil {
 		progress = func(string) {}
+	}
+	// 配置了代理时先由 Gately 经代理下载再导入；失败后继续走守护进程直接拉取与镜像加速
+	if proxyActive(m.proxySetting()) {
+		perr := m.pullViaProxy(ctx, c, ref, progress)
+		if perr == nil {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return perr
+		}
+		progress(fmt.Sprintf("经代理拉取失败（%s），改为守护进程直接拉取", perr.Error()))
 	}
 	err := m.pullOnce(ctx, c, ref, progress)
 	if err == nil {
