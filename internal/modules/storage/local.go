@@ -5,6 +5,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -146,6 +147,37 @@ func (l *localBackend) Put(p string, r io.Reader, _ int64) error {
 		return err
 	}
 	return f.Close()
+}
+
+// putAtomic 以 mode 权限写入文件：先在同目录写临时文件再改名替换，已有文件的权限也改为 mode。
+func (l *localBackend) putAtomic(p string, data []byte, mode os.FileMode) error {
+	if err := l.hidden(p); err != nil {
+		return err
+	}
+	target := rel(p)
+	tmp := path.Join(path.Dir(target), "."+path.Base(target)+".gately-tmp")
+	f, err := l.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)
+	if err != nil {
+		return mapErr(err)
+	}
+	_, werr := f.Write(data)
+	// 创建时的权限受 umask 影响，显式设置一次；临时文件已存在（上次中断留下）时也以此为准
+	cerr := f.Chmod(mode)
+	if err := f.Close(); werr == nil {
+		werr = err
+	}
+	if werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		_ = l.root.Remove(tmp)
+		return werr
+	}
+	if err := l.root.Rename(tmp, target); err != nil {
+		_ = l.root.Remove(tmp)
+		return mapErr(err)
+	}
+	return nil
 }
 
 func (l *localBackend) Mkdir(p string) error {

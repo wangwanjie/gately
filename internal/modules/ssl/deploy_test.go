@@ -399,7 +399,7 @@ func TestDeployStorage(t *testing.T) {
 	got := map[string][]byte{}
 	var failWith error
 	m.SetDeployers(Deployers{
-		PutFile: func(mount, dir, name string, data []byte) error {
+		PutFile: func(mount, dir, name string, data []byte, mode os.FileMode) error {
 			mu.Lock()
 			defer mu.Unlock()
 			if failWith != nil {

@@ -29,7 +29,7 @@ type fakeStorage struct {
 }
 
 func (f *fakeStorage) MountList() []storage.MountInfo { return nil }
-func (f *fakeStorage) PutFile(mount, dir, name string, data []byte) error {
+func (f *fakeStorage) PutFile(mount, dir, name string, data []byte, mode os.FileMode) error {
 	if f.putErr != nil {
 		return f.putErr
 	}

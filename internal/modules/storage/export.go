@@ -2,6 +2,7 @@ package storage
 
 import (
 	"bytes"
+	"os"
 	"strings"
 )
 
@@ -26,7 +27,9 @@ func (m *Module) MountList() []MountInfo {
 }
 
 // PutFile 把 data 写入挂载点 dir 目录下的 name 文件，目录不存在时逐级创建。
-func (m *Module) PutFile(mount, dir, name string, data []byte) error {
+// mode 为本地目录挂载点上的文件权限（备份、私钥用 0600），本地写入先写临时文件再改名，
+// 读取方不会读到写了一半的文件；其他类型的挂载点不支持设置权限。
+func (m *Module) PutFile(mount, dir, name string, data []byte, mode os.FileMode) error {
 	b, err := m.open(mount, true)
 	if err != nil {
 		return err
@@ -40,6 +43,9 @@ func (m *Module) PutFile(mount, dir, name string, data []byte) error {
 		}
 		cur += "/" + seg
 		_ = b.Mkdir(cur)
+	}
+	if l, ok := b.(*localBackend); ok {
+		return l.putAtomic(cleanPath(dir+"/"+name), data, mode)
 	}
 	return b.Put(cleanPath(dir+"/"+name), bytes.NewReader(data), int64(len(data)))
 }

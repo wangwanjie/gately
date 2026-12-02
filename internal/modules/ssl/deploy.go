@@ -108,7 +108,7 @@ type Deployers struct {
 	// Containers 列出本机容器名称
 	Containers func(ctx context.Context) ([]string, error)
 	// PutFile 把文件写入存储挂载点的目录，目录不存在时逐级创建
-	PutFile func(mount, dir, name string, data []byte) error
+	PutFile func(mount, dir, name string, data []byte, mode os.FileMode) error
 	// StorageMounts 列出存储挂载点
 	StorageMounts func() []StorageMount
 }
@@ -385,7 +385,7 @@ func (m *Module) runDeploy(parent context.Context, job deployJob) error {
 			return errors.New("当前环境不支持部署到存储")
 		}
 		for _, f := range job.files {
-			if err := dep.PutFile(job.target.Connection, job.target.Dir, f.Name, f.Data); err != nil {
+			if err := dep.PutFile(job.target.Connection, job.target.Dir, f.Name, f.Data, f.Mode); err != nil {
 				return fmt.Errorf("写入 %s 失败: %w", f.Name, err)
 			}
 		}

@@ -45,7 +45,7 @@ var parser = robfig.NewParser(robfig.Minute | robfig.Hour | robfig.Dom | robfig.
 // Storage 由存储挂载模块实现，备份通过它写入挂载点。
 type Storage interface {
 	MountList() []storage.MountInfo
-	PutFile(mount, dir, name string, data []byte) error
+	PutFile(mount, dir, name string, data []byte, mode os.FileMode) error
 	ListNames(mount, dir string) ([]string, error)
 	RemoveFile(mount, p string) error
 }
@@ -377,7 +377,7 @@ func (m *Module) writeTarget(t Target, labels []string, name string, data []byte
 		res.Error = "存储挂载不可用"
 		return res
 	}
-	if err := m.storage.PutFile(t.Mount, t.Dir, name, data); err != nil {
+	if err := m.storage.PutFile(t.Mount, t.Dir, name, data, 0o600); err != nil {
 		res.Error = err.Error()
 		return res
 	}
