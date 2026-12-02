@@ -972,7 +972,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Beliebiges gültiges Token | Aktuelle Authentifizierungsidentität anzeigen |
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
-| PUT | `/api/system/server-name` | `system:write` | Servernamen festlegen |
+| PUT | `/api/system/server-name` | Nur Anmeldesitzung | Servernamen festlegen |
 | GET | `/api/system/security` | `system:read` | Sicherheitsbewertung der Verwaltung abrufen |
 | GET | `/api/logs` | `logs:read` | Systemprotokolle anzeigen |
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |

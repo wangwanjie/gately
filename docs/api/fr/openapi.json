@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "Corps de la requête `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}` : `mode` vaut `light`, `dark` ou `auto`, `accent` est vide ou `#rrggbb`, `radius` est vide, `sharp` ou `round`. Appelé lorsque l’interface d’administration change de thème ; les autres appareils le reprennent à leur prochaine ouverture. Sessions administrateur uniquement.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "description": "Corps de la requête `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}` : `mode` vaut `light`, `dark` ou `auto`, `accent` est vide ou `#rrggbb`, et `radius` est vide, `sharp` ou `round`. Appelé lorsque l’interface d’administration change de thème ; les autres appareils le reprennent à leur prochaine ouverture. Sessions de connexion administrateur uniquement.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Permission requise : `docker:read`.",
+        "description": "Contient `host`, `mirrors`, `registries`, `proxy` et `autoCheckHours`. `proxy` est le proxy réseau au niveau du module : vide, aucun proxy ; `direct` pour une connexion directe ; `update` pour utiliser le proxy de mise à jour global ; ou une adresse `http://`, `https://` ou `socks5://`. Une fois défini, les pulls, les mises à niveau et les vérifications de mise à jour téléchargent l’image via le proxy depuis Gately, puis l’importent dans le démon ; seules les références avec étiquette sont prises en charge.\n\nPermission requise : `docker:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permission requise : `docker:write`.",
+        "description": "Les valeurs et le comportement de `proxy` sont décrits dans le point de terminaison de lecture : s’il est défini et échoue, le pull bascule vers un pull direct par le démon, puis `mirrors` sont essayés dans l’ordre ; une adresse de proxy au format incorrect renvoie 400.\n\nPermission requise : `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Déploie le certificat vers toutes les cibles actives (envoi par SSH puis commande, ou redémarrage de conteneurs Docker), sans tenir compte d'un déploiement antérieur ni du délai après échec, et renvoie le résultat de chaque cible de façon synchrone.\n\nPermission requise : `ssl:write`.",
+        "description": "Déploie le certificat vers toutes les cibles activées (envoi par SSH puis exécution d’une commande, redémarrage d’un conteneur Docker, copie vers un répertoire local, ou écriture dans un point de montage de stockage), sans tenir compte de l’état de déploiement ni du délai d’attente après échec, et renvoie de façon synchrone le résultat de chaque cible.\n\nPermission requise : `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Renvoie les connexions SSH du terminal web (`trusted` indique que la clé d'hôte est enregistrée) et les noms des conteneurs Docker locaux.\n\nPermission requise : `ssl:read`.",
+        "description": "Renvoie les connexions SSH `ssh` du terminal Web (`trusted` indique que la clé d’hôte est enregistrée), les noms des conteneurs Docker locaux `containers` et les points de montage de stockage disponibles `storages` (`key`, `name`, `type`, `enable`, `readOnly`). Le `type` d’une cible de déploiement de certificat vaut `ssh`, `docker`, `local` ou `storage` ; `storage` écrit le certificat dans un point de montage de stockage, `connection` contient la `key` du point de montage et `dir` est le répertoire relatif dans le point de montage (vide pour la racine ; ne peut pas contenir `..`).\n\nPermission requise : `ssl:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Inclut les ressources de l'hôte, la version et le résumé des modules. `build` contient les informations de version : `custom` (s’il s’agit d’une version personnalisée sans certains modules ou langues), `modules` (ID des modules compilés), `absent` (modules non compilés), `languages` (langues d’interface compilées).\n\nPermission requise : `status:read`.",
+        "description": "Contient les ressources de l’hôte, la version et un résumé des modules. `build` correspond aux informations de compilation : `custom` (indique s’il s’agit d’une version personnalisée dont certains modules ou langues ont été retirés), `modules` (ID des modules inclus), `absent` (modules non inclus) et `languages` (langues de l’interface incluses). `serverName` est le nom de serveur effectif (le nom d’hôte si aucun nom personnalisé n’est défini) et `customServerName` est le nom personnalisé (vide s’il n’est pas défini).\n\nPermission requise : `status:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Inclut la version, la plateforme, l’environnement d’exécution et la prise en charge de la mise à niveau en ligne. `build` contient les informations de version, avec les mêmes champs que `GET /api/status` ; si `selfUpgrade.custom` vaut true, il s’agit d’une version personnalisée : pas de mise à niveau en ligne, mais le téléversement de paquets de mise à niveau est possible.\n\nPermission requise : `status:read`.",
+        "description": "Contient la version, la plateforme, l’environnement d’exécution et la prise en charge de la mise à niveau en ligne. `build` correspond aux informations de compilation, avec les mêmes champs que `GET /api/status` ; lorsque `selfUpgrade.custom` vaut true, il s’agit d’une version personnalisée, qui n’offre pas de mise à niveau en ligne mais accepte un paquet de mise à niveau téléversé ; lorsque `selfUpgrade.package` vaut `opkg` ou `apk`, il s’agit d’un déploiement par paquet OpenWrt, où la mise à niveau en ligne s’installe via le gestionnaire de paquets correspondant et le téléversement d’un paquet de mise à niveau n’est pas pris en charge. `serverName` est le nom de serveur effectif (le nom d’hôte si aucun nom personnalisé n’est défini) et `customServerName` est le nom personnalisé (vide s’il n’est pas défini).\n\nPermission requise : `status:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "Corps de la requête `{\"serverName\": \"NAS maison\"}`, 64 caractères au maximum, sans caractères de contrôle ; vide pour utiliser le nom d'hôte du système. La vue d'ensemble, les notifications, les e-mails, les Webhooks et tous les endroits qui doivent distinguer les serveurs utilisent ce nom. Réservé aux sessions de connexion (administrateurs).\n\nPermission requise : `system:write`.",
+        "description": "Corps de la requête `{\"serverName\": \"NAS maison\"}`, 64 caractères au maximum, sans caractères de contrôle ; vide pour utiliser le nom d'hôte du système. La vue d'ensemble, les notifications, les e-mails, les Webhooks et tous les endroits qui doivent distinguer les serveurs utilisent ce nom. Réservé aux sessions de connexion (administrateurs).\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Définir le nom du serveur",
         "tags": [
           "Système"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Session (administrateur) uniquement, installations binaires Linux uniquement. Télécharge en arrière-plan le paquet de cette plateforme, vérifie la signature minisign de checksums.txt (checksums.txt.minisig) avec la clé publique intégrée (une signature invalide fait refuser la mise à niveau ; les versions antérieures à la signature n’ont pas ce fichier et sont mises à niveau quand même), vérifie son SHA-256 avec checksums.txt, teste le nouveau binaire, remplace l’exécutable puis redémarre. La version précédente est conservée sous `\u003cnom de fichier\u003e.old` dans le même répertoire. Renvoie 202 immédiatement ; la progression est disponible via `GET /api/system/upgrade/status`. Les versions personnalisées renvoient 409 : la mise à niveau en ligne télécharge l’édition complète ; générez une nouvelle version avec les mêmes options sur https://build.gately.cn puis mettez à niveau via le point de terminaison de téléversement.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "description": "Session (administrateur) uniquement ; prend en charge les déploiements par binaire Linux et par paquet OpenWrt. Télécharge en arrière-plan le paquet de version correspondant à cette plateforme, vérifie avec la clé publique intégrée au programme la signature minisign de checksums.txt (checksums.txt.minisig ; une signature invalide fait refuser la mise à niveau, et les versions antérieures à l’introduction de la signature n’ont pas ce fichier et se mettent à niveau normalement), contrôle le SHA-256 qu’il contient et fait un essai du nouveau programme, puis remplace l’exécutable et redémarre. L’ancienne version est conservée sous `\u003cnom du fichier\u003e.old` dans le même répertoire. Renvoie 202 immédiatement ; la progression est disponible via `GET /api/system/upgrade/status`. En cas de déploiement par paquet ipk / apk OpenWrt, la mise à niveau en ligne télécharge le paquet de l’architecture correspondante, le confie à opkg / apk pour l’installation, puis redémarre ; `selfUpgrade.package` dans `GET /api/system/info` indique s’il s’agit d’un déploiement par paquet. Les versions personnalisées renvoient 409 : la mise à niveau en ligne télécharge la version complète, générez donc une nouvelle version avec les mêmes options sur https://build.gately.cn et mettez à niveau avec le point de terminaison de téléversement.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "responses": {
           "200": {
             "description": "Succès"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Session (administrateur) uniquement. Le champ de formulaire `file` est le `gately_\u003cversion\u003e_linux_\u003carchitecture\u003e.tar.gz` de la page des versions ou le binaire `gately` extrait. Toute version est acceptée, ce qui convient aussi aux mises à niveau hors ligne ou aux retours en arrière. Les versions personnalisées peuvent aussi utiliser ce point de terminaison pour téléverser un paquet généré sur build.gately.cn.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "description": "Session (administrateur) uniquement. Le champ de formulaire `file` est le `gately_\u003cversion\u003e_linux_\u003carchitecture\u003e.tar.gz` de la page des versions ou le binaire `gately` extrait. Toute version est acceptée, ce qui convient aussi aux mises à niveau hors ligne ou aux retours en arrière. Les versions personnalisées peuvent aussi utiliser ce point de terminaison pour téléverser un paquet généré sur build.gately.cn. Renvoie 409 en cas de déploiement par paquet ipk / apk OpenWrt ; utilisez la mise à niveau en ligne, ou téléchargez le nouveau paquet et mettez à niveau avec opkg install / apk add --allow-untrusted.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "responses": {
           "200": {
             "description": "Succès"

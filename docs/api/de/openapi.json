@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "Anfragekörper `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` ist `light`, `dark` oder `auto`, `accent` ist leer oder `#rrggbb`, `radius` ist leer, `sharp` oder `round`. Wird aufgerufen, wenn die Verwaltungsoberfläche das Design wechselt; andere Geräte übernehmen es beim nächsten Öffnen. Nur Administrator-Anmeldesitzungen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Anfragekörper `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` ist `light`, `dark` oder `auto`, `accent` ist leer oder `#rrggbb`, und `radius` ist leer, `sharp` oder `round`. Wird aufgerufen, wenn die Verwaltungsoberfläche das Theme wechselt; andere Geräte übernehmen es beim nächsten Öffnen. Nur mit Administrator-Anmeldesitzung.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Erforderliche Berechtigung: `docker:read`.",
+        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; ist er gesetzt, lädt Gately Images für Pull, Upgrade und Update-Prüfung über den Proxy herunter und importiert sie dann in den Daemon; nur Referenzen mit Tag werden unterstützt.\n\nErforderliche Berechtigung: `docker:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Werte und Verhalten von `proxy` stehen beim Lese-Endpunkt: Ist er gesetzt und schlägt fehl, wird auf direktes Pullen durch den Daemon zurückgegriffen, danach werden nacheinander `mirrors` versucht; ein Proxy-Adressformat, das nicht stimmt, liefert 400.\n\nErforderliche Berechtigung: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Stellt das Zertifikat auf allen aktiven Zielen bereit (Upload per SSH mit Befehl oder Neustart von Docker-Containern), unabhängig davon, ob es schon bereitgestellt wurde, und ohne Wartezeit nach Fehlern; liefert das Ergebnis je Ziel synchron.\n\nErforderliche Berechtigung: `ssl:write`.",
+        "description": "Stellt das Zertifikat auf allen aktivierten Zielen bereit (Upload per SSH mit anschließendem Befehl, Neustart eines Docker-Containers, Kopieren in ein lokales Verzeichnis oder Schreiben in einen Speicher-Mountpunkt), ignoriert dabei, ob es bereits bereitgestellt wurde, sowie den Backoff nach Fehlern, und gibt das Ergebnis jedes Ziels synchron zurück.\n\nErforderliche Berechtigung: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Liefert die SSH-Verbindungen aus dem Web-Terminal (`trusted` heißt: Host-Schlüssel gespeichert) und die Namen der lokalen Docker-Container.\n\nErforderliche Berechtigung: `ssl:read`.",
+        "description": "Liefert die SSH-Verbindungen `ssh` im Web-Terminal (`trusted` bedeutet, dass der Host-Schlüssel erfasst ist), die Namen der lokalen Docker-Container `containers` und die verfügbaren Speicher-Mountpunkte `storages` (`key`, `name`, `type`, `enable`, `readOnly`). Der `type` eines Zertifikat-Bereitstellungsziels ist `ssh`, `docker`, `local` oder `storage`; `storage` schreibt das Zertifikat in einen Speicher-Mountpunkt, `connection` ist der `key` des Mountpunkts und `dir` das relative Verzeichnis innerhalb des Mountpunkts (leer bedeutet das Wurzelverzeichnis; `..` ist nicht erlaubt).\n\nErforderliche Berechtigung: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Enthält Host-Ressourcen, Version und Modulübersicht. `build` enthält die Build-Informationen: `custom` (ob es ein benutzerdefinierter Build ohne einige Module oder Sprachen ist), `modules` (IDs der einkompilierten Module), `absent` (nicht einkompilierte Module), `languages` (einkompilierte Oberflächensprachen).\n\nErforderliche Berechtigung: `status:read`.",
+        "description": "Enthält Host-Ressourcen, Version und eine Modulübersicht. `build` sind die Build-Informationen: `custom` (ob es ein benutzerdefinierter Build ist, bei dem einige Module oder Sprachen entfernt wurden), `modules` (einkompilierte Modul-IDs), `absent` (nicht einkompilierte Module) und `languages` (einkompilierte Oberflächensprachen). `serverName` ist der wirksame Servername (der Hostname, wenn kein eigener Name gesetzt ist), `customServerName` ist der eigene Name (leer, wenn nicht gesetzt).\n\nErforderliche Berechtigung: `status:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Enthält Version, Plattform, Laufzeitumgebung und Unterstützung für Online-Upgrades. `build` enthält die Build-Informationen mit denselben Feldern wie `GET /api/status`; ist `selfUpgrade.custom` true, handelt es sich um einen benutzerdefinierten Build ohne Online-Upgrade, Upgrade-Pakete können aber hochgeladen werden.\n\nErforderliche Berechtigung: `status:read`.",
+        "description": "Enthält Version, Plattform, Laufzeitumgebung und die Unterstützung für Online-Upgrades. `build` sind die Build-Informationen mit denselben Feldern wie bei `GET /api/status`; ist `selfUpgrade.custom` true, handelt es sich um einen benutzerdefinierten Build, der kein Online-Upgrade bietet, aber ein hochgeladenes Upgrade-Paket akzeptiert; ist `selfUpgrade.package` `opkg` oder `apk`, handelt es sich um eine OpenWrt-Paket-Bereitstellung, bei der das Online-Upgrade über den jeweiligen Paketmanager installiert wird und das Hochladen eines Upgrade-Pakets nicht unterstützt wird. `serverName` ist der wirksame Servername (der Hostname, wenn kein eigener Name gesetzt ist), `customServerName` ist der eigene Name (leer, wenn nicht gesetzt).\n\nErforderliche Berechtigung: `status:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "Anfragekörper `{\"serverName\": \"Heim-NAS\"}`, höchstens 64 Zeichen, keine Steuerzeichen; leer lassen für den System-Hostnamen. Übersicht, Benachrichtigungen, E-Mails, Webhooks und alle weiteren Stellen, die Server unterscheiden müssen, verwenden diesen Namen. Nur für Login-Sitzungen (Administratoren).\n\nErforderliche Berechtigung: `system:write`.",
+        "description": "Anfragekörper `{\"serverName\": \"Heim-NAS\"}`, höchstens 64 Zeichen, keine Steuerzeichen; leer lassen für den System-Hostnamen. Übersicht, Benachrichtigungen, E-Mails, Webhooks und alle weiteren Stellen, die Server unterscheiden müssen, verwenden diesen Namen. Nur für Login-Sitzungen (Administratoren).\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Servernamen festlegen",
         "tags": [
           "System"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Nur mit Sitzung (Administrator) und nur für Linux-Binärinstallationen. Lädt das Release-Paket für diese Plattform im Hintergrund, prüft die minisign-Signatur von checksums.txt (checksums.txt.minisig) mit dem eingebauten öffentlichen Schlüssel (eine ungültige Signatur lehnt das Upgrade ab; Versionen vor Einführung der Signatur haben diese Datei nicht und werden trotzdem aktualisiert), prüft die SHA-256 gegen checksums.txt, startet die neue Binärdatei testweise, ersetzt die ausführbare Datei und startet neu. Die vorherige Version bleibt als `\u003cDateiname\u003e.old` im selben Verzeichnis erhalten. Gibt sofort 202 zurück; den Fortschritt liefert `GET /api/system/upgrade/status`. Benutzerdefinierte Builds erhalten 409: Das Online-Upgrade lädt die Vollversion herunter. Erzeuge daher auf https://build.gately.cn eine neue Version mit denselben Optionen und aktualisiere über den Upload-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Nur mit Sitzung (Administrator); unterstützt Bereitstellung per Linux-Binärdatei und per OpenWrt-Paket. Lädt im Hintergrund das zur Plattform passende Release-Paket herunter, prüft mit dem ins Programm eingebauten öffentlichen Schlüssel die minisign-Signatur von checksums.txt (checksums.txt.minisig; bei ungültiger Signatur wird das Upgrade abgelehnt, Versionen aus der Zeit vor Einführung der Signatur haben diese Datei nicht und werden wie gewohnt aktualisiert), gleicht die darin enthaltene SHA-256 ab und startet das neue Programm probeweise, ersetzt dann die ausführbare Datei und startet neu; die alte Version bleibt als `\u003cDateiname\u003e.old` im selben Verzeichnis erhalten. Gibt sofort 202 zurück; den Fortschritt liefert `GET /api/system/upgrade/status`. Bei Bereitstellung über ein OpenWrt-ipk-/apk-Paket lädt das Online-Upgrade das Paket der passenden Architektur herunter, übergibt es zur Installation an opkg / apk und startet neu; ob es sich um eine Paket-Bereitstellung handelt, zeigt `selfUpgrade.package` in `GET /api/system/info`. Benutzerdefinierte Builds geben 409 zurück: Das Online-Upgrade lädt die vollständige Version herunter, erzeugen Sie daher auf https://build.gately.cn mit denselben Optionen eine neue Version und aktualisieren Sie über den Upload-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Nur mit Sitzung (Administrator). Das Formularfeld `file` ist das `gately_\u003cVersion\u003e_linux_\u003cArchitektur\u003e.tar.gz` von der Release-Seite oder die entpackte `gately`-Binärdatei. Jede Version wird akzeptiert, daher auch für Offline-Upgrades oder Rückstufungen geeignet. Benutzerdefinierte Builds können über diesen Endpunkt auch ein auf build.gately.cn erzeugtes Paket hochladen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "Nur mit Sitzung (Administrator). Das Formularfeld `file` ist das `gately_\u003cVersion\u003e_linux_\u003cArchitektur\u003e.tar.gz` von der Release-Seite oder die entpackte `gately`-Binärdatei. Jede Version wird akzeptiert, daher auch für Offline-Upgrades oder Rückstufungen geeignet. Benutzerdefinierte Builds können über diesen Endpunkt auch ein auf build.gately.cn erzeugtes Paket hochladen. Bei Bereitstellung über ein OpenWrt-ipk-/apk-Paket wird 409 zurückgegeben; nutzen Sie das Online-Upgrade oder laden Sie das neue Paket herunter und aktualisieren Sie mit opkg install / apk add --allow-untrusted.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "responses": {
           "200": {
             "description": "Erfolgreich"

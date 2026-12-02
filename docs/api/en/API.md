@@ -972,7 +972,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- | --- | --- |
 | GET | `/api/session` | Any valid token | View the current authenticated identity |
 | GET | `/api/status` | `status:read` | View system and module status |
-| PUT | `/api/system/server-name` | `system:write` | Set the server name |
+| PUT | `/api/system/server-name` | Login sessions only | Set the server name |
 | GET | `/api/system/security` | `system:read` | Get the console security score |
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |

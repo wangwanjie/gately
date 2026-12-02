@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "Request body `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` is `light`, `dark` or `auto`, `accent` is empty or `#rrggbb`, `radius` is empty, `sharp` or `round`. Called when the admin UI switches theme; other devices pick it up the next time they open it. Admin login sessions only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "Request body `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` is `light`, `dark` or `auto`, `accent` is empty or `#rrggbb`, and `radius` is empty, `sharp` or `round`. Called when the admin UI switches theme; other devices pick it up the next time they open. Admin login sessions only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Required permission: `docker:read`.",
+        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; when set, pulls, upgrades and update checks download the image through the proxy from Gately and then import it into the daemon; only tagged references are supported.\n\nRequired permission: `docker:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Required permission: `docker:write`.",
+        "description": "See the read endpoint for the values and behavior of `proxy`: when it is set and fails, the pull falls back to the daemon pulling directly, and then `mirrors` are tried in turn; an invalid proxy address returns 400.\n\nRequired permission: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Deploys the certificate to all enabled targets (upload over SSH and run a command, or restart Docker containers), ignoring whether it is already deployed and the failure backoff, and returns the result for each target synchronously.\n\nRequired permission: `ssl:write`.",
+        "description": "Deploys the certificate to all enabled targets (upload over SSH and run a command, restart a Docker container, copy to a local directory, or write to a storage mount point), ignoring whether it is already deployed and any failure backoff, and returns the result of each target synchronously.\n\nRequired permission: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Returns the SSH connections from Web Terminal (`trusted` means the host key is recorded) and the local Docker container names.\n\nRequired permission: `ssl:read`.",
+        "description": "Returns the SSH connections `ssh` in the Web terminal (`trusted` means the host key has been recorded), the local Docker container names `containers`, and the available storage mount points `storages` (`key`, `name`, `type`, `enable`, `readOnly`). The `type` of a certificate deployment target is `ssh`, `docker`, `local` or `storage`; `storage` writes the certificate to a storage mount point, `connection` is the mount point's `key`, and `dir` is the relative directory within the mount point (empty means the root; it cannot contain `..`).\n\nRequired permission: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Includes host resources, version and module summaries. `build` is the build information: `custom` (whether this is a custom build with some modules or languages left out), `modules` (IDs of the compiled-in modules), `absent` (modules not compiled in), `languages` (compiled-in interface languages).\n\nRequired permission: `status:read`.",
+        "description": "Contains host resources, version and a module summary. `build` is the build information: `custom` (whether this is a custom build with some modules or languages removed), `modules` (module IDs compiled in), `absent` (modules not compiled in) and `languages` (UI languages compiled in). `serverName` is the effective server name (the hostname when no custom name is set), and `customServerName` is the custom name (empty when not set).\n\nRequired permission: `status:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Includes version, platform, runtime environment and online upgrade support. `build` is the build information, with the same fields as `GET /api/status`; when `selfUpgrade.custom` is true this is a custom build, which offers no online upgrade but accepts uploaded upgrade packages.\n\nRequired permission: `status:read`.",
+        "description": "Contains version, platform, runtime environment and online-upgrade support. `build` is the build information, with the same fields as `GET /api/status`; when `selfUpgrade.custom` is true it is a custom build, which has no online upgrade but accepts an uploaded upgrade package; when `selfUpgrade.package` is `opkg` or `apk` it is an OpenWrt package deployment, where online upgrade installs through the corresponding package manager and uploading an upgrade package is not supported. `serverName` is the effective server name (the hostname when no custom name is set), and `customServerName` is the custom name (empty when not set).\n\nRequired permission: `status:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "Request body `{\"serverName\": \"Home NAS\"}`, at most 64 characters, no control characters; leave empty to use the system hostname. The overview, notifications, emails, Webhooks and other places that need to tell servers apart all use this name. Login sessions (administrators) only.\n\nRequired permission: `system:write`.",
+        "description": "Request body `{\"serverName\": \"Home NAS\"}`, at most 64 characters, no control characters; leave empty to use the system hostname. The overview, notifications, emails, Webhooks and other places that need to tell servers apart all use this name. Login sessions (administrators) only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Set the server name",
         "tags": [
           "System"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Session (admin) only, Linux binary installs only. Downloads the release package for this platform in the background, verifies the minisign signature of checksums.txt (checksums.txt.minisig) with the built-in public key (an invalid signature refuses the upgrade; releases from before signing have no such file and upgrade anyway), checks its SHA-256 against checksums.txt, test-runs the new binary, replaces the executable and restarts. The previous version is kept as `\u003cfile name\u003e.old` in the same directory. Returns 202 immediately; see `GET /api/system/upgrade/status` for progress. Custom builds get 409: online upgrade downloads the full edition, so generate a new version with the same options at https://build.gately.cn and upgrade through the upload endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "Session (admin) only; supports Linux binary deployments and OpenWrt package deployments. Downloads the release package matching this platform in the background, verifies the minisign signature of checksums.txt (checksums.txt.minisig) with the public key built into the program (an invalid signature rejects the upgrade; versions from before signing was introduced have no such file and upgrade as usual), then checks the SHA-256 listed there and test-runs the new program, replaces the executable and restarts; the old version is kept as `\u003cfilename\u003e.old` in the same directory. Returns 202 immediately; progress is available at `GET /api/system/upgrade/status`. When deployed from an OpenWrt ipk / apk package, online upgrade downloads the package for the matching architecture, hands it to opkg / apk to install, then restarts; whether this is a package deployment is shown by `selfUpgrade.package` in `GET /api/system/info`. Custom builds return 409: online upgrade downloads the full release, so generate a new version with the same options at https://build.gately.cn and upgrade with the upload endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "responses": {
           "200": {
             "description": "Success"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Session (admin) only. Form field `file` is the release `gately_\u003cversion\u003e_linux_\u003carch\u003e.tar.gz` or the extracted `gately` binary. Any version is accepted, so it also works for offline upgrades or rollbacks. Custom builds can also use this endpoint to upload a package generated at build.gately.cn.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "Session (admin) only. Form field `file` is the release `gately_\u003cversion\u003e_linux_\u003carch\u003e.tar.gz` or the extracted `gately` binary. Any version is accepted, so it also works for offline upgrades or rollbacks. Custom builds can also use this endpoint to upload a package generated at build.gately.cn. Returns 409 when deployed from an OpenWrt ipk / apk package; use online upgrade instead, or download the new package and upgrade with opkg install / apk add --allow-untrusted.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "responses": {
           "200": {
             "description": "Success"

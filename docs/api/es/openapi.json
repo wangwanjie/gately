@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "Cuerpo de la petición `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` es `light`, `dark` o `auto`, `accent` está vacío o es `#rrggbb`, `radius` está vacío, `sharp` o `round`. Se llama cuando la interfaz de administración cambia de tema; los demás dispositivos lo adoptan la próxima vez que la abran. Solo sesiones de administrador.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "Cuerpo de la solicitud `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` es `light`, `dark` o `auto`, `accent` está vacío o es `#rrggbb`, y `radius` está vacío, `sharp` o `round`. Se llama cuando la interfaz de administración cambia de tema; los demás dispositivos lo adoptan la próxima vez que se abra. Solo sesiones de inicio de sesión de administrador.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Permiso necesario: `docker:read`.",
+        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; una vez configurado, los pulls, las actualizaciones y las comprobaciones de actualización descargan la imagen a través del proxy desde Gately y luego la importan al daemon; solo se admiten referencias con etiqueta.\n\nPermiso necesario: `docker:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permiso necesario: `docker:write`.",
+        "description": "Los valores y el comportamiento de `proxy` se describen en el endpoint de lectura: si está configurado y falla, se recurre a que el daemon haga el pull directamente y después se prueban `mirrors` en orden; una dirección de proxy con formato incorrecto devuelve 400.\n\nPermiso necesario: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Despliega el certificado en todos los destinos activos (subida por SSH y ejecución de un comando, o reinicio de contenedores Docker), sin tener en cuenta si ya se desplegó ni la espera tras fallos, y devuelve el resultado de cada destino de forma síncrona.\n\nPermiso necesario: `ssl:write`.",
+        "description": "Despliega el certificado en todos los destinos habilitados (subida por SSH y ejecución de un comando, reinicio de un contenedor Docker, copia a un directorio local o escritura en un punto de montaje de almacenamiento), sin tener en cuenta si ya está desplegado ni el retroceso tras fallos, y devuelve de forma síncrona el resultado de cada destino.\n\nPermiso necesario: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Devuelve las conexiones SSH del terminal web (`trusted` indica que la clave de host está registrada) y los nombres de los contenedores Docker locales.\n\nPermiso necesario: `ssl:read`.",
+        "description": "Devuelve las conexiones SSH `ssh` del terminal Web (`trusted` indica que la clave del host está registrada), los nombres de los contenedores Docker locales `containers` y los puntos de montaje de almacenamiento disponibles `storages` (`key`, `name`, `type`, `enable`, `readOnly`). El `type` de un destino de despliegue de certificados es `ssh`, `docker`, `local` o `storage`; `storage` escribe el certificado en un punto de montaje de almacenamiento, `connection` es la `key` del punto de montaje y `dir` es el directorio relativo dentro del punto de montaje (vacío significa la raíz; no puede contener `..`).\n\nPermiso necesario: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Incluye recursos del host, versión y resumen de módulos. `build` es la información de compilación: `custom` (si es una compilación personalizada sin algunos módulos o idiomas), `modules` (ID de los módulos incluidos), `absent` (módulos no incluidos), `languages` (idiomas de interfaz incluidos).\n\nPermiso necesario: `status:read`.",
+        "description": "Incluye los recursos del host, la versión y un resumen de módulos. `build` es la información de compilación: `custom` (si es una compilación personalizada a la que se le quitaron algunos módulos o idiomas), `modules` (IDs de los módulos incluidos), `absent` (módulos no incluidos) y `languages` (idiomas de la interfaz incluidos). `serverName` es el nombre de servidor vigente (el nombre del host si no hay nombre personalizado) y `customServerName` es el nombre personalizado (vacío si no se ha definido).\n\nPermiso necesario: `status:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Incluye versión, plataforma, entorno de ejecución y compatibilidad con la actualización en línea. `build` es la información de compilación, con los mismos campos que `GET /api/status`; si `selfUpgrade.custom` es true, es una compilación personalizada: no ofrece actualización en línea, pero admite subir paquetes de actualización.\n\nPermiso necesario: `status:read`.",
+        "description": "Incluye la versión, la plataforma, el entorno de ejecución y la compatibilidad con la actualización en línea. `build` es la información de compilación, con los mismos campos que `GET /api/status`; cuando `selfUpgrade.custom` es true se trata de una compilación personalizada, que no ofrece actualización en línea pero permite subir un paquete de actualización; cuando `selfUpgrade.package` es `opkg` o `apk` se trata de un despliegue con paquete de OpenWrt, donde la actualización en línea se instala mediante el gestor de paquetes correspondiente y no se admite subir un paquete de actualización. `serverName` es el nombre de servidor vigente (el nombre del host si no hay nombre personalizado) y `customServerName` es el nombre personalizado (vacío si no se ha definido).\n\nPermiso necesario: `status:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "Cuerpo de la petición `{\"serverName\": \"NAS de casa\"}`, máximo 64 caracteres, sin caracteres de control; vacío para usar el nombre de host del sistema. El resumen, las notificaciones, los correos, los Webhooks y demás lugares que necesitan distinguir servidores usan este nombre. Solo sesiones de inicio de sesión (administradores).\n\nPermiso necesario: `system:write`.",
+        "description": "Cuerpo de la petición `{\"serverName\": \"NAS de casa\"}`, máximo 64 caracteres, sin caracteres de control; vacío para usar el nombre de host del sistema. El resumen, las notificaciones, los correos, los Webhooks y demás lugares que necesitan distinguir servidores usan este nombre. Solo sesiones de inicio de sesión (administradores).\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Establecer el nombre del servidor",
         "tags": [
           "Sistema"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Solo sesión (administrador) y solo instalaciones binarias en Linux. Descarga en segundo plano el paquete de esta plataforma, verifica la firma minisign de checksums.txt (checksums.txt.minisig) con la clave pública integrada (una firma no válida rechaza la actualización; las versiones anteriores a la firma no tienen ese archivo y se actualizan igualmente), verifica su SHA-256 con checksums.txt, prueba el nuevo binario, reemplaza el ejecutable y reinicia. La versión anterior se conserva como `\u003cnombre de archivo\u003e.old` en el mismo directorio. Devuelve 202 de inmediato; el progreso está en `GET /api/system/upgrade/status`. Las compilaciones personalizadas devuelven 409: la actualización en línea descarga la edición completa, así que genera una nueva versión con las mismas opciones en https://build.gately.cn y actualiza con el endpoint de subida.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "Solo sesión (administrador); admite despliegues con binario de Linux y con paquete de OpenWrt. Descarga en segundo plano el paquete de versión correspondiente a esta plataforma, verifica con la clave pública incluida en el programa la firma minisign de checksums.txt (checksums.txt.minisig; si la firma no es válida se rechaza la actualización, y las versiones anteriores a la introducción de la firma no tienen ese archivo y se actualizan con normalidad), comprueba el SHA-256 que contiene y ejecuta una prueba del programa nuevo; después reemplaza el ejecutable y reinicia. La versión anterior se conserva como `\u003cnombre de archivo\u003e.old` en el mismo directorio. Devuelve 202 de inmediato; el progreso está en `GET /api/system/upgrade/status`. Si se desplegó con un paquete ipk / apk de OpenWrt, la actualización en línea descarga el paquete de la arquitectura correspondiente, lo entrega a opkg / apk para instalarlo y reinicia; `selfUpgrade.package` en `GET /api/system/info` indica si es un despliegue por paquete. Las compilaciones personalizadas devuelven 409: la actualización en línea descarga la versión completa, así que genere una versión nueva con las mismas opciones en https://build.gately.cn y actualice con el endpoint de subida.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Solo sesión (administrador). El campo de formulario `file` es el `gately_\u003cversión\u003e_linux_\u003carquitectura\u003e.tar.gz` de la página de versiones o el binario `gately` extraído. Se acepta cualquier versión, así que también sirve para actualizar sin conexión o volver atrás. Las compilaciones personalizadas también pueden usar este endpoint para subir un paquete generado en build.gately.cn.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "Solo sesión (administrador). El campo de formulario `file` es el `gately_\u003cversión\u003e_linux_\u003carquitectura\u003e.tar.gz` de la página de versiones o el binario `gately` extraído. Se acepta cualquier versión, así que también sirve para actualizar sin conexión o volver atrás. Las compilaciones personalizadas también pueden usar este endpoint para subir un paquete generado en build.gately.cn. Devuelve 409 si se desplegó con un paquete ipk / apk de OpenWrt; use la actualización en línea, o descargue el paquete nuevo y actualice con opkg install / apk add --allow-untrusted.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "responses": {
           "200": {
             "description": "Correcto"

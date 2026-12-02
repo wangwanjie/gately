@@ -972,7 +972,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- | --- | --- |
 | GET | `/api/session` | Cualquier token válido | Ver la identidad autenticada actual |
 | GET | `/api/status` | `status:read` | Ver el estado del sistema y de cada módulo |
-| PUT | `/api/system/server-name` | `system:write` | Establecer el nombre del servidor |
+| PUT | `/api/system/server-name` | Solo sesión iniciada | Establecer el nombre del servidor |
 | GET | `/api/system/security` | `system:read` | Consultar la puntuación de seguridad del panel de administración |
 | GET | `/api/logs` | `logs:read` | Ver los registros del sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todos los orígenes de los registros del sistema |

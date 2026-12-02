@@ -972,7 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 유효한 모든 토큰 | 현재 인증된 ID 보기 |
 | GET | `/api/status` | `status:read` | 시스템 및 각 모듈 상태 보기 |
-| PUT | `/api/system/server-name` | `system:write` | 서버 이름 설정 |
+| PUT | `/api/system/server-name` | 로그인 세션 전용 | 서버 이름 설정 |
 | GET | `/api/system/security` | `system:read` | 관리 화면 보안 점수 확인 |
 | GET | `/api/logs` | `logs:read` | 시스템 로그 보기 |
 | GET | `/api/logs/sources` | `logs:read` | 시스템 로그의 모든 소스 목록 |

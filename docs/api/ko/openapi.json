@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "요청 본문 `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode`는 `light`, `dark`, `auto`, `accent`는 비어 있거나 `#rrggbb`, `radius`는 비어 있거나 `sharp` 또는 `round`입니다. 관리 화면에서 테마를 바꿀 때 호출되며, 다른 기기는 다음에 열 때 이를 따릅니다. 관리자 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "description": "요청 본문 `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode`는 `light`, `dark`, `auto`, `accent`는 빈 값 또는 `#rrggbb`, `radius`는 빈 값, `sharp` 또는 `round`입니다. 관리 화면에서 테마를 전환할 때 호출되며, 다른 기기는 다음에 열 때 그대로 적용됩니다. 관리자 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "필요한 권한: `docker:read`.",
+        "description": "`host`, `mirrors`, `registries`, `proxy`, `autoCheckHours`를 포함합니다. `proxy`는 모듈 수준 네트워크 프록시입니다. 비워 두면 사용하지 않고, `direct`는 직접 연결, `update`는 전역 업데이트 프록시를 사용하며, `http://`, `https://`, `socks5://` 주소도 지정할 수 있습니다. 설정하면 풀, 업그레이드, 업데이트 확인 시 Gately가 프록시를 통해 이미지를 내려받은 뒤 데몬으로 가져옵니다. 태그가 있는 참조만 지원합니다.\n\n필요한 권한: `docker:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "필요한 권한: `docker:write`.",
+        "description": "`proxy`의 값과 동작은 조회 API를 참고하세요. 설정 후 실패하면 데몬이 직접 풀하는 방식으로 전환하고, 이어서 `mirrors`를 차례로 시도합니다. 프록시 주소 형식이 올바르지 않으면 400을 반환합니다.\n\n필요한 권한: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "인증서를 활성화된 모든 대상에 배포하고(SSH로 업로드 후 명령 실행 또는 Docker 컨테이너 재시작), 배포 여부와 실패 대기를 무시하며 각 대상의 결과를 동기적으로 반환합니다.\n\n필요한 권한: `ssl:write`.",
+        "description": "인증서를 활성화된 모든 대상에 배포합니다(SSH로 업로드하고 명령 실행, Docker 컨테이너 재시작, 로컬 디렉터리로 복사, 또는 스토리지 마운트 지점에 기록). 이미 배포되었는지 여부와 실패 백오프는 무시하며, 각 대상의 결과를 동기적으로 반환합니다.\n\n필요한 권한: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "웹 터미널의 SSH 연결(`trusted` 는 호스트 키가 기록되었음을 뜻함)과 로컬 Docker 컨테이너 이름을 반환합니다.\n\n필요한 권한: `ssl:read`.",
+        "description": "Web 터미널의 SSH 연결 `ssh`(`trusted`는 호스트 키가 기록되었음을 의미), 로컬 Docker 컨테이너 이름 `containers`, 사용 가능한 스토리지 마운트 지점 `storages`(`key`, `name`, `type`, `enable`, `readOnly`)를 반환합니다. 인증서 배포 대상의 `type`은 `ssh`, `docker`, `local`, `storage` 중 하나입니다. `storage`는 인증서를 스토리지 마운트 지점에 기록하며, `connection`에는 마운트 지점의 `key`를 입력하고 `dir`은 마운트 지점 내부의 상대 디렉터리입니다(비워 두면 루트이며 `..`를 포함할 수 없습니다).\n\n필요한 권한: `ssl:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "호스트 리소스, 버전 및 모듈 요약을 포함합니다. `build`는 빌드 정보입니다: `custom`(일부 모듈이나 언어를 뺀 사용자 지정 빌드인지 여부), `modules`(포함된 모듈 ID), `absent`(포함되지 않은 모듈), `languages`(포함된 인터페이스 언어).\n\n필요한 권한: `status:read`.",
+        "description": "호스트 리소스, 버전, 모듈 요약을 포함합니다. `build`는 빌드 정보로, `custom`(일부 모듈이나 언어를 제외한 사용자 지정 빌드인지 여부), `modules`(컴파일되어 포함된 모듈 ID), `absent`(포함되지 않은 모듈), `languages`(포함된 UI 언어)입니다. `serverName`은 실제 적용되는 서버 이름(사용자 지정 이름이 없으면 호스트 이름), `customServerName`은 사용자 지정 이름(설정하지 않았으면 빈 값)입니다.\n\n필요한 권한: `status:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "버전, 플랫폼, 실행 환경과 온라인 업그레이드 지원 여부를 포함합니다. `build`는 빌드 정보이며 필드는 `GET /api/status`와 같습니다. `selfUpgrade.custom`이 true이면 사용자 지정 빌드로, 온라인 업그레이드는 제공되지 않고 업그레이드 패키지를 업로드할 수 있습니다.\n\n필요한 권한: `status:read`.",
+        "description": "버전, 플랫폼, 실행 환경, 온라인 업그레이드 지원 여부를 포함합니다. `build`는 빌드 정보이며 필드는 `GET /api/status`와 같습니다. `selfUpgrade.custom`이 true이면 사용자 지정 빌드로, 온라인 업그레이드는 제공되지 않으며 업그레이드 패키지를 업로드할 수 있습니다. `selfUpgrade.package`가 `opkg` 또는 `apk`이면 OpenWrt 패키지 배포로, 온라인 업그레이드는 해당 패키지 관리자를 통해 설치되며 업그레이드 패키지 업로드는 지원하지 않습니다. `serverName`은 실제 적용되는 서버 이름(사용자 지정 이름이 없으면 호스트 이름), `customServerName`은 사용자 지정 이름(설정하지 않았으면 빈 값)입니다.\n\n필요한 권한: `status:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "요청 본문 `{\"serverName\": \"집 NAS\"}`, 최대 64자, 제어 문자 불가. 비워 두면 시스템 호스트 이름을 사용합니다. 개요 페이지, 알림, 메일, Webhook 등 서버를 구분해야 하는 모든 곳에서 이 이름을 공통으로 사용합니다. 로그인 세션(관리자)만 사용할 수 있습니다.\n\n필요한 권한: `system:write`.",
+        "description": "요청 본문 `{\"serverName\": \"집 NAS\"}`, 최대 64자, 제어 문자 불가. 비워 두면 시스템 호스트 이름을 사용합니다. 개요 페이지, 알림, 메일, Webhook 등 서버를 구분해야 하는 모든 곳에서 이 이름을 공통으로 사용합니다. 로그인 세션(관리자)만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "서버 이름 설정",
         "tags": [
           "시스템"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "로그인 세션(관리자)에서만 사용할 수 있으며 Linux 바이너리 설치만 지원합니다. 이 플랫폼용 릴리스 패키지를 백그라운드에서 내려받아 내장된 공개 키로 checksums.txt의 minisign 서명(checksums.txt.minisig)을 검증한 뒤(서명이 올바르지 않으면 업그레이드를 거부하고, 서명 도입 전 버전이라 이 파일이 없으면 그대로 진행) checksums.txt의 SHA-256을 대조하고 새 바이너리를 시험 실행한 뒤 실행 파일을 교체하고 재시작합니다. 이전 버전은 같은 디렉터리에 `\u003c파일 이름\u003e.old`로 보관됩니다. 즉시 202를 반환하며 진행 상황은 `GET /api/system/upgrade/status`로 확인합니다. 사용자 지정 빌드는 409를 반환합니다. 온라인 업그레이드는 전체 버전을 내려받으므로 https://build.gately.cn에서 같은 옵션으로 새 버전을 생성한 뒤 업로드 API로 업그레이드하세요.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "description": "로그인 세션(관리자)에서만 사용할 수 있으며, Linux 바이너리 배포와 OpenWrt 패키지 배포를 지원합니다. 백그라운드에서 현재 플랫폼에 맞는 릴리스 패키지를 내려받고, 프로그램에 내장된 공개 키로 checksums.txt의 minisign 서명(checksums.txt.minisig)을 검증합니다(서명이 올바르지 않으면 업그레이드를 거부하며, 서명 도입 이전 버전에는 이 파일이 없으므로 평소처럼 업그레이드합니다). 이어서 SHA-256을 대조하고 새 프로그램을 시험 실행한 뒤 실행 파일을 교체하고 다시 시작합니다. 이전 버전은 같은 디렉터리에 `\u003c파일명\u003e.old`로 보관됩니다. 즉시 202를 반환하며 진행 상황은 `GET /api/system/upgrade/status`에서 확인합니다. OpenWrt ipk / apk 패키지로 배포한 경우 온라인 업그레이드는 해당 아키텍처의 패키지를 내려받아 opkg / apk로 설치한 뒤 다시 시작합니다. 패키지 배포 여부는 `GET /api/system/info`의 `selfUpgrade.package`에서 확인합니다. 사용자 지정 빌드는 409를 반환합니다. 온라인 업그레이드는 전체 릴리스를 내려받으므로 https://build.gately.cn 에서 같은 옵션으로 새 버전을 생성한 뒤 업로드 API로 업그레이드하세요.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "responses": {
           "200": {
             "description": "성공"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "로그인 세션(관리자)에서만 사용할 수 있습니다. 폼 필드 `file`은 릴리스 페이지의 `gately_\u003c버전\u003e_linux_\u003c아키텍처\u003e.tar.gz` 또는 압축을 푼 `gately` 바이너리입니다. 버전 높낮이에 제한이 없어 오프라인 업그레이드나 롤백에도 쓸 수 있습니다. 사용자 지정 빌드도 이 API로 build.gately.cn에서 생성한 패키지를 업로드할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "description": "로그인 세션(관리자)에서만 사용할 수 있습니다. 폼 필드 `file`은 릴리스 페이지의 `gately_\u003c버전\u003e_linux_\u003c아키텍처\u003e.tar.gz` 또는 압축을 푼 `gately` 바이너리입니다. 버전 높낮이에 제한이 없어 오프라인 업그레이드나 롤백에도 쓸 수 있습니다. 사용자 지정 빌드도 이 API로 build.gately.cn에서 생성한 패키지를 업로드할 수 있습니다. OpenWrt ipk / apk 패키지로 배포한 경우 409를 반환하므로 온라인 업그레이드를 사용하거나, 새 패키지를 내려받아 opkg install / apk add --allow-untrusted로 업그레이드하세요.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "responses": {
           "200": {
             "description": "성공"

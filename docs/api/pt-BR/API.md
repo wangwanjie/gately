@@ -972,7 +972,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Qualquer token válido | Ver a identidade autenticada atual |
 | GET | `/api/status` | `status:read` | Ver o estado do sistema e dos módulos |
-| PUT | `/api/system/server-name` | `system:write` | Definir o nome do servidor |
+| PUT | `/api/system/server-name` | Somente sessão de login | Definir o nome do servidor |
 | GET | `/api/system/security` | `system:read` | Consultar a pontuação de segurança do painel de administração |
 | GET | `/api/logs` | `logs:read` | Ver logs do sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todas as origens dos logs do sistema |

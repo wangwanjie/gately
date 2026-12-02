@@ -972,7 +972,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 任意有效權杖 | 檢視目前驗證身分 |
 | GET | `/api/status` | `status:read` | 檢視系統與各模組狀態 |
-| PUT | `/api/system/server-name` | `system:write` | 設定伺服器名稱 |
+| PUT | `/api/system/server-name` | 僅登入工作階段 | 設定伺服器名稱 |
 | GET | `/api/system/security` | `system:read` | 查看管理端安全評分 |
 | GET | `/api/logs` | `logs:read` | 檢視系統日誌 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系統日誌的全部來源 |

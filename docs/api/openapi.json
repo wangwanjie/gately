@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "请求体 `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` 为 `light`、`dark`、`auto`，`accent` 为空或 `#rrggbb`，`radius` 为空、`sharp` 或 `round`。管理界面切换主题时调用，其它设备下次打开时沿用。仅管理员登录会话可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "请求体 `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` 为 `light`、`dark`、`auto`，`accent` 为空或 `#rrggbb`，`radius` 为空、`sharp` 或 `round`。管理界面切换主题时调用，其它设备下次打开时沿用。仅管理员登录会话可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "所需权限：`docker:read`。",
+        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 与 `autoCheckHours`。`proxy` 为模块级网络代理：留空不使用，`direct` 直连，`update` 使用全局更新代理，或 `http://`、`https://`、`socks5://` 地址；设置后拉取、升级与检查更新由 Gately 经代理下载镜像再导入守护进程，仅支持带标签的引用。\n\n所需权限：`docker:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "所需权限：`docker:write`。",
+        "description": "`proxy` 的取值与行为见读取接口：设置后失败时回落为守护进程直接拉取，再依次尝试 `mirrors`；代理地址格式不正确时返回 400。\n\n所需权限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "把证书部署到全部启用的目标（经 SSH 上传并执行命令，或重启 Docker 容器），忽略是否已部署与失败退避，同步返回每个目标的结果。\n\n所需权限：`ssl:write`。",
+        "description": "把证书部署到全部启用的目标（经 SSH 上传并执行命令，或重启 Docker 容器，或复制到本机目录，或写入存储挂载点），忽略是否已部署与失败退避，同步返回每个目标的结果。\n\n所需权限：`ssl:write`。",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "返回 Web 终端中的 SSH 连接（`trusted` 表示已记录主机密钥）与本机 Docker 容器名称。\n\n所需权限：`ssl:read`。",
+        "description": "返回 Web 终端中的 SSH 连接 `ssh`（`trusted` 表示已记录主机密钥）、本机 Docker 容器名称 `containers` 与可用的存储挂载点 `storages`（`key`、`name`、`type`、`enable`、`readOnly`）。证书部署对象的 `type` 取值为 `ssh`、`docker`、`local` 与 `storage`；`storage` 把证书写入存储挂载点，`connection` 填挂载点的 `key`，`dir` 为挂载点内的相对目录（留空表示根目录，不能含 `..`）。\n\n所需权限：`ssl:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "包含主机资源、版本与模块摘要。`build` 为构建信息：`custom`（是否为去掉了部分模块或语言的定制构建）、`modules`（编译进来的模块 ID）、`absent`（没有编译进来的模块）、`languages`（编译进来的界面语言）。\n\n所需权限：`status:read`。",
+        "description": "包含主机资源、版本与模块摘要。`build` 为构建信息：`custom`（是否为去掉了部分模块或语言的定制构建）、`modules`（编译进来的模块 ID）、`absent`（没有编译进来的模块）、`languages`（编译进来的界面语言）。`serverName` 为生效的服务器名称（未设置自定义名称时为主机名），`customServerName` 为自定义名称（未设置为空）。\n\n所需权限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "包含版本、平台、运行环境与在线升级支持情况。`build` 为构建信息，字段同 `GET /api/status`；`selfUpgrade.custom` 为 true 时是定制构建，不提供在线升级，可上传升级包。\n\n所需权限：`status:read`。",
+        "description": "包含版本、平台、运行环境与在线升级支持情况。`build` 为构建信息，字段同 `GET /api/status`；`selfUpgrade.custom` 为 true 时是定制构建，不提供在线升级，可上传升级包；`selfUpgrade.package` 为 `opkg` 或 `apk` 时是 OpenWrt 安装包部署，在线升级经对应的包管理器安装，不支持上传升级包。`serverName` 为生效的服务器名称（未设置自定义名称时为主机名），`customServerName` 为自定义名称（未设置为空）。\n\n所需权限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "请求体 `{\"serverName\": \"家里 NAS\"}`，最多 64 个字符，不含控制字符；留空恢复为系统主机名。概览页、通知、邮件、Webhook 等需要区分服务器的地方统一使用该名称。仅登录会话（管理员）可用。\n\n所需权限：`system:write`。",
+        "description": "请求体 `{\"serverName\": \"家里 NAS\"}`，最多 64 个字符，不含控制字符；留空恢复为系统主机名。概览页、通知、邮件、Webhook 等需要区分服务器的地方统一使用该名称。仅登录会话（管理员）可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "设置服务器名称",
         "tags": [
           "系统"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "仅登录会话（管理员）可用，只支持 Linux 二进制部署。在后台下载与本机平台对应的发布包，用编进程序的公钥验证 checksums.txt 的 minisign 签名（checksums.txt.minisig，签名无效时拒绝升级，签名上线前的版本没有该文件时照常升级），再核对其中的 SHA-256 并试运行新程序，替换可执行文件后重启；旧版本保留为同目录下的 `\u003c文件名\u003e.old`。立即返回 202，进度见 `GET /api/system/upgrade/status`。定制构建返回 409：在线升级下载的是完整版本，请到 https://build.gately.cn 用相同选项生成新版本后用上传接口升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "仅登录会话（管理员）可用，支持 Linux 二进制部署与 OpenWrt 安装包部署。在后台下载与本机平台对应的发布包，用编进程序的公钥验证 checksums.txt 的 minisign 签名（checksums.txt.minisig，签名无效时拒绝升级，签名上线前的版本没有该文件时照常升级），再核对其中的 SHA-256 并试运行新程序，替换可执行文件后重启；旧版本保留为同目录下的 `\u003c文件名\u003e.old`。立即返回 202，进度见 `GET /api/system/upgrade/status`。通过 OpenWrt ipk / apk 安装包部署时，在线升级会下载对应架构的安装包并交给 opkg / apk 安装，再重启；是否属于安装包部署见 `GET /api/system/info` 的 `selfUpgrade.package`。定制构建返回 409：在线升级下载的是完整版本，请到 https://build.gately.cn 用相同选项生成新版本后用上传接口升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "仅登录会话（管理员）可用。表单字段 `file` 为发布页的 `gately_\u003c版本\u003e_linux_\u003c架构\u003e.tar.gz` 或解压后的 `gately` 程序，不限制版本高低，可用于离线升级或回退。定制构建也可以用此接口上传 build.gately.cn 生成的安装包。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "仅登录会话（管理员）可用。表单字段 `file` 为发布页的 `gately_\u003c版本\u003e_linux_\u003c架构\u003e.tar.gz` 或解压后的 `gately` 程序，不限制版本高低，可用于离线升级或回退。定制构建也可以用此接口上传 build.gately.cn 生成的安装包。通过 OpenWrt ipk / apk 安装包部署时返回 409，请使用在线升级，或下载新版安装包后用 opkg install / apk add --allow-untrusted 升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "responses": {
           "200": {
             "description": "成功"

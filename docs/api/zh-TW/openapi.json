@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "請求內容 `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` 為 `light`、`dark`、`auto`，`accent` 為空或 `#rrggbb`，`radius` 為空、`sharp` 或 `round`。管理介面切換主題時呼叫，其他裝置下次開啟時沿用。僅管理員登入工作階段可用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "請求本文 `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` 為 `light`、`dark`、`auto`，`accent` 為空或 `#rrggbb`，`radius` 為空、`sharp` 或 `round`。管理介面切換主題時呼叫，其他裝置下次開啟時沿用。僅管理員登入工作階段可用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "所需權限：`docker:read`。",
+        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 與 `autoCheckHours`。`proxy` 為模組層級的網路代理：留空不使用，`direct` 直連，`update` 使用全域更新代理，或 `http://`、`https://`、`socks5://` 位址；設定後拉取、升級與檢查更新由 Gately 經代理下載映像檔再匯入守護行程，僅支援帶標籤的參照。\n\n所需權限：`docker:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "所需權限：`docker:write`。",
+        "description": "`proxy` 的取值與行為請見讀取介面：設定後失敗時回落為守護行程直接拉取，再依序嘗試 `mirrors`；代理位址格式不正確時回傳 400。\n\n所需權限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "把憑證部署到全部啟用的目標（經 SSH 上傳並執行指令，或重新啟動 Docker 容器），忽略是否已部署與失敗退避，同步回傳每個目標的結果。\n\n所需權限：`ssl:write`。",
+        "description": "把憑證部署到全部啟用的目標（經 SSH 上傳並執行命令，或重新啟動 Docker 容器，或複製到本機目錄，或寫入儲存掛載點），忽略是否已部署與失敗退避，同步回傳每個目標的結果。\n\n所需權限：`ssl:write`。",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "回傳 Web 終端中的 SSH 連線（`trusted` 表示已記錄主機金鑰）與本機 Docker 容器名稱。\n\n所需權限：`ssl:read`。",
+        "description": "回傳 Web 終端機中的 SSH 連線 `ssh`（`trusted` 表示已記錄主機金鑰）、本機 Docker 容器名稱 `containers` 與可用的儲存掛載點 `storages`（`key`、`name`、`type`、`enable`、`readOnly`）。憑證部署對象的 `type` 取值為 `ssh`、`docker`、`local` 與 `storage`；`storage` 把憑證寫入儲存掛載點，`connection` 填掛載點的 `key`，`dir` 為掛載點內的相對目錄（留空表示根目錄，不能含 `..`）。\n\n所需權限：`ssl:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "包含主機資源、版本與模組摘要。`build` 為建置資訊：`custom`（是否為去掉了部分模組或語言的自訂建置）、`modules`（編譯進來的模組 ID）、`absent`（沒有編譯進來的模組）、`languages`（編譯進來的介面語言）。\n\n所需權限：`status:read`。",
+        "description": "包含主機資源、版本與模組摘要。`build` 為建置資訊：`custom`（是否為移除了部分模組或語言的自訂建置）、`modules`（編入的模組 ID）、`absent`（沒有編入的模組）、`languages`（編入的介面語言）。`serverName` 為生效的伺服器名稱（未設定自訂名稱時為主機名稱），`customServerName` 為自訂名稱（未設定為空）。\n\n所需權限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "包含版本、平台、執行環境與線上升級支援情況。`build` 為建置資訊，欄位同 `GET /api/status`；`selfUpgrade.custom` 為 true 時是自訂建置，不提供線上升級，可上傳升級套件。\n\n所需權限：`status:read`。",
+        "description": "包含版本、平台、執行環境與線上升級支援情況。`build` 為建置資訊，欄位同 `GET /api/status`；`selfUpgrade.custom` 為 true 時是自訂建置，不提供線上升級，可上傳升級套件；`selfUpgrade.package` 為 `opkg` 或 `apk` 時是 OpenWrt 安裝套件部署，線上升級經對應的套件管理員安裝，不支援上傳升級套件。`serverName` 為生效的伺服器名稱（未設定自訂名稱時為主機名稱），`customServerName` 為自訂名稱（未設定為空）。\n\n所需權限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "請求體 `{\"serverName\": \"家裡 NAS\"}`，最多 64 個字元，不含控制字元；留空恢復為系統主機名稱。總覽頁、通知、郵件、Webhook 等需要區分伺服器的地方統一使用該名稱。僅登入工作階段（管理員）可用。\n\n所需權限：`system:write`。",
+        "description": "請求體 `{\"serverName\": \"家裡 NAS\"}`，最多 64 個字元，不含控制字元；留空恢復為系統主機名稱。總覽頁、通知、郵件、Webhook 等需要區分伺服器的地方統一使用該名稱。僅登入工作階段（管理員）可用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "設定伺服器名稱",
         "tags": [
           "系統"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "僅登入工作階段（管理員）可用，只支援 Linux 二進位部署。在背景下載與本機平台對應的發佈包，用內建於程式的公鑰驗證 checksums.txt 的 minisign 簽章（checksums.txt.minisig，簽章無效時拒絕升級，簽章上線前的版本沒有該檔案時照常升級），再核對其中的 SHA-256 並試執行新程式，替換執行檔後重新啟動；舊版本保留為同目錄下的 `\u003c檔名\u003e.old`。立即回傳 202，進度見 `GET /api/system/upgrade/status`。自訂建置回傳 409：線上升級下載的是完整版本，請到 https://build.gately.cn 用相同選項產生新版本後用上傳介面升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅登入工作階段（管理員）可用，支援 Linux 執行檔部署與 OpenWrt 安裝套件部署。在背景下載與本機平台對應的發佈套件，用編入程式的公開金鑰驗證 checksums.txt 的 minisign 簽章（checksums.txt.minisig，簽章無效時拒絕升級，簽章上線前的版本沒有該檔案時照常升級），再核對其中的 SHA-256 並試執行新程式，替換執行檔後重新啟動；舊版本保留為同目錄下的 `\u003c檔名\u003e.old`。立即回傳 202，進度見 `GET /api/system/upgrade/status`。透過 OpenWrt ipk / apk 安裝套件部署時，線上升級會下載對應架構的安裝套件並交給 opkg / apk 安裝，再重新啟動；是否屬於安裝套件部署見 `GET /api/system/info` 的 `selfUpgrade.package`。自訂建置回傳 409：線上升級下載的是完整版本，請到 https://build.gately.cn 用相同選項產生新版本後用上傳介面升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "僅登入工作階段（管理員）可用。表單欄位 `file` 為發佈頁的 `gately_\u003c版本\u003e_linux_\u003c架構\u003e.tar.gz` 或解壓後的 `gately` 程式，不限制版本高低，可用於離線升級或回退。自訂建置也可以用此介面上傳 build.gately.cn 產生的安裝套件。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅登入工作階段（管理員）可用。表單欄位 `file` 為發佈頁的 `gately_\u003c版本\u003e_linux_\u003c架構\u003e.tar.gz` 或解壓後的 `gately` 程式，不限制版本高低，可用於離線升級或回退。自訂建置也可以用此介面上傳 build.gately.cn 產生的安裝套件。透過 OpenWrt ipk / apk 安裝套件部署時回傳 409，請使用線上升級，或下載新版安裝套件後用 opkg install / apk add --allow-untrusted 升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"

@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "リクエストボディ `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`：`mode` は `light`、`dark`、`auto`、`accent` は空または `#rrggbb`、`radius` は空、`sharp` または `round`。管理画面でテーマを切り替えたときに呼び出され、他のデバイスは次回開いたときにそれを引き継ぎます。管理者のログインセッションのみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "リクエストボディ `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`。`mode` は `light`、`dark`、`auto`、`accent` は空または `#rrggbb`、`radius` は空、`sharp`、`round` のいずれかです。管理画面でテーマを切り替えたときに呼び出され、他のデバイスでは次に開いたときに引き継がれます。管理者のログインセッションのみ利用可能。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "必要な権限: `docker:read`。",
+        "description": "`host`、`mirrors`、`registries`、`proxy`、`autoCheckHours` を含みます。`proxy` はモジュール単位のネットワークプロキシです。空欄は使用しない、`direct` は直接接続、`update` はグローバルの更新プロキシを使用、または `http://`、`https://`、`socks5://` のアドレスを指定します。設定すると、取得・アップグレード・更新確認では Gately がプロキシ経由でイメージをダウンロードしてからデーモンにインポートします。タグ付きの参照のみ対応します。\n\n必要な権限: `docker:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "必要な権限: `docker:write`。",
+        "description": "`proxy` の値と動作は取得 API を参照してください。設定後に失敗した場合はデーモンによる直接取得に切り替わり、続いて `mirrors` を順に試します。プロキシアドレスの形式が正しくない場合は 400 を返します。\n\n必要な権限: `docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "証明書を有効なすべてのデプロイ先に配布し（SSH でアップロードしてコマンドを実行、または Docker コンテナを再起動）、デプロイ済みかどうかや失敗時の待機を無視して、各デプロイ先の結果を同期的に返します。\n\n必要な権限: `ssl:write`。",
+        "description": "証明書を有効なすべてのターゲットにデプロイします（SSH 経由でアップロードしてコマンドを実行、Docker コンテナの再起動、ローカルディレクトリへのコピー、またはストレージのマウントポイントへの書き込み）。デプロイ済みかどうかや失敗時のバックオフは無視し、各ターゲットの結果を同期的に返します。\n\n必要な権限: `ssl:write`。",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Web ターミナルの SSH 接続（`trusted` はホスト鍵が記録済みであることを示します）とローカルの Docker コンテナ名を返します。\n\n必要な権限: `ssl:read`。",
+        "description": "Web ターミナルの SSH 接続 `ssh`（`trusted` はホストキーが記録済みであることを示します）、ローカルの Docker コンテナ名 `containers`、利用可能なストレージのマウントポイント `storages`（`key`、`name`、`type`、`enable`、`readOnly`）を返します。証明書デプロイ先の `type` は `ssh`、`docker`、`local`、`storage` のいずれかです。`storage` は証明書をストレージのマウントポイントに書き込み、`connection` にはマウントポイントの `key` を指定し、`dir` はマウントポイント内の相対ディレクトリです（空欄はルート、`..` を含めることはできません）。\n\n必要な権限: `ssl:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "ホストのリソース、バージョン、モジュールの概要を含みます。`build` はビルド情報です：`custom`（一部のモジュールや言語を除いたカスタムビルドかどうか）、`modules`（組み込まれたモジュールの ID）、`absent`（組み込まれていないモジュール）、`languages`（組み込まれた表示言語）。\n\n必要な権限: `status:read`。",
+        "description": "ホストのリソース、バージョン、モジュールの概要を含みます。`build` はビルド情報で、`custom`（一部のモジュールや言語を除いたカスタムビルドかどうか）、`modules`（組み込まれたモジュール ID）、`absent`（組み込まれていないモジュール）、`languages`（組み込まれた UI 言語）です。`serverName` は有効なサーバー名（カスタム名が未設定の場合はホスト名）、`customServerName` はカスタム名（未設定の場合は空）です。\n\n必要な権限: `status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "バージョン、プラットフォーム、実行環境、オンラインアップグレードの対応状況を含みます。`build` はビルド情報で、フィールドは `GET /api/status` と同じです。`selfUpgrade.custom` が true の場合はカスタムビルドで、オンラインアップグレードは提供されませんが、アップグレードパッケージをアップロードできます。\n\n必要な権限: `status:read`。",
+        "description": "バージョン、プラットフォーム、実行環境、オンラインアップグレードの対応状況を含みます。`build` はビルド情報で、フィールドは `GET /api/status` と同じです。`selfUpgrade.custom` が true の場合はカスタムビルドで、オンラインアップグレードは提供されず、アップグレードパッケージをアップロードできます。`selfUpgrade.package` が `opkg` または `apk` の場合は OpenWrt パッケージでのデプロイで、オンラインアップグレードは対応するパッケージマネージャー経由でインストールされ、アップグレードパッケージのアップロードには対応しません。`serverName` は有効なサーバー名（カスタム名が未設定の場合はホスト名）、`customServerName` はカスタム名（未設定の場合は空）です。\n\n必要な権限: `status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "リクエストボディ `{\"serverName\": \"自宅 NAS\"}`。最大 64 文字、制御文字不可。空にするとシステムのホスト名に戻ります。概要ページ、通知、メール、Webhook など、サーバーの区別が必要な箇所で共通に使われます。ログインセッション（管理者）のみ利用できます。\n\n必要な権限: `system:write`。",
+        "description": "リクエストボディ `{\"serverName\": \"自宅 NAS\"}`。最大 64 文字、制御文字不可。空にするとシステムのホスト名に戻ります。概要ページ、通知、メール、Webhook など、サーバーの区別が必要な箇所で共通に使われます。ログインセッション（管理者）のみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "サーバー名を設定",
         "tags": [
           "システム"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "ログインセッション（管理者）のみ利用可能で、Linux バイナリ導入のみ対応。このプラットフォーム用のリリースパッケージをバックグラウンドでダウンロードし、組み込みの公開鍵で checksums.txt の minisign 署名（checksums.txt.minisig）を検証し（署名が無効ならアップグレードを拒否し、署名導入前のバージョンでこのファイルがない場合はそのまま続行）、checksums.txt の SHA-256 を照合して新しいバイナリを試験実行し、実行ファイルを置き換えて再起動します。旧バージョンは同じディレクトリに `\u003cファイル名\u003e.old` として保存されます。すぐに 202 を返し、進捗は `GET /api/system/upgrade/status` で確認できます。カスタムビルドでは 409 を返します。オンラインアップグレードでダウンロードされるのはフル版のため、https://build.gately.cn で同じオプションの新バージョンを生成し、アップロード API でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "ログインセッション（管理者）のみ利用可能。Linux バイナリでのデプロイと OpenWrt パッケージでのデプロイに対応します。バックグラウンドで本機のプラットフォームに対応するリリースパッケージをダウンロードし、プログラムに組み込まれた公開鍵で checksums.txt の minisign 署名（checksums.txt.minisig）を検証します（署名が無効な場合はアップグレードを拒否し、署名導入前のバージョンにはこのファイルが無いため通常どおりアップグレードします）。続いて SHA-256 を照合して新しいプログラムを試運転し、実行ファイルを置き換えて再起動します。旧バージョンは同じディレクトリに `\u003cファイル名\u003e.old` として残ります。すぐに 202 を返し、進捗は `GET /api/system/upgrade/status` で確認できます。OpenWrt の ipk / apk パッケージでデプロイしている場合、オンラインアップグレードは対応アーキテクチャのパッケージをダウンロードして opkg / apk にインストールさせ、その後再起動します。パッケージでのデプロイかどうかは `GET /api/system/info` の `selfUpgrade.package` で確認できます。カスタムビルドは 409 を返します。オンラインアップグレードがダウンロードするのは完全版のため、https://build.gately.cn で同じオプションで新バージョンを生成し、アップロード API でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "ログインセッション（管理者）のみ利用可能。フォームフィールド `file` はリリースページの `gately_\u003cバージョン\u003e_linux_\u003cアーキテクチャ\u003e.tar.gz` または展開済みの `gately` バイナリです。バージョンの新旧は問わず、オフラインアップグレードやロールバックにも使えます。カスタムビルドも、この API で build.gately.cn が生成したパッケージをアップロードできます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "ログインセッション（管理者）のみ利用可能。フォームフィールド `file` はリリースページの `gately_\u003cバージョン\u003e_linux_\u003cアーキテクチャ\u003e.tar.gz` または展開済みの `gately` バイナリです。バージョンの新旧は問わず、オフラインアップグレードやロールバックにも使えます。カスタムビルドも、この API で build.gately.cn が生成したパッケージをアップロードできます。OpenWrt の ipk / apk パッケージでデプロイしている場合は 409 を返すため、オンラインアップグレードを使うか、新しいパッケージをダウンロードして opkg install / apk add --allow-untrusted でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "responses": {
           "200": {
             "description": "成功"

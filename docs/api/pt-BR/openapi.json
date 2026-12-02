@@ -7203,7 +7203,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "Corpo da requisição `{\"family\": \"graphite\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` é `light`, `dark` ou `auto`, `accent` é vazio ou `#rrggbb`, `radius` é vazio, `sharp` ou `round`. Chamado quando a interface de administração troca de tema; os outros dispositivos o adotam na próxima vez que a abrirem. Apenas sessões de administrador.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "description": "Corpo da requisição `{\"family\": \"nord\", \"mode\": \"dark\", \"accent\": \"#3b82f6\", \"radius\": \"round\"}`: `mode` é `light`, `dark` ou `auto`, `accent` é vazio ou `#rrggbb`, e `radius` é vazio, `sharp` ou `round`. Chamado quando a interface de administração troca de tema; os outros dispositivos o adotam na próxima vez que forem abertos. Somente sessões de login de administrador.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -17639,7 +17639,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Permissão necessária: `docker:read`.",
+        "description": "Contém `host`, `mirrors`, `registries`, `proxy` e `autoCheckHours`. `proxy` é o proxy de rede em nível de módulo: vazio não usa nenhum, `direct` conecta diretamente, `update` usa o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`; quando definido, pulls, atualizações e verificações de atualização baixam a imagem pelo proxy a partir do Gately e depois a importam para o daemon; somente referências com tag são suportadas.\n\nPermissão necessária: `docker:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -17688,7 +17688,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permissão necessária: `docker:write`.",
+        "description": "Os valores e o comportamento de `proxy` estão no endpoint de leitura: se estiver definido e falhar, o pull volta a ser feito diretamente pelo daemon e depois `mirrors` são tentados em ordem; um endereço de proxy com formato incorreto retorna 400.\n\nPermissão necessária: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -41382,7 +41382,7 @@
     },
     "/api/ssl/certs/{key}/deploy": {
       "post": {
-        "description": "Implanta o certificado em todos os destinos ativos (envio via SSH e execução de comando, ou reinício de contêineres Docker), ignorando se já foi implantado e a espera após falhas, e retorna o resultado de cada destino de forma síncrona.\n\nPermissão necessária: `ssl:write`.",
+        "description": "Implanta o certificado em todos os destinos habilitados (envio por SSH com execução de um comando, reinício de um contêiner Docker, cópia para um diretório local ou gravação em um ponto de montagem de armazenamento), ignorando se já foi implantado e o recuo após falhas, e retorna de forma síncrona o resultado de cada destino.\n\nPermissão necessária: `ssl:write`.",
         "parameters": [
           {
             "in": "path",
@@ -41706,7 +41706,7 @@
     },
     "/api/ssl/deploy-targets": {
       "get": {
-        "description": "Retorna as conexões SSH do terminal web (`trusted` indica que a chave do host está registrada) e os nomes dos contêineres Docker locais.\n\nPermissão necessária: `ssl:read`.",
+        "description": "Retorna as conexões SSH `ssh` do terminal Web (`trusted` indica que a chave do host foi registrada), os nomes dos contêineres Docker locais `containers` e os pontos de montagem de armazenamento disponíveis `storages` (`key`, `name`, `type`, `enable`, `readOnly`). O `type` de um destino de implantação de certificado é `ssh`, `docker`, `local` ou `storage`; `storage` grava o certificado em um ponto de montagem de armazenamento, `connection` é a `key` do ponto de montagem e `dir` é o diretório relativo dentro dele (vazio significa a raiz; não pode conter `..`).\n\nPermissão necessária: `ssl:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -42422,7 +42422,7 @@
     },
     "/api/status": {
       "get": {
-        "description": "Inclui recursos do host, versão e resumo dos módulos. `build` é a informação da compilação: `custom` (se é uma compilação personalizada sem alguns módulos ou idiomas), `modules` (IDs dos módulos incluídos), `absent` (módulos não incluídos), `languages` (idiomas de interface incluídos).\n\nPermissão necessária: `status:read`.",
+        "description": "Inclui os recursos do host, a versão e um resumo dos módulos. `build` são as informações de compilação: `custom` (se é uma compilação personalizada da qual alguns módulos ou idiomas foram removidos), `modules` (IDs dos módulos incluídos), `absent` (módulos não incluídos) e `languages` (idiomas da interface incluídos). `serverName` é o nome de servidor em vigor (o nome do host quando não há nome personalizado) e `customServerName` é o nome personalizado (vazio quando não definido).\n\nPermissão necessária: `status:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -45861,7 +45861,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "Inclui versão, plataforma, ambiente de execução e suporte à atualização online. `build` é a informação da compilação, com os mesmos campos de `GET /api/status`; quando `selfUpgrade.custom` é true, trata-se de uma compilação personalizada, sem atualização online, mas que aceita o envio de pacotes de atualização.\n\nPermissão necessária: `status:read`.",
+        "description": "Inclui versão, plataforma, ambiente de execução e o suporte à atualização online. `build` são as informações de compilação, com os mesmos campos de `GET /api/status`; quando `selfUpgrade.custom` é true, é uma compilação personalizada, que não oferece atualização online mas aceita o envio de um pacote de atualização; quando `selfUpgrade.package` é `opkg` ou `apk`, é uma implantação por pacote do OpenWrt, em que a atualização online é instalada pelo gerenciador de pacotes correspondente e o envio de pacote de atualização não é suportado. `serverName` é o nome de servidor em vigor (o nome do host quando não há nome personalizado) e `customServerName` é o nome personalizado (vazio quando não definido).\n\nPermissão necessária: `status:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -46548,7 +46548,7 @@
     },
     "/api/system/server-name": {
       "put": {
-        "description": "Corpo da requisição `{\"serverName\": \"NAS de casa\"}`, no máximo 64 caracteres, sem caracteres de controle; vazio para usar o nome de host do sistema. A visão geral, as notificações, os e-mails, os Webhooks e os demais lugares que precisam distinguir servidores usam este nome. Somente sessões de login (administradores).\n\nPermissão necessária: `system:write`.",
+        "description": "Corpo da requisição `{\"serverName\": \"NAS de casa\"}`, no máximo 64 caracteres, sem caracteres de controle; vazio para usar o nome de host do sistema. A visão geral, as notificações, os e-mails, os Webhooks e os demais lugares que precisam distinguir servidores usam este nome. Somente sessões de login (administradores).\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46593,17 +46593,12 @@
             "description": "O token não tem a permissão necessária"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Definir o nome do servidor",
         "tags": [
           "Sistema"
         ],
-        "x-required-scope": "system:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/settings": {
@@ -46916,7 +46911,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "Somente sessão (administrador) e apenas instalações binárias no Linux. Baixa em segundo plano o pacote desta plataforma, verifica a assinatura minisign de checksums.txt (checksums.txt.minisig) com a chave pública embutida (assinatura inválida recusa a atualização; versões anteriores à assinatura não têm esse arquivo e atualizam mesmo assim), confere o SHA-256 com checksums.txt, executa o novo binário em teste, substitui o executável e reinicia. A versão anterior fica guardada como `\u003cnome do arquivo\u003e.old` no mesmo diretório. Retorna 202 imediatamente; o progresso fica em `GET /api/system/upgrade/status`. Compilações personalizadas retornam 409: a atualização online baixa a edição completa, então gere uma nova versão com as mesmas opções em https://build.gately.cn e atualize pelo endpoint de envio.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "description": "Somente sessão (administrador); suporta implantação por binário Linux e por pacote OpenWrt. Baixa em segundo plano o pacote de versão correspondente a esta plataforma, verifica com a chave pública embutida no programa a assinatura minisign de checksums.txt (checksums.txt.minisig; assinatura inválida recusa a atualização, e versões anteriores à introdução da assinatura não têm esse arquivo e são atualizadas normalmente), confere o SHA-256 contido nele e executa um teste do novo programa; depois substitui o executável e reinicia. A versão antiga é mantida como `\u003cnome do arquivo\u003e.old` no mesmo diretório. Retorna 202 imediatamente; o progresso está em `GET /api/system/upgrade/status`. Quando implantado por pacote ipk / apk do OpenWrt, a atualização online baixa o pacote da arquitetura correspondente, entrega ao opkg / apk para instalar e reinicia; `selfUpgrade.package` em `GET /api/system/info` indica se é uma implantação por pacote. Compilações personalizadas retornam 409: a atualização online baixa a versão completa, então gere uma nova versão com as mesmas opções em https://build.gately.cn e atualize pelo endpoint de envio.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -47054,7 +47049,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "Somente sessão (administrador). O campo de formulário `file` é o `gately_\u003cversão\u003e_linux_\u003carquitetura\u003e.tar.gz` da página de versões ou o binário `gately` extraído. Qualquer versão é aceita, servindo também para atualização offline ou reversão. Compilações personalizadas também podem usar este endpoint para enviar um pacote gerado em build.gately.cn.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "description": "Somente sessão (administrador). O campo de formulário `file` é o `gately_\u003cversão\u003e_linux_\u003carquitetura\u003e.tar.gz` da página de versões ou o binário `gately` extraído. Qualquer versão é aceita, servindo também para atualização offline ou reversão. Compilações personalizadas também podem usar este endpoint para enviar um pacote gerado em build.gately.cn. Retorna 409 quando implantado por pacote ipk / apk do OpenWrt; use a atualização online, ou baixe o novo pacote e atualize com opkg install / apk add --allow-untrusted.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "responses": {
           "200": {
             "description": "Sucesso"
