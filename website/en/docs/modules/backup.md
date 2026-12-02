@@ -6,7 +6,7 @@ All of Gately's configuration is stored in `*.json` files in the configuration d
 
 A backup is a zip file containing every `*.json` at the root of the configuration directory (account, module rules, certificates, token hashes and so on). It includes password hashes, secrets, API token hashes and certificate private keys, so store it carefully. Runtime logs (`logs/`) and the audit log (`audit.log`) are not included.
 
-The file name format is `gately-backup-YYYYMMDD-HHMMSS.zip`, and encrypted backups use `gately-backup-YYYYMMDD-HHMMSS.zip.enc`.
+The file name format is `gately-backup-YYYYMMDD-HHMMSS.zip`, and encrypted backups use `gately-backup-YYYYMMDD-HHMMSS.zip.enc`. File names carry the global server name (change it on the Overview page; the hostname is used when it is not set), becoming `gately-backup-SERVER-YYYYMMDD-HHMMSS.zip`. Only letters, digits, dots and hyphens are kept in file names, and a name made only of other characters (for example Chinese) falls back to the hostname. The email subject and body carry the same name, so several servers can back up to the same folder or mailbox and stay distinguishable; pruning only touches files with the same name.
 
 ## Manual backup and restore
 
