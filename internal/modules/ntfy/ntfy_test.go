@@ -109,6 +109,7 @@ func TestValidateRejectsBadInput(t *testing.T) {
 		"外部地址 2": {BaseURL: "https://x/?a=1"},
 		"管理员账号":  {AdminUser: "a:b"},
 		"密码":     {AdminPassword: "short"},
+		"密码过长":   {AdminPassword: strings.Repeat("a", 73)},
 	}
 	for name, s := range cases {
 		if err := s.Validate(); err == nil {

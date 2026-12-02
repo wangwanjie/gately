@@ -20,6 +20,8 @@ const (
 	defaultAdminUser = "admin"
 	// minAdminPassword 是管理员密码的最小长度
 	minAdminPassword = 8
+	// maxAdminPassword 是管理员密码的最大字节数（bcrypt 的上限）
+	maxAdminPassword = 72
 	// tokenAlphabet 是 ntfy 访问令牌使用的字符集，令牌为 tk_ 加 29 位，共 32 位
 	tokenAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789"
 	// passwordAlphabet 用于自动生成管理员密码
@@ -84,6 +86,10 @@ func (s *Server) Validate() error {
 	}
 	if len(s.AdminPassword) < minAdminPassword {
 		return fmt.Errorf("管理员密码至少 %d 位", minAdminPassword)
+	}
+	// bcrypt 只接受 72 字节以内的密码，超出时保存成功但写配置文件失败、服务起不来
+	if len(s.AdminPassword) > maxAdminPassword {
+		return fmt.Errorf("管理员密码不能超过 %d 字节", maxAdminPassword)
 	}
 	if !validToken(s.Token) {
 		s.Token = "tk_" + randomString(tokenAlphabet, 29)

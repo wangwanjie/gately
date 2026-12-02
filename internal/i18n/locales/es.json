@@ -3031,6 +3031,7 @@
   "管理后台：配置已自动回滚": "Panel de administración: configuración revertida automáticamente",
   "管理员 %s 未启用两步验证，无需重置。": "El administrador %s no tiene activada la autenticación de dos factores; no hay nada que restablecer.",
   "管理员删除了共享用户 %s 的一个 Passkey": "El administrador eliminó una Passkey del usuario compartido %s",
+  "管理员密码不能超过 %d 字节": "La contraseña de administrador no puede superar %d bytes",
   "管理员密码至少 %d 位": "La contraseña del administrador debe tener al menos %d caracteres",
   "管理员已关闭密码登录，只能使用 Passkey 或第三方登录": "El administrador ha desactivado el inicio de sesión con contraseña; solo se puede usar Passkey o inicio de sesión de terceros",
   "管理员已重新开启密码登录": "El administrador ha reactivado el inicio de sesión con contraseña",
