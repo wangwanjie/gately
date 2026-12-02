@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-// notifiedStore 按规则 Key 记录最近一次已通知的公网地址并落盘，
+// notifiedStore 按规则 Key 记录最近一次全部通知成功的「公网地址|通知目标指纹」并落盘，
 // 重启 Gately、保存规则后重建运行实例时，「仅地址变化时通知」据此判断地址是否真的变了。
 type notifiedStore struct {
 	mu   sync.Mutex

@@ -35,8 +35,8 @@ func TestWebhooksBothAndEither(t *testing.T) {
 			t.Fatalf("%s: 数量 %d，期望 %d", c.name, len(got), len(c.want))
 		}
 		for i, h := range got {
-			if h.cfg.URL != c.want[i] {
-				t.Fatalf("%s: 第 %d 个为 %s，期望 %s", c.name, i, h.cfg.URL, c.want[i])
+			if h.Cfg.URL != c.want[i] {
+				t.Fatalf("%s: 第 %d 个为 %s，期望 %s", c.name, i, h.Cfg.URL, c.want[i])
 			}
 		}
 	}

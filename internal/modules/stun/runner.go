@@ -2,6 +2,9 @@ package stun
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -90,7 +93,7 @@ type runner struct {
 	port int
 	// lastPublished 用于判断地址是否变化
 	lastPublished string
-	// lastNotified 为最近一次已触发通知的公网地址，启动时从 notified 读取，跨重启保留
+	// lastNotified 为最近一次已触发通知的「地址|通知目标指纹」，启动时从 notified 读取，跨重启保留
 	lastNotified string
 	notified     *notifiedStore
 	// lastFirewall 为上次记录到日志的放行结果，相同结果不重复记录
@@ -316,14 +319,19 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 			Title: "STUN 公网地址变化：" + r.rule.Name, Message: "当前公网地址 " + s,
 			Fields: map[string]string{"ipAddr": s, "ip": addr.Addr().String(), "ruleKey": r.rule.Key}})
 	}
+	hooks := r.webhooks()
+	if len(hooks) == 0 && !r.rule.ScriptEnable {
+		return
+	}
+	// 已通知记录 = 地址 + 通知目标指纹：新增或修改 Webhook、脚本后，即使地址未变也通知一次新的目标
+	mark := s + "|" + notifyFingerprint(hooks, r.rule.ScriptEnable, r.rule.Script)
 	r.mu.Lock()
-	skip := r.rule.WebhookOnlyOnChange && s == r.lastNotified
-	r.lastNotified = s
+	skip := r.rule.WebhookOnlyOnChange && mark == r.lastNotified
+	r.lastNotified = mark
 	r.mu.Unlock()
 	if skip {
 		return
 	}
-	r.notified.set(r.rule.Key, s)
 	vars := map[string]string{
 		"ruleName": r.rule.Name,
 		"time":     time.Now().Format("2006-01-02 15:04:05"),
@@ -331,33 +339,51 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 		"port":     strconv.Itoa(int(addr.Port())),
 		"ipAddr":   s,
 	}
-	hooks := r.webhooks()
 	// 通知在后台执行，不阻塞穿透会话
 	go func() {
+		ok := true
 		for _, h := range hooks {
 			hctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 60*time.Second)
-			_, err := webhook.Send(hctx, h.cfg, vars)
+			_, err := webhook.Send(hctx, h.Cfg, vars)
 			cancel()
+			if err != nil {
+				ok = false
+			}
 			switch {
-			case err != nil && h.global:
+			case err != nil && h.Global:
 				r.log.Errorf("全局 Webhook 调用失败: %v", err)
 			case err != nil:
 				r.log.Errorf("Webhook 调用失败: %v", err)
-			case h.global:
+			case h.Global:
 				r.log.Infof("全局 Webhook 调用成功")
 			default:
 				r.log.Infof("Webhook 调用成功")
 			}
 		}
-		if r.rule.ScriptEnable {
-			r.runScript(vars)
+		if r.rule.ScriptEnable && r.runScript(vars) != nil {
+			ok = false
+		}
+		// 全部成功才落盘：失败时（如开机时网络未就绪）重启 Gately 或保存规则后会再通知一次
+		if ok {
+			r.notified.set(r.rule.Key, mark)
 		}
 	}()
 }
 
+// notifyFingerprint 返回通知目标（Webhook 配置、脚本）的短指纹。
+func notifyFingerprint(hooks []namedHook, scriptEnable bool, scriptBody string) string {
+	b, _ := json.Marshal(struct {
+		Hooks  []namedHook
+		Script bool
+		Body   string
+	}{hooks, scriptEnable, scriptBody})
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
+}
+
 type namedHook struct {
-	global bool
-	cfg    webhook.Config
+	Global bool
+	Cfg    webhook.Config
 }
 
 // webhooks 返回本次要调用的 Webhook：勾选「使用全局」时包含全局 Webhook，规则自有 Webhook 启用时也包含，两者互不排斥。
@@ -373,18 +399,19 @@ func (r *runner) webhooks() []namedHook {
 }
 
 // runScript 执行用户脚本，变量通过环境变量传入（脚本中可用 ${port} 等写法）。
-func (r *runner) runScript(vars map[string]string) {
+func (r *runner) runScript(vars map[string]string) error {
 	out, err := script.Run(r.rule.Script, vars)
 	text := script.Summarize(out, 2000)
 	if err != nil {
 		r.log.Errorf("脚本执行失败: %v %s", err, text)
-		return
+		return err
 	}
 	if text != "" {
 		r.log.Infof("脚本输出: %s", text)
 	} else {
 		r.log.Infof("脚本执行完成")
 	}
+	return nil
 }
 
 // publicMapping 维护 STUN 观察到的公网端口 → 本机通道端口 的映射。
