@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/servername"
 )
 
 func TestTextRedaction(t *testing.T) {
@@ -249,5 +251,17 @@ func TestTextRedactsCredentialForms(t *testing.T) {
 		if got := r.Text(c.in); got != c.want {
 			t.Errorf("Text(%q) = %q，期望 %q", c.in, got, c.want)
 		}
+	}
+}
+
+// 自定义服务器名称及其备份文件名标识被脱敏。
+func TestRedactServerName(t *testing.T) {
+	t.Cleanup(func() { servername.Set("") })
+	servername.Set("Alice Home NAS")
+	r := NewRedactor("")
+	in := "通知标题 [Alice Home NAS]，备份 gately-backup-alice-home-nas-20260101-000000.zip"
+	got := r.Text(in)
+	if strings.Contains(got, "Alice") || strings.Contains(got, "alice-home-nas") {
+		t.Fatalf("服务器名称未脱敏: %s", got)
 	}
 }

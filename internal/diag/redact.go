@@ -13,6 +13,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/wangwanjie/gately/internal/backup"
+	"github.com/wangwanjie/gately/internal/servername"
 )
 
 // Redacted 是被移除内容的占位符。
@@ -53,6 +56,13 @@ func NewRedactor(configDir string) *Redactor {
 	}
 	if host, err := os.Hostname(); err == nil {
 		add(host, "<hostname>", true)
+	}
+	// 自定义服务器名称常含个人或地点信息，并会出现在备份文件名（标识）与通知中
+	if name := servername.Custom(); name != "" {
+		add(name, "<server-name>", true)
+		if label := backup.SanitizeLabel(name); label != "" && label != name {
+			add(label, "<server-name>", true)
+		}
 	}
 	// 长的先替换，避免短字面量破坏长字面量
 	for i := 1; i < len(r.literals); i++ {
