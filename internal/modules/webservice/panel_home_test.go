@@ -225,3 +225,53 @@ func TestPanelHomeCSP(t *testing.T) {
 		t.Errorf("CSP 应放行同源 manifest: %s", csp)
 	}
 }
+
+// 声明超大尺寸的小图片不做整图解码（否则会一次分配数 GB 内存），退回默认图标。
+func TestDecodeInlineBitmapRejectsHugeDimensions(t *testing.T) {
+	// 只改写 IHDR 中的宽高：图片数据只有 32×32，头部声明 60000×60000
+	src := homePNG(t, 32, 32, color.RGBA{G: 200, A: 255})
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(src, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// PNG 签名 8 字节 + 长度 4 + 类型 4 后即为宽、高（大端），CRC 不重算：DecodeConfig 先读尺寸
+	binaryPut := func(off int, v uint32) {
+		raw[off], raw[off+1], raw[off+2], raw[off+3] = byte(v>>24), byte(v>>16), byte(v>>8), byte(v)
+	}
+	binaryPut(16, 60000)
+	binaryPut(20, 60000)
+	huge := "data:image/png;base64," + base64.StdEncoding.EncodeToString(raw)
+	if img := decodeInlineBitmap(huge); img != nil {
+		t.Fatalf("超大尺寸图片不应被解码: %v", img.Bounds())
+	}
+	if h := buildHomeIcons(&Panel{Icon: huge}); h != defaultHomeIcons() {
+		t.Fatal("超大尺寸图片应退回默认图标")
+	}
+	if img := decodeInlineBitmap(src); img == nil {
+		t.Fatal("正常尺寸的图片应能解码")
+	}
+}
+
+// 图标来源不变时重建面板库沿用已生成的图标，来源变化时重新生成。
+func TestPanelStoreReusesHomeIcons(t *testing.T) {
+	s := newPanelStore()
+	p := Panel{Key: "p1", Enable: true, Name: "家里", Icon: homePNG(t, 64, 64, color.RGBA{R: 200, A: 255}),
+		Links: []PanelLink{{Name: "NAS", URL: "https://nas.example.com"}}}
+	s.set([]Panel{p})
+	first, ok := s.get("p1")
+	if !ok || first.home == defaultHomeIcons() {
+		t.Fatal("面板未载入或未使用页面图标")
+	}
+	p.Title = "改了标题"
+	s.set([]Panel{p})
+	second, _ := s.get("p1")
+	if second.home != first.home {
+		t.Fatal("图标来源未变时应沿用已生成的图标")
+	}
+	p.Icon = homePNG(t, 64, 64, color.RGBA{B: 200, A: 255})
+	s.set([]Panel{p})
+	third, _ := s.get("p1")
+	if third.home == first.home || third.home.tag == first.home.tag {
+		t.Fatal("图标来源变化后应重新生成")
+	}
+}

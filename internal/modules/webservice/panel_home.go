@@ -122,6 +122,9 @@ func defaultHomeIcons() *homeIcons {
 	return defaultHome
 }
 
+// maxInlineBitmapPx 是用作主屏幕图标来源的内联位图允许的最大边长。
+const maxInlineBitmapPx = 4096
+
 // decodeInlineBitmap 解码内联的 PNG/JPEG/GIF 位图；其他写法（内置图标、SVG、ICO、图片地址、文字）返回 nil。
 func decodeInlineBitmap(icon string) image.Image {
 	m := panelDataImageRe.FindStringSubmatch(icon)
@@ -133,6 +136,12 @@ func decodeInlineBitmap(icon string) image.Image {
 	}
 	raw, err := base64.StdEncoding.DecodeString(m[2])
 	if err != nil {
+		return nil
+	}
+	// 先只读图片头确认尺寸：数 KB 的图片可以声明数万像素见方，整图解码会一次分配数 GB 内存，
+	// 在小内存设备上直接触发 OOM；超出 homeFromImage 可处理范围的图片不解码
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
+	if err != nil || cfg.Width < 16 || cfg.Height < 16 || cfg.Width > maxInlineBitmapPx || cfg.Height > maxInlineBitmapPx {
 		return nil
 	}
 	var img image.Image
@@ -154,7 +163,7 @@ func decodeInlineBitmap(icon string) image.Image {
 // 所以必须不透明），再缩放到各尺寸；可遮罩版本把图形缩到 80% 放在与图标边缘同色的底上。
 func homeFromImage(src image.Image) *homeIcons {
 	b := src.Bounds()
-	if b.Dx() < 16 || b.Dy() < 16 || b.Dx() > 4096 || b.Dy() > 4096 {
+	if b.Dx() < 16 || b.Dy() < 16 || b.Dx() > maxInlineBitmapPx || b.Dy() > maxInlineBitmapPx {
 		return nil
 	}
 	side := max(b.Dx(), b.Dy())

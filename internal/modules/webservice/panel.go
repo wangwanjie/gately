@@ -790,6 +790,9 @@ func newPanelStore() *panelStore {
 // 内置图标不存在（例如降级到图标较少的版本）时只清空该图标，不因此丢弃整个面板
 func (s *panelStore) set(list []Panel) {
 	panels := make(map[string]*compiledPanel, len(list))
+	s.mu.RLock()
+	old := s.panels
+	s.mu.RUnlock()
 	for _, src := range list {
 		p := src.clone()
 		p.Icon = dropUnknownBuiltin(p.Icon)
@@ -804,7 +807,12 @@ func (s *panelStore) set(list []Panel) {
 		lan, _ := parsePrefixes(p.LANCIDRs)
 		cp := &compiledPanel{Panel: p, lan: lan}
 		cp.bg, cp.bgMime, cp.bgTag = decodeBackground(p.Background)
-		cp.home = buildHomeIcons(&cp.Panel)
+		// 图标来源未变时沿用已生成的成品：拖动排序等任何面板保存都会整体重建面板库，逐个重新解码缩放代价较高
+		if prev := old[p.Key]; prev != nil && prev.home != nil && prev.HomeIcon == p.HomeIcon && prev.Icon == p.Icon && prev.Favicon == p.Favicon {
+			cp.home = prev.home
+		} else {
+			cp.home = buildHomeIcons(&cp.Panel)
+		}
 		panels[p.Key] = cp
 	}
 	s.mu.Lock()
