@@ -107,14 +107,31 @@ interface ServerTheme {
 
 // 登录会话才允许写；只读账号与演示站点的写请求会被拒绝，此时各设备继续使用本地偏好
 let pushTimer: ReturnType<typeof setTimeout> | undefined
+// localEdits 为本页面内用户改主题的次数；pushedEdits 为已成功保存到服务端时的次数。
+// 两者不等表示有尚未保存的本地选择（例如在登录页选的主题，当时保存会因未登录失败），登录后同步时以本地为准
+let localEdits = 0
+let pushedEdits = 0
 function schedulePush() {
+  localEdits++
   clearTimeout(pushTimer)
   // 拖动取色器等连续操作合并成一次请求
   pushTimer = setTimeout(async () => {
     const { api } = await import('../api')
+    const edits = localEdits
     const body: ServerTheme = { family: family.value, mode: mode.value, accent: accent.value ?? '', radius: radius.value }
-    api.put('/api/account/ui-theme', body).catch(() => undefined)
+    try {
+      await api.put('/api/account/ui-theme', body)
+      pushedEdits = Math.max(pushedEdits, edits)
+    } catch {
+      // 保存失败（未登录、只读账号）时保留本地选择
+    }
   }, 400)
+}
+
+// schedulePushCurrent 上传当前选择而不计为一次新的本地修改。
+function schedulePushCurrent() {
+  localEdits--
+  schedulePush()
 }
 
 // syncThemeFromServer 在登录后调用：服务端已有偏好时以它为准并写入本地；服务端没有而本地有选择时，把本地选择上传作为初始值。
@@ -123,9 +140,14 @@ export async function syncThemeFromServer() {
   try {
     const { api } = await import('../api')
     const remote = await api.get<ServerTheme>('/api/account/ui-theme')
+    // 本地有尚未保存的选择（登录前选的，或请求期间刚改的）时以本地为准并上传，不用服务端的旧值覆盖
+    if (localEdits !== pushedEdits) {
+      schedulePushCurrent()
+      return
+    }
     if (!remote.family) {
       if (localStorage.getItem(familyKey) || localStorage.getItem(modeKey)) {
-        schedulePush()
+        schedulePushCurrent()
       }
       return
     }
