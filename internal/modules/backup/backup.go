@@ -274,6 +274,7 @@ func (m *Module) Run(manual bool) Status {
 	m.running = true
 	st := m.cfg.Settings
 	label := m.label()
+	labels := m.ownLabels(label)
 	targets := make([]Target, 0, len(m.cfg.Targets))
 	for _, t := range m.cfg.Targets {
 		if t.Enable {
@@ -297,7 +298,7 @@ func (m *Module) Run(manual bool) Status {
 				results = append(results, m.writeMail(t, label, name, data, st.Password != ""))
 				continue
 			}
-			results = append(results, m.writeTarget(t, label, name, data, st.Keep))
+			results = append(results, m.writeTarget(t, labels, name, data, st.Keep))
 		}
 		if len(results) == 0 {
 			results = append(results, Result{Target: "无目的地", Error: "未启用本地备份，也没有启用的远程目的地"})
@@ -370,7 +371,7 @@ func (m *Module) writeLocal(name string, data []byte, keep int) Result {
 	return res
 }
 
-func (m *Module) writeTarget(t Target, label, name string, data []byte, keep int) Result {
+func (m *Module) writeTarget(t Target, labels []string, name string, data []byte, keep int) Result {
 	res := Result{Target: t.Name, File: name}
 	if m.storage == nil {
 		res.Error = "存储挂载不可用"
@@ -388,7 +389,7 @@ func (m *Module) writeTarget(t Target, label, name string, data []byte, keep int
 		return res
 	}
 	// 远程目录可能被多台服务器共用，只清理本服务器标识的备份
-	for _, old := range backup.PickOwn(names, keep, label) {
+	for _, old := range backup.PickOwn(names, keep, labels...) {
 		if m.storage.RemoveFile(t.Mount, t.Dir+"/"+old) == nil {
 			res.Pruned++
 		}

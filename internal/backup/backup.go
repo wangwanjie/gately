@@ -309,10 +309,18 @@ func Pick(names []string, keep int) []string {
 	return pick(names, keep, IsBackupName)
 }
 
-// PickOwn 与 Pick 相同，但只统计服务器标识为 label 的备份，用于多台服务器共用的目录，
-// 避免清理掉其他服务器的备份。
-func PickOwn(names []string, keep int, label string) []string {
-	return pick(names, keep, func(n string) bool { return IsOwnName(n, label) })
+// PickOwn 与 Pick 相同，但只统计服务器标识为 labels 之一的备份，用于多台服务器共用的目录，
+// 避免清理掉其他服务器的备份。labels 为本服务器当前与以往用过的标识（服务器名或容器主机名变化后，
+// 旧标识的备份仍按同一保留份数清理）。
+func PickOwn(names []string, keep int, labels ...string) []string {
+	return pick(names, keep, func(n string) bool {
+		for _, l := range labels {
+			if IsOwnName(n, l) {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 func pick(names []string, keep int, own func(string) bool) []string {
