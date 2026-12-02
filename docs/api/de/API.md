@@ -2901,6 +2901,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

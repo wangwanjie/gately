@@ -2901,6 +2901,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

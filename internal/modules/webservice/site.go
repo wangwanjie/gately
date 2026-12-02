@@ -1308,6 +1308,10 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 	if h.serveSiteFile(rec, r) {
 		return
 	}
+	// 导航面板的主屏幕图标与 manifest 同样不需要认证（iOS 添加到主屏幕时的图标请求不带 Cookie）
+	if h.servePanelHome(rec, r) {
+		return
+	}
 	// 登录页等认证保留路径始终交给认证器处理，其余路径按规则决定是否需要认证
 	if h.site.WebAuth && strings.HasPrefix(r.URL.Path, authPath) {
 		h.auth.check(rec, r, h.site)

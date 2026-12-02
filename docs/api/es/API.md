@@ -2901,6 +2901,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

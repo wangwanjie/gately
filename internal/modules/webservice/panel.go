@@ -131,6 +131,9 @@ type Panel struct {
 	TabTitle    string `json:"tabTitle"`
 	Favicon     string `json:"favicon"`
 	Description string `json:"description"`
+	// HomeIcon 为添加到手机桌面（iOS 主屏幕 / 安卓桌面）时使用的图标：方形 PNG 的 data:image，管理界面上传时自动转换；
+	// 为空时依次尝试页面图标、标签页图标（内联位图），都不可用时用内置默认图标。见 panel_home.go
+	HomeIcon string `json:"homeIcon"`
 	// Footer 为页脚文字，为空时显示 Gately 标志与名称；FooterURL 为页脚文字的链接（http/https），为空时不加链接；
 	// HideFooter 为 true 时不显示页脚
 	Footer     string `json:"footer"`
@@ -482,6 +485,7 @@ func (p *Panel) validate() error {
 	p.Icon = strings.TrimSpace(p.Icon)
 	p.TabTitle = strings.TrimSpace(p.TabTitle)
 	p.Favicon = strings.TrimSpace(p.Favicon)
+	p.HomeIcon = strings.TrimSpace(p.HomeIcon)
 	p.Description = strings.TrimSpace(p.Description)
 	p.Footer = strings.TrimSpace(p.Footer)
 	p.FooterURL = strings.TrimSpace(p.FooterURL)
@@ -537,6 +541,11 @@ func (p *Panel) validate() error {
 		return fmt.Errorf("标签页图标: %w", err)
 	}
 	total += favSize
+	homeSize, err := validateHomeIcon(p.HomeIcon)
+	if err != nil {
+		return err
+	}
+	total += homeSize
 	p.Background = strings.TrimSpace(p.Background)
 	bgSize, err := validatePanelBackground(p.Background)
 	if err != nil {
@@ -747,6 +756,8 @@ type compiledPanel struct {
 	bg     []byte
 	bgMime string
 	bgTag  string
+	// home 为主屏幕图标成品（apple-touch-icon 与 manifest 图标），载入时生成
+	home *homeIcons
 }
 
 // decodeBackground 解码内联背景图片（已通过 validatePanelBackground 校验）。
@@ -793,6 +804,7 @@ func (s *panelStore) set(list []Panel) {
 		lan, _ := parsePrefixes(p.LANCIDRs)
 		cp := &compiledPanel{Panel: p, lan: lan}
 		cp.bg, cp.bgMime, cp.bgTag = decodeBackground(p.Background)
+		cp.home = buildHomeIcons(&cp.Panel)
 		panels[p.Key] = cp
 	}
 	s.mu.Lock()
@@ -879,6 +891,10 @@ func (p *compiledPanel) view(q redirectRequest, lan, forced, preview, authed boo
 	}
 	v.Icon = panelIcon(p.Icon, "")
 	v.TabTitle, v.Description = p.TabTitle, p.Description
+	// 预览（srcdoc iframe）与未生成图标的面板不声明主屏幕图标
+	if !preview && p.home != nil {
+		v.HomeVer = p.home.tag
+	}
 	v.Footer, v.FooterURL, v.HideFooter = p.Footer, p.FooterURL, p.HideFooter
 	if p.Favicon != "" {
 		v.Favicon = panelIcon(p.Favicon, "")

@@ -30,6 +30,9 @@ type PanelView struct {
 	TabTitle    string
 	Favicon     PanelIcon
 	Description string
+	// HomeVer 非空时页面声明主屏幕图标（apple-touch-icon 与 manifest），值为图标内容指纹，用作地址的版本参数；
+	// 图标文件由 Web 服务在 /__gately_panel/ 下输出
+	HomeVer string
 	// Footer 为页脚文字（为空时显示 Gately 标志与名称），FooterURL 为文字的链接，HideFooter 为不显示页脚
 	Footer     string
 	FooterURL  string
@@ -324,6 +327,7 @@ const panelSrc = `<!doctype html>
 <title>{{.TabTitle}}</title>
 {{if .MetaDesc}}<meta name="description" content="{{.MetaDesc}}">{{end}}
 <link rel="icon" href="{{.Favicon}}">
+{{if .HomeVer}}<link rel="apple-touch-icon" href="/__gately_panel/touch.png?v={{.HomeVer}}"><link rel="manifest" href="/__gately_panel/manifest.webmanifest?v={{.HomeVer}}">{{end}}
 <style nonce="{{.Nonce}}">{{.SkinCSS}}` + panelCSS + panelUICSS + panelLayoutStyleCSS + panelSkinCSS + `{{range $i, $c := .Colors}}.c{{$i}}{--c:{{$c}}}{{end}}{{.BgCSS}}{{.LayoutCSS}}</style>
 {{if not .Preview}}<script type="application/json" id="ui-data">{{.UIData}}</script><script type="application/json" id="skin-data">{{.Skins}}</script><script nonce="{{.Nonce}}">` + panelSkinJS + panelLayoutHeadJS + `</script>{{end}}</head>
 <body><div class="bg{{if .Background}} has{{end}}" aria-hidden="true">{{if .Background}}<img src="{{.Background}}" alt="" decoding="async" referrerpolicy="no-referrer">{{end}}</div>
@@ -397,9 +401,9 @@ type panelGroupData struct {
 }
 
 // PanelCSP 返回面板页面的内容安全策略：只运行本页带 nonce 的样式与脚本，图片可来自任意 http/https 地址与 data:，
-// 不能提交表单、改写 base，也只允许被同源页面嵌入。
+// 不能提交表单、改写 base，也只允许被同源页面嵌入；manifest 只能来自本站（主屏幕图标，见 webservice/panel_home.go）。
 func PanelCSP(nonce string) string {
-	return "default-src 'none'; style-src 'nonce-" + nonce + "'; script-src 'nonce-" + nonce + "'; img-src data: https: http:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+	return "default-src 'none'; style-src 'nonce-" + nonce + "'; script-src 'nonce-" + nonce + "'; img-src data: https: http:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 }
 
 // panelPreviewCSP 用于管理界面预览：放在 srcdoc iframe 中，用 meta 标签声明，禁止脚本，允许页面内联样式与图标图片。
@@ -641,7 +645,7 @@ func RenderPanel(r *http.Request, v PanelView) ([]byte, string) {
 		"Langs": langs, "ChevronIcon": template.HTML(panelChevronIcon), "GoIcon": template.HTML(panelGoIcon), "LangIcon": template.HTML(panelLangIcon), "HideFooter": v.HideFooter, "Footer": v.Footer, "FooterLink": template.URL(v.FooterURL), "UserInitial": iconInitial(v.User), "User": v.User, "GearIcon": template.HTML(panelGearIcon),
 		"LoginURL": v.LoginURL, "LogoutURL": v.LogoutURL, "Hidden": v.Hidden, "LockIcon": template.HTML(panelLockIcon),
 		"Lang": lang, "T": Localize(lang, panelTexts), "Nonce": nonce,
-		"Title": v.Title, "TabTitle": tabTitle, "MetaDesc": v.Description, "Subtitle": v.Subtitle, "Icon": head, "Favicon": favicon, "GridIcon": template.HTML(panelGridIcon),
+		"Title": v.Title, "TabTitle": tabTitle, "MetaDesc": v.Description, "Subtitle": v.Subtitle, "Icon": head, "Favicon": favicon, "HomeVer": v.HomeVer, "GridIcon": template.HTML(panelGridIcon),
 		"Theme": theme, "Groups": groups,
 		"SkinCSS": template.CSS(skinCSS(skin)), "Skins": skinScriptData(lang, skin, theme, v.HideSkin), "HideSkin": v.HideSkin, "AltDirect": v.AltDirect, "SkinT": skinLangTexts(lang).UI, "SkinIcon": template.HTML(skinIconPalette), "Empty": total == 0, "Colors": colors,
 		"LAN": v.LAN, "Switchable": v.Switchable, "Forced": v.Forced, "Preview": v.Preview,

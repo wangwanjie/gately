@@ -2901,6 +2901,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `hideFooter` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
+| `homeIcon` | string |
 | `icon` | string |
 | `iconSize` | integer |
 | `key` | string |

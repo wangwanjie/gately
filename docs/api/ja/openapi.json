@@ -4432,6 +4432,9 @@
           "hideSkin": {
             "type": "boolean"
           },
+          "homeIcon": {
+            "type": "string"
+          },
           "icon": {
             "type": "string"
           },
