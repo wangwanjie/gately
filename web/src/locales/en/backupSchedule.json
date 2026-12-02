@@ -46,5 +46,7 @@
   "mailHelp": "The backup is sent as an attachment to the recipients configured on that channel. Email passes through third-party servers and is kept for a long time, so only encrypted backups are sent: set the encryption password first. Attachments over 15 MB are not sent",
   "mailNeedPassword": "Set the encryption password above before sending by email",
   "mailChannelDeleted": "(channel deleted)",
-  "mailTo": "To: {to}"
+  "mailTo": "To: {to}",
+  "serverName": "Server label",
+  "serverNameHelp": "Taken from the global server name (change it on the Overview page) and added to backup file names and emails, so servers backing up to the same folder or mailbox can be told apart. Only letters, digits, dots and hyphens are kept in file names, and pruning only touches files with the same label."
 }

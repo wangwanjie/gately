@@ -46,5 +46,7 @@
   "mailHelp": "La sauvegarde est envoyée en pièce jointe aux destinataires du canal. Les e-mails transitent par des serveurs tiers et sont conservés longtemps : seules les sauvegardes chiffrées sont envoyées, définissez d'abord le mot de passe de chiffrement. Les pièces jointes de plus de 15 Mo ne sont pas envoyées",
   "mailNeedPassword": "Définissez d'abord le « mot de passe de chiffrement » ci-dessus pour envoyer par e-mail",
   "mailChannelDeleted": "(canal supprimé)",
-  "mailTo": "À : {to}"
+  "mailTo": "À : {to}",
+  "serverName": "Étiquette du serveur",
+  "serverNameHelp": "Issue du nom de serveur global (modifiable sur la page Vue d'ensemble), elle figure dans les noms de fichiers et les e-mails de la sauvegarde pour distinguer plusieurs serveurs qui sauvegardent dans le même dossier ou la même boîte. Seuls les lettres, chiffres, points et tirets sont conservés dans les noms de fichiers ; le nettoyage ne touche que les fichiers de même étiquette."
 }

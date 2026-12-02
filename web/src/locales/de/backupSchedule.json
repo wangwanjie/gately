@@ -46,5 +46,7 @@
   "mailHelp": "Das Backup wird als Anhang an die Empfänger des Kanals gesendet. E-Mails laufen über fremde Server und bleiben lange gespeichert, daher werden nur verschlüsselte Backups gesendet: zuerst das Verschlüsselungspasswort setzen. Anhänge über 15 MB werden nicht gesendet",
   "mailNeedPassword": "Für den E-Mail-Versand zuerst oben das „Verschlüsselungspasswort“ setzen",
   "mailChannelDeleted": "(Kanal gelöscht)",
-  "mailTo": "An: {to}"
+  "mailTo": "An: {to}",
+  "serverName": "Server-Kennung",
+  "serverNameHelp": "Stammt aus dem globalen Servernamen (auf der Übersichtsseite änderbar) und steht in Dateinamen und E-Mails der Sicherung, damit sich mehrere Server im selben Ordner oder Postfach unterscheiden lassen. In Dateinamen bleiben nur Buchstaben, Ziffern, Punkte und Bindestriche; beim Aufräumen werden nur Dateien mit derselben Kennung berücksichtigt."
 }

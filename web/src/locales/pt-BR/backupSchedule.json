@@ -46,5 +46,7 @@
   "mailHelp": "O backup é enviado como anexo aos destinatários do canal. O e-mail passa por servidores de terceiros e fica guardado por muito tempo, por isso só backups criptografados são enviados: defina antes a senha de criptografia. Anexos acima de 15 MB não são enviados",
   "mailNeedPassword": "Defina antes a «senha de criptografia» acima para enviar por e-mail",
   "mailChannelDeleted": "(canal excluído)",
-  "mailTo": "Para: {to}"
+  "mailTo": "Para: {to}",
+  "serverName": "Rótulo do servidor",
+  "serverNameHelp": "Vem do nome global do servidor (altere na página Visão geral) e entra nos nomes de arquivo e nos e-mails do backup, para distinguir vários servidores que salvam na mesma pasta ou caixa de entrada. Nos nomes de arquivo só ficam letras, dígitos, pontos e hifens; a limpeza só afeta arquivos com o mesmo rótulo."
 }

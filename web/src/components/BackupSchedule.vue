@@ -20,6 +20,10 @@
         <SecretInput v-model="settings.password" :placeholder="settings.hasPassword ? t('backupSchedule.passwordSet') : t('backupSchedule.passwordEmpty')" :reveal="secretOf('/api/backup/secrets', 'password')" />
         <div class="form-help">{{ t('backupSchedule.passwordHelp') }}</div>
       </el-form-item>
+      <el-form-item :label="t('backupSchedule.serverName')">
+        <span class="mono">{{ settings.effectiveName || '-' }}</span>
+        <div class="form-help">{{ t('backupSchedule.serverNameHelp') }}</div>
+      </el-form-item>
       <el-form-item :label="t('backupSchedule.localDir')">
         <el-switch v-model="settings.localEnable" />
         <span class="inline-help">{{ t('backupSchedule.localDirHelp') }}</span>
@@ -132,6 +136,7 @@ interface Settings {
   keep: number
   password: string
   hasPassword?: boolean
+  effectiveName?: string
   localEnable: boolean
 }
 interface Target {
@@ -234,7 +239,7 @@ async function put(form: Settings) {
   saving.value = true
   try {
     // hasPassword 是 GET 返回的只读字段，后端拒绝未知字段，提交前剔除
-    const { hasPassword: _h, ...body } = form
+    const { hasPassword: _h, effectiveName: _e, ...body } = form
     Object.assign(settings, await api.put<Settings>('/api/backup/settings', body))
     await loadLive()
     return true

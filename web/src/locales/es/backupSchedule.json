@@ -46,5 +46,7 @@
   "mailHelp": "La copia se envía como adjunto a los destinatarios del canal. El correo pasa por servidores de terceros y se conserva mucho tiempo, así que solo se envían copias cifradas: define antes la contraseña de cifrado. Los adjuntos de más de 15 MB no se envían",
   "mailNeedPassword": "Define antes la «contraseña de cifrado» de arriba para enviar por correo",
   "mailChannelDeleted": "(canal eliminado)",
-  "mailTo": "Para: {to}"
+  "mailTo": "Para: {to}",
+  "serverName": "Etiqueta del servidor",
+  "serverNameHelp": "Se toma del nombre global del servidor (se cambia en la página Resumen) y se añade a los nombres de archivo y a los correos de la copia, para distinguir varios servidores que copian a la misma carpeta o buzón. En los nombres de archivo solo se conservan letras, dígitos, puntos y guiones; la limpieza solo afecta a archivos con la misma etiqueta."
 }
