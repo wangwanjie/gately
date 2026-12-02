@@ -740,7 +740,7 @@ func runPackageInstallerCmd(mgr, path string) (string, error) {
 	// （成功时安装脚本会停掉本进程，只有这个独立的 sh 还能清理；失败时日志留给本进程读出后删除）
 	cmd := exec.Command("sh", append([]string{"-c", `p=$1; l=$2; shift 2; "$@"; rc=$?; rm -f "$p"; [ $rc -eq 0 ] && rm -f "$l"; exit $rc`, "sh", path, logFile.Name(), mgr}, args...)...)
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	detachSession(cmd)
 	runErr := cmd.Run()
 	logFile.Close()
 	tail, _ := os.ReadFile(logFile.Name())
