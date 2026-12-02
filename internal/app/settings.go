@@ -436,6 +436,9 @@ func (a *App) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	next.LegacyAPIToken = old.LegacyAPIToken
 	// 界面语言只由登录记录，不随表单提交改变
 	next.UILanguage = old.UILanguage
+	// 服务器名称只由 PUT /api/system/server-name 修改：设置页提交的是打开页面时读到的旧值，
+	// 期间在概览页改过名的话会被改回去
+	next.ServerName = old.ServerName
 	// 命令行 -listen 覆盖时（如 OpenWrt 的 LuCI 中设置了端口）：没改监听地址就保留配置文件中的原地址；
 	// 在界面上改了则写入配置文件，运行中仍以覆盖值为准，去掉覆盖后生效
 	if a.opts.Listen != "" && next.Listen == old.Listen {
@@ -699,11 +702,9 @@ func (a *App) setServerName(name string) error {
 }
 
 // migrateLegacyServerName 把通知中心里单独设置的服务器名称迁移为全局服务器名称。
-// 只在全局名称为空时迁移，迁移后从通知配置中删掉旧字段，避免用户清空全局名称后旧值又冒出来。
+// 只在全局名称为空时迁移；无论是否迁移都从通知配置中删掉旧字段（例如恢复了旧版本的备份），
+// 避免用户清空全局名称后旧值又冒出来。
 func (a *App) migrateLegacyServerName() {
-	if a.settings.ServerName != "" {
-		return
-	}
 	var raw map[string]json.RawMessage
 	if ok, err := a.store.Load("notify", &raw); err != nil || !ok {
 		return
@@ -723,6 +724,9 @@ func (a *App) migrateLegacyServerName() {
 			a.sysLogs.Add(logbuf.LevelWarn, "settings", "清理通知中心的旧服务器名称失败: "+err.Error())
 			return
 		}
+	}
+	if a.settings.ServerName != "" {
+		return
 	}
 	name, err := servername.Normalize(legacy)
 	if err != nil || name == "" {

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -84,5 +85,51 @@ func TestMigrateLegacyServerName(t *testing.T) {
 	}
 	if b.settingsSnapshot().ServerName != "" {
 		t.Fatalf("清空后不应再迁移: %q", b.settingsSnapshot().ServerName)
+	}
+}
+
+// 全局名称已设置时也清理通知配置里的旧字段（如恢复了旧版本的备份），之后清空全局名称不会把旧值迁移回来。
+func TestMigrateLegacyServerNameWhenGlobalSet(t *testing.T) {
+	t.Cleanup(func() { servername.Set("") })
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "gately.json"), []byte(`{"serverName":"新名字"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	legacy := `{"settings":{"proxy":"","serverName":"旧名字"},"channels":[],"rules":[]}`
+	if err := os.WriteFile(filepath.Join(dir, "notify.json"), []byte(legacy), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.settingsSnapshot().ServerName != "新名字" {
+		t.Fatalf("已有全局名称时不应被旧值覆盖: %q", a.settingsSnapshot().ServerName)
+	}
+	raw, _ := os.ReadFile(filepath.Join(dir, "notify.json"))
+	if strings.Contains(string(raw), "serverName") {
+		t.Fatalf("旧字段应被清理: %s", raw)
+	}
+}
+
+// 设置页保存不改服务器名称：提交的是打开页面时读到的旧值，期间在概览页改过的名字不能被改回去。
+func TestPutSettingsKeepsServerName(t *testing.T) {
+	t.Cleanup(func() { servername.Set("") })
+	dir := t.TempDir()
+	srv, c := startAbsentApp(t, dir, nil)
+	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
+	var s settingsView
+	if err := json.Unmarshal(body, &s); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/server-name", map[string]string{"serverName": "概览改的名"}); code != 200 {
+		t.Fatalf("改名失败 %d %s", code, body)
+	}
+	s.ServerName = "设置页的旧值"
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存设置失败 %d %s", code, body)
+	}
+	if got := servername.Custom(); got != "概览改的名" {
+		t.Fatalf("保存设置不应改服务器名称: %q", got)
 	}
 }
