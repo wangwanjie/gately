@@ -98,8 +98,8 @@
   "home": {
     "pill": "Kostenlos und Open Source · Apache-2.0",
     "announce": {
-      "text": "v0.7.0: Seitenleiste neu gruppiert mit Diagnoseseite, Verkehrsstatistik der Netzwerkkarten, ausgehender Proxy pro Site, Backup per E-Mail →",
-      "link": "/de/news/v0.7.0"
+      "text": "v0.7.2: ntfy-Push-Dienst, globaler Servername und Backup-Kennung, Zertifikate auf Speicher bereitstellen, Docker-Netzwerk-Proxy →",
+      "link": "/de/news/v0.7.2"
     },
     "titleLine1": "Ein Eingang für Ihre selbst gehosteten Dienste",
     "titleLine2": "Reverse Proxy, HTTPS, DDNS, NAT-Traversal, WAF und Sperren in einer Binärdatei",

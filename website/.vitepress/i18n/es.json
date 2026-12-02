@@ -98,8 +98,8 @@
   "home": {
     "pill": "Gratis y de código abierto · Apache-2.0",
     "announce": {
-      "text": "v0.7.0: barra lateral reagrupada y página de Diagnóstico, estadísticas de tráfico de las tarjetas de red, proxy de salida por sitio, copia por correo →",
-      "link": "/es/news/v0.7.0"
+      "text": "v0.7.2: servicio push ntfy, nombre de servidor global e identificador de copias, certificados en almacenamiento, proxy de red de Docker →",
+      "link": "/es/news/v0.7.2"
     },
     "titleLine1": "Una sola puerta de entrada para tus servicios autoalojados",
     "titleLine2": "Proxy inverso, HTTPS, DDNS, traversal de NAT, WAF y bloqueos en un solo binario",

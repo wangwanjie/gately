@@ -98,8 +98,8 @@
   "home": {
     "pill": "Free and open source · Apache-2.0",
     "announce": {
-      "text": "v0.7.0 released: sidebar regrouping and Diagnostics page, network traffic stats, site outbound proxy, email backup →",
-      "link": "/en/news/v0.7.0"
+      "text": "v0.7.2 released: ntfy push service hosting, global server name and backup label, certificate deployment to storage, Docker network proxy →",
+      "link": "/en/news/v0.7.2"
     },
     "titleLine1": "One gateway for your self-hosted services",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, NAT traversal, WAF and bans, in one binary",

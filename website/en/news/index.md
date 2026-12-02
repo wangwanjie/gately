@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.7.2](/en/news/v0.7.2)
+
+December 3, 2026 · Hosting for the ntfy push service; a global server name, backup file names that carry a server label so several servers can share one backup directory; certificate deployment to storage mounts; a Docker network proxy; theme preferences synced between computer and phone; the navigation panel can be added to a phone home screen; OpenWrt packages upgrade online; fixes the admin interface returning 403 after importing a Lucky backup.
+
 ## [v0.7.0](/en/news/v0.7.0)
 
 December 1, 2026 · The admin sidebar is regrouped by purpose with a new Diagnostics page; network traffic statistics on the overview; outbound proxy for web sites, per-site robots.txt and favicon, variables in fixed text and request headers; email backups; a Docker upgrade progress banner and a reworked disk usage view; global and own STUN webhooks both take effect; a separate failure-notice switch for scheduled tasks; global search jumps straight to settings.
