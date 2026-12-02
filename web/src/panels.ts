@@ -90,6 +90,8 @@ export interface Panel {
   // tabTitle 为浏览器标签页标题，favicon 为标签页图标（写法同 icon），description 为页面描述（meta description）；为空时分别用页面标题、页面图标
   tabTitle: string
   favicon: string
+  // homeIcon 为添加到手机桌面（iOS 主屏幕、安卓桌面）时的图标：方形 PNG 的 data:image，为空时用页面图标（内联位图）或内置默认图标
+  homeIcon: string
   description: string
   // footer 为页脚文字（空为 Gately 标志与名称），footerUrl 为文字的链接，hideFooter 为不显示页脚
   footer: string
@@ -144,6 +146,8 @@ export const MAX_ALTS = 8
 export const BUILTIN_PREFIX = 'builtin:'
 export const MAX_ENGINES = 12
 export const MAX_BG_BYTES = 1 << 20
+// 主屏幕图标 data:image/png 的字符数上限、边长范围（与后端一致）
+export const MAX_HOME_ICON_LEN = 384 * 1024
 export const MAX_BG_DIM = 90
 export const MAX_BG_BLUR = 20
 // 上传背景图时选图后的默认遮罩浓度：文字在大多数图片上仍清晰
@@ -226,7 +230,7 @@ export function moveEngine(engines: PanelEngine[], def: number, i: number, delta
 }
 
 export function emptyPanel(): Panel {
-  return { name: '', enable: true, group: '', title: '', subtitle: '', icon: '', tabTitle: '', favicon: '', description: '', footer: '', footerUrl: '', hideFooter: false, theme: '', skin: '', engines: [], defaultEngine: 0, background: '', bgDim: 0, bgBlur: 0, cardStyle: '', iconSize: 0, columns: 0, mobileColumns: 0, gap: 0, maxWidth: 0, groupCount: false, altBadge: false, altClick: '', hideAppName: false, hideLock: false, showLang: false, hideSkin: false, lanCidrs: [], authGroups: [], links: [], remark: '' }
+  return { name: '', enable: true, group: '', title: '', subtitle: '', icon: '', tabTitle: '', favicon: '', homeIcon: '', description: '', footer: '', footerUrl: '', hideFooter: false, theme: '', skin: '', engines: [], defaultEngine: 0, background: '', bgDim: 0, bgBlur: 0, cardStyle: '', iconSize: 0, columns: 0, mobileColumns: 0, gap: 0, maxWidth: 0, groupCount: false, altBadge: false, altClick: '', hideAppName: false, hideLock: false, showLang: false, hideSkin: false, lanCidrs: [], authGroups: [], links: [], remark: '' }
 }
 
 export function emptyLink(group = ''): PanelLink {
@@ -244,6 +248,7 @@ export function toPanel(v: PanelView | Panel): Panel {
     icon: v.icon ?? '',
     tabTitle: v.tabTitle ?? '',
     favicon: v.favicon ?? '',
+    homeIcon: v.homeIcon ?? '',
     description: v.description ?? '',
     footer: v.footer ?? '',
     footerUrl: v.footerUrl ?? '',

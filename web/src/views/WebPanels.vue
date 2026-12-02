@@ -352,6 +352,9 @@
               <PanelIconInput v-model="editing.favicon" :name="editing.title || editing.name" />
               <div class="form-help">{{ t('panels.faviconHelp') }}</div>
             </el-form-item>
+            <el-form-item :label="t('panels.homeIcon')">
+              <PanelHomeIconInput v-model="editing.homeIcon" :fallbacks="[editing.icon, editing.favicon]" />
+            </el-form-item>
             <el-form-item :label="t('panels.pageDesc')">
               <el-input v-model="editing.description" type="textarea" :rows="2" maxlength="400" data-test="panel-desc" />
               <div class="form-help">{{ t('panels.pageDescHelp') }}</div>
@@ -570,6 +573,7 @@ import { useGroupRename, useGroupedList } from '../composables/useGroupSort'
 import { useCompactView } from '../composables/useCompactView'
 import PanelIcon from '../components/PanelIcon.vue'
 import PanelIconInput from '../components/PanelIconInput.vue'
+import PanelHomeIconInput from '../components/PanelHomeIconInput.vue'
 import PanelBackgroundInput from '../components/PanelBackgroundInput.vue'
 import PanelBgPreview from '../components/PanelBgPreview.vue'
 import SunPanelImport from '../components/SunPanelImport.vue'
