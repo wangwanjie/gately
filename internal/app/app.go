@@ -102,6 +102,8 @@ type App struct {
 	settings   Settings
 	// onboardMu 保护首次启动引导进度（onboarding.json）的读改写
 	onboardMu sync.Mutex
+	// uiThemeMu 保护管理界面主题偏好（uitheme.json）的写入
+	uiThemeMu sync.Mutex
 	// loginIPs 记录登录管理后台成功过的来源，用于新地址登录告警
 	loginIPs *loginips.Tracker
 	// fileListen 为配置文件中的监听地址（命令行 -listen 覆盖时用于回写）
@@ -400,6 +402,8 @@ func (a *App) Handler() http.Handler {
 	rec.add("PUT /api/account", a.handleAccount, "")
 	rec.add("POST /api/account/sessions/revoke", a.handleRevokeSessions, "")
 	rec.add("PUT /api/account/ui-language", a.handleUILanguage, "")
+	rec.add("GET /api/account/ui-theme", a.handleUIThemeGet, "")
+	rec.add("PUT /api/account/ui-theme", a.handleUIThemePut, "")
 	rec.add("PUT /api/system/server-name", a.handleServerName, "")
 	rec.add("GET /api/system/security", a.handleSecurityStatus, "")
 	rec.add("POST /api/account/password-check", a.handlePasswordCheck, "")

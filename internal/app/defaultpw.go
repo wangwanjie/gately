@@ -28,7 +28,7 @@ func isSecurityConfigWrite(method, path string) bool {
 	if method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions {
 		return false
 	}
-	if method == http.MethodPut && (path == "/api/account" || path == "/api/account/ui-language") {
+	if method == http.MethodPut && (path == "/api/account" || path == "/api/account/ui-language" || path == "/api/account/ui-theme") {
 		return false
 	}
 	// /api/history/<配置名>/<版本>/restore 回滚安全配置等同于直接修改
@@ -49,7 +49,7 @@ func isSecurityConfigWrite(method, path string) bool {
 // passwordFixExempt 是密码存在问题时仍然放行的写操作：修改密码本身、密码强度预检、界面语言、首次引导、退出所有设备。
 func passwordFixExempt(method, path string) bool {
 	switch method + " " + path {
-	case "PUT /api/account", "PUT /api/account/ui-language", "POST /api/account/password-check",
+	case "PUT /api/account", "PUT /api/account/ui-language", "PUT /api/account/ui-theme", "POST /api/account/password-check",
 		"POST /api/system/onboarding/dismiss", "POST /api/account/sessions/revoke":
 		return true
 	}

@@ -124,6 +124,7 @@ import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled, sessionRole } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
+import { syncThemeFromServer } from '../composables/useTheme'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -270,6 +271,8 @@ async function afterPasswordFixed() {
 
 onMounted(async () => {
   await loadSession()
+  // 主题偏好保存在服务端，其它设备改过的主题在这里同步过来
+  syncThemeFromServer()
   if (role.value === 'admin') {
     loadSecurity()
     // 待确认的配置变更：重启后自动确认、提示别处留下的变更或刚发生的回滚
