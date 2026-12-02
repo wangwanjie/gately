@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2277,26 +2277,6 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "notify.settingsView": {
-        "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
-            "type": "string"
-          },
-          "proxy": {
-            "type": "string"
-          },
-          "retries": {
-            "type": "integer"
-          },
-          "serverName": {
             "type": "string"
           }
         },
@@ -34763,7 +34743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -45265,6 +45245,66 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Request body `{\"serverName\": \"Home NAS\"}`, at most 64 characters, no control characters; leave empty to use the system hostname. The overview, notifications, emails, Webhooks and other places that need to tell servers apart all use this name. Login sessions (administrators) only.\n\nRequired permission: `system:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set the server name",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "system:write",
+        "x-token-allowed": true
       }
     },
     "/api/system/settings": {

@@ -949,6 +949,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- | --- | --- |
 | GET | `/api/session` | 任意有效令牌 | 查看当前认证身份 |
 | GET | `/api/status` | `status:read` | 查看系统与各模块状态 |
+| PUT | `/api/system/server-name` | `system:write` | 设置服务器名称 |
 | GET | `/api/system/security` | `system:read` | 查看管理端安全评分 |
 | GET | `/api/logs` | `logs:read` | 查看系统日志 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系统日志的全部来源 |
@@ -1093,6 +1094,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 字段 | 类型 |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +1992,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2005,16 +2006,6 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rule` | string |
 | `title` | string |
 | `type` | string |
-
-### notify.settingsView
-
-| 字段 | 类型 |
-| --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
 
 ### perf.AlertState
 

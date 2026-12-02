@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2277,26 +2277,6 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "notify.settingsView": {
-        "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
-            "type": "string"
-          },
-          "proxy": {
-            "type": "string"
-          },
-          "retries": {
-            "type": "integer"
-          },
-          "serverName": {
             "type": "string"
           }
         },
@@ -34763,7 +34743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -45265,6 +45245,66 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/system/server-name": {
+      "put": {
+        "description": "요청 본문 `{\"serverName\": \"집 NAS\"}`, 최대 64자, 제어 문자 불가. 비워 두면 시스템 호스트 이름을 사용합니다. 개요 페이지, 알림, 메일, Webhook 등 서버를 구분해야 하는 모든 곳에서 이 이름을 공통으로 사용합니다. 로그인 세션(관리자)만 사용할 수 있습니다.\n\n필요한 권한: `system:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "서버 이름 설정",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "system:write",
+        "x-token-allowed": true
       }
     },
     "/api/system/settings": {

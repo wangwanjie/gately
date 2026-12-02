@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2277,26 +2277,6 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "notify.settingsView": {
-        "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
-            "type": "string"
-          },
-          "proxy": {
-            "type": "string"
-          },
-          "retries": {
-            "type": "integer"
-          },
-          "serverName": {
             "type": "string"
           }
         },
@@ -34763,7 +34743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -45265,6 +45245,66 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Cuerpo de la petición `{\"serverName\": \"NAS de casa\"}`, máximo 64 caracteres, sin caracteres de control; vacío para usar el nombre de host del sistema. El resumen, las notificaciones, los correos, los Webhooks y demás lugares que necesitan distinguir servidores usan este nombre. Solo sesiones de inicio de sesión (administradores).\n\nPermiso necesario: `system:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Establecer el nombre del servidor",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "system:write",
+        "x-token-allowed": true
       }
     },
     "/api/system/settings": {

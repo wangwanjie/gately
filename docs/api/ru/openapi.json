@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2277,26 +2277,6 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "notify.settingsView": {
-        "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
-            "type": "string"
-          },
-          "proxy": {
-            "type": "string"
-          },
-          "retries": {
-            "type": "integer"
-          },
-          "serverName": {
             "type": "string"
           }
         },
@@ -34763,7 +34743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -45265,6 +45245,66 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Тело запроса `{\"serverName\": \"Домашний NAS\"}`, не более 64 символов, без управляющих символов; пусто — использовать имя хоста системы. Это имя используется в обзоре, уведомлениях, письмах, Webhook и везде, где нужно различать серверы. Только для сеансов входа (администраторы).\n\nТребуемое разрешение: `system:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Задать имя сервера",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "system:write",
+        "x-token-allowed": true
       }
     },
     "/api/system/settings": {

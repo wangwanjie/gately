@@ -118,6 +118,9 @@
       },
       "backup.settingsView": {
         "properties": {
+          "effectiveName": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -2241,9 +2244,6 @@
           },
           "retries": {
             "type": "integer"
-          },
-          "serverName": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -2277,26 +2277,6 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "notify.settingsView": {
-        "properties": {
-          "backfillHours": {
-            "type": "integer"
-          },
-          "hostname": {
-            "type": "string"
-          },
-          "proxy": {
-            "type": "string"
-          },
-          "retries": {
-            "type": "integer"
-          },
-          "serverName": {
             "type": "string"
           }
         },
@@ -34763,7 +34743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/notify.settingsView"
+                  "$ref": "#/components/schemas/notify.Settings"
                 }
               }
             },
@@ -45265,6 +45245,66 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/system/server-name": {
+      "put": {
+        "description": "Corps de la requête `{\"serverName\": \"NAS maison\"}`, 64 caractères au maximum, sans caractères de contrôle ; vide pour utiliser le nom d'hôte du système. La vue d'ensemble, les notifications, les e-mails, les Webhooks et tous les endroits qui doivent distinguer les serveurs utilisent ce nom. Réservé aux sessions de connexion (administrateurs).\n\nPermission requise : `system:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Définir le nom du serveur",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "system:write",
+        "x-token-allowed": true
       }
     },
     "/api/system/settings": {

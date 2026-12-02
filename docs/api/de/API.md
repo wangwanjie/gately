@@ -949,6 +949,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Beliebiges gültiges Token | Aktuelle Authentifizierungsidentität anzeigen |
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
+| PUT | `/api/system/server-name` | `system:write` | Servernamen festlegen |
 | GET | `/api/system/security` | `system:read` | Sicherheitsbewertung der Verwaltung abrufen |
 | GET | `/api/logs` | `logs:read` | Systemprotokolle anzeigen |
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |
@@ -1093,6 +1094,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +1992,6 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2005,16 +2006,6 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `rule` | string |
 | `title` | string |
 | `type` | string |
-
-### notify.settingsView
-
-| Feld | Typ |
-| --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
 
 ### perf.AlertState
 

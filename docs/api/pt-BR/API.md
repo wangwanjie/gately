@@ -949,6 +949,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- | --- | --- |
 | GET | `/api/session` | Qualquer token válido | Ver a identidade autenticada atual |
 | GET | `/api/status` | `status:read` | Ver o estado do sistema e dos módulos |
+| PUT | `/api/system/server-name` | `system:write` | Definir o nome do servidor |
 | GET | `/api/system/security` | `system:read` | Consultar a pontuação de segurança do painel de administração |
 | GET | `/api/logs` | `logs:read` | Ver logs do sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todas as origens dos logs do sistema |
@@ -1093,6 +1094,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +1992,6 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2005,16 +2006,6 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `rule` | string |
 | `title` | string |
 | `type` | string |
-
-### notify.settingsView
-
-| Campo | Tipo |
-| --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
 
 ### perf.AlertState
 

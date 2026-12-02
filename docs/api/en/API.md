@@ -949,6 +949,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- | --- | --- |
 | GET | `/api/session` | Any valid token | View the current authenticated identity |
 | GET | `/api/status` | `status:read` | View system and module status |
+| PUT | `/api/system/server-name` | `system:write` | Set the server name |
 | GET | `/api/system/security` | `system:read` | Get the console security score |
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |
@@ -1093,6 +1094,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +1992,6 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2005,16 +2006,6 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `rule` | string |
 | `title` | string |
 | `type` | string |
-
-### notify.settingsView
-
-| Field | Type |
-| --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
 
 ### perf.AlertState
 

@@ -949,6 +949,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- | --- | --- |
 | GET | `/api/session` | Tout jeton valide | Consulter l'identité authentifiée actuelle |
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
+| PUT | `/api/system/server-name` | `system:write` | Définir le nom du serveur |
 | GET | `/api/system/security` | `system:read` | Consulter le score de sécurité de l'interface d'administration |
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
@@ -1093,6 +1094,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `effectiveName` | string |
 | `enable` | boolean |
 | `hasPassword` | boolean |
 | `keep` | integer |
@@ -1990,7 +1992,6 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `backfillHours` | integer |
 | `proxy` | string |
 | `retries` | integer |
-| `serverName` | string |
 
 ### notify.pendingView
 
@@ -2005,16 +2006,6 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `rule` | string |
 | `title` | string |
 | `type` | string |
-
-### notify.settingsView
-
-| Champ | Type |
-| --- | --- |
-| `backfillHours` | integer |
-| `hostname` | string |
-| `proxy` | string |
-| `retries` | integer |
-| `serverName` | string |
 
 ### perf.AlertState
 
