@@ -377,7 +377,13 @@ func (m *Module) writeTarget(t Target, labels []string, name string, data []byte
 		res.Error = "存储挂载不可用"
 		return res
 	}
-	if err := m.storage.PutFile(t.Mount, t.Dir, name, data, 0o600); err != nil {
+	// 未加密的备份含全部密钥，本地目录挂载点上只允许属主读写；加密备份保持其他用户可读，
+	// 便于 NAS 上以普通用户经文件管理或共享取用
+	mode := os.FileMode(0o600)
+	if strings.HasSuffix(name, backup.ExtEncrypted) {
+		mode = 0o644
+	}
+	if err := m.storage.PutFile(t.Mount, t.Dir, name, data, mode); err != nil {
 		res.Error = err.Error()
 		return res
 	}
