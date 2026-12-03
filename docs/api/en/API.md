@@ -2204,6 +2204,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `running` | boolean |
 | `since` | Time (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| Field | Type |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | Field | Type |
@@ -2211,6 +2218,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `alpn` | Array of string |
 | `disabled` | boolean |
 | `domains` | Array of string |
+| `headers` | Array of `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

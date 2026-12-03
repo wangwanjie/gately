@@ -2204,6 +2204,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `running` | boolean |
 | `since` | Zeit (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| Feld | Typ |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | Feld | Typ |
@@ -2211,6 +2218,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `alpn` | Array von string |
 | `disabled` | boolean |
 | `domains` | Array von string |
+| `headers` | Array von `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

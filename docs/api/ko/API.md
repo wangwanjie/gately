@@ -2204,6 +2204,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `running` | boolean |
 | `since` | 시간 (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| 필드 | 타입 |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | 필드 | 타입 |
@@ -2211,6 +2218,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `alpn` | Array of string |
 | `disabled` | boolean |
 | `domains` | Array of string |
+| `headers` | Array of `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

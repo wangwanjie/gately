@@ -2204,6 +2204,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `running` | boolean |
 | `since` | Hora (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| Campo | Tipo |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | Campo | Tipo |
@@ -2211,6 +2218,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `alpn` | Array de string |
 | `disabled` | boolean |
 | `domains` | Array de string |
+| `headers` | Array de `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

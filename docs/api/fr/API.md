@@ -2204,6 +2204,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `running` | boolean |
 | `since` | Heure (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| Champ | Type |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | Champ | Type |
@@ -2211,6 +2218,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `alpn` | Tableau de string |
 | `disabled` | boolean |
 | `domains` | Tableau de string |
+| `headers` | Tableau de `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

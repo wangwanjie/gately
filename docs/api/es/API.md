@@ -2204,6 +2204,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `running` | boolean |
 | `since` | Hora (RFC 3339) |
 
+### protoroute.HeaderMatch
+
+| Campo | Tipo |
+| --- | --- |
+| `name` | string |
+| `value` | string |
+
 ### protoroute.Route
 
 | Campo | Tipo |
@@ -2211,6 +2218,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `alpn` | Lista de string |
 | `disabled` | boolean |
 | `domains` | Lista de string |
+| `headers` | Lista de `protoroute.HeaderMatch` |
 | `knock` | string |
 | `name` | string |
 | `protocol` | string |

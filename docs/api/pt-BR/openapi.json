@@ -2710,6 +2710,17 @@
         },
         "type": "object"
       },
+      "protoroute.HeaderMatch": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "protoroute.Route": {
         "properties": {
           "alpn": {
@@ -2724,6 +2735,12 @@
           "domains": {
             "items": {
               "type": "string"
+            },
+            "type": "array"
+          },
+          "headers": {
+            "items": {
+              "$ref": "#/components/schemas/protoroute.HeaderMatch"
             },
             "type": "array"
           },
