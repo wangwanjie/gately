@@ -59,6 +59,7 @@
     "gotIt": "Verstanden",
     "cancel": "Upgrade abbrechen",
     "canceled": "Upgrade abgebrochen",
+    "statusLost": "Der Upgrade-Fortschritt ging verloren und die Zielversion konnte nicht bestätigt werden. Laden Sie die Seite neu, um die aktuelle Version zu prüfen.",
     "foundSecurity": "Sicherheitsupdate verfügbar"
   },
   "proxy": {

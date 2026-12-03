@@ -59,6 +59,7 @@
     "gotIt": "知道了",
     "cancel": "取消升級",
     "canceled": "已取消升級",
+    "statusLost": "升級進度已遺失，無法確認是否已升級到目標版本，請重新整理頁面查看目前版本。",
     "foundSecurity": "發現安全更新"
   },
   "proxy": {

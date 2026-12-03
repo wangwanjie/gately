@@ -59,6 +59,7 @@
     "gotIt": "Got it",
     "cancel": "Cancel upgrade",
     "canceled": "Upgrade canceled",
+    "statusLost": "Upgrade progress was lost and the target version could not be confirmed. Refresh the page to check the current version.",
     "foundSecurity": "Security update available"
   },
   "proxy": {

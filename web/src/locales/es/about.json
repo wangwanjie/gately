@@ -59,6 +59,7 @@
     "gotIt": "Entendido",
     "cancel": "Cancelar actualización",
     "canceled": "Actualización cancelada",
+    "statusLost": "Se perdió el progreso de la actualización y no se pudo confirmar la versión de destino. Recargue la página para ver la versión actual.",
     "foundSecurity": "Actualización de seguridad disponible"
   },
   "proxy": {

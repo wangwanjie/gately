@@ -59,6 +59,7 @@
     "gotIt": "Compris",
     "cancel": "Annuler la mise à niveau",
     "canceled": "Mise à niveau annulée",
+    "statusLost": "La progression de la mise à niveau a été perdue et la version cible n'a pas pu être confirmée. Actualisez la page pour vérifier la version actuelle.",
     "foundSecurity": "Mise à jour de sécurité disponible"
   },
   "proxy": {

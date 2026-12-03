@@ -91,12 +91,13 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Download, RotateCw } from 'lucide-vue-next'
-import { api, ApiError, formatBytes, type UpdateInfo, type UpgradeResult, type UpgradeStatus } from '../api'
+import { api, ApiError, formatBytes, type Status, type UpdateInfo, type UpgradeResult, type UpgradeStatus } from '../api'
 import { i18n } from '../i18n'
 import { renderMarkdown } from '../markdown'
 import AppLogo from './AppLogo.vue'
 import RestartOverlay from './RestartOverlay.vue'
 import SecurityNotice from './SecurityNotice.vue'
+import { lostAction } from '../upgradeLost'
 import { sponsorUrl } from '../sponsorBanner'
 
 const props = defineProps<{ isAdmin: boolean }>()
@@ -122,6 +123,8 @@ const canceling = ref(false)
 let timer: number | undefined
 let xhr: XMLHttpRequest | null = null
 let lastSample = { at: 0, bytes: 0 }
+// 连续收到空升级状态的次数
+let emptyPolls = 0
 
 const notesHTML = computed(() => renderMarkdown(info.value?.notes ?? ''))
 const canUpgrade = computed(() => props.isAdmin && !!info.value?.hasUpdate && !!info.value.selfUpgrade?.supported && !info.value.selfUpgrade.custom)
@@ -190,6 +193,7 @@ function stopPolling() {
 }
 
 function resetProgress(k: 'online' | 'upload') {
+  emptyPolls = 0
   kind.value = k
   canceling.value = false
   mode.value = 'progress'
@@ -246,7 +250,26 @@ function apply(st: UpgradeStatus) {
     return
   }
   if (st.state) {
+    emptyPolls = 0
     phase.value = st.state
+  }
+}
+
+// 进度为空说明服务已重启（升级状态只存在内存里）。已在运行目标版本就当作升级完成；
+// 无法确认时连续几次后给出提示，避免弹窗一直停在中间步骤
+async function handleEmptyState() {
+  emptyPolls++
+  let running = ''
+  try {
+    running = (await api.get<Status>('/api/status')).version
+  } catch {
+    // 状态接口暂时不可用时继续按空状态计数
+  }
+  const act = lostAction(running, target.value, emptyPolls)
+  if (act === 'done') {
+    restarting(target.value)
+  } else if (act === 'lost') {
+    fail(t('about.upgrade.statusLost'))
   }
 }
 
@@ -254,7 +277,11 @@ function apply(st: UpgradeStatus) {
 function poll(failures = 0) {
   timer = window.setTimeout(async () => {
     try {
-      apply(await api.get<UpgradeStatus>('/api/system/upgrade/status'))
+      const st = await api.get<UpgradeStatus>('/api/system/upgrade/status')
+      apply(st)
+      if (!st.state && kind.value === 'online' && (phase.value === 'downloading' || phase.value === 'verifying' || phase.value === 'installing')) {
+        await handleEmptyState()
+      }
       if (phase.value !== 'failed' && phase.value !== 'restarting' && phase.value !== 'canceled') {
         poll(0)
       }
