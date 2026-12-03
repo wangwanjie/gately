@@ -322,6 +322,30 @@
             <el-switch v-model="editingListener.http3" />
             <span class="help">{{ t('web.http3Help') }}</span>
           </el-form-item>
+          <!-- ECH：加密 ClientHello 中的真实 SNI；密钥由服务端生成，这里只展示需要发布到 HTTPS 记录的公开配置 -->
+          <el-form-item v-if="editingListener.tls && editingListener.ech" label="ECH">
+            <el-switch v-model="editingListener.ech.enable" />
+            <span class="help">{{ t('web.echHelp') }}</span>
+          </el-form-item>
+          <template v-if="editingListener.tls && editingListener.ech?.enable">
+            <el-form-item :label="t('web.echPublicName')" :rules="[{ required: true, message: t('web.echPublicNameRequired'), trigger: 'blur' }]" prop="ech.publicName">
+              <el-input v-model="editingListener.ech.publicName" placeholder="public.example.com" class="w-320" />
+              <div class="form-help">{{ t('web.echPublicNameHelp') }}</div>
+            </el-form-item>
+            <el-form-item :label="t('web.echRecord')">
+              <template v-if="echConfigShown">
+                <el-input :model-value="editingListener.ech.configList" type="textarea" :rows="3" readonly class="ech-config" />
+                <div class="ech-actions">
+                  <el-button size="small" @click="copyText(editingListener.ech.configList ?? '')">{{ t('web.echCopyValue') }}</el-button>
+                  <el-button size="small" @click="copyText(echRecordExample)">{{ t('web.echCopyRecord') }}</el-button>
+                  <el-button size="small" @click="rotateEch">{{ t('web.echRotate') }}</el-button>
+                </div>
+                <div class="form-help">{{ t('web.echRecordHelp') }}</div>
+              </template>
+              <div v-else class="form-help">{{ t('web.echPending') }}</div>
+              <div v-if="editingListener.http3" class="form-help warn">{{ t('web.echHttp3Note') }}</div>
+            </el-form-item>
+          </template>
           <el-form-item :label="t('web.acceptProxy')">
             <el-switch v-model="editingListener.acceptProxyProtocol" />
             <span class="help">{{ t('web.acceptProxyHelp') }}</span>
@@ -970,6 +994,8 @@ interface Listener {
   tls: boolean
   minTls: string
   http3: boolean
+  // ECH 设置：keys 与 configList 只读，由服务端生成，保存时被忽略
+  ech?: { enable: boolean; publicName: string; configList?: string; keys?: { id: number; publicName: string; created: string }[] }
   // 开启 HTTPS 后同端口收到明文 HTTP 的处理方式：'' 不接受，redirect 跳转到 HTTPS，serve 直接服务
   plainHttp?: '' | 'redirect' | 'serve'
   // 额外的明文 HTTP 端口（0 为不开启）与其处理方式：redirect 跳转到主端口的 HTTPS，serve 直接服务；主端口为 HTTP 时只能 serve
@@ -1342,6 +1368,7 @@ function emptyListener(): Listener {
     tls: true,
     minTls: '1.2',
     http3: false,
+    ech: { enable: false, publicName: '' },
     plainHttp: '',
     httpPort: 0,
     httpPortMode: '',
@@ -1932,14 +1959,57 @@ const listenerAdvCount = computed(() => {
     l.tls && l.minTls && l.minTls !== '1.2',
     l.tls && !!l.plainHttp,
     l.tls && l.http3,
+    l.tls && !!l.ech?.enable,
     l.acceptProxyProtocol,
     l.autoFirewall,
     !!l.remark?.trim(),
   ].filter(Boolean).length
 })
 
+// echSavedName 为打开编辑框时已保存的 ECH 公开域名，改动后展示的配置不再有效，需保存后重新生成
+const echSavedName = ref('')
+// echConfigShown 为是否展示 ECHConfigList：只在编辑已保存、公开域名未改动的监听时有效
+const echConfigShown = computed(() => {
+  const l = editingListener.value
+  return !!(l.key && l.ech?.enable && l.ech.configList && l.ech.publicName.trim().toLowerCase() === echSavedName.value)
+})
+// echRecordExample 为可直接参考的 HTTPS 记录写法
+const echRecordExample = computed(() => {
+  const l = editingListener.value
+  const host = l.sites?.flatMap((s) => s.domains ?? []).find((d) => d && !d.includes('*')) || 'example.com'
+  return `${host}. 300 IN HTTPS 1 . alpn="h2,http/1.1" ech="${l.ech?.configList ?? ''}"`
+})
+
+async function rotateEch() {
+  const l = editingListener.value
+  if (!l.key) {
+    return
+  }
+  try {
+    await ElMessageBox.confirm(t('web.echRotateConfirm'), t('web.echRotate'), { type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    const saved = await api.post<ListenerView>(`/api/webservice/listeners/${l.key}/ech/rotate`, {})
+    if (l.ech && saved.ech) {
+      l.ech.configList = saved.ech.configList
+      l.ech.keys = saved.ech.keys
+    }
+    ElMessage.success(t('web.echRotated'))
+    emit('saved')
+    await load()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
+
 function openListener(l?: ListenerView, copy = false) {
   editingListener.value = l ? plain(l) : emptyListener()
+  if (!editingListener.value.ech) {
+    editingListener.value.ech = { enable: false, publicName: '' }
+  }
+  echSavedName.value = (l?.ech?.publicName ?? '').trim().toLowerCase()
   listenerAdv.value = listenerAdvCount.value > 0
   copyListenerFrom.value = null
   copySiteCount.value = 0
@@ -1977,6 +2047,8 @@ async function saveListener() {
   saving.value = true
   try {
     const { key, ...body } = editingListener.value
+    // 密钥与配置列表由服务端维护，只提交开关与公开域名
+    body.ech = { enable: !!body.ech?.enable, publicName: (body.ech?.publicName ?? '').trim() }
     const from = copyListenerFrom.value
     let saved: ListenerView
     if (key) {
@@ -2798,6 +2870,21 @@ onMounted(async () => {
 }
 .w-160 {
   width: 160px;
+}
+.w-320 {
+  width: 320px;
+  max-width: 100%;
+}
+.ech-config {
+  width: 100%;
+  font-family: var(--el-font-family-mono, monospace);
+  font-size: 12px;
+}
+.ech-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 .access-row {
   display: flex;
