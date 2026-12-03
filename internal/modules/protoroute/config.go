@@ -42,6 +42,9 @@ type Rule struct {
 	TargetAddresses []string `json:"targetAddresses"`
 	TargetPorts     string   `json:"targetPorts"`
 	ProxyProtocol   string   `json:"proxyProtocol"`
+	// TargetWeb 为默认目标的另一种写法：本机 Web 服务监听的 key，连接经进程内通道直接交给它（见 internal/inproc），
+	// 不经回环套接字，也不需要 PROXY 协议，Web 服务看到的对端就是访客地址。与目标地址、目标端口、PROXY 协议互斥
+	TargetWeb string `json:"targetWeb,omitempty"`
 	// SniffTimeout 是等待客户端发来可识别数据的秒数，可带小数（最短 0.1 秒），0 表示默认 5 秒。
 	// 超时仍未收到任何数据的连接交给「等待超时」路由，因此它也是 VNC 等服务端先发送数据的协议的连接延迟；
 	// 客户端先发送数据的协议通常在握手后几毫秒内就发出首包，有等待超时路由时可调到 0.3～1 秒
@@ -73,6 +76,9 @@ type Route struct {
 	TargetPort int `json:"targetPort"`
 	// ProxyProtocol 为发给该目标的 PROXY 协议版本（v1/v2），空为不发送
 	ProxyProtocol string `json:"proxyProtocol"`
+	// TargetWeb 为本机 Web 服务监听的 key：连接经进程内通道直接交给该监听（见 Rule.TargetWeb），
+	// 与目标地址、目标端口、PROXY 协议互斥
+	TargetWeb string `json:"targetWeb,omitempty"`
 	// Knock 为端口敲门规则 key：非空时只有持有该规则有效敲门授权的来源地址才能使用这条路由，其余连接直接断开。
 	// 敲门路由（协议 spa）不能设置
 	Knock string `json:"knock,omitempty"`
@@ -163,6 +169,10 @@ func (r *Rule) Validate() error {
 	if r.ListenAddress != "" && net.ParseIP(r.ListenAddress) == nil {
 		return fmt.Errorf("监听地址 %q 不是有效 IP", r.ListenAddress)
 	}
+	r.TargetWeb = strings.TrimSpace(r.TargetWeb)
+	if r.TargetWeb != "" && (len(l4proxy.CleanTargets(r.TargetAddresses)) > 0 || strings.TrimSpace(r.TargetPorts) != "" || r.ProxyProtocol != "") {
+		return fmt.Errorf("默认目标选择本机 Web 监听时，不能再填写目标地址、目标端口或 PROXY 协议")
+	}
 	// 目标地址写成「主机:端口」时把端口拆到目标端口；与已填的目标端口冲突时拒绝
 	targets, port, err := l4proxy.SplitTargets(r.TargetAddresses)
 	if err != nil {
@@ -184,7 +194,7 @@ func (r *Rule) Validate() error {
 	if r.MaxConnections < 0 || r.MaxConnsPerSource < 0 {
 		return fmt.Errorf("连接数不能为负数")
 	}
-	if len(r.Routes) == 0 && len(r.TargetAddresses) == 0 {
+	if len(r.Routes) == 0 && len(r.TargetAddresses) == 0 && r.TargetWeb == "" {
 		return fmt.Errorf("至少添加一条路由或填写默认目标")
 	}
 	if err := r.Access.Normalize(); err != nil {
@@ -275,6 +285,14 @@ func (r *Rule) validateRoutes() error {
 			}
 			if rt.Knock != "" {
 				return fmt.Errorf("%s: 敲门路由本身不能要求敲门", label)
+			}
+			rt.TargetAddresses = []string{}
+			continue
+		}
+		rt.TargetWeb = strings.TrimSpace(rt.TargetWeb)
+		if rt.TargetWeb != "" {
+			if len(l4proxy.CleanTargets(rt.TargetAddresses)) > 0 || rt.TargetPort != 0 || rt.ProxyProtocol != "" {
+				return fmt.Errorf("%s: 选择本机 Web 监听时，不能再填写目标地址、目标端口或 PROXY 协议", label)
 			}
 			rt.TargetAddresses = []string{}
 			continue

@@ -2216,6 +2216,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `proxyProtocol` | string |
 | `targetAddresses` | Tableau de string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `sniffTimeout` | number |
 | `targetAddresses` | Tableau de string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

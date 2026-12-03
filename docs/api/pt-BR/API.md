@@ -2216,6 +2216,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `proxyProtocol` | string |
 | `targetAddresses` | Array de string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `sniffTimeout` | number |
 | `targetAddresses` | Array de string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

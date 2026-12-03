@@ -2216,6 +2216,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxyProtocol` | string |
 | `targetAddresses` | 配列 of string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sniffTimeout` | number |
 | `targetAddresses` | 配列 of string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

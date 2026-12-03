@@ -2216,6 +2216,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `proxyProtocol` | string |
 | `targetAddresses` | Lista de string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `sniffTimeout` | number |
 | `targetAddresses` | Lista de string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

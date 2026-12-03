@@ -16,6 +16,8 @@ type target struct {
 	// port 为目标端口，0 表示按规则的端口映射（默认目标）或与监听端口相同（路由）
 	port          int
 	proxyProtocol string
+	// web 非空时连接经进程内通道交给该 key 的本机 Web 监听，不使用 picker
+	web string
 	// match 为路由匹配条件的标识（见 routeMatchKey），热更新时据此沿用旧计数；默认目标为空
 	match string
 	// conns 为该目标累计分到的连接数。热更新时新旧 target 共享同一个计数器，
@@ -197,6 +199,7 @@ func newRouter(rule Rule) *router {
 			picker:        l4proxy.NewPicker(route.TargetAddresses),
 			port:          route.TargetPort,
 			proxyProtocol: route.ProxyProtocol,
+			web:           route.TargetWeb,
 			match:         routeMatchKey(route),
 			conns:         new(atomic.Int64),
 			knock:         route.Knock,
@@ -234,11 +237,12 @@ func newRouter(rule Rule) *router {
 			return len(table.wildcard[i].suffix) > len(table.wildcard[j].suffix)
 		})
 	}
-	if len(rule.TargetAddresses) > 0 {
+	if len(rule.TargetAddresses) > 0 || rule.TargetWeb != "" {
 		rt.fallback = &target{
 			name:          "",
 			picker:        l4proxy.NewPicker(rule.TargetAddresses),
 			proxyProtocol: rule.ProxyProtocol,
+			web:           rule.TargetWeb,
 			conns:         new(atomic.Int64),
 		}
 	}

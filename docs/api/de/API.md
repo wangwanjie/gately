@@ -2216,6 +2216,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `proxyProtocol` | string |
 | `targetAddresses` | Array von string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `sniffTimeout` | number |
 | `targetAddresses` | Array von string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

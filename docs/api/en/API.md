@@ -2216,6 +2216,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `proxyProtocol` | string |
 | `targetAddresses` | Array of string |
 | `targetPort` | integer |
+| `targetWeb` | string |
 
 ### protoroute.Rule
 
@@ -2243,6 +2244,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `sniffTimeout` | number |
 | `targetAddresses` | Array of string |
 | `targetPorts` | string |
+| `targetWeb` | string |
 
 ### ssl.ACMEConfig
 

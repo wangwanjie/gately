@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/hops"
+	"github.com/wangwanjie/gately/internal/inproc"
 	"github.com/wangwanjie/gately/internal/iplist"
 	"github.com/wangwanjie/gately/internal/knockgate"
 	"github.com/wangwanjie/gately/internal/l4proxy"
@@ -257,20 +258,37 @@ func (r *runner) handle(ctx context.Context, rt *runtime, client net.Conn, pair 
 	} else if port == 0 {
 		port = pair.Listen
 	}
-	conn, err := t.picker.DialContext(ctx, "tcp", port, time.Duration(rt.settings.DialTimeout)*time.Second)
+	dialTimeout := time.Duration(rt.settings.DialTimeout) * time.Second
+	var conn net.Conn
+	if t.web != "" {
+		// 本机 Web 监听：经进程内通道直接交付，Web 服务看到的对端就是访客地址
+		dctx, cancel := context.WithTimeout(ctx, dialTimeout)
+		conn, err = inproc.Dial(dctx, t.web, client.RemoteAddr(), client.LocalAddr())
+		cancel()
+	} else {
+		conn, err = t.picker.DialContext(ctx, "tcp", port, dialTimeout)
+	}
 	if err != nil {
 		rt.log.Warnf("%s %s 连接目标失败: %v", client.RemoteAddr(), describeSniff(res), err)
 		return
 	}
 	defer conn.Close()
-	// 目标在本机时登记这一跳，管理界面经此规则访问时能识别出访问路径
-	defer hops.Track(client, conn, hops.Hop{Module: "protoroute", Rule: rt.rule.Key, Route: t.name})()
+	if t.web == "" {
+		// 目标在本机时登记这一跳，管理界面经此规则访问时能识别出访问路径
+		defer hops.Track(client, conn, hops.Hop{Module: "protoroute", Rule: rt.rule.Key, Route: t.name})()
+	} else {
+		// 内存连接是同步的：Web 监听迟迟不读时写入预读数据会一直阻塞，限定在连接超时内
+		_ = conn.SetWriteDeadline(time.Now().Add(dialTimeout))
+	}
 	if err := l4proxy.WritePrefix(conn, client, t.proxyProtocol, peeked); err != nil {
 		rt.log.Warnf("%s 写入目标失败: %v", client.RemoteAddr(), err)
 		return
 	}
 	rt.log.Debugf("%s %s -> %s", client.RemoteAddr(), describeSniff(res), conn.RemoteAddr())
 
+	if t.web != "" {
+		_ = conn.SetWriteDeadline(time.Time{})
+	}
 	// 预读的数据已直接写给目标，这里传入原始连接，Linux 上 io.Copy 可走 splice 零拷贝
 	in, out := netpipe.Join(ctx, client, conn)
 	r.stats.BytesIn.Add(in + int64(len(peeked)))
