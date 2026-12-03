@@ -1964,6 +1964,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 字段 | 类型 |
 | --- | --- |
+| `cipherKey` | string |
+| `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
 | `group` | string |

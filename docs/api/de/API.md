@@ -1964,6 +1964,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `cipherKey` | string |
+| `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
 | `group` | string |

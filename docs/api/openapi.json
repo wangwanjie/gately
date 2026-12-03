@@ -2109,6 +2109,12 @@
       },
       "notify.Channel": {
         "properties": {
+          "cipherKey": {
+            "type": "string"
+          },
+          "cipherMode": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
