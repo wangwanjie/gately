@@ -11,17 +11,28 @@ import (
 	"time"
 
 	proxyproto "github.com/pires/go-proxyproto"
+
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // Picker 在多个目标地址间轮询，连接失败时依次尝试下一个。
 type Picker struct {
 	hosts []string
+	// proxy 为连接目标时使用的出站代理设置（见 proxyx），空为直连；只对 TCP 生效
+	proxy string
 	next  atomic.Uint64
 }
 
 // NewPicker 创建目标选择器，hosts 为目标地址列表（不含端口）。
 func NewPicker(hosts []string) *Picker {
 	return &Picker{hosts: hosts}
+}
+
+// WithProxy 设置连接目标时使用的出站代理（留空直连，update 使用全局更新代理，或 http://、socks5:// 地址）并返回自身。
+// 经代理时只有 TCP 连接走代理，UDP 仍直连；目标域名由代理解析。
+func (p *Picker) WithProxy(setting string) *Picker {
+	p.proxy = setting
+	return p
 }
 
 // Hosts 返回目标地址列表。
@@ -52,8 +63,20 @@ func (p *Picker) Dial(network string, port int, timeout time.Duration) (net.Conn
 func (p *Picker) DialContext(ctx context.Context, network string, port int, timeout time.Duration) (net.Conn, error) {
 	lastErr := fmt.Errorf("没有目标地址")
 	d := net.Dialer{Timeout: timeout}
+	viaProxy := false
+	if u, _ := proxyx.Resolve(p.proxy); u != nil && strings.HasPrefix(network, "tcp") {
+		viaProxy = true
+	}
 	for _, host := range p.Order() {
-		conn, err := d.DialContext(ctx, network, net.JoinHostPort(host, strconv.Itoa(port)))
+		addr := net.JoinHostPort(host, strconv.Itoa(port))
+		var conn net.Conn
+		var err error
+		if viaProxy {
+			// 与反向代理连接后端一致：不受「限制出站访问内网」约束，目标域名交给代理解析
+			conn, err = proxyx.DialUpstream(ctx, p.proxy, addr, timeout)
+		} else {
+			conn, err = d.DialContext(ctx, network, addr)
+		}
 		if err == nil {
 			return conn, nil
 		}

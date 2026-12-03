@@ -52,6 +52,12 @@ These connections go to the default target: no route matches; the data belongs t
 
 Each route has a switch on its left, and the route lines on the rule card can be toggled directly. A disabled route keeps all its settings but no longer matches; connections that would have hit it fall through to broader routes or the default target as described above. Disabled routes are excluded from domain, ALPN and protocol conflict checks, so you can keep one enabled and several disabled alternative routes for the same domain or protocol and switch backends by flipping the switches. A disabled route is still validated. Toggling is a hot update: listeners are not interrupted and hit counts are kept and continue after the route is re-enabled. In the API this is the route's `disabled` field, which defaults to enabled.
 
+## Connecting to targets through a proxy {#upstream-proxy}
+
+When a target is only reachable through a proxy, enter the proxy address in the rule's "Connect to targets through a proxy" field: it accepts `http://`, `https://` and `socks5://` (`socks5h://`) addresses, optionally with `user:password@`; leave it empty to connect directly; enter `update` to use the update proxy from Settings. The setting applies to every route of the rule and to its default target. HTTP and HTTPS proxies use a CONNECT tunnel and the proxy resolves domain names. The password in the proxy address is masked in the UI and the API, and submitting the mask unchanged keeps the saved password.
+
+When the proxy is unreachable or refuses the connection, the visitor's connection is closed and the reason is written to the log.
+
 ## Notes
 
 - TCP only. UDP traffic such as HTTP/3 (QUIC) or WireGuard is not routed; use a separate rule for it;

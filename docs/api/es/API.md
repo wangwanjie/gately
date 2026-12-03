@@ -2191,6 +2191,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `targetAddresses` | Lista de string |
 | `targetPorts` | string |
 | `udpSessionTimeout` | integer |
+| `upstreamProxy` | string |
 
 ### proc.State
 
@@ -2245,6 +2246,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `targetAddresses` | Lista de string |
 | `targetPorts` | string |
 | `targetWeb` | string |
+| `upstreamProxy` | string |
 
 ### ssl.ACMEConfig
 

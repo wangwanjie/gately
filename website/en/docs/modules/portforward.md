@@ -26,6 +26,12 @@ The target must enable the matching receive option, otherwise the connection is 
 
 This option applies to TCP only; UDP forwarding is unaffected.
 
+## Connecting to targets through a proxy {#upstream-proxy}
+
+When a target is only reachable through a proxy, enter the proxy address in the rule's "Connect to targets through a proxy" field: it accepts `http://`, `https://` and `socks5://` (`socks5h://`) addresses, optionally with `user:password@`; leave it empty to connect directly; enter `update` to use the update proxy from Settings. HTTP and HTTPS proxies use a CONNECT tunnel and the proxy resolves domain names. The password in the proxy address is masked in the UI and the API, and submitting the mask unchanged keeps the saved password.
+
+The option only applies to TCP; UDP forwarding still connects to the target directly. When the proxy is unreachable or refuses the connection, the visitor's connection is closed and the reason is written to the log.
+
 ## Source IP access control
 
 Each rule can use an allowlist or a blocklist that decides by source IP whether traffic is forwarded. The list is built from IPs / subnets typed in by hand and the subscribed IP lists of Web Services; matching any of them counts as being on the list. Subscribed lists are downloaded on schedule by the Web Services module, a refresh takes effect at once, and a list counts as empty until its first download succeeds. Each rule can also set an **Always-deny list** (`ipDenyList` / `ipDenySets`) that works independently of the allowlist or blocklist mode: a matching source is always rejected, checked before the allowlist and blocklist, and an address that is also on the allowlist is rejected too. It takes manual IPs or subnets and subscribed lists, for deny-first setups such as subscribing to a malicious-IP feed while only your own subnets are admitted.

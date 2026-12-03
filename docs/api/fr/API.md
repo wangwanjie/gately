@@ -2191,6 +2191,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `targetAddresses` | Tableau de string |
 | `targetPorts` | string |
 | `udpSessionTimeout` | integer |
+| `upstreamProxy` | string |
 
 ### proc.State
 
@@ -2245,6 +2246,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `targetAddresses` | Tableau de string |
 | `targetPorts` | string |
 | `targetWeb` | string |
+| `upstreamProxy` | string |
 
 ### ssl.ACMEConfig
 

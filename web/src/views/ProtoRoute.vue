@@ -202,6 +202,10 @@
           </el-select>
           <div class="help">{{ t('protoRoute.proxyProtocolHelp') }}</div>
         </el-form-item>
+        <el-form-item :label="t('protoRoute.upstreamProxy')">
+          <el-input v-model="editing.upstreamProxy" clearable autocomplete="off" spellcheck="false" :placeholder="t('protoRoute.upstreamProxyPlaceholder')" data-test="pr-upstream-proxy" />
+          <div class="form-help">{{ t('protoRoute.upstreamProxyHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('protoRoute.sniffTimeout')">
           <el-input-number v-model="editing.sniffTimeout" :min="0" :max="60" :step="0.1" :precision="1" />
           <div class="form-help">{{ t('protoRoute.sniffTimeoutHelp') }}</div>
@@ -302,6 +306,8 @@ interface Rule {
   proxyProtocol: string
   // 默认目标为本机 Web 监听的 key，非空时与目标地址、端口、PROXY 协议互斥
   targetWeb?: string
+  // 连接各路由与默认目标时使用的出站代理，空为直连，update 为设置中的更新代理，或 http://、socks5:// 地址
+  upstreamProxy?: string
   // 等待客户端发来可识别数据的秒数，可带一位小数，0 为默认 5 秒
   sniffTimeout: number
   maxConnections: number
@@ -481,6 +487,7 @@ function emptyRule(): Rule {
     targetPorts: '',
     proxyProtocol: '',
     targetWeb: '',
+    upstreamProxy: '',
     sniffTimeout: 0,
     maxConnections: 0,
     maxConnsPerSource: 0,

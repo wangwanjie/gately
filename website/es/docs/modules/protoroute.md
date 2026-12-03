@@ -52,6 +52,12 @@ Estas conexiones van al destino predeterminado: ninguna ruta coincide; los datos
 
 Cada ruta tiene un interruptor a la izquierda, y las líneas de ruta de la tarjeta de la regla también se pueden alternar directamente. Una ruta desactivada conserva toda su configuración pero deja de coincidir; las conexiones que le correspondían pasan a rutas más amplias o al destino predeterminado según las reglas anteriores. Las rutas desactivadas no participan en la comprobación de conflictos de dominio, ALPN y protocolo, así que puede mantener una ruta activa y varias alternativas desactivadas para el mismo dominio o protocolo y cambiar de backend solo con los interruptores. Las rutas desactivadas se siguen validando. El cambio es una actualización en caliente: la escucha no se interrumpe y los contadores de aciertos se conservan y siguen sumando al reactivar la ruta. En la API corresponde al campo `disabled` de la ruta, que por defecto está activada.
 
+## Conectar a los destinos mediante un proxy {#upstream-proxy}
+
+Cuando un destino solo es accesible a través de un proxy, escriba la dirección del proxy en el campo «Conectar a los destinos mediante un proxy» de la regla: admite direcciones `http://`, `https://` y `socks5://` (`socks5h://`), con `usuario:contraseña@` opcional; déjelo vacío para conectar directamente; escriba `update` para usar el proxy de actualización de Ajustes. El ajuste se aplica a todas las rutas de la regla y a su destino predeterminado. Los proxies HTTP y HTTPS usan un túnel CONNECT y el proxy resuelve los nombres de dominio. La contraseña de la dirección del proxy se enmascara en la interfaz y en la API, y enviar la máscara sin cambios conserva la contraseña guardada.
+
+Si el proxy no está disponible o rechaza la conexión, se cierra la conexión del visitante y el motivo queda en el registro.
+
 ## Notas
 
 - Solo TCP. El tráfico UDP, como HTTP/3 (QUIC) o WireGuard, queda fuera del enrutamiento; usa una regla aparte para él;

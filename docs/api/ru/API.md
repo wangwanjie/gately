@@ -2191,6 +2191,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetAddresses` | Массив из string |
 | `targetPorts` | string |
 | `udpSessionTimeout` | integer |
+| `upstreamProxy` | string |
 
 ### proc.State
 
@@ -2245,6 +2246,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetAddresses` | Массив из string |
 | `targetPorts` | string |
 | `targetWeb` | string |
+| `upstreamProxy` | string |
 
 ### ssl.ACMEConfig
 

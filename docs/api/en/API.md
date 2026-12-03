@@ -2191,6 +2191,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `targetAddresses` | Array of string |
 | `targetPorts` | string |
 | `udpSessionTimeout` | integer |
+| `upstreamProxy` | string |
 
 ### proc.State
 
@@ -2245,6 +2246,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `targetAddresses` | Array of string |
 | `targetPorts` | string |
 | `targetWeb` | string |
+| `upstreamProxy` | string |
 
 ### ssl.ACMEConfig
 

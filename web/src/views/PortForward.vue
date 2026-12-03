@@ -133,6 +133,10 @@
             </el-select>
             <div class="help">{{ t('portForward.proxyProtocolHelp') }}</div>
           </el-form-item>
+          <el-form-item :label="t('portForward.upstreamProxy')">
+            <el-input v-model="editing.upstreamProxy" clearable autocomplete="off" spellcheck="false" :placeholder="t('portForward.upstreamProxyPlaceholder')" data-test="pf-upstream-proxy" />
+            <div class="help">{{ t('portForward.upstreamProxyHelp') }}</div>
+          </el-form-item>
           <IPAccessEditor v-model:mode="editing.ipMode" v-model:list="editing.ipList" v-model:sets="editing.ipSets" v-model:deny-list="editing.ipDenyList" v-model:deny-sets="editing.ipDenySets" v-model:knock="editing.knock" :note="t('portForward.ipAccessNote')" />
           <el-form-item :label="t('common.remark')">
             <el-input v-model="editing.remark" />
@@ -223,6 +227,8 @@ interface Rule {
   udpSessionTimeout: number
   // 发送给目标的 PROXY 协议版本，空为不发送（仅 TCP）
   proxyProtocol: string
+  // TCP 连接目标时使用的出站代理，空为直连，update 为设置中的更新代理，或 http://、socks5:// 地址
+  upstreamProxy?: string
   // 来源 IP 访问控制：ipMode 为 ''（关闭）、whitelist、blacklist；ipSets 为引用的订阅 IP 列表 key
   ipMode: string
   ipList: string[]
@@ -326,6 +332,7 @@ function emptyRule(): Rule {
     maxConnsPerSource: 0,
     udpSessionTimeout: 0,
     proxyProtocol: '',
+    upstreamProxy: '',
     ipMode: '',
     ipList: [],
     ipSets: [],
@@ -394,6 +401,7 @@ const advCount = computed(() => {
     (r.maxConnsPerSource ?? 0) > 0,
     r.udpSessionTimeout > 0,
     !!r.proxyProtocol,
+    !!r.upstreamProxy,
     !!r.ipMode || !!r.ipDenyList?.length || !!r.ipDenySets?.length || !!r.knock,
     !!r.remark?.trim(),
   ].filter(Boolean).length

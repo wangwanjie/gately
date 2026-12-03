@@ -9,6 +9,7 @@ import (
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/iplist"
 	"github.com/wangwanjie/gately/internal/l4proxy"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // 支持的协议，语义与 Go 网络类型一致：tcp/udp 为双栈，tcp4/udp4 仅 IPv4，tcp6/udp6 仅 IPv6。
@@ -42,6 +43,10 @@ type Rule struct {
 	// ProxyProtocol 非空时，TCP 连接目标后先发送 PROXY 协议头（v1 或 v2），把真实客户端地址告诉下游
 	// （haproxy accept-proxy、nginx proxy_protocol、Gately Web 服务"接收 PROXY 协议"）。目标必须支持，否则连接会被拒绝。
 	ProxyProtocol string `json:"proxyProtocol"`
+	// UpstreamProxy 为 TCP 连接目标时使用的出站代理：留空直连；update 使用全局设置中的更新代理；
+	// 也可填 http://、https://、socks5://（socks5h://）开头的代理地址，可带 用户名:密码@，目标域名由代理解析。
+	// UDP 转发不经代理，仍直连目标
+	UpstreamProxy string `json:"upstreamProxy,omitempty"`
 	// Mode 只用于拒绝旧版接口提交的分流规则：SNI 与协议分流已移到独立的「协议分流」模块，这里必须为空
 	Mode string `json:"mode,omitempty"`
 	// Access 为来源 IP 访问控制（白名单 / 黑名单），在连接目标之前判断；封禁表中的地址无论何种模式都会被拒绝
@@ -176,6 +181,10 @@ func (r *Rule) Validate() error {
 	}
 	if err := l4proxy.ValidateProxyProtocol(r.ProxyProtocol); err != nil {
 		return err
+	}
+	var perr error
+	if r.UpstreamProxy, perr = proxyx.Prepare(r.UpstreamProxy); perr != nil {
+		return perr
 	}
 	if r.Mode != "" {
 		return fmt.Errorf("SNI 与协议分流规则已移到「协议分流」模块，请在那里添加")

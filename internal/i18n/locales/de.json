@@ -893,6 +893,7 @@
   "代理名称 %s 重复，已跳过后面的同名代理": "Proxy-Name %s doppelt, nachfolgende Proxys mit gleichem Namen übersprungen",
   "代理名称不能为空": "Proxy-Name darf nicht leer sein",
   "代理响应过长": "Proxy-Antwort zu lang",
+  "代理地址中的密码已隐藏且找不到原密码，请重新填写完整的代理地址": "Das Passwort in der Proxy-Adresse ist ausgeblendet und das ursprüngliche wurde nicht gefunden; bitte die vollständige Proxy-Adresse erneut eingeben",
   "代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890": "Der Proxy muss eine Adresse sein, die mit http://, https:// oder socks5:// beginnt, z. B. http://127.0.0.1:7890",
   "代理字段暂不支持，已忽略：": "Proxy-Felder werden noch nicht unterstützt, ignoriert: ",
   "代理所属的 frpc 实例不存在": "Die frpc-Instanz, zu der der Proxy gehört, existiert nicht",

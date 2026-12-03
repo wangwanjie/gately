@@ -60,7 +60,7 @@ func newRoute(rule Rule, settings Settings, log *logbuf.Logger) *route {
 		rule:     rule,
 		settings: settings,
 		log:      log,
-		picker:   l4proxy.NewPicker(rule.TargetAddresses),
+		picker:   l4proxy.NewPicker(rule.TargetAddresses).WithProxy(rule.UpstreamProxy),
 		filter:   rule.Access.Compile(),
 	}
 }

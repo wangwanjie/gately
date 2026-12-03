@@ -196,7 +196,7 @@ func newRouter(rule Rule) *router {
 	for _, route := range rule.Routes {
 		t := &target{
 			name:          route.Name,
-			picker:        l4proxy.NewPicker(route.TargetAddresses),
+			picker:        l4proxy.NewPicker(route.TargetAddresses).WithProxy(rule.UpstreamProxy),
 			port:          route.TargetPort,
 			proxyProtocol: route.ProxyProtocol,
 			web:           route.TargetWeb,
@@ -240,7 +240,7 @@ func newRouter(rule Rule) *router {
 	if len(rule.TargetAddresses) > 0 || rule.TargetWeb != "" {
 		rt.fallback = &target{
 			name:          "",
-			picker:        l4proxy.NewPicker(rule.TargetAddresses),
+			picker:        l4proxy.NewPicker(rule.TargetAddresses).WithProxy(rule.UpstreamProxy),
 			proxyProtocol: rule.ProxyProtocol,
 			web:           rule.TargetWeb,
 			conns:         new(atomic.Int64),

@@ -26,6 +26,12 @@ O destino precisa ter a opção de recebimento correspondente ativada, caso cont
 
 A opção vale apenas para TCP; os redirecionamentos UDP não são afetados.
 
+## Conectar aos destinos por meio de um proxy {#upstream-proxy}
+
+Quando um destino só é acessível por um proxy, informe o endereço do proxy no campo "Conectar aos destinos por meio de um proxy" da regra: aceita endereços `http://`, `https://` e `socks5://` (`socks5h://`), com `usuário:senha@` opcional; deixe vazio para conectar diretamente; digite `update` para usar o proxy de atualização das Configurações. Proxies HTTP e HTTPS usam um túnel CONNECT e o proxy resolve os nomes de domínio. A senha no endereço do proxy aparece mascarada na interface e na API, e enviar a máscara sem alterações mantém a senha salva.
+
+A opção vale apenas para TCP; o encaminhamento UDP continua conectando diretamente ao destino. Se o proxy estiver inacessível ou recusar a conexão, a conexão do visitante é encerrada e o motivo é registrado no log.
+
 ## Controle de acesso por IP de origem
 
 Cada regra pode usar uma lista de permissões ou de bloqueio que decide pelo IP de origem se o tráfego é encaminhado. A lista é formada por IPs / sub-redes digitados à mão e pelas listas de IP assinadas dos Serviços Web; corresponder a qualquer um conta como estar na lista. O módulo Serviços Web baixa as listas assinadas periodicamente, uma atualização vale na hora e a lista conta como vazia até o primeiro download bem-sucedido. Cada regra também pode ter uma **Lista de bloqueio prioritário** (`ipDenyList` / `ipDenySets`) que funciona independentemente do modo de lista de permitidos ou bloqueados: uma origem que coincidir é sempre recusada, verificada antes das duas listas, e um endereço que também esteja na lista de permitidos é recusado do mesmo jeito. Aceita IPs ou sub-redes manuais e listas assinadas, para o esquema de bloquear primeiro, como assinar uma lista de IPs maliciosos e admitir só as suas sub-redes.

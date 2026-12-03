@@ -2191,6 +2191,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `targetAddresses` | Array de string |
 | `targetPorts` | string |
 | `udpSessionTimeout` | integer |
+| `upstreamProxy` | string |
 
 ### proc.State
 
@@ -2245,6 +2246,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `targetAddresses` | Array de string |
 | `targetPorts` | string |
 | `targetWeb` | string |
+| `upstreamProxy` | string |
 
 ### ssl.ACMEConfig
 

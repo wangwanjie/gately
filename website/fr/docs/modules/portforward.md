@@ -26,6 +26,12 @@ La cible doit activer l'option de réception correspondante, sinon la connexion 
 
 Cette option ne concerne que le TCP ; la redirection UDP n'est pas affectée.
 
+## Se connecter aux cibles via un proxy {#upstream-proxy}
+
+Lorsqu'une cible n'est joignable que via un proxy, saisissez l'adresse du proxy dans le champ « Se connecter aux cibles via un proxy » de la règle : adresses `http://`, `https://` et `socks5://` (`socks5h://`), avec `utilisateur:mot de passe@` en option ; laissez vide pour une connexion directe ; saisissez `update` pour utiliser le proxy de mise à jour des Paramètres. Les proxys HTTP et HTTPS utilisent un tunnel CONNECT et le proxy résout les noms de domaine. Le mot de passe de l'adresse du proxy est masqué dans l'interface et l'API ; renvoyer le masque tel quel conserve le mot de passe enregistré.
+
+L'option ne concerne que TCP ; la redirection UDP se connecte toujours directement à la cible. Si le proxy est injoignable ou refuse la connexion, la connexion du visiteur est fermée et la raison est consignée dans le journal.
+
 ## Contrôle d'accès par IP source
 
 Chaque règle peut utiliser une liste d'autorisation ou de blocage qui décide d'après l'IP source si le trafic est relayé. La liste se compose d'IP / sous-réseaux saisis à la main et des listes d'IP abonnées des Services Web ; correspondre à l'une d'elles revient à figurer dans la liste. Les listes abonnées sont téléchargées périodiquement par le module Services Web, une actualisation s'applique immédiatement et une liste compte comme vide jusqu'à son premier téléchargement réussi. Chaque règle peut aussi avoir une **Liste de refus prioritaire** (`ipDenyList` / `ipDenySets`) qui fonctionne indépendamment du mode liste d'autorisation ou de blocage : une source qui correspond est toujours refusée, avant les deux listes, et une adresse également présente dans la liste d'autorisation est refusée aussi. Elle accepte des IP ou sous-réseaux saisis à la main et des listes abonnées, pour un refus prioritaire, par exemple abonné à un flux d'IP malveillantes tout en n'admettant que vos propres sous-réseaux.

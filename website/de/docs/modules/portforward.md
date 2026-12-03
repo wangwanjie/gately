@@ -26,6 +26,12 @@ Das Ziel muss die passende Empfangsoption aktiviert haben, sonst wird die Verbin
 
 Die Option wirkt nur auf TCP; UDP-Weiterleitungen sind nicht betroffen.
 
+## Ziele über einen Proxy verbinden {#upstream-proxy}
+
+Ist ein Ziel nur über einen Proxy erreichbar, tragen Sie die Proxy-Adresse im Feld „Ziele über einen Proxy verbinden“ der Regel ein: Zulässig sind Adressen mit `http://`, `https://` und `socks5://` (`socks5h://`), optional mit `Benutzer:Passwort@`; leer lassen verbindet direkt; mit `update` wird der Update-Proxy aus den Einstellungen verwendet. HTTP- und HTTPS-Proxys nutzen einen CONNECT-Tunnel, Domainnamen löst der Proxy auf. Das Passwort in der Proxy-Adresse wird in der Oberfläche und in der API maskiert; wird die Maske unverändert gespeichert, bleibt das gespeicherte Passwort erhalten.
+
+Die Option gilt nur für TCP; die UDP-Weiterleitung verbindet weiterhin direkt mit dem Ziel. Ist der Proxy nicht erreichbar oder lehnt er die Verbindung ab, wird die Verbindung des Besuchers geschlossen und der Grund im Protokoll vermerkt.
+
 ## Quell-IP-Zugriffskontrolle
 
 Jede Regel kann eine Zulassungs- oder Sperrliste nutzen, die anhand der Quell-IP entscheidet, ob weitergeleitet wird. Die Liste besteht aus von Hand eingetragenen IPs / Subnetzen und den abonnierten IP-Listen der Webdienste; ein Treffer in einem davon gilt als auf der Liste. Abonnierte Listen lädt das Webdienste-Modul regelmäßig herunter, eine Aktualisierung wirkt sofort, und bis zum ersten erfolgreichen Download gilt eine Liste als leer. Jede Regel kann zusätzlich eine **Vorrangige Sperrliste** (`ipDenyList` / `ipDenySets`) haben, die unabhängig vom Zulassungs- oder Sperrlisten-Modus arbeitet: Eine passende Quelle wird immer abgelehnt, noch vor beiden Listen, und eine Adresse, die auch in der Zulassungsliste steht, wird ebenfalls abgelehnt. Sie nimmt manuelle IPs oder Subnetze und abonnierte Listen auf, für „erst sperren, dann zulassen“, etwa wenn ein Feed bösartiger IPs abonniert ist und nur eigene Subnetze durchgelassen werden.

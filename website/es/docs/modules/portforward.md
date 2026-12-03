@@ -26,6 +26,12 @@ El destino debe tener activada la opción de recepción correspondiente; de lo c
 
 Esta opción solo afecta a TCP; el reenvío UDP no cambia.
 
+## Conectar a los destinos mediante un proxy {#upstream-proxy}
+
+Cuando un destino solo es accesible a través de un proxy, escriba la dirección del proxy en el campo «Conectar a los destinos mediante un proxy» de la regla: admite direcciones `http://`, `https://` y `socks5://` (`socks5h://`), con `usuario:contraseña@` opcional; déjelo vacío para conectar directamente; escriba `update` para usar el proxy de actualización de Ajustes. Los proxies HTTP y HTTPS usan un túnel CONNECT y el proxy resuelve los nombres de dominio. La contraseña de la dirección del proxy se enmascara en la interfaz y en la API, y enviar la máscara sin cambios conserva la contraseña guardada.
+
+La opción solo se aplica a TCP; el reenvío UDP sigue conectando directamente con el destino. Si el proxy no está disponible o rechaza la conexión, se cierra la conexión del visitante y el motivo queda en el registro.
+
 ## Control de acceso por IP de origen
 
 Cada regla puede usar una lista de permitidos o de bloqueo que decide por IP de origen si se reenvía el tráfico. La lista se compone de IP / subredes escritas a mano y de las listas de IP suscritas de Servicios web; coincidir con cualquiera cuenta como estar en la lista. El módulo Servicios web descarga las listas suscritas periódicamente, una actualización se aplica al instante y una lista cuenta como vacía hasta su primera descarga correcta. Cada regla también puede tener una **Lista de denegación prioritaria** (`ipDenyList` / `ipDenySets`) que funciona con independencia del modo de lista de permitidos o bloqueados: un origen que coincide se rechaza siempre, se comprueba antes de ambas listas, y una dirección que también esté en la lista de permitidos se rechaza igualmente. Admite IP o subredes manuales y listas suscritas, para configuraciones de denegar primero, como suscribirse a una lista de IP maliciosas y admitir solo tus propias subredes.

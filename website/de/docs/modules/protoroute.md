@@ -52,6 +52,12 @@ Diese Verbindungen gehen an das Standardziel: Keine Route passt; die Daten gehö
 
 Jede Route hat links einen Schalter, und die Routenzeilen auf der Regelkarte lassen sich direkt umschalten. Eine deaktivierte Route behält alle Einstellungen, passt aber nicht mehr; Verbindungen, die sie getroffen hätten, gehen nach den obigen Regeln an allgemeinere Routen oder das Standardziel. Deaktivierte Routen werden bei der Konfliktprüfung für Domains, ALPN und Protokolle ignoriert, sodass Sie für dieselbe Domain oder dasselbe Protokoll eine aktive und mehrere deaktivierte Ausweichrouten behalten und das Backend nur per Schalter wechseln können. Deaktivierte Routen werden weiterhin validiert. Das Umschalten ist ein Hot-Update: Listener werden nicht unterbrochen, Trefferzahlen bleiben erhalten und zählen nach dem erneuten Aktivieren weiter. In der API ist dies das Feld `disabled` der Route, standardmäßig aktiviert.
 
+## Ziele über einen Proxy verbinden {#upstream-proxy}
+
+Ist ein Ziel nur über einen Proxy erreichbar, tragen Sie die Proxy-Adresse im Feld „Ziele über einen Proxy verbinden“ der Regel ein: Zulässig sind Adressen mit `http://`, `https://` und `socks5://` (`socks5h://`), optional mit `Benutzer:Passwort@`; leer lassen verbindet direkt; mit `update` wird der Update-Proxy aus den Einstellungen verwendet. Die Einstellung gilt für alle Routen der Regel und für das Standardziel. HTTP- und HTTPS-Proxys nutzen einen CONNECT-Tunnel, Domainnamen löst der Proxy auf. Das Passwort in der Proxy-Adresse wird in der Oberfläche und in der API maskiert; wird die Maske unverändert gespeichert, bleibt das gespeicherte Passwort erhalten.
+
+Ist der Proxy nicht erreichbar oder lehnt er die Verbindung ab, wird die Verbindung des Besuchers geschlossen und der Grund im Protokoll vermerkt.
+
 ## Hinweise
 
 - Nur TCP. UDP-Verkehr wie HTTP/3 (QUIC) oder WireGuard wird nicht geroutet; verwenden Sie dafür eine eigene Regel;

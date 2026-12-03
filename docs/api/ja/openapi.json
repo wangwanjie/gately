@@ -2679,6 +2679,9 @@
           },
           "udpSessionTimeout": {
             "type": "integer"
+          },
+          "upstreamProxy": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -2841,6 +2844,9 @@
             "type": "string"
           },
           "targetWeb": {
+            "type": "string"
+          },
+          "upstreamProxy": {
             "type": "string"
           }
         },

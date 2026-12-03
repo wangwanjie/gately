@@ -52,6 +52,12 @@ Estas conexões vão para o destino padrão: nenhuma rota corresponde; os dados 
 
 Cada rota tem um interruptor à esquerda, e as linhas de rota no cartão da regra também podem ser alternadas diretamente. Uma rota desativada mantém toda a configuração, mas deixa de corresponder; as conexões que cairiam nela passam para rotas mais amplas ou para o destino padrão conforme as regras acima. Rotas desativadas ficam fora da verificação de conflitos de domínio, ALPN e protocolo, então você pode manter uma rota ativa e várias alternativas desativadas para o mesmo domínio ou protocolo e trocar de backend só pelos interruptores. Rotas desativadas continuam sendo validadas. A troca é uma atualização a quente: a escuta não é interrompida e as contagens de acertos são mantidas e continuam ao reativar. Na API, é o campo `disabled` da rota, ativada por padrão.
 
+## Conectar aos destinos por meio de um proxy {#upstream-proxy}
+
+Quando um destino só é acessível por um proxy, informe o endereço do proxy no campo "Conectar aos destinos por meio de um proxy" da regra: aceita endereços `http://`, `https://` e `socks5://` (`socks5h://`), com `usuário:senha@` opcional; deixe vazio para conectar diretamente; digite `update` para usar o proxy de atualização das Configurações. A configuração vale para todas as rotas da regra e para o destino padrão. Proxies HTTP e HTTPS usam um túnel CONNECT e o proxy resolve os nomes de domínio. A senha no endereço do proxy aparece mascarada na interface e na API, e enviar a máscara sem alterações mantém a senha salva.
+
+Se o proxy estiver inacessível ou recusar a conexão, a conexão do visitante é encerrada e o motivo é registrado no log.
+
 ## Observações
 
 - Somente TCP. O tráfego UDP, como HTTP/3 (QUIC) ou WireGuard, fica fora do roteamento; use uma regra separada para ele;

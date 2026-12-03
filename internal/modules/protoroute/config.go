@@ -11,6 +11,7 @@ import (
 	"github.com/wangwanjie/gately/internal/iplist"
 	"github.com/wangwanjie/gately/internal/knockgate"
 	"github.com/wangwanjie/gately/internal/l4proxy"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // 支持的监听协议：只处理 TCP，tcp 为双栈，tcp4 仅 IPv4，tcp6 仅 IPv6。
@@ -45,6 +46,9 @@ type Rule struct {
 	// TargetWeb 为默认目标的另一种写法：本机 Web 服务监听的 key，连接经进程内通道直接交给它（见 internal/inproc），
 	// 不经回环套接字，也不需要 PROXY 协议，Web 服务看到的对端就是访客地址。与目标地址、目标端口、PROXY 协议互斥
 	TargetWeb string `json:"targetWeb,omitempty"`
+	// UpstreamProxy 为连接各路由与默认目标时使用的出站代理：留空直连；update 使用全局设置中的更新代理；
+	// 也可填 http://、https://、socks5://（socks5h://）开头的代理地址，可带 用户名:密码@，目标域名由代理解析
+	UpstreamProxy string `json:"upstreamProxy,omitempty"`
 	// SniffTimeout 是等待客户端发来可识别数据的秒数，可带小数（最短 0.1 秒），0 表示默认 5 秒。
 	// 超时仍未收到任何数据的连接交给「等待超时」路由，因此它也是 VNC 等服务端先发送数据的协议的连接延迟；
 	// 客户端先发送数据的协议通常在握手后几毫秒内就发出首包，有等待超时路由时可调到 0.3～1 秒
@@ -187,6 +191,10 @@ func (r *Rule) Validate() error {
 	}
 	if err := l4proxy.ValidateProxyProtocol(r.ProxyProtocol); err != nil {
 		return err
+	}
+	var perr error
+	if r.UpstreamProxy, perr = proxyx.Prepare(r.UpstreamProxy); perr != nil {
+		return perr
 	}
 	if r.SniffTimeout != 0 && (r.SniffTimeout < minSniffTimeout || r.SniffTimeout > maxSniffTimeout) {
 		return fmt.Errorf("识别超时需为 0（使用默认 5 秒）或 %g～%d 秒", minSniffTimeout, maxSniffTimeout)

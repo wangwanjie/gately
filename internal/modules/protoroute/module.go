@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/l4proxy"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/proxyx"
 )
 
 // ID 是模块标识。
@@ -273,6 +274,8 @@ type RuleView struct {
 }
 
 func (m *Module) viewLocked(rule Rule) RuleView {
+	// 代理地址中的密码在输出时掩码，提交仍为掩码时由 Merge 沿用已保存的密码
+	rule.UpstreamProxy = proxyx.Mask(rule.UpstreamProxy)
 	v := RuleView{Rule: rule, Error: m.errors[rule.Key], Stats: StatsSnapshot{RouteConns: make([]int64, len(rule.Routes))}}
 	if r, ok := m.runners[rule.Key]; ok {
 		v.Running = true
@@ -299,6 +302,8 @@ func (m *Module) Routes(r module.Router) {
 		Enabled:  func(r *Rule) *bool { return &r.Enable },
 		Group:    func(r *Rule) *string { return &r.Group },
 		Validate: func(r *Rule) error { return r.Validate() },
+		Merge:    func(old, updated *Rule) { keepProxyPass(old, updated) },
+		Copy:     func(src, dst *Rule) { keepProxyPass(src, dst) },
 		Check:    func(r *Rule) error { return r.checkKnocks() },
 		// 启用时检查敲门路由的监听端口是否被端口敲门的防火墙拦截
 		CheckEnable: func(r *Rule) error { return r.checkSPAPorts() },
@@ -349,4 +354,12 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		m.restartLocked(rule.Key)
 	}
 	httpx.OK(w, s)
+}
+
+// keepProxyPass 把提交中仍为掩码密码的代理地址恢复为 old 中同一账号的密码；找不到原密码时保持掩码，
+// 随后的校验返回「密码已隐藏」让用户重新填写（Merge 与 Copy 钩子不能返回错误）。
+func keepProxyPass(old, updated *Rule) {
+	if u, err := proxyx.Keep(old.UpstreamProxy, updated.UpstreamProxy); err == nil {
+		updated.UpstreamProxy = u
+	}
 }
