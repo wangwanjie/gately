@@ -2948,6 +2948,9 @@
           "certPem": {
             "type": "string"
           },
+          "certUrl": {
+            "type": "string"
+          },
           "deploys": {
             "items": {
               "$ref": "#/components/schemas/ssl.Deploy"
@@ -2978,6 +2981,9 @@
           "keyPem": {
             "type": "string"
           },
+          "keyUrl": {
+            "type": "string"
+          },
           "mapping": {
             "$ref": "#/components/schemas/ssl.Mapping"
           },
@@ -2989,6 +2995,12 @@
           },
           "updatedAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "urlHeaders": {
+            "type": "string"
+          },
+          "urlProxy": {
             "type": "string"
           }
         },

@@ -24,6 +24,10 @@ Cuando Gately se ejecuta en fnOS, elija «Certificado del sistema fnOS» como or
 
 La opción no aparece si Gately no está en fnOS o los archivos no están montados. Si el certificado se elimina en fnOS, Gately conserva el último certificado cargado y muestra el error en su estado.
 
+## Obtener desde URL {#url}
+
+Pensado para equipos secundarios que toman los certificados de un servidor ascendente que los emite de forma centralizada: elige **Obtener desde URL** como origen e introduce las URL de descarga del certificado y de la clave privada. Gately las descarga cada 30 minutos y solo sustituye el certificado local si la clave coincide y no ha caducado; después se ejecutan como siempre la asignación de certificados y el despliegue automático. Mientras el servidor ascendente esté sin conexión se sigue usando el certificado actual y el estado muestra el error. Puede ser otro Gately (URL como `https://ascendente/api/ssl/certs/<clave>/download?type=pem` y `?type=key`, con la cabecera `Authorization: Bearer <token de API>`; el token solo necesita lectura en el módulo de certificados), WebDAV o un enlace de descarga de OpenList (los parámetros de firma van en la URL). Una cabecera por línea; se ocultan tras guardar. También puede fijarse un proxy de salida solo para la descarga.
+
 ## Validación DNS-01
 
 Elige DNS-01 en el «Método» del certificado y selecciona un proveedor de DNS. Durante la emisión, Gately añade el registro TXT `_acme-challenge` mediante la API del proveedor y lo elimina al terminar la validación.

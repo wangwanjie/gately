@@ -1,0 +1,226 @@
+package ssl
+
+import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/proxyx"
+)
+
+// 本文件实现「从 URL 拉取」证书来源：下游定期从上游（另一个 Gately 的证书下载接口、WebDAV、OpenList 等）
+// 下载证书与私钥，校验通过后替换本地证书，上游暂时离线时继续使用已有证书。
+
+const (
+	// urlFetchTimeout 为一次下载的超时
+	urlFetchTimeout = 60 * time.Second
+	// urlMaxBytes 为单个文件大小上限
+	urlMaxBytes = 1 << 20
+)
+
+// validateURLSource 校验 URL 来源的配置。
+func (c *Cert) validateURLSource() error {
+	c.CertURL = strings.TrimSpace(c.CertURL)
+	c.KeyURL = strings.TrimSpace(c.KeyURL)
+	for _, s := range []string{c.CertURL, c.KeyURL} {
+		if s == "" {
+			return errors.New("请填写证书与私钥的下载地址")
+		}
+		u, err := url.Parse(s)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return fmt.Errorf("下载地址需为 http:// 或 https:// 开头的完整地址: %s", s)
+		}
+	}
+	if _, err := parseHeaderLines(c.URLHeaders); err != nil {
+		return err
+	}
+	if c.URLProxy != "" {
+		if err := proxyx.Validate(c.URLProxy); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// parseHeaderLines 把每行一条的「名称: 值」解析为请求头。
+func parseHeaderLines(s string) (http.Header, error) {
+	h := http.Header{}
+	for _, line := range strings.Split(s, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		name, value, ok := strings.Cut(line, ":")
+		name = strings.TrimSpace(name)
+		if !ok || name == "" || strings.ContainsAny(name, " \t") {
+			return nil, fmt.Errorf("请求头格式应为「名称: 值」: %s", line)
+		}
+		h.Add(name, strings.TrimSpace(value))
+	}
+	return h, nil
+}
+
+// fetchURLPEM 下载一个 PEM 文件。
+func fetchURLPEM(ctx context.Context, client *http.Client, rawURL string, header http.Header) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	for k, vs := range header {
+		for _, v := range vs {
+			req.Header.Add(k, v)
+		}
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		// 错误信息里的地址可能带签名参数，只保留主机名
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, urlMaxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > urlMaxBytes {
+		return nil, errors.New("文件过大")
+	}
+	return data, nil
+}
+
+// fetchURLCert 下载并校验一对证书与私钥：必须是匹配的 PEM、叶子证书尚未过期。
+func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err error) {
+	header, err := parseHeaderLines(c.URLHeaders)
+	if err != nil {
+		return nil, nil, err
+	}
+	client := proxyx.Client(c.URLProxy, urlFetchTimeout, false)
+	// 重定向到其他主机时不带自定义请求头（令牌只发给配置的地址），并限制跳转次数
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return errors.New("重定向次数过多")
+		}
+		if req.URL.Host != via[0].URL.Host {
+			for k := range header {
+				req.Header.Del(k)
+			}
+		}
+		return nil
+	}
+	certPEM, err = fetchURLPEM(ctx, client, c.CertURL, header)
+	if err != nil {
+		return nil, nil, fmt.Errorf("下载证书失败: %w", err)
+	}
+	keyPEM, err = fetchURLPEM(ctx, client, c.KeyURL, header)
+	if err != nil {
+		return nil, nil, fmt.Errorf("下载私钥失败: %w", err)
+	}
+	pair, err := tls.X509KeyPair(certPEM, keyPEM)
+	if err != nil {
+		return nil, nil, fmt.Errorf("下载的证书与私钥不匹配或格式错误: %w", err)
+	}
+	leaf, err := x509.ParseCertificate(pair.Certificate[0])
+	if err != nil {
+		return nil, nil, err
+	}
+	if time.Now().After(leaf.NotAfter) {
+		return nil, nil, fmt.Errorf("下载的证书已于 %s 过期", leaf.NotAfter.Format("2006-01-02"))
+	}
+	return certPEM, keyPEM, nil
+}
+
+// refreshURLCerts 为所有启用的 URL 来源证书下载并更新；下载在锁外进行。
+func (m *Module) refreshURLCerts() {
+	type job struct {
+		key  string
+		cert Cert
+	}
+	m.mu.Lock()
+	var jobs []job
+	if m.cfg.Settings.Enable {
+		for i := range m.cfg.Certs {
+			if c := m.cfg.Certs[i]; c.Enable && c.Source == SourceURL {
+				jobs = append(jobs, job{c.Key, c})
+			}
+		}
+	}
+	m.mu.Unlock()
+	for _, j := range jobs {
+		m.refreshURLCert(j.key, j.cert)
+	}
+}
+
+// refreshURLCert 下载一张 URL 来源的证书并在内容变化时应用。
+func (m *Module) refreshURLCert(key string, snapshot Cert) {
+	// 同一证书同时只下载一次（定时检查与保存后的立即拉取可能重叠）
+	if _, busy := m.fetching.LoadOrStore(key, true); busy {
+		return
+	}
+	defer m.fetching.Delete(key)
+	ctx, cancel := context.WithTimeout(m.baseCtx(), 2*urlFetchTimeout+10*time.Second)
+	defer cancel()
+	certPEM, keyPEM, err := fetchURLCert(ctx, snapshot)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c := m.findLocked(key)
+	// 下载期间证书可能已被删除、停用或改了地址
+	if c == nil || !c.Enable || c.Source != SourceURL || c.CertURL != snapshot.CertURL || c.KeyURL != snapshot.KeyURL {
+		return
+	}
+	st := m.stateLocked(key)
+	if err != nil {
+		st.LastError = err.Error()
+		m.logs.Logger(label(c)).Warnf("从 URL 拉取证书失败: %v", err)
+		return
+	}
+	st.LastError = ""
+	if string(certPEM) == c.CertPEM && string(keyPEM) == c.KeyPEM {
+		return
+	}
+	c.CertPEM, c.KeyPEM = string(certPEM), string(keyPEM)
+	c.UpdatedAt = time.Now()
+	_ = m.saveLocked()
+	m.logs.Logger(label(c)).Infof("已从 URL 拉取到新证书")
+	m.rebuildTLSLocked()
+	m.applyMappingLocked(c, true)
+	m.scheduleDeploysLocked(c)
+}
+
+// baseCtx 返回模块的运行上下文，模块尚未启动时为 Background。
+func (m *Module) baseCtx() context.Context {
+	if m.ctx == nil {
+		return context.Background()
+	}
+	return m.ctx
+}
+
+// maskURL 隐藏地址中的查询参数（常带签名）与用户名密码，供视图展示；无需隐藏时原样返回。
+func maskURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || (u.RawQuery == "" && u.User == nil) {
+		return raw
+	}
+	u.User, u.RawQuery, u.Fragment = nil, "", ""
+	return u.String() + "?" + crud.SecretMask
+}
+
+// keepURL 编辑时地址仍为脱敏形式则沿用旧地址。
+func keepURL(old string, updated *string) {
+	if *updated != old && *updated == maskURL(old) {
+		*updated = old
+	}
+}

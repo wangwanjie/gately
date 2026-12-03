@@ -24,6 +24,10 @@ Quand Gately tourne sur fnOS, choisissez « Certificat système fnOS » comme so
 
 L'option est masquée quand Gately n'est pas sur fnOS ou que les fichiers ne sont pas montés. Si le certificat est supprimé dans fnOS, Gately garde le dernier certificat chargé et affiche l'erreur dans son état.
 
+## Récupérer depuis une URL {#url}
+
+Destiné aux appareils en aval qui récupèrent les certificats auprès d'un serveur amont qui les émet de façon centralisée : choisissez **Récupérer depuis une URL** comme source et saisissez les URL de téléchargement du certificat et de la clé privée. Gately les télécharge toutes les 30 minutes et ne remplace le certificat local que si la clé correspond et que le certificat n'a pas expiré ; le mappage et le déploiement automatique s'exécutent ensuite comme d'habitude. Tant que l'amont est hors ligne, le certificat existant reste utilisé et l'état affiche l'erreur. L'amont peut être un autre Gately (URL du type `https://amont/api/ssl/certs/<clé>/download?type=pem` et `?type=key`, avec l'en-tête `Authorization: Bearer <jeton d'API>` ; le jeton n'a besoin que de la lecture du module de certificats), WebDAV ou un lien de téléchargement OpenList (les paramètres de signature sont dans l'URL). Un en-tête par ligne ; ils sont masqués après enregistrement. Un proxy sortant propre au téléchargement peut aussi être défini.
+
 ## Validation DNS-01
 
 Choisissez DNS-01 dans la « Méthode » du certificat, puis sélectionnez un fournisseur DNS. Lors de l'émission, Gately ajoute l'enregistrement TXT `_acme-challenge` via l'API du fournisseur et le supprime une fois la validation terminée.

@@ -2287,6 +2287,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `acme` | `ssl.ACMEConfig` |
 | `certFile` | string |
 | `certPem` | string |
+| `certUrl` | string |
 | `deploys` | Tableau de `ssl.Deploy` |
 | `enable` | boolean |
 | `fnosDomain` | string |
@@ -2296,10 +2297,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `key` | string |
 | `keyFile` | string |
 | `keyPem` | string |
+| `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Heure (RFC 3339) |
+| `urlHeaders` | string |
+| `urlProxy` | string |
 
 ### ssl.Deploy
 

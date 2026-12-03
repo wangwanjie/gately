@@ -2287,6 +2287,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `acme` | `ssl.ACMEConfig` |
 | `certFile` | string |
 | `certPem` | string |
+| `certUrl` | string |
 | `deploys` | Array of `ssl.Deploy` |
 | `enable` | boolean |
 | `fnosDomain` | string |
@@ -2296,10 +2297,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `key` | string |
 | `keyFile` | string |
 | `keyPem` | string |
+| `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Time (RFC 3339) |
+| `urlHeaders` | string |
+| `urlProxy` | string |
 
 ### ssl.Deploy
 

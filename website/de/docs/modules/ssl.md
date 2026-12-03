@@ -24,6 +24,10 @@ Läuft Gately auf fnOS, wählen Sie als Zertifikatsquelle „fnOS-Systemzertifik
 
 Die Option wird ausgeblendet, wenn Gately nicht auf fnOS läuft oder die Dateien nicht eingebunden sind. Wird das Zertifikat in fnOS gelöscht, behält Gately das zuletzt geladene Zertifikat und zeigt den Fehler im Status an.
 
+## Von URL abrufen {#url}
+
+Gedacht für nachgelagerte Geräte, die Zertifikate von einem Upstream-Server beziehen, der sie zentral ausstellt: Wählen Sie als Quelle **Von URL abrufen** und tragen Sie die Download-URLs von Zertifikat und privatem Schlüssel ein. Gately lädt sie alle 30 Minuten herunter und ersetzt das lokale Zertifikat nur, wenn der Schlüssel passt und das Zertifikat nicht abgelaufen ist; Zertifikatszuordnung und automatische Bereitstellung laufen danach wie gewohnt. Solange der Upstream offline ist, bleibt das vorhandene Zertifikat im Einsatz und der Status zeigt den Fehler. Der Upstream kann ein anderes Gately sein (URLs wie `https://upstream/api/ssl/certs/<Schlüssel>/download?type=pem` und `?type=key`, mit dem Header `Authorization: Bearer <API-Token>`; das Token braucht nur Lesezugriff auf das Zertifikatsmodul), WebDAV oder ein OpenList-Download-Link (Signaturparameter stehen in der URL). Ein Header pro Zeile; nach dem Speichern werden sie ausgeblendet. Für den Download lässt sich ein eigener ausgehender Proxy festlegen.
+
 ## DNS-01-Validierung
 
 Wählen Sie im Zertifikat unter „Validierungsmethode“ DNS-01 und einen DNS-Anbieter. Bei der Ausstellung legt Gately den TXT-Eintrag `_acme-challenge` über die API des Anbieters an und löscht ihn nach der Validierung wieder.

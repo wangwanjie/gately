@@ -70,6 +70,8 @@ type Module struct {
 	// obtainSem 保证同一时间只有一个 ACME 签发流程
 	obtainSem chan struct{}
 	wg        sync.WaitGroup
+	// fetching 记录正在下载的 URL 来源证书
+	fetching sync.Map
 
 	// tlsMu 保护握手时使用的证书索引，与 mu 分离避免握手被配置操作阻塞
 	tlsMu    sync.RWMutex
@@ -291,6 +293,8 @@ func (m *Module) checkAll(force bool) {
 	for _, key := range due {
 		m.obtainNow(key)
 	}
+	// 下载最后进行，避免上游响应慢时拖延 ACME 签发
+	m.refreshURLCerts()
 }
 
 // triggerLocked 在后台为证书执行一次签发。
@@ -662,6 +666,8 @@ type CertView struct {
 func (m *Module) viewLocked(c *Cert) any {
 	v := CertView{Cert: *c, State: *m.stateLocked(c.Key)}
 	v.KeyPEM = crud.Mask(c.KeyPEM)
+	v.URLHeaders = crud.Mask(c.URLHeaders)
+	v.CertURL, v.KeyURL = maskURL(c.CertURL), maskURL(c.KeyURL)
 	v.ACME.Credentials.Secret = crud.Mask(c.ACME.Credentials.Secret)
 	v.ACME.EABHMAC = crud.Mask(c.ACME.EABHMAC)
 	if c.CertPEM != "" {
@@ -676,6 +682,9 @@ func (m *Module) viewLocked(c *Cert) any {
 func copyCert(src, dst *Cert) {
 	crud.KeepSecret(src.ACME.Credentials.Secret, &dst.ACME.Credentials.Secret)
 	crud.KeepSecret(src.ACME.EABHMAC, &dst.ACME.EABHMAC)
+	crud.KeepSecret(src.URLHeaders, &dst.URLHeaders)
+	keepURL(src.CertURL, &dst.CertURL)
+	keepURL(src.KeyURL, &dst.KeyURL)
 	if dst.Source == SourceUpload {
 		crud.KeepSecret(src.KeyPEM, &dst.KeyPEM)
 	} else {
@@ -717,6 +726,9 @@ func (m *Module) changedLocked(key string) {
 	case SourceFile, SourceFnOS:
 		m.reloadFileLocked(c)
 		m.scheduleDeploysLocked(c)
+	case SourceURL:
+		snapshot := *c
+		go m.refreshURLCert(key, snapshot)
 	case SourceACME:
 		st := m.stateLocked(key)
 		st.NextRetry = time.Time{}
@@ -743,6 +755,13 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Merge: func(old, updated *Cert) {
 			crud.KeepSecret(old.KeyPEM, &updated.KeyPEM)
+			crud.KeepSecret(old.URLHeaders, &updated.URLHeaders)
+			keepURL(old.CertURL, &updated.CertURL)
+			keepURL(old.KeyURL, &updated.KeyURL)
+			// URL 来源的证书内容由系统拉取，编辑配置时保留已有证书
+			if updated.Source == SourceURL && old.Source == SourceURL {
+				updated.CertPEM, updated.KeyPEM, updated.UpdatedAt = old.CertPEM, old.KeyPEM, old.UpdatedAt
+			}
 			crud.KeepSecret(old.ACME.Credentials.Secret, &updated.ACME.Credentials.Secret)
 			crud.KeepSecret(old.ACME.EABHMAC, &updated.ACME.EABHMAC)
 			// ACME 证书内容由系统维护，编辑配置时保留已签发的证书

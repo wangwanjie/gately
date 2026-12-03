@@ -1,0 +1,249 @@
+package ssl
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/wangwanjie/gately/internal/crud"
+)
+
+// URL 来源：下载证书与私钥、携带请求头、更新、失败时保留旧证书。
+func TestURLSourceFetch(t *testing.T) {
+	now := time.Now()
+	var mu sync.Mutex
+	certPEM, keyPEM := selfSigned(t, []string{"u1.example.com"}, now, now.Add(24*time.Hour))
+	status := http.StatusOK
+	var gotAuth string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		gotAuth = r.Header.Get("Authorization")
+		if status != http.StatusOK {
+			w.WriteHeader(status)
+			return
+		}
+		switch r.URL.Path {
+		case "/c.pem":
+			_, _ = w.Write([]byte(certPEM))
+		case "/k.pem":
+			_, _ = w.Write([]byte(keyPEM))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL,
+		CertURL: srv.URL + "/c.pem?sign=abc", KeyURL: srv.URL + "/k.pem", URLHeaders: "Authorization: Bearer tok"}}
+	if err := m.cfg.Certs[0].Validate(m.cfg.Settings); err != nil {
+		t.Fatal(err)
+	}
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if !m.HasCertificate("u1.example.com") || m.cfg.Certs[0].CertPEM != certPEM {
+		t.Fatalf("应下载并加载证书: err=%q", m.stateLocked("u").LastError)
+	}
+	if gotAuth != "Bearer tok" {
+		t.Fatalf("请求头未带上: %q", gotAuth)
+	}
+
+	// 上游更新证书后重新拉取
+	certPEM, keyPEM = selfSigned(t, []string{"u2.example.com"}, now, now.Add(48*time.Hour))
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if !m.HasCertificate("u2.example.com") {
+		t.Fatal("上游更新后应加载新证书")
+	}
+
+	// 上游暂时不可用：保留旧证书并记录错误
+	mu.Lock()
+	status = http.StatusBadGateway
+	mu.Unlock()
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if !m.HasCertificate("u2.example.com") || !strings.Contains(m.stateLocked("u").LastError, "502") {
+		t.Fatalf("上游失败时应保留旧证书并报错: %q", m.stateLocked("u").LastError)
+	}
+	if strings.Contains(m.stateLocked("u").LastError, "sign=") {
+		t.Fatalf("错误信息不应带下载地址: %q", m.stateLocked("u").LastError)
+	}
+}
+
+// 下载内容不合格（私钥不匹配、证书已过期）时不替换已有证书。
+func TestURLSourceRejectsBadContent(t *testing.T) {
+	now := time.Now()
+	good, goodKey := selfSigned(t, []string{"ok.example.com"}, now, now.Add(24*time.Hour))
+	_, otherKey := selfSigned(t, []string{"x.example.com"}, now, now.Add(24*time.Hour))
+	expired, expiredKey := selfSigned(t, []string{"old.example.com"}, now.Add(-48*time.Hour), now.Add(-time.Hour))
+	cert, key := good, goodKey
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/c" {
+			_, _ = w.Write([]byte(cert))
+		} else {
+			_, _ = w.Write([]byte(key))
+		}
+	}))
+	defer srv.Close()
+
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k"}}
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if !m.HasCertificate("ok.example.com") {
+		t.Fatalf("初次下载应成功: %q", m.stateLocked("u").LastError)
+	}
+
+	key = otherKey
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if m.cfg.Certs[0].CertPEM != good || m.stateLocked("u").LastError == "" {
+		t.Fatal("私钥不匹配时应保留旧证书并报错")
+	}
+	cert, key = expired, expiredKey
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	if m.cfg.Certs[0].CertPEM != good || !strings.Contains(m.stateLocked("u").LastError, "过期") {
+		t.Fatalf("证书已过期时应保留旧证书并报错: %q", m.stateLocked("u").LastError)
+	}
+}
+
+func TestURLSourceValidate(t *testing.T) {
+	s := defaultSettings()
+	base := Cert{Key: "u", Remark: "u", Source: SourceURL, CertURL: "https://a/c", KeyURL: "https://a/k"}
+	if err := base.Validate(s); err != nil {
+		t.Fatalf("合法配置应通过: %v", err)
+	}
+	for name, mod := range map[string]func(*Cert){
+		"缺私钥地址": func(c *Cert) { c.KeyURL = "" },
+		"协议不对":  func(c *Cert) { c.CertURL = "ftp://a/c" },
+		"请求头格式": func(c *Cert) { c.URLHeaders = "no-colon" },
+	} {
+		c := base
+		mod(&c)
+		if err := c.Validate(s); err == nil {
+			t.Errorf("%s应校验失败", name)
+		}
+	}
+}
+
+// 请求头在视图中脱敏，保存时占位符沿用旧值。
+func TestURLSourceHeadersMasked(t *testing.T) {
+	m := newTestModule(t)
+	c := &Cert{Key: "u", Source: SourceURL, URLHeaders: "Authorization: Bearer tok"}
+	m.mu.Lock()
+	v := m.viewLocked(c).(CertView)
+	m.mu.Unlock()
+	if v.URLHeaders != crud.SecretMask {
+		t.Fatalf("请求头应脱敏: %q", v.URLHeaders)
+	}
+	dst := Cert{Source: SourceURL, URLHeaders: crud.SecretMask}
+	copyCert(c, &dst)
+	if dst.URLHeaders != c.URLHeaders {
+		t.Fatalf("复制时占位符应沿用: %q", dst.URLHeaders)
+	}
+}
+
+// 重定向到其他主机时不转发自定义请求头；同主机跳转保留。
+func TestURLSourceRedirectDropsHeaders(t *testing.T) {
+	now := time.Now()
+	certPEM, keyPEM := selfSigned(t, []string{"r.example.com"}, now, now.Add(24*time.Hour))
+	var mu sync.Mutex
+	var otherAuth, sameAuth string
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		otherAuth = r.Header.Get("X-Token")
+		mu.Unlock()
+		if r.URL.Path == "/c" {
+			_, _ = w.Write([]byte(certPEM))
+		} else {
+			_, _ = w.Write([]byte(keyPEM))
+		}
+	}))
+	defer other.Close()
+	// 把 127.0.0.1 换成 localhost，使两个服务端的 Host 不同
+	otherURL := strings.Replace(other.URL, "127.0.0.1", "localhost", 1)
+	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		sameAuth = r.Header.Get("X-Token")
+		mu.Unlock()
+		http.Redirect(w, r, otherURL+r.URL.Path, http.StatusFound)
+	}))
+	defer first.Close()
+	c := Cert{Source: SourceURL, CertURL: first.URL + "/c", KeyURL: first.URL + "/k", URLHeaders: "X-Token: secret"}
+	if _, _, err := fetchURLCert(t.Context(), c); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if sameAuth != "secret" || otherAuth != "" {
+		t.Fatalf("首跳应带请求头、跨主机跳转不带: first=%q other=%q", sameAuth, otherAuth)
+	}
+}
+
+// 地址中的签名参数与密码在视图中隐藏，保存时占位形式沿用旧地址，新填写的地址原样保存。
+func TestURLSourceMaskURL(t *testing.T) {
+	raw := "https://u:pw@dav.example.com/d/c.pem?sign=abc"
+	m := maskURL(raw)
+	if strings.Contains(m, "abc") || strings.Contains(m, "pw") || !strings.Contains(m, crud.SecretMask) {
+		t.Fatalf("应隐藏签名与密码: %q", m)
+	}
+	if maskURL("https://a/c.pem") != "https://a/c.pem" {
+		t.Fatal("没有敏感内容时原样返回")
+	}
+	got := m
+	keepURL(raw, &got)
+	if got != raw {
+		t.Fatalf("占位形式应沿用旧地址: %q", got)
+	}
+	got = "https://other/c.pem?sign=new"
+	keepURL(raw, &got)
+	if got != "https://other/c.pem?sign=new" {
+		t.Fatalf("新地址应保留: %q", got)
+	}
+}
+
+// 同一证书同时只下载一次。
+func TestURLSourceNoConcurrentFetch(t *testing.T) {
+	var mu sync.Mutex
+	hits := 0
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		hits++
+		mu.Unlock()
+		<-release
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer srv.Close()
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k"}}
+	done := make(chan struct{})
+	go func() { m.refreshURLCert("u", m.cfg.Certs[0]); close(done) }()
+	for i := 0; i < 100; i++ {
+		mu.Lock()
+		n := hits
+		mu.Unlock()
+		if n > 0 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	m.refreshURLCert("u", m.cfg.Certs[0]) // 第一个尚未结束，直接返回
+	close(release)
+	<-done
+	mu.Lock()
+	defer mu.Unlock()
+	if hits != 1 {
+		t.Fatalf("重叠的拉取应只发出一次请求，实际 %d", hits)
+	}
+}
+
+// 响应超过大小上限时拒绝。
+func TestURLSourceSizeLimit(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(strings.Repeat("A", urlMaxBytes+10)))
+	}))
+	defer srv.Close()
+	if _, _, err := fetchURLCert(t.Context(), Cert{CertURL: srv.URL, KeyURL: srv.URL}); err == nil || !strings.Contains(err.Error(), "过大") {
+		t.Fatalf("超限应报错: %v", err)
+	}
+}

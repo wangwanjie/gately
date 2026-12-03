@@ -86,6 +86,7 @@
             <el-radio-button value="upload">{{ t('ssl.sourceUpload') }}</el-radio-button>
             <el-radio-button value="file">{{ t('ssl.sourceFile') }}</el-radio-button>
             <el-radio-button v-if="fnos.available || editing.source === 'fnos'" value="fnos">{{ t('ssl.sourceFnos') }}</el-radio-button>
+            <el-radio-button value="url">{{ t('ssl.sourceUrl') }}</el-radio-button>
           </el-radio-group>
         </el-form-item>
 
@@ -204,6 +205,14 @@
           <el-form-item :label="t('ssl.certPath')" prop="certFile" required><el-input v-model="editing.certFile" placeholder="/etc/ssl/example/fullchain.pem" /></el-form-item>
           <el-form-item :label="t('ssl.keyPath')" prop="keyFile" required><el-input v-model="editing.keyFile" placeholder="/etc/ssl/example/privkey.pem" /></el-form-item>
           <el-form-item label=" "><div class="form-help">{{ t('ssl.fileHelp') }}</div></el-form-item>
+        </template>
+
+        <template v-if="editing.source === 'url'">
+          <el-form-item :label="t('ssl.certUrl')" prop="certUrl" required><el-input v-model="editing.certUrl" class="mono" placeholder="https://upstream.example.com/api/ssl/certs/example/download?type=pem" /></el-form-item>
+          <el-form-item :label="t('ssl.keyUrl')" prop="keyUrl" required><el-input v-model="editing.keyUrl" class="mono" placeholder="https://upstream.example.com/api/ssl/certs/example/download?type=key" /></el-form-item>
+          <el-form-item :label="t('ssl.urlHeaders')"><el-input v-model="editing.urlHeaders" type="textarea" :rows="2" class="mono" placeholder="Authorization: Bearer gtk_xxx" /></el-form-item>
+          <el-form-item :label="t('ssl.urlProxy')"><ProxyInput v-model="editing.urlProxy" :owner="editing" /></el-form-item>
+          <el-form-item label=" "><div class="form-help">{{ t('ssl.urlHelp') }}</div></el-form-item>
         </template>
 
         <template v-if="editing.source === 'fnos'">
@@ -325,6 +334,7 @@ import { CopyPlus, Download, Pencil, Plus, RotateCw, Send, ShieldCheck, SlidersH
 import { api, errorText } from '../api'
 import { moduleBuilt } from '../nav'
 import SecretInput from '../components/SecretInput.vue'
+import ProxyInput from '../components/ProxyInput.vue'
 import { secretOf } from '../secrets'
 import CopyHint from '../components/CopyHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
@@ -392,6 +402,11 @@ interface Cert {
   keyFile: string
   // fnosDomain 为飞牛系统证书来源选中的证书域名
   fnosDomain?: string
+  // URL 来源：证书与私钥下载地址、请求头（每行「名称: 值」）、下载使用的出站代理
+  certUrl?: string
+  keyUrl?: string
+  urlHeaders?: string
+  urlProxy?: string
   certPem: string
   keyPem: string
   issuerPem: string
@@ -551,6 +566,10 @@ function emptyCert(): Cert {
     certFile: '',
     keyFile: '',
     fnosDomain: '',
+    certUrl: '',
+    keyUrl: '',
+    urlHeaders: '',
+    urlProxy: '',
     certPem: '',
     keyPem: '',
     issuerPem: '',
@@ -568,6 +587,8 @@ const rules = computed<FormRules>(() => ({
   certFile: [{ required: true, whitespace: true, message: t('ssl.pathRequired'), trigger: 'blur' }],
   keyFile: [{ required: true, whitespace: true, message: t('ssl.pathRequired'), trigger: 'blur' }],
   fnosDomain: [{ required: true, message: t('ssl.fnosCertRequired'), trigger: 'change' }],
+  certUrl: [{ required: true, whitespace: true, message: t('ssl.urlRequired'), trigger: 'blur' }],
+  keyUrl: [{ required: true, whitespace: true, message: t('ssl.urlRequired'), trigger: 'blur' }],
 }))
 
 // advOpen 为编辑框是否展开 ACME 的「高级设置」；advCount 为与默认值不同的高级字段数
@@ -694,7 +715,7 @@ async function deployNow(c: CertView) {
 }
 
 function sourceText(s: string) {
-  return ({ acme: 'ACME', upload: t('ssl.sourceUploadShort'), file: t('ssl.sourceFileShort'), fnos: t('ssl.sourceFnosShort') } as Record<string, string>)[s] ?? s
+  return ({ acme: 'ACME', upload: t('ssl.sourceUploadShort'), file: t('ssl.sourceFileShort'), fnos: t('ssl.sourceFnosShort'), url: t('ssl.sourceUrlShort') } as Record<string, string>)[s] ?? s
 }
 
 // isShortLived 判断是否为短期证书：配置为短期证书，或已签发证书总有效期不足 10 天（与后端一致）
