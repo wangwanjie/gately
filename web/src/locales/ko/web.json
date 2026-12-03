@@ -208,6 +208,8 @@
   "redirectVarsHelp": "{'{path}'}{'{args}'}(원래 경로와 쿼리, 사용하면 \"경로 유지\"로 다시 붙이지 않음), {'{port}'}, {'{1}'}(사이트 도메인 *.example.com에서 *에 일치한 부분), {'{STUN_규칙이름_PORT}'}, {'{STUN_규칙이름_IP}'}, {'{STUN_규칙이름_ADDR}'}(STUN 규칙의 현재 공인 주소)도 쓸 수 있습니다. 예: https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "확장자 없는 URL",
   "cleanUrlsHelp": "파일이 없으면 경로.html과 경로/index.html도 시도합니다. VitePress 같은 정적 사이트용이며 nginx의 try_files와 같습니다",
+  "spaFallback": "싱글 페이지 앱 폴백",
+  "spaFallbackHelp": "파일이 없고 URL에 확장자가 없으면 루트의 index.html을 200으로 반환합니다. Vue/React 등 SPA용이며 nginx의 try_files $uri /index.html과 같습니다",
   "notFoundPage": "404 페이지",
   "forwardAuth": "포워드 인증",
   "forwardAuthTag": "포워드 인증",

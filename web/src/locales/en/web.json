@@ -208,6 +208,8 @@
   "redirectVarsHelp": "Also available: {'{path}'}{'{args}'} (original path and query; when used, “Keep path” no longer appends them), {'{port}'}, {'{1}'} (the part matched by * in a site domain like *.example.com), {'{STUN_rule name_PORT}'}, {'{STUN_rule name_IP}'}, {'{STUN_rule name_ADDR}'} (the STUN rule's current public address). E.g. https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "Clean URLs",
   "cleanUrlsHelp": "When a file is missing, also try path.html and path/index.html. For VitePress and similar static sites; same as nginx try_files",
+  "spaFallback": "Single-page app fallback",
+  "spaFallbackHelp": "When a file is missing and the URL has no extension, return the root index.html with 200. For Vue/React single-page apps; equivalent to nginx try_files $uri /index.html",
   "notFoundPage": "404 page",
   "forwardAuth": "Forward auth",
   "forwardAuthTag": "Forward auth",

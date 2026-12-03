@@ -1384,8 +1384,7 @@ func (c *nginxConverter) applyStatic(list, serverList []*ngDirective) bool {
 				case strings.Contains(args, "$uri.html"):
 					s.CleanURLs = true
 				case strings.HasSuffix(args, "/index.html"):
-					c.warn("try_files 回退到 /index.html（单页应用）：Gately 会以 404 状态返回 index.html，请确认前端是否正常")
-					s.NotFoundPage = "index.html"
+					s.SPAFallback = true
 				}
 			case "error_page":
 				if len(d.Args) >= 2 && slices.Contains(d.Args[:len(d.Args)-1], "404") {

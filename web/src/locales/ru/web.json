@@ -208,6 +208,8 @@
   "redirectVarsHelp": "Также доступны {'{path}'}{'{args}'} (исходный путь и строка запроса; если они указаны, «Сохранять путь» их не добавляет), {'{port}'}, {'{1}'} (часть, совпавшая с * в домене вида *.example.com), {'{STUN_имя правила_PORT}'}, {'{STUN_имя правила_IP}'}, {'{STUN_имя правила_ADDR}'} (текущий публичный адрес правила STUN). Например, https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "URL без расширения",
   "cleanUrlsHelp": "Если файла нет, пробует также путь.html и путь/index.html. Для VitePress и похожих статических сайтов; аналог try_files в nginx",
+  "spaFallback": "Резервный переход для одностраничного приложения",
+  "spaFallbackHelp": "Если файла нет и в адресе нет расширения, возвращает index.html из корня с кодом 200. Для SPA на Vue/React; аналог nginx try_files $uri /index.html",
   "notFoundPage": "Страница 404",
   "forwardAuth": "Внешняя аутентификация",
   "forwardAuthTag": "Внешняя аутентификация",

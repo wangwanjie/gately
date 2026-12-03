@@ -435,3 +435,19 @@ func TestImportNginxLocationStripPrefix(t *testing.T) {
 		t.Errorf("沿用站点后端的去前缀规则丢失: %+v", l)
 	}
 }
+
+func TestImportTryFilesIndexIsSPAFallback(t *testing.T) {
+	rep, err := importNginx(`server {
+    listen 80;
+    server_name spa.example.com;
+    root /var/www/spa;
+    location / { try_files $uri $uri/ /index.html; }
+}`, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, s := findSite(rep, "spa.example.com")
+	if s == nil || s.Type != TypeStatic || !s.SPAFallback || s.NotFoundPage != "" {
+		t.Fatalf("应转换为 SPA 回退: %+v", s)
+	}
+}

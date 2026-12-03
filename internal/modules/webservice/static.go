@@ -105,6 +105,13 @@ func (h *siteHandler) newStatic(s Site) http.Handler {
 		return err == nil && st.IsDir()
 	}
 	notFound := func(w http.ResponseWriter, r *http.Request) {
+		// 单页应用：GET/HEAD 且地址不带扩展名（深链）时内部回退到根目录的 index.html，以 200 返回；
+		// 带扩展名的缺失资源（如 /app.js）仍按 404 处理，避免脚本请求拿到 HTML
+		if s.SPAFallback && (r.Method == http.MethodGet || r.Method == http.MethodHead) && path.Ext(cleanReqPath(r.URL.Path)) == "" && exists("/index.html") {
+			w.Header().Set("Cache-Control", "no-cache")
+			serveFile(w, r, root, "/index.html")
+			return
+		}
 		if s.NotFoundPage != "" {
 			if f, err := root.Open(path.Clean("/" + s.NotFoundPage)); err == nil {
 				defer f.Close()

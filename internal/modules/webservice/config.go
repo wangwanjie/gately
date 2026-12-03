@@ -105,6 +105,8 @@ type Site struct {
 	CleanURLs bool `json:"cleanUrls"`
 	// NotFoundPage 为文件不存在时返回的页面，相对 Root 的路径，例如 404.html
 	NotFoundPage string `json:"notFoundPage"`
+	// SPAFallback 为单页应用回退：找不到文件且地址不带扩展名时，以 200 返回根目录的 index.html
+	SPAFallback bool `json:"spaFallback"`
 
 	// 导航面板：Panel 为引用的面板 key
 	Panel string `json:"panel"`

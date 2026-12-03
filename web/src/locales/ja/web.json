@@ -208,6 +208,8 @@
   "redirectVarsHelp": "ほかに {'{path}'}{'{args}'}（元のパスとクエリ。書いた場合「パスを保持」では追加しません）、{'{port}'}、{'{1}'}（サイトドメイン *.example.com の * に一致した部分）、{'{STUN_ルール名_PORT}'}、{'{STUN_ルール名_IP}'}、{'{STUN_ルール名_ADDR}'}（STUN ルールの現在のパブリックアドレス）も使えます。例：https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "拡張子なし URL",
   "cleanUrlsHelp": "ファイルがない場合に パス.html と パス/index.html も試します。VitePress などの静的サイト向けで、nginx の try_files に相当します",
+  "spaFallback": "シングルページアプリのフォールバック",
+  "spaFallbackHelp": "ファイルが無く URL に拡張子が無い場合、ルートの index.html を 200 で返します。Vue/React などの SPA 向けで、nginx の try_files $uri /index.html に相当します",
   "notFoundPage": "404 ページ",
   "forwardAuth": "フォワード認証",
   "forwardAuthTag": "フォワード認証",

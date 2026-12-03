@@ -208,6 +208,8 @@
   "redirectVarsHelp": "Também: {'{path}'}{'{args}'} (caminho e consulta originais; se usados, “Manter caminho” não os acrescenta), {'{port}'}, {'{1}'} (a parte que corresponde ao * em um domínio como *.example.com), {'{STUN_nome da regra_PORT}'}, {'{STUN_nome da regra_IP}'}, {'{STUN_nome da regra_ADDR}'} (endereço público atual da regra STUN). Ex.: https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "URLs sem extensão",
   "cleanUrlsHelp": "Se o arquivo não existir, tenta também caminho.html e caminho/index.html. Para VitePress e sites estáticos parecidos; equivale a try_files do nginx",
+  "spaFallback": "Fallback para aplicativo de página única",
+  "spaFallbackHelp": "Se o arquivo não existir e a URL não tiver extensão, retorna o index.html da raiz com 200. Para SPAs Vue/React; equivale ao try_files $uri /index.html do nginx",
   "notFoundPage": "Página 404",
   "forwardAuth": "Autenticação delegada",
   "forwardAuthTag": "Auth delegada",

@@ -208,6 +208,8 @@
   "redirectVarsHelp": "還可用 {'{path}'}{'{args}'}（原路徑與查詢字串，寫了就不再依「保留路徑」附加）、{'{port}'}、{'{1}'}（網站網域 *.example.com 中 * 比對到的部分）、{'{STUN_規則名_PORT}'}、{'{STUN_規則名_IP}'}、{'{STUN_規則名_ADDR}'}（STUN 規則目前的公網位址），例如 https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "無副檔名網址",
   "cleanUrlsHelp": "找不到檔案時再嘗試 路徑.html 與 路徑/index.html，適用於 VitePress 等靜態網站，相當於 nginx 的 try_files",
+  "spaFallback": "單頁應用回退",
+  "spaFallbackHelp": "找不到檔案且網址不帶副檔名時，以 200 回傳根目錄的 index.html，適用於 Vue/React 等單頁應用，相當於 nginx 的 try_files $uri /index.html",
   "notFoundPage": "404 頁面",
   "forwardAuth": "轉發認證",
   "forwardAuthTag": "轉發認證",

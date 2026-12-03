@@ -439,6 +439,10 @@
                 <el-switch v-model="site.cleanUrls" />
                 <div class="form-help">{{ t('web.cleanUrlsHelp') }}</div>
               </el-form-item>
+              <el-form-item :label="t('web.spaFallback')">
+                <el-switch v-model="site.spaFallback" />
+                <div class="form-help">{{ t('web.spaFallbackHelp') }}</div>
+              </el-form-item>
               <el-form-item :label="t('web.notFoundPage')"><el-input v-model="site.notFoundPage" class="w-260" placeholder="404.html" /></el-form-item>
             </template>
             <template v-if="site.type === 'panel'">
@@ -867,6 +871,7 @@ interface Site {
   listDir: boolean
   cleanUrls: boolean
   notFoundPage: string
+  spaFallback: boolean
   // 导航面板站点引用的面板 key
   panel: string
   text: string
@@ -1277,6 +1282,7 @@ function emptySite(): Site {
     listDir: false,
     cleanUrls: false,
     notFoundPage: '',
+    spaFallback: false,
     panel: '',
     text: '',
     contentType: '',

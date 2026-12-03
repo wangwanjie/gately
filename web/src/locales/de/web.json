@@ -208,6 +208,8 @@
   "redirectVarsHelp": "Außerdem: {'{path}'}{'{args}'} (ursprünglicher Pfad und Query; wenn verwendet, hängt „Pfad beibehalten“ sie nicht erneut an), {'{port}'}, {'{1}'} (der von * erfasste Teil einer Domain wie *.example.com), {'{STUN_Name der Regel_PORT}'}, {'{STUN_Name der Regel_IP}'}, {'{STUN_Name der Regel_ADDR}'} (aktuelle öffentliche Adresse der STUN-Regel). Z. B. https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "URLs ohne Endung",
   "cleanUrlsHelp": "Fehlt die Datei, werden auch pfad.html und pfad/index.html probiert. Für VitePress und ähnliche statische Sites; entspricht nginx try_files",
+  "spaFallback": "Single-Page-App-Fallback",
+  "spaFallbackHelp": "Fehlt die Datei und hat die URL keine Endung, wird die index.html im Stammverzeichnis mit 200 geliefert. Für Vue/React-SPAs; entspricht nginx try_files $uri /index.html",
   "notFoundPage": "404-Seite",
   "forwardAuth": "Forward-Auth",
   "forwardAuthTag": "Forward-Auth",

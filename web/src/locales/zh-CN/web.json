@@ -208,6 +208,8 @@
   "redirectVarsHelp": "还可用 {'{path}'}{'{args}'}（原路径与查询串，写了就不再按“保留路径”追加）、{'{port}'}、{'{1}'}（站点域名 *.example.com 中 * 匹配的部分）、{'{STUN_规则名_PORT}'}、{'{STUN_规则名_IP}'}、{'{STUN_规则名_ADDR}'}（STUN 规则当前的公网地址），例如 https://{'{1}'}.v4.example.com:{'{STUN_web_PORT}'}{'{path}'}{'{args}'}",
   "cleanUrls": "无扩展名地址",
   "cleanUrlsHelp": "找不到文件时再尝试 路径.html 与 路径/index.html，适用于 VitePress 等静态站点，相当于 nginx 的 try_files",
+  "spaFallback": "单页应用回退",
+  "spaFallbackHelp": "找不到文件且地址不带扩展名时，以 200 返回根目录的 index.html，适用于 Vue/React 等单页应用，相当于 nginx 的 try_files $uri /index.html",
   "notFoundPage": "404 页面",
   "forwardAuth": "转发认证",
   "forwardAuthTag": "转发认证",

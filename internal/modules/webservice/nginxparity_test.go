@@ -268,6 +268,68 @@ func TestStaticCleanURLs(t *testing.T) {
 	}
 }
 
+func TestStaticSPAFallback(t *testing.T) {
+	root := t.TempDir()
+	for name, body := range map[string]string{"index.html": "shell", "assets/app.js": "js", "sub/index.html": "sub index"} {
+		p := filepath.Join(root, name)
+		_ = os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	l := Listener{Sites: []Site{{Enable: true, Domains: []string{"g.test"}, Type: TypeStatic, Root: root, SPAFallback: true}}}
+	addr, _ := startRunner(t, l, nil, nil)
+	cases := []struct {
+		path, body string
+		code       int
+	}{
+		{"/", "shell", 200},
+		{"/system/dict", "shell", 200},
+		{"/system/", "shell", 200},
+		{"/assets/app.js", "js", 200},
+		{"/assets/missing.js", "", 404},
+		{"/a/b/c/d", "shell", 200},
+		{"/..%2f..%2fetc/passwd", "shell", 200},
+		{"/sub", "", 301},
+		{"/sub/", "sub index", 200},
+		{"/sub/deep", "shell", 200},
+		{"/index.html", "", 301},
+	}
+	for _, c := range cases {
+		resp, body := get(t, noRedirect(), addr, "g.test", c.path, nil)
+		if resp.StatusCode != c.code || (c.code == 200 && body != c.body) {
+			t.Fatalf("%s: %d %q，期望 %d %q", c.path, resp.StatusCode, body, c.code, c.body)
+		}
+	}
+	// 深链回退应带上响应头与 no-cache，且 POST 不回退
+	resp, _ := get(t, noRedirect(), addr, "g.test", "/system/dict", nil)
+	if resp.Header.Get("Cache-Control") != "no-cache" || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
+		t.Fatalf("回退响应头不对: %v", resp.Header)
+	}
+	req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/system/dict", nil)
+	req.Host = "g.test"
+	pr, err := noRedirect().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pr.Body.Close()
+	if pr.StatusCode != 404 {
+		t.Fatalf("POST 不应回退: %d", pr.StatusCode)
+	}
+	// 关闭开关后深链仍为 404；没有 index.html 时即使开启也为 404
+	off := Listener{Sites: []Site{{Enable: true, Domains: []string{"g.test"}, Type: TypeStatic, Root: root}}}
+	addr2, _ := startRunner(t, off, nil, nil)
+	if r, _ := get(t, noRedirect(), addr2, "g.test", "/system/dict", nil); r.StatusCode != 404 {
+		t.Fatalf("未开启时应 404: %d", r.StatusCode)
+	}
+	empty := t.TempDir()
+	noIdx := Listener{Sites: []Site{{Enable: true, Domains: []string{"g.test"}, Type: TypeStatic, Root: empty, SPAFallback: true}}}
+	addr3, _ := startRunner(t, noIdx, nil, nil)
+	if r, _ := get(t, noRedirect(), addr3, "g.test", "/x", nil); r.StatusCode != 404 {
+		t.Fatalf("无 index.html 应 404: %d", r.StatusCode)
+	}
+}
+
 // 修改站点只替换站点表：监听不断开，已建立的长连接保持，新请求立即使用新配置
 func TestHotReloadKeepsConnections(t *testing.T) {
 	a := namedBackend(t, "a")
