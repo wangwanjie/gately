@@ -114,5 +114,9 @@
   "spaTarget": "Port knocking",
   "routeKnock": "Requiere llamada",
   "routeKnockTag": "Requiere llamada: {name}",
-  "knockDenied": "Desconectado por no llamar"
+  "knockDenied": "Desconectado por no llamar",
+  "targetWebLabel": "Escucha web local",
+  "targetWebNone": "No usar (introducir direcciones de destino)",
+  "targetWebText": "Web local {name}",
+  "targetWebHelp": "Las conexiones se entregan a esta escucha web dentro del proceso, sin socket de loopback, sin puerto adicional para el servicio web y sin protocolo PROXY; los sitios ven la dirección real del visitante. No hace falta dirección de destino, puerto ni protocolo PROXY. Si la escucha no está en marcha, la conexión se cierra."
 }

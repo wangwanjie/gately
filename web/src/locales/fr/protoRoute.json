@@ -114,5 +114,9 @@
   "spaTarget": "Port knocking",
   "routeKnock": "Frappe requise",
   "routeKnockTag": "Frappe requise : {name}",
-  "knockDenied": "Déconnecté, pas de frappe"
+  "knockDenied": "Déconnecté, pas de frappe",
+  "targetWebLabel": "Écoute web locale",
+  "targetWebNone": "Ne pas utiliser (saisir des adresses cibles)",
+  "targetWebText": "Web local {name}",
+  "targetWebHelp": "Les connexions sont remises à cette écoute web au sein du processus, sans socket de bouclage, sans port supplémentaire pour le service web ni protocole PROXY ; les sites voient l'adresse réelle du visiteur. Aucune adresse cible, port ou protocole PROXY n'est nécessaire. Si l'écoute n'est pas en cours d'exécution, la connexion est fermée."
 }

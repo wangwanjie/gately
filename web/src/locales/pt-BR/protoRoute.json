@@ -114,5 +114,9 @@
   "spaTarget": "Port knocking",
   "routeKnock": "Exigir batida",
   "routeKnockTag": "Exige batida: {name}",
-  "knockDenied": "Desconectado por falta de batida"
+  "knockDenied": "Desconectado por falta de batida",
+  "targetWebLabel": "Listener web local",
+  "targetWebNone": "Não usar (informar endereços de destino)",
+  "targetWebText": "Web local {name}",
+  "targetWebHelp": "As conexões são entregues a este listener web dentro do processo, sem socket de loopback, sem porta extra para o serviço web e sem protocolo PROXY; os sites veem o endereço real do visitante. Não é preciso informar endereço de destino, porta nem protocolo PROXY. Se o listener não estiver em execução, a conexão é encerrada."
 }

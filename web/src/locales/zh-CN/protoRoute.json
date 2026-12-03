@@ -114,5 +114,9 @@
   "spaTarget": "端口敲门",
   "routeKnock": "需要敲门",
   "routeKnockTag": "需敲门：{name}",
-  "knockDenied": "未敲门被断开"
+  "knockDenied": "未敲门被断开",
+  "targetWebLabel": "本机 Web 监听",
+  "targetWebNone": "不使用（填写目标地址）",
+  "targetWebText": "本机 Web {name}",
+  "targetWebHelp": "连接经进程内通道直接交给该 Web 监听，不经回环套接字，也不需要给 Web 服务另开端口或配置 PROXY 协议，站点看到的来源就是访客地址。选择后无需填写目标地址、端口与 PROXY 协议；该监听未运行时连接会被断开。"
 }

@@ -39,7 +39,11 @@
             <span class="fw-status" :class="{ 'is-failed': it.item.firewallFailed }">{{ it.item.firewall }}</span>
           </Field>
           <Field :label="t('protoRoute.defaultTarget')" mono>
-            <template v-if="it.item.targetAddresses?.length">
+            <template v-if="it.item.targetWeb">
+              <div>{{ t('protoRoute.targetWebText', { name: webName(it.item.targetWeb) }) }}</div>
+              <span class="route-meta">{{ t('protoRoute.hits', { hits: it.item.stats.defaultConns ?? 0 }) }}</span>
+            </template>
+            <template v-else-if="it.item.targetAddresses?.length">
               <div v-for="addr in it.item.targetAddresses" :key="addr">
                 {{ addr }}:{{ it.item.targetPorts || it.item.listenPorts }}
                 <el-tag v-if="it.item.proxyProtocol" size="small" effect="plain">{{ it.item.proxyProtocol }}</el-tag>
@@ -67,6 +71,7 @@
               <el-tag size="small" type="info" effect="plain">{{ protoShort(rt.protocol) }}</el-tag>
               <span class="route-name">{{ routeTitle(rt) }}</span>
               <span v-if="rt.protocol === 'spa'" class="route-meta">→ {{ t('protoRoute.spaTarget') }}</span>
+              <span v-else-if="rt.targetWeb" class="mono">→ {{ t('protoRoute.targetWebText', { name: webName(rt.targetWeb) }) }}</span>
               <span v-else class="mono">→ {{ routeTargetText(it.item, rt) }}</span>
               <el-tag v-if="rt.knock" size="small" type="warning" effect="plain">{{ t('protoRoute.routeKnockTag', { name: knockRuleName(rt.knock) }) }}</el-tag>
               <el-tag v-if="rt.proxyProtocol" size="small" effect="plain">{{ rt.proxyProtocol }}</el-tag>
@@ -140,7 +145,14 @@
               />
               <el-input v-if="rt.protocol === 'tls'" v-model="rt.alpnText" :placeholder="t('protoRoute.routeAlpnPlaceholder')" />
               <div v-if="protoHelp(rt.protocol)" class="form-help">{{ protoHelp(rt.protocol) }}</div>
-              <div v-if="rt.protocol !== 'spa'" class="route-row">
+              <div v-if="rt.protocol !== 'spa' && (webListeners.length || rt.targetWeb)" class="route-knock">
+                <span class="route-knock-label">{{ t('protoRoute.targetWebLabel') }}</span>
+                <el-select v-model="rt.targetWeb" size="small" clearable :placeholder="t('protoRoute.targetWebNone')" :empty-values="[null, undefined]" :value-on-clear="''" data-test="pr-route-web">
+                  <el-option v-for="l in webOptions(rt.targetWeb)" :key="l.key" :label="l.label" :value="l.key" />
+                </el-select>
+              </div>
+              <div v-if="rt.protocol !== 'spa' && rt.targetWeb" class="form-help">{{ t('protoRoute.targetWebHelp') }}</div>
+              <div v-if="rt.protocol !== 'spa' && !rt.targetWeb" class="route-row">
                 <el-input v-model="rt.targetsText" :placeholder="t('protoRoute.routeTargetsPlaceholder')" class="route-targets" />
                 <el-input-number v-model="rt.targetPort" :min="0" :max="65535" :controls="false" :placeholder="t('protoRoute.routePortPlaceholder')" class="route-port" />
                 <el-select v-model="rt.proxyProtocol" class="route-proxy" :empty-values="[null, undefined]">
@@ -150,7 +162,7 @@
                 </el-select>
               </div>
               <TargetHint
-                v-if="rt.protocol !== 'spa'"
+                v-if="rt.protocol !== 'spa' && !rt.targetWeb"
                 :lines="splitList(rt.targetsText)"
                 :ports="rt.targetPort ? String(rt.targetPort) : ''"
                 @split="(v) => ((rt.targetsText = v.hosts.join(', ')), (rt.targetPort = v.port))"
@@ -165,7 +177,13 @@
             <div class="form-help">{{ t('protoRoute.routeSwitchHelp') }}</div>
           </div>
         </el-form-item>
-        <el-form-item :label="t('protoRoute.defaultTarget')">
+        <el-form-item v-if="webListeners.length || editing.targetWeb" :label="t('protoRoute.targetWebLabel')">
+          <el-select v-model="editing.targetWeb" clearable style="width: 260px" :placeholder="t('protoRoute.targetWebNone')" :empty-values="[null, undefined]" :value-on-clear="''" data-test="pr-default-web">
+            <el-option v-for="l in webOptions(editing.targetWeb)" :key="l.key" :label="l.label" :value="l.key" />
+          </el-select>
+          <div class="form-help">{{ t('protoRoute.targetWebHelp') }}</div>
+        </el-form-item>
+        <el-form-item v-if="!editing.targetWeb" :label="t('protoRoute.defaultTarget')">
           <el-input v-model="targetsText" type="textarea" :rows="2" :placeholder="t('protoRoute.defaultTargetPlaceholder')" />
           <TargetHint
             :lines="targetsText.split(/[\n,]/)"
@@ -173,10 +191,10 @@
             @split="(v) => ((targetsText = v.hosts.join('\n')), (editing.targetPorts = String(v.port)))"
           />
         </el-form-item>
-        <el-form-item :label="t('protoRoute.targetPorts')">
+        <el-form-item v-if="!editing.targetWeb" :label="t('protoRoute.targetPorts')">
           <el-input v-model="editing.targetPorts" :placeholder="t('protoRoute.targetPortsPlaceholder')" />
         </el-form-item>
-        <el-form-item :label="t('protoRoute.defaultProxyProtocol')">
+        <el-form-item v-if="!editing.targetWeb" :label="t('protoRoute.defaultProxyProtocol')">
           <el-select v-model="editing.proxyProtocol" style="width: 160px" :empty-values="[null, undefined]">
             <el-option :label="t('protoRoute.proxyProtocolOff')" value="" />
             <el-option label="PROXY v1" value="v1" />
@@ -282,6 +300,8 @@ interface Rule {
   targetAddresses: string[]
   targetPorts: string
   proxyProtocol: string
+  // 默认目标为本机 Web 监听的 key，非空时与目标地址、端口、PROXY 协议互斥
+  targetWeb?: string
   // 等待客户端发来可识别数据的秒数，可带一位小数，0 为默认 5 秒
   sniffTimeout: number
   maxConnections: number
@@ -313,6 +333,8 @@ interface Route {
   // 0 表示与监听端口相同
   targetPort: number
   proxyProtocol: string
+  // 目标为本机 Web 监听的 key，非空时与目标地址、端口、PROXY 协议互斥
+  targetWeb?: string
   // knock 为端口敲门规则 key：非空时只有敲门成功的来源才能使用此路由；敲门路由（spa）不设置
   knock?: string
 }
@@ -329,6 +351,7 @@ interface RouteForm {
   targetsText: string
   targetPort: number | undefined
   proxyProtocol: string
+  targetWeb: string
   knock: string
 }
 
@@ -457,6 +480,7 @@ function emptyRule(): Rule {
     targetAddresses: [],
     targetPorts: '',
     proxyProtocol: '',
+    targetWeb: '',
     sniffTimeout: 0,
     maxConnections: 0,
     maxConnsPerSource: 0,
@@ -548,6 +572,7 @@ function toRouteForm(rt?: Route): RouteForm {
     targetsText: (rt?.targetAddresses ?? []).join(', '),
     targetPort: rt?.targetPort || undefined,
     proxyProtocol: rt?.proxyProtocol ?? '',
+    targetWeb: rt?.targetWeb ?? '',
     knock: rt?.knock ?? '',
   }
 }
@@ -600,6 +625,42 @@ async function load() {
   }
 }
 
+// 本机 Web 服务监听，可作为路由与默认目标（连接经进程内通道交付，见帮助文案）
+interface WebListenerOpt {
+  key: string
+  name?: string
+  port: number
+}
+const webListeners = ref<WebListenerOpt[]>([])
+
+async function loadWebListeners() {
+  try {
+    webListeners.value = (await api.get<WebListenerOpt[] | null>('/api/webservice/listeners')) ?? []
+  } catch {
+    // 未编入 Web 服务模块或未开启时没有可选项
+    webListeners.value = []
+  }
+}
+
+function webLabel(l: WebListenerOpt) {
+  return `${l.name || l.key} (:${l.port})`
+}
+
+// webName 返回监听 key 对应的显示名；监听已删除时显示 key 本身
+function webName(key: string) {
+  const l = webListeners.value.find((x) => x.key === key)
+  return l ? webLabel(l) : key
+}
+
+// webOptions 返回下拉选项；已保存的监听已不存在时仍保留它，便于看到并更换
+function webOptions(cur?: string) {
+  const opts = webListeners.value.map((l) => ({ key: l.key, label: webLabel(l) }))
+  if (cur && !opts.some((o) => o.key === cur)) {
+    opts.push({ key: cur, label: cur })
+  }
+  return opts
+}
+
 async function loadSettings() {
   settings.value = await api.get<Settings>('/api/protoroute/settings')
 }
@@ -636,10 +697,17 @@ function openEditor(row?: RuleView, copy = false) {
 }
 
 async function save() {
-  editing.value.targetAddresses = targetsText.value
-    .split(/[\n,]/)
-    .map((s) => s.trim())
-    .filter(Boolean)
+  editing.value.targetWeb = editing.value.targetWeb ?? ''
+  editing.value.targetAddresses = editing.value.targetWeb
+    ? []
+    : targetsText.value
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+  if (editing.value.targetWeb) {
+    editing.value.targetPorts = ''
+    editing.value.proxyProtocol = ''
+  }
   editing.value.routes = routeForms.value.map((f) => ({
     name: f.name.trim(),
     disabled: !f.enabled,
@@ -648,9 +716,10 @@ async function save() {
     domains: usesDomains(f.protocol) ? splitList(f.domainsText) : [],
     alpn: f.protocol === 'tls' ? splitList(f.alpnText) : [],
     // 敲门路由把报文交给端口敲门模块，不提交目标
-    targetAddresses: f.protocol === 'spa' ? [] : splitList(f.targetsText),
-    targetPort: f.protocol === 'spa' ? 0 : f.targetPort || 0,
-    proxyProtocol: f.protocol === 'spa' ? '' : f.proxyProtocol,
+    targetAddresses: f.protocol === 'spa' || f.targetWeb ? [] : splitList(f.targetsText),
+    targetPort: f.protocol === 'spa' || f.targetWeb ? 0 : f.targetPort || 0,
+    proxyProtocol: f.protocol === 'spa' || f.targetWeb ? '' : f.proxyProtocol,
+    targetWeb: f.protocol === 'spa' ? '' : f.targetWeb,
     knock: f.protocol === 'spa' ? '' : f.knock,
   }))
   saving.value = true
@@ -746,6 +815,7 @@ async function enableModule() {
 onMounted(() => {
   load()
   loadSettings()
+  loadWebListeners()
   // 定时刷新连接数与流量
   polling.start()
 })

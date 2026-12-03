@@ -114,5 +114,9 @@
   "spaTarget": "連接埠敲門",
   "routeKnock": "需要敲門",
   "routeKnockTag": "需敲門：{name}",
-  "knockDenied": "未敲門被中斷"
+  "knockDenied": "未敲門被中斷",
+  "targetWebLabel": "本機 Web 監聽",
+  "targetWebNone": "不使用（填寫目標位址）",
+  "targetWebText": "本機 Web {name}",
+  "targetWebHelp": "連線經行程內通道直接交給該 Web 監聽，不經迴環通訊端，也不必為 Web 服務另開連接埠或設定 PROXY 協定，站點看到的來源就是訪客位址。選擇後無須填寫目標位址、連接埠與 PROXY 協定；該監聽未執行時連線會被中斷。"
 }
