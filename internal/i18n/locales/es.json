@@ -3790,6 +3790,7 @@
   "身份提供方未返回 preferred_username，无法按用户名识别": "El proveedor de identidad no devolvió preferred_username, no se puede identificar por nombre de usuario",
   "身份提供方未返回 sub，无法识别": "El proveedor de identidad no devolvió sub, no se puede identificar",
   "身份提供方未返回已验证的邮箱（email 缺失或 email_verified 不为 true），无法按邮箱识别": "El proveedor de identidad no devolvió un correo verificado (falta email o email_verified no es true), no se puede identificar por correo",
+  "身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识": "El preferred_username devuelto por el proveedor contiene espacios o #, o es *, y no puede usarse como identidad",
   "身份请求头 %q 无效": "Cabecera de identidad %q no válida",
   "身份请求头 %s 与分路径规则 %s 的请求头设置冲突": "La cabecera de identidad %s entra en conflicto con las cabeceras de la regla de ruta %s",
   "身份请求头 %s 与站点的请求头设置冲突": "La cabecera de identidad %s entra en conflicto con las cabeceras del sitio",

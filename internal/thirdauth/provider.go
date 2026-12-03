@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/wangwanjie/gately/internal/outbound"
 )
@@ -337,6 +338,22 @@ func (p Provider) oidcIdentity(ctx context.Context, userinfo, token string) (Ide
 	return buildOIDCIdentity(p.Key, p.IdentityClaim, u.Sub, u.Email, string(u.EmailVerified), u.PreferredUsername)
 }
 
+// safeIdentityValue 判断标识能否安全地写入允许列表与日志：不含空白与控制字符、不含 #、不是通配 *，且不超长。
+func safeIdentityValue(v string) bool {
+	if v == "" {
+		return true
+	}
+	if v == "*" || len(v) > 256 {
+		return false
+	}
+	for _, r := range v {
+		if unicode.IsSpace(r) || unicode.IsControl(r) || r == '#' {
+			return false
+		}
+	}
+	return true
+}
+
 // buildOIDCIdentity 按身份标识字段生成身份。主标识固定取所选字段；别名收集其余可信标识
 // （sub、已验证邮箱、preferred_username），允许列表写哪一种都能匹配。
 // 未验证的邮箱不可信，既不作主标识也不作别名；部分提供方把 email_verified 编码为字符串，只有明确为 true 时才采用邮箱。
@@ -346,6 +363,17 @@ func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (
 	email = strings.ToLower(strings.TrimSpace(email))
 	if emailVerified != "true" && emailVerified != `"true"` {
 		email = ""
+	}
+	// 来自提供方的标识会写进日志、登录提示和允许列表：含空白、控制字符、# 或为单独的 * 的值会与列表语法冲突
+	// （例如用户名为 * 时被当成通配项），按不可信处理：作别名直接丢弃，作主标识则拒绝登录
+	if !safeIdentityValue(sub) {
+		sub = ""
+	}
+	if !safeIdentityValue(email) {
+		email = ""
+	}
+	if claim == ClaimPreferredUsername && username != "" && !safeIdentityValue(username) {
+		return Identity{}, errors.New("身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识")
 	}
 	var primary string
 	switch claim {
