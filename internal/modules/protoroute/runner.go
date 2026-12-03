@@ -230,7 +230,7 @@ func (r *runner) handle(ctx context.Context, rt *runtime, client net.Conn, pair 
 	r.stats.TotalConns.Add(1)
 	defer r.stats.ActiveConns.Add(-1)
 
-	peeked, res, err := sniffConnWith(client, rt.sniffTimeout(), spa)
+	peeked, res, err := sniffConnHeaders(client, rt.sniffTimeout(), spa, rt.router.wantHeaders)
 	if err != nil {
 		// 客户端在识别完成前断开
 		return
@@ -339,7 +339,12 @@ func describeSniff(res sniffResult) string {
 	switch res.Proto {
 	case ProtoTLS:
 		return fmt.Sprintf("%s SNI %q ALPN %v", proto, res.Host, res.ALPN)
-	case ProtoHTTP, ProtoMinecraft:
+	case ProtoHTTP:
+		if ua := res.Headers["user-agent"]; len(ua) > 0 {
+			return fmt.Sprintf("%s Host %q User-Agent %q", proto, res.Host, ua[0])
+		}
+		return fmt.Sprintf("%s Host %q", proto, res.Host)
+	case ProtoMinecraft:
 		return fmt.Sprintf("%s Host %q", proto, res.Host)
 	}
 	return proto

@@ -90,6 +90,8 @@ type sniffResult struct {
 	Host string
 	// ALPN 为 TLS 客户端声明的应用层协议列表，按客户端的偏好排序
 	ALPN []string
+	// Headers 为 HTTP 请求头中路由用到的那几个（键为小写名称，值为各次出现的内容，已限长），其余请求头不保留
+	Headers map[string][]string
 }
 
 // probeResult 是单个协议特征检查的结果。
@@ -232,6 +234,12 @@ func sniffConn(conn net.Conn, timeout time.Duration) (raw []byte, res sniffResul
 
 // sniffConnWith 同 sniffConn，spa 为 true 时还识别端口敲门报文（见 detect）。
 func sniffConnWith(conn net.Conn, timeout time.Duration, spa bool) (raw []byte, res sniffResult, err error) {
+	return sniffConnHeaders(conn, timeout, spa, nil)
+}
+
+// sniffConnHeaders 同 sniffConnWith，want 非空时 HTTP 请求要读完整个请求头，并保留这些请求头（小写名称）供路由匹配；
+// want 为空时只读到 Host 为止。
+func sniffConnHeaders(conn net.Conn, timeout time.Duration, spa bool, want map[string]struct{}) (raw []byte, res sniffResult, err error) {
 	s := &sniffer{conn: conn}
 	_ = conn.SetReadDeadline(time.Now().Add(timeout))
 	defer func() {
@@ -265,7 +273,11 @@ func sniffConnWith(conn net.Conn, timeout time.Duration, spa bool) (raw []byte, 
 	case ProtoTLS:
 		err = s.readClientHello(&res)
 	case ProtoHTTP:
-		s.readHTTPHost(&res)
+		if len(want) > 0 {
+			s.readHTTPHead(&res, want)
+		} else {
+			s.readHTTPHost(&res)
+		}
 	case ProtoMinecraft:
 		// 识别时已要求整个握手包到齐，地址直接从缓冲区取
 		res.Host, _ = parseMinecraftHandshake(s.buf)
@@ -305,6 +317,84 @@ func (s *sniffer) readHTTPHost(res *sniffResult) {
 		}
 		if err := s.fill(); err != nil {
 			return
+		}
+	}
+}
+
+const (
+	// maxHeaderValueKept 是每个请求头值保留的最大长度，超出部分截断：匹配条件的值最长 128，足以判断前缀与包含关系
+	maxHeaderValueKept = 256
+	// maxHeaderValuesPerName 是同名请求头最多保留的出现次数
+	maxHeaderValuesPerName = 4
+)
+
+// readHTTPHead 继续读取请求头直到结尾，取出 Host 与 want 中的请求头。
+// 超时、请求头过长或客户端半关闭时使用已读到的部分，缺失的请求头视为不存在。
+func (s *sniffer) readHTTPHead(res *sniffResult, want map[string]struct{}) {
+	for {
+		host, hdrs, done := httpHead(s.buf, want)
+		res.Host, res.Headers = host, hdrs
+		if done || len(s.buf) >= maxHTTPHeaderSize {
+			return
+		}
+		if err := s.fill(); err != nil {
+			return
+		}
+	}
+}
+
+// httpHead 从已收到的请求头中取出 Host 与 want 中的请求头，请求头不完整时 done 为 false，返回已解析到的部分。
+// 只处理以换行结束的完整行；以空白开头的折叠续行忽略。HTTP/2 明文直连（PRI 前言）没有 HTTP/1 请求头，直接返回空。
+func httpHead(b []byte, want map[string]struct{}) (host string, hdrs map[string][]string, done bool) {
+	if bytes.HasPrefix(b, []byte("PRI ")) {
+		return "", nil, true
+	}
+	i := bytes.IndexByte(b, '\n')
+	if i < 0 {
+		return "", nil, false
+	}
+	b = b[i+1:]
+	hostSeen := false
+	for {
+		i = bytes.IndexByte(b, '\n')
+		if i < 0 {
+			return host, hdrs, false
+		}
+		line := b[:i]
+		b = b[i+1:]
+		if len(line) > 0 && line[len(line)-1] == '\r' {
+			line = line[:len(line)-1]
+		}
+		if len(line) == 0 {
+			return host, hdrs, true
+		}
+		if line[0] == ' ' || line[0] == '\t' {
+			continue
+		}
+		c := bytes.IndexByte(line, ':')
+		if c < 0 {
+			continue
+		}
+		name := strings.ToLower(strings.TrimSpace(string(line[:c])))
+		if name == "host" {
+			if !hostSeen {
+				host = normalizeHost(string(line[c+1:]))
+				hostSeen = true
+			}
+			continue
+		}
+		if _, ok := want[name]; !ok {
+			continue
+		}
+		value := strings.TrimSpace(string(line[c+1:]))
+		if len(value) > maxHeaderValueKept {
+			value = value[:maxHeaderValueKept]
+		}
+		if hdrs == nil {
+			hdrs = map[string][]string{}
+		}
+		if len(hdrs[name]) < maxHeaderValuesPerName {
+			hdrs[name] = append(hdrs[name], value)
 		}
 	}
 }

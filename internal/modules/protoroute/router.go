@@ -39,6 +39,8 @@ type router struct {
 	fallback *target
 	// targets 与规则的 Routes 一一对应，用于统计
 	targets []*target
+	// wantHeaders 为启用的 HTTP 路由用到的请求头（小写名称）；为空时识别 HTTP 只读到 Host
+	wantHeaders map[string]struct{}
 }
 
 // domainTable 是一种协议按域名匹配的路由表：精确域名优先，其次最长的 *.后缀 通配，再次 *，最后是未填域名的路由。
@@ -62,12 +64,74 @@ type wildcardRoute struct {
 type alpnBucket struct {
 	byALPN  map[string]*target
 	generic *target
+	// headered 为带请求头条件的 HTTP 路由，按路由表中的先后顺序判断，先于 generic
+	headered []headerRoute
+}
+
+// headerRoute 是带请求头条件的路由：全部条件满足时命中。
+type headerRoute struct {
+	conds []headerCond
+	t     *target
+}
+
+// headerCond 是一项请求头条件，name 为小写名称，pattern 为小写的匹配值（* 为通配）。
+type headerCond struct {
+	name    string
+	pattern string
+}
+
+func (r headerRoute) match(hdrs map[string][]string) bool {
+	for _, c := range r.conds {
+		ok := false
+		for _, v := range hdrs[c.name] {
+			if globMatch(c.pattern, strings.ToLower(v)) {
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// globMatch 判断 s 是否匹配 pattern：* 匹配任意长度的任意字符，其余字符逐字相等。
+// 采用只回溯到最近一个 * 的算法，耗时不超过 len(pattern)*len(s)，没有指数级回溯。
+func globMatch(pattern, s string) bool {
+	p, i := 0, 0
+	star, mark := -1, 0
+	for i < len(s) {
+		switch {
+		case p < len(pattern) && pattern[p] == '*':
+			star, mark = p, i
+			p++
+		case p < len(pattern) && pattern[p] == s[i]:
+			p++
+			i++
+		case star >= 0:
+			mark++
+			i = mark
+			p = star + 1
+		default:
+			return false
+		}
+	}
+	for p < len(pattern) && pattern[p] == '*' {
+		p++
+	}
+	return p == len(pattern)
 }
 
 // pick 按客户端声明 ALPN 的先后顺序找限定 ALPN 的路由，都不匹配时使用不限 ALPN 的路由。
-func (b *alpnBucket) pick(alpn []string) *target {
+func (b *alpnBucket) pick(alpn []string, hdrs map[string][]string) *target {
 	if b == nil {
 		return nil
+	}
+	for _, h := range b.headered {
+		if h.match(hdrs) {
+			return h.t
+		}
 	}
 	for _, p := range alpn {
 		if t, ok := b.byALPN[p]; ok {
@@ -75,6 +139,14 @@ func (b *alpnBucket) pick(alpn []string) *target {
 		}
 	}
 	return b.generic
+}
+
+func (b *alpnBucket) addHeaders(t *target, headers []HeaderMatch) {
+	conds := make([]headerCond, 0, len(headers))
+	for _, h := range headers {
+		conds = append(conds, headerCond{name: strings.ToLower(h.Name), pattern: strings.ToLower(h.Value)})
+	}
+	b.headered = append(b.headered, headerRoute{conds: conds, t: t})
 }
 
 func (b *alpnBucket) add(t *target, alpn []string) {
@@ -123,26 +195,26 @@ func (d *domainTable) bucket(domain string) *alpnBucket {
 }
 
 // match 按域名从具体到宽泛逐级查找；某一级只有限定 ALPN 的路由且 ALPN 不匹配时继续查找下一级。
-func (d *domainTable) match(host string, alpn []string) *target {
+func (d *domainTable) match(host string, alpn []string, hdrs map[string][]string) *target {
 	if d == nil {
 		return nil
 	}
 	if host != "" {
-		if t := d.exact[host].pick(alpn); t != nil {
+		if t := d.exact[host].pick(alpn, hdrs); t != nil {
 			return t
 		}
 		for _, w := range d.wildcard {
 			if strings.HasSuffix(host, w.suffix) {
-				if t := w.bucket.pick(alpn); t != nil {
+				if t := w.bucket.pick(alpn, hdrs); t != nil {
 					return t
 				}
 			}
 		}
-		if t := d.any.pick(alpn); t != nil {
+		if t := d.any.pick(alpn, hdrs); t != nil {
 			return t
 		}
 	}
-	return d.all.pick(alpn)
+	return d.all.pick(alpn, hdrs)
 }
 
 // routeProtocol 返回路由的协议，旧配置中为空的按 TLS 处理。
@@ -163,7 +235,12 @@ func routeMatchKey(r Route) string {
 	slices.Sort(domains)
 	alpn := slices.Clone(r.ALPN)
 	slices.Sort(alpn)
-	return strings.ToLower(routeProtocol(r)) + "|" + strings.Join(domains, ",") + "|" + strings.Join(alpn, ",")
+	key := strings.ToLower(routeProtocol(r)) + "|" + strings.Join(domains, ",") + "|" + strings.Join(alpn, ",")
+	if len(r.Headers) > 0 {
+		// 没有请求头条件的路由保持原有标识，升级后计数不丢
+		key += "|" + headersKey(r.Headers)
+	}
+	return key
 }
 
 // inheritCounts 让热更新后的路由表沿用旧路由表的命中计数（共享同一个计数器），规则如下：
@@ -228,7 +305,17 @@ func newRouter(rule Rule) *router {
 			domains = []string{""}
 		}
 		for _, d := range domains {
+			if len(route.Headers) > 0 {
+				table.bucket(d).addHeaders(t, route.Headers)
+				continue
+			}
 			table.bucket(d).add(t, route.ALPN)
+		}
+		for _, h := range route.Headers {
+			if rt.wantHeaders == nil {
+				rt.wantHeaders = map[string]struct{}{}
+			}
+			rt.wantHeaders[strings.ToLower(h.Name)] = struct{}{}
 		}
 	}
 	// 后缀越长越具体，优先匹配
@@ -255,7 +342,7 @@ func (rt *router) match(res sniffResult) *target {
 	switch {
 	case res.Proto == "":
 	case protocolUsesDomains(res.Proto):
-		t = rt.domains[res.Proto].match(res.Host, res.ALPN)
+		t = rt.domains[res.Proto].match(res.Host, res.ALPN, res.Headers)
 	default:
 		t = rt.others[res.Proto]
 	}
