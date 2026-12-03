@@ -17,6 +17,15 @@
       <div v-if="p.type === 'oidc'" class="provider-row">
         <el-input v-model="p.issuer" :placeholder="t('oauthProviders.issuerPlaceholder')" />
       </div>
+      <template v-if="p.type === 'oidc' || p.type === 'google'">
+        <div class="provider-row">
+          <span class="claim-label">{{ t('oauthProviders.identityClaim') }}</span>
+          <el-select :model-value="p.identityClaim || 'auto'" class="claim-select" @update:model-value="p.identityClaim = $event">
+            <el-option v-for="c in claims" :key="c.value" :label="c.label" :value="c.value" />
+          </el-select>
+        </div>
+        <div class="form-help">{{ t('oauthProviders.identityClaimHint') }}</div>
+      </template>
       <div class="provider-row">
         <el-input v-model="p.proxy" clearable :placeholder="t('oauthProviders.proxyPlaceholder')" />
       </div>
@@ -79,6 +88,14 @@ function hintOf(p: OAuthProvider) {
 }
 
 // 切换类型时，标识与显示名还是空或仍为上一个类型的默认值，则同步为新类型的默认值
+// 身份标识字段可选项（空值按 auto 处理）
+const claims = computed(() => [
+  { value: 'auto', label: t('oauthProviders.claimAuto') },
+  { value: 'email', label: t('oauthProviders.claimEmail') },
+  { value: 'preferred_username', label: t('oauthProviders.claimUsername') },
+  { value: 'sub', label: t('oauthProviders.claimSub') }
+])
+
 function onType(p: OAuthProvider) {
   const prevDefaults = Object.keys(names)
   if (!p.key || prevDefaults.includes(p.key)) {
@@ -92,11 +109,19 @@ function onType(p: OAuthProvider) {
 function add() {
   const used = new Set(model.value.map((p) => p.key))
   const type = ['github', 'google', 'qq'].find((k) => !used.has(k)) ?? 'oidc'
-  model.value.push({ key: type === 'oidc' ? '' : type, name: names[type], type, clientId: '', clientSecret: '', issuer: '', proxy: '' })
+  model.value.push({ key: type === 'oidc' ? '' : type, name: names[type], type, clientId: '', clientSecret: '', issuer: '', proxy: '', identityClaim: 'auto' })
 }
 </script>
 
 <style scoped>
+.claim-label {
+  flex: none;
+  font-size: 13px;
+}
+.claim-select {
+  flex: 1;
+  min-width: 0;
+}
 .w-120 {
   width: 120px;
 }

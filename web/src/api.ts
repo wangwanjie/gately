@@ -245,6 +245,8 @@ export interface OAuthProvider {
   issuer: string
   // 服务器访问该提供方时使用的代理，留空直连
   proxy?: string
+  // OIDC/Google 的身份主标识字段：auto、email、preferred_username、sub，空值按 auto
+  identityClaim?: string
 }
 
 // ThirdLogin 是管理界面的第三方登录设置。
