@@ -451,6 +451,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/sites/batch` | `webservice:write` | サイトの一括操作：有効化・無効化、削除、ドメインの追加・削除・置換、一部オプションの変更、別のリスナーへの移動。すべてのサイトが検証を通過した場合のみ保存し、1 件でも失敗すると何も変更しません |
 | GET | `/api/webservice/cache` | `webservice:read` | サイトのレスポンスキャッシュのエントリ数と使用量（?listener=&site=） |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | サイトのレスポンスキャッシュを消去します。path が空なら全件、指定時はパスが一致するエントリのみ（キャッシュルールのパスと同じ書式、* 対応） |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | リスナーの ECH 鍵をローテーションします。新しい鍵はすぐに有効になり、直前の鍵は引き続き復号に使われます。HTTPS レコードに登録する新しい設定が ech.configList に入ったリスナー情報を返します |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | nginx 設定をインポート |
 | GET | `/api/webservice/settings` | `webservice:read` | Web サービスのグローバル設定を読み取り |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | 共有ユーザーの TOTP シークレットを平文で表示（ユーザー名で索引） |
@@ -2678,6 +2679,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| フィールド | 型 |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| フィールド | 型 |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | 配列 of `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | フィールド | 型 |
@@ -2811,6 +2831,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `remark` | string |
 | `sites` | 配列 of `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| フィールド | 型 |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | マップ of 配列 of `webservice.SiteCert` |
+| `sites` | 配列 of `webservice.Site` |
+| `stats` | マップ of マップ of integer |
+| `tls` | boolean |
+| `upstreams` | マップ of 配列 of `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `changed` | integer |
 | `moved` | 配列 of `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| フィールド | 型 |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | 時刻 (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

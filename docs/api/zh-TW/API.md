@@ -451,6 +451,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/sites/batch` | `webservice:write` | 批次操作站點：啟停、刪除、增刪或取代網域、修改部分選項、移到其他監聽；全部驗證通過才儲存，任一站點失敗都不修改 |
 | GET | `/api/webservice/cache` | `webservice:read` | 站點回應快取的條目數與佔用（?listener=&site=） |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | 清空站點的回應快取：path 留空清空全部，否則只清空路徑命中的條目（寫法同快取規則路徑，支援 *） |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | 輪替監聽器的 ECH 金鑰：新金鑰立即生效，上一把金鑰繼續接受解密；回傳監聽檢視，其中 ech.configList 為需要發布到 HTTPS 記錄的新設定 |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | 匯入 nginx 設定 |
 | GET | `/api/webservice/settings` | `webservice:read` | 讀取 Web 服務全域設定 |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | 查看共用使用者的 TOTP 金鑰明文（依使用者名稱索引） |
@@ -2678,6 +2679,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| 欄位 | 類型 |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| 欄位 | 類型 |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | 陣列 of `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | 欄位 | 類型 |
@@ -2811,6 +2831,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `remark` | string |
 | `sites` | 陣列 of `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| 欄位 | 類型 |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | 對應 of 陣列 of `webservice.SiteCert` |
+| `sites` | 陣列 of `webservice.Site` |
+| `stats` | 對應 of 對應 of integer |
+| `tls` | boolean |
+| `upstreams` | 對應 of 陣列 of `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `changed` | integer |
 | `moved` | 陣列 of `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| 欄位 | 類型 |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | 時間 (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

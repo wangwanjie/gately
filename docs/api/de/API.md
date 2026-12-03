@@ -451,6 +451,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Sammelaktionen für Sites: aktivieren, deaktivieren, löschen, Domains hinzufügen, entfernen oder ersetzen, einige Optionen ändern oder zu einem anderen Listener verschieben; gespeichert wird nur, wenn alle Sites die Prüfung bestehen, schlägt eine fehl, wird nichts geändert |
 | GET | `/api/webservice/cache` | `webservice:read` | Anzahl der Einträge und Größe des Antwort-Caches der Site (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Leert den Antwort-Cache der Site: path leer lassen, um alles zu leeren, sonst nur Einträge, deren Pfad passt (gleiche Schreibweise wie Pfade von Cache-Regeln, * wird unterstützt) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Rotiert den ECH-Schlüssel des Listeners: Der neue Schlüssel gilt sofort, der vorherige entschlüsselt weiter; liefert die Listener-Ansicht, in der ech.configList die neue, im HTTPS-Eintrag zu veröffentlichende Konfiguration ist |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | nginx-Konfiguration importieren |
 | GET | `/api/webservice/settings` | `webservice:read` | Globale Web-Dienst-Einstellungen lesen |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | TOTP-Geheimnisse der gemeinsamen Benutzer im Klartext anzeigen (nach Benutzername) |
@@ -2678,6 +2679,25 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Feld | Typ |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Feld | Typ |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Array von `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Feld | Typ |
@@ -2811,6 +2831,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `remark` | string |
 | `sites` | Array von `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Feld | Typ |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Map von Array von `webservice.SiteCert` |
+| `sites` | Array von `webservice.Site` |
+| `stats` | Map von Map von integer |
+| `tls` | boolean |
+| `upstreams` | Map von Array von `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `changed` | integer |
 | `moved` | Array von `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Feld | Typ |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Zeit (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

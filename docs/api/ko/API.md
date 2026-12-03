@@ -451,6 +451,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/sites/batch` | `webservice:write` | 사이트 일괄 작업: 활성화·비활성화, 삭제, 도메인 추가·삭제·교체, 일부 옵션 변경, 다른 리스너로 이동. 모든 사이트가 검증을 통과해야 저장되며 하나라도 실패하면 아무것도 변경하지 않습니다 |
 | GET | `/api/webservice/cache` | `webservice:read` | 사이트 응답 캐시의 항목 수와 사용량(?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | 사이트의 응답 캐시를 비웁니다. path를 비우면 전체, 지정하면 경로가 일치하는 항목만 비웁니다(캐시 규칙 경로와 같은 형식, * 지원) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | 리스너의 ECH 키를 교체합니다. 새 키는 즉시 적용되고 이전 키는 계속 복호화에 사용됩니다. HTTPS 레코드에 게시할 새 설정이 ech.configList에 담긴 리스너 정보를 반환합니다 |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | nginx 설정 가져오기 |
 | GET | `/api/webservice/settings` | `webservice:read` | Web 서비스 전역 설정 읽기 |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | 공유 사용자의 TOTP 비밀 키 평문 보기(사용자 이름으로 색인) |
@@ -2678,6 +2679,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| 필드 | 타입 |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| 필드 | 타입 |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Array of `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | 필드 | 타입 |
@@ -2811,6 +2831,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `remark` | string |
 | `sites` | Array of `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| 필드 | 타입 |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Map of Array of `webservice.SiteCert` |
+| `sites` | Array of `webservice.Site` |
+| `stats` | Map of Map of integer |
+| `tls` | boolean |
+| `upstreams` | Map of Array of `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `changed` | integer |
 | `moved` | Array of `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| 필드 | 타입 |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | 시간 (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

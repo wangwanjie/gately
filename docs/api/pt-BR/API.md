@@ -451,6 +451,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Operações em lote de sites: ativar, desativar, excluir, adicionar, remover ou substituir domínios, alterar algumas opções ou mover para outro listener; só é salvo se todos os sites passarem na validação e nada muda se algum falhar |
 | GET | `/api/webservice/cache` | `webservice:read` | Número de entradas e tamanho do cache de respostas do site (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Limpa o cache de respostas do site: deixe path vazio para limpar tudo; caso contrário, apenas as entradas cujo caminho corresponda (mesma sintaxe dos caminhos das regras de cache, suporta *) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Gira a chave ECH do listener: a nova chave vale imediatamente e a anterior continua descriptografando; retorna a visão do listener, em que ech.configList é a nova configuração a publicar no registro HTTPS |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | Importar configuração do nginx |
 | GET | `/api/webservice/settings` | `webservice:read` | Ler configurações globais do serviço web |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | Ver segredos TOTP dos usuários compartilhados em texto puro (por nome de usuário) |
@@ -2678,6 +2679,25 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Campo | Tipo |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Campo | Tipo |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Array de `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Campo | Tipo |
@@ -2811,6 +2831,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `remark` | string |
 | `sites` | Array de `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Campo | Tipo |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Mapa de Array de `webservice.SiteCert` |
+| `sites` | Array de `webservice.Site` |
+| `stats` | Mapa de Mapa de integer |
+| `tls` | boolean |
+| `upstreams` | Mapa de Array de `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `changed` | integer |
 | `moved` | Array de `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Campo | Tipo |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Hora (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

@@ -66,7 +66,9 @@ type listenerRunner struct {
 	// baseCtx 为全部请求与站点后台任务的父上下文，监听停止时取消
 	baseCtx context.Context
 	// table 为当前生效的站点表。修改站点时整体替换，监听端口与已建立的连接不受影响
-	table   atomic.Pointer[siteTable]
+	table atomic.Pointer[siteTable]
+	// echKeys 为握手时使用的 ECH 密钥，可在不重启监听的情况下替换（见 setECH）
+	echKeys atomic.Pointer[[]tls.EncryptedClientHelloKey]
 	startAt time.Time
 	err     string
 	// realIP 为模块共享的可信代理真实 IP 设置，可为 nil（不启用）
@@ -485,6 +487,7 @@ func (l *listenerRunner) reload(cfg Listener, waf WAFProvider) error {
 	}
 	startTable(t, l.baseCtx)
 	l.cfg = cfg
+	l.setECH(cfg.echOf())
 	l.table.Store(t)
 	prev.retire(t)
 	l.log.Infof("站点配置已更新（%d 个站点），监听未中断", len(t.sites))
@@ -553,7 +556,8 @@ func (l *listenerRunner) start(certs CertSource, trusted []string) (err error) {
 		if min == 0 {
 			min = tls.VersionTLS12
 		}
-		l.srv.TLSConfig = &tls.Config{GetCertificate: certs.GetCertificate, MinVersion: min, NextProtos: []string{"h2", "http/1.1"}}
+		l.setECH(l.cfg.echOf())
+		l.srv.TLSConfig = &tls.Config{GetCertificate: certs.GetCertificate, MinVersion: min, NextProtos: []string{"h2", "http/1.1"}, GetEncryptedClientHelloKeys: l.echKeysFor}
 		if l.cfg.PlainHTTP != "" {
 			// 同一端口同时接受 HTTPS 与明文 HTTP，按连接的第一个字节区分
 			wrapTLS = func(x net.Listener) net.Listener { return newSniffListener(x, l.srv.TLSConfig) }

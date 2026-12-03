@@ -447,7 +447,7 @@ type ListenerView struct {
 
 func (m *Module) viewLocked(l *Listener) any {
 	// 站点用户的密码（bcrypt 哈希或尚未转换的明文）不经接口输出，只显示掩码
-	v := ListenerView{Listener: maskListenerUsers(*l), Error: m.errors[l.Key], Stats: map[string]map[string]int64{}, SiteCerts: m.siteCertsLocked(l)}
+	v := ListenerView{Listener: maskECH(maskListenerUsers(*l)), Error: m.errors[l.Key], Stats: map[string]map[string]int64{}, SiteCerts: m.siteCertsLocked(l)}
 	if r, ok := m.runners[l.Key]; ok {
 		v.Running = true
 		t := r.current()
@@ -493,6 +493,10 @@ func (m *Module) Routes(r module.Router) {
 			if err := l.Validate(); err != nil {
 				return err
 			}
+			// ECH 密钥只由服务端维护：沿用已保存的密钥，必要时生成或丢弃
+			if err := prepareECH(old, l); err != nil {
+				return err
+			}
 			return m.checkRefsLocked(l)
 		},
 		// 额外 HTTP 端口不能与其他监听的端口冲突；启用已停用的监听时同样检查
@@ -500,6 +504,12 @@ func (m *Module) Routes(r module.Router) {
 		CheckEnable: func(l *Listener) error { return checkHTTPPortConflict(l, m.cfg.Listeners) },
 		Copy: func(src, dst *Listener) {
 			dst.dropShareLinks()
+			// 副本生成自己的 ECH 密钥，不与模板共用私钥
+			if dst.ECH == nil {
+				e := src.echOf()
+				dst.ECH = &ECHSettings{Enable: e.Enable, PublicName: e.PublicName}
+			}
+			dst.ECH.fresh = true
 			// 副本中仍为掩码的站点用户密码沿用模板的值
 			m.restoreListenerUsers(src, dst)
 			// 找不到原密码时保持掩码，保存副本时由校验提示重新填写
@@ -520,6 +530,8 @@ func (m *Module) Routes(r module.Router) {
 	m.registerUsers(r)
 	m.registerBatch(r)
 	m.registerCache(r)
+	r.HandleFunc("POST /listeners/{key}/ech/rotate", m.handleECHRotate)
+	module.DocOf(r, "POST /listeners/{key}/ech/rotate", module.Doc{Summary: "轮换监听器的 ECH 密钥：新密钥立即生效，上一把密钥继续接受解密；返回监听视图，其中 ech.configList 为需要发布到 HTTPS 记录的新配置", Resp: &ListenerView{}})
 	r.HandleFunc("POST /import/nginx", m.handleImportNginx)
 	r.HandleFunc("GET /settings", func(w http.ResponseWriter, req *http.Request) {
 		m.mu.Lock()

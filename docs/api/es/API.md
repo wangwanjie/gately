@@ -451,6 +451,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Operaciones masivas de sitios: activar, desactivar, eliminar, añadir, quitar o reemplazar dominios, cambiar algunas opciones o mover a otro listener; solo se guarda si todos los sitios pasan la validación y no se cambia nada si alguno falla |
 | GET | `/api/webservice/cache` | `webservice:read` | Número de entradas y tamaño de la caché de respuestas del sitio (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Vacía la caché de respuestas del sitio: deja path vacío para vaciarla entera; si no, solo las entradas cuya ruta coincida (misma sintaxis que las rutas de las reglas de caché, admite *) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Rota la clave ECH del listener: la nueva clave se aplica de inmediato y la anterior sigue descifrando; devuelve la vista del listener, donde ech.configList es la nueva configuración que se publica en el registro HTTPS |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | Importar configuración de nginx |
 | GET | `/api/webservice/settings` | `webservice:read` | Leer los ajustes globales del servicio web |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | Ver en texto plano los secretos TOTP de los usuarios compartidos (por nombre de usuario) |
@@ -2678,6 +2679,25 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Campo | Tipo |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Campo | Tipo |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Lista de `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Campo | Tipo |
@@ -2811,6 +2831,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `remark` | string |
 | `sites` | Lista de `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Campo | Tipo |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Mapa de Lista de `webservice.SiteCert` |
+| `sites` | Lista de `webservice.Site` |
+| `stats` | Mapa de Mapa de integer |
+| `tls` | boolean |
+| `upstreams` | Mapa de Lista de `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `changed` | integer |
 | `moved` | Lista de `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Campo | Tipo |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Hora (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

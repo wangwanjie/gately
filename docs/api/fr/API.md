@@ -451,6 +451,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Opérations groupées sur les sites : activer, désactiver, supprimer, ajouter, retirer ou remplacer des domaines, modifier certaines options ou déplacer vers un autre écouteur ; l'enregistrement n'a lieu que si tous les sites passent la validation, rien n'est modifié si l'un d'eux échoue |
 | GET | `/api/webservice/cache` | `webservice:read` | Nombre d'entrées et taille du cache de réponses du site (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Vide le cache de réponses du site : laissez path vide pour tout vider, sinon seules les entrées dont le chemin correspond sont supprimées (même syntaxe que les chemins des règles de cache, * pris en charge) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Renouvelle la clé ECH du listener : la nouvelle clé est effective immédiatement et la précédente continue de déchiffrer ; renvoie la vue du listener, où ech.configList est la nouvelle configuration à publier dans l'enregistrement HTTPS |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | Importer une configuration nginx |
 | GET | `/api/webservice/settings` | `webservice:read` | Lire les paramètres globaux du service Web |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | Afficher en clair les secrets TOTP des utilisateurs partagés (indexés par nom d'utilisateur) |
@@ -2678,6 +2679,25 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Champ | Type |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Champ | Type |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Tableau de `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Champ | Type |
@@ -2811,6 +2831,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `remark` | string |
 | `sites` | Tableau de `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Champ | Type |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Table de correspondance de Tableau de `webservice.SiteCert` |
+| `sites` | Tableau de `webservice.Site` |
+| `stats` | Table de correspondance de Table de correspondance de integer |
+| `tls` | boolean |
+| `upstreams` | Table de correspondance de Tableau de `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `changed` | integer |
 | `moved` | Tableau de `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Champ | Type |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Heure (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

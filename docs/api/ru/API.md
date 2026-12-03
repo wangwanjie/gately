@@ -451,6 +451,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Пакетные операции с сайтами: включение, отключение, удаление, добавление, удаление или замена доменов, изменение некоторых опций и перенос в другой слушатель; сохраняется только если все сайты прошли проверку, при ошибке ничего не меняется |
 | GET | `/api/webservice/cache` | `webservice:read` | Число записей и объём кэша ответов сайта (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Очищает кэш ответов сайта: оставьте path пустым, чтобы очистить всё, иначе удаляются только записи с совпадающим путём (синтаксис как у путей правил кэша, поддерживается *) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Меняет ключ ECH слушателя: новый ключ действует сразу, предыдущий продолжает расшифровывать; возвращает представление слушателя, где ech.configList — новая конфигурация для записи HTTPS |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | Импорт конфигурации nginx |
 | GET | `/api/webservice/settings` | `webservice:read` | Чтение глобальных настроек веб-службы |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | Показать секреты TOTP общих пользователей открытым текстом (по имени пользователя) |
@@ -2678,6 +2679,25 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Поле | Тип |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Поле | Тип |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Массив из `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Поле | Тип |
@@ -2811,6 +2831,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `remark` | string |
 | `sites` | Массив из `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Поле | Тип |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Словарь из Массив из `webservice.SiteCert` |
+| `sites` | Массив из `webservice.Site` |
+| `stats` | Словарь из Словарь из integer |
+| `tls` | boolean |
+| `upstreams` | Словарь из Массив из `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `changed` | integer |
 | `moved` | Массив из `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Поле | Тип |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Время (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

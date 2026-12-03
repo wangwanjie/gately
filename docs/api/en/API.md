@@ -451,6 +451,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/webservice/sites/batch` | `webservice:write` | Bulk site operations: enable, disable, delete, add, remove or replace domains, change some options, or move to another listener; changes are saved only if every site passes validation, and nothing changes if any site fails |
 | GET | `/api/webservice/cache` | `webservice:read` | Entry count and size of the site's response cache (?listener=&site=) |
 | POST | `/api/webservice/cache/purge` | `webservice:write` | Clear the site's response cache: leave path empty to clear everything, otherwise only entries whose path matches (same syntax as cache rule paths, * supported) |
+| POST | `/api/webservice/listeners/{key}/ech/rotate` | `webservice:write` | Rotate the listener's ECH key: the new key takes effect immediately and the previous key keeps decrypting; returns the listener view, where ech.configList is the new config to publish in the HTTPS record |
 | POST | `/api/webservice/import/nginx` | `webservice:write` | Import nginx config |
 | GET | `/api/webservice/settings` | `webservice:read` | Read Web service global settings |
 | GET | `/api/webservice/settings/secrets/totp` | `webservice:write` | View the TOTP secrets of shared users in plain text (indexed by username) |
@@ -2678,6 +2679,25 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `matched` | integer |
 | `total` | integer |
 
+### webservice.ECHKey
+
+| Field | Type |
+| --- | --- |
+| `config` | string |
+| `created` | string |
+| `id` | integer |
+| `privateKey` | string |
+| `publicName` | string |
+
+### webservice.ECHSettings
+
+| Field | Type |
+| --- | --- |
+| `configList` | string |
+| `enable` | boolean |
+| `keys` | Array of `webservice.ECHKey` |
+| `publicName` | string |
+
 ### webservice.ErrorPage
 
 | Field | Type |
@@ -2811,6 +2831,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
 | `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
 | `http3` | boolean |
 | `httpPort` | integer |
@@ -2825,6 +2846,38 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `remark` | string |
 | `sites` | Array of `webservice.Site` |
 | `tls` | boolean |
+
+### webservice.ListenerView
+
+| Field | Type |
+| --- | --- |
+| `acceptProxyProtocol` | boolean |
+| `accessPort` | integer |
+| `accessScheme` | string |
+| `autoFirewall` | boolean |
+| `default` | `webservice.Site` |
+| `ech` | `webservice.ECHSettings` |
+| `enable` | boolean |
+| `error` | string |
+| `firewall` | string |
+| `firewallFailed` | boolean |
+| `http3` | boolean |
+| `httpPort` | integer |
+| `httpPortMode` | string |
+| `key` | string |
+| `listenIp` | string |
+| `minTls` | string |
+| `name` | string |
+| `network` | string |
+| `plainHttp` | string |
+| `port` | integer |
+| `remark` | string |
+| `running` | boolean |
+| `siteCerts` | Map of Array of `webservice.SiteCert` |
+| `sites` | Array of `webservice.Site` |
+| `stats` | Map of Map of integer |
+| `tls` | boolean |
+| `upstreams` | Map of Array of `webservice.UpstreamStatus` |
 
 ### webservice.Location
 
@@ -3256,6 +3309,14 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `changed` | integer |
 | `moved` | Array of `webservice.SiteMoved` |
 | `unchanged` | integer |
+
+### webservice.SiteCert
+
+| Field | Type |
+| --- | --- |
+| `domain` | string |
+| `name` | string |
+| `notAfter` | Time (RFC 3339) |
 
 ### webservice.SiteMoveTarget
 

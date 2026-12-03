@@ -3934,6 +3934,46 @@
         },
         "type": "object"
       },
+      "webservice.ECHKey": {
+        "properties": {
+          "config": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "privateKey": {
+            "type": "string"
+          },
+          "publicName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.ECHSettings": {
+        "properties": {
+          "configList": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.ECHKey"
+            },
+            "type": "array"
+          },
+          "publicName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.ErrorPage": {
         "properties": {
           "file": {
@@ -4202,6 +4242,9 @@
           "default": {
             "$ref": "#/components/schemas/webservice.Site"
           },
+          "ech": {
+            "$ref": "#/components/schemas/webservice.ECHSettings"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4246,6 +4289,113 @@
           },
           "tls": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.ListenerView": {
+        "properties": {
+          "acceptProxyProtocol": {
+            "type": "boolean"
+          },
+          "accessPort": {
+            "type": "integer"
+          },
+          "accessScheme": {
+            "type": "string"
+          },
+          "autoFirewall": {
+            "type": "boolean"
+          },
+          "default": {
+            "$ref": "#/components/schemas/webservice.Site"
+          },
+          "ech": {
+            "$ref": "#/components/schemas/webservice.ECHSettings"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "firewall": {
+            "type": "string"
+          },
+          "firewallFailed": {
+            "type": "boolean"
+          },
+          "http3": {
+            "type": "boolean"
+          },
+          "httpPort": {
+            "type": "integer"
+          },
+          "httpPortMode": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "listenIp": {
+            "type": "string"
+          },
+          "minTls": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "plainHttp": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "siteCerts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/webservice.SiteCert"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.Site"
+            },
+            "type": "array"
+          },
+          "stats": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "upstreams": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/webservice.UpstreamStatus"
+              },
+              "type": "array"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -5349,6 +5499,21 @@
           },
           "unchanged": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteCert": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notAfter": {
+            "format": "date-time",
+            "type": "string"
           }
         },
         "type": "object"
@@ -53899,6 +54064,74 @@
           }
         ],
         "summary": "Web サービスのリッスン を複製",
+        "tags": [
+          "Web サービス"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/listeners/{key}/ech/rotate": {
+      "post": {
+        "description": "必要な権限: `webservice:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.ListenerView"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "リスナーの ECH 鍵をローテーションします。新しい鍵はすぐに有効になり、直前の鍵は引き続き復号に使われます。HTTPS レコードに登録する新しい設定が ech.configList に入ったリスナー情報を返します",
         "tags": [
           "Web サービス"
         ],

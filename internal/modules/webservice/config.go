@@ -260,8 +260,11 @@ type Listener struct {
 	// AutoFirewall 为 true 时在本机防火墙（nftables / iptables / ip6tables 的 input 链）放行监听端口
 	// （开启 HTTP/3 时还有同号 UDP 端口）；只放行监听成功的端口，绑定具体地址时只放行发往该地址的连接，
 	// 只监听回环地址时不放行。监听停用、删除或启动失败时撤销。只对 Gately 所在主机的防火墙有效
-	AutoFirewall bool   `json:"autoFirewall"`
-	Sites        []Site `json:"sites"`
+	AutoFirewall bool `json:"autoFirewall"`
+	// ECH 为 Encrypted Client Hello 设置：开启后访客可以加密 ClientHello 中的真实 SNI，见 ech.go
+	// 请求中省略 ech 时沿用已保存的设置（旧脚本与旧版界面修改监听时不会丢失密钥）
+	ECH   *ECHSettings `json:"ech,omitempty"`
+	Sites []Site       `json:"sites"`
 	// Default 在没有站点匹配时使用；未启用时返回 404
 	Default Site   `json:"default"`
 	Remark  string `json:"remark"`
