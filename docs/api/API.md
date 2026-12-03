@@ -2479,6 +2479,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | 数组 of `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | 数组 of string |
 | `text` | string |

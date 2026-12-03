@@ -3456,6 +3456,9 @@
           "clientSecret": {
             "type": "string"
           },
+          "identityClaim": {
+            "type": "string"
+          },
           "issuer": {
             "type": "string"
           },
@@ -5163,6 +5166,9 @@
             "type": "array"
           },
           "sharedUsers": {
+            "type": "boolean"
+          },
+          "spaFallback": {
             "type": "boolean"
           },
           "statusCode": {

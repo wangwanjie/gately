@@ -2479,6 +2479,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | Array von `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | Array von string |
 | `text` | string |

@@ -2479,6 +2479,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | Lista de `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | Lista de string |
 | `text` | string |

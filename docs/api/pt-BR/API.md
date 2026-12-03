@@ -2479,6 +2479,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | Array de `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | Array de string |
 | `text` | string |

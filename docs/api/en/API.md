@@ -2479,6 +2479,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | Array of `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | Array of string |
 | `text` | string |

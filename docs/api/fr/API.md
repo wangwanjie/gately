@@ -2479,6 +2479,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `clientId` | string |
 | `clientSecret` | string |
+| `identityClaim` | string |
 | `issuer` | string |
 | `key` | string |
 | `name` | string |
@@ -3188,6 +3189,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `sendProxyProtocol` | boolean |
 | `shareLinks` | Tableau de `webservice.ShareLink` |
 | `sharedUsers` | boolean |
+| `spaFallback` | boolean |
 | `statusCode` | integer |
 | `targets` | Tableau de string |
 | `text` | string |

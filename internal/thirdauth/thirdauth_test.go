@@ -200,3 +200,53 @@ func TestLuckyEntryRejectsWildcard(t *testing.T) {
 		t.Fatalf("按 Key 解析应跳过通配: %q missing=%d", got, missing)
 	}
 }
+
+func TestBuildOIDCIdentity(t *testing.T) {
+	const sub = "5b60cd4f-eaf6-4000-825e-603a69ac4914"
+	cases := []struct {
+		name, claim, sub, email, verified, username string
+		primary                                     string
+		aliases                                     []string
+		wantErr                                     bool
+	}{
+		{"auto 邮箱已验证", "", sub, "A@QQ.com", "true", "alice", "a@qq.com", []string{sub}, false},
+		{"auto 字符串 true", "auto", sub, "a@qq.com", `"true"`, "", "a@qq.com", []string{sub}, false},
+		{"auto 未验证退回 sub", "auto", sub, "a@qq.com", "", "", sub, nil, false},
+		{"email 固定邮箱", "email", sub, "a@qq.com", "true", "alice", "a@qq.com", []string{sub}, false},
+		{"email 未验证拒绝", "email", sub, "a@qq.com", "false", "", "", nil, true},
+		{"sub 固定 sub 且已验证邮箱作别名", "sub", sub, "a@qq.com", "true", "alice", sub, []string{"a@qq.com"}, false},
+		{"sub 未验证邮箱不作别名", "sub", sub, "a@qq.com", "", "", sub, nil, false},
+		{"用户名固定且 sub 作别名", "preferred_username", sub, "", "", "alice", "alice", []string{sub}, false},
+		{"用户名缺失拒绝", "preferred_username", sub, "", "", "", "", nil, true},
+		{"全部缺失拒绝", "", "", "", "", "", "", nil, true},
+	}
+	for _, c := range cases {
+		id, err := buildOIDCIdentity("oidc", c.claim, c.sub, c.email, c.verified, c.username)
+		if (err != nil) != c.wantErr {
+			t.Errorf("%s: err=%v", c.name, err)
+			continue
+		}
+		if c.wantErr {
+			continue
+		}
+		if id.Primary != c.primary || strings.Join(id.Aliases, ",") != strings.Join(c.aliases, ",") {
+			t.Errorf("%s: 得到 %q %v，期望 %q %v", c.name, id.Primary, id.Aliases, c.primary, c.aliases)
+		}
+	}
+	// 用户名不作别名：用户名被改成他人邮箱时不能匹配该邮箱的允许项
+	id, _ := buildOIDCIdentity("oidc", "sub", sub, "", "", "boss@qq.com")
+	if Allowed([]string{"oidc:boss@qq.com"}, id) {
+		t.Error("preferred_username 不应作为别名参与匹配")
+	}
+}
+
+func TestValidateIdentityClaim(t *testing.T) {
+	p := Provider{Key: "sso", Type: TypeOIDC, ClientID: "a", ClientSecret: "b", Issuer: "https://idp.example.com", IdentityClaim: " Email "}
+	if err := p.Validate(); err != nil || p.IdentityClaim != ClaimEmail {
+		t.Errorf("应规范化为 email: %v %q", err, p.IdentityClaim)
+	}
+	p.IdentityClaim = "name"
+	if err := p.Validate(); err == nil {
+		t.Error("未知字段应被拒绝")
+	}
+}
