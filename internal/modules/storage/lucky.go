@@ -91,7 +91,7 @@ func convertLuckyStore(it luckyimport.StorageItem, opts luckyimport.Options) (mt
 		return mt, nil, fmt.Sprintf("不支持的存储类型 %q", it.Type)
 	}
 	if it.SystemMount.Enable {
-		warnings = append(warnings, fmt.Sprintf("%s: 挂载到系统目录 %s 暂不支持，已忽略", it.Remark, it.SystemMount.MountPoint))
+		warnings = append(warnings, fmt.Sprintf("%s: 挂载到系统目录 %s 由 rclone 挂载模块导入，这里只迁移存储本身", it.Remark, it.SystemMount.MountPoint))
 	}
 	return mt, warnings, ""
 }
