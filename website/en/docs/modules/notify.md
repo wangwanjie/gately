@@ -38,7 +38,7 @@ Click "Add channel", choose a type and fill in the fields. Every channel has a n
 | --- | --- | --- |
 | Webhook | Request URL | Request method (channels created in the UI default to POST; GET, POST, PUT or PATCH; a channel created through the API without a method uses GET), headers (one `Key: Value` per line), body (hidden and not sent for GET). Success-match content, timeout (seconds, default 20) and skip certificate verification can only be set through the API (`webhook.successContent`, `webhook.timeout`, `webhook.insecureSkipVerify`) and are not shown in the UI |
 | Telegram | Bot Token, Chat ID | API URL (leave empty to use `https://api.telegram.org`) |
-| Bark | Device Key | Server URL (leave empty to use `https://api.day.app`) |
+| Bark | Device Key | Server URL (leave empty to use `https://api.day.app`), push encryption (GCM, CBC or ECB with an encryption key, see below) |
 | WeCom | Bot URL | None |
 | DingTalk | Bot URL | Signing secret (fill in when the bot has "signature" enabled) |
 | Feishu | Bot URL | Signing secret (fill in when the bot has "signature verification" enabled) |
@@ -87,6 +87,16 @@ With STARTTLS or SSL/TLS the server certificate is verified by default. When a s
 - DingTalk: once a signing secret is set, requests automatically carry `timestamp` and `sign`.
 - Feishu: once a signing secret is set, the request body automatically carries `timestamp` and `sign`.
 - WeCom, DingTalk, Feishu and Bark check the business return code in the response. An HTTP 200 with a business failure is also recorded as a failed delivery.
+
+### Bark push encryption {#bark-encryption}
+
+When you set "Push encryption" to GCM, CBC or ECB on a channel and enter an encryption key, Gately encrypts the whole push (title, body and group) first and sends only `ciphertext` and `iv`, so the title and body never pass through the Bark server or any reverse proxy in plain text.
+
+- The mode and key in the Push Encryption settings of the Bark app must match exactly, otherwise the phone cannot decrypt the notification.
+- The key is measured in bytes and its length selects the algorithm: 16 bytes is AES-128, 24 bytes is AES-192, 32 bytes is AES-256. The hint under the input shows the algorithm currently in use.
+- Each push uses a random IV (12 characters for GCM, 16 for CBC, none for ECB); padding is PKCS7 (GCM needs none). Prefer GCM, since ECB produces identical ciphertext for identical content.
+- The encryption key is masked like the device key; click the eye icon to reveal it. Saving with the field untouched keeps the stored value, and switching "Push encryption" back to "Off" also clears the stored key.
+- The API fields are `cipherMode` (`GCM`, `CBC`, `ECB`; empty means no encryption) and `cipherKey`.
 
 ### Proxy {#proxy}
 

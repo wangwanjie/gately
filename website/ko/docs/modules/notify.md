@@ -38,7 +38,7 @@ API: `GET /api/notify/pending`은 재전송 대기 알림을 나열하고 `DELET
 | --- | --- | --- |
 | Webhook | 요청 주소 | 요청 메서드(UI에서 새로 만들 때 기본 POST, GET / POST / PUT / PATCH 선택 가능. API로 만들면서 지정하지 않으면 GET으로 처리), 요청 헤더(한 줄에 `Key: Value`), 요청 본문(GET이면 표시도 전송도 하지 않음). 성공 판정 내용, 타임아웃(초, 기본 20), 인증서 검증 건너뛰기는 API로만 설정할 수 있으며(`webhook.successContent`, `webhook.timeout`, `webhook.insecureSkipVerify`) UI에는 표시되지 않음 |
 | Telegram | Bot Token, Chat ID | API 주소(비우면 `https://api.telegram.org` 사용) |
-| Bark | 장치 Key | 서비스 주소(비우면 `https://api.day.app` 사용) |
+| Bark | 장치 Key | 서비스 주소(비우면 `https://api.day.app` 사용), 푸시 암호화(GCM·CBC·ECB와 암호화 키, 아래 참조) |
 | WeCom | 봇 주소 | 없음 |
 | DingTalk | 봇 주소 | 서명 키(봇에서 「서명」을 켠 경우 입력) |
 | Feishu | 봇 주소 | 서명 키(봇에서 「서명 검증」을 켠 경우 입력) |
@@ -87,6 +87,16 @@ STARTTLS 또는 SSL/TLS를 사용하면 기본적으로 서버 인증서를 검�
 - DingTalk: 서명 키를 입력하면 요청에 `timestamp`와 `sign`이 자동으로 포함됩니다.
 - Feishu: 서명 키를 입력하면 요청 본문에 `timestamp`와 `sign`이 자동으로 포함됩니다.
 - WeCom, DingTalk, Feishu, Bark는 응답의 비즈니스 반환 코드를 확인하며, HTTP 200이어도 비즈니스상 실패하면 전달 실패로 기록합니다.
+
+### Bark 푸시 암호화 {#bark-encryption}
+
+채널에서 '푸시 암호화'를 GCM, CBC 또는 ECB로 선택하고 암호화 키를 입력하면 Gately는 푸시 전체(제목, 본문, 그룹)를 먼저 암호화한 뒤 `ciphertext`와 `iv`만 전송합니다. 제목과 본문이 평문으로 Bark 서버나 중간 리버스 프록시를 거치지 않습니다.
+
+- Bark 앱의 '푸시 암호화' 모드와 키는 여기 설정과 정확히 일치해야 합니다. 그렇지 않으면 휴대폰에서 알림을 복호화할 수 없습니다.
+- 암호화 키는 바이트 단위로 계산하며 길이가 알고리즘을 결정합니다. 16바이트는 AES-128, 24바이트는 AES-192, 32바이트는 AES-256입니다. 입력란 아래에 현재 알고리즘이 표시됩니다.
+- 푸시마다 무작위 IV를 사용합니다(GCM은 12자, CBC는 16자, ECB는 IV 없음). 패딩은 PKCS7로 고정입니다(GCM은 불필요). GCM을 권장합니다. ECB는 같은 내용에 같은 암호문이 만들어집니다.
+- 암호화 키는 장치 Key처럼 가려서 표시되며 오른쪽 눈 아이콘으로 평문을 볼 수 있습니다. 비워 두고 저장하면 기존 값이 유지되고, '푸시 암호화'를 '암호화 안 함'으로 되돌리면 저장된 키도 함께 삭제됩니다.
+- API 필드는 `cipherMode`(`GCM`, `CBC`, `ECB`, 비우면 암호화 안 함)와 `cipherKey`입니다.
 
 ### 프록시 {#proxy}
 

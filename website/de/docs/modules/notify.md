@@ -38,7 +38,7 @@ Klicken Sie auf „Kanal hinzufügen“, wählen Sie einen Typ und füllen Sie d
 | --- | --- | --- |
 | Webhook | Anfrage-URL | Anfragemethode (beim Anlegen in der Oberfläche standardmäßig POST; GET, POST, PUT oder PATCH; über die API ohne Angabe GET), Header (je Zeile ein `Key: Value`), Body (bei GET weder angezeigt noch gesendet). Erfolgs-Abgleichstext, Timeout (Sekunden, Standard 20) und Zertifikatsprüfung überspringen lassen sich nur über die API setzen (`webhook.successContent`, `webhook.timeout`, `webhook.insecureSkipVerify`) und erscheinen nicht in der Oberfläche |
 | Telegram | Bot-Token, Chat-ID | API-URL (leer lassen für `https://api.telegram.org`) |
-| Bark | Device Key | Server-URL (leer lassen für `https://api.day.app`) |
+| Bark | Device Key | Server-URL (leer lassen für `https://api.day.app`), Push-Verschlüsselung (GCM, CBC oder ECB mit einem Verschlüsselungsschlüssel, siehe unten) |
 | WeCom | Bot-URL | Keine |
 | DingTalk | Bot-URL | Signatur-Secret (eintragen, wenn beim Bot „Signatur“ aktiviert ist) |
 | Feishu | Bot-URL | Signatur-Secret (eintragen, wenn beim Bot „Signaturprüfung“ aktiviert ist) |
@@ -87,6 +87,16 @@ Bei STARTTLS oder SSL/TLS wird das Serverzertifikat standardmäßig geprüft. Ve
 - DingTalk: Ist ein Signatur-Secret gesetzt, tragen Anfragen automatisch `timestamp` und `sign`.
 - Feishu: Ist ein Signatur-Secret gesetzt, trägt der Anfragekörper automatisch `timestamp` und `sign`.
 - WeCom, DingTalk, Feishu und Bark prüfen den fachlichen Rückgabecode in der Antwort. Auch ein HTTP 200 mit fachlichem Fehler wird als fehlgeschlagene Zustellung erfasst.
+
+### Bark-Push-Verschlüsselung {#bark-encryption}
+
+Wenn Sie bei einem Kanal „Push-Verschlüsselung“ auf GCM, CBC oder ECB stellen und einen Verschlüsselungsschlüssel eintragen, verschlüsselt Gately die gesamte Nachricht (Titel, Text und Gruppe) und sendet nur `ciphertext` und `iv`. Titel und Text laufen so nie im Klartext über den Bark-Server oder einen vorgeschalteten Reverse-Proxy.
+
+- Modus und Schlüssel unter „Push-Verschlüsselung“ in der Bark-App müssen exakt übereinstimmen, sonst kann das Telefon die Nachricht nicht entschlüsseln.
+- Der Schlüssel wird in Byte gezählt, seine Länge bestimmt den Algorithmus: 16 Byte AES-128, 24 Byte AES-192, 32 Byte AES-256. Unter dem Eingabefeld wird der aktuelle Algorithmus angezeigt.
+- Jede Nachricht verwendet einen zufälligen IV (GCM 12 Zeichen, CBC 16 Zeichen, ECB keinen); das Padding ist PKCS7 (bei GCM entfällt es). GCM wird empfohlen, da ECB bei gleichem Inhalt denselben Geheimtext erzeugt.
+- Der Verschlüsselungsschlüssel wird wie der Device Key maskiert; über das Augensymbol lässt er sich anzeigen. Speichern ohne Änderung behält den gespeicherten Wert, und das Zurückstellen auf „Aus“ löscht auch den gespeicherten Schlüssel.
+- Die API-Felder lauten `cipherMode` (`GCM`, `CBC`, `ECB`; leer bedeutet keine Verschlüsselung) und `cipherKey`.
 
 ### Proxy {#proxy}
 

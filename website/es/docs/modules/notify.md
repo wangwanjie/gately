@@ -38,7 +38,7 @@ Pulsa «Añadir canal», elige un tipo y rellena los campos. Todos los canales t
 | --- | --- | --- |
 | Webhook | URL de la petición | Método de la petición (al crearlo en la interfaz, POST por defecto; GET, POST, PUT o PATCH; si se crea mediante la API sin indicarlo, se usa GET), cabeceras (un `Clave: Valor` por línea), cuerpo (con GET no se muestra ni se envía). El contenido de coincidencia de éxito, el tiempo de espera (segundos, por defecto 20) y omitir la verificación del certificado solo se pueden establecer mediante la API (`webhook.successContent`, `webhook.timeout`, `webhook.insecureSkipVerify`) y la interfaz no los muestra |
 | Telegram | Bot Token, Chat ID | URL de la API (déjala vacía para usar `https://api.telegram.org`) |
-| Bark | Device Key | URL del servidor (déjala vacía para usar `https://api.day.app`) |
+| Bark | Device Key | URL del servidor (déjala vacía para usar `https://api.day.app`), cifrado de notificaciones (GCM, CBC o ECB con una clave de cifrado, ver más abajo) |
 | WeCom | URL del bot | Ninguno |
 | DingTalk | URL del bot | Secreto de firma (rellénalo cuando el bot tenga activada la «firma») |
 | Feishu | URL del bot | Secreto de firma (rellénalo cuando el bot tenga activada la «verificación de firma») |
@@ -87,6 +87,16 @@ Con STARTTLS o SSL/TLS el certificado del servidor se verifica por defecto. Si u
 - DingTalk: una vez definido un secreto de firma, las peticiones llevan automáticamente `timestamp` y `sign`.
 - Feishu: una vez definido un secreto de firma, el cuerpo de la petición lleva automáticamente `timestamp` y `sign`.
 - WeCom, DingTalk, Feishu y Bark comprueban el código de retorno de negocio de la respuesta. Un HTTP 200 con un fallo de negocio también se registra como una entrega fallida.
+
+### Cifrado de notificaciones de Bark {#bark-encryption}
+
+Si en un canal eliges «Cifrado de notificaciones» GCM, CBC o ECB e introduces una clave de cifrado, Gately cifra primero toda la notificación (título, cuerpo y grupo) y envía solo `ciphertext` e `iv`, de modo que el título y el cuerpo nunca pasan en texto plano por el servidor Bark ni por ningún proxy inverso intermedio.
+
+- El modo y la clave de «Cifrado de notificaciones» en la app Bark deben coincidir exactamente; de lo contrario el teléfono no podrá descifrar la notificación.
+- La clave se mide en bytes y su longitud determina el algoritmo: 16 bytes es AES-128, 24 bytes es AES-192 y 32 bytes es AES-256. Debajo del campo se muestra el algoritmo en uso.
+- Cada notificación usa un IV aleatorio (12 caracteres en GCM, 16 en CBC, ninguno en ECB); el relleno es PKCS7 (GCM no lo necesita). Se recomienda GCM, ya que ECB produce el mismo texto cifrado para el mismo contenido.
+- La clave de cifrado se oculta igual que la Device Key; pulsa el icono del ojo para verla. Guardar sin tocar el campo conserva el valor guardado, y volver a «Sin cifrado» también borra la clave guardada.
+- Los campos de la API son `cipherMode` (`GCM`, `CBC`, `ECB`; vacío significa sin cifrado) y `cipherKey`.
 
 ### Proxy {#proxy}
 

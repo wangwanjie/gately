@@ -38,7 +38,7 @@
 | --- | --- | --- |
 | Webhook | 請求網址 | 請求方法（介面新建時預設 POST，可選 GET、POST、PUT、PATCH；經 API 建立且未填寫時按 GET）、請求標頭（每行 `Key: Value`）、請求本文（GET 時不顯示也不發送）。成功判定內容、逾時（秒，預設 20）與略過憑證驗證只能經 API 設定（`webhook.successContent`、`webhook.timeout`、`webhook.insecureSkipVerify`），介面不顯示 |
 | Telegram | Bot Token、Chat ID | API 網址（留空使用 `https://api.telegram.org`） |
-| Bark | 裝置 Key | 服務網址（留空使用 `https://api.day.app`） |
+| Bark | 裝置 Key | 服務網址（留空使用 `https://api.day.app`）、推送加密（GCM、CBC、ECB 與加密金鑰，見下文） |
 | 企業微信 | 機器人網址 | 無 |
 | 釘釘 | 機器人網址 | 簽章金鑰（機器人啟用「加簽」時填寫） |
 | 飛書 | 機器人網址 | 簽章金鑰（機器人啟用「簽名校驗」時填寫） |
@@ -87,6 +87,16 @@
 - 釘釘：填寫簽章金鑰後，請求自動附帶 `timestamp` 與 `sign`。
 - 飛書：填寫簽章金鑰後，請求本文自動附帶 `timestamp` 與 `sign`。
 - 企業微信、釘釘、飛書、Bark 會檢查回應中的業務回傳碼，HTTP 200 但業務失敗時同樣記為投遞失敗。
+
+### Bark 推送加密 {#bark-encryption}
+
+在渠道裡把「推送加密」選為 GCM、CBC 或 ECB 並填寫加密金鑰後，Gately 會先把整則推送（標題、內文、群組）加密，再只傳送 `ciphertext` 與 `iv`，標題和內文不會以明文經過 Bark 服務或中間的反向代理。
+
+- Bark 用戶端裡「推送加密」的模式與金鑰必須與此處完全一致，否則手機端無法解開通知。
+- 加密金鑰按位元組計算，長度決定演算法：16 位元組為 AES-128，24 位元組為 AES-192，32 位元組為 AES-256。輸入框下方會顯示目前對應的演算法。
+- 每則推送使用隨機 IV（GCM 為 12 個字元，CBC 為 16 個字元，ECB 沒有 IV）；填充固定為 PKCS7（GCM 不需填充）。建議優先選擇 GCM，ECB 對相同內容會得到相同密文。
+- 加密金鑰與裝置 Key 一樣脫敏顯示，點擊輸入框右側的眼睛可查看明文；留空儲存表示保持原值，把「推送加密」改回「不加密」會同時清除已儲存的金鑰。
+- 介面欄位為 `cipherMode`（`GCM`、`CBC`、`ECB`，留空不加密）與 `cipherKey`。
 
 ### 代理 {#proxy}
 
