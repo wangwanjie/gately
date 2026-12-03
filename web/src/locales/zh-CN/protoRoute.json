@@ -45,6 +45,8 @@
   "routeDomainsPlaceholder": "SNI 域名，每行一个：vpn.example.com、*.example.com 或 *；留空匹配全部 TLS 连接",
   "routeHostsPlaceholder": "Host 域名，每行一个：files.example.com、*.example.com 或 *；留空匹配全部 HTTP 连接",
   "routeAlpnPlaceholder": "ALPN（可选，逗号分隔）：h2、http/1.1、acme-tls/1；留空不限",
+  "routeHeadersPlaceholder": "请求头条件（可选，每行一条）：User-Agent: *curl*；多行需全部满足",
+  "routeHeadersHelp": "只对 HTTP 明文请求生效，加密的 HTTPS 看不到请求头。值不区分大小写，* 匹配任意字符，单独的 * 表示只要带有该请求头；同一域名下带条件的路由先于不带条件的路由，按路由顺序依次判断。请求头由客户端自行填写，只适合区分客户端类型，不能当作身份认证。",
   "routeTargetsPlaceholder": "目标地址，多个用逗号分隔",
   "routePortPlaceholder": "目标端口",
   "defaultTarget": "默认目标",

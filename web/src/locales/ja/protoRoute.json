@@ -45,6 +45,8 @@
   "routeDomainsPlaceholder": "SNI ドメイン（1 行に 1 つ）：vpn.example.com、*.example.com または *。空にするとすべての TLS 接続に一致します",
   "routeHostsPlaceholder": "Host ドメイン（1 行に 1 つ）：files.example.com、*.example.com または *。空にするとすべての HTTP 接続に一致します",
   "routeAlpnPlaceholder": "ALPN（任意、カンマ区切り）：h2、http/1.1、acme-tls/1。空にすると制限なし",
+  "routeHeadersPlaceholder": "リクエストヘッダー条件（任意、1 行に 1 つ）：User-Agent: *curl*。すべての行に一致する必要があります",
+  "routeHeadersHelp": "平文の HTTP リクエストにのみ適用され、暗号化された HTTPS のヘッダーは読み取れません。値は大文字小文字を区別せず、* は任意の文字列に一致し、* だけの場合はヘッダーが存在すれば一致します。同じドメインでは、条件付きのルートが条件なしのルートより先に、ルートの順に判定されます。ヘッダーはクライアントが自由に設定できるため、クライアントの種類の判別用であり認証には使えません。",
   "routeTargetsPlaceholder": "ターゲットアドレス（複数はカンマ区切り）",
   "routePortPlaceholder": "ターゲットポート",
   "defaultTarget": "デフォルトターゲット",

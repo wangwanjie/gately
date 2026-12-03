@@ -45,6 +45,8 @@
   "routeDomainsPlaceholder": "SNI 網域，每行一個：vpn.example.com、*.example.com 或 *；留空比對全部 TLS 連線",
   "routeHostsPlaceholder": "Host 網域，每行一個：files.example.com、*.example.com 或 *；留空比對全部 HTTP 連線",
   "routeAlpnPlaceholder": "ALPN（選填，逗號分隔）：h2、http/1.1、acme-tls/1；留空不限",
+  "routeHeadersPlaceholder": "請求標頭條件（選填，每行一條）：User-Agent: *curl*；多行需全部符合",
+  "routeHeadersHelp": "只對 HTTP 明文請求生效，加密的 HTTPS 看不到請求標頭。值不區分大小寫，* 比對任意字元，單獨的 * 表示只要帶有該請求標頭；同一網域下帶條件的路由先於不帶條件的路由，依路由順序逐一判斷。請求標頭由用戶端自行填寫，只適合區分用戶端類型，不能當作身分驗證。",
   "routeTargetsPlaceholder": "目標位址，多個以逗號分隔",
   "routePortPlaceholder": "目標連接埠",
   "defaultTarget": "預設目標",

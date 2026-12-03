@@ -76,6 +76,7 @@
               <el-tag v-if="rt.knock" size="small" type="warning" effect="plain">{{ t('protoRoute.routeKnockTag', { name: knockRuleName(rt.knock) }) }}</el-tag>
               <el-tag v-if="rt.proxyProtocol" size="small" effect="plain">{{ rt.proxyProtocol }}</el-tag>
               <el-tag v-for="a in rt.alpn ?? []" :key="a" size="small" effect="plain">{{ a }}</el-tag>
+              <el-tag v-for="h in rt.headers ?? []" :key="h.name + ':' + h.value" size="small" effect="plain" type="success" data-test="pr-route-header">{{ h.name }}: {{ h.value }}</el-tag>
               <el-tag v-if="rt.disabled" size="small" type="info">{{ t('protoRoute.routeDisabled') }}</el-tag>
               <span class="route-meta">{{
                 rt.domains?.length
@@ -144,6 +145,18 @@
                 :placeholder="domainsPlaceholder(rt.protocol)"
               />
               <el-input v-if="rt.protocol === 'tls'" v-model="rt.alpnText" :placeholder="t('protoRoute.routeAlpnPlaceholder')" />
+              <template v-if="rt.protocol === 'http'">
+                <el-input
+                  v-model="rt.headersText"
+                  type="textarea"
+                  :autosize="{ minRows: 2, maxRows: 6 }"
+                  autocomplete="off"
+                  spellcheck="false"
+                  :placeholder="t('protoRoute.routeHeadersPlaceholder')"
+                  data-test="pr-route-headers"
+                />
+                <div class="form-help">{{ t('protoRoute.routeHeadersHelp') }}</div>
+              </template>
               <div v-if="protoHelp(rt.protocol)" class="form-help">{{ protoHelp(rt.protocol) }}</div>
               <div v-if="rt.protocol !== 'spa' && (webListeners.length || rt.targetWeb)" class="route-knock">
                 <span class="route-knock-label">{{ t('protoRoute.targetWebLabel') }}</span>
@@ -325,6 +338,11 @@ interface Rule {
   remark: string
 }
 
+interface HeaderMatch {
+  name: string
+  value: string
+}
+
 interface Route {
   name: string
   // 为 true 时路由临时停用：配置保留但不参与匹配；缺省为启用
@@ -335,6 +353,8 @@ interface Route {
   domains: string[]
   // 仅 tls 使用，客户端声明其中任一 ALPN 时匹配
   alpn: string[]
+  // 仅 http 使用：请求头条件，全部满足时匹配；值不区分大小写，* 匹配任意字符
+  headers?: HeaderMatch[]
   targetAddresses: string[]
   // 0 表示与监听端口相同
   targetPort: number
@@ -354,6 +374,8 @@ interface RouteForm {
   protocol: string
   domainsText: string
   alpnText: string
+  // 请求头条件，每行一条：名称: 匹配值
+  headersText: string
   targetsText: string
   targetPort: number | undefined
   proxyProtocol: string
@@ -466,7 +488,7 @@ const gl = useGroupedList<RuleView>({
       r.remark,
       listenText(r),
       ...(r.targetAddresses ?? []),
-      ...(r.routes ?? []).flatMap((rt) => [rt.name, protoLabel(rt.protocol), ...(rt.domains ?? []), ...(rt.alpn ?? []), ...(rt.targetAddresses ?? [])]),
+      ...(r.routes ?? []).flatMap((rt) => [rt.name, protoLabel(rt.protocol), ...(rt.domains ?? []), ...(rt.alpn ?? []), ...(rt.headers ?? []).map((h) => `${h.name}: ${h.value}`), ...(rt.targetAddresses ?? [])]),
     ]
       .join('\n')
       .toLowerCase()
@@ -568,6 +590,18 @@ function splitList(text: string) {
     .filter(Boolean)
 }
 
+// parseHeaders 把「名称: 匹配值」逐行解析为请求头条件；没有冒号的行原样提交，由服务端指出错误
+function parseHeaders(text: string): HeaderMatch[] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const i = l.indexOf(':')
+      return i < 0 ? { name: l, value: '' } : { name: l.slice(0, i).trim(), value: l.slice(i + 1).trim() }
+    })
+}
+
 function toRouteForm(rt?: Route): RouteForm {
   return {
     id: ++routeSeq,
@@ -576,6 +610,7 @@ function toRouteForm(rt?: Route): RouteForm {
     protocol: rt?.protocol || 'tls',
     domainsText: (rt?.domains ?? []).join('\n'),
     alpnText: (rt?.alpn ?? []).join(', '),
+    headersText: (rt?.headers ?? []).map((h) => `${h.name}: ${h.value}`).join('\n'),
     targetsText: (rt?.targetAddresses ?? []).join(', '),
     targetPort: rt?.targetPort || undefined,
     proxyProtocol: rt?.proxyProtocol ?? '',
@@ -722,6 +757,7 @@ async function save() {
     // 不按域名匹配的协议不提交域名与 ALPN，避免切换协议后残留的输入导致校验失败
     domains: usesDomains(f.protocol) ? splitList(f.domainsText) : [],
     alpn: f.protocol === 'tls' ? splitList(f.alpnText) : [],
+    headers: f.protocol === 'http' ? parseHeaders(f.headersText) : [],
     // 敲门路由把报文交给端口敲门模块，不提交目标
     targetAddresses: f.protocol === 'spa' || f.targetWeb ? [] : splitList(f.targetsText),
     targetPort: f.protocol === 'spa' || f.targetWeb ? 0 : f.targetPort || 0,
