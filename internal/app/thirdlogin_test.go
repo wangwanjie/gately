@@ -230,3 +230,32 @@ func TestImportLuckyThirdParty(t *testing.T) {
 		t.Fatalf("无可用认证的站点应停用: %+v", v.Sites[1])
 	}
 }
+
+// TestThirdLoginIdentityClaimSettings 身份标识字段经设置接口保存、读回，非法取值返回 400，空值按 auto 保存。
+func TestThirdLoginIdentityClaimSettings(t *testing.T) {
+	_, srv, admin := loginApp(t)
+	_, body := doJSON(t, admin, "GET", srv.URL+"/api/system/settings", nil)
+	var s settingsView
+	_ = json.Unmarshal(body, &s)
+	s.ThirdLogin = thirdauth.LoginConfig{
+		Enable: true, CallbackBase: srv.URL,
+		Providers: []thirdauth.Provider{{Key: "sso", Name: "SSO", Type: "oidc", ClientID: "id", ClientSecret: "sec", Issuer: "https://idp.example.com", IdentityClaim: " Sub "}},
+		Allowed:   []string{"sso:abc"},
+	}
+	if code, body := doJSON(t, admin, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存失败 %d %s", code, body)
+	}
+	_, body = doJSON(t, admin, "GET", srv.URL+"/api/system/settings", nil)
+	_ = json.Unmarshal(body, &s)
+	if got := s.ThirdLogin.Providers[0].IdentityClaim; got != "sub" {
+		t.Fatalf("身份标识字段应规范化并读回: %q", got)
+	}
+	// 回写读回的设置（Secret 为脱敏占位）不改变字段
+	if code, body := doJSON(t, admin, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("回写失败 %d %s", code, body)
+	}
+	s.ThirdLogin.Providers[0].IdentityClaim = "name"
+	if code, _ := doJSON(t, admin, "PUT", srv.URL+"/api/system/settings", s); code != 400 {
+		t.Fatalf("非法字段应返回 400: %d", code)
+	}
+}

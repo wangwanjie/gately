@@ -3693,6 +3693,7 @@
   "身份提供方未返回 preferred_username，无法按用户名识别": "Der Identitätsanbieter hat kein preferred_username geliefert, Identifizierung per Benutzername nicht möglich",
   "身份提供方未返回 sub，无法识别": "Der Identitätsanbieter hat kein sub geliefert, Identifizierung nicht möglich",
   "身份提供方未返回已验证的邮箱（email 缺失或 email_verified 不为 true），无法按邮箱识别": "Der Identitätsanbieter hat keine verifizierte E-Mail geliefert (email fehlt oder email_verified ist nicht true), Identifizierung per E-Mail nicht möglich",
+  "身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识": "Der vom Identitätsanbieter gelieferte preferred_username enthält Leerzeichen oder #, oder ist *, und kann nicht als Identität dienen",
   "身份请求头 %q 无效": "Ungültiger Identitäts-Header %q",
   "身份请求头 %s 与分路径规则 %s 的请求头设置冲突": "Identitäts-Header %s kollidiert mit den Request-Headern der Pfadregel %s",
   "身份请求头 %s 与站点的请求头设置冲突": "Identitäts-Header %s kollidiert mit den Request-Headern der Site",

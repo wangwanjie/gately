@@ -250,3 +250,108 @@ func TestValidateIdentityClaim(t *testing.T) {
 		t.Error("未知字段应被拒绝")
 	}
 }
+
+// fakeOIDC 起一个模拟 OIDC 提供方：授权码换令牌，userinfo 返回 info 的当前值；发现文档预先写入缓存。
+func fakeOIDC(t *testing.T, issuer string, info *map[string]any) {
+	t.Helper()
+	idp := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/token":
+			_ = json.NewEncoder(w).Encode(map[string]string{"access_token": "AT"})
+		case "/userinfo":
+			if r.Header.Get("Authorization") != "Bearer AT" {
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(*info)
+		}
+	}))
+	oidcCacheMu.Lock()
+	oidcCache[issuer] = oidcConfig{AuthorizationEndpoint: idp.URL + "/authorize", TokenEndpoint: idp.URL + "/token", UserinfoEndpoint: idp.URL + "/userinfo"}
+	oidcCacheMu.Unlock()
+	t.Cleanup(func() {
+		oidcCacheMu.Lock()
+		delete(oidcCache, issuer)
+		oidcCacheMu.Unlock()
+		idp.Close()
+	})
+}
+
+// TestOIDCIdentityStable 复现 issue 152：提供方返回的 email_verified 时有时无，默认（auto）下身份会在邮箱与 sub 间变化，
+// 选定身份字段后固定不变；允许列表写 sub 或已验证邮箱都能放行。
+func TestOIDCIdentityStable(t *testing.T) {
+	const issuer = "https://idp-stable.example.com"
+	const sub = "5b60cd4f-eaf6-4000-825e-603a69ac4914"
+	info := map[string]any{"sub": sub, "email": "Boss@QQ.com", "email_verified": true, "preferred_username": "boss"}
+	fakeOIDC(t, issuer, &info)
+	exchange := func(claim string) (Identity, error) {
+		p := Provider{Key: "oidc", Type: TypeOIDC, ClientID: "i", ClientSecret: "s", Issuer: issuer, IdentityClaim: claim}
+		if err := p.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		return p.Exchange(context.Background(), "code", "https://g.example.com/cb")
+	}
+
+	// auto：验证状态变化时主标识跟着变（原有行为），但 sub 始终能匹配
+	id1, _ := exchange("auto")
+	info["email_verified"] = false
+	id2, _ := exchange("auto")
+	if id1.Primary != "boss@qq.com" || id2.Primary != sub {
+		t.Fatalf("auto 应随邮箱验证状态变化: %q %q", id1.Primary, id2.Primary)
+	}
+	for _, id := range []Identity{id1, id2} {
+		if !Allowed([]string{"oidc:" + sub}, id) {
+			t.Errorf("允许列表写 sub 应始终放行 %+v", id)
+		}
+	}
+	if !Allowed([]string{"oidc:boss@qq.com"}, id1) || Allowed([]string{"oidc:boss@qq.com"}, id2) {
+		t.Error("未验证的邮箱不可信：写邮箱的允许项只在邮箱已验证时放行")
+	}
+
+	// 固定为 sub：不论验证状态，主标识都是 sub
+	for _, verified := range []any{true, false, "true", nil} {
+		info["email_verified"] = verified
+		id, err := exchange("sub")
+		if err != nil || id.Primary != sub || id.String() != "oidc:"+sub {
+			t.Fatalf("sub 模式主标识应固定: %+v %v (email_verified=%v)", id, err, verified)
+		}
+	}
+	// 固定为邮箱：验证通过时稳定，没通过时拒绝（不退回 sub）
+	info["email_verified"] = "true"
+	if id, err := exchange("email"); err != nil || id.String() != "oidc:boss@qq.com" {
+		t.Fatalf("email 模式: %+v %v", id, err)
+	}
+	info["email_verified"] = false
+	if _, err := exchange("email"); err == nil {
+		t.Fatal("email 模式下邮箱未验证应拒绝登录")
+	}
+	// 固定为用户名
+	if id, err := exchange("preferred_username"); err != nil || id.String() != "oidc:boss" {
+		t.Fatalf("preferred_username 模式: %+v %v", id, err)
+	}
+	// 用户名可被用户改成别人的邮箱：它不是别名，不能借此匹配别人的允许项
+	info["preferred_username"] = "boss@qq.com"
+	info["email"], info["email_verified"] = "evil@qq.com", true
+	idEvil, _ := exchange("auto")
+	if Allowed([]string{"oidc:boss@qq.com"}, idEvil) {
+		t.Fatalf("改用户名不应冒用他人的允许项: %+v", idEvil)
+	}
+}
+
+// TestOIDCIdentityUnsafeValues 含空白、#、控制字符或单独 * 的标识不能进入身份：否则会与允许列表语法冲突
+// （用户名为 * 时在「只认明确列出」的判断里会被当成通配项）。
+func TestOIDCIdentityUnsafeValues(t *testing.T) {
+	for _, bad := range []string{"*", "a b", "a#b", "a\nb", "a\tb", strings.Repeat("x", 257)} {
+		if _, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "s1", "", "", bad); err == nil {
+			t.Errorf("用户名 %q 作主标识应拒绝", bad)
+		}
+		// 不安全的 sub/邮箱直接丢弃，不进入主标识与别名
+		id, err := buildOIDCIdentity("oidc", ClaimAuto, "s1", bad, "true", "")
+		if err != nil || id.Primary != "s1" || len(id.Aliases) != 0 {
+			t.Errorf("邮箱 %q 应被丢弃: %+v %v", bad, id, err)
+		}
+	}
+	if _, err := buildOIDCIdentity("oidc", ClaimAuto, "*", "", "", ""); err == nil {
+		t.Error("sub 为 * 应拒绝")
+	}
+}
