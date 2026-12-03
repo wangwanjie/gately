@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | SMB 서비스 | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 스토리지 마운트 | `storage:read`、`storage:write` |
+| `rclone` | rclone 마운트 | `rclone:read`、`rclone:write` |
 | `notify` | 알림 센터 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 성능 모니터링 | `perf:read`、`perf:write` |
@@ -832,6 +833,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/files/{key}/mkdir` | `storage:write` | 스토리지 디렉터리 생성 |
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | 스토리지 파일 이름 변경 또는 이동 |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | 스토리지 파일 삭제 |
+
+## rclone 마운트
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | 모듈 실행 로그 보기 |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/rclone/logs/export` | `rclone:read` | 모듈 로그 내보내기 |
+| DELETE | `/api/rclone/logs` | `rclone:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/rclone/mounts` | `rclone:read` | 항목 목록 조회 |
+| POST | `/api/rclone/mounts` | `rclone:write` | 항목 추가 |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | 항목 복제 |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | 항목 수정 |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | 항목 삭제 |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | 항목 사용 설정/해제 |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | 항목 순서 변경 |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | 항목 일괄 사용/사용 안 함 |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | 항목 일괄 삭제 |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | 항목 그룹 일괄 설정 |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | 비밀 값 평문 보기 |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | rclone 마운트 지점 재시작 |
+| GET | `/api/rclone/settings` | `rclone:read` | rclone 프로그램 설정 읽기 |
+| PUT | `/api/rclone/settings` | `rclone:write` | rclone 프로그램 설정 저장 |
+| GET | `/api/rclone/install` | `rclone:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
+| POST | `/api/rclone/install` | `rclone:write` | 관리 프로그램 온라인 설치 또는 업데이트 |
+| POST | `/api/rclone/install/check` | `rclone:write` | 관리 프로그램 업데이트 확인 |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | 저장된 이전 버전으로 전환 |
+| DELETE | `/api/rclone/install` | `rclone:write` | 관리 프로그램 제거 |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | 저장된 이전 버전 삭제 |
+| POST | `/api/rclone/reset` | `rclone:write` | 모듈 기본 설정 복원 |
 
 ## 알림 센터
 
@@ -2256,6 +2287,50 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| 필드 | 타입 |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 

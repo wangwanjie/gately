@@ -2869,6 +2869,118 @@
         },
         "type": "object"
       },
+      "rclone.Mount": {
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "extraArgs": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "mountMode": {
+            "type": "string"
+          },
+          "mountPoint": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/rclone.Options"
+          },
+          "password": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "rootPath": {
+            "type": "string"
+          },
+          "skipVerify": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "rclone.Options": {
+        "properties": {
+          "allowNonEmpty": {
+            "type": "boolean"
+          },
+          "allowOther": {
+            "type": "boolean"
+          },
+          "attrTimeout": {
+            "type": "string"
+          },
+          "bufferSize": {
+            "type": "string"
+          },
+          "dirCacheTime": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "string"
+          },
+          "networkMode": {
+            "type": "boolean"
+          },
+          "noModTime": {
+            "type": "boolean"
+          },
+          "readAhead": {
+            "type": "string"
+          },
+          "readChunkSize": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "umask": {
+            "type": "string"
+          },
+          "vfsCacheMaxAge": {
+            "type": "string"
+          },
+          "vfsCacheMaxSize": {
+            "type": "string"
+          },
+          "vfsCacheMode": {
+            "type": "string"
+          },
+          "volName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -9361,7 +9473,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `cloudflared:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `cloudflared:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -10096,7 +10208,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `cloudflared:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `cloudflared:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -18590,7 +18702,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `easytier:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `easytier:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -20174,7 +20286,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `easytier:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `easytier:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -20446,7 +20558,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `filebrowser:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `filebrowser:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -21962,7 +22074,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `filebrowser:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `filebrowser:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -23189,7 +23301,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `frp:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `frp:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -24644,7 +24756,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `frp:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `frp:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -30212,7 +30324,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `netbird:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `netbird:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -31857,7 +31969,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `netbird:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `netbird:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -35261,7 +35373,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `ntfy:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `ntfy:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -35996,7 +36108,7 @@
     },
     "/api/ntfy/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `ntfy:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `ntfy:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -40242,6 +40354,1731 @@
           "Enrutamiento por protocolo"
         ],
         "x-required-scope": "protoroute:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install": {
+      "delete": {
+        "description": "Elimina el programa instalado en bin dentro del directorio de configuración y todas las versiones anteriores guardadas, y reinicia los procesos que lo usan: si hay un programa con el mismo nombre en el PATH se usa ese, si no los procesos no pueden iniciarse. Los ajustes del módulo no cambian; para borrarlos use `POST /api/{module}/reset`.\n\nPermiso necesario: `rclone:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desinstalar un programa gestionado",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `rclone:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver la información de instalación y el progreso de un programa gestionado",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Cuerpo `{\"version\": \"\", \"proxy\": \"\"}`: un `version` vacío instala la última versión estable (si ya está instalada no se descarga nada y `stage` es uptodate); en otro caso, la versión indicada. `proxy` es el proxy de descarga (http, https o socks5), se guarda para la próxima vez y, si está vacío, se usa el ajuste global `updateProxy`. La descarga se verifica con su SHA-256 y se instala en bin dentro del directorio de configuración; la versión existente pasa a las versiones anteriores y se reinician los procesos que usan el programa. Responde de inmediato; consulte el progreso con `GET /api/{module}/install`.\n\nPermiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Instalar o actualizar en línea un programa gestionado",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/backups/{id}": {
+      "delete": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar una versión anterior guardada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/check": {
+      "post": {
+        "description": "Sin cuerpo de solicitud. Consulta la última versión estable del proyecto original (con el proxy de descarga del programa o, si no hay, el ajuste global `updateProxy`) sin descargar ni modificar el programa instalado; devuelve lo mismo que `GET /api/{module}/install`, donde `latest` es `{version, checkedAt, error, hasUpdate}` y `hasUpdate` indica que la última versión es más reciente que la instalada en bin. Con la comprobación automática de actualizaciones activada, Gately también ejecuta esta comprobación periódicamente para los programas gestionados instalados. Devuelve 409 si ya hay una comprobación en curso.\n\nPermiso necesario: `rclone:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Buscar actualizaciones de un programa gestionado",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/rollback": {
+      "post": {
+        "description": "Cuerpo `{\"id\": \"\u003cID de versión anterior\u003e\"}`. La versión actual se guarda como versión anterior para poder volver a ella; después se reinician los procesos que usan el programa.\n\nPermiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cambiar a una versión anterior guardada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs": {
+      "delete": {
+        "description": "También elimina los archivos de registro en disco, los archivos rotados, los archivos comprimidos y la lista de orígenes.\n\nPermiso necesario: `rclone:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vaciar los registros de ejecución del módulo",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Admite la obtención incremental con el parámetro `since`, que devuelve los registros con un número de secuencia mayor que este valor; `before` devuelve los registros con un número de secuencia menor que este valor, para cargar entradas anteriores; `limit` devuelve solo las entradas más recientes y, cuando la memoria no tiene suficientes, también busca en el historial guardado en los archivos de registro. Parámetros de filtro: `level` nivel mínimo, `source` origen, `q` palabras clave (separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un `-` inicial excluye), `ip` dirección del cliente (dirección completa, CIDR o parte de una dirección, separadas por comas), `host` nombre del sitio o dominio (coincidencia parcial), `site` nombre del sitio (coincidencia exacta; solo devuelve el registro de acceso de ese sitio), `status` código de estado (como `404`, `4xx`, `500-599`), `from` y `to` intervalo de tiempo (RFC 3339 o marca de tiempo en milisegundos). `exclude` indica términos a excluir: no se devuelven las entradas que contengan alguno; se escribe como `q` y el `-` inicial es opcional.\n\nPermiso necesario: `rclone:read`.",
+        "parameters": [
+          {
+            "description": "Obtención incremental: solo devuelve registros con número de secuencia mayor que este valor",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Cargar registros anteriores: devuelve solo los registros con número de secuencia menor que este valor",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Número máximo de entradas a devolver, tomando las más recientes que coincidan; 0 u omitido significa sin límite",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Nivel mínimo: debug, info, warn o error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Etiqueta de origen, coincidencia exacta sin distinguir mayúsculas",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave: separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un - inicial excluye",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave excluidas: separadas por espacios, las comillas dobles agrupan una frase; se excluye la entrada que contenga cualquiera; se aplica junto con q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Dirección del cliente: dirección completa, CIDR o parte de la dirección, separadas por comas; el prefijo ! o - excluye",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte del nombre del sitio o del dominio",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nombre del sitio, coincidencia exacta sin distinguir mayúsculas; solo devuelve los registros de acceso de ese sitio",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clave del listener de Servicios web, coincidencia exacta; distingue sitios o listeners con el mismo nombre (por ejemplo, listeners IPv4 e IPv6 separados)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Código de estado como 404, 4xx, 500-599, separados por comas",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta los registros de acceso de orígenes bloqueados: las solicitudes rechazadas por el bloqueo y todas las de orígenes que siguen bloqueados, incluidas las que provocaron el bloqueo (solo afecta a la respuesta; los registros se conservan)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta las solicitudes que llevan una sesión de la consola de administración, es decir, los registros de acceso generados por administradores que acceden a la consola a través de un sitio del Servicio Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de inicio, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de fin, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver los registros de ejecución del módulo",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/export": {
+      "get": {
+        "description": "Devuelve en streaming como adjunto todos los registros que cumplen los filtros, del más antiguo al más reciente, incluidos los archivos rotados y los archivos comprimidos en disco. `format` es `jsonl` (predeterminado, un objeto JSON por línea) o `csv` (UTF-8 con BOM; a las celdas que empiezan por = + - @ se les antepone una comilla simple para evitar la inyección de fórmulas). Los parámetros de filtro son los mismos que al ver los registros. Para identidades de solo lectura, las credenciales se ocultan en la exportación igual que al verlas. `lang` fija el idioma del contenido exportado (por ejemplo, `en`); por defecto se usa Accept-Language.\n\nPermiso necesario: `rclone:read`.",
+        "parameters": [
+          {
+            "description": "Formato de exportación: jsonl (predeterminado, un objeto JSON por línea) o csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Idioma del contenido exportado, por ejemplo en; por defecto se usa Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nivel mínimo: debug, info, warn o error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Etiqueta de origen, coincidencia exacta sin distinguir mayúsculas",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave: separadas por espacios deben coincidir todas, las comillas dobles agrupan una frase, un - inicial excluye",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Palabras clave excluidas: separadas por espacios, las comillas dobles agrupan una frase; se excluye la entrada que contenga cualquiera; se aplica junto con q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Dirección del cliente: dirección completa, CIDR o parte de la dirección, separadas por comas; el prefijo ! o - excluye",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte del nombre del sitio o del dominio",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nombre del sitio, coincidencia exacta sin distinguir mayúsculas; solo devuelve los registros de acceso de ese sitio",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clave del listener de Servicios web, coincidencia exacta; distingue sitios o listeners con el mismo nombre (por ejemplo, listeners IPv4 e IPv6 separados)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Código de estado como 404, 4xx, 500-599, separados por comas",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta los registros de acceso de orígenes bloqueados: las solicitudes rechazadas por el bloqueo y todas las de orígenes que siguen bloqueados, incluidas las que provocaron el bloqueo (solo afecta a la respuesta; los registros se conservan)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Con 1, oculta las solicitudes que llevan una sesión de la consola de administración, es decir, los registros de acceso generados por administradores que acceden a la consola a través de un sitio del Servicio Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de inicio, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hora de fin, RFC 3339 o marca de tiempo en milisegundos",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exportar registros del módulo",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/sources": {
+      "get": {
+        "description": "Devuelve un array de etiquetas de origen ordenadas por nombre: los orígenes que han aparecido en los registros (se conservan tras reiniciar cuando se guardan en disco) y los de la configuración del módulo (por ejemplo, todos los listeners y listas de IP de Servicios Web), para filtrar con `source`. Los orígenes se traducen al idioma de la solicitud igual que los registros.\n\nPermiso necesario: `rclone:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar todos los orígenes de los registros del módulo",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts": {
+      "get": {
+        "description": "Permiso necesario: `rclone:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/rclone.Mount"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Añadir Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-delete": {
+      "post": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar en lote: Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-enable": {
+      "put": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Activar o desactivar en lote: Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-group": {
+      "put": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.groupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Asignar grupo a varios elementos: Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-order": {
+      "put": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reordenar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}": {
+      "delete": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modificar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/copy": {
+      "post": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Duplicar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/enable": {
+      "put": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Activar o desactivar Entrada",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/restart": {
+      "post": {
+        "description": "Desmonte primero y vuelva a montar.\n\nPermiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reiniciar un punto de montaje de rclone",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/secrets": {
+      "get": {
+        "description": "Permiso necesario: `rclone:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver secretos en texto plano",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/reset": {
+      "post": {
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `rclone:write`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Restaurar los ajustes predeterminados del módulo",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/settings": {
+      "get": {
+        "description": "Devuelve el ejecutable en uso, su versión, el directorio raíz de la caché, las dependencias de montaje `deps` del sistema actual (`missing` indica las dependencias que faltan: fuse-device, fusermount, winfsp; en macOS, si `fuseInstalled` es false, se usa automáticamente el método de montaje NFS) y los parámetros `presets` de cada preajuste.\n\nPermiso necesario: `rclone:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Leer la configuración del programa rclone",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "`binPath` es la ruta del programa; si está vacío, se busca sucesivamente en el directorio bin del directorio de configuración y en PATH. `cacheDir` es el directorio raíz de la caché VFS (ruta absoluta); si está vacío, se usa el directorio de configuración. Tras guardar, se reinician todos los puntos de montaje habilitados.\n\nPermiso necesario: `rclone:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Guardar la configuración del programa rclone",
+        "tags": [
+          "Montaje de rclone"
+        ],
+        "x-required-scope": "rclone:write",
         "x-token-allowed": true
       }
     },
@@ -47362,7 +49199,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy. Devuelve las versiones instaladas en el directorio bin de la configuración, las versiones anteriores guardadas (`backups`, hasta 3), el proxy de descarga propio del programa `proxy`, la plataforma actual y el progreso de la instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece ningún programa para la plataforma actual.\n\nPermiso necesario: `tailscale:read`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone. Devuelve las versiones instaladas en el directorio bin del directorio de configuración, las versiones anteriores guardadas (`backups`, como máximo 3), el proxy de descarga `proxy` configurado solo para este programa, la plataforma actual y el progreso de instalación `state` (`stage` es checking, downloading, verifying, extracting, done, uptodate o failed). Si `unsupported` no está vacío, el origen no ofrece un programa para la plataforma actual.\n\nPermiso necesario: `tailscale:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -49007,7 +50844,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "Disponible para frp, túneles de Cloudflare, Tailscale, NetBird, EasyTier, File Browser y ntfy; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluida la ruta del programa y el proxy de descarga) a sus valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra la sesión; los directorios de estado personalizados y un tailscaled del sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra la sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird del sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `tailscale:write`.",
+        "description": "Disponible para frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy y rclone; no requiere cuerpo de solicitud. Detiene todos los procesos del módulo, restablece la configuración (incluidos la ruta del programa y el proxy de descarga) a los valores predeterminados y elimina los archivos que Gately generó para él: el archivo de configuración de frp, el directorio de datos de cada instancia de File Browser (usuarios, enlaces compartidos y caché), el directorio de datos y la caché de cada punto de montaje de rclone (se desmontan antes), el estado de inicio de sesión en el directorio de estado predeterminado de Tailscale (si el tailscaled gestionado por Gately está en ejecución, primero cierra sesión; los directorios de estado personalizados y un tailscaled ya existente en el sistema no se tocan) y el estado de inicio de sesión y las claves en el directorio de estado predeterminado de NetBird (si el daemon gestionado por Gately está en ejecución, primero cierra sesión y este equipo se elimina de la red; los directorios de estado personalizados y un servicio NetBird ya existente en el sistema no se tocan). La configuración anterior se conserva en el historial de configuración y puede restaurarse; los programas instalados no se ven afectados, y para desinstalar se usa `DELETE /api/{module}/install`.\n\nPermiso necesario: `tailscale:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -63279,6 +65116,9 @@
       "name": "Montajes de almacenamiento"
     },
     {
+      "name": "Montaje de rclone"
+    },
+    {
       "name": "Centro de notificaciones"
     },
     {
@@ -63333,6 +65173,7 @@
     "smb",
     "filebrowser",
     "storage",
+    "rclone",
     "notify",
     "ntfy",
     "perf",

@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | SMB 服務 | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | 儲存掛載 | `storage:read`、`storage:write` |
+| `rclone` | rclone 掛載 | `rclone:read`、`rclone:write` |
 | `notify` | 通知中心 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 效能監控 | `perf:read`、`perf:write` |
@@ -832,6 +833,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/files/{key}/mkdir` | `storage:write` | 建立儲存目錄 |
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | 重新命名或移動儲存檔案 |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | 刪除儲存檔案 |
+
+## rclone 掛載
+
+| 方法 | 路徑 | 所需權限 | 說明 |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | 檢視模組執行日誌 |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | 列出模組日誌的全部來源 |
+| GET | `/api/rclone/logs/export` | `rclone:read` | 匯出模組執行日誌 |
+| DELETE | `/api/rclone/logs` | `rclone:write` | 清空模組執行日誌 |
+| GET | `/api/rclone/mounts` | `rclone:read` | 取得項目清單 |
+| POST | `/api/rclone/mounts` | `rclone:write` | 新增項目 |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | 複製項目 |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | 修改項目 |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | 刪除項目 |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | 啟用或停用項目 |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | 調整項目排序 |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | 批次啟用或停用項目 |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | 批次刪除項目 |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | 批次設定項目分組 |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | 查看金鑰明文 |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | 重新啟動一個 rclone 掛載點 |
+| GET | `/api/rclone/settings` | `rclone:read` | 讀取 rclone 程式設定 |
+| PUT | `/api/rclone/settings` | `rclone:write` | 儲存 rclone 程式設定 |
+| GET | `/api/rclone/install` | `rclone:read` | 檢視託管程式的安裝資訊與進度 |
+| POST | `/api/rclone/install` | `rclone:write` | 線上安裝或更新託管程式 |
+| POST | `/api/rclone/install/check` | `rclone:write` | 檢查託管程式的更新 |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | 切換到保存的舊版本 |
+| DELETE | `/api/rclone/install` | `rclone:write` | 解除安裝託管程式 |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | 刪除保存的舊版本 |
+| POST | `/api/rclone/reset` | `rclone:write` | 恢復模組預設設定 |
 
 ## 通知中心
 
@@ -2256,6 +2287,50 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| 欄位 | 類型 |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| 欄位 | 類型 |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 

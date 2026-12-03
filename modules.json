@@ -462,6 +462,24 @@
       "sizeKB": 960
     },
     {
+      "id": "rclone",
+      "group": "storage",
+      "core": false,
+      "tag": "no_rclone",
+      "title": {
+        "zh-CN": "rclone 挂载",
+        "zh-TW": "rclone 掛載",
+        "en": "rclone Mounts"
+      },
+      "desc": {
+        "zh-CN": "一键安装 rclone，把远程 WebDAV 网盘挂载为本机磁盘或目录",
+        "zh-TW": "一鍵安裝 rclone，把遠端 WebDAV 網路硬碟掛載為本機磁碟或目錄",
+        "en": "One-click rclone install to mount remote WebDAV drives as local disks or folders"
+      },
+      "requires": [],
+      "sizeKB": 128
+    },
+    {
       "id": "notify",
       "group": "system",
       "core": false,
@@ -782,6 +800,7 @@
         "smb",
         "filebrowser",
         "storage",
+        "rclone",
         "notify",
         "ntfy",
         "perf",

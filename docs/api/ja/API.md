@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | SMB サービス | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | ストレージマウント | `storage:read`、`storage:write` |
+| `rclone` | rclone マウント | `rclone:read`、`rclone:write` |
 | `notify` | 通知センター | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | パフォーマンス監視 | `perf:read`、`perf:write` |
@@ -832,6 +833,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/storage/files/{key}/mkdir` | `storage:write` | ストレージディレクトリを作成 |
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | ストレージのファイルの名前変更または移動 |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | ストレージのファイルを削除 |
+
+## rclone マウント
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | モジュールの実行ログを表示 |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | モジュールログのすべてのソースを一覧表示 |
+| GET | `/api/rclone/logs/export` | `rclone:read` | モジュールログをエクスポート |
+| DELETE | `/api/rclone/logs` | `rclone:write` | モジュールの実行ログを消去 |
+| GET | `/api/rclone/mounts` | `rclone:read` | エントリ の一覧を取得 |
+| POST | `/api/rclone/mounts` | `rclone:write` | エントリ を追加 |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | エントリ を複製 |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | エントリ を更新 |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | エントリ を削除 |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | エントリ の有効/無効を切り替え |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | エントリ の並び順を変更 |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | エントリ の一括有効化・無効化 |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | エントリ の一括削除 |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | エントリ のグループを一括設定 |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | シークレットを平文で表示 |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | rclone マウントポイントを再起動 |
+| GET | `/api/rclone/settings` | `rclone:read` | rclone プログラム設定を読み取り |
+| PUT | `/api/rclone/settings` | `rclone:write` | rclone プログラム設定を保存 |
+| GET | `/api/rclone/install` | `rclone:read` | 管理プログラムのインストール情報と進捗を表示 |
+| POST | `/api/rclone/install` | `rclone:write` | 管理プログラムをオンラインでインストールまたは更新 |
+| POST | `/api/rclone/install/check` | `rclone:write` | 管理プログラムの更新を確認 |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | 保存された旧バージョンに切り替え |
+| DELETE | `/api/rclone/install` | `rclone:write` | 管理プログラムをアンインストール |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | 保存された旧バージョンを削除 |
+| POST | `/api/rclone/reset` | `rclone:write` | モジュールのデフォルト設定に戻す |
 
 ## 通知センター
 
@@ -2256,6 +2287,50 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| フィールド | 型 |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 

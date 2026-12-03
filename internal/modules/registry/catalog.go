@@ -31,6 +31,7 @@ var Catalog = []Info{
 	{ID: "smb", Title: "SMB 服务"},
 	{ID: "filebrowser", Title: "File Browser"},
 	{ID: "storage", Title: "存储挂载"},
+	{ID: "rclone", Title: "rclone 挂载"},
 	{ID: "notify", Title: "通知中心"},
 	{ID: "ntfy", Title: "ntfy"},
 	{ID: "perf", Title: "性能监控"},

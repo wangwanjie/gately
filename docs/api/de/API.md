@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | SMB-Dienst | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Speicher-Einbindungen | `storage:read`、`storage:write` |
+| `rclone` | rclone-Mount | `rclone:read`、`rclone:write` |
 | `notify` | Benachrichtigungszentrale | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Leistung | `perf:read`、`perf:write` |
@@ -832,6 +833,36 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/storage/files/{key}/mkdir` | `storage:write` | Speicherverzeichnis erstellen |
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | Speicherdatei umbenennen oder verschieben |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | Speicherdatei löschen |
+
+## rclone-Mount
+
+| Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | Laufzeitprotokolle eines Moduls anzeigen |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | Alle Quellen der Modulprotokolle auflisten |
+| GET | `/api/rclone/logs/export` | `rclone:read` | Modulprotokolle exportieren |
+| DELETE | `/api/rclone/logs` | `rclone:write` | Modulprotokolle leeren |
+| GET | `/api/rclone/mounts` | `rclone:read` | Einträge auflisten |
+| POST | `/api/rclone/mounts` | `rclone:write` | Einträge hinzufügen |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | Einträge duplizieren |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | Einträge ändern |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | Einträge löschen |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | Einträge aktivieren oder deaktivieren |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | Einträge neu anordnen |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | Im Stapel aktivieren oder deaktivieren: Einträge |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | Im Stapel löschen: Einträge |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | Gruppe mehrerer Einträge festlegen: Einträge |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | Geheimnisse im Klartext anzeigen |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | Einen rclone-Mountpunkt neu starten |
+| GET | `/api/rclone/settings` | `rclone:read` | rclone-Programmeinstellungen lesen |
+| PUT | `/api/rclone/settings` | `rclone:write` | rclone-Programmeinstellungen speichern |
+| GET | `/api/rclone/install` | `rclone:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
+| POST | `/api/rclone/install` | `rclone:write` | Verwaltetes Programm online installieren oder aktualisieren |
+| POST | `/api/rclone/install/check` | `rclone:write` | Verwaltetes Programm auf Updates prüfen |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | Zu einer gespeicherten früheren Version wechseln |
+| DELETE | `/api/rclone/install` | `rclone:write` | Verwaltetes Programm deinstallieren |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | Gespeicherte frühere Version löschen |
+| POST | `/api/rclone/reset` | `rclone:write` | Standardeinstellungen des Moduls wiederherstellen |
 
 ## Benachrichtigungszentrale
 
@@ -2256,6 +2287,50 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| Feld | Typ |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| Feld | Typ |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 

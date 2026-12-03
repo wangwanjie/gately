@@ -54,6 +54,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `smb` | Servicio SMB | `smb:read`、`smb:write` |
 | `filebrowser` | File Browser | `filebrowser:read`、`filebrowser:write` |
 | `storage` | Montajes de almacenamiento | `storage:read`、`storage:write` |
+| `rclone` | Montaje de rclone | `rclone:read`、`rclone:write` |
 | `notify` | Centro de notificaciones | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Rendimiento | `perf:read`、`perf:write` |
@@ -832,6 +833,36 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/storage/files/{key}/mkdir` | `storage:write` | Crear un directorio de almacenamiento |
 | POST | `/api/storage/files/{key}/rename` | `storage:write` | Renombrar o mover un archivo de almacenamiento |
 | DELETE | `/api/storage/files/{key}` | `storage:write` | Eliminar un archivo de almacenamiento |
+
+## Montaje de rclone
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/rclone/logs` | `rclone:read` | Ver los registros de ejecución del módulo |
+| GET | `/api/rclone/logs/sources` | `rclone:read` | Listar todos los orígenes de los registros del módulo |
+| GET | `/api/rclone/logs/export` | `rclone:read` | Exportar registros del módulo |
+| DELETE | `/api/rclone/logs` | `rclone:write` | Vaciar los registros de ejecución del módulo |
+| GET | `/api/rclone/mounts` | `rclone:read` | Listar Entrada |
+| POST | `/api/rclone/mounts` | `rclone:write` | Añadir Entrada |
+| POST | `/api/rclone/mounts/{key}/copy` | `rclone:write` | Duplicar Entrada |
+| PUT | `/api/rclone/mounts/{key}` | `rclone:write` | Modificar Entrada |
+| DELETE | `/api/rclone/mounts/{key}` | `rclone:write` | Eliminar Entrada |
+| PUT | `/api/rclone/mounts/{key}/enable` | `rclone:write` | Activar o desactivar Entrada |
+| PUT | `/api/rclone/mounts-order` | `rclone:write` | Reordenar Entrada |
+| PUT | `/api/rclone/mounts-enable` | `rclone:write` | Activar o desactivar en lote: Entrada |
+| POST | `/api/rclone/mounts-delete` | `rclone:write` | Eliminar en lote: Entrada |
+| PUT | `/api/rclone/mounts-group` | `rclone:write` | Asignar grupo a varios elementos: Entrada |
+| GET | `/api/rclone/mounts/{key}/secrets` | `rclone:write` | Ver secretos en texto plano |
+| POST | `/api/rclone/mounts/{key}/restart` | `rclone:write` | Reiniciar un punto de montaje de rclone |
+| GET | `/api/rclone/settings` | `rclone:read` | Leer la configuración del programa rclone |
+| PUT | `/api/rclone/settings` | `rclone:write` | Guardar la configuración del programa rclone |
+| GET | `/api/rclone/install` | `rclone:read` | Ver la información de instalación y el progreso de un programa gestionado |
+| POST | `/api/rclone/install` | `rclone:write` | Instalar o actualizar en línea un programa gestionado |
+| POST | `/api/rclone/install/check` | `rclone:write` | Buscar actualizaciones de un programa gestionado |
+| POST | `/api/rclone/install/rollback` | `rclone:write` | Cambiar a una versión anterior guardada |
+| DELETE | `/api/rclone/install` | `rclone:write` | Desinstalar un programa gestionado |
+| DELETE | `/api/rclone/install/backups/{id}` | `rclone:write` | Eliminar una versión anterior guardada |
+| POST | `/api/rclone/reset` | `rclone:write` | Restaurar los ajustes predeterminados del módulo |
 
 ## Centro de notificaciones
 
@@ -2256,6 +2287,50 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `targetPorts` | string |
 | `targetWeb` | string |
 | `upstreamProxy` | string |
+
+### rclone.Mount
+
+| Campo | Tipo |
+| --- | --- |
+| `enable` | boolean |
+| `extraArgs` | string |
+| `group` | string |
+| `key` | string |
+| `mountMode` | string |
+| `mountPoint` | string |
+| `name` | string |
+| `options` | `rclone.Options` |
+| `password` | string |
+| `preset` | string |
+| `readOnly` | boolean |
+| `remark` | string |
+| `rootPath` | string |
+| `skipVerify` | boolean |
+| `type` | string |
+| `url` | string |
+| `username` | string |
+| `vendor` | string |
+
+### rclone.Options
+
+| Campo | Tipo |
+| --- | --- |
+| `allowNonEmpty` | boolean |
+| `allowOther` | boolean |
+| `attrTimeout` | string |
+| `bufferSize` | string |
+| `dirCacheTime` | string |
+| `gid` | string |
+| `networkMode` | boolean |
+| `noModTime` | boolean |
+| `readAhead` | string |
+| `readChunkSize` | string |
+| `uid` | string |
+| `umask` | string |
+| `vfsCacheMaxAge` | string |
+| `vfsCacheMaxSize` | string |
+| `vfsCacheMode` | string |
+| `volName` | string |
 
 ### ssl.ACMEConfig
 

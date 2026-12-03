@@ -2869,6 +2869,118 @@
         },
         "type": "object"
       },
+      "rclone.Mount": {
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "extraArgs": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "mountMode": {
+            "type": "string"
+          },
+          "mountPoint": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/rclone.Options"
+          },
+          "password": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "rootPath": {
+            "type": "string"
+          },
+          "skipVerify": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "rclone.Options": {
+        "properties": {
+          "allowNonEmpty": {
+            "type": "boolean"
+          },
+          "allowOther": {
+            "type": "boolean"
+          },
+          "attrTimeout": {
+            "type": "string"
+          },
+          "bufferSize": {
+            "type": "string"
+          },
+          "dirCacheTime": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "string"
+          },
+          "networkMode": {
+            "type": "boolean"
+          },
+          "noModTime": {
+            "type": "boolean"
+          },
+          "readAhead": {
+            "type": "string"
+          },
+          "readChunkSize": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "umask": {
+            "type": "string"
+          },
+          "vfsCacheMaxAge": {
+            "type": "string"
+          },
+          "vfsCacheMaxSize": {
+            "type": "string"
+          },
+          "vfsCacheMode": {
+            "type": "string"
+          },
+          "volName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -9361,7 +9473,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `cloudflared:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `cloudflared:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -10096,7 +10208,7 @@
     },
     "/api/cloudflared/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `cloudflared:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `cloudflared:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -18590,7 +18702,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `easytier:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `easytier:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -20174,7 +20286,7 @@
     },
     "/api/easytier/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `easytier:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `easytier:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -20446,7 +20558,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `filebrowser:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `filebrowser:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -21962,7 +22074,7 @@
     },
     "/api/filebrowser/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `filebrowser:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `filebrowser:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -23189,7 +23301,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `frp:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `frp:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -24644,7 +24756,7 @@
     },
     "/api/frp/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `frp:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `frp:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -30212,7 +30324,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `netbird:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `netbird:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -31857,7 +31969,7 @@
     },
     "/api/netbird/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `netbird:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `netbird:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -35261,7 +35373,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `ntfy:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `ntfy:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -35996,7 +36108,7 @@
     },
     "/api/ntfy/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `ntfy:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `ntfy:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -40242,6 +40354,1731 @@
           "プロトコル振り分け"
         ],
         "x-required-scope": "protoroute:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install": {
+      "delete": {
+        "description": "設定ディレクトリの bin にインストールしたプログラムと保存されたすべての旧バージョンを削除し、このプログラムを使うプロセスを再起動します。PATH に同名のプログラムがあればそれを使い、なければプロセスは起動できません。モジュール設定は影響を受けません。設定の消去は `POST /api/{module}/reset` を使います。\n\n必要な権限: `rclone:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "管理プログラムをアンインストール",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `rclone:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "管理プログラムのインストール情報と進捗を表示",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "リクエストボディ `{\"version\": \"\", \"proxy\": \"\"}`：`version` が空の場合は最新の正式版をインストールし（すでに最新ならダウンロードせず `stage` は uptodate）、それ以外は指定バージョンをインストールします。`proxy` はダウンロードプロキシ（http、https、socks5）で、次回用に保存されます。空の場合はグローバル設定 `updateProxy` を使います。ダウンロード後に SHA-256 を検証して設定ディレクトリの bin にインストールし、既存のバージョンは旧バージョン一覧に移し、このプログラムを使うプロセスを再起動します。すぐに返り、進捗は `GET /api/{module}/install` で確認します。\n\n必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "管理プログラムをオンラインでインストールまたは更新",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/backups/{id}": {
+      "delete": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "保存された旧バージョンを削除",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/check": {
+      "post": {
+        "description": "リクエストボディは不要です。上流の最新正式版を照会します（プログラムのダウンロードプロキシを使用し、未設定の場合はグローバル設定 `updateProxy` を使用）。ダウンロードやインストール済みプログラムの変更は行いません。戻り値は `GET /api/{module}/install` と同じで、`latest` は `{version, checkedAt, error, hasUpdate}`、`hasUpdate` は最新版が bin にインストールされたバージョンより新しいことを示します。自動更新チェックが有効な場合、Gately はインストール済みの管理プログラムについてもこのチェックを定期的に実行します。別のチェックが実行中の場合は 409 を返します。\n\n必要な権限: `rclone:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "管理プログラムの更新を確認",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/install/rollback": {
+      "post": {
+        "description": "リクエストボディ `{\"id\": \"\u003c旧バージョン ID\u003e\"}`。現在のバージョンは旧バージョンとして保存され、後で切り戻せます。完了後、このプログラムを使うプロセスを再起動します。\n\n必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "保存された旧バージョンに切り替え",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs": {
+      "delete": {
+        "description": "ディスク上のログファイル、ローテーション済みファイル、アーカイブ、ソース記録も削除します。\n\n必要な権限: `rclone:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "モジュールの実行ログを消去",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "`since` パラメーターで増分取得でき、シーケンス番号がこの値より大きいログを返します。`before` はシーケンス番号がこの値より小さいログを返し、古い記録の読み込みに使います。`limit` はそのうち最新の指定件数だけを返し、メモリ内で足りない場合はログファイルに残っている履歴も検索します。フィルターパラメーター：`level` 最低レベル、`source` ソース、`q` キーワード（スペース区切りはすべてを含む、二重引用符でフレーズ、先頭の `-` で除外）、`ip` クライアントアドレス（完全なアドレス、CIDR またはアドレスの一部、複数はカンマ区切り）、`host` サイト名またはドメイン（部分一致）、`site` サイト名（完全一致、そのサイトのアクセスログのみ返す）、`status` ステータスコード（`404`、`4xx`、`500-599` など）、`from`・`to` 時間範囲（RFC 3339 またはミリ秒タイムスタンプ）。`exclude` は除外語で、いずれかを含むログは返しません。書き方は `q` と同じで、先頭の `-` は省略できます。\n\n必要な権限: `rclone:read`。",
+        "parameters": [
+          {
+            "description": "増分取得：このシーケンス番号より大きいログのみ返します",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "過去のログを読み込む：シーケンス番号がこの値より小さいログのみを返します",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "返す最大件数。条件に合う最新のものから取ります。0 または省略時は無制限",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "最低レベル：debug、info、warn、error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ソースラベル（大文字小文字を区別しない完全一致）",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "キーワード：スペース区切りはすべてを含む、二重引用符でフレーズ、先頭の - で除外",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "除外キーワード：スペース区切り、二重引用符でフレーズを指定。いずれかを含むと除外。q と同時に適用",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "クライアントアドレス：完全なアドレス、CIDR またはアドレスの一部。複数はカンマ区切り。先頭に ! または - を付けると除外",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "サイト名またはドメインの一部",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "サイト名。大文字小文字を区別せず完全一致し、そのサイトのアクセスログのみを返します",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Web サービスのリスナー key（完全一致）。同名のサイトや同名のリスナー（IPv4 と IPv6 を別々に待ち受ける場合など）を区別します",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ステータスコード（404、4xx、500-599 など、複数はカンマ区切り）",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 のとき、禁止された送信元のアクセスログを隠します。禁止により拒否されたリクエストと、現在も禁止中の送信元のすべてのリクエスト（禁止のきっかけになったものを含む）が対象です（返却結果にのみ影響し、ログは保存されます）",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 のとき、管理画面のログインセッションを持つリクエスト（管理者が Web サービスのサイト経由で管理画面にアクセスして生じたアクセスログ）を非表示にします",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "開始時刻（RFC 3339 またはミリ秒タイムスタンプ）",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/export": {
+      "get": {
+        "description": "フィルター条件に一致するすべてのログを添付ファイルとしてストリーミングで返します。古い順で、ディスク上のローテーション済みファイルと圧縮アーカイブも含みます。`format` は `jsonl`（既定、1 行に 1 件の JSON）または `csv`（BOM 付き UTF-8。= + - @ で始まるセルには数式インジェクション防止のため先頭に単一引用符を付けます）。フィルターパラメーターはログ表示 API と同じです。読み取り専用の ID がエクスポートする内容は、表示時と同様に認証情報がマスクされます。`lang` でエクスポート内容の言語（`en` など）を指定します。省略時は Accept-Language に従います。\n\n必要な権限: `rclone:read`。",
+        "parameters": [
+          {
+            "description": "エクスポート形式：jsonl（既定、1 行に 1 件の JSON）または csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "エクスポート内容の言語（例: en）。省略時は Accept-Language に従います",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "最低レベル：debug、info、warn、error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ソースラベル（大文字小文字を区別しない完全一致）",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "キーワード：スペース区切りはすべてを含む、二重引用符でフレーズ、先頭の - で除外",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "除外キーワード：スペース区切り、二重引用符でフレーズを指定。いずれかを含むと除外。q と同時に適用",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "クライアントアドレス：完全なアドレス、CIDR またはアドレスの一部。複数はカンマ区切り。先頭に ! または - を付けると除外",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "サイト名またはドメインの一部",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "サイト名。大文字小文字を区別せず完全一致し、そのサイトのアクセスログのみを返します",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Web サービスのリスナー key（完全一致）。同名のサイトや同名のリスナー（IPv4 と IPv6 を別々に待ち受ける場合など）を区別します",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ステータスコード（404、4xx、500-599 など、複数はカンマ区切り）",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 のとき、禁止された送信元のアクセスログを隠します。禁止により拒否されたリクエストと、現在も禁止中の送信元のすべてのリクエスト（禁止のきっかけになったものを含む）が対象です（返却結果にのみ影響し、ログは保存されます）",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 のとき、管理画面のログインセッションを持つリクエスト（管理者が Web サービスのサイト経由で管理画面にアクセスして生じたアクセスログ）を非表示にします",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "開始時刻（RFC 3339 またはミリ秒タイムスタンプ）",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "モジュールログをエクスポート",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/sources": {
+      "get": {
+        "description": "名前順に並べたソースラベルの配列を返します。ログに出現したソース（ディスク保存時は再起動後も保持）と、モジュール設定のソース（Web サービスのすべてのリスナーや IP リストなど）を含み、`source` での絞り込みに使用します。ソースはログと同様にリクエストの言語に翻訳されます。\n\n必要な権限: `rclone:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "モジュールログのすべてのソースを一覧表示",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts": {
+      "get": {
+        "description": "必要な権限: `rclone:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/rclone.Mount"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ の一覧を取得",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ を追加",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-delete": {
+      "post": {
+        "description": "必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ の一括削除",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-enable": {
+      "put": {
+        "description": "必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ の一括有効化・無効化",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-group": {
+      "put": {
+        "description": "必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.groupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ のグループを一括設定",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts-order": {
+      "put": {
+        "description": "必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ の並び順を変更",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}": {
+      "delete": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ を削除",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ を更新",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/copy": {
+      "post": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rclone.Mount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rclone.Mount"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ を複製",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/enable": {
+      "put": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "エントリ の有効/無効を切り替え",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/restart": {
+      "post": {
+        "description": "いったんアンマウントしてから再度マウントします。\n\n必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone マウントポイントを再起動",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/mounts/{key}/secrets": {
+      "get": {
+        "description": "必要な権限: `rclone:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "シークレットを平文で表示",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/reset": {
+      "post": {
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `rclone:write`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "モジュールのデフォルト設定に戻す",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/settings": {
+      "get": {
+        "description": "使用中の実行ファイル、バージョン、キャッシュのルートディレクトリ、現在のシステムのマウント依存関係 `deps`（`missing` は不足している依存関係で、fuse-device、fusermount、winfsp のいずれか。macOS で `fuseInstalled` が false の場合は自動的に NFS 方式でマウントします）、および各プリセットに対応するパラメータ `presets` を返します。\n\n必要な権限: `rclone:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone プログラム設定を読み取り",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "`binPath` はプログラムのパスです。空の場合は設定ディレクトリ配下の bin、PATH の順に検索します。`cacheDir` は VFS キャッシュのルートディレクトリ（絶対パス）で、空の場合は設定ディレクトリを使用します。保存後、有効なすべてのマウントポイントを再起動します。\n\n必要な権限: `rclone:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "rclone プログラム設定を保存",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:write",
         "x-token-allowed": true
       }
     },
@@ -47362,7 +49199,7 @@
         "x-token-allowed": true
       },
       "get": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用できます。設定ディレクトリの bin にインストール済みのバージョン、保存された旧バージョン（`backups`、最大 3 件）、そのプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、およびインストール進捗 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、上流が現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `tailscale:read`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。設定ディレクトリの bin 配下にインストール済みのバージョン、保存済みの旧バージョン（`backups`、最大 3 個）、このプログラム専用のダウンロードプロキシ `proxy`、現在のプラットフォーム、インストールの進行状況 `state`（`stage` は checking、downloading、verifying、extracting、done、uptodate、failed のいずれか）を返します。`unsupported` が空でない場合、アップストリームが現在のプラットフォーム向けのプログラムを提供していないことを示します。\n\n必要な権限: `tailscale:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -49007,7 +50844,7 @@
     },
     "/api/tailscale/reset": {
       "post": {
-        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy で利用でき、リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を既定値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、Tailscale の既定の状態ディレクトリにあるログイン状態（Gately が管理する tailscaled が実行中なら先にログアウトします。カスタムの状態ディレクトリとシステムの tailscaled は対象外）、NetBird の既定の状態ディレクトリにあるログイン状態とキー（Gately が管理するデーモンが実行中なら先にログアウトし、この端末はネットワークから削除されます。カスタムの状態ディレクトリとシステムの NetBird サービスは対象外）です。古い設定は設定履歴に残り、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使います。\n\n必要な権限: `tailscale:write`。",
+        "description": "frp、Cloudflare トンネル、Tailscale、NetBird、EasyTier、File Browser、ntfy、rclone 向けです。リクエストボディは不要です。このモジュールのすべてのプロセスを停止し、設定（プログラムパスとダウンロードプロキシを含む）を初期値に戻し、Gately が生成したファイルを削除します。対象は、frp の設定ファイル、File Browser 各インスタンスのデータディレクトリ（ユーザー、共有リンク、キャッシュ）、rclone 各マウントポイントのデータディレクトリとキャッシュ（先にアンマウント）、Tailscale 既定の状態ディレクトリ内のログイン状態（Gately が管理する tailscaled が動作中の場合は先にログアウト。カスタムの状態ディレクトリとシステムに既存の tailscaled は対象外）、NetBird 既定の状態ディレクトリ内のログイン状態とキー（Gately が管理するデーモンが動作中の場合は先にログアウトし、このマシンはネットワークから削除されます。カスタムの状態ディレクトリとシステムに既存の NetBird サービスは対象外）です。旧設定は設定履歴に保存されており、復元できます。インストール済みのプログラムは影響を受けません。アンインストールには `DELETE /api/{module}/install` を使用します。\n\n必要な権限: `tailscale:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -63279,6 +65116,9 @@
       "name": "ストレージマウント"
     },
     {
+      "name": "rclone マウント"
+    },
+    {
       "name": "通知センター"
     },
     {
@@ -63333,6 +65173,7 @@
     "smb",
     "filebrowser",
     "storage",
+    "rclone",
     "notify",
     "ntfy",
     "perf",
