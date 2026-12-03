@@ -205,6 +205,18 @@ Una instancia admite hasta 50 paneles con hasta 500 enlaces cada uno; no se pued
 - WebSocket: el proxy inverso lo admite automáticamente;
 - Protocolo PROXY: un listener puede aceptar cabeceras PROXY enviadas por componentes situados antes (como haproxy y frp). Solo confía en las IP o subredes indicadas en «Ajustes globales → Orígenes PROXY de confianza»; si se deja vacío, no confía en ningún origen. El proxy inverso puede enviar cabeceras PROXY al backend. También se acepta `X-Forwarded-Proto: https` en las conexiones de un origen de confianza: las cookies de sesión llevan Secure, los puertos que redirigen HTTP en claro dejan de redirigir y, con «Añadir X-Forwarded-*» activado, se pasa https al backend.
 
+### SNI cifrado (ECH) {#ech}
+
+ECH (Encrypted Client Hello, RFC 9849) cifra el nombre real del servidor (SNI) en el handshake TLS. Los dispositivos intermedios solo ven un nombre público, así que escáneres y sondas no pueden deducir por el SNI qué sitios aloja este servidor. Activa «ECH» en un listener HTTPS y rellena el «Nombre público»:
+
+1. El nombre público es el que aparece en el handshake externo, por ejemplo `public.example.com`. Debe existir en el módulo de certificados uno que lo cubra: cuando la configuración ECH del visitante está obsoleta o no se puede descifrar, el servidor completa el handshake con el certificado de este nombre y devuelve la configuración actual para que el visitante reintente;
+2. Al guardar, Gately genera un par de claves X25519 para el listener y muestra la ECHConfigList (base64). Publícala en el parámetro `ech` del registro HTTPS del dominio del sitio, por ejemplo `example.com. 300 IN HTTPS 1 . alpn="h2,http/1.1" ech="..."`; el botón «Copiar registro HTTPS» da una línea lista para adaptar;
+3. Cuando el navegador encuentra el registro HTTPS por DNS, cifra el nombre real en el ClientHello. Los clientes sin ECH y los visitantes sin el registro siguen conectando con SNI en claro, y los clientes TLS 1.2 no se ven afectados;
+4. «Rotar clave» crea una nueva clave actual que se aplica de inmediato, mientras la anterior sigue descifrando hasta la próxima rotación, así que los visitantes con la configuración antigua en caché siguen funcionando mientras se actualiza el DNS. Cambiar el nombre público también crea una clave nueva y conserva la anterior; desactivar ECH descarta todas las claves;
+5. La clave privada permanece en el servidor, la API nunca la devuelve y no se copia al duplicar un listener (la copia genera las suyas). Cambiar los ajustes de ECH no reinicia el listener ni corta las conexiones existentes.
+
+ECH solo protege el handshake TLS sobre TCP; el handshake de HTTP/3 (QUIC) sigue llevando un SNI en claro. Los visitantes también necesitan un resolvedor DNS que devuelva registros HTTPS (se recomiendan resolvedores DoH/DoT; de lo contrario la propia consulta revela el nombre).
+
 ### IP real del visitante (detrás de una CDN / WAF) {#real-ip}
 
 Cuando un sitio está detrás de un proxy HTTP como Cloudflare, Alibaba Cloud CDN o Tencent Cloud CDN, las conexiones llegan desde las direcciones de origen del proxy. Indica los proxies de confianza (las IP o rangos de origen del proxy; se admiten varios proveedores) en **Configuración global → IP real del visitante** y elige los encabezados de IP real. Gately toma entonces la dirección del visitante de los encabezados y la usa en los registros de acceso, listas de IP permitidas/bloqueadas, acceso solo LAN, filtro por país, bloqueos por fallos de autenticación, estadísticas, sondeo de rutas y en los `X-Real-IP` / `X-Forwarded-For` enviados a los backends.

@@ -205,6 +205,18 @@ Eine Instanz kann bis zu 50 Panels mit je bis zu 500 Links haben; ein Panel, das
 - WebSocket: wird vom Reverse Proxy automatisch unterstützt;
 - PROXY-Protokoll: Ein Listener kann PROXY-Header akzeptieren, die vorgelagerte Komponenten (wie haproxy und frp) senden. Er vertraut nur den IPs oder Subnetzen unter „Globale Einstellungen → Vertrauenswürdige PROXY-Quellen“; bleibt die Liste leer, wird keiner Quelle vertraut. Der Reverse Proxy kann PROXY-Header an das Backend senden. `X-Forwarded-Proto: https` auf Verbindungen aus einer vertrauenswürdigen Quelle wird ebenfalls übernommen: Sitzungs-Cookies erhalten Secure, Ports mit Weiterleitung von Klartext-HTTP leiten nicht mehr weiter, und mit „X-Forwarded-* hinzufügen“ wird https an das Backend weitergegeben.
 
+### Verschlüsselte SNI (ECH) {#ech}
+
+ECH (Encrypted Client Hello, RFC 9849) verschlüsselt den echten Servernamen (SNI) im TLS-Handshake. Geräte auf dem Weg sehen nur einen öffentlichen Namen, Scanner und Sonden können aus der SNI also nicht ablesen, welche Sites der Server hostet. Aktivieren Sie „ECH“ an einem HTTPS-Listener und tragen Sie den „Öffentlichen Namen“ ein:
+
+1. Der öffentliche Name wird im äußeren Handshake angezeigt, z. B. `public.example.com`. Im Zertifikatsmodul muss ein Zertifikat vorhanden sein, das ihn abdeckt: Ist die ECH-Konfiguration eines Besuchers veraltet oder nicht entschlüsselbar, schließt der Server den Handshake mit dem Zertifikat dieses Namens ab und sendet die aktuelle Konfiguration zurück, damit der Besucher es erneut versucht;
+2. Nach dem Speichern erzeugt Gately ein X25519-Schlüsselpaar für den Listener und zeigt die ECHConfigList (Base64). Veröffentlichen Sie sie im Parameter `ech` des HTTPS-Eintrags der Site-Domain, z. B. `example.com. 300 IN HTTPS 1 . alpn="h2,http/1.1" ech="..."`; die Schaltfläche „HTTPS-Eintrag kopieren“ liefert eine Vorlage;
+3. Findet ein Browser den HTTPS-Eintrag per DNS, verschlüsselt er den echten Namen im ClientHello. Clients ohne ECH-Unterstützung und Besucher ohne Eintrag verbinden sich wie bisher mit unverschlüsselter SNI, TLS-1.2-Clients bleiben unberührt;
+4. „Schlüssel rotieren“ erzeugt einen neuen aktuellen Schlüssel, der sofort gilt; der vorherige entschlüsselt bis zur nächsten Rotation weiter, sodass Besucher mit zwischengespeicherter alter Konfiguration während der DNS-Aktualisierung weiter funktionieren. Auch eine Änderung des öffentlichen Namens erzeugt einen neuen Schlüssel und behält den vorherigen; beim Ausschalten von ECH werden alle Schlüssel verworfen;
+5. Der private Schlüssel bleibt auf dem Server, wird nie von der API zurückgegeben und beim Kopieren eines Listeners nicht übernommen (die Kopie erzeugt eigene Schlüssel). Änderungen der ECH-Einstellungen starten den Listener nicht neu und trennen keine bestehenden Verbindungen.
+
+ECH schützt nur den TLS-Handshake über TCP; der HTTP/3-(QUIC-)Handshake enthält weiterhin eine unverschlüsselte SNI. Außerdem muss der DNS-Resolver der Besucher HTTPS-Einträge liefern (DoH/DoT-Resolver empfohlen, sonst verrät schon die Abfrage den Namen).
+
 ### Echte Besucher-IP (hinter CDN / WAF) {#real-ip}
 
 Liegt eine Site hinter einem HTTP-Proxy wie Cloudflare, Alibaba Cloud CDN oder Tencent Cloud CDN, kommen die Verbindungen von den Origin-Pull-Adressen des Proxys. Tragen Sie unter **Globale Einstellungen → Echte Besucher-IP** die vertrauenswürdigen Proxys ein (Origin-Pull-IPs oder -Bereiche, mehrere Anbieter möglich) und wählen Sie die Real-IP-Header. Gately liest dann die Besucheradresse aus den Request-Headern und verwendet sie für Zugriffsprotokolle, IP-Allow-/Blocklisten, Nur-LAN-Zugriff, Länderfilter, Sperren nach Anmeldefehlern, Statistiken, Pfad-Probing sowie das an Backends gesendete `X-Real-IP` / `X-Forwarded-For`.
