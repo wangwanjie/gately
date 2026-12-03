@@ -48,6 +48,17 @@ Las rutas TLS también pueden indicar valores ALPN: la ruta coincide solo cuando
 
 Estas conexiones van al destino predeterminado: ninguna ruta coincide; los datos no pertenecen a ninguno de los protocolos anteriores (por ejemplo, protocolos sin firma como Shadowsocks, VMess o BitTorrent cifrado, y protocolos cuyo primer paquete es solo un campo de longitud y se confunde fácilmente con otros, como MongoDB o DNS over TCP); no se puede analizar el ClientHello; o el cliente no envía nada y no hay ruta Tiempo de espera. Sin destino predeterminado, estas conexiones se cierran y se cuentan como «cerradas». Un cliente que se desconecta antes de que termine la detección se descarta.
 
+## Enrutado por cabecera de solicitud {#headers}
+
+Además de dominios, una ruta HTTP admite **condiciones de cabecera**, por ejemplo para enviar curl y los navegadores a backends distintos según `User-Agent`. En las condiciones de cabecera de la ruta escriba una línea `Nombre: valor` por condición; la ruta solo coincide si **todas** sus líneas coinciden. En la API es el campo `headers` de la ruta: `[{"name": "User-Agent", "value": "*curl*"}]`.
+
+- Los valores no distinguen mayúsculas; `*` coincide con cualquier carácter, un valor sin `*` debe ser idéntico y un `*` solo significa que la cabecera debe estar presente. Si una cabecera aparece varias veces, basta con que una coincida.
+- Para el mismo dominio, las rutas con condiciones de cabecera se evalúan antes que las que no las tienen, en el orden de la lista; gana la primera cuyas condiciones coinciden todas. Si ninguna coincide, se usa la ruta sin condiciones de ese dominio y después los dominios más amplios.
+- Una ruta admite como máximo 4 condiciones; un valor tiene como máximo 128 caracteres y 4 `*`. Para Host use el campo de dominios. Se rechazan dos rutas activas con el mismo dominio y las mismas condiciones, porque la segunda nunca coincidiría.
+- Solo el HTTP sin cifrar expone cabeceras; en HTTPS cifrado esta capa solo ve el dominio (SNI) y ALPN. HTTP/2 en claro (h2c) no tiene cabeceras HTTP/1 y solo puede usar rutas sin condiciones de cabecera.
+- El cliente fija las cabeceras, así que sirven para distinguir tipos de cliente, no como autenticación.
+- Una regla con condiciones de cabecera lee toda la cabecera de la solicitud (hasta 32 KB) dentro del tiempo de espera de identificación antes de enrutar; sin condiciones de cabecera se enruta en cuanto se lee Host.
+
 ## Desactivar temporalmente una ruta
 
 Cada ruta tiene un interruptor a la izquierda, y las líneas de ruta de la tarjeta de la regla también se pueden alternar directamente. Una ruta desactivada conserva toda su configuración pero deja de coincidir; las conexiones que le correspondían pasan a rutas más amplias o al destino predeterminado según las reglas anteriores. Las rutas desactivadas no participan en la comprobación de conflictos de dominio, ALPN y protocolo, así que puede mantener una ruta activa y varias alternativas desactivadas para el mismo dominio o protocolo y cambiar de backend solo con los interruptores. Las rutas desactivadas se siguen validando. El cambio es una actualización en caliente: la escucha no se interrumpe y los contadores de aciertos se conservan y siguen sumando al reactivar la ruta. En la API corresponde al campo `disabled` de la ruta, que por defecto está activada.

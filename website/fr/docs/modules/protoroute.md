@@ -48,6 +48,17 @@ Les routes TLS peuvent aussi lister des valeurs ALPN : la route correspond seule
 
 Ces connexions vont vers la cible par défaut : aucune route ne correspond ; les données n'appartiennent à aucun des protocoles ci-dessus (par exemple des protocoles sans signature comme Shadowsocks, VMess ou BitTorrent chiffré, et des protocoles dont le premier paquet se résume à un champ de longueur et se confond facilement avec d'autres, comme MongoDB ou DNS over TCP) ; le ClientHello ne peut pas être analysé ; ou le client n'envoie rien et il n'existe aucune route Délai d'attente. Sans cible par défaut, ces connexions sont fermées et comptées comme « coupées ». Un client qui se déconnecte avant la fin de la détection est abandonné.
 
+## Routage selon un en-tête de requête {#headers}
+
+En plus des domaines, une route HTTP accepte des **conditions d'en-tête**, par exemple pour envoyer curl et les navigateurs vers des backends différents selon `User-Agent`. Dans les conditions d'en-tête de la route, écrivez une ligne `Nom: valeur` par condition ; une route ne correspond que si **toutes** ses lignes correspondent. Dans l'API, c'est le champ `headers` de la route : `[{"name": "User-Agent", "value": "*curl*"}]`.
+
+- Les valeurs ne distinguent pas les majuscules ; `*` correspond à n'importe quels caractères, une valeur sans `*` doit être identique, et un `*` seul signifie que l'en-tête doit être présent. Si un en-tête apparaît plusieurs fois, une seule occurrence suffit.
+- Pour un même domaine, les routes avec conditions d'en-tête sont examinées avant celles sans condition, dans l'ordre de la liste ; la première dont toutes les conditions correspondent l'emporte. Sinon, la route sans condition de ce domaine est utilisée, puis les domaines plus larges.
+- Une route accepte au plus 4 conditions ; une valeur fait au plus 128 caractères et contient au plus 4 `*`. Pour Host, utilisez le champ des domaines. Deux routes actives de même domaine et de mêmes conditions sont refusées, car la seconde ne correspondrait jamais.
+- Seul le HTTP en clair expose les en-têtes ; pour le HTTPS chiffré, cette couche ne voit que le domaine (SNI) et l'ALPN. HTTP/2 en clair (h2c) n'a pas d'en-têtes HTTP/1 et ne peut utiliser que des routes sans condition d'en-tête.
+- Les en-têtes sont définis par le client : utile pour distinguer des types de clients, pas comme authentification.
+- Une règle avec conditions d'en-tête lit tout l'en-tête de requête (jusqu'à 32 Ko) dans la limite du délai d'identification avant de router ; sans condition d'en-tête, le routage se fait dès que Host est lu.
+
 ## Désactiver temporairement une route
 
 Chaque route a un interrupteur à gauche, et les lignes de route de la carte de la règle peuvent aussi être basculées directement. Une route désactivée conserve toute sa configuration mais ne correspond plus ; les connexions qui lui revenaient passent aux routes plus larges ou à la cible par défaut selon les règles ci-dessus. Les routes désactivées sont exclues de la vérification des conflits de domaine, d'ALPN et de protocole : vous pouvez donc garder une route active et plusieurs routes alternatives désactivées pour le même domaine ou protocole, et changer de backend en basculant les interrupteurs. Une route désactivée reste validée. Le basculement est une mise à jour à chaud : l'écoute n'est pas interrompue et les compteurs sont conservés et reprennent après réactivation. Dans l'API, il s'agit du champ `disabled` de la route, activée par défaut.

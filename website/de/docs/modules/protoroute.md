@@ -48,6 +48,17 @@ TLS-Routen können außerdem ALPN-Werte enthalten: Die Route passt dann nur, wen
 
 Diese Verbindungen gehen an das Standardziel: Keine Route passt; die Daten gehören zu keinem der obigen Protokolle (zum Beispiel Protokolle ohne Signatur wie Shadowsocks, VMess oder verschlüsseltes BitTorrent sowie Protokolle, deren erstes Paket nur aus einem Längenfeld besteht und sich leicht mit anderen verwechseln lässt, etwa MongoDB oder DNS over TCP); das ClientHello lässt sich nicht parsen; oder der Client sendet nichts und es gibt keine Route „Warte-Timeout“. Ohne Standardziel werden diese Verbindungen geschlossen und als „getrennt“ gezählt. Ein Client, der die Verbindung vor Abschluss der Erkennung abbricht, wird verworfen.
 
+## Verteilung nach Request-Header {#headers}
+
+Neben Domains kann eine HTTP-Route **Header-Bedingungen** haben, etwa um curl und Browser per `User-Agent` an verschiedene Backends zu schicken. Schreiben Sie bei den Header-Bedingungen der Route je Zeile ein `Name: Wert`; eine Route greift nur, wenn **alle** ihre Zeilen passen. In der API ist das das Feld `headers` der Route: `[{"name": "User-Agent", "value": "*curl*"}]`.
+
+- Werte unterscheiden nicht zwischen Groß- und Kleinschreibung. `*` steht für beliebige Zeichen, ohne `*` muss der Wert vollständig übereinstimmen, ein einzelnes `*` heißt nur, dass der Header vorhanden sein muss. Kommt ein Header mehrfach vor, genügt eine passende Zeile.
+- Bei derselben Domain werden Routen mit Header-Bedingungen vor Routen ohne Bedingungen geprüft, in der Reihenfolge der Routenliste; die erste Route, deren Bedingungen alle passen, gewinnt. Passt keine, gilt die Route ohne Bedingung dieser Domain, danach allgemeinere Domains.
+- Eine Route hat höchstens 4 Bedingungen; ein Wert hat höchstens 128 Zeichen und höchstens 4 `*`. Für Host dient das Domainfeld. Zwei aktive Routen mit gleicher Domain und gleichen Bedingungen werden abgelehnt, weil die zweite nie greifen könnte.
+- Nur unverschlüsseltes HTTP verrät Header; bei verschlüsseltem HTTPS sieht diese Ebene nur Domain (SNI) und ALPN. HTTP/2 im Klartext (h2c) hat keine HTTP/1-Header und kann nur Routen ohne Header-Bedingungen nutzen.
+- Header setzt der Client selbst – geeignet zur Unterscheidung von Client-Typen, nicht als Authentifizierung.
+- Eine Regel mit Header-Bedingungen liest den ganzen Request-Header (bis 32 KB) innerhalb des Erkennungs-Timeouts, bevor sie verteilt; Regeln ohne Header-Bedingungen verteilen weiterhin, sobald Host gelesen ist.
+
 ## Routen vorübergehend deaktivieren
 
 Jede Route hat links einen Schalter, und die Routenzeilen auf der Regelkarte lassen sich direkt umschalten. Eine deaktivierte Route behält alle Einstellungen, passt aber nicht mehr; Verbindungen, die sie getroffen hätten, gehen nach den obigen Regeln an allgemeinere Routen oder das Standardziel. Deaktivierte Routen werden bei der Konfliktprüfung für Domains, ALPN und Protokolle ignoriert, sodass Sie für dieselbe Domain oder dasselbe Protokoll eine aktive und mehrere deaktivierte Ausweichrouten behalten und das Backend nur per Schalter wechseln können. Deaktivierte Routen werden weiterhin validiert. Das Umschalten ist ein Hot-Update: Listener werden nicht unterbrochen, Trefferzahlen bleiben erhalten und zählen nach dem erneuten Aktivieren weiter. In der API ist dies das Feld `disabled` der Route, standardmäßig aktiviert.

@@ -48,6 +48,17 @@ Rotas TLS também podem listar valores ALPN: a rota só corresponde quando o cli
 
 Estas conexões vão para o destino padrão: nenhuma rota corresponde; os dados não pertencem a nenhum dos protocolos acima (por exemplo, protocolos sem assinatura como Shadowsocks, VMess ou BitTorrent criptografado, e protocolos cujo primeiro pacote é só um campo de comprimento e se confunde facilmente com outros, como MongoDB ou DNS over TCP); o ClientHello não pode ser interpretado; ou o cliente não envia nada e não há rota Tempo de espera. Sem destino padrão, essas conexões são encerradas e contadas como "encerradas". Um cliente que se desconecta antes de a detecção terminar é descartado.
 
+## Roteamento por cabeçalho de requisição {#headers}
+
+Além de domínios, uma rota HTTP aceita **condições de cabeçalho**, por exemplo para enviar curl e navegadores a backends diferentes conforme o `User-Agent`. Nas condições de cabeçalho da rota, escreva uma linha `Nome: valor` por condição; a rota só corresponde se **todas** as suas linhas corresponderem. Na API é o campo `headers` da rota: `[{"name": "User-Agent", "value": "*curl*"}]`.
+
+- Os valores não diferenciam maiúsculas de minúsculas; `*` corresponde a quaisquer caracteres, um valor sem `*` deve ser idêntico e um `*` sozinho significa que o cabeçalho só precisa existir. Se um cabeçalho aparece várias vezes, basta que uma ocorrência corresponda.
+- No mesmo domínio, as rotas com condições de cabeçalho são avaliadas antes das sem condições, na ordem da lista; vence a primeira cujas condições todas correspondem. Se nenhuma corresponder, usa-se a rota sem condições desse domínio e depois os domínios mais amplos.
+- Uma rota aceita no máximo 4 condições; um valor tem no máximo 128 caracteres e 4 `*`. Para o Host use o campo de domínios. Duas rotas ativas com o mesmo domínio e as mesmas condições são rejeitadas, pois a segunda nunca corresponderia.
+- Somente o HTTP sem criptografia expõe cabeçalhos; no HTTPS criptografado esta camada vê apenas o domínio (SNI) e o ALPN. HTTP/2 em texto claro (h2c) não tem cabeçalhos HTTP/1 e só pode usar rotas sem condições de cabeçalho.
+- O cliente define os cabeçalhos, então servem para distinguir tipos de cliente, não como autenticação.
+- Uma regra com condições de cabeçalho lê todo o cabeçalho da requisição (até 32 KB) dentro do tempo limite de identificação antes de rotear; sem condições de cabeçalho, o roteamento ocorre assim que o Host é lido.
+
 ## Desativar temporariamente uma rota
 
 Cada rota tem um interruptor à esquerda, e as linhas de rota no cartão da regra também podem ser alternadas diretamente. Uma rota desativada mantém toda a configuração, mas deixa de corresponder; as conexões que cairiam nela passam para rotas mais amplas ou para o destino padrão conforme as regras acima. Rotas desativadas ficam fora da verificação de conflitos de domínio, ALPN e protocolo, então você pode manter uma rota ativa e várias alternativas desativadas para o mesmo domínio ou protocolo e trocar de backend só pelos interruptores. Rotas desativadas continuam sendo validadas. A troca é uma atualização a quente: a escuta não é interrompida e as contagens de acertos são mantidas e continuam ao reativar. Na API, é o campo `disabled` da rota, ativada por padrão.

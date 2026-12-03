@@ -48,6 +48,17 @@ TLS routes can also list ALPN values: the route matches only when the client off
 
 These connections go to the default target: no route matches; the data belongs to none of the protocols above (for example protocols without a signature such as Shadowsocks, VMess or encrypted BitTorrent, and protocols whose first packet is only a length field and easily mistaken for others, such as MongoDB or DNS over TCP); the ClientHello cannot be parsed; or the client sends nothing and there is no Wait timeout route. Without a default target these connections are closed and counted as "dropped" on the rule card. A client that disconnects before detection finishes is dropped.
 
+## Routing by request header {#headers}
+
+Besides domains, an HTTP route can have **header conditions**, for example sending curl and browsers to different backends by `User-Agent`. In the route's header conditions, write one `Name: value` per line; a route matches only when **all** its lines match. In the API this is the route's `headers` field: `[{"name": "User-Agent", "value": "*curl*"}]`.
+
+- Values are case-insensitive. `*` matches any characters, a value without `*` must match exactly, and a lone `*` means the header just has to be present. If a header appears several times, any occurrence may match.
+- Under the same domain, routes with header conditions are checked before routes without, in route-list order; the first route whose conditions all match wins. If none match, the unconditioned route of that domain is used, then broader domains.
+- A route takes at most 4 conditions; a value is at most 128 characters with at most 4 `*`. Use the domains field for Host. Two enabled routes with the same domain and the same conditions are rejected, because the second could never match.
+- Only plain HTTP exposes headers; for encrypted HTTPS this layer sees only the domain (SNI) and ALPN. HTTP/2 prior-knowledge (h2c) has no HTTP/1 headers and can only use routes without header conditions.
+- Clients set headers themselves, so use this to tell client types apart, not as authentication.
+- A rule with header conditions reads the whole request header (up to 32 KB) before routing, within the sniff timeout; rules without header conditions still route as soon as Host is read.
+
 ## Temporarily disabling a route
 
 Each route has a switch on its left, and the route lines on the rule card can be toggled directly. A disabled route keeps all its settings but no longer matches; connections that would have hit it fall through to broader routes or the default target as described above. Disabled routes are excluded from domain, ALPN and protocol conflict checks, so you can keep one enabled and several disabled alternative routes for the same domain or protocol and switch backends by flipping the switches. A disabled route is still validated. Toggling is a hot update: listeners are not interrupted and hit counts are kept and continue after the route is re-enabled. In the API this is the route's `disabled` field, which defaults to enabled.
