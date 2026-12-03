@@ -93,6 +93,8 @@ vira uma única regra do Gately:
 
 Defina o endereço de escuta como o endereço público do servidor para evitar conflito com backends que escutam em `127.0.0.1:443`. Para servir sites com o próprio Gately, adicione um listener de [Serviços Web](/pt-BR/docs/modules/web) em `127.0.0.1:8443` com "Aceitar protocolo PROXY" ativado e `127.0.0.0/8` nas origens PROXY confiáveis. Pare o haproxy antes de ativar a regra, pois apenas um programa pode escutar na porta.
 
+Não é preciso uma porta extra: escolha «Listener web local» como destino de uma rota ou do destino padrão e a conexão é entregue a esse listener web dentro do processo. Ela não passa por um socket de loopback, o serviço web não precisa de uma porta `8443` separada, nenhum protocolo PROXY é configurado e o site vê o IP real do visitante. Com essa opção, endereços de destino, portas e protocolo PROXY não são informados, e a conexão é encerrada se o listener não estiver em execução. Vale para HTTPS e HTTP sobre TCP; o tráfego UDP do HTTP/3 ainda precisa de uma regra própria.
+
 ## Exemplo: substituindo o sslh
 
 Estes argumentos do sslh:

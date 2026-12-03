@@ -93,6 +93,8 @@ devient une seule règle Gately :
 
 Réglez l'adresse d'écoute sur l'adresse publique du serveur afin d'éviter tout conflit avec les backends qui écoutent sur `127.0.0.1:443`. Pour servir des sites avec Gately lui-même, ajoutez un écouteur de [Services Web](/fr/docs/modules/web) sur `127.0.0.1:8443`, avec « Accepter le protocole PROXY » activé et `127.0.0.0/8` dans les sources PROXY de confiance. Arrêtez haproxy avant d'activer la règle, car un seul programme peut écouter sur le port.
 
+Aucun port supplémentaire n'est nécessaire : choisissez « Écoute web locale » comme cible d'une route ou de la cible par défaut, et la connexion est remise à cette écoute web au sein du processus. Elle ne passe pas par un socket de bouclage, le service web n'a pas besoin d'un port `8443` distinct, aucun protocole PROXY n'est configuré et le site voit l'IP réelle du visiteur. Avec ce choix, les adresses cibles, ports et protocole PROXY ne sont pas à renseigner, et la connexion est fermée si cette écoute n'est pas en cours d'exécution. Cela vaut pour HTTPS et HTTP sur TCP ; le trafic UDP de HTTP/3 nécessite toujours sa propre règle.
+
 ## Exemple : remplacer sslh
 
 Ces arguments sslh :

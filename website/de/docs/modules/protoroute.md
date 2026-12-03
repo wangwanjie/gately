@@ -93,6 +93,8 @@ wird zu einer Gately-Regel:
 
 Setzen Sie die Listen-Adresse auf die öffentliche Adresse des Servers, damit es nicht zu Konflikten mit Backends kommt, die auf `127.0.0.1:443` lauschen. Um Websites mit Gately selbst auszuliefern, fügen Sie auf `127.0.0.1:8443` einen Listener der [Web-Dienste](/de/docs/modules/web) hinzu, mit aktiviertem „PROXY-Protokoll akzeptieren“ und `127.0.0.0/8` in den vertrauenswürdigen PROXY-Quellen. Beenden Sie haproxy, bevor Sie die Regel aktivieren, denn nur ein Programm kann den Port belegen.
 
+Ein zusätzlicher Port ist nicht nötig: Wählen Sie bei einer Route oder beim Standardziel „Lokaler Web-Listener“ als Ziel, dann wird die Verbindung innerhalb des Prozesses direkt an diesen Web-Listener übergeben. Sie läuft nicht über einen Loopback-Socket, der Webdienst braucht keinen eigenen Port `8443`, es wird kein PROXY-Protokoll konfiguriert, und die Site sieht die echte IP des Besuchers. Zieladressen, Ports und PROXY-Protokoll entfallen bei dieser Auswahl; läuft der Listener nicht, wird die Verbindung getrennt. Das gilt für HTTPS und HTTP über TCP; HTTP/3 über UDP braucht weiterhin eine eigene Regel.
+
 ## Beispiel: sslh ersetzen
 
 Diese sslh-Argumente:

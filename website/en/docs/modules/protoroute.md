@@ -93,6 +93,8 @@ becomes one Gately rule:
 
 Set the listen address to the server's public address so that it does not clash with backends that listen on `127.0.0.1:443`. To serve websites with Gately itself, add a [Web Services](/en/docs/modules/web) listener on `127.0.0.1:8443` with "Accept PROXY protocol" on and `127.0.0.0/8` in the trusted PROXY sources. Stop haproxy before enabling the rule, because only one program can listen on the port.
 
+No extra port is needed: select "Local web listener" as the target of a route or of the default target, and the connection is handed to that web listener inside the process. It does not pass through a loopback socket, the web service needs no separate `8443` port, no PROXY protocol is configured, and the site sees the visitor's real IP. Target addresses, ports and PROXY protocol are not entered when it is selected, and the connection is closed if that listener is not running. This works for HTTPS and HTTP over TCP; HTTP/3 over UDP still needs its own rule.
+
 ## Example: replacing sslh
 
 These sslh arguments:
