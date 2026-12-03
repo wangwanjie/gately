@@ -16,6 +16,7 @@
 | frp | frpc 實例、frps 實例、代理 |
 | Cloudflare 通道 | 通道 |
 | File Browser | 實例 |
+| rclone 掛載 | 掛載點 |
 | 儲存掛載 | 掛載 |
 | 網路喚醒 | 裝置 |
 | 排程工作 | 任務 |

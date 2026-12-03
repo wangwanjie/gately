@@ -30,7 +30,7 @@ Toda a configuração fica no diretório de configuração, com um arquivo de te
 O `ssl.json` contém chaves privadas de certificados. Antes de versioná-lo, confirme que o repositório é privado ou adicione o arquivo à lista de ignorados.
 :::
 
-**Configurações → Geral → Uso de armazenamento** mostra a capacidade da partição que contém o diretório de configuração, o tamanho total do diretório de configuração e o uso por finalidade: logs de execução, auditoria de visitantes, log de auditoria de operações, histórico de configuração, backups de configuração, dados de proteção, fila de reenvio de notificações (`notify/`), dados de rede overlay, listas de IP, certificados, banco GeoIP, programas gerenciados (`bin/`), dados do File Browser (`filebrowser/`), arquivos de configuração (incluindo projetos Docker Compose em `compose/`) e outros, para saber o que está enchendo o disco. Só tamanhos são contados e links simbólicos não são seguidos; um **Diretório de logs** fora do diretório de configuração aparece à parte e não conta no tamanho dele. A contagem é feita ao abrir a aba; clique em **Atualizar** para contar de novo.
+**Configurações → Geral → Uso de armazenamento** mostra a capacidade da partição que contém o diretório de configuração, o tamanho total do diretório de configuração e o uso por finalidade: logs de execução, auditoria de visitantes, log de auditoria de operações, histórico de configuração, backups de configuração, dados de proteção, fila de reenvio de notificações (`notify/`), dados de rede overlay, listas de IP, certificados, banco GeoIP, programas gerenciados (`bin/`), dados do File Browser (`filebrowser/`), dados e cache do rclone (`rclone/`), arquivos de configuração (incluindo projetos Docker Compose em `compose/`) e outros, para saber o que está enchendo o disco. Só tamanhos são contados e links simbólicos não são seguidos; um **Diretório de logs** fora do diretório de configuração aparece à parte e não conta no tamanho dele. A contagem é feita ao abrir a aba; clique em **Atualizar** para contar de novo.
 
 ## Configuração declarativa
 
@@ -42,7 +42,7 @@ Com `-apply <diretório>`, a cada inicialização os arquivos `<nome>.json` dess
 
 ## Diretório de programas externos
 
-Tailscale, frp, cloudflared e File Browser gerenciam os programas externos oficiais. O Gately procura cada executável nesta ordem:
+Tailscale, frp, cloudflared, File Browser e rclone gerenciam os programas externos oficiais. O Gately procura cada executável nesta ordem:
 
 1. O caminho definido nas configurações do módulo;
 2. O subdiretório `bin/` do diretório de configuração;

@@ -4,7 +4,7 @@ These five modules integrate the official programs as managed processes: automat
 
 ## Online install, update and rollback {#install}
 
-The frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier and [File Browser](/en/docs/modules/tools#filebrowser) pages each have an "online install" card at the bottom:
+The frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, [File Browser](/en/docs/modules/tools#filebrowser) and [rclone Mounts](/en/docs/modules/tools#rclone) pages each have an "online install" card at the bottom:
 
 - **Download and install / Update to latest**: downloads the latest stable release from upstream, verifies it against the SHA-256 recorded upstream, checks that it runs on this machine, installs it into `bin/` under the configuration directory and then restarts the processes that use the program. Nothing is downloaded again when the latest version is already installed;
 - **Check for updates**: only queries the latest stable upstream release without downloading; a "New version" tag appears next to the card title when one exists. With [automatic update checks](/en/docs/guide/install#update-check) on, Gately checks installed programs every 12 hours and publishes a `program.update` notification for a new version;
@@ -36,6 +36,7 @@ Tailscale has no ready-to-run packages for macOS and Windows; use the official i
 | NetBird | All instances and program settings, and the login state and keys in the default state directories; a running Gately-managed daemon that uses the default state directory logs out first, which removes this machine from the network. Custom state directories and an existing system NetBird service are left alone |
 | EasyTier | All instances and program settings, including network secrets; EasyTier keeps no other state in the config directory |
 | File Browser | All instances and program settings, plus each instance's users, share links and caches; files in the shared directories stay untouched |
+| rclone Mounts | Unmounts all mount points first, then clears mount points, program settings and caches; files on the drive stay untouched |
 
 The old settings are kept in the [config history](/en/docs/guide/audit), so you can restore them after a mistake. To remove a module completely, uninstall the program first, then restore defaults. The API endpoints are `DELETE /api/{module}/install` (uninstall) and `POST /api/{module}/reset` (restore defaults).
 

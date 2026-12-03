@@ -163,7 +163,7 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 <details>
 <summary><b>完整功能清单</b></summary>
 
-几个模块共用同样的基础能力：STUN 穿透、端口转发、协议分流支持来源 IP 白名单 / 黑名单与优先拒绝名单（可引用订阅 IP 列表），并自动在本机防火墙放行各自的端口。Tailscale、NetBird、EasyTier、frp、Cloudflare 隧道、File Browser 与 ntfy 运行外部程序，由 Gately 在线安装、更新、回滚与卸载，并且都带「恢复默认配置」。
+几个模块共用同样的基础能力：STUN 穿透、端口转发、协议分流支持来源 IP 白名单 / 黑名单与优先拒绝名单（可引用订阅 IP 列表），并自动在本机防火墙放行各自的端口。Tailscale、NetBird、EasyTier、frp、Cloudflare 隧道、File Browser、ntfy 与 rclone 运行外部程序，由 Gately 在线安装、更新、回滚与卸载，并且都带「恢复默认配置」。
 
 | 模块 | 能力 |
 | --- | --- |
@@ -200,6 +200,7 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 | File Browser | 托管 FileBrowser Quantum 网页文件管理器：多实例、多个共享目录与只读、账号密码或反向代理认证 |
 | ntfy | 托管自建 ntfy 推送服务器：在线安装、监听地址与外部地址、管理员账号与访问令牌、日志；一键添加为通知中心渠道 |
 | 存储挂载 | 本地目录、远程 WebDAV 与 SMB 共享挂载，在线文件管理 |
+| rclone 挂载 | 托管 rclone，把远程 WebDAV 网盘挂载为本机磁盘或目录（Linux、OpenWrt、Docker 经 FUSE，macOS 经 NFS，Windows 经 WinFsp）：在线安装、常用参数预设、启停即挂载与卸载 |
 | 计划任务 | cron 表达式，命令或 HTTP 请求，执行记录 |
 | 列表管理 | 规则、实例、证书、解析记录、终端连接与 API 令牌等列表统一支持分组、手动排序（拖动或箭头，可多选批量移动）与搜索，多选后可批量启停、删除；Web 服务站点还能批量增删或替换域名、批量修改选项，并可通过编辑、批量或拖动移到其他监听；多数列表可切换卡片/紧凑视图；调整顺序与分组不重启服务，手机上也能操作；多数条目可复制为副本再修改，密码等密钥沿用原条目 |
 | 管理员登录 | Passkey（WebAuthn）登录、两步验证（TOTP）、只读账号、登录失败限流（递增锁定）、陌生来源失败预算（抵御分散爆破）、弱口令检测与强制改密、关闭密码登录（只用 Passkey）、安全评分 |

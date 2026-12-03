@@ -142,6 +142,72 @@ Add mounts under "Storage Mounts" in the "File Services" group, and manage files
 
 The online file manager supports browsing directories, downloading files, streaming uploads (the whole file is not loaded into memory), creating directories, renaming and deleting. A mount can serve as the target location of a backup task: backup files are written to the specified directory in the mount, and old files are pruned according to the retention policy.
 
+## rclone Mounts {#rclone}
+
+Configured under "rclone Mounts" in the "File Services" group. Gately hosts [rclone](https://rclone.org) and mounts a remote WebDAV drive as a local disk (a drive letter on Windows) or directory. Once mounted, local programs, Gately's WebDAV, FTP, SMB and File Browser, and [Storage Mounts](#storage-mounts) can use the drive like a local directory. For example, mount OpenList, Nextcloud or another WebDAV service at `/mnt/cloud` and share it over SMB to the LAN.
+
+The program is not bundled with Gately. The "online install" card at the bottom of the page downloads the official rclone release from GitHub into `bin/rclone` under the config directory and verifies its SHA-256. It supports updating, installing a specific version, a separate download proxy, rollback and uninstall; enabled mount points remount automatically after an update or rollback. See [Online install, update and rollback](/en/docs/modules/tunnels#install). "Restore defaults" in the page header unmounts and deletes all mount points and their caches; see [Restore defaults](/en/docs/modules/tunnels#reset). You can also place the program yourself and enter its path. The program is looked up in this order: the path you entered, `bin/` under the config directory, then `PATH`. Official packages exist for Linux (amd64, arm64, armv5 to v7, mips, mipsle), Windows (amd64), macOS (Intel, Apple silicon) and FreeBSD (amd64); there is no official riscv64 package, so install rclone yourself and enter its path.
+
+**System dependencies**: the top of the page checks what the current system is missing and shows installation hints.
+
+| System | Mount method | What to install |
+| --- | --- | --- |
+| Linux (including fnOS, Synology and other NAS) | FUSE | The `/dev/fuse` device and `fusermount3` (or `fusermount`). Debian, Ubuntu: `apt install fuse3`; usually already present |
+| OpenWrt | FUSE | `kmod-fuse` and `fuse3-utils`: `opkg install kmod-fuse fuse3-utils` (from OpenWrt 25.12 use `apk add kmod-fuse fuse3-utils`) |
+| Docker | FUSE | The official Gately image already contains `fusermount3`; the container needs `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`, and the mount point directory must be mounted into the container with `:rshared` so the host and other containers can see the mounted content (see the example below); this directory is itself a mount point inside the container, so turn on “Allow non-empty directory” in the advanced options |
+| macOS | NFS (default) or FUSE | Uses rclone's NFS method (`nfsmount`) by default and needs no driver; when macFUSE or FUSE-T is installed it switches to FUSE automatically. "Mount mode" can also be set manually |
+| Windows | WinFsp | Install [WinFsp](https://winfsp.dev); the mount point can be a drive letter (such as `X:`, or `*` to assign one automatically) or a directory that does not exist |
+| FreeBSD | FUSE | Load the `fuse` kernel module (`kldload fuse`) and install `fusermount` |
+
+Docker Compose example (mounts the drive at `/mnt/cloud` on the host):
+
+```yaml
+services:
+  gately:
+    image: ghcr.io/wangwanjie/gately:latest
+    network_mode: host
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./gately-data:/etc/gately
+      - /mnt/cloud:/mnt/cloud:rshared
+```
+
+Each mount point is an independent rclone process:
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `name`, `remark`, `group`, `enable` | none | Name, remark, group and enable switch; the drive is mounted when enabled and unmounted when disabled or deleted |
+| `url` | none | WebDAV address starting with `http://` or `https://`; it cannot contain credentials, a query string or an anchor |
+| `username`, `password` | empty | Account and password; leave empty for anonymous access. The password is masked in the UI; use "Show" to see the plain text |
+| `vendor` | empty | WebDAV server type: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`; leave empty for generic WebDAV |
+| `skipVerify` | off | Skip HTTPS certificate verification, for self-signed certificates |
+| `rootPath` | empty | Mount only a subdirectory of the remote; leave empty to mount the root |
+| `mountPoint` | none | Mount point. An absolute path on Linux and macOS, created automatically when missing; an existing directory must be empty (unless "Allow non-empty directory" is on). A drive letter or a directory that does not exist on Windows. It cannot be the root directory or overlap Gately's config directory, and enabled mount points cannot be identical or nested in each other |
+| `mountMode` | `auto` | `auto` picks by system, `fuse` uses FUSE / WinFsp, `nfs` uses NFS (not supported on Windows) |
+| `readOnly` | off | Mount read-only |
+| `preset` | `standard` | Parameter preset, see the table below |
+| `options` | empty | Advanced parameters; empty items follow the preset: `vfsCacheMode` (`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName` (Windows, macOS), `networkMode` (Windows) |
+| `extraArgs` | empty | Appended to the rclone command line as is, with quotes and backslash escapes supported; options managed by Gately or unsafe, such as `--rc`, `--config`, `--daemon`, `--password-command` and `--cache-dir`, are rejected |
+
+| Preset | Use case | Parameters |
+| --- | --- | --- |
+| `standard` | Everyday documents and most WebDAV services | `vfsCacheMode=writes`, `dirCacheTime=5m` |
+| `media` | Playing video and music | `vfsCacheMode=full`, `vfsCacheMaxSize=10G`, `vfsCacheMaxAge=12h`, `dirCacheTime=30m`, `readAhead=128M`, `bufferSize=32M` |
+| `lowmem` | Routers and other devices with little memory and flash | `vfsCacheMode=minimal`, `dirCacheTime=5m`, `bufferSize=4M`, `readChunkSize=8M` |
+| `custom` | Fill in everything yourself | No preset values are used; items left empty use rclone defaults |
+
+- The account, password and certificate switch reach rclone through environment variables and do not appear on the command line. The password is passed in rclone's obscured format, and the config file rclone uses is an empty file, so an existing `rclone.conf` on the machine is never read.
+- When rclone exits unexpectedly Gately restarts it, first cleaning up any leftover dead mount (`Transport endpoint is not connected` on Linux). Mounts are unmounted when Gately exits and when a mount point is disabled or deleted. Gately only unmounts rclone's own mounts and leaves other file systems alone. The card shows "Mounted", "Disconnected" or the error reason.
+- The cache is stored under `rclone/<mount point key>/cache` in the config directory by default. The `media` preset and the `full` cache mode use a lot of space; on devices with very little flash, such as routers, enter an absolute path on an external disk in "Cache root directory" on the page. The rclone category under "Storage usage" in settings counts this space. Deleting a mount point deletes its cache too.
+- In the `writes` and `full` cache modes, files written to the drive go to the local cache first and upload after about 5 seconds by default. On disable, restart or exit, rclone unmounts first and then finishes uploading what is pending in the cache; Gately waits at most 30 seconds before forcing it to stop, so do not disable a mount point in the middle of a large upload. Use the `off` cache mode when writes must reach the drive immediately.
+- WebDAV storage with "Mount to system" enabled in Lucky creates a matching rclone mount point when `lucky_storagemanagement.lkcf` is imported (disabled by default, so you can enable it after confirming dependencies; if you choose to keep the enabled state during import, it follows the state in Lucky). See [Migrating from Lucky](/en/docs/guide/migration).
+- An API token with write permission can mount a drive at any directory on the server and run rclone command-line arguments, which equals write access to files and commands. Grant it only to fully trusted scripts.
+
 ## Wake-on-LAN
 
 Manage devices under "Wake-on-LAN", and send magic packets to them (6 bytes of `0xFF` followed by the MAC repeated 16 times).

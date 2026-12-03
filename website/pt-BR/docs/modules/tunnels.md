@@ -4,7 +4,7 @@ Estes cinco módulos integram os programas oficiais como processos gerenciados: 
 
 ## Instalação, atualização e reversão online {#install}
 
-As páginas de frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier e [File Browser](/pt-BR/docs/modules/tools#filebrowser) têm, no fim, um cartão "Instalação online":
+As páginas de frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, [File Browser](/pt-BR/docs/modules/tools#filebrowser) e [Montagens rclone](/pt-BR/docs/modules/tools#rclone) têm, no fim, um cartão "Instalação online":
 
 - **Baixar e instalar / Atualizar para a mais recente**: baixa a versão estável mais recente do projeto original, verifica pelo SHA-256 registrado por ele, confirma que roda nesta máquina, instala em `bin/` no diretório de configuração e depois reinicia os processos que usam o programa. Se a versão mais recente já estiver instalada, nada é baixado de novo;
 - **Verificar atualizações**: apenas consulta a versão estável mais recente no projeto de origem, sem baixar; se houver uma nova, aparece "Nova versão" ao lado do título do cartão. Com a [verificação automática de atualizações](/pt-BR/docs/guide/install#update-check) ativada, o Gately verifica os programas instalados a cada 12 horas e publica uma notificação `program.update` quando há versão nova;
@@ -36,6 +36,7 @@ O botão "Restaurar padrões" no cabeçalho da página é separado da desinstala
 | NetBird | Todas as instâncias e configurações do programa, e o estado de login e as chaves nos diretórios de estado padrão; se um daemon gerenciado pelo Gately que usa o diretório de estado padrão estiver em execução, ele faz logout antes e esta máquina é removida da rede. Diretórios de estado personalizados e o serviço NetBird já existente no sistema não são tocados |
 | EasyTier | Todas as instâncias e configurações do programa, incluindo as chaves de rede; o EasyTier não guarda outro estado no diretório de configuração |
 | File Browser | Todas as instâncias e as configurações do programa, os usuários, links de compartilhamento e caches de cada instância; os arquivos nos diretórios compartilhados ficam intactos |
+| Montagens rclone | Primeiro desmonta todos os pontos de montagem e depois apaga os pontos de montagem, as configurações do programa e os caches; os arquivos no disco de nuvem ficam intactos |
 
 A configuração antiga fica guardada no [histórico de configuração](/pt-BR/docs/guide/audit) e pode ser restaurada em caso de engano. Para remover tudo, desinstale primeiro o programa e depois restaure os padrões. Os endpoints da API são `DELETE /api/{module}/install` (desinstalar) e `POST /api/{module}/reset` (restaurar padrões).
 

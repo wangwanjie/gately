@@ -80,8 +80,9 @@ Gately 镜像内置 `sh`、`bash` 与 `curl`，常见的通知脚本可以直接
   - 只依赖第三方登录、且找不到可迁移身份的站点导入后保持停用。
 - **ZeroSSL 证书**：沿用 Lucky 中的 EAB 凭据注册新的 ACME 账户；若 ZeroSSL 拒绝，在 ZeroSSL 后台重新生成 EAB。
 - **frp 实例**：每个客户端、服务端实例分别导入为独立的 frpc、frps 实例。Gately 中已有连接同一服务端（地址、端口与用户相同）的 frpc 时，保留其设置并只追加代理；已有相同连接端口的 frps 会被跳过，不会被覆盖。frps 控制台的账号由 Lucky 管理，迁移后如需控制台请重新设置端口与密码。
-- **存储引用**：Lucky 的 FTP / WebDAV 用户可以挂载「存储管理」中的存储。导入时请同时选择 `lucky_storagemanagement.lkcf`（或直接导入整站 zip），本地存储会解析为对应目录；WebDAV、阿里云盘存储与 rclone 挂载暂不支持，会在报告中提示。
-- **未迁移的内容**：DLNA、rclone 网盘挂载、阿里云盘、IP 库（`lucky_ipdb.lkcf`）等不在迁移范围内，导入时会跳过。
+- **存储引用**：Lucky 的 FTP / WebDAV 用户可以挂载「存储管理」中的存储。导入时请同时选择 `lucky_storagemanagement.lkcf`（或直接导入整站 zip），本地存储会解析为对应目录；WebDAV 存储引用与 rclone 挂载暂不支持，阿里云盘存储不迁移，会在报告中提示。
+- **rclone 挂载**：存储管理中开启了「挂载到系统」的 WebDAV 存储，会同时导入为「rclone 挂载」的挂载点（默认停用；导入时选择保留启用状态则按 Lucky 中的状态启用），挂载点沿用 Lucky 中的系统目录。使用前请先在「rclone 挂载」页面安装 rclone，并按页面提示准备 FUSE、WinFsp 等依赖。
+- **未迁移的内容**：DLNA、阿里云盘、IP 库（`lucky_ipdb.lkcf`）等不在迁移范围内，导入时会跳过。
 - **Lucky 官方服务器**：Gately 不会连接 `66666.host`、`lucky666.cn` 等地址，迁移后公网 IP 查询使用第三方公共服务（可在 DDNS 任务中修改）。
 
 ## 6. 回退

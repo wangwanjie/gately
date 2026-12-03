@@ -16,6 +16,7 @@
 | frp | frpc 인스턴스, frps 인스턴스, 프록시 |
 | Cloudflare 터널 | 터널 |
 | File Browser | 인스턴스 |
+| rclone 마운트 | 마운트 지점 |
 | 스토리지 마운트 | 마운트 |
 | Wake-on-LAN | 기기 |
 | 예약 작업 | 작업 |

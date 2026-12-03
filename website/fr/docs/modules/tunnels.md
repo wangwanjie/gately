@@ -4,7 +4,7 @@ Ces cinq modules intègrent les programmes officiels en tant que processus gér�
 
 ## Installation, mise à jour et retour arrière en ligne {#install}
 
-Les pages frp, tunnel Cloudflare, Tailscale, NetBird, EasyTier et [File Browser](/fr/docs/modules/tools#filebrowser) comportent en bas une carte « Installation en ligne » :
+Les pages frp, tunnel Cloudflare, Tailscale, NetBird, EasyTier, [File Browser](/fr/docs/modules/tools#filebrowser) et [Montages rclone](/fr/docs/modules/tools#rclone) comportent en bas une carte « Installation en ligne » :
 
 - **Télécharger et installer / Mettre à jour** : télécharge la dernière version stable depuis l'amont, la vérifie avec le SHA-256 publié par l'amont, contrôle qu'elle s'exécute sur cette machine, l'installe dans `bin/` sous le répertoire de configuration, puis redémarre les processus qui utilisent le programme. Une version déjà à jour n'est pas retéléchargée ;
 - **Rechercher des mises à jour** : interroge seulement la dernière version stable en amont, sans télécharger ; une étiquette « Nouvelle version » apparaît à côté du titre de la carte s'il y en a une. Avec la [vérification automatique des mises à jour](/fr/docs/guide/install#update-check) activée, Gately vérifie les programmes installés toutes les 12 heures et publie une notification `program.update` pour une nouvelle version ;
@@ -36,6 +36,7 @@ Le bouton « Rétablir les valeurs par défaut » de l'en-tête est distinct de 
 | NetBird | Toutes les instances et les paramètres du programme, ainsi que l'état de connexion et les clés des répertoires d'état par défaut ; si un démon géré par Gately qui utilise le répertoire d'état par défaut tourne, il se déconnecte d'abord, ce qui retire cette machine du réseau. Les répertoires d'état personnalisés et le service NetBird déjà présent sur le système restent intacts |
 | EasyTier | Toutes les instances et les paramètres du programme, y compris les clés de réseau ; EasyTier ne conserve aucun autre état dans le répertoire de configuration |
 | File Browser | Toutes les instances et les paramètres du programme, avec les utilisateurs, liens de partage et caches de chaque instance ; les fichiers des répertoires partagés restent intacts |
+| Montages rclone | Tous les points de montage sont d’abord démontés, puis les points de montage, les paramètres du programme et les caches sont supprimés ; les fichiers du stockage cloud restent intacts |
 
 L'ancienne configuration est conservée dans l'[historique de configuration](/fr/docs/guide/audit) et peut être restaurée en cas d'erreur. Pour tout retirer, désinstallez d'abord le programme, puis rétablissez les valeurs par défaut. Les API sont `DELETE /api/{module}/install` (désinstallation) et `POST /api/{module}/reset` (rétablissement des valeurs par défaut).
 

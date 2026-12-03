@@ -4,7 +4,7 @@ Diese fünf Module binden die offiziellen Programme als verwaltete Prozesse ein:
 
 ## Online installieren, aktualisieren und zurücksetzen {#install}
 
-Die Seiten frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier und [File Browser](/de/docs/modules/tools#filebrowser) haben unten jeweils eine Karte „Online installieren“:
+Die Seiten frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, [File Browser](/de/docs/modules/tools#filebrowser) und [rclone-Mounts](/de/docs/modules/tools#rclone) haben unten jeweils eine Karte „Online installieren“:
 
 - **Herunterladen und installieren / Auf neueste Version aktualisieren**: lädt die neueste stabile Version vom Upstream-Projekt, prüft sie anhand der dort erfassten SHA-256-Prüfsumme, stellt sicher, dass sie auf diesem Rechner läuft, installiert sie nach `bin/` im Konfigurationsverzeichnis und startet danach die Prozesse neu, die das Programm nutzen. Ist bereits die neueste Version installiert, wird nichts erneut heruntergeladen;
 - **Nach Updates suchen**: fragt nur die neueste stabile Upstream-Version ab, ohne herunterzuladen; gibt es eine, erscheint neben dem Kartentitel „Neue Version“. Mit aktivierter [automatischer Update-Prüfung](/de/docs/guide/install#update-check) prüft Gately installierte Programme alle 12 Stunden und veröffentlicht bei einer neuen Version eine `program.update`-Benachrichtigung;
@@ -36,6 +36,7 @@ Für Tailscale gibt es unter macOS und Windows keine direkt lauffähigen Pakete.
 | NetBird | Alle Instanzen und Programmeinstellungen, Anmeldestatus und Schlüssel in den Standard-Statusverzeichnissen; läuft ein von Gately verwalteter Daemon mit dem Standard-Statusverzeichnis, meldet er sich vorher ab, wodurch dieser Rechner aus dem Netzwerk entfernt wird. Eigene Statusverzeichnisse und ein vorhandener System-NetBird-Dienst bleiben unverändert |
 | EasyTier | Alle Instanzen und Programmeinstellungen, einschließlich der Netzwerkschlüssel; EasyTier speichert keinen weiteren Zustand im Konfigurationsverzeichnis |
 | File Browser | Alle Instanzen und Programmeinstellungen, Benutzer, Freigabelinks und Caches jeder Instanz; Dateien in den freigegebenen Verzeichnissen bleiben unverändert |
+| rclone-Mounts | Zuerst werden alle Mountpunkte ausgehängt, dann Mountpunkte, Programmeinstellungen und Caches gelöscht; Dateien im Cloudspeicher bleiben unverändert |
 
 Die alte Konfiguration bleibt im [Konfigurationsverlauf](/de/docs/guide/audit) und lässt sich nach einem Versehen wiederherstellen. Für eine vollständige Entfernung deinstallieren Sie zuerst das Programm und stellen dann die Standardeinstellungen wieder her. Die API-Endpunkte sind `DELETE /api/{module}/install` (Deinstallieren) und `POST /api/{module}/reset` (Standardeinstellungen wiederherstellen).
 

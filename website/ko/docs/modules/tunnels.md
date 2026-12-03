@@ -4,7 +4,7 @@
 
 ## 온라인 설치, 업데이트, 롤백 {#install}
 
-frp, Cloudflare 터널, Tailscale, NetBird, EasyTier, [File Browser](/ko/docs/modules/tools#filebrowser) 페이지 하단에는 모두 「온라인 설치」 카드가 있습니다.
+frp, Cloudflare 터널, Tailscale, NetBird, EasyTier, [File Browser](/ko/docs/modules/tools#filebrowser), [rclone 마운트](/ko/docs/modules/tools#rclone) 페이지 하단에는 모두 「온라인 설치」 카드가 있습니다.
 
 - **다운로드 및 설치 / 최신 버전으로 업데이트**: 업스트림에서 최신 안정 버전을 내려받아 업스트림에 기록된 SHA-256으로 검증하고, 이 기기에서 실행되는지 확인한 뒤 설정 디렉터리의 `bin/`에 설치합니다. 완료되면 해당 프로그램을 사용하는 프로세스를 자동으로 다시 시작합니다. 이미 최신 버전이면 다시 내려받지 않습니다.
 - **업데이트 확인**: 업스트림의 최신 정식 버전만 조회하며 다운로드하지 않습니다. 새 버전이 있으면 카드 제목 옆에 "새 버전"이 표시됩니다. [자동 업데이트 확인](/ko/docs/guide/install#update-check)이 켜져 있으면 Gately 가 설치된 프로그램을 12시간마다 확인하고 새 버전이 있으면 `program.update` 알림을 보냅니다;
@@ -36,6 +36,7 @@ Tailscale은 macOS와 Windows용으로 바로 실행 가능한 패키지가 없�
 | NetBird | 모든 인스턴스와 프로그램 설정, 기본 상태 디렉터리의 로그인 상태와 키. 기본 상태 디렉터리를 사용하는 관리 데몬이 실행 중이면 먼저 로그아웃하며 이 기기는 네트워크에서 삭제됩니다. 사용자 지정 상태 디렉터리와 시스템에 이미 있는 NetBird 서비스는 그대로 둡니다 |
 | EasyTier | 모든 인스턴스와 프로그램 설정(네트워크 시크릿 포함). EasyTier는 설정 디렉터리에 다른 상태를 저장하지 않습니다 |
 | File Browser | 모든 인스턴스와 프로그램 설정, 각 인스턴스의 사용자, 공유 링크, 캐시. 공유 디렉터리의 파일은 그대로 유지됩니다 |
+| rclone 마운트 | 먼저 모든 마운트 지점을 언마운트한 뒤 마운트 지점, 프로그램 설정, 캐시를 삭제합니다. 클라우드 드라이브의 파일은 그대로 유지됩니다 |
 
 이전 설정은 [설정 기록](/ko/docs/guide/audit)에 보관되므로 실수로 초기화했을 때 복원할 수 있습니다. 완전히 정리하려면 먼저 프로그램을 제거한 뒤 기본 설정을 복원하세요. API는 `DELETE /api/{module}/install`(제거)과 `POST /api/{module}/reset`(기본 설정 복원)입니다.
 

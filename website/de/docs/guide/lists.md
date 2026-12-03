@@ -16,6 +16,7 @@ Listen mit vielen Einträgen lassen sich gruppieren, manuell sortieren, durchsuc
 | frp | frpc-Instanzen, frps-Instanzen, Proxys |
 | Cloudflare Tunnel | Tunnel |
 | File Browser | Instanzen |
+| rclone-Mounts | Mountpunkte |
 | Speicher-Einbindungen | Einbindungen |
 | Wake-on-LAN | Geräte |
 | Geplante Aufgaben | Aufgaben |

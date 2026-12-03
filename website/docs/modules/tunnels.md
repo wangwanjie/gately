@@ -4,7 +4,7 @@
 
 ## 在线安装、更新与回滚 {#install}
 
-frp、Cloudflare 隧道、Tailscale、NetBird、EasyTier 与 [File Browser](/docs/modules/tools#filebrowser) 页面下方都有「在线安装」卡片：
+frp、Cloudflare 隧道、Tailscale、NetBird、EasyTier、[File Browser](/docs/modules/tools#filebrowser) 与 [rclone 挂载](/docs/modules/tools#rclone) 页面下方都有「在线安装」卡片：
 
 - **下载安装 / 更新到最新版**：从上游下载最新正式版，按上游记录的 SHA-256 校验，确认能在本机运行后安装到配置目录的 `bin/`，完成后自动重启使用该程序的进程。已经是最新版时不会重复下载；
 - **检查更新**：只查询上游最新正式版，不下载；有新版本时卡片标题旁显示「新版本」。开启[自动检查更新](/docs/guide/install#update-check)时，Gately 每 12 小时为已安装的程序检查一次，发现新版本时发布 `program.update` 通知；
@@ -36,6 +36,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 | NetBird | 全部实例与程序设置，默认状态目录中的登录状态与密钥；使用默认状态目录的托管守护进程运行中时先退出登录，本机从组网中删除。自定义的状态目录与系统已有的 NetBird 服务不处理 |
 | EasyTier | 全部实例与程序设置（含网络密钥）；EasyTier 不在配置目录保存其他状态 |
 | File Browser | 全部实例与程序设置，各实例的用户、分享链接与缓存；共享目录中的文件不受影响 |
+| rclone 挂载 | 先卸载全部挂载点，再清除挂载点、程序设置与缓存；网盘中的文件不受影响 |
 
 旧配置保存在 [配置历史](/docs/guide/audit) 中，误操作时可以恢复。要彻底移除，先卸载程序，再恢复默认配置。接口为 `DELETE /api/{module}/install`（卸载）与 `POST /api/{module}/reset`（恢复默认配置）。
 

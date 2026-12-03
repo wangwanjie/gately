@@ -30,7 +30,7 @@ All configuration lives in the config directory, with one plain-text `<name>.jso
 `ssl.json` contains certificate private keys. Before committing it to version control, make sure the repository is private, or add the file to your ignore list.
 :::
 
-**Settings → General → Storage usage** shows the capacity of the partition holding the config directory, the total size of the config directory and usage by purpose: run logs, visitor audit, operation audit log, config history, config backups, protection data, notification resend queue (`notify/`), overlay network data, IP lists, certificates, GeoIP database, managed programs (`bin/`), File Browser data (`filebrowser/`), config files (including Docker compose projects in `compose/`) and other, so you can tell what is filling the disk. Only sizes are counted and symbolic links are not followed; a **Log directory** outside the config directory is listed separately and not counted in the config directory size. It is counted when you open the tab; click **Refresh** to count again.
+**Settings → General → Storage usage** shows the capacity of the partition holding the config directory, the total size of the config directory and usage by purpose: run logs, visitor audit, operation audit log, config history, config backups, protection data, notification resend queue (`notify/`), overlay network data, IP lists, certificates, GeoIP database, managed programs (`bin/`), File Browser data (`filebrowser/`), rclone mount data and cache (`rclone/`), config files (including Docker compose projects in `compose/`) and other, so you can tell what is filling the disk. Only sizes are counted and symbolic links are not followed; a **Log directory** outside the config directory is listed separately and not counted in the config directory size. It is counted when you open the tab; click **Refresh** to count again.
 
 ## Declarative configuration
 
@@ -42,7 +42,7 @@ With `-apply <dir>`, every start copies the `<name>.json` files in that director
 
 ## External program directory
 
-Tailscale, frp, cloudflared and File Browser supervise the official external programs. Gately looks for each executable in this order:
+Tailscale, frp, cloudflared, File Browser and rclone supervise the official external programs. Gately looks for each executable in this order:
 
 1. The path set in the module settings;
 2. The `bin/` subdirectory of the config directory;

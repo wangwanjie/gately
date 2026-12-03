@@ -16,6 +16,7 @@ Lists with many entries can be grouped, sorted manually, searched and changed in
 | frp | frpc instances, frps instances, proxies |
 | Cloudflare Tunnel | Tunnels |
 | File Browser | Instances |
+| rclone Mounts | Mount points |
 | Storage Mounts | Mounts |
 | Wake-on-LAN | Devices |
 | Scheduled Tasks | Tasks |

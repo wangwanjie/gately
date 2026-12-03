@@ -16,6 +16,7 @@ Listas com muitas entradas podem ser agrupadas, ordenadas manualmente, pesquisad
 | frp | Instâncias frpc, instâncias frps, proxies |
 | Cloudflare Tunnel | Túneis |
 | File Browser | Instâncias |
+| Montagens rclone | Pontos de montagem |
 | Montagens de armazenamento | Montagens |
 | Wake-on-LAN | Dispositivos |
 | Tarefas agendadas | Tarefas |

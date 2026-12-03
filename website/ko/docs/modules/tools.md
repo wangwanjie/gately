@@ -142,6 +142,72 @@ API는 `GET` / `PUT /api/fileusers`이며 API 토큰에는 `fileusers:read` / `f
 
 온라인 파일 관리는 디렉터리 탐색, 파일 다운로드, 스트리밍 업로드(파일 전체를 메모리에 올리지 않음), 디렉터리 생성, 이름 변경, 삭제를 지원합니다. 마운트 지점은 백업 작업의 대상 위치로 쓸 수 있으며 백업 파일은 마운트 지점의 지정한 디렉터리에 기록되고 보관 정책에 따라 오래된 파일이 정리됩니다.
 
+## rclone 마운트 {#rclone}
+
+「파일 서비스」 그룹의 「rclone 마운트」에서 설정합니다. Gately는 [rclone](https://rclone.org)을 호스팅하여 원격 WebDAV 클라우드 드라이브를 이 기기의 디스크(Windows는 드라이브 문자) 또는 디렉터리로 마운트합니다. 마운트하면 이 기기의 프로그램, Gately의 WebDAV, FTP, SMB, File Browser, 그리고 [스토리지 마운트](#스토리지-마운트)에서 클라우드 드라이브를 로컬 디렉터리처럼 사용할 수 있습니다. 예를 들어 OpenList, Nextcloud 같은 WebDAV 서비스를 `/mnt/cloud`에 마운트한 뒤 SMB로 LAN에 공유할 수 있습니다.
+
+프로그램은 Gately에 포함되어 있지 않습니다. 페이지 아래 「온라인 설치」 카드는 GitHub에서 rclone 공식 릴리스 패키지를 설정 디렉터리의 `bin/rclone`으로 내려받아 SHA-256을 검증하며, 업데이트, 버전 지정 설치, 별도 다운로드 프록시, 롤백, 제거를 지원합니다. 업데이트나 롤백 후에는 활성화된 마운트 지점이 자동으로 다시 마운트됩니다. 자세한 내용은 [온라인 설치, 업데이트, 롤백](/ko/docs/modules/tunnels#install)을 참고하세요. 페이지 상단의 「기본 설정 복원」은 모든 마운트 지점을 언마운트하고 삭제하며 캐시도 함께 삭제합니다. [기본 설정 복원](/ko/docs/modules/tunnels#reset)을 참고하세요. 프로그램을 직접 배치하고 경로를 입력할 수도 있습니다. 프로그램은 입력한 경로, 설정 디렉터리의 `bin/`, `PATH` 순서로 찾습니다. 공식 릴리스 패키지는 Linux(amd64, arm64, armv5~v7, mips, mipsle), Windows(amd64), macOS(Intel, Apple 실리콘), FreeBSD(amd64)용이 제공되며 riscv64용 공식 패키지는 없으므로 rclone을 직접 설치한 뒤 경로를 입력해야 합니다.
+
+**시스템 의존성**: 페이지 상단에서 현재 시스템에 부족한 항목을 확인하고 설치 안내를 표시합니다.
+
+| 시스템 | 마운트 방식 | 필요한 항목 |
+| --- | --- | --- |
+| Linux(fnOS, Synology 등 NAS 포함) | FUSE | `/dev/fuse` 장치와 `fusermount3`(또는 `fusermount`). Debian, Ubuntu: `apt install fuse3`; 보통 이미 포함되어 있습니다 |
+| OpenWrt | FUSE | `kmod-fuse`와 `fuse3-utils`: `opkg install kmod-fuse fuse3-utils`(OpenWrt 25.12부터는 `apk add kmod-fuse fuse3-utils`) |
+| Docker | FUSE | Gately 공식 이미지에는 `fusermount3`가 포함되어 있습니다. 컨테이너에는 `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`가 필요하며, 마운트 지점 디렉터리를 `:rshared`로 컨테이너에 마운트해야 호스트와 다른 컨테이너에서 마운트 내용이 보입니다(아래 예시 참고). 이 디렉터리는 컨테이너 안에서 그 자체가 마운트 지점이므로 고급 매개변수에서 ‘비어 있지 않은 디렉터리 허용’을 켜야 합니다 |
+| macOS | NFS(기본) 또는 FUSE | 기본적으로 rclone의 NFS 방식(`nfsmount`)을 사용하므로 드라이버를 설치할 필요가 없습니다. macFUSE나 FUSE-T가 설치되어 있으면 자동으로 FUSE로 전환합니다. 「마운트 방식」을 직접 지정할 수도 있습니다 |
+| Windows | WinFsp | [WinFsp](https://winfsp.dev)를 설치합니다. 마운트 지점에는 드라이브 문자(예: `X:`, `*`을 입력하면 자동 할당) 또는 존재하지 않는 디렉터리를 입력할 수 있습니다 |
+| FreeBSD | FUSE | `fuse` 커널 모듈을 로드(`kldload fuse`)하고 `fusermount`를 설치합니다 |
+
+Docker Compose 예시(클라우드 드라이브를 호스트의 `/mnt/cloud`에 마운트):
+
+```yaml
+services:
+  gately:
+    image: ghcr.io/wangwanjie/gately:latest
+    network_mode: host
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./gately-data:/etc/gately
+      - /mnt/cloud:/mnt/cloud:rshared
+```
+
+마운트 지점마다 별도의 rclone 프로세스가 실행됩니다.
+
+| 필드 | 기본값 | 설명 |
+| --- | --- | --- |
+| `name`, `remark`, `group`, `enable` | 없음 | 이름, 메모, 그룹, 사용 스위치. 사용하면 마운트하고, 사용 중지하거나 삭제하면 언마운트합니다 |
+| `url` | 없음 | WebDAV 주소. `http://` 또는 `https://`로 시작해야 하며 계정, 쿼리 매개변수, 앵커를 포함할 수 없습니다 |
+| `username`, `password` | 비어 있음 | 계정과 비밀번호. 비우면 익명 접속입니다. 비밀번호는 UI에서 마스킹되며 「표시」로 평문을 볼 수 있습니다 |
+| `vendor` | 비어 있음 | WebDAV 서비스 유형: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`. 비우면 일반 WebDAV입니다 |
+| `skipVerify` | 꺼짐 | HTTPS 인증서 검증을 건너뜁니다. 자체 서명 인증서에 사용합니다 |
+| `rootPath` | 비어 있음 | 원격의 특정 하위 디렉터리만 마운트합니다. 비우면 루트 디렉터리를 마운트합니다 |
+| `mountPoint` | 없음 | 마운트 지점. Linux와 macOS는 절대 경로이며 없으면 자동으로 만들고, 이미 있는 디렉터리는 비어 있어야 합니다(「비어 있지 않은 디렉터리 허용」을 켜면 예외). Windows는 드라이브 문자 또는 존재하지 않는 디렉터리입니다. 루트 디렉터리일 수 없고 Gately 설정 디렉터리와 겹칠 수 없으며, 활성화된 마운트 지점끼리 같거나 서로 중첩될 수 없습니다 |
+| `mountMode` | `auto` | `auto`는 시스템에 따라 자동 선택, `fuse`는 FUSE / WinFsp 사용, `nfs`는 NFS 사용(Windows에서는 지원하지 않음) |
+| `readOnly` | 꺼짐 | 읽기 전용으로 마운트 |
+| `preset` | `standard` | 매개변수 프리셋. 아래 표 참고 |
+| `options` | 비어 있음 | 고급 매개변수. 비워 둔 항목은 프리셋을 따릅니다: `vfsCacheMode`(`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName`(Windows, macOS), `networkMode`(Windows) |
+| `extraArgs` | 비어 있음 | rclone 명령줄에 그대로 추가됩니다. 따옴표와 백슬래시 이스케이프를 지원하며, `--rc`, `--config`, `--daemon`, `--password-command`, `--cache-dir`처럼 Gately가 관리하거나 보안 위험이 있는 옵션은 거부됩니다 |
+
+| 프리셋 | 적합한 용도 | 매개변수 |
+| --- | --- | --- |
+| `standard` | 일반 문서와 대부분의 WebDAV 서비스 | `vfsCacheMode=writes`, `dirCacheTime=5m` |
+| `media` | 동영상과 음악 재생 | `vfsCacheMode=full`, `vfsCacheMaxSize=10G`, `vfsCacheMaxAge=12h`, `dirCacheTime=30m`, `readAhead=128M`, `bufferSize=32M` |
+| `lowmem` | 라우터처럼 메모리와 플래시가 모두 작은 기기 | `vfsCacheMode=minimal`, `dirCacheTime=5m`, `bufferSize=4M`, `readChunkSize=8M` |
+| `custom` | 모두 직접 입력 | 프리셋 값을 사용하지 않으며 입력하지 않은 항목은 rclone 기본값을 사용 |
+
+- 계정, 비밀번호, 인증서 스위치는 환경 변수로 rclone에 전달되므로 명령줄에 보이지 않습니다. 비밀번호는 rclone의 난독화 형식으로 전달되며, rclone이 사용하는 설정 파일은 빈 파일이어서 기기에 이미 있는 `rclone.conf`를 읽지 않습니다.
+- rclone이 비정상 종료하면 Gately가 자동으로 다시 시작하며, 다시 시작하기 전에 끊어진 마운트 잔여물(Linux에서는 `Transport endpoint is not connected`)을 정리합니다. Gately 종료, 마운트 지점 사용 중지, 삭제 시에는 언마운트합니다. Gately는 rclone 자신의 마운트만 언마운트하며 다른 파일 시스템은 건드리지 않습니다. 카드에는 「마운트됨」, 「연결 끊김」 또는 오류 원인이 표시됩니다.
+- 캐시는 기본적으로 설정 디렉터리의 `rclone/<마운트 지점 key>/cache`에 저장됩니다. `media` 프리셋과 `full` 캐시 모드는 공간을 많이 차지하므로, 라우터처럼 플래시가 작은 기기에서는 페이지의 「캐시 루트 디렉터리」에 외장 디스크의 절대 경로를 입력하세요. 설정 페이지 「저장소 사용량」의 rclone 항목에서 이 공간을 집계합니다. 마운트 지점을 삭제하면 그 캐시도 함께 삭제됩니다.
+- `writes`와 `full` 캐시 모드에서는 클라우드 드라이브에 쓰는 파일을 먼저 로컬 캐시에 쓰고 기본적으로 약 5초 후 업로드합니다. 사용 중지, 재시작, 종료 시 rclone은 먼저 언마운트한 뒤 캐시에 남은 업로드를 마무리하며, Gately는 최대 30초 기다리고 시간이 지나면 강제 종료합니다. 따라서 큰 파일을 업로드하는 도중에는 마운트 지점을 사용 중지하지 마세요. 쓰기를 즉시 반영해야 하면 `off` 캐시 모드를 사용하세요.
+- Lucky에서 「시스템에 마운트」를 켠 WebDAV 스토리지는 `lucky_storagemanagement.lkcf`를 가져올 때 해당 rclone 마운트 지점도 함께 만들어집니다(기본적으로 사용 중지 상태이며 의존성을 확인한 뒤 활성화합니다. 가져올 때 활성화 상태 유지를 선택하면 Lucky의 상태대로 활성화됩니다). [Lucky에서 이전](/ko/docs/guide/migration)을 참고하세요.
+- 쓰기 권한 API 토큰은 클라우드 드라이브를 서버의 임의 디렉터리에 마운트하고 rclone 명령줄 매개변수를 실행할 수 있어 파일과 명령에 대한 쓰기 권한과 같습니다. 완전히 신뢰하는 스크립트에만 부여하세요.
+
 ## Wake-on-LAN
 
 「Wake-on-LAN」에서 장치를 관리하며 장치로 매직 패킷(6바이트 `0xFF` 뒤에 MAC을 16번 반복)을 보냅니다.

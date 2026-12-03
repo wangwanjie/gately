@@ -142,6 +142,72 @@ Ajoutez des montages dans « Montages de stockage » du groupe « Services de fi
 
 Le gestionnaire de fichiers en ligne permet de parcourir les répertoires, télécharger des fichiers, téléverser en flux (le fichier entier n'est pas chargé en mémoire), créer des répertoires, renommer et supprimer. Un montage peut servir d'emplacement cible pour une tâche de sauvegarde : les fichiers de sauvegarde sont écrits dans le répertoire indiqué du montage, et les anciens fichiers sont supprimés selon la politique de rétention.
 
+## Montages rclone {#rclone}
+
+Se configure dans « Montages rclone », dans le groupe « Services de fichiers ». Gately héberge [rclone](https://rclone.org) et monte un stockage cloud WebDAV distant comme disque local (une lettre de lecteur sous Windows) ou comme répertoire. Les programmes locaux, ainsi que WebDAV, FTP, SMB et File Browser de Gately et les [montages de stockage](#montages-de-stockage), peuvent ensuite utiliser ce stockage comme un répertoire local, par exemple monter OpenList, Nextcloud ou un autre service WebDAV sur `/mnt/cloud` puis le partager sur le réseau local via SMB.
+
+Le programme n’est pas fourni avec Gately. La carte « Installation en ligne » en bas de la page télécharge la version officielle de rclone depuis GitHub dans `bin/rclone` sous le répertoire de configuration, vérifie la somme SHA-256 et permet de mettre à jour, d’installer une version précise, d’utiliser un proxy de téléchargement propre, de revenir en arrière et de désinstaller ; après une mise à jour ou un retour arrière, les points de montage activés sont remontés automatiquement. Voir [Installation, mise à jour et retour arrière en ligne](/fr/docs/modules/tunnels#install). Le bouton « Rétablir les valeurs par défaut » de l’en-tête démonte et supprime tous les points de montage ainsi que leur cache ; voir [Rétablir les valeurs par défaut](/fr/docs/modules/tunnels#reset). Vous pouvez aussi placer le programme vous-même et indiquer son chemin. Le programme est recherché dans cet ordre : le chemin indiqué, `bin/` sous le répertoire de configuration, puis `PATH`. Des versions officielles existent pour Linux (amd64, arm64, armv5 à v7, mips, mipsle), Windows (amd64), macOS (Intel, Apple Silicon) et FreeBSD (amd64) ; riscv64 n’a pas de paquet officiel, installez rclone vous-même et indiquez son chemin.
+
+**Dépendances système** : en haut de la page, Gately vérifie ce qui manque au système et affiche des conseils d’installation.
+
+| Système | Méthode de montage | À installer |
+| --- | --- | --- |
+| Linux (y compris les NAS comme fnOS et Synology) | FUSE | Le périphérique `/dev/fuse` et `fusermount3` (ou `fusermount`). Debian, Ubuntu : `apt install fuse3` ; en général déjà présent |
+| OpenWrt | FUSE | `kmod-fuse` et `fuse3-utils` : `opkg install kmod-fuse fuse3-utils` (à partir d’OpenWrt 25.12, `apk add kmod-fuse fuse3-utils`) |
+| Docker | FUSE | L’image officielle de Gately contient `fusermount3` ; le conteneur nécessite `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`, et le répertoire du point de montage est monté dans le conteneur avec `:rshared` pour que l’hôte et les autres conteneurs voient le contenu monté (voir l’exemple ci-dessous) ; ce répertoire est déjà un point de montage dans le conteneur, activez donc « Autoriser un répertoire non vide » dans les paramètres avancés |
+| macOS | NFS (par défaut) ou FUSE | Par défaut, rclone utilise sa méthode NFS (`nfsmount`), aucun pilote n’est à installer ; si macFUSE ou FUSE-T est installé, FUSE est utilisé automatiquement. La « méthode de montage » peut aussi être choisie manuellement |
+| Windows | WinFsp | Installez [WinFsp](https://winfsp.dev) ; le point de montage peut être une lettre de lecteur (par exemple `X:`, `*` pour une attribution automatique) ou un répertoire inexistant |
+| FreeBSD | FUSE | Chargez le module noyau `fuse` (`kldload fuse`) et installez `fusermount` |
+
+Exemple Docker Compose (monte le stockage cloud sur `/mnt/cloud` de l’hôte) :
+
+```yaml
+services:
+  gately:
+    image: ghcr.io/wangwanjie/gately:latest
+    network_mode: host
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./gately-data:/etc/gately
+      - /mnt/cloud:/mnt/cloud:rshared
+```
+
+Chaque point de montage est un processus rclone distinct :
+
+| Champ | Défaut | Description |
+| --- | --- | --- |
+| `name`, `remark`, `group`, `enable` | aucun | Nom, remarque, groupe et interrupteur d’activation ; activé, le point est monté, désactivé ou supprimé, il est démonté |
+| `url` | aucun | Adresse WebDAV, commençant par `http://` ou `https://`, sans identifiants, paramètres de requête ni ancre |
+| `username`, `password` | vide | Compte et mot de passe, vide pour un accès anonyme ; le mot de passe est masqué dans l’interface, « Afficher » révèle le texte en clair |
+| `vendor` | vide | Type de service WebDAV : `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone` ; vide pour du WebDAV générique |
+| `skipVerify` | désactivé | Ignore la vérification du certificat HTTPS, pour les certificats auto-signés |
+| `rootPath` | vide | Ne monte qu’un sous-répertoire du distant, vide monte la racine |
+| `mountPoint` | aucun | Point de montage. Sous Linux et macOS, un chemin absolu créé automatiquement s’il n’existe pas ; un répertoire existant doit être vide (sauf avec « Autoriser un répertoire non vide ») ; sous Windows, une lettre de lecteur ou un répertoire inexistant ; il ne peut pas être la racine ni chevaucher le répertoire de configuration de Gately ; les points de montage activés ne peuvent être ni identiques ni imbriqués |
+| `mountMode` | `auto` | `auto` choisit selon le système, `fuse` utilise FUSE / WinFsp, `nfs` utilise NFS (non pris en charge sous Windows) |
+| `readOnly` | désactivé | Monte en lecture seule |
+| `preset` | `standard` | Préréglage de paramètres, voir le tableau suivant |
+| `options` | vide | Paramètres avancés, les champs vides reprennent le préréglage : `vfsCacheMode` (`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName` (Windows, macOS), `networkMode` (Windows) |
+| `extraArgs` | vide | Ajouté tel quel à la ligne de commande de rclone, guillemets et échappements par barre oblique inverse pris en charge ; les options gérées par Gately ou risquées pour la sécurité, comme `--rc`, `--config`, `--daemon`, `--password-command` et `--cache-dir`, sont refusées |
+
+| Préréglage | Usage | Paramètres |
+| --- | --- | --- |
+| `standard` | Documents courants et la plupart des services WebDAV | `vfsCacheMode=writes`, `dirCacheTime=5m` |
+| `media` | Lecture de vidéos et de musique | `vfsCacheMode=full`, `vfsCacheMaxSize=10G`, `vfsCacheMaxAge=12h`, `dirCacheTime=30m`, `readAhead=128M`, `bufferSize=32M` |
+| `lowmem` | Appareils à mémoire et flash réduits, comme les routeurs | `vfsCacheMode=minimal`, `dirCacheTime=5m`, `bufferSize=4M`, `readChunkSize=8M` |
+| `custom` | Tout renseigner soi-même | Aucune valeur de préréglage, les champs vides prennent les valeurs par défaut de rclone |
+
+- Le compte, le mot de passe et l’option de certificat sont transmis à rclone par variables d’environnement et n’apparaissent pas dans la ligne de commande ; le mot de passe est transmis au format masqué de rclone, le fichier de configuration utilisé par rclone est vide et un `rclone.conf` existant sur la machine n’est pas lu.
+- Si rclone se termine anormalement, Gately le redémarre automatiquement après avoir nettoyé les montages orphelins (sous Linux `Transport endpoint is not connected`) ; à la fermeture de Gately, à la désactivation et à la suppression d’un point de montage, il est démonté. Gately ne démonte que les montages de rclone lui-même, les autres systèmes de fichiers ne sont pas touchés. L’état de la carte affiche « Monté », « Orphelin » ou la cause de l’erreur.
+- Le cache est stocké par défaut sous `rclone/<clé du point de montage>/cache` dans le répertoire de configuration. Le préréglage `media` et le mode de cache `full` occupent beaucoup d’espace ; sur les appareils à petit flash comme les routeurs, indiquez dans le champ « Racine du cache » de la page un chemin absolu sur un disque externe ; la catégorie rclone de « Utilisation du stockage » dans les paramètres compte cet espace. Supprimer un point de montage supprime aussi son cache.
+- Dans les modes de cache `writes` et `full`, les fichiers écrits sur le stockage cloud sont d’abord écrits dans le cache local puis envoyés environ 5 secondes plus tard par défaut. À la désactivation, au redémarrage ou à la fermeture, rclone démonte d’abord, puis envoie le contenu en attente du cache ; Gately attend au plus 30 secondes avant de forcer l’arrêt, ne désactivez donc pas un point de montage au milieu d’un gros envoi. Pour une écriture immédiate sur le disque, utilisez le mode de cache `off`.
+- Les stockages WebDAV pour lesquels « Monter dans le système » est activé dans Lucky reçoivent aussi un point de montage rclone lors de l’import de `lucky_storagemanagement.lkcf` (désactivé par défaut, à activer après vérification des dépendances ; si vous choisissez « Conserver l’état d’activation » à l’import, l’état de Lucky est repris), voir [Migrer depuis Lucky](/fr/docs/guide/migration).
+- Un jeton d’API avec droit d’écriture peut monter le stockage cloud sur n’importe quel répertoire du serveur et exécuter des paramètres de ligne de commande rclone, ce qui équivaut à un droit d’écriture sur les fichiers et les commandes ; ne l’accordez qu’à des scripts de toute confiance.
+
 ## Wake-on-LAN
 
 Gérez les appareils dans « Wake-on-LAN » et envoyez-leur des paquets magiques (6 octets `0xFF` suivis de l'adresse MAC répétée 16 fois).

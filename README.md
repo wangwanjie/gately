@@ -163,7 +163,7 @@ Run several frpc and frps instances side by side, next to Tailscale and cloudfla
 <details>
 <summary><b>Full feature list</b></summary>
 
-Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser and ntfy run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
+Several modules share the same building blocks. STUN traversal, port forwarding and protocol routing accept a source IP allowlist / blocklist and an always-deny list (which can reference subscribed IP lists) and open their ports in the local firewall automatically. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy and rclone run external programs that Gately installs, updates, rolls back and uninstalls online, and every one of them has a "restore default settings" action.
 
 | Module | Capabilities |
 | --- | --- |
@@ -200,6 +200,7 @@ Several modules share the same building blocks. STUN traversal, port forwarding 
 | File Browser | Hosts the FileBrowser Quantum web file manager: multiple instances, several shared directories with read-only mode, password or reverse proxy auth |
 | ntfy | Hosts a self-run ntfy push server: online install, listen address and external URL, admin account and access token, logs; one click adds it as a Notification Center channel |
 | Storage mounts | Local directories, remote WebDAV mounts and SMB shares, online file manager |
+| rclone Mounts | Hosts rclone to mount remote WebDAV drives as local disks or directories (FUSE on Linux, OpenWrt and Docker, NFS on macOS, WinFsp on Windows): online install, common parameter presets, mounted on start and unmounted on stop |
 | Scheduled tasks | Cron expressions, commands or HTTP requests, run history |
 | List management | Rules, instances, certificates, DNS records, terminal connections, API tokens and other lists share grouping, manual sorting (drag or arrows, with multi-select) and search, with bulk enable, disable and delete; Web service sites also support bulk adding, removing or replacing domains, bulk option changes and moving to another listener (by editing, in bulk or by dragging); most lists switch between card and compact views; reordering or regrouping never restarts a service, and it all works on phones; most entries can be duplicated as a starting point, reusing their saved secrets |
 | Admin sign-in | Passkey (WebAuthn) sign-in, two-factor authentication (TOTP), read-only accounts, login rate limiting (escalating lockout), unfamiliar-address failure budget (against brute force spread across many addresses), weak password detection with forced password change, password login can be turned off (Passkey only), security score |

@@ -30,7 +30,7 @@ Die gesamte Konfiguration liegt im Konfigurationsverzeichnis, mit einer einfache
 `ssl.json` enthält private Zertifikatsschlüssel. Stellen Sie vor dem Einchecken in die Versionsverwaltung sicher, dass das Repository privat ist, oder nehmen Sie die Datei in Ihre Ignore-Liste auf.
 :::
 
-**Einstellungen → Allgemein → Speicherbelegung** zeigt die Kapazität der Partition mit dem Konfigurationsverzeichnis, die Gesamtgröße des Konfigurationsverzeichnisses und die Belegung nach Zweck: Laufzeitprotokolle, Besucher-Audit, Audit-Protokoll der Vorgänge, Konfigurationsverlauf, Konfigurationssicherungen, Schutzdaten, Warteschlange für erneute Benachrichtigungen (`notify/`), Overlay-Netzwerkdaten, IP-Listen, Zertifikate, GeoIP-Datenbank, verwaltete Programme (`bin/`), File-Browser-Daten (`filebrowser/`), Konfigurationsdateien (einschließlich Docker-Compose-Projekte in `compose/`) und Sonstiges, damit Sie sehen, was den Datenträger füllt. Es werden nur Größen gezählt, symbolischen Links wird nicht gefolgt; ein **Protokollverzeichnis** außerhalb des Konfigurationsverzeichnisses wird separat aufgeführt und nicht zu dessen Größe gezählt. Gezählt wird beim Öffnen des Tabs; **Aktualisieren** zählt erneut.
+**Einstellungen → Allgemein → Speicherbelegung** zeigt die Kapazität der Partition mit dem Konfigurationsverzeichnis, die Gesamtgröße des Konfigurationsverzeichnisses und die Belegung nach Zweck: Laufzeitprotokolle, Besucher-Audit, Audit-Protokoll der Vorgänge, Konfigurationsverlauf, Konfigurationssicherungen, Schutzdaten, Warteschlange für erneute Benachrichtigungen (`notify/`), Overlay-Netzwerkdaten, IP-Listen, Zertifikate, GeoIP-Datenbank, verwaltete Programme (`bin/`), File-Browser-Daten (`filebrowser/`), rclone-Mount-Daten und -Cache (`rclone/`), Konfigurationsdateien (einschließlich Docker-Compose-Projekte in `compose/`) und Sonstiges, damit Sie sehen, was den Datenträger füllt. Es werden nur Größen gezählt, symbolischen Links wird nicht gefolgt; ein **Protokollverzeichnis** außerhalb des Konfigurationsverzeichnisses wird separat aufgeführt und nicht zu dessen Größe gezählt. Gezählt wird beim Öffnen des Tabs; **Aktualisieren** zählt erneut.
 
 ## Deklarative Konfiguration
 
@@ -42,7 +42,7 @@ Mit `-apply <Verzeichnis>` kopiert Gately bei jedem Start die Dateien `<Name>.js
 
 ## Verzeichnis für externe Programme
 
-Tailscale, frp, cloudflared und File Browser betreiben die offiziellen externen Programme. Gately sucht die ausführbare Datei in dieser Reihenfolge:
+Tailscale, frp, cloudflared, File Browser und rclone betreiben die offiziellen externen Programme. Gately sucht die ausführbare Datei in dieser Reihenfolge:
 
 1. dem in den Moduleinstellungen angegebenen Pfad;
 2. dem Unterverzeichnis `bin/` des Konfigurationsverzeichnisses;

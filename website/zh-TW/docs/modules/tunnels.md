@@ -4,7 +4,7 @@
 
 ## 線上安裝、更新與回滾 {#install}
 
-frp、Cloudflare 通道、Tailscale、NetBird、EasyTier 與 [File Browser](/zh-TW/docs/modules/tools#filebrowser) 頁面下方都有「線上安裝」卡片：
+frp、Cloudflare 通道、Tailscale、NetBird、EasyTier、[File Browser](/zh-TW/docs/modules/tools#filebrowser) 與 [rclone 掛載](/zh-TW/docs/modules/tools#rclone) 頁面下方都有「線上安裝」卡片：
 
 - **下載安裝 / 更新到最新版**：從上游下載最新正式版，依上游記錄的 SHA-256 校驗，確認能在本機執行後安裝到設定目錄的 `bin/`，完成後自動重啟使用該程式的行程。已經是最新版時不會重複下載；
 - **檢查更新**：只查詢上游最新正式版，不下載；有新版本時卡片標題旁顯示「新版本」。開啟[自動檢查更新](/zh-TW/docs/guide/install#update-check)時，Gately 每 12 小時為已安裝的程式檢查一次，發現新版本時發布 `program.update` 通知；
@@ -36,6 +36,7 @@ Tailscale 在 macOS 與 Windows 上沒有可直接執行的程式套件，請使
 | NetBird | 全部實例與程式設定，預設狀態目錄中的登入狀態與金鑰；使用預設狀態目錄的託管常駐程式執行中時先登出，本機從組網中刪除。自訂的狀態目錄與系統既有的 NetBird 服務不處理 |
 | EasyTier | 全部實例與程式設定（含網路金鑰）；EasyTier 不在設定目錄保存其他狀態 |
 | File Browser | 全部實例與程式設定，各實例的使用者、分享連結與快取；共享目錄中的檔案不受影響 |
+| rclone 掛載 | 先卸載全部掛載點，再清除掛載點、程式設定與快取；網路硬碟中的檔案不受影響 |
 
 舊設定保存在 [設定歷史](/zh-TW/docs/guide/audit) 中，誤操作時可以還原。要徹底移除，先解除安裝程式，再恢復預設設定。介面為 `DELETE /api/{module}/install`（解除安裝）與 `POST /api/{module}/reset`（恢復預設設定）。
 

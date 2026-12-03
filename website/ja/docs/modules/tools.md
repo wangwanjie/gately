@@ -142,6 +142,72 @@ API は `GET` / `PUT /api/fileusers` で、API トークンには `fileusers:rea
 
 オンラインのファイル管理では、ディレクトリの閲覧、ファイルのダウンロード、ストリーミングアップロード（ファイル全体をメモリに読み込みません）、ディレクトリの作成、名前の変更、削除ができます。マウントポイントはバックアップタスクの保存先にでき、バックアップファイルはマウントポイント内の指定ディレクトリに書き込まれ、保持ポリシーに従って古いファイルが整理されます。
 
+## rclone マウント {#rclone}
+
+「ファイルサービス」グループの「rclone マウント」で設定します。Gately は [rclone](https://rclone.org) をホストし、リモートの WebDAV ネットワークドライブをローカルのディスク（Windows ではドライブレター）またはディレクトリとしてマウントします。マウントすると、ローカルのプログラム、Gately の WebDAV・FTP・SMB・File Browser、[ストレージマウント](#ストレージマウント)からローカルディレクトリと同じようにネットワークドライブを使えます。たとえば OpenList、Nextcloud などの WebDAV サービスを `/mnt/cloud` にマウントし、SMB で LAN に共有できます。
+
+プログラムは Gately に同梱されていません。ページ下部の「オンラインインストール」カードは GitHub から rclone の公式リリースパッケージを設定ディレクトリの `bin/rclone` にダウンロードし、SHA-256 を検証します。更新、バージョンを指定したインストール、個別のダウンロードプロキシ、ロールバック、アンインストールに対応し、更新やロールバックの後は有効なマウントポイントが自動で再マウントされます。詳しくは [オンラインでのインストール・更新・ロールバック](/ja/docs/modules/tunnels#install) を参照してください。ページヘッダーの「デフォルト設定に戻す」はすべてのマウントポイントをアンマウントして削除し、キャッシュも削除します。詳しくは [デフォルト設定に戻す](/ja/docs/modules/tunnels#reset) を参照してください。プログラムを自分で配置してパスを入力することもできます。プログラムは、入力したパス、設定ディレクトリの `bin/`、`PATH` の順に探します。公式パッケージは Linux（amd64、arm64、armv5〜v7、mips、mipsle）、Windows（amd64）、macOS（Intel、Apple シリコン）、FreeBSD（amd64）向けに提供されています。riscv64 の公式パッケージはないため、rclone を自分でインストールしてパスを入力してください。
+
+**システムの依存関係**：ページ上部で現在のシステムに不足しているものを確認し、インストールのヒントを表示します。
+
+| システム | マウント方式 | インストールするもの |
+| --- | --- | --- |
+| Linux（fnOS、Synology などの NAS を含む） | FUSE | `/dev/fuse` デバイスと `fusermount3`（または `fusermount`）。Debian、Ubuntu：`apt install fuse3`。通常は導入済みです |
+| OpenWrt | FUSE | `kmod-fuse` と `fuse3-utils`：`opkg install kmod-fuse fuse3-utils`（OpenWrt 25.12 以降は `apk add kmod-fuse fuse3-utils`） |
+| Docker | FUSE | Gately 公式イメージには `fusermount3` が含まれています。コンテナには `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined` が必要で、マウントポイントのディレクトリは `:rshared` でコンテナに渡すと、ホストと他のコンテナからマウント内容を見られます（下の例を参照）。このディレクトリはコンテナ内でそれ自体がマウントポイントのため、詳細パラメータで「空でないディレクトリを許可」を有効にしてください |
+| macOS | NFS（既定）または FUSE | 既定では rclone の NFS 方式（`nfsmount`）を使い、ドライバーのインストールは不要です。macFUSE または FUSE-T がインストールされていると自動で FUSE に切り替わります。「マウント方式」は手動でも指定できます |
+| Windows | WinFsp | [WinFsp](https://winfsp.dev) をインストールします。マウントポイントにはドライブレター（`X:` など、`*` で自動割り当て）または存在しないディレクトリを指定できます |
+| FreeBSD | FUSE | `fuse` カーネルモジュールを読み込み（`kldload fuse`）、`fusermount` をインストールします |
+
+Docker Compose の例（ネットワークドライブをホストの `/mnt/cloud` にマウント）：
+
+```yaml
+services:
+  gately:
+    image: ghcr.io/wangwanjie/gately:latest
+    network_mode: host
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./gately-data:/etc/gately
+      - /mnt/cloud:/mnt/cloud:rshared
+```
+
+各マウントポイントは独立した rclone プロセスです。
+
+| フィールド | 既定値 | 説明 |
+| --- | --- | --- |
+| `name`、`remark`、`group`、`enable` | なし | 名前、備考、グループ、有効スイッチ。有効にするとマウントし、無効化または削除するとアンマウントします |
+| `url` | なし | WebDAV のアドレス。`http://` または `https://` で始め、アカウント、クエリパラメーター、アンカーは含められません |
+| `username`、`password` | 空 | アカウントとパスワード。空にすると匿名アクセスです。パスワードは画面上でマスクされ、「表示」で平文を確認できます |
+| `vendor` | 空 | WebDAV サービスの種類：`nextcloud`、`owncloud`、`sharepoint`、`sharepoint-ntlm`、`fastmail`、`rclone`。空にすると汎用 WebDAV です |
+| `skipVerify` | オフ | HTTPS 証明書の検証をスキップします。自己署名証明書の場合に使います |
+| `rootPath` | 空 | リモートの特定のサブディレクトリだけをマウントします。空にするとルートをマウントします |
+| `mountPoint` | なし | マウントポイント。Linux と macOS では絶対パスで、存在しない場合は自動作成されます。既存のディレクトリは空である必要があります（「空でないディレクトリを許可」をオンにした場合を除く）。Windows ではドライブレターまたは存在しないディレクトリです。ルートディレクトリや Gately の設定ディレクトリと重なる場所は指定できず、有効なマウントポイント同士は同一にも入れ子にもできません |
+| `mountMode` | `auto` | `auto` はシステムに応じて自動選択、`fuse` は FUSE / WinFsp、`nfs` は NFS（Windows は非対応）を使います |
+| `readOnly` | オフ | 読み取り専用でマウントします |
+| `preset` | `standard` | パラメーターのプリセット。下の表を参照してください |
+| `options` | 空 | 詳細パラメーター。空の項目はプリセットに従います：`vfsCacheMode`（`off`、`minimal`、`writes`、`full`）、`vfsCacheMaxSize`、`vfsCacheMaxAge`、`dirCacheTime`、`readAhead`、`bufferSize`、`readChunkSize`、`attrTimeout`、`uid`、`gid`、`umask`、`allowOther`、`allowNonEmpty`、`noModTime`、`volName`（Windows、macOS）、`networkMode`（Windows） |
+| `extraArgs` | 空 | rclone のコマンドラインにそのまま追加されます。引用符とバックスラッシュのエスケープに対応します。`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` など、Gately が管理するオプションや安全上のリスクがあるオプションは拒否されます |
+
+| プリセット | 用途 | パラメーター |
+| --- | --- | --- |
+| `standard` | 日常の文書とほとんどの WebDAV サービス | `vfsCacheMode=writes`、`dirCacheTime=5m` |
+| `media` | 動画と音楽の再生 | `vfsCacheMode=full`、`vfsCacheMaxSize=10G`、`vfsCacheMaxAge=12h`、`dirCacheTime=30m`、`readAhead=128M`、`bufferSize=32M` |
+| `lowmem` | ルーターなどメモリもフラッシュも小さい機器 | `vfsCacheMode=minimal`、`dirCacheTime=5m`、`bufferSize=4M`、`readChunkSize=8M` |
+| `custom` | すべて自分で入力 | プリセット値は使わず、未入力の項目は rclone の既定値になります |
+
+- アカウント、パスワード、証明書スイッチは環境変数で rclone に渡されるため、コマンドラインには現れません。パスワードは rclone の難読化形式で渡され、rclone が使う設定ファイルは空ファイルなので、マシン上の既存の `rclone.conf` は読み込まれません。
+- rclone が異常終了すると Gately が自動で再起動します。再起動前に残っている切断されたマウント（Linux では `Transport endpoint is not connected`）を整理します。Gately の終了時、およびマウントポイントの無効化と削除の際にアンマウントします。Gately がアンマウントするのは rclone 自身のマウントだけで、他のファイルシステムには触れません。カードには「マウント済み」「切断」またはエラーの原因が表示されます。
+- キャッシュは既定で設定ディレクトリの `rclone/<マウントポイント key>/cache` に保存されます。`media` プリセットと `full` キャッシュモードは多くの容量を使うため、ルーターなどフラッシュが非常に小さい機器では、ページの「キャッシュルートディレクトリ」に外付けディスク上の絶対パスを入力してください。設定ページの「ストレージ使用量」にある rclone の分類がこの容量を集計します。マウントポイントを削除するとそのキャッシュも削除されます。
+- `writes` と `full` のキャッシュモードでは、ネットワークドライブへ書き込んだファイルはまずローカルキャッシュに書かれ、既定で約 5 秒後にアップロードされます。無効化、再起動、終了のとき、rclone はまずアンマウントし、その後キャッシュ内の未アップロード分を送り終えます。Gately は最大 30 秒待ち、超過すると強制終了するため、大きなファイルのアップロード中にマウントポイントを無効化しないでください。書き込みをすぐに反映したい場合は `off` キャッシュモードを使います。
+- Lucky で「システムにマウント」を有効にしていた WebDAV ストレージは、`lucky_storagemanagement.lkcf` をインポートすると対応する rclone マウントポイントも作成されます（既定は無効で、依存関係を確認してから有効にします。インポート時に有効状態を維持する設定を選ぶと、Lucky の状態どおりに有効化されます）。[Lucky からの移行](/ja/docs/guide/migration) を参照してください。
+- 書き込み権限のある API トークンは、サーバー上の任意のディレクトリにネットワークドライブをマウントし、rclone のコマンドライン引数を実行できます。ファイルとコマンドの書き込み権限に相当するため、完全に信頼できるスクリプトにだけ付与してください。
+
 ## Wake-on-LAN
 
 「Wake-on-LAN」でデバイスを管理し、デバイスにマジックパケット（6 バイトの `0xFF` の後に MAC を 16 回繰り返したもの）を送信します。

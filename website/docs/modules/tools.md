@@ -142,6 +142,72 @@ WebDAV、FTP 与 SMB 共用一份「共享用户」，字段与各服务的本�
 
 在线文件管理支持浏览目录、下载文件、流式上传（不把整个文件载入内存）、新建目录、重命名和删除。挂载点可作为备份任务的目标位置，备份文件写入挂载点中指定的目录，并按保留策略清理旧文件。
 
+## rclone 挂载 {#rclone}
+
+在「文件服务」分组的「rclone 挂载」中配置。Gately 托管 [rclone](https://rclone.org)，把远程 WebDAV 网盘挂载成本机的磁盘（Windows 为盘符）或目录。挂载之后，本机程序、Gately 的 WebDAV、FTP、SMB、File Browser 以及[存储挂载](#存储挂载)都可以像使用本地目录一样使用网盘，例如把 OpenList、Nextcloud 或其他 WebDAV 服务挂到 `/mnt/cloud`，再用 SMB 共享给局域网。
+
+程序不内置在 Gately 中。页面下方的「在线安装」卡片从 GitHub 下载 rclone 官方发布包到配置目录的 `bin/rclone`，校验 SHA-256，支持更新、安装指定版本、单独设置下载代理、回滚与卸载，更新或回滚后已启用的挂载点自动重新挂载，详见 [在线安装、更新与回滚](/docs/modules/tunnels#install)。页头的「恢复默认配置」会卸载并删除全部挂载点及其缓存，见 [恢复默认配置](/docs/modules/tunnels#reset)。也可以自行放置程序并填写路径。程序按以下顺序查找：填写的路径、配置目录下的 `bin/`、`PATH`。官方提供 Linux（amd64、arm64、armv5～v7、mips、mipsle）、Windows（amd64）、macOS（Intel、Apple 芯片）与 FreeBSD（amd64）的发布包；riscv64 没有官方包，需要自行安装 rclone 后填写路径。
+
+**系统依赖**：页面顶部会检查当前系统缺少什么并给出安装提示。
+
+| 系统 | 挂载方式 | 需要安装 |
+| --- | --- | --- |
+| Linux（含飞牛、群晖等 NAS） | FUSE | `/dev/fuse` 设备与 `fusermount3`（或 `fusermount`）。Debian、Ubuntu：`apt install fuse3`；通常已内置 |
+| OpenWrt | FUSE | `kmod-fuse` 与 `fuse3-utils`：`opkg install kmod-fuse fuse3-utils`（OpenWrt 25.12 起用 `apk add kmod-fuse fuse3-utils`） |
+| Docker | FUSE | Gately 官方镜像已含 `fusermount3`；容器需要 `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`，挂载点目录用 `:rshared` 挂入容器，宿主机与其他容器才能看到挂载内容（见下方示例）；该目录在容器里本身就是挂载点，需在高级参数中开启「允许非空目录」 |
+| macOS | NFS（默认）或 FUSE | 默认使用 rclone 的 NFS 方式（`nfsmount`），不需要安装任何驱动；安装了 macFUSE 或 FUSE-T 时自动改用 FUSE。「挂载方式」也可以手动指定 |
+| Windows | WinFsp | 安装 [WinFsp](https://winfsp.dev)；挂载点可以填盘符（如 `X:`，填 `*` 自动分配）或一个不存在的目录 |
+| FreeBSD | FUSE | 加载 `fuse` 内核模块（`kldload fuse`）并安装 `fusermount` |
+
+Docker Compose 示例（把网盘挂载到宿主机的 `/mnt/cloud`）：
+
+```yaml
+services:
+  gately:
+    image: ghcr.io/wangwanjie/gately:latest
+    network_mode: host
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./gately-data:/etc/gately
+      - /mnt/cloud:/mnt/cloud:rshared
+```
+
+每个挂载点是一个独立的 rclone 进程：
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| `name`、`remark`、`group`、`enable` | 无 | 名称、备注、分组与启用开关；启用时挂载，停用或删除时卸载 |
+| `url` | 无 | WebDAV 地址，以 `http://` 或 `https://` 开头，不能带账号、查询参数或锚点 |
+| `username`、`password` | 空 | 账号与密码，留空为匿名访问；密码在界面中脱敏，用「显示」查看明文 |
+| `vendor` | 空 | WebDAV 服务类型：`nextcloud`、`owncloud`、`sharepoint`、`sharepoint-ntlm`、`fastmail`、`rclone`，留空为通用 WebDAV |
+| `skipVerify` | 关闭 | 跳过 HTTPS 证书校验，自签证书时使用 |
+| `rootPath` | 空 | 只挂载远端的某个子目录，留空挂载根目录 |
+| `mountPoint` | 无 | 挂载点。Linux、macOS 为绝对路径，不存在时自动创建，已存在的目录必须为空（开启「允许非空目录」后例外）；Windows 为盘符或不存在的目录；不能是根目录，也不能与 Gately 的配置目录重叠；已启用的挂载点之间不能相同或互相嵌套 |
+| `mountMode` | `auto` | `auto` 按系统自动选择，`fuse` 使用 FUSE / WinFsp，`nfs` 使用 NFS（Windows 不支持） |
+| `readOnly` | 关闭 | 只读挂载 |
+| `preset` | `standard` | 参数预设，见下表 |
+| `options` | 空 | 高级参数，留空的项沿用预设：`vfsCacheMode`（`off`、`minimal`、`writes`、`full`）、`vfsCacheMaxSize`、`vfsCacheMaxAge`、`dirCacheTime`、`readAhead`、`bufferSize`、`readChunkSize`、`attrTimeout`、`uid`、`gid`、`umask`、`allowOther`、`allowNonEmpty`、`noModTime`、`volName`（Windows、macOS）、`networkMode`（Windows） |
+| `extraArgs` | 空 | 原样追加到 rclone 命令行，支持引号与反斜杠转义；`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` 等由 Gately 管理或存在安全风险的选项会被拒绝 |
+
+| 预设 | 适用场景 | 参数 |
+| --- | --- | --- |
+| `standard` | 日常文档与大多数 WebDAV 服务 | `vfsCacheMode=writes`、`dirCacheTime=5m` |
+| `media` | 播放视频与音乐 | `vfsCacheMode=full`、`vfsCacheMaxSize=10G`、`vfsCacheMaxAge=12h`、`dirCacheTime=30m`、`readAhead=128M`、`bufferSize=32M` |
+| `lowmem` | 路由器等内存与闪存都很小的设备 | `vfsCacheMode=minimal`、`dirCacheTime=5m`、`bufferSize=4M`、`readChunkSize=8M` |
+| `custom` | 完全自己填写 | 不使用预设值，没填的项用 rclone 默认值 |
+
+- 账号、密码与证书开关通过环境变量传给 rclone，命令行里看不到；密码以 rclone 的隐藏格式传递，rclone 使用的配置文件是空文件，不会读取机器上已有的 `rclone.conf`。
+- rclone 异常退出时 Gately 自动重启它，重启前先清理遗留的失联挂载（Linux 上 `Transport endpoint is not connected`）；Gately 退出、挂载点停用与删除时会卸载。Gately 只会卸载 rclone 自己的挂载，其他文件系统不会被动。卡片状态显示「已挂载」「失联」或错误原因。
+- 缓存默认保存在配置目录的 `rclone/<挂载点 key>/cache` 下。`media` 预设与 `full` 缓存模式会占用较多空间，路由器等闪存很小的设备请在页面的「缓存根目录」填写外接磁盘上的绝对路径；设置页面「存储占用」中的 rclone 分类统计这部分空间。删除挂载点会一并删除它的缓存。
+- 写入网盘的文件在 `writes` 与 `full` 缓存模式下先写入本地缓存，默认约 5 秒后上传。停用、重启或退出时 rclone 先卸载，再把缓存中待上传的内容传完，Gately 最多等待 30 秒，超时强制结束，所以不要在大文件上传中途停用挂载点。需要写入立即落盘时使用 `off` 缓存模式。
+- 在 Lucky 中开启了「挂载到系统」的 WebDAV 存储，导入 `lucky_storagemanagement.lkcf` 时会同时创建对应的 rclone 挂载点（默认停用，确认依赖后再启用；导入时选择保留启用状态则按 Lucky 中的状态启用），见 [从 Lucky 迁移](/docs/guide/migration)。
+- 写权限的 API 令牌可以把网盘挂载到服务器上的任意目录并运行 rclone 命令行参数，等同于文件与命令的写权限，只应授予完全信任的脚本。
+
 ## 网络唤醒
 
 在「网络唤醒」中管理设备，向设备发送魔术包（6 字节 `0xFF` 后接 16 次 MAC）。

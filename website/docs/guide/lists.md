@@ -16,6 +16,7 @@
 | frp | frpc 实例、frps 实例、代理 |
 | Cloudflare 隧道 | 隧道 |
 | File Browser | 实例 |
+| rclone 挂载 | 挂载点 |
 | 存储挂载 | 挂载 |
 | 网络唤醒 | 设备 |
 | 计划任务 | 任务 |
