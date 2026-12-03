@@ -119,6 +119,12 @@ type Spec struct {
 	OnLine func(line string)
 	// OnStart 在进程每次成功启动后调用，可为 nil
 	OnStart func()
+	// StopGrace 为停止进程时发送终止信号后等待其自行退出的时间，超时强制结束；为 0 时使用默认的 5 秒。
+	// rclone 等需要在退出前写完缓存的程序可以设得更长
+	StopGrace time.Duration
+	// Before 在进程每次启动前（包括异常退出后的自动重启）调用，用于清理上一次运行遗留的状态，例如残留的挂载点；
+	// 只由 Supervisor 调用，可为 nil
+	Before func()
 	// LogLine 在写入日志前改写一行输出（如隐藏登录链接），可为 nil；OnLine 收到的仍是原始内容
 	LogLine func(line string) string
 	// Module 与 Name 标明进程属于哪个模块的哪个实例，用于在概览与性能监控中列出托管进程的资源占用。
@@ -305,6 +311,9 @@ func (s *Supervisor) loop(ctx context.Context, spec Spec, done chan struct{}) {
 
 // runOnce 运行一次进程。startErr 表示未能启动，exitErr 表示进程退出时的错误。
 func (s *Supervisor) runOnce(ctx context.Context, spec Spec) (startErr, exitErr error) {
+	if spec.Before != nil {
+		spec.Before()
+	}
 	return execOnce(ctx, spec, s.log, func(pid int) {
 		s.mu.Lock()
 		s.state.Running, s.state.PID, s.state.Since = true, pid, time.Now()
@@ -344,6 +353,9 @@ func execOnce(ctx context.Context, spec Spec, log *logbuf.Logger, onStarted func
 		return cmd.Process.Signal(syscall.SIGTERM)
 	}
 	cmd.WaitDelay = stopGrace
+	if spec.StopGrace > 0 {
+		cmd.WaitDelay = spec.StopGrace
+	}
 	w := &lineWriter{handle: func(line string) {
 		logged := line
 		if spec.LogLine != nil {
