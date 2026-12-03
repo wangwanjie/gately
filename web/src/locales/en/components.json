@@ -183,6 +183,7 @@
     "netbird": "This stops all NetBird instances (a daemon managed by Gately that uses the default state directory logs out first, removing this machine from the network), deletes all instances and program settings, and deletes the login state and keys in the default state directories; custom state directories are kept.",
     "easytier": "This stops all EasyTier instances, deletes all instances and program settings (network secrets included). EasyTier keeps no other state in the config directory.",
     "filebrowser": "This stops and deletes all instances together with their users, share links and caches (files in the shared directories are not touched), and clears the program path and the download proxy.",
+    "rclone": "Stops and unmounts every mount, deletes their data and cache, and clears the program path, cache directory and download proxy settings (files on the remote drive are not affected).",
     "ntfy": "This stops ntfy and deletes its data (user database, message cache and attachments), and clears the admin password, access token, program path and download proxy settings."
   },
   "secretInput": {

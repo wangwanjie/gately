@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "網頁檔案管理器，支援預覽與分享"
     },
+    "rclone": {
+      "title": "rclone 掛載",
+      "desc": "把 WebDAV 網路硬碟掛載為本機磁碟或目錄"
+    },
     "fileusers": {
       "title": "檔案共用使用者",
       "desc": "WebDAV、FTP、SMB 共用的使用者"

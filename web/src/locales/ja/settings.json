@@ -213,6 +213,7 @@
       "programs": "管理プログラム",
       "filebrowser": "File Browser データ",
       "ntfy": "ntfy データ",
+      "rclone": "rclone データ",
       "config": "設定ファイル",
       "other": "その他"
     }

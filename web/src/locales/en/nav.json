@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "Web file manager with previews and sharing"
     },
+    "rclone": {
+      "title": "rclone Mounts",
+      "desc": "Mount WebDAV drives as local disks or folders"
+    },
     "fileusers": {
       "title": "File shared users",
       "desc": "Users shared by WebDAV, FTP and SMB"

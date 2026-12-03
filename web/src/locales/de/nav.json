@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "Web-Dateimanager mit Vorschau und Freigaben"
     },
+    "rclone": {
+      "title": "rclone-Einbindungen",
+      "desc": "WebDAV-Laufwerke als lokale Datenträger oder Ordner einbinden"
+    },
     "fileusers": {
       "title": "Gemeinsame Dateibenutzer",
       "desc": "Benutzer, die WebDAV, FTP und SMB gemeinsam nutzen"

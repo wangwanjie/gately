@@ -213,6 +213,7 @@
       "programs": "Управляемые программы",
       "filebrowser": "Данные File Browser",
       "ntfy": "Данные ntfy",
+      "rclone": "Данные rclone",
       "config": "Файлы конфигурации",
       "other": "Прочее"
     }

@@ -183,6 +183,7 @@
     "netbird": "Toutes les instances NetBird sont arrêtées (un démon géré par Gately qui utilise le répertoire d’état par défaut se déconnecte d’abord, ce qui retire cette machine du réseau), toutes les instances et les paramètres du programme sont supprimés, ainsi que l’état de connexion et les clés des répertoires d’état par défaut ; les répertoires d’état personnalisés sont conservés.",
     "easytier": "Cela arrête toutes les instances EasyTier et supprime toutes les instances ainsi que les réglages du programme (secrets de réseau compris). EasyTier ne conserve aucun autre état dans le dossier de configuration.",
     "filebrowser": "Toutes les instances sont arrêtées et supprimées avec leurs utilisateurs, liens de partage et caches (les fichiers des répertoires partagés ne sont pas touchés), et le chemin du programme et le proxy de téléchargement sont effacés.",
+    "rclone": "Arrête et démonte tous les montages, supprime leurs données et leur cache, et vide le chemin du programme, le dossier de cache et le proxy de téléchargement (les fichiers du lecteur distant ne sont pas affectés).",
     "ntfy": "ntfy sera arrêté et ses données supprimées (base d'utilisateurs, cache des messages et pièces jointes) ; le mot de passe administrateur, le jeton d'accès, le chemin du programme et le proxy de téléchargement seront effacés."
   },
   "secretInput": {

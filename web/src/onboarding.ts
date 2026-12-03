@@ -20,7 +20,7 @@ export const SCENES: Scene[] = [
   // 异地组网
   { id: 'mesh', modules: ['tailscale', 'netbird', 'easytier'] },
   // 文件共享；配置备份依赖存储挂载
-  { id: 'files', modules: ['webdav', 'smb', 'ftp', 'filebrowser', 'storage', 'backup'] },
+  { id: 'files', modules: ['webdav', 'smb', 'ftp', 'filebrowser', 'storage', 'rclone', 'backup'] },
   // VPS 入口：协议分流 + frp 服务端，常与反向代理同机
   { id: 'vps', modules: ['protoroute', 'frp', 'webservice', 'ssl', 'waf', 'guard', 'knock'] },
   { id: 'all', modules: [] },

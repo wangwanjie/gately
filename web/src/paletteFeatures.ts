@@ -102,6 +102,7 @@ export const pageKeywords: Record<string, string> = {
   '/files/users': '文件用户 共享用户 文件服务账号 webdav ftp smb 用户',
   '/storage': '存储 磁盘 挂载 硬盘 空间 目录 文件管理 rclone 云盘 s3 storage disk',
   '/filebrowser': '文件管理器 网页文件管理 在线文件 file browser 上传 下载 在线编辑',
+  '/rclone': 'rclone 挂载 网盘挂载 webdav 挂载 本地磁盘 盘符 fuse winfsp nfs 云盘 挂载点 mount drive',
   '/wol': '网络唤醒 远程开机 开机 关机 唤醒 魔术包 wake on lan wol 小爱 巴法云 睡眠 重启',
   '/terminal': '终端 ssh 远程终端 命令行 sftp 网页终端 web terminal shell 服务器连接 文件传输',
   '/diagnostics/nettools': '网络工具 诊断 ping 测速 traceroute 路由追踪 dns查询 端口扫描 tcping 抓包 nettools',

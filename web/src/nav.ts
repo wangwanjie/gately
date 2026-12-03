@@ -19,6 +19,7 @@ import {
   FolderTree,
   Gauge,
   HardDrive,
+  HardDriveDownload,
   Globe,
   History,
   Info,
@@ -132,6 +133,7 @@ export const navGroups: NavGroup[] = [
       { path: '/files/users', titleKey: 'nav.items.fileusers.title', icon: UsersRound, anyModule: ['webdav', 'ftp', 'smb'], hub: '/files', tabKey: 'nav.tabs.fileusers' },
       { path: '/storage', titleKey: 'nav.items.storage.title', icon: HardDrive, moduleId: 'storage', descKey: 'nav.items.storage.desc' },
       { path: '/filebrowser', titleKey: 'nav.items.filebrowser.title', icon: FolderOpen, moduleId: 'filebrowser', descKey: 'nav.items.filebrowser.desc' },
+      { path: '/rclone', titleKey: 'nav.items.rclone.title', icon: HardDriveDownload, moduleId: 'rclone', descKey: 'nav.items.rclone.desc' },
     ],
   },
   {

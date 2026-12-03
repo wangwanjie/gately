@@ -213,6 +213,7 @@
       "programs": "Managed programs",
       "filebrowser": "File Browser data",
       "ntfy": "ntfy data",
+      "rclone": "rclone data",
       "config": "Config files",
       "other": "Other"
     }

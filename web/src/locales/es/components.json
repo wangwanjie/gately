@@ -183,6 +183,7 @@
     "netbird": "Se detienen todas las instancias de NetBird (un demonio gestionado por Gately que usa el directorio de estado predeterminado cierra sesión antes y esta máquina se elimina de la red), se eliminan todas las instancias y los ajustes del programa, y se eliminan el estado de sesión y las claves de los directorios de estado predeterminados; los directorios de estado personalizados se conservan.",
     "easytier": "Esto detiene todas las instancias de EasyTier y elimina todas las instancias y los ajustes del programa (incluidos los secretos de red). EasyTier no guarda otro estado en el directorio de configuración.",
     "filebrowser": "Se detienen y eliminan todas las instancias junto con sus usuarios, enlaces compartidos y cachés (los archivos de los directorios compartidos no se tocan), y se borran la ruta del programa y el proxy de descarga.",
+    "rclone": "Detiene y desmonta todos los montajes, borra sus datos y caché y vacía la ruta del programa, la carpeta de caché y el proxy de descarga (los archivos de la unidad remota no se ven afectados).",
     "ntfy": "Se detendrá ntfy y se borrarán sus datos (base de usuarios, caché de mensajes y adjuntos), y se vaciarán la contraseña de administrador, el token de acceso, la ruta del programa y el proxy de descarga."
   },
   "secretInput": {

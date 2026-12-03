@@ -99,6 +99,7 @@ const router = createRouter({
         { path: 'docker', name: 'docker', component: () => import('./views/Docker.vue'), meta: { titleKey: 'nav.items.docker.title' } },
         { path: 'storage', name: 'storage', component: () => import('./views/Storage.vue'), meta: { titleKey: 'nav.items.storage.title' } },
         { path: 'filebrowser', name: 'filebrowser', component: () => import('./views/FileBrowser.vue'), meta: { titleKey: 'nav.items.filebrowser.title' } },
+        { path: 'rclone', name: 'rclone', component: () => import('./views/Rclone.vue'), meta: { titleKey: 'nav.items.rclone.title' } },
         { path: 'cron', name: 'cron', component: () => import('./views/Cron.vue'), meta: { titleKey: 'nav.items.cron.title' } },
         { path: 'notify', name: 'notify', component: () => import('./views/Notify.vue'), meta: { titleKey: 'nav.items.notify.title' } },
         { path: 'ntfy', name: 'ntfy', component: () => import('./views/Ntfy.vue'), meta: { titleKey: 'nav.items.ntfy.title' } },

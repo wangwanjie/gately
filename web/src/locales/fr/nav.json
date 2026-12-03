@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "Gestionnaire de fichiers web avec aperçus et partage"
     },
+    "rclone": {
+      "title": "Montages rclone",
+      "desc": "Monter des lecteurs WebDAV comme disques ou dossiers locaux"
+    },
     "fileusers": {
       "title": "Utilisateurs partagés de fichiers",
       "desc": "Utilisateurs communs à WebDAV, FTP et SMB"

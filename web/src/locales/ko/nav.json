@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "미리 보기와 공유를 지원하는 웹 파일 관리자"
     },
+    "rclone": {
+      "title": "rclone 마운트",
+      "desc": "WebDAV 드라이브를 로컬 디스크나 폴더로 마운트"
+    },
     "fileusers": {
       "title": "파일 공유 사용자",
       "desc": "WebDAV, FTP, SMB가 함께 쓰는 사용자"

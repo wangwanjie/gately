@@ -110,6 +110,10 @@
       "title": "File Browser",
       "desc": "プレビューと共有に対応した Web ファイルマネージャー"
     },
+    "rclone": {
+      "title": "rclone マウント",
+      "desc": "WebDAV ドライブをローカルのディスクやフォルダーとしてマウント"
+    },
     "fileusers": {
       "title": "ファイル共有ユーザー",
       "desc": "WebDAV・FTP・SMB で共用するユーザー"
