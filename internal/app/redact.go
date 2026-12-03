@@ -31,6 +31,8 @@ var secretKeys = map[string]bool{
 	// frps 面板密码、OVH 的 Consumer Key、终端两步验证密钥、OIDC 签名私钥、证书私钥、双层部署的认证标记密钥
 	"authkey": true, "setupkey": true, "networksecret": true, "enckey": true, "hmackey": true, "eabhmac": true,
 	"dashboardpwd": true, "consumerkey": true, "twofakey": true, "signingkey": true, "keypem": true, "authmarkerkey": true,
+	// Bark 推送加密密钥
+	"cipherkey": true,
 }
 
 // opaqueKeys 是内容由用户自由填写、常夹带密钥的字段名（小写），只读身份一律看不到内容：

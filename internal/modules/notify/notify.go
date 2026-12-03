@@ -33,7 +33,7 @@ const historySize = 200
 //
 //	webhook   Webhook
 //	telegram  Secret=Bot Token，Target=Chat ID，URL 可选（自建 API 地址）
-//	bark      Secret=设备 Key，URL 可选（自建服务地址）
+//	bark      Secret=设备 Key，URL 可选（自建服务地址），CipherMode/CipherKey 可选（推送加密：CBC/ECB/GCM，密钥 16/24/32 字节）
 //	wecom     URL=机器人地址
 //	dingtalk  URL=机器人地址，Secret=加签密钥（可选）
 //	feishu    URL=机器人地址，Secret=签名校验密钥（可选）
@@ -65,6 +65,10 @@ type Channel struct {
 	// Proxy 为该渠道使用的代理，留空跟随通知设置中的全局代理；取值见 Settings.Proxy，另外 direct 表示该渠道直连
 	Proxy  string `json:"proxy,omitempty"`
 	Remark string `json:"remark"`
+	// CipherMode 为 Bark 推送加密模式（CBC、ECB、GCM），留空不加密；CipherKey 为加密密钥，长度 16/24/32 字节
+	// 决定 AES-128/192/256，须与 Bark 客户端「推送加密」里的设置一致。只对 Bark 渠道有效
+	CipherMode string `json:"cipherMode,omitempty"`
+	CipherKey  string `json:"cipherKey,omitempty"`
 }
 
 // Settings 是通知中心的全局设置。
@@ -145,8 +149,10 @@ type fileConfig struct {
 // channelView 在输出时隐藏密钥，仅告知是否已设置。
 type channelView struct {
 	Channel
-	Secret    string `json:"secret"`
-	HasSecret bool   `json:"hasSecret"`
+	Secret       string `json:"secret"`
+	HasSecret    bool   `json:"hasSecret"`
+	CipherKey    string `json:"cipherKey,omitempty"`
+	HasCipherKey bool   `json:"hasCipherKey,omitempty"`
 }
 
 // fillDefaults 为留空（零值）的参数补默认值，不做校验、不会失败。保存时由 Validate 开头调用；
@@ -182,6 +188,10 @@ func (c *Channel) Validate() error {
 	}
 	// 渠道的代理统一由 Proxy 决定，Webhook 自身的代理字段不再单独生效
 	c.Webhook.Proxy = ""
+	// 推送加密只属于 Bark，其他类型残留的值不保留
+	if c.Kind != KindBark {
+		c.CipherMode, c.CipherKey = "", ""
+	}
 	switch c.Kind {
 	case KindWebhook:
 		c.Webhook.Enable = true
@@ -194,6 +204,10 @@ func (c *Channel) Validate() error {
 	case KindBark:
 		if c.Secret == "" {
 			return errors.New("Bark 需要填写设备 Key")
+		}
+		c.CipherMode = strings.ToUpper(strings.TrimSpace(c.CipherMode))
+		if err := validateBarkCipher(c.CipherMode, c.CipherKey); err != nil {
+			return err
 		}
 		return validateOptionalURL(c.URL)
 	case KindWeCom, KindDingTalk, KindFeishu, KindDiscord, KindSlack:
@@ -494,13 +508,13 @@ func (m *Module) sendOnce(ch Channel, msg Message) error {
 // 放在请求地址里，连接失败时 *url.Error 会带出完整地址；错误信息会进入模块日志、投递记录、待补推队列
 // （GET /pending 与 notify/pending.json），只读账号与只有读权限的令牌也能看到。
 func redactSecretErr(ch Channel, err error) error {
-	if err == nil || ch.Secret == "" {
+	if err == nil || ch.Secret == "" && ch.CipherKey == "" {
 		return err
 	}
 	text := err.Error()
 	out := text
-	// 地址中的密钥可能经过路径或查询参数转义
-	for _, s := range []string{ch.Secret, url.PathEscape(ch.Secret), url.QueryEscape(ch.Secret)} {
+	// 地址中的密钥可能经过路径或查询参数转义；Bark 加密密钥一并替换
+	for _, s := range []string{ch.Secret, url.PathEscape(ch.Secret), url.QueryEscape(ch.Secret), ch.CipherKey} {
 		if s != "" {
 			out = strings.ReplaceAll(out, s, "***")
 		}
@@ -581,13 +595,22 @@ func (m *Module) Routes(r module.Router) {
 			if updated.Secret == "" {
 				updated.Secret = old.Secret
 			}
+			// 加密密钥只有在仍启用加密时才沿用旧值，关闭加密（模式留空）后清除
+			if updated.CipherKey == "" && updated.CipherMode != "" {
+				updated.CipherKey = old.CipherKey
+			}
 		},
 		// 复制时只有占位符表示沿用模板的密钥；留空表示副本不要密钥，避免改了目标地址后把模板的密钥发过去
-		Copy: func(src, dst *Channel) { crud.KeepSecret(src.Secret, &dst.Secret) },
-		View: func(c *Channel) any {
-			return channelView{Channel: *c, HasSecret: c.Secret != ""}
+		Copy: func(src, dst *Channel) {
+			crud.KeepSecret(src.Secret, &dst.Secret)
+			crud.KeepSecret(src.CipherKey, &dst.CipherKey)
 		},
-		Secrets: func(c *Channel) map[string]string { return map[string]string{"secret": c.Secret} },
+		View: func(c *Channel) any {
+			return channelView{Channel: *c, HasSecret: c.Secret != "", HasCipherKey: c.CipherKey != ""}
+		},
+		Secrets: func(c *Channel) map[string]string {
+			return map[string]string{"secret": c.Secret, "cipherKey": c.CipherKey}
+		},
 	}
 	channels.Register(r, "/channels")
 	rules := &crud.Collection[Rule]{

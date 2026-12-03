@@ -247,11 +247,11 @@ func sendBark(ctx context.Context, ch Channel, msg Message) error {
 		base = "https://api.day.app"
 	}
 	target := base + "/" + url.PathEscape(ch.Secret)
-	return postJSON(ctx, target, map[string]any{
-		"title": msg.Title,
-		"body":  msg.Text,
-		"group": "Gately",
-	}, "code", 200)
+	payload, err := barkPayload(ch, msg)
+	if err != nil {
+		return err
+	}
+	return postJSON(ctx, target, payload, "code", 200)
 }
 
 func sendDingTalk(ctx context.Context, ch Channel, msg Message) error {

@@ -38,6 +38,7 @@ var leakSeeds = []struct{ method, path, body string }{
 	{"POST", "/api/notify/channels", `{"name":"n2","enable":false,"kind":"telegram","secret":"LEAKMARK-tgtoken","target":"12345"}`},
 	{"POST", "/api/notify/channels", `{"name":"n3","enable":false,"kind":"smtp","host":"smtp.example.com","port":465,"user":"u@example.com","secret":"LEAKMARK-smtppw","from":"u@example.com","target":"v@example.com"}`},
 	{"POST", "/api/notify/channels", `{"name":"n4","enable":false,"kind":"bark","url":"https://api.day.app","secret":"LEAKMARKbarkkey0123456789"}`},
+	{"POST", "/api/notify/channels", `{"name":"n5","enable":false,"kind":"bark","url":"https://api.day.app","secret":"LEAKMARKbarkdev2","cipherMode":"GCM","cipherKey":"LEAKMARKcipher12"}`},
 	{"POST", "/api/storage/mounts", `{"name":"m1","enable":false,"type":"webdav","url":"https://u:LEAKMARKurlpw@dav.example.com/","username":"u","password":"LEAKMARK-davpw","path":"/"}`},
 	{"POST", "/api/frp/servers", `{"name":"fs","enable":false,"bindPort":19436,"token":"LEAKMARK-frpstoken","dashboardPort":19435,"dashboardUser":"a","dashboardPwd":"LEAKMARK-dashpwd"}`},
 	{"POST", "/api/frp/clients", `{"name":"fc","enable":false,"serverAddr":"127.0.0.1","serverPort":19436,"token":"LEAKMARK-frpctoken"}`},
