@@ -156,6 +156,18 @@
         <template v-else-if="editingChannel.kind === 'bark'">
           <el-form-item :label="t('notify.deviceKey')"><SecretInput v-model="editingChannel.secret" :reveal="secretReveal" :placeholder="secretHint" /></el-form-item>
           <el-form-item :label="t('notify.serviceUrl')"><el-input v-model="editingChannel.url" :placeholder="t('notify.barkUrlPlaceholder')" /></el-form-item>
+          <el-form-item :label="t('notify.barkCipher')">
+            <el-select :model-value="editingChannel.cipherMode || 'off'" style="width: 180px" data-testid="bark-cipher-mode" @update:model-value="onCipherModeChange">
+              <el-option :label="t('notify.barkCipherOff')" value="off" />
+              <el-option label="GCM" value="GCM" />
+              <el-option label="CBC" value="CBC" />
+              <el-option label="ECB" value="ECB" />
+            </el-select>
+          </el-form-item>
+          <el-form-item v-if="editingChannel.cipherMode" :label="t('notify.barkCipherKey')">
+            <SecretInput v-model="editingChannel.cipherKey" :reveal="cipherKeyReveal" :placeholder="cipherKeyHint || t('notify.barkCipherKeyPlaceholder')" />
+            <div class="form-help" data-testid="bark-cipher-help">{{ barkCipherHelp }}</div>
+          </el-form-item>
         </template>
 
         <template v-else-if="editingChannel.kind === 'ntfy'">
@@ -344,6 +356,10 @@ interface Channel {
   url: string
   secret: string
   hasSecret?: boolean
+  // cipherMode 为 Bark 推送加密模式（GCM、CBC、ECB），留空不加密；cipherKey 的长度决定 AES-128/192/256
+  cipherMode?: string
+  cipherKey?: string
+  hasCipherKey?: boolean
   target: string
   host: string
   port: number
@@ -477,6 +493,32 @@ const polling = usePolling(load, 15000)
 const channelSecretKey = computed(() => editingChannel.value.key || copyChannelFrom.value?.key)
 const secretReveal = computed(() => secretOf(channelSecretKey.value && `/api/notify/channels/${channelSecretKey.value}/secrets`, 'secret'))
 const secretHint = computed(() => (editingChannel.value.hasSecret ? t('notify.secretSet') : ''))
+// Bark 加密密钥与设备 Key 一样用占位符表示“已设置”，点击显示时取回明文
+const cipherKeyReveal = computed(() => secretOf(channelSecretKey.value && `/api/notify/channels/${channelSecretKey.value}/secrets`, 'cipherKey'))
+const cipherKeyHint = computed(() => (editingChannel.value.hasCipherKey ? t('notify.secretSet') : ''))
+// 按已输入的密钥长度提示当前对应的算法，长度不合法时给出要求
+const barkCipherHelp = computed(() => {
+  const key = editingChannel.value.cipherKey ?? ''
+  if (key === SECRET_MASK) {
+    return t('notify.barkCipherKeyHelp')
+  }
+  const bytes = new TextEncoder().encode(key).length
+  const algo: Record<number, string> = { 16: 'AES-128', 24: 'AES-192', 32: 'AES-256' }
+  if (!key) {
+    return t('notify.barkCipherKeyHelp')
+  }
+  return algo[bytes] ? t('notify.barkCipherAlgo', { algo: algo[bytes], n: bytes }) : t('notify.barkCipherBadLen', { n: bytes })
+})
+// 下拉里「不加密」用 off 表示（空字符串会被显示成占位提示），写回渠道时转成空值；关闭加密时同时清掉密钥输入，
+// 避免残留的占位符或旧值被提交
+function onCipherModeChange(mode: string) {
+  if (mode === 'off') {
+    editingChannel.value.cipherMode = ''
+    editingChannel.value.cipherKey = ''
+    return
+  }
+  editingChannel.value.cipherMode = mode
+}
 // 输入框保留原始文本，回车可正常换行（见 useListText）
 const headersText = useListText(() => editingChannel.value.webhook.headers, (v) => (editingChannel.value.webhook.headers = v), { split: splitLines })
 
@@ -497,6 +539,8 @@ function emptyChannel(): Channel {
     webhook: { enable: true, url: '', method: 'POST', headers: [], body: '{"text":"{title}\\n{text}"}', successContent: [], timeout: 0, insecureSkipVerify: false },
     proxy: '',
     remark: '',
+    cipherMode: '',
+    cipherKey: '',
   }
 }
 
@@ -639,6 +683,9 @@ function openChannel(c?: Channel, copy = false) {
   if (c?.hasSecret) {
     editingChannel.value.secret = SECRET_MASK
   }
+  if (c?.hasCipherKey) {
+    editingChannel.value.cipherKey = SECRET_MASK
+  }
   copyChannelFrom.value = null
   if (c && copy) {
     copyChannelFrom.value = { key: c.key ?? '', name: c.name }
@@ -662,11 +709,14 @@ function openRule(r?: Rule, copy = false) {
 
 async function saveChannel() {
   try {
-    const { key, hasSecret: _h, ...body } = editingChannel.value
+    const { key, hasSecret: _h, hasCipherKey: _hc, ...body } = editingChannel.value
     // 未查看也未修改的密钥仍是占位符，按原接口约定提交空值以保持原值；
     // 复制时原样提交占位符由后端沿用模板的密钥，留空则表示副本不要密钥
     if (body.secret === SECRET_MASK && !copyChannelFrom.value) {
       body.secret = ''
+    }
+    if (body.cipherKey === SECRET_MASK && !copyChannelFrom.value) {
+      body.cipherKey = ''
     }
     if (key) {
       await api.put(`/api/notify/channels/${key}`, body)
