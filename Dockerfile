@@ -35,6 +35,7 @@ RUN GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} CGO_ENABLED=0 go 
 
 FROM alpine:3.23
 # curl 与 bash 供用户脚本使用（证书变化脚本、STUN 通知脚本等）
+# fuse3 提供 fusermount3，供 rclone 挂载模块把网盘挂载为目录（容器还需要 --device /dev/fuse 与 SYS_ADMIN 权限，体积约 0.3 MB）
 # docker-cli 与 docker-cli-compose 供 Docker 管理模块执行 docker compose up/pull/build
 # nftables 供入侵防护把封禁同步到宿主机防火墙（需要 host 网络与 NET_ADMIN 权限）。
 # 固定使用 Alpine 3.21 的 nftables 1.1.1：1.1.2 起写入的集合带有旧版 nft 不认识的元数据，
@@ -44,7 +45,7 @@ FROM alpine:3.23
 # nftables 可用时自动放行防火墙仍直接写 nftables，行为与之前一致
 ARG WITH_DOCKER_CLI=1
 ARG WITH_NFTABLES=1
-RUN apk add --no-cache ca-certificates tzdata curl bash \
+RUN apk add --no-cache ca-certificates tzdata curl bash fuse3 \
     && if [ "$WITH_DOCKER_CLI" = 1 ]; then apk add --no-cache docker-cli docker-cli-compose; fi \
     && if [ "$WITH_NFTABLES" = 1 ]; then \
         echo "@nft https://dl-cdn.alpinelinux.org/alpine/v3.21/main" >> /etc/apk/repositories \
