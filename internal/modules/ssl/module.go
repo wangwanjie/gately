@@ -732,6 +732,9 @@ func (m *Module) changedLocked(key string) {
 		m.reloadFileLocked(c)
 		m.scheduleDeploysLocked(c)
 	case SourceURL:
+		// 先让已有证书按新配置生效（映射目录、部署目标），内容不变或上游离线时也不用等下一次拉取
+		m.applyMappingLocked(c, true)
+		m.scheduleDeploysLocked(c)
 		snapshot := *c
 		go m.refreshURLCert(key, snapshot)
 	case SourceACME:

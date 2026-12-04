@@ -408,3 +408,24 @@ func TestCertPEMDropsPrivateKeyBlocks(t *testing.T) {
 	}
 	noKey("加载的旧配置", m2.cfg.Certs[1].CertPEM)
 }
+
+// 编辑 URL 来源证书（例如开启映射）后，即使上游离线，已有证书也立即写到映射目录。
+func TestURLSourceEditAppliesMappingOffline(t *testing.T) {
+	now := time.Now()
+	certPEM, keyPEM := selfSigned(t, []string{"map.example.com"}, now, now.Add(24*time.Hour))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer srv.Close()
+	m := newTestModule(t)
+	dir := t.TempDir()
+	m.cfg.Certs = []Cert{{Key: "u", Remark: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k",
+		CertPEM: certPEM, KeyPEM: keyPEM, Mapping: Mapping{Enable: true, Dir: dir}}}
+	m.mu.Lock()
+	m.changedLocked("u")
+	m.mu.Unlock()
+	if _, err := os.Stat(filepath.Join(dir, "u.key")); err != nil {
+		t.Fatalf("编辑后应立即写出映射文件: %v", err)
+	}
+	m.wg.Wait()
+}
