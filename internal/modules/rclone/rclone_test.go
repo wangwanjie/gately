@@ -568,3 +568,14 @@ func jsonString(s string) string {
 	b, _ := json.Marshal(s)
 	return string(b)
 }
+
+func TestQuietKnownNoise(t *testing.T) {
+	line := "ERROR : symlinks not supported without the --links flag: /"
+	if got := quietKnownNoise(line); strings.Contains(got, "ERROR") || !strings.Contains(got, "DEBUG") {
+		t.Fatalf("已知无害的行应降为调试级别: %q", got)
+	}
+	other := "ERROR : a.txt: Failed to copy"
+	if got := quietKnownNoise(other); got != other {
+		t.Fatalf("其他错误行不应改动: %q", got)
+	}
+}

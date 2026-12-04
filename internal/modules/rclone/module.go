@@ -305,6 +305,8 @@ func (m *Module) applyLocked(key string) {
 		StopGrace: stopGrace,
 		// 每次启动前（含异常退出后的重启）清掉遗留的失联挂载，否则新进程会因挂载点不可用而反复失败
 		Before: func() { cleanLeftover(mp, log) },
+		// Windows 的资源管理器与 WinFsp 会探测根目录是否为符号链接，rclone 为此输出一条 ERROR，实际无影响，降为调试级别
+		LogLine: quietKnownNoise,
 	})
 }
 
@@ -616,4 +618,12 @@ func (m *Module) Summary() []module.SummaryItem {
 		level = "warn"
 	}
 	return []module.SummaryItem{{Label: "已挂载", Value: fmt.Sprintf("%d / %d", mounted, enabled), Level: level}}
+}
+
+// quietKnownNoise 把 rclone 已知无害的错误行改为调试级别，避免日志里反复出现误导性的错误。
+func quietKnownNoise(line string) string {
+	if strings.Contains(line, "symlinks not supported without the --links flag") {
+		return strings.Replace(line, "ERROR", "DEBUG", 1)
+	}
+	return line
 }
