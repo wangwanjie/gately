@@ -87,6 +87,8 @@
       "checkFailed": "Falha na verificação",
       "hasUpdate": "Atualização disponível",
       "upToDate": "Atualizado",
+      "skipped": { "local": "Imagem local, sem verificação", "pinned": "Digest fixado, sem verificação" },
+      "skippedHint": { "local": "Esta imagem foi construída localmente e não existe em nenhum registro, então não é possível verificar atualizações. Reconstrua a imagem para atualizá-la.", "pinned": "A referência da imagem está fixada por digest (sha256), então o pull sempre retorna a mesma imagem. Altere o digest na referência para atualizá-la." },
       "logs": "Logs",
       "terminal": "Terminal",
       "files": "Arquivos",

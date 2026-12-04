@@ -26,7 +26,8 @@
       <div v-if="flow ? !!flow.error && (flow.state === 'failed' || flow.state === 'skipped') : !!c.update" class="upd">
         <div v-if="flow" class="upd-err">{{ flow.error }}</div>
         <template v-else>
-          <StatusBadge v-if="c.update?.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
+          <StatusBadge v-if="c.update?.skipped" type="info" :text="t(`docker.container.card.skipped.${c.update.skipped}`)" :title="t(`docker.container.card.skippedHint.${c.update.skipped}`)" />
+          <StatusBadge v-else-if="c.update?.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
           <StatusBadge v-else-if="c.update?.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
           <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
         </template>

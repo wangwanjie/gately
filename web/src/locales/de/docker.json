@@ -87,6 +87,8 @@
       "checkFailed": "Prüfung fehlgeschlagen",
       "hasUpdate": "Update verfügbar",
       "upToDate": "Aktuell",
+      "skipped": { "local": "Lokales Image, nicht prüfbar", "pinned": "Digest fixiert, nicht prüfbar" },
+      "skippedHint": { "local": "Dieses Image wurde lokal gebaut und existiert in keiner Registry, daher lassen sich Updates nicht prüfen. Zum Aktualisieren das Image neu bauen.", "pinned": "Die Image-Referenz ist per Digest (sha256) fixiert, ein Pull liefert immer dasselbe Image. Zum Aktualisieren den Digest in der Referenz ändern." },
       "logs": "Protokolle",
       "terminal": "Terminal",
       "files": "Dateien",

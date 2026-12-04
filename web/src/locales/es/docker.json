@@ -87,6 +87,8 @@
       "checkFailed": "Error en la comprobación",
       "hasUpdate": "Actualización disponible",
       "upToDate": "Al día",
+      "skipped": { "local": "Imagen local, sin comprobación", "pinned": "Digest fijado, sin comprobación" },
+      "skippedHint": { "local": "Esta imagen se construyó localmente y no existe en ningún registro, por lo que no se pueden comprobar actualizaciones. Reconstruya la imagen para actualizarla.", "pinned": "La referencia de la imagen está fijada por digest (sha256), así que descargarla siempre devuelve la misma imagen. Cambie el digest de la referencia para actualizarla." },
       "logs": "Registros",
       "terminal": "Terminal",
       "files": "Archivos",

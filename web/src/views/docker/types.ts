@@ -4,6 +4,8 @@ export interface UpdateState {
   checked: string
   hasUpdate: boolean
   error?: string
+  // local：本地构建的镜像；pinned：引用里固定了摘要。两者都无法检查更新
+  skipped?: 'local' | 'pinned'
 }
 
 export interface ContainerView {

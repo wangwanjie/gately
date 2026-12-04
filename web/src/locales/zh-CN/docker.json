@@ -87,6 +87,8 @@
       "checkFailed": "检查失败",
       "hasUpdate": "有新版本",
       "upToDate": "已是最新",
+      "skipped": { "local": "本地镜像，无法检查更新", "pinned": "固定摘要，无法检查更新" },
+      "skippedHint": { "local": "该镜像是本地构建的，仓库中不存在，无法检查更新。需要更新时请重新构建镜像。", "pinned": "镜像引用里固定了摘要（sha256），拉取只会得到同一个镜像。要更新请修改引用中的摘要。" },
       "logs": "日志",
       "terminal": "终端",
       "files": "文件",

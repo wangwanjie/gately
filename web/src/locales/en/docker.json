@@ -87,6 +87,8 @@
       "checkFailed": "Check failed",
       "hasUpdate": "Update available",
       "upToDate": "Up to date",
+      "skipped": { "local": "Local image, cannot check", "pinned": "Pinned digest, cannot check" },
+      "skippedHint": { "local": "This image was built locally and does not exist in any registry, so updates cannot be checked. Rebuild the image to update it.", "pinned": "The image reference is pinned by digest (sha256), so pulling always returns the same image. Change the digest in the reference to update it." },
       "logs": "Logs",
       "terminal": "Terminal",
       "files": "Files",

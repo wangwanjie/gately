@@ -87,6 +87,8 @@
       "checkFailed": "Échec de la vérification",
       "hasUpdate": "Mise à jour disponible",
       "upToDate": "À jour",
+      "skipped": { "local": "Image locale, non vérifiable", "pinned": "Digest figé, non vérifiable" },
+      "skippedHint": { "local": "Cette image a été construite localement et n'existe dans aucun registre : ses mises à jour ne peuvent pas être vérifiées. Reconstruisez l'image pour la mettre à jour.", "pinned": "La référence de l'image est figée par digest (sha256) : un pull renvoie toujours la même image. Modifiez le digest de la référence pour la mettre à jour." },
       "logs": "Journaux",
       "terminal": "Terminal",
       "files": "Fichiers",
