@@ -2113,6 +2113,7 @@
   "挂载点 %s 的目录 %s 包含 Gately 的配置目录，配置目录已自动隐藏，其余文件照常提供": "O diretório %[2]s da montagem %[1]s contém o diretório de configuração do Gately; ele fica oculto automaticamente e os demais arquivos ficam disponíveis normalmente",
   "挂载点不存在": "O ponto de montagem não existe",
   "挂载点不能为空": "O ponto de montagem não pode ficar vazio",
+  "挂载点不能是系统目录 %s 或其子目录": "O ponto de montagem não pode ser o diretório do sistema %s nem um subdiretório dele",
   "挂载点与已启用的「%s」重叠": "O ponto de montagem se sobrepõe a \"%s\", que está habilitado",
   "挂载点为只读": "O ponto de montagem é somente leitura",
   "挂载点包含不允许的控制字符": "O ponto de montagem contém caracteres de controle não permitidos",

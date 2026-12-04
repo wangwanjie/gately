@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -259,6 +260,9 @@ func (m *Mount) validateMountPoint() error {
 	if mp == filepath.VolumeName(mp)+string(filepath.Separator) {
 		return errors.New("不能挂载到根目录")
 	}
+	if dir := systemDir(mp); dir != "" {
+		return fmt.Errorf("挂载点不能是系统目录 %s 或其子目录", dir)
+	}
 	// 挂载点盖住配置目录会让 Gately 读不到自己的配置，位于其中则会把网盘内容写进配置目录
 	if err := fsperm.CheckWholeDir(mp); err != nil {
 		return err
@@ -329,6 +333,8 @@ var denyArgs = []string{
 	"--rc", "--password-command", "--bearer-token-command", "--bearer-token", "--webdav-pass", "--webdav-user", "--webdav-url",
 	"--webdav-bearer-token", "--webdav-bearer-token-command", "--webdav-unix-socket", "--cache-dir", "--no-check-certificate",
 	"--use-server-modtime", "--human-readable",
+	// nfsmount 的 NFS 服务监听地址：改成非本机地址会把网盘无认证地开放给网络
+	"--addr",
 }
 
 // checkExtraArgs 拒绝会破坏托管的额外参数。选项名比较时统一为小写、去掉 =值。
@@ -396,4 +402,23 @@ func splitArgs(s string) ([]string, error) {
 		out = append(out, cur.String())
 	}
 	return out, nil
+}
+
+// systemDir 返回挂载点所在的系统目录（挂载会盖住系统文件），不在其中时返回空串。
+func systemDir(mp string) string {
+	var dirs []string
+	if runtime.GOOS == "windows" {
+		if w := os.Getenv("SystemRoot"); w != "" {
+			dirs = append(dirs, w)
+		}
+	} else {
+		dirs = []string{"/etc", "/bin", "/sbin", "/usr", "/lib", "/lib32", "/lib64", "/boot", "/dev", "/proc", "/sys"}
+	}
+	for _, d := range dirs {
+		rel, err := filepath.Rel(d, mp)
+		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return d
+		}
+	}
+	return ""
 }

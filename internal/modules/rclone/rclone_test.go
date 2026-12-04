@@ -579,3 +579,28 @@ func TestQuietKnownNoise(t *testing.T) {
 		t.Fatalf("其他错误行不应改动: %q", got)
 	}
 }
+
+func TestSystemDirRejected(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("系统目录按 SystemRoot 判断")
+	}
+	for _, mp := range []string{"/etc", "/etc/cloud", "/usr/local/mnt", "/dev"} {
+		if systemDir(mp) == "" {
+			t.Errorf("%s 应被判为系统目录", mp)
+		}
+	}
+	for _, mp := range []string{"/mnt/webdav", "/etcetera", "/home/u/dav", "/usrlocal"} {
+		if d := systemDir(mp); d != "" {
+			t.Errorf("%s 不应被判为系统目录（%s）", mp, d)
+		}
+	}
+}
+
+func TestExtraArgsDenyAddr(t *testing.T) {
+	if err := checkExtraArgs("--addr 0.0.0.0:2049"); err == nil {
+		t.Fatal("--addr 应被拒绝")
+	}
+	if err := checkExtraArgs("--addr=0.0.0.0:2049"); err == nil {
+		t.Fatal("--addr=值 应被拒绝")
+	}
+}
