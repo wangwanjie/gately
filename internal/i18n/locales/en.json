@@ -3794,6 +3794,7 @@
   "身份提供方返回的 preferred_username 为纯数字，可能与其他用户的 sub 混淆，按用户名识别时拒绝登录": "The preferred_username returned by the identity provider is all digits and could be mistaken for another user's sub, so sign-in by username is refused",
   "身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识": "The preferred_username returned by the identity provider contains whitespace or #, or is *, so it cannot be used as the identity",
   "身份提供方返回的 preferred_username 形如邮箱，但与已验证的邮箱不一致，按用户名识别时拒绝登录": "The preferred_username returned by the identity provider looks like an email address but does not match the verified email, so sign-in by username is refused",
+  "身份提供方返回的 sub 含空白、# 或为 *，无法作为身份标识": "The sub returned by the identity provider contains whitespace or #, or is *, so it cannot be used as the identity",
   "身份请求头 %q 无效": "Invalid identity header %q",
   "身份请求头 %s 与分路径规则 %s 的请求头设置冲突": "Identity header %s conflicts with the request headers of path rule %s",
   "身份请求头 %s 与站点的请求头设置冲突": "Identity header %s conflicts with the site's request headers",

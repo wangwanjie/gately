@@ -358,8 +358,8 @@ func safeIdentityValue(v string) bool {
 	return true
 }
 
-// buildOIDCIdentity 按身份标识字段生成身份。主标识固定取所选字段；别名收集其余可信标识
-// （sub、已验证邮箱、preferred_username），允许列表写哪一种都能匹配。
+// buildOIDCIdentity 按身份标识字段生成身份。主标识固定取所选字段；别名只收集 sub 与已验证邮箱，
+// 允许列表写主标识或这两种之一都能匹配。preferred_username 通常可由用户自行修改，只在被选为主标识时参与匹配。
 // 未验证的邮箱不可信，既不作主标识也不作别名；部分提供方把 email_verified 编码为字符串，只有明确为 true 时才采用邮箱。
 func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (Identity, error) {
 	sub = strings.TrimSpace(sub)
@@ -370,7 +370,9 @@ func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (
 	}
 	// 来自提供方的标识会写进日志、登录提示和允许列表：含空白、控制字符、# 或为单独的 * 的值会与列表语法冲突
 	// （例如用户名为 * 时被当成通配项），按不可信处理：作别名直接丢弃，作主标识则拒绝登录
-	if !safeIdentityValue(sub) {
+	// sub 含非法字符时记下原因，按 sub 识别时给出准确的错误，而不是误报“未返回 sub”
+	subUnsafe := sub != "" && !safeIdentityValue(sub)
+	if subUnsafe {
 		sub = ""
 	}
 	if !safeIdentityValue(email) {
@@ -401,6 +403,9 @@ func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (
 		}
 		primary = username
 	case ClaimSub:
+		if subUnsafe {
+			return Identity{}, errors.New("身份提供方返回的 sub 含空白、# 或为 *，无法作为身份标识")
+		}
 		if sub == "" {
 			return Identity{}, errors.New("身份提供方未返回 sub，无法识别")
 		}

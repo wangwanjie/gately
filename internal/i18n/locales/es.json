@@ -3794,6 +3794,7 @@
   "身份提供方返回的 preferred_username 为纯数字，可能与其他用户的 sub 混淆，按用户名识别时拒绝登录": "El preferred_username devuelto por el proveedor de identidad solo contiene dígitos y podría confundirse con el sub de otro usuario, por lo que se rechaza el inicio de sesión por nombre de usuario",
   "身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识": "El preferred_username devuelto por el proveedor contiene espacios o #, o es *, y no puede usarse como identidad",
   "身份提供方返回的 preferred_username 形如邮箱，但与已验证的邮箱不一致，按用户名识别时拒绝登录": "El preferred_username devuelto por el proveedor de identidad parece un correo pero no coincide con el correo verificado, por lo que se rechaza el inicio de sesión por nombre de usuario",
+  "身份提供方返回的 sub 含空白、# 或为 *，无法作为身份标识": "El sub devuelto por el proveedor de identidad contiene espacios o #, o es *, por lo que no puede usarse como identidad",
   "身份请求头 %q 无效": "Cabecera de identidad %q no válida",
   "身份请求头 %s 与分路径规则 %s 的请求头设置冲突": "La cabecera de identidad %s entra en conflicto con las cabeceras de la regla de ruta %s",
   "身份请求头 %s 与站点的请求头设置冲突": "La cabecera de identidad %s entra en conflicto con las cabeceras del sitio",

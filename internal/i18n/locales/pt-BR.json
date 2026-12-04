@@ -3794,6 +3794,7 @@
   "身份提供方返回的 preferred_username 为纯数字，可能与其他用户的 sub 混淆，按用户名识别时拒绝登录": "O preferred_username retornado pelo provedor de identidade contém apenas dígitos e pode ser confundido com o sub de outro usuário; o login por nome de usuário foi recusado",
   "身份提供方返回的 preferred_username 含空白、# 或为 *，无法作为身份标识": "O preferred_username retornado pelo provedor contém espaços ou #, ou é *, e não pode ser usado como identidade",
   "身份提供方返回的 preferred_username 形如邮箱，但与已验证的邮箱不一致，按用户名识别时拒绝登录": "O preferred_username retornado pelo provedor de identidade parece um e-mail, mas não corresponde ao e-mail verificado; o login por nome de usuário foi recusado",
+  "身份提供方返回的 sub 含空白、# 或为 *，无法作为身份标识": "O sub retornado pelo provedor de identidade contém espaços ou # ou é *, por isso não pode ser usado como identidade",
   "身份请求头 %q 无效": "Cabeçalho de identidade %q inválido",
   "身份请求头 %s 与分路径规则 %s 的请求头设置冲突": "O cabeçalho de identidade %s conflita com os cabeçalhos da regra de caminho %s",
   "身份请求头 %s 与站点的请求头设置冲突": "O cabeçalho de identidade %s conflita com os cabeçalhos do site",

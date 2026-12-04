@@ -397,3 +397,11 @@ func TestUsernameClaimImpersonation(t *testing.T) {
 		t.Errorf("普通用户名应登录且不命中他人条目: %+v %v", id, err)
 	}
 }
+
+// TestSubClaimUnsafeSubError 按 sub 识别时，sub 含非法字符给出专门的错误。
+func TestSubClaimUnsafeSubError(t *testing.T) {
+	_, err := buildOIDCIdentity("oidc", ClaimSub, "a b", "", "", "")
+	if err == nil || !strings.Contains(err.Error(), "含空白") {
+		t.Errorf("应报 sub 含非法字符: %v", err)
+	}
+}
