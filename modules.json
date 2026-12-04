@@ -1,7 +1,7 @@
 {
   "$comment": "Gately 定制构建清单：可选功能模块、语言档位与构建目标。docker 目标为多架构镜像，用仓库根目录的 Dockerfile 加 custombuild 输出的 dockerArgs 构建。build.gately.cn 按各版本 tag 下的这份文件生成选项；internal/modules/registry 的测试校验它与代码一致。baseSizeKB 为 linux/arm64 完整版的体积，sizeKB 为 linux/arm64 去掉该模块（语言档位则为去掉对应语言）后的体积减少量，均取整到 64 KB；这些体积由 go run ./tools/custombuild measure -write 实测写回，发版前重跑。",
   "schema": 1,
-  "baseSizeKB": 39040,
+  "baseSizeKB": 39424,
   "groups": [
     {
       "id": "network",
@@ -85,7 +85,7 @@
         "en": "Share ports by protocol, SNI and Host, replacing sslh and haproxy SNI routing"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "ddns",
@@ -139,7 +139,7 @@
         "en": "Join a Tailscale / Headscale network"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "netbird",
@@ -157,7 +157,7 @@
         "en": "Join a NetBird network (cloud or self-hosted)"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "easytier",
@@ -175,7 +175,7 @@
         "en": "Join an EasyTier mesh network (P2P first, self-hosted relays)"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "frp",
@@ -211,7 +211,7 @@
         "en": "Publish internal services without a public IP"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "ssl",
@@ -279,7 +279,7 @@
         "en": "Ban malicious IPs at the system firewall"
       },
       "requires": [],
-      "sizeKB": 512
+      "sizeKB": 384
     },
     {
       "id": "knock",
@@ -297,7 +297,7 @@
         "en": "fwknop-compatible single packet knocking to open SSH and other ports on demand"
       },
       "requires": [],
-      "sizeKB": 384
+      "sizeKB": 256
     },
     {
       "id": "wol",
@@ -315,7 +315,7 @@
         "en": "Wake up devices on your LAN remotely"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "webterminal",
@@ -333,7 +333,7 @@
         "en": "SSH and local shell in your browser"
       },
       "requires": [],
-      "sizeKB": 1088
+      "sizeKB": 1024
     },
     {
       "id": "cron",
@@ -351,7 +351,7 @@
         "en": "Run commands or HTTP requests on a schedule"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 64
     },
     {
       "id": "docker",
@@ -369,7 +369,7 @@
         "en": "Container management and image updates"
       },
       "requires": [],
-      "sizeKB": 1216
+      "sizeKB": 1152
     },
     {
       "id": "webdav",
@@ -405,7 +405,7 @@
         "en": "FTP / FTPS file sharing service"
       },
       "requires": [],
-      "sizeKB": 320
+      "sizeKB": 256
     },
     {
       "id": "smb",
@@ -423,7 +423,7 @@
         "en": "SMB file sharing service"
       },
       "requires": [],
-      "sizeKB": 832
+      "sizeKB": 768
     },
     {
       "id": "filebrowser",
@@ -459,7 +459,7 @@
         "en": "Mount local directories, remote WebDAV or SMB shares and manage files online"
       },
       "requires": [],
-      "sizeKB": 960
+      "sizeKB": 896
     },
     {
       "id": "rclone",
@@ -513,7 +513,7 @@
         "en": "One-click self-hosted ntfy push server for the notification center"
       },
       "requires": [],
-      "sizeKB": 64
+      "sizeKB": 0
     },
     {
       "id": "perf",
@@ -531,7 +531,7 @@
         "en": "Performance trends and threshold alerts"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "nettools",
@@ -586,7 +586,7 @@
         "zh-TW": "簡體中文",
         "en": "Simplified Chinese"
       },
-      "sizeKB": 3072
+      "sizeKB": 3136
     },
     {
       "id": "cjk-en",
@@ -603,7 +603,7 @@
         "zh-TW": "簡體中文、繁體中文、英文",
         "en": "Simplified Chinese, Traditional Chinese, English"
       },
-      "sizeKB": 2432
+      "sizeKB": 2496
     },
     {
       "id": "all",
