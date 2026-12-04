@@ -83,6 +83,21 @@ type runner struct {
 	listenErrors []string
 	// listening 为监听成功的端口（协议 -> 端口），自动放行防火墙只放行这些端口
 	listening map[string][]int
+	// noWebWarnAt 为上一次以 Warn 记录「目标 Web 监听未运行」的时间（UnixNano），
+	// 引用的监听被停用或删除后每个访客连接都会遇到，限频避免扫描流量刷屏
+	noWebWarnAt atomic.Int64
+}
+
+// noWebWarnInterval 为「目标 Web 监听未运行」以 Warn 记录的最小间隔，其余记为 Debug。
+const noWebWarnInterval = time.Minute
+
+// warnNoWeb 判断本次「目标 Web 监听未运行」是否应以 Warn 记录（每个规则每分钟至多一次）。
+func (r *runner) warnNoWeb(now time.Time) bool {
+	last := r.noWebWarnAt.Load()
+	if last != 0 && now.UnixNano()-last < int64(noWebWarnInterval) {
+		return false
+	}
+	return r.noWebWarnAt.CompareAndSwap(last, now.UnixNano())
 }
 
 func newRunner(rule Rule, settings Settings, log *logbuf.Logger) *runner {
@@ -269,6 +284,10 @@ func (r *runner) handle(ctx context.Context, rt *runtime, client net.Conn, pair 
 		conn, err = t.picker.DialContext(ctx, "tcp", port, dialTimeout)
 	}
 	if err != nil {
+		if t.web != "" && errors.Is(err, inproc.ErrNoListener) && !r.warnNoWeb(time.Now()) {
+			rt.log.Debugf("%s %s 连接目标失败: %v", client.RemoteAddr(), describeSniff(res), err)
+			return
+		}
 		rt.log.Warnf("%s %s 连接目标失败: %v", client.RemoteAddr(), describeSniff(res), err)
 		return
 	}

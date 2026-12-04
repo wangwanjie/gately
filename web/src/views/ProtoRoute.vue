@@ -672,6 +672,7 @@ interface WebListenerOpt {
   key: string
   name?: string
   port: number
+  enable?: boolean
 }
 const webListeners = ref<WebListenerOpt[]>([])
 
@@ -684,21 +685,23 @@ async function loadWebListeners() {
   }
 }
 
+// webLabel 返回监听的显示名；停用的监听加上标注（选中它时连接会被断开）
 function webLabel(l: WebListenerOpt) {
-  return `${l.name || l.key} (:${l.port})`
+  const base = `${l.name || l.key} (:${l.port})`
+  return l.enable === false ? `${base} ${t('protoRoute.targetWebDisabled')}` : base
 }
 
-// webName 返回监听 key 对应的显示名；监听已删除时显示 key 本身
+// webName 返回监听 key 对应的显示名；监听已删除时显示 key 本身并标注不存在
 function webName(key: string) {
   const l = webListeners.value.find((x) => x.key === key)
-  return l ? webLabel(l) : key
+  return l ? webLabel(l) : `${key} ${t('protoRoute.targetWebMissing')}`
 }
 
-// webOptions 返回下拉选项；已保存的监听已不存在时仍保留它，便于看到并更换
+// webOptions 返回下拉选项；已保存的监听已不存在时仍保留它（标注不存在），便于看到并更换
 function webOptions(cur?: string) {
   const opts = webListeners.value.map((l) => ({ key: l.key, label: webLabel(l) }))
   if (cur && !opts.some((o) => o.key === cur)) {
-    opts.push({ key: cur, label: cur })
+    opts.push({ key: cur, label: webName(cur) })
   }
   return opts
 }

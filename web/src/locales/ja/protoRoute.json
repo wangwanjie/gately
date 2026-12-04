@@ -123,5 +123,7 @@
   "targetWebLabel": "ローカルの Web リスナー",
   "targetWebNone": "使用しない（宛先アドレスを入力）",
   "targetWebText": "ローカル Web {name}",
+  "targetWebDisabled": "（無効）",
+  "targetWebMissing": "（存在しません）",
   "targetWebHelp": "接続はプロセス内でこの Web リスナーに直接渡されます。ループバックソケットも、Web サービス用の追加ポートも、PROXY プロトコルも不要で、サイトには訪問者の実アドレスが見えます。宛先アドレス・ポート・PROXY プロトコルの入力は不要です。リスナーが動作していない場合、接続は切断されます。"
 }

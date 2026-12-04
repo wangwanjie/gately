@@ -123,5 +123,7 @@
   "targetWebLabel": "로컬 웹 리스너",
   "targetWebNone": "사용 안 함(대상 주소 입력)",
   "targetWebText": "로컬 웹 {name}",
+  "targetWebDisabled": "(사용 중지됨)",
+  "targetWebMissing": "(없음)",
   "targetWebHelp": "연결이 프로세스 내부에서 이 웹 리스너로 직접 전달됩니다. 루프백 소켓, 웹 서비스용 추가 포트, PROXY 프로토콜이 필요 없으며 사이트는 방문자의 실제 주소를 봅니다. 대상 주소, 포트, PROXY 프로토콜을 입력할 필요가 없습니다. 리스너가 실행 중이 아니면 연결이 끊어집니다."
 }

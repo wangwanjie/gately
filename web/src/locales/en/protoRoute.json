@@ -123,5 +123,7 @@
   "targetWebLabel": "Local web listener",
   "targetWebNone": "Not used (enter target addresses)",
   "targetWebText": "Local web {name}",
+  "targetWebDisabled": "(disabled)",
+  "targetWebMissing": "(not found)",
   "targetWebHelp": "Connections are handed to this web listener inside the process, without a loopback socket, an extra port for the web service or PROXY protocol; sites see the visitor's real address. No target address, port or PROXY protocol is needed. If the listener is not running, the connection is closed."
 }

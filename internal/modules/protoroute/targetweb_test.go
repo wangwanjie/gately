@@ -160,3 +160,18 @@ func TestTargetWebValidate(t *testing.T) {
 		t.Fatalf("仅路由为本机 Web 监听应通过: %v", err)
 	}
 }
+
+// 引用的 Web 监听不存在或已停用时，每个访客连接都会失败：「监听未运行」每个规则每分钟只以 Warn 记录一次
+func TestWarnNoWebRateLimited(t *testing.T) {
+	r := &runner{}
+	now := time.Unix(1_700_000_000, 0)
+	if !r.warnNoWeb(now) {
+		t.Fatal("第一次应以 Warn 记录")
+	}
+	if r.warnNoWeb(now.Add(10 * time.Second)) {
+		t.Fatal("一分钟内不应再次以 Warn 记录")
+	}
+	if !r.warnNoWeb(now.Add(noWebWarnInterval + time.Second)) {
+		t.Fatal("超过间隔后应再次以 Warn 记录")
+	}
+}
