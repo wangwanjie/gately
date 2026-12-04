@@ -595,7 +595,9 @@ func (m *Module) Routes(r module.Router) {
 			if updated.Secret == "" {
 				updated.Secret = old.Secret
 			}
-			// 加密密钥只有在仍启用加密时才沿用旧值，关闭加密（模式留空）后清除
+			// 加密密钥只有在仍启用加密时才沿用旧值，关闭加密（模式留空）后清除。
+			// 先规范化模式再判断，只含空白的模式按关闭处理，不会沿用旧密钥后又因模式为空被校验拒绝
+			updated.CipherMode = strings.ToUpper(strings.TrimSpace(updated.CipherMode))
 			if updated.CipherKey == "" && updated.CipherMode != "" {
 				updated.CipherKey = old.CipherKey
 			}

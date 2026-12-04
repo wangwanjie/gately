@@ -298,6 +298,21 @@ func TestBarkCipherKeyAPI(t *testing.T) {
 		t.Fatalf("副本应沿用模板的加密密钥: %+v", byName["copy1"])
 	}
 
+	// 模式只有空白也算关闭加密：密钥不沿用，保存成功而不是报“已填写密钥但未选择模式”
+	if w = do("PUT", "/channels/"+id, `{"name":"bark","kind":"bark","secret":"","cipherMode":" ","cipherKey":""}`); w.Code != 200 {
+		t.Fatalf("空白模式应按关闭加密保存: %d %s", w.Code, w.Body.String())
+	}
+	m.mu.Lock()
+	got = m.cfg.Channels[0]
+	m.mu.Unlock()
+	if got.CipherMode != "" || got.CipherKey != "" {
+		t.Fatalf("空白模式应清除密钥: %+v", got)
+	}
+	// 重新开启加密以便下面验证关闭
+	if w = do("PUT", "/channels/"+id, `{"name":"bark","kind":"bark","secret":"","cipherMode":"CBC","cipherKey":"`+key+`"}`); w.Code != 200 {
+		t.Fatalf("重新开启加密失败: %d %s", w.Code, w.Body.String())
+	}
+
 	// 关闭加密：模式留空，密钥不再保留
 	if w = do("PUT", "/channels/"+id, `{"name":"bark","kind":"bark","secret":"","cipherMode":"","cipherKey":""}`); w.Code != 200 {
 		t.Fatalf("关闭加密失败: %d %s", w.Code, w.Body.String())
