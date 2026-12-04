@@ -156,7 +156,7 @@ API は `GET` / `PUT /api/fileusers` で、API トークンには `fileusers:rea
 | OpenWrt | FUSE | `kmod-fuse` と `fuse3-utils`：`opkg install kmod-fuse fuse3-utils`（OpenWrt 25.12 以降は `apk add kmod-fuse fuse3-utils`） |
 | Docker | FUSE | Gately 公式イメージには `fusermount3` が含まれています。コンテナには `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined` が必要で、マウントポイントのディレクトリは `:rshared` でコンテナに渡すと、ホストと他のコンテナからマウント内容を見られます（下の例を参照）。このディレクトリはコンテナ内でそれ自体がマウントポイントのため、詳細パラメータで「空でないディレクトリを許可」を有効にしてください |
 | macOS | NFS（既定）または FUSE | 既定では rclone の NFS 方式（`nfsmount`）を使い、ドライバーのインストールは不要です。macFUSE または FUSE-T がインストールされていると自動で FUSE に切り替わります。「マウント方式」は手動でも指定できます |
-| Windows | WinFsp | [WinFsp](https://winfsp.dev) をインストールします。マウントポイントにはドライブレター（`X:` など、`*` で自動割り当て）または存在しないディレクトリを指定できます |
+| Windows | WinFsp | [WinFsp](https://winfsp.dev) をインストールします。マウントポイントにはドライブレター（`X:` など、`*` で自動割り当て）または存在しないディレクトリを指定できます。ドライブ文字は Gately を起動したログオンセッションでのみ表示されるため、Windows サービスとして実行している場合はエクスプローラーに表示されません。その場合は存在しないディレクトリをマウントポイントにしてください |
 | FreeBSD | FUSE | `fuse` カーネルモジュールを読み込み（`kldload fuse`）、`fusermount` をインストールします |
 
 Docker Compose の例（ネットワークドライブをホストの `/mnt/cloud` にマウント）：

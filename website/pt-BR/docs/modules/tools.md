@@ -156,7 +156,7 @@ O programa não vem junto com o Gately. O cartão "Instalação online" no fim d
 | OpenWrt | FUSE | `kmod-fuse` e `fuse3-utils`: `opkg install kmod-fuse fuse3-utils` (a partir do OpenWrt 25.12, `apk add kmod-fuse fuse3-utils`) |
 | Docker | FUSE | A imagem oficial do Gately já inclui `fusermount3`; o contêiner precisa de `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`, e o diretório do ponto de montagem deve ser montado no contêiner com `:rshared` para que o host e outros contêineres vejam o conteúdo montado (veja o exemplo abaixo); esse diretório já é um ponto de montagem dentro do contêiner, então ative “Permitir diretório não vazio” nos parâmetros avançados |
 | macOS | NFS (padrão) ou FUSE | Por padrão usa o método NFS do rclone (`nfsmount`), sem instalar nenhum driver; se macFUSE ou FUSE-T estiver instalado, passa a usar FUSE automaticamente. O "Método de montagem" também pode ser definido manualmente |
-| Windows | WinFsp | Instale o [WinFsp](https://winfsp.dev); o ponto de montagem pode ser uma letra de unidade (como `X:`; `*` atribui automaticamente) ou um diretório que não exista |
+| Windows | WinFsp | Instale o [WinFsp](https://winfsp.dev); o ponto de montagem pode ser uma letra de unidade (como `X:`; `*` atribui automaticamente) ou um diretório que não exista; uma letra de unidade só fica visível na sessão de logon que iniciou o Gately, então ela não aparece no Explorador quando o Gately roda como serviço do Windows; nesse caso use como ponto de montagem um diretório que ainda não exista |
 | FreeBSD | FUSE | Carregue o módulo de kernel `fuse` (`kldload fuse`) e instale `fusermount` |
 
 Exemplo de Docker Compose (monta o disco de nuvem em `/mnt/cloud` no host):

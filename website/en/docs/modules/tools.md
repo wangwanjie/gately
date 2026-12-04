@@ -156,7 +156,7 @@ The program is not bundled with Gately. The "online install" card at the bottom 
 | OpenWrt | FUSE | `kmod-fuse` and `fuse3-utils`: `opkg install kmod-fuse fuse3-utils` (from OpenWrt 25.12 use `apk add kmod-fuse fuse3-utils`) |
 | Docker | FUSE | The official Gately image already contains `fusermount3`; the container needs `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`, and the mount point directory must be mounted into the container with `:rshared` so the host and other containers can see the mounted content (see the example below); this directory is itself a mount point inside the container, so turn on “Allow non-empty directory” in the advanced options |
 | macOS | NFS (default) or FUSE | Uses rclone's NFS method (`nfsmount`) by default and needs no driver; when macFUSE or FUSE-T is installed it switches to FUSE automatically. "Mount mode" can also be set manually |
-| Windows | WinFsp | Install [WinFsp](https://winfsp.dev); the mount point can be a drive letter (such as `X:`, or `*` to assign one automatically) or a directory that does not exist |
+| Windows | WinFsp | Install [WinFsp](https://winfsp.dev); the mount point can be a drive letter (such as `X:`, or `*` to assign one automatically) or a directory that does not exist; a drive letter is only visible in the logon session that started Gately, so when Gately runs as a Windows service Explorer does not show it; use a directory that does not exist yet as the mount point instead |
 | FreeBSD | FUSE | Load the `fuse` kernel module (`kldload fuse`) and install `fusermount` |
 
 Docker Compose example (mounts the drive at `/mnt/cloud` on the host):

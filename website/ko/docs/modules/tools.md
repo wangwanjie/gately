@@ -156,7 +156,7 @@ API는 `GET` / `PUT /api/fileusers`이며 API 토큰에는 `fileusers:read` / `f
 | OpenWrt | FUSE | `kmod-fuse`와 `fuse3-utils`: `opkg install kmod-fuse fuse3-utils`(OpenWrt 25.12부터는 `apk add kmod-fuse fuse3-utils`) |
 | Docker | FUSE | Gately 공식 이미지에는 `fusermount3`가 포함되어 있습니다. 컨테이너에는 `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`가 필요하며, 마운트 지점 디렉터리를 `:rshared`로 컨테이너에 마운트해야 호스트와 다른 컨테이너에서 마운트 내용이 보입니다(아래 예시 참고). 이 디렉터리는 컨테이너 안에서 그 자체가 마운트 지점이므로 고급 매개변수에서 ‘비어 있지 않은 디렉터리 허용’을 켜야 합니다 |
 | macOS | NFS(기본) 또는 FUSE | 기본적으로 rclone의 NFS 방식(`nfsmount`)을 사용하므로 드라이버를 설치할 필요가 없습니다. macFUSE나 FUSE-T가 설치되어 있으면 자동으로 FUSE로 전환합니다. 「마운트 방식」을 직접 지정할 수도 있습니다 |
-| Windows | WinFsp | [WinFsp](https://winfsp.dev)를 설치합니다. 마운트 지점에는 드라이브 문자(예: `X:`, `*`을 입력하면 자동 할당) 또는 존재하지 않는 디렉터리를 입력할 수 있습니다 |
+| Windows | WinFsp | [WinFsp](https://winfsp.dev)를 설치합니다. 마운트 지점에는 드라이브 문자(예: `X:`, `*`을 입력하면 자동 할당) 또는 존재하지 않는 디렉터리를 입력할 수 있습니다. 드라이브 문자는 Gately를 시작한 로그온 세션에서만 보이므로 Windows 서비스로 실행하면 탐색기에 나타나지 않습니다. 이 경우 존재하지 않는 디렉터리를 마운트 지점으로 사용하세요 |
 | FreeBSD | FUSE | `fuse` 커널 모듈을 로드(`kldload fuse`)하고 `fusermount`를 설치합니다 |
 
 Docker Compose 예시(클라우드 드라이브를 호스트의 `/mnt/cloud`에 마운트):

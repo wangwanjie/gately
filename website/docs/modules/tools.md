@@ -156,7 +156,7 @@ WebDAV、FTP 与 SMB 共用一份「共享用户」，字段与各服务的本�
 | OpenWrt | FUSE | `kmod-fuse` 与 `fuse3-utils`：`opkg install kmod-fuse fuse3-utils`（OpenWrt 25.12 起用 `apk add kmod-fuse fuse3-utils`） |
 | Docker | FUSE | Gately 官方镜像已含 `fusermount3`；容器需要 `--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined`，挂载点目录用 `:rshared` 挂入容器，宿主机与其他容器才能看到挂载内容（见下方示例）；该目录在容器里本身就是挂载点，需在高级参数中开启「允许非空目录」 |
 | macOS | NFS（默认）或 FUSE | 默认使用 rclone 的 NFS 方式（`nfsmount`），不需要安装任何驱动；安装了 macFUSE 或 FUSE-T 时自动改用 FUSE。「挂载方式」也可以手动指定 |
-| Windows | WinFsp | 安装 [WinFsp](https://winfsp.dev)；挂载点可以填盘符（如 `X:`，填 `*` 自动分配）或一个不存在的目录 |
+| Windows | WinFsp | 安装 [WinFsp](https://winfsp.dev)；挂载点可以填盘符（如 `X:`，填 `*` 自动分配）或一个不存在的目录；盘符只在启动 Gately 的登录会话里可见，以 Windows 服务运行时资源管理器看不到，此时请使用不存在的目录作为挂载点 |
 | FreeBSD | FUSE | 加载 `fuse` 内核模块（`kldload fuse`）并安装 `fusermount` |
 
 Docker Compose 示例（把网盘挂载到宿主机的 `/mnt/cloud`）：
