@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -45,6 +46,14 @@ func (c *Cert) validateURLSource() error {
 			return errors.New("下载地址已修改，请重新填写完整地址（含签名参数或密码）")
 		}
 	}
+	// 明文 HTTP 会让令牌、密码与私钥在网络上可见，只允许发往内网地址
+	if strings.TrimSpace(c.URLHeaders) != "" || hasURLUser(c.CertURL) || hasURLUser(c.KeyURL) {
+		for _, s := range []string{c.CertURL, c.KeyURL} {
+			if u, _ := url.Parse(s); u != nil && u.Scheme == "http" && !isPrivateHost(u.Hostname()) {
+				return errors.New("请求头或地址中的密码只能经 https:// 发往公网主机，明文 http:// 仅限内网地址")
+			}
+		}
+	}
 	// 请求头仍为占位符：地址的协议或主机变了，旧请求头（常含令牌）不会发给新主机，需重新填写
 	if c.URLHeaders == crud.SecretMask {
 		return errors.New("下载地址的协议或主机已修改，请重新填写请求头")
@@ -58,6 +67,30 @@ func (c *Cert) validateURLSource() error {
 		}
 	}
 	return nil
+}
+
+// hasURLUser 判断地址是否带用户名或密码。
+func hasURLUser(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.User != nil
+}
+
+// isPrivateHost 判断主机是否为内网地址：回环、私有、链路本地或运营商共享地址的 IP，或不带点的主机名与 .local/.lan/.internal/.home.arpa 结尾的局域网名称。
+func isPrivateHost(host string) bool {
+	host = strings.ToLower(strings.TrimSuffix(host, "."))
+	if ip, err := netip.ParseAddr(host); err == nil {
+		ip = ip.Unmap()
+		return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || netip.MustParsePrefix("100.64.0.0/10").Contains(ip)
+	}
+	if host == "localhost" || !strings.Contains(host, ".") {
+		return true
+	}
+	for _, suf := range []string{".localhost", ".local", ".lan", ".internal", ".home.arpa"} {
+		if strings.HasSuffix(host, suf) {
+			return true
+		}
+	}
+	return false
 }
 
 // parseHeaderLines 把每行一条的「名称: 值」解析为请求头。
@@ -112,17 +145,16 @@ func fetchURLPEM(ctx context.Context, client *http.Client, rawURL string, header
 	return data, nil
 }
 
-// fetchURLCert 下载并校验一对证书与私钥：必须是匹配的 PEM、叶子证书尚未过期。
-func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err error) {
-	header, err := parseHeaderLines(c.URLHeaders)
-	if err != nil {
-		return nil, nil, err
-	}
-	client := proxyx.Client(c.URLProxy, urlFetchTimeout, false)
-	// 重定向到其他主机时不带自定义请求头（令牌只发给配置的地址），并限制跳转次数
-	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+// urlRedirectPolicy 返回下载时的跳转策略：限制跳转次数，拒绝从 HTTPS 降级到 HTTP，
+// 跳到其他主机时不带自定义请求头（令牌只发给配置的地址）。
+func urlRedirectPolicy(header http.Header) func(*http.Request, []*http.Request) error {
+	return func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {
 			return errors.New("重定向次数过多")
+		}
+		// 不跟随从 HTTPS 降级到 HTTP 的跳转，否则请求头与私钥会以明文传输
+		if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+			return errors.New("拒绝从 HTTPS 重定向到 HTTP")
 		}
 		if req.URL.Host != via[0].URL.Host {
 			for k := range header {
@@ -131,6 +163,16 @@ func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err erro
 		}
 		return nil
 	}
+}
+
+// fetchURLCert 下载并校验一对证书与私钥：必须是匹配的 PEM、叶子证书尚未过期。
+func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err error) {
+	header, err := parseHeaderLines(c.URLHeaders)
+	if err != nil {
+		return nil, nil, err
+	}
+	client := proxyx.Client(c.URLProxy, urlFetchTimeout, false)
+	client.CheckRedirect = urlRedirectPolicy(header)
 	certPEM, err = fetchURLPEM(ctx, client, c.CertURL, header)
 	if err != nil {
 		return nil, nil, fmt.Errorf("下载证书失败: %w", err)

@@ -293,3 +293,54 @@ func TestURLSourceHeadersNotKeptOnHostChange(t *testing.T) {
 		t.Fatalf("改主机后的占位地址应报错: %q %v", up.CertURL, err)
 	}
 }
+
+// 带请求头或地址密码时，明文 http:// 只允许内网地址；不带凭据的 http:// 不受限制。
+func TestURLSourcePlainHTTPCredentials(t *testing.T) {
+	s := defaultSettings()
+	for _, tc := range []struct {
+		cert, key, headers string
+		ok                 bool
+	}{
+		{"http://dav.example.com/c", "http://dav.example.com/k", "", true},
+		{"http://dav.example.com/c", "http://dav.example.com/k", "Authorization: Bearer t", false},
+		{"http://u:p@dav.example.com/c", "https://dav.example.com/k", "", false},
+		{"https://dav.example.com/c", "https://dav.example.com/k", "Authorization: Bearer t", true},
+		{"http://192.168.1.2:16601/c", "http://192.168.1.2:16601/k", "Authorization: Bearer t", true},
+		{"http://[fd00::2]/c", "http://[fd00::2]/k", "Authorization: Bearer t", true},
+		{"http://nas.lan/c", "http://nas/k", "Authorization: Bearer t", true},
+		{"http://100.100.1.1/c", "http://127.0.0.1/k", "Authorization: Bearer t", true},
+		{"http://8.8.8.8/c", "http://8.8.8.8/k", "Authorization: Bearer t", false},
+	} {
+		c := Cert{Source: SourceURL, CertURL: tc.cert, KeyURL: tc.key, URLHeaders: tc.headers}
+		if err := c.Validate(s); (err == nil) != tc.ok {
+			t.Errorf("%s %s %q: ok=%v err=%v", tc.cert, tc.key, tc.headers, tc.ok, err)
+		}
+	}
+}
+
+// 不跟随 https 到 http 的降级跳转。
+func TestURLSourceRejectsHTTPSDowngrade(t *testing.T) {
+	var mu sync.Mutex
+	plainHits := 0
+	plain := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		plainHits++
+		mu.Unlock()
+	}))
+	defer plain.Close()
+	tlsSrv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, plain.URL+r.URL.Path, http.StatusFound)
+	}))
+	defer tlsSrv.Close()
+	client := tlsSrv.Client()
+	client.CheckRedirect = urlRedirectPolicy(http.Header{"X-Token": {"secret"}})
+	_, err := fetchURLPEM(t.Context(), client, tlsSrv.URL+"/c", http.Header{"X-Token": {"secret"}})
+	if err == nil || !strings.Contains(err.Error(), "HTTP") {
+		t.Fatalf("降级跳转应报错: %v", err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if plainHits != 0 {
+		t.Fatal("不应请求 http 地址")
+	}
+}

@@ -28,6 +28,8 @@ A opção fica oculta quando o Gately não está no fnOS ou os arquivos não est
 
 Indicado para dispositivos downstream que obtêm certificados de um servidor upstream que os emite de forma centralizada: escolha **Obter de uma URL** como origem e informe as URLs de download do certificado e da chave privada. O Gately baixa a cada 30 minutos e só substitui o certificado local se a chave corresponder e o certificado não tiver expirado; o mapeamento e a implantação automática seguem como de costume. Enquanto o upstream estiver offline, o certificado atual continua em uso e o status mostra o erro. O upstream pode ser outro Gately (URLs como `https://upstream/api/ssl/certs/<chave>/download?type=pem` e `?type=key`, com o cabeçalho `Authorization: Bearer <token de API>`; o token só precisa de leitura no módulo de certificados), WebDAV ou um link de download do OpenList (os parâmetros de assinatura vão na URL). Um cabeçalho por linha; ficam ocultos após salvar. Também é possível definir um proxy de saída só para o download.
 
+Cabeçalhos da requisição e senhas na URL são enviados apenas ao host informado: são removidos quando um redirecionamento leva a outro host, e redirecionamentos de https para http não são seguidos. Com cabeçalhos ou senha, `http://` só é aceito para endereços da rede local (loopback, IPs privados e nomes locais como `.lan` ou `.local`); hosts públicos exigem `https://`. Depois de mudar o esquema ou o host de uma URL de download, informe os cabeçalhos novamente.
+
 ## Validação DNS-01
 
 Escolha DNS-01 em "Método de validação" do certificado e selecione um provedor de DNS. Na emissão, o Gately cria o registro TXT `_acme-challenge` pela API do provedor e o remove depois da validação.

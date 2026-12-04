@@ -28,6 +28,8 @@ The option is hidden when Gately is not on fnOS or the files are not mounted. If
 
 For downstream devices that pull certificates from an upstream server that issues them centrally: choose **Fetch from URL** as the source and enter the download URLs of the certificate and private key. Gately downloads them every 30 minutes and replaces the local certificate only when the key matches and the certificate has not expired; certificate mapping and automatic deployment then run as usual. While the upstream is offline the existing certificate stays in use and the status shows the error. The upstream can be another Gately (URLs like `https://upstream/api/ssl/certs/<cert-key>/download?type=pem` and `?type=key`, with the header `Authorization: Bearer <API token>`; the token only needs read access to the certificate module), WebDAV, or an OpenList download link (signature parameters go in the URL). Put one header per line; they are hidden after saving. A separate outbound proxy can be set for the download.
 
+Request headers and passwords in the URL are sent only to the host you entered: they are dropped when a redirect goes to another host, and redirects from https down to http are not followed. With headers or a password, `http://` is allowed only for LAN addresses (loopback and private IPs, and LAN names such as `.lan` or `.local`); public hosts need `https://`. After changing the scheme or host of a download URL, enter the headers again.
+
 ## DNS-01 validation
 
 Choose DNS-01 as the certificate's "Method" and pick a DNS provider. During issuance, Gately adds the `_acme-challenge` TXT record through the provider's API and deletes it after validation.

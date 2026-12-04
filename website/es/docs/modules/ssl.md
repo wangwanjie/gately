@@ -28,6 +28,8 @@ La opción no aparece si Gately no está en fnOS o los archivos no están montad
 
 Pensado para equipos secundarios que toman los certificados de un servidor ascendente que los emite de forma centralizada: elige **Obtener desde URL** como origen e introduce las URL de descarga del certificado y de la clave privada. Gately las descarga cada 30 minutos y solo sustituye el certificado local si la clave coincide y no ha caducado; después se ejecutan como siempre la asignación de certificados y el despliegue automático. Mientras el servidor ascendente esté sin conexión se sigue usando el certificado actual y el estado muestra el error. Puede ser otro Gately (URL como `https://ascendente/api/ssl/certs/<clave>/download?type=pem` y `?type=key`, con la cabecera `Authorization: Bearer <token de API>`; el token solo necesita lectura en el módulo de certificados), WebDAV o un enlace de descarga de OpenList (los parámetros de firma van en la URL). Una cabecera por línea; se ocultan tras guardar. También puede fijarse un proxy de salida solo para la descarga.
 
+Las cabeceras de la solicitud y las contraseñas de la URL solo se envían al host que indicaste: se quitan cuando una redirección va a otro host y no se siguen redirecciones de https a http. Con cabeceras o contraseña, `http://` solo se admite para direcciones de la red local (loopback, IP privadas y nombres locales como `.lan` o `.local`); los hosts públicos necesitan `https://`. Tras cambiar el esquema o el host de una URL de descarga, vuelve a introducir las cabeceras.
+
 ## Validación DNS-01
 
 Elige DNS-01 en el «Método» del certificado y selecciona un proveedor de DNS. Durante la emisión, Gately añade el registro TXT `_acme-challenge` mediante la API del proveedor y lo elimina al terminar la validación.
