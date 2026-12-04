@@ -170,9 +170,9 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 | 动态域名 | 阿里云、Cloudflare、腾讯云、DNSPod、华为云、GoDaddy、Porkbun、dynv6、DuckDNS、Amazon Route 53、OVHcloud、Gandi、NS1、Bunny DNS、Namecheap、腾讯云 EdgeOne、阿里云 ESA、百度智能云、火山引擎、DNS.LA、雨云、时代互联（Now.cn）、新网互联（Eranet）、Tnet.hk、HiPM DNSMgr、Vercel、NameSilo、Dynadot、Spaceship、Name.com、Gcore、ClouDNS、deSEC、DynDNS2（No-IP、Dynu 等）、自定义回调 |
 | 动态域名：任务 | URL / 网卡 / 命令取 IP；IPv4/IPv6；Webhook；分组、排序与搜索；备注写入服务商；删除任务时可同时删除服务商处的解析 |
 | STUN 穿透 | TCP/UDP、保活、UPnP/NAT-PMP、内置转发、地址变化时触发 Webhook 与脚本 |
-| 端口转发 | TCP/UDP、IPv4/IPv6、端口段、多目标故障转移、连接数限制、流量统计、PROXY 协议（v1/v2）；分组、排序与搜索；单个来源并发连接上限、空连接超时 |
-| 协议分流 | 多个服务共用 443 等同一个端口：按协议识别连接并透传、不解密，TLS 按 SNI 与 ALPN、HTTP 按 Host，Minecraft 按服务器地址，另可识别 SSH、RDP、SOCKS、OpenVPN、RTSP、SIP、XMPP、MQTT、AMQP、PostgreSQL、Redis、SMB、Git、IRC、ADB、BitTorrent，VNC 等服务端先发言的协议走等待超时路由；默认目标、每条路由单独设置 PROXY 协议 |
-| SSL 证书 | ACME 自动签发与续期，支持 DNS-01（通配符；委派子域名按 SOA 自动识别 DNS 区域）与 HTTP-01（无需 DNS 服务商）；EAB、上传、读取文件、映射到目录并执行脚本；读取飞牛系统证书并跟随飞牛续期 |
+| 端口转发 | TCP/UDP、IPv4/IPv6、端口段、多目标故障转移、连接数限制、流量统计、PROXY 协议（v1/v2）；分组、排序与搜索；单个来源并发连接上限、空连接超时；经代理（http、https、socks5）连接目标（仅 TCP） |
+| 协议分流 | 多个服务共用 443 等同一个端口：按协议识别连接并透传、不解密，TLS 按 SNI 与 ALPN、HTTP 按 Host，Minecraft 按服务器地址，另可识别 SSH、RDP、SOCKS、OpenVPN、RTSP、SIP、XMPP、MQTT、AMQP、PostgreSQL、Redis、SMB、Git、IRC、ADB、BitTorrent，VNC 等服务端先发言的协议走等待超时路由；默认目标、每条路由单独设置 PROXY 协议；HTTP 按请求头（如 User-Agent）分流；路由可直接交给本机 Web 服务监听（进程内交接，无需额外端口与 PROXY 协议，站点看到访客真实地址）；经代理连接目标 |
+| SSL 证书 | ACME 自动签发与续期，支持 DNS-01（通配符；委派子域名按 SOA 自动识别 DNS 区域）与 HTTP-01（无需 DNS 服务商）；EAB、上传、读取文件、映射到目录并执行脚本；读取飞牛系统证书并跟随飞牛续期；从 URL 定时拉取证书（另一台 Gately、WebDAV、OpenList 等上游统一签发，下游自动更新） |
 | SSL 证书：IP 与短期证书 | 短期证书与公网 IP 地址证书（Let's Encrypt shortlived 配置） |
 | SSL 证书：分发 | 证书更新后经 SSH 推送到其他主机并执行命令，或重启使用证书的 Docker 容器 |
 | Tailscale | 托管 tailscaled（用户态网络，容器友好）或接入系统已有守护进程；认证密钥/登录链接、Headscale、子网路由、出口节点、节点列表、SOCKS5 代理、固定端口、额外参数与环境变量；Linux 上可在线安装 |
@@ -191,7 +191,7 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 | Docker：升级自身 | 升级 Gately 自身所在的容器（经临时辅助容器，失败时恢复旧容器） |
 | Web 终端 | SSH（主机密钥首次信任）、Telnet、本机 Shell（默认关闭）；代理、持久会话、SFTP 文件管理、2FA 与协议确认、快捷命令、分屏；手机上长按选择复制、粘贴面板与剪贴板记录 |
 | 网络诊断 | Ping、路由追踪、端口探测、DNS 查询、测速、局域网扫描 |
-| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留）；可一键添加本机 ntfy 为渠道 |
+| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留）；可一键添加本机 ntfy 为渠道；Bark 推送加密（AES GCM/CBC/ECB） |
 | 配置备份 | 加密备份（scrypt + AES-GCM）、保留策略、定时备份到本地目录或存储挂载点 |
 | 命令行与 MCP | `gately ctl` 调用运行中的实例，`gately mcp` 以 stdio 提供 MCP 服务（默认只读）；`gately rollback` 在服务器上撤销配置修改，管理界面打不开时同样可用 |
 | 网络唤醒 | 魔术包广播、在线探测；巴法云语音控制（小爱同学、小度、Google Assistant） |
@@ -221,10 +221,10 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 
 | 方面 | 能力 |
 | --- | --- |
-| 站点类型 | 反向代理、重定向、静态文件（无扩展名地址、自定义 404 页）、固定文本、断开连接（相当于 nginx `return 444`）、导航面板 |
-| 监听与协议 | HTTPS、HTTP/3（QUIC）、HTTP 与 HTTPS 共用同一端口（跳转或直接服务）、监听可附加 HTTP 端口（如 443 再开 80，跳转或直接服务）、WebSocket、http:// 后端用明文 HTTP/2（h2c）反代 gRPC、PROXY 协议收发、监听自动放行本机防火墙端口 |
+| 站点类型 | 反向代理、重定向、静态文件（无扩展名地址、自定义 404 页、单页应用回退）、固定文本、断开连接（相当于 nginx `return 444`）、导航面板 |
+| 监听与协议 | HTTPS、HTTP/3（QUIC）、HTTP 与 HTTPS 共用同一端口（跳转或直接服务）、监听可附加 HTTP 端口（如 443 再开 80，跳转或直接服务）、WebSocket、http:// 后端用明文 HTTP/2（h2c）反代 gRPC、PROXY 协议收发、监听自动放行本机防火墙端口、加密 SNI（ECH，轮换密钥不重启监听） |
 | 后端 | 按路径分流后端、按登录用户分流到不同后端（类似 nginx `map $remote_user`，也适用于重定向/静态文件/导航面板/固定文本站点）、后端权重/备用/负载均衡策略、主动与被动健康检查、建连失败自动重试下一个后端、后端连接/TLS 握手/响应头超时、访客读写空闲超时、HTTPS 后端按访问域名发送 SNI、路径重写与去前缀 |
-| 登录认证 | 基本认证、网页认证、GitHub/Google/QQ/OIDC 登录、带 TOTP 二次验证与 Passkey 并可自助修改密码的共享用户、跨子域名单点登录、内置 OIDC 身份提供方（让 Gitea、Grafana 等应用用共享用户登录）、转发认证到 Authelia 等外部服务、公网 Gately 把登录 Cookie 转发给内网 Gately、向后端传递登录用户的用户名、邮箱、显示名与分组请求头、后台登录免认证（已登录管理后台的管理员访问站点无需再认证，支持跨父域）、信任已登录用户（跳过 WAF 与路径探测） |
+| 登录认证 | 基本认证、网页认证、GitHub/Google/QQ/OIDC 登录（OIDC 可指定身份字段：邮箱、用户名或 sub）、带 TOTP 二次验证与 Passkey 并可自助修改密码的共享用户、跨子域名单点登录、内置 OIDC 身份提供方（让 Gitea、Grafana 等应用用共享用户登录）、转发认证到 Authelia 等外部服务、公网 Gately 把登录 Cookie 转发给内网 Gately、向后端传递登录用户的用户名、邮箱、显示名与分组请求头、后台登录免认证（已登录管理后台的管理员访问站点无需再认证，支持跨父域）、信任已登录用户（跳过 WAF 与路径探测） |
 | 访问控制 | IP 黑白名单与定时刷新的订阅 IP 列表（如省市 IP 段）、先于白名单判断的优先拒绝名单（适合放恶意 IP 情报列表）、GeoIP 国家过滤、路径规则、临时分享链接、认证失败自动封禁、敲门准入（未敲门放行的来源无法访问站点）与登录后放行（站点认证通过后为访客 IP 授权敲门规则）、访问被拒绝时直接断开连接而不返回 403 |
 | 性能 | 压缩、限流、响应缓存（按路径缓存规则：不缓存/单独时长/强制缓存）与清空缓存 |
 | 错误页 | 404 与 5xx 错误页可选 10 种内置风格或自己的 HTML（上传或服务器文件，经安全检查并在沙箱中显示），可拦截后端返回的错误页（类似 nginx `proxy_intercept_errors`） |

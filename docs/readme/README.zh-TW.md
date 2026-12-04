@@ -156,16 +156,16 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 <details>
 <summary><b>完整功能清單</b></summary>
 
-幾個模組共用同樣的基礎能力：STUN 穿透、連接埠轉發、協定分流支援來源 IP 白名單／黑名單與優先拒絕名單（可引用訂閱 IP 清單），並自動在本機防火牆放行各自的連接埠。Tailscale、NetBird、EasyTier、frp、Cloudflare 通道與 File Browser 執行外部程式，由 Gately 線上安裝、更新、回滾與解除安裝，並且都附「恢復預設設定」。
+幾個模組共用同樣的基礎能力：STUN 穿透、連接埠轉發、協定分流支援來源 IP 白名單／黑名單與優先拒絕名單（可引用訂閱 IP 清單），並自動在本機防火牆放行各自的連接埠。Tailscale、NetBird、EasyTier、frp、Cloudflare 通道、File Browser、ntfy 與 rclone 執行外部程式，由 Gately 線上安裝、更新、回滾與解除安裝，並且都附「恢復預設設定」。
 
 | 模組 | 功能 |
 | --- | --- |
 | 動態網域 | Alibaba Cloud、Cloudflare、Tencent Cloud、DNSPod、Huawei Cloud、GoDaddy、Porkbun、dynv6、DuckDNS、Amazon Route 53、OVHcloud、Gandi、NS1、Bunny DNS、Namecheap、騰訊雲 EdgeOne、阿里雲 ESA、百度智慧雲、火山引擎、DNS.LA、雨雲、時代互聯（Now.cn）、新網互聯（Eranet）、Tnet.hk、HiPM DNSMgr、Vercel、NameSilo、Dynadot、Spaceship、Name.com、Gcore、ClouDNS、deSEC、DynDNS2（No-IP、Dynu 等）、自訂回呼 |
 | 動態網域：任務 | 以 URL／網路卡／指令取得 IP；IPv4/IPv6；Webhook；分組、排序與搜尋；備註寫入服務商；刪除任務時可同時刪除服務商處的解析 |
 | STUN 穿透 | TCP/UDP、保活、UPnP/NAT-PMP、內建轉發、位址變更時觸發 Webhook 與腳本 |
-| 連接埠轉發 | TCP/UDP、IPv4/IPv6、連接埠範圍、多目標故障轉移、連線數限制、流量統計、PROXY 協定（v1/v2）；分組、排序與搜尋；單一來源並行連線上限、空連線逾時 |
-| 協定分流 | 多個服務共用 443 等同一個連接埠：依協定辨識連線並透傳、不解密，TLS 依 SNI 與 ALPN、HTTP 依 Host，Minecraft 依伺服器位址，另可辨識 SSH、RDP、SOCKS、OpenVPN、RTSP、SIP、XMPP、MQTT、AMQP、PostgreSQL、Redis、SMB、Git、IRC、ADB、BitTorrent，VNC 等伺服器先發話的協定走等待逾時路由；預設目標、每條路由可單獨設定 PROXY 協定 |
-| SSL 憑證 | ACME 自動簽發與續期，支援 DNS-01（萬用字元；委派子網域依 SOA 自動識別 DNS 區域）與 HTTP-01（無需 DNS 服務商）；EAB、上傳、讀取檔案、對應到目錄並執行腳本；讀取飛牛系統憑證並跟隨飛牛續期 |
+| 連接埠轉發 | TCP/UDP、IPv4/IPv6、連接埠範圍、多目標故障轉移、連線數限制、流量統計、PROXY 協定（v1/v2）；分組、排序與搜尋；單一來源並行連線上限、空連線逾時；經代理（http、https、socks5）連接目標（僅 TCP） |
+| 協定分流 | 多個服務共用 443 等同一個連接埠：依協定辨識連線並透傳、不解密，TLS 依 SNI 與 ALPN、HTTP 依 Host，Minecraft 依伺服器位址，另可辨識 SSH、RDP、SOCKS、OpenVPN、RTSP、SIP、XMPP、MQTT、AMQP、PostgreSQL、Redis、SMB、Git、IRC、ADB、BitTorrent，VNC 等伺服器先發話的協定走等待逾時路由；預設目標、每條路由可單獨設定 PROXY 協定；HTTP 依請求標頭（如 User-Agent）分流；路由可直接交給本機 Web 服務監聽（行程內交接，無需額外連接埠與 PROXY 協定，站點看到訪客真實位址）；經代理連接目標 |
+| SSL 憑證 | ACME 自動簽發與續期，支援 DNS-01（萬用字元；委派子網域依 SOA 自動識別 DNS 區域）與 HTTP-01（無需 DNS 服務商）；EAB、上傳、讀取檔案、對應到目錄並執行腳本；讀取飛牛系統憑證並跟隨飛牛續期；從 URL 定時拉取憑證（另一台 Gately、WebDAV、OpenList 等上游統一簽發，下游自動更新） |
 | SSL 憑證：IP 與短期憑證 | 短期憑證與公網 IP 位址憑證（Let's Encrypt shortlived 設定檔） |
 | SSL 憑證：部署 | 憑證更新後經 SSH 推送到其他主機並執行指令，或重新啟動使用憑證的 Docker 容器 |
 | Tailscale | 託管 tailscaled（使用者空間網路，容器友善）或接入系統既有的常駐程式；驗證金鑰／登入連結、Headscale、子網路由、出口節點、節點清單、SOCKS5 代理、固定連接埠、額外參數與環境變數；Linux 上可線上安裝 |
@@ -184,14 +184,16 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | Docker：升級自身 | 升級 Gately 自身所在的容器（經臨時輔助容器，失敗時還原舊容器） |
 | Web 終端機 | SSH（主機金鑰首次信任）、Telnet、本機 Shell（預設關閉）；代理、持久工作階段、SFTP 檔案管理、2FA 與協定確認、快捷指令、分割畫面；手機上長按選取複製、貼上面板與剪貼簿記錄 |
 | 網路診斷 | Ping、路由追蹤、連接埠探測、DNS 查詢、測速、區域網路掃描 |
-| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WeCom、DingTalk、Feishu、電子郵件；等級、萬用字元與靜音去重規則；全域或依渠道的代理（HTTP 與 SOCKS5）；內建規則範本（關鍵故障、憑證到期、位址變更、登入、設定變更、版本更新）；管理後台新位址登入提醒；推送失敗自動重試，仍失敗時排隊並在通道恢復後補推（重新啟動後保留） |
+| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WeCom、DingTalk、Feishu、電子郵件；等級、萬用字元與靜音去重規則；全域或依渠道的代理（HTTP 與 SOCKS5）；內建規則範本（關鍵故障、憑證到期、位址變更、登入、設定變更、版本更新）；管理後台新位址登入提醒；推送失敗自動重試，仍失敗時排隊並在通道恢復後補推（重新啟動後保留）；Bark 推送加密（AES GCM/CBC/ECB） |
 | 設定備份 | 加密備份（scrypt + AES-GCM）、保留策略、定時備份到本機目錄或儲存掛載點 |
 | 命令列與 MCP | `gately ctl` 呼叫執行中的實例，`gately mcp` 以 stdio 提供 MCP 服務（預設唯讀）；`gately rollback` 在伺服器上撤銷設定修改，管理介面打不開時同樣可用 |
 | 網路喚醒 | 魔術封包廣播、上線探測；巴法雲語音控制（小愛同學、小度、Google Assistant） |
 | 網路喚醒：關機 | 遠端關機、重新開機與睡眠：裝置上的用戶端（Windows/Linux/macOS/OpenWrt，主動連線，無需開放連接埠）、Web 終端 SSH 命令或 HTTP 請求 |
 | WebDAV、FTP、SMB | 多使用者、獨立目錄、唯讀，三個服務共用一份共享使用者；FTP 另有 FTPS 與被動連接埠範圍；SMB 另有依使用者分享多個目錄、SMB 2/3、加密與 Bonjour 探索 |
 | File Browser | 託管 FileBrowser Quantum 網頁檔案管理器：多實例、多個共享目錄與唯讀、帳號密碼或反向代理驗證 |
+| ntfy | 託管自建 ntfy 推送伺服器：線上安裝、監聽位址與外部位址、管理員帳號與存取權杖、日誌；一鍵新增為通知中心通道 |
 | 儲存掛載 | 本機目錄、遠端 WebDAV 與 SMB 共用掛載，線上檔案管理 |
+| rclone 掛載 | 託管 rclone，把遠端 WebDAV 雲端硬碟掛載為本機磁碟或目錄（Linux、OpenWrt、Docker 經 FUSE，macOS 經 NFS，Windows 經 WinFsp）：線上安裝、常用參數預設、啟停即掛載與卸載 |
 | 排程工作 | cron 運算式，指令或 HTTP 請求，執行記錄 |
 | 清單管理 | 規則、執行個體、憑證、解析記錄、終端連線與 API 權杖等清單統一支援分組、手動排序（拖曳或箭頭，可多選批次移動）與搜尋，多選後可批次啟用、停用、刪除；Web 服務站台還能批次增刪或取代網域、批次修改選項，並可透過編輯、批次或拖曳移到其他監聽；多數清單可切換卡片／精簡檢視；調整順序與分組不會重新啟動服務，手機上也能操作；多數項目可複製為副本再修改，密碼等金鑰沿用原項目 |
 | 管理員登入 | Passkey（WebAuthn）登入、兩步驟驗證（TOTP）、唯讀帳號、登入失敗限流（遞增鎖定）、陌生位址失敗額度（抵禦分散式暴力破解）、弱密碼偵測與強制修改密碼、關閉密碼登入（只用 Passkey）、安全評分 |
@@ -212,10 +214,10 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 
 | 面向 | 功能 |
 | --- | --- |
-| 站點類型 | 反向代理、重新導向、靜態檔案（無副檔名網址、自訂 404 頁面）、固定文字、中斷連線（相當於 nginx `return 444`）、導覽面板 |
-| 監聽與協定 | HTTPS、HTTP/3（QUIC）、HTTP 與 HTTPS 共用同一埠（跳轉或直接服務）、監聽可附加 HTTP 埠（如 443 再開 80，跳轉或直接服務）、WebSocket、http:// 後端用明文 HTTP/2（h2c）反向代理 gRPC、PROXY 協定收發、監聽自動放行本機防火牆連接埠 |
+| 站點類型 | 反向代理、重新導向、靜態檔案（無副檔名網址、自訂 404 頁面、單頁應用回退）、固定文字、中斷連線（相當於 nginx `return 444`）、導覽面板 |
+| 監聽與協定 | HTTPS、HTTP/3（QUIC）、HTTP 與 HTTPS 共用同一埠（跳轉或直接服務）、監聽可附加 HTTP 埠（如 443 再開 80，跳轉或直接服務）、WebSocket、http:// 後端用明文 HTTP/2（h2c）反向代理 gRPC、PROXY 協定收發、監聽自動放行本機防火牆連接埠、加密 SNI（ECH，輪換金鑰不重啟監聽） |
 | 後端 | 依路徑分流後端、依登入使用者分流到不同後端（類似 nginx `map $remote_user`，也適用於重新導向／靜態檔案／導覽面板／固定文字站點）、後端權重／備援／負載平衡策略、主動與被動健康檢查、建立連線失敗自動重試下一個後端、後端連線／TLS 交握／回應標頭逾時、訪客讀寫閒置逾時、HTTPS 後端依造訪網域傳送 SNI、路徑改寫與去除前綴 |
-| 登入認證 | 基本驗證、網頁驗證、GitHub/Google/QQ/OIDC 登入、支援 TOTP 二次驗證與 Passkey 並可自助修改密碼的共用使用者、跨子網域單一登入、內建 OIDC 身分提供者（讓 Gitea、Grafana 等應用程式以共用使用者登入）、轉發認證到 Authelia 等外部服務、公網 Gately 把登入 Cookie 轉發給內網 Gately、向後端傳遞登入使用者的使用者名稱、電子郵件、顯示名稱與群組請求標頭、後台登入免認證（已登入管理後台的管理員造訪站點無需再認證，支援跨父網域）、信任已登入使用者（略過 WAF 與路徑探測） |
+| 登入認證 | 基本驗證、網頁驗證、GitHub/Google/QQ/OIDC 登入（OIDC 可指定身分欄位：電子郵件、使用者名稱或 sub）、支援 TOTP 二次驗證與 Passkey 並可自助修改密碼的共用使用者、跨子網域單一登入、內建 OIDC 身分提供者（讓 Gitea、Grafana 等應用程式以共用使用者登入）、轉發認證到 Authelia 等外部服務、公網 Gately 把登入 Cookie 轉發給內網 Gately、向後端傳遞登入使用者的使用者名稱、電子郵件、顯示名稱與群組請求標頭、後台登入免認證（已登入管理後台的管理員造訪站點無需再認證，支援跨父網域）、信任已登入使用者（略過 WAF 與路徑探測） |
 | 存取控制 | IP 黑白名單與定時重新整理的訂閱 IP 清單（如省市 IP 段）、先於白名單判斷的優先拒絕名單（適合放入惡意 IP 情資清單）、GeoIP 國家過濾、路徑規則、臨時分享連結、驗證失敗自動封鎖、敲門准入（未經敲門放行的來源無法存取站點）與登入後放行（站點認證通過後為訪客 IP 授權敲門規則）、存取被拒絕時直接中斷連線而不回傳 403 |
 | 效能 | 壓縮、限流、回應快取（依路徑快取規則：不快取/單獨時長/強制快取）與清空快取 |
 | 錯誤頁 | 404 與 5xx 錯誤頁可選 10 種內建風格或自己的 HTML（上傳或伺服器檔案，經安全檢查並在沙箱中顯示），可攔截後端回傳的錯誤頁（類似 nginx `proxy_intercept_errors`） |

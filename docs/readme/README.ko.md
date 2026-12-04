@@ -156,16 +156,16 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 <details>
 <summary><b>전체 기능 목록</b></summary>
 
-여러 모듈이 같은 기본 기능을 공유합니다. STUN 터널링, 포트 포워딩, 프로토콜 라우팅은 출발지 IP 허용 목록 / 차단 목록과 우선 차단 목록(구독 IP 목록 참조 가능)을 지원하고 로컬 방화벽의 해당 포트를 자동으로 허용합니다. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser는 Gately가 온라인으로 설치, 업데이트, 롤백, 제거하는 외부 프로그램을 실행하며, 모두 "기본 설정 복원" 기능이 있습니다.
+여러 모듈이 같은 기본 기능을 공유합니다. STUN 터널링, 포트 포워딩, 프로토콜 라우팅은 출발지 IP 허용 목록 / 차단 목록과 우선 차단 목록(구독 IP 목록 참조 가능)을 지원하고 로컬 방화벽의 해당 포트를 자동으로 허용합니다. Tailscale, NetBird, EasyTier, frp, Cloudflare Tunnel, File Browser, ntfy, rclone은 Gately가 온라인으로 설치, 업데이트, 롤백, 제거하는 외부 프로그램을 실행하며, 모두 "기본 설정 복원" 기능이 있습니다.
 
 | 모듈 | 기능 |
 | --- | --- |
 | 동적 도메인 | Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun, dynv6, DuckDNS, Amazon Route 53, OVHcloud, Gandi, NS1, Bunny DNS, Namecheap, Tencent Cloud EdgeOne, Alibaba Cloud ESA, Baidu AI Cloud, Volcano Engine, DNS.LA, Rainyun, Now.cn, Eranet, Tnet.hk, HiPM DNSMgr, Vercel, NameSilo, Dynadot, Spaceship, Name.com, Gcore, ClouDNS, deSEC, DynDNS2(No-IP, Dynu 등), 사용자 지정 콜백 |
 | 동적 도메인: 작업 | URL/네트워크 인터페이스/명령으로 IP 조회, IPv4/IPv6, Webhook, 그룹·정렬·검색, 메모를 제공업체에 기록, 작업 삭제 시 제공업체의 레코드도 함께 삭제 가능 |
 | STUN 터널링 | TCP/UDP, keep-alive, UPnP/NAT-PMP, 내장 포워딩, 주소 변경 시 Webhook 및 스크립트 실행 |
-| 포트 포워딩 | TCP/UDP, IPv4/IPv6, 포트 범위, 다중 대상 장애 조치, 연결 수 제한, 트래픽 통계, PROXY 프로토콜(v1/v2), 그룹·정렬·검색; 출발지별 동시 연결 수 제한, 데이터를 보내지 않는 연결의 시간 초과 |
-| 프로토콜 라우팅 | 여러 서비스가 443 같은 포트 하나를 공유하며 복호화 없이 그대로 전달: TLS는 SNI와 ALPN, HTTP는 Host, Minecraft는 서버 주소로 구분하고 SSH, RDP, SOCKS, OpenVPN, RTSP, SIP, XMPP, MQTT, AMQP, PostgreSQL, Redis, SMB, Git, IRC, ADB, BitTorrent도 식별하며, VNC처럼 서버가 먼저 보내는 프로토콜은 대기 시간 초과 라우트로 처리. 기본 대상과 라우트별 PROXY 프로토콜 설정 |
-| SSL 인증서 | DNS-01(와일드카드, 위임된 서브도메인의 DNS 영역은 SOA로 자동 인식) 또는 HTTP-01(DNS 제공업체 불필요) 방식의 ACME 자동 발급 및 갱신, EAB, 업로드, 파일 읽기, 디렉터리 매핑 및 스크립트 실행; fnOS 시스템 인증서를 읽고 fnOS의 갱신을 따라감 |
+| 포트 포워딩 | TCP/UDP, IPv4/IPv6, 포트 범위, 다중 대상 장애 조치, 연결 수 제한, 트래픽 통계, PROXY 프로토콜(v1/v2), 그룹·정렬·검색; 출발지별 동시 연결 수 제한, 데이터를 보내지 않는 연결의 시간 초과; 프록시(http, https, socks5)를 통해 대상에 연결(TCP만 해당) |
+| 프로토콜 라우팅 | 여러 서비스가 443 같은 포트 하나를 공유하며 복호화 없이 그대로 전달: TLS는 SNI와 ALPN, HTTP는 Host, Minecraft는 서버 주소로 구분하고 SSH, RDP, SOCKS, OpenVPN, RTSP, SIP, XMPP, MQTT, AMQP, PostgreSQL, Redis, SMB, Git, IRC, ADB, BitTorrent도 식별하며, VNC처럼 서버가 먼저 보내는 프로토콜은 대기 시간 초과 라우트로 처리. 기본 대상과 라우트별 PROXY 프로토콜 설정. HTTP는 요청 헤더(예: User-Agent)로 라우팅. 라우트를 로컬 웹 서비스 리스너로 바로 넘길 수 있음(프로세스 내 전달이라 추가 포트와 PROXY 프로토콜이 필요 없고 사이트에는 방문자의 실제 주소가 보임). 프록시를 통해 대상에 연결 |
+| SSL 인증서 | DNS-01(와일드카드, 위임된 서브도메인의 DNS 영역은 SOA로 자동 인식) 또는 HTTP-01(DNS 제공업체 불필요) 방식의 ACME 자동 발급 및 갱신, EAB, 업로드, 파일 읽기, 디렉터리 매핑 및 스크립트 실행; fnOS 시스템 인증서를 읽고 fnOS의 갱신을 따라감; URL에서 인증서를 주기적으로 가져오기(다른 Gately, WebDAV, OpenList 등 업스트림이 일괄 발급하고 다운스트림이 자동 갱신) |
 | SSL 인증서: IP와 단기 인증서 | 단기 인증서와 공인 IP 주소 인증서(Let's Encrypt shortlived 프로필) |
 | SSL 인증서: 배포 | 인증서가 갱신되면 SSH로 다른 호스트에 업로드하고 명령 실행, 또는 인증서를 쓰는 Docker 컨테이너 재시작 |
 | Tailscale | tailscaled 관리(유저스페이스 네트워킹, 컨테이너 친화적) 또는 시스템에 이미 있는 데몬 연결. 인증 키/로그인 링크, Headscale, 서브넷 라우트, 출구 노드, 노드 목록, SOCKS5 프록시, 고정 포트, 추가 인수 및 환경 변수. Linux에서 온라인 설치 |
@@ -184,14 +184,16 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 | Docker: 자체 업그레이드 | Gately 자신이 실행 중인 컨테이너를 임시 도우미 컨테이너로 업그레이드하며, 실패 시 기존 컨테이너 복원 |
 | 웹 터미널 | SSH(호스트 키 최초 신뢰), Telnet, 로컬 셸(기본 비활성). 프록시, 지속 세션, SFTP 파일 관리, 2FA 및 프로토콜 확인, 빠른 명령, 화면 분할. 휴대폰에서 길게 눌러 선택·복사, 붙여넣기 패널과 클립보드 기록 |
 | 네트워크 진단 | Ping, 경로 추적, 포트 탐색, DNS 조회, 속도 측정, LAN 스캔 |
-| 알림 센터 | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, 이메일. 수준, 와일드카드, 무음 및 중복 제거 규칙. 전역 또는 채널별 프록시(HTTP와 SOCKS5). 기본 제공 규칙 템플릿(심각한 장애, 인증서 만료, 주소 변경, 로그인, 설정 변경, 버전 업데이트). 관리 콘솔 새 주소 로그인 알림; 푸시 실패 시 자동 재시도, 그래도 실패하면 대기열에 넣었다가 채널이 복구되면 재전송(재시작 후에도 유지) |
+| 알림 센터 | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, 이메일. 수준, 와일드카드, 무음 및 중복 제거 규칙. 전역 또는 채널별 프록시(HTTP와 SOCKS5). 기본 제공 규칙 템플릿(심각한 장애, 인증서 만료, 주소 변경, 로그인, 설정 변경, 버전 업데이트). 관리 콘솔 새 주소 로그인 알림; 푸시 실패 시 자동 재시도, 그래도 실패하면 대기열에 넣었다가 채널이 복구되면 재전송(재시작 후에도 유지); Bark 푸시 암호화(AES GCM/CBC/ECB) |
 | 설정 백업 | 암호화 백업(scrypt + AES-GCM), 보존 정책, 로컬 디렉터리 또는 스토리지 마운트 지점으로 예약 백업 |
 | 명령줄 및 MCP | `gately ctl`로 실행 중인 인스턴스를 호출하고, `gately mcp`로 stdio MCP 서비스를 제공(기본 읽기 전용); `gately rollback`으로 서버에서 설정 변경을 되돌림(관리 화면에 접속할 수 없을 때도 사용 가능) |
 | Wake-on-LAN | 매직 패킷 브로드캐스트, 온라인 탐지, Bemfa 음성 제어(Xiao AI, Xiaodu, Google Assistant) |
 | Wake-on-LAN: 종료 | 장치의 에이전트(Windows/Linux/macOS/OpenWrt, 장치가 먼저 연결하므로 포트 개방 불필요), 웹 터미널 SSH 명령 또는 HTTP 요청으로 원격 종료·재부팅·절전 |
 | WebDAV, FTP, SMB | 다중 사용자, 사용자별 디렉터리, 읽기 전용. 세 서비스가 공유 사용자를 공통으로 사용. FTP는 FTPS와 패시브 포트 범위, SMB는 사용자별 여러 디렉터리 공유, SMB 2/3, 암호화, Bonjour 검색을 추가 지원 |
 | File Browser | 웹 파일 관리자 FileBrowser Quantum 호스팅: 다중 인스턴스, 여러 공유 디렉터리와 읽기 전용, 비밀번호 또는 리버스 프록시 인증 |
+| ntfy | 자체 운영 ntfy 푸시 서버 호스팅: 온라인 설치, 수신 주소와 외부 주소, 관리자 계정과 액세스 토큰, 로그; 한 번의 클릭으로 알림 센터 채널로 추가 |
 | 스토리지 마운트 | 로컬 디렉터리, 원격 WebDAV 마운트, SMB 공유, 온라인 파일 관리 |
+| rclone 마운트 | rclone을 호스팅해 원격 WebDAV 드라이브를 로컬 디스크 또는 디렉터리로 마운트(Linux, OpenWrt, Docker는 FUSE, macOS는 NFS, Windows는 WinFsp): 온라인 설치, 자주 쓰는 매개변수 프리셋, 시작하면 마운트하고 중지하면 마운트 해제 |
 | 예약 작업 | cron 표현식, 명령 또는 HTTP 요청, 실행 기록 |
 | 목록 관리 | 규칙, 인스턴스, 인증서, DNS 레코드, 터미널 연결, API 토큰 등 목록에서 그룹화, 수동 정렬(드래그 또는 화살표, 다중 선택 일괄 이동), 검색을 공통 지원하고 일괄 사용·사용 안 함·삭제가 가능. 웹 서비스 사이트는 도메인 일괄 추가·제거·교체, 옵션 일괄 변경, 편집·일괄·드래그로 다른 리스너로 이동도 지원. 대부분 카드/간결 보기 전환 가능. 순서·그룹 변경 시 서비스를 재시작하지 않으며 휴대폰에서도 사용 가능. 대부분의 항목을 복제해 수정할 수 있으며 저장된 비밀 값은 그대로 사용 |
 | 관리자 로그인 | 패스키(WebAuthn) 로그인, 2단계 인증(TOTP), 읽기 전용 계정, 로그인 실패 속도 제한(점진적 잠금), 낯선 주소 실패 예산(분산 무차별 대입 방어), 취약한 비밀번호 감지와 비밀번호 강제 변경, 비밀번호 로그인 끄기(패스키만 사용), 보안 점수 |
@@ -212,10 +214,10 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 
 | 영역 | 기능 |
 | --- | --- |
-| 사이트 유형 | 리버스 프록시, 리디렉션, 정적 파일(확장자 없는 URL, 사용자 지정 404 페이지), 고정 텍스트, 연결 끊기(nginx `return 444`와 같음), 내비게이션 패널 |
-| 리스너와 프로토콜 | HTTPS, HTTP/3(QUIC), 같은 포트에서 HTTP와 HTTPS 함께 사용(리디렉션 또는 그대로 제공), 리스너별 추가 HTTP 포트(443 옆에 80 등), WebSocket, gRPC용 평문 HTTP/2(h2c) 백엔드, PROXY 프로토콜 송수신, 로컬 방화벽 포트 자동 허용 |
+| 사이트 유형 | 리버스 프록시, 리디렉션, 정적 파일(확장자 없는 URL, 사용자 지정 404 페이지, 싱글 페이지 앱 폴백), 고정 텍스트, 연결 끊기(nginx `return 444`와 같음), 내비게이션 패널 |
+| 리스너와 프로토콜 | HTTPS, HTTP/3(QUIC), 같은 포트에서 HTTP와 HTTPS 함께 사용(리디렉션 또는 그대로 제공), 리스너별 추가 HTTP 포트(443 옆에 80 등), WebSocket, gRPC용 평문 HTTP/2(h2c) 백엔드, PROXY 프로토콜 송수신, 로컬 방화벽 포트 자동 허용; 암호화 SNI(ECH, 키를 교체해도 리스너 재시작 불필요) |
 | 백엔드 | 경로별 백엔드, 로그인한 사용자별 백엔드(nginx `map $remote_user`와 같음, 리디렉션/정적 파일/내비게이션 패널/고정 텍스트 사이트에도 적용), 가중치/백업/로드 밸런싱 정책, 능동·수동 헬스 체크, 연결 실패 시 다음 백엔드로 재시도, 연결·TLS 핸드셰이크·응답 헤더 시간 초과, 방문자 읽기/쓰기 유휴 시간 초과, 방문한 도메인을 SNI로 보내는 HTTPS 백엔드, 경로 재작성과 접두사 제거 |
-| 로그인 | 기본 인증, 웹 인증, GitHub/Google/QQ/OIDC 로그인, TOTP 2단계 인증·패스키·셀프 서비스 비밀번호 변경을 지원하는 공유 사용자, 하위 도메인 간 통합 로그인(SSO), Gitea·Grafana 등 OpenID Connect 앱용 내장 OIDC 공급자, Authelia 같은 외부 서비스로의 포워드 인증, 공인망 Gately에서 내부망 Gately로 로그인 쿠키 전달, 로그인 사용자의 사용자 이름·이메일·표시 이름·그룹을 요청 헤더로 백엔드에 전달, 관리 콘솔 로그인 시 인증 생략(관리 콘솔에 로그인한 관리자는 사이트에서 다시 인증할 필요 없음, 상위 도메인 간 지원), 로그인한 사용자 신뢰(WAF와 경로 탐색 건너뜀) |
+| 로그인 | 기본 인증, 웹 인증, GitHub/Google/QQ/OIDC 로그인(OIDC는 이메일, 사용자 이름 또는 sub를 ID 필드로 지정 가능), TOTP 2단계 인증·패스키·셀프 서비스 비밀번호 변경을 지원하는 공유 사용자, 하위 도메인 간 통합 로그인(SSO), Gitea·Grafana 등 OpenID Connect 앱용 내장 OIDC 공급자, Authelia 같은 외부 서비스로의 포워드 인증, 공인망 Gately에서 내부망 Gately로 로그인 쿠키 전달, 로그인 사용자의 사용자 이름·이메일·표시 이름·그룹을 요청 헤더로 백엔드에 전달, 관리 콘솔 로그인 시 인증 생략(관리 콘솔에 로그인한 관리자는 사이트에서 다시 인증할 필요 없음, 상위 도메인 간 지원), 로그인한 사용자 신뢰(WAF와 경로 탐색 건너뜀) |
 | 접근 제어 | IP 허용/차단 목록, 주기적으로 갱신되는 구독 IP 목록(예: 지역별 IP 대역), 허용 목록보다 먼저 판단하는 우선 차단 목록(악성 IP 위협 정보 목록에 적합), GeoIP 국가 필터링, 경로 규칙, 임시 공유 링크, 인증 실패 시 자동 차단, 노크 입장 제한(노크로 허용되지 않은 출발지는 사이트에 접근 불가)과 로그인 후 허용, 접근 거부 시 403 대신 연결 끊기 |
 | 성능 | 압축, 속도 제한, 경로별 규칙(캐시 안 함/개별 시간/강제 캐시)을 지원하는 응답 캐시와 캐시 비우기 |
 | 오류 페이지 | 404·5xx 페이지를 내장 스타일 10종 또는 직접 만든 HTML(업로드 또는 서버 파일, 안전성 검사 후 샌드박스로 표시)로 지정하고 백엔드 오류도 교체 가능(nginx `proxy_intercept_errors`와 같음) |
