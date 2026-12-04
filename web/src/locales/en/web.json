@@ -222,7 +222,7 @@
   "cleanUrls": "Clean URLs",
   "cleanUrlsHelp": "When a file is missing, also try path.html and path/index.html. For VitePress and similar static sites; same as nginx try_files",
   "spaFallback": "Single-page app fallback",
-  "spaFallbackHelp": "When a file is missing and the URL has no extension, return the root index.html with 200. For Vue/React single-page apps; equivalent to nginx try_files $uri /index.html",
+  "spaFallbackHelp": "When a file is missing and the URL is not a script, style, image, font or other static asset (front-end routes with a dot such as /u/john.doe count as routes), return the root index.html with 200. For Vue/React single-page apps; equivalent to nginx try_files $uri /index.html. Missing static assets still return 404",
   "notFoundPage": "404 page",
   "forwardAuth": "Forward auth",
   "forwardAuthTag": "Forward auth",

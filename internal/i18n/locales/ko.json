@@ -681,6 +681,7 @@
   "to 参数无效": "to 매개변수가 잘못되었습니다",
   "true 或 false，默认 false": "true 또는 false, 기본값 false",
   "true 或 false；留空不管理已有记录的代理状态，新建记录默认 false": "true 또는 false. 비워 두면 기존 레코드의 프록시 상태를 관리하지 않으며, 새 레코드의 기본값은 false입니다",
+  "try_files 回退到 %s 未转换：单页应用回退只返回站点根目录的 /index.html，请确认后手动设置": "try_files의 폴백 대상 %s 는 변환하지 않았습니다. 싱글 페이지 앱 폴백은 사이트 루트의 /index.html만 반환하므로 확인 후 직접 설정하세요",
   "try_files 回退到 /index.html（单页应用）：Gately 会以 404 状态返回 index.html，请确认前端是否正常": "try_files 가 /index.html 로 대체됩니다(SPA). Gately는 index.html 을 404 상태로 반환하므로 프런트엔드가 정상인지 확인하세요",
   "upstream %s 中的 Unix 套接字后端 %s 不受支持": "upstream %s 의 Unix 소켓 백엔드 %s 는 지원되지 않습니다",
   "upstream %s 没有可用的后端": "upstream %s 에 사용 가능한 백엔드가 없습니다",

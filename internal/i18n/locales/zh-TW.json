@@ -681,6 +681,7 @@
   "to 参数无效": "to 參數無效",
   "true 或 false，默认 false": "true 或 false，預設 false",
   "true 或 false；留空不管理已有记录的代理状态，新建记录默认 false": "true 或 false；留空不管理既有記錄的代理狀態，新建記錄預設 false",
+  "try_files 回退到 %s 未转换：单页应用回退只返回站点根目录的 /index.html，请确认后手动设置": "try_files 回退到 %s 未轉換：單頁應用回退只回傳站點根目錄的 /index.html，請確認後手動設定",
   "try_files 回退到 /index.html（单页应用）：Gately 会以 404 状态返回 index.html，请确认前端是否正常": "try_files 回退到 /index.html（單頁應用）：Gately 會以 404 狀態回傳 index.html，請確認前端是否正常",
   "upstream %s 中的 Unix 套接字后端 %s 不受支持": "upstream %s 中的 Unix 通訊端後端 %s 不受支援",
   "upstream %s 没有可用的后端": "upstream %s 沒有可用的後端",

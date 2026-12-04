@@ -1,6 +1,7 @@
 package webservice
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -449,5 +450,36 @@ func TestImportTryFilesIndexIsSPAFallback(t *testing.T) {
 	_, _, s := findSite(rep, "spa.example.com")
 	if s == nil || s.Type != TypeStatic || !s.SPAFallback || s.NotFoundPage != "" {
 		t.Fatalf("应转换为 SPA 回退: %+v", s)
+	}
+}
+
+// try_files 最后回退到 $uri/index.html 是目录首页，不是单页应用；回退到其他固定页面时不转换并提示
+func TestImportTryFilesNotSPA(t *testing.T) {
+	rep, err := importNginx(`server {
+    listen 80;
+    server_name dir.example.com;
+    root /var/www/dir;
+    location / { try_files $uri $uri/index.html; }
+}
+server {
+    listen 80;
+    server_name app.example.com;
+    root /var/www/app;
+    location / { try_files $uri /app/index.html; }
+}`, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, s := findSite(rep, "dir.example.com")
+	if s == nil || s.SPAFallback {
+		t.Fatalf("$uri/index.html 不应转换为单页应用回退: %+v", s)
+	}
+	_, _, s = findSite(rep, "app.example.com")
+	if s == nil || s.SPAFallback {
+		t.Fatalf("回退到子目录 index 不应转换为单页应用回退: %+v", s)
+	}
+	raw, _ := json.Marshal(rep)
+	if !strings.Contains(string(raw), "/app/index.html") {
+		t.Fatalf("应提示未转换的回退页面: %s", raw)
 	}
 }

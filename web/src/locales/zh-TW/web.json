@@ -222,7 +222,7 @@
   "cleanUrls": "無副檔名網址",
   "cleanUrlsHelp": "找不到檔案時再嘗試 路徑.html 與 路徑/index.html，適用於 VitePress 等靜態網站，相當於 nginx 的 try_files",
   "spaFallback": "單頁應用回退",
-  "spaFallbackHelp": "找不到檔案且網址不帶副檔名時，以 200 回傳根目錄的 index.html，適用於 Vue/React 等單頁應用，相當於 nginx 的 try_files $uri /index.html",
+  "spaFallbackHelp": "找不到檔案且網址不是腳本、樣式、圖片、字型等靜態資源時（帶點的前端路由如 /u/john.doe 也算），以 200 回傳根目錄的 index.html，適用於 Vue/React 等單頁應用，相當於 nginx 的 try_files $uri /index.html；缺失的靜態資源仍為 404",
   "notFoundPage": "404 頁面",
   "forwardAuth": "轉發認證",
   "forwardAuthTag": "轉發認證",

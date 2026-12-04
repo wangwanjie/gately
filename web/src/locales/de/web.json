@@ -222,7 +222,7 @@
   "cleanUrls": "URLs ohne Endung",
   "cleanUrlsHelp": "Fehlt die Datei, werden auch pfad.html und pfad/index.html probiert. Für VitePress und ähnliche statische Sites; entspricht nginx try_files",
   "spaFallback": "Single-Page-App-Fallback",
-  "spaFallbackHelp": "Fehlt die Datei und hat die URL keine Endung, wird die index.html im Stammverzeichnis mit 200 geliefert. Für Vue/React-SPAs; entspricht nginx try_files $uri /index.html",
+  "spaFallbackHelp": "Fehlt die Datei und ist die URL kein Skript, Stylesheet, Bild, Font oder eine andere statische Ressource (Frontend-Routen mit Punkt wie /u/john.doe gelten als Routen), wird die index.html im Stammverzeichnis mit 200 geliefert. Für Vue/React-SPAs; entspricht nginx try_files $uri /index.html. Fehlende statische Ressourcen bleiben 404",
   "notFoundPage": "404-Seite",
   "forwardAuth": "Forward-Auth",
   "forwardAuthTag": "Forward-Auth",

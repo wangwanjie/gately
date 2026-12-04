@@ -681,6 +681,7 @@
   "to 参数无效": "Parâmetro to inválido",
   "true 或 false，默认 false": "true ou false, padrão false",
   "true 或 false；留空不管理已有记录的代理状态，新建记录默认 false": "true ou false; se ficar vazio, o estado do proxy dos registros existentes não é gerenciado e os novos registros usam false",
+  "try_files 回退到 %s 未转换：单页应用回退只返回站点根目录的 /index.html，请确认后手动设置": "try_files recorre a %s e não foi convertido: o fallback para aplicativo de página única só serve /index.html da raiz do site; verifique e configure manualmente",
   "try_files 回退到 /index.html（单页应用）：Gately 会以 404 状态返回 index.html，请确认前端是否正常": "try_files recorre a /index.html (aplicação de página única): o Gately serve index.html com status 404; verifique se o front-end funciona",
   "upstream %s 中的 Unix 套接字后端 %s 不受支持": "O backend em socket Unix %[2]s no upstream %[1]s não é suportado",
   "upstream %s 没有可用的后端": "upstream %s não tem backends utilizáveis",

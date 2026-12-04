@@ -222,7 +222,7 @@
   "cleanUrls": "확장자 없는 URL",
   "cleanUrlsHelp": "파일이 없으면 경로.html과 경로/index.html도 시도합니다. VitePress 같은 정적 사이트용이며 nginx의 try_files와 같습니다",
   "spaFallback": "싱글 페이지 앱 폴백",
-  "spaFallbackHelp": "파일이 없고 URL에 확장자가 없으면 루트의 index.html을 200으로 반환합니다. Vue/React 등 SPA용이며 nginx의 try_files $uri /index.html과 같습니다",
+  "spaFallbackHelp": "파일이 없고 URL이 스크립트, 스타일, 이미지, 글꼴 등 정적 리소스가 아니면(/u/john.doe처럼 점이 있는 프런트엔드 경로 포함) 루트의 index.html을 200으로 반환합니다. Vue/React 등 SPA용이며 nginx의 try_files $uri /index.html과 같습니다. 없는 정적 리소스는 계속 404입니다",
   "notFoundPage": "404 페이지",
   "forwardAuth": "포워드 인증",
   "forwardAuthTag": "포워드 인증",

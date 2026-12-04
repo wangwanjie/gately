@@ -105,10 +105,13 @@ func (h *siteHandler) newStatic(s Site) http.Handler {
 		return err == nil && st.IsDir()
 	}
 	notFound := func(w http.ResponseWriter, r *http.Request) {
-		// 单页应用：GET/HEAD 且地址不带扩展名（深链）时内部回退到根目录的 index.html，以 200 返回；
-		// 带扩展名的缺失资源（如 /app.js）仍按 404 处理，避免脚本请求拿到 HTML
-		if s.SPAFallback && (r.Method == http.MethodGet || r.Method == http.MethodHead) && path.Ext(cleanReqPath(r.URL.Path)) == "" && exists("/index.html") {
-			w.Header().Set("Cache-Control", "no-cache")
+		// 单页应用：GET/HEAD 且地址不是静态资源（深链，包括 /u/john.doe、/v1.2 这类带点的前端路由）时
+		// 内部回退到根目录的 index.html，以 200 返回；缺失的静态资源（如 /app.js）仍按 404 处理，避免脚本请求拿到 HTML
+		if s.SPAFallback && (r.Method == http.MethodGet || r.Method == http.MethodHead) && !isStaticAssetPath(cleanReqPath(r.URL.Path)) && exists("/index.html") {
+			// 站点自定义了 Cache-Control 时尊重站点的设置
+			if w.Header().Get("Cache-Control") == "" {
+				w.Header().Set("Cache-Control", "no-cache")
+			}
 			serveFile(w, r, root, "/index.html")
 			return
 		}
@@ -175,4 +178,25 @@ func serveFile(w http.ResponseWriter, r *http.Request, root http.FileSystem, nam
 		return
 	}
 	http.ServeContent(w, r, st.Name(), st.ModTime(), f)
+}
+
+// staticAssetExts 为单页应用回退时按 404 处理的静态资源扩展名（小写，不含点）。
+var staticAssetExts = map[string]struct{}{
+	"js": {}, "mjs": {}, "cjs": {}, "css": {}, "map": {}, "json": {}, "webmanifest": {},
+	"png": {}, "jpg": {}, "jpeg": {}, "gif": {}, "svg": {}, "webp": {}, "avif": {}, "ico": {}, "bmp": {},
+	"woff": {}, "woff2": {}, "ttf": {}, "otf": {}, "eot": {},
+	"txt": {}, "xml": {}, "wasm": {}, "html": {}, "htm": {},
+	"mp4": {}, "webm": {}, "mp3": {}, "ogg": {}, "wav": {}, "m4a": {},
+	"pdf": {}, "zip": {}, "gz": {}, "br": {},
+}
+
+// isStaticAssetPath 判断请求路径最后一段的扩展名是否属于常见静态资源。
+// 不在其中的扩展名（如 /u/john.doe、/v1.2）视为前端路由，单页应用回退照常返回 index.html。
+func isStaticAssetPath(p string) bool {
+	ext := path.Ext(p)
+	if ext == "" {
+		return false
+	}
+	_, ok := staticAssetExts[strings.ToLower(ext[1:])]
+	return ok
 }

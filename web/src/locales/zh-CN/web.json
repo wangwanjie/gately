@@ -222,7 +222,7 @@
   "cleanUrls": "无扩展名地址",
   "cleanUrlsHelp": "找不到文件时再尝试 路径.html 与 路径/index.html，适用于 VitePress 等静态站点，相当于 nginx 的 try_files",
   "spaFallback": "单页应用回退",
-  "spaFallbackHelp": "找不到文件且地址不带扩展名时，以 200 返回根目录的 index.html，适用于 Vue/React 等单页应用，相当于 nginx 的 try_files $uri /index.html",
+  "spaFallbackHelp": "找不到文件且地址不是脚本、样式、图片、字体等静态资源时（带点的前端路由如 /u/john.doe 也算），以 200 返回根目录的 index.html，适用于 Vue/React 等单页应用，相当于 nginx 的 try_files $uri /index.html；缺失的静态资源仍为 404",
   "notFoundPage": "404 页面",
   "forwardAuth": "转发认证",
   "forwardAuthTag": "转发认证",

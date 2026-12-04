@@ -294,6 +294,13 @@ func TestStaticSPAFallback(t *testing.T) {
 		{"/sub/", "sub index", 200},
 		{"/sub/deep", "shell", 200},
 		{"/index.html", "", 301},
+		// 带点的前端路由不是静态资源，照常回退
+		{"/u/john.doe", "shell", 200},
+		{"/v1.2", "shell", 200},
+		// 常见静态资源扩展名（不区分大小写）缺失时仍为 404
+		{"/assets/Missing.PNG", "", 404},
+		{"/favicon.ico", "", 404},
+		{"/data/config.json", "", 404},
 	}
 	for _, c := range cases {
 		resp, body := get(t, noRedirect(), addr, "g.test", c.path, nil)
@@ -315,6 +322,13 @@ func TestStaticSPAFallback(t *testing.T) {
 	pr.Body.Close()
 	if pr.StatusCode != 404 {
 		t.Fatalf("POST 不应回退: %d", pr.StatusCode)
+	}
+	// 站点自定义了 Cache-Control 时回退响应沿用站点的设置
+	custom := Listener{Sites: []Site{{Enable: true, Domains: []string{"g.test"}, Type: TypeStatic, Root: root, SPAFallback: true,
+		ResponseHeaders: []string{"Cache-Control: max-age=60"}}}}
+	addrC, _ := startRunner(t, custom, nil, nil)
+	if r, b := get(t, noRedirect(), addrC, "g.test", "/system/dict", nil); r.StatusCode != 200 || b != "shell" || r.Header.Get("Cache-Control") != "max-age=60" {
+		t.Fatalf("应沿用站点的 Cache-Control: %d %v", r.StatusCode, r.Header)
 	}
 	// 关闭开关后深链仍为 404；没有 index.html 时即使开启也为 404
 	off := Listener{Sites: []Site{{Enable: true, Domains: []string{"g.test"}, Type: TypeStatic, Root: root}}}

@@ -222,7 +222,7 @@
   "cleanUrls": "URL sans extension",
   "cleanUrlsHelp": "Si le fichier manque, essaie aussi chemin.html et chemin/index.html. Pour VitePress et sites statiques similaires ; équivaut à try_files de nginx",
   "spaFallback": "Repli application monopage",
-  "spaFallbackHelp": "Si le fichier est absent et que l’URL n’a pas d’extension, renvoie index.html à la racine avec le code 200. Pour les SPA Vue/React ; équivaut à try_files $uri /index.html de nginx",
+  "spaFallbackHelp": "Si le fichier est absent et que l’URL n’est pas un script, style, image, police ou autre ressource statique (les routes front-end avec un point comme /u/john.doe comptent comme routes), renvoie le index.html de la racine en 200. Pour les SPA Vue/React ; équivaut à try_files $uri /index.html de nginx. Les ressources statiques absentes restent en 404",
   "notFoundPage": "Page 404",
   "forwardAuth": "Authentification déléguée",
   "forwardAuthTag": "Auth déléguée",

@@ -222,7 +222,7 @@
   "cleanUrls": "拡張子なし URL",
   "cleanUrlsHelp": "ファイルがない場合に パス.html と パス/index.html も試します。VitePress などの静的サイト向けで、nginx の try_files に相当します",
   "spaFallback": "シングルページアプリのフォールバック",
-  "spaFallbackHelp": "ファイルが無く URL に拡張子が無い場合、ルートの index.html を 200 で返します。Vue/React などの SPA 向けで、nginx の try_files $uri /index.html に相当します",
+  "spaFallbackHelp": "ファイルが無く、URL がスクリプト・スタイル・画像・フォントなどの静的リソースでない場合（/u/john.doe のようなドットを含むフロントエンドのルートも含む）、ルートの index.html を 200 で返します。Vue/React などの SPA 向けで、nginx の try_files $uri /index.html に相当します。存在しない静的リソースは 404 のままです",
   "notFoundPage": "404 ページ",
   "forwardAuth": "フォワード認証",
   "forwardAuthTag": "フォワード認証",

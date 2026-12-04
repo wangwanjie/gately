@@ -1380,11 +1380,18 @@ func (c *nginxConverter) applyStatic(list, serverList []*ngDirective) bool {
 				s.ListDir = d.arg(0) == "on"
 			case "try_files":
 				args := strings.Join(d.Args, " ")
+				last := ""
+				if len(d.Args) > 0 {
+					last = d.Args[len(d.Args)-1]
+				}
 				switch {
 				case strings.Contains(args, "$uri.html"):
 					s.CleanURLs = true
-				case strings.HasSuffix(args, "/index.html"):
+				case last == "/index.html":
+					// 只有最后回退到站点根目录的 /index.html 才是单页应用；$uri/index.html 是目录首页
 					s.SPAFallback = true
+				case strings.HasPrefix(last, "/") && !strings.Contains(last, "$"):
+					c.warn("try_files 回退到 %s 未转换：单页应用回退只返回站点根目录的 /index.html，请确认后手动设置", last)
 				}
 			case "error_page":
 				if len(d.Args) >= 2 && slices.Contains(d.Args[:len(d.Args)-1], "404") {
