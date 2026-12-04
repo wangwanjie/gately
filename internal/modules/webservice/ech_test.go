@@ -463,6 +463,23 @@ func TestECHAPIFlow(t *testing.T) {
 		t.Fatalf("修改后密钥应保持不变: %+v", got)
 	}
 
+	// 新增时请求体带上已有监听的 key：不能借此继承它的 ECH 私钥
+	steal := view
+	steal.Name, steal.Port = "借用", 18445
+	steal.ECH = nil
+	if code, out := do("POST", "/api/webservice/listeners", steal); code != 200 {
+		t.Fatalf("新增失败: %d %v", code, out)
+	}
+	m.mu.Lock()
+	sl := m.cfg.Listeners[len(m.cfg.Listeners)-1]
+	m.mu.Unlock()
+	if sl.Key == key || (sl.ECH != nil && len(sl.ECH.Keys) > 0 && sl.ECH.Keys[0].PrivateKey == k1.PrivateKey) {
+		t.Fatalf("新增监听不应沿用已有监听的 ECH 私钥: %+v", sl.ECH)
+	}
+	if code, _ := do("DELETE", "/api/webservice/listeners/"+sl.Key, nil); code != 200 {
+		t.Fatal("删除失败")
+	}
+
 	// 复制：副本有独立密钥
 	cp := view
 	cp.Key, cp.Name, cp.Port = "", "副本", 18444

@@ -223,6 +223,9 @@ func (c *Collection[T]) create(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	// 新条目的 key 由服务端分配。请求体若带了已有条目的 key，校验时会被当成修改该条目，
+	// 例如沿用其服务端密钥（Web 服务监听的 ECH 私钥、站点用户密码），校验前先清空
+	*c.Key(&it) = ""
 	if err := c.Validate(&it); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
