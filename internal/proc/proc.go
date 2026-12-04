@@ -313,6 +313,10 @@ func (s *Supervisor) loop(ctx context.Context, spec Spec, done chan struct{}) {
 func (s *Supervisor) runOnce(ctx context.Context, spec Spec) (startErr, exitErr error) {
 	if spec.Before != nil {
 		spec.Before()
+		// Before 执行期间可能已被停止（例如清理卡住时用户停用了实例），此时不再启动进程
+		if ctx.Err() != nil {
+			return nil, nil
+		}
 	}
 	return execOnce(ctx, spec, s.log, func(pid int) {
 		s.mu.Lock()

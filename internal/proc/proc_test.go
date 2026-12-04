@@ -323,3 +323,83 @@ func TestRunningDuringRestart(t *testing.T) {
 		}
 	}
 }
+
+// Before 在每次启动前执行，包括异常退出后的自动重启。
+func TestSupervisorBeforeEachStart(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("依赖 sh")
+	}
+	_, log := newLog()
+	var before atomic.Int32
+	s := New(log)
+	s.Start(Spec{Path: "sh", Args: []string{"-c", "exit 1"}, Before: func() { before.Add(1) }})
+	defer s.Stop()
+	waitFor(t, func() bool { return s.State().Restarts >= 2 })
+	// 第 n 次退出之后才会有第 n+1 次启动，Before 次数不少于已启动的次数
+	if got, restarts := before.Load(), s.State().Restarts; int(got) < restarts {
+		t.Fatalf("Before 执行 %d 次，少于启动次数 %d", got, restarts)
+	}
+}
+
+// StopGrace：忽略终止信号的进程在宽限期满后才被强制结束；宽限期内自行退出的进程不必等满。
+func TestSupervisorStopGrace(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows 上停止直接结束进程")
+	}
+	_, log := newLog()
+	s := New(log)
+	s.Start(Spec{Path: "sh", Args: []string{"-c", "trap '' TERM; while :; do sleep 0.1; done"}, StopGrace: 1500 * time.Millisecond})
+	waitFor(t, func() bool { return s.State().Running })
+	time.Sleep(200 * time.Millisecond)
+	start := time.Now()
+	s.Stop()
+	if d := time.Since(start); d < 1200*time.Millisecond || d > 5*time.Second {
+		t.Fatalf("应等满宽限期后强制结束，实际 %s", d)
+	}
+	s2 := New(log)
+	s2.Start(Spec{Path: "sleep", Args: []string{"60"}, StopGrace: 10 * time.Second})
+	waitFor(t, func() bool { return s2.State().Running })
+	start = time.Now()
+	s2.Stop()
+	if d := time.Since(start); d > 3*time.Second {
+		t.Fatalf("响应终止信号的进程不应等满宽限期，实际 %s", d)
+	}
+}
+
+// Before 执行期间被停止时不再启动进程。
+func TestSupervisorStopDuringBefore(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("依赖 sh")
+	}
+	dir := t.TempDir()
+	marker := filepath.Join(dir, "started")
+	_, log := newLog()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	s := New(log)
+	s.Start(Spec{Path: "sh", Args: []string{"-c", "touch " + marker + "; sleep 30"}, Before: func() {
+		close(entered)
+		<-release
+	}})
+	<-entered
+	stopped := make(chan struct{})
+	go func() {
+		s.Stop()
+		close(stopped)
+	}()
+	// Stop 已取消上下文，放行 Before
+	time.Sleep(100 * time.Millisecond)
+	close(release)
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Stop 未返回")
+	}
+	time.Sleep(200 * time.Millisecond)
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("Before 期间被停止后不应启动进程")
+	}
+	if s.State().Running || s.State().Error != "" {
+		t.Fatalf("状态不对: %+v", s.State())
+	}
+}
