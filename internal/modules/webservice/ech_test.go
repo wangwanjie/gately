@@ -2,10 +2,12 @@ package webservice
 
 import (
 	"bufio"
+	"bytes"
 	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/wangwanjie/gately/internal/applyhold"
 	"io"
 	"net"
 	"net/http"
@@ -428,7 +430,6 @@ func TestECHAPIFlow(t *testing.T) {
 	ech := func(enable bool, name string) *ECHSettings { return &ECHSettings{Enable: enable, PublicName: name} }
 	base := Listener{Name: "HTTPS", Port: 18443, TLS: true, ECH: ech(true, "public.example.com")}
 
-
 	forged := base
 	forged.ECH.Keys = []ECHKey{{ID: 9, Config: "AA==", PrivateKey: "AA=="}}
 	code, out := do("POST", "/api/webservice/listeners", forged)
@@ -590,4 +591,45 @@ func TestECHHandshakeCost(t *testing.T) {
 	run("普通/未开启", false, false)
 	run("普通/已开启", true, false)
 	run("ECH 客户端", true, true)
+}
+
+// 轮换接口直接替换运行中监听的 ECH 密钥（不经整表重载），返回的配置列表就是握手实际使用的当前密钥；
+// 批量修改期间暂缓生效。
+func TestECHRotateUpdatesRunnerKeys(t *testing.T) {
+	m, do := newCopyModule(t)
+	l := Listener{Name: "HTTPS", Port: 18446, TLS: true, ECH: &ECHSettings{Enable: true, PublicName: "public.example.com"}}
+	if code, out := do("POST", "/api/webservice/listeners", l); code != 200 {
+		t.Fatalf("新增失败: %d %v", code, out)
+	}
+	m.mu.Lock()
+	key := m.cfg.Listeners[0].Key
+	r := &listenerRunner{}
+	r.setECH(m.cfg.Listeners[0].echOf())
+	m.runners[key] = r
+	m.mu.Unlock()
+	code, out := do("POST", "/api/webservice/listeners/"+key+"/ech/rotate", nil)
+	if code != 200 {
+		t.Fatalf("轮换失败: %d %v", code, out)
+	}
+	m.mu.Lock()
+	cur := m.cfg.Listeners[0].ECH.Keys
+	m.mu.Unlock()
+	got := *r.echKeys.Load()
+	cfg0, _ := base64.StdEncoding.DecodeString(cur[0].Config)
+	if len(got) != 2 || !bytes.Equal(got[0].Config, cfg0) || !got[0].SendAsRetry {
+		t.Fatalf("运行中的监听应立即使用新的当前密钥: %d", len(got))
+	}
+
+	// 批量修改期间：配置已保存，运行中的密钥暂不变
+	applyhold.Begin()
+	defer applyhold.Drop()
+	if code, _ := do("POST", "/api/webservice/listeners/"+key+"/ech/rotate", nil); code != 200 {
+		t.Fatal("轮换失败")
+	}
+	if after := *r.echKeys.Load(); !bytes.Equal(after[0].Config, cfg0) {
+		t.Fatal("批量修改期间不应立即替换密钥")
+	}
+	m.mu.Lock()
+	delete(m.runners, key)
+	m.mu.Unlock()
 }

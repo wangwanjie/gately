@@ -14,6 +14,7 @@ import (
 
 	"golang.org/x/crypto/cryptobyte"
 
+	"github.com/wangwanjie/gately/internal/applyhold"
 	"github.com/wangwanjie/gately/internal/httpx"
 )
 
@@ -308,11 +309,24 @@ func (m *Module) handleECHRotate(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	// 先确认新密钥可用再保存，失败时不返回新的配置列表，免得管理员发布一个服务端并未使用的配置
+	keys, err := l.echOf().tlsKeys()
+	if err != nil {
+		l.ECH = prev
+		httpx.Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
 	if err := m.saveLocked(); err != nil {
 		l.ECH = prev
 		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
 		return
 	}
-	m.restartLocked(l.Key)
+	// 运行中的监听只替换握手用的 ECH 密钥，不重建站点表：站点配置无法编译时整表重载会失败，新密钥就不会生效。
+	// 批量修改期间按批量修改的规则暂缓生效，结束时随监听一起重载
+	if r, ok := m.runners[l.Key]; ok && !applyhold.Active() {
+		r.echKeys.Store(&keys)
+	} else {
+		m.restartLocked(l.Key)
+	}
 	httpx.OK(w, m.viewLocked(l))
 }
