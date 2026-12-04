@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
-	"github.com/wangwanjie/gately/internal/fsperm"
 )
 
 // 远端类型。目前只托管 WebDAV，字段保留以便以后扩展其他后端。
@@ -264,7 +263,7 @@ func (m *Mount) validateMountPoint() error {
 		return fmt.Errorf("挂载点不能是系统目录 %s 或其子目录", dir)
 	}
 	// 挂载点盖住配置目录会让 Gately 读不到自己的配置，位于其中则会把网盘内容写进配置目录
-	if err := fsperm.CheckWholeDir(mp); err != nil {
+	if err := checkWholeDirTimeout(mp); err != nil {
 		return err
 	}
 	m.MountPoint = mp

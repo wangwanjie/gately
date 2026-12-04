@@ -7,6 +7,7 @@ package rclone
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -30,8 +31,8 @@ import (
 // ID 是模块标识。
 const ID = "rclone"
 
-// stopGrace 是停止 rclone 时等待它退出的时间。
-const stopGrace = 30 * time.Second
+// stopGrace 是停止 rclone 时等待它退出的时间；测试中缩短。
+var stopGrace = 30 * time.Second
 
 // binName 是可执行文件名（Windows 下查找与安装时自动加 .exe）。
 const binName = "rclone"
@@ -60,6 +61,34 @@ type mountRuntime struct {
 	mountPoint string
 	// state 为后台轮询得到的挂载状态，界面读取它而不是现场检查，避免失联的挂载点卡住请求
 	state mountState
+	// gen 在每次重新应用配置时加一，后台任务据此判断自己是否已被更新的配置取代
+	gen uint64
+	// last 为最近一次后台任务的完成信号：新任务等它结束再开始，同一挂载点的停止、清理与启动按提交顺序进行
+	last chan struct{}
+	// sig 为最近一次应用的启动参数摘要，只改名称、备注、分组时摘要不变，不重新挂载
+	sig string
+}
+
+// applyJob 是在模块锁之外执行的启停任务。停止 rclone 要等它写完缓存（最长 stopGrace），
+// 清理与检查挂载点可能碰到失联的文件系统，这些都不能占着模块锁，否则列表、概览与 Gately 退出都会被卡住。
+type applyJob struct {
+	key string
+	rt  *mountRuntime
+	gen uint64
+	log *logbuf.Logger
+	// oldSup 与 oldMP 为要停止的旧进程与它使用的挂载点
+	oldSup *proc.Supervisor
+	oldMP  string
+	// mt 与 spec 非空时在清理之后准备挂载点并启动新进程
+	mt   *Mount
+	spec *proc.Spec
+	// dirs 为启动前要创建的目录（数据目录与缓存目录），conf 为要确保存在的空配置文件
+	dirs []string
+	conf string
+	// remove 为停止之后要删除的目录（删除挂载点时的数据目录与缓存）
+	remove []string
+	prev   chan struct{}
+	done   chan struct{}
 }
 
 // Module 是 rclone 模块。
@@ -130,24 +159,32 @@ func (m *Module) Start(context.Context) error {
 func (m *Module) Stop() error {
 	m.mu.Lock()
 	m.started = false
-	runs := m.runs
-	m.runs = map[string]*mountRuntime{}
+	var waits []chan struct{}
+	for key := range m.runs {
+		waits = append(waits, m.dropLocked(key, nil))
+	}
 	if m.stopPoll != nil {
 		close(m.stopPoll)
 		m.stopPoll = nil
 	}
 	m.mu.Unlock()
-	// Gately 退出前卸载全部挂载点，不留下失联的目录；各挂载点同时停止，总等待时间不叠加
-	var wg sync.WaitGroup
-	for _, rt := range runs {
-		wg.Add(1)
-		go func(rt *mountRuntime) {
-			defer wg.Done()
-			stopRuntime(rt, m.logs.Logger(ID))
-		}(rt)
-	}
-	wg.Wait()
+	// Gately 退出前卸载全部挂载点，不留下失联的目录；各挂载点的任务并行执行，总等待时间不叠加，
+	// 并设上限：卸载命令卡住时也不能让 Gately 无法退出
+	waitAll(waits, stopGrace+30*time.Second)
 	return nil
+}
+
+// waitAll 等待全部任务结束，最多等 timeout。
+func waitAll(waits []chan struct{}, timeout time.Duration) bool {
+	deadline := time.After(timeout)
+	for _, ch := range waits {
+		select {
+		case <-ch:
+		case <-deadline:
+			return false
+		}
+	}
+	return true
 }
 
 func (m *Module) saveLocked() error { return m.store.Save(ID, m.cfg) }
@@ -187,25 +224,41 @@ func (m *Module) conflictLocked(mt *Mount) string {
 		if o.Key == mt.Key || !o.Enable {
 			continue
 		}
-		if sameMountPoint(o.MountPoint, mt.MountPoint) || (!isDriveLike(mt.MountPoint) && !isDriveLike(o.MountPoint) && fsperm.Overlap(o.MountPoint, mt.MountPoint)) {
+		if mountPointsConflict(o.MountPoint, mt.MountPoint) {
 			return o.Name
 		}
 	}
 	return ""
 }
 
+// 以下函数在测试中替换：overlapFn 与 checkWholeDirFn 换成会阻塞的桩模拟失联的挂载点，
+// isRcloneMountFn 与 unmountFn 用于确认不会卸载别的文件系统。
+var (
+	overlapFn       = fsperm.Overlap
+	checkWholeDirFn = fsperm.CheckWholeDir
+	isRcloneMountFn = isRcloneMount
+	unmountFn       = unmount
+)
+
+// mountPointsConflict 判断两个挂载点能否同时启用：相同或嵌套即冲突。
+// Windows 的“*”每次自动分配一个空闲盘符，多个“*”互不冲突。
+func mountPointsConflict(a, b string) bool {
+	if a == "*" || b == "*" {
+		return false
+	}
+	if sameMountPoint(a, b) {
+		return true
+	}
+	if isDriveLike(a) || isDriveLike(b) {
+		return false
+	}
+	// 失联的挂载点上解析路径会阻塞，overlapTimeout 超时后改按路径文本比较
+	return overlapTimeout(a, b)
+}
+
 // isDriveLike 判断挂载点是否是 Windows 盘符（X: 或 *）。
 func isDriveLike(mp string) bool {
 	return mp == "*" || driveRe.MatchString(mp)
-}
-
-// stopRuntime 停止进程并确保挂载点已卸载。
-func stopRuntime(rt *mountRuntime, log *logbuf.Logger) {
-	rt.sup.Stop()
-	if rt.mountPoint == "" {
-		return
-	}
-	cleanLeftover(rt.mountPoint, log)
 }
 
 // cleanLeftover 卸载挂载点上遗留的 rclone 挂载（失联的、或 rclone 被强制结束后仍挂着的），其他文件系统不动。
@@ -214,36 +267,55 @@ func cleanLeftover(mp string, log *logbuf.Logger) {
 		return
 	}
 	st := checkMount(mp)
-	if !st.Stale && !(st.Mounted && isRcloneMount(mp)) {
+	// 失联（stat 超时、EIO 等）也可能是别的网络文件系统暂时无响应，或 Docker 传入的目录底层出错，
+	// 都要确认挂载的是 rclone 自己的文件系统才卸载
+	if !(st.Stale || st.Mounted) || !isRcloneMountFn(mp) {
 		return
 	}
-	if err := unmount(mp); err != nil {
+	if err := unmountFn(mp); err != nil {
 		log.Warnf("卸载 %s 失败: %v", mp, err)
 		return
 	}
 	log.Infof("已卸载 %s", mp)
 }
 
-// applyLocked 按配置启停指定挂载点；调用方持有 mu。
+// applyLocked 按配置启停指定挂载点；调用方持有 mu。只改名称、备注、分组等不影响启动的字段时不重新挂载。
 func (m *Module) applyLocked(key string) {
+	m.applyKeyLocked(key, false)
+}
+
+// applyKeyLocked 按配置启停指定挂载点；force 为 true 时即使启动参数不变也重新挂载（手动重启、更换程序之后）。
+// 能立即判断的错误（冲突、找不到程序、缺少依赖、参数错误）在锁内给出；停止旧进程、卸载、准备挂载点与启动
+// 在后台任务中进行，不占模块锁。调用方持有 mu。
+func (m *Module) applyKeyLocked(key string, force bool) {
 	mt := m.find(key)
 	if mt == nil {
-		m.dropLocked(key)
+		m.dropLocked(key, nil)
 		return
 	}
 	rt := m.runs[key]
+	sig := m.signatureLocked(mt)
+	if rt != nil && !force && rt.sig == sig && rt.err == "" && rt.sup.State().Error == "" {
+		return
+	}
 	if rt == nil {
 		rt = &mountRuntime{sup: proc.New(m.logs.Logger(mt.Name))}
 		m.runs[key] = rt
 	}
-	stopRuntime(rt, m.logs.Logger(mt.Name))
+	log := m.logs.Logger(mt.Name)
+	job := &applyJob{key: key, rt: rt, log: log, oldSup: rt.sup, oldMP: rt.mountPoint}
+	rt.gen++
+	job.gen = rt.gen
+	rt.sig = sig
 	rt.err = ""
 	rt.state = mountState{}
+	rt.mountPoint = ""
+	// 新的托管器在后台任务确认可以启动时才 Start；名称可能被修改，用新的日志来源
+	rt.sup = proc.New(log)
+	defer m.scheduleLocked(job)
 	if !m.started || !mt.Enable {
-		rt.mountPoint = ""
 		return
 	}
-	log := m.logs.Logger(mt.Name)
 	fail := func(format string, args ...any) {
 		rt.err = fmt.Sprintf(format, args...)
 		log.Errorf("%s", rt.err)
@@ -263,28 +335,10 @@ func (m *Module) applyLocked(key string) {
 		fail("缺少挂载依赖：%s，安装后重新启用", strings.Join(deps.Missing, "、"))
 		return
 	}
-	if err := prepareMountPoint(mt, log); err != nil {
-		fail("%v", err)
-		return
-	}
 	dir := m.dataDir(key)
-	if err := fsperm.MkdirAll(dir, 0o700); err != nil {
-		fail("创建数据目录失败: %v", err)
-		return
-	}
 	// 配置文件留空：参数全部经命令行与环境变量传入，rclone 不会读取用户自己的 rclone.conf
 	conf := filepath.Join(dir, "rclone.conf")
-	if _, err := os.Stat(conf); err != nil {
-		if err := fsperm.WriteFile(conf, nil, 0o600); err != nil {
-			fail("写入配置文件失败: %v", err)
-			return
-		}
-	}
 	cache := m.cacheDir(key)
-	if err := fsperm.MkdirAll(cache, 0o700); err != nil {
-		fail("创建缓存目录失败: %v", err)
-		return
-	}
 	args, err := mt.args(deps, cache)
 	if err != nil {
 		fail("%v", err)
@@ -295,11 +349,10 @@ func (m *Module) applyLocked(key string) {
 		fail("%v", err)
 		return
 	}
-	rt.mountPoint = mt.MountPoint
-	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt.sup = proc.New(log)
+	cp := *mt
 	mp := mt.MountPoint
-	rt.sup.Start(proc.Spec{
+	job.mt, job.dirs, job.conf = &cp, []string{dir, cache}, conf
+	job.spec = &proc.Spec{
 		Path: bin, Args: args, Env: env, Dir: dir, Module: ID, Name: mt.Name,
 		// 收到终止信号后 rclone 先卸载，再把缓存中待上传的内容传完，给它足够的时间
 		StopGrace: stopGrace,
@@ -307,7 +360,88 @@ func (m *Module) applyLocked(key string) {
 		Before: func() { cleanLeftover(mp, log) },
 		// Windows 的资源管理器与 WinFsp 会探测根目录是否为符号链接，rclone 为此输出一条 ERROR，实际无影响，降为调试级别
 		LogLine: quietKnownNoise,
-	})
+	}
+}
+
+// signatureLocked 返回影响挂载进程的配置摘要：挂载点自身除名称、备注、分组之外的字段，以及程序路径、缓存目录与运行状态。
+func (m *Module) signatureLocked(mt *Mount) string {
+	cp := *mt
+	cp.Name, cp.Remark, cp.Group = "", "", ""
+	data, _ := json.Marshal(struct {
+		Mount    Mount
+		Settings Settings
+		Started  bool
+	}{cp, m.cfg.Settings, m.started})
+	return string(data)
+}
+
+// scheduleLocked 把任务排在同一挂载点上一个任务之后，在后台执行；调用方持有 mu。
+func (m *Module) scheduleLocked(job *applyJob) chan struct{} {
+	job.prev, job.done = job.rt.last, make(chan struct{})
+	job.rt.last = job.done
+	go m.runJob(job)
+	return job.done
+}
+
+// runJob 在锁外执行启停任务。
+func (m *Module) runJob(job *applyJob) {
+	defer close(job.done)
+	if job.prev != nil {
+		<-job.prev
+	}
+	if job.oldSup != nil {
+		job.oldSup.Stop()
+	}
+	if job.oldMP != "" {
+		cleanLeftover(job.oldMP, job.log)
+	}
+	for _, dir := range job.remove {
+		if err := os.RemoveAll(dir); err != nil {
+			job.log.Warnf("删除数据目录失败: %v", err)
+		}
+	}
+	if job.spec == nil || !m.current(job) {
+		return
+	}
+	fail := func(err error) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if job.rt.gen == job.gen {
+			job.rt.err = err.Error()
+			job.log.Errorf("%s", job.rt.err)
+		}
+	}
+	if err := prepareMountPoint(job.mt, job.log); err != nil {
+		fail(err)
+		return
+	}
+	for _, dir := range job.dirs {
+		if err := fsperm.MkdirAll(dir, 0o700); err != nil {
+			fail(fmt.Errorf("创建数据目录失败: %v", err))
+			return
+		}
+	}
+	if _, err := os.Stat(job.conf); err != nil {
+		if err := fsperm.WriteFile(job.conf, nil, 0o600); err != nil {
+			fail(fmt.Errorf("写入配置文件失败: %v", err))
+			return
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	// 准备期间配置又被修改、挂载点被删除或模块已停止时放弃启动，由更新的任务处理
+	if !m.started || job.rt.gen != job.gen || m.runs[job.key] != job.rt {
+		return
+	}
+	job.rt.mountPoint = job.mt.MountPoint
+	job.rt.sup.Start(*job.spec)
+}
+
+// current 判断任务是否仍对应挂载点的最新配置。
+func (m *Module) current(job *applyJob) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.started && job.rt.gen == job.gen && m.runs[job.key] == job.rt
 }
 
 // prepareMountPoint 为挂载做准备：Linux、macOS 上创建不存在的目录，并确认挂载点可用。
@@ -318,11 +452,12 @@ func prepareMountPoint(mt *Mount, log *logbuf.Logger) error {
 	}
 	// 失联或遗留的 rclone 挂载先卸载
 	cleanLeftover(mt.MountPoint, log)
+	// 以下检查都可能碰到失联的文件系统，统一带超时
 	// 容器里用 bind 挂载传入的目录本身就是挂载点，此时需要开启“允许非空目录”才会继续
 	if st := checkMount(mt.MountPoint); st.Mounted && !mt.merged().AllowNonEmpty {
 		return fmt.Errorf("挂载点 %s 已被其他文件系统占用（Docker 中通过 bind 挂载传入的目录请在高级参数中开启“允许非空目录”）", mt.MountPoint)
 	}
-	fi, err := os.Stat(mt.MountPoint)
+	fi, err := statTimeout(mt.MountPoint)
 	switch {
 	case err == nil && !fi.IsDir():
 		return fmt.Errorf("挂载点 %s 不是目录", mt.MountPoint)
@@ -336,7 +471,11 @@ func prepareMountPoint(mt *Mount, log *logbuf.Logger) error {
 	}
 	// 目录已存在时要求为空：挂载会遮住目录里原有的文件，rclone 默认也拒绝
 	if !mt.merged().AllowNonEmpty {
-		if entries, err := os.ReadDir(mt.MountPoint); err == nil && len(entries) > 0 {
+		entries, err := readDirTimeout(mt.MountPoint)
+		if err != nil {
+			return fmt.Errorf("无法读取挂载点 %s: %v", mt.MountPoint, err)
+		}
+		if len(entries) > 0 {
 			return fmt.Errorf("挂载点 %s 不是空目录，请换一个空目录，或在高级参数中开启“允许非空目录”", mt.MountPoint)
 		}
 	}
@@ -377,32 +516,38 @@ func (m *Module) pollMounts(stop chan struct{}) {
 	}
 }
 
-// dropLocked 停止并移除挂载点的运行时；调用方持有 mu。
-func (m *Module) dropLocked(key string) {
-	if rt := m.runs[key]; rt != nil {
-		stopRuntime(rt, m.logs.Logger(ID))
-		delete(m.runs, key)
+// dropLocked 停止并移除挂载点的运行时，remove 为停止后要删除的目录；返回后台任务的完成信号。调用方持有 mu。
+func (m *Module) dropLocked(key string, remove []string) chan struct{} {
+	rt := m.runs[key]
+	if rt == nil {
+		rt = &mountRuntime{}
 	}
+	delete(m.runs, key)
+	rt.gen++
+	job := &applyJob{key: key, rt: rt, gen: rt.gen, log: m.logs.Logger(ID), oldSup: rt.sup, oldMP: rt.mountPoint, remove: remove}
+	rt.mountPoint = ""
+	return m.scheduleLocked(job)
 }
 
 // removeLocked 停止并卸载挂载点，删除其数据目录与缓存。
 func (m *Module) removeLocked(key string) {
-	m.dropLocked(key)
-	if key == "" || strings.ContainsAny(key, `/\.`) {
-		return
-	}
-	for _, dir := range []string{m.dataDir(key), m.cacheDir(key)} {
-		if err := os.RemoveAll(dir); err != nil {
-			m.logs.Logger(ID).Warnf("删除数据目录失败: %v", err)
-		}
-	}
+	m.dropLocked(key, m.dataDirsLocked(key))
 }
 
-// restartAllLocked 重启全部已启用的挂载点，用于更换可执行文件之后。
+// dataDirsLocked 返回挂载点的数据目录与缓存目录；key 不合法时返回空，避免删到其他目录。
+func (m *Module) dataDirsLocked(key string) []string {
+	if key == "" || strings.ContainsAny(key, `/\.`) {
+		return nil
+	}
+	return []string{m.dataDir(key), m.cacheDir(key)}
+}
+
+// restartAllLocked 重启全部已启用的挂载点，用于更换可执行文件之后。每个挂载点的停止与启动在各自的后台任务中进行，
+// 等待时间不叠加，也不占模块锁。
 func (m *Module) restartAllLocked() {
 	for i := range m.cfg.Mounts {
 		if m.cfg.Mounts[i].Enable {
-			m.applyLocked(m.cfg.Mounts[i].Key)
+			m.applyKeyLocked(m.cfg.Mounts[i].Key, true)
 		}
 	}
 }
@@ -415,14 +560,18 @@ type MountView struct {
 	// Mounted 为 true 表示挂载点上已有文件系统；Stale 表示挂载点失联需要重新挂载
 	Mounted bool `json:"mounted"`
 	Stale   bool `json:"stale"`
-	// Command 为实际使用的 rclone 子命令（mount 或 nfsmount）
+	// Command 为实际使用的 rclone 子命令（mount 或 nfsmount）。只读身份查看时整段字段名为 command 的值按命令脱敏，
+	// 界面改看 NFS
 	Command string `json:"command"`
+	// NFS 为 true 表示经 nfsmount 挂载，false 为 FUSE（WinFsp）
+	NFS bool `json:"nfs"`
 }
 
 func (m *Module) viewLocked(mt *Mount) MountView {
 	v := MountView{Mount: *mt}
 	v.Password = crud.Mask(v.Password)
 	v.Command = mt.subcommand(checkDepsCached())
+	v.NFS = v.Command == "nfsmount"
 	if rt := m.runs[mt.Key]; rt != nil {
 		v.State = rt.sup.State()
 		v.Error = rt.err
@@ -516,7 +665,7 @@ func (m *Module) Routes(r module.Router) {
 			httpx.Error(w, http.StatusNotFound, "挂载点不存在")
 			return
 		}
-		m.applyLocked(key)
+		m.applyKeyLocked(key, true)
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 	r.HandleFunc("GET /settings", func(w http.ResponseWriter, req *http.Request) {
@@ -554,42 +703,66 @@ func (m *Module) Routes(r module.Router) {
 	m.install.Register(r)
 	r.HandleFunc("POST /reset", func(w http.ResponseWriter, req *http.Request) {
 		m.mu.Lock()
-		defer m.mu.Unlock()
-		if err := m.resetLocked(); err != nil {
+		waits, err := m.resetLocked()
+		m.mu.Unlock()
+		if err != nil {
 			httpx.Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
+		// 在锁外等全部挂载点停止并删除数据，再清理模块目录中剩下的内容
+		waitAll(waits, stopGrace+30*time.Second)
+		m.mu.Lock()
+		m.cleanDataDirLocked()
+		m.mu.Unlock()
+		m.logs.Logger(ID).Infof("已恢复默认配置")
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 }
 
 // resetLocked 恢复默认配置：停止并卸载全部挂载点，删除它们的数据目录与缓存，清空程序路径与安装设置。
-// 远端网盘中的文件与安装的程序不受影响。调用方持有 mu。
-func (m *Module) resetLocked() error {
+// 远端网盘中的文件与安装的程序不受影响。停止与删除在后台任务中进行，返回各任务的完成信号。调用方持有 mu。
+func (m *Module) resetLocked() ([]chan struct{}, error) {
 	old := m.cfg
 	m.cfg = fileConfig{}
 	if err := m.saveLocked(); err != nil {
 		m.cfg = old
-		return fmt.Errorf("保存失败: %v", err)
-	}
-	for key := range m.runs {
-		m.dropLocked(key)
+		return nil, fmt.Errorf("保存失败: %v", err)
 	}
 	m.versionPath = ""
-	// 缓存目录按旧配置计算，需要在清空前删除
+	// 缓存目录按旧配置计算，需要在清空前确定
+	var waits []chan struct{}
 	for _, mt := range old.Mounts {
-		if mt.Key == "" || strings.ContainsAny(mt.Key, `/\.`) {
+		var dirs []string
+		if mt.Key != "" && !strings.ContainsAny(mt.Key, `/\.`) {
+			dirs = append(dirs, m.dataDir(mt.Key))
+			if root := old.Settings.CacheDir; root != "" {
+				dirs = append(dirs, filepath.Join(root, mt.Key))
+			}
+		}
+		waits = append(waits, m.dropLocked(mt.Key, dirs))
+	}
+	for key := range m.runs {
+		waits = append(waits, m.dropLocked(key, nil))
+	}
+	return waits, nil
+}
+
+// cleanDataDirLocked 删除模块数据目录中不属于当前任何挂载点的内容，目录为空时一并删除。调用方持有 mu。
+func (m *Module) cleanDataDirLocked() {
+	root := filepath.Join(m.store.Dir(), ID)
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		if m.find(e.Name()) != nil {
 			continue
 		}
-		if root := old.Settings.CacheDir; root != "" {
-			_ = os.RemoveAll(filepath.Join(root, mt.Key))
+		if err := os.RemoveAll(filepath.Join(root, e.Name())); err != nil {
+			m.logs.Logger(ID).Warnf("删除挂载点数据失败: %v", err)
 		}
 	}
-	if err := os.RemoveAll(filepath.Join(m.store.Dir(), ID)); err != nil {
-		return fmt.Errorf("删除挂载点数据失败: %v", err)
-	}
-	m.logs.Logger(ID).Infof("已恢复默认配置")
-	return nil
+	_ = os.Remove(root)
 }
 
 // Summary 实现 module.Summarizer。

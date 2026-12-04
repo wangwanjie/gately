@@ -2312,6 +2312,7 @@
   "无法识别的监听 %s": "Unbekanntes listen %s",
   "无法读取 %s": "%s kann nicht gelesen werden",
   "无法读取 /proc/net/tcp": "/proc/net/tcp kann nicht gelesen werden",
+  "无法读取挂载点 %s: %v": "Mountpunkt %s kann nicht gelesen werden: %v",
   "无法读取新版本的版本号，可能不是 Gately 程序": "Die Version der neuen Binärdatei kann nicht gelesen werden; möglicherweise ist es nicht Gately",
   "无法读取页面文件: %v": "Die Seitendatei kann nicht gelesen werden: %v",
   "无法连接 Docker：%v": "Verbindung zu Docker nicht möglich: %v",

@@ -162,3 +162,18 @@ func TestProtectAndCheck(t *testing.T) {
 		t.Fatalf("重复登记应只保留一份，实际 %d", n)
 	}
 }
+
+// 只按路径文本的检查：与配置目录相同、位于其中或包含它都拒绝，无关目录放行。
+func TestCheckWholeDirLexical(t *testing.T) {
+	base := t.TempDir()
+	conf := mkdir(t, base, "lexconf")
+	Protect(conf)
+	for _, p := range []string{conf, filepath.Join(conf, "x"), base} {
+		if err := CheckWholeDirLexical(p); err == nil {
+			t.Errorf("%s: 应被拒绝", p)
+		}
+	}
+	if err := CheckWholeDirLexical(filepath.Join(base, "lexconf2")); err != nil {
+		t.Fatalf("同前缀的兄弟目录不应被拒绝: %v", err)
+	}
+}

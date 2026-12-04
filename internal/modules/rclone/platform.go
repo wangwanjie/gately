@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 )
@@ -106,23 +107,100 @@ func anyExists(paths ...string) bool {
 	return false
 }
 
-// statTimeout 在限定时间内读取路径信息。已失联的 FUSE 挂载点上 stat 可能一直阻塞，不能卡住界面轮询。
-func statTimeout(path string, timeout time.Duration) (os.FileInfo, error) {
-	type result struct {
-		fi  os.FileInfo
-		err error
+// fsTimeout 是访问挂载点等可能失联的路径时的等待上限。
+var fsTimeout = 2 * time.Second
+
+// osStat 与 osReadDir 在测试中替换为会阻塞的桩，模拟失联的挂载点。
+var (
+	osStat    = os.Stat
+	osReadDir = os.ReadDir
+)
+
+// fsCall 是一次在途的文件系统调用。
+type fsCall struct {
+	done chan struct{}
+	val  any
+	err  error
+}
+
+// fsFlight 按“操作 + 路径”记录在途的调用：失联的 FUSE/NFS 挂载点上 stat 可能永远不返回，
+// 超时后那次调用的 goroutine 仍占着一个系统线程。同一路径上一次调用还没返回时不再派发新的调用，
+// 后来者等待同一次调用（同样受超时限制），所以每个失联路径最多只占一个线程，不会随轮询累积。
+var fsFlight = struct {
+	sync.Mutex
+	m map[string]*fsCall
+}{m: map[string]*fsCall{}}
+
+// fsDo 在 fsTimeout 内执行 fn；同一 key 已有调用在途时等待它的结果，不重复执行。超时返回 os.ErrDeadlineExceeded。
+func fsDo[T any](key string, fn func() (T, error)) (T, error) {
+	fsFlight.Lock()
+	c := fsFlight.m[key]
+	if c == nil {
+		c = &fsCall{done: make(chan struct{})}
+		fsFlight.m[key] = c
+		go func() {
+			v, err := fn()
+			c.val, c.err = v, err
+			fsFlight.Lock()
+			delete(fsFlight.m, key)
+			fsFlight.Unlock()
+			close(c.done)
+		}()
 	}
-	ch := make(chan result, 1)
-	go func() {
-		fi, err := os.Stat(path)
-		ch <- result{fi, err}
-	}()
+	fsFlight.Unlock()
+	var zero T
 	select {
-	case r := <-ch:
-		return r.fi, r.err
-	case <-time.After(timeout):
-		return nil, os.ErrDeadlineExceeded
+	case <-c.done:
+		if c.err != nil {
+			return zero, c.err
+		}
+		v, _ := c.val.(T)
+		return v, nil
+	case <-time.After(fsTimeout):
+		return zero, os.ErrDeadlineExceeded
 	}
+}
+
+// statTimeout 在限定时间内读取路径信息。已失联的 FUSE 挂载点上 stat 可能一直阻塞，不能卡住界面轮询与配置修改。
+func statTimeout(path string) (os.FileInfo, error) {
+	stat := osStat
+	return fsDo("stat\x00"+path, func() (os.FileInfo, error) { return stat(path) })
+}
+
+// readDirTimeout 在限定时间内列出目录。
+func readDirTimeout(path string) ([]os.DirEntry, error) {
+	read := osReadDir
+	return fsDo("readdir\x00"+path, func() ([]os.DirEntry, error) { return read(path) })
+}
+
+// overlapTimeout 判断两个挂载点是否重叠。fsperm.Overlap 会解析符号链接并逐级 stat，碰到失联的挂载点会阻塞；
+// 超时后退回只按路径文本比较（失联的挂载点本身不是符号链接，文本比较足以判断嵌套）。
+func overlapTimeout(a, b string) bool {
+	overlap := overlapFn
+	ok, err := fsDo("overlap\x00"+a+"\x00"+b, func() (bool, error) { return overlap(a, b), nil })
+	if err != nil {
+		return lexicalOverlap(a, b)
+	}
+	return ok
+}
+
+// lexicalOverlap 只按路径文本判断两个路径是否相同或嵌套。
+func lexicalOverlap(a, b string) bool {
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
+		a, b = strings.ToLower(a), strings.ToLower(b)
+	}
+	within := func(parent, child string) bool {
+		if parent == child {
+			return true
+		}
+		sep := string(filepath.Separator)
+		if !strings.HasSuffix(parent, sep) {
+			parent += sep
+		}
+		return strings.HasPrefix(child, parent)
+	}
+	return within(a, b) || within(b, a)
 }
 
 // checkDepsCacheReset 清除依赖检查的缓存，测试替换 depsProvider 后调用。

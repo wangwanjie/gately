@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 // winfspInstalled 检查是否安装了 WinFsp（rclone 在 Windows 上挂载所需的驱动）。
@@ -40,7 +39,7 @@ func checkMount(path string) mountState {
 	if target == "*" {
 		return mountState{}
 	}
-	_, err := statTimeout(target, 2*time.Second)
+	_, err := statTimeout(target)
 	return mountState{Mounted: err == nil}
 }
 

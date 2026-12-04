@@ -27,14 +27,14 @@ type mountState struct {
 
 // checkMount 判断挂载点是否已有文件系统挂载。
 func checkMount(path string) mountState {
-	fi, err := statTimeout(path, 2*time.Second)
+	fi, err := statTimeout(path)
 	if err != nil {
 		if errors.Is(err, syscall.ENOTCONN) || errors.Is(err, os.ErrDeadlineExceeded) || errors.Is(err, syscall.EIO) {
 			return mountState{Stale: true}
 		}
 		return mountState{}
 	}
-	parent, err := statTimeout(filepath.Dir(path), 2*time.Second)
+	parent, err := statTimeout(filepath.Dir(path))
 	if err != nil {
 		return mountState{}
 	}

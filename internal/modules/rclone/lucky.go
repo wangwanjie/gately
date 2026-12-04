@@ -68,8 +68,8 @@ func (m *Module) ImportLucky(doc luckyimport.Document, opts luckyimport.Options)
 		}
 		names[mt.Name] = true
 		mt.Key = crud.NewKey()
-		// 导入的挂载点与已启用的挂载点重叠时保持停用，避免互相遮盖
-		if mt.Enable && m.conflictLocked(&mt) != "" {
+		// 导入的挂载点与已启用的挂载点（含本次导入中排在前面、已启用的条目）重叠时保持停用，避免互相遮盖
+		if mt.Enable && (m.conflictLocked(&mt) != "" || conflictsWith(fresh, &mt)) {
 			mt.Enable = false
 			rep.Warnings = append(rep.Warnings, fmt.Sprintf("%s: 挂载点与已启用的挂载点重叠，已导入为停用", mt.Name))
 		}
@@ -91,4 +91,14 @@ func (m *Module) ImportLucky(doc luckyimport.Document, opts luckyimport.Options)
 		}
 	}
 	return rep, nil
+}
+
+// conflictsWith 判断 mt 与 list 中已启用的挂载点是否冲突。
+func conflictsWith(list []Mount, mt *Mount) bool {
+	for i := range list {
+		if list[i].Enable && mountPointsConflict(list[i].MountPoint, mt.MountPoint) {
+			return true
+		}
+	}
+	return false
 }

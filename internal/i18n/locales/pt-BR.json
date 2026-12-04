@@ -2312,6 +2312,7 @@
   "无法识别的监听 %s": "listen %s não reconhecido",
   "无法读取 %s": "Não foi possível ler %s",
   "无法读取 /proc/net/tcp": "Não foi possível ler /proc/net/tcp",
+  "无法读取挂载点 %s: %v": "Não foi possível ler o ponto de montagem %s: %v",
   "无法读取新版本的版本号，可能不是 Gately 程序": "Não foi possível ler a versão do novo binário; talvez não seja o Gately",
   "无法读取页面文件: %v": "Não foi possível ler o arquivo da página: %v",
   "无法连接 Docker：%v": "Não foi possível conectar ao Docker: %v",

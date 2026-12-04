@@ -484,9 +484,12 @@ func TestNonEmptyMountPointRefused(t *testing.T) {
 	body.Enable = true
 	var v MountView
 	doJSON(t, "POST", srv.URL+"/api/rclone/mounts", body, &v)
-	if v.State.Running || !strings.Contains(v.Error, "不是空目录") {
-		t.Fatalf("应拒绝非空挂载点: %+v", v)
-	}
+	// 挂载点的检查在后台任务中进行，错误随后出现在列表里
+	waitFor(t, "拒绝非空挂载点", func() bool {
+		var list []MountView
+		doJSON(t, "GET", srv.URL+"/api/rclone/mounts", nil, &list)
+		return len(list) == 1 && !list[0].State.Running && strings.Contains(list[0].Error, "不是空目录")
+	})
 	body.Options.AllowNonEmpty = true
 	body.Password = crud.SecretMask
 	doJSON(t, "PUT", srv.URL+"/api/rclone/mounts/"+v.Key, body, &v)

@@ -96,6 +96,21 @@ func CheckWholeDir(path string) error {
 	return nil
 }
 
+// CheckWholeDirLexical 与 CheckWholeDir 相同，但只按路径文本比较、不访问文件系统。
+// 供路径可能位于失联的网络挂载点上（解析符号链接会阻塞）时退而使用。
+func CheckWholeDirLexical(path string) error {
+	p := absClean(path)
+	if p == "" {
+		return nil
+	}
+	for _, dir := range protectedDirs() {
+		if lexicalWithin(dir, p) || lexicalWithin(p, dir) {
+			return fmt.Errorf("目录 %s 不能使用：它与 Gately 的配置目录 %s 重叠，这里的目录由外部程序直接读取，无法隐藏其中的配置目录，请改用不包含配置目录的目录", path, dir)
+		}
+	}
+	return nil
+}
+
 // Overlap 判断两个目录是否重叠：相同，或其中一个位于另一个之内。
 // 依次按规范化后的路径、解析符号链接后的路径、文件系统中的实际对象比较，任一种判定为重叠即返回 true：
 // 指向配置目录的符号链接、大小写不同的写法（Windows 与 macOS 默认不区分大小写）、同一目录的另一个挂载位置都算重叠。
