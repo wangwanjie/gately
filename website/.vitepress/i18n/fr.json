@@ -98,8 +98,8 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.7.2 : service push ntfy, nom de serveur global et identifiant de sauvegarde, certificats vers le stockage, proxy réseau Docker →",
-      "link": "/fr/news/v0.7.2"
+      "text": "v0.7.4 : montages rclone pour WebDAV, SNI chiffré (ECH), routage par en-tête de requête, certificats depuis une URL →",
+      "link": "/fr/news/v0.7.4"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",

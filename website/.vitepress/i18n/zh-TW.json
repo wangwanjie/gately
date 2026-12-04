@@ -98,8 +98,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.7.2 發佈：ntfy 推送服務託管、全域伺服器名稱與備份標識、憑證部署到儲存、Docker 網路代理 →",
-      "link": "/zh-TW/news/v0.7.2"
+      "text": "v0.7.4 發佈：rclone 掛載 WebDAV、加密 SNI（ECH）、依請求標頭分流、憑證從 URL 拉取 →",
+      "link": "/zh-TW/news/v0.7.4"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

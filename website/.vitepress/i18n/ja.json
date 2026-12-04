@@ -98,8 +98,8 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.7.2 リリース：ntfy プッシュサービスのホスティング、グローバルなサーバー名とバックアップ識別子、証明書のストレージ配備、Docker ネットワークプロキシ →",
-      "link": "/ja/news/v0.7.2"
+      "text": "v0.7.4 リリース：WebDAV の rclone マウント、SNI の暗号化（ECH）、リクエストヘッダーによる振り分け、URL からの証明書取得 →",
+      "link": "/ja/news/v0.7.4"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",

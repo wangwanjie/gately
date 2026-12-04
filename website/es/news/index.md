@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.7.4](/es/news/v0.7.4)
+
+4 de diciembre de 2026 · Nuevos montajes de rclone que montan una unidad WebDAV como disco local; el servicio web incorpora SNI cifrado (ECH) y respaldo para aplicaciones de una página; el enrutamiento por protocolo puede enrutar por cabecera de solicitud y entregar las conexiones directamente a un oyente web local; el reenvío de puertos y el enrutamiento por protocolo pueden conectar a los destinos mediante un proxy; los certificados pueden obtenerse periódicamente desde una URL ascendente; cifrado de notificaciones de Bark; el inicio de sesión OIDC permite elegir el campo de identidad; corrige que el cuadro de progreso de la actualización en línea se quede bloqueado.
+
 ## [v0.7.2](/es/news/v0.7.2)
 
 3 de diciembre de 2026 · Alojamiento del servicio push ntfy; nombre de servidor global y nombres de archivo de copia con identificador de servidor, para que varios servidores compartan un directorio de copias; despliegue de certificados en puntos de montaje de almacenamiento; proxy de red de Docker; preferencias de tema sincronizadas entre ordenador y móvil; el panel de navegación se puede añadir a la pantalla de inicio del móvil; los paquetes de OpenWrt se actualizan en línea; corrige el 403 de la interfaz de administración tras importar una copia de Lucky.

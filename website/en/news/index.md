@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.7.4](/en/news/v0.7.4)
+
+December 4, 2026 · New rclone mounts that mount a WebDAV drive as a local disk; the Web service gains encrypted SNI (ECH) and single-page app fallback; protocol routing can route by request header and hand connections straight to a local Web listener; port forwarding and protocol routing can reach targets through a proxy; certificates can be fetched from an upstream URL on a schedule; Bark push encryption; OIDC sign-in can choose the identity field; fixes the online upgrade progress dialog getting stuck.
+
 ## [v0.7.2](/en/news/v0.7.2)
 
 December 3, 2026 · Hosting for the ntfy push service; a global server name, backup file names that carry a server label so several servers can share one backup directory; certificate deployment to storage mounts; a Docker network proxy; theme preferences synced between computer and phone; the navigation panel can be added to a phone home screen; OpenWrt packages upgrade online; fixes the admin interface returning 403 after importing a Lucky backup.

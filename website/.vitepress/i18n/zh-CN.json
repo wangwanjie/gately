@@ -117,8 +117,8 @@
   "home": {
     "pill": "开源免费 · Apache-2.0",
     "announce": {
-      "text": "v0.7.2 发布：ntfy 推送服务托管、全局服务器名称与备份标识、证书部署到存储、Docker 网络代理 →",
-      "link": "/news/v0.7.2"
+      "text": "v0.7.4 发布：rclone 挂载 WebDAV、加密 SNI（ECH）、按请求头分流、证书从 URL 拉取 →",
+      "link": "/news/v0.7.4"
     },
     "titleLine1": "自托管服务的统一入口",
     "titleLine2": "反向代理、证书、动态域名、穿透、WAF 与封禁，一个程序",
