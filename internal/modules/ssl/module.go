@@ -282,6 +282,9 @@ func (m *Module) checkAll(force bool) {
 		case SourceFile, SourceFnOS:
 			m.reloadFileLocked(c)
 			m.warnExpiringLocked(c, now)
+		case SourceURL:
+			// 上游长期离线时本地证书不会更新，同样需要到期提醒
+			m.warnExpiringLocked(c, now)
 		case SourceACME:
 			st := m.stateLocked(c.Key)
 			if st.Obtaining || (!force && now.Before(st.NextRetry)) {

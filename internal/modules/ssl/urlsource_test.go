@@ -470,3 +470,19 @@ func TestURLSourceEditAppliesMappingOffline(t *testing.T) {
 	}
 	m.wg.Wait()
 }
+
+// URL 来源的证书临近到期（上游长期离线未更新）时同样发出到期提醒。
+func TestURLSourceExpiryWarning(t *testing.T) {
+	now := time.Now()
+	certPEM, keyPEM := selfSigned(t, []string{"soon.example.com"}, now.Add(-80*24*time.Hour), now.Add(3*24*time.Hour))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer srv.Close()
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k", CertPEM: certPEM, KeyPEM: keyPEM}}
+	m.checkAll(false)
+	if m.stateLocked("u").lastExpiryWarn.IsZero() {
+		t.Fatal("URL 来源证书临近到期应发出提醒")
+	}
+}
