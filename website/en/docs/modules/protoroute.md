@@ -58,6 +58,7 @@ Besides domains, an HTTP route can have **header conditions**, for example sendi
 - Only plain HTTP exposes headers; for encrypted HTTPS this layer sees only the domain (SNI) and ALPN. HTTP/2 prior-knowledge (h2c) has no HTTP/1 headers and can only use routes without header conditions.
 - Clients set headers themselves, so use this to tell client types apart, not as authentication.
 - A rule with header conditions reads the whole request header (up to 32 KB) before routing, within the sniff timeout; rules without header conditions still route as soon as Host is read.
+- Routing is decided per connection: only the first request on a connection is checked, and later requests on the same keep-alive connection follow it to the same target. At most the first 4 occurrences of a header are used, each value is cut to 256 characters, and a header block over 32 KB is judged on what was read. Clients can craft headers to get around conditions, so header routing cannot block crawlers or serve as a security control; use access control or the WAF of the Web service for that.
 
 ## Temporarily disabling a route
 

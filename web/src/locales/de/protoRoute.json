@@ -46,7 +46,7 @@
   "routeHostsPlaceholder": "Host-Domains, eine pro Zeile: files.example.com, *.example.com oder *. Leer = alle HTTP-Verbindungen",
   "routeAlpnPlaceholder": "ALPN (optional, kommagetrennt): h2, http/1.1, acme-tls/1. Leer = beliebig",
   "routeHeadersPlaceholder": "Header-Bedingungen (optional, eine pro Zeile): User-Agent: *curl*. Alle Zeilen müssen passen",
-  "routeHeadersHelp": "Gilt nur für unverschlüsselte HTTP-Anfragen; Header in verschlüsseltem HTTPS sind nicht lesbar. Werte unterscheiden nicht zwischen Groß- und Kleinschreibung, * steht für beliebige Zeichen, ein einzelnes * heißt nur, dass der Header vorhanden sein muss. Bei derselben Domain werden Routen mit Bedingungen vor Routen ohne Bedingungen geprüft, in Routenreihenfolge. Header setzt der Client selbst – geeignet zur Unterscheidung von Client-Typen, nicht als Authentifizierung.",
+  "routeHeadersHelp": "Gilt nur für unverschlüsselte HTTP-Anfragen; Header in verschlüsseltem HTTPS sind nicht lesbar. Werte unterscheiden nicht zwischen Groß- und Kleinschreibung, * steht für beliebige Zeichen, ein einzelnes * heißt nur, dass der Header vorhanden sein muss. Bei derselben Domain werden Routen mit Bedingungen vor Routen ohne Bedingungen geprüft, in Routenreihenfolge. Header setzt der Client selbst – geeignet zur Unterscheidung von Client-Typen, nicht als Authentifizierung. Nur die erste Anfrage einer Verbindung wird geprüft (weitere folgen ihr); nicht zum Sperren oder als Sicherheitsmaßnahme geeignet.",
   "routeTargetsPlaceholder": "Zieladressen, durch Komma getrennt",
   "routePortPlaceholder": "Zielport",
   "defaultTarget": "Standardziel",

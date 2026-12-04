@@ -58,6 +58,7 @@ En plus des domaines, une route HTTP accepte des **conditions d'en-tête**, par 
 - Seul le HTTP en clair expose les en-têtes ; pour le HTTPS chiffré, cette couche ne voit que le domaine (SNI) et l'ALPN. HTTP/2 en clair (h2c) n'a pas d'en-têtes HTTP/1 et ne peut utiliser que des routes sans condition d'en-tête.
 - Les en-têtes sont définis par le client : utile pour distinguer des types de clients, pas comme authentification.
 - Une règle avec conditions d'en-tête lit tout l'en-tête de requête (jusqu'à 32 Ko) dans la limite du délai d'identification avant de router ; sans condition d'en-tête, le routage se fait dès que Host est lu.
+- Le routage est décidé par connexion : seule la première requête d’une connexion est évaluée, les requêtes suivantes sur la même connexion keep-alive suivent la même cible. Au plus les 4 premières occurrences d’un en-tête sont prises en compte, chaque valeur est tronquée à 256 caractères et un bloc d’en-têtes de plus de 32 Ko est évalué sur la partie lue. Le client peut forger ses en-têtes pour contourner les conditions : le routage par en-tête ne permet pas de bloquer les robots ni de servir de mesure de sécurité ; utilisez pour cela le contrôle d’accès ou le WAF du service Web.
 
 ## Désactiver temporairement une route
 

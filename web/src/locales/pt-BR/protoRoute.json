@@ -46,7 +46,7 @@
   "routeHostsPlaceholder": "Domínios Host, um por linha: files.example.com, *.example.com ou *. Vazio corresponde a todas as conexões HTTP",
   "routeAlpnPlaceholder": "ALPN (opcional, separado por vírgulas): h2, http/1.1, acme-tls/1. Vazio para qualquer",
   "routeHeadersPlaceholder": "Condições de cabeçalho (opcional, uma por linha): User-Agent: *curl*. Todas as linhas devem corresponder",
-  "routeHeadersHelp": "Aplica-se apenas a requisições HTTP sem criptografia; os cabeçalhos do HTTPS criptografado não podem ser lidos. Os valores não diferenciam maiúsculas de minúsculas, * corresponde a quaisquer caracteres e um * sozinho significa que o cabeçalho só precisa existir. Para o mesmo domínio, as rotas com condições são avaliadas antes das sem condições, na ordem das rotas. O cliente define os cabeçalhos, então servem para distinguir tipos de cliente, não como autenticação.",
+  "routeHeadersHelp": "Aplica-se apenas a requisições HTTP sem criptografia; os cabeçalhos do HTTPS criptografado não podem ser lidos. Os valores não diferenciam maiúsculas de minúsculas, * corresponde a quaisquer caracteres e um * sozinho significa que o cabeçalho só precisa existir. Para o mesmo domínio, as rotas com condições são avaliadas antes das sem condições, na ordem das rotas. O cliente define os cabeçalhos, então servem para distinguir tipos de cliente, não como autenticação. Só a primeira requisição da conexão é avaliada (as seguintes a acompanham), então não serve para bloqueio nem segurança.",
   "routeTargetsPlaceholder": "Endereços de destino, separados por vírgula",
   "routePortPlaceholder": "Porta de destino",
   "defaultTarget": "Destino padrão",

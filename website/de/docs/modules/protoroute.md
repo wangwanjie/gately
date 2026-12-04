@@ -58,6 +58,7 @@ Neben Domains kann eine HTTP-Route **Header-Bedingungen** haben, etwa um curl un
 - Nur unverschlüsseltes HTTP verrät Header; bei verschlüsseltem HTTPS sieht diese Ebene nur Domain (SNI) und ALPN. HTTP/2 im Klartext (h2c) hat keine HTTP/1-Header und kann nur Routen ohne Header-Bedingungen nutzen.
 - Header setzt der Client selbst – geeignet zur Unterscheidung von Client-Typen, nicht als Authentifizierung.
 - Eine Regel mit Header-Bedingungen liest den ganzen Request-Header (bis 32 KB) innerhalb des Erkennungs-Timeouts, bevor sie verteilt; Regeln ohne Header-Bedingungen verteilen weiterhin, sobald Host gelesen ist.
+- Die Verteilung wird pro Verbindung entschieden: Nur die erste Anfrage einer Verbindung wird geprüft, weitere Anfragen auf derselben Keep-alive-Verbindung gehen an dasselbe Ziel. Von einem Header werden höchstens die ersten 4 Vorkommen verwendet, jeder Wert wird auf 256 Zeichen gekürzt, und ein Header-Block über 32 KB wird anhand des gelesenen Teils beurteilt. Clients können Header beliebig setzen und die Bedingungen umgehen; die Verteilung nach Header eignet sich daher nicht zum Sperren von Crawlern oder als Sicherheitsmaßnahme – dafür die Zugriffskontrolle oder die WAF des Webdienstes verwenden.
 
 ## Routen vorübergehend deaktivieren
 

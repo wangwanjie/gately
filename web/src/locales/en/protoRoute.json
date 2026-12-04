@@ -46,7 +46,7 @@
   "routeHostsPlaceholder": "Host domains, one per line: files.example.com, *.example.com or *. Leave empty to match every HTTP connection",
   "routeAlpnPlaceholder": "ALPN (optional, comma-separated): h2, http/1.1, acme-tls/1. Leave empty for any",
   "routeHeadersPlaceholder": "Header conditions (optional, one per line): User-Agent: *curl*. Every line must match",
-  "routeHeadersHelp": "Applies to plain HTTP requests only; headers inside encrypted HTTPS cannot be read. Values are case-insensitive, * matches any characters, and a lone * means the header just has to be present. For the same domain, routes with conditions are checked before routes without, in route order. Clients set headers themselves, so use this to tell client types apart, not as authentication.",
+  "routeHeadersHelp": "Applies to plain HTTP requests only; headers inside encrypted HTTPS cannot be read. Values are case-insensitive, * matches any characters, and a lone * means the header just has to be present. For the same domain, routes with conditions are checked before routes without, in route order. Clients set headers themselves, so use this to tell client types apart, not as authentication. Only the first request on a connection is checked (later requests on it follow), so it cannot be used for blocking or security.",
   "routeTargetsPlaceholder": "Target addresses, comma-separated",
   "routePortPlaceholder": "Target port",
   "defaultTarget": "Default target",

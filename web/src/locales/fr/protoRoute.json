@@ -46,7 +46,7 @@
   "routeHostsPlaceholder": "Domaines Host, un par ligne : files.example.com, *.example.com ou *. Laisser vide pour toutes les connexions HTTP",
   "routeAlpnPlaceholder": "ALPN (facultatif, séparés par des virgules) : h2, http/1.1, acme-tls/1. Vide pour tous",
   "routeHeadersPlaceholder": "Conditions d'en-tête (facultatif, une par ligne) : User-Agent: *curl*. Toutes les lignes doivent correspondre",
-  "routeHeadersHelp": "S'applique uniquement aux requêtes HTTP en clair ; les en-têtes du HTTPS chiffré sont illisibles. Les valeurs ne distinguent pas les majuscules, * correspond à n'importe quels caractères et un * seul signifie que l'en-tête doit simplement être présent. Pour un même domaine, les routes avec conditions sont examinées avant celles sans condition, dans l'ordre des routes. Les en-têtes sont définis par le client : utile pour distinguer des types de clients, pas comme authentification.",
+  "routeHeadersHelp": "S'applique uniquement aux requêtes HTTP en clair ; les en-têtes du HTTPS chiffré sont illisibles. Les valeurs ne distinguent pas les majuscules, * correspond à n'importe quels caractères et un * seul signifie que l'en-tête doit simplement être présent. Pour un même domaine, les routes avec conditions sont examinées avant celles sans condition, dans l'ordre des routes. Les en-têtes sont définis par le client : utile pour distinguer des types de clients, pas comme authentification. Seule la première requête d’une connexion est évaluée (les suivantes la suivent) : ne convient ni au blocage ni à la sécurité.",
   "routeTargetsPlaceholder": "Adresses cibles, séparées par des virgules",
   "routePortPlaceholder": "Port cible",
   "defaultTarget": "Cible par défaut",

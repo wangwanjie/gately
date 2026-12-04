@@ -58,6 +58,7 @@ Além de domínios, uma rota HTTP aceita **condições de cabeçalho**, por exem
 - Somente o HTTP sem criptografia expõe cabeçalhos; no HTTPS criptografado esta camada vê apenas o domínio (SNI) e o ALPN. HTTP/2 em texto claro (h2c) não tem cabeçalhos HTTP/1 e só pode usar rotas sem condições de cabeçalho.
 - O cliente define os cabeçalhos, então servem para distinguir tipos de cliente, não como autenticação.
 - Uma regra com condições de cabeçalho lê todo o cabeçalho da requisição (até 32 KB) dentro do tempo limite de identificação antes de rotear; sem condições de cabeçalho, o roteamento ocorre assim que o Host é lido.
+- O roteamento é decidido por conexão: só a primeira requisição da conexão é avaliada, e as requisições seguintes na mesma conexão keep-alive seguem para o mesmo destino. São usadas no máximo as 4 primeiras ocorrências de um cabeçalho, cada valor é cortado em 256 caracteres e um bloco de cabeçalhos acima de 32 KB é avaliado pelo que foi lido. O cliente pode montar os cabeçalhos como quiser para contornar as condições, então o roteamento por cabeçalho não serve para bloquear robôs nem como medida de segurança; para isso use o controle de acesso ou o WAF do serviço Web.
 
 ## Desativar temporariamente uma rota
 

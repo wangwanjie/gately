@@ -58,6 +58,7 @@ Además de dominios, una ruta HTTP admite **condiciones de cabecera**, por ejemp
 - Solo el HTTP sin cifrar expone cabeceras; en HTTPS cifrado esta capa solo ve el dominio (SNI) y ALPN. HTTP/2 en claro (h2c) no tiene cabeceras HTTP/1 y solo puede usar rutas sin condiciones de cabecera.
 - El cliente fija las cabeceras, así que sirven para distinguir tipos de cliente, no como autenticación.
 - Una regla con condiciones de cabecera lee toda la cabecera de la solicitud (hasta 32 KB) dentro del tiempo de espera de identificación antes de enrutar; sin condiciones de cabecera se enruta en cuanto se lee Host.
+- El enrutamiento se decide por conexión: solo se evalúa la primera petición de la conexión y las siguientes peticiones de la misma conexión keep-alive van al mismo destino. Se usan como máximo las 4 primeras apariciones de una cabecera, cada valor se recorta a 256 caracteres y un bloque de cabeceras de más de 32 KB se evalúa con lo leído. El cliente puede construir las cabeceras a su gusto para esquivar las condiciones, así que el enrutamiento por cabecera no sirve para bloquear rastreadores ni como medida de seguridad; para eso usa el control de acceso o el WAF del servicio web.
 
 ## Desactivar temporalmente una ruta
 
