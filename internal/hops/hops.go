@@ -85,15 +85,28 @@ func isLocalConn(c net.Conn) bool {
 	return la == ra || (la.IsLoopback() && ra.IsLoopback())
 }
 
+// hopKeyer 由进程内连接（internal/inproc）实现：两端返回同一个标识，代替本机回环套接字的地址关联两端。
+type hopKeyer interface {
+	HopKey() string
+}
+
 // Track 登记一条四层转发：in 为接入的连接，out 为连到目标的连接。目标不在本机时不登记。
+// out 为进程内连接时按它的标识登记，下一跳（Web 服务）经 RawPeer 取得同一个标识查找。
 // 返回的函数在连接结束时调用，撤销登记。
 func Track(in, out net.Conn, h Hop) func() {
-	if out == nil || in == nil || !isLocalConn(out) {
+	if out == nil || in == nil {
+		return func() {}
+	}
+	var key string
+	if k, ok := out.(hopKeyer); ok && k.HopKey() != "" {
+		key = k.HopKey()
+	} else if isLocalConn(out) {
+		key = Normalize(out.LocalAddr().String())
+	} else {
 		return func() {}
 	}
 	h.Listen = Normalize(in.LocalAddr().String())
 	h.Peer = RawPeer(in)
-	key := Normalize(out.LocalAddr().String())
 	// 存指针：Hop 含切片不可比较，CompareAndDelete 按指针判断是否仍是本次登记
 	p := &h
 	registry.Store(key, p)
@@ -124,6 +137,10 @@ func RawPeer(c net.Conn) string {
 			break
 		}
 		c = inner
+	}
+	if k, ok := c.(hopKeyer); ok && k.HopKey() != "" {
+		// 进程内连接：对端地址是访客地址，返回连接标识，才能查到交给它的上一跳（协议分流）
+		return k.HopKey()
 	}
 	if c == nil || c.RemoteAddr() == nil {
 		return ""

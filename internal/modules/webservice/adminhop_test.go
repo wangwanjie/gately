@@ -1,13 +1,18 @@
 package webservice
 
 import (
+	"context"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/hops"
+	"github.com/wangwanjie/gately/internal/inproc"
 )
 
 // 发往本实例管理后台的请求附带签名的访问路径（监听与站点 key、访客连接的地址），访客伪造的同名请求头一律去掉
@@ -81,5 +86,69 @@ func TestAdminHopHeaderChained(t *testing.T) {
 		if x.Rule == "evil" {
 			t.Fatalf("访客带来的路径头不应被串入: %+v", h)
 		}
+	}
+}
+
+// 协议分流把连接经进程内通道交给本监听（targetWeb）再反代到管理后台：Web 一侧看到的对端是访客地址，
+// 记录的 Peer 是进程内连接的标识，管理界面按它查到协议分流登记的那一跳，修改或停用该分流规则时才会提醒
+func TestAdminHopHeaderInproc(t *testing.T) {
+	got := make(chan string, 2)
+	admin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got <- r.Header.Get(hops.Header)
+	}))
+	t.Cleanup(admin.Close)
+	_, adminPort, _ := net.SplitHostPort(admin.Listener.Addr().String())
+	withAdminListen(t, "127.0.0.1:"+adminPort)
+	key := "hop-inproc-" + t.Name()
+	startRunner(t, Listener{Key: key, Sites: []Site{
+		{Enable: true, Key: "sa", Domains: []string{"admin.test"}, Targets: []string{admin.URL}},
+	}}, nil, nil)
+
+	// 模拟协议分流：接入连接是真实 TCP，转出连接是进程内连接，按 hops.Track 登记
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	visitorConn, err := net.Dial("tcp4", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer visitorConn.Close()
+	in, err := ln.Accept()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.Close()
+	out, err := inproc.Dial(context.Background(), key, in.RemoteAddr(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	defer hops.Track(in, out, hops.Hop{Module: "protoroute", Rule: "pr", Route: "web"})()
+
+	req := "GET /api/session HTTP/1.1\r\nHost: admin.test\r\nCookie: " + auth.CookieName + "=x\r\nConnection: close\r\n\r\n"
+	if _, err := out.Write([]byte(req)); err != nil {
+		t.Fatal(err)
+	}
+	go func() {
+		_, _ = io.Copy(io.Discard, out)
+	}()
+	var raw string
+	select {
+	case raw = <-got:
+	case <-time.After(5 * time.Second):
+		t.Fatal("后台没有收到请求")
+	}
+	h, ok := hops.Decode(raw)
+	if !ok || h.Rule != key || !strings.HasPrefix(h.Peer, "inproc#") {
+		t.Fatalf("Web 这一跳的 Peer 应是进程内连接标识: %+v %v", h, ok)
+	}
+	if h.Client != hops.Normalize(in.RemoteAddr().String()) {
+		t.Fatalf("Web 识别的访客地址应是真实访客: %q", h.Client)
+	}
+	prev, ok := hops.Lookup(h.Peer)
+	if !ok || prev.Module != "protoroute" || prev.Rule != "pr" || prev.Route != "web" || prev.Peer != hops.Normalize(in.RemoteAddr().String()) {
+		t.Fatalf("应按标识追溯到协议分流这一跳: %+v %v", prev, ok)
 	}
 }

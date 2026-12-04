@@ -273,10 +273,9 @@ func (r *runner) handle(ctx context.Context, rt *runtime, client net.Conn, pair 
 		return
 	}
 	defer conn.Close()
-	if t.web == "" {
-		// 目标在本机时登记这一跳，管理界面经此规则访问时能识别出访问路径
-		defer hops.Track(client, conn, hops.Hop{Module: "protoroute", Rule: rt.rule.Key, Route: t.name})()
-	} else {
+	// 目标在本机（含本机 Web 监听的进程内连接）时登记这一跳，管理界面经此规则访问时能识别出访问路径
+	defer hops.Track(client, conn, hops.Hop{Module: "protoroute", Rule: rt.rule.Key, Route: t.name})()
+	if t.web != "" {
 		// 内存连接是同步的：Web 监听迟迟不读时写入预读数据会一直阻塞，限定在连接超时内
 		_ = conn.SetWriteDeadline(time.Now().Add(dialTimeout))
 	}

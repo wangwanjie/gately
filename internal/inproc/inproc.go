@@ -11,7 +11,9 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -111,11 +113,15 @@ type inprocAddr string
 func (a inprocAddr) Network() string { return "inproc" }
 func (a inprocAddr) String() string  { return "inproc:" + string(a) }
 
+// pairSeq 为每对连接分配唯一编号，见 conn.HopKey。
+var pairSeq atomic.Uint64
+
 // conn 由读方向与写方向两条 net.Pipe 组成。
 type conn struct {
 	r, w          net.Conn
 	local, remote net.Addr
 	once          sync.Once
+	hopKey        string
 }
 
 // newPair 创建一对互联的连接：caller 看到的对端为 callerRemote，server 看到的本地与对端为 serverLocal、serverRemote。
@@ -123,8 +129,11 @@ func newPair(callerRemote, serverRemote, serverLocal net.Addr) (caller, server *
 	// c2s：caller 写、server 读；s2c：server 写、caller 读
 	c2sR, c2sW := net.Pipe()
 	s2cR, s2cW := net.Pipe()
-	caller = &conn{r: s2cR, w: c2sW, local: serverLocal, remote: callerRemote}
-	server = &conn{r: c2sR, w: s2cW, local: serverLocal, remote: serverRemote}
+	// 两端共用同一个标识：调用方（协议分流）按它登记访问路径的一跳，Web 服务一侧按它追溯，
+	// 内存连接没有本机回环套接字的端口可用来关联两端
+	key := "inproc#" + strconv.FormatUint(pairSeq.Add(1), 10)
+	caller = &conn{r: s2cR, w: c2sW, local: serverLocal, remote: callerRemote, hopKey: key}
+	server = &conn{r: c2sR, w: s2cW, local: serverLocal, remote: serverRemote, hopKey: key}
 	return caller, server
 }
 
@@ -141,6 +150,9 @@ func (c *conn) Close() error {
 	})
 	return nil
 }
+
+// HopKey 返回这对连接的唯一标识，供访问路径追溯（hops 包）关联两端：两端返回相同的值。
+func (c *conn) HopKey() string { return c.hopKey }
 
 func (c *conn) LocalAddr() net.Addr  { return c.local }
 func (c *conn) RemoteAddr() net.Addr { return c.remote }
