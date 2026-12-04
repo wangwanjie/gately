@@ -10,7 +10,7 @@
     <template #sub>{{ c.status }}</template>
     <template #status>
       <span class="stat">
-        <!-- 升级流程中的状态放在标题右侧：紧凑视图下镜像一栏会被截断，这里始终可见 -->
+        <!-- 升级流程与检查更新的状态放在标题右侧：紧凑视图下镜像一栏会被截断，这里始终可见 -->
         <template v-if="flow">
           <StatusBadge v-if="flow.state === 'pending'" type="pending" :text="t('dockerUpdate.pending')" />
           <StatusBadge v-else-if="flow.state === 'running'" type="running" :text="t('dockerUpdate.running')" />
@@ -18,19 +18,20 @@
           <StatusBadge v-else-if="flow.state === 'skipped'" type="warn" :text="t('dockerUpdate.skipped')" :title="flow.error" />
           <StatusBadge v-else type="error" :text="t('dockerUpdate.failed')" :title="flow.error" />
         </template>
+        <template v-else-if="c.update">
+          <StatusBadge v-if="c.update.skipped" type="info" :text="t(`docker.container.card.skipped.${c.update.skipped}`)" :title="t(`docker.container.card.skippedHint.${c.update.skipped}`)" />
+          <StatusBadge v-else-if="c.update.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
+          <StatusBadge v-else-if="c.update.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
+          <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
+        </template>
         <StatusBadge v-bind="containerBadge(c.state, c.status)" />
       </span>
     </template>
     <Field :label="t('docker.container.card.image')" mono>
       {{ c.image }}
-      <div v-if="flow ? !!flow.error && (flow.state === 'failed' || flow.state === 'skipped') : !!c.update" class="upd">
-        <div v-if="flow" class="upd-err">{{ flow.error }}</div>
-        <template v-else>
-          <StatusBadge v-if="c.update?.skipped" type="info" :text="t(`docker.container.card.skipped.${c.update.skipped}`)" :title="t(`docker.container.card.skippedHint.${c.update.skipped}`)" />
-          <StatusBadge v-else-if="c.update?.error" type="error" :text="t('docker.container.card.checkFailed')" :title="c.update.error" />
-          <StatusBadge v-else-if="c.update?.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
-          <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
-        </template>
+      <!-- 检查更新的结果徽标在标题右侧，不放在这里：紧凑视图下镜像一栏会被截断 -->
+      <div v-if="flow && !!flow.error && (flow.state === 'failed' || flow.state === 'skipped')" class="upd">
+        <div class="upd-err">{{ flow.error }}</div>
       </div>
     </Field>
     <Field :label="t('docker.container.card.ports')" mono>
