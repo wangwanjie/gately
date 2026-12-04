@@ -325,6 +325,8 @@ func (r *Rule) validateRoutes() error {
 				return fmt.Errorf("%s: 敲门路由本身不能要求敲门", label)
 			}
 			rt.TargetAddresses = []string{}
+			// 敲门路由不转发，接口误带的本机 Web 监听同样清空，不留在配置里
+			rt.TargetWeb = ""
 			continue
 		}
 		rt.TargetWeb = strings.TrimSpace(rt.TargetWeb)

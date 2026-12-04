@@ -261,9 +261,13 @@ func TestKnockRouteValidate(t *testing.T) {
 	base := func(routes ...Route) Rule {
 		return Rule{Protocols: []string{"tcp"}, ListenPorts: "443", Routes: routes}
 	}
-	ok := base(Route{Name: "k", Protocol: ProtoSPA, TargetAddresses: []string{" "}})
+	ok := base(Route{Name: "k", Protocol: ProtoSPA, TargetAddresses: []string{" "}, TargetWeb: "lst"})
 	if err := ok.Validate(); err != nil {
 		t.Fatal(err)
+	}
+	// 敲门路由不转发：接口带来的本机 Web 监听被清空，不留在配置里
+	if ok.Routes[0].TargetWeb != "" {
+		t.Fatalf("敲门路由的 targetWeb 应被清空: %q", ok.Routes[0].TargetWeb)
 	}
 	bad := map[string]Rule{
 		"不能填写目标":    base(Route{Name: "k", Protocol: ProtoSPA, TargetAddresses: []string{"127.0.0.1"}}),
