@@ -2000,6 +2000,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
+| `fromName` | string |
 | `group` | string |
 | `host` | string |
 | `insecureSkipVerify` | boolean |
@@ -3076,6 +3077,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `authOnly` | boolean |
 | `name` | string |
 | `url` | string |
 

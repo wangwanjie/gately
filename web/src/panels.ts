@@ -76,6 +76,8 @@ export function faviconUrls(l: Pick<PanelLink, 'url' | 'lanUrl' | 'alts'>): stri
 export interface PanelEngine {
   name: string
   url: string
+  // authOnly 为 true 时只对已登录的访客显示
+  authOnly?: boolean
 }
 
 export interface Panel {
@@ -255,7 +257,7 @@ export function toPanel(v: PanelView | Panel): Panel {
     hideFooter: v.hideFooter ?? false,
     theme: v.theme ?? '',
     skin: v.skin ?? '',
-    engines: (v.engines ?? []).map((e) => ({ name: e.name, url: e.url })),
+    engines: (v.engines ?? []).map((e) => ({ name: e.name, url: e.url, authOnly: e.authOnly ?? false })),
     defaultEngine: v.defaultEngine ?? 0,
     background: v.background ?? '',
     bgDim: v.bgDim ?? 0,

@@ -471,3 +471,15 @@ test('renameLinkGroup 改名保持位置，合并到先出现的位置，登录�
   assert.equal(renameLinkGroup(links, [], 'x', '  '), null)
   assert.equal(renameLinkGroup(links, [], 'nope', 'y'), null)
 })
+
+test('搜索引擎登录后可见：toPanel 保留 authOnly，旧数据缺省为 false，移动与删除跟随引擎', async () => {
+  const m = await import('../src/panels.ts')
+  const base = { ...m.emptyPanel(), name: 'a' }
+  const p = m.toPanel({ ...base, engines: [{ name: 'A', url: 'https://a.example.com/?q={q}', authOnly: true }, { name: 'B', url: 'https://b.example.com/?q={q}' }], defaultEngine: 1 })
+  assert.equal(p.engines[0].authOnly, true)
+  assert.equal(p.engines[1].authOnly, false)
+  const moved = m.moveEngine(p.engines, 1, 0, 1)
+  assert.equal(moved.engines[1].name, 'A')
+  assert.equal(moved.engines[1].authOnly, true)
+  assert.equal(moved.def, 2)
+})

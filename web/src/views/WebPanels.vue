@@ -236,6 +236,7 @@
           <div v-for="(e, i) in editing.engines" :key="i" class="engine-row" data-test="engine-row">
             <el-input v-model="e.name" maxlength="20" class="engine-name" :placeholder="t('panels.engineName')" :disabled="isReadonly" data-test="engine-name" />
             <el-input v-model="e.url" class="mono engine-url" :placeholder="engineUrlExample" :disabled="isReadonly" data-test="engine-url" />
+            <el-checkbox v-model="e.authOnly" class="engine-auth" :disabled="isReadonly" data-test="engine-auth-only">{{ t('panels.authOnly') }}</el-checkbox>
             <div v-if="!isReadonly" class="engine-actions">
               <el-button text size="small" :icon="ArrowUp" :disabled="i === 0" :aria-label="t('panels.moveUp')" @click="shiftEngine(i, -1)" />
               <el-button text size="small" :icon="ArrowDown" :disabled="i === editing.engines.length - 1" :aria-label="t('panels.moveDown')" @click="shiftEngine(i, 1)" />
@@ -847,7 +848,7 @@ function pickPreset(i: number) {
 }
 function addBlankEngine() {
   const first = !editing.value.engines.length
-  editing.value.engines.push({ name: '', url: '' })
+  editing.value.engines.push({ name: '', url: '', authOnly: false })
   if (first) {
     editing.value.defaultEngine = 1
   }
@@ -1749,6 +1750,10 @@ onMounted(async () => {
   flex: 1;
   min-width: 0;
 }
+.engine-auth {
+  flex: none;
+  margin-right: 0;
+}
 .engine-actions {
   display: flex;
   flex: none;
@@ -1882,6 +1887,10 @@ onMounted(async () => {
   .engine-url {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+  .engine-auth {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
   .engine-default {
     flex-wrap: wrap;

@@ -236,6 +236,9 @@ type PanelEngine struct {
 	Name string `json:"name"`
 	// URL 为搜索地址，用 {q} 表示关键词，例如 https://www.google.com/search?q={q}。关键词由访客在浏览器中输入并编码
 	URL string `json:"url"`
+	// AuthOnly 为 true 时只对已登录的访客显示：未登录时下拉框中没有该引擎（名称、地址都不下发）。
+	// 站点的认证条件与链接的“登录后可见”相同
+	AuthOnly bool `json:"authOnly"`
 }
 
 // clone 深拷贝面板：链接与其他访问方式的底层数组都复制一份。validate 会就地规范化字段，
@@ -883,10 +886,16 @@ func (p *compiledPanel) view(q redirectRequest, lan, forced, preview, authed boo
 	v := webpage.PanelView{Title: p.Title, Subtitle: p.Subtitle, Theme: p.Theme, Skin: p.Skin, LAN: lan, Forced: forced, Preview: preview, BgDim: p.BgDim, BgBlur: p.BgBlur,
 		Layout:     webpage.PanelLayout{Style: p.CardStyle, IconSize: p.IconSize, Columns: p.Columns, MobileColumns: p.MobileColumns, Gap: p.Gap, MaxWidth: p.MaxWidth, HideAppName: p.HideAppName},
 		GroupCount: p.GroupCount, AltBadge: p.AltBadge, AltDirect: p.AltClick == PanelAltClickDirect, ShowLang: p.ShowLang, HideSkin: p.HideSkin}
-	for _, e := range p.Engines {
+	// 未登录时跳过“登录后可见”的引擎；默认选项按保留下来的引擎重新定位，默认引擎被隐藏时回到本站（0）
+	for i, e := range p.Engines {
+		if e.AuthOnly && !authed {
+			continue
+		}
 		v.Engines = append(v.Engines, webpage.PanelEngine{Name: e.Name, URL: e.URL})
+		if p.DefaultEngine == i+1 {
+			v.DefaultEngine = len(v.Engines)
+		}
 	}
-	v.DefaultEngine = p.DefaultEngine
 	// 内联背景图片由站点的专用路径输出（可缓存，页面不带图片数据）；预览放在 srcdoc iframe 中取不到站点路径，
 	// 预览用的面板没有解码结果，直接内联
 	if p.bg != nil {

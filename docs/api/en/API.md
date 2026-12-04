@@ -2000,6 +2000,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `cipherMode` | string |
 | `enable` | boolean |
 | `from` | string |
+| `fromName` | string |
 | `group` | string |
 | `host` | string |
 | `insecureSkipVerify` | boolean |
@@ -3076,6 +3077,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `authOnly` | boolean |
 | `name` | string |
 | `url` | string |
 

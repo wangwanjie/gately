@@ -2121,6 +2121,9 @@
           "from": {
             "type": "string"
           },
+          "fromName": {
+            "type": "string"
+          },
           "group": {
             "type": "string"
           },
@@ -4814,6 +4817,9 @@
       },
       "webservice.PanelEngine": {
         "properties": {
+          "authOnly": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },

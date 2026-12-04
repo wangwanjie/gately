@@ -42,6 +42,49 @@ func TestPanelViewAuthOnly(t *testing.T) {
 	}
 }
 
+// 搜索引擎登录后可见的整页行为：未登录访客的 HTML（含内嵌的引擎数据）里没有该引擎的名称与地址，登录后出现。
+func TestPanelEngineAuthOnlyHTTP(t *testing.T) {
+	l := Listener{Sites: []Site{
+		{Enable: true, Key: "opt", Domains: []string{"opt.test"}, Type: TypePanel, Panel: "p1", WebAuth: true, Users: []string{"alice:pw"}, AuthOptional: true},
+	}}
+	addr, r := startRunner(t, l, nil, nil)
+	p := authOnlyPanel()
+	p.Engines = []PanelEngine{
+		{Name: "SecretWiki", URL: "https://wiki-secret.example.com/s?q={q}", AuthOnly: true},
+		{Name: "Google", URL: "https://www.google.com/search?q={q}"},
+	}
+	p.DefaultEngine = 1
+	r.auth.panels.set([]Panel{p})
+
+	_, body := get(t, noRedirect(), addr, "opt.test", "/", htmlAccept)
+	if !strings.Contains(body, "google.com/search") {
+		t.Fatal("未登录应有公开引擎")
+	}
+	for _, leak := range []string{"SecretWiki", "wiki-secret.example.com"} {
+		if strings.Contains(body, leak) {
+			t.Fatalf("未登录页面泄露了引擎 %q", leak)
+		}
+	}
+	cookie := loginCookie(t, addr, "opt.test", "alice", "pw")
+	_, body = get(t, noRedirect(), addr, "opt.test", "/", map[string]string{"Accept": "text/html", "Cookie": cookie})
+	if !strings.Contains(body, "SecretWiki") || !strings.Contains(body, "wiki-secret.example.com") || !strings.Contains(body, "google.com/search") {
+		t.Fatal("登录后应看到全部引擎")
+	}
+}
+
+// 保存与载入时 authOnly 原样保留。
+func TestPanelEngineAuthOnlyRoundTrip(t *testing.T) {
+	p := authOnlyPanel()
+	p.Engines = []PanelEngine{{Name: "内部", URL: "https://wiki.example.com/s?q={q}", AuthOnly: true}, {Name: "Google", URL: "https://www.google.com/search?q={q}"}}
+	if err := p.validate(); err != nil {
+		t.Fatal(err)
+	}
+	c := p.clone()
+	if !c.Engines[0].AuthOnly || c.Engines[1].AuthOnly {
+		t.Fatalf("authOnly 丢失: %+v", c.Engines)
+	}
+}
+
 func TestPanelAuthOnlyHTTP(t *testing.T) {
 	share := []ShareLink{{Key: "k1", Name: "临时", Token: strings.Repeat("t", 24)}}
 	l := Listener{Sites: []Site{
@@ -195,5 +238,39 @@ func TestPanelAuthGroups(t *testing.T) {
 	}
 	if len(p.AuthGroups) != 0 {
 		t.Fatalf("没有链接的分组应去掉: %q", p.AuthGroups)
+	}
+}
+
+// 搜索引擎的“登录后可见”：未登录时引擎不下发（名称、地址都没有），默认选项按保留下来的引擎重新定位，
+// 默认引擎被隐藏时回到本站；已登录时全部显示、默认选项不变。
+func TestPanelViewEngineAuthOnly(t *testing.T) {
+	p := authOnlyPanel()
+	p.Engines = []PanelEngine{
+		{Name: "内部搜索", URL: "https://wiki.example.com/s?q={q}", AuthOnly: true},
+		{Name: "Google", URL: "https://www.google.com/search?q={q}"},
+		{Name: "私有", URL: "https://private.example.com/s?q={q}", AuthOnly: true},
+		{Name: "Bing", URL: "https://www.bing.com/search?q={q}"},
+	}
+	q := redirectRequest{r: httptest.NewRequest("GET", "http://home.nav.test/", nil)}
+	for _, tc := range []struct {
+		def, wantDef int
+		authed       bool
+		names        string
+	}{
+		{def: 2, wantDef: 1, names: "Google,Bing"},
+		{def: 4, wantDef: 2, names: "Google,Bing"},
+		{def: 1, wantDef: 0, names: "Google,Bing"},
+		{def: 3, wantDef: 0, names: "Google,Bing"},
+		{def: 3, wantDef: 3, authed: true, names: "内部搜索,Google,私有,Bing"},
+	} {
+		p.DefaultEngine = tc.def
+		v := (&compiledPanel{Panel: p}).view(q, false, false, false, tc.authed)
+		var names []string
+		for _, e := range v.Engines {
+			names = append(names, e.Name)
+		}
+		if strings.Join(names, ",") != tc.names || v.DefaultEngine != tc.wantDef {
+			t.Errorf("def=%d authed=%v: 引擎 %v 默认 %d，期望 %s / %d", tc.def, tc.authed, names, v.DefaultEngine, tc.names, tc.wantDef)
+		}
 	}
 }
