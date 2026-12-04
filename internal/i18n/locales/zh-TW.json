@@ -3054,6 +3054,7 @@
   "第 %d 行的指令 %s 缺少 ;": "第 %d 行的指令 %s 缺少 ;",
   "第 %d 行的配置块嵌套超过 %d 层": "第 %d 行的設定區塊巢狀超過 %d 層",
   "第三方登录": "第三方登入",
+  "第三方登录 %s 是 Google，Google 不提供 preferred_username，请选择自动、邮箱或 sub": "第三方登入 %s 是 Google，Google 不提供 preferred_username，請選擇自動、郵箱或 sub",
   "第三方登录 %s 的 Issuer 需为 https 地址": "第三方登入 %s 的 Issuer 需為 https 位址",
   "第三方登录 %s 的代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890": "第三方登入 %s 的代理位址需為 http://、https:// 或 socks5:// 開頭的位址，例如 http://127.0.0.1:7890",
   "第三方登录 %s 的身份标识字段 %q 无效，可选 auto、email、preferred_username、sub": "第三方登入 %s 的身分識別欄位 %q 無效，可選 auto、email、preferred_username、sub",

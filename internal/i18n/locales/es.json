@@ -3054,6 +3054,7 @@
   "第 %d 行的指令 %s 缺少 ;": "A la directiva %[2]s de la línea %[1]d le falta ;",
   "第 %d 行的配置块嵌套超过 %d 层": "El bloque de la línea %d está anidado a más de %d niveles",
   "第三方登录": "Inicio de sesión de terceros",
+  "第三方登录 %s 是 Google，Google 不提供 preferred_username，请选择自动、邮箱或 sub": "El inicio de sesión de terceros %s es Google, que no proporciona preferred_username; elige automático, correo o sub",
   "第三方登录 %s 的 Issuer 需为 https 地址": "El Issuer del inicio de sesión de terceros %s debe ser una dirección https",
   "第三方登录 %s 的代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890": "La dirección del proxy del inicio de sesión de terceros %s debe empezar por http://, https:// o socks5://, p. ej. http://127.0.0.1:7890",
   "第三方登录 %s 的身份标识字段 %q 无效，可选 auto、email、preferred_username、sub": "El campo de identidad %[2]q del inicio de sesión de terceros %[1]s no es válido; use auto, email, preferred_username o sub",

@@ -355,3 +355,17 @@ func TestOIDCIdentityUnsafeValues(t *testing.T) {
 		t.Error("sub 为 * 应拒绝")
 	}
 }
+
+// TestGoogleRejectsUsernameClaim Google 不返回 preferred_username，不能选用户名作身份字段。
+func TestGoogleRejectsUsernameClaim(t *testing.T) {
+	p := Provider{Key: "google", Type: TypeGoogle, ClientID: "a", ClientSecret: "b", IdentityClaim: ClaimPreferredUsername}
+	if err := p.Validate(); err == nil {
+		t.Error("Google + preferred_username 应被拒绝")
+	}
+	for _, c := range []string{"", ClaimAuto, ClaimEmail, ClaimSub} {
+		p := Provider{Key: "google", Type: TypeGoogle, ClientID: "a", ClientSecret: "b", IdentityClaim: c}
+		if err := p.Validate(); err != nil {
+			t.Errorf("Google + %q 应允许: %v", c, err)
+		}
+	}
+}

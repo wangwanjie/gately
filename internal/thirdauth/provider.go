@@ -115,6 +115,10 @@ func (p *Provider) Validate() error {
 	case TypeGitHub, TypeQQ:
 	case TypeGoogle:
 		p.Issuer = GoogleIssuer
+		// Google 的用户信息不返回 preferred_username，选它会让所有人都无法登录
+		if p.IdentityClaim == ClaimPreferredUsername {
+			return fmt.Errorf("第三方登录 %s 是 Google，Google 不提供 preferred_username，请选择自动、邮箱或 sub", p.Key)
+		}
 	case TypeOIDC:
 		if !strings.HasPrefix(p.Issuer, "https://") {
 			return fmt.Errorf("第三方登录 %s 的 Issuer 需为 https 地址", p.Key)
