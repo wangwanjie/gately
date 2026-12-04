@@ -34,11 +34,12 @@
             <SortCheck :gl="gl" :id="row.id" />
           </template>
           <template #title>{{ it.name }}</template>
-          <template #sub>{{ presetLabel(it.preset) }} · {{ it.command === 'nfsmount' ? 'NFS' : 'FUSE' }}<template v-if="it.readOnly"> · {{ t('rclone.readOnly') }}</template><template v-if="it.remark"> · {{ it.remark }}</template></template>
+          <template #sub>{{ presetLabel(it.preset) }} · {{ it.nfs ? 'NFS' : 'FUSE' }}<template v-if="it.readOnly"> · {{ t('rclone.readOnly') }}</template><template v-if="it.remark"> · {{ it.remark }}</template></template>
           <template #status><StatusBadge v-bind="badge(it)" /></template>
           <Field :label="t('rclone.remoteUrl')" mono wide>{{ it.url }}<span v-if="it.rootPath"> /{{ it.rootPath }}</span></Field>
           <Field :label="t('rclone.mountPoint')" mono wide>{{ it.mountPoint }}</Field>
           <div v-if="it.error" class="mount-error">{{ it.error }}</div>
+          <div v-else-if="it.enable && (it.state.restarts ?? 0) > 0 && it.state.lastExit" class="mount-exit" data-test="last-exit">{{ t('rclone.lastExit', { reason: it.state.lastExit, n: it.state.restarts }) }}</div>
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="row" />
           </template>
@@ -265,12 +266,14 @@ interface Mount {
 }
 // MountView 是后端返回的挂载点，附带运行状态
 interface MountView extends Mount {
-  state: { running: boolean }
+  // restarts 为异常退出后自动重启的次数，lastExit 为最近一次退出的原因
+  state: { running: boolean; restarts?: number; lastExit?: string }
   error: string
   mounted: boolean
   stale: boolean
-  // command 为实际使用的 rclone 子命令：mount（FUSE）或 nfsmount（NFS）
+  // command 为实际使用的 rclone 子命令：mount（FUSE）或 nfsmount（NFS）；只读身份查看时被脱敏，展示用 nfs
   command: string
+  nfs: boolean
 }
 interface Deps {
   os: string
@@ -387,7 +390,7 @@ function badge(it: MountView): { type: StatusType; text: string; title?: string 
     return { type: 'error', text: t('rclone.startFailed'), title: it.error }
   }
   if (!it.state.running) {
-    return { type: 'warn', text: t('rclone.notRunning') }
+    return { type: 'warn', text: t('rclone.notRunning'), title: it.state.lastExit || undefined }
   }
   if (it.stale) {
     return { type: 'warn', text: t('rclone.stale') }
@@ -448,7 +451,7 @@ async function onInstalled() {
 function openEditor(it?: MountView, copy = false) {
   if (it) {
     // 去掉运行状态等只读字段，后端按未知字段拒绝请求
-    const { state: _s, error: _e, mounted: _m, stale: _st, command: _c, ...mt } = it
+    const { state: _s, error: _e, mounted: _m, stale: _st, command: _c, nfs: _n, ...mt } = it
     editing.value = JSON.parse(JSON.stringify(mt))
   } else {
     editing.value = empty()
@@ -559,6 +562,12 @@ onMounted(() => {
 .mount-error {
   margin-top: 6px;
   color: var(--el-color-danger);
+  font-size: 12px;
+  word-break: break-all;
+}
+.mount-exit {
+  margin-top: 6px;
+  color: var(--el-color-warning);
   font-size: 12px;
   word-break: break-all;
 }

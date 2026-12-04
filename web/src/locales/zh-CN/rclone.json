@@ -7,6 +7,7 @@
   "deactivated": "未启用",
   "startFailed": "启动失败",
   "notRunning": "未运行",
+  "lastExit": "进程已退出 {n} 次，最近一次：{reason}",
   "stale": "挂载失联",
   "mounted": "已挂载",
   "mounting": "挂载中",

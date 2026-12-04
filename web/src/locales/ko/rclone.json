@@ -7,6 +7,7 @@
   "deactivated": "비활성",
   "startFailed": "시작 실패",
   "notRunning": "실행 중 아님",
+  "lastExit": "프로세스가 {n}번 종료됨, 최근 원인: {reason}",
   "stale": "마운트 끊김",
   "mounted": "마운트됨",
   "mounting": "마운트 중",

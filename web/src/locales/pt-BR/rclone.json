@@ -7,6 +7,7 @@
   "deactivated": "Desativada",
   "startFailed": "Falha ao iniciar",
   "notRunning": "Parada",
+  "lastExit": "O processo saiu {n} vezes; última: {reason}",
   "stale": "Montagem perdida",
   "mounted": "Montada",
   "mounting": "Montando",

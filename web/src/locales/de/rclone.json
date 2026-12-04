@@ -7,6 +7,7 @@
   "deactivated": "Deaktiviert",
   "startFailed": "Start fehlgeschlagen",
   "notRunning": "Läuft nicht",
+  "lastExit": "Prozess {n}-mal beendet, zuletzt: {reason}",
   "stale": "Einbindung verloren",
   "mounted": "Eingebunden",
   "mounting": "Wird eingebunden",

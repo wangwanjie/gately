@@ -7,6 +7,7 @@
   "deactivated": "未啟用",
   "startFailed": "啟動失敗",
   "notRunning": "未執行",
+  "lastExit": "程序已結束 {n} 次，最近一次：{reason}",
   "stale": "掛載失聯",
   "mounted": "已掛載",
   "mounting": "掛載中",

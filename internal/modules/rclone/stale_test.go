@@ -421,3 +421,25 @@ func TestMountPointSystemDirs(t *testing.T) {
 }
 
 var _ = http.StatusOK
+
+// 视图的 nfs 字段给出挂载方式：只读身份查看时 command 按命令脱敏，界面靠它区分 NFS 与 FUSE。
+func TestViewNFSField(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows 不支持 NFS")
+	}
+	_, srv, _ := newTestModule(t)
+	body := goodMount(t)
+	body.MountMode = ModeNFS
+	var v MountView
+	doJSON(t, "POST", srv.URL+"/api/rclone/mounts", body, &v)
+	if !v.NFS || v.Command != "nfsmount" {
+		t.Fatalf("NFS 方式应标记 nfs: %+v", v)
+	}
+	fuse := goodMount(t)
+	fuse.Name = "fuse"
+	fuse.MountMode = ModeFuse
+	doJSON(t, "POST", srv.URL+"/api/rclone/mounts", fuse, &v)
+	if v.NFS || v.Command != "mount" {
+		t.Fatalf("FUSE 方式不应标记 nfs: %+v", v)
+	}
+}
