@@ -10,6 +10,7 @@
   "claimUsername": "preferred_username",
   "claimSub": "sub (ID estável)",
   "identityClaimHint": "Define qual campo é exibido e registrado como identidade de login. A lista de permitidos pode usar esse campo, o sub ou um e-mail verificado. Com E-mail, o login é recusado se o provedor não retornar um e-mail verificado. Nomes de usuário são editáveis em muitos provedores e só contam quando escolhidos aqui.",
+  "identityClaimUsernameWarn": "Com o nome de usuário selecionado, confirme que o provedor de identidade não permite que os usuários alterem o próprio nome; caso contrário, um usuário pode renomear-se para o nome de outra pessoa da lista de permitidos. Um nome em formato de e-mail deve ser igual ao e-mail verificado do usuário e um nome só com dígitos ao próprio sub; caso contrário, o login é recusado.",
   "proxyPlaceholder": "Proxy (opcional), por exemplo http://127.0.0.1:7890 ou socks5://127.0.0.1:7890",
   "proxyHint": "O servidor acessa o provedor por este proxy ao trocar tokens e consultar informações do usuário, útil quando o servidor não consegue se conectar diretamente ao Google e serviços semelhantes. Aplica-se apenas a este método de login; deixe vazio para conexão direta. No Docker, 127.0.0.1 é o próprio contêiner, então use o endereço do host.",
   "addProvider": "Adicionar método de login",

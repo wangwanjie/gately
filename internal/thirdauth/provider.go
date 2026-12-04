@@ -390,6 +390,15 @@ func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (
 		if username == "" {
 			return Identity{}, errors.New("身份提供方未返回 preferred_username，无法按用户名识别")
 		}
+		// 用户名多数提供方允许用户自行修改。形如邮箱的用户名只有等于本人已验证的邮箱时才采用，
+		// 否则把用户名改成他人的邮箱就能命中允许列表里他人的邮箱条目
+		if strings.Contains(username, "@") && !strings.EqualFold(username, email) {
+			return Identity{}, errors.New("身份提供方返回的 preferred_username 形如邮箱，但与已验证的邮箱不一致，按用户名识别时拒绝登录")
+		}
+		// Gitea、GitLab 等用数字 ID 作 sub：纯数字的用户名可能等于他人的 sub，从而命中允许列表里他人的 sub 条目
+		if isAllDigits(username) && username != sub {
+			return Identity{}, errors.New("身份提供方返回的 preferred_username 为纯数字，可能与其他用户的 sub 混淆，按用户名识别时拒绝登录")
+		}
 		primary = username
 	case ClaimSub:
 		if sub == "" {
@@ -414,6 +423,19 @@ func buildOIDCIdentity(key, claim, sub, email, emailVerified, username string) (
 		}
 	}
 	return id, nil
+}
+
+// isAllDigits 判断 s 是否非空且只由 ASCII 数字组成。
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // exchangeQQ 走 QQ 互联流程：换取令牌后通过 /me 取得 openid。

@@ -25,6 +25,8 @@
           </el-select>
         </div>
         <div class="form-help">{{ t('oauthProviders.identityClaimHint') }}</div>
+        <!-- 用户名多数提供方可自行修改：选中时提醒管理员确认提供方禁止改名 -->
+        <el-alert v-if="p.identityClaim === 'preferred_username'" class="claim-warn" type="warning" :closable="false" show-icon :title="t('oauthProviders.identityClaimUsernameWarn')" />
       </template>
       <div class="provider-row">
         <el-input v-model="p.proxy" clearable :placeholder="t('oauthProviders.proxyPlaceholder')" />
@@ -123,6 +125,9 @@ function add() {
 </script>
 
 <style scoped>
+.claim-warn {
+  margin-top: 6px;
+}
 .claim-label {
   flex: none;
   font-size: 13px;

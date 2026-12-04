@@ -10,6 +10,7 @@
   "claimUsername": "preferred_username",
   "claimSub": "sub (ID estable)",
   "identityClaimHint": "Define qué campo se muestra y registra como identidad de inicio de sesión. La lista de permitidos puede usar ese campo, el sub o un correo verificado. Con Correo, se rechaza el acceso si el proveedor no devuelve un correo verificado. Los nombres de usuario son editables en muchos proveedores y solo cuentan si se eligen aquí.",
+  "identityClaimUsernameWarn": "Con el nombre de usuario seleccionado, asegúrate de que el proveedor de identidad no permita a los usuarios cambiar su propio nombre; de lo contrario, un usuario podría renombrarse con el nombre de otra persona de la lista de permitidos. Un nombre con forma de correo debe coincidir con el correo verificado del usuario y uno solo de dígitos con su propio sub; si no, se rechaza el acceso.",
   "proxyPlaceholder": "Proxy (opcional), p. ej. http://127.0.0.1:7890 o socks5://127.0.0.1:7890",
   "proxyHint": "El servidor accede al proveedor a través de este proxy al canjear tokens y consultar la información del usuario, útil cuando el servidor no puede conectarse directamente a Google u otros servicios. Solo se aplica a este método de inicio de sesión; déjelo vacío para conectar directamente. En Docker, 127.0.0.1 es el propio contenedor: use la dirección del host.",
   "addProvider": "Añadir método de inicio de sesión",

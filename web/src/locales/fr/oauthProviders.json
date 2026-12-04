@@ -10,6 +10,7 @@
   "claimUsername": "preferred_username",
   "claimSub": "sub (ID stable)",
   "identityClaimHint": "Définit le champ affiché et journalisé comme identité de connexion. La liste d'autorisation peut contenir ce champ, le sub ou un e-mail vérifié. Avec E-mail, la connexion est refusée si le fournisseur ne renvoie pas d'e-mail vérifié. Les noms d'utilisateur sont modifiables chez beaucoup de fournisseurs et ne comptent que s'ils sont choisis ici.",
+  "identityClaimUsernameWarn": "Avec le nom d'utilisateur, vérifiez que le fournisseur d'identité n'autorise pas les utilisateurs à modifier leur propre nom, sinon un utilisateur peut prendre le nom d'une autre personne de la liste autorisée. Un nom en forme d'e-mail doit être égal à l'e-mail vérifié de l'utilisateur et un nom composé uniquement de chiffres à son propre sub, sinon la connexion est refusée.",
   "proxyPlaceholder": "Proxy (facultatif), par ex. http://127.0.0.1:7890 ou socks5://127.0.0.1:7890",
   "proxyHint": "Le serveur passe par ce proxy pour échanger les jetons et récupérer les informations utilisateur, utile lorsque le serveur ne peut pas joindre directement Google ou d'autres services. S'applique uniquement à cette méthode de connexion ; laissez vide pour une connexion directe. Sous Docker, 127.0.0.1 désigne le conteneur lui-même : indiquez l'adresse de l'hôte.",
   "addProvider": "Ajouter une méthode de connexion",

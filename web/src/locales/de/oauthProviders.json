@@ -10,6 +10,7 @@
   "claimUsername": "preferred_username",
   "claimSub": "sub (stabile ID)",
   "identityClaimHint": "Legt fest, welches Feld als Anmeldeidentität angezeigt und protokolliert wird. Die Zulassungsliste darf dieses Feld, die sub oder eine verifizierte E-Mail enthalten. Bei E-Mail wird die Anmeldung abgelehnt, wenn der Anbieter keine verifizierte E-Mail liefert. Benutzernamen sind bei vielen Anbietern änderbar und zählen nur, wenn sie hier gewählt sind.",
+  "identityClaimUsernameWarn": "Bei Auswahl des Benutzernamens muss der Identitätsanbieter verhindern, dass Benutzer ihren Benutzernamen selbst ändern, sonst kann sich jemand in den Benutzernamen einer anderen Person aus der Zulassungsliste umbenennen. Ein Benutzername in E-Mail-Form muss der eigenen bestätigten E-Mail entsprechen, ein rein numerischer dem eigenen sub, sonst wird die Anmeldung abgelehnt.",
   "proxyPlaceholder": "Proxy (optional), z. B. http://127.0.0.1:7890 oder socks5://127.0.0.1:7890",
   "proxyHint": "Der Server greift beim Tokentausch und Abrufen der Benutzerinformationen über diesen Proxy auf den Anbieter zu – für Server, die Google oder ähnliche Dienste nicht direkt erreichen. Gilt nur für diese Anmeldemethode; leer lassen für eine direkte Verbindung. Unter Docker ist 127.0.0.1 der Container selbst, daher die Adresse des Hosts angeben.",
   "addProvider": "Anmeldemethode hinzufügen",

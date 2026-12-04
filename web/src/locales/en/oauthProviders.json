@@ -10,6 +10,7 @@
   "claimUsername": "preferred_username",
   "claimSub": "sub (stable ID)",
   "identityClaimHint": "Sets which field is shown and logged as the sign-in identity. The allow list can use that field, the sub or a verified email. With Email, sign-in is refused when the provider returns no verified email. Usernames are editable at many providers, so preferred_username only counts when chosen here.",
+  "identityClaimUsernameWarn": "With username selected, make sure the identity provider does not let users change their own username, otherwise a user can rename themselves to someone else's username in the allow list. A username that looks like an email must equal the user's verified email and an all-digit username must equal the user's own sub, otherwise sign-in is refused.",
   "proxyPlaceholder": "Proxy (optional), e.g. http://127.0.0.1:7890 or socks5://127.0.0.1:7890",
   "proxyHint": "The server reaches the provider through this proxy when exchanging tokens and fetching user info, for servers that cannot connect to Google and similar services directly. Applies only to this sign-in method; leave empty to connect directly. In Docker, 127.0.0.1 is the container itself, so use the host's address.",
   "addProvider": "Add sign-in method",

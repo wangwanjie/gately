@@ -369,3 +369,31 @@ func TestGoogleRejectsUsernameClaim(t *testing.T) {
 		}
 	}
 }
+
+// TestUsernameClaimImpersonation 复现：按用户名识别时，用户把用户名改成他人的邮箱或他人的数字 sub，
+// 不能因此命中允许列表里他人的条目。
+func TestUsernameClaimImpersonation(t *testing.T) {
+	allow := []string{"oidc:boss@qq.com", "oidc:1"}
+	// 用户名改成管理员邮箱，本人邮箱未验证或不同：拒绝登录
+	for _, email := range []string{"", "me@qq.com"} {
+		id, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "42", email, "true", "boss@qq.com")
+		if err == nil {
+			t.Errorf("邮箱 %q：用户名冒充他人邮箱应拒绝，得到 %+v（命中=%v）", email, id, Allowed(allow, id))
+		}
+	}
+	// 用户名改成管理员的数字 sub：拒绝登录
+	if id, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "42", "", "", "1"); err == nil {
+		t.Errorf("用户名冒充他人 sub 应拒绝，得到 %+v（命中=%v）", id, Allowed(allow, id))
+	}
+	// 用户名等于本人已验证邮箱、或纯数字用户名等于本人 sub：照常登录
+	if id, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "1", "Boss@qq.com", "true", "boss@qq.com"); err != nil || !Allowed(allow, id) {
+		t.Errorf("本人邮箱作用户名应放行: %+v %v", id, err)
+	}
+	if id, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "1", "", "", "1"); err != nil || id.Primary != "1" {
+		t.Errorf("纯数字用户名等于本人 sub 应放行: %+v %v", id, err)
+	}
+	// 普通用户名照常
+	if id, err := buildOIDCIdentity("oidc", ClaimPreferredUsername, "42", "", "", "alice"); err != nil || Allowed(allow, id) {
+		t.Errorf("普通用户名应登录且不命中他人条目: %+v %v", id, err)
+	}
+}
