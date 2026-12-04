@@ -713,6 +713,8 @@
   "下载 %s 失败: %s": "Échec du téléchargement de %s : %s",
   "下载 %s 失败: %v": "Échec du téléchargement de %s : %v",
   "下载代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890": "Le proxy de téléchargement doit commencer par http://, https:// ou socks5://, par exemple http://127.0.0.1:7890",
+  "下载地址已修改，请重新填写完整地址（含签名参数或密码）": "L'URL de téléchargement a été modifiée ; saisissez à nouveau l'URL complète (avec les paramètres de signature ou le mot de passe)",
+  "下载地址的协议或主机已修改，请重新填写请求头": "Le schéma ou l'hôte de l'URL de téléchargement a été modifié ; saisissez à nouveau les en-têtes de requête",
   "下载地址需为 http:// 或 https:// 开头的完整地址: %s": "L'URL de téléchargement doit être une adresse complète commençant par http:// ou https:// : %s",
   "下载地址需以 http(s):// 开头": "L'adresse de téléchargement doit commencer par http(s)://",
   "下载失败: %s": "Échec du téléchargement : %s",

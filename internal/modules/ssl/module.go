@@ -682,9 +682,7 @@ func (m *Module) viewLocked(c *Cert) any {
 func copyCert(src, dst *Cert) {
 	crud.KeepSecret(src.ACME.Credentials.Secret, &dst.ACME.Credentials.Secret)
 	crud.KeepSecret(src.ACME.EABHMAC, &dst.ACME.EABHMAC)
-	crud.KeepSecret(src.URLHeaders, &dst.URLHeaders)
-	keepURL(src.CertURL, &dst.CertURL)
-	keepURL(src.KeyURL, &dst.KeyURL)
+	keepURLSecrets(src, dst)
 	if dst.Source == SourceUpload {
 		crud.KeepSecret(src.KeyPEM, &dst.KeyPEM)
 	} else {
@@ -755,9 +753,7 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Merge: func(old, updated *Cert) {
 			crud.KeepSecret(old.KeyPEM, &updated.KeyPEM)
-			crud.KeepSecret(old.URLHeaders, &updated.URLHeaders)
-			keepURL(old.CertURL, &updated.CertURL)
-			keepURL(old.KeyURL, &updated.KeyURL)
+			keepURLSecrets(old, updated)
 			// URL 来源的证书内容由系统拉取，编辑配置时保留已有证书
 			if updated.Source == SourceURL && old.Source == SourceURL {
 				updated.CertPEM, updated.KeyPEM, updated.UpdatedAt = old.CertPEM, old.KeyPEM, old.UpdatedAt

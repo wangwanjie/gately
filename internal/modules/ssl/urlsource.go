@@ -39,6 +39,16 @@ func (c *Cert) validateURLSource() error {
 			return fmt.Errorf("下载地址需为 http:// 或 https:// 开头的完整地址: %s", s)
 		}
 	}
+	// 地址仍带脱敏占位符：编辑时改了地址的协议、主机或路径，旧的签名参数与密码不能沿用
+	for _, s := range []string{c.CertURL, c.KeyURL} {
+		if strings.Contains(s, crud.SecretMask) {
+			return errors.New("下载地址已修改，请重新填写完整地址（含签名参数或密码）")
+		}
+	}
+	// 请求头仍为占位符：地址的协议或主机变了，旧请求头（常含令牌）不会发给新主机，需重新填写
+	if c.URLHeaders == crud.SecretMask {
+		return errors.New("下载地址的协议或主机已修改，请重新填写请求头")
+	}
 	if _, err := parseHeaderLines(c.URLHeaders); err != nil {
 		return err
 	}
@@ -216,6 +226,26 @@ func maskURL(raw string) string {
 	}
 	u.User, u.RawQuery, u.Fragment = nil, "", ""
 	return u.String() + "?" + crud.SecretMask
+}
+
+// keepURLSecrets 编辑或复制时恢复脱敏的下载地址与请求头。
+// 请求头只在证书与私钥地址的协议和主机都没变时沿用；否则保留占位符交给校验报错，避免把旧令牌发给新主机。
+func keepURLSecrets(old, updated *Cert) {
+	keepURL(old.CertURL, &updated.CertURL)
+	keepURL(old.KeyURL, &updated.KeyURL)
+	if sameOrigin(old.CertURL, updated.CertURL) && sameOrigin(old.KeyURL, updated.KeyURL) {
+		crud.KeepSecret(old.URLHeaders, &updated.URLHeaders)
+	}
+}
+
+// sameOrigin 判断两个地址的协议与主机（含端口）是否相同。
+func sameOrigin(a, b string) bool {
+	ua, err1 := url.Parse(strings.TrimSpace(a))
+	ub, err2 := url.Parse(strings.TrimSpace(b))
+	if err1 != nil || err2 != nil || ua.Host == "" {
+		return false
+	}
+	return strings.EqualFold(ua.Scheme, ub.Scheme) && strings.EqualFold(ua.Host, ub.Host)
 }
 
 // keepURL 编辑时地址仍为脱敏形式则沿用旧地址。

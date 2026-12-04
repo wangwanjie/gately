@@ -128,14 +128,14 @@ func TestURLSourceValidate(t *testing.T) {
 // 请求头在视图中脱敏，保存时占位符沿用旧值。
 func TestURLSourceHeadersMasked(t *testing.T) {
 	m := newTestModule(t)
-	c := &Cert{Key: "u", Source: SourceURL, URLHeaders: "Authorization: Bearer tok"}
+	c := &Cert{Key: "u", Source: SourceURL, CertURL: "https://a/c", KeyURL: "https://a/k", URLHeaders: "Authorization: Bearer tok"}
 	m.mu.Lock()
 	v := m.viewLocked(c).(CertView)
 	m.mu.Unlock()
 	if v.URLHeaders != crud.SecretMask {
 		t.Fatalf("请求头应脱敏: %q", v.URLHeaders)
 	}
-	dst := Cert{Source: SourceURL, URLHeaders: crud.SecretMask}
+	dst := Cert{Source: SourceURL, CertURL: "https://a/c", KeyURL: "https://a/k", URLHeaders: crud.SecretMask}
 	copyCert(c, &dst)
 	if dst.URLHeaders != c.URLHeaders {
 		t.Fatalf("复制时占位符应沿用: %q", dst.URLHeaders)
@@ -245,5 +245,51 @@ func TestURLSourceSizeLimit(t *testing.T) {
 	defer srv.Close()
 	if _, _, err := fetchURLCert(t.Context(), Cert{CertURL: srv.URL, KeyURL: srv.URL}); err == nil || !strings.Contains(err.Error(), "过大") {
 		t.Fatalf("超限应报错: %v", err)
+	}
+}
+
+// 编辑或复制时改了下载地址的协议或主机，请求头仍为占位符：不沿用旧请求头（防止令牌发往新主机），校验报错。
+func TestURLSourceHeadersNotKeptOnHostChange(t *testing.T) {
+	s := defaultSettings()
+	old := Cert{Key: "u", Source: SourceURL, CertURL: "https://a.example.com/c", KeyURL: "https://a.example.com/k",
+		URLHeaders: "Authorization: Bearer tok"}
+	for name, mod := range map[string]func(*Cert){
+		"证书改主机":   func(c *Cert) { c.CertURL = "https://evil.example.com/c" },
+		"私钥改主机":   func(c *Cert) { c.KeyURL = "https://evil.example.com/k" },
+		"改为 http": func(c *Cert) { c.CertURL = "http://a.example.com/c" },
+		"改端口":     func(c *Cert) { c.KeyURL = "https://a.example.com:8443/k" },
+	} {
+		for _, via := range []string{"编辑", "复制"} {
+			up := old
+			up.URLHeaders = crud.SecretMask
+			mod(&up)
+			if via == "编辑" {
+				keepURLSecrets(&old, &up)
+			} else {
+				copyCert(&old, &up)
+			}
+			if up.URLHeaders == old.URLHeaders {
+				t.Fatalf("%s/%s: 不应沿用旧请求头", name, via)
+			}
+			if err := up.Validate(s); err == nil {
+				t.Fatalf("%s/%s: 应要求重新填写请求头", name, via)
+			}
+		}
+	}
+	// 只改路径：沿用旧请求头
+	up := old
+	up.URLHeaders = crud.SecretMask
+	up.CertURL = "https://a.example.com/other"
+	keepURLSecrets(&old, &up)
+	if up.URLHeaders != old.URLHeaders || up.Validate(s) != nil {
+		t.Fatalf("同主机改路径应沿用请求头: %q", up.URLHeaders)
+	}
+	// 地址带签名时改了主机：占位地址不会被沿用，校验报错
+	old.CertURL = "https://a.example.com/c?sign=abc"
+	up = old
+	up.CertURL = strings.Replace(maskURL(old.CertURL), "a.example.com", "evil.example.com", 1)
+	keepURLSecrets(&old, &up)
+	if err := up.Validate(s); err == nil || strings.Contains(up.CertURL, "abc") {
+		t.Fatalf("改主机后的占位地址应报错: %q %v", up.CertURL, err)
 	}
 }
