@@ -1,6 +1,7 @@
 package ssl
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -484,5 +485,47 @@ func TestURLSourceExpiryWarning(t *testing.T) {
 	m.checkAll(false)
 	if m.stateLocked("u").lastExpiryWarn.IsZero() {
 		t.Fatal("URL 来源证书临近到期应发出提醒")
+	}
+}
+
+// 保存后触发的拉取计入模块生命周期：Stop 等它结束后才返回，停止后不再有下载在写配置。
+func TestURLSourceStopWaitsForFetch(t *testing.T) {
+	started := make(chan struct{}, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case started <- struct{}{}:
+		default:
+		}
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k"}}
+	ctx, cancel := context.WithCancel(context.Background())
+	if err := m.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	m.mu.Lock()
+	m.changedLocked("u")
+	m.mu.Unlock()
+	<-started
+	cancel()
+	if err := m.Stop(); err != nil {
+		t.Fatal(err)
+	}
+	m.mu.Lock()
+	busy := m.fetching["u"]
+	m.mu.Unlock()
+	if busy {
+		t.Fatal("Stop 返回时拉取应已结束")
+	}
+	// 停止后再保存不再发起拉取
+	m.mu.Lock()
+	m.changedLocked("u")
+	busy = m.fetching["u"]
+	m.mu.Unlock()
+	m.wg.Wait()
+	if busy {
+		t.Fatal("模块停止后不应再拉取")
 	}
 }

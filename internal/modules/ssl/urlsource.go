@@ -247,8 +247,9 @@ func (m *Module) fetchURLCertOnce(key string) {
 		return
 	}
 	snapshot := *c
+	base := m.baseCtxLocked()
 	m.mu.Unlock()
-	ctx, cancel := context.WithTimeout(m.baseCtx(), 2*urlFetchTimeout+10*time.Second)
+	ctx, cancel := context.WithTimeout(base, 2*urlFetchTimeout+10*time.Second)
 	defer cancel()
 	certPEM, keyPEM, err := fetchURLCert(ctx, snapshot)
 	m.mu.Lock()
@@ -277,8 +278,8 @@ func (m *Module) fetchURLCertOnce(key string) {
 	m.scheduleDeploysLocked(c)
 }
 
-// baseCtx 返回模块的运行上下文，模块尚未启动时为 Background。
-func (m *Module) baseCtx() context.Context {
+// baseCtxLocked 返回模块的运行上下文，模块尚未启动时为 Background。调用方需持有 m.mu（Start 在锁内写入 ctx）。
+func (m *Module) baseCtxLocked() context.Context {
 	if m.ctx == nil {
 		return context.Background()
 	}

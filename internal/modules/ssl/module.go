@@ -740,7 +740,15 @@ func (m *Module) changedLocked(key string) {
 		// 先让已有证书按新配置生效（映射目录、部署目标），内容不变或上游离线时也不用等下一次拉取
 		m.applyMappingLocked(c, true)
 		m.scheduleDeploysLocked(c)
-		go m.refreshURLCert(key)
+		// 拉取计入 wg，Stop 等它结束，模块停止后不再写配置；模块已停止时不再发起
+		if m.ctx != nil && m.ctx.Err() != nil {
+			return
+		}
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			m.refreshURLCert(key)
+		}()
 	case SourceACME:
 		st := m.stateLocked(key)
 		st.NextRetry = time.Time{}
