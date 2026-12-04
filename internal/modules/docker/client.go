@@ -372,6 +372,22 @@ func (c *Client) ImageID(ctx context.Context, ref string) (string, error) {
 	return out.ID, err
 }
 
+// ImageRepoDigests 返回本地镜像的仓库摘要列表。从未从仓库拉取过的本地构建镜像没有仓库摘要；镜像不存在时返回 found=false。
+func (c *Client) ImageRepoDigests(ctx context.Context, ref string) (digests []string, found bool, err error) {
+	var out struct {
+		RepoDigests []string `json:"RepoDigests"`
+	}
+	err = c.do(ctx, http.MethodGet, "/images/"+url.PathEscape(ref)+"/json", nil, &out)
+	var ae *APIError
+	if errors.As(err, &ae) && ae.Status == http.StatusNotFound {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	return out.RepoDigests, true, nil
+}
+
 // Pull 拉取镜像。返回的进度流逐行解析，遇到错误消息时返回错误。
 func (c *Client) Pull(ctx context.Context, ref string) error {
 	image, tag := splitRef(ref)

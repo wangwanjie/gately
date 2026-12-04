@@ -708,7 +708,11 @@ func (m *Module) handleCheck(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	has, err := m.checkUpdate(ctx, c, id)
 	info := UpdateInfo{Checked: time.Now(), HasUpdate: has}
-	if err != nil {
+	var se *skipError
+	if errors.As(err, &se) {
+		// 本地镜像或固定摘要的镜像无法检查更新，单独标记而不是报错
+		info.Skipped = se.Reason
+	} else if err != nil {
 		info.Error = err.Error()
 	}
 	m.mu.Lock()
@@ -768,7 +772,7 @@ func (m *Module) checkAll(ctx context.Context, c *Client, progress func(string),
 		return err
 	}
 	memo := map[string]string{}
-	total, updates := 0, 0
+	total, updates, skipped := 0, 0, 0
 	for _, ct := range list {
 		if ct.State != "running" {
 			continue
@@ -779,7 +783,16 @@ func (m *Module) checkAll(ctx context.Context, c *Client, progress func(string),
 		total++
 		has, latest, err := m.checkUpdateMemo(ctx, c, ct.ID, memo)
 		info := UpdateInfo{Checked: time.Now(), HasUpdate: has}
+		var se *skipError
 		switch {
+		case errors.As(err, &se):
+			skipped++
+			info.Skipped = se.Reason
+			if se.Reason == skipPinned {
+				progress(fmt.Sprintf("%s: 镜像固定了摘要，无法检查更新 (%s)", ct.Name(), ct.Image))
+			} else {
+				progress(fmt.Sprintf("%s: 本地镜像，无法检查更新 (%s)", ct.Name(), ct.Image))
+			}
 		case err != nil:
 			info.Error = err.Error()
 			progress(fmt.Sprintf("%s: 检查失败 %v", ct.Name(), err))
@@ -797,6 +810,9 @@ func (m *Module) checkAll(ctx context.Context, c *Client, progress func(string),
 		m.mu.Unlock()
 	}
 	progress(fmt.Sprintf("检查完成：共 %d 个运行中容器，%d 个有更新", total, updates))
+	if skipped > 0 {
+		progress(fmt.Sprintf("其中 %d 个容器使用本地镜像或固定摘要的镜像，无法检查更新", skipped))
+	}
 	return nil
 }
 

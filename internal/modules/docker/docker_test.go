@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -28,6 +29,8 @@ type fakeDocker struct {
 	images     map[string]string         // ref -> image id
 	pullTo     string                    // 拉取后镜像变为该 ID
 	failPull   bool                      // 拉取镜像时返回错误（模拟镜像仓库限流）
+	denyPull   bool                      // 拉取镜像时返回“仓库不存在”（模拟本地构建的镜像）
+	digests    map[string][]string       // ref -> 本地镜像的仓库摘要
 	failStart  string                    // 启动该 ID 时失败
 	calls      []string
 	created    map[string]any
@@ -110,13 +113,17 @@ func (f *fakeDocker) handler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, `{"message":"toomanyrequests"}`, http.StatusInternalServerError)
 			return
 		}
+		if f.denyPull {
+			http.Error(w, `{"message":"pull access denied for nginx, repository does not exist or may require 'docker login': denied: requested access to the resource is denied"}`, http.StatusNotFound)
+			return
+		}
 		ref := r.URL.Query().Get("fromImage") + ":" + r.URL.Query().Get("tag")
 		_, _ = w.Write([]byte(`{"status":"Pulling"}` + "\n" + `{"status":"Done"}` + "\n"))
 		f.images[ref] = f.pullTo
 	case len(parts) >= 3 && parts[0] == "images" && parts[len(parts)-1] == "json":
 		ref := strings.Join(parts[1:len(parts)-1], "/")
 		if id, ok := f.images[ref]; ok {
-			_ = json.NewEncoder(w).Encode(map[string]string{"Id": id})
+			_ = json.NewEncoder(w).Encode(map[string]any{"Id": id, "RepoDigests": f.digests[ref]})
 			return
 		}
 		w.WriteHeader(404)
@@ -467,5 +474,48 @@ func TestAutoCheckStopped(t *testing.T) {
 	m.autoCheckOnce(context.Background())
 	if got := count(); got != 0 {
 		t.Fatalf("容器重新启动后同一个新镜像不应重复通知，实际 %d 次", got)
+	}
+}
+
+// 本地构建的镜像（拉取时仓库不存在且没有仓库摘要）和固定了摘要的镜像标记为无法检查更新，不当作检查失败
+func TestCheckSkipsLocalAndPinnedImages(t *testing.T) {
+	f, host := startFake(t)
+	m := newModule(t, host)
+	c, _ := NewClient(host)
+	ctx := context.Background()
+	var id string
+	for k := range f.containers {
+		id = k
+	}
+	f.mu.Lock()
+	f.denyPull = true
+	f.mu.Unlock()
+	var se *skipError
+	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); !errors.As(err, &se) || se.Reason != skipLocal {
+		t.Fatalf("没有仓库摘要的本地镜像应标记为 local: %v", err)
+	}
+	var lines []string
+	if err := m.checkAll(ctx, c, func(s string) { lines = append(lines, s) }, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.updates[id]; got.Skipped != skipLocal || got.Error != "" {
+		t.Fatalf("记录应为 local 且没有错误: %+v", got)
+	}
+	if !strings.Contains(strings.Join(lines, "\n"), "本地镜像，无法检查更新") {
+		t.Fatalf("进度应提示本地镜像: %v", lines)
+	}
+	// 曾经从仓库拉取过（有仓库摘要）的镜像拉取失败仍是检查失败
+	f.mu.Lock()
+	f.digests = map[string][]string{"nginx:1.27": {"nginx@sha256:abc"}}
+	f.mu.Unlock()
+	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); err == nil || errors.As(err, &se) {
+		t.Fatalf("有仓库摘要的镜像拉取失败应是普通错误: %v", err)
+	}
+	// 引用里固定了摘要
+	f.mu.Lock()
+	f.containers[id]["Config"].(map[string]any)["Image"] = "nginx@sha256:" + strings.Repeat("a", 64)
+	f.mu.Unlock()
+	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); !errors.As(err, &se) || se.Reason != skipPinned {
+		t.Fatalf("固定摘要的镜像应标记为 pinned: %v", err)
 	}
 }
