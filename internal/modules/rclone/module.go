@@ -641,6 +641,9 @@ func (m *Module) Routes(r module.Router) {
 			if other := m.conflictLocked(i); i.Enable && other != "" {
 				return fmt.Errorf("挂载点与已启用的「%s」重叠", other)
 			}
+			if c := m.cfg.Settings.CacheDir; c != "" && !isDriveLike(i.MountPoint) && mountPointsConflict(c, i.MountPoint) {
+				return fmt.Errorf("挂载点与缓存目录 %s 重叠", c)
+			}
 			return nil
 		},
 		CheckEnable: func(i *Mount) error {
@@ -685,9 +688,27 @@ func (m *Module) Routes(r module.Router) {
 				return
 			}
 			s.CacheDir = filepath.Clean(s.CacheDir)
+			// 缓存目录交给 rclone 直接读写：不能与配置目录重叠，也不能在系统目录中
+			if err := checkWholeDirTimeout(s.CacheDir); err != nil {
+				httpx.Error(w, http.StatusBadRequest, "%v", err)
+				return
+			}
+			if dir := systemDir(s.CacheDir); dir != "" {
+				httpx.Error(w, http.StatusBadRequest, "缓存目录不能位于系统目录 %s", dir)
+				return
+			}
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		// 缓存放在挂载点里会把缓存写回网盘，挂载点失联时缓存也随之不可用
+		if s.CacheDir != "" {
+			for i := range m.cfg.Mounts {
+				if mp := m.cfg.Mounts[i].MountPoint; !isDriveLike(mp) && mountPointsConflict(mp, s.CacheDir) {
+					httpx.Error(w, http.StatusBadRequest, "缓存目录不能与挂载点「%s」重叠", m.cfg.Mounts[i].Name)
+					return
+				}
+			}
+		}
 		old := m.cfg.Settings
 		m.cfg.Settings = s
 		if err := m.saveLocked(); err != nil {

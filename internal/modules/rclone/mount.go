@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
@@ -259,12 +259,14 @@ func (m *Mount) validateMountPoint() error {
 	if mp == filepath.VolumeName(mp)+string(filepath.Separator) {
 		return errors.New("不能挂载到根目录")
 	}
-	if dir := systemDir(mp); dir != "" {
-		return fmt.Errorf("挂载点不能是系统目录 %s 或其子目录", dir)
-	}
 	// 挂载点盖住配置目录会让 Gately 读不到自己的配置，位于其中则会把网盘内容写进配置目录
 	if err := checkWholeDirTimeout(mp); err != nil {
 		return err
+	}
+	// rclone 以 Gately 的身份（常为 root）挂载，挂到系统目录会遮住系统文件，或让网盘里的文件被当成计划任务、
+	// SSH 公钥、开机启动项执行
+	if dir := systemDir(mp); dir != "" {
+		return fmt.Errorf("挂载点不能位于系统目录 %s", dir)
 	}
 	m.MountPoint = mp
 	return nil
@@ -326,17 +328,24 @@ func (m *Mount) merged() Options {
 	return o
 }
 
-// denyArgs 是不允许出现在额外参数中的选项：它们会改变 Gately 对进程的托管方式，或开放无需认证的控制接口、执行任意命令。
+// denyArgs 是不允许出现在额外参数中的选项：它们会改变 Gately 对进程的托管方式、开放无需认证的网络服务
+// （--rc、--addr、--metrics-addr）、执行任意命令、读写任意文件（日志、性能分析、临时与缓存目录、证书与过滤规则文件），
+// 或把认证信息写进日志（--dump）。
 var denyArgs = []string{
 	"--config", "--daemon", "--daemon-wait", "--daemon-timeout", "--log-file", "--log-systemd", "--syslog", "--use-json-log",
-	"--rc", "--password-command", "--bearer-token-command", "--bearer-token", "--webdav-pass", "--webdav-user", "--webdav-url",
+	"--password-command", "--bearer-token-command", "--bearer-token", "--webdav-pass", "--webdav-user", "--webdav-url",
 	"--webdav-bearer-token", "--webdav-bearer-token-command", "--webdav-unix-socket", "--cache-dir", "--no-check-certificate",
 	"--use-server-modtime", "--human-readable",
-	// nfsmount 的 NFS 服务监听地址：改成非本机地址会把网盘无认证地开放给网络
-	"--addr",
+	"--addr", "--sudo", "--cpuprofile", "--memprofile", "--temp-dir", "--nfs-cache-dir",
+	"--ca-cert", "--client-cert", "--client-key", "--client-pass",
+	"--exclude-from", "--include-from", "--filter-from", "--files-from", "--files-from-raw",
+	"--htpasswd", "--user-from-header", "--auth-proxy", "--allow-origin",
 }
 
-// checkExtraArgs 拒绝会破坏托管的额外参数。选项名比较时统一为小写、去掉 =值。
+// denyArgPrefixes 是整组拒绝的选项前缀：远程控制接口、指标服务、调试转储与配置加密。
+var denyArgPrefixes = []string{"--rc", "--metrics-", "--dump", "--config-", "--password-"}
+
+// checkExtraArgs 拒绝会破坏托管或存在安全风险的额外参数。选项名比较时统一为小写、去掉 =值。
 func checkExtraArgs(s string) error {
 	args, err := splitArgs(s)
 	if err != nil {
@@ -347,10 +356,14 @@ func checkExtraArgs(s string) error {
 			continue
 		}
 		name := strings.ToLower(strings.SplitN(a, "=", 2)[0])
-		for _, d := range denyArgs {
-			if name == d || (d == "--rc" && strings.HasPrefix(name, "--rc-")) {
-				return fmt.Errorf("额外参数不能使用 %s，它由 Gately 管理或存在安全风险", name)
+		bad := slices.Contains(denyArgs, name)
+		for _, p := range denyArgPrefixes {
+			if strings.HasPrefix(name, p) {
+				bad = true
 			}
+		}
+		if bad {
+			return fmt.Errorf("额外参数不能使用 %s，它由 Gately 管理或存在安全风险", name)
 		}
 	}
 	return nil
@@ -401,23 +414,4 @@ func splitArgs(s string) ([]string, error) {
 		out = append(out, cur.String())
 	}
 	return out, nil
-}
-
-// systemDir 返回挂载点所在的系统目录（挂载会盖住系统文件），不在其中时返回空串。
-func systemDir(mp string) string {
-	var dirs []string
-	if runtime.GOOS == "windows" {
-		if w := os.Getenv("SystemRoot"); w != "" {
-			dirs = append(dirs, w)
-		}
-	} else {
-		dirs = []string{"/etc", "/bin", "/sbin", "/usr", "/lib", "/lib32", "/lib64", "/boot", "/dev", "/proc", "/sys"}
-	}
-	for _, d := range dirs {
-		rel, err := filepath.Rel(d, mp)
-		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return d
-		}
-	}
-	return ""
 }

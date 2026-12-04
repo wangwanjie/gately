@@ -514,7 +514,7 @@ func TestEnableWithoutBinaryReportsError(t *testing.T) {
 }
 
 func TestSettingsCacheDirValidation(t *testing.T) {
-	_, srv, _ := newTestModule(t)
+	_, srv, dir := newTestModule(t)
 	if code := doJSON(t, "PUT", srv.URL+"/api/rclone/settings", map[string]string{"cacheDir": "relative/dir"}, nil); code != http.StatusBadRequest {
 		t.Fatalf("相对路径应返回 400: %d", code)
 	}
@@ -522,6 +522,25 @@ func TestSettingsCacheDirValidation(t *testing.T) {
 	good := filepath.Join(t.TempDir(), "cache")
 	if code := doJSON(t, "PUT", srv.URL+"/api/rclone/settings", map[string]string{"cacheDir": good}, nil); code != 200 {
 		t.Fatalf("保存失败: %d", code)
+	}
+	// 缓存目录不能在系统目录、配置目录或挂载点之中；挂载点也不能放在缓存目录里
+	if runtime.GOOS != "windows" {
+		if code := doJSON(t, "PUT", srv.URL+"/api/rclone/settings", map[string]string{"cacheDir": "/etc/rclone-cache"}, nil); code != http.StatusBadRequest {
+			t.Fatalf("系统目录应返回 400: %d", code)
+		}
+		if code := doJSON(t, "PUT", srv.URL+"/api/rclone/settings", map[string]string{"cacheDir": filepath.Join(dir, "cache")}, nil); code != http.StatusBadRequest {
+			t.Fatalf("配置目录内应返回 400: %d", code)
+		}
+		inCache := goodMount(t)
+		inCache.MountPoint = filepath.Join(good, "mnt")
+		if code := doJSON(t, "POST", srv.URL+"/api/rclone/mounts", inCache, nil); code != http.StatusBadRequest {
+			t.Fatalf("挂载点位于缓存目录中应返回 400: %d", code)
+		}
+		mt := goodMount(t)
+		doJSON(t, "POST", srv.URL+"/api/rclone/mounts", mt, nil)
+		if code := doJSON(t, "PUT", srv.URL+"/api/rclone/settings", map[string]string{"cacheDir": filepath.Join(mt.MountPoint, "c")}, nil); code != http.StatusBadRequest {
+			t.Fatalf("缓存目录位于挂载点中应返回 400: %d", code)
+		}
 	}
 	doJSON(t, "GET", srv.URL+"/api/rclone/settings", nil, &s)
 	if s.Settings.CacheDir != good || len(s.Presets) != 4 || s.Deps.OS != runtime.GOOS {

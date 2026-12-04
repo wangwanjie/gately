@@ -355,4 +355,69 @@ func TestImportLuckySameMountPoint(t *testing.T) {
 	}
 }
 
+// 额外参数中开放网络服务、读写任意文件、执行命令或泄露认证信息的选项一律拒绝。
+func TestExtraArgsDenyList(t *testing.T) {
+	bad := []string{
+		"--rc", "--rc-addr=:5572", "--RC-NO-AUTH", "--addr 0.0.0.0:2049", "--addr=0.0.0.0:2049", "--metrics-addr=:9000",
+		"--cpuprofile /etc/cron.d/x", "--memprofile=/root/x", "--sudo", "--temp-dir /tmp/x", "--nfs-cache-dir=/x",
+		"--ca-cert /etc/shadow", "--client-cert=/x", "--client-key /x", "--dump auth", "--dump-headers", "--dump-bodies",
+		"--log-file=/tmp/x", "--config /etc/rclone.conf", "--password-command id", "--exclude-from /etc/shadow",
+		"--files-from=/x", "--cache-dir=/x", "--webdav-pass x", "--bearer-token-command id",
+	}
+	for _, a := range bad {
+		if err := checkExtraArgs(a); err == nil {
+			t.Errorf("%s: 应被拒绝", a)
+		}
+	}
+	good := []string{"--vfs-fast-fingerprint", "--transfers 2", `--header "X-A: b"`, "--no-modtime", "--vfs-read-wait=20ms", "--log-level DEBUG"}
+	for _, a := range good {
+		if err := checkExtraArgs(a); err != nil {
+			t.Errorf("%s: 不应被拒绝: %v", a, err)
+		}
+	}
+}
+
+// 挂载点不能是系统目录或位于其中，也不能是 .ssh 等会被当作公钥、开机启动项读取的目录。
+func TestMountPointSystemDirs(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		for _, mp := range []string{`C:\Windows\x`, `C:\Program Files\rclone`, `C:\Users\a\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\x`} {
+			mt := goodMount(t)
+			mt.MountPoint = mp
+			if err := mt.Validate(); err == nil {
+				t.Errorf("%s: 应被拒绝", mp)
+			}
+		}
+		return
+	}
+	bad := []string{"/etc", "/etc/cron.d", "/usr/local/bin", "/bin/x", "/lib/systemd", "/boot", "/proc/x", "/sys/x", "/dev/shm",
+		"/var/spool/cron/crontabs", "/root/.ssh", "/home/alice/.ssh"}
+	if runtime.GOOS == "darwin" {
+		bad = append(bad, "/Library/LaunchDaemons", "/Users/a/Library/LaunchAgents")
+	}
+	for _, mp := range bad {
+		mt := goodMount(t)
+		mt.MountPoint = mp
+		err := mt.Validate()
+		if err == nil || !strings.Contains(err.Error(), "系统目录") {
+			t.Errorf("%s: 应以系统目录拒绝: %v", mp, err)
+		}
+	}
+	for _, mp := range []string{"/mnt/cloud", "/media/dav", "/srv/cloud", "/home/alice/cloud", "/var/mnt/x"} {
+		mt := goodMount(t)
+		mt.MountPoint = mp
+		if err := mt.Validate(); err != nil {
+			t.Errorf("%s: 不应被拒绝: %v", mp, err)
+		}
+	}
+	// 经符号链接指向系统目录同样拒绝
+	link := filepath.Join(t.TempDir(), "etc-link")
+	if err := os.Symlink("/etc", link); err == nil {
+		mt := goodMount(t)
+		mt.MountPoint = filepath.Join(link, "sub")
+		if err := mt.Validate(); err == nil {
+			t.Error("经符号链接指向 /etc 应被拒绝")
+		}
+	}
+}
+
 var _ = http.StatusOK
