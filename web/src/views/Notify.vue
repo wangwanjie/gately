@@ -167,6 +167,8 @@
           <el-form-item v-if="editingChannel.cipherMode" :label="t('notify.barkCipherKey')">
             <SecretInput v-model="editingChannel.cipherKey" :reveal="cipherKeyReveal" :placeholder="cipherKeyHint || t('notify.barkCipherKeyPlaceholder')" />
             <div class="form-help" data-testid="bark-cipher-help">{{ barkCipherHelp }}</div>
+            <!-- ECB 不使用 IV，相同明文得到相同密文：选中时提示风险 -->
+            <el-alert v-if="editingChannel.cipherMode === 'ECB'" class="ecb-warn" type="warning" :closable="false" show-icon :title="t('notify.barkCipherEcbWarn')" data-testid="bark-ecb-warn" />
           </el-form-item>
         </template>
 
@@ -807,6 +809,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.ecb-warn {
+  margin-top: 6px;
+}
 .pending-alert {
   margin-bottom: 10px;
 }

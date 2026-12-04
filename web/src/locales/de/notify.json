@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "Modus und Schlüssel müssen exakt den Einstellungen unter „Push-Verschlüsselung“ in der Bark-App entsprechen. Die Schlüssellänge bestimmt den Algorithmus: 16 Byte AES-128, 24 Byte AES-192, 32 Byte AES-256.",
   "barkCipherAlgo": "Verwendet {algo} ({n} Byte)",
   "barkCipherBadLen": "Der Schlüssel hat {n} Byte; erforderlich sind 16, 24 oder 32 Byte",
+  "barkCipherEcbWarn": "Im ECB-Modus ergeben identische Benachrichtigungen identischen Geheimtext, sodass Beobachter erkennen können, welche sich wiederholen. Verwenden Sie GCM, sofern Ihr Bark-Client nicht nur ECB unterstützt.",
   "server": "Server",
   "security": "Verschlüsselung",
   "starttls": "STARTTLS (587)",

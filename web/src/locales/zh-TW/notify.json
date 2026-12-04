@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "須與 Bark 用戶端「推送加密」裡的模式和金鑰完全一致；金鑰長度決定演算法：16 位元組 AES-128、24 位元組 AES-192、32 位元組 AES-256。",
   "barkCipherAlgo": "目前為 {algo}（{n} 位元組）",
   "barkCipherBadLen": "金鑰目前 {n} 位元組，須為 16、24 或 32 位元組",
+  "barkCipherEcbWarn": "ECB 模式下相同的推送內容加密後完全相同，旁人能看出哪些推送重複；除非 Bark 用戶端只支援 ECB，建議使用 GCM。",
   "server": "伺服器",
   "security": "加密方式",
   "starttls": "STARTTLS（587）",

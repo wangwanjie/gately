@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "须与 Bark 客户端「推送加密」里的模式和密钥完全一致；密钥长度决定算法：16 字节 AES-128、24 字节 AES-192、32 字节 AES-256。",
   "barkCipherAlgo": "当前为 {algo}（{n} 字节）",
   "barkCipherBadLen": "密钥当前 {n} 字节，须为 16、24 或 32 字节",
+  "barkCipherEcbWarn": "ECB 模式下相同的推送内容加密后完全相同，旁人能看出哪些推送重复；除非 Bark 客户端只支持 ECB，建议使用 GCM。",
   "server": "服务器",
   "security": "加密方式",
   "starttls": "STARTTLS（587）",

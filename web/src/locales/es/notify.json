@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "El modo y la clave deben coincidir con los de «Cifrado de notificaciones» en la app Bark. La longitud de la clave determina el algoritmo: 16 bytes AES-128, 24 bytes AES-192, 32 bytes AES-256.",
   "barkCipherAlgo": "Se usa {algo} ({n} bytes)",
   "barkCipherBadLen": "La clave tiene {n} bytes; debe tener 16, 24 o 32 bytes",
+  "barkCipherEcbWarn": "En modo ECB, notificaciones idénticas producen el mismo texto cifrado, así que un observador puede saber cuáles se repiten. Usa GCM salvo que tu cliente Bark solo admita ECB.",
   "server": "Servidor",
   "security": "Cifrado",
   "starttls": "STARTTLS (587)",

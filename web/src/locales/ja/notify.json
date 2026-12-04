@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "Bark アプリの「プッシュ暗号化」のモードとキーに完全に一致させてください。キーの長さでアルゴリズムが決まります（16 バイトは AES-128、24 バイトは AES-192、32 バイトは AES-256）。",
   "barkCipherAlgo": "現在は {algo}（{n} バイト）",
   "barkCipherBadLen": "キーは現在 {n} バイトです。16、24、32 バイトのいずれかにしてください",
+  "barkCipherEcbWarn": "ECB モードでは同じ通知内容が同じ暗号文になるため、どの通知が繰り返されているかを第三者が判別できます。Bark クライアントが ECB にしか対応していない場合を除き、GCM を推奨します。",
   "server": "サーバー",
   "security": "暗号化方式",
   "starttls": "STARTTLS（587）",

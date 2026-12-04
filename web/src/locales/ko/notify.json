@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "Bark 앱의 '푸시 암호화' 모드 및 키와 정확히 일치해야 합니다. 키 길이로 알고리즘이 정해집니다(16바이트 AES-128, 24바이트 AES-192, 32바이트 AES-256).",
   "barkCipherAlgo": "현재 {algo}({n}바이트)",
   "barkCipherBadLen": "키가 현재 {n}바이트입니다. 16, 24 또는 32바이트여야 합니다",
+  "barkCipherEcbWarn": "ECB 모드에서는 같은 푸시 내용이 같은 암호문이 되어 어떤 푸시가 반복되는지 제3자가 알아챌 수 있습니다. Bark 클라이언트가 ECB만 지원하는 경우가 아니라면 GCM을 사용하세요.",
   "server": "서버",
   "security": "암호화 방식",
   "starttls": "STARTTLS (587)",

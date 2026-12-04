@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "The mode and key must match the Push Encryption settings in the Bark app. Key length selects the algorithm: 16 bytes AES-128, 24 bytes AES-192, 32 bytes AES-256.",
   "barkCipherAlgo": "Using {algo} ({n} bytes)",
   "barkCipherBadLen": "The key is {n} bytes; it must be 16, 24 or 32 bytes",
+  "barkCipherEcbWarn": "In ECB mode identical pushes encrypt to identical ciphertext, so an observer can tell which pushes repeat. Use GCM unless your Bark client only supports ECB.",
   "server": "Server",
   "security": "Encryption",
   "starttls": "STARTTLS (587)",

@@ -44,6 +44,7 @@
   "barkCipherKeyHelp": "Le mode et la clé doivent correspondre à ceux de « Chiffrement des notifications » dans l'application Bark. La longueur de la clé détermine l'algorithme : 16 octets AES-128, 24 octets AES-192, 32 octets AES-256.",
   "barkCipherAlgo": "{algo} utilisé ({n} octets)",
   "barkCipherBadLen": "La clé fait {n} octets ; elle doit en faire 16, 24 ou 32",
+  "barkCipherEcbWarn": "En mode ECB, des notifications identiques donnent le même texte chiffré : un observateur peut voir lesquelles se répètent. Utilisez GCM sauf si votre client Bark ne prend en charge que ECB.",
   "server": "Serveur",
   "security": "Chiffrement",
   "starttls": "STARTTLS (587)",
