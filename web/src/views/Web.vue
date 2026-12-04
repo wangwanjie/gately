@@ -840,6 +840,7 @@ import CopyHint from '../components/CopyHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import UrlLink from '../components/UrlLink.vue'
+import { echHttpsRecord } from '../ech'
 import { accessPort, accessScheme, forwardedEntry, siteLink, type ForwardEntry, type ForwardSource, type SiteLink } from '../siteUrl'
 import { listenErrorKind } from '../netaddr'
 import { certRequestDomains, siteCertState, type SiteCert, type SiteCertState } from '../siteCert'
@@ -1977,7 +1978,7 @@ const echConfigShown = computed(() => {
 const echRecordExample = computed(() => {
   const l = editingListener.value
   const host = l.sites?.flatMap((s) => s.domains ?? []).find((d) => d && !d.includes('*')) || 'example.com'
-  return `${host}. 300 IN HTTPS 1 . alpn="h2,http/1.1" ech="${l.ech?.configList ?? ''}"`
+  return echHttpsRecord(host, l.ech?.configList ?? '', l)
 })
 
 async function rotateEch() {
