@@ -237,6 +237,8 @@ func (c *Cert) Validate(settings Settings) error {
 		if _, err := tls.X509KeyPair([]byte(c.CertPEM), []byte(c.KeyPEM)); err != nil {
 			return fmt.Errorf("证书与私钥不匹配或格式错误: %w", err)
 		}
+		// 证书内容里混入的私钥块不随证书保存
+		c.CertPEM = string(certOnlyPEM([]byte(c.CertPEM)))
 	case SourceFile:
 		if !filepath.IsAbs(c.CertFile) || !filepath.IsAbs(c.KeyFile) {
 			return errors.New("证书与私钥路径需为绝对路径")
@@ -450,6 +452,28 @@ func parseCert(certPEM string) (*x509.Certificate, error) {
 			return x509.ParseCertificate(block.Bytes)
 		}
 	}
+}
+
+// certOnlyPEM 只保留 PEM 中的 CERTIFICATE 块并重新编码。证书文件里混入的私钥等其他块
+// 会被 tls.X509KeyPair 跳过，若原样保存就会出现在证书视图与 0644 的映射文件中，因此存储前剔除。
+// 没有任何 CERTIFICATE 块时原样返回，交给后续校验报错。
+func certOnlyPEM(data []byte) []byte {
+	var out []byte
+	rest := data
+	for {
+		var block *pem.Block
+		block, rest = pem.Decode(rest)
+		if block == nil {
+			break
+		}
+		if block.Type == "CERTIFICATE" {
+			out = append(out, pem.EncodeToMemory(&pem.Block{Type: block.Type, Bytes: block.Bytes})...)
+		}
+	}
+	if len(out) == 0 {
+		return data
+	}
+	return out
 }
 
 func certInfo(certPEM string) (*CertInfo, error) {

@@ -3,12 +3,15 @@ package ssl
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/module"
 )
 
 // URL 来源：下载证书与私钥、携带请求头、更新、失败时保留旧证书。
@@ -343,4 +346,65 @@ func TestURLSourceRejectsHTTPSDowngrade(t *testing.T) {
 	if plainHits != 0 {
 		t.Fatal("不应请求 http 地址")
 	}
+}
+
+// 证书与私钥合并的 PEM：拉取、上传、读文件与加载旧配置后，证书内容、视图与映射文件中都不含私钥。
+func TestCertPEMDropsPrivateKeyBlocks(t *testing.T) {
+	now := time.Now()
+	certPEM, keyPEM := selfSigned(t, []string{"merged.example.com"}, now, now.Add(24*time.Hour))
+	merged := certPEM + keyPEM
+	noKey := func(where, s string) {
+		t.Helper()
+		if strings.Contains(s, "PRIVATE KEY") {
+			t.Fatalf("%s 含私钥", where)
+		}
+		if !strings.Contains(s, "BEGIN CERTIFICATE") {
+			t.Fatalf("%s 缺少证书", where)
+		}
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(merged))
+	}))
+	defer srv.Close()
+	m := newTestModule(t)
+	dir := t.TempDir()
+	m.cfg.Certs = []Cert{{Key: "u", Remark: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k",
+		Mapping: Mapping{Enable: true, Dir: dir}}}
+	m.refreshURLCert("u", m.cfg.Certs[0])
+	noKey("拉取的证书", m.cfg.Certs[0].CertPEM)
+	m.mu.Lock()
+	noKey("视图", m.viewLocked(&m.cfg.Certs[0]).(CertView).CertPEM)
+	m.mu.Unlock()
+	b, err := os.ReadFile(filepath.Join(dir, "u.crt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	noKey("映射文件", string(b))
+
+	up := Cert{Source: SourceUpload, CertPEM: merged, KeyPEM: keyPEM}
+	if err := up.Validate(defaultSettings()); err != nil {
+		t.Fatal(err)
+	}
+	noKey("上传的证书", up.CertPEM)
+
+	f := filepath.Join(dir, "merged.pem")
+	if err := os.WriteFile(f, []byte(merged), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m.cfg.Certs = append(m.cfg.Certs, Cert{Key: "f", Enable: true, Source: SourceFile, CertFile: f, KeyFile: f})
+	m.mu.Lock()
+	m.reloadFileLocked(&m.cfg.Certs[1])
+	m.mu.Unlock()
+	noKey("读取的证书文件", m.cfg.Certs[1].CertPEM)
+
+	// 旧配置中保存的合并 PEM 在加载时清理
+	m.cfg.Certs[1].CertPEM = merged
+	if err := m.saveLocked(); err != nil {
+		t.Fatal(err)
+	}
+	m2 := New()
+	if err := m2.Init(module.Env{Store: m.store, Logs: m.logs}); err != nil {
+		t.Fatal(err)
+	}
+	noKey("加载的旧配置", m2.cfg.Certs[1].CertPEM)
 }

@@ -192,7 +192,8 @@ func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err erro
 	if time.Now().After(leaf.NotAfter) {
 		return nil, nil, fmt.Errorf("下载的证书已于 %s 过期", leaf.NotAfter.Format("2006-01-02"))
 	}
-	return certPEM, keyPEM, nil
+	// 上游的证书文件可能是证书与私钥合并的 PEM，只保留证书块
+	return certOnlyPEM(certPEM), keyPEM, nil
 }
 
 // refreshURLCerts 为所有启用的 URL 来源证书下载并更新；下载在锁外进行。

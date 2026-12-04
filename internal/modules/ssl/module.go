@@ -112,6 +112,11 @@ func (m *Module) Init(env module.Env) error {
 		if m.cfg.Certs[i].Source == SourceACME {
 			m.cfg.Certs[i].ACME.fillDefaults(m.cfg.Settings)
 		}
+		// 旧版本可能保存了混有私钥块的证书内容（上传或下载的合并 PEM），加载时只保留证书块，
+		// 视图、下载、映射文件与部署都不会再带出私钥
+		if c := &m.cfg.Certs[i]; c.CertPEM != "" {
+			c.CertPEM = string(certOnlyPEM([]byte(c.CertPEM)))
+		}
 	}
 	m.rebuildTLSLocked()
 	// lego 的过程日志写入本模块日志（调试级别），方便排查签发问题
@@ -439,6 +444,8 @@ func (m *Module) reloadFileLocked(c *Cert) {
 		return
 	}
 	st.LastError = ""
+	// 证书文件可能与私钥合并，只保留证书块
+	certPEM = certOnlyPEM(certPEM)
 	if string(certPEM) == c.CertPEM && string(keyPEM) == c.KeyPEM {
 		return
 	}
