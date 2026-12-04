@@ -198,40 +198,64 @@ func fetchURLCert(ctx context.Context, c Cert) (certPEM, keyPEM []byte, err erro
 
 // refreshURLCerts 为所有启用的 URL 来源证书下载并更新；下载在锁外进行。
 func (m *Module) refreshURLCerts() {
-	type job struct {
-		key  string
-		cert Cert
-	}
 	m.mu.Lock()
-	var jobs []job
+	var keys []string
 	if m.cfg.Settings.Enable {
 		for i := range m.cfg.Certs {
 			if c := m.cfg.Certs[i]; c.Enable && c.Source == SourceURL {
-				jobs = append(jobs, job{c.Key, c})
+				keys = append(keys, c.Key)
 			}
 		}
 	}
 	m.mu.Unlock()
-	for _, j := range jobs {
-		m.refreshURLCert(j.key, j.cert)
+	for _, key := range keys {
+		m.refreshURLCert(key)
 	}
 }
 
-// refreshURLCert 下载一张 URL 来源的证书并在内容变化时应用。
-func (m *Module) refreshURLCert(key string, snapshot Cert) {
-	// 同一证书同时只下载一次（定时检查与保存后的立即拉取可能重叠）
-	if _, busy := m.fetching.LoadOrStore(key, true); busy {
+// refreshURLCert 按当前配置下载一张 URL 来源的证书并在内容变化时应用。
+// 同一证书同时只下载一次（定时检查与保存后的立即拉取可能重叠）：下载进行中再次触发时记下重跑标记，
+// 当前下载结束后按最新配置再拉一次，保存新地址后的立即拉取不会被旧地址的下载吞掉。
+func (m *Module) refreshURLCert(key string) {
+	m.mu.Lock()
+	if m.fetching[key] {
+		m.refetch[key] = true
+		m.mu.Unlock()
 		return
 	}
-	defer m.fetching.Delete(key)
+	m.fetching[key] = true
+	m.mu.Unlock()
+	for {
+		m.fetchURLCertOnce(key)
+		m.mu.Lock()
+		if !m.refetch[key] {
+			delete(m.fetching, key)
+			m.mu.Unlock()
+			return
+		}
+		delete(m.refetch, key)
+		m.mu.Unlock()
+	}
+}
+
+// fetchURLCertOnce 取当前配置的快照下载一次，下载期间配置有变化时丢弃结果。
+func (m *Module) fetchURLCertOnce(key string) {
+	m.mu.Lock()
+	c := m.findLocked(key)
+	if c == nil || !c.Enable || c.Source != SourceURL {
+		m.mu.Unlock()
+		return
+	}
+	snapshot := *c
+	m.mu.Unlock()
 	ctx, cancel := context.WithTimeout(m.baseCtx(), 2*urlFetchTimeout+10*time.Second)
 	defer cancel()
 	certPEM, keyPEM, err := fetchURLCert(ctx, snapshot)
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	c := m.findLocked(key)
-	// 下载期间证书可能已被删除、停用或改了地址
-	if c == nil || !c.Enable || c.Source != SourceURL || c.CertURL != snapshot.CertURL || c.KeyURL != snapshot.KeyURL {
+	c = m.findLocked(key)
+	// 下载期间证书可能已被删除、停用或改了地址与请求头（改动会触发重跑）
+	if c == nil || !c.Enable || c.Source != SourceURL || c.CertURL != snapshot.CertURL || c.KeyURL != snapshot.KeyURL || c.URLHeaders != snapshot.URLHeaders {
 		return
 	}
 	st := m.stateLocked(key)

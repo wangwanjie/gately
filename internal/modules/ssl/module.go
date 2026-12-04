@@ -70,8 +70,9 @@ type Module struct {
 	// obtainSem 保证同一时间只有一个 ACME 签发流程
 	obtainSem chan struct{}
 	wg        sync.WaitGroup
-	// fetching 记录正在下载的 URL 来源证书
-	fetching sync.Map
+	// fetching 记录正在下载的 URL 来源证书，refetch 记录下载期间又被触发、结束后需要再拉一次的证书，均由 mu 保护
+	fetching map[string]bool
+	refetch  map[string]bool
 
 	// tlsMu 保护握手时使用的证书索引，与 mu 分离避免握手被配置操作阻塞
 	tlsMu    sync.RWMutex
@@ -86,7 +87,8 @@ type Module struct {
 
 // New 创建模块实例。
 func New() *Module {
-	return &Module{states: map[string]*CertState{}, obtainSem: make(chan struct{}, 1)}
+	return &Module{states: map[string]*CertState{}, obtainSem: make(chan struct{}, 1),
+		fetching: map[string]bool{}, refetch: map[string]bool{}}
 }
 
 // ID 实现 module.Module。
@@ -735,8 +737,7 @@ func (m *Module) changedLocked(key string) {
 		// 先让已有证书按新配置生效（映射目录、部署目标），内容不变或上游离线时也不用等下一次拉取
 		m.applyMappingLocked(c, true)
 		m.scheduleDeploysLocked(c)
-		snapshot := *c
-		go m.refreshURLCert(key, snapshot)
+		go m.refreshURLCert(key)
 	case SourceACME:
 		st := m.stateLocked(key)
 		st.NextRetry = time.Time{}

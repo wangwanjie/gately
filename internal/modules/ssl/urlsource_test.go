@@ -46,7 +46,7 @@ func TestURLSourceFetch(t *testing.T) {
 	if err := m.cfg.Certs[0].Validate(m.cfg.Settings); err != nil {
 		t.Fatal(err)
 	}
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if !m.HasCertificate("u1.example.com") || m.cfg.Certs[0].CertPEM != certPEM {
 		t.Fatalf("应下载并加载证书: err=%q", m.stateLocked("u").LastError)
 	}
@@ -56,7 +56,7 @@ func TestURLSourceFetch(t *testing.T) {
 
 	// 上游更新证书后重新拉取
 	certPEM, keyPEM = selfSigned(t, []string{"u2.example.com"}, now, now.Add(48*time.Hour))
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if !m.HasCertificate("u2.example.com") {
 		t.Fatal("上游更新后应加载新证书")
 	}
@@ -65,7 +65,7 @@ func TestURLSourceFetch(t *testing.T) {
 	mu.Lock()
 	status = http.StatusBadGateway
 	mu.Unlock()
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if !m.HasCertificate("u2.example.com") || !strings.Contains(m.stateLocked("u").LastError, "502") {
 		t.Fatalf("上游失败时应保留旧证书并报错: %q", m.stateLocked("u").LastError)
 	}
@@ -92,18 +92,18 @@ func TestURLSourceRejectsBadContent(t *testing.T) {
 
 	m := newTestModule(t)
 	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k"}}
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if !m.HasCertificate("ok.example.com") {
 		t.Fatalf("初次下载应成功: %q", m.stateLocked("u").LastError)
 	}
 
 	key = otherKey
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if m.cfg.Certs[0].CertPEM != good || m.stateLocked("u").LastError == "" {
 		t.Fatal("私钥不匹配时应保留旧证书并报错")
 	}
 	cert, key = expired, expiredKey
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	if m.cfg.Certs[0].CertPEM != good || !strings.Contains(m.stateLocked("u").LastError, "过期") {
 		t.Fatalf("证书已过期时应保留旧证书并报错: %q", m.stateLocked("u").LastError)
 	}
@@ -220,7 +220,7 @@ func TestURLSourceNoConcurrentFetch(t *testing.T) {
 	m := newTestModule(t)
 	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k"}}
 	done := make(chan struct{})
-	go func() { m.refreshURLCert("u", m.cfg.Certs[0]); close(done) }()
+	go func() { m.refreshURLCert("u"); close(done) }()
 	for i := 0; i < 100; i++ {
 		mu.Lock()
 		n := hits
@@ -230,13 +230,54 @@ func TestURLSourceNoConcurrentFetch(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	m.refreshURLCert("u", m.cfg.Certs[0]) // 第一个尚未结束，直接返回
+	// 第一个尚未结束：直接返回，只记下重跑标记；多次触发合并为一次重跑
+	m.refreshURLCert("u")
+	m.refreshURLCert("u")
 	close(release)
 	<-done
 	mu.Lock()
 	defer mu.Unlock()
-	if hits != 1 {
-		t.Fatalf("重叠的拉取应只发出一次请求，实际 %d", hits)
+	if hits != 2 {
+		t.Fatalf("重叠的拉取应不并发、结束后合并重跑一次，实际请求 %d 次", hits)
+	}
+}
+
+// 旧地址下载进行中修改了地址：保存后的拉取不会丢失，旧下载结束后按新地址再拉一次。
+func TestURLSourceRefetchAfterAddressChange(t *testing.T) {
+	now := time.Now()
+	certPEM, keyPEM := selfSigned(t, []string{"new.example.com"}, now, now.Add(24*time.Hour))
+	release := make(chan struct{})
+	started := make(chan struct{}, 1)
+	oldSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case started <- struct{}{}:
+		default:
+		}
+		<-release
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer oldSrv.Close()
+	newSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/c" {
+			_, _ = w.Write([]byte(certPEM))
+		} else {
+			_, _ = w.Write([]byte(keyPEM))
+		}
+	}))
+	defer newSrv.Close()
+	m := newTestModule(t)
+	m.cfg.Certs = []Cert{{Key: "u", Enable: true, Source: SourceURL, CertURL: oldSrv.URL + "/c", KeyURL: oldSrv.URL + "/k"}}
+	done := make(chan struct{})
+	go func() { m.refreshURLCert("u"); close(done) }()
+	<-started
+	m.mu.Lock()
+	m.cfg.Certs[0].CertURL, m.cfg.Certs[0].KeyURL = newSrv.URL+"/c", newSrv.URL+"/k"
+	m.mu.Unlock()
+	m.refreshURLCert("u")
+	close(release)
+	<-done
+	if !m.HasCertificate("new.example.com") {
+		t.Fatalf("应按新地址重新拉取: %q", m.stateLocked("u").LastError)
 	}
 }
 
@@ -370,7 +411,7 @@ func TestCertPEMDropsPrivateKeyBlocks(t *testing.T) {
 	dir := t.TempDir()
 	m.cfg.Certs = []Cert{{Key: "u", Remark: "u", Enable: true, Source: SourceURL, CertURL: srv.URL + "/c", KeyURL: srv.URL + "/k",
 		Mapping: Mapping{Enable: true, Dir: dir}}}
-	m.refreshURLCert("u", m.cfg.Certs[0])
+	m.refreshURLCert("u")
 	noKey("拉取的证书", m.cfg.Certs[0].CertPEM)
 	m.mu.Lock()
 	noKey("视图", m.viewLocked(&m.cfg.Certs[0]).(CertView).CertPEM)
