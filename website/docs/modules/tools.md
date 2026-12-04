@@ -166,6 +166,7 @@ services:
   gately:
     image: ghcr.io/wangwanjie/gately:latest
     network_mode: host
+    stop_grace_period: 40s
     devices:
       - /dev/fuse:/dev/fuse
     cap_add:
@@ -181,18 +182,18 @@ services:
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `name`、`remark`、`group`、`enable` | 无 | 名称、备注、分组与启用开关；启用时挂载，停用或删除时卸载 |
+| `name`、`remark`、`group`、`enable` | 无 | 名称、备注、分组与启用开关；启用时挂载，停用或删除时卸载；只改名称、备注、分组不会重新挂载 |
 | `url` | 无 | WebDAV 地址，以 `http://` 或 `https://` 开头，不能带账号、查询参数或锚点 |
 | `username`、`password` | 空 | 账号与密码，留空为匿名访问；密码在界面中脱敏，用「显示」查看明文 |
 | `vendor` | 空 | WebDAV 服务类型：`nextcloud`、`owncloud`、`sharepoint`、`sharepoint-ntlm`、`fastmail`、`rclone`，留空为通用 WebDAV |
 | `skipVerify` | 关闭 | 跳过 HTTPS 证书校验，自签证书时使用 |
 | `rootPath` | 空 | 只挂载远端的某个子目录，留空挂载根目录 |
-| `mountPoint` | 无 | 挂载点。Linux、macOS 为绝对路径，不存在时自动创建，已存在的目录必须为空（开启「允许非空目录」后例外）；Windows 为盘符或不存在的目录；不能是根目录，也不能与 Gately 的配置目录重叠；已启用的挂载点之间不能相同或互相嵌套 |
+| `mountPoint` | 无 | 挂载点。Linux、macOS 为绝对路径，不存在时自动创建，已存在的目录必须为空（开启「允许非空目录」后例外）；Windows 为盘符或不存在的目录；不能是根目录，也不能与 Gately 的配置目录重叠；已启用的挂载点之间不能相同或互相嵌套；不能位于 `/etc`、`/usr`、`/boot`、`/proc`、`/var/spool` 等系统目录或任何 `.ssh` 目录中，也不能与缓存根目录重叠 |
 | `mountMode` | `auto` | `auto` 按系统自动选择，`fuse` 使用 FUSE / WinFsp，`nfs` 使用 NFS（Windows 不支持） |
 | `readOnly` | 关闭 | 只读挂载 |
 | `preset` | `standard` | 参数预设，见下表 |
 | `options` | 空 | 高级参数，留空的项沿用预设：`vfsCacheMode`（`off`、`minimal`、`writes`、`full`）、`vfsCacheMaxSize`、`vfsCacheMaxAge`、`dirCacheTime`、`readAhead`、`bufferSize`、`readChunkSize`、`attrTimeout`、`uid`、`gid`、`umask`、`allowOther`、`allowNonEmpty`、`noModTime`、`volName`（Windows、macOS）、`networkMode`（Windows） |
-| `extraArgs` | 空 | 原样追加到 rclone 命令行，支持引号与反斜杠转义；`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` 等由 Gately 管理或存在安全风险的选项会被拒绝 |
+| `extraArgs` | 空 | 原样追加到 rclone 命令行，支持引号与反斜杠转义；`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` 等由 Gately 管理或存在安全风险的选项会被拒绝；`--addr`、`--metrics-addr`、`--cpuprofile`、`--temp-dir`、`--ca-cert`、`--dump` 等会开放网络服务、读写任意文件或把认证信息写进日志的选项同样会被拒绝 |
 
 | 预设 | 适用场景 | 参数 |
 | --- | --- | --- |
@@ -203,8 +204,8 @@ services:
 
 - 账号、密码与证书开关通过环境变量传给 rclone，命令行里看不到；密码以 rclone 的隐藏格式传递，rclone 使用的配置文件是空文件，不会读取机器上已有的 `rclone.conf`。
 - rclone 异常退出时 Gately 自动重启它，重启前先清理遗留的失联挂载（Linux 上 `Transport endpoint is not connected`）；Gately 退出、挂载点停用与删除时会卸载。Gately 只会卸载 rclone 自己的挂载，其他文件系统不会被动。卡片状态显示「已挂载」「失联」或错误原因。
-- 缓存默认保存在配置目录的 `rclone/<挂载点 key>/cache` 下。`media` 预设与 `full` 缓存模式会占用较多空间，路由器等闪存很小的设备请在页面的「缓存根目录」填写外接磁盘上的绝对路径；设置页面「存储占用」中的 rclone 分类统计这部分空间。删除挂载点会一并删除它的缓存。
-- 写入网盘的文件在 `writes` 与 `full` 缓存模式下先写入本地缓存，默认约 5 秒后上传。停用、重启或退出时 rclone 先卸载，再把缓存中待上传的内容传完，Gately 最多等待 30 秒，超时强制结束，所以不要在大文件上传中途停用挂载点。需要写入立即落盘时使用 `off` 缓存模式。
+- 缓存默认保存在配置目录的 `rclone/<挂载点 key>/cache` 下。`media` 预设与 `full` 缓存模式会占用较多空间，路由器等闪存很小的设备请在页面的「缓存根目录」填写外接磁盘上的绝对路径；设置页面「存储占用」中的 rclone 分类统计这部分空间。删除挂载点会一并删除它的缓存。缓存根目录不能位于系统目录、Gately 的配置目录或任一挂载点之中。
+- 写入网盘的文件在 `writes` 与 `full` 缓存模式下先写入本地缓存，默认约 5 秒后上传。停用、重启或退出时 rclone 先卸载，再把缓存中待上传的内容传完，Gately 最多等待 30 秒，超时强制结束，所以不要在大文件上传中途停用挂载点。需要写入立即落盘时使用 `off` 缓存模式。Windows 上停用或退出时 rclone 会被直接结束，不会等待上传；Docker 默认在停止容器 10 秒后强制结束进程，使用写缓存时请在 Compose 中设置 `stop_grace_period: 40s`（`docker stop -t 40`），否则缓存中未上传的内容要等下次挂载时才继续上传。
 - 在 Lucky 中开启了「挂载到系统」的 WebDAV 存储，导入 `lucky_storagemanagement.lkcf` 时会同时创建对应的 rclone 挂载点（默认停用，确认依赖后再启用；导入时选择保留启用状态则按 Lucky 中的状态启用），见 [从 Lucky 迁移](/docs/guide/migration)。
 - 写权限的 API 令牌可以把网盘挂载到服务器上的任意目录并运行 rclone 命令行参数，等同于文件与命令的写权限，只应授予完全信任的脚本。
 

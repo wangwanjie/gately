@@ -166,6 +166,7 @@ services:
   gately:
     image: ghcr.io/wangwanjie/gately:latest
     network_mode: host
+    stop_grace_period: 40s
     devices:
       - /dev/fuse:/dev/fuse
     cap_add:
@@ -181,18 +182,18 @@ Jeder Mountpunkt ist ein eigener rclone-Prozess:
 
 | Feld | Standard | Beschreibung |
 | --- | --- | --- |
-| `name`, `remark`, `group`, `enable` | keine | Name, Bemerkung, Gruppe und Aktivierungsschalter; aktiviert wird eingebunden, beim Deaktivieren oder Löschen ausgehängt |
+| `name`, `remark`, `group`, `enable` | keine | Name, Bemerkung, Gruppe und Aktivierungsschalter; aktiviert wird eingebunden, beim Deaktivieren oder Löschen ausgehängt; nur Name, Notiz oder Gruppe zu ändern bindet nicht neu ein |
 | `url` | keine | WebDAV-Adresse, beginnt mit `http://` oder `https://`, darf keine Zugangsdaten, Abfrageparameter oder Anker enthalten |
 | `username`, `password` | leer | Konto und Passwort, leer bedeutet anonymer Zugriff; das Passwort wird in der Oberfläche maskiert, mit „Anzeigen“ erscheint der Klartext |
 | `vendor` | leer | Art des WebDAV-Dienstes: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`; leer bedeutet allgemeines WebDAV |
 | `skipVerify` | aus | Prüfung des HTTPS-Zertifikats überspringen, für selbstsignierte Zertifikate |
 | `rootPath` | leer | Nur ein Unterverzeichnis der Gegenstelle einbinden, leer bindet das Wurzelverzeichnis ein |
-| `mountPoint` | keine | Mountpunkt. Unter Linux und macOS ein absoluter Pfad, der bei Bedarf automatisch angelegt wird; ein vorhandenes Verzeichnis muss leer sein (Ausnahme mit „Nicht leeres Verzeichnis erlauben“); unter Windows ein Laufwerksbuchstabe oder ein nicht vorhandenes Verzeichnis; es darf nicht das Wurzelverzeichnis sein und sich nicht mit dem Konfigurationsverzeichnis von Gately überschneiden; aktivierte Mountpunkte dürfen weder gleich sein noch ineinander liegen |
+| `mountPoint` | keine | Mountpunkt. Unter Linux und macOS ein absoluter Pfad, der bei Bedarf automatisch angelegt wird; ein vorhandenes Verzeichnis muss leer sein (Ausnahme mit „Nicht leeres Verzeichnis erlauben“); unter Windows ein Laufwerksbuchstabe oder ein nicht vorhandenes Verzeichnis; es darf nicht das Wurzelverzeichnis sein und sich nicht mit dem Konfigurationsverzeichnis von Gately überschneiden; aktivierte Mountpunkte dürfen weder gleich sein noch ineinander liegen; er darf nicht in Systemverzeichnissen wie `/etc`, `/usr`, `/boot`, `/proc` oder `/var/spool` oder in einem `.ssh`-Verzeichnis liegen und sich nicht mit dem Cache-Stammverzeichnis überschneiden |
 | `mountMode` | `auto` | `auto` wählt je nach System, `fuse` nutzt FUSE / WinFsp, `nfs` nutzt NFS (unter Windows nicht unterstützt) |
 | `readOnly` | aus | Schreibgeschützt einbinden |
 | `preset` | `standard` | Parametervorgabe, siehe nächste Tabelle |
 | `options` | leer | Erweiterte Parameter, leere Einträge übernehmen die Vorgabe: `vfsCacheMode` (`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName` (Windows, macOS), `networkMode` (Windows) |
-| `extraArgs` | leer | Wird unverändert an die rclone-Befehlszeile angehängt, Anführungszeichen und Backslash-Escapes werden unterstützt; Optionen, die Gately selbst verwaltet oder die ein Sicherheitsrisiko darstellen, etwa `--rc`, `--config`, `--daemon`, `--password-command` und `--cache-dir`, werden abgelehnt |
+| `extraArgs` | leer | Wird unverändert an die rclone-Befehlszeile angehängt, Anführungszeichen und Backslash-Escapes werden unterstützt; Optionen, die Gately selbst verwaltet oder die ein Sicherheitsrisiko darstellen, etwa `--rc`, `--config`, `--daemon`, `--password-command` und `--cache-dir`, werden abgelehnt; ebenso abgelehnt werden Optionen, die Netzwerkdienste öffnen, beliebige Dateien lesen oder schreiben oder Zugangsdaten ins Log schreiben, etwa `--addr`, `--metrics-addr`, `--cpuprofile`, `--temp-dir`, `--ca-cert` und `--dump` |
 
 | Vorgabe | Einsatz | Parameter |
 | --- | --- | --- |
@@ -203,8 +204,8 @@ Jeder Mountpunkt ist ein eigener rclone-Prozess:
 
 - Konto, Passwort und Zertifikatsschalter erreichen rclone über Umgebungsvariablen und sind in der Befehlszeile nicht sichtbar; das Passwort wird im verborgenen Format von rclone übergeben, die von rclone verwendete Konfigurationsdatei ist leer, eine auf dem Rechner vorhandene `rclone.conf` wird nicht gelesen.
 - Beendet sich rclone unerwartet, startet Gately es automatisch neu und räumt vorher verwaiste Mounts auf (unter Linux `Transport endpoint is not connected`); beim Beenden von Gately sowie beim Deaktivieren und Löschen eines Mountpunkts wird ausgehängt. Gately hängt nur Mounts von rclone selbst aus, andere Dateisysteme bleiben unberührt. Der Kartenstatus zeigt „Eingebunden“, „Verwaist“ oder den Fehlergrund.
-- Der Cache liegt standardmäßig unter `rclone/<Mountpunkt-Schlüssel>/cache` im Konfigurationsverzeichnis. Die Vorgabe `media` und der Cache-Modus `full` belegen viel Platz; auf Geräten mit kleinem Flash wie Routern tragen Sie im Feld „Cache-Wurzelverzeichnis“ der Seite einen absoluten Pfad auf einem externen Datenträger ein; die rclone-Kategorie unter „Speicherbelegung“ in den Einstellungen zählt diesen Platz. Beim Löschen eines Mountpunkts wird sein Cache mitgelöscht.
-- In den Cache-Modi `writes` und `full` werden in den Cloudspeicher geschriebene Dateien zuerst in den lokalen Cache geschrieben und standardmäßig nach etwa 5 Sekunden hochgeladen. Beim Deaktivieren, Neustarten oder Beenden hängt rclone zuerst aus und lädt dann die ausstehenden Inhalte aus dem Cache hoch; Gately wartet höchstens 30 Sekunden und beendet den Prozess danach zwangsweise, deaktivieren Sie einen Mountpunkt daher nicht mitten in einem großen Upload. Wenn Schreibvorgänge sofort persistiert sein müssen, nutzen Sie den Cache-Modus `off`.
+- Der Cache liegt standardmäßig unter `rclone/<Mountpunkt-Schlüssel>/cache` im Konfigurationsverzeichnis. Die Vorgabe `media` und der Cache-Modus `full` belegen viel Platz; auf Geräten mit kleinem Flash wie Routern tragen Sie im Feld „Cache-Wurzelverzeichnis“ der Seite einen absoluten Pfad auf einem externen Datenträger ein; die rclone-Kategorie unter „Speicherbelegung“ in den Einstellungen zählt diesen Platz. Beim Löschen eines Mountpunkts wird sein Cache mitgelöscht. Das Cache-Stammverzeichnis darf nicht in einem Systemverzeichnis, im Konfigurationsverzeichnis von Gately oder in einem Mountpunkt liegen.
+- In den Cache-Modi `writes` und `full` werden in den Cloudspeicher geschriebene Dateien zuerst in den lokalen Cache geschrieben und standardmäßig nach etwa 5 Sekunden hochgeladen. Beim Deaktivieren, Neustarten oder Beenden hängt rclone zuerst aus und lädt dann die ausstehenden Inhalte aus dem Cache hoch; Gately wartet höchstens 30 Sekunden und beendet den Prozess danach zwangsweise, deaktivieren Sie einen Mountpunkt daher nicht mitten in einem großen Upload. Wenn Schreibvorgänge sofort persistiert sein müssen, nutzen Sie den Cache-Modus `off`. Unter Windows wird rclone beim Deaktivieren oder Beenden sofort beendet, ohne auf Uploads zu warten; Docker beendet den Prozess standardmäßig 10 Sekunden nach dem Stoppen eines Containers hart. Setzen Sie bei Schreib-Cache in Compose `stop_grace_period: 40s` (`docker stop -t 40`), sonst wird der restliche Cache-Inhalt erst beim nächsten Einbinden hochgeladen.
 - WebDAV-Speicher mit aktivierter Option „Ins System einbinden“ in Lucky erhalten beim Import von `lucky_storagemanagement.lkcf` zugleich einen passenden rclone-Mountpunkt (standardmäßig deaktiviert, nach Prüfung der Abhängigkeiten aktivieren; wählen Sie beim Import „Aktivierungsstatus beibehalten“, wird der Status aus Lucky übernommen), siehe [Migration von Lucky](/de/docs/guide/migration).
 - API-Token mit Schreibrecht können den Cloudspeicher in ein beliebiges Verzeichnis des Servers einbinden und rclone-Befehlszeilenparameter ausführen, das entspricht Schreibrechten für Dateien und Befehle; vergeben Sie sie nur an vollständig vertrauenswürdige Skripte.
 

@@ -166,6 +166,7 @@ services:
   gately:
     image: ghcr.io/wangwanjie/gately:latest
     network_mode: host
+    stop_grace_period: 40s
     devices:
       - /dev/fuse:/dev/fuse
     cap_add:
@@ -181,18 +182,18 @@ Each mount point is an independent rclone process:
 
 | Field | Default | Description |
 | --- | --- | --- |
-| `name`, `remark`, `group`, `enable` | none | Name, remark, group and enable switch; the drive is mounted when enabled and unmounted when disabled or deleted |
+| `name`, `remark`, `group`, `enable` | none | Name, remark, group and enable switch; the drive is mounted when enabled and unmounted when disabled or deleted; changing only the name, remark or group does not remount |
 | `url` | none | WebDAV address starting with `http://` or `https://`; it cannot contain credentials, a query string or an anchor |
 | `username`, `password` | empty | Account and password; leave empty for anonymous access. The password is masked in the UI; use "Show" to see the plain text |
 | `vendor` | empty | WebDAV server type: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`; leave empty for generic WebDAV |
 | `skipVerify` | off | Skip HTTPS certificate verification, for self-signed certificates |
 | `rootPath` | empty | Mount only a subdirectory of the remote; leave empty to mount the root |
-| `mountPoint` | none | Mount point. An absolute path on Linux and macOS, created automatically when missing; an existing directory must be empty (unless "Allow non-empty directory" is on). A drive letter or a directory that does not exist on Windows. It cannot be the root directory or overlap Gately's config directory, and enabled mount points cannot be identical or nested in each other |
+| `mountPoint` | none | Mount point. An absolute path on Linux and macOS, created automatically when missing; an existing directory must be empty (unless "Allow non-empty directory" is on). A drive letter or a directory that does not exist on Windows. It cannot be the root directory or overlap Gately's config directory, and enabled mount points cannot be identical or nested in each other; it cannot be inside system directories such as `/etc`, `/usr`, `/boot`, `/proc` or `/var/spool`, or inside any `.ssh` directory, and cannot overlap the cache root |
 | `mountMode` | `auto` | `auto` picks by system, `fuse` uses FUSE / WinFsp, `nfs` uses NFS (not supported on Windows) |
 | `readOnly` | off | Mount read-only |
 | `preset` | `standard` | Parameter preset, see the table below |
 | `options` | empty | Advanced parameters; empty items follow the preset: `vfsCacheMode` (`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName` (Windows, macOS), `networkMode` (Windows) |
-| `extraArgs` | empty | Appended to the rclone command line as is, with quotes and backslash escapes supported; options managed by Gately or unsafe, such as `--rc`, `--config`, `--daemon`, `--password-command` and `--cache-dir`, are rejected |
+| `extraArgs` | empty | Appended to the rclone command line as is, with quotes and backslash escapes supported; options managed by Gately or unsafe, such as `--rc`, `--config`, `--daemon`, `--password-command` and `--cache-dir`, are rejected; options that open network services, read or write arbitrary files or write credentials to the log, such as `--addr`, `--metrics-addr`, `--cpuprofile`, `--temp-dir`, `--ca-cert` and `--dump`, are rejected as well |
 
 | Preset | Use case | Parameters |
 | --- | --- | --- |
@@ -203,8 +204,8 @@ Each mount point is an independent rclone process:
 
 - The account, password and certificate switch reach rclone through environment variables and do not appear on the command line. The password is passed in rclone's obscured format, and the config file rclone uses is an empty file, so an existing `rclone.conf` on the machine is never read.
 - When rclone exits unexpectedly Gately restarts it, first cleaning up any leftover dead mount (`Transport endpoint is not connected` on Linux). Mounts are unmounted when Gately exits and when a mount point is disabled or deleted. Gately only unmounts rclone's own mounts and leaves other file systems alone. The card shows "Mounted", "Disconnected" or the error reason.
-- The cache is stored under `rclone/<mount point key>/cache` in the config directory by default. The `media` preset and the `full` cache mode use a lot of space; on devices with very little flash, such as routers, enter an absolute path on an external disk in "Cache root directory" on the page. The rclone category under "Storage usage" in settings counts this space. Deleting a mount point deletes its cache too.
-- In the `writes` and `full` cache modes, files written to the drive go to the local cache first and upload after about 5 seconds by default. On disable, restart or exit, rclone unmounts first and then finishes uploading what is pending in the cache; Gately waits at most 30 seconds before forcing it to stop, so do not disable a mount point in the middle of a large upload. Use the `off` cache mode when writes must reach the drive immediately.
+- The cache is stored under `rclone/<mount point key>/cache` in the config directory by default. The `media` preset and the `full` cache mode use a lot of space; on devices with very little flash, such as routers, enter an absolute path on an external disk in "Cache root directory" on the page. The rclone category under "Storage usage" in settings counts this space. Deleting a mount point deletes its cache too. The cache root cannot be inside a system directory, the Gately configuration directory or any mount point.
+- In the `writes` and `full` cache modes, files written to the drive go to the local cache first and upload after about 5 seconds by default. On disable, restart or exit, rclone unmounts first and then finishes uploading what is pending in the cache; Gately waits at most 30 seconds before forcing it to stop, so do not disable a mount point in the middle of a large upload. Use the `off` cache mode when writes must reach the drive immediately. On Windows rclone is terminated right away when a mount is disabled or Gately exits, without waiting for uploads; Docker kills the process 10 seconds after stopping a container by default, so set `stop_grace_period: 40s` in Compose (`docker stop -t 40`) when using write caching, otherwise content still in the cache is uploaded only after the next mount.
 - WebDAV storage with "Mount to system" enabled in Lucky creates a matching rclone mount point when `lucky_storagemanagement.lkcf` is imported (disabled by default, so you can enable it after confirming dependencies; if you choose to keep the enabled state during import, it follows the state in Lucky). See [Migrating from Lucky](/en/docs/guide/migration).
 - An API token with write permission can mount a drive at any directory on the server and run rclone command-line arguments, which equals write access to files and commands. Grant it only to fully trusted scripts.
 

@@ -166,6 +166,7 @@ services:
   gately:
     image: ghcr.io/wangwanjie/gately:latest
     network_mode: host
+    stop_grace_period: 40s
     devices:
       - /dev/fuse:/dev/fuse
     cap_add:
@@ -181,18 +182,18 @@ services:
 
 | 欄位 | 預設值 | 說明 |
 | --- | --- | --- |
-| `name`、`remark`、`group`、`enable` | 無 | 名稱、備註、分組與啟用開關；啟用時掛載，停用或刪除時卸載 |
+| `name`、`remark`、`group`、`enable` | 無 | 名稱、備註、分組與啟用開關；啟用時掛載，停用或刪除時卸載；只改名稱、備註、分組不會重新掛載 |
 | `url` | 無 | WebDAV 位址，以 `http://` 或 `https://` 開頭，不能帶帳號、查詢參數或錨點 |
 | `username`、`password` | 空 | 帳號與密碼，留空為匿名存取；密碼在介面中遮罩，用「顯示」查看明文 |
 | `vendor` | 空 | WebDAV 服務類型：`nextcloud`、`owncloud`、`sharepoint`、`sharepoint-ntlm`、`fastmail`、`rclone`，留空為通用 WebDAV |
 | `skipVerify` | 關閉 | 略過 HTTPS 憑證驗證，自簽憑證時使用 |
 | `rootPath` | 空 | 只掛載遠端的某個子目錄，留空掛載根目錄 |
-| `mountPoint` | 無 | 掛載點。Linux、macOS 為絕對路徑，不存在時自動建立，已存在的目錄必須為空（開啟「允許非空目錄」後例外）；Windows 為磁碟機代號或不存在的目錄；不能是根目錄，也不能與 Gately 的設定目錄重疊；已啟用的掛載點之間不能相同或互相巢狀 |
+| `mountPoint` | 無 | 掛載點。Linux、macOS 為絕對路徑，不存在時自動建立，已存在的目錄必須為空（開啟「允許非空目錄」後例外）；Windows 為磁碟機代號或不存在的目錄；不能是根目錄，也不能與 Gately 的設定目錄重疊；已啟用的掛載點之間不能相同或互相巢狀；不能位於 `/etc`、`/usr`、`/boot`、`/proc`、`/var/spool` 等系統目錄或任何 `.ssh` 目錄中，也不能與快取根目錄重疊 |
 | `mountMode` | `auto` | `auto` 依系統自動選擇，`fuse` 使用 FUSE / WinFsp，`nfs` 使用 NFS（Windows 不支援） |
 | `readOnly` | 關閉 | 唯讀掛載 |
 | `preset` | `standard` | 參數預設，見下表 |
 | `options` | 空 | 進階參數，留空的項目沿用預設：`vfsCacheMode`（`off`、`minimal`、`writes`、`full`）、`vfsCacheMaxSize`、`vfsCacheMaxAge`、`dirCacheTime`、`readAhead`、`bufferSize`、`readChunkSize`、`attrTimeout`、`uid`、`gid`、`umask`、`allowOther`、`allowNonEmpty`、`noModTime`、`volName`（Windows、macOS）、`networkMode`（Windows） |
-| `extraArgs` | 空 | 原樣附加到 rclone 命令列，支援引號與反斜線跳脫；`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` 等由 Gately 管理或有安全風險的選項會被拒絕 |
+| `extraArgs` | 空 | 原樣附加到 rclone 命令列，支援引號與反斜線跳脫；`--rc`、`--config`、`--daemon`、`--password-command`、`--cache-dir` 等由 Gately 管理或有安全風險的選項會被拒絕；`--addr`、`--metrics-addr`、`--cpuprofile`、`--temp-dir`、`--ca-cert`、`--dump` 等會開放網路服務、讀寫任意檔案或把認證資訊寫進日誌的選項同樣會被拒絕 |
 
 | 預設 | 適用情境 | 參數 |
 | --- | --- | --- |
@@ -203,8 +204,8 @@ services:
 
 - 帳號、密碼與憑證開關透過環境變數傳給 rclone，命令列裡看不到；密碼以 rclone 的隱藏格式傳遞，rclone 使用的設定檔是空檔案，不會讀取機器上已有的 `rclone.conf`。
 - rclone 異常結束時 Gately 自動重新啟動它，重新啟動前先清理殘留的失聯掛載（Linux 上 `Transport endpoint is not connected`）；Gately 結束、掛載點停用與刪除時會卸載。Gately 只會卸載 rclone 自己的掛載，其他檔案系統不會被動到。卡片狀態顯示「已掛載」「失聯」或錯誤原因。
-- 快取預設儲存在設定目錄的 `rclone/<掛載點 key>/cache` 下。`media` 預設與 `full` 快取模式會佔用較多空間，路由器等快閃很小的裝置請在頁面的「快取根目錄」填寫外接磁碟上的絕對路徑；設定頁面「儲存佔用」中的 rclone 分類統計這部分空間。刪除掛載點會一併刪除它的快取。
-- 寫入網路硬碟的檔案在 `writes` 與 `full` 快取模式下先寫入本機快取，預設約 5 秒後上傳。停用、重新啟動或結束時 rclone 先卸載，再把快取中待上傳的內容傳完，Gately 最多等待 30 秒，逾時強制結束，所以不要在大檔案上傳中途停用掛載點。需要寫入立即落盤時使用 `off` 快取模式。
+- 快取預設儲存在設定目錄的 `rclone/<掛載點 key>/cache` 下。`media` 預設與 `full` 快取模式會佔用較多空間，路由器等快閃很小的裝置請在頁面的「快取根目錄」填寫外接磁碟上的絕對路徑；設定頁面「儲存佔用」中的 rclone 分類統計這部分空間。刪除掛載點會一併刪除它的快取。快取根目錄不能位於系統目錄、Gately 的設定目錄或任一掛載點之中。
+- 寫入網路硬碟的檔案在 `writes` 與 `full` 快取模式下先寫入本機快取，預設約 5 秒後上傳。停用、重新啟動或結束時 rclone 先卸載，再把快取中待上傳的內容傳完，Gately 最多等待 30 秒，逾時強制結束，所以不要在大檔案上傳中途停用掛載點。需要寫入立即落盤時使用 `off` 快取模式。Windows 上停用或結束時 rclone 會被直接終止，不會等待上傳；Docker 預設在停止容器 10 秒後強制結束程序，使用寫入快取時請在 Compose 中設定 `stop_grace_period: 40s`（`docker stop -t 40`），否則快取中尚未上傳的內容要等下次掛載時才繼續上傳。
 - 在 Lucky 中開啟了「掛載到系統」的 WebDAV 儲存，匯入 `lucky_storagemanagement.lkcf` 時會同時建立對應的 rclone 掛載點（預設停用，確認相依套件後再啟用；匯入時選擇保留啟用狀態則依 Lucky 中的狀態啟用），見 [從 Lucky 遷移](/zh-TW/docs/guide/migration)。
 - 具寫入權限的 API 權杖可以把網路硬碟掛載到伺服器上的任意目錄並執行 rclone 命令列參數，等同於檔案與命令的寫入權限，只應授予完全信任的腳本。
 

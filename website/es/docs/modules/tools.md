@@ -166,6 +166,7 @@ services:
   gately:
     image: ghcr.io/wangwanjie/gately:latest
     network_mode: host
+    stop_grace_period: 40s
     devices:
       - /dev/fuse:/dev/fuse
     cap_add:
@@ -181,18 +182,18 @@ Cada punto de montaje es un proceso rclone independiente:
 
 | Campo | Predeterminado | Descripción |
 | --- | --- | --- |
-| `name`, `remark`, `group`, `enable` | ninguno | Nombre, nota, grupo e interruptor de activación; al activarse se monta, al desactivarse o eliminarse se desmonta |
+| `name`, `remark`, `group`, `enable` | ninguno | Nombre, nota, grupo e interruptor de activación; al activarse se monta, al desactivarse o eliminarse se desmonta; cambiar solo el nombre, la nota o el grupo no vuelve a montar |
 | `url` | ninguno | Dirección WebDAV, empieza por `http://` o `https://`, sin credenciales, parámetros de consulta ni ancla |
 | `username`, `password` | vacío | Cuenta y contraseña, vacío para acceso anónimo; la contraseña se enmascara en la interfaz y «Mostrar» revela el texto en claro |
 | `vendor` | vacío | Tipo de servicio WebDAV: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`; vacío para WebDAV genérico |
 | `skipVerify` | desactivado | Omite la verificación del certificado HTTPS, para certificados autofirmados |
 | `rootPath` | vacío | Monta solo un subdirectorio del remoto, vacío monta la raíz |
-| `mountPoint` | ninguno | Punto de montaje. En Linux y macOS, una ruta absoluta que se crea automáticamente si no existe; un directorio existente debe estar vacío (salvo con «Permitir directorio no vacío»); en Windows, una letra de unidad o un directorio que no exista; no puede ser el directorio raíz ni solaparse con el directorio de configuración de Gately; los puntos de montaje activos no pueden ser iguales ni estar anidados |
+| `mountPoint` | ninguno | Punto de montaje. En Linux y macOS, una ruta absoluta que se crea automáticamente si no existe; un directorio existente debe estar vacío (salvo con «Permitir directorio no vacío»); en Windows, una letra de unidad o un directorio que no exista; no puede ser el directorio raíz ni solaparse con el directorio de configuración de Gately; los puntos de montaje activos no pueden ser iguales ni estar anidados; no puede estar dentro de directorios del sistema como `/etc`, `/usr`, `/boot`, `/proc` o `/var/spool`, ni dentro de un directorio `.ssh`, ni solaparse con el directorio raíz de caché |
 | `mountMode` | `auto` | `auto` elige según el sistema, `fuse` usa FUSE / WinFsp, `nfs` usa NFS (no compatible con Windows) |
 | `readOnly` | desactivado | Montaje de solo lectura |
 | `preset` | `standard` | Preajuste de parámetros, véase la tabla siguiente |
 | `options` | vacío | Parámetros avanzados, los campos vacíos usan el preajuste: `vfsCacheMode` (`off`, `minimal`, `writes`, `full`), `vfsCacheMaxSize`, `vfsCacheMaxAge`, `dirCacheTime`, `readAhead`, `bufferSize`, `readChunkSize`, `attrTimeout`, `uid`, `gid`, `umask`, `allowOther`, `allowNonEmpty`, `noModTime`, `volName` (Windows, macOS), `networkMode` (Windows) |
-| `extraArgs` | vacío | Se añade tal cual a la línea de comandos de rclone, con soporte de comillas y escapes con barra invertida; las opciones que gestiona Gately o que suponen un riesgo de seguridad, como `--rc`, `--config`, `--daemon`, `--password-command` y `--cache-dir`, se rechazan |
+| `extraArgs` | vacío | Se añade tal cual a la línea de comandos de rclone, con soporte de comillas y escapes con barra invertida; las opciones que gestiona Gately o que suponen un riesgo de seguridad, como `--rc`, `--config`, `--daemon`, `--password-command` y `--cache-dir`, se rechazan; también se rechazan las opciones que abren servicios de red, leen o escriben archivos arbitrarios o escriben credenciales en el registro, como `--addr`, `--metrics-addr`, `--cpuprofile`, `--temp-dir`, `--ca-cert` y `--dump` |
 
 | Preajuste | Uso | Parámetros |
 | --- | --- | --- |
@@ -203,8 +204,8 @@ Cada punto de montaje es un proceso rclone independiente:
 
 - La cuenta, la contraseña y el interruptor del certificado llegan a rclone mediante variables de entorno y no se ven en la línea de comandos; la contraseña se pasa en el formato oculto de rclone, el archivo de configuración que usa rclone está vacío y no se lee ningún `rclone.conf` existente en la máquina.
 - Si rclone termina de forma anómala, Gately lo reinicia automáticamente tras limpiar los montajes huérfanos (en Linux `Transport endpoint is not connected`); al salir Gately, y al desactivar o eliminar un punto de montaje, se desmonta. Gately solo desmonta los montajes del propio rclone, no toca otros sistemas de archivos. El estado de la tarjeta muestra «Montado», «Huérfano» o el motivo del error.
-- La caché se guarda por defecto en `rclone/<clave del punto de montaje>/cache` dentro del directorio de configuración. El preajuste `media` y el modo de caché `full` ocupan mucho espacio; en dispositivos con flash pequeño como los routers, indica en el campo «Directorio raíz de la caché» de la página una ruta absoluta en un disco externo; la categoría rclone de «Uso de almacenamiento» en los ajustes cuenta ese espacio. Al eliminar un punto de montaje se elimina también su caché.
-- En los modos de caché `writes` y `full`, los archivos escritos en el almacenamiento en la nube se escriben primero en la caché local y, por defecto, se suben unos 5 segundos después. Al desactivar, reiniciar o salir, rclone desmonta primero y después sube el contenido pendiente de la caché; Gately espera como máximo 30 segundos y luego fuerza el cierre, así que no desactives un punto de montaje en mitad de una subida grande. Si necesitas que la escritura llegue de inmediato al disco, usa el modo de caché `off`.
+- La caché se guarda por defecto en `rclone/<clave del punto de montaje>/cache` dentro del directorio de configuración. El preajuste `media` y el modo de caché `full` ocupan mucho espacio; en dispositivos con flash pequeño como los routers, indica en el campo «Directorio raíz de la caché» de la página una ruta absoluta en un disco externo; la categoría rclone de «Uso de almacenamiento» en los ajustes cuenta ese espacio. Al eliminar un punto de montaje se elimina también su caché. El directorio raíz de caché no puede estar dentro de un directorio del sistema, del directorio de configuración de Gately ni de ningún punto de montaje.
+- En los modos de caché `writes` y `full`, los archivos escritos en el almacenamiento en la nube se escriben primero en la caché local y, por defecto, se suben unos 5 segundos después. Al desactivar, reiniciar o salir, rclone desmonta primero y después sube el contenido pendiente de la caché; Gately espera como máximo 30 segundos y luego fuerza el cierre, así que no desactives un punto de montaje en mitad de una subida grande. Si necesitas que la escritura llegue de inmediato al disco, usa el modo de caché `off`. En Windows rclone se termina de inmediato al desactivar el montaje o al salir Gately, sin esperar a las subidas; Docker mata el proceso 10 segundos después de detener un contenedor por defecto, así que con caché de escritura configura `stop_grace_period: 40s` en Compose (`docker stop -t 40`); si no, lo que quede en la caché se sube en el siguiente montaje.
 - Los almacenamientos WebDAV con «Montar en el sistema» activado en Lucky reciben también un punto de montaje de rclone al importar `lucky_storagemanagement.lkcf` (desactivado por defecto, actívalo tras confirmar las dependencias; si eliges «Conservar el estado de activación» al importar, se usa el estado de Lucky), véase [Migrar desde Lucky](/es/docs/guide/migration).
 - Un token de API con permiso de escritura puede montar el almacenamiento en la nube en cualquier directorio del servidor y ejecutar parámetros de línea de comandos de rclone, lo que equivale a permiso de escritura sobre archivos y comandos; concédelo solo a scripts de total confianza.
 
