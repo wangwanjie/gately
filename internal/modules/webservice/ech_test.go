@@ -245,10 +245,18 @@ func TestPrepareECH(t *testing.T) {
 	mk := func(enable bool, name string, tlsOn bool) Listener {
 		return Listener{TLS: tlsOn, ECH: &ECHSettings{Enable: enable, PublicName: name}}
 	}
-	t.Run("需要 HTTPS", func(t *testing.T) {
+	t.Run("未开启 HTTPS 时自动关闭并丢弃密钥", func(t *testing.T) {
 		l := mk(true, "public.example.com", false)
-		if err := prepareECH(nil, &l); err == nil || !strings.Contains(err.Error(), "HTTPS") {
-			t.Fatalf("应提示需要 HTTPS: %v", err)
+		if err := prepareECH(nil, &l); err != nil || l.ECH.Enable || len(l.ECH.Keys) != 0 {
+			t.Fatalf("应自动关闭 ECH: %v %+v", err, l.ECH)
+		}
+		old := mk(true, "public.example.com", true)
+		if err := prepareECH(nil, &old); err != nil {
+			t.Fatal(err)
+		}
+		off := mk(true, "public.example.com", false)
+		if err := prepareECH(&old, &off); err != nil || off.ECH.Enable || len(off.ECH.Keys) != 0 {
+			t.Fatalf("关闭 HTTPS 应同时关闭 ECH 并丢弃密钥: %v %+v", err, off.ECH)
 		}
 	})
 	t.Run("公开域名校验", func(t *testing.T) {
@@ -420,12 +428,6 @@ func TestECHAPIFlow(t *testing.T) {
 	ech := func(enable bool, name string) *ECHSettings { return &ECHSettings{Enable: enable, PublicName: name} }
 	base := Listener{Name: "HTTPS", Port: 18443, TLS: true, ECH: ech(true, "public.example.com")}
 
-	// 未开启 HTTPS 不能开启 ECH
-	bad := base
-	bad.TLS = false
-	if code, _ := do("POST", "/api/webservice/listeners", bad); code != 400 {
-		t.Fatalf("未开启 HTTPS 应 400，得到 %d", code)
-	}
 
 	forged := base
 	forged.ECH.Keys = []ECHKey{{ID: 9, Config: "AA==", PrivateKey: "AA=="}}

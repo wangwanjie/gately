@@ -2047,8 +2047,8 @@ async function saveListener() {
   saving.value = true
   try {
     const { key, ...body } = editingListener.value
-    // 密钥与配置列表由服务端维护，只提交开关与公开域名
-    body.ech = { enable: !!body.ech?.enable, publicName: (body.ech?.publicName ?? '').trim() }
+    // 密钥与配置列表由服务端维护，只提交开关与公开域名；关闭 HTTPS 时 ECH 一并关闭（此时界面隐藏了 ECH 区域）
+    body.ech = { enable: !!body.tls && !!body.ech?.enable, publicName: (body.ech?.publicName ?? '').trim() }
     const from = copyListenerFrom.value
     let saved: ListenerView
     if (key) {

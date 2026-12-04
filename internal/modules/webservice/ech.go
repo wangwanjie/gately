@@ -216,11 +216,12 @@ func prepareECH(old *Listener, l *Listener) error {
 		keys = nil
 	}
 	l.ECH = &e
+	// 关闭 HTTPS 时 ECH 随之关闭并丢弃密钥：界面上关掉 HTTPS 后 ECH 区域隐藏，不应因此无法保存
+	if !l.TLS {
+		e.Enable = false
+	}
 	if !e.Enable {
 		return nil
-	}
-	if !l.TLS {
-		return errors.New("ECH 需要开启 HTTPS")
 	}
 	if err := validateECHPublicName(e.PublicName); err != nil {
 		return err
