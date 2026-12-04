@@ -217,6 +217,7 @@
           <el-form-item :label="t('notify.user')"><el-input v-model="editingChannel.user" /></el-form-item>
           <el-form-item :label="t('notify.password')"><SecretInput v-model="editingChannel.secret" :reveal="secretReveal" :placeholder="secretHint" /></el-form-item>
           <el-form-item :label="t('notify.from')"><el-input v-model="editingChannel.from" :placeholder="t('notify.fromPlaceholder')" /></el-form-item>
+          <el-form-item :label="t('notify.fromName')"><el-input v-model="editingChannel.fromName" maxlength="64" :placeholder="t('notify.fromNamePlaceholder')" /></el-form-item>
           <el-form-item :label="t('notify.to')"><el-input v-model="editingChannel.target" :placeholder="t('notify.toPlaceholder')" /></el-form-item>
         </template>
 
@@ -370,6 +371,7 @@ interface Channel {
   insecureSkipVerify?: boolean
   user: string
   from: string
+  fromName?: string
   webhook: WebhookCfg
   // proxy 为该渠道的代理：留空跟随通知设置，direct 直连，update 使用全局更新代理，或代理地址
   proxy: string
@@ -538,6 +540,7 @@ function emptyChannel(): Channel {
     insecureSkipVerify: false,
     user: '',
     from: '',
+    fromName: '',
     webhook: { enable: true, url: '', method: 'POST', headers: [], body: '{"text":"{title}\\n{text}"}', successContent: [], timeout: 0, insecureSkipVerify: false },
     proxy: '',
     remark: '',

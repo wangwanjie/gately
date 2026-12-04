@@ -78,7 +78,7 @@ Les champs supplémentaires portés par un événement (comme `ip` et `container
 | SSL/TLS | `tls` | 465 |
 | Aucun | `none` | 25 |
 
-Un port à 0 utilise le port par défaut du chiffrement choisi. Vous pouvez saisir plusieurs destinataires séparés par des virgules. Les e-mails sont envoyés en texte brut UTF-8. L'authentification PLAIN est utilisée lorsque le serveur prend en charge AUTH et qu'un nom d'utilisateur est défini ; lorsque l'expéditeur est vide, le nom d'utilisateur est utilisé.
+Un port à 0 utilise le port par défaut du chiffrement choisi. Vous pouvez saisir plusieurs destinataires séparés par des virgules. Les e-mails sont envoyés en texte brut UTF-8. L'authentification PLAIN est utilisée lorsque le serveur prend en charge AUTH et qu'un nom d'utilisateur est défini ; lorsque l'expéditeur est vide, le nom d'utilisateur est utilisé. Vous pouvez aussi définir un nom d'expéditeur (par exemple Gately) ; la boîte de réception affiche alors « Gately <adresse de l'expéditeur> », ce qui permet de repérer facilement les e-mails de notification.
 
 Avec STARTTLS ou SSL/TLS, le certificat du serveur est vérifié par défaut. Si un serveur de messagerie auto-hébergé utilise un certificat auto-signé, ou si le nom du certificat ne correspond pas à l'adresse saisie (par exemple un certificat valable uniquement pour `localhost`), cochez « Ignorer la vérification du certificat » (`insecureSkipVerify`). La connexion peut alors être interceptée par un intermédiaire ; corrigez le certificat si possible.
 

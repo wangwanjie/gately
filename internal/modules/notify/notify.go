@@ -59,6 +59,8 @@ type Channel struct {
 	Security string `json:"security"`
 	User     string `json:"user"`
 	From     string `json:"from"`
+	// FromName 为邮件的发件人显示名称（如 Gately），留空只显示发件人邮箱
+	FromName string `json:"fromName,omitempty"`
 	// InsecureSkipVerify 为 SMTP 使用 TLS/STARTTLS 时不校验服务器证书，用于自签名或证书域名与服务器地址不符的自建邮件服务
 	InsecureSkipVerify bool           `json:"insecureSkipVerify,omitempty"`
 	Webhook            webhook.Config `json:"webhook"`

@@ -78,7 +78,7 @@ Zusätzliche Felder, die ein Ereignis mitführt (etwa `ip` und `container`), las
 | SSL/TLS | `tls` | 465 |
 | Keine | `none` | 25 |
 
-Bei Port 0 wird der Standardport der gewählten Verschlüsselung verwendet. Mehrere Empfänger können Sie kommagetrennt eingeben. E-Mails werden als UTF-8-Klartext gesendet. PLAIN-Authentifizierung wird verwendet, wenn der Server AUTH unterstützt und ein Benutzername gesetzt ist; ist der Absender leer, wird der Benutzername verwendet.
+Bei Port 0 wird der Standardport der gewählten Verschlüsselung verwendet. Mehrere Empfänger können Sie kommagetrennt eingeben. E-Mails werden als UTF-8-Klartext gesendet. PLAIN-Authentifizierung wird verwendet, wenn der Server AUTH unterstützt und ein Benutzername gesetzt ist; ist der Absender leer, wird der Benutzername verwendet. Zusätzlich lässt sich ein Absendername eintragen (z. B. Gately); im Posteingang erscheint dann „Gately <Absenderadresse>“, sodass sich Benachrichtigungen leicht erkennen lassen.
 
 Bei STARTTLS oder SSL/TLS wird das Serverzertifikat standardmäßig geprüft. Verwendet ein selbst betriebener Mailserver ein selbstsigniertes Zertifikat oder passt der Zertifikatsname nicht zur eingetragenen Serveradresse (etwa ein nur für `localhost` gültiges Zertifikat), aktivieren Sie „Zertifikatsprüfung überspringen“ (`insecureSkipVerify`). Die Verbindung kann dann von einem Man-in-the-Middle abgefangen werden; korrigieren Sie nach Möglichkeit das Zertifikat.
 
