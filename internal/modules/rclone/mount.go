@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"slices"
 	"strings"
 
+	"github.com/wangwanjie/gately/internal/cmdargs"
 	"github.com/wangwanjie/gately/internal/crud"
 )
 
@@ -183,7 +183,7 @@ func (m *Mount) Validate() error {
 	if err := m.Options.validate(); err != nil {
 		return err
 	}
-	if _, err := splitArgs(m.ExtraArgs); err != nil {
+	if _, err := cmdargs.Split(m.ExtraArgs); err != nil {
 		return err
 	}
 	return checkExtraArgs(m.ExtraArgs)
@@ -347,71 +347,12 @@ var denyArgPrefixes = []string{"--rc", "--metrics-", "--dump", "--config-", "--p
 
 // checkExtraArgs 拒绝会破坏托管或存在安全风险的额外参数。选项名比较时统一为小写、去掉 =值。
 func checkExtraArgs(s string) error {
-	args, err := splitArgs(s)
+	args, err := cmdargs.Split(s)
 	if err != nil {
 		return err
 	}
-	for _, a := range args {
-		if !strings.HasPrefix(a, "-") {
-			continue
-		}
-		name := strings.ToLower(strings.SplitN(a, "=", 2)[0])
-		bad := slices.Contains(denyArgs, name)
-		for _, p := range denyArgPrefixes {
-			if strings.HasPrefix(name, p) {
-				bad = true
-			}
-		}
-		if bad {
-			return fmt.Errorf("额外参数不能使用 %s，它由 Gately 管理或存在安全风险", name)
-		}
+	if name := cmdargs.Denied(args, denyArgs, denyArgPrefixes); name != "" {
+		return fmt.Errorf("额外参数不能使用 %s，它由 Gately 管理或存在安全风险", name)
 	}
 	return nil
-}
-
-// splitArgs 按 shell 习惯把一行参数拆成列表：空白分隔，支持单引号、双引号与反斜杠转义。
-func splitArgs(s string) ([]string, error) {
-	var out []string
-	var cur strings.Builder
-	has := false
-	var quote rune
-	escaped := false
-	for _, r := range s {
-		switch {
-		case escaped:
-			cur.WriteRune(r)
-			escaped = false
-		case r == '\\' && quote != '\'':
-			// Windows 路径中的反斜杠在引号之外按转义处理，路径请用正斜杠或加引号
-			escaped = true
-			has = true
-		case quote != 0:
-			if r == quote {
-				quote = 0
-			} else {
-				cur.WriteRune(r)
-			}
-		case r == '"' || r == '\'':
-			quote = r
-			has = true
-		case r == ' ' || r == '\t' || r == '\n' || r == '\r':
-			if has || cur.Len() > 0 {
-				out = append(out, cur.String())
-				cur.Reset()
-				has = false
-			}
-		default:
-			cur.WriteRune(r)
-		}
-	}
-	if quote != 0 {
-		return nil, errors.New("额外参数中的引号没有闭合")
-	}
-	if escaped {
-		return nil, errors.New("额外参数不能以反斜杠结尾")
-	}
-	if has || cur.Len() > 0 {
-		out = append(out, cur.String())
-	}
-	return out, nil
 }

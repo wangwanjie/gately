@@ -182,20 +182,6 @@ func TestValidateRejectsBadInput(t *testing.T) {
 	}
 }
 
-func TestSplitArgs(t *testing.T) {
-	got, err := splitArgs(`a  "b c" 'd e' f\ g "h\"i" ""`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []string{"a", "b c", "d e", "f g", `h"i`, ""}
-	if strings.Join(got, "|") != strings.Join(want, "|") || len(got) != len(want) {
-		t.Fatalf("拆分结果不对: %q", got)
-	}
-	if _, err := splitArgs(`abc\`); err == nil {
-		t.Fatal("结尾反斜杠应报错")
-	}
-}
-
 // 命令行里每个选项都是 --名称=值，账号与密码不出现在命令行，只经环境变量传递且密码已隐藏。
 func TestArgsAndEnv(t *testing.T) {
 	mt := goodMount(t)

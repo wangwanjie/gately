@@ -9,6 +9,8 @@ import (
 	"io"
 	"runtime"
 	"strings"
+
+	"github.com/wangwanjie/gately/internal/cmdargs"
 )
 
 // obscureKey 是 rclone 隐藏密码所用的固定密钥（fs/config/obscure）。它只用于让配置里的密码不以明文出现，
@@ -117,7 +119,7 @@ func (m *Mount) args(d Deps, cacheDir string) ([]string, error) {
 	if runtime.GOOS == "windows" {
 		flag("network-mode", o.NetworkMode)
 	}
-	extra, err := splitArgs(m.ExtraArgs)
+	extra, err := cmdargs.Split(m.ExtraArgs)
 	if err != nil {
 		return nil, err
 	}
