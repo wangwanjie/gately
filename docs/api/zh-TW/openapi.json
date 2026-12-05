@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "回傳包含私鑰的檔案，因此需要寫入權限。\n\n所需權限：`ssl:write`。",
+        "description": "回傳包含私鑰的檔案，因此需要寫入權限。必須以查詢參數 `type` 指定下載的內容：`crt`（憑證）、`pem`（憑證，副檔名為 .pem）、`key`（私鑰）、`issuer`（簽發者憑證）；路徑參數 `key` 為憑證列表中的 `key`。缺少 `type`、值無效或對應內容為空時回傳 404。\n\n所需權限：`ssl:write`。",
         "parameters": [
           {
             "in": "path",

@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "Returns a file containing the private key, so write permission is required.\n\nRequired permission: `ssl:write`.",
+        "description": "Returns a file containing the private key, so write permission is required. The query parameter `type` is required and selects the content to download: `crt` (certificate), `pem` (certificate, file name suffix .pem), `key` (private key) or `issuer` (issuer certificate); the `key` path parameter is the `key` from the certificate list. A missing or invalid `type`, or empty content, returns 404.\n\nRequired permission: `ssl:write`.",
         "parameters": [
           {
             "in": "path",

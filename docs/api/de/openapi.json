@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "Gibt eine Datei mit privatem Schlüssel zurück und erfordert daher Schreibberechtigung.\n\nErforderliche Berechtigung: `ssl:write`.",
+        "description": "Gibt eine Datei mit privatem Schlüssel zurück und erfordert daher Schreibberechtigung. Der Abfrageparameter `type` ist erforderlich und wählt den Inhalt aus: `crt` (Zertifikat), `pem` (Zertifikat, Dateiendung .pem), `key` (privater Schlüssel) oder `issuer` (Aussteller-Zertifikat); der Pfadparameter `key` ist der `key` aus der Zertifikatsliste. Fehlt `type`, ist es ungültig oder der Inhalt leer, wird 404 zurückgegeben.\n\nErforderliche Berechtigung: `ssl:write`.",
         "parameters": [
           {
             "in": "path",

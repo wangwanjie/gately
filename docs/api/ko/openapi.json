@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "개인 키가 포함된 파일을 반환하므로 쓰기 권한이 필요합니다.\n\n필요한 권한: `ssl:write`.",
+        "description": "개인 키가 포함된 파일을 반환하므로 쓰기 권한이 필요합니다. 쿼리 매개변수 `type`으로 다운로드할 내용을 반드시 지정해야 합니다: `crt`(인증서), `pem`(인증서, 파일 확장자 .pem), `key`(개인 키), `issuer`(발급자 인증서). 경로 매개변수 `key`는 인증서 목록의 `key`입니다. `type`이 없거나 값이 잘못되었거나 내용이 비어 있으면 404를 반환합니다.\n\n필요한 권한: `ssl:write`.",
         "parameters": [
           {
             "in": "path",

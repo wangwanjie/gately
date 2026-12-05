@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "返回包含私钥的文件，因此需要写权限。\n\n所需权限：`ssl:write`。",
+        "description": "返回包含私钥的文件，因此需要写权限。必须用查询参数 `type` 指定下载的内容：`crt`（证书）、`pem`（证书，文件名后缀为 .pem）、`key`（私钥）、`issuer`（颁发者证书）；`key` 路径参数为证书列表里的 `key`。缺少 `type`、取值无效或对应内容为空时返回 404。\n\n所需权限：`ssl:write`。",
         "parameters": [
           {
             "in": "path",

@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "Retorna um arquivo que contém a chave privada, por isso requer permissão de escrita.\n\nPermissão necessária: `ssl:write`.",
+        "description": "Retorna um arquivo que contém a chave privada, por isso requer permissão de escrita. O parâmetro de consulta `type` é obrigatório e escolhe o conteúdo a baixar: `crt` (certificado), `pem` (certificado, extensão .pem), `key` (chave privada) ou `issuer` (certificado do emissor); o parâmetro de caminho `key` é o `key` da lista de certificados. Um `type` ausente ou inválido, ou conteúdo vazio, retorna 404.\n\nPermissão necessária: `ssl:write`.",
         "parameters": [
           {
             "in": "path",

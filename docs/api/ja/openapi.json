@@ -43504,7 +43504,7 @@
     },
     "/api/ssl/certs/{key}/download": {
       "get": {
-        "description": "秘密鍵を含むファイルを返すため、書き込み権限が必要です。\n\n必要な権限: `ssl:write`。",
+        "description": "秘密鍵を含むファイルを返すため、書き込み権限が必要です。クエリパラメータ `type` でダウンロードする内容を必ず指定します：`crt`（証明書）、`pem`（証明書、拡張子 .pem）、`key`（秘密鍵）、`issuer`（発行者証明書）。パスパラメータ `key` は証明書一覧の `key` です。`type` がない、値が無効、または内容が空の場合は 404 を返します。\n\n必要な権限: `ssl:write`。",
         "parameters": [
           {
             "in": "path",
