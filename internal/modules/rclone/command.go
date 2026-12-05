@@ -89,6 +89,8 @@ func (m *Mount) args(d Deps, cacheDir string) ([]string, error) {
 			args = append(args, "--"+name)
 		}
 	}
+	// 设备名（df、mount 里显示的文件系统名）：on-the-fly 后端默认是 webdav{随机串}:，改为跟随挂载点名称
+	add("devname", deviceName(m))
 	add("vfs-cache-mode", o.VFSCacheMode)
 	add("vfs-cache-max-size", o.VFSCacheMaxSize)
 	add("vfs-cache-max-age", o.VFSCacheMaxAge)
@@ -120,6 +122,23 @@ func (m *Mount) args(d Deps, cacheDir string) ([]string, error) {
 		return nil, err
 	}
 	return append(args, extra...), nil
+}
+
+// deviceName 返回传给 --devname 的设备名：取挂载点名称，名称为空时取 key。
+// 设备名会写进 FUSE 的 -o fsname=...，逗号、反斜杠、控制字符与空白会破坏选项解析，统一替换为下划线。
+func deviceName(m *Mount) string {
+	name := strings.TrimSpace(m.Name)
+	if name == "" {
+		name = m.Key
+	}
+	name = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f || r == ',' || r == '\\' || r == ' ' || r == '\t' {
+			return '_'
+		}
+		return r
+	}, name)
+	// 名称以 - 开头会被当成选项，值已用 --devname= 连接，这里仍去掉以免被 fusermount 误解
+	return strings.TrimLeft(name, "-")
 }
 
 // env 返回传给 rclone 的环境变量：配置文件固定为 Gately 数据目录里的空文件（避免读取用户自己的 rclone.conf），

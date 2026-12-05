@@ -220,6 +220,7 @@ func TestArgsAndEnv(t *testing.T) {
 		// 自定义项覆盖预设，没有填写的项沿用预设
 		"--vfs-cache-mode=off", "--dir-cache-time=1h", "--vfs-cache-max-size=10G", "--vfs-read-ahead=128M",
 		"--read-only", "--no-modtime", "--transfers 2",
+		"--devname=" + deviceName(&mt),
 	} {
 		if !strings.Contains(line, want) {
 			t.Errorf("命令行缺少 %q: %s", want, line)
@@ -624,5 +625,19 @@ func TestExtraArgsDenyAddr(t *testing.T) {
 	}
 	if err := checkExtraArgs("--addr=0.0.0.0:2049"); err == nil {
 		t.Fatal("--addr=值 应被拒绝")
+	}
+}
+
+func TestDeviceName(t *testing.T) {
+	cases := []struct{ name, key, want string }{
+		{"我的网盘", "k1", "我的网盘"},
+		{"a b,c\\d", "k1", "a_b_c_d"},
+		{"--evil", "k1", "evil"},
+		{"  ", "k9", "k9"},
+	}
+	for _, c := range cases {
+		if got := deviceName(&Mount{Name: c.name, Key: c.key}); got != c.want {
+			t.Errorf("deviceName(%q) = %q，期望 %q", c.name, got, c.want)
+		}
 	}
 }
