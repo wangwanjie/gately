@@ -249,3 +249,25 @@ func peerOf(r *http.Request) peerInfo {
 	}
 	return peerInfo{addr: clientAddr(r).Addr()}
 }
+
+// trustedForwardedHost 返回可信代理告知的访客最初访问的域名（X-Forwarded-Host）。
+// 多层反向代理时上层常以「Host 使用后端地址」转发，本层看到的 Host 是后端域名，应用需要的却是访客输入的域名。
+// 只有原始对端在可信代理列表中才采信，对端不可信、头缺失或值不是合法的主机（可带端口）时返回空，调用方沿用本层的 Host。
+// 多项（逗号分隔或多行）时取最右一项，即最近的可信代理写入的值，左侧的值可能是客户端自带的。
+func trustedForwardedHost(r *http.Request) string {
+	if !peerOf(r).trusted {
+		return ""
+	}
+	var last string
+	for _, v := range r.Header.Values("X-Forwarded-Host") {
+		for _, item := range strings.Split(v, ",") {
+			if item = strings.TrimSpace(item); item != "" {
+				last = item
+			}
+		}
+	}
+	if last == "" || !httpguts.ValidHostHeader(last) || strings.ContainsAny(last, "/\\@?#") {
+		return ""
+	}
+	return last
+}

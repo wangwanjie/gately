@@ -734,6 +734,10 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 				if pr.In.TLS == nil && requestIsHTTPS(pr.In) {
 					pr.Out.Header.Set("X-Forwarded-Proto", "https")
 				}
+				// 多层反向代理：上层是可信代理时，向后端写访客最初访问的域名，而非上层转来的后端 Host
+				if fh := trustedForwardedHost(pr.In); fh != "" {
+					pr.Out.Header.Set("X-Forwarded-Host", fh)
+				}
 				pr.Out.Header.Set("X-Real-Ip", clientAddr(pr.In).Addr().String())
 				if port := localPort(pr.In); port != "" {
 					pr.Out.Header.Set("X-Forwarded-Port", port)

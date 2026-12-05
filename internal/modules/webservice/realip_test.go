@@ -197,3 +197,67 @@ func writeProxyHeader(t *testing.T, c net.Conn, src string) {
 		t.Fatal(err)
 	}
 }
+
+// 多层反向代理：只有可信代理转来的 X-Forwarded-Host 才传给后端，其余情况仍是本层的 Host。
+func TestTrustedForwardedHost(t *testing.T) {
+	src := &realIPSource{}
+	src.set([]string{"198.51.100.0/24"}, []string{"X-Forwarded-For"}, "")
+	build := func(remote, xfh string) *http.Request {
+		r := httptest.NewRequest("GET", "http://a.com/", nil)
+		r.RemoteAddr = remote
+		if xfh != "" {
+			r.Header.Set("X-Forwarded-Host", xfh)
+		}
+		return src.apply(r)
+	}
+	for _, tc := range []struct {
+		name, remote, xfh, want string
+	}{
+		{"可信代理带域名", "198.51.100.7:1", "b.com", "b.com"},
+		{"带端口", "198.51.100.7:1", "b.com:8443", "b.com:8443"},
+		{"多项取最右", "198.51.100.7:1", "evil.com, b.com", "b.com"},
+		{"不可信来源伪造", "203.0.113.5:1", "b.com", ""},
+		{"可信代理未带头", "198.51.100.7:1", "", ""},
+		{"含路径的值无效", "198.51.100.7:1", "b.com/x", ""},
+		{"含空白的值无效", "198.51.100.7:1", "b com", ""},
+		{"含用户信息的值无效", "198.51.100.7:1", "u@b.com", ""},
+	} {
+		if got := trustedForwardedHost(build(tc.remote, tc.xfh)); got != tc.want {
+			t.Fatalf("%s: 得到 %q，期望 %q", tc.name, got, tc.want)
+		}
+	}
+	// 未启用可信代理时一律不采信
+	src.set(nil, nil, "")
+	if got := trustedForwardedHost(build("198.51.100.7:1", "b.com")); got != "" {
+		t.Fatalf("未启用可信代理不应采信: %q", got)
+	}
+}
+
+// 端到端：后端收到的 X-Forwarded-Host 对可信代理是访客最初访问的域名，对其他访客仍是本层的 Host。
+func TestForwardedHostEndToEnd(t *testing.T) {
+	b := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, r.Header.Get("X-Forwarded-Host")+"|"+r.Host)
+	}))
+	t.Cleanup(b.Close)
+	site := Site{Enable: true, Key: "p", Domains: []string{"a.com"}, Type: TypeProxy, Targets: []string{b.URL}, ForwardedHeaders: true}
+	addr, r := startRunner(t, Listener{AcceptProxyProtocol: true, Sites: []Site{site}}, nil, []string{"127.0.0.1"})
+	r.realIP = &realIPSource{}
+	r.realIP.set([]string{"198.51.100.0/24"}, []string{"X-Forwarded-For"}, "")
+	req := func(xfh string) *http.Request {
+		q, _ := http.NewRequest("GET", "http://a.com/", nil)
+		q.Header.Set("X-Forwarded-For", "203.0.113.9")
+		if xfh != "" {
+			q.Header.Set("X-Forwarded-Host", xfh)
+		}
+		return q
+	}
+	if _, body := sendViaProxyBody(t, addr, "198.51.100.7", req("b.com")); !strings.HasPrefix(body, "b.com|") {
+		t.Fatalf("可信代理的 X-Forwarded-Host 应传给后端: %q", body)
+	}
+	if _, body := sendViaProxyBody(t, addr, "203.0.113.5", req("b.com")); !strings.HasPrefix(body, "a.com|") {
+		t.Fatalf("不可信来源的 X-Forwarded-Host 不应采信: %q", body)
+	}
+	if _, body := sendViaProxyBody(t, addr, "198.51.100.7", req("")); !strings.HasPrefix(body, "a.com|") {
+		t.Fatalf("可信代理未带头时应是本层 Host: %q", body)
+	}
+}
