@@ -144,7 +144,7 @@
   "realIPDivider": "訪客真實 IP（CDN / WAF 之後）",
   "realIPFrom": "可信代理",
   "realIPFromPlaceholder": "每行一個 IP 或網段，例如 CDN 的回源位址段；留空不啟用",
-  "realIPFromHelp": "原始對端（經 PROXY 協定進入時為 PROXY 標頭中的位址）在這些位址段內時，才從請求標頭讀取訪客位址，並用於存取日誌、IP 名單、僅內網存取、國家過濾、認證失敗封鎖、統計與路徑探測。不能填 0.0.0.0/0 或 ::/0。協定分流經迴環轉來時請讓它傳送 PROXY 標頭，不要把 127.0.0.1 填在這裡。",
+  "realIPFromHelp": "原始對端（經 PROXY 協定進入時為 PROXY 標頭中的位址）在這些位址段內時，才從請求標頭讀取訪客位址，並用於存取日誌、IP 名單、僅內網存取、國家過濾、認證失敗封鎖、統計與路徑探測。不能填 0.0.0.0/0 或 ::/0。協定分流經迴環轉來時請讓它傳送 PROXY 標頭，不要把 127.0.0.1 填在這裡。多層反向代理時，可信代理轉來的 X-Forwarded-Host 也會作為訪客訪問的網域傳給後端。",
   "realIPHeaders": "真實 IP 請求標頭",
   "realIPHeadersPlaceholder": "預設 X-Forwarded-For，可輸入自訂標頭名稱",
   "realIPHeadersHelp": "依序查找，第一個能給出有效位址的標頭生效；X-Forwarded-For 等多項標頭由右至左跳過可信代理，取第一個不可信的位址。只選擇你的代理會覆寫的標頭。",
