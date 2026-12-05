@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/wangwanjie/gately/internal/config"
+	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/luckyimport"
 	"github.com/wangwanjie/gately/internal/module"
@@ -390,5 +391,34 @@ func TestRegexPrefilterDirective(t *testing.T) {
 	var old Instance
 	if err := json.Unmarshal([]byte(`{"name":"c","ruleSets":[{"enable":true,"type":"crs"}]}`), &old); err != nil || !old.prefilterOn() {
 		t.Fatalf("存量 JSON 应视为开启: %v", err)
+	}
+}
+
+// TestDropActionIsBlocked 验证规则的 drop 动作按拦截处理：Coraza 对 drop 中断只写 200 且不调用后端，
+// 曾被当作放行（issue #168）。不在 Web 服务内调用时回 403；在 Web 服务内（请求上下文有标记）不写响应，
+// 由站点按拒绝方式收尾。
+func TestDropActionIsBlocked(t *testing.T) {
+	m := newModule(t, Instance{Key: "d", Name: "d", Enable: true, RuleSets: []RuleSet{{Enable: true, Type: RuleCustom,
+		Param: "SecRule REQUEST_FILENAME \"@streq /\" \"id:1,phase:1,drop,log\"\nSecRule REQUEST_FILENAME \"@streq /favicon.ico\" \"id:2,phase:1,drop,log\""}}})
+	h := m.Middleware("d", ok)
+	for _, p := range []string{"/", "/favicon.ico"} {
+		if c := status(t, h, p); c != 403 {
+			t.Fatalf("drop 命中的 %s 应拦截为 403: %d", p, c)
+		}
+	}
+	if c := status(t, h, "/other"); c != 200 {
+		t.Fatalf("未命中的请求应放行: %d", c)
+	}
+
+	req := httptest.NewRequest("GET", "/", nil)
+	req.RemoteAddr = "203.0.113.7:4000"
+	req, flag := httpx.WithWAFFlag(req)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if !flag.Blocked() || !flag.Dropped() || rec.Body.Len() != 0 || rec.Flushed {
+		t.Fatalf("站点内 drop 应只置标记不写响应: blocked=%v dropped=%v body=%q", flag.Blocked(), flag.Dropped(), rec.Body.String())
+	}
+	if v := m.viewLocked(&m.cfg.Instances[0]).(InstanceView); v.Blocked != 3 {
+		t.Fatalf("drop 应计入拦截数: %+v", v)
 	}
 }

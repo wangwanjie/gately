@@ -520,10 +520,22 @@ func (m *Module) Middleware(key string, next http.Handler) http.Handler {
 		// 请求阶段拦截时后端不会被调用，响应阶段拦截时写给访客的状态码与后端的不同
 		var inner *blockRecorder
 		reached := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			inner = &blockRecorder{ResponseWriter: w}
+			rec.passed = true
+			inner = &blockRecorder{ResponseWriter: w, passed: true}
 			next.ServeHTTP(inner, r)
 		})
 		txhttp.WrapHandler(c.waf, reached).ServeHTTP(rec, r)
+		if rec.held {
+			// drop 等动作：Coraza 只为 deny 取状态码，其余中断写 200 且不调用后端；这里拦下这次写出，
+			// 在 Web 服务内交给站点按拒绝方式收尾（403 或断开连接），其他调用方直接回 403
+			httpx.MarkWAFBlocked(r)
+			c.blocked.Add(1)
+			events.Publish(blockedEvent(c.name, r))
+			if !httpx.MarkWAFDropped(r) {
+				http.Error(w, "403 Forbidden", http.StatusForbidden)
+			}
+			return
+		}
 		if rec.code >= 400 && (inner == nil || inner.code != rec.code) {
 			httpx.MarkWAFBlocked(r)
 			c.blocked.Add(1)
@@ -575,9 +587,15 @@ type blockRecorder struct {
 	// code 为首次写出的最终状态码；只写正文时为 200，劫持连接时保持 0
 	code  int
 	wrote bool
+	// passed 表示请求已交给后端；held 表示后端被调用前 Coraza 写出了 200（drop 等动作），该次写出被拦下
+	passed, held bool
 }
 
 func (b *blockRecorder) WriteHeader(code int) {
+	if !b.passed && code == http.StatusOK && !b.wrote {
+		b.held = true
+		return
+	}
 	if !b.wrote && code >= 200 {
 		b.code = code
 		b.wrote = true

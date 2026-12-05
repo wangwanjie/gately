@@ -868,3 +868,40 @@ func TestTopologyConcurrent(t *testing.T) {
 		t.Fatalf("热更新后计数应沿用且大于 0: %+v", v.Listeners[0].Sites[0])
 	}
 }
+
+// droppingWAF 模拟规则的 drop 动作：标记拦截但不写响应，由站点按拒绝方式收尾。
+type droppingWAF struct{}
+
+func (droppingWAF) Middleware(_ string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/attack" {
+			httpx.MarkWAFDropped(r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// TestWAFDropFollowsDenyMode 验证 WAF 以 drop 拦截时站点按拒绝方式处理：默认返回 403，开启拒绝时断开连接则断开（#168）。
+func TestWAFDropFollowsDenyMode(t *testing.T) {
+	l := Listener{Sites: []Site{
+		{Enable: true, Key: "a", Domains: []string{"a.test"}, Type: TypeText, Text: "ok", StatusCode: 200, WAF: "k"},
+		{Enable: true, Key: "b", Domains: []string{"b.test"}, Type: TypeText, Text: "ok", StatusCode: 200, WAF: "k", DenyClose: true},
+	}}
+	addr, run := startRunnerWAF(t, l, droppingWAF{})
+	if resp, _ := get(t, http.DefaultClient, addr, "a.test", "/", nil); resp.StatusCode != 200 {
+		t.Fatalf("正常请求应放行: %d", resp.StatusCode)
+	}
+	if resp, _ := get(t, http.DefaultClient, addr, "a.test", "/attack", nil); resp.StatusCode != 403 {
+		t.Fatalf("drop 应返回 403 而不是 200: %d", resp.StatusCode)
+	}
+	if n := run.current().sites[0].stats.Blocked[blockWAF].Load(); n != 1 {
+		t.Fatalf("drop 应计入 WAF 拦截: %d", n)
+	}
+	req, _ := http.NewRequest("GET", "http://"+addr+"/attack", nil)
+	req.Host = "b.test"
+	if resp, err := http.DefaultClient.Do(req); err == nil {
+		resp.Body.Close()
+		t.Fatalf("开启拒绝时断开连接的站点应断开: %d", resp.StatusCode)
+	}
+}

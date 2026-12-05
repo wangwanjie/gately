@@ -37,18 +37,43 @@ func SessionUser(r *http.Request) string {
 // wafFlagKey 为请求上下文中“已被 WAF 拦截”标记的键。
 type wafFlagKey struct{}
 
+// WAFFlag 记录请求在 WAF 中的结果：Blocked 为已被拦截，Dropped 为拦截且 WAF 没有写出响应（规则的 drop 等动作），
+// 后者由 Web 服务按站点的拒绝方式（返回 403 或断开连接）收尾。
+type WAFFlag struct {
+	blocked atomic.Bool
+	dropped atomic.Bool
+}
+
+// Blocked 返回请求是否被 WAF 拦截。
+func (f *WAFFlag) Blocked() bool { return f.blocked.Load() }
+
+// Dropped 返回请求是否被 WAF 以不写响应的方式拦截（如 drop），此时调用方负责写出拒绝响应。
+func (f *WAFFlag) Dropped() bool { return f.dropped.Load() }
+
 // WithWAFFlag 在请求上下文中放入 WAF 拦截标记，WAF 拦截时由 MarkWAFBlocked 置位，
 // Web 服务据此在访问日志与统计中记录 deny=waf，不再按状态码推断（雷池可返回 403 以外的状态码，后端自己的 403 也不算）。
-func WithWAFFlag(r *http.Request) (*http.Request, *atomic.Bool) {
-	flag := &atomic.Bool{}
+func WithWAFFlag(r *http.Request) (*http.Request, *WAFFlag) {
+	flag := &WAFFlag{}
 	return r.WithContext(context.WithValue(r.Context(), wafFlagKey{}, flag)), flag
 }
 
 // MarkWAFBlocked 标记请求已被 WAF 拦截；请求上下文中没有标记时忽略。
 func MarkWAFBlocked(r *http.Request) {
-	if flag, ok := r.Context().Value(wafFlagKey{}).(*atomic.Bool); ok {
-		flag.Store(true)
+	if flag, ok := r.Context().Value(wafFlagKey{}).(*WAFFlag); ok {
+		flag.blocked.Store(true)
 	}
+}
+
+// MarkWAFDropped 标记请求被 WAF 拦截且没有写出响应（规则的 drop 等动作）。
+// 返回 false 表示上下文中没有标记（不经 Web 服务调用），此时调用方应自行写出拒绝响应。
+func MarkWAFDropped(r *http.Request) bool {
+	flag, ok := r.Context().Value(wafFlagKey{}).(*WAFFlag)
+	if !ok {
+		return false
+	}
+	flag.blocked.Store(true)
+	flag.dropped.Store(true)
+	return true
 }
 
 // 后台登录桥接：管理员登录后台后，Web 服务经由这里向单点登录域签发“后台已登录”凭据，

@@ -1196,7 +1196,7 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if f := h.markerHook(r, ar); f != nil {
 		rec.beforeHeaders = f
 	}
-	var wafBlocked *atomic.Bool
+	var wafBlocked *httpx.WAFFlag
 	if h.site.WAF != "" {
 		if admin != "" || trusted {
 			pipeline = h.inner
@@ -1205,8 +1205,12 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	pipeline.ServeHTTP(rec, r)
-	if wafBlocked != nil && wafBlocked.Load() && !ar.killed.Load() {
+	if wafBlocked != nil && wafBlocked.Blocked() && !ar.killed.Load() {
 		h.block(rec, blockWAF)
+		// drop 等动作下 WAF 没有写出响应：按站点的拒绝方式返回 403 或断开连接
+		if wafBlocked.Dropped() {
+			h.deny(rec)
+		}
 	}
 }
 
