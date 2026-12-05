@@ -19,7 +19,7 @@
     "lucide-vue-next": "^1.0.0",
     "qrcode": "^1.5.4",
     "vue": "^3.5.44",
-    "vue-i18n": "^11.4.14",
+    "vue-i18n": "^11.4.22",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
