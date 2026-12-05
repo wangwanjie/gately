@@ -127,6 +127,15 @@
 - 「通知中心管道」卡片中填寫主題後點擊「新增為通知管道」，會在通知中心建立一個 ntfy 管道，位址指向本機 ntfy，並使用上面的存取權杖。手機 ntfy App 新增自建伺服器（外部位址與管理員帳號），訂閱同一個主題即可收到訊息。
 - 設定檔、使用者庫與訊息快取保存在設定目錄的 `ntfy/` 下，設定檔權限 0600；管理員密碼以 bcrypt 雜湊寫入設定，不保存明文。頁首的「恢復預設設定」會刪除這個目錄，見 [恢復預設設定](/zh-TW/docs/modules/tunnels#reset)。
 - 對外存取建議在 [Web 服務](/zh-TW/docs/modules/web) 中新增反向代理站點指向 `http://127.0.0.1:2586`，用 HTTPS 保護，並開啟「位於反向代理之後」。ntfy 的 WebSocket 與長連線訂閱需要站點的後端讀寫逾時足夠長。
+- **附加設定**：「附加設定」按 ntfy `server.yml` 的 YAML 格式填寫表單沒有的參數，儲存時合併進產生的設定，同名參數以附加設定為準，例如訪客限流與郵件通知：
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  監聽位址、外部位址、反向代理設定、資料檔案路徑、管理員帳號（`auth-users`）與存取權杖（`auth-tokens`）由表單或 Gately 管理，不能寫在這裡。可用參數見 [ntfy 設定文件](https://docs.ntfy.sh/config/)。附加設定可能含有金鑰（如 `smtp-sender-pass`），唯讀帳號與唯讀權杖看不到其內容。
 
 ## 規則
 

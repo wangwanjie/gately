@@ -125,6 +125,18 @@ API는 `GET` / `PUT /api/fileusers`이며 API 토큰에는 `fileusers:read` / `f
 - 공유 디렉터리가 없는 인스턴스는 시작하지 않으며 카드에 이유가 표시됩니다.
 - 외부 접속은 [Web 서비스](/ko/docs/modules/web)에서 `http://127.0.0.1:포트`를 가리키는 리버스 프록시 사이트를 추가해 HTTPS와 접근 제어로 보호하고 "프록시 헤더 신뢰"를 켜는 방식을 권장합니다. `proxy` 방식은 Web 서비스의 포워드 인증으로 사용자 이름을 헤더에 넣어야 하며, File Browser 포트를 외부에 열면 헤더를 위조해 로그인할 수 있으므로 열지 마세요.
 - 파일은 Gately 프로세스의 권한으로 읽고 씁니다.
+- **추가 설정**: 편집 창의 "추가 설정"에 폼에 없는 매개변수를 FileBrowser Quantum `config.yaml`의 YAML 형식으로 입력합니다. 저장할 때 생성된 설정에 계층별로 병합되며, 이름이 같은 매개변수는 추가 설정의 값을 따릅니다. 예를 들어 사이트 이름 변경, 가입 허용, OIDC 로그인 켜기에 쓸 수 있습니다.
+
+  ```yaml
+  frontend:
+    name: 우리 집 파일
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  위 표의 필드에 해당하는 매개변수, 데이터베이스, 캐시 디렉터리, 로그, 그리고 공유 디렉터리 `server.sources`(Gately는 공유 디렉터리가 설정 디렉터리와 겹치지 않는지 확인합니다)는 여기에 쓸 수 없으며, 저장할 때 충돌하는 매개변수 이름이 표시됩니다. 사용할 수 있는 매개변수는 [FileBrowser Quantum 설정 문서](https://filebrowserquantum.com/en/docs/configuration/)를 참고하세요. 추가 설정에는 비밀 값(예: OIDC의 `clientSecret`)이 들어 있을 수 있으며, 읽기 전용 계정과 읽기 전용 토큰은 그 내용을 볼 수 없습니다.
 
 ## 스토리지 마운트
 

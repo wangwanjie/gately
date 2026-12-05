@@ -207,5 +207,14 @@
     "conflict": "„{addr}“ enthält Port {port}, der vom Zielport {ports} abweicht; das Speichern schlägt fehl. Geben Sie den Port nur an einer Stelle an.",
     "mixed": "Mehrere Zieladressen enthalten unterschiedliche Ports; das Speichern schlägt fehl. Entfernen Sie die Ports aus den Adressen und tragen Sie den Port als Zielport ein.",
     "invalid": "„{addr}“ ist keine gültige Zieladresse: nur Hostname oder IP eingeben (IPv6 mit Port als [Adresse]:Port), ohne http:// oder Pfad."
+  },
+  "extraConfig": {
+    "toggleConfig": "Zusätzliche Konfiguration ({program})",
+    "toggleArgs": "Zusätzliche Argumente ({program})",
+    "labelArgs": "Argumente",
+    "helpToml": "Optionen, die das Formular nicht abdeckt, im TOML-Format der {program}-Konfiguration: als transport.poolCount = 5 oder in einem Abschnitt [transport]. Beim Speichern werden sie in die von Gately erzeugte Konfiguration übernommen und geprüft; Werte hier haben Vorrang. Optionen, die das Formular bereits hat, bitte im Formular setzen.",
+    "helpYaml": "Optionen, die das Formular nicht abdeckt, im YAML-Format der {program}-Konfiguration. Beim Speichern werden sie Ebene für Ebene in die von Gately erzeugte Konfiguration übernommen; Werte hier haben Vorrang. Optionen, die das Formular bereits hat, bitte im Formular setzen.",
+    "helpArgs": "Argumente, die an die {program}-Befehlszeile angehängt werden; Anführungszeichen sind möglich. Token, Protokoll und andere Optionen des Formulars bitte im Formular setzen.",
+    "docs": "Optionsreferenz"
   }
 }

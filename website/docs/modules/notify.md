@@ -127,6 +127,15 @@
 - 「通知中心渠道」卡片中填写主题后点击「添加为通知渠道」，会在通知中心创建一个 ntfy 渠道，地址指向本机 ntfy，并使用上面的访问令牌。手机 ntfy App 添加自建服务器（外部地址与管理员账号），订阅同一个主题即可收到消息。
 - 配置文件、用户库与消息缓存保存在配置目录的 `ntfy/` 下，配置文件权限 0600；管理员密码以 bcrypt 哈希写入配置，不保存明文。页头的「恢复默认配置」会删除这个目录，见 [恢复默认配置](/docs/modules/tunnels#reset)。
 - 对外访问推荐在 [Web 服务](/docs/modules/web) 中添加反向代理站点指向 `http://127.0.0.1:2586`，用 HTTPS 保护，并开启「位于反向代理之后」。ntfy 的 WebSocket 与长连接订阅需要站点的后端读写超时足够长。
+- **附加配置**：「附加配置」按 ntfy `server.yml` 的 YAML 格式填写表单没有的参数，保存时合并进生成的配置，同名参数以附加配置为准，例如访客限流与邮件通知：
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  监听地址、外部地址、反向代理设置、数据文件路径、管理员账号（`auth-users`）与访问令牌（`auth-tokens`）由表单或 Gately 管理，不能写在这里。可用参数见 [ntfy 配置文档](https://docs.ntfy.sh/config/)。附加配置可能含有密钥（如 `smtp-sender-pass`），只读账号与只读令牌看不到其内容。
 
 ## 规则
 

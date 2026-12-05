@@ -132,11 +132,32 @@ Tailscale 在 macOS 與 Windows 上沒有可直接執行的程式套件，請使
 - **匯入既有設定**：頁首的「匯入設定」支援舊版 `frpc.ini` / `frps.ini`（含 `[common]` 段）與 frp 0.52+ 的 `toml`，可選擇檔案或貼上內容，並選擇匯入到既有實例或新增實例。先預覽解析結果與被忽略的欄位，再確認匯入；匯入到既有 frpc 實例時可選擇附加（同名代理保持不變）或取代該實例的全部代理。匯入到既有實例時沿用其啟用狀態，新增的實例預設停用；也可透過介面 `POST /api/frp/import` 呼叫。從 Lucky 遷移時，Lucky 中的每個 frpc / frps 實例都會匯入為 Gately 的實例。
 - **加密與壓縮傳輸**：每個 frpc 代理有「加密傳輸」「壓縮傳輸」開關，產生的 frpc 設定寫作 `transport.useEncryption` / `transport.useCompression`；匯入 frpc 的 `toml`（`transport.*`）與舊版 INI（`use_encryption` / `use_compression`）時一併讀取。加密無需在 frps 上做對應設定；壓縮以 CPU 開銷換取頻寬。
 
+### 附加設定 {#frp-extra}
+
+表單只提供常用參數。frpc 與 frps 實例編輯視窗中的「附加設定」可以按 frp 設定檔的 TOML 格式貼上其餘參數，例如提高連線穩定性的連線池與心跳設定：
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- 點號寫法與 `[transport]` 小節兩種寫法都可以，參數名與取值見 [frpc 設定](https://gofrp.org/zh-cn/docs/reference/client-configures/) 與 [frps 設定](https://gofrp.org/zh-cn/docs/reference/server-configures/)。同一個表不能同時用兩種寫法（frp 同樣會拒絕）。
+- 儲存時附加設定逐層合併進 Gately 產生的設定，同名參數以附加設定為準（例如 `loginFailExit`）。本機有 frpc / frps 程式時還會用 `frpc verify` / `frps verify` 檢查合併後的設定，寫錯的參數名在儲存時就會提示，執行中的通道不受影響。
+- 表單中已有的參數不能寫在附加設定裡，儲存時會列出衝突的參數名，請改在表單中填寫：frpc 的伺服器位址與連接埠、使用者名稱、權杖、傳輸協定與 QUIC 調節；frps 的監聽位址與各連接埠、代理監聽位址、子網域根網域、權杖、連接埠白名單、QUIC 調節與主控台的位址、連接埠、帳號密碼。由代理清單產生的 `proxies`、會讀取其他檔案或只啟動部分代理的 `includes` / `start` / `visitors`，以及 Gately 用來做來源 IP 存取控制的 frps `httpPlugins` 同樣不能寫。沒有填寫權杖時，可以在附加設定中改用 `auth.method = "oidc"` 等其他驗證方式。
+- 匯入 frp 0.52+ 的 `toml` 時，表單沒有對應項的欄位自動放進附加設定，匯入預覽會列出這些欄位。
+- 附加設定可能含有金鑰，唯讀帳號與唯讀權杖看不到其內容。
+
 ## Cloudflare 通道
 
 - 權杖通道與 trycloudflare 臨時通道；
 - 多通道、自動重啟；
-- 顯示公網位址。
+- 顯示公網位址；
+- 附加參數：通道編輯視窗中的「附加參數」附加在 `cloudflared tunnel` 之後、`run`（臨時通道為 `--url`）之前，例如 `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`，支援引號，可用參數見 [cloudflared 執行參數](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/)。權杖、本機服務位址、`--config` 與憑證檔、協定、邊緣 IP 版本、日誌等級與自動更新由 Gately 管理，不能寫在這裡；唯讀帳號與唯讀權杖看不到附加參數。
 
 ### 路由規則 {#cloudflared-ingress}
 

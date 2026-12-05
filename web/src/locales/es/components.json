@@ -207,5 +207,14 @@
     "conflict": "\"{addr}\" incluye el puerto {port}, distinto del puerto de destino {ports}, así que no se podrá guardar. Indica el puerto en un solo lugar.",
     "mixed": "Varias direcciones de destino incluyen puertos distintos, así que no se podrá guardar. Quita los puertos de las direcciones e indícalo en el puerto de destino.",
     "invalid": "\"{addr}\" no es una dirección de destino válida: introduce solo un nombre de host o IP (IPv6 con puerto como [dirección]:puerto), sin http:// ni ruta."
+  },
+  "extraConfig": {
+    "toggleConfig": "Configuración adicional ({program})",
+    "toggleArgs": "Argumentos adicionales ({program})",
+    "labelArgs": "Argumentos",
+    "helpToml": "Opciones que el formulario no incluye, en el formato TOML de la configuración de {program}: transport.poolCount = 5 o una sección [transport]. Al guardar se combinan con la configuración que genera Gately y se comprueban; los valores de aquí tienen prioridad. Las opciones que ya están en el formulario se ajustan en el formulario.",
+    "helpYaml": "Opciones que el formulario no incluye, en el formato YAML de la configuración de {program}. Al guardar se combinan nivel a nivel con la configuración que genera Gately; los valores de aquí tienen prioridad. Las opciones que ya están en el formulario se ajustan en el formulario.",
+    "helpArgs": "Argumentos que se añaden a la línea de comandos de {program}; admite comillas. El token, el protocolo y demás opciones del formulario se ajustan en el formulario.",
+    "docs": "Referencia de opciones"
   }
 }

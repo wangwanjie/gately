@@ -1177,6 +1177,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `apiToken` | string |
 | `edgeIpVersion` | string |
 | `enable` | boolean |
+| `extraArgs` | string |
 | `group` | string |
 | `key` | string |
 | `mode` | string |
@@ -1411,6 +1412,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `baseUrl` | string |
 | `disableWebDav` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `listenIp` | string |
@@ -1445,6 +1447,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `access` | `frp.ClientAccess` |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `name` | string |
@@ -1471,6 +1474,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `extraConfig` | string |
 | `protocol` | string |
 | `quicKeepalivePeriod` | integer |
 | `quicMaxIdleTimeout` | integer |
@@ -1537,6 +1541,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `ipDenyList` | 配列 of string |
 | `ipDenySets` | 配列 of string |
@@ -1569,6 +1574,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dashboardPort` | integer |
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
+| `extraConfig` | string |
 | `ipDenyList` | 配列 of string |
 | `ipDenySets` | 配列 of string |
 | `ipList` | 配列 of string |
@@ -2076,6 +2082,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `baseUrl` | string |
 | `behindProxy` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `listenIp` | string |
 | `port` | integer |
 | `remark` | string |

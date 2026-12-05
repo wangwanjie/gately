@@ -207,5 +207,14 @@
     "conflict": "\"{addr}\" includes port {port}, which differs from target port {ports}, so saving will fail. Enter the port in one place only.",
     "mixed": "Several target addresses include different ports, so saving will fail. Remove the ports from the addresses and enter the port in the target port field.",
     "invalid": "\"{addr}\" is not a valid target address: enter only a hostname or IP (IPv6 with a port as [address]:port), without http:// or a path."
+  },
+  "extraConfig": {
+    "toggleConfig": "Extra config ({program})",
+    "toggleArgs": "Extra arguments ({program})",
+    "labelArgs": "Arguments",
+    "helpToml": "Options the form does not cover, in {program} TOML config format: write transport.poolCount = 5 or use a [transport] section. On save they are merged into the config Gately generates and checked; values here take precedence. Set options that the form already has in the form.",
+    "helpYaml": "Options the form does not cover, in {program} YAML config format. On save they are merged level by level into the config Gately generates; values here take precedence. Set options that the form already has in the form.",
+    "helpArgs": "Arguments appended to the {program} command line; quotes are supported. Set tokens, protocol and other options that the form already has in the form.",
+    "docs": "Option reference"
   }
 }

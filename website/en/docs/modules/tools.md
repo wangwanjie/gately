@@ -125,6 +125,18 @@ Each instance is a separate File Browser process:
 - An instance whose shared directory does not exist does not start, and its card shows why.
 - For access from outside, add a reverse proxy site in the [Web Service](/en/docs/modules/web) pointing to `http://127.0.0.1:port`, protect it with HTTPS and access control, and turn on "Trust proxy headers". The `proxy` method needs the Web Service forward auth to put the username into the header, and the File Browser port must stay closed to the outside, otherwise the header can be forged to sign in.
 - Files are read and written as the Gately process.
+- **Extra config**: **Extra config** in the edit dialog accepts parameters the form lacks, in the YAML format of the FileBrowser Quantum `config.yaml`. On save it is merged layer by layer into the generated config, and a parameter with the same name takes the value from the extra config, for example to change the site name, open registration or turn on OIDC login:
+
+  ```yaml
+  frontend:
+    name: Home files
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  The parameters behind the fields above, the database, cache directory, logs, and the shared directory `server.sources` (Gately checks that the shared directory does not overlap the config directory) cannot be written here; save lists the conflicting parameter names. The available parameters are in the [FileBrowser Quantum configuration docs](https://filebrowserquantum.com/en/docs/configuration/). Extra config may contain secrets (such as the OIDC `clientSecret`); read-only accounts and read-only tokens cannot see its content.
 
 ## Storage Mounts
 

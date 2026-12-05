@@ -132,11 +132,32 @@ UDP ホールパンチが難しい（NAT タイプが厳しい、リレーとの
 - **既存設定のインポート**：ページ上部の「設定をインポート」は、旧バージョンの `frpc.ini` / `frps.ini`（`[common]` セクションを含む）と frp 0.52+ の `toml` に対応しており、ファイルの選択または内容の貼り付けができ、既存のインスタンスか新規インスタンスかを選んでインポートします。まず解析結果と無視されたフィールドをプレビューしてから、インポートを確定します。既存の frpc インスタンスへのインポートでは、追記（同名のプロキシは変更されません）またはそのインスタンスのすべてのプロキシの置き換えを選べます。既存のインスタンスでは有効状態がそのまま保たれ、新規インスタンスは無効の状態で作成されます。API の `POST /api/frp/import` からも呼び出せます。Lucky から移行すると、Lucky の各 frpc / frps インスタンスがそれぞれ Gately のインスタンスとしてインポートされます。
 - **暗号化と圧縮**：各 frpc プロキシに「通信を暗号化」「通信を圧縮」のスイッチがあり、生成される frpc 設定では `transport.useEncryption` / `transport.useCompression` と記述されます。frpc の `toml`（`transport.*`）と旧形式 INI（`use_encryption` / `use_compression`）のインポート時にも読み込まれます。暗号化に frps 側の対応する設定は不要で、圧縮は CPU 負荷と引き換えに帯域を節約します。
 
+### 追加設定 {#frp-extra}
+
+フォームで指定できるのは主要なパラメーターだけです。frpc と frps のインスタンス編集ウィンドウにある「追加設定」に、frp 設定ファイルの TOML 形式で残りのパラメーターを貼り付けられます。たとえば接続の安定性を高めるコネクションプールとハートビートの設定です。
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- ドット形式と `[transport]` セクション形式のどちらでも書けます。パラメーター名と値は [frpc の設定](https://gofrp.org/en/docs/reference/client-configures/) と [frps の設定](https://gofrp.org/en/docs/reference/server-configures/) を参照してください。同じテーブルで両方の形式を併用することはできません（frp も拒否します）。
+- 保存時に、追加設定は Gately が生成した設定へ階層ごとにマージされ、同名のパラメーターは追加設定の値が優先されます（例：`loginFailExit`）。マシンに frpc / frps プログラムがある場合は、`frpc verify` / `frps verify` でマージ後の設定も検証するため、誤ったパラメーター名は保存時に通知されます。実行中のトンネルには影響しません。
+- フォームにあるパラメーターは追加設定に書けません。保存時に競合するパラメーター名が一覧表示されるので、フォームで入力してください。対象は、frpc ではサーバーのアドレスとポート、ユーザー名、トークン、転送プロトコル、QUIC の調整、frps では待ち受けアドレスと各ポート、プロキシの待ち受けアドレス、サブドメインのルートドメイン、トークン、ポートの許可リスト、QUIC の調整、ダッシュボードのアドレス・ポート・アカウント・パスワードです。プロキシ一覧から生成される `proxies`、他のファイルを読み込む、または一部のプロキシだけを起動する `includes` / `start` / `visitors`、Gately が接続元 IP のアクセス制御に使う frps の `httpPlugins` も書けません。トークンを入力しない場合は、追加設定で `auth.method = "oidc"` など別の認証方式を使えます。
+- frp 0.52+ の `toml` をインポートすると、フォームに対応する項目がないフィールドは自動的に追加設定へ入り、インポートのプレビューにその一覧が表示されます。
+- 追加設定にはシークレットが含まれる場合があり、読み取り専用アカウントと読み取り専用トークンには内容が表示されません。
+
 ## Cloudflare トンネル
 
 - トークン方式のトンネルと trycloudflare の一時トンネル
 - 複数トンネルと自動再起動
 - 公開アドレスの表示
+- 追加引数：トンネル編集ウィンドウの「追加引数」は `cloudflared tunnel` の後、`run`（一時トンネルでは `--url`）の前に追加されます。例：`--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`。引用符を使え、使用できるパラメーターは [cloudflared の実行パラメーター](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/) を参照してください。トークン、ローカルサービスのアドレス、`--config` と認証情報ファイル、プロトコル、エッジ IP バージョン、ログレベル、自動更新は Gately が管理するため、ここには書けません。読み取り専用アカウントと読み取り専用トークンには追加引数が表示されません。
 
 ### ルート {#cloudflared-ingress}
 

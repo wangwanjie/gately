@@ -125,6 +125,18 @@ Jede Instanz ist ein eigener File-Browser-Prozess:
 - Eine Instanz, deren freigegebenes Verzeichnis nicht existiert, startet nicht, und ihre Karte nennt den Grund.
 - Für Zugriff von außen empfiehlt sich im [Webdienst](/de/docs/modules/web) eine Reverse-Proxy-Site auf `http://127.0.0.1:Port`, geschützt mit HTTPS und Zugriffskontrolle, mit eingeschaltetem „Proxy-Headern vertrauen“. Die Methode `proxy` braucht die Forward-Authentifizierung des Webdienstes, die den Benutzernamen in den Header schreibt, und der File-Browser-Port muss von außen unerreichbar bleiben, sonst lässt sich der Header zur Anmeldung fälschen.
 - Dateien werden mit der Identität des Gately-Prozesses gelesen und geschrieben.
+- **Zusätzliche Konfiguration**: Unter **Zusätzliche Konfiguration** im Bearbeitungsfenster lassen sich Parameter ergänzen, die das Formular nicht hat, im YAML-Format der FileBrowser-Quantum-`config.yaml`. Beim Speichern wird sie Ebene für Ebene in die erzeugte Konfiguration eingemischt, bei gleichnamigen Parametern gilt der Wert der zusätzlichen Konfiguration, zum Beispiel um den Site-Namen zu ändern, die Registrierung zu öffnen oder die OIDC-Anmeldung einzuschalten:
+
+  ```yaml
+  frontend:
+    name: Dateien zu Hause
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  Die Parameter hinter den Feldern oben, die Datenbank, das Cache-Verzeichnis, die Protokolle und das freigegebene Verzeichnis `server.sources` (Gately prüft, dass es sich nicht mit dem Konfigurationsverzeichnis überschneidet) lassen sich hier nicht schreiben; beim Speichern werden die kollidierenden Parameternamen aufgelistet. Die verfügbaren Parameter stehen in der [FileBrowser-Quantum-Konfigurationsdokumentation](https://filebrowserquantum.com/en/docs/configuration/). Die zusätzliche Konfiguration kann Geheimnisse enthalten (etwa das OIDC-`clientSecret`); schreibgeschützte Konten und schreibgeschützte Tokens sehen ihren Inhalt nicht.
 
 ## Speicher-Einbindungen
 

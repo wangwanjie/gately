@@ -132,11 +132,32 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - **导入已有配置**：页头的「导入配置」支持旧版 `frpc.ini` / `frps.ini`（含 `[common]` 段）和 frp 0.52+ 的 `toml`，可选择文件或粘贴内容，并选择导入到已有实例或新建实例。先预览解析结果与被忽略的字段，再确认导入；导入到已有 frpc 实例时可选择追加（同名代理保持不变）或替换该实例的全部代理。导入到已有实例时沿用其启用状态，新建的实例默认停用；也可通过接口 `POST /api/frp/import` 调用。从 Lucky 迁移时，Lucky 中的每个 frpc / frps 实例都会导入为 Gately 的实例。
 - **加密与压缩传输**：每个 frpc 代理有「加密传输」「压缩传输」开关，生成的 frpc 配置写作 `transport.useEncryption` / `transport.useCompression`；导入 frpc 的 `toml`（`transport.*`）与旧版 INI（`use_encryption` / `use_compression`）时一并读取。加密无需在 frps 上做对应设置；压缩以 CPU 开销换取带宽。
 
+### 附加配置 {#frp-extra}
+
+表单只提供常用参数。frpc 与 frps 实例编辑窗口中的「附加配置」可以按 frp 配置文件的 TOML 格式粘贴其余参数，例如提高连接稳定性的连接池与心跳设置：
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- 点号写法与 `[transport]` 小节两种写法都可以，参数名与取值见 [frpc 配置](https://gofrp.org/zh-cn/docs/reference/client-configures/) 与 [frps 配置](https://gofrp.org/zh-cn/docs/reference/server-configures/)。同一个表不能同时用两种写法（frp 同样会拒绝）。
+- 保存时附加配置逐层合并进 Gately 生成的配置，同名参数以附加配置为准（例如 `loginFailExit`）。本机有 frpc / frps 程序时还会用 `frpc verify` / `frps verify` 检查合并后的配置，写错的参数名在保存时就会提示，运行中的隧道不受影响。
+- 表单中已有的参数不能写在附加配置里，保存时会列出冲突的参数名，请改在表单中填写：frpc 的服务端地址与端口、用户名、令牌、传输协议与 QUIC 调节；frps 的监听地址与各端口、代理监听地址、子域名根域名、令牌、端口白名单、QUIC 调节与控制台的地址、端口、账号密码。由代理列表生成的 `proxies`、会读取其他文件或只启动部分代理的 `includes` / `start` / `visitors`，以及 Gately 用来做来源 IP 访问控制的 frps `httpPlugins` 同样不能写。没有填写令牌时，可以在附加配置中改用 `auth.method = "oidc"` 等其他认证方式。
+- 导入 frp 0.52+ 的 `toml` 时，表单没有对应项的字段自动放进附加配置，导入预览会列出这些字段。
+- 附加配置可能含有密钥，只读账号与只读令牌看不到其内容。
+
 ## Cloudflare 隧道
 
 - 令牌隧道与 trycloudflare 临时隧道；
 - 多隧道、自动重启；
-- 展示公网地址。
+- 展示公网地址；
+- 附加参数：隧道编辑窗口中的「附加参数」追加到 `cloudflared tunnel` 之后、`run`（临时隧道为 `--url`）之前，例如 `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`，支持引号，可用参数见 [cloudflared 运行参数](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/)。令牌、本地服务地址、`--config` 与凭据文件、协议、边缘 IP 版本、日志级别与自动更新由 Gately 管理，不能写在这里；只读账号与只读令牌看不到附加参数。
 
 ### 路由规则 {#cloudflared-ingress}
 

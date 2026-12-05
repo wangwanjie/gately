@@ -127,6 +127,15 @@ The program is not built into Gately. The **Online install** card at the bottom 
 - In the **Notification Center channel** card, enter a topic and click **Add as notification channel** to create an ntfy channel in the Notification Center that points to the local ntfy and uses the access token above. In the ntfy phone app, add your own server (external URL and admin account) and subscribe to the same topic to receive messages.
 - The config file, user database and message cache live under `ntfy/` in the config directory, and the config file is mode 0600; the admin password is written to the config as a bcrypt hash, never as plain text. **Reset to defaults** in the page header deletes this directory; see [Reset to defaults](/en/docs/modules/tunnels#reset).
 - For access from outside, add a reverse proxy site in the [Web service](/en/docs/modules/web) pointing to `http://127.0.0.1:2586`, protect it with HTTPS, and turn on **Behind a reverse proxy**. ntfy's WebSocket and long-lived subscriptions need the site's backend read and write timeouts to be long enough.
+- **Extra config**: **Extra config** accepts parameters the form lacks, in the YAML format of the ntfy `server.yml`. On save it is merged into the generated config, and a parameter with the same name takes the value from the extra config, for example visitor rate limits and email notifications:
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  The listen address, external address, reverse proxy settings, data file paths, admin account (`auth-users`) and access tokens (`auth-tokens`) are managed by the form or by Gately and cannot be written here. The available parameters are in the [ntfy configuration docs](https://docs.ntfy.sh/config/). Extra config may contain secrets (such as `smtp-sender-pass`); read-only accounts and read-only tokens cannot see its content.
 
 ## Rules
 

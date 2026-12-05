@@ -362,7 +362,12 @@ func (m *Module) clientContent(c *Client) string {
 	if !m.started || !c.Enable {
 		return ""
 	}
-	return ClientTOML(c.ClientSettings, m.clientProxies(c.Key))
+	content, err := c.render(m.clientProxies(c.Key))
+	if err != nil {
+		// 保存时已校验，这里出错只可能是手工改过配置文件或新版本增加了保留键：忽略附加配置照常运行，并记录原因
+		m.logs.Logger(logSource(binClient, c.Name)).Errorf("附加配置无效，已忽略: %v", err)
+	}
+	return content
 }
 
 // serverContent 返回 frps 实例应运行的配置内容，停用或模块未启动时为空。
@@ -372,7 +377,10 @@ func (m *Module) serverContent(s *Server) (string, error) {
 	if !m.started || !s.Enable {
 		return "", nil
 	}
-	content := ServerTOML(s.ServerSettings)
+	content, err := s.render()
+	if err != nil {
+		m.logs.Logger(logSource(binServer, s.Name)).Errorf("附加配置无效，已忽略: %v", err)
+	}
 	if m.gate == nil {
 		if s.IPMode != iplist.ModeOff || len(s.IPDenyList) > 0 || len(s.IPDenySets) > 0 {
 			return "", fmt.Errorf("登录检查端点未启动，无法应用 IP 访问控制: %s", m.gateErr)
@@ -628,6 +636,7 @@ func (m *Module) Routes(r module.Router) {
 		Enabled:  func(c *Client) *bool { return &c.Enable },
 		Group:    func(c *Client) *string { return &c.Group },
 		Validate: func(c *Client) error { return c.Validate() },
+		Check:    m.verifyClientLocked,
 		Merge:    func(old, updated *Client) { crud.KeepSecret(old.Token, &updated.Token) },
 		Copy:     func(src, dst *Client) { crud.KeepSecret(src.Token, &dst.Token) },
 		View:     func(c *Client) any { return m.clientView(c) },
@@ -644,7 +653,12 @@ func (m *Module) Routes(r module.Router) {
 		Enabled:  func(s *Server) *bool { return &s.Enable },
 		Group:    func(s *Server) *string { return &s.Group },
 		Validate: func(s *Server) error { return s.Validate() },
-		Check:    checkIPSets,
+		Check: func(s *Server) error {
+			if err := checkIPSets(s); err != nil {
+				return err
+			}
+			return m.verifyServerLocked(s)
+		},
 		Merge: func(old, updated *Server) {
 			crud.KeepSecret(old.Token, &updated.Token)
 			crud.KeepSecret(old.DashboardPwd, &updated.DashboardPwd)

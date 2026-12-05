@@ -207,5 +207,14 @@
     "conflict": "「{addr}」带有端口 {port}，与目标端口 {ports} 不一致，保存会失败。请只在一处填写端口。",
     "mixed": "多个目标地址写了不同的端口，保存会失败。请去掉地址里的端口，把端口填在目标端口里。",
     "invalid": "「{addr}」不是有效的目标地址：只填主机名或 IP（IPv6 带端口写成 [地址]:端口），不带 http:// 或路径。"
+  },
+  "extraConfig": {
+    "toggleConfig": "附加配置（{program}）",
+    "toggleArgs": "附加参数（{program}）",
+    "labelArgs": "命令行参数",
+    "helpToml": "按 {program} 配置文件的 TOML 格式填写表单没有提供的参数，可以写成 transport.poolCount = 5，也可以用 [transport] 小节。保存时合并进 Gately 生成的配置并检查，同名参数以这里为准；表单中已有的参数请在表单中填写。",
+    "helpYaml": "按 {program} 配置文件的 YAML 格式填写表单没有提供的参数，保存时逐层合并进 Gately 生成的配置，同名参数以这里为准；表单中已有的参数请在表单中填写。",
+    "helpArgs": "追加到 {program} 命令行的参数，支持引号；令牌、协议等表单中已有的参数请在表单中填写。",
+    "docs": "参数说明"
   }
 }

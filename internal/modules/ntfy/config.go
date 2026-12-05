@@ -11,6 +11,8 @@ import (
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/wangwanjie/gately/internal/extracfg"
 )
 
 const (
@@ -46,8 +48,17 @@ type Server struct {
 	// AdminPassword 在每次启动时同步为管理员账号的密码；留空时保存会自动生成
 	AdminPassword string `json:"adminPassword"`
 	// Token 是 Gately 生成的管理员访问令牌，用于通知中心的 ntfy 渠道，只读
-	Token  string `json:"token"`
-	Remark string `json:"remark"`
+	Token string `json:"token"`
+	// ExtraConfig 为用户粘贴的附加配置（ntfy server.yml 的 YAML 片段），合并进生成的配置，
+	// 用于表单没有提供的参数，例如 smtp-sender-addr、visitor-request-limit-burst
+	ExtraConfig string `json:"extraConfig"`
+	Remark      string `json:"remark"`
+}
+
+// extraReserved 是附加配置不能设置的键：表单管理的监听、外部地址与反向代理设置，
+// Gately 管理的数据文件路径，以及 Gately 声明的管理员账号与通知中心使用的令牌。
+var extraReserved = []string{
+	"listen-http", "base-url", "behind-proxy", "cache-file", "attachment-cache-dir", "auth-file", "auth-users", "auth-tokens",
 }
 
 // fillDefaults 为留空的参数补默认值，不做校验。
@@ -95,7 +106,8 @@ func (s *Server) Validate() error {
 		s.Token = "tk_" + randomString(tokenAlphabet, 29)
 	}
 	s.Remark = strings.TrimSpace(s.Remark)
-	return nil
+	s.ExtraConfig = strings.TrimSpace(s.ExtraConfig)
+	return extracfg.ValidateYAML(s.ExtraConfig, extraReserved)
 }
 
 // validToken 判断令牌是否符合 ntfy 的格式：tk_ 开头、共 32 位小写字母与数字。
@@ -169,5 +181,5 @@ func (s *Server) Config(dir string) ([]byte, error) {
 	if s.BehindProxy {
 		b.WriteString("behind-proxy: true\n")
 	}
-	return []byte(b.String()), nil
+	return extracfg.MergeYAML([]byte(b.String()), s.ExtraConfig, extraReserved)
 }

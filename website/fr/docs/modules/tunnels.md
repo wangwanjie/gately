@@ -132,11 +132,32 @@ Sur les réseaux où le hole punching UDP est difficile (type de NAT strict, for
 - **Importer une configuration existante** : « Importer la configuration » dans l'en-tête de la page prend en charge les anciens `frpc.ini` / `frps.ini` (avec la section `[common]`) et le `toml` de frp 0.52+. Choisissez un fichier ou collez le contenu, puis importez dans une instance existante ou une nouvelle instance. Le résultat de l'analyse et les champs ignorés sont d'abord prévisualisés, puis vous confirmez l'import. Dans une instance frpc existante, vous pouvez ajouter (les proxys de même nom restent inchangés) ou remplacer tous les proxys de cette instance. Une instance existante conserve son état et une nouvelle instance est créée désactivée. L'import est aussi disponible via l'API `POST /api/frp/import`. Lors d'une migration depuis Lucky, chaque instance frpc / frps de Lucky est importée comme instance Gately.
 - **Chiffrement et compression** : chaque proxy frpc a les commutateurs « Chiffrer le trafic » et « Compresser le trafic », écrits `transport.useEncryption` / `transport.useCompression` dans la configuration frpc générée ; l'import d'un `toml` frpc (`transport.*`) et de l'ancien INI (`use_encryption` / `use_compression`) les lit également. Le chiffrement ne demande aucun réglage correspondant sur frps ; la compression échange du CPU contre de la bande passante.
 
+### Configuration supplémentaire {#frp-extra}
+
+Le formulaire ne propose que les paramètres courants. La **Configuration supplémentaire** de la fenêtre d'édition d'une instance frpc ou frps accepte les autres paramètres, collés au format TOML du fichier de configuration frp, par exemple le pool de connexions et le battement de cœur pour une connexion plus stable :
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- L'écriture pointée et une section `[transport]` fonctionnent toutes deux ; les noms et valeurs des paramètres figurent dans la [configuration frpc](https://gofrp.org/en/docs/reference/client-configures/) et la [configuration frps](https://gofrp.org/en/docs/reference/server-configures/). Une même table ne peut pas utiliser les deux écritures à la fois (frp les refuse aussi).
+- À l'enregistrement, la configuration supplémentaire est fusionnée niveau par niveau dans la configuration générée par Gately, et un paramètre de même nom prend la valeur de la configuration supplémentaire (par exemple `loginFailExit`). Si le programme frpc / frps est présent sur la machine, la configuration fusionnée est aussi vérifiée avec `frpc verify` / `frps verify` : un nom de paramètre mal écrit est signalé dès l'enregistrement ; les tunnels en cours d'exécution ne sont pas touchés.
+- Les paramètres déjà présents dans le formulaire ne peuvent pas figurer dans la configuration supplémentaire ; l'enregistrement liste les noms en conflit, à renseigner dans le formulaire : pour frpc, l'adresse et le port du serveur, le nom d'utilisateur, le jeton, le protocole de transport et le réglage QUIC ; pour frps, l'adresse d'écoute et les ports, l'adresse d'écoute des proxys, le domaine racine des sous-domaines, le jeton, la liste d'autorisation de ports, le réglage QUIC et l'adresse, le port, le compte et le mot de passe du tableau de bord. `proxies` (généré à partir de la liste des proxys), `includes` / `start` / `visitors` (ils lisent d'autres fichiers ou ne démarrent qu'une partie des proxys) et le `httpPlugins` de frps (utilisé par Gately pour le contrôle d'accès par IP source) ne peuvent pas non plus être écrits. Sans jeton, vous pouvez utiliser dans la configuration supplémentaire une autre méthode d'authentification, comme `auth.method = "oidc"`.
+- À l'import d'un `toml` frp 0.52+, les champs sans équivalent dans le formulaire sont placés automatiquement dans la configuration supplémentaire, et l'aperçu de l'import les liste.
+- La configuration supplémentaire peut contenir des secrets ; les comptes et jetons en lecture seule n'en voient pas le contenu.
+
 ## Tunnel Cloudflare
 
 - Tunnels à jeton et tunnels temporaires trycloudflare ;
 - Plusieurs tunnels avec redémarrage automatique ;
-- Affichage de l'adresse publique.
+- Affichage de l'adresse publique ;
+- Arguments supplémentaires : les **Arguments supplémentaires** de la fenêtre d'édition du tunnel sont ajoutés après `cloudflared tunnel` et avant `run` (`--url` pour un tunnel temporaire), par exemple `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2` ; les guillemets sont pris en charge, et les paramètres disponibles figurent dans les [paramètres d'exécution de cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/). Le jeton, l'adresse du service local, `--config` et le fichier d'identifiants, le protocole, la version d'IP de périphérie, le niveau de journal et la mise à jour automatique sont gérés par Gately et ne peuvent pas être écrits ici ; les comptes et jetons en lecture seule ne voient pas les arguments supplémentaires.
 
 ### Routes {#cloudflared-ingress}
 

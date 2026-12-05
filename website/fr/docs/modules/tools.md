@@ -125,6 +125,18 @@ Chaque instance est un processus File Browser distinct :
 - Une instance dont un répertoire partagé n’existe pas ne démarre pas, et sa carte en indique la raison.
 - Pour un accès depuis l’extérieur, ajoutez dans le [Service Web](/fr/docs/modules/web) un site de proxy inverse vers `http://127.0.0.1:port`, protégez-le par HTTPS et contrôle d’accès, et activez « Faire confiance aux en-têtes du proxy ». La méthode `proxy` nécessite l’authentification déléguée du Service Web pour placer le nom d’utilisateur dans l’en-tête, et le port de File Browser doit rester fermé vers l’extérieur, sinon l’en-tête peut être falsifié pour se connecter.
 - Les fichiers sont lus et écrits avec l’identité du processus Gately.
+- **Configuration supplémentaire** : la **Configuration supplémentaire** de la fenêtre d'édition accepte les paramètres absents du formulaire, au format YAML du `config.yaml` de FileBrowser Quantum. À l'enregistrement, elle est fusionnée niveau par niveau dans la configuration générée, et un paramètre de même nom prend la valeur de la configuration supplémentaire, par exemple pour changer le nom du site, ouvrir les inscriptions ou activer la connexion OIDC :
+
+  ```yaml
+  frontend:
+    name: Fichiers de la maison
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  Les paramètres correspondant aux champs ci-dessus, la base de données, le répertoire de cache, les journaux et le répertoire partagé `server.sources` (Gately vérifie que le répertoire partagé ne chevauche pas le répertoire de configuration) ne peuvent pas être écrits ici ; l'enregistrement liste les noms de paramètres en conflit. Les paramètres disponibles figurent dans la [documentation de configuration de FileBrowser Quantum](https://filebrowserquantum.com/en/docs/configuration/). La configuration supplémentaire peut contenir des secrets (comme le `clientSecret` OIDC) ; les comptes et jetons en lecture seule n'en voient pas le contenu.
 
 ## Montages de stockage
 

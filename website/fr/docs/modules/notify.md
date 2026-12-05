@@ -127,6 +127,15 @@ Le programme n'est pas intégré à Gately. La carte **Installation en ligne** e
 - Dans la carte **Canal du Centre de notifications**, saisissez un sujet puis cliquez sur **Ajouter comme canal de notification** pour créer dans le Centre de notifications un canal ntfy pointant vers le ntfy local avec le jeton d'accès ci-dessus. Dans l'application ntfy du téléphone, ajoutez votre propre serveur (URL externe et compte administrateur) et abonnez-vous au même sujet pour recevoir les messages.
 - Le fichier de configuration, la base d'utilisateurs et le cache des messages sont dans `ntfy/` du dossier de configuration, le fichier de configuration est en mode 0600 ; le mot de passe administrateur est écrit sous forme de hachage bcrypt, jamais en clair. **Rétablir les valeurs par défaut** dans l'en-tête supprime ce dossier ; voir [Rétablir les valeurs par défaut](/fr/docs/modules/tunnels#reset).
 - Pour un accès depuis l'extérieur, ajoutez un site en proxy inverse dans le [service Web](/fr/docs/modules/web) vers `http://127.0.0.1:2586`, protégez-le par HTTPS et activez **Derrière un proxy inverse**. Le WebSocket et les abonnements longs de ntfy demandent des délais de lecture et d'écriture du site suffisamment longs.
+- **Configuration supplémentaire** : la **Configuration supplémentaire** accepte les paramètres absents du formulaire, au format YAML du `server.yml` de ntfy. À l'enregistrement, elle est fusionnée dans la configuration générée, et un paramètre de même nom prend la valeur de la configuration supplémentaire, par exemple la limitation de débit des visiteurs et les notifications par e-mail :
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  L'adresse d'écoute, l'adresse externe, les réglages du proxy inverse, les chemins des fichiers de données, le compte administrateur (`auth-users`) et les jetons d'accès (`auth-tokens`) sont gérés par le formulaire ou par Gately et ne peuvent pas être écrits ici. Les paramètres disponibles figurent dans la [documentation de configuration de ntfy](https://docs.ntfy.sh/config/). La configuration supplémentaire peut contenir des secrets (comme `smtp-sender-pass`) ; les comptes et jetons en lecture seule n'en voient pas le contenu.
 
 ## Règles
 

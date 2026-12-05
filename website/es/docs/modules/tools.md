@@ -125,6 +125,18 @@ Cada instancia es un proceso de File Browser independiente:
 - Una instancia cuyo directorio compartido no existe no se inicia, y su tarjeta muestra el motivo.
 - Para el acceso desde fuera, añade en el [Servicio web](/es/docs/modules/web) un sitio de proxy inverso hacia `http://127.0.0.1:puerto`, protégelo con HTTPS y control de acceso y activa «Confiar en cabeceras del proxy». El método `proxy` necesita la autenticación delegada del Servicio web para poner el nombre de usuario en la cabecera, y el puerto de File Browser debe quedar cerrado al exterior, ya que de lo contrario se podría falsificar la cabecera para iniciar sesión.
 - Los archivos se leen y escriben con la identidad del proceso de Gately.
+- **Configuración adicional**: la **Configuración adicional** de la ventana de edición admite parámetros que el formulario no tiene, en el formato YAML del `config.yaml` de FileBrowser Quantum. Al guardar se fusiona nivel por nivel en la configuración generada, y un parámetro con el mismo nombre toma el valor de la configuración adicional, por ejemplo para cambiar el nombre del sitio, abrir el registro o activar el inicio de sesión OIDC:
+
+  ```yaml
+  frontend:
+    name: Archivos de casa
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  Los parámetros que corresponden a los campos anteriores, la base de datos, el directorio de caché, los registros y el directorio compartido `server.sources` (Gately comprueba que el directorio compartido no se solape con el directorio de configuración) no se pueden escribir aquí; al guardar se listan los nombres de parámetros en conflicto. Los parámetros disponibles están en la [documentación de configuración de FileBrowser Quantum](https://filebrowserquantum.com/en/docs/configuration/). La configuración adicional puede contener secretos (como el `clientSecret` de OIDC); las cuentas y tokens de solo lectura no ven su contenido.
 
 ## Montajes de almacenamiento
 

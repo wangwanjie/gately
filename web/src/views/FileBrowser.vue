@@ -147,6 +147,13 @@
         <el-form-item :label="t('filebrowser.tokenHours')">
           <el-input-number v-model="editing.tokenHours" :min="1" :max="8760" controls-position="right" />
         </el-form-item>
+        <ExtraConfigField
+          v-model="editing.extraConfig"
+          format="yaml"
+          program="File Browser"
+          :placeholder="'frontend:\n  name: Files\nauth:\n  methods:\n    password:\n      signup: true'"
+          docs="https://filebrowserquantum.com/en/docs/configuration/"
+        />
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
@@ -167,6 +174,7 @@ import UrlLink from '../components/UrlLink.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import StorageMountPicker from '../components/StorageMountPicker.vue'
 import SecretInput from '../components/SecretInput.vue'
+import ExtraConfigField from '../components/ExtraConfigField.vue'
 import { secretOf } from '../secrets'
 import PageHeader from '../components/PageHeader.vue'
 import EntityCard from '../components/EntityCard.vue'
@@ -213,6 +221,8 @@ interface Instance {
   tokenHours: number
   // accessUrls 为用户填写的访问地址，为空时按监听地址推测
   accessUrls: string[]
+  // extraConfig 为附加配置（FileBrowser Quantum config.yaml 的 YAML 片段），逐层合并进 Gately 生成的配置
+  extraConfig: string
   remark: string
 }
 // InstanceView 是后端返回的实例，附带运行状态
@@ -288,6 +298,7 @@ function empty(): Instance {
     locale: uiLocale(),
     tokenHours: 2,
     accessUrls: [],
+    extraConfig: '',
     remark: '',
   }
 }
@@ -394,6 +405,8 @@ function openEditor(it?: InstanceView, copy = false) {
   if (!editing.value.accessUrls) {
     editing.value.accessUrls = []
   }
+  // 旧版本返回的数据没有附加配置
+  editing.value.extraConfig ??= ''
   if (!editing.value.proxyHeader) {
     editing.value.proxyHeader = 'Remote-User'
   }

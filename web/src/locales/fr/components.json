@@ -207,5 +207,14 @@
     "conflict": "« {addr} » contient le port {port}, différent du port cible {ports} : l'enregistrement échouera. Indiquez le port à un seul endroit.",
     "mixed": "Plusieurs adresses cibles contiennent des ports différents : l'enregistrement échouera. Retirez les ports des adresses et indiquez-le dans le port cible.",
     "invalid": "« {addr} » n'est pas une adresse cible valide : saisissez uniquement un nom d'hôte ou une IP (IPv6 avec port sous la forme [adresse]:port), sans http:// ni chemin."
+  },
+  "extraConfig": {
+    "toggleConfig": "Configuration supplémentaire ({program})",
+    "toggleArgs": "Arguments supplémentaires ({program})",
+    "labelArgs": "Arguments",
+    "helpToml": "Options absentes du formulaire, au format TOML de la configuration {program} : transport.poolCount = 5 ou une section [transport]. À l’enregistrement, elles sont fusionnées dans la configuration générée par Gately puis vérifiées ; les valeurs saisies ici l’emportent. Réglez dans le formulaire les options qu’il propose déjà.",
+    "helpYaml": "Options absentes du formulaire, au format YAML de la configuration {program}. À l’enregistrement, elles sont fusionnées niveau par niveau dans la configuration générée par Gately ; les valeurs saisies ici l’emportent. Réglez dans le formulaire les options qu’il propose déjà.",
+    "helpArgs": "Arguments ajoutés à la ligne de commande {program} ; les guillemets sont pris en charge. Réglez le jeton, le protocole et les autres options du formulaire dans le formulaire.",
+    "docs": "Référence des options"
   }
 }

@@ -132,11 +132,32 @@ Em redes em que o hole punching UDP é difícil (tipo de NAT restrito ou alta pe
 - **Importar configuração existente**: "Importar configuração", no cabeçalho da página, suporta `frpc.ini` / `frps.ini` antigos (com a seção `[common]`) e `toml` do frp 0.52+. Escolha um arquivo ou cole o conteúdo e importe para uma instância existente ou nova. Primeiro você vê o resultado e os campos ignorados e depois confirma a importação. Ao importar para uma instância do frpc existente, é possível acrescentar (proxies com o mesmo nome não mudam) ou substituir todos os proxies dessa instância. Instâncias existentes mantêm o estado e novas instâncias são criadas desativadas. Também pode ser chamado pela API `POST /api/frp/import`. Ao migrar do Lucky, cada instância de frpc / frps do Lucky é importada como uma instância do Gately.
 - **Criptografia e compressão**: cada proxy do frpc tem as chaves «Criptografar tráfego» e «Comprimir tráfego», gravadas como `transport.useEncryption` / `transport.useCompression` na configuração gerada do frpc; ao importar `toml` do frpc (`transport.*`) e o INI antigo (`use_encryption` / `use_compression`) elas também são lidas. A criptografia não exige configuração correspondente no frps; a compressão troca CPU por largura de banda.
 
+### Configuração adicional {#frp-extra}
+
+O formulário oferece apenas os parâmetros comuns. A **Configuração adicional** na janela de edição de uma instância do frpc ou do frps aceita os demais parâmetros, colados no formato TOML do arquivo de configuração do frp, por exemplo as configurações de pool de conexões e heartbeat que melhoram a estabilidade da conexão:
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- A escrita com pontos e uma seção `[transport]` funcionam; os nomes e valores dos parâmetros estão na [configuração do frpc](https://gofrp.org/en/docs/reference/client-configures/) e na [configuração do frps](https://gofrp.org/en/docs/reference/server-configures/). Uma mesma tabela não pode usar as duas formas ao mesmo tempo (o frp também recusa).
+- Ao salvar, a configuração adicional é mesclada camada por camada na configuração gerada pelo Gately, e um parâmetro com o mesmo nome assume o valor da configuração adicional (por exemplo `loginFailExit`). Quando o programa frpc / frps existe na máquina, a configuração mesclada também é verificada com `frpc verify` / `frps verify`, então um nome de parâmetro escrito errado é avisado ao salvar; os túneis em execução não são afetados.
+- Os parâmetros que já existem no formulário não podem ir na configuração adicional; ao salvar, os nomes em conflito são listados e devem ser preenchidos no formulário: no frpc, o endereço e a porta do servidor, o nome de usuário, o token, o protocolo de transporte e o ajuste de QUIC; no frps, o endereço de escuta e as portas, o endereço de escuta dos proxies, o domínio raiz dos subdomínios, o token, a lista de portas permitidas, o ajuste de QUIC e o endereço, a porta, a conta e a senha do painel. `proxies` (gerado a partir da lista de proxies), `includes` / `start` / `visitors` (leem outros arquivos ou iniciam só parte dos proxies) e o `httpPlugins` do frps (o Gately o usa no controle de acesso por IP de origem) também não podem ser escritos. Sem token, é possível usar na configuração adicional outro método de autenticação, como `auth.method = "oidc"`.
+- Ao importar `toml` do frp 0.52+, os campos sem correspondente no formulário vão automaticamente para a configuração adicional, e a prévia da importação os lista.
+- A configuração adicional pode conter segredos; contas e tokens somente leitura não veem o conteúdo.
+
 ## Cloudflare Tunnel
 
 - Túneis com token e túneis temporários trycloudflare;
 - Vários túneis com reinício automático;
-- Exibe o endereço público.
+- Exibe o endereço público;
+- Argumentos adicionais: os **Argumentos adicionais** na janela de edição do túnel são acrescentados depois de `cloudflared tunnel` e antes de `run` (`--url` em um túnel temporário), por exemplo `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`; aspas são aceitas, e os parâmetros disponíveis estão nos [parâmetros de execução do cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/). O token, o endereço do serviço local, `--config` e o arquivo de credenciais, o protocolo, a versão de IP da borda, o nível de log e a atualização automática são gerenciados pelo Gately e não podem ser escritos aqui; contas e tokens somente leitura não veem os argumentos adicionais.
 
 ### Rotas {#cloudflared-ingress}
 

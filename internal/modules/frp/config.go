@@ -10,6 +10,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/extracfg"
 	"github.com/wangwanjie/gately/internal/hostname"
 	"github.com/wangwanjie/gately/internal/iplist"
 )
@@ -94,6 +95,9 @@ type ClientSettings struct {
 	Protocol string `json:"protocol"`
 	// QUICTuning 只在 Protocol 为 quic 时生效
 	QUICTuning
+	// ExtraConfig 为用户粘贴的附加配置（frpc 配置文件的 TOML 片段），合并进生成的配置，
+	// 用于表单没有提供的参数，例如 transport.poolCount、transport.heartbeatTimeout
+	ExtraConfig string `json:"extraConfig"`
 }
 
 // ServerSettings 是 frps（服务端）的监听与认证参数。
@@ -137,6 +141,33 @@ type ServerSettings struct {
 	// IPDenyList 与 IPDenySets 是优先拒绝名单：与访问控制模式无关，命中的来源一律拒绝，先于白名单、黑名单判断
 	IPDenyList []string `json:"ipDenyList"`
 	IPDenySets []string `json:"ipDenySets"`
+	// ExtraConfig 为用户粘贴的附加配置（frps 配置文件的 TOML 片段），合并进生成的配置
+	ExtraConfig string `json:"extraConfig"`
+}
+
+// quicReserved 是 quic 调节参数在 frp 配置中的键，由表单管理。
+var quicReserved = []string{"transport.quic.keepalivePeriod", "transport.quic.maxIdleTimeout", "transport.quic.maxIncomingStreams"}
+
+// clientReserved 是 frpc 附加配置不能设置的键：表单管理的连接参数、由代理列表生成的 proxies，
+// 以及会让 frpc 读取其他文件或只启动部分代理的 includes、visitors、start。
+// auth.method 只在表单填写了令牌时保留，未填令牌时可以用附加配置改用 oidc 认证。
+func (c *ClientSettings) reserved() []string {
+	r := []string{"serverAddr", "serverPort", "user", "auth.token", "transport.protocol", "proxies", "visitors", "includes", "start"}
+	if c.Token != "" {
+		r = append(r, "auth.method")
+	}
+	return append(r, quicReserved...)
+}
+
+// reserved 是 frps 附加配置不能设置的键：表单管理的监听、认证与控制台参数，
+// 以及 Gately 用来执行来源 IP 访问控制的 httpPlugins。
+func (s *ServerSettings) reserved() []string {
+	r := []string{"bindAddr", "bindPort", "kcpBindPort", "quicBindPort", "proxyBindAddr", "vhostHTTPPort", "vhostHTTPSPort",
+		"subDomainHost", "auth.token", "allowPorts", "webServer.addr", "webServer.port", "webServer.user", "webServer.password", "httpPlugins"}
+	if s.Token != "" {
+		r = append(r, "auth.method")
+	}
+	return append(r, quicReserved...)
 }
 
 // Client 是一个 frpc 实例：连接一台 frps，运行一个独立的 frpc 进程，代理通过 Proxy.Client 归属到实例。
@@ -269,7 +300,21 @@ func (c *ClientSettings) Validate() error {
 	if !protocols[c.Protocol] {
 		return fmt.Errorf("不支持的传输协议 %q", c.Protocol)
 	}
-	return c.QUICTuning.Validate()
+	if err := c.QUICTuning.Validate(); err != nil {
+		return err
+	}
+	c.ExtraConfig = strings.TrimSpace(c.ExtraConfig)
+	return extracfg.ValidateTOML(c.ExtraConfig, c.reserved())
+}
+
+// render 生成 frpc 实际运行的配置：表单生成的内容合并附加配置。
+func (c ClientSettings) render(proxies []Proxy) (string, error) {
+	return extracfg.MergeTOML(ClientTOML(c, proxies), c.ExtraConfig, c.reserved())
+}
+
+// render 生成 frps 实际运行的配置（不含登录插件）：表单生成的内容合并附加配置。
+func (s ServerSettings) render() (string, error) {
+	return extracfg.MergeTOML(ServerTOML(s), s.ExtraConfig, s.reserved())
 }
 
 // Validate 校验并规范化 frpc 实例。
@@ -351,6 +396,10 @@ func (s *ServerSettings) Validate() error {
 	}
 	if s.DashboardPort != 0 && (s.DashboardUser == "" || s.DashboardPwd == "") {
 		return errors.New("启用控制台时需要填写用户名和密码")
+	}
+	s.ExtraConfig = strings.TrimSpace(s.ExtraConfig)
+	if err := extracfg.ValidateTOML(s.ExtraConfig, s.reserved()); err != nil {
+		return err
 	}
 	return s.validateAccess()
 }

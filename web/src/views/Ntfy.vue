@@ -46,6 +46,13 @@
             <el-switch v-model="form.behindProxy" />
             <div class="form-help">{{ t('ntfy.behindProxyHelp') }}</div>
           </el-form-item>
+          <ExtraConfigField
+            v-model="form.extraConfig"
+            format="yaml"
+            program="ntfy"
+            :placeholder="'visitor-request-limit-burst: 120\nsmtp-sender-addr: smtp.example.com:587\nsmtp-sender-from: ntfy@example.com'"
+            docs="https://docs.ntfy.sh/config/"
+          />
           <el-form-item :label="t('common.remark')"><el-input v-model="form.remark" /></el-form-item>
         </el-form>
         <el-alert v-if="view.error" type="error" :title="view.error" :closable="false" show-icon class="block-gap" />
@@ -107,6 +114,7 @@ import PageHeader from '../components/PageHeader.vue'
 import UrlLink from '../components/UrlLink.vue'
 import Field from '../components/Field.vue'
 import SecretInput from '../components/SecretInput.vue'
+import ExtraConfigField from '../components/ExtraConfigField.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import ProgramInstall from '../components/ProgramInstall.vue'
@@ -123,6 +131,8 @@ interface ServerCfg {
   adminUser: string
   adminPassword: string
   token: string
+  // extraConfig 为附加配置（ntfy server.yml 的 YAML 片段），合并进 Gately 生成的配置
+  extraConfig: string
   remark: string
 }
 // ServerView 是后端返回的服务配置，附带运行状态
@@ -136,7 +146,7 @@ const { t } = useI18n()
 const { labelPosition } = useFormLayout()
 
 function empty(): ServerCfg {
-  return { enable: false, listenIp: '', port: 2586, baseUrl: '', behindProxy: false, adminUser: 'admin', adminPassword: '', token: '', remark: '' }
+  return { enable: false, listenIp: '', port: 2586, baseUrl: '', behindProxy: false, adminUser: 'admin', adminPassword: '', token: '', extraConfig: '', remark: '' }
 }
 
 const form = ref<ServerCfg>(empty())
@@ -207,6 +217,7 @@ function setForm(v: ServerCfg) {
     adminUser: v.adminUser,
     adminPassword: v.adminPassword,
     token: v.token,
+    extraConfig: v.extraConfig ?? '',
     remark: v.remark,
   }
   baseline = JSON.stringify(form.value)

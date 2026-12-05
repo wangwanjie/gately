@@ -1177,6 +1177,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `apiToken` | string |
 | `edgeIpVersion` | string |
 | `enable` | boolean |
+| `extraArgs` | string |
 | `group` | string |
 | `key` | string |
 | `mode` | string |
@@ -1411,6 +1412,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `baseUrl` | string |
 | `disableWebDav` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `listenIp` | string |
@@ -1445,6 +1447,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `access` | `frp.ClientAccess` |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `key` | string |
 | `name` | string |
@@ -1471,6 +1474,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `extraConfig` | string |
 | `protocol` | string |
 | `quicKeepalivePeriod` | integer |
 | `quicMaxIdleTimeout` | integer |
@@ -1537,6 +1541,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `group` | string |
 | `ipDenyList` | Array of string |
 | `ipDenySets` | Array of string |
@@ -1569,6 +1574,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `dashboardPort` | integer |
 | `dashboardPwd` | string |
 | `dashboardUser` | string |
+| `extraConfig` | string |
 | `ipDenyList` | Array of string |
 | `ipDenySets` | Array of string |
 | `ipList` | Array of string |
@@ -2076,6 +2082,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `baseUrl` | string |
 | `behindProxy` | boolean |
 | `enable` | boolean |
+| `extraConfig` | string |
 | `listenIp` | string |
 | `port` | integer |
 | `remark` | string |

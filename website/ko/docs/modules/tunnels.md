@@ -132,11 +132,32 @@ UDP 홀 펀칭이 어려운 네트워크(엄격한 NAT 유형, 릴레이와의 U
 - **기존 설정 가져오기**: 페이지 상단의 「설정 가져오기」는 이전 형식의 `frpc.ini` / `frps.ini`(`[common]` 섹션 포함)와 frp 0.52+의 `toml`을 지원하며, 파일을 선택하거나 내용을 붙여넣고 기존 인스턴스 또는 새 인스턴스로 가져올 수 있습니다. 먼저 해석 결과와 무시된 필드를 미리 본 뒤 가져오기를 확정합니다. 기존 frpc 인스턴스로 가져올 때는 추가(같은 이름의 프록시는 그대로 유지) 또는 해당 인스턴스의 모든 프록시 교체를 선택할 수 있습니다. 기존 인스턴스는 활성화 상태가 유지되고 새 인스턴스는 비활성 상태로 만들어집니다. API `POST /api/frp/import`로도 호출할 수 있습니다. Lucky에서 이전하면 Lucky의 각 frpc / frps 인스턴스가 각각 Gately 인스턴스로 가져와집니다.
 - **암호화와 압축**: 각 frpc 프록시에 「트래픽 암호화」「트래픽 압축」 스위치가 있으며, 생성되는 frpc 설정에는 `transport.useEncryption` / `transport.useCompression`으로 기록됩니다. frpc `toml`(`transport.*`)과 구형 INI(`use_encryption` / `use_compression`)를 가져올 때도 읽어 들입니다. 암호화는 frps 쪽에 대응하는 설정이 필요 없고, 압축은 CPU를 더 쓰는 대신 대역폭을 줄입니다.
 
+### 추가 설정 {#frp-extra}
+
+폼에서는 자주 쓰는 매개변수만 지정할 수 있습니다. frpc와 frps 인스턴스 편집 창의 "추가 설정"에 frp 설정 파일의 TOML 형식으로 나머지 매개변수를 붙여넣을 수 있습니다. 예를 들어 연결 안정성을 높이는 연결 풀과 하트비트 설정은 다음과 같습니다.
+
+```toml
+transport.poolCount = 5
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+transport.heartbeatInterval = 20
+transport.heartbeatTimeout = 90
+transport.dialServerTimeout = 15
+transport.dialServerKeepalive = 30
+```
+
+- 점 표기와 `[transport]` 섹션 표기 모두 사용할 수 있으며, 매개변수 이름과 값은 [frpc 설정](https://gofrp.org/en/docs/reference/client-configures/)과 [frps 설정](https://gofrp.org/en/docs/reference/server-configures/)을 참고하세요. 같은 테이블에서 두 표기를 함께 쓸 수 없습니다(frp도 거부합니다).
+- 저장할 때 추가 설정은 Gately가 생성한 설정에 계층별로 병합되며, 이름이 같은 매개변수는 추가 설정의 값을 따릅니다(예: `loginFailExit`). 장비에 frpc / frps 프로그램이 있으면 `frpc verify` / `frps verify`로 병합된 설정도 검사하므로 잘못 쓴 매개변수 이름은 저장할 때 알려 줍니다. 실행 중인 터널에는 영향이 없습니다.
+- 폼에 이미 있는 매개변수는 추가 설정에 쓸 수 없습니다. 저장할 때 충돌하는 매개변수 이름이 목록으로 표시되므로 폼에서 입력하세요. frpc는 서버 주소와 포트, 사용자 이름, 토큰, 전송 프로토콜, QUIC 조정이고, frps는 수신 주소와 각 포트, 프록시 수신 주소, 서브도메인 루트 도메인, 토큰, 포트 허용 목록, QUIC 조정, 대시보드의 주소·포트·계정·비밀번호입니다. 프록시 목록에서 생성되는 `proxies`, 다른 파일을 읽거나 일부 프록시만 시작하는 `includes` / `start` / `visitors`, Gately가 출발지 IP 접근 제어에 쓰는 frps `httpPlugins`도 쓸 수 없습니다. 토큰을 입력하지 않으면 추가 설정에서 `auth.method = "oidc"` 같은 다른 인증 방식을 사용할 수 있습니다.
+- frp 0.52+의 `toml`을 가져올 때 폼에 대응 항목이 없는 필드는 자동으로 추가 설정에 들어가며, 가져오기 미리보기에 해당 필드가 표시됩니다.
+- 추가 설정에는 비밀 값이 들어 있을 수 있으며, 읽기 전용 계정과 읽기 전용 토큰은 그 내용을 볼 수 없습니다.
+
 ## Cloudflare 터널
 
 - 토큰 터널과 trycloudflare 임시 터널
 - 다중 터널, 자동 재시작
 - 공인 주소 표시
+- 추가 인수: 터널 편집 창의 "추가 인수"는 `cloudflared tunnel` 뒤, `run`(임시 터널은 `--url`) 앞에 추가됩니다. 예: `--retries 10 --grace-period 60s --edge-bind-address 192.168.1.2`. 따옴표를 쓸 수 있고, 사용할 수 있는 매개변수는 [cloudflared 실행 매개변수](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/)를 참고하세요. 토큰, 로컬 서비스 주소, `--config`와 자격 증명 파일, 프로토콜, 엣지 IP 버전, 로그 수준, 자동 업데이트는 Gately가 관리하므로 여기에 쓸 수 없습니다. 읽기 전용 계정과 읽기 전용 토큰은 추가 인수를 볼 수 없습니다.
 
 ### 라우팅 규칙 {#cloudflared-ingress}
 

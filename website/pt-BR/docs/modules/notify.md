@@ -127,6 +127,15 @@ O programa não vem embutido no Gately. O cartão **Instalação online** no fim
 - No cartão **Canal da Central de notificações**, informe um tópico e clique em **Adicionar como canal de notificação** para criar na Central de notificações um canal ntfy que aponta para o ntfy local e usa o token de acesso acima. No app ntfy do celular, adicione seu próprio servidor (URL externa e conta de administrador) e assine o mesmo tópico para receber as mensagens.
 - O arquivo de configuração, a base de usuários e o cache de mensagens ficam em `ntfy/` no diretório de configuração, e o arquivo de configuração tem modo 0600; a senha do administrador é gravada como hash bcrypt, nunca em texto claro. **Restaurar padrões** no cabeçalho exclui esse diretório; veja [Restaurar padrões](/pt-BR/docs/modules/tunnels#reset).
 - Para acesso externo, adicione um site de proxy reverso no [serviço Web](/pt-BR/docs/modules/web) apontando para `http://127.0.0.1:2586`, proteja-o com HTTPS e ligue **Atrás de um proxy reverso**. O WebSocket e as assinaturas longas do ntfy exigem tempos limite de leitura e escrita do site suficientemente longos.
+- **Configuração adicional**: a **Configuração adicional** aceita parâmetros que o formulário não tem, no formato YAML do `server.yml` do ntfy. Ao salvar, ela é mesclada na configuração gerada, e um parâmetro com o mesmo nome assume o valor da configuração adicional, por exemplo o limite de requisições de visitantes e as notificações por e-mail:
+
+  ```yaml
+  visitor-request-limit-burst: 120
+  smtp-sender-addr: smtp.example.com:587
+  smtp-sender-from: ntfy@example.com
+  ```
+
+  O endereço de escuta, o endereço externo, as configurações do proxy reverso, os caminhos dos arquivos de dados, a conta de administrador (`auth-users`) e os tokens de acesso (`auth-tokens`) são gerenciados pelo formulário ou pelo Gately e não podem ser escritos aqui. Os parâmetros disponíveis estão na [documentação de configuração do ntfy](https://docs.ntfy.sh/config/). A configuração adicional pode conter segredos (como `smtp-sender-pass`); contas e tokens somente leitura não veem o conteúdo.
 
 ## Regras
 

@@ -125,6 +125,18 @@ WebDAV、FTP 與 SMB 共用一份「共用使用者」，欄位與各服務的�
 - 共享目錄不存在時實例不會啟動，卡片上顯示原因。
 - 對外存取建議在 [Web 服務](/zh-TW/docs/modules/web) 中新增反向代理站點指向 `http://127.0.0.1:連接埠`，用 HTTPS 與存取控制保護，並開啟「信任代理標頭」。`proxy` 方式要搭配 Web 服務的轉發驗證把使用者名稱放進標頭，File Browser 的連接埠不能對外開放，否則可以偽造標頭登入。
 - 檔案以 Gately 行程的身分讀寫。
+- **附加設定**：編輯視窗中的「附加設定」按 FileBrowser Quantum `config.yaml` 的 YAML 格式填寫表單沒有的參數，儲存時逐層合併進產生的設定，同名參數以附加設定為準，例如修改站台名稱、開放註冊或開啟 OIDC 登入：
+
+  ```yaml
+  frontend:
+    name: 家裡的檔案
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  上表欄位對應的參數、資料庫、快取目錄、日誌，以及共享目錄 `server.sources`（Gately 會檢查共享目錄不與設定目錄重疊）不能寫在這裡，儲存時會列出衝突的參數名。可用參數見 [FileBrowser Quantum 設定文件](https://filebrowserquantum.com/en/docs/configuration/)。附加設定可能含有金鑰（如 OIDC 的 `clientSecret`），唯讀帳號與唯讀權杖看不到其內容。
 
 ## 儲存掛載
 

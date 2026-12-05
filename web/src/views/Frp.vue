@@ -215,6 +215,7 @@
           <el-form-item :label="t('frp.quicMaxIdle')"><el-input-number v-model="editingClient.quicMaxIdleTimeout" :min="0" :max="86400" /><span class="help">{{ t('frp.quicDefaultHint', { n: 30 }) }}</span></el-form-item>
           <el-form-item :label="t('frp.quicMaxStreams')"><el-input-number v-model="editingClient.quicMaxIncomingStreams" :min="0" :max="1000000" /><span class="help">{{ t('frp.quicDefaultHint', { n: 100000 }) }}</span></el-form-item>
         </template>
+        <ExtraConfigField v-model="editingClient.extraConfig" format="toml" program="frpc" :placeholder="frpcExtraPlaceholder" :docs="frpDocs('client')" :docs-zh="frpDocs('client', true)" />
         <!-- 只用于生成代理链接：frpc 不知道 frps 的 vhost 端口与子域名根域名，按 frps 一侧填写 -->
         <el-divider content-position="left">{{ t('frp.accessAddr') }}</el-divider>
         <el-form-item :label="t('frp.accessHttp')">
@@ -338,6 +339,7 @@
             <SecretInput v-model="editingServer.dashboardPwd" :reveal="secretOf(serverSecretKey && `/api/frp/servers/${serverSecretKey}/secrets`, 'dashboardPwd')" class="w-200" />
           </el-form-item>
         </template>
+        <ExtraConfigField v-model="editingServer.extraConfig" format="toml" program="frps" :placeholder="frpsExtraPlaceholder" :docs="frpDocs('server')" :docs-zh="frpDocs('server', true)" />
         <el-form-item :label="t('common.remark')"><el-input v-model="editingServer.remark" /></el-form-item>
       </el-form>
       <template #footer>
@@ -479,6 +481,7 @@ import { siteLink, type SiteLink } from '../siteUrl'
 import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import SecretInput from '../components/SecretInput.vue'
+import ExtraConfigField from '../components/ExtraConfigField.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitCommasOrSpaces, splitLines } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
@@ -493,6 +496,8 @@ interface ClientSettings {
   quicKeepalivePeriod: number
   quicMaxIdleTimeout: number
   quicMaxIncomingStreams: number
+  // extraConfig 为附加配置（frpc 配置文件的 TOML 片段），合并进 Gately 生成的配置
+  extraConfig: string
 }
 interface ServerSettings {
   bindAddr: string
@@ -506,6 +511,8 @@ interface ServerSettings {
   quicMaxIncomingStreams: number
   // autoFirewall 为 true 时在本机防火墙放行连接端口与 http / https 端口
   autoFirewall: boolean
+  // extraConfig 为附加配置（frps 配置文件的 TOML 片段），合并进 Gately 生成的配置
+  extraConfig: string
   token: string
   proxyBindAddr: string
   vhostHttpPort: number
@@ -747,7 +754,7 @@ function emptyAccess(): ClientAccess {
 }
 
 function emptyClient(): Client {
-  return { name: '', group: '', enable: true, serverAddr: '', serverPort: 7000, token: '', user: '', protocol: '', quicKeepalivePeriod: 0, quicMaxIdleTimeout: 0, quicMaxIncomingStreams: 0, access: emptyAccess(), remark: '' }
+  return { name: '', group: '', enable: true, serverAddr: '', serverPort: 7000, token: '', user: '', protocol: '', quicKeepalivePeriod: 0, quicMaxIdleTimeout: 0, quicMaxIncomingStreams: 0, extraConfig: '', access: emptyAccess(), remark: '' }
 }
 
 function emptyServer(): Server {
@@ -778,6 +785,7 @@ function emptyServer(): Server {
     ipSets: [],
     ipDenyList: [],
     ipDenySets: [],
+    extraConfig: '',
     remark: '',
   }
 }
@@ -799,9 +807,17 @@ function pickClient(v: Client): Client {
     quicKeepalivePeriod: v.quicKeepalivePeriod ?? 0,
     quicMaxIdleTimeout: v.quicMaxIdleTimeout ?? 0,
     quicMaxIncomingStreams: v.quicMaxIncomingStreams ?? 0,
+    extraConfig: v.extraConfig ?? '',
     access: { ...emptyAccess(), ...v.access },
     remark,
   }
+}
+
+// 附加配置的示例与官方参数文档（frp 文档有中文版）
+const frpcExtraPlaceholder = 'transport.poolCount = 5\ntransport.heartbeatTimeout = 90\ntransport.tcpMuxKeepaliveInterval = 20'
+const frpsExtraPlaceholder = 'transport.maxPoolCount = 10\nmaxPortsPerClient = 20\nlog.level = "info"'
+function frpDocs(role: 'client' | 'server', zh = false) {
+  return `https://gofrp.org/${zh ? 'zh-cn' : 'en'}/docs/reference/${role}-configures/`
 }
 
 // accessPortModel 把访问端口的 0（不生成链接）映射为输入框的空值
@@ -872,6 +888,7 @@ function pickServer(v: Server): Server {
   out.quicMaxIdleTimeout = out.quicMaxIdleTimeout ?? 0
   out.quicMaxIncomingStreams = out.quicMaxIncomingStreams ?? 0
   out.autoFirewall = out.autoFirewall ?? false
+  out.extraConfig = out.extraConfig ?? ''
   // 后端空名单返回 null，编辑时统一为数组
   out.ipList = out.ipList ?? []
   out.ipSets = out.ipSets ?? []

@@ -37,6 +37,31 @@ func TestTunnelArgs(t *testing.T) {
 	}
 }
 
+// 附加参数作为 tunnel 命令的选项插在 run / --url 之前，引号内的空格保留；由 Gately 管理的参数被拒绝。
+func TestTunnelExtraArgs(t *testing.T) {
+	tok := Tunnel{Name: "a", Mode: ModeToken, Token: "abc", ExtraArgs: ` --retries 10  --grace-period 60s --tag "env=home lab" `}
+	if err := tok.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	args, _ := tok.Args()
+	if !slices.Equal(args, []string{"tunnel", "--no-autoupdate", "--retries", "10", "--grace-period", "60s", "--tag", "env=home lab", "run"}) {
+		t.Errorf("令牌隧道附加参数位置错误: %v", args)
+	}
+	quick := Tunnel{Name: "q", Mode: ModeQuick, Service: "http://localhost:8080", ExtraArgs: "--ha-connections 2"}
+	if err := quick.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if args, _ = quick.Args(); !slices.Equal(args, []string{"tunnel", "--no-autoupdate", "--ha-connections", "2", "--url", "http://localhost:8080"}) {
+		t.Errorf("临时隧道附加参数位置错误: %v", args)
+	}
+	for _, bad := range []string{"--token x", "--TOKEN-FILE=/x", "--url http://a", "--config /etc/x.yml", "--protocol http2", "-p quic", "--loglevel warn", `--tag "a`} {
+		tn := Tunnel{Name: "a", Mode: ModeToken, Token: "x", ExtraArgs: bad}
+		if err := tn.Validate(); err == nil {
+			t.Errorf("%q 应被拒绝", bad)
+		}
+	}
+}
+
 func TestTunnelValidate(t *testing.T) {
 	bad := []Tunnel{
 		{Mode: ModeToken, Token: "x"},

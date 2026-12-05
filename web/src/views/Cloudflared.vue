@@ -105,6 +105,13 @@
             <el-option label="IPv6" value="6" />
           </el-select>
         </el-form-item>
+        <ExtraConfigField
+          v-model="editing.extraArgs"
+          format="args"
+          program="cloudflared tunnel"
+          placeholder="--retries 10 --grace-period 60s"
+          docs="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/"
+        />
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
@@ -122,6 +129,7 @@ import { ElMessage } from 'element-plus'
 import { Cloud, CopyPlus, Download, Pencil, Plus, RefreshCw, Route, Save, Terminal, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import SecretInput from '../components/SecretInput.vue'
+import ExtraConfigField from '../components/ExtraConfigField.vue'
 import { secretOf } from '../secrets'
 import PageHeader from '../components/PageHeader.vue'
 import EntityCard from '../components/EntityCard.vue'
@@ -157,6 +165,8 @@ interface Tunnel {
   service: string
   protocol: string
   edgeIpVersion: string
+  // extraArgs 为附加的 cloudflared tunnel 参数，插在 run / --url 之前
+  extraArgs: string
   remark: string
 }
 // TunnelView 是后端返回的隧道，附带运行状态
@@ -198,7 +208,7 @@ const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 const polling = usePolling(loadTunnels, 4000)
 
 function empty(): Tunnel {
-  return { name: '', enable: true, mode: 'token', token: '', apiToken: '', service: 'http://localhost:8080', protocol: 'auto', edgeIpVersion: 'auto', remark: '' }
+  return { name: '', enable: true, mode: 'token', token: '', apiToken: '', service: 'http://localhost:8080', protocol: 'auto', edgeIpVersion: 'auto', extraArgs: '', remark: '' }
 }
 
 function tunnelBadge(tn: TunnelView): { type: StatusType; text: string; title?: string } {
@@ -265,6 +275,8 @@ function openEditor(tn?: TunnelView, copy = false) {
     // 去掉运行状态、公网地址等只读字段，后端按未知字段拒绝请求
     const { state: _s, error: _e, url: _u, connections: _c, tunnelId: _i, ...tunnel } = tn
     editing.value = JSON.parse(JSON.stringify(tunnel))
+    // 旧版本返回的数据没有附加参数
+    editing.value.extraArgs ??= ''
     if (copy) {
       copyFrom.value = { key: tn.key ?? '', name: tn.name }
       editing.value.key = ''

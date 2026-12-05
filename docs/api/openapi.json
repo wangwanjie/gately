@@ -178,6 +178,9 @@
           "enable": {
             "type": "boolean"
           },
+          "extraArgs": {
+            "type": "string"
+          },
           "group": {
             "type": "string"
           },
@@ -706,6 +709,9 @@
           "enable": {
             "type": "boolean"
           },
+          "extraConfig": {
+            "type": "string"
+          },
           "group": {
             "type": "string"
           },
@@ -781,6 +787,9 @@
           "enable": {
             "type": "boolean"
           },
+          "extraConfig": {
+            "type": "string"
+          },
           "group": {
             "type": "string"
           },
@@ -839,6 +848,9 @@
       },
       "frp.ClientSettings": {
         "properties": {
+          "extraConfig": {
+            "type": "string"
+          },
           "protocol": {
             "type": "string"
           },
@@ -1006,6 +1018,9 @@
           "enable": {
             "type": "boolean"
           },
+          "extraConfig": {
+            "type": "string"
+          },
           "group": {
             "type": "string"
           },
@@ -1102,6 +1117,9 @@
             "type": "string"
           },
           "dashboardUser": {
+            "type": "string"
+          },
+          "extraConfig": {
             "type": "string"
           },
           "ipDenyList": {
@@ -2307,6 +2325,9 @@
           },
           "enable": {
             "type": "boolean"
+          },
+          "extraConfig": {
+            "type": "string"
           },
           "listenIp": {
             "type": "string"

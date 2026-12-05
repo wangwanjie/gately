@@ -125,6 +125,18 @@ WebDAV、FTP 与 SMB 共用一份「共享用户」，字段与各服务的本�
 - 共享目录不存在时实例不会启动，卡片上显示原因。
 - 对外访问推荐在 [Web 服务](/docs/modules/web) 中添加反向代理站点指向 `http://127.0.0.1:端口`，用 HTTPS 与访问控制保护，并开启「信任代理头」。`proxy` 方式要配合 Web 服务的转发认证把用户名放进请求头，File Browser 的端口不能对外开放，否则可以伪造请求头登录。
 - 文件以 Gately 进程的身份读写。
+- **附加配置**：编辑窗口中的「附加配置」按 FileBrowser Quantum `config.yaml` 的 YAML 格式填写表单没有的参数，保存时逐层合并进生成的配置，同名参数以附加配置为准，例如修改站点名称、开放注册或开启 OIDC 登录：
+
+  ```yaml
+  frontend:
+    name: 家里的文件
+  auth:
+    methods:
+      password:
+        signup: true
+  ```
+
+  上表字段对应的参数、数据库、缓存目录、日志，以及共享目录 `server.sources`（Gately 会检查共享目录不与配置目录重叠）不能写在这里，保存时会列出冲突的参数名。可用参数见 [FileBrowser Quantum 配置文档](https://filebrowserquantum.com/en/docs/configuration/)。附加配置可能含有密钥（如 OIDC 的 `clientSecret`），只读账号与只读令牌看不到其内容。
 
 ## 存储挂载
 

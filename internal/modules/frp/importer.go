@@ -7,6 +7,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/pelletier/go-toml/v2"
+
+	"github.com/wangwanjie/gately/internal/extracfg"
 )
 
 // 本文件解析已有的 frpc / frps 配置文件，转换为 Gately 的设置与代理列表。
@@ -292,7 +296,7 @@ func ParseImport(role, content string) (*ImportResult, error) {
 		if isServerFile {
 			return nil, errors.New("这是 frps 服务端配置，请在「服务端 frps」页导入")
 		}
-		res.Client = importClient(top, legacy, res)
+		res.Client = importClient(top, legacy, content, res)
 		if err := res.Client.Validate(); err != nil {
 			return nil, fmt.Errorf("客户端配置无效: %w", err)
 		}
@@ -302,7 +306,7 @@ func ParseImport(role, content string) (*ImportResult, error) {
 	if !isServerFile && pick(top, "serverAddr", "server_addr") != "" {
 		return nil, errors.New("这是 frpc 客户端配置，请在「客户端 frpc」页导入")
 	}
-	res.Server = importServer(top, legacy, res)
+	res.Server = importServer(top, legacy, content, res)
 	if err := res.Server.Validate(); err != nil {
 		return nil, fmt.Errorf("服务端配置无效: %w", err)
 	}
@@ -320,9 +324,13 @@ func importQUIC(top map[string]any, h handled) QUICTuning {
 	}
 }
 
-func importClient(top map[string]any, legacy bool, res *ImportResult) *ClientSettings {
+func importClient(top map[string]any, legacy bool, content string, res *ImportResult) *ClientSettings {
 	h := handled{}
-	h.add("authentication_method", "auth.method", "loginFailExit", "login_fail_exit")
+	h.add("authentication_method", "auth.method", "login_fail_exit")
+	// Gately 生成的配置固定写 loginFailExit = false；原配置写了 true 时不登记，随其他字段放进附加配置保留原行为
+	if pick(top, "loginFailExit") != "true" {
+		h.add("loginFailExit")
+	}
 	c := &ClientSettings{
 		ServerAddr: pick(top, "serverAddr", "server_addr"),
 		ServerPort: pickInt(top, "serverPort", "server_port"),
@@ -348,19 +356,24 @@ func importClient(top map[string]any, legacy bool, res *ImportResult) *ClientSet
 	if m := pick(top, "auth.method", "authentication_method"); m != "" && m != "token" {
 		res.Warnings = append(res.Warnings, fmt.Sprintf("认证方式 %s 暂不支持，仅导入令牌", m))
 	}
-	// Gately 生成的配置沿用 frp 默认的 TLS，无法关闭
-	h.add("tls_enable", "transport.tls.enable")
-	if pick(top, "tls_enable", "transport.tls.enable") == "false" {
+	// 旧版 INI 的 tls_enable 无法转入附加配置，Gately 生成的配置沿用 frp 默认的 TLS；
+	// TOML 的 transport.tls.enable 随其他未映射的字段放进附加配置
+	h.add("tls_enable")
+	if legacy && pick(top, "tls_enable") == "false" {
 		res.Warnings = append(res.Warnings, "原配置关闭了 TLS，Gately 使用 frp 默认的 TLS，需确认 frps 端兼容")
 	}
-	res.Warnings = append(res.Warnings, leftoverWarning("客户端字段暂不支持，已忽略", h.leftover(top)))
+	leftover := h.leftover(top)
+	if !legacy {
+		c.ExtraConfig, leftover = importExtra(content, h, c.reserved(), res)
+	}
+	res.Warnings = append(res.Warnings, leftoverWarning("客户端字段暂不支持，已忽略", leftover))
 	res.Warnings = compact(res.Warnings)
 	return c
 }
 
-func importServer(top map[string]any, legacy bool, res *ImportResult) *ServerSettings {
+func importServer(top map[string]any, legacy bool, content string, res *ImportResult) *ServerSettings {
 	h := handled{}
-	h.add("authentication_method", "auth.method", "tls_enable", "tls_only", "transport.tls.force")
+	h.add("authentication_method", "auth.method", "tls_enable", "tls_only")
 	s := &ServerSettings{
 		BindAddr:       pick(top, "bindAddr", "bind_addr"),
 		BindPort:       pickInt(top, "bindPort", "bind_port"),
@@ -411,7 +424,11 @@ func importServer(top map[string]any, legacy bool, res *ImportResult) *ServerSet
 			res.Warnings = append(res.Warnings, "原配置未设置控制台账号密码，frp 默认为 admin / admin，请导入后立即修改")
 		}
 	}
-	res.Warnings = append(res.Warnings, leftoverWarning("服务端字段暂不支持，已忽略", h.leftover(top)))
+	leftover := h.leftover(top)
+	if !legacy {
+		s.ExtraConfig, leftover = importExtra(content, h, s.reserved(), res)
+	}
+	res.Warnings = append(res.Warnings, leftoverWarning("服务端字段暂不支持，已忽略", leftover))
 	res.Warnings = compact(res.Warnings)
 	return s
 }
@@ -528,6 +545,74 @@ func importProxies(secs []*section, legacy bool, res *ImportResult) {
 		res.Warnings = append(res.Warnings, "代理字段暂不支持，已忽略："+strings.Join(keys, "、"))
 	}
 	res.Warnings = compact(res.Warnings)
+}
+
+// importExtra 把 TOML 配置中没有映射到表单的顶层字段转为附加配置，返回附加配置文本与无法保留的字段。
+// proxies、visitors 由代理列表处理；保留键（如 includes、httpPlugins）写进附加配置会被拒绝，作为已忽略的字段提示。
+// 配置不是标准 TOML（例如把 INI 写法放进 .toml 文件）时无法解析，全部未映射字段按已忽略提示。
+func importExtra(content string, h handled, reserved []string, res *ImportResult) (string, []string) {
+	var all map[string]any
+	if err := toml.Unmarshal([]byte(content), &all); err != nil {
+		return "", h.leftover(flattenMap(all, ""))
+	}
+	delete(all, "proxies")
+	delete(all, "visitors")
+	flat := flattenMap(all, "")
+	keep := map[string]any{}
+	var moved, dropped []string
+	for k, v := range flat {
+		if h[k] {
+			continue
+		}
+		if extracfg.Check(nestKey(k, v), reserved) != nil {
+			dropped = append(dropped, k)
+			continue
+		}
+		extracfg.Merge(keep, nestKey(k, v))
+		moved = append(moved, k)
+	}
+	sort.Strings(moved)
+	sort.Strings(dropped)
+	if len(keep) == 0 {
+		return "", dropped
+	}
+	var buf strings.Builder
+	enc := toml.NewEncoder(&buf)
+	enc.SetIndentTables(false)
+	if err := enc.Encode(keep); err != nil {
+		return "", append(dropped, moved...)
+	}
+	res.Warnings = append(res.Warnings, leftoverWarning("以下字段已放入附加配置", moved))
+	return strings.TrimSpace(buf.String()), dropped
+}
+
+// flattenMap 把嵌套表展开为以 . 连接的键，数组与其他值作为叶子。
+func flattenMap(m map[string]any, prefix string) map[string]any {
+	out := map[string]any{}
+	for k, v := range m {
+		p := k
+		if prefix != "" {
+			p = prefix + "." + k
+		}
+		if sub, ok := v.(map[string]any); ok && len(sub) > 0 {
+			for sk, sv := range flattenMap(sub, p) {
+				out[sk] = sv
+			}
+			continue
+		}
+		out[p] = v
+	}
+	return out
+}
+
+// nestKey 把以 . 连接的键还原为嵌套表。
+func nestKey(k string, v any) map[string]any {
+	parts := strings.Split(k, ".")
+	out := map[string]any{parts[len(parts)-1]: v}
+	for i := len(parts) - 2; i >= 0; i-- {
+		out = map[string]any{parts[i]: out}
+	}
+	return out
 }
 
 // leftoverWarning 把未映射的键汇总为一条提示，没有时返回空串。

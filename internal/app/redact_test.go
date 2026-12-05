@@ -125,6 +125,27 @@ func TestRedactEnvAndExtraArgs(t *testing.T) {
 	}
 }
 
+// 托管程序的附加配置（issue #171）可能写有 SMTP 密码、OIDC 客户端密钥等，只读身份整段看不到。
+func TestRedactExtraConfig(t *testing.T) {
+	in := map[string]any{
+		"clients": []any{map[string]any{"name": "frpc", "extraConfig": "auth.oidc.clientSecret = \"oidcsecret\"\ntransport.poolCount = 5"}},
+		"server":  map[string]any{"extraConfig": "smtp-sender-pass: smtpsecret"},
+		"empty":   map[string]any{"extraConfig": ""},
+	}
+	out, _ := json.Marshal(redactJSON(in))
+	s := string(out)
+	for _, leak := range []string{"oidcsecret", "smtpsecret", "poolCount"} {
+		if strings.Contains(s, leak) {
+			t.Errorf("脱敏后仍含明文 %q: %s", leak, s)
+		}
+	}
+	for _, keep := range []string{`"extraConfig":"********"`, `"extraConfig":""`, `"name":"frpc"`} {
+		if !strings.Contains(s, keep) {
+			t.Errorf("应保留 %q: %s", keep, s)
+		}
+	}
+}
+
 // DNS 服务商凭据的附加字段：自定义回调的请求头（多行文本）与请求体、OVH 的 Consumer Key 以及未登记的字段都脱敏，
 // 接入点、请求方法、成功标识等非密钥字段保留，回调地址按地址规则脱敏。
 func TestRedactDDNSCredentialExtra(t *testing.T) {

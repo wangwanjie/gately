@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/extracfg"
 	"github.com/wangwanjie/gately/internal/fsperm"
 )
 
@@ -90,7 +91,19 @@ type Instance struct {
 	// 为空时界面按监听地址与端口推测。第一个地址的协议、主机与端口作为 File Browser 的外部地址，
 	// 用于生成分享链接
 	AccessURLs []string `json:"accessUrls"`
-	Remark     string   `json:"remark"`
+	// ExtraConfig 为用户粘贴的附加配置（FileBrowser Quantum config.yaml 的 YAML 片段），深度合并进生成的配置，
+	// 用于表单没有提供的参数，例如 auth.methods.oidc、frontend.name
+	ExtraConfig string `json:"extraConfig"`
+	Remark      string `json:"remark"`
+}
+
+// extraReserved 是附加配置不能设置的键：表单管理的监听、登录与语言参数，Gately 管理的数据库、缓存、日志，
+// 以及共享目录（Gately 会检查共享目录不与配置目录重叠，写在附加配置中会绕过这项检查）。
+var extraReserved = []string{
+	"http.listen", "http.port", "http.baseURL", "http.externalUrl", "http.trustProxyHeaders", "http.disableWebDAV",
+	"server.database", "server.cacheDir", "server.logging", "server.sources",
+	"auth.adminUsername", "auth.adminPassword", "auth.tokenExpirationHours",
+	"auth.methods.password.enabled", "auth.methods.proxy", "auth.methods.noauth", "userDefaults.ui.locale",
 }
 
 // fillDefaults 为留空（零值）的参数补默认值，不做校验、不会失败。保存时由 Validate 开头调用；
@@ -186,6 +199,10 @@ func (i *Instance) Validate() error {
 	}
 	if i.TokenHours < 0 || i.TokenHours > 8760 {
 		return errors.New("登录有效期应在 1-8760 小时之间")
+	}
+	i.ExtraConfig = strings.TrimSpace(i.ExtraConfig)
+	if err := extracfg.ValidateYAML(i.ExtraConfig, extraReserved); err != nil {
+		return err
 	}
 	return i.validateAccessURLs()
 }
@@ -389,7 +406,7 @@ func (i *Instance) Config(dataDir string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(data, '\n'), nil
+	return extracfg.MergeYAML(append(data, '\n'), i.ExtraConfig, extraReserved)
 }
 
 // Env 返回启动进程时追加的环境变量。管理员密码经环境变量传递，不出现在配置文件与进程列表中，
