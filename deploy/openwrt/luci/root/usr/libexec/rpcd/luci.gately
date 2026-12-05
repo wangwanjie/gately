@@ -81,6 +81,8 @@ status() {
 	# LuCI 中设置的端口（覆盖全局设置）
 	port=$(uci -q get gately.main.port)
 	json_add_string port "$port"
+	# LuCI 中设置的安全入口（覆盖全局设置）
+	json_add_string safe_path_uci "$(uci -q get gately.main.safe_path)"
 	json_dump
 }
 

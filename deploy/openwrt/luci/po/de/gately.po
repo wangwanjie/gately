@@ -83,3 +83,18 @@ msgstr "Dieser Port wird bereits von der HTTPS-Listen-Adresse in den globalen Ga
 
 msgid "Version"
 msgstr "Version"
+
+msgid "Security entry"
+msgstr "Sicherheitseingang"
+
+msgid "none"
+msgstr "keiner"
+
+msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
+msgstr "Leer lassen, um den Sicherheitseingang aus den globalen Gately-Einstellungen zu verwenden (aktuell %s). Wenn gesetzt, ersetzt er diesen Eingang und Besucher müssen zuerst diesen Pfad öffnen, um zur Anmeldeseite zu gelangen; in Gately vorgenommene Änderungen werden gespeichert und wirken, sobald dieses Feld geleert wird."
+
+msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
+msgstr "Der Sicherheitseingang darf nicht mit /api oder /assets beginnen und keine Leerzeichen, ? oder # enthalten"
+
+msgid "The security entry needs at least 3 characters"
+msgstr "Der Sicherheitseingang benötigt mindestens 3 Zeichen"

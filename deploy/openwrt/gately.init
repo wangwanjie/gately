@@ -8,6 +8,7 @@
 # 可选的 UCI 配置 /etc/config/gately（LuCI 插件 luci-app-gately 读写，没有该文件时按默认值运行）：
 #   config gately 'main'
 #     option port '16680'   # 管理界面端口，填写后替换 Gately 全局设置中监听地址的端口（主机部分不变），留空则以全局设置为准
+#     option safe_path '/entry'   # 管理界面安全入口，填写后覆盖 Gately 全局设置中的安全入口，留空则以全局设置为准
 
 START=99
 STOP=10
@@ -29,10 +30,11 @@ listen_host() {
 }
 
 start_service() {
-	local port
+	local port safe_path
 
 	config_load gately
 	config_get port main port ""
+	config_get safe_path main safe_path ""
 
 	mkdir -p "$CONF_DIR"
 	chmod 700 "$CONF_DIR"
@@ -49,6 +51,10 @@ start_service() {
 		fi
 		;;
 	esac
+	# 无效的安全入口由 Gately 忽略并记入日志，服务照常以全局设置启动
+	if [ -n "$safe_path" ]; then
+		procd_append_param command -safe-path "$safe_path"
+	fi
 	# 进程异常退出后自动拉起：阈值 3600 秒内最多 5 次，间隔 5 秒
 	procd_set_param respawn 3600 5 5
 	procd_set_param limits nofile="65535 65535"

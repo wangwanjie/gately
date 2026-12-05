@@ -83,3 +83,18 @@ msgstr "이 포트는 Gately 전역 설정의 HTTPS 수신 주소에서 이미 �
 
 msgid "Version"
 msgstr "버전"
+
+msgid "Security entry"
+msgstr "보안 진입점"
+
+msgid "none"
+msgstr "없음"
+
+msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
+msgstr "비워 두면 Gately 전역 설정의 보안 진입점(현재 %s)을 사용합니다. 값을 지정하면 해당 진입점을 대체하며, 방문자는 먼저 이 경로를 열어야 로그인 페이지에 접근할 수 있습니다. Gately에서 변경한 내용은 저장되며 이 항목을 비우면 적용됩니다."
+
+msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
+msgstr "보안 진입점은 /api 또는 /assets로 시작할 수 없고 공백, ? 또는 #을 포함할 수 없습니다"
+
+msgid "The security entry needs at least 3 characters"
+msgstr "보안 진입점은 최소 3자 이상이어야 합니다"

@@ -133,6 +133,7 @@ Después abre **Servicios → Gately** en LuCI para:
 - iniciar, detener y reiniciar el servicio, y activar o desactivar el inicio automático;
 - abrir la interfaz de administración de Gately con un clic, con la entrada segura de la configuración global ya incluida en el enlace;
 - definir el puerto de la interfaz de administración. Se guarda en `/etc/config/gately` y, si se indica, sustituye el puerto de la dirección de escucha de la configuración global de Gately (se conserva la parte de host, como una dirección de loopback o de LAN), lo que sirve cuando la interfaz no abre por un conflicto de puertos o un puerto equivocado; déjalo vacío para seguir la configuración global.
+- definir la entrada de seguridad. Si se indica, sustituye la entrada de seguridad de la configuración global de Gately y los visitantes deben abrir esa ruta antes de llegar a la página de inicio de sesión; déjalo vacío para seguir la configuración global. La página muestra siempre la entrada en vigor, y la entrada cambiada dentro de Gately se guarda y surte efecto al vaciar este campo.
 
 Todo lo demás se sigue configurando en la interfaz de administración de Gately. La aplicación sigue el idioma de LuCI y está traducida al chino simplificado y tradicional, inglés, japonés, coreano, alemán, francés, español, ruso y portugués (Brasil). Para desinstalar, quita primero `luci-app-gately` (`opkg remove luci-app-gately` o `apk del luci-app-gately`) y luego gately.
 

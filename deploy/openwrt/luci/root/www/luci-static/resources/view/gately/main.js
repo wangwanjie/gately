@@ -6,8 +6,9 @@
 'require rpc';
 'require ui';
 
-// LuCI「服务 → Gately」页面：显示运行状态，提供启停、开机自启与打开管理界面，并可在此覆盖管理界面端口。
-// 状态与操作来自 rpcd 插件 /usr/libexec/rpcd/luci.gately，端口保存在 /etc/config/gately，由启动脚本传给 gately -listen。
+// LuCI「服务 → Gately」页面：显示运行状态，提供启停、开机自启与打开管理界面，并可在此覆盖管理界面端口与安全入口。
+// 状态与操作来自 rpcd 插件 /usr/libexec/rpcd/luci.gately，端口与安全入口保存在 /etc/config/gately，
+// 由启动脚本分别传给 gately -listen 与 -safe-path。
 
 var DEFAULT_PORT = '16680';
 
@@ -64,6 +65,27 @@ function adminURL(scheme, listen, safePath) {
 	return scheme + '://' + host + ':' + listen.port + (normalizeSafePath(safePath) || '/');
 }
 
+// 实际生效的安全入口：LuCI 中设置且有效时以它为准（与 Gately 的校验一致），否则取 gately.json 中的值
+function effectiveSafePath(st) {
+	var p = normalizeSafePath(st.safe_path_uci);
+
+	if (p !== '' && safePathError(p) === null) {
+		return p;
+	}
+	return normalizeSafePath(st.safe_path);
+}
+
+// 与 Gately 保存全局设置时的安全入口规则一致，合法返回 null
+function safePathError(p) {
+	if (p === '/api' || p.indexOf('/api/') === 0 || p.indexOf('/assets') === 0 || /[ \t?#]/.test(p)) {
+		return _('The security entry cannot start with /api or /assets and cannot contain spaces, ? or #');
+	}
+	if (p.length < 4) {
+		return _('The security entry needs at least 3 characters');
+	}
+	return null;
+}
+
 function validPort(v) {
 	return /^\d+$/.test(v || '') && +v >= 1 && +v <= 65535;
 }
@@ -105,12 +127,12 @@ return view.extend({
 		    notes = [];
 
 		// LuCI 的 E() 把单个字符串子节点当作 HTML 插入，地址与说明来自 Gately 配置，包成数组按纯文本插入
-		links.push(E('a', { 'href': adminURL('http', http, st.safe_path), 'target': '_blank', 'rel': 'noreferrer' },
-			[ adminURL('http', http, st.safe_path) ]));
+		links.push(E('a', { 'href': adminURL('http', http, effectiveSafePath(st)), 'target': '_blank', 'rel': 'noreferrer' },
+			[ adminURL('http', http, effectiveSafePath(st)) ]));
 		if (https) {
 			links.push(E('br'));
-			links.push(E('a', { 'href': adminURL('https', https, st.safe_path), 'target': '_blank', 'rel': 'noreferrer' },
-				[ adminURL('https', https, st.safe_path) ]));
+			links.push(E('a', { 'href': adminURL('https', https, effectiveSafePath(st)), 'target': '_blank', 'rel': 'noreferrer' },
+				[ adminURL('https', https, effectiveSafePath(st)) ]));
 		}
 		if (isLoopback(http.host)) {
 			notes.push(_('Only reachable from the router itself (listening on %s)').format(http.host + ':' + http.port));
@@ -160,7 +182,7 @@ return view.extend({
 			'disabled': st.running ? null : true,
 			'click': function(ev) {
 				ev.preventDefault();
-				window.open(adminURL('http', effectiveListen(st), st.safe_path), '_blank', 'noreferrer');
+				window.open(adminURL('http', effectiveListen(st), effectiveSafePath(st)), '_blank', 'noreferrer');
 			}
 		}, _('Open admin interface')));
 
@@ -245,6 +267,17 @@ return view.extend({
 				return _('This port is already used by the HTTPS listen address in the Gately global settings');
 			}
 			return true;
+		};
+
+		o = s.option(form.Value, 'safe_path', _('Security entry'),
+			_('Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared.')
+				.format('%h'.format(st.safe_path || _('none'))));
+		o.placeholder = st.safe_path || '/entry';
+		o.rmempty = true;
+		o.validate = function(section_id, value) {
+			var p = normalizeSafePath(value);
+
+			return p === '' ? true : (safePathError(p) || true);
 		};
 
 		poll.add(function() {

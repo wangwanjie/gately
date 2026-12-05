@@ -83,3 +83,18 @@ msgstr "该端口已被 Gately 全局设置中的 HTTPS 监听地址使用"
 
 msgid "Version"
 msgstr "版本"
+
+msgid "Security entry"
+msgstr "安全入口"
+
+msgid "none"
+msgstr "无"
+
+msgid "Leave empty to use the security entry in the Gately global settings (currently %s). When set, it replaces that entry and visitors must open this path first to reach the login page; changes made in Gately are saved and take effect after this field is cleared."
+msgstr "留空则使用 Gately 全局设置中的安全入口（当前为 %s）。填写后将替换该入口，访问者需先打开此路径才能进入登录页；在 Gately 中修改的入口会被保存，清空本项后生效。"
+
+msgid "The security entry cannot start with /api or /assets and cannot contain spaces, ? or #"
+msgstr "安全入口不能以 /api 或 /assets 开头，且不能包含空格、? 或 #"
+
+msgid "The security entry needs at least 3 characters"
+msgstr "安全入口至少需要 3 个字符"
