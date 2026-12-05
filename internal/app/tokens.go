@@ -91,11 +91,7 @@ func (a *App) initTokens() error {
 	}
 	next := a.settings
 	next.LegacyAPIToken = ""
-	// 命令行 -listen 覆盖时写回配置文件中的原地址
-	if a.opts.Listen != "" {
-		next.Listen = a.fileListen
-	}
-	if err := a.store.Save(settingsName, next); err != nil {
+	if err := a.store.Save(settingsName, a.forFile(next)); err != nil {
 		return fmt.Errorf("清除旧版 API 令牌失败: %w", err)
 	}
 	a.settings.LegacyAPIToken = ""

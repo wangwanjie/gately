@@ -73,6 +73,7 @@ func serve(ctx context.Context) {
 	configDir := flag.String("c", defaultConfigDir(), "configuration directory / 配置目录")
 	listen := flag.String("listen", "", "admin UI listen address, overrides the config file, e.g. :16680 / 管理界面监听地址，覆盖配置文件")
 	showVersion := flag.Bool("version", false, "print version info and exit / 输出版本信息")
+	safePath := flag.String("safe-path", "", "admin UI security entry path, overrides the config file, e.g. /entry / 管理界面安全入口，覆盖配置文件")
 	apiDocs := flag.String("api-docs", "", "export API docs (openapi.json and API.md) to the given directory and exit / 导出 API 文档到指定目录后退出")
 	applyDir := flag.String("apply", os.Getenv("GATELY_APPLY_DIR"), "apply <name>.json files from this directory to the config directory on every start (also GATELY_APPLY_DIR) / 每次启动把该目录下的配置文件覆盖到配置目录")
 	gatewaySocket := flag.String("gateway-socket", "", "also serve the admin UI on this Unix socket, e.g. for the fnOS unified gateway / 额外在该 Unix Socket 上提供管理界面（如飞牛 fnOS 统一网关）")
@@ -106,6 +107,7 @@ func serve(ctx context.Context) {
 	a, err := app.New(app.Options{
 		ConfigDir: *configDir,
 		Listen:    *listen,
+		SafePath:  *safePath,
 		Web:       web.FS(),
 		Certs:     certs,
 		Modules:   mods,

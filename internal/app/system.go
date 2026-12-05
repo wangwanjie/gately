@@ -384,12 +384,12 @@ func (a *App) importLuckyBase(doc luckyimport.Document, opts luckyimport.Options
 		return rep
 	}
 	a.settingsMu.Lock()
-	if a.opts.Listen != "" {
-		s.Listen = a.fileListen
-	}
-	err := a.store.Save(settingsName, s)
+	err := a.store.Save(settingsName, a.forFile(s))
 	if a.opts.Listen != "" {
 		s.Listen = a.settings.Listen
+	}
+	if a.opts.SafePath != "" {
+		s.SafePath = a.settings.SafePath
 	}
 	if err == nil {
 		a.settings = s

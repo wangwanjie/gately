@@ -59,6 +59,8 @@ type Options struct {
 	ConfigDir string
 	// Listen 非空时覆盖配置文件中的监听地址
 	Listen string
+	// SafePath 非空时覆盖配置文件中的安全入口（OpenWrt 的 LuCI 中设置了安全入口时由启动脚本传入）
+	SafePath string
 	// Web 是嵌入的前端文件系统，可为 nil
 	Web fs.FS
 	// Modules 是全部功能模块；其中被设置关闭的模块只加载配置，不启动服务，也不提供管理接口
@@ -108,6 +110,8 @@ type App struct {
 	loginIPs *loginips.Tracker
 	// fileListen 为配置文件中的监听地址（命令行 -listen 覆盖时用于回写）
 	fileListen string
+	// fileSafePath 为配置文件中的安全入口（命令行 -safe-path 覆盖时用于回写）
+	fileSafePath string
 	// restartPending 表示有设置需要重启后生效；httpsReady 表示 HTTPS 管理服务已启动
 	restartPending atomic.Bool
 	httpsReady     atomic.Bool
@@ -262,6 +266,18 @@ func New(opts Options) (_ *App, err error) {
 	a.fileListen = a.settings.Listen
 	if opts.Listen != "" {
 		a.settings.Listen = opts.Listen
+	}
+	a.fileSafePath = a.settings.SafePath
+	if opts.SafePath != "" {
+		ov := Settings{SafePath: opts.SafePath}
+		ov.normalize()
+		// 无效的覆盖值（如 LuCI 中填错）忽略并记录，服务仍以配置文件中的安全入口启动，避免因此起不来
+		if err := validateSafePath(ov.SafePath); err != nil {
+			a.opts.SafePath = ""
+			a.sysLogs.Add(logbuf.LevelWarn, "", fmt.Sprintf("忽略命令行 -safe-path：%v", err))
+		} else {
+			a.settings.SafePath = ov.SafePath
+		}
 	}
 
 	var acc auth.Account

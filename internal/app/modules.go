@@ -297,10 +297,7 @@ func (a *App) disableModuleOnDisk(id string) error {
 	next.DisabledModules = append(slices.Clone(next.DisabledModules), id)
 	next.normalize()
 	saved := next
-	// 命令行 -listen 覆盖时写回配置文件中的原地址
-	if a.opts.Listen != "" {
-		saved.Listen = a.fileListen
-	}
+	saved = a.forFile(saved)
 	if err := a.store.Save(settingsName, saved); err != nil {
 		return err
 	}
