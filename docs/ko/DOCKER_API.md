@@ -136,7 +136,7 @@ start / stop / restart / down은 Engine API로 직접 처리합니다. up / pull
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`. `managed`는 Gately가 만든 프로젝트라는 뜻입니다(파일은 Gately 설정 디렉터리의 `compose/<name>/`에 있음) |
-| POST | `/compose/projects` | `{name,content}`로 새 프로젝트를 만들고(`compose/<name>/compose.yaml`에 기록) up을 실행합니다. `{task}`를 반환합니다 |
+| POST | `/compose/projects` | `{name,content,dir?}`로 새 프로젝트를 만들고(`compose/<name>/compose.yaml`에 기록) up을 실행합니다. `{task}`를 반환합니다; 선택 항목 `dir`(호스트의 절대 경로): compose 파일과 `./` 상대 경로 마운트가 해당 디렉터리에 만들어집니다. 이런 프로젝트는 managed가 아니며 Gately에서 삭제할 수 없습니다. 이미 compose 파일이 있으면 409, 시작에 실패하면 기록한 파일을 지웁니다 |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause(down은 `?volumes=1`로 명명된 볼륨도 함께 삭제 가능) |
 | POST | `/compose/{project}/up` | `docker compose up -d`(`?build=1`, `?pull=1`). `{task}`를 반환합니다 |
 | POST | `/compose/{project}/pull` | 프로젝트 이미지를 풀합니다. `{task}`를 반환합니다 |

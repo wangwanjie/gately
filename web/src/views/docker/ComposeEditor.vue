@@ -15,6 +15,12 @@
         <el-form-item v-if="!project" :label="t('docker.compose.editor.projectName')" required>
           <el-input v-model="name" :placeholder="t('docker.compose.editor.namePlaceholder')" class="mono name" />
         </el-form-item>
+        <el-form-item v-if="!project" :label="t('docker.compose.editor.dir')">
+          <div class="full">
+            <el-input v-model="dir" :placeholder="t('docker.compose.editor.dirPlaceholder')" class="mono" clearable />
+            <div class="hint">{{ t('docker.compose.editor.dirHint') }}</div>
+          </div>
+        </el-form-item>
         <el-form-item v-else :label="t('docker.compose.editor.file')">
           <span class="mono path">{{ path }}</span>
           <el-tag v-if="!writable" type="warning" class="gap-l">{{ t('docker.compose.editor.readOnly') }}</el-tag>
@@ -69,6 +75,7 @@ const sample = `services:
 `
 
 const name = ref('')
+const dir = ref('')
 const content = ref('')
 const path = ref('')
 const writable = ref(true)
@@ -77,6 +84,7 @@ const saving = ref(false)
 
 async function onOpen() {
   name.value = ''
+  dir.value = ''
   content.value = ''
   writable.value = true
   if (!props.project) {
@@ -124,9 +132,14 @@ async function create() {
     ElMessage.warning(t('docker.compose.editor.contentRequired'))
     return
   }
+  const d = dir.value.trim()
+  if (d && !d.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(d)) {
+    ElMessage.warning(t('docker.compose.editor.dirInvalid'))
+    return
+  }
   saving.value = true
   try {
-    const r = await api.post<{ task: string }>('/api/docker/compose/projects', { name: n, content: content.value })
+    const r = await api.post<{ task: string }>('/api/docker/compose/projects', { name: n, content: content.value, ...(d ? { dir: d } : {}) })
     emit('update:modelValue', false)
     trackTask(r.task, t('docker.compose.editor.createTask', { name: n }), () => emit('done'))
   } catch (e) {
@@ -144,6 +157,12 @@ async function create() {
 .path {
   font-size: 12px;
   word-break: break-all;
+}
+.hint {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
 }
 .gap-l {
   margin-left: 8px;

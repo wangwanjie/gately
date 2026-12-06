@@ -136,7 +136,7 @@ start / stop / restart / down are performed directly through the Engine API. up 
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`; `managed` means the project was created by Gately (its files live in `compose/<name>/` under the Gately config directory) |
-| POST | `/compose/projects` | `{name,content}` creates a new project (writes `compose/<name>/compose.yaml`) and runs up; returns `{task}` |
+| POST | `/compose/projects` | `{name,content,dir?}` creates a new project (writes `compose/<name>/compose.yaml`) and runs up; returns `{task}`; optional `dir` (absolute host path): the compose file and `./` relative bind mounts live in that directory; such projects are not managed and cannot be deleted from Gately; 409 if the directory already has a compose file; the written file is removed if startup fails |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause (down supports `?volumes=1` to also delete named volumes) |
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); returns `{task}` |
 | POST | `/compose/{project}/pull` | Pull the project's images; returns `{task}` |

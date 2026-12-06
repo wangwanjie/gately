@@ -37,6 +37,7 @@ Compose 專案由容器標籤 `com.docker.compose.project` 等彙整而得，顯
 
 - 啟動、停止、重新啟動、暫停、恢復、`down`（可同時刪除具名磁碟區）、檢視彙整日誌（每行加上服務名稱前綴）；
 - 新增專案：貼上 compose 內容，Gately 寫入設定目錄 `compose/<name>/compose.yaml` 並執行 up，這類專案標記為「managed」，可編輯 Compose 檔案、儲存並套用，也可刪除整個專案；
+- 指定專案目錄：新增時可填主機上的絕對路徑，`compose.yaml` 與 `./` 開頭的相對路徑掛載（如 `./data:/data`）都在該目錄下；留空則放在設定目錄的 `compose/<name>/`。Gately 執行在容器裡時，需把該目錄以相同路徑掛載進 Gately 容器。指定目錄的專案不標記為「managed」，在 Gately 內不能刪除；
 - 對既有專案可線上編輯第一個 compose 檔案（檔案需可寫入），並選擇寫回後立即 up；
 - `up`、拉取映像檔、建置以及檔案讀寫依賴 `docker compose` 命令列與對 compose 檔案路徑的存取，無法使用時介面會提示「未偵測到 docker compose 命令」。
 

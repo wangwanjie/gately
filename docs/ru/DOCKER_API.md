@@ -136,7 +136,7 @@ start / stop / restart / down выполняются напрямую через
 | Метод | Путь | Описание |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`; `managed` означает, что проект создан Gately (его файлы лежат в `compose/<name>/` внутри каталога конфигурации Gately) |
-| POST | `/compose/projects` | `{name,content}` создаёт новый проект (записывает `compose/<name>/compose.yaml`) и выполняет up; возвращает `{task}` |
+| POST | `/compose/projects` | `{name,content,dir?}` создаёт новый проект (записывает `compose/<name>/compose.yaml`) и выполняет up; возвращает `{task}`; необязательный `dir` (абсолютный путь на хосте): файл compose и относительные монтирования `./` размещаются в этом каталоге; такие проекты не являются managed и не удаляются из Gately; 409, если в каталоге уже есть файл compose; при ошибке запуска записанный файл удаляется |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause (down поддерживает `?volumes=1`, чтобы удалить и именованные тома) |
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); возвращает `{task}` |
 | POST | `/compose/{project}/pull` | Скачать образы проекта; возвращает `{task}` |

@@ -37,6 +37,7 @@ Compose-Projekte werden aus Container-Labels wie `com.docker.compose.project` zu
 
 - Starten, stoppen, neu starten, pausieren, fortsetzen, `down` (wahlweise mit benannten Volumes) und gebündelte Logs ansehen (jede Zeile mit dem Dienstnamen als Präfix);
 - Projekt erstellen: Fügen Sie den Compose-Inhalt ein, Gately schreibt ihn nach `compose/<name>/compose.yaml` im Konfigurationsverzeichnis und führt up aus. Solche Projekte sind als „verwaltet“ markiert; Sie können die Compose-Datei bearbeiten, speichern und anwenden oder das ganze Projekt löschen;
+- Projektverzeichnis: Beim Anlegen können Sie einen absoluten Pfad auf dem Host angeben; `compose.yaml` und relative Bind-Mounts mit `./` (z. B. `./data:/data`) liegen dann in diesem Verzeichnis. Bei leerem Feld liegt das Projekt unter `compose/<name>/` im Konfigurationsverzeichnis. Läuft Gately in einem Container, binden Sie das Verzeichnis unter demselben Pfad in den Gately-Container ein. Projekte mit eigenem Verzeichnis sind nicht „managed“ und lassen sich in Gately nicht löschen;
 - Bei bestehenden Projekten lässt sich die erste Compose-Datei online bearbeiten (die Datei muss beschreibbar sein), wahlweise mit sofortigem up nach dem Zurückschreiben;
 - `up`, Image-Pulls, Builds sowie das Lesen und Schreiben von Dateien setzen die `docker compose`-Kommandozeile und Zugriff auf den Pfad der Compose-Datei voraus. Sind sie nicht verfügbar, zeigt die Oberfläche „docker compose command not found“.
 

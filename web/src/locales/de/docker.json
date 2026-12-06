@@ -34,6 +34,9 @@
       "newTitle": "Neues Compose-Projekt",
       "projectName": "Projektname",
       "namePlaceholder": "Kleinbuchstaben, Ziffern, - oder _",
+      "dir": "Projektverzeichnis",
+      "dirPlaceholder": "Optional, absoluter Pfad auf dem Host",
+      "dirHint": "Bei leerem Feld liegt das Projekt unter compose/<Name>/ im Gately-Konfigurationsverzeichnis. Ist ein Pfad angegeben, liegen compose.yaml und relative Bind-Mounts mit ./ in diesem Verzeichnis. Läuft Gately in einem Container, binden Sie das Verzeichnis unter demselben Pfad in den Gately-Container ein.",
       "file": "Datei",
       "readOnly": "Schreibgeschützt",
       "content": "Inhalt",
@@ -43,6 +46,7 @@
       "applyTask": "{project} anwenden",
       "createTask": "Projekt {name} erstellen",
       "nameInvalid": "Der Projektname darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss mit einem Buchstaben oder einer Ziffer beginnen",
+      "dirInvalid": "Das Projektverzeichnis muss ein absoluter Pfad sein",
       "contentRequired": "Bitte den Compose-Inhalt eingeben"
     },
     "tab": {

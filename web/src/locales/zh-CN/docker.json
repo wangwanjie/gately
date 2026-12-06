@@ -34,6 +34,9 @@
       "newTitle": "新建 Compose 项目",
       "projectName": "项目名",
       "namePlaceholder": "小写字母、数字、- 或 _",
+      "dir": "项目目录",
+      "dirPlaceholder": "可选，宿主机上的绝对路径",
+      "dirHint": "留空时放在 Gately 配置目录的 compose/<项目名>/ 下。填写后 compose.yaml 与 ./ 开头的相对路径挂载都在该目录；Gately 运行在容器里时，需把该目录以相同路径挂载进 Gately 容器。",
       "file": "文件",
       "readOnly": "只读",
       "content": "内容",
@@ -43,6 +46,7 @@
       "applyTask": "应用 {project}",
       "createTask": "创建项目 {name}",
       "nameInvalid": "项目名只能包含小写字母、数字、- 和 _，且以字母或数字开头",
+      "dirInvalid": "项目目录必须是绝对路径",
       "contentRequired": "请填写 Compose 内容"
     },
     "tab": {

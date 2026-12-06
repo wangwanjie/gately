@@ -34,6 +34,9 @@
       "newTitle": "Nuevo proyecto Compose",
       "projectName": "Nombre del proyecto",
       "namePlaceholder": "Minúsculas, dígitos, - o _",
+      "dir": "Directorio del proyecto",
+      "dirPlaceholder": "Opcional, ruta absoluta en el host",
+      "dirHint": "Si se deja vacío, el proyecto se guarda en compose/<nombre>/ dentro del directorio de configuración de Gately. Si se indica, compose.yaml y los montajes relativos que empiezan por ./ quedan en ese directorio. Si Gately se ejecuta en un contenedor, monte el directorio en el contenedor de Gately con la misma ruta.",
       "file": "Archivo",
       "readOnly": "Solo lectura",
       "content": "Contenido",
@@ -43,6 +46,7 @@
       "applyTask": "Aplicar {project}",
       "createTask": "Crear proyecto {name}",
       "nameInvalid": "El nombre del proyecto solo puede contener minúsculas, dígitos, - y _, y debe empezar por una letra o un dígito",
+      "dirInvalid": "El directorio del proyecto debe ser una ruta absoluta",
       "contentRequired": "Introduce el contenido de Compose"
     },
     "tab": {

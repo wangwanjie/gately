@@ -136,7 +136,7 @@ start / stop / restart / down 直接通过 Engine API 完成；up / pull / build
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`；managed 表示由 Gately 创建（文件在 Gately 配置目录的 `compose/<name>/`） |
-| POST | `/compose/projects` | `{name,content}` 创建新项目（写入 `compose/<name>/compose.yaml`）并 up，返回 `{task}` |
+| POST | `/compose/projects` | `{name,content,dir?}` 创建新项目（写入 `compose/<name>/compose.yaml`）并 up，返回 `{task}`；可选 `dir`（宿主机绝对路径）：配置文件与 `./` 相对路径挂载都放在该目录，此类项目不属于 managed，不能在 Gately 内删除；该目录已有 compose 文件返回 409，启动失败会清掉写入的文件 |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause（down 支持 `?volumes=1` 一并删除命名卷） |
 | POST | `/compose/{project}/up` | `docker compose up -d`（`?build=1`、`?pull=1`），返回 `{task}` |
 | POST | `/compose/{project}/pull` | 拉取项目镜像，返回 `{task}` |

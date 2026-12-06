@@ -136,7 +136,7 @@ start / stop / restart / down は Engine API で直接実行します。up / pul
 | メソッド | パス | 説明 |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`。`managed` は Gately が作成したプロジェクトであることを示します（ファイルは Gately の設定ディレクトリ配下の `compose/<name>/` にあります） |
-| POST | `/compose/projects` | `{name,content}` で新しいプロジェクトを作成し（`compose/<name>/compose.yaml` に書き込み）、up を実行します。`{task}` を返します |
+| POST | `/compose/projects` | `{name,content,dir?}` で新しいプロジェクトを作成し（`compose/<name>/compose.yaml` に書き込み）、up を実行します。`{task}` を返します；任意の `dir`（ホスト上の絶対パス）：compose ファイルと `./` の相対パスマウントはそのディレクトリに置かれます。このプロジェクトは managed にならず、Gately からは削除できません。既に compose ファイルがある場合は 409、起動に失敗すると書き込んだファイルを削除します |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause（down は `?volumes=1` で名前付きボリュームも削除できます） |
 | POST | `/compose/{project}/up` | `docker compose up -d`（`?build=1`、`?pull=1`）。`{task}` を返します |
 | POST | `/compose/{project}/pull` | プロジェクトのイメージを pull します。`{task}` を返します |

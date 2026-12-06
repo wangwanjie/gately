@@ -34,6 +34,9 @@
       "newTitle": "Compose プロジェクトを新規作成",
       "projectName": "プロジェクト名",
       "namePlaceholder": "小文字の英字、数字、- または _",
+      "dir": "プロジェクトディレクトリ",
+      "dirPlaceholder": "任意。ホスト上の絶対パス",
+      "dirHint": "空欄の場合は Gately 設定ディレクトリの compose/<名前>/ に置かれます。指定すると compose.yaml と ./ で始まる相対パスのマウントがこのディレクトリに作られます。Gately がコンテナ内で動作している場合は、同じパスでこのディレクトリを Gately コンテナにマウントしてください。",
       "file": "ファイル",
       "readOnly": "読み取り専用",
       "content": "内容",
@@ -43,6 +46,7 @@
       "applyTask": "{project} を適用",
       "createTask": "プロジェクト {name} を作成",
       "nameInvalid": "プロジェクト名には小文字の英字、数字、- と _ のみ使用でき、先頭は英字または数字にしてください",
+      "dirInvalid": "プロジェクトディレクトリは絶対パスで指定してください",
       "contentRequired": "Compose の内容を入力してください"
     },
     "tab": {

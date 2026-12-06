@@ -37,6 +37,7 @@ Les projets Compose sont agrégés à partir des labels des conteneurs tels que 
 
 - Démarrer, arrêter, redémarrer, mettre en pause, reprendre, `down` (avec ou sans volumes nommés) et consulter les journaux combinés (chaque ligne est préfixée par le nom du service) ;
 - Créer un projet : collez le contenu du fichier compose ; Gately l'écrit dans `compose/<name>/compose.yaml` du répertoire de configuration et exécute up. Ces projets sont marqués « managed » ; vous pouvez modifier le fichier Compose, l'enregistrer et l'appliquer, ou supprimer le projet entier ;
+- Répertoire du projet : à la création, vous pouvez saisir un chemin absolu sur l'hôte ; `compose.yaml` et les montages relatifs commençant par `./` (par exemple `./data:/data`) se trouvent alors dans ce répertoire. Laissé vide, le projet est placé dans `compose/<name>/` du répertoire de configuration. Si Gately s'exécute dans un conteneur, montez ce répertoire dans le conteneur Gately au même chemin. Les projets avec un répertoire personnalisé ne sont pas marqués « managed » et ne peuvent pas être supprimés depuis Gately ;
 - Pour les projets existants, le premier fichier compose peut être modifié en ligne (le fichier doit être accessible en écriture), avec l'option d'exécuter up immédiatement après la réécriture ;
 - `up`, le téléchargement des images, les builds et la lecture/écriture des fichiers dépendent de la commande `docker compose` et de l'accès au chemin du fichier compose. Si elle est indisponible, l'interface affiche « docker compose command not found ».
 

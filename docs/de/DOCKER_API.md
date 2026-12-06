@@ -136,7 +136,7 @@ start / stop / restart / down laufen direkt über die Engine-API. up / pull / bu
 | Methode | Pfad | Beschreibung |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`; `managed` bedeutet, dass Gately das Projekt angelegt hat (seine Dateien liegen in `compose/<name>/` im Gately-Konfigurationsverzeichnis) |
-| POST | `/compose/projects` | `{name,content}` legt ein neues Projekt an (schreibt `compose/<name>/compose.yaml`) und führt up aus; liefert `{task}` |
+| POST | `/compose/projects` | `{name,content,dir?}` legt ein neues Projekt an (schreibt `compose/<name>/compose.yaml`) und führt up aus; liefert `{task}`; optional `dir` (absoluter Pfad auf dem Host): Compose-Datei und relative `./`-Bind-Mounts liegen in diesem Verzeichnis; solche Projekte sind nicht managed und lassen sich in Gately nicht löschen; 409, wenn dort bereits eine Compose-Datei liegt; schlägt der Start fehl, wird die geschriebene Datei entfernt |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause (down unterstützt `?volumes=1`, um auch benannte Volumes zu löschen) |
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); liefert `{task}` |
 | POST | `/compose/{project}/pull` | Die Images des Projekts ziehen; liefert `{task}` |

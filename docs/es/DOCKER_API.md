@@ -136,7 +136,7 @@ start / stop / restart / down se ejecutan directamente mediante la API del Engin
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | GET | `/compose/projects` | `[{name,workingDir,configFiles:string[],status:"running"|"partial"|"stopped",total,running,services:[{name,state,containerId,image,ports:string[]}],managed:bool}]`; `managed` indica que el proyecto lo creó Gately (sus archivos están en `compose/<name>/` dentro del directorio de configuración de Gately) |
-| POST | `/compose/projects` | `{name,content}` crea un proyecto nuevo (escribe `compose/<name>/compose.yaml`) y ejecuta up; devuelve `{task}` |
+| POST | `/compose/projects` | `{name,content,dir?}` crea un proyecto nuevo (escribe `compose/<name>/compose.yaml`) y ejecuta up; devuelve `{task}`; `dir` opcional (ruta absoluta en el host): el archivo compose y los montajes relativos `./` quedan en ese directorio; estos proyectos no son managed y no se pueden eliminar desde Gately; 409 si el directorio ya tiene un archivo compose; si el arranque falla se elimina el archivo escrito |
 | POST | `/compose/{project}/{action}` | action ∈ start stop restart down pause unpause (down admite `?volumes=1` para eliminar también los volúmenes con nombre) |
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); devuelve `{task}` |
 | POST | `/compose/{project}/pull` | Descarga las imágenes del proyecto; devuelve `{task}` |

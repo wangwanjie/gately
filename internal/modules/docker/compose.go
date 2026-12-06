@@ -897,12 +897,14 @@ func (m *Module) handleComposeCreate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Name    string `json:"name"`
 		Content string `json:"content"`
+		Dir     string `json:"dir"`
 	}
 	if err := httpx.ReadJSON(r, &req); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
 	req.Name = strings.TrimSpace(req.Name)
+	req.Dir = strings.TrimSpace(req.Dir)
 	if !composeNameRe.MatchString(req.Name) {
 		httpx.Error(w, http.StatusBadRequest, "项目名只能包含小写字母、数字、下划线和连字符，且以字母或数字开头")
 		return
@@ -911,7 +913,18 @@ func (m *Module) handleComposeCreate(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "配置内容不能为空")
 		return
 	}
-	dir := m.composeDir(req.Name)
+	custom := req.Dir != ""
+	var dir string
+	if custom {
+		d, err := cleanProjectDir(req.Dir)
+		if err != nil {
+			httpx.Error(w, http.StatusBadRequest, "%v", err)
+			return
+		}
+		dir = d
+	} else {
+		dir = m.composeDir(req.Name)
+	}
 	if dir == "" {
 		httpx.Error(w, http.StatusInternalServerError, "配置目录不可用")
 		return
@@ -920,9 +933,22 @@ func (m *Module) handleComposeCreate(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if _, err := os.Stat(dir); err == nil {
-		httpx.Error(w, http.StatusConflict, "项目 %s 已存在", req.Name)
-		return
+	dirExisted := false
+	if st, err := os.Stat(dir); err == nil {
+		// 自定义目录允许已存在（相对路径挂载的数据通常就在这里），但不能已有 compose 文件
+		if !custom {
+			httpx.Error(w, http.StatusConflict, "项目 %s 已存在", req.Name)
+			return
+		}
+		if !st.IsDir() {
+			httpx.Error(w, http.StatusBadRequest, "项目目录 %s 不是目录", dir)
+			return
+		}
+		if f := findProjectFile(dir); f != "" {
+			httpx.Error(w, http.StatusConflict, "项目目录 %s 已有 compose 文件 %s", dir, filepath.Base(f))
+			return
+		}
+		dirExisted = true
 	}
 	if cts, err := c.resContainers(r.Context(), labelProject+"="+req.Name); err == nil {
 		for _, ct := range cts {
@@ -938,13 +964,48 @@ func (m *Module) handleComposeCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	file := filepath.Join(dir, "compose.yaml")
 	if err := os.WriteFile(file, []byte(req.Content), 0o644); err != nil {
-		_ = os.RemoveAll(dir)
+		if !dirExisted {
+			_ = os.RemoveAll(dir)
+		}
 		httpx.Error(w, http.StatusInternalServerError, "写入配置失败: %v", err)
 		return
 	}
 	m.logInfo("创建 Compose 项目 %s", req.Name)
-	p := &composeProject{Name: req.Name, WorkingDir: dir, ConfigFiles: []string{file}, Managed: true}
-	httpx.OK(w, map[string]string{"task": m.startComposeTask("Compose up "+p.Name, cli, p, "up", "-d")})
+	p := &composeProject{Name: req.Name, WorkingDir: dir, ConfigFiles: []string{file}, Managed: !custom}
+	if !custom {
+		httpx.OK(w, map[string]string{"task": m.startComposeTask("Compose up "+p.Name, cli, p, "up", "-d")})
+		return
+	}
+	// 自定义目录的项目不进受管目录，启动失败后列表里不会再出现它，所以清掉刚写入的文件，便于修改后重新创建
+	title := "Compose up " + p.Name
+	id := m.startTask("compose", title, func(ctx context.Context, progress func(string)) error {
+		err := m.runCompose(ctx, cli, p.WorkingDir, composeArgs(p, "up", "-d"), progress)
+		if err != nil {
+			if !userCancelled(ctx) {
+				m.logWarn("%s 失败: %v", title, err)
+			}
+			_ = os.Remove(file)
+			if !dirExisted {
+				_ = os.Remove(dir)
+			}
+			return err
+		}
+		m.logInfo("%s 完成", title)
+		return nil
+	})
+	httpx.OK(w, map[string]string{"task": id})
+}
+
+// cleanProjectDir 校验用户指定的项目目录：必须是绝对路径，且不能是根目录。
+func cleanProjectDir(dir string) (string, error) {
+	if strings.ContainsRune(dir, 0) || !filepath.IsAbs(dir) {
+		return "", errors.New("项目目录必须是绝对路径")
+	}
+	d := filepath.Clean(dir)
+	if d == filepath.Dir(d) {
+		return "", errors.New("项目目录不能是根目录")
+	}
+	return d, nil
 }
 
 func (m *Module) handleComposeDelete(w http.ResponseWriter, r *http.Request) {

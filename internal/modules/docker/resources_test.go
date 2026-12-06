@@ -838,6 +838,31 @@ func TestComposeUpCreateWithCLI(t *testing.T) {
 		t.Fatalf("重名应 409: %d", rec.Code)
 	}
 
+	// 指定项目目录：配置文件与相对路径挂载都落在该目录
+	custom := filepath.Join(t.TempDir(), "redis")
+	body := func(d string) *strings.Reader {
+		b, _ := json.Marshal(map[string]string{"name": "cache", "content": "services: {}\n", "dir": d})
+		return strings.NewReader(string(b))
+	}
+	if rec = do("POST", "/compose/projects", "application/json", body("relative/dir")); rec.Code != 400 {
+		t.Fatalf("相对路径应 400: %d", rec.Code)
+	}
+	if rec = do("POST", "/compose/projects", "application/json", body("/")); rec.Code != 400 {
+		t.Fatalf("根目录应 400: %d", rec.Code)
+	}
+	rec = do("POST", "/compose/projects", "application/json", body(custom))
+	tk = waitTask(t, taskID(t, rec))
+	cfile := filepath.Join(custom, "compose.yaml")
+	if tk.Status != "done" || !strings.Contains(strings.Join(tk.Lines, "\n"), "-p cache -f "+cfile) {
+		t.Fatalf("自定义目录创建任务错误: %+v", tk)
+	}
+	if _, err := os.Stat(filepath.Join(m.composeRoot(), "cache")); !os.IsNotExist(err) {
+		t.Fatal("自定义目录项目不应写入受管目录")
+	}
+	if rec = do("POST", "/compose/projects", "application/json", body(custom)); rec.Code != 409 {
+		t.Fatalf("目录已有 compose 文件应 409: %d", rec.Code)
+	}
+
 	// 目录缺失时给出明确错误
 	_ = os.RemoveAll(dir)
 	if rec = do("POST", "/compose/web/up", "", nil); rec.Code != 400 || !strings.Contains(rec.Body.String(), "不存在") {
@@ -854,6 +879,26 @@ func TestComposeCLIFailureAndMissing(t *testing.T) {
 	tk := waitTask(t, taskID(t, do("POST", "/compose/web/up", "", nil)))
 	if tk.Status != "error" || !strings.Contains(tk.Error, "boom") {
 		t.Fatalf("应带出最后一行错误: %+v", tk)
+	}
+
+	// 自定义目录的项目启动失败后，清掉新建的目录与配置文件，已有目录只删配置文件
+	fresh := filepath.Join(t.TempDir(), "fresh")
+	existing := t.TempDir()
+	for _, d := range []string{fresh, existing} {
+		b, _ := json.Marshal(map[string]string{"name": "bad", "content": "services: {}\n", "dir": d})
+		tk = waitTask(t, taskID(t, do("POST", "/compose/projects", "application/json", strings.NewReader(string(b)))))
+		if tk.Status != "error" {
+			t.Fatalf("应失败: %+v", tk)
+		}
+	}
+	if _, err := os.Stat(fresh); !os.IsNotExist(err) {
+		t.Fatal("新建的项目目录应被清理")
+	}
+	if st, err := os.Stat(existing); err != nil || !st.IsDir() {
+		t.Fatal("已有目录不能被删除")
+	}
+	if _, err := os.Stat(filepath.Join(existing, "compose.yaml")); !os.IsNotExist(err) {
+		t.Fatal("失败后应清理写入的配置文件")
 	}
 
 	// CLI 不存在时返回 501

@@ -34,6 +34,9 @@
       "newTitle": "New Compose project",
       "projectName": "Project name",
       "namePlaceholder": "Lowercase letters, digits, - or _",
+      "dir": "Project directory",
+      "dirPlaceholder": "Optional, absolute path on the host",
+      "dirHint": "When empty, the project lives in compose/<name>/ under the Gately config directory. When set, compose.yaml and relative ./ bind mounts are placed in this directory. If Gately runs in a container, mount the directory into the Gately container at the same path.",
       "file": "File",
       "readOnly": "Read-only",
       "content": "Content",
@@ -43,6 +46,7 @@
       "applyTask": "Apply {project}",
       "createTask": "Create project {name}",
       "nameInvalid": "Project name may only contain lowercase letters, digits, - and _, and must start with a letter or digit",
+      "dirInvalid": "The project directory must be an absolute path",
       "contentRequired": "Please enter the Compose content"
     },
     "tab": {

@@ -37,6 +37,7 @@ Compose projects are aggregated from container labels such as `com.docker.compos
 
 - Start, stop, restart, pause, resume, `down` (optionally with named volumes), and view combined logs (each line prefixed with the service name);
 - Create a project: paste the compose content, and Gately writes it to `compose/<name>/compose.yaml` in the configuration directory and runs up. Such projects are marked "managed"; you can edit the Compose file, save and apply it, or delete the whole project;
+- Project directory: when creating, you can enter an absolute path on the host; `compose.yaml` and relative bind mounts starting with `./` (such as `./data:/data`) then live in that directory. When empty, the project lives in `compose/<name>/` under the configuration directory. If Gately runs in a container, mount that directory into the Gately container at the same path. Projects with a custom directory are not marked "managed" and cannot be deleted from Gately;
 - For existing projects, the first compose file can be edited online (the file must be writable), with an option to run up immediately after writing it back;
 - `up`, image pulls, builds and file reads and writes depend on the `docker compose` command line and access to the compose file path. When unavailable, the UI shows "docker compose command not found".
 
