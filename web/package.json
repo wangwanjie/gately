@@ -23,7 +23,7 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
-    "@intlify/message-compiler": "^11.4.14",
+    "@intlify/message-compiler": "^11.4.22",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/node": "^26.6.5",
     "@types/qrcode": "^1.5.6",

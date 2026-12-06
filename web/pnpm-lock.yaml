@@ -201,8 +201,8 @@ importers:
         version: 5.4.0(@vue/compiler-sfc@3.5.44)(rolldown@1.2.14)(vite@8.3.4(@types/node@26.6.5))(vue@3.5.44(typescript@5.9.3))
     devDependencies:
       '@intlify/message-compiler':
-        specifier: ^11.4.14
-        version: 11.4.14
+        specifier: ^11.4.22
+        version: 11.4.22
       '@types/d3-hierarchy':
         specifier: ^3.1.7
         version: 3.1.7
@@ -287,16 +287,8 @@ packages:
     resolution: {integrity: sha512-zRzElvuCD+j8Sv+LQBf1X8Ve7G61gQUw4WwHDbrxoY1+3FrnRZ1kMgWKGDNyG/qMntwa31h+bQZ3sRTkCqrgMQ==}
     engines: {node: '>= 22'}
 
-  '@intlify/message-compiler@11.4.14':
-    resolution: {integrity: sha512-y79GatHfMhN672Vooxw0v6mgX/vclFHggO1ENL6aH/QubLXiV529WXu/+FhVUbYF+HLTeDDkQpmnpfvSJddBCg==}
-    engines: {node: '>= 22'}
-
   '@intlify/message-compiler@11.4.22':
     resolution: {integrity: sha512-X3ButMf+8TvO8kks3xA17tglGeiFLwA2S3TkxHxurRLpz8NpDlN2t9pjHdImKtmjruB6B9I+WgkDWz00zDYkTw==}
-    engines: {node: '>= 22'}
-
-  '@intlify/shared@11.4.14':
-    resolution: {integrity: sha512-f8zSlPs4+Yd9za3CPQfW9OHxAJBOeRQzB/hhOhkbGA7hlqWk0W0bUtSV/LmyrGNwdl8JriBnFtJqZyF140bjGg==}
     engines: {node: '>= 22'}
 
   '@intlify/shared@11.4.22':
@@ -1112,17 +1104,10 @@ snapshots:
       '@intlify/core-base': 11.4.22
       '@intlify/shared': 11.4.22
 
-  '@intlify/message-compiler@11.4.14':
-    dependencies:
-      '@intlify/shared': 11.4.14
-      source-map-js: 1.2.2
-
   '@intlify/message-compiler@11.4.22':
     dependencies:
       '@intlify/shared': 11.4.22
       source-map-js: 1.2.2
-
-  '@intlify/shared@11.4.14': {}
 
   '@intlify/shared@11.4.22': {}
 
