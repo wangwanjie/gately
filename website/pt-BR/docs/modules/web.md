@@ -107,7 +107,7 @@ O conteúdo e os cabeçalhos de resposta dos sites de texto fixo, e os cabeçalh
 
 - O endereço do backend do proxy reverso permanece fixo e não aceita variáveis: deixar um trecho do domínio escolher o backend permitiria a qualquer visitante indicar um destino de conexão interno, e verificações de saúde e balanceamento precisam de endereços conhecidos de antemão. Para enviar cada subdomínio a um backend diferente, crie um site por subdomínio ou use regras de caminho;
 - O conteúdo do texto fixo escapa os valores conforme o Content-Type: `text/html`, XML e SVG escapam `< > & " '`, JSON escapa para uso dentro de uma string e os demais tipos saem como estão;
-- Quando uma regra STUN referenciada ainda não tem endereço público, o texto fixo retorna 503 e a linha do cabeçalho de requisição é ignorada; um domínio de visitante com caracteres ilegais retorna 400 no texto fixo;
+- Quando uma regra STUN referenciada ainda não tem endereço público, o texto fixo retorna 503 e a linha do cabeçalho de requisição é ignorada; um domínio de visitante com caracteres ilegais retorna 400 no texto fixo, com o estilo da aba [Página de erro](#error-pages) do site;
 - `{xxx}` desconhecidos e números a partir de `{2}` permanecem como estão, portanto regex JS como `a{2}` e conteúdo JSON não são afetados.
 
 ### Opções do proxy reverso {#proxy-options}

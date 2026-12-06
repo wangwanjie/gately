@@ -562,9 +562,10 @@ func (s *Site) validate(isDefault bool) error {
 		domains = append(domains, d)
 	}
 	s.Domains = domains
-	// 断开连接与固定文本站点不产生错误页，界面也不显示错误页设置；从其他类型切换过来时清掉，
-	// 以免看不见的自定义页面引用挡住页面删除。默认站点的设置还用于未匹配站点的 404，保留
-	if !isDefault && (s.Type == TypeClose || s.Type == TypeText) {
+	// 断开连接站点不产生错误页，界面也不显示错误页设置；从其他类型切换过来时清掉，
+	// 以免看不见的自定义页面引用挡住页面删除。默认站点的设置还用于未匹配站点的 404，保留。
+	// 固定文本站点在请求域名非法（400）或变量暂时无法展开（503）时输出错误页，设置保留（#178）
+	if !isDefault && s.Type == TypeClose {
 		s.ErrorPage = ErrorPageOptions{}
 	}
 	if !isDefault && len(s.Domains) == 0 {

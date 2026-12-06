@@ -107,7 +107,7 @@ Le contenu et les en-têtes de réponse des sites de texte fixe, ainsi que les e
 
 - L'adresse du backend du reverse proxy reste fixe et n'accepte pas de variables : laisser un fragment de domaine choisir le backend permettrait à n'importe quel visiteur de désigner une cible de connexion interne, et les contrôles de santé et la répartition de charge exigent des adresses connues à l'avance. Pour router chaque sous-domaine vers un backend différent, créez un site par sous-domaine ou utilisez des règles de chemin ;
 - Le contenu du texte fixe échappe les valeurs selon le Content-Type : `text/html`, XML et SVG échappent `< > & " '`, JSON échappe pour un usage dans une chaîne, les autres types sont écrits tels quels ;
-- Si une règle STUN référencée n'a pas encore d'adresse publique, le texte fixe renvoie 503 et la ligne d'en-tête de requête est ignorée ; un domaine de visiteur contenant des caractères illégaux renvoie 400 pour le texte fixe ;
+- Si une règle STUN référencée n'a pas encore d'adresse publique, le texte fixe renvoie 503 et la ligne d'en-tête de requête est ignorée ; un domaine de visiteur contenant des caractères illégaux renvoie 400 pour le texte fixe , avec le style de l'onglet [Page d'erreur](#error-pages) du site;
 - Les `{xxx}` inconnus et les numéros à partir de `{2}` restent tels quels : les regex JS comme `a{2}` et le contenu JSON ne sont pas affectés.
 
 ### Options du proxy inverse {#proxy-options}

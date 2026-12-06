@@ -409,8 +409,8 @@ func (m *Module) handleSiteBatch(w http.ResponseWriter, r *http.Request) {
 			}
 		case BatchSet:
 			opts := *req.Options
-			// 断开连接与固定文本站点没有错误页，不设置样式（保存时也会清空）
-			if !isDefault && (site.Type == TypeClose || site.Type == TypeText) {
+			// 断开连接站点没有错误页，不设置样式（保存时也会清空）
+			if !isDefault && site.Type == TypeClose {
 				opts.ErrorPage = nil
 			}
 			if opts.WAF != nil {

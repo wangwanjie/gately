@@ -107,7 +107,7 @@ Inhalt und Antwort-Header von Festtext-Sites sowie die Anfrage-Header von Revers
 
 - Die Backend-Adresse des Reverse-Proxys bleibt fest und nimmt keine Variablen: Bestimmte ein Domain-Fragment das Backend, könnte jeder Besucher ein internes Verbindungsziel wählen, und Health-Checks wie Lastverteilung brauchen vorab bekannte Adressen. Für unterschiedliche Backends je Subdomain legen Sie je Subdomain eine Site an oder nutzen Pfadregeln;
 - Der Inhalt fester Texte maskiert Variablenwerte nach Content-Type: `text/html`, XML und SVG maskieren `< > & " '`, JSON maskiert für die Verwendung in einem String, andere Typen bleiben unverändert;
-- Hat eine referenzierte STUN-Regel noch keine öffentliche Adresse, liefert der feste Text 503 und die Anfrage-Header-Zeile wird übersprungen; eine Besucher-Domain mit unzulässigen Zeichen ergibt beim festen Text 400;
+- Hat eine referenzierte STUN-Regel noch keine öffentliche Adresse, liefert der feste Text 503 und die Anfrage-Header-Zeile wird übersprungen; eine Besucher-Domain mit unzulässigen Zeichen ergibt beim festen Text 400, im Stil aus dem Reiter [Fehlerseite](#error-pages) der Site;
 - Unbekannte `{xxx}` und `{2}` ff. bleiben unverändert, JS-Regex wie `a{2}` und JSON-Inhalte sind also nicht betroffen.
 
 ### Reverse-Proxy-Optionen {#proxy-options}

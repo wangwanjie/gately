@@ -324,6 +324,8 @@ func TestGeneratedErrorPagesStyled(t *testing.T) {
 			{Enable: true, Domains: []string{"plain.test"}, Type: TypeProxy, Targets: []string{dead}},
 			{Enable: true, Domains: []string{"static.test"}, Type: TypeStatic, Root: root, ErrorPage: ErrorPageOptions{Style: "paper"}},
 			{Enable: true, Domains: []string{"own.test"}, Type: TypeStatic, Root: rootOwn, NotFoundPage: "404.html", ErrorPage: ErrorPageOptions{Style: "paper"}},
+			// 固定文本引用的 STUN 规则不存在，返回 503，使用站点选的样式（#178）
+			{Enable: true, Domains: []string{"text.test"}, Type: TypeText, StatusCode: 200, ContentType: "text/plain", Text: "port {STUN_nope_PORT}", ErrorPage: ErrorPageOptions{Style: "paper"}},
 		},
 		// 默认站点停用，其错误页设置仍用于未匹配任何站点的 404
 		Default: Site{Enable: false, ErrorPage: ErrorPageOptions{Style: "neon"}},
@@ -344,6 +346,9 @@ func TestGeneratedErrorPagesStyled(t *testing.T) {
 	}
 	if resp, body = get(t, c, addr, "static.test", "/missing", htmlAccept); resp.StatusCode != 404 || !strings.Contains(body, `class="lead"`) {
 		t.Fatalf("静态站点 404 应为报刊风格: %d %s", resp.StatusCode, body)
+	}
+	if resp, body = get(t, c, addr, "text.test", "/", htmlAccept); resp.StatusCode != 503 || !strings.Contains(body, `class="lead"`) {
+		t.Fatalf("固定文本站点 503 应为报刊风格: %d %s", resp.StatusCode, body)
 	}
 	// 站点自带的 404 页面优先
 	if resp, body = get(t, c, addr, "own.test", "/missing", htmlAccept); resp.StatusCode != 404 || body != "own-404" {
@@ -645,8 +650,9 @@ func TestErrorPageStoreCachesFailure(t *testing.T) {
 	}
 }
 
-// 未开启拦截时写错的状态码直接丢弃（界面上没有输入框可改）；断开连接与固定文本站点清空错误页设置，
-// 不再引用自定义页面；批量设置跳过这两类站点；默认站点在引用方列表中用标记表示。
+// 未开启拦截时写错的状态码直接丢弃（界面上没有输入框可改）；断开连接站点清空错误页设置，
+// 不再引用自定义页面，批量设置跳过它；固定文本站点会输出 400/503 错误页，设置保留（#178）；
+// 默认站点在引用方列表中用标记表示。
 func TestErrorPageCleanups(t *testing.T) {
 	o := ErrorPageOptions{Codes: "abc"}
 	if err := o.validate(); err != nil || o.Codes != "" {
@@ -663,14 +669,14 @@ func TestErrorPageCleanups(t *testing.T) {
 	if err := l.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if l.Sites[0].ErrorPage != (ErrorPageOptions{}) || l.Sites[1].ErrorPage != (ErrorPageOptions{}) || l.Default.ErrorPage.Style != "neon" {
+	if l.Sites[0].ErrorPage.Style != ErrorStyleCustom || l.Sites[0].ErrorPage.Page != "x" || l.Sites[1].ErrorPage != (ErrorPageOptions{}) || l.Default.ErrorPage.Style != "neon" {
 		t.Fatalf("清理结果: %+v %+v %+v", l.Sites[0].ErrorPage, l.Sites[1].ErrorPage, l.Default.ErrorPage)
 	}
 
 	m := batchModule(t)
 	code, res, body := m.batch(t, SiteBatchRequest{Sites: refs("l1", "a", "l1", "c"), Action: BatchSet, Options: &SiteBatchOptions{ErrorPage: &ErrorPageStyle{Style: "neon"}}})
-	if code != 200 || res.Changed != 0 || res.Unchanged != 2 || m.siteOf(t, "l1", "a").ErrorPage.Style != "" {
-		t.Fatalf("固定文本站点应跳过: %d %s", code, body)
+	if code != 200 || res.Changed != 2 || m.siteOf(t, "l1", "a").ErrorPage.Style != "neon" {
+		t.Fatalf("固定文本站点应设置错误页样式: %d %s", code, body)
 	}
 
 	m.cfg.ErrorPages = []ErrorPage{{Key: "p", Name: "p", Source: ErrorPageInline, HTML: "<h1>x</h1>"}}

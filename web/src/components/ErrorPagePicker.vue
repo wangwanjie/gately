@@ -65,7 +65,7 @@ const props = defineProps<{
 const { t } = useI18n()
 
 // 缩略图使用的示例状态码：反向代理以连不上后端的 502 为例，重定向以目标不可用的 503 为例，默认站点与其余类型以 404 为例
-const sampleCode = computed(() => (props.isDefault ? 404 : props.siteType === 'proxy' ? 502 : props.siteType === 'redirect' ? 503 : 404))
+const sampleCode = computed(() => (props.isDefault ? 404 : props.siteType === 'proxy' ? 502 : props.siteType === 'redirect' || props.siteType === 'text' ? 503 : 404))
 const quickCodes = ['404, 500-599', '5xx', '502, 503, 504', '404']
 
 

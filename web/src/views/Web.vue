@@ -648,7 +648,7 @@
             <SiteTraffic v-model:site="site" :cache-target="siteCacheTarget" :has-backends="hasBackends" />
           </el-tab-pane>
           <!-- 错误页：断开连接与固定文本站点不产生错误页；默认站点的设置同时用于未匹配任何站点的 404，始终显示 -->
-          <el-tab-pane v-if="siteIsDefault || (site.type !== 'close' && site.type !== 'text')" :label="t('errorPages.tab')" name="errorPage" lazy>
+          <el-tab-pane v-if="siteIsDefault || site.type !== 'close'" :label="t('errorPages.tab')" name="errorPage" lazy>
             <ErrorPagePicker v-model="site.errorPage" :site-type="site.type" :is-default="siteIsDefault" :not-found-page="site.notFoundPage" />
           </el-tab-pane>
           <el-tab-pane v-if="site.type !== 'close'" :label="t('web.tabHeaders')" name="headers">
@@ -2270,12 +2270,11 @@ function openSite(l: ListenerView, row?: SiteRow, copy = false) {
     })
 }
 
-// 切换站点类型后当前页签可能不再显示（如改成断开连接或固定文本），回到基本设置
+// 切换站点类型后当前页签可能不再显示（如改成断开连接），回到基本设置
 watch(
   () => site.value.type,
   (type) => {
-    const hidden = type === 'close' ? siteTab.value !== 'basic' : siteTab.value === 'errorPage' && type === 'text' && !siteIsDefault.value
-    if (hidden) {
+    if (type === 'close' && siteTab.value !== 'basic') {
       siteTab.value = 'basic'
     }
   },

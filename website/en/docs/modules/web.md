@@ -107,7 +107,7 @@ The content and response headers of fixed-text sites, and the request headers of
 
 - The reverse-proxy backend address stays fixed and takes no variables: letting a domain fragment choose the backend would let any visitor pick an internal connection target, and health checks and load balancing need addresses known in advance. To route subdomains to different backends, create one site per subdomain or use path rules;
 - Fixed-text content escapes variable values by Content-Type: `text/html`, XML and SVG escape `< > & " '`, JSON escapes for use inside a string, other types are written as-is;
-- When a referenced STUN rule has no public address yet, fixed text returns 503 and the request-header line is skipped; a visitor domain with illegal characters returns 400 for fixed text;
+- When a referenced STUN rule has no public address yet, fixed text returns 503 and the request-header line is skipped; a visitor domain with illegal characters returns 400 for fixed text, using the style from the site's [Error page](#error-pages) tab;
 - Unknown `{xxx}` and `{2}` onwards stay as written, so JS regexes like `a{2}` and JSON content are unaffected.
 
 ### Reverse proxy options {#proxy-options}
