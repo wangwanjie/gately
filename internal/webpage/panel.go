@@ -217,6 +217,9 @@ var panelTexts = map[string]string{
 	"reset":         "恢复默认",
 	"frequent":      "常用",
 	"showFreq":      "显示常用链接",
+	"hideBrand":     "隐藏标题和图标",
+	"hideGo":        "隐藏搜索按钮",
+	"foldNet":       "收起内外网切换",
 	"imageFail":     "无法使用这张图片",
 	"foldHint":      "展开或收起分组",
 	"confirmLogout": "确定要退出登录吗？",
@@ -279,6 +282,12 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 .net a:hover{color:var(--text);background:var(--input)}
 .net .on{color:var(--brand);background:var(--soft);font-weight:600}
 .net .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+html.nb .brand{display:none}
+html.nb .top .sbox{margin-left:0;margin-right:auto}
+html.ng .go{display:none!important}
+html.ng .search.web input,html.ng .sbox .search.web input{padding-right:34px}
+html.nf .net:not(.open):not(:hover):not(:focus-within) a{display:none}
+html.nf .net .on{cursor:pointer}
 .grp{margin:0 0 26px}
 .grp h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .grp h2 .n{min-width:20px;padding:0 6px;border-radius:999px;background:var(--input);border:1px solid var(--line);color:var(--faint);font-size:11px;font-weight:500;text-align:center}

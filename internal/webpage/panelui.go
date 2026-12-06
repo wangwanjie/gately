@@ -219,6 +219,7 @@ html.app .card.xl .tx{width:min(calc(var(--is,56px) * 2),100%)}
 // 图标大小只接受 24-128 的数字，与面板设置的范围相同。
 const panelLayoutHeadJS = `(function(){try{var s=JSON.parse(localStorage.getItem("gately-panel-layout")||"null");if(!s||typeof s!=="object"){return}var r=document.documentElement;
 if(s.style==="app"||s.style==="card"){r.classList.toggle("app",s.style==="app")}
+r.classList.toggle("nb",s.hideBrand===true);r.classList.toggle("ng",s.hideGo===true);r.classList.toggle("nf",s.foldNet===true);
 if(typeof s.icon==="number"&&s.icon>=24&&s.icon<=128){r.style.setProperty("--is",Math.round(s.icon)+"px")}}catch(e){}})();`
 
 // panelJS 为页面脚本。数据来自 id 为 ui-data 的 JSON：{t 文案, engines [{n,u}], def, langs [{c,n}], lang, bg {has,dim,blur}}。
@@ -330,7 +331,11 @@ si.addEventListener("input",function(){so.textContent=si.value;var st=layoutStat
 function syncLayout(){var cur=curStyle();[].forEach.call(seg.children,function(b){var on=b.getAttribute("data-v")===cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});si.value=String(curIcon());so.textContent=si.value}
 syncLayout();
 var fr=h("label","ck2"),cb=h("input");cb.type="checkbox";cb.checked=get(KQ)!=="0";fr.appendChild(cb);fr.appendChild(h("span","",T.showFreq));
-cb.addEventListener("change",function(){put(KQ,cb.checked?null:"0");freq()});el.appendChild(h("h3","",""));el.appendChild(fr)}
+cb.addEventListener("change",function(){put(KQ,cb.checked?null:"0");freq()});el.appendChild(h("h3","",""));el.appendChild(fr);
+[["hideBrand",T.hideBrand],["hideGo",T.hideGo],["foldNet",T.foldNet]].forEach(function(o){var l=h("label","ck2"),c=h("input");c.type="checkbox";c.checked=layoutState()[o[0]]===true;l.appendChild(c);l.appendChild(h("span","",o[1]));
+c.addEventListener("change",function(){var st=layoutState();if(c.checked){st[o[0]]=true}else{delete st[o[0]]}put(KL,JSON.stringify(st));applyLayout()});el.appendChild(l)})}
+// ---- net switch folded by the visitor: a click on the current mode shows the others on touch screens
+var netEl=document.querySelector(".net");if(netEl){netEl.addEventListener("click",function(e){if(root.classList.contains("nf")&&e.target.closest&&e.target.closest(".on")){netEl.classList.toggle("open")}})}
 // ---- layout chosen by the visitor (link style, icon size); the head script applies it before first paint
 var L=D.layout||{style:"card",icon:0};
 function layoutState(){return jget(KL,{})}
@@ -338,7 +343,7 @@ function curStyle(){var s=layoutState().style;return s==="app"||s==="card"?s:(L.
 function okIcon(n){return typeof n==="number"&&n>=24&&n<=128}
 // curIcon: the icon size in effect - the visitor's, the panel's, or the style default (smaller on phones)
 function curIcon(){var n=layoutState().icon;if(okIcon(n)){return Math.round(n)}if(okIcon(L.icon)){return L.icon}var m=window.matchMedia&&matchMedia("(max-width:640px)").matches;return curStyle()==="app"?(m?56:64):(m?34:40)}
-function applyLayout(){root.classList.toggle("app",curStyle()==="app");var n=layoutState().icon;if(okIcon(n)){root.style.setProperty("--is",Math.round(n)+"px")}else{root.style.removeProperty("--is")}}
+function applyLayout(){root.classList.toggle("app",curStyle()==="app");var ls=layoutState();root.classList.toggle("nb",ls.hideBrand===true);root.classList.toggle("ng",ls.hideGo===true);root.classList.toggle("nf",ls.foldNet===true);var n=layoutState().icon;if(okIcon(n)){root.style.setProperty("--is",Math.round(n)+"px")}else{root.style.removeProperty("--is")}}
 function openSettings(btn){setBtn=btn;popup(btn,btn.parentNode,"st",buildSettings)}
 if(sb){sb.addEventListener("click",function(){openSettings(sb)})}
 // ---- user menu (signed-in visitors): page settings and sign-out, sign-out asks for confirmation

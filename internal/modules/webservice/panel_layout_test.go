@@ -179,3 +179,22 @@ func TestPanelGroupCountAndAltBadge(t *testing.T) {
 		t.Error("单地址链接不应有角标")
 	}
 }
+
+// 访客可在页面设置里隐藏标题、隐藏搜索按钮、收起内外网切换：页面带上对应样式、脚本与文案，默认不加类名。
+func TestPanelVisitorHeaderOptions(t *testing.T) {
+	p := Panel{Key: "p1", Name: "家里", Enable: true, Links: []PanelLink{{Name: "NAS", URL: "https://nas.example.com"}}}
+	h, _ := panelHandler(t, []Panel{p})
+	body := panelGet(h, "/", "203.0.113.9:1").Body.String()
+	for _, want := range []string{
+		"html.nb .brand{display:none}",
+		"html.ng .go{display:none!important}",
+		"html.nf .net:not(.open)",
+		`r.classList.toggle("nb",s.hideBrand===true)`,
+		`["hideBrand",T.hideBrand]`,
+		`"hideBrand":"隐藏标题和图标"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("页面缺少 %s", want)
+		}
+	}
+}
