@@ -175,3 +175,12 @@ function lastLine(task: TrackedTask): string {
   }
 }
 </style>
+
+<style>
+/* 手机上对话框全屏，浮条会盖住底部的提交按钮，打开全屏对话框时先让位 */
+@media (max-width: 767.98px) {
+  body:has(.el-overlay:not([style*='display: none']) .el-dialog.is-fullscreen) .task-panel {
+    display: none;
+  }
+}
+</style>
