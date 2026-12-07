@@ -237,3 +237,18 @@ remotePort = 6022
 		t.Fatalf("frps 附加配置不符:\n%s", sres.Server.ExtraConfig)
 	}
 }
+
+// Gately 的解析器比标准 TOML 宽松（如未加引号的字符串值），这类内容无法转为附加配置；
+// 未映射的字段仍应作为已忽略提示，不能悄悄丢掉。
+func TestImportExtraConfigNonStandardTOML(t *testing.T) {
+	res, err := ParseImport(RoleClient, "serverAddr = \"1.2.3.4\"\nserverPort = 7000\nlog.level = debug\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Client.ExtraConfig != "" {
+		t.Fatalf("无法解析时不应生成附加配置: %q", res.Client.ExtraConfig)
+	}
+	if all := strings.Join(res.Warnings, "\n"); !strings.Contains(all, "log.level") {
+		t.Fatalf("未映射的字段应提示已忽略: %v", res.Warnings)
+	}
+}

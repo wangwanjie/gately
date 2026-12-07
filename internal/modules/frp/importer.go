@@ -364,7 +364,7 @@ func importClient(top map[string]any, legacy bool, content string, res *ImportRe
 	}
 	leftover := h.leftover(top)
 	if !legacy {
-		c.ExtraConfig, leftover = importExtra(content, h, c.reserved(), res)
+		c.ExtraConfig, leftover = importExtra(content, h, c.reserved(), leftover, res)
 	}
 	res.Warnings = append(res.Warnings, leftoverWarning("客户端字段暂不支持，已忽略", leftover))
 	res.Warnings = compact(res.Warnings)
@@ -426,7 +426,7 @@ func importServer(top map[string]any, legacy bool, content string, res *ImportRe
 	}
 	leftover := h.leftover(top)
 	if !legacy {
-		s.ExtraConfig, leftover = importExtra(content, h, s.reserved(), res)
+		s.ExtraConfig, leftover = importExtra(content, h, s.reserved(), leftover, res)
 	}
 	res.Warnings = append(res.Warnings, leftoverWarning("服务端字段暂不支持，已忽略", leftover))
 	res.Warnings = compact(res.Warnings)
@@ -549,11 +549,11 @@ func importProxies(secs []*section, legacy bool, res *ImportResult) {
 
 // importExtra 把 TOML 配置中没有映射到表单的顶层字段转为附加配置，返回附加配置文本与无法保留的字段。
 // proxies、visitors 由代理列表处理；保留键（如 includes、httpPlugins）写进附加配置会被拒绝，作为已忽略的字段提示。
-// 配置不是标准 TOML（例如把 INI 写法放进 .toml 文件）时无法解析，全部未映射字段按已忽略提示。
-func importExtra(content string, h handled, reserved []string, res *ImportResult) (string, []string) {
+// 配置不是标准 TOML（例如把 INI 写法放进 .toml 文件）时无法解析，原样返回调用方算出的未映射字段 leftover，全部按已忽略提示。
+func importExtra(content string, h handled, reserved, leftover []string, res *ImportResult) (string, []string) {
 	var all map[string]any
 	if err := toml.Unmarshal([]byte(content), &all); err != nil {
-		return "", h.leftover(flattenMap(all, ""))
+		return "", leftover
 	}
 	delete(all, "proxies")
 	delete(all, "visitors")
