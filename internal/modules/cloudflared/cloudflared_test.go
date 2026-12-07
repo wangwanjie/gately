@@ -60,6 +60,13 @@ func TestTunnelExtraArgs(t *testing.T) {
 			t.Errorf("%q 应被拒绝", bad)
 		}
 	}
+	// cloudflared 用 urfave/cli（Go flag 包）解析选项，长选项写一个 - 与写两个 - 等价，-p 也可写成 --p
+	for _, bad := range []string{"-token x", "-url=http://a", "-config /etc/x.yml", "-credentials-file /x", "--p quic", "-loglevel warn"} {
+		tn := Tunnel{Name: "a", Mode: ModeToken, Token: "x", ExtraArgs: bad}
+		if err := tn.Validate(); err == nil {
+			t.Errorf("%q 应被拒绝", bad)
+		}
+	}
 }
 
 func TestTunnelValidate(t *testing.T) {

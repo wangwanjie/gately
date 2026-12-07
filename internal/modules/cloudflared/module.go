@@ -66,10 +66,10 @@ type Tunnel struct {
 }
 
 // denyArgs 是附加参数中不能使用的选项：表单管理的协议与边缘 IP 版本、Gately 传递的令牌与本地服务地址，
-// 会改用其他配置来源的 --config / 凭据文件，以及让状态解析失效的日志级别。
+// 会改用其他配置来源的 --config / 凭据文件，以及让状态解析失效的日志级别。均写成两个 - 开头（比较前由 goFlagNames 统一），-p 写作 --p。
 var denyArgs = []string{
 	"--token", "--token-file", "--url", "--config", "--credentials-file", "--cred-file", "--credentials-contents",
-	"--hello-world", "--protocol", "-p", "--edge-ip-version", "--loglevel", "--autoupdate-freq",
+	"--hello-world", "--protocol", "--p", "--edge-ip-version", "--loglevel", "--autoupdate-freq",
 }
 
 type fileConfig struct {
@@ -121,10 +121,24 @@ func (t *Tunnel) Validate() error {
 	if err != nil {
 		return err
 	}
-	if name := cmdargs.Denied(args, denyArgs, nil); name != "" {
+	if name := cmdargs.Denied(goFlagNames(args), denyArgs, nil); name != "" {
 		return fmt.Errorf("额外参数不能使用 %s，它由 Gately 管理", name)
 	}
 	return nil
+}
+
+// goFlagNames 把选项统一写成两个 - 开头，供 cmdargs.Denied 比较：cloudflared 用 urfave/cli（Go flag 包）解析选项，
+// -token 与 --token 等价，短选项 -p 也能写成 --p；只按原样比较会让 -token、-config 等写法绕过检查。
+// 单独的 - 与 --（选项结束标记）原样保留。
+func goFlagNames(args []string) []string {
+	out := make([]string, len(args))
+	for i, a := range args {
+		if len(a) > 1 && a[0] == '-' && a != "--" {
+			a = "--" + strings.TrimLeft(a, "-")
+		}
+		out[i] = a
+	}
+	return out
 }
 
 // Args 生成 cloudflared 命令行参数与环境变量。令牌通过环境变量传递，避免出现在进程列表中。
