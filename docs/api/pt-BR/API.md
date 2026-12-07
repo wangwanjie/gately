@@ -3321,6 +3321,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Array de string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Array de `webservice.Location` |

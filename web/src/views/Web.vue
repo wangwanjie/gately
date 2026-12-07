@@ -936,6 +936,8 @@ interface Site {
   // knock 为准入的敲门规则 key：来源地址须持有该规则的有效授权才能访问；knockLan 为局域网地址免放行
   knock?: string
   knockLan?: boolean
+  // knockLanCidrs 为开启 knockLan 时额外视为局域网的 IP 或 CIDR
+  knockLanCidrs?: string[]
   // knockGrant 为放行入口：访客通过本站点认证后为其地址登记敲门授权
   knockGrant: KnockGrant
   rules: PathRule[]
@@ -1340,6 +1342,7 @@ function emptySite(): Site {
     denyClose: false,
     knock: '',
     knockLan: false,
+    knockLanCidrs: [],
     knockGrant: emptyKnockGrant(),
     rules: [],
     shareLinks: [],
@@ -2242,6 +2245,7 @@ function openSite(l: ListenerView, row?: SiteRow, copy = false) {
   draft.loginStyle = draft.loginStyle ?? ''
   draft.knock = draft.knock ?? ''
   draft.knockLan = !!draft.knockLan
+  draft.knockLanCidrs = [...(draft.knockLanCidrs ?? [])]
   draft.knockGrant = { ...emptyKnockGrant(), ...(draft.knockGrant ?? {}) }
   // 未开启放行入口时后端返回的时长与前缀为 0，开启时按默认值填写
   draft.knockGrant.minutes = draft.knockGrant.minutes || 360

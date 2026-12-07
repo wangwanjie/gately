@@ -5,6 +5,8 @@
   "lan": "LAN",
   "lanLabel": "Endereços da LAN não precisam de liberação",
   "lanHelp": "Endereços privados e link-local passam direto (exceto loopback). Não ative se o tráfego chegar via frp, túnel ou outro encaminhamento sem o IP real, pois então todos os visitantes parecem endereços internos.",
+  "lanCidrs": "Faixas de LAN extras",
+  "lanCidrsHelp": "Um IP ou CIDR por linha, liberados como os endereços de LAN acima. Quem acessa por Tailscale, NetBird ou rede overlay parecida (modo de interface do kernel) chega com o endereço da overlay, como 100.64.0.0/10 do Tailscale; coloque essas faixas aqui. Em conexões com CGNAT, outros clientes do mesmo provedor também podem ter endereços 100.64.0.0/10, então informe só as faixas que sua overlay realmente usa.",
   "grant": "Liberar após login",
   "grantHelp": "Quando um visitante passa pela autenticação deste site, o Gately registra uma liberação da regra de port knocking selecionada para o IP de origem, e sites, encaminhamentos de porta e outras entradas que usam essa regra passam a aceitar esse IP. Endereços internos e locais nunca são liberados. Se a regra tiver o bloqueio no firewall ativado, as portas da regra (como SSH) também são abertas no firewall do sistema para o endereço que fez login.",
   "sameRule": "Uma entrada de liberação não pode exigir admissão pela mesma regra; caso contrário, visitantes ainda não liberados não conseguiriam fazer login",

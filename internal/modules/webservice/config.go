@@ -144,6 +144,9 @@ type Site struct {
 	Knock string `json:"knock,omitempty"`
 	// KnockLAN 为 true 时局域网地址（私有地址、链路本地地址，不含回环）无需放行即可访问
 	KnockLAN bool `json:"knockLan,omitempty"`
+	// KnockLANCIDRs 为开启 KnockLAN 时额外视为局域网的地址（IP 或 CIDR），例如 Tailscale、NetBird 等组网的
+	// 100.64.0.0/10：经这类组网的虚拟网卡访问时来源是组网地址，默认不算局域网
+	KnockLANCIDRs []string `json:"knockLanCidrs,omitempty"`
 	// KnockGrant 为放行入口：访客通过本站点的 Gately 认证后为其来源地址登记敲门授权，见 KnockGrant
 	KnockGrant KnockGrant `json:"knockGrant"`
 	// DenyClose 为 true 时，被封禁、IP 访问控制（含路径规则）或国家过滤拒绝的请求不返回 403，

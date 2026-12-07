@@ -10,6 +10,11 @@
       <el-checkbox v-model="site.knockLan">{{ t('siteKnock.lanLabel') }}</el-checkbox>
       <div class="form-help">{{ t('siteKnock.lanHelp') }}</div>
     </el-form-item>
+    <!-- 额外局域网网段：Tailscale 等组网地址默认不算局域网，需要时在这里列出 -->
+    <el-form-item v-if="site.knock && site.knockLan" :label="t('siteKnock.lanCidrs')" data-test="knock-lan-cidrs">
+      <el-input v-model="lanCidrsText" type="textarea" :rows="2" class="mono" placeholder="100.64.0.0/10" />
+      <div class="form-help">{{ t('siteKnock.lanCidrsHelp') }}</div>
+    </el-form-item>
 
     <template v-if="!isDefault && (site.webAuth || site.basicAuth)">
       <el-form-item :label="t('siteKnock.grant')" data-test="knock-grant">
@@ -62,6 +67,7 @@ import { useI18n } from 'vue-i18n'
 import { Copy } from 'lucide-vue-next'
 import KnockSelect from './KnockSelect.vue'
 import { copyText } from '../composables/useClipboard'
+import { splitLinesOrCommas, useListText } from '../composables/useListText'
 import { firstHost, hostPart, siteLink, type AccessListener } from '../siteUrl'
 import { knockPagePath, type KnockFields } from '../siteKnock'
 
@@ -71,6 +77,9 @@ const { t } = useI18n()
 
 // hosts 为可作为探测域名的站点域名（具体主机，不含通配）
 const hosts = computed(() => (site.value.domains ?? []).filter((d) => hostPart(d) && !d.includes(':')))
+
+// lanCidrsText 为额外局域网网段的输入文本，每行（或逗号分隔）一个 IP 或 CIDR
+const lanCidrsText = useListText(() => site.value.knockLanCidrs, (v) => (site.value.knockLanCidrs = v), { split: splitLinesOrCommas })
 
 const sameRule = computed(() => !!site.value.knock && site.value.knock === site.value.knockGrant.rule)
 

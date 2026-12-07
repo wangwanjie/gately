@@ -3321,6 +3321,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Array von string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Array von `webservice.Location` |

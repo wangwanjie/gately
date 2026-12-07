@@ -5,6 +5,8 @@
   "lan": "LAN",
   "lanLabel": "LAN-Adressen brauchen keine Freigabe",
   "lanHelp": "Private und Link-Local-Adressen werden direkt durchgelassen (Loopback ausgenommen). Nicht aktivieren, wenn der Verkehr über frp, einen Tunnel oder eine andere Weiterleitung ohne echte Client-IP ankommt, da dann alle Besucher als interne Adressen erscheinen.",
+  "lanCidrs": "Zusätzliche LAN-Bereiche",
+  "lanCidrsHelp": "Eine IP oder ein CIDR pro Zeile, wird wie die LAN-Adressen oben durchgelassen. Kommen Besucher über Tailscale, NetBird oder ein ähnliches Overlay-Netz (Kernel-Interface-Modus), ist ihre Quelle die Overlay-Adresse, etwa Tailscales 100.64.0.0/10; diese Bereiche hier eintragen. Bei Carrier-Grade-NAT können auch andere Kunden desselben Providers 100.64.0.0/10-Adressen haben, daher nur die tatsächlich vom Overlay genutzten Bereiche eintragen.",
   "grant": "Nach Anmeldung freigeben",
   "grantHelp": "Hat ein Besucher die Authentifizierung dieser Seite bestanden, trägt Gately für seine Quell-IP eine Freigabe der gewählten Port-Knocking-Regel ein; Seiten, Portweiterleitungen und andere Eingänge mit dieser Regel lassen die IP dann durch. Interne und lokale Adressen werden nie freigegeben. Ist bei der Regel die Firewall-Sperre aktiv, werden die Ports der Regel (etwa SSH) auch in der System-Firewall für die Adresse geöffnet, die sich tatsächlich angemeldet hat.",
   "sameRule": "Ein Freigabe-Eingang kann keinen Zugang über dieselbe Regel verlangen, sonst könnten sich noch nicht freigegebene Besucher nicht anmelden",

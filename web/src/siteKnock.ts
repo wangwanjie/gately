@@ -1,4 +1,4 @@
-// 站点的敲门准入与登录后放行设置（与后端 webservice.Site 的 knock、knockLan、knockGrant 字段对应），
+// 站点的敲门准入与登录后放行设置（与后端 webservice.Site 的 knock、knockLan、knockLanCidrs、knockGrant 字段对应），
 // 供站点编辑框的 SiteKnock 组件与 Web 服务页面共用。
 
 // KnockGrant 为放行入口设置，与后端 webservice.KnockGrant 对应
@@ -17,6 +17,8 @@ export interface KnockFields {
   denyClose: boolean
   knock?: string
   knockLan?: boolean
+  // knockLanCidrs 为开启 knockLan 时额外视为局域网的 IP 或 CIDR（如 Tailscale 的 100.64.0.0/10）
+  knockLanCidrs?: string[]
   knockGrant: KnockGrant
 }
 

@@ -5414,6 +5414,12 @@
           "knockLan": {
             "type": "boolean"
           },
+          "knockLanCidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "lbPolicy": {
             "type": "string"
           },

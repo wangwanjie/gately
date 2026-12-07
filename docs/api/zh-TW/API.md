@@ -3321,6 +3321,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | 陣列 of string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | 陣列 of `webservice.Location` |

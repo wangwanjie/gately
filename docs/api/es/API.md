@@ -3321,6 +3321,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Lista de string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Lista de `webservice.Location` |

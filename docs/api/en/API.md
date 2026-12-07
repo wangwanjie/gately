@@ -3321,6 +3321,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Array of string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Array of `webservice.Location` |

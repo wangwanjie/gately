@@ -3321,6 +3321,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `knock` | string |
 | `knockGrant` | `webservice.KnockGrant` |
 | `knockLan` | boolean |
+| `knockLanCidrs` | Tableau de string |
 | `lbPolicy` | string |
 | `listDir` | boolean |
 | `locations` | Tableau de `webservice.Location` |

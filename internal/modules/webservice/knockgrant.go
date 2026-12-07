@@ -73,6 +73,14 @@ func (s *Site) validateKnock(isDefault bool) error {
 	if s.Knock == "" {
 		s.KnockLAN = false
 	}
+	// 额外局域网网段只在开启“局域网地址无需放行”时生效，关闭时一并清空，免得残留的网段在下次开启时意外放行
+	if !s.KnockLAN {
+		s.KnockLANCIDRs = nil
+	}
+	s.KnockLANCIDRs = uniqueList(s.KnockLANCIDRs)
+	if _, err := parsePrefixes(s.KnockLANCIDRs); err != nil {
+		return err
+	}
 	g := &s.KnockGrant
 	g.Rule = strings.TrimSpace(g.Rule)
 	if g.Rule == "" {
@@ -173,8 +181,17 @@ func (g KnockGrant) duration() time.Duration {
 
 // knockAdmitted 判断来源地址能否进入要求准入的站点。
 func (h *siteHandler) knockAdmitted(a netip.Addr) bool {
-	if h.site.KnockLAN && knockLAN(a) {
-		return true
+	if h.site.KnockLAN {
+		if knockLAN(a) {
+			return true
+		}
+		// 额外局域网网段（如组网的 100.64.0.0/10）；来源可能是 IPv4 映射的 IPv6 地址，先还原
+		u := a.Unmap()
+		for _, p := range h.knockLAN {
+			if p.Contains(u) {
+				return true
+			}
+		}
 	}
 	return knockgate.Default.Allowed(a, h.site.Knock)
 }

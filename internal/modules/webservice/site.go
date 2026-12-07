@@ -79,10 +79,12 @@ type siteHandler struct {
 	ipList []netip.Prefix
 	// ipDenyList 为优先拒绝名单中手填的 IP 与网段
 	ipDenyList []netip.Prefix
-	stats      *SiteStats
-	log        *logbuf.Logger
-	auth       *authenticator
-	handler    http.Handler
+	// knockLAN 为敲门准入额外视为局域网的网段（Site.KnockLANCIDRs）
+	knockLAN []netip.Prefix
+	stats    *SiteStats
+	log      *logbuf.Logger
+	auth     *authenticator
+	handler  http.Handler
 	// robotsFile 与 faviconFile 为站点自带的 robots.txt 与 favicon.ico 响应，未设置时为 nil
 	robotsFile, faviconFile *siteFile
 	// pipeline 为 WAF（可选）→ 跨域 → 认证 → 站点处理器
@@ -233,6 +235,9 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		return nil, err
 	}
 	if h.ipDenyList, err = parsePrefixes(s.IPDenyList); err != nil {
+		return nil, err
+	}
+	if h.knockLAN, err = parsePrefixes(s.KnockLANCIDRs); err != nil {
 		return nil, err
 	}
 	if h.rules, err = compileRules(s.Rules); err != nil {
