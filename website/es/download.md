@@ -46,7 +46,7 @@ GitHub puede ser lento en algunas redes. Los usuarios de NAS y routers software 
 En macOS y Linux, instala con Homebrew y deja que `brew services` inicie Gately al iniciar sesión:
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

@@ -168,7 +168,7 @@ apk add --allow-untrusted ./luci-app-gately_<версия>_openwrt_all.apk
 На macOS (Apple silicon и Intel) и Linux (x86_64 / arm64) Gately можно установить через Homebrew и запускать как фоновую службу:
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

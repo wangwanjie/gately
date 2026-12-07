@@ -168,7 +168,7 @@ apk add --allow-untrusted ./luci-app-gately_<版本>_openwrt_all.apk
 macOS（Apple 芯片与 Intel）和 Linux（x86_64 / arm64）可以用 Homebrew 安装并作为后台服务运行：
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

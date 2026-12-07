@@ -46,7 +46,7 @@ GitHub 在部分網路環境下存取較慢，NAS 與軟路由使用者可以先
 在 macOS 和 Linux 上用 Homebrew 安裝，並由 `brew services` 在登入時啟動 Gately：
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# 生成 Homebrew tap（wangwanjie/homebrew-gately）中的 Formula/gately.rb。
+# 生成 Homebrew tap（vanjayak/homebrew-tap，存放各项目的 Formula）中的 Formula/gately.rb。
 #
 # 用法：deploy/homebrew/formula.sh <版本> <checksums.txt> [下载地址前缀]
 #   版本            发布标签，如 v0.7.4
@@ -9,6 +9,8 @@
 #
 # Formula 直接安装发布页的预编译程序（macOS arm64 / Intel 与 Linux x86_64 / arm64，与 Homebrew 支持的平台一致），
 # 不在本机编译：macOS 包已用 Developer ID 签名并公证，构建也与其他安装方式完全相同。
+# 版本号由 Homebrew 从下载地址（gately_v0.7.4_darwin_arm64.tar.gz）识别，三段与四段版本号都能识别，
+# 不再写 version（brew audit --strict 会判为重复）。
 set -eu
 
 if [ $# -lt 2 ]; then
@@ -26,7 +28,6 @@ v[0-9]*) ;;
 	exit 1
 	;;
 esac
-VERSION=${TAG#v}
 
 # sha 从 checksums.txt 取对应平台压缩包的哈希，缺少任一平台即失败，避免生成装不上的 Formula
 sha() {
@@ -48,7 +49,6 @@ cat <<RUBY
 class Gately < Formula
   desc "Self-hosted gateway: reverse proxy, certificates, DDNS, port forwarding and more"
   homepage "https://gately.cn"
-  version "${VERSION}"
   license "Apache-2.0"
 
   on_macos do

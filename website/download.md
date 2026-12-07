@@ -46,7 +46,7 @@ GitHub 在部分网络环境下访问较慢，NAS 与软路由用户可以先通
 macOS 与 Linux 可以用 Homebrew 安装，`brew services` 负责开机自启：
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

@@ -270,7 +270,7 @@ curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
 <summary><b>Homebrew（macOS / Linux）</b></summary>
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

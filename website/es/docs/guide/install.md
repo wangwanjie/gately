@@ -168,7 +168,7 @@ Todo lo demás se sigue configurando en la interfaz de administración de Gately
 En macOS (Apple silicon e Intel) y Linux (x86_64 / arm64), Gately puede instalarse con Homebrew y ejecutarse como servicio en segundo plano:
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

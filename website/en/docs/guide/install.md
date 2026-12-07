@@ -166,7 +166,7 @@ Everything else is still configured in the Gately admin interface. The app follo
 On macOS (Apple silicon and Intel) and Linux (x86_64 / arm64), Gately can be installed with Homebrew and run as a background service:
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

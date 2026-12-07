@@ -46,7 +46,7 @@ curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
 На macOS и Linux установите через Homebrew и позвольте `brew services` запускать Gately при входе в систему:
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

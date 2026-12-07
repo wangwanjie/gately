@@ -276,7 +276,7 @@ jobs:
           path: dist/checksums.txt
           retention-days: 3
 
-  # 发布后更新 Homebrew tap（wangwanjie/homebrew-gately）中的 Formula/gately.rb，用户 brew upgrade 即可升级。
+  # 发布后更新 Homebrew tap（vanjayak/homebrew-tap）中的 Formula/gately.rb，用户 brew upgrade 即可升级。
   # 需要仓库 Secret：HOMEBREW_TAP_DEPLOY_KEY（tap 仓库具有写权限的 Deploy key 私钥）；未配置时跳过并留下警告。
   # 预发布标签（带 -，如 v0.7.5-rc1）不更新 tap
   homebrew:
@@ -290,7 +290,7 @@ jobs:
     steps:
       - name: 未配置 tap 密钥时跳过
         if: env.HOMEBREW_TAP_DEPLOY_KEY == ''
-        run: echo "::warning title=Homebrew 未更新::没有配置 HOMEBREW_TAP_DEPLOY_KEY，wangwanjie/homebrew-gately 中的 Formula 仍是旧版本"
+        run: echo "::warning title=Homebrew 未更新::没有配置 HOMEBREW_TAP_DEPLOY_KEY，vanjayak/homebrew-tap 中的 Formula 仍是旧版本"
       - uses: actions/checkout@v4
         if: env.HOMEBREW_TAP_DEPLOY_KEY != ''
       - uses: actions/download-artifact@v4
@@ -305,7 +305,7 @@ jobs:
           printf '%s\n' "$HOMEBREW_TAP_DEPLOY_KEY" > ~/.ssh/tap_key
           chmod 600 ~/.ssh/tap_key
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          git clone --depth 1 git@github.com:${{ github.repository_owner }}/homebrew-gately.git "$RUNNER_TEMP/tap"
+          git clone --depth 1 git@github.com:vanjayak/homebrew-tap.git "$RUNNER_TEMP/tap"
           mkdir -p "$RUNNER_TEMP/tap/Formula"
           deploy/homebrew/formula.sh "$GITHUB_REF_NAME" dist/checksums.txt > "$RUNNER_TEMP/tap/Formula/gately.rb"
           cd "$RUNNER_TEMP/tap"

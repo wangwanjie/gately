@@ -270,7 +270,7 @@ Service templates: [systemd](deploy/systemd/gately.service) and [OpenWrt procd](
 <summary><b>Homebrew (macOS / Linux)</b></summary>
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 

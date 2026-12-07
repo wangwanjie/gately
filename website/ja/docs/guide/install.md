@@ -168,7 +168,7 @@ apk add --allow-untrusted ./luci-app-gately_<バージョン>_openwrt_all.apk
 macOS（Apple シリコンと Intel）および Linux（x86_64 / arm64）では、Homebrew で Gately をインストールし、バックグラウンドサービスとして実行できます。
 
 ```bash
-brew install wangwanjie/gately/gately
+brew install vanjayak/tap/gately
 brew services start gately
 ```
 
