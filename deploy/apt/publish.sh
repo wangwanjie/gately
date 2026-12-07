@@ -97,9 +97,18 @@ command -v gh >/dev/null || die "需要 gh 下载 Release 产物"
 DL=$(mktemp -d)
 trap 'rm -rf "${DL}"' EXIT
 
-# 1. 同步服务器上的现有仓库（首次发布时远端目录不存在，忽略错误）
+# 1. 同步服务器上的现有仓库。先确认远端目录是否存在：只有目录确实不存在（首次发布）才从空仓库开始，
+#    连接失败或同步出错直接退出，避免之后带 --delete 的上传删掉服务器上的旧版本
 mkdir -p "${WORKDIR}"
-rsync -az --delete -e "ssh -p ${PORT}" "${HOST}:${DEST}" "${WORKDIR}/" 2>/dev/null || echo "远端还没有仓库，从空仓库开始"
+if ssh -p "${PORT}" "${HOST}" "test -d '${DEST}'"; then
+	rsync -az --delete -e "ssh -p ${PORT}" "${HOST}:${DEST}" "${WORKDIR}/" || die "同步远端仓库失败"
+else
+	status=$?
+	if [ "${status}" -ne 1 ]; then
+		die "连接 ${HOST} 失败（ssh 退出码 ${status}）"
+	fi
+	echo "远端还没有仓库，从空仓库开始"
+fi
 
 # 2. 下载并校验
 names=()
