@@ -179,3 +179,15 @@ func TestParseYAMLRejectsAliases(t *testing.T) {
 		t.Fatalf("字符串中的 * 不应受影响: %v %v", m, err)
 	}
 }
+
+// .inf / .nan 能通过 YAML 解析，却无法输出为 JSON：保存时就应拒绝，而不是保存成功后实例无法启动。
+func TestValidateYAMLRejectsUnencodable(t *testing.T) {
+	for _, in := range []string{"x: .inf\n", "a:\n  b: .nan\n"} {
+		if err := ValidateYAML(in, nil); err == nil {
+			t.Errorf("%q 应在校验时被拒绝", in)
+		}
+	}
+	if err := ValidateYAML("x: 1.5\n", nil); err != nil {
+		t.Fatalf("普通数值应通过: %v", err)
+	}
+}

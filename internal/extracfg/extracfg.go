@@ -214,7 +214,14 @@ func ValidateYAML(s string, reserved []string) error {
 	if err != nil {
 		return err
 	}
-	return Check(m, reserved)
+	if err := Check(m, reserved); err != nil {
+		return err
+	}
+	// 合并结果以 JSON 输出：.inf、.nan 等 JSON 无法表示的值在这里拒绝，避免保存成功后生成配置失败、实例无法启动
+	if _, err := json.Marshal(m); err != nil {
+		return fmt.Errorf("生成配置失败: %w", err)
+	}
+	return nil
 }
 
 // Merge 把 extra 深度合并进 base：两边都是表格时逐层合并，否则由 extra 的值替换。
