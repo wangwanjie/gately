@@ -11,5 +11,6 @@ cd "$(dirname "$0")/.."
 pnpm build
 # --delete 保证删除的页面同步消失；ACME 验证目录在 /data/gately-website/acme，不受影响
 # videos/ 的 mp4 被 .gitignore 忽略，只存在于部分机器上，排除后不会被 --delete 清掉（需要更新视频时单独 rsync public/videos/）
-rsync -az --delete --exclude videos/ -e "ssh -p ${PORT}" .vitepress/dist/ "${HOST}:${DEST}"
+# apt/ 是 apt 仓库，由 deploy/apt/publish.sh 单独发布，同样排除
+rsync -az --delete --exclude videos/ --exclude /apt/ -e "ssh -p ${PORT}" .vitepress/dist/ "${HOST}:${DEST}"
 echo "已部署到 ${HOST}:${DEST}"

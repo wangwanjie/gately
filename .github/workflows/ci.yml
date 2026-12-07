@@ -79,6 +79,8 @@ jobs:
         run: |
           GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$RUNNER_TEMP/gately" ./cmd/gately
           deploy/openwrt/smoke-test.sh "$RUNNER_TEMP/gately"
+      - name: deb 安装包与 apt 仓库冒烟测试（Debian 12 / Ubuntu 24.04）
+        run: deploy/debian/smoke-test.sh "$RUNNER_TEMP/gately" amd64
       - name: ACME 端到端测试（Pebble）
         run: |
           GOBIN=$RUNNER_TEMP/bin go install github.com/letsencrypt/pebble/v2/cmd/pebble@v2.10.1 github.com/letsencrypt/pebble/v2/cmd/pebble-challtestsrv@v2.10.1
