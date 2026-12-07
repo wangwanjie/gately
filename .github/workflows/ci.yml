@@ -44,6 +44,14 @@ jobs:
           GOARCH=386 go vet ./internal/gosamba/...
           GOARCH=386 CGO_ENABLED=0 go test ./internal/gosamba/bounds/ ./internal/gosamba/smb2/ ./internal/gosamba/ntlm/ ./internal/gosamba/transport/
           GOARCH=386 CGO_ENABLED=0 go test -run 'Huge|Recover' ./internal/gosamba/parent/
+      - name: Homebrew Formula 生成检查
+        run: |
+          # 用假的校验和生成 Formula，确认脚本能取到四个平台的哈希且输出是合法的 Ruby
+          for p in darwin_arm64 darwin_amd64 linux_arm64 linux_amd64; do
+            echo "$(printf '%064d' 0)  gately_v0.0.0_${p}.tar.gz"
+          done > "$RUNNER_TEMP/checksums.txt"
+          deploy/homebrew/formula.sh v0.0.0 "$RUNNER_TEMP/checksums.txt" > "$RUNNER_TEMP/gately.rb"
+          ruby -c "$RUNNER_TEMP/gately.rb"
       - name: 交叉编译
         run: |
           for target in linux/amd64 linux/arm64 linux/arm linux/mipsle linux/mips linux/riscv64 windows/amd64 darwin/arm64 freebsd/amd64; do
