@@ -98,8 +98,8 @@
   "home": {
     "pill": "Kostenlos und Open Source · Apache-2.0",
     "announce": {
-      "text": "v0.7.4: rclone-Mounts für WebDAV, verschlüsselte SNI (ECH), Verteilung nach Request-Header, Zertifikate von einer URL →",
-      "link": "/de/news/v0.7.4"
+      "text": "v0.7.5: Installation über apt und Homebrew, zusätzliche Konfiguration für verwaltete Programme, Compose-Projektverzeichnis, Verwaltungsoberfläche als PWA →",
+      "link": "/de/news/v0.7.5"
     },
     "titleLine1": "Ein Eingang für Ihre selbst gehosteten Dienste",
     "titleLine2": "Reverse Proxy, HTTPS, DDNS, NAT-Traversal, WAF und Sperren in einer Binärdatei",

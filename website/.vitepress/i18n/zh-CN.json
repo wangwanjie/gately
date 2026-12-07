@@ -117,8 +117,8 @@
   "home": {
     "pill": "开源免费 · Apache-2.0",
     "announce": {
-      "text": "v0.7.4 发布：rclone 挂载 WebDAV、加密 SNI（ECH）、按请求头分流、证书从 URL 拉取 →",
-      "link": "/news/v0.7.4"
+      "text": "v0.7.5 发布：apt 与 Homebrew 安装、托管程序附加配置、Compose 项目目录、管理界面 PWA →",
+      "link": "/news/v0.7.5"
     },
     "titleLine1": "自托管服务的统一入口",
     "titleLine2": "反向代理、证书、动态域名、穿透、WAF 与封禁，一个程序",

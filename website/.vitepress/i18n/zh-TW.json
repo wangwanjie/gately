@@ -98,8 +98,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.7.4 發佈：rclone 掛載 WebDAV、加密 SNI（ECH）、依請求標頭分流、憑證從 URL 拉取 →",
-      "link": "/zh-TW/news/v0.7.4"
+      "text": "v0.7.5 發佈：apt 與 Homebrew 安裝、託管程式附加設定、Compose 專案目錄、管理介面 PWA →",
+      "link": "/zh-TW/news/v0.7.5"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

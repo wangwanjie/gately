@@ -7,6 +7,10 @@ description: Gately 各版本的發布公告與更新說明。
 
 重要版本的發布公告如下，每個版本的完整變更與下載檔案見 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.7.5](/zh-TW/news/v0.7.5)
+
+2026 年 12 月 7 日 · 新增 Homebrew 與 apt（Debian / Ubuntu）安裝方式，管理介面支援安裝為應用程式（PWA）；frp、File Browser、ntfy、cloudflared 支援附加設定；Docker Compose 可指定專案目錄；導覽面板新增訪客顯示選項與登入後可見的搜尋引擎；郵件通知支援寄件人名稱；修復 WAF drop 回傳 200、飛牛重啟後應用顯示已停止等問題。
+
 ## [v0.7.4](/zh-TW/news/v0.7.4)
 
 2026 年 12 月 4 日 · 新增 rclone 掛載，把 WebDAV 網路硬碟掛載為本機磁碟；Web 服務支援加密 SNI（ECH）與單頁應用回退；協定分流可依請求標頭分流、直接交給本機 Web 監聽；連接埠轉發與協定分流可經代理連線目標；憑證可從上游 URL 定時拉取；Bark 推送加密；OIDC 登入可指定身分欄位；修復線上升級進度視窗卡住。
