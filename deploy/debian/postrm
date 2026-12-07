@@ -1,0 +1,17 @@
+#!/bin/sh
+# Gately deb 安装包：卸载后脚本。配置目录 /etc/gately 含证书私钥与全部配置，卸载与 purge 都保留，需要时手动删除。
+set -e
+
+case "$1" in
+remove)
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload >/dev/null 2>&1 || true
+	fi
+	;;
+purge)
+	if [ -d /etc/gately ]; then
+		echo "gately: 配置目录 /etc/gately 已保留，确认不再需要时执行 sudo rm -rf /etc/gately 删除"
+	fi
+	;;
+esac
+exit 0

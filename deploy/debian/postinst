@@ -1,0 +1,46 @@
+#!/bin/sh
+# Gately deb 安装包：配置脚本。
+# 首次安装（含卸载后重新安装）：启用并启动服务；升级：重启正在运行的服务，保留用户的开机自启选择。
+set -e
+
+[ "$1" = configure ] || exit 0
+
+fresh=0
+if [ -z "$2" ] || [ -e /run/gately-deb/fresh-install ]; then
+	fresh=1
+fi
+rm -rf /run/gately-deb 2>/dev/null || true
+
+# 之前用 gately service install 注册过服务时，/etc/systemd/system/gately.service 会覆盖安装包的服务文件，
+# 继续运行旧位置的程序；提示用户移除
+unit=/etc/systemd/system/gately.service
+if [ -f "${unit}" ] && [ ! -L "${unit}" ] && ! grep -q '^ExecStart="\{0,1\}/usr/bin/gately"\{0,1\} ' "${unit}"; then
+	echo "gately: 发现 ${unit}（gately service install 注册的服务），它会覆盖安装包的服务、运行原来位置的程序。" >&2
+	echo "gately: 请执行 sudo rm ${unit} && sudo systemctl daemon-reload && sudo systemctl restart gately 改用安装包的程序，配置目录不受影响。" >&2
+fi
+
+if [ ! -d /run/systemd/system ]; then
+	# 容器、WSL 等没有 systemd 的环境：只装程序，由用户自行运行
+	if [ "${fresh}" = 1 ]; then
+		echo "gately: 未检测到 systemd，服务未启动，可执行 gately -c /etc/gately 运行"
+	fi
+	exit 0
+fi
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+if [ "${fresh}" = 1 ]; then
+	systemctl enable gately.service >/dev/null 2>&1 || true
+	if systemctl restart gately.service; then
+		echo "gately: 已启动，管理界面 http://<服务器地址>:16680，默认账号 admin，默认密码 gately.cn（首次登录需修改）"
+	else
+		echo "gately: 服务启动失败，请执行 journalctl -u gately 查看原因（常见为 16680 端口被占用）" >&2
+	fi
+	exit 0
+fi
+
+# 升级：Gately 在线升级时由自身在安装完成后重启（服务在这里重启会连同正在执行的 dpkg 一起被停止），
+# 其余情况（apt upgrade、dpkg -i）重启正在运行的服务以换上新程序，未运行的保持原样
+if [ "${GATELY_SELF_UPGRADE:-}" != 1 ]; then
+	systemctl try-restart gately.service || echo "gately: 服务重启失败，请执行 journalctl -u gately 查看原因" >&2
+fi
+exit 0

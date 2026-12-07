@@ -1,0 +1,8 @@
+#!/bin/sh
+# Gately deb 安装包：卸载前脚本。升级时不停止服务（由 postinst 重启），卸载时停止并取消开机自启。
+set -e
+
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+	systemctl disable --now gately.service >/dev/null 2>&1 || true
+fi
+exit 0

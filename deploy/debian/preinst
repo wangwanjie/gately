@@ -1,0 +1,11 @@
+#!/bin/sh
+# Gately deb 安装包：安装前脚本。
+set -e
+
+# 「install」表示首次安装，或之前卸载过（remove，配置仍在）后重新安装；「upgrade」为升级。
+# 两种情况的 postinst 都收到旧版本号，无法区分，这里留个标记，让 postinst 在重新安装时也启用并启动服务
+if [ "$1" = install ]; then
+	mkdir -p /run/gately-deb 2>/dev/null || true
+	: >/run/gately-deb/fresh-install 2>/dev/null || true
+fi
+exit 0

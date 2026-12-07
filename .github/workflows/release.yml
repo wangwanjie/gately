@@ -66,6 +66,12 @@ jobs:
             alpine:3.24@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6 \
             sh -ec 'for arch in amd64 arm64 arm mipsle mips riscv64; do deploy/openwrt/build.sh "$1" "$arch" "/bin-in/$arch/gately" dist; done; deploy/openwrt/build-luci.sh "$1" dist' sh "$GITHUB_REF_NAME"
           sudo chown -R "$(id -u):$(id -g)" dist
+      - name: 打包 Debian / Ubuntu 安装包（.deb）
+        run: |
+          # 文件名与 Linux 压缩包一致（gately_<版本>_linux_<Go 架构>.deb），在线升级按此查找；发布后用 deploy/apt/publish.sh 上架 apt 仓库
+          for arch in amd64 arm64 arm riscv64; do
+            deploy/debian/build.sh "$GITHUB_REF_NAME" "$arch" "$RUNNER_TEMP/linux-bin/$arch/gately" dist
+          done
       - name: 生成 SBOM
         uses: anchore/sbom-action@v0
         with:
@@ -227,7 +233,7 @@ jobs:
           done
           rm -f "$RUNNER_TEMP/win.p12" "$RUNNER_TEMP/win-chain.pem"
       - name: 生成校验和
-        run: cd dist && sha256sum *.tar.gz *.fpk *.ipk *.apk > checksums.txt
+        run: cd dist && sha256sum *.tar.gz *.fpk *.ipk *.apk *.deb > checksums.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -259,6 +265,7 @@ jobs:
             dist/*.fpk
             dist/*.ipk
             dist/*.apk
+            dist/*.deb
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
