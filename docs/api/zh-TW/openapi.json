@@ -47943,7 +47943,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "包含版本、平台、執行環境與線上升級支援情況。`build` 為建置資訊，欄位同 `GET /api/status`；`selfUpgrade.custom` 為 true 時是自訂建置，不提供線上升級，可上傳升級套件；`selfUpgrade.package` 為 `opkg` 或 `apk` 時是 OpenWrt 安裝套件部署，線上升級經對應的套件管理員安裝，不支援上傳升級套件。`serverName` 為生效的伺服器名稱（未設定自訂名稱時為主機名稱），`customServerName` 為自訂名稱（未設定為空）。\n\n所需權限：`status:read`。",
+        "description": "包含版本、平台、執行環境與線上升級支援情況。`build` 為建置資訊，欄位同 `GET /api/status`；`selfUpgrade.custom` 為 true 時是自訂建置，不提供線上升級，可上傳升級套件；`selfUpgrade.package` 為 `opkg` 或 `apk` 時是 OpenWrt 安裝套件部署、為 `dpkg` 時是 deb 安裝套件部署（apt 軟體庫），線上升級經對應的套件管理員安裝，不支援上傳升級套件。`serverName` 為生效的伺服器名稱（未設定自訂名稱時為主機名稱），`customServerName` 為自訂名稱（未設定為空）。\n\n所需權限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48891,7 +48891,7 @@
     },
     "/api/system/update": {
       "get": {
-        "description": "立即讀取 GitHub 上的發布列表與 Gately 已公開的安全公告（GitHub Security Advisories），存取時使用全域設定 `updateProxy` 中的代理；距上次成功檢查不足 30 秒時直接回傳上次結果。`hasUpdate` 表示有新版本；`security` 為 true 表示目前版本受已公開的安全問題影響，`advisories` 列出影響目前版本的安全公告（`id`、`summary`、`severity`、`url`、`ranges`），`securityReleases` 列出比目前版本新、更新說明帶有安全章節的版本。`selfUpgrade.supported` 表示目前部署方式能否線上升級，不能時 `reason` 為 `os`、`docker`、`fnos`、`opkg`、`apk` 或 `readonly`。讀取失敗回傳 502。唯讀帳號與只有讀取權限的 API 權杖只回傳上次檢查的結果（同 `/api/system/update/state`），不存取 GitHub。\n\n所需權限：`status:read`。",
+        "description": "立即讀取 GitHub 上的發布列表與 Gately 已公開的安全公告（GitHub Security Advisories），存取時使用全域設定 `updateProxy` 中的代理；距上次成功檢查不足 30 秒時直接回傳上次結果。`hasUpdate` 表示有新版本；`security` 為 true 表示目前版本受已公開的安全問題影響，`advisories` 列出影響目前版本的安全公告（`id`、`summary`、`severity`、`url`、`ranges`），`securityReleases` 列出比目前版本新、更新說明帶有安全章節的版本。`selfUpgrade.supported` 表示目前部署方式能否線上升級，不能時 `reason` 為 `os`、`docker`、`fnos`、`opkg`、`apk`、`dpkg`、`homebrew` 或 `readonly`。讀取失敗回傳 502。唯讀帳號與只有讀取權限的 API 權杖只回傳上次檢查的結果（同 `/api/system/update/state`），不存取 GitHub。\n\n所需權限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48993,7 +48993,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "僅登入工作階段（管理員）可用，支援 Linux 執行檔部署與 OpenWrt 安裝套件部署。在背景下載與本機平台對應的發佈套件，用編入程式的公開金鑰驗證 checksums.txt 的 minisign 簽章（checksums.txt.minisig，簽章無效時拒絕升級，簽章上線前的版本沒有該檔案時照常升級），再核對其中的 SHA-256 並試執行新程式，替換執行檔後重新啟動；舊版本保留為同目錄下的 `\u003c檔名\u003e.old`。立即回傳 202，進度見 `GET /api/system/upgrade/status`。透過 OpenWrt ipk / apk 安裝套件部署時，線上升級會下載對應架構的安裝套件並交給 opkg / apk 安裝，再重新啟動；是否屬於安裝套件部署見 `GET /api/system/info` 的 `selfUpgrade.package`。自訂建置回傳 409：線上升級下載的是完整版本，請到 https://build.gately.cn 用相同選項產生新版本後用上傳介面升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅登入工作階段（管理員）可用，支援 Linux 執行檔部署與 OpenWrt 安裝套件部署。在背景下載與本機平台對應的發佈套件，用編入程式的公開金鑰驗證 checksums.txt 的 minisign 簽章（checksums.txt.minisig，簽章無效時拒絕升級，簽章上線前的版本沒有該檔案時照常升級），再核對其中的 SHA-256 並試執行新程式，替換執行檔後重新啟動；舊版本保留為同目錄下的 `\u003c檔名\u003e.old`。立即回傳 202，進度見 `GET /api/system/upgrade/status`。透過 OpenWrt ipk / apk 安裝套件部署時，線上升級會下載對應架構的安裝套件並交給 opkg / apk 安裝，再重新啟動；透過 deb 安裝套件部署時下載 `gately_\u003c版本\u003e_linux_\u003c架構\u003e.deb` 交給 dpkg 安裝，再重新啟動；是否屬於安裝套件部署見 `GET /api/system/info` 的 `selfUpgrade.package`。自訂建置回傳 409：線上升級下載的是完整版本，請到 https://build.gately.cn 用相同選項產生新版本後用上傳介面升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -49131,7 +49131,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "僅登入工作階段（管理員）可用。表單欄位 `file` 為發佈頁的 `gately_\u003c版本\u003e_linux_\u003c架構\u003e.tar.gz` 或解壓後的 `gately` 程式，不限制版本高低，可用於離線升級或回退。自訂建置也可以用此介面上傳 build.gately.cn 產生的安裝套件。透過 OpenWrt ipk / apk 安裝套件部署時回傳 409，請使用線上升級，或下載新版安裝套件後用 opkg install / apk add --allow-untrusted 升級。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅登入工作階段（管理員）可用。表單欄位 `file` 為發佈頁的 `gately_\u003c版本\u003e_linux_\u003c架構\u003e.tar.gz` 或解壓後的 `gately` 程式，不限制版本高低，可用於離線升級或回退。自訂建置也可以用此介面上傳 build.gately.cn 產生的安裝套件。透過 OpenWrt ipk / apk 或 deb 安裝套件部署時回傳 409，請使用線上升級，或用套件管理員升級（apt upgrade、opkg install、apk add --allow-untrusted）。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"

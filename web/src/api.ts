@@ -359,16 +359,16 @@ export interface BuildProfile {
   languages: string[]
 }
 
-// SelfUpgrade 表示当前部署方式能否在线升级；不能时 reason 为 os / docker / fnos / opkg / apk / readonly。
+// SelfUpgrade 表示当前部署方式能否在线升级；不能时 reason 为 os / docker / fnos / opkg / apk / dpkg / homebrew / readonly。
 export interface SelfUpgrade {
   supported: boolean
-  reason?: 'os' | 'docker' | 'fnos' | 'opkg' | 'apk' | 'readonly'
+  reason?: 'os' | 'docker' | 'fnos' | 'opkg' | 'apk' | 'dpkg' | 'homebrew' | 'readonly'
   // 将被替换的可执行文件路径
   executable?: string
   // 定制构建：可以上传升级包，但不提供在线下载升级（发布页的完整版本会装回全部功能）
   custom?: boolean
-  // OpenWrt 安装包部署所用的包管理器：在线升级下载安装包交给它安装，不支持上传升级包
-  package?: 'opkg' | 'apk'
+  // 安装包部署（OpenWrt ipk / apk 或 deb）所用的包管理器：在线升级下载安装包交给它安装，不支持上传升级包
+  package?: 'opkg' | 'apk' | 'dpkg'
 }
 
 // UpgradeStatus 对应 GET /api/system/upgrade/status：在线升级任务的进度。

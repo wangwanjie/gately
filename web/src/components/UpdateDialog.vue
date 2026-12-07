@@ -38,7 +38,7 @@
       <div v-if="info.notes" class="notes md" v-html="notesHTML" />
       <div v-else class="notes empty">{{ t('about.upgrade.noNotes') }}</div>
       <div v-if="canUpgrade && info.selfUpgrade?.package" class="note">
-        {{ t('about.upgrade.confirmPackage', { latest: info.latest, pkg: info.selfUpgrade.package === 'apk' ? '.apk' : '.ipk', mgr: info.selfUpgrade.package }) }}
+        {{ t('about.upgrade.confirmPackage', { latest: info.latest, pkg: packageExt(info.selfUpgrade.package), mgr: info.selfUpgrade.package }) }}
       </div>
       <div v-else-if="canUpgrade" class="note">{{ t('about.upgrade.confirm', { latest: info.latest, exe: info.selfUpgrade?.executable ?? 'gately' }) }}</div>
       <el-alert v-else-if="info.selfUpgrade?.reason || info.selfUpgrade?.custom" type="info" :closable="false" show-icon class="reason">
@@ -127,6 +127,17 @@ let lastSample = { at: 0, bytes: 0 }
 let emptyPolls = 0
 
 const notesHTML = computed(() => renderMarkdown(info.value?.notes ?? ''))
+// 包管理器对应的安装包扩展名，用于升级确认文案
+function packageExt(mgr: string): string {
+  if (mgr === 'apk') {
+    return '.apk'
+  }
+  if (mgr === 'dpkg') {
+    return '.deb'
+  }
+  return '.ipk'
+}
+
 const canUpgrade = computed(() => props.isAdmin && !!info.value?.hasUpdate && !!info.value.selfUpgrade?.supported && !info.value.selfUpgrade.custom)
 // 升级进行中不允许关闭弹窗
 const busy = computed(() => mode.value === 'progress' && phase.value !== 'failed')

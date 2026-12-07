@@ -47943,7 +47943,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "包含版本、平台、运行环境与在线升级支持情况。`build` 为构建信息，字段同 `GET /api/status`；`selfUpgrade.custom` 为 true 时是定制构建，不提供在线升级，可上传升级包；`selfUpgrade.package` 为 `opkg` 或 `apk` 时是 OpenWrt 安装包部署，在线升级经对应的包管理器安装，不支持上传升级包。`serverName` 为生效的服务器名称（未设置自定义名称时为主机名），`customServerName` 为自定义名称（未设置为空）。\n\n所需权限：`status:read`。",
+        "description": "包含版本、平台、运行环境与在线升级支持情况。`build` 为构建信息，字段同 `GET /api/status`；`selfUpgrade.custom` 为 true 时是定制构建，不提供在线升级，可上传升级包；`selfUpgrade.package` 为 `opkg` 或 `apk` 时是 OpenWrt 安装包部署、为 `dpkg` 时是 deb 安装包部署（apt 仓库），在线升级经对应的包管理器安装，不支持上传升级包。`serverName` 为生效的服务器名称（未设置自定义名称时为主机名），`customServerName` 为自定义名称（未设置为空）。\n\n所需权限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48891,7 +48891,7 @@
     },
     "/api/system/update": {
       "get": {
-        "description": "立即读取 GitHub 上的发布列表与 Gately 已公开的安全公告（GitHub Security Advisories），访问时使用全局设置 `updateProxy` 中的代理；距上次成功检查不足 30 秒时直接返回上次结果。`hasUpdate` 表示有新版本；`security` 为 true 表示当前版本受已公开的安全问题影响，`advisories` 列出影响当前版本的安全公告（`id`、`summary`、`severity`、`url`、`ranges`），`securityReleases` 列出比当前版本新、更新说明带有安全章节的版本。`selfUpgrade.supported` 表示当前部署方式能否在线升级，不能时 `reason` 为 `os`、`docker`、`fnos`、`opkg`、`apk` 或 `readonly`。读取失败返回 502。只读账号与只有读权限的 API 令牌只返回上次检查的结果（同 `/api/system/update/state`），不访问 GitHub。\n\n所需权限：`status:read`。",
+        "description": "立即读取 GitHub 上的发布列表与 Gately 已公开的安全公告（GitHub Security Advisories），访问时使用全局设置 `updateProxy` 中的代理；距上次成功检查不足 30 秒时直接返回上次结果。`hasUpdate` 表示有新版本；`security` 为 true 表示当前版本受已公开的安全问题影响，`advisories` 列出影响当前版本的安全公告（`id`、`summary`、`severity`、`url`、`ranges`），`securityReleases` 列出比当前版本新、更新说明带有安全章节的版本。`selfUpgrade.supported` 表示当前部署方式能否在线升级，不能时 `reason` 为 `os`、`docker`、`fnos`、`opkg`、`apk`、`dpkg`、`homebrew` 或 `readonly`。读取失败返回 502。只读账号与只有读权限的 API 令牌只返回上次检查的结果（同 `/api/system/update/state`），不访问 GitHub。\n\n所需权限：`status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48993,7 +48993,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "仅登录会话（管理员）可用，支持 Linux 二进制部署与 OpenWrt 安装包部署。在后台下载与本机平台对应的发布包，用编进程序的公钥验证 checksums.txt 的 minisign 签名（checksums.txt.minisig，签名无效时拒绝升级，签名上线前的版本没有该文件时照常升级），再核对其中的 SHA-256 并试运行新程序，替换可执行文件后重启；旧版本保留为同目录下的 `\u003c文件名\u003e.old`。立即返回 202，进度见 `GET /api/system/upgrade/status`。通过 OpenWrt ipk / apk 安装包部署时，在线升级会下载对应架构的安装包并交给 opkg / apk 安装，再重启；是否属于安装包部署见 `GET /api/system/info` 的 `selfUpgrade.package`。定制构建返回 409：在线升级下载的是完整版本，请到 https://build.gately.cn 用相同选项生成新版本后用上传接口升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "仅登录会话（管理员）可用，支持 Linux 二进制部署与 OpenWrt 安装包部署。在后台下载与本机平台对应的发布包，用编进程序的公钥验证 checksums.txt 的 minisign 签名（checksums.txt.minisig，签名无效时拒绝升级，签名上线前的版本没有该文件时照常升级），再核对其中的 SHA-256 并试运行新程序，替换可执行文件后重启；旧版本保留为同目录下的 `\u003c文件名\u003e.old`。立即返回 202，进度见 `GET /api/system/upgrade/status`。通过 OpenWrt ipk / apk 安装包部署时，在线升级会下载对应架构的安装包并交给 opkg / apk 安装，再重启；通过 deb 安装包部署时下载 `gately_\u003c版本\u003e_linux_\u003c架构\u003e.deb` 交给 dpkg 安装，再重启；是否属于安装包部署见 `GET /api/system/info` 的 `selfUpgrade.package`。定制构建返回 409：在线升级下载的是完整版本，请到 https://build.gately.cn 用相同选项生成新版本后用上传接口升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -49131,7 +49131,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "仅登录会话（管理员）可用。表单字段 `file` 为发布页的 `gately_\u003c版本\u003e_linux_\u003c架构\u003e.tar.gz` 或解压后的 `gately` 程序，不限制版本高低，可用于离线升级或回退。定制构建也可以用此接口上传 build.gately.cn 生成的安装包。通过 OpenWrt ipk / apk 安装包部署时返回 409，请使用在线升级，或下载新版安装包后用 opkg install / apk add --allow-untrusted 升级。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "仅登录会话（管理员）可用。表单字段 `file` 为发布页的 `gately_\u003c版本\u003e_linux_\u003c架构\u003e.tar.gz` 或解压后的 `gately` 程序，不限制版本高低，可用于离线升级或回退。定制构建也可以用此接口上传 build.gately.cn 生成的安装包。通过 OpenWrt ipk / apk 或 deb 安装包部署时返回 409，请使用在线升级，或用包管理器升级（apt upgrade、opkg install、apk add --allow-untrusted）。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "responses": {
           "200": {
             "description": "成功"

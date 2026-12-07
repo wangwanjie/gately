@@ -28,6 +28,7 @@
       "fnos": "Para o pacote do fnOS, instale manualmente o novo .fpk na Central de Aplicativos; a configuração é mantida.",
       "opkg": "Instalado pelo pacote .ipk do OpenWrt, mas o comando opkg não foi encontrado. Baixe o novo .ipk e instale manualmente; a configuração é mantida.",
       "apk": "Instalado pelo pacote .apk do OpenWrt, mas o comando apk não foi encontrado. Baixe o novo .apk e instale manualmente; a configuração é mantida.",
+      "dpkg": "Instalado pelo pacote .deb, mas o comando dpkg não foi encontrado. Atualize com sudo apt update && sudo apt upgrade; a configuração é mantida.",
       "readonly": "O diretório do executável não permite gravação, então a atualização online está indisponível. Substitua o binário manualmente.",
       "custom": "Esta é uma compilação personalizada, e a atualização online instalaria a edição completa. Gere a nova versão com as mesmas opções em build.gately.cn e envie-a na página Sobre.",
       "homebrew": "Instalado com o Homebrew. Execute brew upgrade gately em um terminal e depois brew services restart gately; a configuração é mantida."

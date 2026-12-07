@@ -28,6 +28,7 @@
       "fnos": "飞牛 fnOS 安装包请在应用中心手动安装新版 .fpk，配置会自动保留。",
       "opkg": "通过 OpenWrt 的 ipk 安装包安装，但系统中找不到 opkg 命令，请下载新版 .ipk 后手动安装，配置会自动保留。",
       "apk": "通过 OpenWrt 的 apk 安装包安装，但系统中找不到 apk 命令，请下载新版 .apk 后手动安装，配置会自动保留。",
+      "dpkg": "通过 deb 安装包安装，但系统中找不到 dpkg 命令，请执行 sudo apt update && sudo apt upgrade 升级，配置会自动保留。",
       "readonly": "程序所在目录不可写，无法在线升级，请手动替换程序。",
       "custom": "这是定制构建，在线升级会装回完整版本。请到 build.gately.cn 用相同选项生成新版本，再在关于页上传升级包。",
       "homebrew": "通过 Homebrew 安装，请在终端运行 brew upgrade gately 升级，再用 brew services restart gately 重启，配置会保留。"

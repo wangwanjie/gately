@@ -47943,7 +47943,7 @@
     },
     "/api/system/info": {
       "get": {
-        "description": "バージョン、プラットフォーム、実行環境、オンラインアップグレードの対応状況を含みます。`build` はビルド情報で、フィールドは `GET /api/status` と同じです。`selfUpgrade.custom` が true の場合はカスタムビルドで、オンラインアップグレードは提供されず、アップグレードパッケージをアップロードできます。`selfUpgrade.package` が `opkg` または `apk` の場合は OpenWrt パッケージでのデプロイで、オンラインアップグレードは対応するパッケージマネージャー経由でインストールされ、アップグレードパッケージのアップロードには対応しません。`serverName` は有効なサーバー名（カスタム名が未設定の場合はホスト名）、`customServerName` はカスタム名（未設定の場合は空）です。\n\n必要な権限: `status:read`。",
+        "description": "バージョン、プラットフォーム、実行環境、オンラインアップグレードの対応状況を含みます。`build` はビルド情報で、フィールドは `GET /api/status` と同じです。`selfUpgrade.custom` が true の場合はカスタムビルドで、オンラインアップグレードは提供されず、アップグレードパッケージをアップロードできます。`selfUpgrade.package` が `opkg` または `apk` の場合は OpenWrt パッケージでのデプロイ、`dpkg` の場合は deb パッケージ（apt リポジトリ）でのデプロイで、オンラインアップグレードは対応するパッケージマネージャー経由でインストールされ、アップグレードパッケージのアップロードには対応しません。`serverName` は有効なサーバー名（カスタム名が未設定の場合はホスト名）、`customServerName` はカスタム名（未設定の場合は空）です。\n\n必要な権限: `status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48891,7 +48891,7 @@
     },
     "/api/system/update": {
       "get": {
-        "description": "GitHub のリリース一覧と Gately の公開済みセキュリティアドバイザリー（GitHub Security Advisories）を即座に読み込みます。アクセスにはグローバル設定 `updateProxy` のプロキシを使用し、前回の成功から 30 秒以内は前回の結果を返します。`hasUpdate` は新しいバージョンがあることを示し、`security` が true の場合は現在のバージョンが公開済みのセキュリティ問題の影響を受けます。`advisories` は現在のバージョンに影響するアドバイザリー（`id`、`summary`、`severity`、`url`、`ranges`）、`securityReleases` は現在より新しく、リリースノートにセキュリティの章があるバージョンです。`selfUpgrade.supported` はこのデプロイ方法でオンラインアップグレードできるかを示し、できない場合 `reason` は `os`、`docker`、`fnos`、`opkg`、`apk`、`readonly` のいずれかです。読み込みに失敗すると 502 を返します。読み取り専用アカウントと読み取り権限のみの API トークンは、GitHub にアクセスせず前回のチェック結果（`/api/system/update/state` と同じ）を返します。\n\n必要な権限: `status:read`。",
+        "description": "GitHub のリリース一覧と Gately の公開済みセキュリティアドバイザリー（GitHub Security Advisories）を即座に読み込みます。アクセスにはグローバル設定 `updateProxy` のプロキシを使用し、前回の成功から 30 秒以内は前回の結果を返します。`hasUpdate` は新しいバージョンがあることを示し、`security` が true の場合は現在のバージョンが公開済みのセキュリティ問題の影響を受けます。`advisories` は現在のバージョンに影響するアドバイザリー（`id`、`summary`、`severity`、`url`、`ranges`）、`securityReleases` は現在より新しく、リリースノートにセキュリティの章があるバージョンです。`selfUpgrade.supported` はこのデプロイ方法でオンラインアップグレードできるかを示し、できない場合 `reason` は `os`、`docker`、`fnos`、`opkg`、`apk`、`dpkg`、`homebrew`、`readonly` のいずれかです。読み込みに失敗すると 502 を返します。読み取り専用アカウントと読み取り権限のみの API トークンは、GitHub にアクセスせず前回のチェック結果（`/api/system/update/state` と同じ）を返します。\n\n必要な権限: `status:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -48993,7 +48993,7 @@
     },
     "/api/system/upgrade": {
       "post": {
-        "description": "ログインセッション（管理者）のみ利用可能。Linux バイナリでのデプロイと OpenWrt パッケージでのデプロイに対応します。バックグラウンドで本機のプラットフォームに対応するリリースパッケージをダウンロードし、プログラムに組み込まれた公開鍵で checksums.txt の minisign 署名（checksums.txt.minisig）を検証します（署名が無効な場合はアップグレードを拒否し、署名導入前のバージョンにはこのファイルが無いため通常どおりアップグレードします）。続いて SHA-256 を照合して新しいプログラムを試運転し、実行ファイルを置き換えて再起動します。旧バージョンは同じディレクトリに `\u003cファイル名\u003e.old` として残ります。すぐに 202 を返し、進捗は `GET /api/system/upgrade/status` で確認できます。OpenWrt の ipk / apk パッケージでデプロイしている場合、オンラインアップグレードは対応アーキテクチャのパッケージをダウンロードして opkg / apk にインストールさせ、その後再起動します。パッケージでのデプロイかどうかは `GET /api/system/info` の `selfUpgrade.package` で確認できます。カスタムビルドは 409 を返します。オンラインアップグレードがダウンロードするのは完全版のため、https://build.gately.cn で同じオプションで新バージョンを生成し、アップロード API でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "ログインセッション（管理者）のみ利用可能。Linux バイナリでのデプロイと OpenWrt パッケージでのデプロイに対応します。バックグラウンドで本機のプラットフォームに対応するリリースパッケージをダウンロードし、プログラムに組み込まれた公開鍵で checksums.txt の minisign 署名（checksums.txt.minisig）を検証します（署名が無効な場合はアップグレードを拒否し、署名導入前のバージョンにはこのファイルが無いため通常どおりアップグレードします）。続いて SHA-256 を照合して新しいプログラムを試運転し、実行ファイルを置き換えて再起動します。旧バージョンは同じディレクトリに `\u003cファイル名\u003e.old` として残ります。すぐに 202 を返し、進捗は `GET /api/system/upgrade/status` で確認できます。OpenWrt の ipk / apk パッケージでデプロイしている場合、オンラインアップグレードは対応アーキテクチャのパッケージをダウンロードして opkg / apk にインストールさせ、その後再起動します。deb パッケージでデプロイしている場合は `gately_\u003cバージョン\u003e_linux_\u003cアーキテクチャ\u003e.deb` をダウンロードして dpkg にインストールさせ、その後再起動します。パッケージでのデプロイかどうかは `GET /api/system/info` の `selfUpgrade.package` で確認できます。カスタムビルドは 409 を返します。オンラインアップグレードがダウンロードするのは完全版のため、https://build.gately.cn で同じオプションで新バージョンを生成し、アップロード API でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -49131,7 +49131,7 @@
     },
     "/api/system/upgrade/upload": {
       "post": {
-        "description": "ログインセッション（管理者）のみ利用可能。フォームフィールド `file` はリリースページの `gately_\u003cバージョン\u003e_linux_\u003cアーキテクチャ\u003e.tar.gz` または展開済みの `gately` バイナリです。バージョンの新旧は問わず、オフラインアップグレードやロールバックにも使えます。カスタムビルドも、この API で build.gately.cn が生成したパッケージをアップロードできます。OpenWrt の ipk / apk パッケージでデプロイしている場合は 409 を返すため、オンラインアップグレードを使うか、新しいパッケージをダウンロードして opkg install / apk add --allow-untrusted でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "ログインセッション（管理者）のみ利用可能。フォームフィールド `file` はリリースページの `gately_\u003cバージョン\u003e_linux_\u003cアーキテクチャ\u003e.tar.gz` または展開済みの `gately` バイナリです。バージョンの新旧は問わず、オフラインアップグレードやロールバックにも使えます。カスタムビルドも、この API で build.gately.cn が生成したパッケージをアップロードできます。OpenWrt の ipk / apk パッケージまたは deb パッケージでデプロイしている場合は 409 を返すため、オンラインアップグレードを使うか、パッケージマネージャー（apt upgrade、opkg install、apk add --allow-untrusted）でアップグレードしてください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "responses": {
           "200": {
             "description": "成功"

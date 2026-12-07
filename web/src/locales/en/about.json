@@ -28,6 +28,7 @@
       "fnos": "For the fnOS package, install the new .fpk manually in the App Center; your configuration is kept.",
       "opkg": "Installed from the OpenWrt .ipk package, but the opkg command was not found. Download the new .ipk and install it manually; your config is kept.",
       "apk": "Installed from the OpenWrt .apk package, but the apk command was not found. Download the new .apk and install it manually; your config is kept.",
+      "dpkg": "Installed from the .deb package, but the dpkg command was not found. Upgrade with sudo apt update && sudo apt upgrade; your config is kept.",
       "readonly": "The directory of the executable is not writable, so online upgrade is unavailable. Replace the binary manually.",
       "custom": "This is a custom build, and online upgrade would install the full edition. Generate the new version with the same options at build.gately.cn, then upload it on the About page.",
       "homebrew": "Installed with Homebrew. Run brew upgrade gately in a terminal, then brew services restart gately; your config is kept."
