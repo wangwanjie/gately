@@ -3,9 +3,11 @@ package webservice
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"net/netip"
 	"net/textproto"
+	"strconv"
 	"strings"
 	"sync/atomic"
 
@@ -270,4 +272,31 @@ func trustedForwardedHost(r *http.Request) string {
 		return ""
 	}
 	return last
+}
+
+// trustedForwardedPort 返回采信了可信代理的 X-Forwarded-Host（fh，来自 trustedForwardedHost）时，
+// 向后端写入的 X-Forwarded-Port：访客最初访问的端口，与 X-Forwarded-Host 对应同一个地址。
+// 否则后端看到的域名来自最外层、端口却是本层的监听端口，按两者拼出的地址是错的。
+// 取值顺序：fh 中带的端口；可信代理传来的 X-Forwarded-Port（多项取最右一项，即最近的代理写入的值）；
+// 都没有时按 https（443）或 http（80）的默认端口，协议与本层写给后端的 X-Forwarded-Proto 一致。
+// fh 为空时返回空，调用方沿用本层的监听端口。
+func trustedForwardedPort(r *http.Request, fh string) string {
+	if fh == "" {
+		return ""
+	}
+	if _, p, err := net.SplitHostPort(fh); err == nil {
+		if n := parsePort(p); n != 0 {
+			return strconv.Itoa(int(n))
+		}
+	}
+	if vals := r.Header.Values("X-Forwarded-Port"); len(vals) > 0 {
+		items := strings.Split(vals[len(vals)-1], ",")
+		if n := parsePort(items[len(items)-1]); n != 0 {
+			return strconv.Itoa(int(n))
+		}
+	}
+	if requestIsHTTPS(r) {
+		return "443"
+	}
+	return "80"
 }

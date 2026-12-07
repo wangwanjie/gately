@@ -261,3 +261,95 @@ func TestForwardedHostEndToEnd(t *testing.T) {
 		t.Fatalf("可信代理未带头时应是本层 Host: %q", body)
 	}
 }
+
+// 采信可信代理的 X-Forwarded-Host 时，X-Forwarded-Port 取访客最初访问的端口，与域名对应同一个地址。
+func TestTrustedForwardedPort(t *testing.T) {
+	src := &realIPSource{}
+	src.set([]string{"198.51.100.0/24"}, []string{"X-Forwarded-For"}, "")
+	build := func(remote, xfh string, xfp []string, proto string) *http.Request {
+		r := httptest.NewRequest("GET", "http://b.com:8080/", nil)
+		r.RemoteAddr = remote
+		if xfh != "" {
+			r.Header.Set("X-Forwarded-Host", xfh)
+		}
+		for _, v := range xfp {
+			r.Header.Add("X-Forwarded-Port", v)
+		}
+		if proto != "" {
+			r.Header.Set("X-Forwarded-Proto", proto)
+		}
+		return src.apply(r)
+	}
+	for _, tc := range []struct {
+		name, remote, xfh string
+		xfp               []string
+		proto, want       string
+	}{
+		{"域名带端口优先", "198.51.100.7:1", "a.com:4433", []string{"9999"}, "https", "4433"},
+		{"IPv6 地址带端口", "198.51.100.7:1", "[2001:db8::1]:8443", nil, "", "8443"},
+		{"域名无端口用上层端口头", "198.51.100.7:1", "a.com", []string{"8443"}, "https", "8443"},
+		{"上层端口头多项取最右", "198.51.100.7:1", "a.com", []string{"1111, 8443"}, "", "8443"},
+		{"上层端口头多行取最右", "198.51.100.7:1", "a.com", []string{"8443", "80"}, "", "80"},
+		{"无端口信息按 https 默认", "198.51.100.7:1", "a.com", nil, "https", "443"},
+		{"无端口信息按 http 默认", "198.51.100.7:1", "a.com", nil, "", "80"},
+		{"上层端口头无效按默认", "198.51.100.7:1", "a.com", []string{"0"}, "https", "443"},
+		{"上层端口头超范围按默认", "198.51.100.7:1", "a.com", []string{"70000"}, "", "80"},
+		{"上层端口头非数字按默认", "198.51.100.7:1", "a.com", []string{"+443"}, "https", "443"},
+		{"不可信来源不改端口", "203.0.113.5:1", "a.com:4433", []string{"4433"}, "https", ""},
+		{"可信代理未带域名不改端口", "198.51.100.7:1", "", []string{"4433"}, "https", ""},
+	} {
+		r := build(tc.remote, tc.xfh, tc.xfp, tc.proto)
+		if got := trustedForwardedPort(r, trustedForwardedHost(r)); got != tc.want {
+			t.Fatalf("%s: 得到 %q，期望 %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// 两层反向代理端到端：外层 a.com 勾选「Host 使用后端地址」转给内层 b.com，内层信任外层，
+// 应用收到的 X-Forwarded-Host 与 X-Forwarded-Port 都是访客访问外层的地址；内层不信任外层时都是内层自己的。
+func TestForwardedHostPortTwoLayers(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, r.Header.Get("X-Forwarded-Host")+"|"+r.Header.Get("X-Forwarded-Port")+"|"+r.Header.Get("X-Forwarded-Proto"))
+	}))
+	t.Cleanup(app.Close)
+	// 内层站点的域名用 127.0.0.1，外层「Host 使用后端地址」时以它作为 Host 访问内层，无需解析域名
+	inner := Site{Enable: true, Key: "in", Domains: []string{"127.0.0.1"}, Type: TypeProxy, Targets: []string{app.URL}, ForwardedHeaders: true}
+	iaddr, ir := startRunner(t, Listener{Sites: []Site{inner}}, nil, nil)
+	_, iport, _ := net.SplitHostPort(iaddr)
+	ir.realIP = &realIPSource{}
+	outer := Site{Enable: true, Key: "out", Domains: []string{"a.com"}, Type: TypeProxy, Targets: []string{"http://" + iaddr}, ForwardedHeaders: true, UseTargetHost: true}
+	oaddr, _ := startRunner(t, Listener{Sites: []Site{outer}}, nil, nil)
+	_, oport, _ := net.SplitHostPort(oaddr)
+	get := func(host string) string {
+		t.Helper()
+		c, err := net.Dial("tcp", oaddr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		q, _ := http.NewRequest("GET", "http://"+host+"/", nil)
+		q.Header.Set("Connection", "close")
+		if err := q.Write(c); err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.ReadResponse(bufio.NewReader(c), q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return string(b)
+	}
+	ir.realIP.set([]string{"127.0.0.1"}, []string{"X-Forwarded-For"}, "")
+	if got, want := get("a.com:"+oport), "a.com:"+oport+"|"+oport+"|http"; got != want {
+		t.Fatalf("内层信任外层：得到 %q，期望 %q", got, want)
+	}
+	// 访客访问的地址不带端口（如经 443/80 的上层）时，端口取上层写入的 X-Forwarded-Port，即外层监听端口
+	if got, want := get("a.com"), "a.com|"+oport+"|http"; got != want {
+		t.Fatalf("访客地址不带端口：得到 %q，期望 %q", got, want)
+	}
+	ir.realIP.set([]string{"198.51.100.0/24"}, []string{"X-Forwarded-For"}, "")
+	if got, want := get("a.com:"+oport), iaddr+"|"+iport+"|http"; got != want {
+		t.Fatalf("内层不信任外层：得到 %q，期望 %q", got, want)
+	}
+}
