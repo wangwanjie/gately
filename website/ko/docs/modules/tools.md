@@ -200,7 +200,7 @@ services:
 | `vendor` | 비어 있음 | WebDAV 서비스 유형: `nextcloud`, `owncloud`, `sharepoint`, `sharepoint-ntlm`, `fastmail`, `rclone`. 비우면 일반 WebDAV입니다 |
 | `skipVerify` | 꺼짐 | HTTPS 인증서 검증을 건너뜁니다. 자체 서명 인증서에 사용합니다 |
 | `rootPath` | 비어 있음 | 원격의 특정 하위 디렉터리만 마운트합니다. 비우면 루트 디렉터리를 마운트합니다 |
-| `mountPoint` | 없음 | 마운트 지점. Linux와 macOS는 절대 경로이며 없으면 자동으로 만들고, 이미 있는 디렉터리는 비어 있어야 합니다(「비어 있지 않은 디렉터리 허용」을 켜면 예외). Windows는 드라이브 문자 또는 존재하지 않는 디렉터리입니다. 루트 디렉터리일 수 없고 Gately 설정 디렉터리와 겹칠 수 없으며, 활성화된 마운트 지점끼리 같거나 서로 중첩될 수 없습니다; `/etc`, `/usr`, `/boot`, `/proc`, `/var/spool` 같은 시스템 디렉터리나 `.ssh` 디렉터리 안에 둘 수 없고, 캐시 루트 디렉터리와도 겹칠 수 없습니다 |
+| `mountPoint` | 없음 | 마운트 지점. Linux와 macOS는 절대 경로이며 없으면 자동으로 만들고, 이미 있는 디렉터리는 비어 있어야 합니다(「비어 있지 않은 디렉터리 허용」을 켜면 예외). Windows는 드라이브 문자 또는 존재하지 않는 디렉터리입니다. 루트 디렉터리일 수 없고 Gately 설정 디렉터리와 겹칠 수 없으며, 활성화된 마운트 지점끼리 같거나 서로 중첩될 수 없습니다; `/etc`, `/usr`, `/boot`, `/proc`, `/var/spool` 같은 시스템 디렉터리나 `.ssh` 디렉터리 안에 둘 수 없고, 캐시 루트 디렉터리와도 겹칠 수 없습니다. `df`와 `mount`에 표시되는 파일 시스템 이름은 마운트 지점 이름을 따르며, FUSE 옵션에서 허용하지 않는 문자는 바뀝니다 |
 | `mountMode` | `auto` | `auto`는 시스템에 따라 자동 선택, `fuse`는 FUSE / WinFsp 사용, `nfs`는 NFS 사용(Windows에서는 지원하지 않음) |
 | `readOnly` | 꺼짐 | 읽기 전용으로 마운트 |
 | `preset` | `standard` | 매개변수 프리셋. 아래 표 참고 |

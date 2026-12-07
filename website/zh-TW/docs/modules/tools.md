@@ -200,7 +200,7 @@ services:
 | `vendor` | 空 | WebDAV 服務類型：`nextcloud`、`owncloud`、`sharepoint`、`sharepoint-ntlm`、`fastmail`、`rclone`，留空為通用 WebDAV |
 | `skipVerify` | 關閉 | 略過 HTTPS 憑證驗證，自簽憑證時使用 |
 | `rootPath` | 空 | 只掛載遠端的某個子目錄，留空掛載根目錄 |
-| `mountPoint` | 無 | 掛載點。Linux、macOS 為絕對路徑，不存在時自動建立，已存在的目錄必須為空（開啟「允許非空目錄」後例外）；Windows 為磁碟機代號或不存在的目錄；不能是根目錄，也不能與 Gately 的設定目錄重疊；已啟用的掛載點之間不能相同或互相巢狀；不能位於 `/etc`、`/usr`、`/boot`、`/proc`、`/var/spool` 等系統目錄或任何 `.ssh` 目錄中，也不能與快取根目錄重疊 |
+| `mountPoint` | 無 | 掛載點。Linux、macOS 為絕對路徑，不存在時自動建立，已存在的目錄必須為空（開啟「允許非空目錄」後例外）；Windows 為磁碟機代號或不存在的目錄；不能是根目錄，也不能與 Gately 的設定目錄重疊；已啟用的掛載點之間不能相同或互相巢狀；不能位於 `/etc`、`/usr`、`/boot`、`/proc`、`/var/spool` 等系統目錄或任何 `.ssh` 目錄中，也不能與快取根目錄重疊；檔案系統名稱（`df`、`mount` 顯示的名稱）依掛載點名稱產生，不含 FUSE 選項不允許的字元 |
 | `mountMode` | `auto` | `auto` 依系統自動選擇，`fuse` 使用 FUSE / WinFsp，`nfs` 使用 NFS（Windows 不支援） |
 | `readOnly` | 關閉 | 唯讀掛載 |
 | `preset` | `standard` | 參數預設，見下表 |
