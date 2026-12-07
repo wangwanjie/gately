@@ -91,7 +91,8 @@ func Run(args []string, out io.Writer) int {
 		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
 			exe = resolved
 		}
-		sp.Exe = exe
+		// Homebrew 安装时真实路径带版本号，brew upgrade 后旧版本目录会被清理，改用不随版本变化的 opt 链接
+		sp.Exe = homebrewStablePath(exe)
 		sp.ConfigDir = *dir
 		if sp.ConfigDir == "" {
 			sp.ConfigDir = DefaultConfigDir(sp.User)
@@ -114,6 +115,21 @@ func Run(args []string, out io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// homebrewStablePath 把 Homebrew Cellar 中的程序路径（<前缀>/Cellar/gately/<版本>/bin/gately）
+// 换成 <前缀>/opt/gately/bin/gately；不在 Cellar 中或 opt 链接不存在时原样返回。
+func homebrewStablePath(exe string) string {
+	const marker = "/Cellar/gately/"
+	i := strings.Index(exe, marker)
+	if i < 0 {
+		return exe
+	}
+	opt := filepath.Join(exe[:i], "opt", "gately", "bin", filepath.Base(exe))
+	if _, err := os.Stat(opt); err != nil {
+		return exe
+	}
+	return opt
 }
 
 func usage(out io.Writer) {

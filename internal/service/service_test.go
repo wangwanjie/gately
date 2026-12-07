@@ -2,6 +2,8 @@ package service
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -96,5 +98,27 @@ func TestValidateSpecRejectsControlChars(t *testing.T) {
 	var out bytes.Buffer
 	if code := Run([]string{"install", "-c", "/etc/gately\nExecStartPre=/bin/id"}, &out); code != 1 || !strings.Contains(out.String(), "控制字符") {
 		t.Errorf("install 未拒绝控制字符: 退出码 %d\n%s", code, out.String())
+	}
+}
+
+// Homebrew 安装的程序注册服务时改用 opt 链接，brew upgrade 后服务仍指向有效的程序。
+func TestHomebrewStablePath(t *testing.T) {
+	prefix := t.TempDir()
+	cellar := filepath.Join(prefix, "Cellar", "gately", "0.7.4", "bin", "gately")
+	if got := homebrewStablePath(cellar); got != cellar {
+		t.Fatalf("opt 链接不存在时应保持原路径，实际 %s", got)
+	}
+	opt := filepath.Join(prefix, "opt", "gately", "bin")
+	if err := os.MkdirAll(opt, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(opt, "gately"), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := homebrewStablePath(cellar), filepath.Join(opt, "gately"); got != want {
+		t.Fatalf("应换成 opt 路径 %s，实际 %s", want, got)
+	}
+	if got := homebrewStablePath("/usr/local/bin/gately"); got != "/usr/local/bin/gately" {
+		t.Fatalf("非 Homebrew 路径不应改动，实际 %s", got)
 	}
 }
