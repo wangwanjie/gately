@@ -29,8 +29,9 @@ trap cleanup EXIT
 cp "$1" "${WORK}/gately"
 mkdir -p "${WORK}/debs" "${WORK}/repo"
 
-# 打包：在 Debian 容器中用 dpkg-deb 打出两个版本
-docker run --rm -v "${REPO}:/w:ro" -v "${WORK}:/work" -w /w debian:12 \
+# 打包：在 Debian 容器中用 dpkg-deb 打出两个版本。以当前用户身份运行（--root-owner-group 不需要 root），
+# 产物属于当前用户，结束时才能删除临时目录
+docker run --rm --user "$(id -u):$(id -g)" -v "${REPO}:/w:ro" -v "${WORK}:/work" -w /w debian:12 \
 	sh -ec 'deploy/debian/build.sh v0.0.0-rc1 "$1" /work/gately /work/debs/v1 && deploy/debian/build.sh v0.0.1 "$1" /work/gately /work/debs/v2' sh "${GOARCH_NAME}"
 
 # 临时签名密钥与仓库：复用 publish.sh 的 --local 流程
