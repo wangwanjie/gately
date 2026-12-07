@@ -6,6 +6,7 @@
 | --- | --- |
 | `-c` | Dossier de configuration ; peut aussi être défini avec la variable d'environnement `GATELY_CONFIG_DIR` |
 | `-listen` | Remplace l'adresse d'écoute de l'interface d'administration, p. ex. `:16680` |
+| `-safe-path` | Remplace l'entrée de sécurité de l'interface d'administration, p. ex. `-safe-path /x7k2`. Elle prime sur la valeur du fichier de configuration ; l'enregistrement d'autres réglages conserve la valeur du fichier, et une entrée modifiée dans l'interface prend effet une fois l'option retirée. Une valeur invalide est ignorée avec un avertissement dans le journal système. Le plugin LuCI d'OpenWrt l'utilise pour définir l'entrée de sécurité |
 | `-apply` | Dossier de configuration déclarative ; peut aussi être défini avec la variable d'environnement `GATELY_APPLY_DIR`, voir ci-dessous |
 | `-gateway-socket` | Sert aussi l'interface d'administration sur ce socket Unix, par exemple pour la passerelle unifiée de fnOS |
 | `-gateway-prefix` | Préfixe de chemin utilisé lors d'un accès via la passerelle, par exemple `/app/gately` |

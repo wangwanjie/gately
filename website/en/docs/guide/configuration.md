@@ -6,6 +6,7 @@
 | --- | --- |
 | `-c` | Config directory; can also be set with the `GATELY_CONFIG_DIR` environment variable |
 | `-listen` | Override the admin UI listen address, e.g. `:16680` |
+| `-safe-path` | Override the admin UI security entry, e.g. `-safe-path /x7k2`. It takes precedence over the value in the config file; saving other settings keeps the file value, and an entry changed in the UI takes effect once the flag is removed. An invalid value is ignored with a warning in the system log. The OpenWrt LuCI plugin uses it to set the security entry |
 | `-apply` | Declarative config directory; can also be set with the `GATELY_APPLY_DIR` environment variable. See below |
 | `-gateway-socket` | Also serve the admin UI on this Unix socket, for example for the fnOS unified gateway |
 | `-gateway-prefix` | Path prefix used when accessed through the gateway, for example `/app/gately` |

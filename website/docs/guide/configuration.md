@@ -6,6 +6,7 @@
 | --- | --- |
 | `-c` | 配置目录，也可以用环境变量 `GATELY_CONFIG_DIR` 指定 |
 | `-listen` | 覆盖管理界面监听地址，例如 `:16680` |
+| `-safe-path` | 覆盖管理界面的安全入口，例如 `-safe-path /x7k2`；优先于配置文件中的值，保存其他设置时文件中的值保持不变，在界面中修改的入口在去掉该参数后生效；值非法时忽略并在系统日志中提示。OpenWrt 的 LuCI 插件通过它设置安全入口 |
 | `-apply` | 声明式配置目录，也可以用环境变量 `GATELY_APPLY_DIR` 指定，见下文 |
 | `-gateway-socket` | 额外在该 Unix Socket 上提供管理界面，用于飞牛 fnOS 统一网关等场景 |
 | `-gateway-prefix` | 经网关访问时使用的路径前缀，例如 `/app/gately` |

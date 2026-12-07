@@ -6,6 +6,7 @@
 | --- | --- |
 | `-c` | Konfigurationsverzeichnis; lässt sich auch über die Umgebungsvariable `GATELY_CONFIG_DIR` setzen |
 | `-listen` | Überschreibt die Listen-Adresse der Verwaltungsoberfläche, z. B. `:16680` |
+| `-safe-path` | Überschreibt den Sicherheitseingang der Verwaltungsoberfläche, z. B. `-safe-path /x7k2`. Er hat Vorrang vor dem Wert in der Konfigurationsdatei; beim Speichern anderer Einstellungen bleibt der Dateiwert erhalten, und ein in der Oberfläche geänderter Eingang gilt, sobald der Parameter entfernt ist. Ein ungültiger Wert wird mit einer Warnung im Systemprotokoll ignoriert. Das OpenWrt-LuCI-Plugin setzt damit den Sicherheitseingang |
 | `-apply` | Verzeichnis für deklarative Konfiguration; lässt sich auch über die Umgebungsvariable `GATELY_APPLY_DIR` setzen, siehe unten |
 | `-gateway-socket` | Stellt die Verwaltungsoberfläche zusätzlich auf diesem Unix-Socket bereit, zum Beispiel für das einheitliche fnOS-Gateway |
 | `-gateway-prefix` | Pfadpräfix beim Zugriff über das Gateway, zum Beispiel `/app/gately` |
