@@ -59,7 +59,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
 Open `http://<device-ip>:16680`, sign in as `admin` / `gately.cn`, and set your own password when prompted. Host networking lets Gately listen on the ports you configure; `NET_ADMIN` lets bans reach the host firewall (without it, bans still apply to Gately's own services). Add `-v /var/run/docker.sock:/var/run/docker.sock` if you want the Docker module. Images exist for amd64, arm64 and arm/v7 on GHCR and on Docker Hub as `vanjayak/gately` (same image; use it if GHCR is hard to reach).
 
-Other ways to install: [binary and system service](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
+Other ways to install: [binary and system service](#install) · [Homebrew](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
 
 Forgot the password or lost the authenticator? Run `gately reset-password` or `gately reset-totp` on the server (`docker exec -it gately gately reset-password` in Docker); see [Reset password and two-factor authentication](https://gately.cn/en/docs/guide/install#reset). Short on storage, for example on a router? [build.gately.cn](https://build.gately.cn) builds a binary, OpenWrt or fnOS package, or a multi-arch Docker image with only the modules and UI languages you pick.
 
@@ -252,6 +252,18 @@ Flags: `-c` sets the config directory (the `GATELY_CONFIG_DIR` environment varia
 Start at boot: after extracting, run `sudo ./gately service install` (Windows: `.\gately.exe service install` in an administrator terminal). It registers a systemd unit on Linux, a launchd daemon on macOS (add `-user` for a login item without sudo) and a Windows service, starts Gately and brings it back after a crash; the config directory defaults to `/etc/gately`, `/usr/local/etc/gately` or `%ProgramData%\Gately` and `-c` and `-listen` override it. Keep the binary at its final location first, because the service points at that path. Use `gately service uninstall|start|stop|restart|status` to manage it afterwards; the config directory is kept when uninstalling.
 
 Service templates: [systemd](deploy/systemd/gately.service) and [OpenWrt procd](deploy/openwrt/gately.init). To verify downloaded archives and images (cosign signatures, build provenance, SBOM), see [Verifying release artifacts](docs/en/VERIFY.md).
+
+</details>
+
+<details>
+<summary><b>Homebrew (macOS / Linux)</b></summary>
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+`brew services` runs Gately as your user and starts it at login; the admin UI is at `http://localhost:16680` (`admin` / `gately.cn`). Config lives in `$(brew --prefix)/var/gately` and the log in `$(brew --prefix)/var/log/gately.log`. Upgrade with `brew upgrade gately` and `brew services restart gately`; the About page's online upgrade points you there. The formula installs the same signed and notarized binary as the release page. See the [install guide](https://gately.cn/en/docs/guide/install#homebrew) for low ports on Linux and running as root.
 
 </details>
 

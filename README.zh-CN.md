@@ -59,7 +59,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
 打开 `http://设备IP:16680`，用 `admin` / `gately.cn` 登录，按提示设置自己的密码。`--network host` 让 Gately 能监听你配置的端口；`--cap-add NET_ADMIN` 供入侵防护把封禁写入宿主机防火墙，不加时封禁仍对 Gately 自身的服务生效。需要 Docker 管理时加上 `-v /var/run/docker.sock:/var/run/docker.sock`。镜像支持 amd64、arm64、arm/v7，同时发布到 GHCR 与 Docker Hub 的 `vanjayak/gately`（同一份镜像与标签，拉取 GHCR 不顺时改用 `vanjayak/gately:latest`）。
 
-飞牛 fnOS 有原生应用（接入统一网关，桌面图标直接打开），OpenWrt / iStoreOS 有 ipk / apk 和 LuCI 插件，其他系统有单文件二进制：[二进制与系统服务](#安装) · [OpenWrt](#安装) · [飞牛](#安装) · [Docker Compose](deploy/docker-compose.yml) · [全部安装方式](https://gately.cn/docs/guide/install)
+飞牛 fnOS 有原生应用（接入统一网关，桌面图标直接打开），OpenWrt / iStoreOS 有 ipk / apk 和 LuCI 插件，macOS 与 Linux 可用 Homebrew，其他系统有单文件二进制：[二进制与系统服务](#安装) · [Homebrew](#安装) · [OpenWrt](#安装) · [飞牛](#安装) · [Docker Compose](deploy/docker-compose.yml) · [全部安装方式](https://gately.cn/docs/guide/install)
 
 忘记密码或丢失两步验证器时，在服务器上运行 `gately reset-password` 或 `gately reset-totp`（Docker 为 `docker exec -it gately gately reset-password`），详见[重置密码与两步验证](https://gately.cn/docs/guide/install#reset)。路由器等存储空间有限的设备，可以在 [build.gately.cn](https://build.gately.cn) 只勾选需要的模块与界面语言，在线生成更小的二进制、OpenWrt 或飞牛安装包，或多架构 Docker 镜像。
 
@@ -252,6 +252,18 @@ Docker 最快（见[一分钟跑起来](#一分钟跑起来)），其他方式�
 开机自启：解压后执行 `sudo ./gately service install`（Windows 在管理员终端执行 `.\gately.exe service install`）。Linux 会注册 systemd 服务，macOS 注册 launchd 守护进程（加 `-user` 可免 sudo 注册为登录项），Windows 注册为系统服务，安装后立即启动并在异常退出后自动拉起；配置目录默认为 `/etc/gately`、`/usr/local/etc/gately` 或 `%ProgramData%\Gately`，可用 `-c`、`-listen` 指定。服务引用的是当前可执行文件的路径，请先把程序放到最终位置。之后用 `gately service uninstall|start|stop|restart|status` 管理，卸载时保留配置目录。
 
 服务模板：[systemd](deploy/systemd/gately.service)、[OpenWrt procd](deploy/openwrt/gately.init)。校验下载的压缩包与镜像（cosign 签名、构建来源证明、SBOM）见[校验发布产物](docs/VERIFY.md)。
+
+</details>
+
+<details>
+<summary><b>Homebrew（macOS / Linux）</b></summary>
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+`brew services` 以当前用户身份运行 Gately 并在登录后自动启动，管理界面在 `http://localhost:16680`（`admin` / `gately.cn`）。配置目录为 `$(brew --prefix)/var/gately`，日志在 `$(brew --prefix)/var/log/gately.log`。升级执行 `brew upgrade gately` 与 `brew services restart gately`，「关于」页的在线升级会提示改用 brew。Formula 安装的是发布页同一份已签名、已公证的程序。Linux 监听低位端口与以 root 运行的做法见[安装文档](https://gately.cn/docs/guide/install#homebrew)。
 
 </details>
 

@@ -137,6 +137,28 @@ Después abre **Servicios → Gately** en LuCI para:
 
 Todo lo demás se sigue configurando en la interfaz de administración de Gately. La aplicación sigue el idioma de LuCI y está traducida al chino simplificado y tradicional, inglés, japonés, coreano, alemán, francés, español, ruso y portugués (Brasil). Para desinstalar, quita primero `luci-app-gately` (`opkg remove luci-app-gately` o `apk del luci-app-gately`) y luego gately.
 
+## Homebrew (macOS / Linux) {#homebrew}
+
+En macOS (Apple silicon e Intel) y Linux (x86_64 / arm64), Gately puede instalarse con Homebrew y ejecutarse como servicio en segundo plano:
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+- `brew services` ejecuta Gately con tu usuario, lo inicia al iniciar sesión y lo levanta de nuevo tras un fallo. La interfaz de administración está en `http://localhost:16680`; la cuenta por defecto es `admin` con la contraseña `gately.cn`.
+- El directorio de configuración es `$(brew --prefix)/var/gately` y la salida del servicio va a `$(brew --prefix)/var/log/gately.log`. Para ejecutarlo sin el servicio, usa `gately -c "$(brew --prefix)/var/gately"`.
+- La fórmula instala el mismo binario que la página de versiones; la compilación de macOS está firmada con un Developer ID y notarizada por Apple.
+- Para actualizar, ejecuta `brew upgrade gately` y después `brew services restart gately`; tu configuración se conserva. La actualización en línea y «Subir paquete de actualización» de la página Acerca de no se aplican a las instalaciones con Homebrew y te indican que uses brew.
+- Para desinstalar, ejecuta `brew services stop gately` y `brew uninstall gately`. El directorio de configuración se conserva; elimínalo tú mismo cuando ya no lo necesites.
+- En macOS un usuario normal puede escuchar en puertos como 80 y 443. En Linux, los puertos por debajo de 1024 requieren una capability; vuelve a ejecutar esto después de cada actualización:
+
+```bash
+sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(brew --prefix)/opt/gately/bin/gately")"
+```
+
+Para ejecutarlo como root, registra un servicio del sistema con `sudo gately service install` (consulta [Inicio automático](#service)). El servicio apunta a `$(brew --prefix)/opt/gately/bin/gately`, que no cambia entre versiones, así que sigue funcionando tras las actualizaciones. El directorio de Homebrew pertenece a tu usuario, por lo que el comando avisa de un riesgo de escalada de privilegios; para la mayoría de los casos `brew services` es la mejor opción.
+
 ## Aplicación nativa para fnOS {#fnos}
 
 Cada versión incluye paquetes sin conexión para fnOS: `gately_<version>_fnos_x86.fpk` (Intel / AMD) y `gately_<version>_fnos_arm.fpk` (ARM). No figuran en el Centro de aplicaciones oficial, así que debes instalarlos manualmente:
@@ -236,6 +258,7 @@ Si concediste al binario permiso para puertos bajos con `setcap`, vuelve a ejecu
 
 - Docker: ejecuta `docker pull` con la nueva imagen y recrea el contenedor (mantén montado el directorio de configuración);
 - fnOS: instala manualmente el `.fpk` más reciente desde el Centro de aplicaciones; tu configuración se conserva;
+- Homebrew: ejecuta `brew upgrade gately` y después `brew services restart gately`; tu configuración se conserva (consulta [Homebrew](#homebrew));
 - Paquetes de OpenWrt: descarga el `.ipk` / `.apk` más reciente y ejecuta `opkg install` / `apk add --allow-untrusted`; tu configuración se conserva (consulta [OpenWrt](#openwrt));
 - Windows, macOS, FreeBSD: sustituye el ejecutable y reinicia el servicio.
 

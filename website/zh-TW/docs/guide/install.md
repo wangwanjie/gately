@@ -137,6 +137,28 @@ apk add --allow-untrusted ./luci-app-gately_<版本>_openwrt_all.apk
 
 其餘功能仍在 Gately 管理介面中設定。外掛介面跟隨 LuCI 的語言設定，支援簡體中文、繁體中文、英文、日文、韓文、德文、法文、西班牙文、俄文與葡萄牙文（巴西）。解除安裝時先執行 `opkg remove luci-app-gately` 或 `apk del luci-app-gately`，再解除安裝 gately。
 
+## Homebrew（macOS / Linux） {#homebrew}
+
+在 macOS（Apple 晶片與 Intel）和 Linux（x86_64 / arm64）上，可以用 Homebrew 安裝 Gately 並作為背景服務執行：
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+- `brew services` 以目前使用者身分執行 Gately，登入時自動啟動，異常結束後會自動拉起。管理介面為 `http://localhost:16680`，預設帳號 `admin`，密碼 `gately.cn`。
+- 設定目錄為 `$(brew --prefix)/var/gately`，服務輸出寫入 `$(brew --prefix)/var/log/gately.log`。不用服務、直接執行時使用 `gately -c "$(brew --prefix)/var/gately"`。
+- formula 安裝的是與發佈頁相同的執行檔；macOS 版本已用 Developer ID 簽章並通過 Apple 公證。
+- 升級時執行 `brew upgrade gately`，再執行 `brew services restart gately`，設定自動保留。「關於」頁的線上升級與「上傳升級包」不適用於 Homebrew 安裝，會提示改用 brew。
+- 解除安裝時執行 `brew services stop gately` 與 `brew uninstall gately`。設定目錄會保留，確認不再需要後請自行刪除。
+- macOS 上一般使用者即可監聽 80、443 等連接埠。Linux 上低於 1024 的連接埠需要授予能力，每次升級後都要重新執行：
+
+```bash
+sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(brew --prefix)/opt/gately/bin/gately")"
+```
+
+如需以 root 身分執行，可用 `sudo gately service install` 註冊系統服務（見[開機自啟](#service)）。該服務指向 `$(brew --prefix)/opt/gately/bin/gately`，路徑不隨版本變化，升級後仍然有效。Homebrew 目錄屬於目前使用者，所以該指令會提示權限提升風險；多數情況下建議使用 `brew services`。
+
 ## 飛牛 fnOS 原生應用 {#fnos}
 
 每個版本附帶飛牛 fnOS 的離線安裝包：`gately_<版本>_fnos_x86.fpk`（Intel / AMD）與 `gately_<版本>_fnos_arm.fpk`（ARM）。安裝包沒有上架官方應用中心，需要手動安裝：
@@ -236,6 +258,7 @@ systemctl restart gately
 
 - Docker：`docker pull` 新映像檔後重建容器（設定目錄維持掛載即可）；
 - 飛牛 fnOS：在應用中心手動安裝新版 `.fpk`，設定自動保留；
+- Homebrew：執行 `brew upgrade gately`，再執行 `brew services restart gately`，設定自動保留（見 [Homebrew](#homebrew)）；
 - OpenWrt 安裝包：下載新版 `.ipk` / `.apk` 後執行 `opkg install` / `apk add --allow-untrusted`，設定自動保留（見 [OpenWrt](#openwrt)）；
 - Windows、macOS、FreeBSD：替換可執行檔並重新啟動服務。
 

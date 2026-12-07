@@ -137,6 +137,28 @@ apk add --allow-untrusted ./luci-app-gately_<バージョン>_openwrt_all.apk
 
 その他の機能は引き続き Gately の管理画面で設定します。アプリは LuCI の言語設定に従い、簡体字中国語、繁体字中国語、英語、日本語、韓国語、ドイツ語、フランス語、スペイン語、ロシア語、ポルトガル語（ブラジル）に対応しています。アンインストールするときは先に `opkg remove luci-app-gately` または `apk del luci-app-gately` を実行し、そのあと gately を削除します。
 
+## Homebrew（macOS / Linux） {#homebrew}
+
+macOS（Apple シリコンと Intel）および Linux（x86_64 / arm64）では、Homebrew で Gately をインストールし、バックグラウンドサービスとして実行できます。
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+- `brew services` は現在のユーザーとして Gately を実行し、ログイン時に自動起動して、クラッシュ後も復帰させます。管理画面は `http://localhost:16680`、初期アカウントは `admin`、パスワードは `gately.cn` です。
+- 設定ディレクトリは `$(brew --prefix)/var/gately`、サービスの出力は `$(brew --prefix)/var/log/gately.log` に書き込まれます。サービスを使わずに実行するには `gately -c "$(brew --prefix)/var/gately"` を実行します。
+- formula が入れるバイナリはリリースページと同じものです。macOS 版は Developer ID で署名され、Apple の公証を受けています。
+- アップグレードは `brew upgrade gately` を実行し、続けて `brew services restart gately` を実行します。設定は保持されます。「バージョン情報」ページのオンラインアップグレードと「アップグレードパッケージをアップロード」は Homebrew 導入には適用されず、brew を使うよう案内が表示されます。
+- アンインストールは `brew services stop gately` と `brew uninstall gately` を実行します。設定ディレクトリは残るため、不要になったら自分で削除してください。
+- macOS では一般ユーザーでも 80、443 などのポートで待ち受けできます。Linux で 1024 未満のポートを使うには権限（capability）が必要で、アップグレードのたびに次のコマンドを再実行します。
+
+```bash
+sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(brew --prefix)/opt/gately/bin/gately")"
+```
+
+root として実行する場合は、`sudo gately service install` でシステムサービスを登録します（[自動起動](#service)を参照）。サービスは `$(brew --prefix)/opt/gately/bin/gately` を指し、このパスはバージョンが変わっても変化しないため、アップグレード後も動作します。Homebrew のディレクトリは現在のユーザーの所有なので、このコマンドは権限昇格のリスクを警告します。多くの環境では `brew services` の利用をおすすめします。
+
 ## fnOS ネイティブアプリ {#fnos}
 
 各リリースには fnOS 向けのオフラインパッケージ `gately_<version>_fnos_x86.fpk`（Intel / AMD）と `gately_<version>_fnos_arm.fpk`（ARM）が含まれます。公式のアプリセンターには掲載されていないため、手動でインストールします。
@@ -236,6 +258,7 @@ systemctl restart gately
 
 - Docker：新しいイメージを `docker pull` してからコンテナを再作成します（設定ディレクトリをマウントしたままにしておけば問題ありません）。
 - fnOS：アプリセンターで新しい `.fpk` を手動インストールします。設定は保持されます。
+- Homebrew：`brew upgrade gately` を実行し、続けて `brew services restart gately` を実行します。設定は保持されます（[Homebrew](#homebrew) を参照）。
 - OpenWrt パッケージ：新しい `.ipk` / `.apk` をダウンロードして `opkg install` / `apk add --allow-untrusted` を実行します。設定は保持されます（[OpenWrt](#openwrt) を参照）。
 - Windows、macOS、FreeBSD：実行ファイルを置き換えて、サービスを再起動します。
 

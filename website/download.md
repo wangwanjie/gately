@@ -31,6 +31,17 @@ docker pull vanjayak/gately:latest
 GitHub 在部分网络环境下访问较慢，NAS 与软路由用户可以先通过代理拉取，或使用 Docker 镜像。
 :::
 
+## Homebrew {#homebrew}
+
+macOS 与 Linux 可以用 Homebrew 安装，`brew services` 负责开机自启：
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+之后用 `brew upgrade gately` 升级。详见 [安装部署 · Homebrew](/docs/guide/install#homebrew)。
+
 ## 飞牛 fnOS 原生应用 {#fnos}
 
 飞牛 fnOS 用户可以直接安装原生应用：在上方列表的 fnOS 分组中下载 `.fpk`（Intel / AMD 选 `x86`，ARM 设备选 `arm`），然后在飞牛「应用中心 → 手动安装」中选择该文件。

@@ -31,6 +31,17 @@ docker pull vanjayak/gately:latest
 일부 네트워크 환경에서는 GitHub 접속이 느릴 수 있습니다. NAS와 소프트 라우터 사용자는 프록시를 통해 먼저 받아 오거나 Docker 이미지를 사용하세요.
 :::
 
+## Homebrew {#homebrew}
+
+macOS와 Linux에서는 Homebrew로 설치하고 `brew services`로 로그인 시 Gately를 시작할 수 있습니다.
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+이후 업그레이드는 `brew upgrade gately`로 합니다. 자세한 내용은 [설치 · Homebrew](/ko/docs/guide/install#homebrew)를 참고하세요.
+
 ## fnOS 네이티브 앱 {#fnos}
 
 fnOS 사용자는 네이티브 앱을 바로 설치할 수 있습니다. 위 목록의 fnOS 그룹에서 `.fpk`를 내려받은 뒤(Intel / AMD는 `x86`, ARM 장치는 `arm`) fnOS의 「앱 센터 → 수동 설치」에서 선택하세요.

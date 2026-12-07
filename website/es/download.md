@@ -31,6 +31,17 @@ Descarga el archivo para tu plataforma, descomprímelo y ejecuta `./gately -c /e
 GitHub puede ser lento en algunas redes. Los usuarios de NAS y routers software pueden descargar primero a través de un proxy o usar la imagen de Docker.
 :::
 
+## Homebrew {#homebrew}
+
+En macOS y Linux, instala con Homebrew y deja que `brew services` inicie Gately al iniciar sesión:
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+Más adelante, actualiza con `brew upgrade gately`. Consulta [Instalación · Homebrew](/es/docs/guide/install#homebrew).
+
 ## Aplicación nativa para fnOS {#fnos}
 
 Los usuarios de fnOS pueden instalar directamente la aplicación nativa: descarga el `.fpk` del grupo fnOS de la lista anterior (`x86` para Intel / AMD, `arm` para dispositivos ARM) y selecciónalo en fnOS en «Centro de aplicaciones → Instalación manual».

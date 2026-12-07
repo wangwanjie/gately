@@ -31,6 +31,17 @@ docker pull vanjayak/gately:latest
 ネットワーク環境によっては GitHub へのアクセスが遅くなることがあります。NAS やソフトルーターのユーザーは、先にプロキシ経由で取得するか、Docker イメージを利用してください。
 :::
 
+## Homebrew {#homebrew}
+
+macOS と Linux では Homebrew でインストールし、`brew services` でログイン時に Gately を起動できます。
+
+```bash
+brew install wangwanjie/gately/gately
+brew services start gately
+```
+
+以降のアップグレードは `brew upgrade gately` で行います。詳しくは[インストール · Homebrew](/ja/docs/guide/install#homebrew)を参照してください。
+
 ## fnOS ネイティブアプリ {#fnos}
 
 fnOS ユーザーはネイティブアプリを直接インストールできます。上の一覧の fnOS グループから `.fpk` をダウンロードし（Intel / AMD は `x86`、ARM デバイスは `arm`）、fnOS の「アプリセンター → 手動インストール」で選択してください。
