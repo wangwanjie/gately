@@ -393,8 +393,6 @@ func wrapBase64(b []byte) string {
 	return sb.String()
 }
 
-// buildMIME 组装邮件内容：无附件时为单段 text/plain，有附件时为 multipart/mixed。
-// 主题与附件名均由程序生成并做编码，不含用户可控的换行，不会造成头部注入。
 // headerFrom 生成 From 头：填了发件人名称时输出「名称 <邮箱>」（非 ASCII 名称按 RFC 2047 编码，换行等控制字符会被去掉）。
 func headerFrom(name, addr string) string {
 	name = strings.TrimSpace(strings.Map(func(r rune) rune {
@@ -412,6 +410,8 @@ func headerFrom(name, addr string) string {
 	return (&mail.Address{Name: name, Address: addr}).String()
 }
 
+// buildMIME 组装邮件内容：无附件时为单段 text/plain，有附件时为 multipart/mixed。
+// 主题与附件名均由程序生成并做编码，不含用户可控的换行，不会造成头部注入。
 func buildMIME(from string, rcpts []string, subject, text string, att *mailer.Attachment) []byte {
 	var buf bytes.Buffer
 	buf.WriteString("From: " + from + "\r\n")
