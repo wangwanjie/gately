@@ -17,23 +17,67 @@ log_msg() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') [fnos] $1" >> "${LOG_FILE}"
 }
 
-# 读取 pid 文件，进程存在且确实是 gately 时返回 0
+LOCK_FILE="${TRIM_PKGVAR}/gately.lock"
+
+# 进程的命令行第一个参数解析后是本应用的可执行文件时返回 0。
+# 只比对可执行文件路径：本脚本、fnOS 的调用进程路径里也含 gately，按关键字匹配会误认。
+is_gately_pid() {
+    local pid="$1" argv0
+    case "${pid}" in
+    '' | *[!0-9]*) return 1 ;;
+    esac
+    argv0=$(tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null | head -n 1)
+    if [ -z "${argv0}" ]; then
+        return 1
+    fi
+    [ "$(readlink -f "${argv0}" 2>/dev/null)" = "$(readlink -f "${BIN}" 2>/dev/null)" ]
+}
+
+# 在 /proc 中找本应用的 Gately 主进程（父进程不是 Gately 的那个；SMB 服务的工作进程由主进程派生，命令行相同）
+find_gately_pid() {
+    local dir pid ppid
+    for dir in /proc/[0-9]*; do
+        pid="${dir#/proc/}"
+        if ! is_gately_pid "${pid}"; then
+            continue
+        fi
+        ppid=$(awk '/^PPid:/ { print $2 }' "${dir}/status" 2>/dev/null)
+        if is_gately_pid "${ppid}"; then
+            continue
+        fi
+        echo "${pid}"
+        return 0
+    done
+    return 1
+}
+
+# 进程在运行时返回 0，并保证 pid 文件指向它。
+# pid 文件可能失效（开机时 fnOS 不调用 stop 留下的旧 pid 被复用、并发启动的进程因端口冲突退出后改写了 pid 文件等），
+# 这时按可执行文件路径找回仍在运行的进程并重写 pid 文件，避免应用中心显示已停止、再启用时报端口被占用。
 is_running() {
     local pid
-    if [ ! -r "${PID_FILE}" ]; then
-        return 1
+    if [ -r "${PID_FILE}" ]; then
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        if is_gately_pid "${pid}"; then
+            return 0
+        fi
     fi
-    pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
-    if [ -z "${pid}" ] || ! kill -0 "${pid}" 2>/dev/null; then
-        rm -f "${PID_FILE}"
-        return 1
+    pid=$(find_gately_pid)
+    if [ -n "${pid}" ]; then
+        printf "%s" "${pid}" > "${PID_FILE}"
+        log_msg "pid 文件失效，找回运行中的进程 pid=${pid}"
+        return 0
     fi
-    # 防止 pid 被系统复用给其他进程
-    if ! tr '\0' ' ' < "/proc/${pid}/cmdline" 2>/dev/null | grep -q "gately"; then
-        rm -f "${PID_FILE}"
-        return 1
+    rm -f "${PID_FILE}"
+    return 1
+}
+
+# 串行执行启动、停止与状态查询，避免开机时并发启动出两个进程
+take_lock() {
+    if command -v flock > /dev/null 2>&1; then
+        exec 9> "${LOCK_FILE}"
+        flock -w 60 9
     fi
-    return 0
 }
 
 start_process() {
@@ -62,7 +106,7 @@ start_process() {
 
     log_msg "启动 Gately，配置目录 ${CONF_DIR}"
     GATELY_CONFIG_DIR="${CONF_DIR}" setsid nohup "${BIN}" -c "${CONF_DIR}" \
-        -gateway-socket "${GATEWAY_SOCKET}" -gateway-prefix "${GATEWAY_PREFIX}" >> "${LOG_FILE}" 2>&1 < /dev/null &
+        -gateway-socket "${GATEWAY_SOCKET}" -gateway-prefix "${GATEWAY_PREFIX}" >> "${LOG_FILE}" 2>&1 < /dev/null 9>&- &
     printf "%s" "$!" > "${PID_FILE}"
 
     # 等待片刻确认进程没有立刻退出（端口被占用、配置损坏等）
@@ -97,6 +141,8 @@ stop_process() {
     rm -f "${PID_FILE}"
     return 0
 }
+
+take_lock
 
 case $1 in
 start)
