@@ -36,6 +36,7 @@ func TestExtraConfig(t *testing.T) {
 		"server:\n  sources:\n    - path: /\n",
 		"http:\n  port: 80\n",
 		"server:\n  database:\n    path: /tmp/x\n",
+		"server:\n  port: 9000\n",
 		"auth:\n  methods:\n    noauth: true\n",
 		"auth:\n  methods:\n    password:\n      enabled: false\n",
 	} {

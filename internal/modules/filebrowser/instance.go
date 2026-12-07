@@ -102,6 +102,8 @@ type Instance struct {
 var extraReserved = []string{
 	"http.listen", "http.port", "http.baseURL", "http.externalUrl", "http.trustProxyHeaders", "http.disableWebDAV",
 	"server.database", "server.cacheDir", "server.logging", "server.sources",
+	// 旧版配置把监听参数放在 server 下，一并保留，避免兼容旧写法的版本被附加配置改掉监听
+	"server.listen", "server.port", "server.baseURL",
 	"auth.adminUsername", "auth.adminPassword", "auth.tokenExpirationHours",
 	"auth.methods.password.enabled", "auth.methods.proxy", "auth.methods.noauth", "userDefaults.ui.locale",
 }
