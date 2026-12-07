@@ -38,6 +38,7 @@ Bei zweistufigem Gately (die äußere Instanz nur WAF, die innere übernimmt die
 Die Regelgruppen einer Instanz werden von oben nach unten geladen; mit den Schaltflächen nach oben und nach unten lässt sich die Reihenfolge ändern. Innerhalb derselben Phase laufen frühere Regeln zuerst:
 
 - Sperrregeln (deny usw.) wirken an jeder Position;
+- Regeln mit der Aktion `drop` blockieren die Anfrage ebenfalls: Die Site antwortet gemäß ihrem eigenen Ablehnungsmodus (403, oder Verbindung trennen, wenn „Bei Ablehnung Verbindung trennen“ aktiv ist), und die Sperre wird als WAF-Sperre gezählt und im Zugriffsprotokoll vermerkt;
 - Laufzeit-Freigaben oder -Ausnahmen (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById` usw.) müssen über der OWASP-CRS-Gruppe stehen, sonst kann CRS die Anfrage vorher sperren;
 - Konfigurationsdirektiven wie `SecRuleRemoveById` und `SecRuleUpdateTargetById` wirken nur auf bereits geladene Regeln und müssen daher unter der CRS-Gruppe stehen; darüber bleiben sie wirkungslos.
 

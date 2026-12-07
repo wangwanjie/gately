@@ -38,6 +38,7 @@ Avec un Gately à deux niveaux (l'instance externe ne fait que le WAF, l'interne
 Les groupes de règles d'une instance se chargent de haut en bas ; les boutons monter et descendre permettent de les réordonner. Dans une même phase, les règles placées avant s'exécutent d'abord :
 
 - Les règles de blocage (deny, etc.) fonctionnent à n'importe quelle position ;
+- Les règles avec l'action `drop` bloquent aussi la requête : le site répond selon son propre mode de refus (403, ou fermeture de la connexion si « Fermer la connexion en cas de refus » est activé), et le blocage est compté comme blocage WAF et écrit dans le journal d'accès ;
 - Les règles d'autorisation ou d'exclusion à l'exécution (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById`, etc.) doivent être au-dessus du groupe OWASP CRS, sinon CRS peut bloquer la requête avant ;
 - Les directives de configuration comme `SecRuleRemoveById` et `SecRuleUpdateTargetById` n'agissent que sur les règles déjà chargées : placez-les sous le groupe CRS, au-dessus elles sont sans effet.
 

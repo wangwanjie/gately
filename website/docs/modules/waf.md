@@ -38,6 +38,7 @@
 实例里的规则组从上到下加载，可用上移、下移按钮调整。同一阶段内排在前面的规则先执行：
 
 - 拦截规则（deny 等）放在哪里都会生效；
+- `drop` 动作的规则同样拦截请求：站点按自己的「拒绝时」设置响应（返回 403，开启「拒绝时断开连接」时直接断开），并计为 WAF 拦截、写入访问日志；
 - 运行期的放行或排除规则（`allow`、`ctl:ruleRemoveById`、`ctl:ruleRemoveTargetById` 等）要放在 OWASP CRS 规则组之前，否则请求可能已被 CRS 拦截；
 - `SecRuleRemoveById`、`SecRuleUpdateTargetById` 这类配置期指令只作用于已经加载的规则，要放在 CRS 规则组之后，放在之前不起作用。
 

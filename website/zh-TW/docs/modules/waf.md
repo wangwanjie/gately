@@ -38,6 +38,7 @@
 實例裡的規則組從上到下載入，可用上移、下移按鈕調整。同一階段內排在前面的規則先執行：
 
 - 攔截規則（deny 等）放在哪裡都會生效；
+- 使用 `drop` 動作的規則同樣攔截請求：站點依自己的「拒絕時」設定回應（回傳 403，開啟「拒絕時中斷連線」時直接中斷），並計為 WAF 攔截、寫入存取日誌；
 - 執行期的放行或排除規則（`allow`、`ctl:ruleRemoveById`、`ctl:ruleRemoveTargetById` 等）要放在 OWASP CRS 規則組之前，否則請求可能已被 CRS 攔截；
 - `SecRuleRemoveById`、`SecRuleUpdateTargetById` 這類設定期指令只作用於已經載入的規則，要放在 CRS 規則組之後，放在之前不起作用。
 
