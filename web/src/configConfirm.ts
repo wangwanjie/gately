@@ -61,6 +61,11 @@ export const confirmState = reactive({
   hold: null as HoldState | null,
   // reachable 为确认失败期间普通请求能否到达服务端：到不了时“立即回滚”同样发不出去，只能等自动回滚
   reachable: true,
+  // socketFailed 为最近一次经 WebSocket 确认失败（连不上、超时或被关闭）
+  socketFailed: false,
+  // wsBlocked 为 WebSocket 确认失败而普通请求能到达服务端：多半是前置代理、CDN、浏览器代理设置或扩展拦截了 WebSocket，
+  // 界面据此说明原因，避免误以为这次修改切断了访问路径
+  wsBlocked: false,
 })
 
 // 本标签页等待过确认（保存后确认失败或经确认重启），重新打开页面后据此提示回滚结果、自动确认重启后的配置
@@ -173,6 +178,10 @@ function scheduleCheck(deadline: number) {
 
 // handleResult 处理一次确认的结果，返回是否结束等待
 function handleResult(status: string): boolean {
+  confirmState.socketFailed = status === 'failed'
+  if (!confirmState.socketFailed) {
+    confirmState.wsBlocked = false
+  }
   // 弹窗已出现（确认不了或打开页面时发现待确认的变更）后再得到“没有待确认的变更”：变更已不在了，
   // 通常是服务端到时回滚并重启后访问恢复，也可能在别的页面确认了。不能当作确认成功，刷新页面看结果（回滚时会提示原因）
   if (status === 'none' && (confirmState.phase === 'failed' || confirmState.phase === 'found')) {
@@ -256,6 +265,7 @@ async function refreshRemaining() {
     }
     const s = (await resp.json()) as ConfirmStatus
     confirmState.reachable = true
+    confirmState.wsBlocked = confirmState.socketFailed
     if (s.pending && !s.pending.waitRestart && !s.pending.hold) {
       confirmState.configs = s.pending.configs
       confirmState.deadline = Date.now() + s.pending.remaining * 1000
@@ -264,6 +274,7 @@ async function refreshRemaining() {
   } catch {
     // 连不上服务端：按本地估计倒计时，“立即回滚”也发不出去
     confirmState.reachable = false
+    confirmState.wsBlocked = false
   } finally {
     window.clearTimeout(timer)
   }
@@ -303,7 +314,12 @@ function startRollingBack() {
 export async function confirmNow(): Promise<boolean> {
   confirmState.busy = true
   try {
-    return handleResult(await socketConfirm(6000))
+    if (handleResult(await socketConfirm(6000))) {
+      return true
+    }
+    // 确认不了时看普通请求能否到达服务端，区分访问路径断了与只有 WebSocket 被拦截
+    await refreshRemaining()
+    return false
   } finally {
     confirmState.busy = false
   }

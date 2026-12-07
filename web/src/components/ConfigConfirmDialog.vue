@@ -26,6 +26,8 @@
           <li v-for="(e, i) in state.errors" :key="i">{{ e }}</li>
         </ul>
       </div>
+      <!-- 普通请求能到达而 WebSocket 确认失败：说明多半是中间环节拦截了 WebSocket -->
+      <p v-if="state.phase !== 'rollingBack' && state.wsBlocked" class="ws-blocked" data-test="config-confirm-ws-blocked">{{ t('configConfirm.wsBlocked') }}</p>
       <p v-if="state.phase === 'failed'" class="muted retrying">{{ t('configConfirm.retrying') }}</p>
       <!-- 连不上服务端时“立即回滚”同样发不出去：说明只能等自动回滚，或在服务器上用命令行回滚 -->
       <p v-if="state.phase !== 'rollingBack' && !state.reachable" class="unreachable" data-test="config-confirm-unreachable">
@@ -94,7 +96,7 @@ const remaining = computed(() => Math.max(0, Math.ceil((state.deadline - now.val
 
 async function onConfirm() {
   if (!(await confirmNow())) {
-    ElMessage.error(t('configConfirm.confirmFailed'))
+    ElMessage.error(t(state.wsBlocked ? 'configConfirm.confirmWsBlocked' : 'configConfirm.confirmFailed'))
   }
 }
 
@@ -183,7 +185,8 @@ watch(
   padding-left: 18px;
   word-break: break-all;
 }
-.unreachable {
+.unreachable,
+.ws-blocked {
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;

@@ -12,6 +12,8 @@
   "rollback": "立即回滾",
   "keep": "確認保留",
   "confirmFailed": "確認失敗：無法以新連線存取管理介面",
+  "confirmWsBlocked": "確認失敗：一般請求能到達 Gately，但 WebSocket 連線建立不了，可能被前置代理或瀏覽器設定攔截",
+  "wsBlocked": "目前頁面的一般請求仍能到達 Gately，只有新建立的 WebSocket 確認連線失敗。如果這次修改沒有涉及憑證、TLS 版本、監聽連接埠這類只影響新連線的設定，多半是前置代理、CDN、瀏覽器的代理設定或擴充功能攔截了 WebSocket；可以換一個不經過這些環節的位址開啟管理介面再確認。",
   "confirmed": "新設定已確認生效",
   "rolledBackTitle": "設定已回滾",
   "rolledBackTimeout": "{modules}的修改未在時限內確認，已回滾到修改前的設定。修改後的版本保存在「設定歷史」中。",

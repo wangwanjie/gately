@@ -12,6 +12,8 @@
   "rollback": "Revertir ahora",
   "keep": "Conservar cambios",
   "confirmFailed": "Error al confirmar: una conexión nueva no llega a la interfaz de administración",
+  "confirmWsBlocked": "Error al confirmar: las peticiones normales llegan a Gately, pero la conexión WebSocket no se establece; puede bloquearla un proxy delante o un ajuste del navegador",
+  "wsBlocked": "Las peticiones normales de esta página siguen llegando a Gately; solo falla la nueva conexión WebSocket de confirmación. Si este cambio no afecta a ajustes que solo influyen en conexiones nuevas (certificado, versión de TLS, puerto de escucha), lo más probable es que un proxy o CDN delante, la configuración de proxy del navegador o una extensión esté bloqueando los WebSockets; abre la interfaz de administración por una dirección que los evite y confirma allí.",
   "confirmed": "Nueva configuración confirmada",
   "rolledBackTitle": "Configuración revertida",
   "rolledBackTimeout": "Los cambios en {modules} no se confirmaron a tiempo y se revirtieron. La versión modificada se conserva en el Historial de configuración.",

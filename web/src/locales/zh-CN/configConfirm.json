@@ -12,6 +12,8 @@
   "rollback": "立即回滚",
   "keep": "确认保留",
   "confirmFailed": "确认失败：无法用新连接访问管理界面",
+  "confirmWsBlocked": "确认失败：普通请求能到达 Gately，但 WebSocket 连接建立不了，可能被前置代理或浏览器设置拦截",
+  "wsBlocked": "当前页面的普通请求仍能到达 Gately，只有新建的 WebSocket 确认连接失败。如果这次修改没有涉及证书、TLS 版本、监听端口这类只影响新连接的设置，多半是前置代理、CDN、浏览器的代理设置或扩展拦截了 WebSocket；可以换一个不经过这些环节的地址打开管理界面再确认。",
   "confirmed": "新配置已确认生效",
   "rolledBackTitle": "配置已回滚",
   "rolledBackTimeout": "{modules}的修改在时限内未确认，已回滚到修改前的配置。修改后的版本保存在「配置历史」中。",

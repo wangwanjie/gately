@@ -209,3 +209,44 @@ test('访问路径检查：请求体为空时发 null，检查失败或连不上
     globalThis.fetch = origFetch
   }
 })
+
+test('确认保留失败：普通请求能到达时标记 WebSocket 被拦截，连不上时不标记，确认成功后清除', async () => {
+  const orig = { fetch: globalThis.fetch, WebSocket: globalThis.WebSocket, window: globalThis.window, location: globalThis.location }
+  // WebSocket 替身：fail 为真时触发 onerror，否则返回 reply 消息
+  let wsMode = { fail: true, reply: 'confirmed' }
+  globalThis.WebSocket = class {
+    constructor() {
+      setTimeout(() => (wsMode.fail ? this.onerror?.() : this.onmessage?.({ data: JSON.stringify({ status: wsMode.reply }) })), 0)
+    }
+    close() {}
+  }
+  globalThis.window = { setTimeout, clearTimeout }
+  globalThis.location = { protocol: 'https:', host: 'pi.example.test' }
+  const pending = { pending: { configs: ['webservice'], remaining: 80, errors: [] } }
+  try {
+    confirmState.phase = 'found'
+    confirmState.socketFailed = false
+    confirmState.wsBlocked = false
+    globalThis.fetch = async () => ({ ok: true, json: async () => pending })
+    assert.equal(await cc.confirmNow(), false)
+    assert.equal(confirmState.reachable, true)
+    assert.equal(confirmState.wsBlocked, true)
+
+    globalThis.fetch = async () => {
+      throw new TypeError('Failed to fetch')
+    }
+    assert.equal(await cc.confirmNow(), false)
+    assert.equal(confirmState.reachable, false)
+    assert.equal(confirmState.wsBlocked, false)
+
+    globalThis.fetch = async () => ({ ok: true, json: async () => pending })
+    assert.equal(await cc.confirmNow(), false)
+    assert.equal(confirmState.wsBlocked, true)
+    wsMode = { fail: false, reply: 'confirmed' }
+    assert.equal(await cc.confirmNow(), true)
+    assert.equal(confirmState.wsBlocked, false)
+    assert.equal(confirmState.phase, 'idle')
+  } finally {
+    Object.assign(globalThis, orig)
+  }
+})

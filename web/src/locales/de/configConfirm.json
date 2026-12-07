@@ -12,6 +12,8 @@
   "rollback": "Jetzt zurücksetzen",
   "keep": "Behalten",
   "confirmFailed": "Bestätigung fehlgeschlagen: Eine neue Verbindung erreicht die Verwaltungsoberfläche nicht",
+  "confirmWsBlocked": "Bestätigung fehlgeschlagen: Normale Anfragen erreichen Gately, aber die WebSocket-Verbindung kommt nicht zustande; ein vorgeschalteter Proxy oder eine Browsereinstellung blockiert sie möglicherweise",
+  "wsBlocked": "Normale Anfragen dieser Seite erreichen Gately weiterhin; nur die neue WebSocket-Verbindung zur Bestätigung schlägt fehl. Wenn diese Änderung keine Einstellungen betrifft, die nur neue Verbindungen beeinflussen (Zertifikat, TLS-Version, Port), blockiert sehr wahrscheinlich ein vorgeschalteter Proxy, ein CDN, die Proxy-Einstellung des Browsers oder eine Erweiterung WebSockets. Öffnen Sie die Verwaltungsoberfläche über eine Adresse, die diese umgeht, und bestätigen Sie dort.",
   "confirmed": "Neue Konfiguration bestätigt",
   "rolledBackTitle": "Konfiguration zurückgesetzt",
   "rolledBackTimeout": "Die Änderungen an {modules} wurden nicht rechtzeitig bestätigt und zurückgesetzt. Die geänderte Fassung liegt im Konfigurationsverlauf.",

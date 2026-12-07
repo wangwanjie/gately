@@ -12,6 +12,8 @@
   "rollback": "Roll back now",
   "keep": "Keep changes",
   "confirmFailed": "Confirmation failed: a new connection can't reach the admin UI",
+  "confirmWsBlocked": "Confirmation failed: regular requests reach Gately, but the WebSocket connection can't be established; a proxy in front or a browser setting may be blocking it",
+  "wsBlocked": "Regular requests from this page still reach Gately; only the new WebSocket used for confirmation fails. If this change didn't touch settings that only affect new connections (certificates, TLS version, listening port), a proxy or CDN in front, the browser's proxy settings or an extension is most likely blocking WebSockets; open the admin UI through an address that bypasses them and confirm there.",
   "confirmed": "New configuration confirmed",
   "rolledBackTitle": "Configuration rolled back",
   "rolledBackTimeout": "The changes to {modules} weren't confirmed in time and were rolled back. The changed version is kept in Config History.",
