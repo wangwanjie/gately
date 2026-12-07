@@ -43,6 +43,32 @@ services:
 
 镜像内置 `sh`、`bash` 与 `curl`，常见的通知脚本可以直接运行。
 
+## Debian / Ubuntu（apt） {#apt}
+
+Debian、Ubuntu 及其衍生发行版（amd64、arm64、armhf、riscv64）可以从 apt 仓库安装，一条命令添加仓库并安装：
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+脚本把仓库签名公钥保存到 `/etc/apt/keyrings/gately.gpg`，写入 `/etc/apt/sources.list.d/gately.list`，再执行 `apt-get install gately`；加环境变量 `GATELY_NO_INSTALL=1`（`curl ... | sudo GATELY_NO_INSTALL=1 sh`）时只添加仓库。也可以手动添加：
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://gately.cn/apt/gately.gpg | sudo tee /etc/apt/keyrings/gately.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/gately.gpg] https://gately.cn/apt stable main" | sudo tee /etc/apt/sources.list.d/gately.list
+sudo apt update && sudo apt install gately
+```
+
+- 安装后注册 systemd 服务 `gately`，立即启动并开机自启，管理界面为 `http://<服务器地址>:16680`。程序位于 `/usr/bin/gately`，配置目录为 `/etc/gately`，用 `systemctl status gately` 与 `journalctl -u gately` 查看状态和日志；
+- 升级：`sudo apt update && sudo apt upgrade`，正在运行的服务自动重启，停用了开机自启的服务保持停用；也可以在「关于」页[在线升级](#online-upgrade)；
+- 卸载：`sudo apt remove gately` 停止服务并删除程序。配置目录 `/etc/gately` 含证书私钥与全部配置，`apt remove` 与 `apt purge` 都会保留，确认不再需要时执行 `sudo rm -rf /etc/gately`；
+- 不想添加仓库时，在 [下载页](/download) 的 Debian / Ubuntu 分组下载 `gately_<版本>_linux_<架构>.deb`（`arm` 对应 armhf），执行 `sudo apt install ./gately_<版本>_linux_amd64.deb` 安装；
+- 之前用 `gately service install` 注册过服务的，安装时会提示删除 `/etc/systemd/system/gately.service`，否则这个服务文件优先生效，继续运行原来位置的程序；
+- 容器、WSL 等没有 systemd 的环境只安装程序，需要自行执行 `gately -c /etc/gately`。
+
+仓库只保留每个架构最新的 3 个版本，需要回退到更早的版本时从 [GitHub Releases](https://github.com/wangwanjie/gately/releases) 下载 `.deb` 安装。
+
 ## 二进制
 
 1. 从 [下载页](/download) 获取对应平台的压缩包：Linux（amd64 / arm64 / arm / mips / mipsle / riscv64）、macOS、Windows、FreeBSD。
@@ -207,7 +233,7 @@ sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(brew --prefix)/opt/gately
 | 安装方式 | 命令 |
 | --- | --- |
 | Docker | `docker exec -it gately gately reset-password` |
-| systemd | `sudo gately reset-password` |
+| systemd / apt | `sudo gately reset-password` |
 | OpenWrt / iStoreOS | `gately reset-password` |
 | 飞牛 fnOS | `sudo gately reset-password` |
 | 其他 | `./gately reset-password -c <配置目录>` |
@@ -243,6 +269,8 @@ Linux 二进制部署（systemd、PVE LXC 容器、手动部署的 OpenWrt 等�
 
 通过 OpenWrt 的 `.ipk` / `.apk` 安装包安装的 Gately 同样可以在线升级：Gately 下载对应架构的 `gately_<版本>_openwrt_<架构>.ipk` 或 `.apk`，同样验证签名并核对 SHA-256 后，交给 `opkg install` 或 `apk add --allow-untrusted` 安装，由安装包自带的脚本重启服务，包管理器里的版本记录保持一致，配置保留。这类部署不提供「上传升级包」，离线时请自行下载安装包用包管理器安装。
 
+通过 deb 安装包（[apt 仓库](#apt)或下载的 `.deb`）安装的 Gately 也可以在线升级：Gately 下载对应架构的 `gately_<版本>_linux_<架构>.deb`，同样验证签名并核对 SHA-256 后交给 `dpkg -i` 安装，装完自动重启，apt 记录的版本与实际运行的版本保持一致，配置保留。同样不提供「上传升级包」，离线时下载 `.deb` 后用 `sudo apt install ./<文件名>` 安装。
+
 [定制构建](/docs/modules/#custom-build)不提供在线升级：在线升级下载的是完整版本，会装回去掉的模块。新版本发布后请到 [build.gately.cn](https://build.gately.cn) 用相同选项（「关于」页的链接已带上）重新生成，再上传升级包；Docker 定制镜像直接拉取新标签。
 
 在线升级只由管理员手动触发，Gately 不会自动下载或安装任何版本。新版本启动异常时，可以用保留的旧版本手动回退（以 systemd 部署为例）：
@@ -258,6 +286,7 @@ systemctl restart gately
 
 - Docker：`docker pull` 新镜像后重建容器（配置目录保持挂载即可）；
 - 飞牛 fnOS：在应用中心手动安装新版 `.fpk`，配置自动保留；
+- Debian / Ubuntu（apt）：`sudo apt update && sudo apt upgrade`，配置自动保留（见 [Debian / Ubuntu](#apt)）；
 - Homebrew：执行 `brew upgrade gately` 后 `brew services restart gately`，配置自动保留（见 [Homebrew](#homebrew)）；
 - OpenWrt 安装包：下载新版 `.ipk` / `.apk` 后执行 `opkg install` / `apk add --allow-untrusted`，配置自动保留（见 [OpenWrt](#openwrt)）；
 - Windows、macOS、FreeBSD：替换可执行文件并重启服务。

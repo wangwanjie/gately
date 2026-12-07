@@ -43,6 +43,32 @@ services:
 
 A imagem inclui `sh`, `bash` e `curl`, então os scripts de notificação mais comuns funcionam sem ajustes.
 
+## Debian / Ubuntu (apt) {#apt}
+
+Debian, Ubuntu e derivadas (amd64, arm64, armhf, riscv64) podem instalar o Gately pelo repositório apt. Um único comando adiciona o repositório e instala o Gately:
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+O script salva a chave pública de assinatura do repositório em `/etc/apt/keyrings/gately.gpg`, grava `/etc/apt/sources.list.d/gately.list` e em seguida executa `apt-get install gately`. Com a variável de ambiente `GATELY_NO_INSTALL=1` (`curl ... | sudo GATELY_NO_INSTALL=1 sh`), apenas o repositório é adicionado. Também é possível adicioná-lo manualmente:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://gately.cn/apt/gately.gpg | sudo tee /etc/apt/keyrings/gately.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/gately.gpg] https://gately.cn/apt stable main" | sudo tee /etc/apt/sources.list.d/gately.list
+sudo apt update && sudo apt install gately
+```
+
+- Depois da instalação, o serviço systemd `gately` fica registrado, inicia na hora e sobe junto com o sistema; o painel de administração fica em `http://<endereço do servidor>:16680`. O programa está em `/usr/bin/gately` e o diretório de configuração é `/etc/gately`; veja o estado e os logs com `systemctl status gately` e `journalctl -u gately`;
+- Atualização: `sudo apt update && sudo apt upgrade`. Um serviço em execução reinicia automaticamente, e um serviço com a inicialização automática desativada continua desativado. Também é possível [atualizar online](#online-upgrade) pela página Sobre;
+- Desinstalação: `sudo apt remove gately` para o serviço e remove o programa. O diretório de configuração `/etc/gately` contém as chaves privadas dos certificados e todas as configurações, e tanto `apt remove` quanto `apt purge` o mantêm; execute `sudo rm -rf /etc/gately` quando não precisar mais dele;
+- Para dispensar o repositório, baixe `gately_<versão>_linux_<arquitetura>.deb` no grupo Debian / Ubuntu da [página de download](/pt-BR/download) (`arm` corresponde a armhf) e instale com `sudo apt install ./gately_<versão>_linux_amd64.deb`;
+- Se você já registrou um serviço com `gately service install`, a instalação pede que você exclua `/etc/systemd/system/gately.service`; enquanto o arquivo existir, ele tem prioridade e continua executando o programa do local original;
+- Em ambientes sem systemd, como contêineres e WSL, apenas o programa é instalado; execute `gately -c /etc/gately` por conta própria.
+
+O repositório mantém apenas as 3 versões mais recentes de cada arquitetura. Para voltar a uma versão mais antiga, baixe o `.deb` em [GitHub Releases](https://github.com/wangwanjie/gately/releases) e instale-o.
+
 ## Binário
 
 1. Obtenha o pacote da sua plataforma na [página de download](/pt-BR/download): Linux (amd64 / arm64 / arm / mips / mipsle / riscv64), macOS, Windows ou FreeBSD.
@@ -207,7 +233,7 @@ Antes de executar, o comando mostra o nome de usuário do administrador e a aç�
 | Forma de instalação | Comando |
 | --- | --- |
 | Docker | `docker exec -it gately gately reset-password` |
-| systemd | `sudo gately reset-password` |
+| systemd / apt | `sudo gately reset-password` |
 | OpenWrt / iStoreOS | `gately reset-password` |
 | fnOS | `sudo gately reset-password` |
 | Outras | `./gately reset-password -c <diretório de configuração>` |
@@ -243,6 +269,8 @@ Sem acesso à internet, baixe o tar.gz na [página de download](/pt-BR/download)
 
 O Gately instalado pelo pacote `.ipk` / `.apk` do OpenWrt também se atualiza online: ele baixa `gately_<versão>_openwrt_<arquitetura>.ipk` ou `.apk`, verifica a assinatura e o SHA-256 como acima e entrega o pacote ao `opkg install` ou `apk add --allow-untrusted`. O script do pacote reinicia o serviço, a versão registrada pelo gerenciador de pacotes continua correta e a configuração é mantida. Essas instalações não têm «Enviar pacote de atualização»; offline, baixe o pacote e instale-o com o gerenciador de pacotes.
 
+O Gately instalado por um pacote deb ([repositório apt](#apt) ou um `.deb` baixado) também se atualiza online: ele baixa `gately_<versão>_linux_<arquitetura>.deb`, verifica a assinatura e o SHA-256 como acima e entrega o pacote ao `dpkg -i`. O serviço reinicia automaticamente após a instalação, a versão registrada pelo apt coincide com a versão em execução e a configuração é mantida. Essas instalações também não têm «Enviar pacote de atualização»; offline, baixe o `.deb` e instale-o com `sudo apt install ./<nome do arquivo>`.
+
 [Builds personalizados](/pt-BR/docs/modules/#custom-build) não têm atualização online: ela baixa a edição completa, o que traria de volta os módulos removidos. Quando sair uma nova versão, gere-o de novo em [build.gately.cn](https://build.gately.cn) com as mesmas opções (o link na página Sobre já as inclui) e use "Enviar pacote de atualização"; imagens Docker personalizadas basta baixar com a nova tag.
 
 A atualização online só roda quando um administrador a inicia; o Gately nunca baixa nem instala versões por conta própria. Se a nova versão não iniciar, reverta manualmente com a cópia guardada (exemplo com systemd):
@@ -258,6 +286,7 @@ Se você concedeu ao binário acesso a portas baixas com `setcap`, execute `setc
 
 - Docker: execute `docker pull` da nova imagem e recrie o contêiner (mantenha o diretório de configuração montado);
 - fnOS: instale manualmente o `.fpk` mais novo pela Central de aplicativos; a sua configuração é mantida;
+- Debian / Ubuntu (apt): execute `sudo apt update && sudo apt upgrade`; a sua configuração é mantida (veja [Debian / Ubuntu](#apt));
 - Homebrew: execute `brew upgrade gately` e depois `brew services restart gately`; a sua configuração é mantida (veja [Homebrew](#homebrew));
 - Pacotes para OpenWrt: baixe o `.ipk` / `.apk` mais novo e execute `opkg install` / `apk add --allow-untrusted`; a sua configuração é mantida (veja [OpenWrt](#openwrt));
 - Windows, macOS, FreeBSD: substitua o executável e reinicie o serviço.

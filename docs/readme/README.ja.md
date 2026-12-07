@@ -232,6 +232,17 @@ fail2ban 風のルールがログファイル、journald、コンテナのログ
 最も手軽なのは Docker です（[試してみる](#試してみる)を参照）。そのほかの方法：
 
 <details>
+<summary><b>Debian / Ubuntu（apt）</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+スクリプトが Gately の apt リポジトリ（署名用公開鍵は `/etc/apt/keyrings/gately.gpg`）を追加してインストールします。対応アーキテクチャは amd64、arm64、armhf、riscv64 です。インストール後は systemd サービス `gately` として動作し、起動時に自動で開始します。プログラムは `/usr/bin/gately`、設定ディレクトリは `/etc/gately` です。アップグレードは `sudo apt update && sudo apt upgrade` のほか、「バージョン情報」ページからオンラインでも行えます。リポジトリを手動で追加する手順は[インストールガイド](https://gately.cn/ja/docs/guide/install#apt)を参照してください。
+
+</details>
+
+<details>
 <summary><b>バイナリ</b></summary>
 
 [Releases](https://github.com/wangwanjie/gately/releases) からお使いのプラットフォーム向けのアーカイブ（Linux amd64/arm64/arm/mips/mipsle/riscv64、macOS、Windows、FreeBSD）をダウンロードし、展開して実行します。

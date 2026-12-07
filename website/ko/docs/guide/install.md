@@ -43,6 +43,32 @@ services:
 
 이미지에는 `sh`, `bash`, `curl`이 내장되어 있어 일반적인 알림 스크립트를 바로 실행할 수 있습니다.
 
+## Debian / Ubuntu(apt) {#apt}
+
+Debian, Ubuntu 및 파생 배포판(amd64, arm64, armhf, riscv64)은 apt 저장소에서 설치할 수 있습니다. 명령 한 줄로 저장소를 추가하고 설치합니다.
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+스크립트는 저장소 서명 공개 키를 `/etc/apt/keyrings/gately.gpg`에 저장하고 `/etc/apt/sources.list.d/gately.list`를 만든 뒤 `apt-get install gately`를 실행합니다. 환경 변수 `GATELY_NO_INSTALL=1`(`curl ... | sudo GATELY_NO_INSTALL=1 sh`)을 지정하면 저장소만 추가합니다. 수동으로 추가할 수도 있습니다.
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://gately.cn/apt/gately.gpg | sudo tee /etc/apt/keyrings/gately.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/gately.gpg] https://gately.cn/apt stable main" | sudo tee /etc/apt/sources.list.d/gately.list
+sudo apt update && sudo apt install gately
+```
+
+- 설치하면 systemd 서비스 `gately`가 등록되어 바로 시작되고 부팅 시 자동으로 실행됩니다. 관리 화면은 `http://<서버 주소>:16680`입니다. 프로그램은 `/usr/bin/gately`, 설정 디렉터리는 `/etc/gately`에 있으며, 상태와 로그는 `systemctl status gately`와 `journalctl -u gately`로 확인합니다.
+- 업그레이드: `sudo apt update && sudo apt upgrade`를 실행합니다. 실행 중인 서비스는 자동으로 다시 시작되고, 부팅 시 자동 실행을 꺼 둔 서비스는 꺼진 상태로 유지됩니다. 정보 페이지에서 [온라인 업그레이드](#online-upgrade)할 수도 있습니다.
+- 제거: `sudo apt remove gately`는 서비스를 중지하고 프로그램을 삭제합니다. 설정 디렉터리 `/etc/gately`에는 인증서 개인 키와 모든 설정이 들어 있으며 `apt remove`와 `apt purge` 모두 이를 남겨 둡니다. 더 필요하지 않으면 `sudo rm -rf /etc/gately`를 실행하세요.
+- 저장소를 추가하지 않으려면 [다운로드 페이지](/ko/download)의 Debian / Ubuntu 그룹에서 `gately_<버전>_linux_<아키텍처>.deb`(`arm`은 armhf에 해당)를 내려받아 `sudo apt install ./gately_<버전>_linux_amd64.deb`로 설치합니다.
+- 이전에 `gately service install`로 서비스를 등록했다면 설치할 때 `/etc/systemd/system/gately.service` 삭제를 안내합니다. 삭제하기 전에는 해당 서비스 파일이 우선 적용되어 기존 위치의 프로그램이 계속 실행됩니다.
+- 컨테이너, WSL처럼 systemd가 없는 환경에는 프로그램만 설치되므로 `gately -c /etc/gately`를 직접 실행해야 합니다.
+
+저장소에는 아키텍처마다 최신 3개 버전만 보관합니다. 더 이전 버전으로 되돌리려면 [GitHub Releases](https://github.com/wangwanjie/gately/releases)에서 `.deb`를 내려받아 설치하세요.
+
 ## 바이너리
 
 1. [다운로드 페이지](/ko/download)에서 사용하는 플랫폼용 압축 파일을 받습니다. Linux(amd64 / arm64 / arm / mips / mipsle / riscv64), macOS, Windows, FreeBSD를 지원합니다.
@@ -207,7 +233,7 @@ root로 실행하려면 `sudo gately service install`로 시스템 서비스를 
 | 설치 방식 | 명령 |
 | --- | --- |
 | Docker | `docker exec -it gately gately reset-password` |
-| systemd | `sudo gately reset-password` |
+| systemd / apt | `sudo gately reset-password` |
 | OpenWrt / iStoreOS | `gately reset-password` |
 | fnOS | `sudo gately reset-password` |
 | 기타 | `./gately reset-password -c <설정 디렉터리>` |
@@ -243,6 +269,8 @@ GitHub 접속이 불안정하면 정보 페이지에서 **업데이트 프록시
 
 OpenWrt `.ipk` / `.apk` 패키지로 설치한 Gately도 온라인으로 업그레이드할 수 있습니다. 해당 아키텍처의 `gately_<버전>_openwrt_<아키텍처>.ipk` 또는 `.apk`를 내려받아 위와 같이 서명과 SHA-256을 검증한 뒤 `opkg install` 또는 `apk add --allow-untrusted`로 설치합니다. 패키지 스크립트가 서비스를 다시 시작하고 패키지 관리자의 버전 기록도 일치하며 설정은 유지됩니다. 이 배포 방식에는 '업그레이드 패키지 업로드'가 없으므로, 오프라인이면 패키지를 직접 내려받아 패키지 관리자로 설치하세요.
 
+deb 패키지([apt 저장소](#apt) 또는 내려받은 `.deb`)로 설치한 Gately도 온라인으로 업그레이드할 수 있습니다. 해당 아키텍처의 `gately_<버전>_linux_<아키텍처>.deb`를 내려받아 위와 같이 서명과 SHA-256을 검증한 뒤 `dpkg -i`로 설치합니다. 설치가 끝나면 서비스가 자동으로 다시 시작되고, apt에 기록된 버전과 실제 실행 중인 버전이 일치하며 설정은 유지됩니다. 이 배포 방식에도 '업그레이드 패키지 업로드'가 없으므로, 오프라인이면 `.deb`를 내려받아 `sudo apt install ./<파일 이름>`으로 설치하세요.
+
 [사용자 지정 빌드](/ko/docs/modules/#custom-build)는 온라인 업그레이드를 제공하지 않습니다. 온라인 업그레이드는 전체 버전을 내려받으므로 뺐던 모듈이 다시 설치됩니다. 새 버전이 나오면 [build.gately.cn](https://build.gately.cn)에서 같은 옵션(정보 페이지의 링크에 이미 담겨 있음)으로 다시 생성한 뒤 업그레이드 패키지를 업로드하세요. Docker 사용자 지정 이미지는 새 태그를 그대로 받으면 됩니다.
 
 온라인 업그레이드는 관리자가 직접 실행할 때만 동작하며, Gately가 스스로 버전을 내려받거나 설치하지 않습니다. 새 버전이 정상적으로 시작되지 않으면 보관된 이전 버전으로 직접 롤백할 수 있습니다(systemd 예시).
@@ -258,6 +286,7 @@ systemctl restart gately
 
 - Docker: 새 이미지를 `docker pull`한 뒤 컨테이너를 다시 만듭니다(설정 디렉터리 마운트만 유지하면 됩니다).
 - fnOS: 앱 센터에서 새 버전의 `.fpk`를 수동으로 설치합니다. 설정은 유지됩니다.
+- Debian / Ubuntu(apt): `sudo apt update && sudo apt upgrade`를 실행합니다. 설정은 유지됩니다([Debian / Ubuntu](#apt) 참고).
 - Homebrew: `brew upgrade gately`를 실행한 뒤 `brew services restart gately`를 실행합니다. 설정은 유지됩니다([Homebrew](#homebrew) 참고).
 - OpenWrt 패키지: 새 버전 `.ipk` / `.apk`를 내려받아 `opkg install` / `apk add --allow-untrusted`를 실행합니다. 설정은 유지됩니다([OpenWrt](#openwrt) 참고).
 - Windows, macOS, FreeBSD: 실행 파일을 교체하고 서비스를 재시작합니다.

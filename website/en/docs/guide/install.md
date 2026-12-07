@@ -41,6 +41,32 @@ services:
 
 The image ships with `sh`, `bash` and `curl`, so typical notification scripts run out of the box.
 
+## Debian / Ubuntu (apt) {#apt}
+
+Debian, Ubuntu and their derivatives (amd64, arm64, armhf, riscv64) can install from the apt repository. One command adds the repository and installs Gately:
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+The script saves the repository signing key to `/etc/apt/keyrings/gately.gpg`, writes `/etc/apt/sources.list.d/gately.list`, then runs `apt-get install gately`. Set the environment variable `GATELY_NO_INSTALL=1` (`curl ... | sudo GATELY_NO_INSTALL=1 sh`) to add the repository only. You can also add it by hand:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://gately.cn/apt/gately.gpg | sudo tee /etc/apt/keyrings/gately.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/gately.gpg] https://gately.cn/apt stable main" | sudo tee /etc/apt/sources.list.d/gately.list
+sudo apt update && sudo apt install gately
+```
+
+- After installation the `gately` systemd service is registered, started right away and enabled at boot; the admin UI is at `http://<server address>:16680`. The binary is `/usr/bin/gately` and the config directory is `/etc/gately`; check status and logs with `systemctl status gately` and `journalctl -u gately`;
+- Upgrade: `sudo apt update && sudo apt upgrade`. A running service restarts automatically, and a service whose boot start you disabled stays disabled. You can also [upgrade online](#online-upgrade) from the About page;
+- Uninstall: `sudo apt remove gately` stops the service and removes the binary. The config directory `/etc/gately` holds certificate private keys and all settings, and both `apt remove` and `apt purge` keep it; run `sudo rm -rf /etc/gately` once you no longer need it;
+- To skip adding the repository, download `gately_<version>_linux_<arch>.deb` from the Debian / Ubuntu group on the [download page](/en/download) (`arm` corresponds to armhf) and install it with `sudo apt install ./gately_<version>_linux_amd64.deb`;
+- If you registered a service earlier with `gately service install`, the installer prompts you to delete `/etc/systemd/system/gately.service`; until then that unit file takes precedence and keeps running the binary at its original location;
+- Environments without systemd, such as containers and WSL, receive the binary only; run `gately -c /etc/gately` yourself.
+
+The repository keeps only the latest 3 versions per architecture. To roll back to an older version, download the `.deb` from [GitHub Releases](https://github.com/wangwanjie/gately/releases) and install it.
+
 ## Binary
 
 1. Get the archive for your platform from the [download page](/en/download): Linux (amd64 / arm64 / arm / mips / mipsle / riscv64), macOS, Windows or FreeBSD.
@@ -205,7 +231,7 @@ Before doing anything, the command shows the administrator username and the acti
 | Install method | Command |
 | --- | --- |
 | Docker | `docker exec -it gately gately reset-password` |
-| systemd | `sudo gately reset-password` |
+| systemd / apt | `sudo gately reset-password` |
 | OpenWrt / iStoreOS | `gately reset-password` |
 | fnOS | `sudo gately reset-password` |
 | Other | `./gately reset-password -c <config dir>` |
@@ -241,6 +267,8 @@ Without internet access, get the tar.gz from the [download page](/en/download) a
 
 Gately installed from the OpenWrt `.ipk` / `.apk` package can also upgrade online: it downloads `gately_<version>_openwrt_<arch>.ipk` or `.apk` for the device, verifies the signature and SHA-256 in the same way, and hands the package to `opkg install` or `apk add --allow-untrusted`. The package script restarts the service, the version recorded by the package manager stays correct and the configuration is kept. These installs have no "Upload upgrade package" option; when offline, download the package yourself and install it with the package manager.
 
+Gately installed from a deb package ([apt repository](#apt) or a downloaded `.deb`) can also upgrade online: it downloads `gately_<version>_linux_<arch>.deb` for the device, verifies the signature and SHA-256 in the same way, and hands the package to `dpkg -i`. The service restarts automatically after installation, the version recorded by apt matches the running version and the configuration is kept. These installs have no "Upload upgrade package" option; when offline, download the `.deb` and install it with `sudo apt install ./<file name>`.
+
 [Custom builds](/en/docs/modules/#custom-build) do not offer online upgrade: it downloads the full edition and would bring back the modules you left out. When a new version is released, rebuild with the same options on [build.gately.cn](https://build.gately.cn) (the link on the About page already carries them) and upload the upgrade package; for a custom Docker image, just pull the new tag.
 
 Online upgrades only run when an admin starts them; Gately never downloads or installs a version on its own. If the new version fails to start, roll back manually with the kept copy (systemd example):
@@ -256,6 +284,7 @@ If you granted low-port access to the binary with `setcap`, run `setcap` again a
 
 - Docker: `docker pull` the new image and recreate the container (keep the config directory mounted);
 - fnOS: manually install the newer `.fpk` from the App Center; your config is kept;
+- Debian / Ubuntu (apt): run `sudo apt update && sudo apt upgrade`; your config is kept (see [Debian / Ubuntu](#apt));
 - Homebrew: run `brew upgrade gately`, then `brew services restart gately`; your config is kept (see [Homebrew](#homebrew));
 - OpenWrt packages: download the newer `.ipk` / `.apk` and run `opkg install` / `apk add --allow-untrusted`; your config is kept (see [OpenWrt](#openwrt));
 - Windows, macOS, FreeBSD: replace the executable and restart the service.

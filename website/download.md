@@ -1,6 +1,6 @@
 ---
 title: 下载
-description: 下载 Gately 最新版本的二进制、飞牛 fnOS 与 OpenWrt 安装包，或使用 Docker 镜像部署。
+description: 下载 Gately 最新版本的二进制、Debian / Ubuntu、飞牛 fnOS 与 OpenWrt 安装包，或使用 Docker 镜像部署。
 ---
 
 # 下载 Gately
@@ -20,6 +20,16 @@ docker pull vanjayak/gately:latest
 ```
 
 完整的部署参数见 [安装部署](/docs/guide/install)。
+
+## Debian / Ubuntu（apt） {#apt}
+
+Debian、Ubuntu 及其衍生发行版（amd64、arm64、armhf、riscv64）一条命令添加 apt 仓库并安装，装好后以 systemd 服务运行：
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+之后用 `sudo apt update && sudo apt upgrade` 升级。手动添加仓库的步骤见 [安装部署 · Debian / Ubuntu](/docs/guide/install#apt)；下方列表的 Debian / Ubuntu 分组也提供 `.deb` 安装包。
 
 ## 二进制
 

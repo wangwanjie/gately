@@ -232,6 +232,17 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 Docker가 가장 빠릅니다([바로 써 보기](#바로-써-보기) 참고). 다른 방법은 다음과 같습니다.
 
 <details>
+<summary><b>Debian / Ubuntu(apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+스크립트가 Gately의 apt 저장소(서명 공개 키는 `/etc/apt/keyrings/gately.gpg`)를 추가하고 설치하며, amd64, arm64, armhf, riscv64를 지원합니다. 설치 후에는 systemd 서비스 `gately`로 실행되고 부팅 시 자동으로 시작됩니다. 프로그램은 `/usr/bin/gately`, 설정 디렉터리는 `/etc/gately`에 있습니다. 이후에는 `sudo apt update && sudo apt upgrade`로 업그레이드하거나 정보 페이지에서 온라인으로 업그레이드할 수 있습니다. 저장소를 수동으로 추가하는 방법은 [설치 문서](https://gately.cn/ko/docs/guide/install#apt)를 참고하세요.
+
+</details>
+
+<details>
 <summary><b>바이너리</b></summary>
 
 [Releases](https://github.com/wangwanjie/gately/releases)에서 플랫폼에 맞는 압축 파일(Linux amd64/arm64/arm/mips/mipsle/riscv64, macOS, Windows, FreeBSD)을 내려받아 압축을 풀고 실행합니다.

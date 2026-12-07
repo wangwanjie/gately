@@ -59,7 +59,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
 打开 `http://设备IP:16680`，用 `admin` / `gately.cn` 登录，按提示设置自己的密码。`--network host` 让 Gately 能监听你配置的端口；`--cap-add NET_ADMIN` 供入侵防护把封禁写入宿主机防火墙，不加时封禁仍对 Gately 自身的服务生效。需要 Docker 管理时加上 `-v /var/run/docker.sock:/var/run/docker.sock`。镜像支持 amd64、arm64、arm/v7，同时发布到 GHCR 与 Docker Hub 的 `vanjayak/gately`（同一份镜像与标签，拉取 GHCR 不顺时改用 `vanjayak/gately:latest`）。
 
-飞牛 fnOS 有原生应用（接入统一网关，桌面图标直接打开），OpenWrt / iStoreOS 有 ipk / apk 和 LuCI 插件，macOS 与 Linux 可用 Homebrew，其他系统有单文件二进制：[二进制与系统服务](#安装) · [Homebrew](#安装) · [OpenWrt](#安装) · [飞牛](#安装) · [Docker Compose](deploy/docker-compose.yml) · [全部安装方式](https://gately.cn/docs/guide/install)
+飞牛 fnOS 有原生应用（接入统一网关，桌面图标直接打开），OpenWrt / iStoreOS 有 ipk / apk 和 LuCI 插件，Debian / Ubuntu 可用 apt 安装，macOS 与 Linux 可用 Homebrew，其他系统有单文件二进制：[Debian / Ubuntu（apt）](#安装) · [二进制与系统服务](#安装) · [Homebrew](#安装) · [OpenWrt](#安装) · [飞牛](#安装) · [Docker Compose](deploy/docker-compose.yml) · [全部安装方式](https://gately.cn/docs/guide/install)
 
 忘记密码或丢失两步验证器时，在服务器上运行 `gately reset-password` 或 `gately reset-totp`（Docker 为 `docker exec -it gately gately reset-password`），详见[重置密码与两步验证](https://gately.cn/docs/guide/install#reset)。路由器等存储空间有限的设备，可以在 [build.gately.cn](https://build.gately.cn) 只勾选需要的模块与界面语言，在线生成更小的二进制、OpenWrt 或飞牛安装包，或多架构 Docker 镜像。
 
@@ -237,6 +237,17 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 ## 安装
 
 Docker 最快（见[一分钟跑起来](#一分钟跑起来)），其他方式如下：
+
+<details>
+<summary><b>Debian / Ubuntu（apt）</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+脚本添加 Gately 的 apt 仓库（签名公钥在 `/etc/apt/keyrings/gately.gpg`）并安装，支持 amd64、arm64、armhf、riscv64。装好后以 systemd 服务 `gately` 运行并开机自启，程序在 `/usr/bin/gately`，配置目录 `/etc/gately`。之后用 `sudo apt update && sudo apt upgrade` 升级，也可以在「关于」页在线升级。手动添加仓库的步骤见[安装文档](https://gately.cn/docs/guide/install#apt)。
+
+</details>
 
 <details>
 <summary><b>二进制</b></summary>

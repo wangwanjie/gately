@@ -43,6 +43,32 @@ services:
 
 L'image embarque `sh`, `bash` et `curl` : les scripts de notification courants fonctionnent donc sans configuration supplémentaire.
 
+## Debian / Ubuntu (apt) {#apt}
+
+Debian, Ubuntu et leurs dérivées (amd64, arm64, armhf, riscv64) peuvent installer Gately depuis le dépôt apt. Une seule commande ajoute le dépôt et installe Gately :
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+Le script enregistre la clé publique de signature du dépôt dans `/etc/apt/keyrings/gately.gpg`, écrit `/etc/apt/sources.list.d/gately.list`, puis exécute `apt-get install gately`. Avec la variable d'environnement `GATELY_NO_INSTALL=1` (`curl ... | sudo GATELY_NO_INSTALL=1 sh`), seul le dépôt est ajouté. Vous pouvez aussi l'ajouter à la main :
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://gately.cn/apt/gately.gpg | sudo tee /etc/apt/keyrings/gately.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/gately.gpg] https://gately.cn/apt stable main" | sudo tee /etc/apt/sources.list.d/gately.list
+sudo apt update && sudo apt install gately
+```
+
+- Après l'installation, le service systemd `gately` est enregistré, démarre immédiatement et se lance au démarrage ; l'interface d'administration est à `http://<adresse du serveur>:16680`. Le programme se trouve dans `/usr/bin/gately` et le dossier de configuration est `/etc/gately` ; consultez l'état et les journaux avec `systemctl status gately` et `journalctl -u gately` ;
+- Mise à niveau : `sudo apt update && sudo apt upgrade`. Un service en cours d'exécution redémarre automatiquement, et un service dont vous avez désactivé le démarrage automatique le reste. Vous pouvez aussi [mettre à niveau en ligne](#online-upgrade) depuis la page À propos ;
+- Désinstallation : `sudo apt remove gately` arrête le service et supprime le programme. Le dossier de configuration `/etc/gately` contient les clés privées des certificats et tous les réglages ; `apt remove` et `apt purge` le conservent, et `sudo rm -rf /etc/gately` le supprime lorsque vous n'en avez plus besoin ;
+- Pour éviter d'ajouter le dépôt, téléchargez `gately_<version>_linux_<architecture>.deb` depuis le groupe Debian / Ubuntu de la [page de téléchargement](/fr/download) (`arm` correspond à armhf) et installez-le avec `sudo apt install ./gately_<version>_linux_amd64.deb` ;
+- Si vous aviez enregistré un service avec `gately service install`, l'installation vous invite à supprimer `/etc/systemd/system/gately.service` ; tant que ce fichier existe, il est prioritaire et continue de lancer le programme à son emplacement d'origine ;
+- Les environnements sans systemd, comme les conteneurs et WSL, reçoivent uniquement le programme ; lancez `gately -c /etc/gately` vous-même.
+
+Le dépôt ne garde que les 3 versions les plus récentes par architecture. Pour revenir à une version plus ancienne, téléchargez le `.deb` depuis [GitHub Releases](https://github.com/wangwanjie/gately/releases) et installez-le.
+
 ## Binaire
 
 1. Récupérez l'archive de votre plateforme sur la [page de téléchargement](/fr/download) : Linux (amd64 / arm64 / arm / mips / mipsle / riscv64), macOS, Windows ou FreeBSD.
@@ -207,7 +233,7 @@ Avant d'agir, la commande affiche le nom d'utilisateur de l'administrateur et l'
 | Mode d'installation | Commande |
 | --- | --- |
 | Docker | `docker exec -it gately gately reset-password` |
-| systemd | `sudo gately reset-password` |
+| systemd / apt | `sudo gately reset-password` |
 | OpenWrt / iStoreOS | `gately reset-password` |
 | fnOS | `sudo gately reset-password` |
 | Autres | `./gately reset-password -c <répertoire de configuration>` |
@@ -243,6 +269,8 @@ Sans accès à Internet, récupérez le tar.gz sur la [page de téléchargement]
 
 Gately installé depuis le paquet OpenWrt `.ipk` / `.apk` peut aussi se mettre à jour en ligne : il télécharge `gately_<version>_openwrt_<architecture>.ipk` ou `.apk`, vérifie la signature et le SHA-256 comme ci-dessus, puis confie le paquet à `opkg install` ou `apk add --allow-untrusted`. Le script du paquet redémarre le service, la version enregistrée par le gestionnaire de paquets reste correcte et la configuration est conservée. Ces installations n'ont pas de « Téléverser un paquet de mise à jour » ; hors ligne, téléchargez le paquet et installez-le avec le gestionnaire de paquets.
 
+Gately installé depuis un paquet deb ([dépôt apt](#apt) ou `.deb` téléchargé) peut aussi se mettre à jour en ligne : il télécharge `gately_<version>_linux_<architecture>.deb`, vérifie la signature et le SHA-256 comme ci-dessus, puis confie le paquet à `dpkg -i`. Le service redémarre automatiquement après l'installation, la version enregistrée par apt correspond à la version en cours d'exécution et la configuration est conservée. Ces installations n'ont pas non plus de « Téléverser un paquet de mise à jour » ; hors ligne, téléchargez le `.deb` et installez-le avec `sudo apt install ./<nom du fichier>`.
+
 Les [versions personnalisées](/fr/docs/modules/#custom-build) ne proposent pas la mise à niveau en ligne : elle télécharge l'édition complète et réinstallerait les modules retirés. À chaque nouvelle version, régénérez le build sur [build.gately.cn](https://build.gately.cn) avec les mêmes options (le lien de la page À propos les reprend), puis téléversez le paquet de mise à niveau ; pour une image Docker personnalisée, tirez simplement le nouveau tag.
 
 La mise à niveau en ligne ne s'exécute que sur action d'un administrateur ; Gately ne télécharge ni n'installe jamais de version de lui-même. Si la nouvelle version ne démarre pas, revenez en arrière manuellement avec la copie conservée (exemple avec systemd) :
@@ -258,6 +286,7 @@ Si vous avez accordé au binaire l'accès aux ports bas avec `setcap`, relancez 
 
 - Docker : `docker pull` de la nouvelle image, puis recréation du conteneur (en conservant le dossier de configuration monté) ;
 - fnOS : installez manuellement le `.fpk` plus récent depuis le Centre d'applications ; votre configuration est conservée ;
+- Debian / Ubuntu (apt) : `sudo apt update && sudo apt upgrade` ; votre configuration est conservée (voir [Debian / Ubuntu](#apt)) ;
 - Homebrew : exécutez `brew upgrade gately`, puis `brew services restart gately` ; votre configuration est conservée (voir [Homebrew](#homebrew)) ;
 - Paquets OpenWrt : téléchargez le `.ipk` / `.apk` plus récent et exécutez `opkg install` / `apk add --allow-untrusted` ; votre configuration est conservée (voir [OpenWrt](#openwrt)) ;
 - Windows, macOS, FreeBSD : remplacez l'exécutable et redémarrez le service.

@@ -232,6 +232,17 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 Docker 最快（見[一分鐘跑起來](#一分鐘跑起來)），其他方式如下：
 
 <details>
+<summary><b>Debian / Ubuntu（apt）</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+腳本會新增 Gately 的 apt 套件庫（簽章公鑰在 `/etc/apt/keyrings/gately.gpg`）並安裝，支援 amd64、arm64、armhf、riscv64。裝好後以 systemd 服務 `gately` 執行並開機自啟，程式在 `/usr/bin/gately`，設定目錄 `/etc/gately`。之後用 `sudo apt update && sudo apt upgrade` 升級，也可以在「關於」頁線上升級。手動新增套件庫的步驟請見[安裝文件](https://gately.cn/zh-TW/docs/guide/install#apt)。
+
+</details>
+
+<details>
 <summary><b>二進位檔</b></summary>
 
 從 [Releases](https://github.com/wangwanjie/gately/releases) 下載對應平台的壓縮檔（Linux amd64/arm64/arm/mips/mipsle/riscv64、macOS、Windows、FreeBSD），解壓縮後執行：

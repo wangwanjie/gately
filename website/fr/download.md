@@ -1,6 +1,6 @@
 ---
 title: "Télécharger"
-description: "Téléchargez les derniers binaires et paquets fnOS et OpenWrt de Gately, ou déployez-le avec l'image Docker."
+description: "Téléchargez les derniers binaires et paquets Debian / Ubuntu, fnOS et OpenWrt de Gately, ou déployez-le avec l'image Docker."
 ---
 
 # Télécharger Gately
@@ -20,6 +20,16 @@ docker pull vanjayak/gately:latest
 ```
 
 Consultez [Installation](/fr/docs/guide/install) pour l'ensemble des options de déploiement.
+
+## Debian / Ubuntu (apt) {#apt}
+
+Debian, Ubuntu et leurs dérivées (amd64, arm64, armhf, riscv64) ajoutent le dépôt apt et installent Gately avec une seule commande ; Gately s'exécute ensuite comme service systemd :
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+Les mises à niveau suivantes passent par `sudo apt update && sudo apt upgrade`. Les étapes d'ajout manuel du dépôt sont dans [Installation · Debian / Ubuntu](/fr/docs/guide/install#apt) ; le groupe Debian / Ubuntu de la liste ci-dessous propose aussi des paquets `.deb`.
 
 ## Binaires
 

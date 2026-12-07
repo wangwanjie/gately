@@ -59,7 +59,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
 Open `http://<device-ip>:16680`, sign in as `admin` / `gately.cn`, and set your own password when prompted. Host networking lets Gately listen on the ports you configure; `NET_ADMIN` lets bans reach the host firewall (without it, bans still apply to Gately's own services). Add `-v /var/run/docker.sock:/var/run/docker.sock` if you want the Docker module. Images exist for amd64, arm64 and arm/v7 on GHCR and on Docker Hub as `vanjayak/gately` (same image; use it if GHCR is hard to reach).
 
-Other ways to install: [binary and system service](#install) · [Homebrew](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
+Other ways to install: [Debian / Ubuntu (apt)](#install) · [binary and system service](#install) · [Homebrew](#install) · [OpenWrt](#install) · [fnOS](#install) · [Docker Compose](deploy/docker-compose.yml) · [all options](https://gately.cn/en/docs/guide/install)
 
 Forgot the password or lost the authenticator? Run `gately reset-password` or `gately reset-totp` on the server (`docker exec -it gately gately reset-password` in Docker); see [Reset password and two-factor authentication](https://gately.cn/en/docs/guide/install#reset). Short on storage, for example on a router? [build.gately.cn](https://build.gately.cn) builds a binary, OpenWrt or fnOS package, or a multi-arch Docker image with only the modules and UI languages you pick.
 
@@ -237,6 +237,17 @@ Per-feature details are in the [Web services documentation](https://gately.cn/en
 ## Install
 
 Docker is the quickest way (see [Try it](#try-it)). The other ways:
+
+<details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+The script adds Gately's apt repository (signing key in `/etc/apt/keyrings/gately.gpg`) and installs it, for amd64, arm64, armhf and riscv64. Afterwards Gately runs as the systemd service `gately` and starts at boot; the binary is `/usr/bin/gately` and the config directory is `/etc/gately`. Upgrade with `sudo apt update && sudo apt upgrade`, or online from the About page. For adding the repository by hand, see the [install guide](https://gately.cn/en/docs/guide/install#apt).
+
+</details>
 
 <details>
 <summary><b>Binary</b></summary>

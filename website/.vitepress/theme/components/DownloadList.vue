@@ -26,12 +26,14 @@ const failed = ref(false)
 // 把文件名里的系统/架构识别成可读标签，便于用户挑选
 function describe(name: string, other: string): { os: string; arch: string } {
   const n = name.toLowerCase()
-  // 飞牛 fnOS 原生应用安装包（.fpk）与 OpenWrt 安装包（.ipk / .apk）各自成组
+  // 飞牛 fnOS 原生应用安装包（.fpk）、OpenWrt 安装包（.ipk / .apk）与 deb 安装包各自成组
   const os = n.includes('fnos') || n.endsWith('.fpk')
     ? 'fnOS'
     : n.includes('openwrt') || n.endsWith('.ipk') || n.endsWith('.apk')
       ? 'OpenWrt'
-      : n.includes('darwin') || n.includes('macos')
+      : n.endsWith('.deb')
+        ? 'Debian / Ubuntu'
+        : n.includes('darwin') || n.includes('macos')
         ? 'macOS'
         : n.includes('windows')
           ? 'Windows'

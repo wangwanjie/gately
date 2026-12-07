@@ -232,6 +232,17 @@ Os detalhes de cada recurso estão na [documentação dos Serviços Web](https:/
 O Docker é o caminho mais rápido (veja [Experimente](#experimente)). As outras formas:
 
 <details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+O script adiciona o repositório apt do Gately (chave de assinatura em `/etc/apt/keyrings/gately.gpg`) e instala o Gately, para amd64, arm64, armhf e riscv64. Depois disso, o Gately roda como o serviço systemd `gately` e inicia junto com o sistema; o programa fica em `/usr/bin/gately` e o diretório de configuração é `/etc/gately`. Atualize com `sudo apt update && sudo apt upgrade` ou online pela página Sobre. Os passos para adicionar o repositório manualmente estão no [guia de instalação](https://gately.cn/pt-BR/docs/guide/install#apt).
+
+</details>
+
+<details>
 <summary><b>Binário</b></summary>
 
 Baixe o pacote da sua plataforma em [Releases](https://github.com/wangwanjie/gately/releases) (Linux amd64/arm64/arm/mips/mipsle/riscv64, macOS, Windows, FreeBSD), extraia e execute:

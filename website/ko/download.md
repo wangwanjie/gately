@@ -1,6 +1,6 @@
 ---
 title: "다운로드"
-description: "Gately 최신 바이너리와 fnOS 및 OpenWrt 패키지를 내려받거나 Docker 이미지로 배포하세요."
+description: "Gately 최신 바이너리와 Debian / Ubuntu, fnOS, OpenWrt 패키지를 내려받거나 Docker 이미지로 배포하세요."
 ---
 
 # Gately 다운로드
@@ -20,6 +20,16 @@ docker pull vanjayak/gately:latest
 ```
 
 전체 배포 옵션은 [설치 및 배포](/ko/docs/guide/install)를 참고하세요.
+
+## Debian / Ubuntu(apt) {#apt}
+
+Debian, Ubuntu 및 파생 배포판(amd64, arm64, armhf, riscv64)은 명령 한 줄로 apt 저장소를 추가하고 설치할 수 있으며, 설치 후에는 systemd 서비스로 실행됩니다.
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+이후에는 `sudo apt update && sudo apt upgrade`로 업그레이드합니다. 저장소를 수동으로 추가하는 방법은 [설치 및 배포 · Debian / Ubuntu](/ko/docs/guide/install#apt)를 참고하세요. 아래 목록의 Debian / Ubuntu 그룹에서는 `.deb` 패키지도 받을 수 있습니다.
 
 ## 바이너리
 

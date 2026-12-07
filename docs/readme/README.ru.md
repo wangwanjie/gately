@@ -232,6 +232,17 @@ Cloudflare, Alibaba Cloud, DNSPod, Route 53 и другие. IPv4 и IPv6, ад�
 Быстрее всего через Docker (см. [Быстрый старт](#быстрый-старт)). Другие способы:
 
 <details>
+<summary><b>Debian / Ubuntu (apt)</b></summary>
+
+```bash
+curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+```
+
+Скрипт добавляет репозиторий apt Gately (ключ подписи в `/etc/apt/keyrings/gately.gpg`) и устанавливает Gately; поддерживаются amd64, arm64, armhf и riscv64. После этого Gately работает как systemd-служба `gately` и запускается вместе с системой; программа находится в `/usr/bin/gately`, каталог конфигурации — `/etc/gately`. Обновляйте командой `sudo apt update && sudo apt upgrade` или онлайн на странице «О программе». Шаги ручного добавления репозитория описаны в [руководстве по установке](https://gately.cn/ru/docs/guide/install#apt).
+
+</details>
+
+<details>
 <summary><b>Бинарный файл</b></summary>
 
 Скачайте архив для своей платформы из [Releases](https://github.com/wangwanjie/gately/releases) (Linux amd64/arm64/arm/mips/mipsle/riscv64, macOS, Windows, FreeBSD), распакуйте и запустите:
