@@ -442,7 +442,7 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 - 过滤依赖 GeoIP 数据库，需先在「全局设置 → GeoIP 数据库」导入：上传 `.mmdb` 文件（也可以是 `.mmdb.gz` 或 MaxMind 官方下载的 `.tar.gz` 压缩包），或填写下载地址（「下载代理」默认使用全局更新代理，未设置更新代理时直连）。支持 MaxMind GeoLite2、DB-IP 等国家库或城市库；上传限制 257 MB，解压后不超过 256 MB；
 - 数据库未加载时过滤不生效（放行所有访客），界面会提示；
-- 内网地址始终放行；
+- 内网地址始终放行，包括 Tailscale、NetBird、Cloudflare WARP 等组网使用的运营商级 NAT 段 100.64.0.0/10；
 - 「拒绝」模式下，库中查不到国家的地址放行。
 
 ### IP 归属地 {#ip-geo}

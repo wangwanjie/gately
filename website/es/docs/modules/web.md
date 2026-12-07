@@ -442,7 +442,7 @@ El «Filtro de países» de un sitio tiene tres modos: desactivado, permitir sol
 
 - El filtrado depende de una base de datos GeoIP, que debes importar antes en «Ajustes globales → Base de datos GeoIP»: sube un archivo `.mmdb` (también sirve un `.mmdb.gz` o el archivo `.tar.gz` que ofrece MaxMind) o introduce una URL de descarga («Proxy de descarga» usa por defecto el proxy global de actualizaciones; sin proxy de actualizaciones configurado, la conexión es directa). Se admiten MaxMind GeoLite2, DB-IP y otras bases de datos de países o ciudades; el límite de subida es de 257 MB, y la base descomprimida puede ocupar hasta 256 MB;
 - Si no hay ninguna base de datos cargada, el filtrado no tiene efecto (todos los visitantes pasan) y la interfaz muestra un aviso;
-- Las direcciones de redes privadas siempre se permiten;
+- Las direcciones de redes privadas siempre se permiten, incluido el rango CGNAT 100.64.0.0/10 que usan Tailscale, NetBird, Cloudflare WARP y redes superpuestas similares;
 - En el modo «Denegar», se permiten las direcciones cuyo país no se encuentra en la base de datos.
 
 ### Ubicación de IP {#ip-geo}

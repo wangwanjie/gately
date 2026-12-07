@@ -442,7 +442,7 @@ A site's "Country filter" has three modes: off, allow only, and deny. Enter two-
 
 - Filtering depends on a GeoIP database, which you must first import under "Global settings → GeoIP database": upload a `.mmdb` file (a `.mmdb.gz` or the `.tar.gz` archive MaxMind provides also works), or enter a download URL ("Download proxy" defaults to the global update proxy, and connects directly when no update proxy is set). MaxMind GeoLite2, DB-IP and other country or city databases are supported; the upload limit is 257 MB, and the database may be up to 256 MB once decompressed;
 - When no database is loaded, filtering has no effect (all visitors pass) and the UI shows a notice;
-- Private network addresses are always allowed;
+- Private network addresses are always allowed, including the carrier-grade NAT range 100.64.0.0/10 used by Tailscale, NetBird, Cloudflare WARP and similar overlay networks;
 - In "Deny" mode, addresses whose country cannot be found in the database are allowed.
 
 ### IP location {#ip-geo}

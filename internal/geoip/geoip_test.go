@@ -81,7 +81,9 @@ func TestSaveRejectsInvalidAndKeepsOld(t *testing.T) {
 }
 
 func TestIsLocal(t *testing.T) {
-	for ip, want := range map[string]bool{"127.0.0.1": true, "192.168.1.1": true, "fd00::1": true, "8.8.8.8": false, "::ffff:10.0.0.1": true} {
+	for ip, want := range map[string]bool{"127.0.0.1": true, "192.168.1.1": true, "fd00::1": true, "8.8.8.8": false, "::ffff:10.0.0.1": true,
+		// 运营商级 NAT 段（Tailscale、NetBird 等组网）算本地，段外相邻地址不算
+		"100.64.0.1": true, "100.101.2.3": true, "::ffff:100.127.255.254": true, "100.63.255.255": false, "100.128.0.1": false} {
 		if IsLocal(netip.MustParseAddr(ip)) != want {
 			t.Errorf("IsLocal(%s) != %v", ip, want)
 		}

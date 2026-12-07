@@ -235,6 +235,8 @@ func TestCountryFilter(t *testing.T) {
 		{allow, "1.0.0.1", false},
 		{allow, "8.8.8.8", false},
 		{allow, "192.168.1.5", true},
+		// Tailscale、NetBird 等组网的 100.64.0.0/10 地址查不到国家，按内网放行
+		{allow, "100.101.2.3", true},
 		{deny, "1.0.0.1", false},
 		{deny, "114.114.114.114", true},
 		{deny, "8.8.8.8", true},
