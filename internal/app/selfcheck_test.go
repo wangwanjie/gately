@@ -96,3 +96,21 @@ func TestClockSkewFromDateHeader(t *testing.T) {
 		t.Fatalf("应检测到约 300 秒偏差（即使状态码非 2xx，且前一个地址不可达）: %+v", r)
 	}
 }
+
+// 组网虚拟网卡识别：按网卡名或 Tailscale IPv6 地址段，普通网卡不算。
+func TestIsOverlayIface(t *testing.T) {
+	cg := []netip.Addr{netip.MustParseAddr("100.96.0.2")}
+	for _, name := range []string{"tailscale0", "wt0", "zt3jnxxx", "utun4", "CloudflareWARP"} {
+		if !isOverlayIface(ifaceAddr{name: name, addrs: cg}) {
+			t.Errorf("%s 应识别为组网网卡", name)
+		}
+	}
+	if !isOverlayIface(ifaceAddr{name: "tun9", addrs: []netip.Addr{netip.MustParseAddr("fd7a:115c:a1e0::5")}}) {
+		t.Error("带 Tailscale IPv6 地址的网卡应识别为组网网卡")
+	}
+	for _, name := range []string{"eth0", "enp3s0", "br-lan", "pppoe-wan"} {
+		if isOverlayIface(ifaceAddr{name: name, addrs: cg}) {
+			t.Errorf("%s 不应识别为组网网卡", name)
+		}
+	}
+}
