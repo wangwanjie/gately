@@ -422,3 +422,69 @@ func TestDropActionIsBlocked(t *testing.T) {
 		t.Fatalf("drop 应计入拦截数: %+v", v)
 	}
 }
+
+// TestResponsePhaseDropIsBlocked 验证响应阶段（phase 3 响应头、phase 4 响应体）的 drop 同样按拦截处理：
+// Coraza 对非 deny 中断沿用后端状态码并清空正文，曾被当作放行（200 空响应、不计入拦截）。
+// 响应阶段的 deny 仍由 Coraza 写出规则状态码；后端自己返回的 403 不算拦截。
+func TestResponsePhaseDropIsBlocked(t *testing.T) {
+	m := newModule(t, Instance{Key: "r", Name: "r", Enable: true, RuleSets: []RuleSet{{Enable: true, Type: RuleCustom,
+		Param: "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n" +
+			"SecRule RESPONSE_HEADERS:X-Leak \"@streq 1\" \"id:11,phase:3,drop,log\"\n" +
+			"SecRule RESPONSE_BODY \"@contains secret\" \"id:12,phase:4,drop,log\"\n" +
+			"SecRule RESPONSE_HEADERS:X-Deny \"@streq 1\" \"id:13,phase:3,deny,status:451,log\""}}})
+	backend := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		switch r.URL.Path {
+		case "/header":
+			w.Header().Set("X-Leak", "1")
+		case "/deny":
+			w.Header().Set("X-Deny", "1")
+		case "/forbidden":
+			w.WriteHeader(http.StatusForbidden)
+		}
+		if r.URL.Path == "/body" {
+			_, _ = w.Write([]byte("the secret value"))
+			return
+		}
+		_, _ = w.Write([]byte("ok"))
+	})
+	h := m.Middleware("r", backend)
+	get := func(p string, withFlag bool) (*httptest.ResponseRecorder, *httpx.WAFFlag) {
+		req := httptest.NewRequest("GET", p, nil)
+		req.RemoteAddr = "203.0.113.7:4000"
+		var flag *httpx.WAFFlag
+		if withFlag {
+			req, flag = httpx.WithWAFFlag(req)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec, flag
+	}
+	for _, p := range []string{"/header", "/body"} {
+		rec, _ := get(p, false)
+		if rec.Code != 403 || strings.Contains(rec.Body.String(), "secret") || rec.Header().Get("X-Leak") != "" {
+			t.Fatalf("%s 响应阶段 drop 应拦截为 403 且不带后端内容: %d %q %v", p, rec.Code, rec.Body.String(), rec.Header())
+		}
+		if cl := rec.Header().Get("Content-Length"); cl == "0" {
+			t.Fatalf("%s 拦截响应不应保留 Coraza 的 Content-Length: 0", p)
+		}
+		rec, flag := get(p, true)
+		if !flag.Blocked() || !flag.Dropped() || rec.Body.Len() != 0 || rec.Header().Get("Content-Length") != "" {
+			t.Fatalf("%s 站点内响应阶段 drop 应只置标记不写响应: blocked=%v dropped=%v body=%q header=%v",
+				p, flag.Blocked(), flag.Dropped(), rec.Body.String(), rec.Header())
+		}
+	}
+	if rec, flag := get("/deny", true); rec.Code != 451 || !flag.Blocked() || flag.Dropped() {
+		t.Fatalf("响应阶段 deny 应由 Coraza 写出 451 并计为拦截: %d blocked=%v dropped=%v", rec.Code, flag.Blocked(), flag.Dropped())
+	}
+	if rec, flag := get("/forbidden", true); rec.Code != 403 || flag.Blocked() {
+		t.Fatalf("后端自己的 403 不算拦截: %d blocked=%v", rec.Code, flag.Blocked())
+	}
+	if rec, flag := get("/plain", true); rec.Code != 200 || rec.Body.String() != "ok" || flag.Blocked() {
+		t.Fatalf("未命中的请求应放行: %d %q", rec.Code, rec.Body.String())
+	}
+	// 4 次 drop + 1 次 deny
+	if v := m.viewLocked(&m.cfg.Instances[0]).(InstanceView); v.Blocked != 5 {
+		t.Fatalf("响应阶段拦截应计入拦截数: %+v", v.Blocked)
+	}
+}

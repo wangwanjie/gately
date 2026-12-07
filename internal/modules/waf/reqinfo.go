@@ -26,6 +26,8 @@ type reqInfo struct {
 	id   string
 	host string
 	ip   string
+	// tx 为本次请求的 Coraza 事务，创建时登记；Middleware 在写出响应头时据此判断是否被规则中断
+	tx types.Transaction
 }
 
 type ctxKeyReqInfo struct{}
@@ -68,13 +70,20 @@ type trackedWAF struct {
 
 // NewTransactionWithOptions 实现 experimental.WAFWithOptions，txhttp.WrapHandler 会优先调用它并传入请求上下文。
 func (t trackedWAF) NewTransactionWithOptions(o experimental.Options) types.Transaction {
-	if info, ok := o.Context.Value(ctxKeyReqInfo{}).(*reqInfo); ok && o.ID == "" {
+	info, _ := o.Context.Value(ctxKeyReqInfo{}).(*reqInfo)
+	if info != nil && o.ID == "" {
 		o.ID = info.id
 	}
+	var tx types.Transaction
 	if w, ok := t.WAF.(experimental.WAFWithOptions); ok {
-		return w.NewTransactionWithOptions(o)
+		tx = w.NewTransactionWithOptions(o)
+	} else {
+		tx = t.WAF.NewTransaction()
 	}
-	return t.WAF.NewTransaction()
+	if info != nil {
+		info.tx = tx
+	}
+	return tx
 }
 
 // hostOnly 去掉 Host 中的端口并转小写，与 Web 服务的写法一致。

@@ -513,33 +513,24 @@ func (m *Module) Middleware(key string, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		rec := &blockRecorder{ResponseWriter: w}
 		r, done := trackRequest(r)
 		defer done()
-		// inner 记录后端实际写出的状态码：后端自己返回 403 等不算 WAF 拦截；
-		// 请求阶段拦截时后端不会被调用，响应阶段拦截时写给访客的状态码与后端的不同
-		var inner *blockRecorder
-		reached := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			rec.passed = true
-			inner = &blockRecorder{ResponseWriter: w, passed: true}
-			next.ServeHTTP(inner, r)
-		})
-		txhttp.WrapHandler(c.waf, reached).ServeHTTP(rec, r)
+		rec := &blockRecorder{ResponseWriter: w, info: r.Context().Value(ctxKeyReqInfo{}).(*reqInfo)}
+		txhttp.WrapHandler(c.waf, next).ServeHTTP(rec, r)
+		if !rec.interrupted {
+			return
+		}
+		httpx.MarkWAFBlocked(r)
+		c.blocked.Add(1)
+		events.Publish(blockedEvent(c.name, r))
 		if rec.held {
-			// drop 等动作：Coraza 只为 deny 取状态码，其余中断写 200 且不调用后端；这里拦下这次写出，
-			// 在 Web 服务内交给站点按拒绝方式收尾（403 或断开连接），其他调用方直接回 403
-			httpx.MarkWAFBlocked(r)
-			c.blocked.Add(1)
-			events.Publish(blockedEvent(c.name, r))
+			// drop 等动作：Coraza 只为 deny 取状态码，其余中断在请求阶段写 200、在响应阶段沿用后端的状态码并清空正文；
+			// 这次写出已被拦下，在 Web 服务内交给站点按拒绝方式收尾（403 或断开连接），其他调用方直接回 403。
+			// 响应阶段中断时 Coraza 已清空后端的响应头并设置 Content-Length: 0，这里去掉，避免与拒绝响应的正文冲突
+			w.Header().Del("Content-Length")
 			if !httpx.MarkWAFDropped(r) {
 				http.Error(w, "403 Forbidden", http.StatusForbidden)
 			}
-			return
-		}
-		if rec.code >= 400 && (inner == nil || inner.code != rec.code) {
-			httpx.MarkWAFBlocked(r)
-			c.blocked.Add(1)
-			events.Publish(blockedEvent(c.name, r))
 		}
 	})
 }
@@ -581,33 +572,38 @@ func eventText(s string) string {
 	return b.String()
 }
 
-// blockRecorder 记录首次写出的状态码（1xx 除外），用于识别 WAF 拦截。
+// blockRecorder 包在 Coraza 外层，接收 Coraza 写给访客的响应头，据事务的中断状态识别 WAF 拦截。
+// 后端自己返回 403 等不算拦截；deny 中断由 Coraza 写出规则的状态码，其余中断（drop 等）的写出被拦下交给调用方处理。
 type blockRecorder struct {
 	http.ResponseWriter
-	// code 为首次写出的最终状态码；只写正文时为 200，劫持连接时保持 0
-	code  int
+	info *reqInfo
+	// wrote 表示响应头已写出（或连接已劫持）
 	wrote bool
-	// passed 表示请求已交给后端；held 表示后端被调用前 Coraza 写出了 200（drop 等动作），该次写出被拦下
-	passed, held bool
+	// interrupted 表示写出响应头时事务已被规则中断（任一阶段）；held 表示该次写出属于非 deny 中断，已被拦下
+	interrupted, held bool
 }
 
 func (b *blockRecorder) WriteHeader(code int) {
-	if !b.passed && code == http.StatusOK && !b.wrote {
-		b.held = true
-		return
+	if !b.wrote && code >= 200 && b.info != nil && b.info.tx != nil && b.info.tx.IsInterrupted() {
+		b.interrupted = true
+		if it := b.info.tx.Interruption(); it == nil || it.Action != "deny" {
+			b.wrote = true
+			b.held = true
+			return
+		}
 	}
-	if !b.wrote && code >= 200 {
-		b.code = code
+	if code >= 200 {
 		b.wrote = true
 	}
 	b.ResponseWriter.WriteHeader(code)
 }
 
 func (b *blockRecorder) Write(p []byte) (int, error) {
-	if !b.wrote {
-		b.code = http.StatusOK
-		b.wrote = true
+	if b.held {
+		// 被拦下的中断响应不再写出正文（Coraza 中断后本就不写正文，这里兜底）
+		return len(p), nil
 	}
+	b.wrote = true
 	return b.ResponseWriter.Write(p)
 }
 
