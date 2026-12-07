@@ -1,0 +1,16 @@
+{
+  "install": "安裝為應用程式",
+  "title": "安裝 Gately 應用程式",
+  "intro": "安裝後 Gately 管理介面可像一般應用程式一樣從桌面或主畫面開啟，使用獨立視窗，靜態資源快取在本機，開啟更快；連不上 Gately 時顯示提示頁，恢復後自動重新整理。",
+  "ios": {
+    "step1": "在 Safari 中點按底部或頂部的分享按鈕 {icon}",
+    "step2": "在選單中選擇「加入主畫面」",
+    "step3": "點按右上角的「加入」"
+  },
+  "macSafari": "在 Safari 選單列中選擇「檔案」→「加入 Dock」。",
+  "insecure": "目前透過 HTTP 存取管理介面，瀏覽器只允許 HTTPS 頁面（以及本機 localhost）安裝為應用程式。請為管理連接埠啟用 HTTPS 或透過 HTTPS 反向代理存取後再安裝。",
+  "unsupported": "目前瀏覽器不支援安裝網頁應用程式，請改用 Chrome、Edge 或 Safari 開啟管理介面後安裝。",
+  "browserMenu": "在瀏覽器選單中選擇「安裝 Gately」或「加到主畫面」。如果已經安裝過，可以直接從桌面、開始選單或應用程式清單中開啟 Gately。",
+  "ok": "知道了",
+  "installed": "已安裝 Gately，可以從桌面或應用程式清單中開啟"
+}

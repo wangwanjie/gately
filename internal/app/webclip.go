@@ -53,16 +53,28 @@ func signIconLinks(index []byte, prefix, key string) []byte {
 	return []byte(s)
 }
 
-// signManifest 给 manifest 中各图标的 src 追加签名参数。
+// signManifest 给 manifest 中各图标的 src 追加签名参数，并把启动地址 start_url 改为 startURL（为空时不改）。
 // manifest 里的图标地址相对 manifest 本身解析，不会继承 manifest 地址上的查询参数，所以需要逐个改写。
-func signManifest(data []byte, key string) ([]byte, error) {
+//
+// 启动地址改为安全入口路径：安装后的应用（PWA）从桌面或主屏幕打开时先经过入口拿到入口 Cookie，再跳回首页。
+// iOS 主屏幕应用与 Safari 不共享 Cookie，启动地址若是首页，没有入口 Cookie 会得到 404 而无法使用；
+// Chrome 等浏览器清理 Cookie 后同理。manifest 的 id 固定为 "./"，更换启动地址不会被当成另一个应用。
+// 签名本身只出现在通过入口（或已登录）后返回的页面里，持有签名的人本来就已知道入口，这里并不额外暴露入口。
+func signManifest(data []byte, key, startURL string) ([]byte, error) {
 	var m map[string]json.RawMessage
 	if err := json.Unmarshal(data, &m); err != nil {
 		return nil, err
 	}
+	if startURL != "" {
+		raw, err := json.Marshal(startURL)
+		if err != nil {
+			return nil, err
+		}
+		m["start_url"] = raw
+	}
 	raw, ok := m["icons"]
 	if !ok {
-		return data, nil
+		return json.Marshal(m)
 	}
 	var icons []map[string]any
 	if err := json.Unmarshal(raw, &icons); err != nil {
@@ -97,7 +109,7 @@ func (a *App) serveSignedManifest(w http.ResponseWriter, r *http.Request, web fs
 	if err != nil {
 		return false
 	}
-	signed, err := signManifest(data, a.iconKey(safePath))
+	signed, err := signManifest(data, a.iconKey(safePath), safePath)
 	if err != nil {
 		return false
 	}

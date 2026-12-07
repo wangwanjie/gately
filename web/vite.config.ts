@@ -8,6 +8,7 @@ import type { Plugin } from 'vite'
 import { LOCALE_STORAGE_KEY, allLocales, fallbackOf } from './src/i18n/localeMeta.ts'
 import { localeHintScript } from './src/i18n/localeHint.ts'
 import { fillMissing } from './src/i18n/localeFill.ts'
+import { OFFLINE_EXTRA, precacheFromIndex, renderServiceWorker } from './src/pwa/swBuild.ts'
 
 // 全部界面语言及对应的 Element Plus 语言包，顺序同语言切换菜单
 const ALL_LOCALES: Record<string, string> = {
@@ -159,6 +160,24 @@ const keepGitkeep = {
   },
 }
 
+// 构建后生成 dist/sw.js（PWA 的 Service Worker）：模板在 pwa/sw.js，预缓存清单取 index.html 引用的首屏资源，
+// 版本号取首屏页面、模板与离线页的内容哈希，前端有变化时浏览器会检测到新的 Service Worker 并清理旧缓存。
+// 须在 precompress 之前执行：此时 index.html 与 assets 都还是原文件。
+const pwaServiceWorker = {
+  name: 'gately-pwa',
+  closeBundle() {
+    const dist = resolve(import.meta.dirname, 'dist')
+    const index = readFileSync(join(dist, 'index.html'), 'utf8')
+    const template = readFileSync(resolve(import.meta.dirname, 'pwa/sw.js'), 'utf8')
+    const hash = createHash('sha256').update(index).update(template)
+    for (const name of ['offline.html', 'offline.js', ...OFFLINE_EXTRA]) {
+      hash.update(readFileSync(join(dist, name)))
+    }
+    const precache = [...precacheFromIndex(index), ...OFFLINE_EXTRA]
+    writeFileSync(join(dist, 'sw.js'), renderServiceWorker(template, hash.digest('base64url').slice(0, 12), precache))
+  },
+}
+
 // 构建后为 assets 下的文本资源生成 .gz 并删除原文件，管理端直接返回压缩版本，免去每次请求实时压缩。
 // 只生成 gzip：浏览器经 HTTP 访问（如局域网 IP）时不支持 br，gzip 两种场景都能用。
 // 二进制只嵌入 .gz（文本资源约少 3/4 体积）；少数不接受 gzip 的请求由服务端现场解压返回。
@@ -179,7 +198,7 @@ const precompress = {
 }
 
 export default defineConfig({
-  plugins: [vue(), localesModule(), localeFill(), localeHint(), keepGitkeep, precompress],
+  plugins: [vue(), localesModule(), localeFill(), localeHint(), keepGitkeep, pwaServiceWorker, precompress],
   // 资源使用相对路径，页面位于子路径（如飞牛 fnOS 统一网关的 /app/gately/）时也能加载
   base: './',
   build: {

@@ -24,6 +24,12 @@ Yes. Every release ships offline fnOS packages (`.fpk`) that you install manuall
 
 Yes. Every release ships OpenWrt packages: the `.ipk` for OpenWrt 24.10 and earlier (including iStoreOS), installed with `opkg install`, and the `.apk` for OpenWrt 25.12 and later, installed with `apk add --allow-untrusted`. The service starts right after install and keeps its config in `/etc/gately`; to upgrade, install the newer package. The binary is about 32 MB, so a soft router with ample storage is a good fit. See [OpenWrt](/en/docs/guide/install#openwrt).
 
+## Can I install the admin UI as an app on my phone or computer?
+
+Yes. The admin UI is a PWA: choose **Install app** from the user menu in the top-right corner. Chrome, Edge and similar browsers show their install prompt directly; on iPhone/iPad follow the hint to choose "Add to Home Screen" from Safari's Share menu, and on macOS Safari use File → Add to Dock. The installed app opens from your desktop or home screen in its own window with static files cached on the device; if Gately can't be reached (offline, restarting) a notice page is shown and returns to the original page once it's back.
+
+Browsers only allow HTTPS pages to be installed (`localhost` excepted). If you access it over HTTP, configure an HTTPS listener in Settings or use an HTTPS reverse proxy first. With a security entrance enabled, the installed app starts from the entrance, so it works even though iOS home-screen apps don't share cookies with Safari; reinstall after changing the entrance.
+
 ## Why is `--network host` recommended?
 
 Port forwarding, STUN and web services listen directly on host ports. With bridge networking you have to publish every port in use yourself.

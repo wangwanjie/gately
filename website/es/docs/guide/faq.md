@@ -24,6 +24,12 @@ Sí. Cada versión incluye paquetes sin conexión para fnOS (`.fpk`) que se inst
 
 Sí. Cada versión incluye paquetes para OpenWrt: el `.ipk` para OpenWrt 24.10 y anteriores (incluido iStoreOS), que se instala con `opkg install`, y el `.apk` para OpenWrt 25.12 y posteriores, que se instala con `apk add --allow-untrusted`. El servicio arranca justo después de la instalación y guarda su configuración en `/etc/gately`; para actualizar, instala el paquete nuevo. El binario ocupa unos 32 MB, así que conviene un router software con almacenamiento de sobra. Consulta [OpenWrt](/es/docs/guide/install#openwrt).
 
+## ¿Puedo instalar la interfaz de administración como una app en el móvil o el ordenador?
+
+Sí. La interfaz de administración es una PWA: elige **Instalar como app** en el menú de usuario de la esquina superior derecha. Chrome, Edge y similares muestran directamente su diálogo de instalación; en iPhone/iPad sigue la indicación para elegir «Añadir a pantalla de inicio» en el menú Compartir de Safari, y en Safari para macOS usa Archivo → Añadir al Dock. La app instalada se abre desde el escritorio o la pantalla de inicio en su propia ventana, con los archivos estáticos en caché en el dispositivo; si no se puede conectar con Gately (sin red, reiniciando) se muestra una página de aviso que vuelve a la página original cuando se recupera.
+
+Los navegadores solo permiten instalar páginas HTTPS (salvo `localhost`). Si accedes por HTTP, configura primero una escucha HTTPS en Ajustes o usa un proxy inverso HTTPS. Con una entrada de seguridad activada, la app instalada arranca desde la entrada, por lo que funciona aunque las apps de pantalla de inicio de iOS no compartan cookies con Safari; vuelve a instalarla si cambias la entrada.
+
 ## ¿Por qué se recomienda `--network host`?
 
 El reenvío de puertos, STUN y los servicios web escuchan directamente en puertos del host. Con una red bridge tienes que publicar tú mismo cada puerto en uso.

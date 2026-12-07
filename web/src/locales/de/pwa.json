@@ -1,0 +1,16 @@
+{
+  "install": "Als App installieren",
+  "title": "Gately-App installieren",
+  "intro": "Nach der Installation öffnet sich die Gately-Verwaltung wie eine normale App vom Desktop oder Startbildschirm aus in einem eigenen Fenster. Statische Dateien werden auf diesem Gerät zwischengespeichert, sodass sie schneller startet; ist Gately nicht erreichbar, erscheint eine Hinweisseite, die automatisch neu lädt, sobald die Verbindung wieder steht.",
+  "ios": {
+    "step1": "Tippe in Safari unten oder oben auf die Teilen-Taste {icon}",
+    "step2": "Wähle „Zum Home-Bildschirm“",
+    "step3": "Tippe oben rechts auf „Hinzufügen“"
+  },
+  "macSafari": "Wähle in der Safari-Menüleiste Ablage → Zum Dock hinzufügen.",
+  "insecure": "Du greifst über HTTP auf die Verwaltung zu. Browser erlauben die Installation als App nur für HTTPS-Seiten (und localhost). Aktiviere HTTPS für den Verwaltungsport oder greife über einen HTTPS-Reverse-Proxy zu und installiere sie dann.",
+  "unsupported": "Dieser Browser kann keine Web-Apps installieren. Öffne die Verwaltung in Chrome, Edge oder Safari, um sie zu installieren.",
+  "browserMenu": "Wähle im Browsermenü „Gately installieren“ oder „Zum Startbildschirm hinzufügen“. Ist sie bereits installiert, öffne Gately über den Desktop, das Startmenü oder die App-Liste.",
+  "ok": "Verstanden",
+  "installed": "Gately ist installiert. Öffne es über den Desktop oder die App-Liste"
+}

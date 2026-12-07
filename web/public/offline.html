@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gately</title>
+    <!-- 离线页：Service Worker 打开页面时网络不通（断网、Gately 未运行或正在重启）返回这里；
+         由 Service Worker 预缓存，只能引用同目录的文件。文案与自动重连逻辑在 offline.js -->
+    <meta name="theme-color" content="#0e7c66" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f8;
+        --card: #fff;
+        --text: #1f2328;
+        --muted: #656d76;
+        --primary: #0e7c66;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1113;
+          --card: #181b1f;
+          --text: #e6e8eb;
+          --muted: #9aa3ad;
+          --primary: #2fbf9b;
+        }
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        max-width: 380px;
+        width: 100%;
+        background: var(--card);
+        border-radius: 14px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      }
+      img {
+        width: 56px;
+        height: 56px;
+      }
+      h1 {
+        font-size: 19px;
+        margin: 18px 0 8px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      button {
+        margin-top: 22px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 14px;
+        padding: 9px 22px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .status {
+        margin-top: 14px;
+        font-size: 12px;
+        min-height: 1.6em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="favicon.svg" alt="" />
+      <h1 id="title">Can't reach Gately</h1>
+      <p id="desc">Check your network connection, or whether Gately is running. This page reloads automatically once the connection is back.</p>
+      <button id="retry" type="button">Retry</button>
+      <p id="status" class="status" aria-live="polite"></p>
+    </main>
+    <script src="offline.js"></script>
+  </body>
+</html>

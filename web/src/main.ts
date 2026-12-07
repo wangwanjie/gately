@@ -8,6 +8,7 @@ import router from './router'
 import { i18n, setupI18n } from './i18n'
 import { initTheme } from './composables/useTheme'
 import { installModalScrollGuard } from './composables/useScrollLock'
+import { setupPWA } from './pwa'
 import './style.css'
 
 // 页面模块或样式加载失败时（网络抖动、升级后旧文件已不存在）自动刷新一次；10 秒内不重复刷新，避免循环
@@ -20,6 +21,9 @@ window.addEventListener('vite:preloadError', (e) => {
     window.location.reload()
   }
 })
+
+// PWA：尽早监听安装提示事件（可能先于页面挂载触发），并注册 Service Worker
+setupPWA()
 
 // 挂载前应用主题，避免首屏亮暗闪烁
 initTheme()

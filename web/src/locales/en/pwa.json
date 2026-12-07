@@ -1,0 +1,16 @@
+{
+  "install": "Install app",
+  "title": "Install the Gately app",
+  "intro": "Once installed, the Gately admin UI opens from your desktop or home screen like a regular app, in its own window. Static files are cached on this device so it opens faster, and if Gately can't be reached a notice page is shown and reloads automatically once it's back.",
+  "ios": {
+    "step1": "In Safari, tap the Share button {icon} at the bottom or top of the screen",
+    "step2": "Choose \"Add to Home Screen\"",
+    "step3": "Tap \"Add\" in the top-right corner"
+  },
+  "macSafari": "In the Safari menu bar, choose File → Add to Dock.",
+  "insecure": "You're accessing the admin UI over HTTP. Browsers only allow HTTPS pages (and localhost) to be installed as apps. Enable HTTPS for the admin port, or access it through an HTTPS reverse proxy, then install.",
+  "unsupported": "This browser can't install web apps. Open the admin UI in Chrome, Edge or Safari to install it.",
+  "browserMenu": "Choose \"Install Gately\" or \"Add to Home screen\" from the browser menu. If it's already installed, open Gately from your desktop, Start menu or app list.",
+  "ok": "Got it",
+  "installed": "Gately is installed. Open it from your desktop or app list"
+}

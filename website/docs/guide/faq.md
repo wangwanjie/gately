@@ -24,6 +24,12 @@
 
 支持。每个版本附带 OpenWrt 安装包：OpenWrt 24.10 及以前（含 iStoreOS）用 `.ipk`，执行 `opkg install` 安装；OpenWrt 25.12 起用 `.apk`，执行 `apk add --allow-untrusted` 安装。安装后自动启动，配置保存在 `/etc/gately`，升级时安装新版安装包即可。程序约 32 MB，适合存储较大的软路由。详见 [OpenWrt](/docs/guide/install#openwrt)。
 
+## 能把管理界面安装成手机或电脑上的应用吗？
+
+可以。管理界面支持 PWA：在右上角用户菜单中选择「安装为应用」，Chrome、Edge 等浏览器会直接弹出安装确认；iPhone/iPad 按提示在 Safari 分享菜单中选择「添加到主屏幕」，macOS Safari 用「文件 → 添加到程序坞」。安装后从桌面或主屏幕打开，使用独立窗口，静态资源缓存在本机；连不上 Gately（断网、正在重启）时显示提示页，恢复后自动刷新回原页面。
+
+浏览器只允许 HTTPS 页面安装（本机 `localhost` 除外），经 HTTP 地址访问时请先在「设置」中配置 HTTPS 监听或通过 HTTPS 反向代理访问。开启安全入口后，安装的应用从安全入口启动，iOS 主屏幕应用与 Safari 不共享 Cookie 也能正常打开；更换安全入口后需要重新安装。
+
 ## 为什么推荐 `--network host`？
 
 端口转发、STUN、Web 服务需要直接监听宿主机端口。使用桥接网络时，需要自行映射每一个用到的端口。

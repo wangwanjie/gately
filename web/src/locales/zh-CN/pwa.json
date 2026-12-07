@@ -1,0 +1,16 @@
+{
+  "install": "安装为应用",
+  "title": "安装 Gately 应用",
+  "intro": "安装后 Gately 管理界面像普通应用一样从桌面或主屏幕打开，使用独立窗口，静态资源缓存在本机，打开更快；连不上 Gately 时显示提示页，恢复后自动刷新。",
+  "ios": {
+    "step1": "在 Safari 中点按底部或顶部的分享按钮 {icon}",
+    "step2": "在菜单中选择「添加到主屏幕」",
+    "step3": "点按右上角的「添加」"
+  },
+  "macSafari": "在 Safari 菜单栏中选择「文件」→「添加到程序坞」。",
+  "insecure": "当前通过 HTTP 访问管理界面，浏览器只允许 HTTPS 页面（以及本机 localhost）安装为应用。请为管理端口启用 HTTPS 或通过 HTTPS 反向代理访问后再安装。",
+  "unsupported": "当前浏览器不支持安装网页应用，请改用 Chrome、Edge 或 Safari 打开管理界面后安装。",
+  "browserMenu": "在浏览器菜单中选择「安装 Gately」或「添加到主屏幕」。如果已经安装过，可以直接从桌面、开始菜单或应用列表中打开 Gately。",
+  "ok": "知道了",
+  "installed": "已安装 Gately，可以从桌面或应用列表中打开"
+}

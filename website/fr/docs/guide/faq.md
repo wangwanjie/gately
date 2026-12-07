@@ -24,6 +24,12 @@ Oui. Chaque version fournit des paquets fnOS hors ligne (`.fpk`) à installer ma
 
 Oui. Chaque version fournit des paquets OpenWrt : le `.ipk` pour OpenWrt 24.10 et antérieur (y compris iStoreOS), installé avec `opkg install`, et le `.apk` pour OpenWrt 25.12 et ultérieur, installé avec `apk add --allow-untrusted`. Le service démarre dès l'installation et conserve sa configuration dans `/etc/gately` ; pour mettre à jour, installez le nouveau paquet. Le binaire pèse environ 32 Mo, ce qui convient aux routeurs logiciels disposant d'un stockage confortable. Voir [OpenWrt](/fr/docs/guide/install#openwrt).
 
+## Puis-je installer l’interface d’administration comme une application sur mon téléphone ou mon ordinateur ?
+
+Oui. L’interface d’administration est une PWA : choisissez **Installer l’application** dans le menu utilisateur en haut à droite. Chrome, Edge et les navigateurs similaires affichent directement leur demande d’installation ; sur iPhone/iPad, suivez l’indication pour choisir « Sur l’écran d’accueil » dans le menu Partager de Safari, et sur Safari pour macOS utilisez Fichier → Ajouter au Dock. L’application installée s’ouvre depuis le bureau ou l’écran d’accueil dans sa propre fenêtre, avec les fichiers statiques en cache sur l’appareil ; si Gately est injoignable (hors ligne, redémarrage), une page d’information s’affiche puis revient à la page d’origine dès le retour de la connexion.
+
+Les navigateurs n’autorisent l’installation que pour les pages HTTPS (sauf `localhost`). Si vous y accédez en HTTP, configurez d’abord une écoute HTTPS dans les Paramètres ou passez par un proxy inverse HTTPS. Avec une entrée de sécurité activée, l’application installée démarre depuis l’entrée : elle fonctionne même si les applications de l’écran d’accueil iOS ne partagent pas les cookies avec Safari ; réinstallez-la après avoir changé l’entrée.
+
 ## Pourquoi recommander `--network host` ?
 
 La redirection de ports, STUN et les services Web écoutent directement sur les ports de l'hôte. Avec le réseau bridge, il faut publier soi-même chaque port utilisé.

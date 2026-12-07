@@ -1,0 +1,16 @@
+{
+  "install": "Instalar como app",
+  "title": "Instalar o app Gately",
+  "intro": "Depois de instalado, o painel de administração do Gately abre pela área de trabalho ou tela inicial como um app comum, em janela própria. Os arquivos estáticos ficam em cache neste dispositivo para abrir mais rápido e, se o Gately não puder ser acessado, uma página de aviso é exibida e recarrega sozinha quando a conexão voltar.",
+  "ios": {
+    "step1": "No Safari, toque no botão Compartilhar {icon} na parte inferior ou superior da tela",
+    "step2": "Escolha \"Adicionar à Tela de Início\"",
+    "step3": "Toque em \"Adicionar\" no canto superior direito"
+  },
+  "macSafari": "Na barra de menus do Safari, escolha Arquivo → Adicionar ao Dock.",
+  "insecure": "Você está acessando o painel de administração por HTTP. Os navegadores só permitem instalar como app páginas HTTPS (e localhost). Ative HTTPS na porta de administração ou acesse por um proxy reverso HTTPS e depois instale.",
+  "unsupported": "Este navegador não instala apps da web. Abra o painel de administração no Chrome, Edge ou Safari para instalá-lo.",
+  "browserMenu": "Escolha \"Instalar Gately\" ou \"Adicionar à tela inicial\" no menu do navegador. Se já estiver instalado, abra o Gately pela área de trabalho, menu Iniciar ou lista de apps.",
+  "ok": "Entendi",
+  "installed": "Gately instalado. Abra-o pela área de trabalho ou lista de apps"
+}

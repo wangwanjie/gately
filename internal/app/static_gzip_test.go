@@ -213,6 +213,9 @@ func TestStaticIconCacheControl(t *testing.T) {
 		"manifest.webmanifest":  {Data: []byte(`{"icons":[]}`)},
 		"robots.txt":            {Data: []byte("User-agent: *")},
 		"assets/a.js":           {Data: []byte("console.log(1)")},
+		"sw.js":                 {Data: []byte("self.addEventListener('fetch', () => {})")},
+		"offline.html":          {Data: []byte(`<!doctype html><html><body></body></html>`)},
+		"offline.js":            {Data: []byte("void 0")},
 	}
 	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
@@ -260,6 +263,21 @@ func TestStaticIconCacheControl(t *testing.T) {
 		if got := cacheControl(http.MethodGet, p); got != "" {
 			t.Errorf("GET %s 的 Cache-Control = %q，期望为空", p, got)
 		}
+	}
+	// PWA 的 Service Worker 与离线页每次校验，升级后浏览器能及时取到新版本
+	for _, p := range []string{"/sw.js", "/offline.html", "/offline.js"} {
+		if got := cacheControl(http.MethodGet, p); got != "no-cache" {
+			t.Errorf("GET %s 的 Cache-Control = %q，期望 no-cache", p, got)
+		}
+	}
+	// 离线页与首页使用同一份内容安全策略
+	resp, err := http.Get(srv.URL + "/offline.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if got := resp.Header.Get("Content-Security-Policy"); got != uiCSP {
+		t.Errorf("离线页的 Content-Security-Policy = %q", got)
 	}
 	// 带哈希的构建产物保持一年 immutable
 	if got := cacheControl(http.MethodGet, "/assets/a.js"); got != "public, max-age=31536000, immutable" {

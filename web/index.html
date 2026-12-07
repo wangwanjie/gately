@@ -14,6 +14,10 @@
     <!-- iOS 主屏幕（Web Clip）：方形不透明图标，系统自行裁圆角 -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="apple-mobile-web-app-title" content="Gately" />
+    <!-- 从主屏幕打开时使用独立窗口（PWA；新版 iOS 也读取 manifest 的 display，旧版只认这两项） -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="Gately" />
     <meta name="theme-color" content="#0e7c66" />
   </head>

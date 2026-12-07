@@ -86,13 +86,18 @@ func TestHomeIconsBehindSafePath(t *testing.T) {
 		t.Fatalf("带签名应能取到 manifest，实际 %d %s", code, ct)
 	}
 	var mf struct {
-		Name  string `json:"name"`
-		Icons []struct {
+		Name     string `json:"name"`
+		StartURL string `json:"start_url"`
+		Icons    []struct {
 			Src string `json:"src"`
 		} `json:"icons"`
 	}
 	if err := json.Unmarshal([]byte(body), &mf); err != nil || mf.Name != "Gately" || len(mf.Icons) != 1 || mf.Icons[0].Src != "icon-192.png?k="+key {
 		t.Fatalf("manifest 图标未签名: %s", body)
+	}
+	// 安装后的应用从入口启动：iOS 主屏幕应用不带 Safari 的入口 Cookie，从首页启动会得到 404
+	if mf.StartURL != "/my-entry" {
+		t.Fatalf("manifest 的启动地址应为安全入口，实际 %q", mf.StartURL)
 	}
 	if code, _, _ := get(bare, srv.URL+"/icon-192.png?k="+key); code != 200 {
 		t.Fatalf("manifest 中的图标应能取到，实际 %d", code)
