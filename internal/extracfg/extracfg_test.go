@@ -85,6 +85,24 @@ func TestCheckReserved(t *testing.T) {
 	}
 }
 
+// frp 用 encoding/json 解码配置，键名按 Unicode 大小写折叠比较：ſ（U+017F）等同 s，K（开尔文符号 U+212A）等同 k。
+// 保留键检查与合并必须按同样的规则比较，否则 "ſerverAddr" 能绕过检查并在 frp 中覆盖 serverAddr。
+func TestCheckReservedUnicodeFold(t *testing.T) {
+	reserved := []string{"serverAddr", "auth.token"}
+	for _, in := range []string{"\"ſerverAddr\" = \"x\"", "auth.\"toKen\" = \"x\"", "\"SERVERADDR\" = \"x\""} {
+		if err := ValidateTOML(in, reserved); err == nil {
+			t.Errorf("%q 应被当作保留键拒绝", in)
+		}
+	}
+	out, err := MergeTOML("serverPort = 7000\n", "\"ſerverPort\" = 7001\n", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out, "serverPort = 7000") {
+		t.Fatalf("折叠后同名的键应替换生成的键: %s", out)
+	}
+}
+
 func TestCheckListsAllConflicts(t *testing.T) {
 	err := ValidateTOML("transport.protocol = \"quic\"\nserverAddr = \"x\"\n", []string{"serverAddr", "transport.protocol"})
 	if err == nil || !strings.Contains(err.Error(), "serverAddr") || !strings.Contains(err.Error(), "transport.protocol") {

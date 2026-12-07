@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/goccy/go-yaml"
 	"github.com/goccy/go-yaml/ast"
@@ -27,9 +28,27 @@ import (
 // MaxSize 是附加配置的长度上限（字节）。
 const MaxSize = 32 << 10
 
-// normKey 返回用于比较的键名：小写，_ 视为 -。
+// normKey 返回用于比较的键名：按 Unicode 简单大小写折叠统一（与 encoding/json 匹配字段名的规则一致），_ 视为 -。
+// 只转小写不够：encoding/json 把 ſ（U+017F）当作 s、K（U+212A）当作 k，
+// "ſerverAddr" 转小写后与 serveraddr 不同，却会被 frp 当作 serverAddr 读取。
 func normKey(k string) string {
-	return strings.ReplaceAll(strings.ToLower(k), "_", "-")
+	var b strings.Builder
+	b.Grow(len(k))
+	for _, r := range k {
+		if r == '_' {
+			b.WriteByte('-')
+			continue
+		}
+		// 取折叠等价类中码点最小的字符作为代表，同一类的字符得到相同结果
+		rep := r
+		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+			if f < rep {
+				rep = f
+			}
+		}
+		b.WriteRune(rep)
+	}
+	return b.String()
 }
 
 // ParseTOML 解析 TOML 附加配置，空白内容返回 nil。
