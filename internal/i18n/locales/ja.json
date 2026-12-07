@@ -3955,6 +3955,7 @@
   "通知规则": "通知ルール",
   "通过 Cloudflare API 读取隧道的远程配置，需要隧道填写了 `apiToken`（Cloudflare Tunnel 读取或编辑权限）。返回 `rules`（不含兜底规则）、`catchAll`（兜底服务，默认 `http_status:404`）、`version`（配置版本，保存时原样提交）与 `source`（`cloudflare` 为远程管理，`local` 表示隧道使用本地配置文件，远程规则不生效）。": "Cloudflare API でトンネルのリモート設定を読み取ります。トンネルに `apiToken`（Cloudflare Tunnel の読み取りまたは編集権限）が必要です。`rules`（キャッチオールルールを除く）、`catchAll`（キャッチオールのサービス、既定は `http_status:404`）、`version`（設定バージョン、保存時にそのまま送信）、`source`（`cloudflare` はリモート管理、`local` はトンネルがローカル設定ファイルで動作しておりリモートルールが反映されないことを示す）を返します。",
   "通过 Gately 管理 API 查看和管理网关。写操作默认关闭，需以 --write 启动。": "Gately 管理 API を通じてゲートウェイを閲覧・管理します。書き込み操作は既定で無効で、--write を付けて起動する必要があります。",
+  "通过 Homebrew 安装，请运行 brew upgrade gately 升级，再用 brew services restart gately 重启": "Homebrew でインストールされています。brew upgrade gately でアップグレードし、brew services restart gately で再起動してください",
   "通过 OpenWrt 安装包安装，不支持上传升级包替换程序，请在线升级，或下载新版安装包后用 opkg install / apk add --allow-untrusted 升级": "OpenWrt パッケージでインストールされているため、アップロードしたアップグレードパッケージでの置き換えには対応していません。オンラインでアップグレードするか、新しいパッケージをダウンロードして opkg install / apk add --allow-untrusted を実行してください",
   "通过 OpenWrt 安装包安装，但系统中找不到 apk 命令，请下载新版 .apk 后手动安装升级": "OpenWrt パッケージでインストールされていますが、apk コマンドが見つかりません。新しい .apk をダウンロードして手動でインストールしてください",
   "通过 OpenWrt 安装包安装，但系统中找不到 opkg 命令，请下载新版 .ipk 后手动安装升级": "OpenWrt パッケージでインストールされていますが、opkg コマンドが見つかりません。新しい .ipk をダウンロードして手動でインストールしてください",

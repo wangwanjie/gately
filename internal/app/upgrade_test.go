@@ -492,6 +492,44 @@ func TestUpgradeUnsupported(t *testing.T) {
 	}
 }
 
+// Homebrew 安装的程序（位于 Cellar 中）在 macOS 与 Linux 上都拒绝在线升级与上传升级包，提示用 brew upgrade。
+func TestUpgradeHomebrew(t *testing.T) {
+	setupUpgrade(t)
+	cellar := filepath.Join(t.TempDir(), "Cellar", "gately", "0.1.0", "bin")
+	if err := os.MkdirAll(cellar, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(cellar, "gately")
+	if err := os.WriteFile(exe, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// brew 把 <前缀>/bin/gately 链接到 Cellar，程序经链接启动
+	link := filepath.Join(t.TempDir(), "gately")
+	if err := os.Symlink(exe, link); err != nil {
+		t.Fatal(err)
+	}
+	upgradeExecutable = func() (string, error) { return link, nil }
+	_, srv, c := loginApp(t)
+	for _, goos := range []string{"linux", "darwin"} {
+		upgradeGOOS = goos
+		code, body := doJSON(t, c, "GET", srv.URL+"/api/system/info", nil)
+		if code != 200 || !bytes.Contains(body, []byte(`"reason":"homebrew"`)) {
+			t.Fatalf("%s 上 Homebrew 安装应提示用 brew 升级: %d %s", goos, code, body)
+		}
+		code, body = doJSON(t, c, "POST", srv.URL+"/api/system/upgrade", nil)
+		if code != http.StatusConflict || !bytes.Contains(body, []byte("brew upgrade")) {
+			t.Fatalf("%s 上 Homebrew 安装在线升级应返回 409: %d %s", goos, code, body)
+		}
+		code, _ = uploadFiles(t, c, srv.URL+"/api/system/upgrade/upload", "file", map[string][]byte{"gately": fakeBinary("v0.2.0")})
+		if code != http.StatusConflict {
+			t.Fatalf("%s 上 Homebrew 安装应拒绝上传升级包，实际 %d", goos, code)
+		}
+	}
+	if got, _ := os.ReadFile(exe); string(got) != "old-binary" {
+		t.Fatal("拒绝升级时不应改动 Cellar 中的程序")
+	}
+}
+
 // 定制构建拒绝在线升级（会装回完整版本），提示到 build.gately.cn 生成；上传升级包仍然可用。
 func TestUpgradeCustomBuild(t *testing.T) {
 	exe := setupUpgrade(t)

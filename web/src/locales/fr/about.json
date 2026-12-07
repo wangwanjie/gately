@@ -29,7 +29,8 @@
       "opkg": "Installé depuis le paquet .ipk d'OpenWrt, mais la commande opkg est introuvable. Téléchargez le nouveau .ipk et installez-le manuellement ; la configuration est conservée.",
       "apk": "Installé depuis le paquet .apk d'OpenWrt, mais la commande apk est introuvable. Téléchargez le nouveau .apk et installez-le manuellement ; la configuration est conservée.",
       "readonly": "Le répertoire de l’exécutable n’est pas accessible en écriture : mise à niveau en ligne impossible. Remplacez le binaire manuellement.",
-      "custom": "Il s'agit d'une version personnalisée : la mise à jour en ligne installerait l'édition complète. Générez la nouvelle version avec les mêmes options sur build.gately.cn, puis téléversez-la depuis la page À propos."
+      "custom": "Il s'agit d'une version personnalisée : la mise à jour en ligne installerait l'édition complète. Générez la nouvelle version avec les mêmes options sur build.gately.cn, puis téléversez-la depuis la page À propos.",
+      "homebrew": "Installé avec Homebrew. Exécutez brew upgrade gately dans un terminal, puis brew services restart gately ; la configuration est conservée."
     },
     "found": "Nouvelle version disponible",
     "currentVersion": "Version actuelle {current}",

@@ -50,6 +50,7 @@ const (
 	upgradeReasonApk      = "apk"      // OpenWrt 25.12 起的 apk 安装包（系统里找不到 apk 命令时才作为不可升级的原因）
 	upgradeReasonReadonly = "readonly" // 可执行文件所在目录不可写
 	upgradeReasonCustom   = "custom"   // 定制构建（去掉了部分模块或语言），在线升级下载的发布页完整包会装回全部功能
+	upgradeReasonHomebrew = "homebrew" // 通过 Homebrew 安装（macOS / Linux），由 brew upgrade 升级
 	// upgradeReasonPackage 仅用于拒绝上传升级包：安装包部署只能经包管理器升级
 	upgradeReasonPackage = "package"
 )
@@ -92,6 +93,7 @@ var upgradeReasonText = map[string]string{
 	upgradeReasonPackage:  "通过 OpenWrt 安装包安装，不支持上传升级包替换程序，请在线升级，或下载新版安装包后用 opkg install / apk add --allow-untrusted 升级",
 	upgradeReasonReadonly: "程序所在目录不可写，无法在线升级",
 	upgradeReasonCustom:   "这是定制构建，在线升级会装回完整版本；请到 https://build.gately.cn 用相同选项生成新版本后上传升级包",
+	upgradeReasonHomebrew: "通过 Homebrew 安装，请运行 brew upgrade gately 升级，再用 brew services restart gately 重启",
 }
 
 // upgradeSupport 描述当前部署方式能否在线升级。
@@ -115,6 +117,16 @@ func (a *App) upgradeSupport() upgradeSupport {
 
 // deployUpgradeSupport 按部署方式判断能否替换可执行文件。
 func (a *App) deployUpgradeSupport() upgradeSupport {
+	// Homebrew 安装的程序位于 <前缀>/Cellar/gately/<版本>/ 下，原地替换会让 brew 记录的版本与实际不一致，
+	// macOS 与 Linux 都交给 brew upgrade；放在系统判断之前，macOS 上也能给出 brew 的升级方式
+	if exe, err := upgradeExecutable(); err == nil {
+		if real, err := filepath.EvalSymlinks(exe); err == nil {
+			exe = real
+		}
+		if homebrewInstalled(exe) {
+			return upgradeSupport{Reason: upgradeReasonHomebrew, Executable: exe}
+		}
+	}
 	if upgradeGOOS != "linux" {
 		return upgradeSupport{Reason: upgradeReasonOS}
 	}
@@ -161,6 +173,11 @@ func openwrtPackageReason(exe string) string {
 		return upgradeReasonApk
 	}
 	return ""
+}
+
+// homebrewInstalled 判断可执行文件是否位于 Homebrew 的 Cellar 中（<前缀>/Cellar/gately/<版本>/bin/gately）。
+func homebrewInstalled(exe string) bool {
+	return strings.Contains(filepath.ToSlash(exe), "/Cellar/gately/")
 }
 
 // apkInstalled 在 apk 的已安装数据库中查找软件包：每个包是以空行分隔的一段，包名写在 "P:" 行。
