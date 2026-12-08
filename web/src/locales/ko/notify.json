@@ -136,5 +136,6 @@
   "pendingCount": "알림 {n}건 전송 실패, 채널이 복구되면 재전송합니다:",
   "clearPending": "비우기",
   "clearPendingConfirm": "재전송 대기 알림을 모두 비울까요? 비우면 다시 보내지 않습니다.",
-  "pendingCleared": "재전송 대기 알림을 비웠습니다"
+  "pendingCleared": "재전송 대기 알림을 비웠습니다",
+  "testWebhookHelp": "현재 입력한 내용으로(먼저 저장하지 않아도) 테스트 알림을 한 번 보내 변수 값과 결과를 확인합니다. 발송 기록에는 남지 않습니다."
 }

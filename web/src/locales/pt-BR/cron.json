@@ -36,5 +36,6 @@
   "failNotify": "Aviso de falha",
   "failNotifyHelp": "Avisa se a tarefa continuar falhando após esgotar as repetições. Confirme que o evento \"Tarefa agendada: execução falhou\" está assinado na central de notificações com um canal. Desativado, esta tarefa não avisa falhas; execuções manuais não notificam.",
   "goNotify": "Abrir central de notificações",
-  "attempts": "{n} tentativas"
+  "attempts": "{n} tentativas",
+  "testHelp": "Executa uma vez o comando como está preenchido (sem precisar salvar); não entra no histórico nem é repetido."
 }

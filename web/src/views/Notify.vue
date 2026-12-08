@@ -145,6 +145,15 @@
           <el-form-item :label="t('notify.variables')">
             <div class="form-help mono">{title} {server} {message} {text} {type} {source} {level} {time}</div>
           </el-form-item>
+          <el-form-item :label="t('hookTest.label')">
+            <HookTestButton
+              kind="webhook"
+              :disabled="!editingChannel.webhook.url.trim()"
+              :templates="webhookTemplates(editingChannel.webhook)"
+              :run="testWebhook"
+            />
+            <div class="form-help">{{ t('notify.testWebhookHelp') }}</div>
+          </el-form-item>
         </template>
 
         <template v-else-if="editingChannel.kind === 'telegram'">
@@ -317,7 +326,9 @@ import { api, errorText } from '../api'
 import { SECRET_MASK, secretOf } from '../secrets'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
+import HookTestButton from '../components/HookTestButton.vue'
 import { proxyLabel } from '../proxy'
+import { webhookTemplates, type HookTestResult } from '../hookTest'
 import PageHeader from '../components/PageHeader.vue'
 import EntityCard from '../components/EntityCard.vue'
 import GroupedList from '../components/GroupedList.vue'
@@ -710,6 +721,11 @@ function openRule(r?: Rule, copy = false) {
     editingRule.value.name = uniqueName(r.name, rules.value.map((x) => x.name))
   }
   ruleVisible.value = true
+}
+
+// testWebhook 用对话框中尚未保存的 Webhook 渠道配置发送一条测试通知，返回请求与响应
+function testWebhook() {
+  return api.post<HookTestResult>('/api/notify/channels/test-webhook', { proxy: editingChannel.value.proxy, webhook: editingChannel.value.webhook })
 }
 
 async function saveChannel() {

@@ -36,5 +36,6 @@
   "failNotify": "Notification d'échec",
   "failNotifyHelp": "Notifie si la tâche échoue encore après les nouvelles tentatives. Vérifiez que l'événement « Tâche planifiée : exécution échouée » est souscrit dans le centre de notifications avec un canal. Désactivé, cette tâche ne notifie jamais ses échecs ; les exécutions manuelles ne notifient pas.",
   "goNotify": "Ouvrir le centre de notifications",
-  "attempts": "{n} tentatives"
+  "attempts": "{n} tentatives",
+  "testHelp": "Exécute une fois la commande telle qu'elle est saisie (sans enregistrer d'abord) ; ni historique ni nouvelle tentative."
 }

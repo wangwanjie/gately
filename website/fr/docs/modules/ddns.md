@@ -82,6 +82,8 @@ Les lignes en double avec des enregistrements existants sont ignorées. Les lign
 
 Un Webhook peut être appelé lorsque l'IP change ou qu'une synchronisation échoue. Si l'adresse de rappel est inaccessible en direct, le champ « Proxy » du Webhook permet de choisir le proxy global de mise à jour ou de saisir une adresse de proxy `http://`, `https://` ou `socks5://` ; les requêtes HTTP de la traversée STUN et des tâches planifiées offrent la même option.
 
+**Envoyer un test**, sous l'onglet Webhook, l'appelle une fois avec ce qui est saisi maintenant (sans l'enregistrer ni l'activer d'abord) : l'IPv4 / IPv6 est obtenue depuis les sources d'IP de la tâche et les variables de domaine comme `{successDomains}` prennent en exemple les enregistrements activés de la tâche. La fenêtre de résultat liste la valeur de chaque variable (celles qui ne peuvent pas encore être obtenues sont marquées « Exemple »), la requête réellement envoyée (URL, en-têtes et corps après substitution) et la réponse, et signale les noms de variables mal orthographiés ainsi que les règles STUN référencées qui n'ont pas encore d'adresse publique.
+
 La notification d'échec de synchronisation (`ddns.failed`) n'est envoyée qu'après 3 tours échoués consécutifs, ou 2 tours échoués étalés sur plus de 5 minutes, et une seule fois par série d'échecs ; une synchronisation réussie remet le compteur à zéro. Le journal enregistre toujours chaque échec. Les appels à l'API du fournisseur DNS qui échouent avec un HTTP 5xx, un délai dépassé ou une erreur de connexion sont retentés sur place jusqu'à 2 fois avec une courte temporisation ; les 4xx ne sont pas retentés.
 
 ## Notes {#remark}

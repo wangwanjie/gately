@@ -136,6 +136,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ddns/providers` | `ddns:read` | Listar los proveedores DNS compatibles y los parámetros que requieren |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar las tarjetas de red de este equipo y sus direcciones |
 | POST | `/api/ddns/iptest` | `ddns:write` | Probar la obtención de la IP pública |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Llama una vez al webhook con la configuración (aún sin guardar) de la tarea; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Leer los valores predeterminados de DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Leer los ajustes globales de DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Guardar los ajustes globales de DDNS |
@@ -162,6 +163,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/stun/netinterfaces` | `stun:read` | Listar las tarjetas de red de este equipo y sus direcciones |
 | GET | `/api/stun/settings` | `stun:read` | Leer los ajustes globales de STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Guardar los ajustes globales de STUN |
+| POST | `/api/stun/test-hook` | `stun:write` | Llama una vez al webhook o ejecuta una vez el script con una configuración (aún sin guardar); devuelve los valores de las variables y la solicitud y respuesta o la salida del script |
 
 ## Red Tailscale
 
@@ -369,6 +371,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Emitir o renovar un certificado ahora |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Descargar certificado y clave privada |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Desplegar un certificado ahora |
+| POST | `/api/ssl/test-script` | `ssl:write` | Ejecuta una vez el script de cambio de certificado con la configuración de mapeo (aún sin guardar); devuelve los valores de las variables, el código de salida y la salida |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Listar destinos de despliegue disponibles |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | Listar certificados del sistema fnOS |
 | GET | `/api/ssl/providers` | `ssl:read` | Listar los proveedores compatibles con validación DNS |
@@ -660,6 +663,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/cron/tasks-delete` | `cron:write` | Eliminar en lote: Tarea programada |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Asignar grupo a varios elementos: Tarea programada |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Ejecutar ahora una tarea programada |
+| POST | `/api/cron/test` | `cron:write` | Ejecuta una vez como prueba una tarea (aún sin guardar), sin registrarla en el historial ni reintentar; devuelve los valores de las variables y la solicitud y respuesta o la salida del comando |
 | POST | `/api/cron/parse` | `cron:write` | Analizar y previsualizar una expresión Cron |
 
 ## Administración de Docker
@@ -898,6 +902,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento a los que se puede suscribir |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recientes |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar una notificación de prueba al canal |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envía una notificación de prueba con la configuración (aún sin guardar) de un canal webhook; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/notify/pending` | `notify:read` | Notificaciones pendientes |
 | DELETE | `/api/notify/pending` | `notify:write` | Borrar notificaciones pendientes |
 
@@ -1742,6 +1747,23 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| Campo | Tipo |
+| --- | --- |
+| `missingStunRules` | Lista de string |
+| `script` | `script.Trial` |
+| `vars` | Lista de `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Campo | Tipo |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | Campo | Tipo |
@@ -2073,6 +2095,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Campo | Tipo |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Campo | Tipo |
@@ -2340,6 +2369,18 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| Campo | Tipo |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Campo | Tipo |
@@ -2412,6 +2453,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Campo | Tipo |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `proxy` | string |
 | `successContent` | Lista de string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Campo | Tipo |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Lista de string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

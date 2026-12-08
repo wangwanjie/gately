@@ -136,5 +136,6 @@
   "pendingCount": "{n} notifications failed and will be resent when the channel recovers:",
   "clearPending": "Clear",
   "clearPendingConfirm": "Clear all pending notifications? They will not be resent.",
-  "pendingCleared": "Pending notifications cleared"
+  "pendingCleared": "Pending notifications cleared",
+  "testWebhookHelp": "Sends a test notification with what is filled in now (no need to save first) and shows the variable values and the result; not added to the delivery history."
 }

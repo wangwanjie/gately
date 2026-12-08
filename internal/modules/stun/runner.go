@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -332,13 +331,7 @@ func (r *runner) publish(ctx context.Context, addr netip.AddrPort) {
 	if skip {
 		return
 	}
-	vars := map[string]string{
-		"ruleName": r.rule.Name,
-		"time":     time.Now().Format("2006-01-02 15:04:05"),
-		"ip":       addr.Addr().String(),
-		"port":     strconv.Itoa(int(addr.Port())),
-		"ipAddr":   s,
-	}
+	vars := notifyVars(r.rule.Name, addr)
 	// 通知在后台执行，不阻塞穿透会话
 	go func() {
 		ok := true

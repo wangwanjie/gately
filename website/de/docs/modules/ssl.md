@@ -74,6 +74,8 @@ Wird das Profil eines bereits ausgestellten Zertifikats zwischen Standard und ku
 
 Ist ein Zertifikat aktiviert, schreibt Gately `.crt`, `.key`, `.pem` und `_issuerCertificate.crt` in das Zuordnungsverzeichnis und führt das Änderungsskript aus.
 
+**Test ausführen** unter dem Ablageverzeichnis führt das Skript einmal mit denselben Umgebungsvariablen wie nach einer Aktualisierung der Zertifikatsdateien aus (`$certName`, `$certDir`, `$certFile`, `$keyFile` und ihre großgeschriebenen `GATELY_`-Formen) und zeigt Exit-Code und Ausgabe, ohne vorher zu speichern; solange die Zertifikatsdateien noch nicht im Verzeichnis liegen, sind `$certFile` und `$keyFile` als Beispiel markiert. Das Skript läuft wirklich, deshalb wird vorher nachgefragt.
+
 ## Automatische Bereitstellung
 
 Unter „Automatische Bereitstellung“ eines Zertifikats lassen sich mehrere Bereitstellungsziele hinzufügen, die nach Ausstellung, Verlängerung oder Aktualisierung des Zertifikats automatisch ausgeführt werden:

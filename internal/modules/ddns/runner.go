@@ -356,22 +356,7 @@ func (r *runner) syncOnce(ctx context.Context, force bool) {
 }
 
 func (r *runner) sendWebhook(ctx context.Context, vars map[string]string, success, failed []string) {
-	// ipAddr 优先取 IPv4，仅有 IPv6 时为 IPv6
-	ipAddr := vars["ipv4Addr"]
-	if ipAddr == "" {
-		ipAddr = vars["ipv6Addr"]
-	}
-	wv := map[string]string{
-		"ipv4Addr":           vars["ipv4Addr"],
-		"ipv6Addr":           vars["ipv6Addr"],
-		"ipAddr":             ipAddr,
-		"successDomains":     strings.Join(success, ","),
-		"failedDomains":      strings.Join(failed, ","),
-		"successDomainsLine": strings.Join(success, "\n"),
-		"failedDomainsLine":  strings.Join(failed, "\n"),
-		"taskName":           r.task.Name,
-		"time":               time.Now().Format("2006-01-02 15:04:05"),
-	}
+	wv := webhookVars(r.task.Name, vars["ipv4Addr"], vars["ipv6Addr"], success, failed)
 	// Webhook 中也可以引用 {STUN_规则名_PORT} 等变量
 	stunVals, _ := stunaddr.Vars(webhookTexts(r.task.Webhook)...)
 	maps.Copy(wv, stunVals)

@@ -17,6 +17,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -435,6 +436,8 @@ func (m *Module) Routes(r module.Router) {
 		go m.execute(key, true)
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
+	r.HandleFunc("POST /test", m.handleTest)
+	module.DocOf(r, "POST /test", module.Doc{Summary: "用（可以尚未保存的）任务配置测试执行一次（不计入历史、不重试），返回变量取值、请求与响应或命令输出", Req: &Task{}, Resp: &hooktest.Result{}})
 	r.HandleFunc("POST /parse", func(w http.ResponseWriter, req *http.Request) {
 		var body struct {
 			Spec string `json:"spec"`

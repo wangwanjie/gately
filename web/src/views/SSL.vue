@@ -242,6 +242,14 @@
             <el-input v-model="editing.mapping.script" type="textarea" :rows="3" class="mono" :placeholder="t('ssl.postScriptPlaceholder')" />
             <div class="form-help">{{ t('ssl.envHelp') }}</div>
           </el-form-item>
+          <el-form-item :label="t('hookTest.label')">
+            <HookTestButton
+              kind="script"
+              :disabled="!editing.mapping.script.trim()"
+              :run="testScript"
+            />
+            <div class="form-help">{{ t('ssl.testScriptHelp') }}</div>
+          </el-form-item>
         </template>
         <el-divider content-position="left">{{ t('ssl.deploy') }}</el-divider>
         <div class="form-help deploy-help">{{ t('ssl.deployHelp') }}</div>
@@ -335,7 +343,9 @@ import { api, errorText } from '../api'
 import { moduleBuilt } from '../nav'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
+import HookTestButton from '../components/HookTestButton.vue'
 import { secretOf } from '../secrets'
+import type { HookTestResult } from '../hookTest'
 import CopyHint from '../components/CopyHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import { asciiCopyName, createItem, uniqueName, type CopySource } from '../copyDraft'
@@ -828,6 +838,11 @@ function readFile(e: Event, field: 'certPem' | 'keyPem') {
   if (f) {
     f.text().then((text) => (editing.value[field] = text))
   }
+}
+
+// testScript 按证书文件更新后相同的变量执行一次对话框中（可以尚未保存的）证书变化脚本
+function testScript() {
+  return api.post<HookTestResult>('/api/ssl/test-script', { remark: editing.value.remark, mapping: editing.value.mapping })
 }
 
 async function save() {

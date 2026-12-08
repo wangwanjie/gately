@@ -12,6 +12,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/fwopen"
+	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/iplist"
 	"github.com/wangwanjie/gately/internal/ipsource"
@@ -230,6 +231,8 @@ func (m *Module) Routes(r module.Router) {
 		httpx.OK(w, m.cfg.Settings)
 	})
 	r.HandleFunc("PUT /settings", m.handlePutSettings)
+	r.HandleFunc("POST /test-hook", m.handleTestHook)
+	module.DocOf(r, "POST /test-hook", module.Doc{Summary: "用（可以尚未保存的）配置测试调用一次 Webhook 或执行一次脚本，返回变量取值、请求与响应或脚本输出", Req: &testHookReq{}, Resp: &hooktest.Result{}})
 }
 
 func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {

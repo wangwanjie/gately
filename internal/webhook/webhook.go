@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -188,29 +189,35 @@ type Result struct {
 
 // Send 按配置发送请求。
 func Send(ctx context.Context, c Config, vars map[string]string) (*Result, error) {
+	req, _, err := build(ctx, c, vars)
+	if err != nil {
+		return nil, err
+	}
+	return do(ctx, c, req)
+}
+
+// build 按配置与变量渲染出请求，同时返回渲染后的请求体文本（供测试结果展示）。
+// 超时由 do 统一施加。
+func build(ctx context.Context, c Config, vars map[string]string) (*http.Request, string, error) {
 	method := strings.ToUpper(c.Method)
 	if method == "" {
 		method = http.MethodGet
 	}
 	target := Render(strings.TrimSpace(c.URL), vars, url.QueryEscape)
 	var body io.Reader
+	text := ""
 	if method != http.MethodGet && c.Body != "" {
 		// 默认按 JSON 发送；请求头中明确写了其他内容类型（如表单、纯文本）时原样替换
 		if jsonContent(c.Headers) {
-			body = strings.NewReader(RenderJSON(c.Body, vars))
+			text = RenderJSON(c.Body, vars)
 		} else {
-			body = strings.NewReader(Render(c.Body, vars, nil))
+			text = Render(c.Body, vars, nil)
 		}
+		body = strings.NewReader(text)
 	}
-	timeout := time.Duration(c.Timeout) * time.Second
-	if timeout <= 0 {
-		timeout = 20 * time.Second
-	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, method, target, body)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	for _, h := range c.Headers {
 		k, v, ok := strings.Cut(h, ":")
@@ -222,6 +229,18 @@ func Send(ctx context.Context, c Config, vars map[string]string) (*Result, error
 	if body != nil && req.Header.Get("Content-Type") == "" {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	return req, text, nil
+}
+
+// do 发送已渲染的请求并按配置判断是否成功。
+func do(ctx context.Context, c Config, req *http.Request) (*Result, error) {
+	timeout := time.Duration(c.Timeout) * time.Second
+	if timeout <= 0 {
+		timeout = 20 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	req = req.WithContext(ctx)
 	// 超时由 context 控制；客户端按代理设置复用连接
 	resp, err := proxyx.Client(c.Proxy, 0, c.InsecureSkipVerify).Do(req)
 	if err != nil {
@@ -242,6 +261,50 @@ func Send(ctx context.Context, c Config, vars map[string]string) (*Result, error
 		return res, errors.New("响应中未包含成功标识: " + truncate(res.Body, 200))
 	}
 	return res, nil
+}
+
+// Trial 是一次测试调用的完整记录：渲染后的请求与收到的响应，供管理界面核对变量替换与回调地址是否正确。
+type Trial struct {
+	OK    bool   `json:"ok"`
+	Error string `json:"error,omitempty"`
+	// 渲染后的请求
+	Method  string   `json:"method"`
+	URL     string   `json:"url"`
+	Headers []string `json:"headers"`
+	Body    string   `json:"body,omitempty"`
+	// 响应；请求未发出或未收到响应时 Status 为 0
+	Status   int    `json:"status,omitempty"`
+	Response string `json:"response,omitempty"`
+	// DurationMs 为从发出请求到得到结果的耗时
+	DurationMs int64 `json:"durationMs"`
+}
+
+// Try 按配置实际发送一次请求（不要求 Enable 为 true），返回渲染后的请求与响应，用于手动测试。
+func Try(ctx context.Context, c Config, vars map[string]string) Trial {
+	req, text, err := build(ctx, c, vars)
+	if err != nil {
+		return Trial{Error: err.Error(), Method: strings.ToUpper(c.Method), URL: Render(strings.TrimSpace(c.URL), vars, url.QueryEscape)}
+	}
+	t := Trial{Method: req.Method, URL: req.URL.String(), Headers: []string{}, Body: text}
+	for k, vs := range req.Header {
+		for _, v := range vs {
+			t.Headers = append(t.Headers, k+": "+v)
+		}
+	}
+	sort.Strings(t.Headers)
+	start := time.Now()
+	res, err := do(ctx, c, req)
+	t.DurationMs = time.Since(start).Milliseconds()
+	if res != nil {
+		t.Status = res.StatusCode
+		t.Response = res.Body
+	}
+	if err != nil {
+		t.Error = err.Error()
+		return t
+	}
+	t.OK = true
+	return t
 }
 
 // jsonContent 判断请求体是否按 JSON 发送：没有填写 Content-Type（默认 application/json）或填写的是 JSON 类型。

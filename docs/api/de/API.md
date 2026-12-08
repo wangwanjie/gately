@@ -136,6 +136,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ddns/providers` | `ddns:read` | Unterstützte DNS-Anbieter und ihre erforderlichen Parameter auflisten |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Netzwerkschnittstellen und Adressen dieses Rechners auflisten |
 | POST | `/api/ddns/iptest` | `ddns:write` | Ermittlung der öffentlichen IP testen |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Ruft den Webhook einmal mit der (ggf. noch nicht gespeicherten) Aufgabenkonfiguration auf; liefert Variablenwerte, die erzeugte Anfrage und die Antwort |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS-Standardwerte lesen |
 | GET | `/api/ddns/settings` | `ddns:read` | Globale DDNS-Einstellungen lesen |
 | PUT | `/api/ddns/settings` | `ddns:write` | Globale DDNS-Einstellungen speichern |
@@ -162,6 +163,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/stun/netinterfaces` | `stun:read` | Netzwerkschnittstellen und Adressen dieses Rechners auflisten |
 | GET | `/api/stun/settings` | `stun:read` | Globale STUN-Einstellungen lesen |
 | PUT | `/api/stun/settings` | `stun:write` | Globale STUN-Einstellungen speichern |
+| POST | `/api/stun/test-hook` | `stun:write` | Ruft den Webhook einmal auf oder führt das Skript einmal aus, mit einer (ggf. noch nicht gespeicherten) Konfiguration; liefert Variablenwerte und Anfrage und Antwort bzw. die Skriptausgabe |
 
 ## Tailscale-Netzwerk
 
@@ -369,6 +371,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Zertifikat sofort ausstellen oder erneuern |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Zertifikat und privaten Schlüssel herunterladen |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Zertifikat jetzt bereitstellen |
+| POST | `/api/ssl/test-script` | `ssl:write` | Führt das Zertifikatsänderungs-Skript einmal mit den (ggf. noch nicht gespeicherten) Ablage-Einstellungen aus; liefert Variablenwerte, Exit-Code und Ausgabe |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Verfügbare Bereitstellungsziele auflisten |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | fnOS-Systemzertifikate auflisten |
 | GET | `/api/ssl/providers` | `ssl:read` | Unterstützte DNS-Validierungsanbieter auflisten |
@@ -660,6 +663,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/cron/tasks-delete` | `cron:write` | Im Stapel löschen: Geplante Aufgaben |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Gruppe mehrerer Einträge festlegen: Geplante Aufgaben |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Eine geplante Aufgabe sofort ausführen |
+| POST | `/api/cron/test` | `cron:write` | Führt eine (ggf. noch nicht gespeicherte) Aufgabe einmal testweise aus (ohne Verlaufseintrag und Wiederholung); liefert Variablenwerte und Anfrage und Antwort bzw. die Befehlsausgabe |
 | POST | `/api/cron/parse` | `cron:write` | Cron-Ausdruck parsen und Vorschau anzeigen |
 
 ## Docker-Verwaltung
@@ -898,6 +902,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/notify/event-types` | `notify:read` | Abonnierbare Ereignistypen |
 | GET | `/api/notify/history` | `notify:read` | Letzte Zustellungsprotokolle |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Testbenachrichtigung an einen Kanal senden |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Sendet eine Testbenachrichtigung mit der (ggf. noch nicht gespeicherten) Webhook-Kanalkonfiguration; liefert Variablenwerte, die erzeugte Anfrage und die Antwort |
 | GET | `/api/notify/pending` | `notify:read` | Ausstehende Benachrichtigungen |
 | DELETE | `/api/notify/pending` | `notify:write` | Ausstehende Benachrichtigungen löschen |
 
@@ -1742,6 +1747,23 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| Feld | Typ |
+| --- | --- |
+| `missingStunRules` | Array von string |
+| `script` | `script.Trial` |
+| `vars` | Array von `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Feld | Typ |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | Feld | Typ |
@@ -2073,6 +2095,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Feld | Typ |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Feld | Typ |
@@ -2340,6 +2369,18 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| Feld | Typ |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Feld | Typ |
@@ -2412,6 +2453,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Feld | Typ |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Feld | Typ |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `proxy` | string |
 | `successContent` | Array von string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Feld | Typ |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Array von string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

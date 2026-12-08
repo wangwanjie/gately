@@ -74,6 +74,8 @@ Al cambiar el perfil de un certificado ya emitido entre predeterminado y corta d
 
 Cuando un certificado está activado, Gately escribe `.crt`, `.key`, `.pem` y `_issuerCertificate.crt` en el directorio de mapeo y ejecuta el script de cambio.
 
+**Ejecutar prueba**, bajo el directorio de mapeo, ejecuta el script una vez con las mismas variables de entorno que tras actualizar los archivos del certificado (`$certName`, `$certDir`, `$certFile`, `$keyFile` y sus formas en mayúsculas con prefijo `GATELY_`) y muestra el código de salida y la salida, sin guardar antes; mientras los archivos del certificado aún no se han escrito en el directorio, `$certFile` y `$keyFile` se marcan como ejemplo. El script se ejecuta de verdad, por lo que pide confirmación.
+
 ## Despliegue automático
 
 En el «Despliegue automático» del certificado puedes añadir varios destinos de despliegue, que se ejecutan automáticamente cada vez que el certificado se emite, se renueva o se actualiza:

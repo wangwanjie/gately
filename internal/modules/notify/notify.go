@@ -15,6 +15,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -637,6 +638,8 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "GET /event-types", module.Doc{Summary: "可订阅的事件类型", Resp: []events.TypeInfo{}})
 	module.DocOf(r, "GET /history", module.Doc{Summary: "最近的投递记录", Resp: []Record{}})
 	module.DocOf(r, "POST /channels/{key}/test", module.Doc{Summary: "向渠道发送测试通知"})
+	r.HandleFunc("POST /channels/test-webhook", m.handleTestWebhook)
+	module.DocOf(r, "POST /channels/test-webhook", module.Doc{Summary: "用（可以尚未保存的）Webhook 渠道配置发送一条测试通知，返回变量取值、渲染后的请求与响应", Req: &testWebhookReq{}, Resp: &hooktest.Result{}})
 	r.HandleFunc("GET /pending", m.handlePending)
 	r.HandleFunc("DELETE /pending", m.handleClearPending)
 	module.DocOf(r, "GET /pending", module.Doc{Summary: "等待补推的通知", Resp: []pendingView{}})
@@ -705,14 +708,7 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "渠道不存在")
 		return
 	}
-	msg := NewMessage(events.Event{
-		Type:    events.NotifyTest,
-		Source:  "通知中心",
-		Level:   events.LevelInfo,
-		Title:   "测试通知",
-		Message: "这是一条来自 Gately 的测试通知。",
-		Time:    m.now(),
-	}, server)
+	msg := m.testMessage(server)
 	// 测试通知只发一次、不排队补推，立即把结果告诉用户
 	err := m.sendOnce(*ch, msg)
 	rec := Record{Time: m.now(), Type: msg.Event.Type, Title: msg.Title, Rule: "测试", Channel: ch.Name, OK: err == nil, Attempts: 1}

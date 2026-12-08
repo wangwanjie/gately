@@ -8,6 +8,7 @@ Lorsque votre FAI ne fournit pas de port public fixe, la traversée STUN utilise
 - UPnP / NAT-PMP crée automatiquement les mappages de ports sur le routeur ;
 - La redirection intégrée envoie directement le port public obtenu par la traversée vers une cible du réseau local ;
 - Des Webhooks et des scripts se déclenchent quand l'adresse ou le port public change, ce qui permet de mettre à jour le DNS, de notifier des clients, etc. ; le Webhook peut être envoyé via un proxy (le proxy global de mise à jour ou un proxy personnalisé).
+- Le webhook et le script de la règle ainsi que le webhook global disposent de **Envoyer un test** / **Exécuter un test** : ils s'exécutent une fois avec ce qui est saisi maintenant (sans enregistrer d'abord) et affichent les valeurs des variables, la requête et la réponse réelles ou le code de sortie et la sortie du script ; si la règle a déjà une adresse publique, les variables l'utilisent, sinon une adresse d'exemple signalée comme telle est utilisée.
 - Contrôle d'accès par IP source (liste d'autorisation / de blocage) pour le relais intégré.
 
 ## Utilisation avec d'autres modules

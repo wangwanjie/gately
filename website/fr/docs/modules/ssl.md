@@ -74,6 +74,8 @@ Quand le profil d'un certificat déjà émis passe de par défaut à courte dur�
 
 Une fois un certificat activé, Gately écrit `.crt`, `.key`, `.pem` et `_issuerCertificate.crt` dans le répertoire de mappage et exécute le script de changement.
 
+**Exécuter un test**, sous le répertoire de copie, exécute le script une fois avec les mêmes variables d'environnement qu'après la mise à jour des fichiers du certificat (`$certName`, `$certDir`, `$certFile`, `$keyFile` et leurs formes en majuscules préfixées par `GATELY_`) et affiche le code de sortie et la sortie, sans enregistrer d'abord ; tant que les fichiers du certificat n'ont pas été écrits dans le répertoire, `$certFile` et `$keyFile` sont marqués comme exemples. Le script s'exécute réellement : une confirmation est demandée.
+
 ## Déploiement automatique
 
 Dans « Déploiement automatique » d'un certificat, vous pouvez ajouter plusieurs cibles de déploiement, exécutées automatiquement après l'émission, le renouvellement ou la mise à jour du certificat :

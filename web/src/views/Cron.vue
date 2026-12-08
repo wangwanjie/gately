@@ -72,7 +72,11 @@
         <el-form-item v-if="editing.type === 'command'" :label="t('cron.typeCommand')">
           <el-input v-model="editing.command" type="textarea" :rows="4" class="mono" :placeholder="t('cron.commandPlaceholder')" />
         </el-form-item>
-        <WebhookEditor v-else v-model="editing.http" :variables="['time', 'taskName']" />
+        <el-form-item v-if="editing.type === 'command'" :label="t('hookTest.label')">
+          <HookTestButton kind="script" :disabled="!editing.command.trim()" :run="testTask" />
+          <div class="form-help">{{ t('cron.testHelp') }}</div>
+        </el-form-item>
+        <WebhookEditor v-else v-model="editing.http" :variables="['time', 'taskName']" :test="testTask" />
         <el-form-item :label="t('cron.retries')">
           <el-input-number v-model="editing.retries" :min="0" :max="5" controls-position="right" @change="onRetriesChange" />
           <div class="form-help">{{ t('cron.retriesHelp') }}</div>
@@ -135,6 +139,8 @@ import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import WebhookEditor, { type WebhookConfig } from '../components/WebhookEditor.vue'
+import HookTestButton from '../components/HookTestButton.vue'
+import type { HookTestResult } from '../hookTest'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
 
@@ -283,6 +289,11 @@ function openEditor(tk?: TaskView, copy = false) {
   }
   editorVisible.value = true
   preview()
+}
+
+// testTask 用对话框中尚未保存的配置执行一次，不计入执行历史、不重试
+function testTask() {
+  return api.post<HookTestResult>('/api/cron/test', editing.value)
 }
 
 async function save() {

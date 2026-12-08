@@ -1514,6 +1514,43 @@
         },
         "type": "object"
       },
+      "hooktest.Result": {
+        "properties": {
+          "missingStunRules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "script": {
+            "$ref": "#/components/schemas/script.Trial"
+          },
+          "vars": {
+            "items": {
+              "$ref": "#/components/schemas/hooktest.Var"
+            },
+            "type": "array"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Trial"
+          }
+        },
+        "type": "object"
+      },
+      "hooktest.Var": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ipsource.Source": {
         "properties": {
           "command": {
@@ -2309,6 +2346,17 @@
         },
         "type": "object"
       },
+      "notify.testWebhookReq": {
+        "properties": {
+          "proxy": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
+          }
+        },
+        "type": "object"
+      },
       "ntfy.Server": {
         "properties": {
           "adminPassword": {
@@ -3005,6 +3053,32 @@
         },
         "type": "object"
       },
+      "script.Trial": {
+        "properties": {
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -3193,6 +3267,17 @@
             "type": "boolean"
           },
           "script": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ssl.testScriptReq": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/ssl.Mapping"
+          },
+          "remark": {
             "type": "string"
           }
         },
@@ -3421,6 +3506,26 @@
           },
           "webhookOnlyOnChange": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "stun.testHookReq": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/webhook.Config"
           }
         },
         "type": "object"
@@ -3814,6 +3919,41 @@
             "type": "array"
           },
           "timeout": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webhook.Trial": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "method": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "response": {
+            "type": "string"
+          },
+          "status": {
             "type": "integer"
           },
           "url": {
@@ -12533,6 +12673,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/cron/test": {
+      "post": {
+        "description": "Требуемое разрешение: `cron:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cron.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Однократно выполняет (возможно, ещё не сохранённое) задание в тестовом режиме (без записи в историю и повторов); возвращает значения переменных и запрос с ответом или вывод команды",
+        "tags": [
+          "Запланированная задача"
+        ],
+        "x-required-scope": "cron:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/ddns/defaults": {
       "get": {
         "description": "Требуемое разрешение: `ddns:read`.",
@@ -14302,6 +14509,73 @@
           }
         ],
         "summary": "Немедленно синхронизировать задачу DDNS",
+        "tags": [
+          "Динамический DNS"
+        ],
+        "x-required-scope": "ddns:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/test-webhook": {
+      "post": {
+        "description": "Требуемое разрешение: `ddns:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ddns.Task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Однократно вызывает Webhook по (возможно, ещё не сохранённой) настройке задачи; возвращает значения переменных, сформированный запрос и ответ",
         "tags": [
           "Динамический DNS"
         ],
@@ -33482,6 +33756,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/notify/channels/test-webhook": {
+      "post": {
+        "description": "Требуемое разрешение: `notify:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notify.testWebhookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Отправляет тестовое уведомление по (возможно, ещё не сохранённой) настройке канала Webhook; возвращает значения переменных, сформированный запрос и ответ",
+        "tags": [
+          "Центр уведомлений"
+        ],
+        "x-required-scope": "notify:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/notify/channels/{key}": {
       "delete": {
         "description": "Требуемое разрешение: `notify:write`.",
@@ -44508,6 +44849,73 @@
         "x-token-allowed": true
       }
     },
+    "/api/ssl/test-script": {
+      "post": {
+        "description": "Требуемое разрешение: `ssl:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ssl.testScriptReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Однократно выполняет скрипт смены сертификата по (возможно, ещё не сохранённым) настройкам выгрузки; возвращает значения переменных, код выхода и вывод",
+        "tags": [
+          "SSL-сертификат"
+        ],
+        "x-required-scope": "ssl:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/status": {
       "get": {
         "description": "Содержит ресурсы хоста, версию и сводку по модулям. `build` — сведения о сборке: `custom` (является ли сборка пользовательской, из которой убраны некоторые модули или языки), `modules` (ID включённых в сборку модулей), `absent` (модули, не включённые в сборку) и `languages` (включённые языки интерфейса). `serverName` — действующее имя сервера (имя хоста, если собственное имя не задано), `customServerName` — собственное имя (пусто, если не задано).\n\nТребуемое разрешение: `status:read`.",
@@ -47434,6 +47842,73 @@
           }
         ],
         "summary": "Сохранить глобальные настройки STUN",
+        "tags": [
+          "Проброс STUN"
+        ],
+        "x-required-scope": "stun:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/stun/test-hook": {
+      "post": {
+        "description": "Требуемое разрешение: `stun:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/stun.testHookReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hooktest.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Однократно вызывает Webhook или выполняет скрипт по (возможно, ещё не сохранённой) настройке; возвращает значения переменных и запрос с ответом или вывод скрипта",
         "tags": [
           "Проброс STUN"
         ],

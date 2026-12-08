@@ -8,6 +8,7 @@ Quando a sua operadora não oferece uma porta pública fixa, a travessia STUN us
 - UPnP / NAT-PMP cria mapeamentos de porta no roteador automaticamente;
 - O encaminhamento embutido envia a porta pública obtida pela travessia diretamente para um destino da rede local;
 - Webhooks e scripts são disparados quando o endereço ou a porta pública muda, e podem ser usados para atualizar o DNS, avisar clientes e mais; os Webhooks podem ser enviados por um proxy (o proxy global de atualização ou um proxy personalizado).
+- O webhook e o script da regra e o webhook global têm **Enviar teste** / **Executar teste**: executam uma vez com o que está preenchido agora (sem precisar salvar) e mostram os valores das variáveis, a requisição e a resposta reais ou o código de saída e a saída do script; se a regra já tem endereço público as variáveis o usam, senão é usado um endereço de exemplo marcado como tal.
 - Controle de acesso por IP de origem (lista de permissões / de bloqueio) para o encaminhamento integrado.
 
 ## Uso combinado com outros módulos

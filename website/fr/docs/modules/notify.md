@@ -212,3 +212,5 @@ Lors de la création d'une règle, cliquez sur un modèle pour préremplir les �
 Le bouton « Tester » sur la carte d'un canal envoie directement à ce canal un message intitulé « Notification de test ». Il contourne les règles et fonctionne même si le canal n'est pas activé. En cas de succès, « Notification de test envoyée » s'affiche ; en cas d'échec, l'erreur précise s'affiche. Les résultats des tests apparaissent aussi dans « Envois récents », avec « Test » dans la colonne de la règle.
 
 L'API correspondante est `POST /api/notify/channels/{key}/test`, qui peut être appelée avec le scope `notify:write` d'un [jeton d'API](/fr/docs/reference/api).
+
+La boîte d'édition du canal webhook propose aussi **Envoyer un test** : elle envoie une notification de test avec ce qui est saisi maintenant (sans enregistrer d'abord) ; la fenêtre de résultat liste les valeurs de `{title}` et des autres variables, la requête réellement envoyée et la réponse, et signale les noms de variables du modèle qui n'existent pas. Ce test n'est pas ajouté aux livraisons récentes. Le point d'accès est `POST /api/notify/channels/test-webhook`.

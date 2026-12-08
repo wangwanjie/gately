@@ -40,6 +40,10 @@
           <el-tag v-for="v in variables" :key="v" size="small" type="info" class="var mono">{{ '{' + v + '}' }}</el-tag>
         </div>
       </el-form-item>
+      <el-form-item v-if="test" :label="t('hookTest.label')">
+        <HookTestButton kind="webhook" :run="() => test!(model)" :templates="webhookTemplates(model)" />
+        <div class="form-help">{{ t('hookTest.help') }}</div>
+      </el-form-item>
     </template>
   </div>
 </template>
@@ -49,6 +53,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useListText, splitLines } from '../composables/useListText'
 import ProxyInput from './ProxyInput.vue'
+import HookTestButton from './HookTestButton.vue'
+import { webhookTemplates, type HookTestResult } from '../hookTest'
 
 export interface WebhookConfig {
   enable: boolean
@@ -64,7 +70,11 @@ export interface WebhookConfig {
 }
 
 const { t } = useI18n()
-const props = defineProps<{ variables: string[] }>()
+const props = defineProps<{
+  variables: string[]
+  // 提供时显示「发送测试」：用当前（可以尚未保存的）Webhook 配置实际调用一次
+  test?: (cfg: WebhookConfig) => Promise<HookTestResult>
+}>()
 const model = defineModel<WebhookConfig>({ required: true })
 
 // 多行文本与数组互转

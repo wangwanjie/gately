@@ -74,6 +74,8 @@ After you switch the profile of an issued certificate between default and short-
 
 Once a certificate is enabled, Gately writes `.crt`, `.key`, `.pem` and `_issuerCertificate.crt` into the mapping directory and runs the change script.
 
+**Run test** below the mapping directory runs the script once with the same environment variables used after the certificate files are updated (`$certName`, `$certDir`, `$certFile`, `$keyFile` and their upper-case `GATELY_` forms) and shows the exit code and output, without saving first; while the certificate files haven't been written to the directory yet, `$certFile` and `$keyFile` are marked as samples. The script really runs, so it asks for confirmation first.
+
 ## Auto deploy
 
 Under the certificate's "Auto deploy" you can add several deployment targets, which run automatically after the certificate is issued, renewed or updated:

@@ -212,3 +212,5 @@ Beim Anlegen einer Regel können Sie eine Vorlage anklicken, die Ereignisse, Stu
 Die Schaltfläche „Testen“ auf der Kanalkarte sendet eine Nachricht mit dem Titel „Testbenachrichtigung“ direkt an diesen Kanal. Sie umgeht die Regeln und funktioniert auch bei einem nicht aktivierten Kanal. Bei Erfolg erscheint „Testbenachrichtigung gesendet“, bei einem Fehler der konkrete Fehler. Testergebnisse erscheinen ebenfalls in „Letzte Zustellungen“, mit „Test“ in der Regelspalte.
 
 Die zugehörige API ist `POST /api/notify/channels/{key}/test`, aufrufbar mit dem Scope `notify:write` eines [API-Tokens](/de/docs/reference/api).
+
+Der Bearbeitungsdialog des Webhook-Kanals hat zusätzlich **Test senden**: Er sendet mit den aktuellen Eingaben (ohne vorher zu speichern) eine Testbenachrichtigung; das Ergebnisfenster zeigt die Werte von `{title}` und den übrigen Variablen, die tatsächlich gesendete Anfrage und die Antwort und weist auf nicht vorhandene Variablennamen in der Vorlage hin. Dieser Test erscheint nicht unter den letzten Zustellungen. Der Endpunkt ist `POST /api/notify/channels/test-webhook`.

@@ -136,6 +136,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ddns/providers` | `ddns:read` | Lister les fournisseurs DNS pris en charge et leurs paramètres requis |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Lister les cartes réseau de cette machine et leurs adresses |
 | POST | `/api/ddns/iptest` | `ddns:write` | Tester l'obtention de l'IP publique |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/ddns/defaults` | `ddns:read` | Lire les valeurs par défaut DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Lire les paramètres globaux DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Enregistrer les paramètres globaux DDNS |
@@ -162,6 +163,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/stun/netinterfaces` | `stun:read` | Lister les cartes réseau de cette machine et leurs adresses |
 | GET | `/api/stun/settings` | `stun:read` | Lire les paramètres globaux STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Enregistrer les paramètres globaux STUN |
+| POST | `/api/stun/test-hook` | `stun:write` | Appelle une fois le webhook ou exécute une fois le script avec une configuration (éventuellement non enregistrée) ; renvoie les valeurs des variables et la requête et la réponse ou la sortie du script |
 
 ## Réseau Tailscale
 
@@ -369,6 +371,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Émettre ou renouveler un certificat immédiatement |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Télécharger le certificat et la clé privée |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Déployer un certificat maintenant |
+| POST | `/api/ssl/test-script` | `ssl:write` | Exécute une fois le script de changement de certificat avec les paramètres de copie (éventuellement non enregistrés) ; renvoie les valeurs des variables, le code de sortie et la sortie |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Lister les cibles de déploiement disponibles |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | Lister les certificats système de fnOS |
 | GET | `/api/ssl/providers` | `ssl:read` | Lister les fournisseurs de validation DNS pris en charge |
@@ -660,6 +663,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/cron/tasks-delete` | `cron:write` | Supprimer en lot : Tâche planifiée |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Définir le groupe de plusieurs éléments : Tâche planifiée |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Exécuter immédiatement une tâche planifiée |
+| POST | `/api/cron/test` | `cron:write` | Exécute une fois à titre de test une tâche (éventuellement non enregistrée), sans historique ni nouvelle tentative ; renvoie les valeurs des variables et la requête et la réponse ou la sortie de la commande |
 | POST | `/api/cron/parse` | `cron:write` | Analyser et prévisualiser une expression Cron |
 
 ## Gestion Docker
@@ -898,6 +902,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/event-types` | `notify:read` | Types d'événements auxquels s'abonner |
 | GET | `/api/notify/history` | `notify:read` | Dernières livraisons |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Envoyer une notification de test au canal |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |
 
@@ -1742,6 +1747,23 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| Champ | Type |
+| --- | --- |
+| `missingStunRules` | Tableau de string |
+| `script` | `script.Trial` |
+| `vars` | Tableau de `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Champ | Type |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | Champ | Type |
@@ -2073,6 +2095,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Champ | Type |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Champ | Type |
@@ -2340,6 +2369,18 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| Champ | Type |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Champ | Type |
@@ -2412,6 +2453,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Champ | Type |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `proxy` | string |
 | `successContent` | Tableau de string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Champ | Type |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Tableau de string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

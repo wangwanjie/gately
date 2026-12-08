@@ -212,3 +212,5 @@ When creating a rule, click a template to prefill the events, level and silence 
 The "Test" button on a channel card sends a message titled "Test notification" directly to that channel. It bypasses rules and works even if the channel is not enabled. On success, "Test notification sent" is shown; on failure, the specific error is shown. Test results also appear in "Recent deliveries", with "Test" in the rule column.
 
 The matching API is `POST /api/notify/channels/{key}/test`, which can be called with the `notify:write` scope of an [API token](/en/docs/reference/api).
+
+The webhook channel's edit dialog also has **Send test**: it sends a test notification with what is filled in now (no need to save first), and the result window lists the values of `{title}` and the other variables, the request actually sent and the response, and points out variable names in the template that don't exist; this test is not added to recent deliveries. The endpoint is `POST /api/notify/channels/test-webhook`.

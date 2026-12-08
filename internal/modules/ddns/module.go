@@ -12,6 +12,7 @@ import (
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/ipsource"
 	"github.com/wangwanjie/gately/internal/logbuf"
@@ -259,6 +260,8 @@ func (m *Module) Routes(r module.Router) {
 		httpx.OK(w, list)
 	})
 	r.HandleFunc("POST /iptest", m.handleIPTest)
+	r.HandleFunc("POST /test-webhook", m.handleTestWebhook)
+	module.DocOf(r, "POST /test-webhook", module.Doc{Summary: "用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应", Req: &Task{}, Resp: &hooktest.Result{}})
 	r.HandleFunc("GET /defaults", func(w http.ResponseWriter, r *http.Request) {
 		httpx.OK(w, map[string]any{"ipv4URLs": ipsource.DefaultIPv4URLs, "ipv6URLs": ipsource.DefaultIPv6URLs})
 	})

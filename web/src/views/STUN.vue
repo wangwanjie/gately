@@ -186,7 +186,7 @@
               <el-switch v-model="editing.useGlobalWebhook" />
               <span class="help">{{ t('stun.useGlobalWebhookHelp') }}</span>
             </el-form-item>
-            <WebhookEditor v-model="editing.webhook" :variables="vars" />
+            <WebhookEditor v-model="editing.webhook" :variables="vars" :test="(cfg) => testHook({ target: 'webhook', webhook: cfg })" />
             <el-divider />
             <el-form-item :label="t('stun.runScript')"><el-switch v-model="editing.scriptEnable" /></el-form-item>
             <el-form-item v-if="editing.scriptEnable" :label="t('stun.scriptContent')">
@@ -196,6 +196,10 @@
                   <template #vars><span class="mono">ruleName time ip port ipAddr</span></template>
                 </i18n-t>
               </div>
+            </el-form-item>
+            <el-form-item v-if="editing.scriptEnable" :label="t('hookTest.label')">
+              <HookTestButton kind="script" :disabled="!editing.script.trim()" :run="() => testHook({ target: 'script', script: editing.script })" />
+              <div class="form-help">{{ t('hookTest.help') }}</div>
             </el-form-item>
           </el-tab-pane>
         </el-tabs>
@@ -217,7 +221,7 @@
         </el-form-item>
         <el-form-item :label="t('stun.addrCheckInterval')"><el-input-number v-model="settings.addrCheckInterval" :min="10" :max="3600" /></el-form-item>
         <el-divider content-position="left">{{ t('stun.globalWebhook') }}</el-divider>
-        <WebhookEditor v-model="settings.webhook" :variables="vars" />
+        <WebhookEditor v-model="settings.webhook" :variables="vars" :test="testGlobalWebhook" />
       </el-form>
       <template #footer>
         <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
@@ -254,6 +258,8 @@ import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitLinesOrCommas } from '../composables/useListText'
 import WebhookEditor, { type WebhookConfig } from '../components/WebhookEditor.vue'
+import HookTestButton from '../components/HookTestButton.vue'
+import type { HookTestResult } from '../hookTest'
 import TargetHint from '../components/TargetHint.vue'
 import type { NetInterface } from '../components/IPSourceEditor.vue'
 import { usePolling } from '../composables/usePolling'
@@ -501,6 +507,11 @@ function openEditor(row?: RuleView, copy = false) {
   editorVisible.value = true
 }
 
+// testHook 用规则对话框中尚未保存的 Webhook 或脚本测试一次；规则已有公网地址时变量取真实地址，否则为示例值
+function testHook(body: { target: 'webhook' | 'script'; webhook?: WebhookConfig; script?: string }) {
+  return api.post<HookTestResult>('/api/stun/test-hook', { key: editing.value.key, name: editing.value.name, ...body })
+}
+
 async function save() {
   saving.value = true
   try {
@@ -572,6 +583,11 @@ async function enableModule() {
   } finally {
     enabling.value = false
   }
+}
+
+// testGlobalWebhook 测试全局 Webhook：变量取第一条已有公网地址的规则，没有时为示例值
+function testGlobalWebhook(cfg: WebhookConfig) {
+  return api.post<HookTestResult>('/api/stun/test-hook', { target: 'webhook', webhook: cfg })
 }
 
 async function saveSettings() {

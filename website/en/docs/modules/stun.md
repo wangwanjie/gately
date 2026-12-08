@@ -8,6 +8,7 @@ When your ISP does not provide a fixed public port, STUN traversal uses NAT hole
 - UPnP / NAT-PMP creates port mappings on the router automatically;
 - Built-in forwarding sends the public port obtained through traversal directly to a LAN target;
 - Webhooks and scripts fire when the public address or port changes, which you can use to update DNS, notify clients, and more; the Webhook can be sent through a proxy (the global update proxy or a custom one).
+- The rule's webhook and script and the global webhook each have **Send test** / **Run test**: they run once with what is filled in now (no need to save first) and show the variable values, the actual request and response or the script's exit code and output; once the rule has a public address the variables use it, otherwise a sample address is used and marked as such.
 - Source IP access control (allowlist / blocklist) for the built-in forwarding.
 
 ## Using it with other modules

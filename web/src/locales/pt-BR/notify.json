@@ -136,5 +136,6 @@
   "pendingCount": "{n} notificações falharam e serão reenviadas quando o canal se recuperar:",
   "clearPending": "Limpar",
   "clearPendingConfirm": "Limpar todas as notificações pendentes? Elas não serão reenviadas.",
-  "pendingCleared": "Notificações pendentes limpas"
+  "pendingCleared": "Notificações pendentes limpas",
+  "testWebhookHelp": "Envia uma notificação de teste com o que está preenchido agora (sem precisar salvar) e mostra os valores das variáveis e o resultado; não entra no histórico de envios."
 }

@@ -136,6 +136,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 列出支持的 DNS 服务商及其所需参数 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 列出本机网卡及地址 |
 | POST | `/api/ddns/iptest` | `ddns:write` | 测试获取公网 IP |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | 用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应 |
 | GET | `/api/ddns/defaults` | `ddns:read` | 读取 DDNS 默认值 |
 | GET | `/api/ddns/settings` | `ddns:read` | 读取 DDNS 全局设置 |
 | PUT | `/api/ddns/settings` | `ddns:write` | 保存 DDNS 全局设置 |
@@ -162,6 +163,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | 列出本机网卡及地址 |
 | GET | `/api/stun/settings` | `stun:read` | 读取 STUN 全局设置 |
 | PUT | `/api/stun/settings` | `stun:write` | 保存 STUN 全局设置 |
+| POST | `/api/stun/test-hook` | `stun:write` | 用（可以尚未保存的）配置测试调用一次 Webhook 或执行一次脚本，返回变量取值、请求与响应或脚本输出 |
 
 ## Tailscale 组网
 
@@ -369,6 +371,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | 立即签发或续期证书 |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | 下载证书与私钥 |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | 立即部署证书 |
+| POST | `/api/ssl/test-script` | `ssl:write` | 用（可以尚未保存的）映射设置测试执行一次证书变化脚本，返回变量取值、退出码与输出 |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | 列出可选的部署目标 |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | 列出飞牛系统证书 |
 | GET | `/api/ssl/providers` | `ssl:read` | 列出支持的 DNS 验证服务商 |
@@ -660,6 +663,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | 批量删除计划任务 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | 批量设置计划任务分组 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | 立即执行一个计划任务 |
+| POST | `/api/cron/test` | `cron:write` | 用（可以尚未保存的）任务配置测试执行一次（不计入历史、不重试），返回变量取值、请求与响应或命令输出 |
 | POST | `/api/cron/parse` | `cron:write` | 解析并预览 Cron 表达式 |
 
 ## Docker 管理
@@ -898,6 +902,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 可订阅的事件类型 |
 | GET | `/api/notify/history` | `notify:read` | 最近的投递记录 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 向渠道发送测试通知 |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | 用（可以尚未保存的）Webhook 渠道配置发送一条测试通知，返回变量取值、渲染后的请求与响应 |
 | GET | `/api/notify/pending` | `notify:read` | 等待补推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待补推的通知 |
 
@@ -1742,6 +1747,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| 字段 | 类型 |
+| --- | --- |
+| `missingStunRules` | 数组 of string |
+| `script` | `script.Trial` |
+| `vars` | 数组 of `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| 字段 | 类型 |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | 字段 | 类型 |
@@ -2073,6 +2095,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| 字段 | 类型 |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | 字段 | 类型 |
@@ -2340,6 +2369,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| 字段 | 类型 |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | 字段 | 类型 |
@@ -2412,6 +2453,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| 字段 | 类型 |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| 字段 | 类型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | string |
 | `successContent` | 数组 of string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| 字段 | 类型 |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | 数组 of string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

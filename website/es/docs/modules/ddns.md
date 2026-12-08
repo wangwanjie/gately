@@ -82,6 +82,8 @@ Las líneas que duplican registros existentes se omiten. Las líneas no válidas
 
 Se puede llamar a un webhook cuando cambia la IP o falla una sincronización. Si la dirección de retorno no es accesible directamente, en «Proxy» del webhook se puede elegir el proxy global de actualizaciones o indicar una dirección de proxy `http://`, `https://` o `socks5://`; las peticiones HTTP del traversal STUN y de las tareas programadas tienen la misma opción.
 
+**Enviar prueba**, bajo la pestaña Webhook, lo llama una vez con lo que está rellenado ahora (sin necesidad de guardarlo ni activarlo): IPv4 / IPv6 se obtienen de las fuentes de IP de la tarea y las variables de dominio como `{successDomains}` usan como ejemplo los registros activados de la tarea. La ventana de resultado muestra el valor de cada variable (los que aún no pueden obtenerse se marcan como «Ejemplo»), la solicitud realmente enviada (URL, cabeceras y cuerpo tras la sustitución) y la respuesta, y señala los nombres de variable mal escritos y las reglas STUN referenciadas que aún no tienen dirección pública.
+
 La notificación de fallo de sincronización (`ddns.failed`) solo se envía tras 3 rondas fallidas consecutivas, o 2 rondas fallidas que abarquen más de 5 minutos, y solo una vez por racha de fallos; una sincronización correcta reinicia la cuenta. El registro sigue anotando todos los fallos. Las llamadas a la API del proveedor DNS que fallan con HTTP 5xx, tiempo de espera o error de conexión se reintentan en el momento hasta 2 veces con una breve espera; los 4xx no se reintentan.
 
 ## Notas {#remark}

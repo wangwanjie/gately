@@ -212,3 +212,5 @@ Al crear una regla, puedes pulsar una plantilla para rellenar los eventos, el ni
 El botón «Probar» de la tarjeta de un canal envía un mensaje titulado «Notificación de prueba» directamente a ese canal. Se salta las reglas y funciona incluso si el canal no está activado. Si se completa, se muestra «Notificación de prueba enviada»; si falla, se muestra el error concreto. Los resultados de las pruebas también aparecen en «Envíos recientes», con «Prueba» en la columna de la regla.
 
 La API correspondiente es `POST /api/notify/channels/{key}/test`, a la que se puede llamar con el alcance `notify:write` de un [token de API](/es/docs/reference/api).
+
+El diálogo de edición del canal webhook también tiene **Enviar prueba**: envía una notificación de prueba con lo que está rellenado ahora (sin necesidad de guardar) y la ventana de resultado muestra los valores de `{title}` y demás variables, la solicitud realmente enviada y la respuesta, y señala los nombres de variable de la plantilla que no existen; esta prueba no se añade a las entregas recientes. El endpoint es `POST /api/notify/channels/test-webhook`.

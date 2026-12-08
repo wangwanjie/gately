@@ -82,6 +82,8 @@ Lines that duplicate existing records are skipped. Invalid lines are listed with
 
 A Webhook can be called when the IP changes or a sync fails. When the callback URL is unreachable directly, choose the global update proxy under the Webhook's "Proxy" or enter a `http://`, `https://` or `socks5://` proxy address; STUN rules and the HTTP requests of scheduled tasks offer the same option.
 
+**Send test** under the Webhook tab calls it once with what is filled in now (no need to save or enable it first): IPv4 / IPv6 are fetched from the task's IP sources, and domain variables such as `{successDomains}` use the task's enabled records as samples. The result window lists each variable's value (values that can't be obtained yet are marked "Sample"), the request actually sent (URL, headers and body after substitution) and the response, and points out misspelled variable names and referenced STUN rules that have no public address yet.
+
 The sync-failure notification (`ddns.failed`) is sent only after 3 consecutive failed rounds, or 2 failed rounds spanning more than 5 minutes, and only once per failure streak; a successful sync resets the count. The log still records every failure. DNS provider API calls that fail with HTTP 5xx, timeouts or connection errors are retried in place up to 2 times with a short backoff; 4xx is not retried.
 
 ## Remarks {#remark}

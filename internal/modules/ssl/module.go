@@ -24,6 +24,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
+	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -525,12 +526,7 @@ func (m *Module) applyMappingLocked(c *Cert, runScript bool) {
 	}
 	log.Infof("证书文件已更新: %s", c.Mapping.Dir)
 	if runScript && strings.TrimSpace(c.Mapping.Script) != "" {
-		vars := map[string]string{
-			"certName": c.fileBase(),
-			"certDir":  c.Mapping.Dir,
-			"certFile": filepath.Join(c.Mapping.Dir, c.fileBase()+".crt"),
-			"keyFile":  filepath.Join(c.Mapping.Dir, c.fileBase()+".key"),
-		}
+		vars := mappingVars(c)
 		content := c.Mapping.Script
 		// 脚本在后台执行，避免持锁阻塞
 		go func() {
@@ -805,6 +801,8 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("POST /certs/{key}/renew", m.handleRenew)
 	r.HandleFunc("GET /certs/{key}/download", m.handleDownload)
 	r.HandleFunc("POST /certs/{key}/deploy", m.handleDeploy)
+	r.HandleFunc("POST /test-script", m.handleTestScript)
+	module.DocOf(r, "POST /test-script", module.Doc{Summary: "用（可以尚未保存的）映射设置测试执行一次证书变化脚本，返回变量取值、退出码与输出", Req: &testScriptReq{}, Resp: &hooktest.Result{}})
 	r.HandleFunc("GET /deploy-targets", m.handleDeployTargets)
 	r.HandleFunc("GET /fnos-certs", m.handleFnOSCerts)
 	r.HandleFunc("GET /providers", func(w http.ResponseWriter, r *http.Request) {

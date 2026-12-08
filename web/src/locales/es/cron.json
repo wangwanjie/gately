@@ -36,5 +36,6 @@
   "failNotify": "Aviso de fallo",
   "failNotifyHelp": "Avisa si la tarea sigue fallando tras agotar los reintentos. Compruebe que el evento «Tarea programada: ejecución fallida» está suscrito en el centro de notificaciones con un canal. Desactivado, esta tarea no avisa de sus fallos; las ejecuciones manuales no notifican.",
   "goNotify": "Abrir centro de notificaciones",
-  "attempts": "{n} intentos"
+  "attempts": "{n} intentos",
+  "testHelp": "Ejecuta una vez el comando tal como está rellenado (sin necesidad de guardar); no se registra en el historial ni se reintenta."
 }

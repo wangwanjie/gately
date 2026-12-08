@@ -136,6 +136,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/ddns/providers` | `ddns:read` | List supported DNS providers and their required parameters |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | List network interfaces and addresses on this machine |
 | POST | `/api/ddns/iptest` | `ddns:write` | Test public IP lookup |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/ddns/defaults` | `ddns:read` | Read DDNS defaults |
 | GET | `/api/ddns/settings` | `ddns:read` | Read DDNS global settings |
 | PUT | `/api/ddns/settings` | `ddns:write` | Save DDNS global settings |
@@ -162,6 +163,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/stun/netinterfaces` | `stun:read` | List network interfaces and addresses on this machine |
 | GET | `/api/stun/settings` | `stun:read` | Read STUN global settings |
 | PUT | `/api/stun/settings` | `stun:write` | Save STUN global settings |
+| POST | `/api/stun/test-hook` | `stun:write` | Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output |
 
 ## Tailscale networking
 
@@ -369,6 +371,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Issue or renew a certificate immediately |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Download certificate and private key |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Deploy a certificate now |
+| POST | `/api/ssl/test-script` | `ssl:write` | Run the certificate change script once with (possibly unsaved) mapping settings; returns the variable values, exit code and output |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | List available deployment targets |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | List fnOS system certificates |
 | GET | `/api/ssl/providers` | `ssl:read` | List supported DNS validation providers |
@@ -660,6 +663,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/cron/tasks-delete` | `cron:write` | Delete in bulk: Scheduled task |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Set group in bulk: Scheduled task |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Run a scheduled task immediately |
+| POST | `/api/cron/test` | `cron:write` | Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output |
 | POST | `/api/cron/parse` | `cron:write` | Parse and preview a Cron expression |
 
 ## Docker management
@@ -898,6 +902,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/notify/event-types` | `notify:read` | Event types that can be subscribed to |
 | GET | `/api/notify/history` | `notify:read` | Recent delivery records |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Send a test notification to a channel |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |
 
@@ -1742,6 +1747,23 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| Field | Type |
+| --- | --- |
+| `missingStunRules` | Array of string |
+| `script` | `script.Trial` |
+| `vars` | Array of `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Field | Type |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | Field | Type |
@@ -2073,6 +2095,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Field | Type |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Field | Type |
@@ -2340,6 +2369,18 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| Field | Type |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Field | Type |
@@ -2412,6 +2453,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Field | Type |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `proxy` | string |
 | `successContent` | Array of string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Field | Type |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Array of string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

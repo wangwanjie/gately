@@ -82,6 +82,8 @@ Zeilen, die vorhandene Einträge doppeln, werden übersprungen. Ungültige Zeile
 
 Bei einer IP-Änderung oder einer fehlgeschlagenen Synchronisierung kann ein Webhook aufgerufen werden. Ist die Callback-Adresse direkt nicht erreichbar, wählen Sie im Webhook unter „Proxy“ den globalen Update-Proxy oder tragen eine Proxy-Adresse mit `http://`, `https://` oder `socks5://` ein; STUN-Traversal und HTTP-Anfragen geplanter Aufgaben bieten dieselbe Option.
 
+**Test senden** unter dem Reiter Webhook ruft ihn einmal mit den aktuellen Eingaben auf (ohne vorher zu speichern oder zu aktivieren): IPv4 / IPv6 werden aus den IP-Quellen der Aufgabe geholt, Domain-Variablen wie `{successDomains}` verwenden die aktivierten Einträge der Aufgabe als Beispiel. Das Ergebnisfenster zeigt den Wert jeder Variable (noch nicht ermittelbare Werte sind als „Beispiel“ markiert), die tatsächlich gesendete Anfrage (URL, Header und Body nach der Ersetzung) und die Antwort und weist auf falsch geschriebene Variablennamen sowie auf referenzierte STUN-Regeln ohne öffentliche Adresse hin.
+
 Die Benachrichtigung bei Synchronisierungsfehlern (`ddns.failed`) wird erst nach 3 aufeinanderfolgenden fehlgeschlagenen Durchläufen oder 2 fehlgeschlagenen Durchläufen über mehr als 5 Minuten gesendet, und nur einmal pro Fehlerserie; eine erfolgreiche Synchronisierung setzt den Zähler zurück. Das Protokoll hält weiterhin jeden Fehler fest. DNS-Anbieter-API-Aufrufe, die mit HTTP 5xx, Zeitüberschreitung oder Verbindungsfehler scheitern, werden bis zu 2-mal mit kurzer Wartezeit direkt wiederholt; 4xx wird nicht wiederholt.
 
 ## Notizen {#remark}

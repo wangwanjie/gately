@@ -74,6 +74,8 @@ Ao alternar o perfil de um certificado já emitido entre padrão e curta duraç�
 
 Com um certificado ativado, o Gately grava `.crt`, `.key`, `.pem` e `_issuerCertificate.crt` no diretório de mapeamento e executa o script de alteração.
 
+**Executar teste**, abaixo do diretório de mapeamento, executa o script uma vez com as mesmas variáveis de ambiente usadas após a atualização dos arquivos do certificado (`$certName`, `$certDir`, `$certFile`, `$keyFile` e suas formas maiúsculas com prefixo `GATELY_`) e mostra o código de saída e a saída, sem salvar antes; enquanto os arquivos do certificado ainda não foram gravados no diretório, `$certFile` e `$keyFile` ficam marcados como exemplo. O script é executado de verdade, então pede confirmação antes.
+
 ## Implantação automática
 
 Em "Implantação automática" do certificado, você pode adicionar vários destinos, executados automaticamente depois que o certificado é emitido, renovado ou atualizado:

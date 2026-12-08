@@ -36,5 +36,6 @@
   "failNotify": "Failure notice",
   "failNotifyHelp": "Notifies when the task still fails after its retries are used up. Make sure the \"Scheduled task: run failed\" event is subscribed in the notification center with a channel set. When off, this task never notifies on failure; manual runs do not notify.",
   "goNotify": "Open notification center",
-  "attempts": "{n} attempts"
+  "attempts": "{n} attempts",
+  "testHelp": "Runs the command as filled in now, once (no need to save first); not recorded in history and not retried."
 }

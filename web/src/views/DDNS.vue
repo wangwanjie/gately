@@ -238,6 +238,7 @@
             <WebhookEditor
               v-model="editing.webhook"
               :variables="['ipAddr', 'ipv4Addr', 'ipv6Addr', 'successDomains', 'failedDomains', 'successDomainsLine', 'failedDomainsLine', 'taskName', 'time']"
+              :test="testWebhook"
             />
           </el-tab-pane>
         </el-tabs>
@@ -315,6 +316,7 @@ import CopyHint from '../components/CopyHint.vue'
 import DDNSBatchRecords, { type BatchNewRecord } from '../components/DDNSBatchRecords.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import WebhookEditor, { type WebhookConfig } from '../components/WebhookEditor.vue'
+import type { HookTestResult } from '../hookTest'
 import IPSourceEditor, { type IPSource, type NetInterface } from '../components/IPSourceEditor.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
@@ -781,6 +783,11 @@ function onTypeChange(r: DNSRecord) {
   } else if (r.type === 'AAAA' && (r.value === '' || r.value === '{ipv4Addr}')) {
     r.value = '{ipv6Addr}'
   }
+}
+
+// testWebhook 用对话框中尚未保存的任务配置测试调用一次 Webhook：IP 按任务的 IP 来源现取，成功域名为已启用的记录
+function testWebhook(cfg: WebhookConfig) {
+  return api.post<HookTestResult>('/api/ddns/test-webhook', { ...editing.value, webhook: cfg })
 }
 
 async function save() {

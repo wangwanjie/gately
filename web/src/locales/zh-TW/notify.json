@@ -136,5 +136,6 @@
   "pendingCount": "{n} 則通知推送失敗，等待管道恢復後補推：",
   "clearPending": "清空",
   "clearPendingConfirm": "清空全部待補推的通知？清空後不再補發。",
-  "pendingCleared": "已清空待補推的通知"
+  "pendingCleared": "已清空待補推的通知",
+  "testWebhookHelp": "用目前填寫的內容（不必先儲存）傳送一則測試通知，查看變數取值與請求結果；不寫入推播記錄。"
 }

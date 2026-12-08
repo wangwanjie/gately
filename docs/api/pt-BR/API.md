@@ -136,6 +136,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/ddns/providers` | `ddns:read` | Listar provedores de DNS suportados e seus parâmetros necessários |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar placas de rede e endereços desta máquina |
 | POST | `/api/ddns/iptest` | `ddns:write` | Testar a obtenção do IP público |
+| POST | `/api/ddns/test-webhook` | `ddns:write` | Chama o webhook uma vez com a configuração (ainda não salva) da tarefa; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Ler valores padrão do DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Ler configurações globais do DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Salvar configurações globais do DDNS |
@@ -162,6 +163,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/stun/netinterfaces` | `stun:read` | Listar placas de rede e endereços desta máquina |
 | GET | `/api/stun/settings` | `stun:read` | Ler configurações globais do STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Salvar configurações globais do STUN |
+| POST | `/api/stun/test-hook` | `stun:write` | Chama o webhook ou executa o script uma vez com uma configuração (ainda não salva); retorna os valores das variáveis e a requisição e resposta ou a saída do script |
 
 ## Rede Tailscale
 
@@ -369,6 +371,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/ssl/certs/{key}/renew` | `ssl:write` | Emitir ou renovar o certificado imediatamente |
 | GET | `/api/ssl/certs/{key}/download` | `ssl:write` | Baixar certificado e chave privada |
 | POST | `/api/ssl/certs/{key}/deploy` | `ssl:write` | Implantar um certificado agora |
+| POST | `/api/ssl/test-script` | `ssl:write` | Executa uma vez o script de mudança de certificado com as configurações de mapeamento (ainda não salvas); retorna os valores das variáveis, o código de saída e a saída |
 | GET | `/api/ssl/deploy-targets` | `ssl:read` | Listar destinos de implantação disponíveis |
 | GET | `/api/ssl/fnos-certs` | `ssl:read` | Listar certificados do sistema fnOS |
 | GET | `/api/ssl/providers` | `ssl:read` | Listar provedores de validação DNS suportados |
@@ -660,6 +663,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/cron/tasks-delete` | `cron:write` | Excluir em lote: Tarefa agendada |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Definir o grupo de vários itens: Tarefa agendada |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Executar uma tarefa agendada imediatamente |
+| POST | `/api/cron/test` | `cron:write` | Executa uma vez como teste uma tarefa (ainda não salva), sem registrar no histórico nem repetir; retorna os valores das variáveis e a requisição e resposta ou a saída do comando |
 | POST | `/api/cron/parse` | `cron:write` | Analisar e pré-visualizar expressão Cron |
 
 ## Gerenciamento do Docker
@@ -898,6 +902,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento que podem ser assinados |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recentes |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar notificação de teste ao canal |
+| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envia uma notificação de teste com a configuração (ainda não salva) de um canal webhook; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/notify/pending` | `notify:read` | Notificações pendentes |
 | DELETE | `/api/notify/pending` | `notify:write` | Limpar notificações pendentes |
 
@@ -1742,6 +1747,23 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `lines` | string |
 | `source` | string |
 
+### hooktest.Result
+
+| Campo | Tipo |
+| --- | --- |
+| `missingStunRules` | Array de string |
+| `script` | `script.Trial` |
+| `vars` | Array de `hooktest.Var` |
+| `webhook` | `webhook.Trial` |
+
+### hooktest.Var
+
+| Campo | Tipo |
+| --- | --- |
+| `name` | string |
+| `sample` | boolean |
+| `value` | string |
+
 ### ipsource.Source
 
 | Campo | Tipo |
@@ -2073,6 +2095,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `title` | string |
 | `type` | string |
 
+### notify.testWebhookReq
+
+| Campo | Tipo |
+| --- | --- |
+| `proxy` | string |
+| `webhook` | `webhook.Config` |
+
 ### ntfy.Server
 
 | Campo | Tipo |
@@ -2340,6 +2369,18 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `vfsCacheMode` | string |
 | `volName` | string |
 
+### script.Trial
+
+| Campo | Tipo |
+| --- | --- |
+| `durationMs` | integer |
+| `error` | string |
+| `exitCode` | integer |
+| `ok` | boolean |
+| `output` | string |
+| `timedOut` | boolean |
+| `truncated` | boolean |
+
 ### ssl.ACMEConfig
 
 | Campo | Tipo |
@@ -2412,6 +2453,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `dir` | string |
 | `enable` | boolean |
 | `script` | string |
+
+### ssl.testScriptReq
+
+| Campo | Tipo |
+| --- | --- |
+| `mapping` | `ssl.Mapping` |
+| `remark` | string |
 
 ### storage.Mount
 
@@ -2494,6 +2542,16 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `useGlobalWebhook` | boolean |
 | `webhook` | `webhook.Config` |
 | `webhookOnlyOnChange` | boolean |
+
+### stun.testHookReq
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+| `script` | string |
+| `target` | string |
+| `webhook` | `webhook.Config` |
 
 ### tailscale.Instance
 
@@ -2653,6 +2711,20 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `proxy` | string |
 | `successContent` | Array de string |
 | `timeout` | integer |
+| `url` | string |
+
+### webhook.Trial
+
+| Campo | Tipo |
+| --- | --- |
+| `body` | string |
+| `durationMs` | integer |
+| `error` | string |
+| `headers` | Array de string |
+| `method` | string |
+| `ok` | boolean |
+| `response` | string |
+| `status` | integer |
 | `url` | string |
 
 ### webpage.CheckReport

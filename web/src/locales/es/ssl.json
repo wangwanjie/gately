@@ -168,5 +168,6 @@
   "renewFailedShort": "renovación fallida",
   "filterPlaceholder": "Buscar nota, grupo, dominio",
   "copyReissue": "La copia no incluye el certificado del original. Al guardar se emite o se lee de nuevo un certificado con la configuración de la copia.",
-  "copyDeploysOff": "Los destinos de despliegue están desactivados: la copia podría escribir en los mismos archivos que el certificado original. Actívalos tras comprobar que los nombres de archivo no coinciden."
+  "copyDeploysOff": "Los destinos de despliegue están desactivados: la copia podría escribir en los mismos archivos que el certificado original. Actívalos tras comprobar que los nombres de archivo no coinciden.",
+  "testScriptHelp": "Ejecuta el script una vez con las mismas variables de entorno que tras actualizar los archivos del certificado (sin necesidad de guardar), para confirmar que funciona."
 }

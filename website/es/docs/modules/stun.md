@@ -8,6 +8,7 @@ Cuando tu operador no ofrece un puerto público fijo, el traversal STUN usa la p
 - UPnP / NAT-PMP crea automáticamente mapeos de puertos en el router;
 - El reenvío integrado envía el puerto público obtenido mediante el traversal directamente a un destino de la red local;
 - Webhooks y scripts se disparan cuando cambia la dirección o el puerto públicos, y puedes usarlos para actualizar el DNS, avisar a los clientes, etc.; el webhook puede enviarse a través de un proxy (el proxy global de actualizaciones o uno personalizado).
+- El webhook y el script de la regla y el webhook global tienen **Enviar prueba** / **Ejecutar prueba**: se ejecutan una vez con lo que está rellenado ahora (sin necesidad de guardar) y muestran los valores de las variables, la solicitud y respuesta reales o el código de salida y la salida del script; si la regla ya tiene dirección pública las variables la usan, si no se usa una dirección de ejemplo marcada como tal.
 - Control de acceso por IP de origen (lista de permitidos / de bloqueo) para el reenvío integrado.
 
 ## Uso junto con otros módulos

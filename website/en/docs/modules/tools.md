@@ -317,6 +317,7 @@ Run commands or send HTTP requests on a cron schedule.
 - Each task keeps its latest 20 run records, including start time, duration, success or failure, whether it was triggered manually, and the output (a summary of up to 4000 characters);
 - A task can retry on failure: `retries` (0 to 5) and `retryInterval` (seconds, 1 to 3600; 10 when retries are enabled and no interval is given). The task stays in the running state while retrying, so triggers that fall due in the meantime are skipped as well; each run takes a single history entry that records the number of attempts;
 - When a scheduled run still fails after its retries are used up, a `cron.failed` event is published. Add a rule in the notification center that subscribes to it (or `cron.*`) to receive it through the channel you choose; failures of manual runs do not notify. The "Failure notice" switch in the task editor is on by default; turning it off silences only that task (task field `muteFail`) and leaves other tasks unchanged.
+- **Run test** / **Send test** in the edit dialog runs the task once with what is filled in now (no need to save first): commands show the exit code and output, HTTP requests show the variable values, the actual request and the response; tests are not recorded in history, not retried and don't send failure notifications. The endpoint is `POST /api/cron/test`;
 - The creation form validates and parses the expression.
 
 ## Overview and System Logs
