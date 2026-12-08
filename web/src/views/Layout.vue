@@ -69,8 +69,8 @@
       <main id="main-content" ref="mainEl" class="content" tabindex="-1">
         <!-- 顶部提醒区：高度写入 --g-banners-h，供一屏布局的页面（如系统日志）扣除 -->
         <div ref="bannersEl" class="top-banners">
-          <!-- 管理端安全评分不理想时提醒加固：高风险一直显示，建议加固级别可暂缓 7 天。默认密码与弱密码由强制修改对话框处理，不再重复提示 -->
-          <SecurityBanner v-if="role === 'admin' && !passwordIssue" :status="secStatus" :level="bannerKind" @fix="goFix" @snooze="snoozeBanner" />
+          <!-- 管理端安全评分不理想时提醒加固：高风险一直显示，建议加固级别可暂缓 7 天或在服务端永久忽略。默认密码与弱密码由强制修改对话框处理，不再重复提示 -->
+          <SecurityBanner v-if="role === 'admin' && !passwordIssue" :status="secStatus" :level="bannerKind" @fix="goFix" @snooze="snoozeBanner" @ack="confirmSecurityAck(t)" />
           <!-- 批量修改中：修改已保存但暂缓生效，改好后一起生效 -->
           <HoldBanner v-if="role === 'admin'" />
           <!-- 自动检查发现新版本或当前版本受安全问题影响时提示 -->
@@ -117,7 +117,7 @@ import { BookOpen, Braces, ChevronDown, ChevronRight, Eye, KeyRound, LogOut, Men
 import { docsUrl } from '../docsUrl'
 import { api } from '../api'
 import { bannerLevel, fixTarget, SEC_SNOOZE_KEY, SEC_SNOOZE_MS, snoozeKey } from '../security'
-import { loadSecurity, securityStatus as secStatus } from '../composables/useSecurity'
+import { confirmSecurityAck, loadSecurity, securityStatus as secStatus } from '../composables/useSecurity'
 import SideNav from '../components/SideNav.vue'
 import CommandPalette from '../components/CommandPalette.vue'
 import { isPaletteShortcut, pageKey, paletteOpen } from '../composables/usePalette'

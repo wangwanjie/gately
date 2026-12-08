@@ -1011,6 +1011,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
 | PUT | `/api/system/server-name` | Session connectée uniquement | Définir le nom du serveur |
 | GET | `/api/system/security` | `system:read` | Consulter le score de sécurité de l'interface d'administration |
+| PUT | `/api/system/security/ack` | Session connectée uniquement | Ignorer ou rétablir les rappels de renforcement |
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
 | GET | `/api/logs/export` | `logs:read` | Exporter les journaux système |

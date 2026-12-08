@@ -40,6 +40,14 @@ test('warn 级别可暂缓，问题变化或到期后重新提示', () => {
   assert.equal(bannerLevel(warn, { snooze: '{bad', now }), 'warn')
 })
 
+test('服务端已忽略的 warn 不提示，risk 照常提示', () => {
+  const warn = { ...mk('warn', [it('entry', 'warn', 15)]), acknowledged: true }
+  assert.equal(bannerLevel(warn, { snooze: '', now }), '')
+  const risk = { ...mk('risk', [it('password', 'risk', 35)]), acknowledged: true }
+  assert.equal(bannerLevel(risk, { snooze: '', now }), 'risk')
+  assert.equal(bannerLevel({ ...warn, acknowledged: false }, { snooze: '', now }), 'warn')
+})
+
 test('修复入口覆盖全部评分项', () => {
   assert.deepEqual(fixTarget('entry'), { tab: 'access', anchor: 'sec-entry' })
   assert.deepEqual(fixTarget('twoFactor'), { tab: 'account', anchor: 'sec-twofactor' })

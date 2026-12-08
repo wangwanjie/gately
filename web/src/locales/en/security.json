@@ -38,8 +38,19 @@
     "warn": "Console security score is {score}. Hardening recommended: {items}.",
     "fix": "Harden now",
     "snooze": "Remind me in 7 days",
+    "ignore": "Don't remind me",
     "sep": ", ",
     "more": " and more"
+  },
+  "ack": {
+    "title": "Ignore hardening suggestions",
+    "confirm": "Use this when the admin UI is only reachable from your LAN or another trusted network. The banner stops reminding you about these items; the choice is stored on the server, so it applies in every browser and on every device. You will be reminded again when a new item needs attention or a high risk appears, and you can turn reminders back on in the security score on the Settings page.",
+    "ok": "Don't remind me",
+    "done": "Current hardening suggestions ignored",
+    "ignore": "Ignore these suggestions",
+    "ignored": "Current hardening suggestions are ignored; new problems will be reported again.",
+    "restore": "Turn reminders back on",
+    "restored": "Hardening reminders turned back on"
   },
   "center": {
     "title": "Console security score",

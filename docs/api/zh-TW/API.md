@@ -1011,6 +1011,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/status` | `status:read` | 檢視系統與各模組狀態 |
 | PUT | `/api/system/server-name` | 僅登入工作階段 | 設定伺服器名稱 |
 | GET | `/api/system/security` | `system:read` | 查看管理端安全評分 |
+| PUT | `/api/system/security/ack` | 僅登入工作階段 | 忽略或恢復加強防護提醒 |
 | GET | `/api/logs` | `logs:read` | 檢視系統日誌 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系統日誌的全部來源 |
 | GET | `/api/logs/export` | `logs:read` | 匯出系統日誌 |

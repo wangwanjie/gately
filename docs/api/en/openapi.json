@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "Returns a 0-100 security score with per-item results: `score` is the score, `level` is `good`, `warn` or `risk`, `exposed` means the console may be exposed to the internet, `passwordIssue` is `default` (still the default password), `weak` (too weak) or empty, and `items` are the checks (`id`, `status`, `points` deducted, `max` full score): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. The console uses this to show hardening reminders.\n\nRequired permission: `system:read`.",
+        "description": "Returns a 0-100 security score with per-item results: `score` is the score, `level` is `good`, `warn` or `risk`, `exposed` means the console may be exposed to the internet, `passwordIssue` is `default` (still the default password), `weak` (too weak) or empty, and `items` are the checks (`id`, `status`, `points` deducted, `max` full score): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. The console uses this to show hardening reminders. `ackItems` are the checks the administrator accepted without further reminders; `acknowledged` is true when the level is `warn` and every failing check is among them, and the console then hides the hardening reminder.\n\nRequired permission: `system:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "Body `{\"acknowledged\": true}` accepts the current failing checks and stops reminding (for example when the console is only reachable from the LAN). It is stored in the global settings, so it applies in every browser and on every device. Only a `warn` level can be ignored; `risk` returns 400. A new failing check brings the reminder back; fixing one of the accepted checks does not. `{\"acknowledged\": false}` withdraws the acceptance and restores the reminder. Returns the updated security score (same as `GET /api/system/security`). Read-only accounts and API tokens cannot call it.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Ignore or restore hardening reminders",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

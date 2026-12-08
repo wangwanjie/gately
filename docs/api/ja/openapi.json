@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "現在の設定に基づき、0〜100 のセキュリティスコアと項目別のチェック結果を返します。`score` はスコア、`level` は `good`、`warn`、`risk` のいずれか、`exposed` は管理画面がインターネットに公開されている可能性を示し、`passwordIssue` は `default`（初期パスワードのまま）、`weak`（強度不足）または空、`items` は各チェック項目（`id`、`status`、`points` は減点、`max` は満点）で、`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username` があります。管理画面はこれをもとに強化の通知を表示します。\n\n必要な権限: `system:read`。",
+        "description": "現在の設定に基づき、0〜100 のセキュリティスコアと項目別のチェック結果を返します。`score` はスコア、`level` は `good`、`warn`、`risk` のいずれか、`exposed` は管理画面がインターネットに公開されている可能性を示し、`passwordIssue` は `default`（初期パスワードのまま）、`weak`（強度不足）または空、`items` は各チェック項目（`id`、`status`、`points` は減点、`max` は満点）で、`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username` があります。管理画面はこれをもとに強化の通知を表示します。`ackItems` は管理者が受け入れて通知を止めたチェック項目で、`acknowledged` はレベルが `warn` かつ未達の項目がすべてその中に含まれるとき true になり、管理画面は強化の通知を表示しません。\n\n必要な権限: `system:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "リクエストボディ `{\"acknowledged\": true}` で現在の未達項目を受け入れ、通知を止めます（管理画面が LAN からのみアクセスできる場合など）。グローバル設定に保存されるため、どのブラウザーや端末でも有効です。無視できるのは `warn` レベルのみで、`risk` では 400 を返します。新たな未達項目が出ると通知が戻り、受け入れた項目のどれかを直しても通知は戻りません。`{\"acknowledged\": false}` で受け入れを取り消し、通知を再開します。更新後のセキュリティスコア（`GET /api/system/security` と同じ）を返します。読み取り専用アカウントと API トークンは呼び出せません。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "強化の通知を無視または再開",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

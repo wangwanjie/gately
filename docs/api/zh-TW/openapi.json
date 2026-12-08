@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "依目前設定給出 0~100 的安全評分與逐項檢查結果：`score` 為得分，`level` 為 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公網，`passwordIssue` 為 `default`（仍是預設密碼）、`weak`（強度不足）或空，`items` 為各檢查項（`id`、`status`、`points` 已扣分、`max` 滿分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。管理介面據此顯示加強防護提醒。\n\n所需權限：`system:read`。",
+        "description": "依目前設定給出 0~100 的安全評分與逐項檢查結果：`score` 為得分，`level` 為 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公網，`passwordIssue` 為 `default`（仍是預設密碼）、`weak`（強度不足）或空，`items` 為各檢查項（`id`、`status`、`points` 已扣分、`max` 滿分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。管理介面據此顯示加強防護提醒。`ackItems` 為管理員確認接受、不再提醒的檢查項，`acknowledged` 為 true 表示目前級別為 `warn` 且待加強項目都在其中，管理介面不再顯示加強防護提醒。\n\n所需權限：`system:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "請求主體 `{\"acknowledged\": true}` 確認接受目前的待加強項目、不再提醒（例如管理端只在區域網路內可達），儲存在全域設定中，換瀏覽器或裝置同樣生效；只有評分級別為 `warn` 時可以忽略，`risk` 回傳 400。之後出現新的待加強項目時照常提醒，修好其中某項不會讓提醒重新出現。`{\"acknowledged\": false}` 撤銷確認、恢復提醒。回傳更新後的安全評分（同 `GET /api/system/security`）。唯讀帳號與 API 權杖不能呼叫。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "summary": "忽略或恢復加強防護提醒",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

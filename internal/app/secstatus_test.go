@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -526,5 +528,114 @@ func TestRequestSecureAssumeHTTPS(t *testing.T) {
 	r.RemoteAddr = "8.8.4.4:1234"
 	if requestSecure(r) || cookieSecure(r) {
 		t.Fatal("开启后非可信来源的请求仍不应视为 HTTPS")
+	}
+}
+
+// ---- 忽略加固提醒 ----
+
+func TestSecurityApplyAck(t *testing.T) {
+	warn := securityStatus{Level: secWarn, Items: []secItem{
+		{ID: "entry", Status: secWarn, Points: 15},
+		{ID: "https", Status: secWarn, Points: 10},
+		{ID: "password", Status: secOK},
+	}}
+	cases := []struct {
+		name string
+		st   securityStatus
+		ack  string
+		want bool
+	}{
+		{"没有记录", warn, "", false},
+		{"待加固项相同", warn, "entry,https", true},
+		{"记录多于当前问题（修好了一项）", warn, "entry,https,username", true},
+		{"出现新的待加固项", warn, "entry", false},
+		{"高风险不能忽略", securityStatus{Level: secRisk, Items: warn.Items}, "entry,https", false},
+		{"良好无需忽略", securityStatus{Level: "good"}, "entry", false},
+		{"记录含空项", warn, " entry, ,https ", true},
+	}
+	for _, c := range cases {
+		st := c.st
+		st.applyAck(c.ack)
+		if st.Acknowledged != c.want {
+			t.Errorf("%s: Acknowledged=%v，期望 %v", c.name, st.Acknowledged, c.want)
+		}
+	}
+	if got := strings.Join(warn.failingIDs(), ","); got != "entry,https" {
+		t.Fatalf("failingIDs=%q", got)
+	}
+}
+
+// 纯内网部署确认接受“建议加固”项后不再提醒：保存在服务端、设置页保存不会冲掉、可撤销，重启后仍生效。
+func TestSecurityAckEndpoint(t *testing.T) {
+	dir := t.TempDir()
+	srv, c := startAbsentApp(t, dir, nil)
+	// 设置安全入口（登录后设置，当前会话不受影响）：剩下二次验证、HTTPS、用户名三项，65 分为“建议加固”
+	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
+	var s settingsView
+	if err := json.Unmarshal(body, &s); err != nil {
+		t.Fatal(err)
+	}
+	s.SafePath = "/entry"
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存设置失败 %d %s", code, body)
+	}
+	get := func(hdr map[string]string) securityStatus {
+		t.Helper()
+		code, body := doWith(t, c, "GET", srv.URL+"/api/system/security", hdr, nil)
+		if code != 200 {
+			t.Fatalf("%d %s", code, body)
+		}
+		var st securityStatus
+		if err := json.Unmarshal(body, &st); err != nil {
+			t.Fatal(err)
+		}
+		return st
+	}
+	if st := get(nil); st.Level != secWarn || st.Acknowledged {
+		t.Fatalf("初始应为未忽略的建议加固: %+v", st)
+	}
+	code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/security/ack", map[string]bool{"acknowledged": true})
+	if code != 200 {
+		t.Fatalf("忽略失败 %d %s", code, body)
+	}
+	var st securityStatus
+	_ = json.Unmarshal(body, &st)
+	if !st.Acknowledged || strings.Join(st.AckItems, ",") != "https,twoFactor,username" {
+		t.Fatalf("忽略后状态不符: %s", body)
+	}
+	// 改用 HTTPS 访问（可信代理转来）后待加固项变少，仍保持忽略
+	if st := get(map[string]string{"X-Forwarded-Proto": "https"}); !st.Acknowledged {
+		t.Fatalf("修好一项后不应重新提醒: %+v", st)
+	}
+	// 设置页提交的旧值不能冲掉忽略记录
+	s.SecurityAck = ""
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/settings", s); code != 200 {
+		t.Fatalf("保存设置失败 %d %s", code, body)
+	}
+	if st := get(nil); !st.Acknowledged {
+		t.Fatal("保存设置后忽略记录丢失")
+	}
+	// 重启后仍生效
+	raw, _ := os.ReadFile(filepath.Join(dir, "gately.json"))
+	if !strings.Contains(string(raw), `"securityAck": "https,twoFactor,username"`) {
+		t.Fatalf("忽略记录应写入配置文件: %s", raw)
+	}
+	// 撤销后恢复提醒
+	if code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/security/ack", map[string]bool{"acknowledged": false}); code != 200 {
+		t.Fatalf("撤销失败 %d %s", code, body)
+	}
+	if st := get(nil); st.Acknowledged || len(st.AckItems) != 0 {
+		t.Fatalf("撤销后应恢复提醒: %+v", st)
+	}
+}
+
+// 高风险（默认密码）不能忽略。
+func TestSecurityAckRejectsRisk(t *testing.T) {
+	_, srv, newClient := newAccountApp(t, nil)
+	c := newClient()
+	mustLogin(t, c, srv.URL, "admin", auth.DefaultPassword)
+	code, body := doJSON(t, c, "PUT", srv.URL+"/api/system/security/ack", map[string]bool{"acknowledged": true})
+	if code == 200 {
+		t.Fatalf("高风险不应允许忽略: %s", body)
 	}
 }

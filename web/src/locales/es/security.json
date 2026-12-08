@@ -38,8 +38,19 @@
     "warn": "La puntuación de seguridad del panel de administración es {score}; se recomienda reforzarlo: {items}.",
     "fix": "Reforzar",
     "snooze": "No volver a avisar durante 7 días",
+    "ignore": "No recordar más",
     "sep": ", ",
     "more": " y otros"
+  },
+  "ack": {
+    "title": "Ignorar sugerencias de refuerzo",
+    "confirm": "Úsalo cuando la interfaz de administración solo sea accesible desde tu LAN u otra red de confianza. El aviso deja de recordar estos puntos; la elección se guarda en el servidor y se aplica en cualquier navegador y dispositivo. Volverá a avisarte si aparece un punto nuevo o un riesgo alto, y puedes reactivar los avisos en la puntuación de seguridad de la página de ajustes.",
+    "ok": "No recordar más",
+    "done": "Sugerencias de refuerzo actuales ignoradas",
+    "ignore": "Ignorar estas sugerencias",
+    "ignored": "Las sugerencias de refuerzo actuales están ignoradas; los problemas nuevos se volverán a avisar.",
+    "restore": "Reactivar avisos",
+    "restored": "Avisos de refuerzo reactivados"
   },
   "center": {
     "title": "Puntuación de seguridad del panel",

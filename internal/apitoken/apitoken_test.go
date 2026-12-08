@@ -94,6 +94,7 @@ func TestRequiredAndMatch(t *testing.T) {
 		{"POST", "/api/system/upgrade", Denied},
 		{"POST", "/api/system/upgrade/upload", Denied},
 		{"PUT", "/api/system/settings", Denied},
+		{"PUT", "/api/system/security/ack", Denied},
 		{"POST", "/api/webterminal/security/2fa/disable", Denied},
 		{"GET", "/index.html", Denied},
 	}

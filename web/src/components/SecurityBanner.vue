@@ -1,11 +1,13 @@
 <template>
-  <!-- 管理端安全加固提示：存在高风险时一直显示，只有“建议加固”级别可以暂缓 7 天 -->
+  <!-- 管理端安全加固提示：存在高风险时一直显示，只有“建议加固”级别可以暂缓 7 天或永久忽略 -->
   <div v-if="level" class="sec-banner" :class="level" role="alert">
     <component :is="level === 'risk' ? ShieldAlert : ShieldCheck" :size="18" class="sb-icon" />
     <span class="sb-text">{{ text }}</span>
     <div class="sb-actions">
       <el-button size="small" :type="level === 'risk' ? 'danger' : 'warning'" @click="$emit('fix', first)">{{ t('security.banner.fix') }}</el-button>
       <el-button v-if="level === 'warn'" size="small" text @click="$emit('snooze')">{{ t('security.banner.snooze') }}</el-button>
+      <!-- 永久忽略：保存在服务端，出现新的待加固项时重新提醒 -->
+      <el-button v-if="level === 'warn'" size="small" text data-test="sec-ack" @click="$emit('ack')">{{ t('security.banner.ignore') }}</el-button>
     </div>
   </div>
 </template>
@@ -17,7 +19,7 @@ import { ShieldAlert, ShieldCheck } from 'lucide-vue-next'
 import { failingItems, type SecStatus } from '../security'
 
 const props = defineProps<{ status?: SecStatus; level: '' | 'warn' | 'risk' }>()
-defineEmits<{ (e: 'fix', id: string): void; (e: 'snooze'): void }>()
+defineEmits<{ (e: 'fix', id: string): void; (e: 'snooze'): void; (e: 'ack'): void }>()
 const { t } = useI18n()
 
 const items = computed(() => failingItems(props.status))

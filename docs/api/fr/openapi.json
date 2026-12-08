@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "Renvoie, d'après la configuration actuelle, un score de sécurité de 0 à 100 et le résultat de chaque vérification : `score` est le score, `level` vaut `good`, `warn` ou `risk`, `exposed` indique que l'interface d'administration est peut-être exposée sur Internet, `passwordIssue` vaut `default` (mot de passe par défaut toujours utilisé), `weak` (robustesse insuffisante) ou vide, et `items` liste les vérifications (`id`, `status`, `points` points déduits, `max` score maximal) : `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. L'interface d'administration s'en sert pour afficher les rappels de renforcement.\n\nPermission requise : `system:read`.",
+        "description": "Renvoie, d'après la configuration actuelle, un score de sécurité de 0 à 100 et le résultat de chaque vérification : `score` est le score, `level` vaut `good`, `warn` ou `risk`, `exposed` indique que l'interface d'administration est peut-être exposée sur Internet, `passwordIssue` vaut `default` (mot de passe par défaut toujours utilisé), `weak` (robustesse insuffisante) ou vide, et `items` liste les vérifications (`id`, `status`, `points` points déduits, `max` score maximal) : `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. L'interface d'administration s'en sert pour afficher les rappels de renforcement. `ackItems` sont les vérifications acceptées par l'administrateur sans nouveau rappel ; `acknowledged` vaut true lorsque le niveau est `warn` et que toutes les vérifications en échec en font partie, l'interface masque alors le rappel de renforcement.\n\nPermission requise : `system:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "Le corps `{\"acknowledged\": true}` accepte les vérifications en échec actuelles et arrête le rappel (par exemple lorsque l'administration n'est accessible que depuis le réseau local). Le choix est enregistré dans les paramètres globaux et s'applique dans tous les navigateurs et sur tous les appareils. Seul le niveau `warn` peut être ignoré ; `risk` renvoie 400. Une nouvelle vérification en échec fait revenir le rappel ; corriger une vérification acceptée non. `{\"acknowledged\": false}` retire l'acceptation et rétablit le rappel. Renvoie le score de sécurité mis à jour (comme `GET /api/system/security`). Les comptes en lecture seule et les jetons d'API ne peuvent pas l'appeler.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Ignorer ou rétablir les rappels de renforcement",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

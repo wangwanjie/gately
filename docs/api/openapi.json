@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "按当前配置给出 0~100 的安全评分与逐项检查结果：`score` 得分，`level` 为 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公网，`passwordIssue` 为 `default`（仍是默认密码）、`weak`（强度不足）或空，`items` 为各检查项（`id`、`status`、`points` 已扣分、`max` 满分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。管理界面据此显示加固提醒。\n\n所需权限：`system:read`。",
+        "description": "按当前配置给出 0~100 的安全评分与逐项检查结果：`score` 得分，`level` 为 `good`、`warn` 或 `risk`，`exposed` 表示管理端可能暴露在公网，`passwordIssue` 为 `default`（仍是默认密码）、`weak`（强度不足）或空，`items` 为各检查项（`id`、`status`、`points` 已扣分、`max` 满分）：`password`、`twoFactor`、`entry`、`lockout`、`https`、`globalLimit`、`username`。`ackItems` 为管理员确认接受、不再提醒的检查项，`acknowledged` 为 true 表示当前级别为 `warn` 且待加固项都在其中，管理界面不再显示加固提醒。\n\n所需权限：`system:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "请求体 `{\"acknowledged\": true}` 确认接受当前的待加固项、不再提醒（例如管理端只在局域网内可达），保存在全局设置中，换浏览器或设备同样生效；只有评分级别为 `warn` 时可以忽略，`risk` 返回 400。以后出现新的待加固项时照常提醒，修好其中某项不会让提醒重新出现。`{\"acknowledged\": false}` 撤销确认、恢复提醒。返回更新后的安全评分（同 `GET /api/system/security`）。只读账号与 API 令牌不能调用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "忽略或恢复安全加固提醒",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

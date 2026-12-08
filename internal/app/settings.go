@@ -81,6 +81,10 @@ type Settings struct {
 	// ServerName 为自定义的服务器名称：概览页展示，通知、邮件、Webhook 等需要区分服务器的地方统一使用；
 	// 为空时使用系统主机名
 	ServerName string `json:"serverName"`
+	// SecurityAck 为管理员确认接受、不再提醒的安全评分待加固项（检查项 ID 排序后以逗号连接）。
+	// 评分为“建议加固”且待加固项都在其中时不再显示顶部提醒；出现新的待加固项或进入高风险时照常提醒。
+	// 只由 PUT /api/system/security/ack 修改
+	SecurityAck string `json:"securityAck,omitempty"`
 	// TimeZone 为 IANA 时区名，例如 Asia/Shanghai；为空使用系统时区
 	TimeZone string `json:"timeZone"`
 	// DNSServers 为自定义 DNS 服务器，影响所有出站域名解析（DDNS、Webhook、ACME 等）；
@@ -459,6 +463,8 @@ func (a *App) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	// 服务器名称只由 PUT /api/system/server-name 修改：设置页提交的是打开页面时读到的旧值，
 	// 期间在概览页改过名的话会被改回去
 	next.ServerName = old.ServerName
+	// 安全评分的忽略记录只由 PUT /api/system/security/ack 修改，设置页提交的旧值不能把它改回去
+	next.SecurityAck = old.SecurityAck
 	// 命令行 -listen 覆盖时（如 OpenWrt 的 LuCI 中设置了端口）：没改监听地址就保留配置文件中的原地址；
 	// 在界面上改了则写入配置文件，运行中仍以覆盖值为准，去掉覆盖后生效
 	if a.opts.Listen != "" && next.Listen == old.Listen {

@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "Devuelve, según la configuración actual, una puntuación de seguridad de 0 a 100 y el resultado de cada comprobación: `score` es la puntuación, `level` es `good`, `warn` o `risk`, `exposed` indica que el panel de administración puede estar expuesto a Internet, `passwordIssue` es `default` (sigue la contraseña predeterminada), `weak` (contraseña poco segura) o vacío, e `items` son las comprobaciones (`id`, `status`, `points` puntos descontados, `max` puntuación máxima): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. El panel de administración las usa para mostrar avisos de refuerzo.\n\nPermiso necesario: `system:read`.",
+        "description": "Devuelve, según la configuración actual, una puntuación de seguridad de 0 a 100 y el resultado de cada comprobación: `score` es la puntuación, `level` es `good`, `warn` o `risk`, `exposed` indica que el panel de administración puede estar expuesto a Internet, `passwordIssue` es `default` (sigue la contraseña predeterminada), `weak` (contraseña poco segura) o vacío, e `items` son las comprobaciones (`id`, `status`, `points` puntos descontados, `max` puntuación máxima): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. El panel de administración las usa para mostrar avisos de refuerzo. `ackItems` son las comprobaciones que el administrador aceptó sin más avisos; `acknowledged` es true cuando el nivel es `warn` y todas las comprobaciones pendientes están entre ellas, y entonces el panel oculta el aviso de refuerzo.\n\nPermiso necesario: `system:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "El cuerpo `{\"acknowledged\": true}` acepta las comprobaciones pendientes actuales y deja de avisar (por ejemplo, si la administración solo es accesible desde la LAN). Se guarda en los ajustes globales, así que vale en cualquier navegador y dispositivo. Solo se puede ignorar el nivel `warn`; `risk` devuelve 400. Una comprobación pendiente nueva hace volver el aviso; corregir una de las aceptadas no. `{\"acknowledged\": false}` retira la aceptación y restaura el aviso. Devuelve la puntuación de seguridad actualizada (igual que `GET /api/system/security`). Las cuentas de solo lectura y los tokens de API no pueden llamarlo.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Ignorar o restaurar los avisos de refuerzo",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

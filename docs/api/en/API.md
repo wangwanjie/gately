@@ -1011,6 +1011,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/status` | `status:read` | View system and module status |
 | PUT | `/api/system/server-name` | Login sessions only | Set the server name |
 | GET | `/api/system/security` | `system:read` | Get the console security score |
+| PUT | `/api/system/security/ack` | Login sessions only | Ignore or restore hardening reminders |
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |
 | GET | `/api/logs/export` | `logs:read` | Export system logs |

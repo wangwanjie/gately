@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"sort"
 	"strings"
 	"time"
 
@@ -65,6 +66,52 @@ type securityStatus struct {
 	Exposed       bool      `json:"exposed"`
 	PasswordIssue string    `json:"passwordIssue"`
 	Items         []secItem `json:"items"`
+	// Acknowledged 表示管理员已确认接受当前的待加固项（只在 Level 为 warn 时可能为 true），界面据此不再显示加固提醒
+	Acknowledged bool `json:"acknowledged"`
+	// AckItems 为已确认接受的检查项 ID；为空表示没有忽略记录
+	AckItems []string `json:"ackItems"`
+}
+
+// failingIDs 返回未满分的检查项 ID，按字母排序，作为忽略记录的内容。
+func (st securityStatus) failingIDs() []string {
+	var ids []string
+	for _, it := range st.Items {
+		if it.Status != secOK && it.Points > 0 {
+			ids = append(ids, it.ID)
+		}
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+// parseSecurityAck 解析忽略记录：逗号分隔的检查项 ID，去掉空项。
+func parseSecurityAck(v string) []string {
+	ids := []string{}
+	for _, id := range strings.Split(v, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// applyAck 按忽略记录设置 Acknowledged：只有“建议加固”级别、且每个待加固项都已被确认接受时才算已忽略。
+// 用子集判断而不是完全相同：之后修好了其中某项（例如改用 HTTPS 访问）不应让提醒重新出现，出现新的问题才会。
+func (st *securityStatus) applyAck(ack string) {
+	st.AckItems = parseSecurityAck(ack)
+	if st.Level != secWarn || len(st.AckItems) == 0 {
+		return
+	}
+	accepted := map[string]bool{}
+	for _, id := range st.AckItems {
+		accepted[id] = true
+	}
+	for _, id := range st.failingIDs() {
+		if !accepted[id] {
+			return
+		}
+	}
+	st.Acknowledged = true
 }
 
 // commonAdminNames 是最常被爆破尝试的管理员用户名。
@@ -186,9 +233,66 @@ func computeSecurity(snap auth.Snapshot, s Settings, exposed, secure bool) secur
 }
 
 func (a *App) handleSecurityStatus(w http.ResponseWriter, r *http.Request) {
+	httpx.OK(w, a.securityFor(r))
+}
+
+// securityFor 计算本次请求看到的安全评分（是否暴露、是否 HTTPS 与请求有关），并套用忽略记录。
+func (a *App) securityFor(r *http.Request) securityStatus {
 	s := a.settingsSnapshot()
 	exposed := (listenExposed(s.Listen) && !s.LANOnly) || requestFromPublic(r)
-	httpx.OK(w, computeSecurity(a.auth.Snapshot(), s, exposed, requestSecure(r)))
+	st := computeSecurity(a.auth.Snapshot(), s, exposed, requestSecure(r))
+	st.applyAck(s.SecurityAck)
+	return st
+}
+
+type securityAckRequest struct {
+	Acknowledged bool `json:"acknowledged"`
+}
+
+// handleSecurityAck 确认接受当前的待加固项、不再提醒（例如管理端只在局域网内可达），或撤销确认恢复提醒。
+// 只有“建议加固”级别可以忽略，高风险（默认密码、弱密码、暴露在公网且得分过低）一直提醒。
+// 确认的是当前这一组待加固项：以后出现新的待加固项时照常提醒。
+func (a *App) handleSecurityAck(w http.ResponseWriter, r *http.Request) {
+	var req securityAckRequest
+	if err := httpx.ReadJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	ack := ""
+	if req.Acknowledged {
+		st := a.securityFor(r)
+		if st.Level != secWarn {
+			httpx.Error(w, http.StatusBadRequest, "只有“建议加固”级别的提醒可以忽略，高风险问题需要处理")
+			return
+		}
+		ack = strings.Join(st.failingIDs(), ",")
+	}
+	if err := a.setSecurityAck(ack); err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
+		return
+	}
+	msg := "已恢复管理端安全加固提醒"
+	if ack != "" {
+		msg = "管理员已确认接受当前的安全加固建议，不再提醒：" + ack
+	}
+	a.sysLogs.Add(logbuf.LevelInfo, "settings", msg)
+	httpx.OK(w, a.securityFor(r))
+}
+
+// setSecurityAck 保存安全评分的忽略记录；没变时不写配置文件。
+func (a *App) setSecurityAck(ack string) error {
+	a.settingsMu.Lock()
+	defer a.settingsMu.Unlock()
+	if a.settings.SecurityAck == ack {
+		return nil
+	}
+	next := a.settings
+	next.SecurityAck = ack
+	if err := a.store.Save(settingsName, a.forFile(next)); err != nil {
+		return err
+	}
+	a.settings.SecurityAck = ack
+	return nil
 }
 
 // requestSecure 判断访问后台的请求是否经 HTTPS。X-Forwarded-Proto 只在请求来自可信代理时采信，

@@ -23,6 +23,15 @@
             <component :is="status.exposed ? Globe : Lock" :size="14" />
             {{ status.exposed ? t('security.center.exposed') : t('security.center.notExposed') }}
           </div>
+          <!-- 建议加固级别可在服务端忽略提醒（例如管理端只在局域网内可达），已忽略时可恢复 -->
+          <div v-if="status.level === 'warn'" class="ack-row" data-test="sec-ack-row">
+            <template v-if="status.acknowledged">
+              <BellOff :size="14" />
+              <span class="ack-text">{{ t('security.ack.ignored') }}</span>
+              <el-button text size="small" type="primary" :loading="acking" data-test="sec-ack-restore" @click="restore">{{ t('security.ack.restore') }}</el-button>
+            </template>
+            <el-button v-else text size="small" :icon="BellOff" data-test="sec-ack-ignore" @click="confirmSecurityAck(t)">{{ t('security.ack.ignore') }}</el-button>
+          </div>
           <ul class="sc-items">
             <li v-for="it in ordered" :key="it.id" :class="it.status">
               <span class="ic">
@@ -45,15 +54,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CircleCheck, Globe, Lock, RefreshCw, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { BellOff, CircleCheck, Globe, Lock, RefreshCw, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-vue-next'
 import { ITEM_ORDER } from '../security'
-import { useSecurity } from '../composables/useSecurity'
+import { confirmSecurityAck, setSecurityAck, useSecurity } from '../composables/useSecurity'
 
 defineEmits<{ (e: 'go', id: string): void }>()
 const { t } = useI18n()
 const { status, loading, load } = useSecurity()
+
+// 恢复已忽略的加固提醒
+const acking = ref(false)
+async function restore() {
+  acking.value = true
+  try {
+    await setSecurityAck(false)
+    ElMessage.success(t('security.ack.restored'))
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    acking.value = false
+  }
+}
 
 // 圆环周长：r=44
 const CIRC = 2 * Math.PI * 44
@@ -142,6 +166,19 @@ onMounted(() => {
 .exposure.on {
   color: var(--el-color-warning-dark-2);
   background: var(--el-color-warning-light-9);
+}
+.ack-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+.ack-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .sc-items {
   margin: 0;

@@ -1011,6 +1011,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/status` | `status:read` | システムと各モジュールの状態を表示 |
 | PUT | `/api/system/server-name` | ログインセッションのみ | サーバー名を設定 |
 | GET | `/api/system/security` | `system:read` | 管理画面のセキュリティスコアを確認する |
+| PUT | `/api/system/security/ack` | ログインセッションのみ | 強化の通知を無視または再開 |
 | GET | `/api/logs` | `logs:read` | システムログを表示 |
 | GET | `/api/logs/sources` | `logs:read` | システムログのすべてのソースを一覧表示 |
 | GET | `/api/logs/export` | `logs:read` | システムログをエクスポート |

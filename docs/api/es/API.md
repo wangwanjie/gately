@@ -1011,6 +1011,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/status` | `status:read` | Ver el estado del sistema y de cada módulo |
 | PUT | `/api/system/server-name` | Solo sesión iniciada | Establecer el nombre del servidor |
 | GET | `/api/system/security` | `system:read` | Consultar la puntuación de seguridad del panel de administración |
+| PUT | `/api/system/security/ack` | Solo sesión iniciada | Ignorar o restaurar los avisos de refuerzo |
 | GET | `/api/logs` | `logs:read` | Ver los registros del sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todos los orígenes de los registros del sistema |
 | GET | `/api/logs/export` | `logs:read` | Exportar registros del sistema |

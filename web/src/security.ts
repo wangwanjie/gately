@@ -17,6 +17,10 @@ export interface SecStatus {
   exposed: boolean
   passwordIssue: '' | 'default' | 'weak'
   items: SecItem[]
+  // 管理员已确认接受当前的待加固项（保存在服务端，只在 warn 级别可能为 true），不再显示顶部提醒
+  acknowledged?: boolean
+  // 已确认接受的检查项 ID
+  ackItems?: string[]
 }
 
 // 评分项的显示顺序：与后端无关，按对安全的影响从大到小
@@ -44,13 +48,17 @@ export function snoozeKey(s: Pick<SecStatus, 'items'>): string {
     .join(',')
 }
 
-// bannerLevel 返回顶部加固提示的级别：risk 一直显示；warn 在暂缓期内且问题未变化时不显示；其余不显示
+// bannerLevel 返回顶部加固提示的级别：risk 一直显示；warn 已忽略、或在暂缓期内且问题未变化时不显示；其余不显示
 export function bannerLevel(s: SecStatus | undefined, st: { snooze: string; now: number }): '' | 'warn' | 'risk' {
   if (!s || s.level === 'good') {
     return ''
   }
   if (s.level === 'risk') {
     return 'risk'
+  }
+  // 已在服务端忽略（换浏览器、换设备同样生效）；出现新的待加固项时后端不再标记为已忽略
+  if (s.acknowledged) {
+    return ''
   }
   try {
     const v = JSON.parse(st.snooze || '{}') as { key?: string; until?: number }

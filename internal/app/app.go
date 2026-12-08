@@ -422,6 +422,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("PUT /api/account/ui-theme", a.handleUIThemePut, "")
 	rec.add("PUT /api/system/server-name", a.handleServerName, "")
 	rec.add("GET /api/system/security", a.handleSecurityStatus, "")
+	rec.add("PUT /api/system/security/ack", a.handleSecurityAck, "")
 	rec.add("POST /api/account/password-check", a.handlePasswordCheck, "")
 	rec.add("GET /api/account/password-login", a.handlePasswordLoginGet, "")
 	rec.add("PUT /api/account/password-login", a.handlePasswordLoginSet, "")

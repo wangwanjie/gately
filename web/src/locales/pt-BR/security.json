@@ -38,8 +38,19 @@
     "warn": "Pontuação de segurança do painel de administração: {score} pontos. Reforço recomendado: {items}.",
     "fix": "Reforçar",
     "snooze": "Não avisar por 7 dias",
+    "ignore": "Não lembrar mais",
     "sep": ", ",
     "more": " etc."
+  },
+  "ack": {
+    "title": "Ignorar sugestões de reforço",
+    "confirm": "Use quando a interface de administração só for acessível pela sua LAN ou outra rede confiável. O aviso deixa de lembrar estes itens; a escolha fica salva no servidor e vale em qualquer navegador e dispositivo. Um novo item pendente ou um risco alto faz o aviso voltar, e você pode reativar os lembretes na pontuação de segurança da página de configurações.",
+    "ok": "Não lembrar mais",
+    "done": "Sugestões de reforço atuais ignoradas",
+    "ignore": "Ignorar estas sugestões",
+    "ignored": "As sugestões de reforço atuais estão ignoradas; novos problemas voltarão a ser avisados.",
+    "restore": "Reativar lembretes",
+    "restored": "Lembretes de reforço reativados"
   },
   "center": {
     "title": "Pontuação de segurança do painel de administração",

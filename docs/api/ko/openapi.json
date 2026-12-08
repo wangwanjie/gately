@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "현재 설정을 기준으로 0~100의 보안 점수와 항목별 점검 결과를 반환합니다. `score`는 점수, `level`은 `good`, `warn` 또는 `risk`, `exposed`는 관리 화면이 공용 인터넷에 노출되어 있을 수 있음을 나타내며, `passwordIssue`는 `default`(여전히 기본 비밀번호), `weak`(강도 부족) 또는 빈 값, `items`는 각 점검 항목(`id`, `status`, `points` 차감된 점수, `max` 만점)으로 `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`이 있습니다. 관리 화면은 이를 바탕으로 보안 강화 알림을 표시합니다.\n\n필요한 권한: `system:read`.",
+        "description": "현재 설정을 기준으로 0~100의 보안 점수와 항목별 점검 결과를 반환합니다. `score`는 점수, `level`은 `good`, `warn` 또는 `risk`, `exposed`는 관리 화면이 공용 인터넷에 노출되어 있을 수 있음을 나타내며, `passwordIssue`는 `default`(여전히 기본 비밀번호), `weak`(강도 부족) 또는 빈 값, `items`는 각 점검 항목(`id`, `status`, `points` 차감된 점수, `max` 만점)으로 `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`이 있습니다. 관리 화면은 이를 바탕으로 보안 강화 알림을 표시합니다. `ackItems`는 관리자가 수락하여 더 이상 알리지 않는 점검 항목이며, `acknowledged`는 수준이 `warn`이고 미충족 항목이 모두 그 안에 있을 때 true이고, 이때 관리 화면은 보안 강화 알림을 표시하지 않습니다.\n\n필요한 권한: `system:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "요청 본문 `{\"acknowledged\": true}`로 현재 미충족 항목을 수락하고 알림을 멈춥니다(예: 관리 화면이 LAN에서만 접근 가능한 경우). 전역 설정에 저장되므로 모든 브라우저와 기기에서 적용됩니다. `warn` 수준만 무시할 수 있으며 `risk`는 400을 반환합니다. 새로운 미충족 항목이 생기면 알림이 다시 나타나고, 수락한 항목 중 하나를 해결해도 알림은 다시 나타나지 않습니다. `{\"acknowledged\": false}`는 수락을 철회하고 알림을 복원합니다. 갱신된 보안 점수(`GET /api/system/security`와 동일)를 반환합니다. 읽기 전용 계정과 API 토큰은 호출할 수 없습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "보안 강화 알림 무시 또는 복원",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

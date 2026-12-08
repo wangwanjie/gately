@@ -1011,6 +1011,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/status` | `status:read` | Ver o estado do sistema e dos módulos |
 | PUT | `/api/system/server-name` | Somente sessão de login | Definir o nome do servidor |
 | GET | `/api/system/security` | `system:read` | Consultar a pontuação de segurança do painel de administração |
+| PUT | `/api/system/security/ack` | Somente sessão de login | Ignorar ou restaurar lembretes de reforço |
 | GET | `/api/logs` | `logs:read` | Ver logs do sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todas as origens dos logs do sistema |
 | GET | `/api/logs/export` | `logs:read` | Exportar logs do sistema |

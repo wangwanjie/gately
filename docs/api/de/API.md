@@ -1011,6 +1011,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
 | PUT | `/api/system/server-name` | Nur Anmeldesitzung | Servernamen festlegen |
 | GET | `/api/system/security` | `system:read` | Sicherheitsbewertung der Verwaltung abrufen |
+| PUT | `/api/system/security/ack` | Nur Anmeldesitzung | Härtungserinnerungen ignorieren oder wiederherstellen |
 | GET | `/api/logs` | `logs:read` | Systemprotokolle anzeigen |
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |
 | GET | `/api/logs/export` | `logs:read` | Systemprotokolle exportieren |

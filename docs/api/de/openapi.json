@@ -49014,7 +49014,7 @@
     },
     "/api/system/security": {
       "get": {
-        "description": "Liefert anhand der aktuellen Konfiguration eine Sicherheitsbewertung von 0 bis 100 mit Ergebnissen je Prüfpunkt: `score` ist die Punktzahl, `level` ist `good`, `warn` oder `risk`, `exposed` gibt an, dass die Verwaltung möglicherweise aus dem Internet erreichbar ist, `passwordIssue` ist `default` (noch Standardpasswort), `weak` (zu schwach) oder leer, `items` sind die Prüfpunkte (`id`, `status`, `points` abgezogene Punkte, `max` Höchstpunktzahl): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. Die Verwaltungsoberfläche zeigt daraus Härtungshinweise an.\n\nErforderliche Berechtigung: `system:read`.",
+        "description": "Liefert anhand der aktuellen Konfiguration eine Sicherheitsbewertung von 0 bis 100 mit Ergebnissen je Prüfpunkt: `score` ist die Punktzahl, `level` ist `good`, `warn` oder `risk`, `exposed` gibt an, dass die Verwaltung möglicherweise aus dem Internet erreichbar ist, `passwordIssue` ist `default` (noch Standardpasswort), `weak` (zu schwach) oder leer, `items` sind die Prüfpunkte (`id`, `status`, `points` abgezogene Punkte, `max` Höchstpunktzahl): `password`, `twoFactor`, `entry`, `lockout`, `https`, `globalLimit`, `username`. Die Verwaltungsoberfläche zeigt daraus Härtungshinweise an. `ackItems` sind die Prüfungen, die der Administrator ohne weitere Erinnerung akzeptiert hat; `acknowledged` ist true, wenn die Stufe `warn` ist und alle offenen Prüfungen darin enthalten sind, die Verwaltungsoberfläche blendet den Härtungshinweis dann aus.\n\nErforderliche Berechtigung: `system:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -49061,6 +49061,52 @@
         ],
         "x-required-scope": "system:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/system/security/ack": {
+      "put": {
+        "description": "Der Body `{\"acknowledged\": true}` akzeptiert die aktuell offenen Prüfungen und beendet die Erinnerung (etwa wenn die Verwaltungsoberfläche nur aus dem LAN erreichbar ist). Die Auswahl wird in den globalen Einstellungen gespeichert und gilt in jedem Browser und auf jedem Gerät. Nur die Stufe `warn` kann ignoriert werden, `risk` liefert 400. Eine neue offene Prüfung bringt die Erinnerung zurück; das Beheben einer akzeptierten Prüfung nicht. `{\"acknowledged\": false}` nimmt die Bestätigung zurück und stellt die Erinnerung wieder her. Liefert die aktualisierte Sicherheitsbewertung (wie `GET /api/system/security`). Schreibgeschützte Konten und API-Tokens können den Endpunkt nicht aufrufen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Härtungserinnerungen ignorieren oder wiederherstellen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/selfcheck": {

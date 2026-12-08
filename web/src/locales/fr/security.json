@@ -38,8 +38,19 @@
     "warn": "Le score de sécurité de l'interface d'administration est de {score} ; un renforcement est recommandé : {items}.",
     "fix": "Renforcer",
     "snooze": "Ne plus rappeler pendant 7 jours",
+    "ignore": "Ne plus me le rappeler",
     "sep": ", ",
     "more": " et autres"
+  },
+  "ack": {
+    "title": "Ignorer les suggestions de renforcement",
+    "confirm": "À utiliser lorsque l'interface d'administration n'est accessible que depuis votre réseau local ou un autre réseau de confiance. Le bandeau cesse de rappeler ces points ; le choix est enregistré sur le serveur et s'applique dans tous les navigateurs et sur tous les appareils. Un nouveau point à corriger ou un risque élevé déclenche à nouveau le rappel, et vous pouvez réactiver les rappels dans le score de sécurité de la page Paramètres.",
+    "ok": "Ne plus me le rappeler",
+    "done": "Suggestions de renforcement actuelles ignorées",
+    "ignore": "Ignorer ces suggestions",
+    "ignored": "Les suggestions de renforcement actuelles sont ignorées ; les nouveaux problèmes seront signalés.",
+    "restore": "Réactiver les rappels",
+    "restored": "Rappels de renforcement réactivés"
   },
   "center": {
     "title": "Score de sécurité de l'interface d'administration",

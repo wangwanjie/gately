@@ -40,6 +40,8 @@ var forbiddenPrefixes = []string{
 	"/api/system/diagnostics",
 	"/api/system/restore",
 	"/api/system/restart",
+	// 忽略安全加固提醒只在管理界面中进行
+	"/api/system/security/ack",
 	// 确认或回滚配置变更只在管理界面中进行
 	"/api/system/confirm",
 	// 批量修改只在管理界面中进行

@@ -1011,6 +1011,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/status` | `status:read` | Просмотр состояния системы и модулей |
 | PUT | `/api/system/server-name` | Только сессия входа | Задать имя сервера |
 | GET | `/api/system/security` | `system:read` | Просмотреть оценку безопасности консоли управления |
+| PUT | `/api/system/security/ack` | Только сессия входа | Игнорировать или вернуть напоминания об усилении защиты |
 | GET | `/api/logs` | `logs:read` | Просмотр системного журнала |
 | GET | `/api/logs/sources` | `logs:read` | Список всех источников системных журналов |
 | GET | `/api/logs/export` | `logs:read` | Экспорт системных журналов |

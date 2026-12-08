@@ -38,8 +38,19 @@
     "warn": "Sicherheitsbewertung der Verwaltung: {score} Punkte. Empfohlene Härtung: {items}.",
     "fix": "Jetzt härten",
     "snooze": "7 Tage lang nicht mehr anzeigen",
+    "ignore": "Nicht mehr erinnern",
     "sep": ", ",
     "more": " u. a."
+  },
+  "ack": {
+    "title": "Härtungsvorschläge ignorieren",
+    "confirm": "Geeignet, wenn die Verwaltungsoberfläche nur aus dem LAN oder einem anderen vertrauenswürdigen Netz erreichbar ist. Der Hinweis erinnert dann nicht mehr an diese Punkte; die Auswahl wird auf dem Server gespeichert und gilt in jedem Browser und auf jedem Gerät. Bei neuen offenen Punkten oder einem hohen Risiko erscheint der Hinweis wieder; in der Sicherheitsbewertung auf der Einstellungsseite lassen sich die Erinnerungen wieder einschalten.",
+    "ok": "Nicht mehr erinnern",
+    "done": "Aktuelle Härtungsvorschläge werden ignoriert",
+    "ignore": "Diese Vorschläge ignorieren",
+    "ignored": "Die aktuellen Härtungsvorschläge werden ignoriert; neue Probleme werden wieder gemeldet.",
+    "restore": "Erinnerungen wieder einschalten",
+    "restored": "Härtungserinnerungen wieder eingeschaltet"
   },
   "center": {
     "title": "Sicherheitsbewertung der Verwaltung",
