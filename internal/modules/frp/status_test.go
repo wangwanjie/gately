@@ -434,3 +434,25 @@ func TestRealFrpStatus(t *testing.T) {
 		t.Errorf("frps 概要不对: %+v", sum)
 	}
 }
+
+// TestStartErrors 验证自检报告 frpc 当前启动失败的代理：已作为冲突报告的不重复，多个实例时带实例名。
+func TestStartErrors(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/status", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"tcp":[{"name":"rdp","type":"tcp","status":"start error","err":"port not allowed"},
+			{"name":"ai","type":"tcp","status":"start error","err":"proxy [ai] already exists"},
+			{"name":"ok","type":"tcp","status":"running"},{"name":"hc","type":"tcp","status":"check failed"}]}`))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	api := &statsAPI{addr: strings.TrimPrefix(srv.URL, "http://")}
+	got := startErrors(context.Background(), []statusTarget{{name: "home", running: true, api: api}}, map[string]bool{"ai": true})
+	// 按代理名排序：hc 在 rdp 之前
+	if len(got) != 2 || got[0].ID != "frp.startError" || got[0].Params["reason"] != "check failed" || got[1].Params["proxy"] != "rdp" || got[1].Params["reason"] != "port not allowed" {
+		t.Fatalf("启动失败报告不对: %+v", got)
+	}
+	got = startErrors(context.Background(), []statusTarget{{name: "home", running: true, api: api}, {name: "office"}}, nil)
+	if len(got) != 3 || got[2].Params["proxy"] != "home / rdp" {
+		t.Fatalf("多个实例时应带实例名: %+v", got)
+	}
+}
