@@ -177,7 +177,8 @@ function timeLabel(t: number, withSeconds = false) {
 .trend {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr auto;
+  /* 绘图区行用 minmax(0, 1fr)：图表很宽时 SVG 按 viewBox 比例算出的固有高度会超过容器，1fr 的最小值随之撑开、横轴溢出到下方内容上 */
+  grid-template-rows: minmax(0, 1fr) auto;
   column-gap: 6px;
   font-size: 11px;
   color: var(--el-text-color-secondary);
@@ -195,6 +196,7 @@ function timeLabel(t: number, withSeconds = false) {
 .plot {
   position: relative;
   min-width: 0;
+  min-height: 0;
 }
 .plot svg {
   display: block;
