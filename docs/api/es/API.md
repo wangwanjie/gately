@@ -305,6 +305,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | PUT | `/api/frp/proxies-group` | `frp:write` | Asignar grupo a varios elementos: proxies de frp |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Ver secretos en texto plano |
 | POST | `/api/frp/import` | `frp:write` | Importar configuraciones existentes de frpc / frps (admite ini antiguo y toml nuevo); con apply en false solo se muestra una vista previa |
+| GET | `/api/frp/status` | `frp:read` | Leer el estado de todas las instancias activadas (estado de los proxies de frpc y resumen de frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Leer los proxies, clientes y orígenes de conexión de una instancia frps |
 | GET | `/api/frp/install` | `frp:read` | Ver la información de instalación y el progreso de un programa gestionado |
 | POST | `/api/frp/install` | `frp:write` | Instalar o actualizar en línea un programa gestionado |
 | POST | `/api/frp/install/check` | `frp:write` | Buscar actualizaciones de un programa gestionado |
@@ -1476,6 +1478,18 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Campo | Tipo |
@@ -1489,6 +1503,23 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `error` | string |
+| `proxies` | Lista de `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Campo | Tipo |
+| --- | --- |
+| `count` | integer |
+| `first` | Hora (RFC 3339) |
+| `ip` | string |
+| `last` | Hora (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Campo | Tipo |
+| --- | --- |
+| `last` | Hora (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Lista de integer |
+| `recent` | integer |
+| `sources` | Lista de `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Campo | Tipo |
@@ -1568,6 +1610,39 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Lista de string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Campo | Tipo |
@@ -1597,6 +1672,36 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientList` | Lista de `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Lista de `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Campo | Tipo |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Campo | Tipo |
@@ -1611,6 +1716,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Campo | Tipo |
+| --- | --- |
+| `clients` | Mapa de `frp.ClientStatus` |
+| `servers` | Mapa de `frp.ServerSummary` |
 
 ### geoip.Info
 

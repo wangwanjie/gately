@@ -67,16 +67,19 @@ type Module struct {
 	fw *fwopen.Group
 	// accessState 为 frps 登录的来源 IP 访问控制（插件端点、规则快照与拒绝计数）
 	accessState
+	// statusState 为读取运行状态用的 webServer 接口与 frps 用户连接统计
+	statusState
 }
 
 // New 创建模块。
 func New() *Module {
 	return &Module{
-		clients:    map[string]*instRuntime{},
-		servers:    map[string]*instRuntime{},
-		bins:       map[string]*binInfo{binClient: {}, binServer: {}},
-		httpClient: func() *http.Client { return outbound.DefaultClient() },
-		fw:         fwopen.NewGroup("frps"),
+		clients:     map[string]*instRuntime{},
+		servers:     map[string]*instRuntime{},
+		bins:        map[string]*binInfo{binClient: {}, binServer: {}},
+		httpClient:  func() *http.Client { return outbound.DefaultClient() },
+		fw:          fwopen.NewGroup("frps"),
+		statusState: statusState{apis: map[string]*statsAPI{}, conns: map[string]*connTracker{}},
 	}
 }
 
@@ -322,8 +325,8 @@ func (m *Module) binPath(bin string) string {
 }
 
 // runInstance 按期望的配置内容启停一个实例；content 为空表示应停止。force 为 false 且内容未变时保持现状。
-// 调用方持有 mu。
-func (m *Module) runInstance(runs map[string]*instRuntime, bin, key, name, content string, force bool) {
+// onLine 为进程每行输出的回调，可为 nil。调用方持有 mu。
+func (m *Module) runInstance(runs map[string]*instRuntime, bin, key, name, content string, force bool, onLine func(string)) {
 	rt := runs[key]
 	if rt == nil {
 		rt = &instRuntime{sup: proc.New(m.logs.Logger(logSource(bin, name)))}
@@ -354,7 +357,7 @@ func (m *Module) runInstance(runs map[string]*instRuntime, bin, key, name, conte
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
 	rt.sup = proc.New(log)
-	rt.sup.Start(proc.Spec{Path: exe, Args: []string{"-c", path}, Module: ID, Name: name})
+	rt.sup.Start(proc.Spec{Path: exe, Args: []string{"-c", path}, Module: ID, Name: name, OnLine: onLine})
 }
 
 // clientContent 返回 frpc 实例应运行的配置内容，停用或模块未启动时为空。
@@ -362,7 +365,8 @@ func (m *Module) clientContent(c *Client) string {
 	if !m.started || !c.Enable {
 		return ""
 	}
-	content, err := c.render(m.clientProxies(c.Key))
+	// 开头插入读取运行状态用的 webServer 设置（附加配置自行设置了时不插入）
+	content, err := c.renderWith(m.clientAPIPrefixLocked(c), m.clientProxies(c.Key))
 	if err != nil {
 		// 保存时已校验，这里出错只可能是手工改过配置文件或新版本增加了保留键：忽略附加配置照常运行，并记录原因
 		m.logs.Logger(logSource(binClient, c.Name)).Errorf("附加配置无效，已忽略: %v", err)
@@ -377,7 +381,8 @@ func (m *Module) serverContent(s *Server) (string, error) {
 	if !m.started || !s.Enable {
 		return "", nil
 	}
-	content, err := s.render()
+	// 没有填写控制台时开启本机回环地址上的控制台，用于读取代理状态与连接数
+	content, err := s.renderWith(m.serverAPIPrefixLocked(s))
 	if err != nil {
 		m.logs.Logger(logSource(binServer, s.Name)).Errorf("附加配置无效，已忽略: %v", err)
 	}
@@ -397,7 +402,8 @@ func (m *Module) runServerLocked(s *Server, force bool) {
 		// 启动前就允许学习代理端口，frpc 抢在 publishServerPorts 之前申请的端口也能登记
 		m.armLearn(s.Key, s.ServerSettings)
 	}
-	m.runInstance(m.servers, binServer, s.Key, s.Name, content, force)
+	// frps 的输出交给用户连接统计，从日志中取出各代理的来源地址
+	m.runInstance(m.servers, binServer, s.Key, s.Name, content, force, m.trackerLocked(s.Key).onLine)
 	if err != nil {
 		m.servers[s.Key].err = err.Error()
 		m.logs.Logger(logSource(binServer, s.Name)).Errorf("%v", err)
@@ -419,7 +425,7 @@ func (m *Module) applyClientLocked(key string) {
 	// 上次启动失败（如找不到程序）时保存一次即重试
 	rt := m.clients[key]
 	force := rt == nil || rt.content != content || rt.name != c.Name || rt.err != ""
-	m.runInstance(m.clients, binClient, key, c.Name, content, force)
+	m.runInstance(m.clients, binClient, key, c.Name, content, force, nil)
 }
 
 // applyServerLocked 重启指定 frps 实例；实例已删除时停止并清理。调用方持有 mu。
@@ -444,7 +450,7 @@ func (m *Module) syncLocked(force bool) {
 		if rt := m.clients[c.Key]; force || rt == nil || rt.content != content {
 			m.warnDuplicates(c)
 		}
-		m.runInstance(m.clients, binClient, c.Key, c.Name, content, force)
+		m.runInstance(m.clients, binClient, c.Key, c.Name, content, force, nil)
 	}
 	for key := range m.clients {
 		if !keep[key] {
@@ -491,6 +497,7 @@ func (m *Module) dropLocked(runs map[string]*instRuntime, bin, key string) {
 	if bin == binServer {
 		m.clearServerPorts(key)
 	}
+	m.forgetStatusLocked(bin, key)
 	m.removeConfigFile(bin, key)
 }
 
@@ -702,6 +709,7 @@ func (m *Module) Routes(r module.Router) {
 	}
 	proxies.Register(r, "/proxies")
 	m.registerImport(r)
+	m.registerStatus(r)
 	m.install.Register(r)
 
 	restart := func(exists func(string) bool, apply func(string)) http.HandlerFunc {

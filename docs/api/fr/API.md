@@ -305,6 +305,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/frp/proxies-group` | `frp:write` | Définir le groupe de plusieurs éléments : proxys frp |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Afficher les secrets en clair |
 | POST | `/api/frp/import` | `frp:write` | Importer une configuration frpc / frps existante (anciens ini et nouveaux toml pris en charge) ; aperçu uniquement si apply vaut false |
+| GET | `/api/frp/status` | `frp:read` | Lire l’état de toutes les instances activées (état des proxys frpc et résumé frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Lire les proxys, clients et sources de connexion d’une instance frps |
 | GET | `/api/frp/install` | `frp:read` | Voir les informations d'installation et la progression d'un programme géré |
 | POST | `/api/frp/install` | `frp:write` | Installer ou mettre à jour en ligne un programme géré |
 | POST | `/api/frp/install/check` | `frp:write` | Vérifier les mises à jour d'un programme géré |
@@ -1476,6 +1478,18 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Champ | Type |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Champ | Type |
@@ -1489,6 +1503,23 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Champ | Type |
+| --- | --- |
+| `error` | string |
+| `proxies` | Tableau de `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Champ | Type |
+| --- | --- |
+| `count` | integer |
+| `first` | Heure (RFC 3339) |
+| `ip` | string |
+| `last` | Heure (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Champ | Type |
+| --- | --- |
+| `last` | Heure (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Tableau de integer |
+| `recent` | integer |
+| `sources` | Tableau de `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Champ | Type |
@@ -1568,6 +1610,39 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Tableau de string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Champ | Type |
@@ -1597,6 +1672,36 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Champ | Type |
+| --- | --- |
+| `clientList` | Tableau de `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Tableau de `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Champ | Type |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Champ | Type |
@@ -1611,6 +1716,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Champ | Type |
+| --- | --- |
+| `clients` | Table de correspondance de `frp.ClientStatus` |
+| `servers` | Table de correspondance de `frp.ServerSummary` |
 
 ### geoip.Info
 

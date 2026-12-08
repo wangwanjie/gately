@@ -305,6 +305,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/frp/proxies-group` | `frp:write` | frp 프록시 그룹 일괄 설정 |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | 비밀 값 평문 보기 |
 | POST | `/api/frp/import` | `frp:write` | 기존 frpc / frps 설정 가져오기 (구버전 ini와 신버전 toml 지원). apply가 false이면 미리보기만 수행 |
+| GET | `/api/frp/status` | `frp:read` | 활성화된 모든 인스턴스의 실행 상태 읽기 (frpc 프록시 상태와 frps 요약) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | frps 인스턴스의 프록시, 클라이언트, 연결 출발지 읽기 |
 | GET | `/api/frp/install` | `frp:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
 | POST | `/api/frp/install` | `frp:write` | 관리 프로그램 온라인 설치 또는 업데이트 |
 | POST | `/api/frp/install/check` | `frp:write` | 관리 프로그램 업데이트 확인 |
@@ -1476,6 +1478,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | 필드 | 타입 |
@@ -1489,6 +1503,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `error` | string |
+| `proxies` | Array of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| 필드 | 타입 |
+| --- | --- |
+| `count` | integer |
+| `first` | 시간 (RFC 3339) |
+| `ip` | string |
+| `last` | 시간 (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| 필드 | 타입 |
+| --- | --- |
+| `last` | 시간 (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Array of integer |
+| `recent` | integer |
+| `sources` | Array of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | 필드 | 타입 |
@@ -1568,6 +1610,39 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Array of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | 필드 | 타입 |
@@ -1597,6 +1672,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `clientList` | Array of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Array of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| 필드 | 타입 |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | 필드 | 타입 |
@@ -1611,6 +1716,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| 필드 | 타입 |
+| --- | --- |
+| `clients` | Map of `frp.ClientStatus` |
+| `servers` | Map of `frp.ServerSummary` |
 
 ### geoip.Info
 

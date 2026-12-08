@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "비우면 서버 주소 사용",
   "pastePlaceholderServer": "frps.ini / frps.toml 내용 붙여넣기",
   "owner": "인스턴스",
-  "proxyFilterPlaceholder": "이름, 그룹, 포트, 도메인 검색"
+  "proxyFilterPlaceholder": "이름, 그룹, 포트, 도메인 검색",
+  "proxyRuntime": "프록시 실행",
+  "proxyError": "오류",
+  "runtimeStatus": "실행 상태",
+  "onlineClients": "온라인 클라이언트",
+  "onlineProxies": "온라인 프록시",
+  "curConns": "현재 연결",
+  "runtimeUnavailable": "읽기 실패",
+  "proxyRunningCount": "{running} / {total} 실행 중",
+  "proxyRemote": "원격 주소 {addr}",
+  "proxyStartError": "시작 실패",
+  "proxyCheckFailed": "상태 검사 실패",
+  "proxyWaitStart": "시작 대기",
+  "proxyClosed": "닫힘"
 }

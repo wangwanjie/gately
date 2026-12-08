@@ -846,6 +846,32 @@
         },
         "type": "object"
       },
+      "frp.ClientProxyStatus": {
+        "properties": {
+          "err": {
+            "type": "string"
+          },
+          "localAddr": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "remoteAddr": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ClientSettings": {
         "properties": {
           "extraConfig": {
@@ -873,6 +899,42 @@
             "type": "string"
           },
           "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ClientStatus": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ClientProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ConnSource": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "first": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last": {
+            "format": "date-time",
             "type": "string"
           }
         },
@@ -989,6 +1051,36 @@
         },
         "type": "object"
       },
+      "frp.ProxyConnStats": {
+        "properties": {
+          "last": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastMinute": {
+            "type": "integer"
+          },
+          "minutes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recent": {
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ConnSource"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "frp.Server": {
         "properties": {
           "allowPorts": {
@@ -1093,6 +1185,88 @@
         },
         "type": "object"
       },
+      "frp.ServerClientStatus": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "disconnectedAt": {
+            "type": "integer"
+          },
+          "firstConnectedAt": {
+            "type": "integer"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "lastConnectedAt": {
+            "type": "integer"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerProxyStatus": {
+        "properties": {
+          "clientVersion": {
+            "type": "string"
+          },
+          "conns": {
+            "$ref": "#/components/schemas/frp.ProxyConnStats"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastCloseTime": {
+            "type": "string"
+          },
+          "lastStartTime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remotePort": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "todayTrafficIn": {
+            "type": "integer"
+          },
+          "todayTrafficOut": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.ServerSettings": {
         "properties": {
           "allowPorts": {
@@ -1182,6 +1356,82 @@
         },
         "type": "object"
       },
+      "frp.ServerStatus": {
+        "properties": {
+          "clientList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerClientStatus"
+            },
+            "type": "array"
+          },
+          "clients": {
+            "type": "integer"
+          },
+          "clientsSupported": {
+            "type": "boolean"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "proxyList": {
+            "items": {
+              "$ref": "#/components/schemas/frp.ServerProxyStatus"
+            },
+            "type": "array"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "timelineStart": {
+            "type": "integer"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "frp.ServerSummary": {
+        "properties": {
+          "clients": {
+            "type": "integer"
+          },
+          "curConns": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "proxies": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "totalTrafficIn": {
+            "type": "integer"
+          },
+          "totalTrafficOut": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "frp.Settings": {
         "properties": {
           "frpcPath": {
@@ -1203,6 +1453,23 @@
           },
           "settings": {
             "$ref": "#/components/schemas/frp.Settings"
+          }
+        },
+        "type": "object"
+      },
+      "frp.StatusView": {
+        "properties": {
+          "clients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ClientStatus"
+            },
+            "type": "object"
+          },
+          "servers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/frp.ServerSummary"
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -25893,6 +26160,74 @@
         "x-token-allowed": true
       }
     },
+    "/api/frp/servers/{key}/status": {
+      "get": {
+        "description": "필요한 권한: `frp:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.ServerStatus"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "frps 인스턴스의 프록시, 클라이언트, 연결 출발지 읽기",
+        "tags": [
+          "frp 내부망 터널링"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/frp/settings": {
       "get": {
         "description": "필요한 권한: `frp:read`.",
@@ -26006,6 +26341,64 @@
           "frp 내부망 터널링"
         ],
         "x-required-scope": "frp:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/status": {
+      "get": {
+        "description": "필요한 권한: `frp:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/frp.StatusView"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "활성화된 모든 인스턴스의 실행 상태 읽기 (frpc 프록시 상태와 frps 요약)",
+        "tags": [
+          "frp 내부망 터널링"
+        ],
+        "x-required-scope": "frp:read",
         "x-token-allowed": true
       }
     },

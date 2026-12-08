@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "留空使用服务端地址",
   "pastePlaceholderServer": "粘贴 frps.ini / frps.toml 的内容",
   "owner": "所属实例",
-  "proxyFilterPlaceholder": "搜索名称、分组、端口、域名"
+  "proxyFilterPlaceholder": "搜索名称、分组、端口、域名",
+  "proxyRuntime": "代理运行",
+  "proxyError": "错误",
+  "runtimeStatus": "运行状态",
+  "onlineClients": "在线客户端",
+  "onlineProxies": "在线代理",
+  "curConns": "当前连接",
+  "runtimeUnavailable": "读取失败",
+  "proxyRunningCount": "{running} / {total} 运行中",
+  "proxyRemote": "远程地址 {addr}",
+  "proxyStartError": "启动失败",
+  "proxyCheckFailed": "健康检查失败",
+  "proxyWaitStart": "等待启动",
+  "proxyClosed": "已关闭"
 }

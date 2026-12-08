@@ -305,6 +305,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/frp/proxies-group` | `frp:write` | Definir o grupo de vários itens: proxies do frp |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | Ver segredos em texto puro |
 | POST | `/api/frp/import` | `frp:write` | Importar configuração existente de frpc / frps (suporta ini antigo e toml novo); com apply igual a false apenas pré-visualiza |
+| GET | `/api/frp/status` | `frp:read` | Ler o status de todas as instâncias ativadas (status dos proxies do frpc e resumo do frps) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Ler os proxies, clientes e origens de conexão de uma instância frps |
 | GET | `/api/frp/install` | `frp:read` | Ver as informações de instalação e o progresso de um programa gerenciado |
 | POST | `/api/frp/install` | `frp:write` | Instalar ou atualizar online um programa gerenciado |
 | POST | `/api/frp/install/check` | `frp:write` | Verificar atualizações de um programa gerenciado |
@@ -1476,6 +1478,18 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Campo | Tipo |
@@ -1489,6 +1503,23 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `error` | string |
+| `proxies` | Array de `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Campo | Tipo |
+| --- | --- |
+| `count` | integer |
+| `first` | Hora (RFC 3339) |
+| `ip` | string |
+| `last` | Hora (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Campo | Tipo |
+| --- | --- |
+| `last` | Hora (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Array de integer |
+| `recent` | integer |
+| `sources` | Array de `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Campo | Tipo |
@@ -1568,6 +1610,39 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Array de string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Campo | Tipo |
@@ -1597,6 +1672,36 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `clientList` | Array de `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Array de `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Campo | Tipo |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Campo | Tipo |
@@ -1611,6 +1716,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Campo | Tipo |
+| --- | --- |
+| `clients` | Mapa de `frp.ClientStatus` |
+| `servers` | Mapa de `frp.ServerSummary` |
 
 ### geoip.Info
 

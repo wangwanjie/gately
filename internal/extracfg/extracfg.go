@@ -179,6 +179,29 @@ func pathHit(p, r string) bool {
 	return p == r || strings.HasPrefix(p, r+".") || strings.HasPrefix(r, p+".")
 }
 
+// Lookup 按以 . 连接的键路径读取解析后的附加配置中的值，键名比较规则与 Merge 相同（大小写折叠、_ 视为 -）。
+// 路径不存在或中途遇到非表格时返回 false。
+func Lookup(m map[string]any, path string) (any, bool) {
+	var cur any = m
+	for _, seg := range strings.Split(path, ".") {
+		tbl, ok := cur.(map[string]any)
+		if !ok {
+			return nil, false
+		}
+		found := false
+		for k, v := range tbl {
+			if normKey(k) == normKey(seg) {
+				cur, found = v, true
+				break
+			}
+		}
+		if !found {
+			return nil, false
+		}
+	}
+	return cur, true
+}
+
 // Check 拒绝写了保留键的附加配置，一次列出全部冲突的键。reserved 为以 . 连接的键路径。
 func Check(extra map[string]any, reserved []string) error {
 	var paths []string

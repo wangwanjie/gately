@@ -29,6 +29,9 @@
                   <Field :label="t('frp.protocol')" mono>{{ c.protocol || 'tcp' }}</Field>
                   <Field v-if="c.user" :label="t('frp.user')" mono>{{ c.user }}</Field>
                   <Field :label="t('frp.proxies')" mono>{{ proxyStats(c.key) }}</Field>
+                  <Field v-if="clientRuntimeText(c)" :label="t('frp.proxyRuntime')" mono>
+                    <span :class="{ 'rt-bad': clientRuntimeBad(c) }" :title="runtime.clients[c.key]?.error">{{ clientRuntimeText(c) }}</span>
+                  </Field>
                   <Field v-if="accessSummary(c)" :label="t('frp.accessAddr')" mono>{{ accessSummary(c) }}</Field>
                   <template v-if="sorting" #actions>
                     <SortMoves :gl="glClients" :it="it" />
@@ -77,6 +80,7 @@
                   <template #status>
                     <el-tag v-if="clients.length > 1" size="small" effect="plain">{{ clientOf(p)?.name ?? '—' }}</el-tag>
                     <el-tag size="small" type="info">{{ p.type }}</el-tag>
+                    <StatusBadge v-if="proxyRuntime(p)" v-bind="proxyBadge(proxyRuntime(p)!)" data-test="frp-proxy-status" />
                   </template>
                   <Field :label="t('frp.local')" mono>{{ p.localIp }}:{{ p.localPort }}</Field>
                   <Field v-if="p.type === 'tcp' || p.type === 'udp'" :label="t('frp.remotePort')" mono>{{ p.remotePort }}</Field>
@@ -87,6 +91,9 @@
                       <template v-else>{{ d.domain }}</template>
                     </div>
                     <div v-if="p.subdomain && !clientOf(p)?.access?.subdomainHost">{{ t('frp.subdomainSuffix', { sub: p.subdomain }) }}</div>
+                  </Field>
+                  <Field v-if="proxyRuntime(p)?.err" :label="t('frp.proxyError')" wide>
+                    <span class="rt-bad">{{ proxyRuntime(p)!.err }}</span>
                   </Field>
                   <template v-if="sorting" #actions>
                     <SortMoves :gl="glProxies" :it="it" />
@@ -131,6 +138,16 @@
                   <Field v-if="s.enable && s.autoFirewall && s.firewall" :label="t('common.firewallTag')" wide>
                     <span class="fw-status" :class="{ 'is-failed': s.firewallFailed }">{{ s.firewall }}</span>
                   </Field>
+                  <template v-if="s.enable && runtime.servers[s.key]">
+                    <Field v-if="runtime.servers[s.key].running && runtime.servers[s.key].error" :label="t('frp.runtimeStatus')" wide>
+                      <span class="rt-bad">{{ runtime.servers[s.key].error }}</span>
+                    </Field>
+                    <template v-else-if="runtime.servers[s.key].running">
+                      <Field :label="t('frp.onlineClients')" mono>{{ runtime.servers[s.key].clients }}</Field>
+                      <Field :label="t('frp.onlineProxies')" mono>{{ runtime.servers[s.key].proxies }}</Field>
+                      <Field :label="t('frp.curConns')" mono>{{ runtime.servers[s.key].curConns }}</Field>
+                    </template>
+                  </template>
                   <Field v-if="s.kcpBindPort" label="KCP" mono>{{ s.kcpBindPort }}/udp</Field>
                   <Field v-if="s.quicBindPort" label="QUIC" mono>{{ s.quicBindPort }}/udp</Field>
                   <Field v-if="s.vhostHttpPort" :label="t('frp.httpPort')" mono>{{ s.vhostHttpPort }}</Field>
@@ -146,6 +163,7 @@
                   </template>
                   <template v-else #actions>
                     <el-switch :model-value="s.enable" :aria-label="t('common.toggleItem', { name: s.name || '-' })" size="small" @change="(v: boolean | string | number) => toggleInstance('servers', s.key, Boolean(v))" />
+                    <el-button text size="small" :icon="Activity" :disabled="!s.enable" data-test="frps-status-btn" @click="statusDialog?.open(s.key, s.name)">{{ t('frp.runtimeStatus') }}</el-button>
                     <el-button text size="small" :icon="RefreshCw" :disabled="!s.enable" @click="restart('servers', s.key)">{{ t('common.restart') }}</el-button>
                     <el-button text size="small" :icon="Pencil" @click="openServer(s)">{{ t('common.edit') }}</el-button>
                     <el-button text size="small" :icon="CopyPlus" @click="openServer(s, true)">{{ t('common.duplicate') }}</el-button>
@@ -186,6 +204,8 @@
     <ProgramInstall :key="resetCount" base="/api/frp" :active-paths="[settings?.frpc.binary, settings?.frps.binary]" @changed="load" />
 
     <LogCard url="/api/frp/logs" clearable />
+
+    <FrpsStatus ref="statusDialog" />
 
     <!-- frpc 实例编辑 -->
     <el-dialog v-model="clientVisible" :title="editingClient.key ? t('frp.editClient') : t('frp.addClient')" width="560px" :fullscreen="isMobile">
@@ -458,7 +478,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ArrowRightLeft, CopyPlus, FileUp, Pencil, Plug, Plus, RefreshCw, Save, Server, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
+import { Activity, ArrowRightLeft, CopyPlus, FileUp, Pencil, Plug, Plus, RefreshCw, Save, Server, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { secretOf } from '../secrets'
 import CopyHint from '../components/CopyHint.vue'
@@ -479,6 +499,7 @@ import LogCard from '../components/LogCard.vue'
 import UrlLink from '../components/UrlLink.vue'
 import { siteLink, type SiteLink } from '../siteUrl'
 import ProgramInstall from '../components/ProgramInstall.vue'
+import FrpsStatus from '../components/FrpsStatus.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import SecretInput from '../components/SecretInput.vue'
 import ExtraConfigField from '../components/ExtraConfigField.vue'
@@ -595,6 +616,21 @@ interface Proxy {
   remark: string
 }
 
+// 运行状态：GET /api/frp/status 返回的已启用实例状态，与后端 frp.StatusView 一致
+interface ClientProxyRuntime {
+  name: string
+  type: string
+  // status 为 frpc 报告的状态：running、start error、wait start、check failed、closed 等
+  status: string
+  err?: string
+  localAddr?: string
+  remoteAddr?: string
+}
+interface RuntimeView {
+  clients: Record<string, { running: boolean; error?: string; proxies: ClientProxyRuntime[] }>
+  servers: Record<string, { running: boolean; error?: string; version?: string; clients: number; proxies: number; curConns: number }>
+}
+
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -664,6 +700,65 @@ function clientOf(p: Proxy): ClientView | undefined {
   return clients.value.find((c) => c.key === p.client)
 }
 
+const runtime = ref<RuntimeView>({ clients: {}, servers: {} })
+const statusDialog = ref<InstanceType<typeof FrpsStatus>>()
+
+// loadRuntime 读取实例运行状态；没有启用的实例时不请求。失败时保留上一次的结果，不影响列表
+async function loadRuntime() {
+  if (!clients.value.some((c) => c.enable) && !servers.value.some((s) => s.enable)) {
+    runtime.value = { clients: {}, servers: {} }
+    return
+  }
+  try {
+    runtime.value = await api.get<RuntimeView>('/api/frp/status')
+  } catch {
+    // 运行状态只是附加信息，读取失败时不提示
+  }
+}
+
+// proxyRuntime 返回代理在所属 frpc 中的运行状态；实例或代理未启用时没有
+function proxyRuntime(p: Proxy): ClientProxyRuntime | undefined {
+  if (!p.enable || !clientOf(p)?.enable) {
+    return undefined
+  }
+  return runtime.value.clients[p.client]?.proxies.find((x) => x.name === p.name)
+}
+
+function proxyBadge(r: ClientProxyRuntime): { type: StatusType; text: string; title?: string } {
+  switch (r.status) {
+    case 'running':
+      return { type: 'running', text: t('common.running'), title: r.remoteAddr ? t('frp.proxyRemote', { addr: r.remoteAddr }) : undefined }
+    case 'start error':
+      return { type: 'error', text: t('frp.proxyStartError'), title: r.err }
+    case 'check failed':
+      return { type: 'error', text: t('frp.proxyCheckFailed'), title: r.err }
+    case 'new':
+    case 'wait start':
+      return { type: 'pending', text: t('frp.proxyWaitStart'), title: r.err }
+    case 'closed':
+      return { type: 'off', text: t('frp.proxyClosed') }
+  }
+  return { type: 'info', text: r.status, title: r.err }
+}
+
+// clientRuntimeText 汇总 frpc 实例的代理运行情况：“运行中 / 已启用”，读取失败时显示原因
+function clientRuntimeText(c: ClientView): string {
+  const rt = runtime.value.clients[c.key]
+  if (!c.enable || !rt?.running) {
+    return ''
+  }
+  if (rt.error) {
+    return t('frp.runtimeUnavailable')
+  }
+  const running = rt.proxies.filter((p) => p.status === 'running').length
+  return t('frp.proxyRunningCount', { running, total: rt.proxies.length })
+}
+
+function clientRuntimeBad(c: ClientView): boolean {
+  const rt = runtime.value.clients[c.key]
+  return !!rt && (!!rt.error || rt.proxies.some((p) => p.status !== 'running'))
+}
+
 // proxyStats 返回实例的“已启用 / 全部”代理数
 function proxyStats(key: string): string {
   const list = proxiesOf(key)
@@ -701,6 +796,7 @@ async function load() {
   } catch (e) {
     loadError.value = errorText(e)
   }
+  await loadRuntime()
 }
 
 // refresh 只刷新实例运行状态，不影响正在编辑的表单
@@ -714,6 +810,7 @@ async function refresh() {
     loadError.value = errorText(e)
     // 轮询失败时保留上一次的状态
   }
+  await loadRuntime()
 }
 
 // resetCount 在恢复默认配置后递增，让在线安装卡片重新读取下载代理
@@ -1157,6 +1254,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 运行状态异常（代理启动失败、读取运行状态失败）时的文字颜色 */
+.rt-bad {
+  color: var(--el-color-danger);
+  word-break: break-word;
+}
 .fw-status {
   overflow-wrap: anywhere;
 }

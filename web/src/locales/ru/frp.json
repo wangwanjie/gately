@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "Пусто — адрес сервера",
   "pastePlaceholderServer": "Вставьте содержимое frps.ini / frps.toml",
   "owner": "Экземпляр",
-  "proxyFilterPlaceholder": "Поиск по имени, группе, порту, домену"
+  "proxyFilterPlaceholder": "Поиск по имени, группе, порту, домену",
+  "proxyRuntime": "Прокси работают",
+  "proxyError": "Ошибка",
+  "runtimeStatus": "Состояние",
+  "onlineClients": "Клиенты в сети",
+  "onlineProxies": "Прокси в сети",
+  "curConns": "Соединения",
+  "runtimeUnavailable": "Недоступно",
+  "proxyRunningCount": "{running} / {total} работают",
+  "proxyRemote": "Удалённый адрес {addr}",
+  "proxyStartError": "Ошибка запуска",
+  "proxyCheckFailed": "Проверка состояния не пройдена",
+  "proxyWaitStart": "Ожидание",
+  "proxyClosed": "Закрыт"
 }

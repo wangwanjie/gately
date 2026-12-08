@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "Vide : adresse du serveur",
   "pastePlaceholderServer": "Collez le contenu de frps.ini / frps.toml",
   "owner": "Instance",
-  "proxyFilterPlaceholder": "Rechercher nom, groupe, port, domaine"
+  "proxyFilterPlaceholder": "Rechercher nom, groupe, port, domaine",
+  "proxyRuntime": "Proxys actifs",
+  "proxyError": "Erreur",
+  "runtimeStatus": "État",
+  "onlineClients": "Clients en ligne",
+  "onlineProxies": "Proxys en ligne",
+  "curConns": "Connexions",
+  "runtimeUnavailable": "Indisponible",
+  "proxyRunningCount": "{running} / {total} actifs",
+  "proxyRemote": "Adresse distante {addr}",
+  "proxyStartError": "Échec du démarrage",
+  "proxyCheckFailed": "Échec du contrôle de santé",
+  "proxyWaitStart": "En attente",
+  "proxyClosed": "Fermé"
 }

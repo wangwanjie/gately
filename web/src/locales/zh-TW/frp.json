@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "留空使用伺服器位址",
   "pastePlaceholderServer": "貼上 frps.ini / frps.toml 的內容",
   "owner": "所屬實例",
-  "proxyFilterPlaceholder": "搜尋名稱、分組、連接埠、網域"
+  "proxyFilterPlaceholder": "搜尋名稱、分組、連接埠、網域",
+  "proxyRuntime": "代理執行",
+  "proxyError": "錯誤",
+  "runtimeStatus": "執行狀態",
+  "onlineClients": "線上用戶端",
+  "onlineProxies": "線上代理",
+  "curConns": "目前連線",
+  "runtimeUnavailable": "讀取失敗",
+  "proxyRunningCount": "{running} / {total} 執行中",
+  "proxyRemote": "遠端位址 {addr}",
+  "proxyStartError": "啟動失敗",
+  "proxyCheckFailed": "健康檢查失敗",
+  "proxyWaitStart": "等待啟動",
+  "proxyClosed": "已關閉"
 }

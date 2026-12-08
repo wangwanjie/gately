@@ -76,10 +76,11 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 	}
 }
 
-// writeFakeFrp 写一个假的 frpc / frps：输出所用配置文件的第一行后常驻。
+// writeFakeFrp 写一个假的 frpc / frps：输出所用配置文件中 serverAddr 所在行后常驻。
+// 配置开头是 Gately 插入的 webServer 设置，按键名取行，不依赖行序。
 func writeFakeFrp(t *testing.T, path string) {
 	t.Helper()
-	script := "#!/bin/sh\necho \"using $2\"\nhead -1 \"$2\"\nexec sleep 30\n"
+	script := "#!/bin/sh\necho \"using $2\"\ngrep -m1 serverAddr \"$2\"\nexec sleep 30\n"
 	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -305,6 +305,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/frp/proxies-group` | `frp:write` | 批次設定frp 代理分組 |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | 查看金鑰明文 |
 | POST | `/api/frp/import` | `frp:write` | 匯入既有的 frpc / frps 設定（支援舊版 ini 與新版 toml）；apply 為 false 時僅預覽 |
+| GET | `/api/frp/status` | `frp:read` | 讀取全部已啟用實例的執行狀態（frpc 各代理狀態與 frps 概要） |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | 讀取 frps 實例的代理、用戶端與使用者連線來源 |
 | GET | `/api/frp/install` | `frp:read` | 檢視託管程式的安裝資訊與進度 |
 | POST | `/api/frp/install` | `frp:write` | 線上安裝或更新託管程式 |
 | POST | `/api/frp/install/check` | `frp:write` | 檢查託管程式的更新 |
@@ -1476,6 +1478,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | 欄位 | 類型 |
@@ -1489,6 +1503,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `error` | string |
+| `proxies` | 陣列 of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| 欄位 | 類型 |
+| --- | --- |
+| `count` | integer |
+| `first` | 時間 (RFC 3339) |
+| `ip` | string |
+| `last` | 時間 (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| 欄位 | 類型 |
+| --- | --- |
+| `last` | 時間 (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | 陣列 of integer |
+| `recent` | integer |
+| `sources` | 陣列 of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | 欄位 | 類型 |
@@ -1568,6 +1610,39 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | 陣列 of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | 欄位 | 類型 |
@@ -1597,6 +1672,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `clientList` | 陣列 of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | 陣列 of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| 欄位 | 類型 |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | 欄位 | 類型 |
@@ -1611,6 +1716,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| 欄位 | 類型 |
+| --- | --- |
+| `clients` | 對應 of `frp.ClientStatus` |
+| `servers` | 對應 of `frp.ServerSummary` |
 
 ### geoip.Info
 

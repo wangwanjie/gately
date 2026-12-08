@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "Defaults to the server address",
   "pastePlaceholderServer": "Paste the content of frps.ini / frps.toml",
   "owner": "Instance",
-  "proxyFilterPlaceholder": "Search name, group, port, domain"
+  "proxyFilterPlaceholder": "Search name, group, port, domain",
+  "proxyRuntime": "Proxies running",
+  "proxyError": "Error",
+  "runtimeStatus": "Status",
+  "onlineClients": "Online clients",
+  "onlineProxies": "Online proxies",
+  "curConns": "Connections",
+  "runtimeUnavailable": "Unavailable",
+  "proxyRunningCount": "{running} / {total} running",
+  "proxyRemote": "Remote address {addr}",
+  "proxyStartError": "Start failed",
+  "proxyCheckFailed": "Health check failed",
+  "proxyWaitStart": "Waiting",
+  "proxyClosed": "Closed"
 }

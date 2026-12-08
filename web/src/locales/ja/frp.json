@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "空欄ならサーバーアドレスを使用",
   "pastePlaceholderServer": "frps.ini / frps.toml の内容を貼り付け",
   "owner": "インスタンス",
-  "proxyFilterPlaceholder": "名前・グループ・ポート・ドメインで検索"
+  "proxyFilterPlaceholder": "名前・グループ・ポート・ドメインで検索",
+  "proxyRuntime": "プロキシ稼働",
+  "proxyError": "エラー",
+  "runtimeStatus": "稼働状況",
+  "onlineClients": "オンラインのクライアント",
+  "onlineProxies": "オンラインのプロキシ",
+  "curConns": "現在の接続",
+  "runtimeUnavailable": "取得失敗",
+  "proxyRunningCount": "{running} / {total} 稼働中",
+  "proxyRemote": "リモートアドレス {addr}",
+  "proxyStartError": "起動失敗",
+  "proxyCheckFailed": "ヘルスチェック失敗",
+  "proxyWaitStart": "起動待ち",
+  "proxyClosed": "停止済み"
 }

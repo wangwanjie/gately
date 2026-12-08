@@ -305,6 +305,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/frp/proxies-group` | `frp:write` | Set group in bulk: frp proxies |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | View secrets in plain text |
 | POST | `/api/frp/import` | `frp:write` | Import an existing frpc / frps configuration (legacy ini and new toml are supported); preview only when apply is false |
+| GET | `/api/frp/status` | `frp:read` | Read the status of all enabled instances (frpc proxy status and frps summary) |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | Read the proxies, clients and connection sources of an frps instance |
 | GET | `/api/frp/install` | `frp:read` | View the install info and progress of a managed program |
 | POST | `/api/frp/install` | `frp:write` | Install or update a managed program online |
 | POST | `/api/frp/install/check` | `frp:write` | Check a managed program for updates |
@@ -1476,6 +1478,18 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| Field | Type |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | Field | Type |
@@ -1489,6 +1503,23 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| Field | Type |
+| --- | --- |
+| `error` | string |
+| `proxies` | Array of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| Field | Type |
+| --- | --- |
+| `count` | integer |
+| `first` | Time (RFC 3339) |
+| `ip` | string |
+| `last` | Time (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| Field | Type |
+| --- | --- |
+| `last` | Time (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | Array of integer |
+| `recent` | integer |
+| `sources` | Array of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | Field | Type |
@@ -1568,6 +1610,39 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| Field | Type |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| Field | Type |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | Array of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | Field | Type |
@@ -1597,6 +1672,36 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| Field | Type |
+| --- | --- |
+| `clientList` | Array of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | Array of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| Field | Type |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | Field | Type |
@@ -1611,6 +1716,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| Field | Type |
+| --- | --- |
+| `clients` | Map of `frp.ClientStatus` |
+| `servers` | Map of `frp.ServerSummary` |
 
 ### geoip.Info
 

@@ -305,6 +305,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/frp/proxies-group` | `frp:write` | frp プロキシ のグループを一括設定 |
 | GET | `/api/frp/proxies/{key}/secrets` | `frp:write` | シークレットを平文で表示 |
 | POST | `/api/frp/import` | `frp:write` | 既存の frpc / frps 設定をインポート（旧形式 ini と新形式 toml に対応）。apply が false の場合はプレビューのみ |
+| GET | `/api/frp/status` | `frp:read` | 有効なすべてのインスタンスの稼働状況を取得（frpc の各プロキシの状態と frps の概要） |
+| GET | `/api/frp/servers/{key}/status` | `frp:read` | frps インスタンスのプロキシ、クライアント、接続元を取得 |
 | GET | `/api/frp/install` | `frp:read` | 管理プログラムのインストール情報と進捗を表示 |
 | POST | `/api/frp/install` | `frp:write` | 管理プログラムをオンラインでインストールまたは更新 |
 | POST | `/api/frp/install/check` | `frp:write` | 管理プログラムの更新を確認 |
@@ -1476,6 +1478,18 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `httpsPort` | integer |
 | `subdomainHost` | string |
 
+### frp.ClientProxyStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `err` | string |
+| `localAddr` | string |
+| `name` | string |
+| `plugin` | string |
+| `remoteAddr` | string |
+| `status` | string |
+| `type` | string |
+
 ### frp.ClientSettings
 
 | フィールド | 型 |
@@ -1489,6 +1503,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `serverPort` | integer |
 | `token` | string |
 | `user` | string |
+
+### frp.ClientStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `error` | string |
+| `proxies` | 配列 of `frp.ClientProxyStatus` |
+| `running` | boolean |
+
+### frp.ConnSource
+
+| フィールド | 型 |
+| --- | --- |
+| `count` | integer |
+| `first` | 時刻 (RFC 3339) |
+| `ip` | string |
+| `last` | 時刻 (RFC 3339) |
 
 ### frp.ImportRequest
 
@@ -1534,6 +1565,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `useCompression` | boolean |
 | `useEncryption` | boolean |
 
+### frp.ProxyConnStats
+
+| フィールド | 型 |
+| --- | --- |
+| `last` | 時刻 (RFC 3339) |
+| `lastMinute` | integer |
+| `minutes` | 配列 of integer |
+| `recent` | integer |
+| `sources` | 配列 of `frp.ConnSource` |
+| `total` | integer |
+
 ### frp.Server
 
 | フィールド | 型 |
@@ -1568,6 +1610,39 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerClientStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientId` | string |
+| `clientIp` | string |
+| `disconnectedAt` | integer |
+| `firstConnectedAt` | integer |
+| `hostname` | string |
+| `lastConnectedAt` | integer |
+| `online` | boolean |
+| `runId` | string |
+| `user` | string |
+| `version` | string |
+
+### frp.ServerProxyStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientVersion` | string |
+| `conns` | `frp.ProxyConnStats` |
+| `curConns` | integer |
+| `domains` | 配列 of string |
+| `lastCloseTime` | string |
+| `lastStartTime` | string |
+| `name` | string |
+| `remotePort` | integer |
+| `status` | string |
+| `todayTrafficIn` | integer |
+| `todayTrafficOut` | integer |
+| `type` | string |
+| `user` | string |
+
 ### frp.ServerSettings
 
 | フィールド | 型 |
@@ -1597,6 +1672,36 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `vhostHttpPort` | integer |
 | `vhostHttpsPort` | integer |
 
+### frp.ServerStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `clientList` | 配列 of `frp.ServerClientStatus` |
+| `clients` | integer |
+| `clientsSupported` | boolean |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `proxyList` | 配列 of `frp.ServerProxyStatus` |
+| `running` | boolean |
+| `timelineStart` | integer |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
+### frp.ServerSummary
+
+| フィールド | 型 |
+| --- | --- |
+| `clients` | integer |
+| `curConns` | integer |
+| `error` | string |
+| `proxies` | integer |
+| `running` | boolean |
+| `totalTrafficIn` | integer |
+| `totalTrafficOut` | integer |
+| `version` | string |
+
 ### frp.Settings
 
 | フィールド | 型 |
@@ -1611,6 +1716,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `frpc` | `frp.BinaryView` |
 | `frps` | `frp.BinaryView` |
 | `settings` | `frp.Settings` |
+
+### frp.StatusView
+
+| フィールド | 型 |
+| --- | --- |
+| `clients` | マップ of `frp.ClientStatus` |
+| `servers` | マップ of `frp.ServerSummary` |
 
 ### geoip.Info
 

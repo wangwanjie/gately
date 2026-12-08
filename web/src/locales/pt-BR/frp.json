@@ -133,5 +133,18 @@
   "importNameClientPlaceholder": "Vazio usa o endereço do servidor",
   "pastePlaceholderServer": "Cole o conteúdo de frps.ini / frps.toml",
   "owner": "Instância",
-  "proxyFilterPlaceholder": "Buscar nome, grupo, porta, domínio"
+  "proxyFilterPlaceholder": "Buscar nome, grupo, porta, domínio",
+  "proxyRuntime": "Proxies ativos",
+  "proxyError": "Erro",
+  "runtimeStatus": "Status",
+  "onlineClients": "Clientes online",
+  "onlineProxies": "Proxies online",
+  "curConns": "Conexões",
+  "runtimeUnavailable": "Indisponível",
+  "proxyRunningCount": "{running} / {total} ativos",
+  "proxyRemote": "Endereço remoto {addr}",
+  "proxyStartError": "Falha ao iniciar",
+  "proxyCheckFailed": "Falha na verificação de saúde",
+  "proxyWaitStart": "Aguardando",
+  "proxyClosed": "Fechado"
 }

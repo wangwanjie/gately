@@ -309,12 +309,23 @@ func (c *ClientSettings) Validate() error {
 
 // render 生成 frpc 实际运行的配置：表单生成的内容合并附加配置。
 func (c ClientSettings) render(proxies []Proxy) (string, error) {
-	return extracfg.MergeTOML(ClientTOML(c, proxies), c.ExtraConfig, c.reserved())
+	return c.renderWith("", proxies)
+}
+
+// renderWith 同 render，prefix 为插入生成内容开头的顶层键（Gately 读取运行状态用的 webServer 设置），
+// 放在开头是为了保证它们位于所有 [[proxies]] 表格之前，仍属于顶层。
+func (c ClientSettings) renderWith(prefix string, proxies []Proxy) (string, error) {
+	return extracfg.MergeTOML(prefix+ClientTOML(c, proxies), c.ExtraConfig, c.reserved())
 }
 
 // render 生成 frps 实际运行的配置（不含登录插件）：表单生成的内容合并附加配置。
 func (s ServerSettings) render() (string, error) {
-	return extracfg.MergeTOML(ServerTOML(s), s.ExtraConfig, s.reserved())
+	return s.renderWith("")
+}
+
+// renderWith 同 render，prefix 为插入生成内容开头的顶层键，见 ClientSettings.renderWith。
+func (s ServerSettings) renderWith(prefix string) (string, error) {
+	return extracfg.MergeTOML(prefix+ServerTOML(s), s.ExtraConfig, s.reserved())
 }
 
 // Validate 校验并规范化 frpc 实例。
