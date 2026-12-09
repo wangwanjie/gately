@@ -3316,6 +3316,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |

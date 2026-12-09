@@ -3316,6 +3316,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |

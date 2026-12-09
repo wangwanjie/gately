@@ -211,5 +211,9 @@
   "confirmDeleteSelected": "Die {n} ausgewählten Links löschen?",
   "dragHandle": "Zum Sortieren ziehen",
   "dragCount": "{n} Links",
-  "searchPlaceholder": "Nach Name, Titel, Gruppe oder Notiz suchen"
+  "searchPlaceholder": "Nach Name, Titel, Gruppe oder Notiz suchen",
+  "mdns": "Im lokalen Netz ankündigen",
+  "mdnsTag": "LAN-Erkennung",
+  "mdnsHelp": "Kündigt den Link mit seinem Namen als Dienstname im lokalen Netz an (mDNS / Bonjour), damit unterstützte Geräte und Apps ihn direkt finden. Verwendet die LAN-Adresse, sonst die Adresse; sie muss fest sein und darf keine Variablen enthalten. Gängige Browser zeigen solche Ankündigungen nicht an.",
+  "mdnsAuthOnly": "Links, die nur nach der Anmeldung sichtbar sind, werden nicht angekündigt: Jedes Gerät im lokalen Netz kann die Ankündigungen sehen."
 }

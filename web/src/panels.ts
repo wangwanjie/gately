@@ -27,6 +27,8 @@ export interface PanelLink {
   hideDesc: boolean
   // authOnly 为 true 时只对已登录的访客显示（未登录时页面中没有该链接）
   authOnly: boolean
+  // mdns 为在局域网中广播该链接（mDNS / Bonjour），旧配置没有该字段
+  mdns?: boolean
 }
 
 export type LinkSize = '' | 'small' | 'wide' | 'big'
@@ -240,7 +242,7 @@ export function emptyPanel(): Panel {
 }
 
 export function emptyLink(group = ''): PanelLink {
-  return { name: '', group, description: '', url: '', lanUrl: '', alts: [], icon: '', color: '', sameTab: false, hide: false, size: '', hideName: false, hideDesc: false, authOnly: false }
+  return { name: '', group, description: '', url: '', lanUrl: '', alts: [], icon: '', color: '', sameTab: false, hide: false, size: '', hideName: false, hideDesc: false, authOnly: false, mdns: false }
 }
 
 // toPanel 去掉列表接口附带的只读字段（usedBy、key），得到可提交的面板；后端拒绝未知字段

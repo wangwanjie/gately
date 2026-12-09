@@ -3316,6 +3316,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |

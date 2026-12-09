@@ -211,5 +211,9 @@
   "confirmDeleteSelected": "確定刪除所選的 {n} 個連結？",
   "dragHandle": "按住拖曳排序",
   "dragCount": "{n} 個連結",
-  "searchPlaceholder": "搜尋名稱、標題、分組或備註"
+  "searchPlaceholder": "搜尋名稱、標題、分組或備註",
+  "mdns": "在區域網路中廣播",
+  "mdnsTag": "區域網路廣播",
+  "mdnsHelp": "以連結名稱作為服務名在區域網路中廣播（mDNS / Bonjour），支援的裝置與 App 可以直接發現。位址取內網位址，沒有時取位址，需為不含變數的固定位址；常見瀏覽器不顯示這類廣播。",
+  "mdnsAuthOnly": "登入後可見的連結不會廣播：區域網路中的任何裝置都能看到廣播內容。"
 }

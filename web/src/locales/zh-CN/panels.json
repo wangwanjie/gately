@@ -211,5 +211,9 @@
   "confirmDeleteSelected": "确定删除所选的 {n} 个链接？",
   "dragHandle": "按住拖动排序",
   "dragCount": "{n} 个链接",
-  "searchPlaceholder": "搜索名称、标题、分组或备注"
+  "searchPlaceholder": "搜索名称、标题、分组或备注",
+  "mdns": "在局域网中广播",
+  "mdnsTag": "局域网广播",
+  "mdnsHelp": "以链接名称作为服务名在局域网中广播（mDNS / Bonjour），支持的设备与 App 可以直接发现。地址取内网地址，没有时取地址，需为不含变量的固定地址；常见浏览器不显示这类广播。",
+  "mdnsAuthOnly": "登录后可见的链接不会广播：局域网中的任何设备都能看到广播内容。"
 }

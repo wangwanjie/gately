@@ -3316,6 +3316,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |

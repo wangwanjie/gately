@@ -211,5 +211,9 @@
   "confirmDeleteSelected": "Excluir os {n} links selecionados?",
   "dragHandle": "Arraste para reordenar",
   "dragCount": "{n} links",
-  "searchPlaceholder": "Buscar por nome, título, grupo ou observação"
+  "searchPlaceholder": "Buscar por nome, título, grupo ou observação",
+  "mdns": "Anunciar na rede local",
+  "mdnsTag": "Descoberta na LAN",
+  "mdnsHelp": "Anuncia este link na rede local (mDNS / Bonjour) com o nome do link como nome do serviço, para que dispositivos e apps compatíveis o encontrem diretamente. Usa o endereço da LAN ou, se não houver, o endereço; ele deve ser fixo e sem variáveis. Navegadores comuns não mostram esses anúncios.",
+  "mdnsAuthOnly": "Links visíveis apenas após o login não são anunciados: qualquer dispositivo na rede local pode ver os anúncios."
 }

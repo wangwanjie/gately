@@ -198,6 +198,7 @@
                   <div class="link-name">
                     <span class="ellipsis">{{ editing.links[i].name }}</span>
                     <el-tag v-if="editing.links[i].hide" size="small" type="info">{{ t('panels.hiddenTag') }}</el-tag>
+                    <el-tag v-if="editing.links[i].mdns" size="small" data-test="mdns-tag">{{ t('panels.mdnsTag') }}</el-tag>
                     <el-tag v-if="editing.links[i].authOnly && !isAuthGroup(editing.links[i].group)" size="small" type="warning" data-test="auth-tag"><Lock :size="11" /> {{ t('panels.authOnlyTag') }}</el-tag>
                     <el-tag v-if="editing.links[i].size" size="small" type="info" data-test="size-tag">{{ sizeLabel(sizeChoice(editing.links[i].size, editing.cardStyle)) }}</el-tag>
                     <el-tag v-if="editing.links[i].sameTab" size="small" type="info">{{ t('panels.sameTabTag') }}</el-tag>
@@ -519,6 +520,10 @@
           <el-checkbox v-else v-model="link.authOnly" data-test="link-auth-only">{{ t('panels.authOnly') }}</el-checkbox>
           <div v-if="isAuthGroup(link.group)" class="form-help auth-help" data-test="link-auth-group-help">{{ t('panels.authOnlyByGroup', { name: link.group.trim() || t('panels.ungrouped') }) }}</div>
           <div v-if="link.authOnly || isAuthGroup(link.group)" class="form-help auth-help">{{ t('panels.authOnlyHelp') }}</div>
+          <el-checkbox v-model="link.mdns" data-test="link-mdns">{{ t('panels.mdns') }}</el-checkbox>
+          <div v-if="link.mdns" class="form-help auth-help" data-test="link-mdns-help">
+            {{ link.authOnly || isAuthGroup(link.group) ? t('panels.mdnsAuthOnly') : t('panels.mdnsHelp') }}
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>

@@ -27,6 +27,7 @@ import (
 	"github.com/wangwanjie/gately/internal/geoip"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mdns"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/visitors"
 	"github.com/wangwanjie/gately/internal/webauthn"
@@ -268,6 +269,7 @@ func (m *Module) Start(ctx context.Context) error {
 	m.ctx = ctx
 	go m.ipListRefresher(ctx)
 	m.syncReplayLocked()
+	m.syncPanelMDNSLocked()
 	if !m.cfg.Settings.Enable {
 		m.logs.Add(logbuf.LevelInfo, "", "Web 服务模块已禁用")
 		return nil
@@ -287,6 +289,7 @@ func (m *Module) Stop() error {
 	for key := range m.runners {
 		m.stopLocked(key)
 	}
+	_ = mdns.Set(panelMDNSOwner, nil)
 	// 同步撤销自动放行，进程退出前关闭端口
 	m.fw.ClearAll()
 	// 监听已全部停止，不再有新的访问，访客审计数据写盘
@@ -772,6 +775,8 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		m.restartLocked(l.Key)
 	}
+	// 停用或启用 Web 服务时同步撤销或恢复面板链接的局域网广播
+	m.syncPanelMDNSLocked()
 	s.AuthSecret = ""
 	s.AuthMarkerKey = crud.Mask(s.AuthMarkerKey)
 	for i := range s.OAuthProviders {

@@ -225,6 +225,9 @@ type PanelLink struct {
 	AuthOnly bool `json:"authOnly"`
 	// Hide 为 true 时不在页面中显示
 	Hide bool `json:"hide"`
+	// MDNS 为 true 时在局域网中广播该链接（mDNS / Bonjour，显示名称为链接名称），地址取内网地址，没有时取地址，
+	// 不能含变量；登录后可见的链接不广播。见 panel_mdns.go
+	MDNS bool `json:"mdns"`
 }
 
 // PanelAlt 是链接的一个其他访问方式。
@@ -750,6 +753,11 @@ func (l *PanelLink) validate() (int, error) {
 	}
 	if l.Color != "" && !panelColorRe.MatchString(l.Color) {
 		return 0, errors.New("颜色需为 #rrggbb 格式")
+	}
+	if l.MDNS {
+		if _, err := l.mdnsService(); err != nil {
+			return 0, err
+		}
 	}
 	return validatePanelIcon(l.Icon)
 }

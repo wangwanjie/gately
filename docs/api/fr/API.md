@@ -3316,6 +3316,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `hideName` | boolean |
 | `icon` | string |
 | `lanUrl` | string |
+| `mdns` | boolean |
 | `name` | string |
 | `sameTab` | boolean |
 | `size` | string |

@@ -5352,6 +5352,9 @@
           "lanUrl": {
             "type": "string"
           },
+          "mdns": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },

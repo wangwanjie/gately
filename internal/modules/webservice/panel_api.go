@@ -88,8 +88,14 @@ func (m *Module) registerPanels(r module.Router) {
 		},
 		View: func(p *Panel) any { return panelView{Panel: *p, UsedBy: m.panelUsersLocked(p.Key)} },
 		// 面板在请求时从面板库读取，修改后替换面板库即可生效，不需要重启监听
-		Changed: func(string) { m.auth.panels.set(m.cfg.Panels) },
-		Removed: func(string) { m.auth.panels.set(m.cfg.Panels) },
+		Changed: func(string) {
+			m.auth.panels.set(m.cfg.Panels)
+			m.syncPanelMDNSLocked()
+		},
+		Removed: func(string) {
+			m.auth.panels.set(m.cfg.Panels)
+			m.syncPanelMDNSLocked()
+		},
 		BeforeRemove: func(p *Panel) error {
 			if users := m.panelUsersLocked(p.Key); len(users) > 0 {
 				return fmt.Errorf("导航面板仍被 %s 引用，请先修改这些站点", strings.ReplaceAll(strings.Join(users, "、"), defaultSiteMarker, "默认站点"))

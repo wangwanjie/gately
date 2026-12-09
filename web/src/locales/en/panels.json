@@ -211,5 +211,9 @@
   "confirmDeleteSelected": "Delete the {n} selected links?",
   "dragHandle": "Drag to reorder",
   "dragCount": "{n} links",
-  "searchPlaceholder": "Search name, title, group or note"
+  "searchPlaceholder": "Search name, title, group or note",
+  "mdns": "Announce on the local network",
+  "mdnsTag": "LAN discovery",
+  "mdnsHelp": "Announce this link on the local network (mDNS / Bonjour) with the link name as the service name, so supporting devices and apps can find it. Uses the LAN address, or the address when there is none; it must be a fixed address without variables. Common browsers do not show these announcements.",
+  "mdnsAuthOnly": "Links visible only after login are not announced: any device on the local network can see the announcements."
 }
