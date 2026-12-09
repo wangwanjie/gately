@@ -136,7 +136,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/ddns/providers` | `ddns:read` | Listar provedores de DNS suportados e seus parâmetros necessários |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar placas de rede e endereços desta máquina |
 | POST | `/api/ddns/iptest` | `ddns:write` | Testar a obtenção do IP público |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | Chama o webhook uma vez com a configuração (ainda não salva) da tarefa; retorna os valores das variáveis, a requisição gerada e a resposta |
+| POST | `/api/ddns/test-webhook` | Somente sessão de login | Chama o webhook uma vez com a configuração (ainda não salva) da tarefa; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Ler valores padrão do DDNS |
 | GET | `/api/ddns/settings` | `ddns:read` | Ler configurações globais do DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Salvar configurações globais do DDNS |
@@ -163,7 +163,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/stun/netinterfaces` | `stun:read` | Listar placas de rede e endereços desta máquina |
 | GET | `/api/stun/settings` | `stun:read` | Ler configurações globais do STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Salvar configurações globais do STUN |
-| POST | `/api/stun/test-hook` | `stun:write` | Chama o webhook ou executa o script uma vez com uma configuração (ainda não salva); retorna os valores das variáveis e a requisição e resposta ou a saída do script |
+| POST | `/api/stun/test-hook` | Somente sessão de login | Chama o webhook ou executa o script uma vez com uma configuração (ainda não salva); retorna os valores das variáveis e a requisição e resposta ou a saída do script |
 
 ## Rede Tailscale
 
@@ -665,7 +665,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/cron/tasks-delete` | `cron:write` | Excluir em lote: Tarefa agendada |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Definir o grupo de vários itens: Tarefa agendada |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Executar uma tarefa agendada imediatamente |
-| POST | `/api/cron/test` | `cron:write` | Executa uma vez como teste uma tarefa (ainda não salva), sem registrar no histórico nem repetir; retorna os valores das variáveis e a requisição e resposta ou a saída do comando |
+| POST | `/api/cron/test` | Somente sessão de login | Executa uma vez como teste uma tarefa (ainda não salva), sem registrar no histórico nem repetir; retorna os valores das variáveis e a requisição e resposta ou a saída do comando |
 | POST | `/api/cron/parse` | `cron:write` | Analisar e pré-visualizar expressão Cron |
 
 ## Gerenciamento do Docker
@@ -904,7 +904,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento que podem ser assinados |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recentes |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar notificação de teste ao canal |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | Envia uma notificação de teste com a configuração (ainda não salva) de um canal webhook; retorna os valores das variáveis, a requisição gerada e a resposta |
+| POST | `/api/notify/channels/test-webhook` | Somente sessão de login | Envia uma notificação de teste com a configuração (ainda não salva) de um canal webhook; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/notify/pending` | `notify:read` | Notificações pendentes |
 | DELETE | `/api/notify/pending` | `notify:write` | Limpar notificações pendentes |
 

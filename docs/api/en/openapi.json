@@ -12968,7 +12968,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Required permission: `cron:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13020,17 +13020,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output",
         "tags": [
           "Scheduled task"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14811,7 +14806,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Required permission: `ddns:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14863,17 +14858,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Dynamic DNS"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -34220,7 +34210,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Required permission: `notify:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34272,17 +34262,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response",
         "tags": [
           "Notification center"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -48313,7 +48298,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Required permission: `stun:write`.",
+        "description": "**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -48365,17 +48350,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output",
         "tags": [
           "STUN traversal"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

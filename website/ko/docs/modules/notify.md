@@ -213,4 +213,4 @@ WAF 차단과 업스트림 상태 변화는 자주 발생할 수 있으므로 �
 
 해당 API는 `POST /api/notify/channels/{key}/test`이며 [API 토큰](/ko/docs/reference/api)의 `notify:write` 권한으로 호출할 수 있습니다.
 
-Webhook 채널의 편집 창에는 「테스트 전송」도 있습니다. 현재 입력한 내용으로(먼저 저장하지 않아도) 테스트 알림을 한 번 보내고, 결과 창에 `{title}` 등 변수의 이번 값, 실제로 보낸 요청과 응답을 보여 주며 템플릿에 없는 변수 이름을 알려 줍니다. 이 테스트는 「최근 전송」에 기록되지 않습니다. 대응 API는 `POST /api/notify/channels/test-webhook`입니다.
+Webhook 채널의 편집 창에는 「테스트 전송」도 있습니다. 현재 입력한 내용으로(먼저 저장하지 않아도) 테스트 알림을 한 번 보내고, 결과 창에 `{title}` 등 변수의 이번 값, 실제로 보낸 요청과 응답을 보여 주며 템플릿에 없는 변수 이름을 알려 줍니다. 이 테스트는 「최근 전송」에 기록되지 않습니다. 대응 API는 `POST /api/notify/channels/test-webhook`(로그인 세션 전용, API 토큰은 403)입니다.

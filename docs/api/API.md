@@ -136,7 +136,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 列出支持的 DNS 服务商及其所需参数 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 列出本机网卡及地址 |
 | POST | `/api/ddns/iptest` | `ddns:write` | 测试获取公网 IP |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | 用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应 |
+| POST | `/api/ddns/test-webhook` | 仅登录会话 | 用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应 |
 | GET | `/api/ddns/defaults` | `ddns:read` | 读取 DDNS 默认值 |
 | GET | `/api/ddns/settings` | `ddns:read` | 读取 DDNS 全局设置 |
 | PUT | `/api/ddns/settings` | `ddns:write` | 保存 DDNS 全局设置 |
@@ -163,7 +163,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | 列出本机网卡及地址 |
 | GET | `/api/stun/settings` | `stun:read` | 读取 STUN 全局设置 |
 | PUT | `/api/stun/settings` | `stun:write` | 保存 STUN 全局设置 |
-| POST | `/api/stun/test-hook` | `stun:write` | 用（可以尚未保存的）配置测试调用一次 Webhook 或执行一次脚本，返回变量取值、请求与响应或脚本输出 |
+| POST | `/api/stun/test-hook` | 仅登录会话 | 用（可以尚未保存的）配置测试调用一次 Webhook 或执行一次脚本，返回变量取值、请求与响应或脚本输出 |
 
 ## Tailscale 组网
 
@@ -665,7 +665,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | 批量删除计划任务 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | 批量设置计划任务分组 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | 立即执行一个计划任务 |
-| POST | `/api/cron/test` | `cron:write` | 用（可以尚未保存的）任务配置测试执行一次（不计入历史、不重试），返回变量取值、请求与响应或命令输出 |
+| POST | `/api/cron/test` | 仅登录会话 | 用（可以尚未保存的）任务配置测试执行一次（不计入历史、不重试），返回变量取值、请求与响应或命令输出 |
 | POST | `/api/cron/parse` | `cron:write` | 解析并预览 Cron 表达式 |
 
 ## Docker 管理
@@ -904,7 +904,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 可订阅的事件类型 |
 | GET | `/api/notify/history` | `notify:read` | 最近的投递记录 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 向渠道发送测试通知 |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | 用（可以尚未保存的）Webhook 渠道配置发送一条测试通知，返回变量取值、渲染后的请求与响应 |
+| POST | `/api/notify/channels/test-webhook` | 仅登录会话 | 用（可以尚未保存的）Webhook 渠道配置发送一条测试通知，返回变量取值、渲染后的请求与响应 |
 | GET | `/api/notify/pending` | `notify:read` | 等待补推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待补推的通知 |
 

@@ -12968,7 +12968,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "필요한 권한: `cron:write`.",
+        "description": "**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13020,17 +13020,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "(저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환",
         "tags": [
           "예약 작업"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14811,7 +14806,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "필요한 권한: `ddns:write`.",
+        "description": "**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14863,17 +14858,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "(저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환",
         "tags": [
           "동적 도메인"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -34220,7 +34210,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "필요한 권한: `notify:write`.",
+        "description": "**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34272,17 +34262,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "(저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환",
         "tags": [
           "알림 센터"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -48313,7 +48298,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "필요한 권한: `stun:write`.",
+        "description": "**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -48365,17 +48350,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "(저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환",
         "tags": [
           "STUN 터널링"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

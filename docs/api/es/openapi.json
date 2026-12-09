@@ -12968,7 +12968,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Permiso necesario: `cron:write`.",
+        "description": "**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13020,17 +13020,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ejecuta una vez como prueba una tarea (aún sin guardar), sin registrarla en el historial ni reintentar; devuelve los valores de las variables y la solicitud y respuesta o la salida del comando",
         "tags": [
           "Tarea programada"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14811,7 +14806,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Permiso necesario: `ddns:write`.",
+        "description": "**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14863,17 +14858,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Llama una vez al webhook con la configuración (aún sin guardar) de la tarea; devuelve los valores de las variables, la solicitud generada y la respuesta",
         "tags": [
           "DNS dinámico"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -34220,7 +34210,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Permiso necesario: `notify:write`.",
+        "description": "**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34272,17 +34262,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Envía una notificación de prueba con la configuración (aún sin guardar) de un canal webhook; devuelve los valores de las variables, la solicitud generada y la respuesta",
         "tags": [
           "Centro de notificaciones"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -48313,7 +48298,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Permiso necesario: `stun:write`.",
+        "description": "**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -48365,17 +48350,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Llama una vez al webhook o ejecuta una vez el script con una configuración (aún sin guardar); devuelve los valores de las variables y la solicitud y respuesta o la salida del script",
         "tags": [
           "Traversal STUN"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

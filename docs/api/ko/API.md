@@ -136,7 +136,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | 지원되는 DNS 서비스 제공자와 필요한 매개변수 목록 조회 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 이 장치의 네트워크 카드 및 주소 목록 조회 |
 | POST | `/api/ddns/iptest` | `ddns:write` | 공인 IP 가져오기 테스트 |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | (저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환 |
+| POST | `/api/ddns/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS 기본값 읽기 |
 | GET | `/api/ddns/settings` | `ddns:read` | DDNS 전역 설정 읽기 |
 | PUT | `/api/ddns/settings` | `ddns:write` | DDNS 전역 설정 저장 |
@@ -163,7 +163,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | 이 장치의 네트워크 카드 및 주소 목록 조회 |
 | GET | `/api/stun/settings` | `stun:read` | STUN 전역 설정 읽기 |
 | PUT | `/api/stun/settings` | `stun:write` | STUN 전역 설정 저장 |
-| POST | `/api/stun/test-hook` | `stun:write` | (저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환 |
+| POST | `/api/stun/test-hook` | 로그인 세션 전용 | (저장 전이어도 되는) 설정으로 Webhook을 한 번 호출하거나 스크립트를 한 번 실행하고 변수 값과 요청·응답 또는 스크립트 출력을 반환 |
 
 ## Tailscale 네트워킹
 
@@ -665,7 +665,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | 예약 작업 일괄 삭제 |
 | PUT | `/api/cron/tasks-group` | `cron:write` | 예약 작업 그룹 일괄 설정 |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | 예약 작업 즉시 실행 |
-| POST | `/api/cron/test` | `cron:write` | (저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환 |
+| POST | `/api/cron/test` | 로그인 세션 전용 | (저장 전이어도 되는) 작업 설정으로 한 번 테스트 실행(기록 안 함, 재시도 없음)하고 변수 값과 요청·응답 또는 명령 출력을 반환 |
 | POST | `/api/cron/parse` | `cron:write` | Cron 표현식 파싱 및 미리보기 |
 
 ## Docker 관리
@@ -904,7 +904,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | 구독 가능한 이벤트 유형 |
 | GET | `/api/notify/history` | `notify:read` | 최근 전달 기록 |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | 채널로 테스트 알림 전송 |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | (저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환 |
+| POST | `/api/notify/channels/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/notify/pending` | `notify:read` | 재전송 대기 알림 |
 | DELETE | `/api/notify/pending` | `notify:write` | 재전송 대기 알림 비우기 |
 

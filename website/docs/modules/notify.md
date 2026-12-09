@@ -213,4 +213,4 @@ WAF 拦截和上游状态变化可能频繁发生，建议为这类规则设置 
 
 对应接口为 `POST /api/notify/channels/{key}/test`，可通过 [API 令牌](/docs/reference/api) 的 `notify:write` 权限调用。
 
-Webhook 渠道的编辑框里另有「发送测试」：用当前填写的内容（不必先保存）发送一条测试通知，结果窗口列出 `{title}` 等变量本次的取值、实际发出的请求与响应，并提示模板中不存在的变量名；这种测试不写入「最近投递」。对应接口为 `POST /api/notify/channels/test-webhook`。
+Webhook 渠道的编辑框里另有「发送测试」：用当前填写的内容（不必先保存）发送一条测试通知，结果窗口列出 `{title}` 等变量本次的取值、实际发出的请求与响应，并提示模板中不存在的变量名；这种测试不写入「最近投递」。对应接口为 `POST /api/notify/channels/test-webhook`（仅登录会话可用，API 令牌返回 403）。

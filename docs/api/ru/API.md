@@ -136,7 +136,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/providers` | `ddns:read` | Список поддерживаемых DNS-провайдеров и необходимых им параметров |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Список сетевых адаптеров и адресов этой машины |
 | POST | `/api/ddns/iptest` | `ddns:write` | Проверить получение публичного IP |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | Однократно вызывает Webhook по (возможно, ещё не сохранённой) настройке задачи; возвращает значения переменных, сформированный запрос и ответ |
+| POST | `/api/ddns/test-webhook` | Только сессия входа | Однократно вызывает Webhook по (возможно, ещё не сохранённой) настройке задачи; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/ddns/defaults` | `ddns:read` | Чтение значений DDNS по умолчанию |
 | GET | `/api/ddns/settings` | `ddns:read` | Чтение глобальных настроек DDNS |
 | PUT | `/api/ddns/settings` | `ddns:write` | Сохранить глобальные настройки DDNS |
@@ -163,7 +163,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/netinterfaces` | `stun:read` | Список сетевых адаптеров и адресов этой машины |
 | GET | `/api/stun/settings` | `stun:read` | Чтение глобальных настроек STUN |
 | PUT | `/api/stun/settings` | `stun:write` | Сохранить глобальные настройки STUN |
-| POST | `/api/stun/test-hook` | `stun:write` | Однократно вызывает Webhook или выполняет скрипт по (возможно, ещё не сохранённой) настройке; возвращает значения переменных и запрос с ответом или вывод скрипта |
+| POST | `/api/stun/test-hook` | Только сессия входа | Однократно вызывает Webhook или выполняет скрипт по (возможно, ещё не сохранённой) настройке; возвращает значения переменных и запрос с ответом или вывод скрипта |
 
 ## Сеть Tailscale
 
@@ -665,7 +665,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/cron/tasks-delete` | `cron:write` | Пакетно удалить: Запланированная задача |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Задать группу сразу для нескольких: Запланированная задача |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Немедленно выполнить запланированную задачу |
-| POST | `/api/cron/test` | `cron:write` | Однократно выполняет (возможно, ещё не сохранённое) задание в тестовом режиме (без записи в историю и повторов); возвращает значения переменных и запрос с ответом или вывод команды |
+| POST | `/api/cron/test` | Только сессия входа | Однократно выполняет (возможно, ещё не сохранённое) задание в тестовом режиме (без записи в историю и повторов); возвращает значения переменных и запрос с ответом или вывод команды |
 | POST | `/api/cron/parse` | `cron:write` | Разобрать выражение Cron и показать предпросмотр |
 
 ## Управление Docker
@@ -904,7 +904,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/event-types` | `notify:read` | Типы событий, на которые можно подписаться |
 | GET | `/api/notify/history` | `notify:read` | Последние записи доставки |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Отправить тестовое уведомление в канал |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | Отправляет тестовое уведомление по (возможно, ещё не сохранённой) настройке канала Webhook; возвращает значения переменных, сформированный запрос и ответ |
+| POST | `/api/notify/channels/test-webhook` | Только сессия входа | Отправляет тестовое уведомление по (возможно, ещё не сохранённой) настройке канала Webhook; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/notify/pending` | `notify:read` | Ожидающие уведомления |
 | DELETE | `/api/notify/pending` | `notify:write` | Очистить ожидающие уведомления |
 

@@ -12968,7 +12968,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "Permission requise : `cron:write`.",
+        "description": "**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13020,17 +13020,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Exécute une fois à titre de test une tâche (éventuellement non enregistrée), sans historique ni nouvelle tentative ; renvoie les valeurs des variables et la requête et la réponse ou la sortie de la commande",
         "tags": [
           "Tâche planifiée"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14811,7 +14806,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "Permission requise : `ddns:write`.",
+        "description": "**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14863,17 +14858,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse",
         "tags": [
           "DNS dynamique"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -34220,7 +34210,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "Permission requise : `notify:write`.",
+        "description": "**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34272,17 +34262,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse",
         "tags": [
           "Centre de notifications"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -48313,7 +48298,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "Permission requise : `stun:write`.",
+        "description": "**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -48365,17 +48350,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Appelle une fois le webhook ou exécute une fois le script avec une configuration (éventuellement non enregistrée) ; renvoie les valeurs des variables et la requête et la réponse ou la sortie du script",
         "tags": [
           "Traversée STUN"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

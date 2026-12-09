@@ -12968,7 +12968,7 @@
     },
     "/api/cron/test": {
       "post": {
-        "description": "所需權限：`cron:write`。",
+        "description": "**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13020,17 +13020,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未儲存的）任務設定測試執行一次（不計入歷史、不重試），回傳變數取值、請求與回應或命令輸出",
         "tags": [
           "排程任務"
         ],
-        "x-required-scope": "cron:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/ddns/defaults": {
@@ -14811,7 +14806,7 @@
     },
     "/api/ddns/test-webhook": {
       "post": {
-        "description": "所需權限：`ddns:write`。",
+        "description": "**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14863,17 +14858,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未儲存的）任務設定測試呼叫一次 Webhook，回傳變數取值、渲染後的請求與回應",
         "tags": [
           "動態網域"
         ],
-        "x-required-scope": "ddns:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/docker/compose/projects": {
@@ -34220,7 +34210,7 @@
     },
     "/api/notify/channels/test-webhook": {
       "post": {
-        "description": "所需權限：`notify:write`。",
+        "description": "**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -34272,17 +34262,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未儲存的）Webhook 渠道設定傳送一則測試通知，回傳變數取值、渲染後的請求與回應",
         "tags": [
           "通知中心"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/channels/{key}": {
@@ -48313,7 +48298,7 @@
     },
     "/api/stun/test-hook": {
       "post": {
-        "description": "所需權限：`stun:write`。",
+        "description": "**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -48365,17 +48350,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "用（可以尚未儲存的）設定測試呼叫一次 Webhook 或執行一次腳本，回傳變數取值、請求與回應或腳本輸出",
         "tags": [
           "STUN 穿透"
         ],
-        "x-required-scope": "stun:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/system/access-path": {

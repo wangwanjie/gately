@@ -55,7 +55,8 @@ func TestRequiredWOLShutdown(t *testing.T) {
 	}
 }
 
-// TestRequiredSessionOnly 覆盖模块前缀下只允许登录会话访问的个别接口：托管程序的路径与备份加密口令的明文。
+// TestRequiredSessionOnly 覆盖模块前缀下只允许登录会话访问的个别接口：托管程序的路径、备份加密口令的明文
+// 与会回显响应正文的 Webhook 测试接口。
 // 同一模块的其余接口仍按模块权限判定。
 func TestRequiredSessionOnly(t *testing.T) {
 	cases := []struct{ method, path, want string }{
@@ -64,6 +65,11 @@ func TestRequiredSessionOnly(t *testing.T) {
 		{"PUT", "/api/netbird/settings", Denied},
 		{"GET", "/api/backup/secrets", Denied},
 		{"PUT", "/api/system/server-name", Denied},
+		// Webhook 测试接口会请求任意地址并回显响应正文，与 /api/system/probe 一样只允许登录会话
+		{"POST", "/api/ddns/test-webhook", Denied},
+		{"POST", "/api/notify/channels/test-webhook", Denied},
+		{"POST", "/api/stun/test-hook", Denied},
+		{"POST", "/api/cron/test", Denied},
 		{"GET", "/api/easytier/settings", "easytier:read"},
 		{"GET", "/api/tailscale/settings", "tailscale:read"},
 		{"GET", "/api/netbird/settings", "netbird:read"},
@@ -80,5 +86,8 @@ func TestRequiredSessionOnly(t *testing.T) {
 	}
 	if Match([]string{"*"}, Required("GET", "/api/backup/secrets")) {
 		t.Fatal("拥有全部权限的令牌也不能查看备份加密口令")
+	}
+	if Match([]string{"*"}, Required("POST", "/api/ddns/test-webhook")) {
+		t.Fatal("拥有全部权限的令牌也不能调用 Webhook 测试接口")
 	}
 }

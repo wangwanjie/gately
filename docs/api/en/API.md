@@ -136,7 +136,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/ddns/providers` | `ddns:read` | List supported DNS providers and their required parameters |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | List network interfaces and addresses on this machine |
 | POST | `/api/ddns/iptest` | `ddns:write` | Test public IP lookup |
-| POST | `/api/ddns/test-webhook` | `ddns:write` | Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response |
+| POST | `/api/ddns/test-webhook` | Login sessions only | Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/ddns/defaults` | `ddns:read` | Read DDNS defaults |
 | GET | `/api/ddns/settings` | `ddns:read` | Read DDNS global settings |
 | PUT | `/api/ddns/settings` | `ddns:write` | Save DDNS global settings |
@@ -163,7 +163,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/stun/netinterfaces` | `stun:read` | List network interfaces and addresses on this machine |
 | GET | `/api/stun/settings` | `stun:read` | Read STUN global settings |
 | PUT | `/api/stun/settings` | `stun:write` | Save STUN global settings |
-| POST | `/api/stun/test-hook` | `stun:write` | Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output |
+| POST | `/api/stun/test-hook` | Login sessions only | Call the webhook or run the script once with a (possibly unsaved) configuration; returns the variable values and the request and response or the script output |
 
 ## Tailscale networking
 
@@ -665,7 +665,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/cron/tasks-delete` | `cron:write` | Delete in bulk: Scheduled task |
 | PUT | `/api/cron/tasks-group` | `cron:write` | Set group in bulk: Scheduled task |
 | POST | `/api/cron/tasks/{key}/run` | `cron:write` | Run a scheduled task immediately |
-| POST | `/api/cron/test` | `cron:write` | Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output |
+| POST | `/api/cron/test` | Login sessions only | Run a (possibly unsaved) task once as a test (not recorded in history, no retries); returns the variable values and the request and response or the command output |
 | POST | `/api/cron/parse` | `cron:write` | Parse and preview a Cron expression |
 
 ## Docker management
@@ -904,7 +904,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/notify/event-types` | `notify:read` | Event types that can be subscribed to |
 | GET | `/api/notify/history` | `notify:read` | Recent delivery records |
 | POST | `/api/notify/channels/{key}/test` | `notify:write` | Send a test notification to a channel |
-| POST | `/api/notify/channels/test-webhook` | `notify:write` | Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response |
+| POST | `/api/notify/channels/test-webhook` | Login sessions only | Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |
 

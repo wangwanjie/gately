@@ -213,4 +213,4 @@ O botão "Testar" no cartão de um canal envia diretamente a esse canal uma mens
 
 A API correspondente é `POST /api/notify/channels/{key}/test`, que pode ser chamada com o escopo `notify:write` de um [token de API](/pt-BR/docs/reference/api).
 
-O diálogo de edição do canal webhook também tem **Enviar teste**: envia uma notificação de teste com o que está preenchido agora (sem precisar salvar) e a janela de resultado lista os valores de `{title}` e das demais variáveis, a requisição realmente enviada e a resposta, e aponta nomes de variáveis inexistentes no modelo; esse teste não entra nas entregas recentes. O endpoint é `POST /api/notify/channels/test-webhook`.
+O diálogo de edição do canal webhook também tem **Enviar teste**: envia uma notificação de teste com o que está preenchido agora (sem precisar salvar) e a janela de resultado lista os valores de `{title}` e das demais variáveis, a requisição realmente enviada e a resposta, e aponta nomes de variáveis inexistentes no modelo; esse teste não entra nas entregas recentes. O endpoint é `POST /api/notify/channels/test-webhook` (apenas sessões logadas; tokens de API recebem 403).
