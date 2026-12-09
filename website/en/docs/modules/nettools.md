@@ -108,6 +108,7 @@ The "Self-check" button on the overview page (also offered in the first-start on
 | Certificates | Certificates that have expired or expire within 14 days |
 | HTTPS site certificates | Sites on enabled HTTPS listeners whose domains have no matching certificate (these domains fail during the TLS handshake) |
 | frp conflicts | Duplicate proxy names in frpc, and proxy name, domain or remote port conflicts reported by frps in the last 30 minutes of logs (common when several devices copy the same frpc config) |
+| frpc proxies | Reads the status of each running frpc and reports proxies rejected by frps (port not allowed, port already used) or failing their health check, with the reason; with several clients the instance name is prefixed; proxies already reported as port conflicts are not listed twice |
 | Module status | Modules in a warning or error state on the overview |
 
 The self-check queries the configured public IP lookup services and runs only when you click it. Read-only accounts and API tokens cannot use it.

@@ -108,6 +108,7 @@ Le bouton « Auto-diagnostic » de la page « Vue d'ensemble » (également acce
 | Certificats | Certificats expirés ou expirant dans les 14 jours |
 | Certificats des sites HTTPS | Sur les écouteurs HTTPS activés, les sites dont des domaines n'ont aucun certificat correspondant (ces domaines échouent lors de la négociation TLS) |
 | Conflits frp | Proxys frpc portant le même nom, et conflits de nom de proxy, de domaine ou de port distant signalés par frps dans les journaux des 30 dernières minutes (fréquent quand plusieurs appareils copient la même configuration frpc) |
+| Proxys frpc | Lit l’état de chaque frpc en cours d’exécution et signale les proxys refusés par frps (port non autorisé, port déjà utilisé) ou dont le contrôle de santé échoue, avec la raison ; avec plusieurs clients, le nom de l’instance est placé devant ; les proxys déjà signalés comme conflits de port ne sont pas listés deux fois |
 | État des modules | Modules en état d'avertissement ou d'erreur dans la vue d'ensemble |
 
 L'auto-diagnostic interroge les services d'IP publique configurés, ne s'exécute que lors d'un clic et n'est pas disponible pour les comptes en lecture seule ni les jetons d'API.

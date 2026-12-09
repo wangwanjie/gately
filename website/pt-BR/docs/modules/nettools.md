@@ -108,6 +108,7 @@ O botão "Autodiagnóstico" na página de visão geral (também disponível no a
 | Certificados | Certificados expirados ou que expiram em até 14 dias |
 | Certificados dos sites HTTPS | Em listeners HTTPS ativados, quais sites têm domínios sem certificado correspondente (esses domínios falham no handshake TLS) |
 | Conflitos do frp | Proxies com nome repetido no frpc e conflitos de nome de proxy, domínio ou porta remota relatados pelo frps nos logs dos últimos 30 minutos (comum quando vários dispositivos copiam a mesma configuração do frpc) |
+| Proxies do frpc | Lê o status de cada frpc em execução e relata os proxies rejeitados pelo frps (porta não permitida, porta em uso) ou com falha na verificação de saúde, com o motivo; com vários clientes, o nome da instância vai como prefixo; proxies já relatados como conflito de porta não aparecem duas vezes |
 | Estado dos módulos | Módulos em estado de aviso ou erro na visão geral |
 
 O autodiagnóstico acessa os serviços de consulta de IP público configurados, só roda quando você clica e não está disponível para contas somente leitura nem tokens de API.

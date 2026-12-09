@@ -108,6 +108,7 @@ Die Schaltfläche „Selbsttest“ auf der Übersichtsseite (auch im Einrichtung
 | Zertifikate | Abgelaufene oder innerhalb von 14 Tagen ablaufende Zertifikate |
 | Zertifikate der HTTPS-Sites | Welche Domains von Sites auf aktivierten HTTPS-Listenern kein passendes Zertifikat haben (diese Domains scheitern beim TLS-Handshake) |
 | frp-Konflikte | Doppelt benannte Proxys in frpc sowie Konflikte bei Proxy-Name, Domain oder Remote-Port, die frps in den Logs der letzten 30 Minuten meldet (häufig, wenn mehrere Geräte dieselbe frpc-Konfiguration kopiert haben) |
+| frpc-Proxys | Liest den Status jedes laufenden frpc und meldet Proxys, die frps abgelehnt hat (Port nicht erlaubt, Port belegt) oder deren Health-Check fehlschlägt, mit Grund; bei mehreren Clients steht der Instanzname davor; bereits als Portkonflikt gemeldete Proxys erscheinen nicht doppelt |
 | Modulstatus | Module, die in der Übersicht im Status Warnung oder Fehler stehen |
 
 Der Selbsttest ruft die konfigurierten Dienste zur Abfrage der öffentlichen IP auf, läuft nur auf Klick und steht Nur-Lese-Konten und API-Token nicht zur Verfügung.
