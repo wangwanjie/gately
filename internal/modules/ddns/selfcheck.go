@@ -153,15 +153,18 @@ func checkRecord(ctx context.Context, fqdn, typ, want string) module.CheckResult
 	defer cancel()
 
 	// 本机 DNS 已解析到期望地址时直接返回，公共 DNS 的查询随 lctx 取消而结束（结果写入带缓冲的通道，不会阻塞）
+	// 泛域名（*.example.com）本身不能直接解析，改为查询其下一个探测用的名字
+	qname := probeName(fqdn)
 	pubCh := make(chan lookupResult, 1)
 	lookupPub := publicLookup
 	go func() {
-		addrs, err := lookupPub(lctx, typ, fqdn)
+		addrs, err := lookupPub(lctx, typ, qname)
 		pubCh <- lookupResult{addrs, err}
 	}()
-	addrs, err := systemLookup(lctx, typ, fqdn)
+	addrs, err := systemLookup(lctx, typ, qname)
 	sys := lookupResult{addrs, err}
 
+	// 结果里展示用户配置的域名（泛域名保持 *.example.com）
 	params := map[string]string{"domain": fqdn, "expected": want}
 	if sys.ok() && sys.has(want) {
 		params["resolved"] = joinIPs(sys.addrs)
@@ -186,6 +189,18 @@ func checkRecord(ctx context.Context, fqdn, typ, want string) module.CheckResult
 		params["error"] = lookupErrText(sys.err)
 		return module.CheckResult{ID: "ddns.lookupFailed", Status: module.CheckWarn, Params: params}
 	}
+}
+
+// wildcardProbeLabel 是检查泛域名记录时代替「*」查询的标签；泛解析对任意子域名生效，
+// 用固定且不太可能被单独解析的名字，结果稳定、便于在 DNS 日志里辨认。
+const wildcardProbeLabel = "gately-selfcheck"
+
+// probeName 返回实际用于解析的域名：以「*.」开头的泛域名把「*」换成探测标签，其余原样返回。
+func probeName(fqdn string) string {
+	if rest, ok := strings.CutPrefix(fqdn, "*."); ok {
+		return wildcardProbeLabel + "." + rest
+	}
+	return fqdn
 }
 
 // notFound 判断解析失败是否因为记录不存在（NXDOMAIN 或没有该类型的记录）。

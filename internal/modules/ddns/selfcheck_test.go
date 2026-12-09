@@ -71,6 +71,33 @@ func TestCheckRecord(t *testing.T) {
 	}
 }
 
+func TestCheckRecordWildcard(t *testing.T) {
+	// 群反馈：动态域名只配置了 *.example.com，自检直接解析「*.example.com」一直报无法解析；
+	// 应改为查询泛域名下的一个子域名，结果里仍展示用户配置的泛域名
+	const want = "203.0.113.1"
+	var asked atomic.Value
+	byName := func(_ context.Context, _ string, host string) ([]net.IP, error) {
+		asked.Store(host)
+		if host == "*.example.com" {
+			return nil, errNotFound
+		}
+		return []net.IP{net.ParseIP(want)}, nil
+	}
+	stubLookups(t, byName, failWith(errTimeout))
+	r := checkRecord(context.Background(), "*.example.com", "ip4", want)
+	if r.ID != "ddns.match" || r.Params["domain"] != "*.example.com" {
+		t.Fatalf("泛域名应按子域名检查: %+v", r)
+	}
+	if got := asked.Load(); got != "gately-selfcheck.example.com" {
+		t.Fatalf("实际查询 %v", got)
+	}
+	for in, out := range map[string]string{"*.a.example.com": "gately-selfcheck.a.example.com", "nas.example.com": "nas.example.com", "example.com": "example.com"} {
+		if got := probeName(in); got != out {
+			t.Fatalf("probeName(%q)=%q，期望 %q", in, got, out)
+		}
+	}
+}
+
 func TestCheckRecordIPv6Format(t *testing.T) {
 	// 期望值与解析结果写法不同（压缩/展开）也算匹配
 	stubLookups(t, answer("2001:0db8:0000:0000:0000:0000:0000:0001"), failWith(errTimeout))
