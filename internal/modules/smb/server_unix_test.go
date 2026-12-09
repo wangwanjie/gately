@@ -357,22 +357,6 @@ func TestAuthThrottle(t *testing.T) {
 	}
 }
 
-func TestMDNSNames(t *testing.T) {
-	cases := []struct{ in, instance, host string }{
-		{"nas", "nas (Gately)", "nas"},
-		{"VanJay-fnOS.local", "VanJay-fnOS (Gately)", "VanJay-fnOS"},
-		{"", "gately (Gately)", "gately"},
-		{strings.Repeat("a", 70), strings.Repeat("a", 54) + " (Gately)", strings.Repeat("a", 63)},
-		{strings.Repeat("中", 30), strings.Repeat("中", 18) + " (Gately)", strings.Repeat("中", 21)},
-	}
-	for _, c := range cases {
-		instance, host := mdnsNames(c.in)
-		if instance != c.instance || host != c.host || len(instance) > 63 || len(host) > 63 {
-			t.Errorf("mdnsNames(%q) = %q, %q", c.in, instance, host)
-		}
-	}
-}
-
 // TestCloseReleasesDurableHandles 验证服务关闭（保存配置时的重启）会关闭为断线续用保留的句柄，
 // 不必等到 GC 才释放文件描述符与锁。
 func TestCloseReleasesDurableHandles(t *testing.T) {

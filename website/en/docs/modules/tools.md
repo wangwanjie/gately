@@ -10,6 +10,8 @@ Configure it on the "WebDAV" tab of the sidebar page "File Services → File Sha
 | `listenIp` | Empty | Listen address; leave empty to listen on all addresses |
 | `port` | 18800 | Listen port |
 | `tls` | Off | Enable HTTPS; the certificate is provided per SNI by the [SSL Certificates](/en/docs/modules/ssl) module |
+| `mdns` | Off | Announce this service on the local network (`_webdav._tcp`, or `_webdavs._tcp` with HTTPS); see [LAN discovery](#discovery) |
+| `mdnsName` | Empty | Name shown in the announcement; empty for "hostname (Gately)". At most 63 bytes, no dots |
 | `users` | None | Multiple users. Each has `name`, `password`, `root` (an absolute directory path) and `readOnly`, or uses `mounts` to mount several directories |
 | `sharedUsers` | Off | Allow [shared users](#shared-users) to sign in to this service |
 
@@ -40,6 +42,8 @@ Configure it on the "FTP" tab of "File Services → File Sharing". FTP and FTPS 
 | `passiveStart` / `passiveEnd` | 0 | Passive-mode data port range. When both are 0 the system assigns ports randomly; when set, 1 ≤ start ≤ end ≤ 65535 must hold, and the range must be allowed in the firewall and port mappings |
 | `publicHost` | Empty | IP advertised externally in passive mode. Behind NAT, enter the public or forwarded IP. Only IP addresses are supported; leave empty to use the connection address automatically |
 | `tlsMode` | 0 | 0 allows both plain text and FTPS, 1 requires explicit FTPS (`AUTH TLS`), 2 is implicit FTPS (encrypted from connect). When non-zero, the certificate is provided per SNI by the [SSL Certificates](/en/docs/modules/ssl) module |
+| `mdns` | Off | Announce this service on the local network (`_ftp._tcp`); see [LAN discovery](#discovery). Implicit FTPS has no discovery type and is not announced |
+| `mdnsName` | Empty | Name shown in the announcement; empty for "hostname (Gately)". At most 63 bytes, no dots |
 | `idleTimeout` | 900 | Seconds of idle time before a connection is closed |
 | `connectionTimeout` | 30 | Timeout in seconds for establishing a data connection |
 | `disableActiveMode` | Off | Use passive mode only, which suits NAT environments better |
@@ -58,7 +62,8 @@ Configure it on the "SMB" tab of "File Services → File Sharing" to share local
 | `listenIp` | Empty | Listen address; leave empty to listen on all addresses |
 | `port` | 445 | Listen port. Windows only connects to 445; when the Samba that ships with a NAS such as fnOS or Synology already uses 445, choose another port, which macOS, Linux and most media players can put in the address |
 | `requireEncryption` | Off | Require SMB 3 encryption on every connection; older devices and some TVs that only speak SMB 2 will not be able to connect |
-| `mdns` | Off | Advertise the service over Bonjour so it shows up under Network in the macOS Finder; in Docker it only works with host networking |
+| `mdns` | Off | Announce this service on the local network (`_smb._tcp`) so it shows up under Network in the macOS Finder; see [LAN discovery](#discovery) |
+| `mdnsName` | Empty | Name shown in the announcement; empty for "hostname (Gately)". At most 63 bytes, no dots |
 | `users` | None | Multiple users with the same fields as WebDAV: `name`, `password`, `root`, `readOnly` or `mounts`; user names are case-insensitive and must be unique |
 | `sharedUsers` | Off | Allow [shared users](#shared-users) to sign in to this service |
 
@@ -78,6 +83,17 @@ User and share names cannot contain `" / \ [ ] : ; | = , + * ? < >` and cannot s
 - Linux: `mount -t cifs //host/share /mnt -o username=username,port=port`
 
 To troubleshoot clients that cannot connect or fail to authenticate, set the environment variable `GATELY_SMB_DEBUG=1` and restart Gately; protocol debug logs are written to the runtime log. Remove the variable when done.
+
+## LAN discovery {#discovery}
+
+WebDAV, FTP and SMB can each turn on "LAN discovery", which announces the service on the local network over mDNS (Bonjour / DNS-SD) so supporting clients can see and open it without typing an address:
+
+- **SMB**: Network in the macOS Finder sidebar, Linux file managers (such as Other Locations in Nautilus), and most SMB clients on Android and TVs. Network in Windows Explorer uses a different discovery protocol and does not see mDNS announcements.
+- **WebDAV / FTP**: Linux file managers (Other Locations in Nautilus and other GVfs-based file managers) and apps that support Bonjour (such as some Android file managers and players). The macOS Finder and Windows do not show these two service types.
+
+The discovery name defaults to "hostname (Gately)" to tell it apart from the NAS's own services of the same kind, and can be changed to any name under "Discovery name"; services of the same type with the same name get a " (2)" style suffix. With an empty listen address, the announcement carries this machine's IPv4 addresses on the interface the query arrived on (never addresses of Docker bridges or other interfaces); with a specific address it carries that address, and with a loopback address nothing is announced.
+
+All announcements share one responder, which shares port 5353 with the system's avahi or mDNSResponder and only answers queries from the machine's own subnets. Docker deployments need host networking; announcements from a bridge network do not reach the LAN.
 
 ## Shared users {#shared-users}
 

@@ -17,6 +17,7 @@ import (
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mdns"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/mountfs"
 )
@@ -50,8 +51,10 @@ type Settings struct {
 	// RequireEncryption 要求客户端使用 SMB 3 加密，不支持加密的客户端（SMB 2.x）将无法连接
 	RequireEncryption bool `json:"requireEncryption"`
 	// MDNS 通过 Bonjour 广播服务，macOS 访达的「网络」中可以直接看到
-	MDNS  bool   `json:"mdns"`
-	Users []User `json:"users"`
+	MDNS bool `json:"mdns"`
+	// MDNSName 为广播时显示的名称，留空为「主机名 (Gately)」
+	MDNSName string `json:"mdnsName"`
+	Users    []User `json:"users"`
 	// SharedUsers 为 true 时文件服务共享用户（见 fileusers 包）也可登录，与本地用户同名（不区分大小写）时只按本地用户校验
 	SharedUsers bool `json:"sharedUsers"`
 }
@@ -103,6 +106,10 @@ func (s *Settings) Validate() error {
 	s.ListenIP = strings.Trim(strings.TrimSpace(s.ListenIP), "[]")
 	if s.ListenIP != "" && net.ParseIP(s.ListenIP) == nil {
 		return errors.New("监听地址无效")
+	}
+	s.MDNSName = strings.TrimSpace(s.MDNSName)
+	if err := mdns.ValidateName(s.MDNSName); err != nil {
+		return err
 	}
 	// SMB 客户端按不区分大小写匹配用户名与共享名，重复检查也不区分大小写
 	seen := map[string]bool{}
@@ -282,6 +289,7 @@ func (m *Module) Stop() error {
 }
 
 func (m *Module) stopLocked() {
+	_ = mdns.Set(ID, nil)
 	if m.srv != nil {
 		m.srv.Close()
 		m.srv = nil
@@ -314,6 +322,12 @@ func (m *Module) restartLocked() {
 	}
 	m.srv = srv
 	m.accounts, m.accountsKey = accounts, accountsKey(accounts)
+	if m.settings.MDNS {
+		// 局域网广播失败（如没有可组播的网卡）不影响服务本身，只记录日志
+		if err := mdns.Set(ID, mdns.FileService(m.settings.MDNSName, "_smb._tcp", m.settings.ListenIP, m.settings.Port)); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", "Bonjour 广播失败: "+err.Error())
+		}
+	}
 	// 用户数按实际生成的账号计算，停用的用户不计入
 	shared := 0
 	for _, a := range accounts {

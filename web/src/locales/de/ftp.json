@@ -20,5 +20,7 @@
   "idleTimeout": "Leerlauf-Zeitlimit",
   "seconds": "Sekunden",
   "disableActive": "Aktiven Modus deaktivieren",
-  "disableActiveHelp": "Nur passiven Modus verwenden, besser für NAT-Umgebungen geeignet"
+  "disableActiveHelp": "Nur passiven Modus verwenden, besser für NAT-Umgebungen geeignet",
+  "mdnsHelp": "Linux-Dateimanager (etwa „Andere Orte“ in Nautilus) und Apps mit Bonjour-Unterstützung finden diesen Dienst direkt",
+  "mdnsImplicit": "Implizites FTPS hat keinen Erkennungstyp und wird daher auch eingeschaltet nicht angekündigt"
 }

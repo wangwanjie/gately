@@ -10,6 +10,8 @@
 | `listenIp` | 空 | 监听地址，留空监听所有地址 |
 | `port` | 18800 | 监听端口 |
 | `tls` | 关闭 | 启用 HTTPS，证书由 [SSL 证书](/docs/modules/ssl) 模块按 SNI 提供 |
+| `mdns` | 关闭 | 在局域网中广播本服务（`_webdav._tcp`，开启 HTTPS 时为 `_webdavs._tcp`），见[局域网发现](#discovery) |
+| `mdnsName` | 空 | 广播时显示的名称，留空为「主机名 (Gately)」；不超过 63 字节，不能包含点号 |
 | `users` | 无 | 多用户，每个用户包含 `name`、`password`、`root`（绝对路径目录）与 `readOnly`，或使用 `mounts` 挂载多个目录 |
 | `sharedUsers` | 关闭 | 允许[共享用户](#shared-users)登录本服务 |
 
@@ -40,6 +42,8 @@
 | `passiveStart` / `passiveEnd` | 0 | 被动模式数据端口范围，均为 0 时由系统随机分配；填写时需满足 1 ≤ 起始 ≤ 结束 ≤ 65535，并在防火墙与端口映射中放行该范围 |
 | `publicHost` | 空 | 被动模式对外通告的 IP，位于 NAT 之后时填写公网或转发后的 IP，仅支持 IP 地址，留空自动取连接地址 |
 | `tlsMode` | 0 | 0 为明文与 FTPS 均可，1 为必须使用显式 FTPS（`AUTH TLS`），2 为隐式 FTPS（连接即加密）；非 0 时证书由 [SSL 证书](/docs/modules/ssl) 模块按 SNI 提供 |
+| `mdns` | 关闭 | 在局域网中广播本服务（`_ftp._tcp`），见[局域网发现](#discovery)；隐式 FTPS 没有对应的发现类型，不广播 |
+| `mdnsName` | 空 | 广播时显示的名称，留空为「主机名 (Gately)」；不超过 63 字节，不能包含点号 |
 | `idleTimeout` | 900 | 连接空闲多少秒后断开 |
 | `connectionTimeout` | 30 | 建立数据连接的超时秒数 |
 | `disableActiveMode` | 关闭 | 仅使用被动模式，更适合 NAT 环境 |
@@ -58,7 +62,8 @@
 | `listenIp` | 空 | 监听地址，留空监听所有地址 |
 | `port` | 445 | 监听端口。Windows 只能连接 445；飞牛、群晖等 NAS 自带的 Samba 已占用 445 时需改用其他端口，macOS、Linux 与多数播放器可以在地址中指定端口 |
 | `requireEncryption` | 关闭 | 要求所有连接使用 SMB 3 加密，只支持 SMB 2 的旧设备与部分电视将无法连接 |
-| `mdns` | 关闭 | 通过 Bonjour 广播服务，macOS 访达的「网络」中可以直接看到；Docker 部署需使用 host 网络才能广播 |
+| `mdns` | 关闭 | 在局域网中广播本服务（`_smb._tcp`），macOS 访达的「网络」中可以直接看到，见[局域网发现](#discovery) |
+| `mdnsName` | 空 | 广播时显示的名称，留空为「主机名 (Gately)」；不超过 63 字节，不能包含点号 |
 | `users` | 无 | 多用户，字段同 WebDAV：`name`、`password`、`root`、`readOnly` 或 `mounts`，用户名不区分大小写且不可重复 |
 | `sharedUsers` | 关闭 | 允许[共享用户](#shared-users)登录本服务 |
 
@@ -78,6 +83,17 @@
 - Linux：`mount -t cifs //主机/共享名 /mnt -o username=用户名,port=端口`
 
 排查客户端连不上或认证失败时，可以设置环境变量 `GATELY_SMB_DEBUG=1` 后重启 Gately，协议调试日志会写入运行日志；排查完成后去掉该变量。
+
+## 局域网发现 {#discovery}
+
+WebDAV、FTP 与 SMB 都可以打开「局域网广播」，通过 mDNS（Bonjour / DNS-SD）在局域网中广播服务，支持的客户端不用输入地址就能看到并打开：
+
+- **SMB**：macOS 访达侧边栏的「网络」、Linux 文件管理器（如 Nautilus 的「其他位置」）、安卓与电视上的多数 SMB 客户端。Windows 资源管理器的「网络」用的是另一套发现协议，看不到 mDNS 广播。
+- **WebDAV / FTP**：Linux 文件管理器（Nautilus 的「其他位置」等基于 GVfs 的文件管理器）与支持 Bonjour 的 App（如部分安卓文件管理器与播放器）。macOS 访达与 Windows 不显示这两类服务。
+
+广播名称默认为「主机名 (Gately)」，与 NAS 自带的同类服务区分开，可在「广播名称」中改成任意名称；同类服务重名时自动加「 (2)」等后缀。监听地址留空时广播收到查询的网卡上本机的 IPv4 地址（不会广播 Docker 网桥等其他网卡的地址），填写具体地址时广播该地址，填写回环地址时不广播。
+
+所有广播共用一个响应器，与系统自带的 avahi、mDNSResponder 共用 5353 端口，只回答本机网段内的查询。Docker 部署需使用 host 网络，桥接网络中的广播到不了局域网。
 
 ## 共享用户 {#shared-users}
 

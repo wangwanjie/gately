@@ -10,6 +10,8 @@ Konfiguration im Tab „WebDAV“ der Seite „Dateidienste → Dateifreigabe“
 | `listenIp` | Leer | Listen-Adresse; leer lassen, um auf allen Adressen zu lauschen |
 | `port` | 18800 | Listen-Port |
 | `tls` | Aus | HTTPS aktivieren; das Zertifikat liefert das Modul [SSL-Zertifikate](/de/docs/modules/ssl) per SNI |
+| `mdns` | Aus | Kündigt den Dienst im lokalen Netz an (`_webdav._tcp`, mit HTTPS `_webdavs._tcp`); siehe [LAN-Erkennung](#discovery) |
+| `mdnsName` | Leer | Name in der Ankündigung; leer für „Hostname (Gately)“. Höchstens 63 Byte, keine Punkte |
 | `users` | Keine | Mehrere Benutzer. Jeder hat `name`, `password`, `root` (ein absoluter Verzeichnispfad) und `readOnly` oder bindet über `mounts` mehrere Verzeichnisse ein |
 | `sharedUsers` | Aus | Erlaubt [gemeinsamen Benutzern](#shared-users) die Anmeldung bei diesem Dienst |
 
@@ -40,6 +42,8 @@ Konfiguration im Tab „FTP“ der Seite „Dateidienste → Dateifreigabe“. F
 | `passiveStart` / `passiveEnd` | 0 | Bereich der Datenports im passiven Modus. Sind beide 0, vergibt das System die Ports zufällig; sind sie gesetzt, muss 1 ≤ start ≤ end ≤ 65535 gelten, und der Bereich muss in Firewall und Portzuordnungen freigegeben sein |
 | `publicHost` | Leer | Im passiven Modus nach außen gemeldete IP. Hinter NAT tragen Sie die öffentliche oder weitergeleitete IP ein. Es werden nur IP-Adressen unterstützt; leer lassen, um automatisch die Verbindungsadresse zu verwenden |
 | `tlsMode` | 0 | 0 erlaubt Klartext und FTPS, 1 verlangt explizites FTPS (`AUTH TLS`), 2 ist implizites FTPS (ab dem Verbindungsaufbau verschlüsselt). Bei einem Wert ungleich 0 liefert das Modul [SSL-Zertifikate](/de/docs/modules/ssl) das Zertifikat per SNI |
+| `mdns` | Aus | Kündigt den Dienst im lokalen Netz an (`_ftp._tcp`); siehe [LAN-Erkennung](#discovery). Implizites FTPS hat keinen Erkennungstyp und wird nicht angekündigt |
+| `mdnsName` | Leer | Name in der Ankündigung; leer für „Hostname (Gately)“. Höchstens 63 Byte, keine Punkte |
 | `idleTimeout` | 900 | Sekunden Leerlauf, bevor eine Verbindung geschlossen wird |
 | `connectionTimeout` | 30 | Timeout in Sekunden für den Aufbau einer Datenverbindung |
 | `disableActiveMode` | Aus | Nur passiven Modus verwenden, was für NAT-Umgebungen besser geeignet ist |
@@ -58,7 +62,8 @@ Konfiguration im Tab „SMB“ der Seite „Dateidienste → Dateifreigabe“; d
 | `listenIp` | Leer | Listen-Adresse; leer lassen, um auf allen Adressen zu lauschen |
 | `port` | 445 | Listen-Port. Windows verbindet sich nur mit 445; belegt das mitgelieferte Samba eines NAS wie fnOS oder Synology bereits 445, wählen Sie einen anderen Port, den macOS, Linux und die meisten Player in der Adresse angeben können |
 | `requireEncryption` | Aus | Verlangt SMB-3-Verschlüsselung für jede Verbindung; ältere Geräte und manche Fernseher, die nur SMB 2 beherrschen, können sich dann nicht verbinden |
-| `mdns` | Aus | Kündigt den Dienst per Bonjour an, sodass er im macOS-Finder unter Netzwerk erscheint; unter Docker nur mit Host-Netzwerk |
+| `mdns` | Aus | Kündigt den Dienst im lokalen Netz an (`_smb._tcp`), sodass er im macOS-Finder unter Netzwerk erscheint; siehe [LAN-Erkennung](#discovery) |
+| `mdnsName` | Leer | Name in der Ankündigung; leer für „Hostname (Gately)“. Höchstens 63 Byte, keine Punkte |
 | `users` | Keine | Mehrere Benutzer mit denselben Feldern wie WebDAV: `name`, `password`, `root`, `readOnly` oder `mounts`; Benutzernamen sind unabhängig von Groß-/Kleinschreibung eindeutig |
 | `sharedUsers` | Aus | Erlaubt [gemeinsamen Benutzern](#shared-users) die Anmeldung bei diesem Dienst |
 
@@ -78,6 +83,17 @@ Benutzer- und Freigabenamen dürfen `" / \ [ ] : ; | = , + * ? < >` nicht enthal
 - Linux: `mount -t cifs //Host/Freigabe /mnt -o username=Benutzer,port=Port`
 
 Wenn Clients keine Verbindung bekommen oder die Anmeldung scheitert, die Umgebungsvariable `GATELY_SMB_DEBUG=1` setzen und Gately neu starten; Protokoll-Debug-Logs landen im Laufzeitlog. Danach die Variable wieder entfernen.
+
+## LAN-Erkennung {#discovery}
+
+WebDAV, FTP und SMB können jeweils „LAN-Erkennung“ einschalten. Der Dienst wird dann per mDNS (Bonjour / DNS-SD) im lokalen Netz angekündigt, sodass unterstützte Clients ihn ohne Eingabe einer Adresse sehen und öffnen können:
+
+- **SMB**: Netzwerk in der Seitenleiste des macOS-Finders, Linux-Dateimanager (etwa „Andere Orte“ in Nautilus) und die meisten SMB-Clients auf Android und Fernsehern. „Netzwerk“ im Windows-Explorer nutzt ein anderes Erkennungsprotokoll und sieht keine mDNS-Ankündigungen.
+- **WebDAV / FTP**: Linux-Dateimanager („Andere Orte“ in Nautilus und andere GVfs-basierte Dateimanager) und Apps mit Bonjour-Unterstützung (etwa manche Android-Dateimanager und Player). Der macOS-Finder und Windows zeigen diese beiden Diensttypen nicht an.
+
+Der Anzeigename ist standardmäßig „Hostname (Gately)“, damit er sich von gleichartigen Diensten des NAS unterscheidet, und lässt sich unter „Anzeigename“ beliebig ändern; gleichnamige Dienste desselben Typs erhalten ein Suffix wie „ (2)“. Bei leerer Listen-Adresse enthält die Ankündigung die IPv4-Adressen dieses Rechners auf der Schnittstelle, über die die Anfrage kam (nie Adressen von Docker-Bridges oder anderen Schnittstellen); bei einer bestimmten Adresse diese Adresse, bei einer Loopback-Adresse wird nichts angekündigt.
+
+Alle Ankündigungen teilen sich einen Responder, der Port 5353 gemeinsam mit avahi oder mDNSResponder des Systems nutzt und nur Anfragen aus den eigenen Subnetzen beantwortet. Docker-Installationen brauchen Host-Networking; Ankündigungen aus einem Bridge-Netz erreichen das LAN nicht.
 
 ## Gemeinsame Benutzer {#shared-users}
 

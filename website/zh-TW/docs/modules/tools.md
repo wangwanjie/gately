@@ -10,6 +10,8 @@
 | `listenIp` | 空 | 監聽位址，留空監聽所有位址 |
 | `port` | 18800 | 監聽連接埠 |
 | `tls` | 關閉 | 啟用 HTTPS，憑證由 [SSL 憑證](/zh-TW/docs/modules/ssl) 模組依 SNI 提供 |
+| `mdns` | 關閉 | 在區域網路中廣播本服務（`_webdav._tcp`，開啟 HTTPS 時為 `_webdavs._tcp`），見[區域網路發現](#discovery) |
+| `mdnsName` | 空 | 廣播時顯示的名稱，留空為「主機名 (Gately)」；不超過 63 位元組，不能包含點號 |
 | `users` | 無 | 多使用者，每位使用者包含 `name`、`password`、`root`（絕對路徑目錄）與 `readOnly`，或使用 `mounts` 掛載多個目錄 |
 | `sharedUsers` | 關閉 | 允許[共用使用者](#shared-users)登入本服務 |
 
@@ -40,6 +42,8 @@
 | `passiveStart` / `passiveEnd` | 0 | 被動模式資料連接埠範圍，均為 0 時由系統隨機分配；填寫時需滿足 1 ≤ 起始 ≤ 結束 ≤ 65535，並在防火牆與連接埠對應中放行該範圍 |
 | `publicHost` | 空 | 被動模式對外通告的 IP，位於 NAT 之後時填寫公網或轉發後的 IP，僅支援 IP 位址，留空自動取連線位址 |
 | `tlsMode` | 0 | 0 為明文與 FTPS 均可，1 為必須使用顯式 FTPS（`AUTH TLS`），2 為隱式 FTPS（連線即加密）；非 0 時憑證由 [SSL 憑證](/zh-TW/docs/modules/ssl) 模組依 SNI 提供 |
+| `mdns` | 關閉 | 在區域網路中廣播本服務（`_ftp._tcp`），見[區域網路發現](#discovery)；隱式 FTPS 沒有對應的發現類型，不廣播 |
+| `mdnsName` | 空 | 廣播時顯示的名稱，留空為「主機名 (Gately)」；不超過 63 位元組，不能包含點號 |
 | `idleTimeout` | 900 | 連線閒置多少秒後中斷 |
 | `connectionTimeout` | 30 | 建立資料連線的逾時秒數 |
 | `disableActiveMode` | 關閉 | 僅使用被動模式，更適合 NAT 環境 |
@@ -58,7 +62,8 @@
 | `listenIp` | 空 | 監聽位址，留空監聽所有位址 |
 | `port` | 445 | 監聽連接埠。Windows 只能連線 445；飛牛、群暉等 NAS 內建的 Samba 已佔用 445 時需改用其他連接埠，macOS、Linux 與多數播放器可以在位址中指定連接埠 |
 | `requireEncryption` | 關閉 | 要求所有連線使用 SMB 3 加密，只支援 SMB 2 的舊裝置與部分電視將無法連線 |
-| `mdns` | 關閉 | 透過 Bonjour 廣播服務，macOS Finder 的「網路」中可以直接看到；Docker 部署需使用 host 網路才能廣播 |
+| `mdns` | 關閉 | 在區域網路中廣播本服務（`_smb._tcp`），macOS Finder 的「網路」中可以直接看到，見[區域網路發現](#discovery) |
+| `mdnsName` | 空 | 廣播時顯示的名稱，留空為「主機名 (Gately)」；不超過 63 位元組，不能包含點號 |
 | `users` | 無 | 多使用者，欄位同 WebDAV：`name`、`password`、`root`、`readOnly` 或 `mounts`，使用者名稱不區分大小寫且不可重複 |
 | `sharedUsers` | 關閉 | 允許[共用使用者](#shared-users)登入本服務 |
 
@@ -78,6 +83,17 @@
 - Linux：`mount -t cifs //主機/共享名稱 /mnt -o username=使用者名稱,port=連接埠`
 
 排查用戶端連不上或認證失敗時，可以設定環境變數 `GATELY_SMB_DEBUG=1` 後重新啟動 Gately，協定除錯日誌會寫入執行日誌；排查完成後移除該變數。
+
+## 區域網路發現 {#discovery}
+
+WebDAV、FTP 與 SMB 都可以開啟「區域網路廣播」，透過 mDNS（Bonjour / DNS-SD）在區域網路中廣播服務，支援的用戶端不用輸入位址就能看到並開啟：
+
+- **SMB**：macOS Finder 側邊欄的「網路」、Linux 檔案管理員（如 Nautilus 的「其他位置」）、Android 與電視上的多數 SMB 用戶端。Windows 檔案總管的「網路」用的是另一套發現協定，看不到 mDNS 廣播。
+- **WebDAV / FTP**：Linux 檔案管理員（Nautilus 的「其他位置」等基於 GVfs 的檔案管理員）與支援 Bonjour 的 App（如部分 Android 檔案管理員與播放器）。macOS Finder 與 Windows 不顯示這兩類服務。
+
+廣播名稱預設為「主機名 (Gately)」，與 NAS 內建的同類服務區分開，可在「廣播名稱」中改成任意名稱；同類服務重名時自動加「 (2)」等後綴。監聽位址留空時廣播收到查詢的網卡上本機的 IPv4 位址（不會廣播 Docker 網橋等其他網卡的位址），填寫具體位址時廣播該位址，填寫回環位址時不廣播。
+
+所有廣播共用一個回應器，與系統內建的 avahi、mDNSResponder 共用 5353 連接埠，只回答本機網段內的查詢。Docker 部署需使用 host 網路，橋接網路中的廣播到不了區域網路。
 
 ## 共用使用者 {#shared-users}
 

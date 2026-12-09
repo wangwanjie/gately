@@ -8,5 +8,6 @@
   "statusError": "Start fehlgeschlagen",
   "statusNotRunning": "Läuft nicht",
   "desc": "Lokale Verzeichnisse per WebDAV für Computer, Smartphones und Mediaplayer freigeben",
-  "tlsHelp": "Das Zertifikat wird anhand der Zugriffsdomain aus „SSL-Zertifikate“ ausgewählt"
+  "tlsHelp": "Das Zertifikat wird anhand der Zugriffsdomain aus „SSL-Zertifikate“ ausgewählt",
+  "mdnsHelp": "Linux-Dateimanager (etwa „Andere Orte“ in Nautilus) und Apps mit Bonjour-Unterstützung finden diesen Dienst direkt"
 }

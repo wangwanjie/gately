@@ -216,5 +216,11 @@
     "helpYaml": "依 {program} 設定檔的 YAML 格式填寫表單沒有提供的參數，儲存時逐層合併進 Gately 產生的設定，同名參數以這裡為準；表單中已有的參數請在表單中填寫。",
     "helpArgs": "附加到 {program} 命令列的參數，支援引號；權杖、協定等表單中已有的參數請在表單中填寫。",
     "docs": "參數說明"
+  },
+  "discovery": {
+    "label": "區域網路廣播",
+    "name": "廣播名稱",
+    "namePlaceholder": "留空為「主機名 (Gately)」",
+    "nameHelp": "區域網路中顯示的服務名稱"
   }
 }

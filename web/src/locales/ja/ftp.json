@@ -20,5 +20,7 @@
   "idleTimeout": "アイドルタイムアウト",
   "seconds": "秒",
   "disableActive": "アクティブモードを無効化",
-  "disableActiveHelp": "パッシブモードのみを使用します。NAT 環境に適しています"
+  "disableActiveHelp": "パッシブモードのみを使用します。NAT 環境に適しています",
+  "mdnsHelp": "Linux のファイルマネージャー（Nautilus の「他の場所」など）と Bonjour 対応アプリから直接見つけられます",
+  "mdnsImplicit": "暗黙的 FTPS には対応する検出タイプがないため、有効にしてもアナウンスしません"
 }

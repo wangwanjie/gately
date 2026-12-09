@@ -20,5 +20,7 @@
   "idleTimeout": "空闲超时",
   "seconds": "秒",
   "disableActive": "禁用主动模式",
-  "disableActiveHelp": "仅使用被动模式，更适合 NAT 环境"
+  "disableActiveHelp": "仅使用被动模式，更适合 NAT 环境",
+  "mdnsHelp": "Linux 文件管理器（如 Nautilus 的「其他位置」）与支持 Bonjour 的 App 可以直接发现本服务",
+  "mdnsImplicit": "隐式 FTPS 没有对应的发现类型，开启后也不会广播"
 }

@@ -22,6 +22,7 @@ import (
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mdns"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/mountfs"
 	"github.com/wangwanjie/gately/internal/openports"
@@ -64,6 +65,10 @@ type Settings struct {
 	PublicHost string `json:"publicHost"`
 	// TLSMode 取 TLSOptional / TLSMandatory / TLSImplicit，非 0 时证书由证书模块按 SNI 提供
 	TLSMode int `json:"tlsMode"`
+	// MDNS 为在局域网中广播服务（mDNS / Bonjour），Linux 文件管理器（Nautilus 等）与支持的客户端可以直接发现；
+	// MDNSName 为广播时显示的名称，留空为「主机名 (Gately)」；隐式 FTPS 没有对应的服务类型，不广播
+	MDNS     bool   `json:"mdns"`
+	MDNSName string `json:"mdnsName"`
 	// IdleTimeout 控制连接空闲多少秒后断开，ConnectionTimeout 为建立数据连接的超时秒数
 	IdleTimeout       int    `json:"idleTimeout"`
 	ConnectionTimeout int    `json:"connectionTimeout"`
@@ -89,6 +94,10 @@ func (s *Settings) Validate() error {
 	s.ListenIP = strings.Trim(strings.TrimSpace(s.ListenIP), "[]")
 	if s.ListenIP != "" && net.ParseIP(s.ListenIP) == nil {
 		return errors.New("监听地址无效")
+	}
+	s.MDNSName = strings.TrimSpace(s.MDNSName)
+	if err := mdns.ValidateName(s.MDNSName); err != nil {
+		return err
 	}
 	s.PublicHost = strings.TrimSpace(s.PublicHost)
 	if s.PublicHost != "" && net.ParseIP(s.PublicHost) == nil {
@@ -413,6 +422,7 @@ func (m *Module) Stop() error {
 }
 
 func (m *Module) stopLocked() {
+	_ = mdns.Set(ID, nil)
 	openports.Clear(ID)
 	if m.releaseListen != nil {
 		m.releaseListen()
@@ -467,6 +477,12 @@ func (m *Module) restartLocked() {
 		}
 	}()
 	m.logListenLocked(srv.Addr())
+	// 局域网广播：隐式 FTPS 的客户端须一连上就握手 TLS，按 _ftp._tcp 发现的客户端连不上，不广播。广播失败只记录日志
+	if m.settings.MDNS && m.settings.TLSMode != TLSImplicit {
+		if err := mdns.Set(ID, mdns.FileService(m.settings.MDNSName, "_ftp._tcp", m.settings.ListenIP, m.settings.Port, "path=/")); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", "Bonjour 广播失败: "+err.Error())
+		}
+	}
 }
 
 // sharedCountLocked 返回开启共享用户时可以登录的共享用户数（与本地用户同名的按本地用户，用户名区分大小写），未开启时为 0。

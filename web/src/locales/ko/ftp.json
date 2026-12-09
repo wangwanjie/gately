@@ -20,5 +20,7 @@
   "idleTimeout": "유휴 제한 시간",
   "seconds": "초",
   "disableActive": "액티브 모드 사용 안 함",
-  "disableActiveHelp": "패시브 모드만 사용하며 NAT 환경에 더 적합합니다"
+  "disableActiveHelp": "패시브 모드만 사용하며 NAT 환경에 더 적합합니다",
+  "mdnsHelp": "Linux 파일 관리자(Nautilus 의 '다른 위치' 등)와 Bonjour 를 지원하는 앱에서 바로 찾을 수 있습니다",
+  "mdnsImplicit": "암시적 FTPS 는 대응하는 검색 유형이 없어 켜도 알리지 않습니다"
 }

@@ -20,5 +20,7 @@
   "idleTimeout": "Tempo limite de inatividade",
   "seconds": "segundos",
   "disableActive": "Desativar modo ativo",
-  "disableActiveHelp": "Usa apenas o modo passivo, mais adequado a ambientes com NAT"
+  "disableActiveHelp": "Usa apenas o modo passivo, mais adequado a ambientes com NAT",
+  "mdnsHelp": "Gerenciadores de arquivos do Linux (como Outros locais no Nautilus) e apps compatíveis com Bonjour encontram este serviço diretamente",
+  "mdnsImplicit": "FTPS implícito não tem tipo de descoberta, então não é anunciado mesmo quando ativado"
 }

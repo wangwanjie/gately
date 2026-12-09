@@ -216,5 +216,11 @@
     "helpYaml": "Options the form does not cover, in {program} YAML config format. On save they are merged level by level into the config Gately generates; values here take precedence. Set options that the form already has in the form.",
     "helpArgs": "Arguments appended to the {program} command line; quotes are supported. Set tokens, protocol and other options that the form already has in the form.",
     "docs": "Option reference"
+  },
+  "discovery": {
+    "label": "LAN discovery",
+    "name": "Discovery name",
+    "namePlaceholder": "Empty for \"hostname (Gately)\"",
+    "nameHelp": "Service name shown on the local network"
   }
 }

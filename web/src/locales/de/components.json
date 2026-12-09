@@ -216,5 +216,11 @@
     "helpYaml": "Optionen, die das Formular nicht abdeckt, im YAML-Format der {program}-Konfiguration. Beim Speichern werden sie Ebene für Ebene in die von Gately erzeugte Konfiguration übernommen; Werte hier haben Vorrang. Optionen, die das Formular bereits hat, bitte im Formular setzen.",
     "helpArgs": "Argumente, die an die {program}-Befehlszeile angehängt werden; Anführungszeichen sind möglich. Token, Protokoll und andere Optionen des Formulars bitte im Formular setzen.",
     "docs": "Optionsreferenz"
+  },
+  "discovery": {
+    "label": "LAN-Erkennung",
+    "name": "Anzeigename",
+    "namePlaceholder": "Leer für „Hostname (Gately)“",
+    "nameHelp": "Im lokalen Netz angezeigter Dienstname"
   }
 }

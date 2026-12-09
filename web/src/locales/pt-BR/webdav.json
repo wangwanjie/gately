@@ -8,5 +8,6 @@
   "statusError": "Falha ao iniciar",
   "statusNotRunning": "Não está em execução",
   "desc": "Compartilhe diretórios locais via WebDAV com computadores, celulares e players de mídia",
-  "tlsHelp": "O certificado é escolhido em \"Certificados SSL\" de acordo com o domínio de acesso"
+  "tlsHelp": "O certificado é escolhido em \"Certificados SSL\" de acordo com o domínio de acesso",
+  "mdnsHelp": "Gerenciadores de arquivos do Linux (como Outros locais no Nautilus) e apps compatíveis com Bonjour encontram este serviço diretamente"
 }

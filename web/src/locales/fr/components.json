@@ -216,5 +216,11 @@
     "helpYaml": "Options absentes du formulaire, au format YAML de la configuration {program}. À l’enregistrement, elles sont fusionnées niveau par niveau dans la configuration générée par Gately ; les valeurs saisies ici l’emportent. Réglez dans le formulaire les options qu’il propose déjà.",
     "helpArgs": "Arguments ajoutés à la ligne de commande {program} ; les guillemets sont pris en charge. Réglez le jeton, le protocole et les autres options du formulaire dans le formulaire.",
     "docs": "Référence des options"
+  },
+  "discovery": {
+    "label": "Découverte LAN",
+    "name": "Nom affiché",
+    "namePlaceholder": "Vide pour « nom d’hôte (Gately) »",
+    "nameHelp": "Nom du service affiché sur le réseau local"
   }
 }

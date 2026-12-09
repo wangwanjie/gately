@@ -20,5 +20,7 @@
   "idleTimeout": "Idle timeout",
   "seconds": "seconds",
   "disableActive": "Disable active mode",
-  "disableActiveHelp": "Use passive mode only, better suited to NAT environments"
+  "disableActiveHelp": "Use passive mode only, better suited to NAT environments",
+  "mdnsHelp": "Linux file managers (such as Other Locations in Nautilus) and apps that support Bonjour can find this service directly",
+  "mdnsImplicit": "Implicit FTPS has no discovery type, so it is not announced even when enabled"
 }

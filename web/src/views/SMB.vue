@@ -24,10 +24,7 @@
             <el-switch v-model="settings.requireEncryption" />
             <span class="help">{{ t('smb.encryptionHelp') }}</span>
           </el-form-item>
-          <el-form-item :label="t('smb.mdns')">
-            <el-switch v-model="settings.mdns" />
-            <span class="help">{{ t('smb.mdnsHelp') }}</span>
-          </el-form-item>
+          <DiscoveryFields v-model:enabled="settings.mdns" v-model:name="settings.mdnsName" :help="t('smb.mdnsHelp')" />
         </el-form>
       </div>
     </div>
@@ -84,6 +81,7 @@ import FileUsers, { type FileUser } from '../components/FileUsers.vue'
 import SharedFileUsers from '../components/SharedFileUsers.vue'
 import { useSharedFileUsers } from '../composables/useSharedFileUsers'
 import { useFormLayout } from '../composables/useIsMobile'
+import DiscoveryFields from '../components/DiscoveryFields.vue'
 
 interface Settings {
   enable: boolean
@@ -91,6 +89,7 @@ interface Settings {
   port: number
   requireEncryption: boolean
   mdns: boolean
+  mdnsName: string
   users: FileUser[]
   // sharedUsers 为 true 时文件服务共享用户也可登录本服务
   sharedUsers: boolean

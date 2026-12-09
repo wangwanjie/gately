@@ -216,5 +216,11 @@
     "helpYaml": "按 {program} 配置文件的 YAML 格式填写表单没有提供的参数，保存时逐层合并进 Gately 生成的配置，同名参数以这里为准；表单中已有的参数请在表单中填写。",
     "helpArgs": "追加到 {program} 命令行的参数，支持引号；令牌、协议等表单中已有的参数请在表单中填写。",
     "docs": "参数说明"
+  },
+  "discovery": {
+    "label": "局域网广播",
+    "name": "广播名称",
+    "namePlaceholder": "留空为「主机名 (Gately)」",
+    "nameHelp": "局域网中显示的服务名称"
   }
 }

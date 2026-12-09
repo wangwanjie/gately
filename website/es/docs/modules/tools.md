@@ -10,6 +10,8 @@ Se configura en la pestaña «WebDAV» de la página «Servicios de archivos →
 | `listenIp` | Vacío | Dirección de escucha; déjalo vacío para escuchar en todas las direcciones |
 | `port` | 18800 | Puerto de escucha |
 | `tls` | Desactivado | Activa HTTPS; el certificado lo proporciona por SNI el módulo [Certificados SSL](/es/docs/modules/ssl) |
+| `mdns` | Desactivado | Anuncia este servicio en la red local (`_webdav._tcp`, o `_webdavs._tcp` con HTTPS); consulta [Descubrimiento LAN](#discovery) |
+| `mdnsName` | Vacío | Nombre mostrado en el anuncio; vacío para «nombre de host (Gately)». Máximo 63 bytes, sin puntos |
 | `users` | Ninguno | Varios usuarios. Cada uno tiene `name`, `password`, `root` (una ruta de directorio absoluta) y `readOnly`, o usa `mounts` para montar varios directorios |
 | `sharedUsers` | Desactivado | Permite que los [usuarios compartidos](#shared-users) inicien sesión en este servicio |
 
@@ -40,6 +42,8 @@ Se configura en la pestaña «FTP» de la página «Servicios de archivos → Co
 | `passiveStart` / `passiveEnd` | 0 | Rango de puertos de datos del modo pasivo. Cuando ambos son 0, el sistema asigna los puertos al azar; cuando se definen, debe cumplirse 1 ≤ start ≤ end ≤ 65535, y el rango debe estar permitido en el cortafuegos y en los mapeos de puertos |
 | `publicHost` | Vacío | IP que se anuncia al exterior en modo pasivo. Detrás de un NAT, introduce la IP pública o reenviada. Solo se admiten direcciones IP; déjalo vacío para usar automáticamente la dirección de la conexión |
 | `tlsMode` | 0 | 0 permite tanto texto plano como FTPS, 1 exige FTPS explícito (`AUTH TLS`), 2 es FTPS implícito (cifrado desde la conexión). Cuando no es 0, el certificado lo proporciona por SNI el módulo [Certificados SSL](/es/docs/modules/ssl) |
+| `mdns` | Desactivado | Anuncia este servicio en la red local (`_ftp._tcp`); consulta [Descubrimiento LAN](#discovery). El FTPS implícito no tiene tipo de descubrimiento y no se anuncia |
+| `mdnsName` | Vacío | Nombre mostrado en el anuncio; vacío para «nombre de host (Gately)». Máximo 63 bytes, sin puntos |
 | `idleTimeout` | 900 | Segundos de inactividad antes de cerrar una conexión |
 | `connectionTimeout` | 30 | Tiempo de espera, en segundos, para establecer una conexión de datos |
 | `disableActiveMode` | Desactivado | Usa solo el modo pasivo, más adecuado para entornos con NAT |
@@ -58,7 +62,8 @@ Se configura en la pestaña «SMB» de la página «Servicios de archivos → Co
 | `listenIp` | Vacío | Dirección de escucha; déjalo vacío para escuchar en todas las direcciones |
 | `port` | 445 | Puerto de escucha. Windows solo se conecta al 445; si el Samba incluido en un NAS como fnOS o Synology ya usa el 445, elige otro puerto, que macOS, Linux y la mayoría de reproductores pueden indicar en la dirección |
 | `requireEncryption` | Desactivado | Exige cifrado SMB 3 en todas las conexiones; los dispositivos antiguos y algunos televisores que solo admiten SMB 2 no podrán conectarse |
-| `mdns` | Desactivado | Anuncia el servicio por Bonjour para que aparezca en Red del Finder de macOS; en Docker solo funciona con red host |
+| `mdns` | Desactivado | Anuncia este servicio en la red local (`_smb._tcp`) para que aparezca en Red del Finder de macOS; consulta [Descubrimiento LAN](#discovery) |
+| `mdnsName` | Vacío | Nombre mostrado en el anuncio; vacío para «nombre de host (Gately)». Máximo 63 bytes, sin puntos |
 | `users` | Ninguno | Varios usuarios con los mismos campos que WebDAV: `name`, `password`, `root`, `readOnly` o `mounts`; los nombres de usuario no distinguen mayúsculas y no pueden repetirse |
 | `sharedUsers` | Desactivado | Permite que los [usuarios compartidos](#shared-users) inicien sesión en este servicio |
 
@@ -78,6 +83,17 @@ Los nombres de usuario y de recurso no pueden contener `" / \ [ ] : ; | = , + * 
 - Linux: `mount -t cifs //host/recurso /mnt -o username=usuario,port=puerto`
 
 Para diagnosticar clientes que no conectan o fallan al autenticarse, define la variable de entorno `GATELY_SMB_DEBUG=1` y reinicia Gately; los registros de depuración del protocolo se escriben en el registro de ejecución. Quita la variable al terminar.
+
+## Descubrimiento LAN {#discovery}
+
+WebDAV, FTP y SMB pueden activar «Descubrimiento LAN», que anuncia el servicio en la red local mediante mDNS (Bonjour / DNS-SD) para que los clientes compatibles lo vean y lo abran sin escribir una dirección:
+
+- **SMB**: Red en la barra lateral del Finder de macOS, gestores de archivos de Linux (como Otras ubicaciones en Nautilus) y la mayoría de los clientes SMB en Android y televisores. Red en el Explorador de Windows usa otro protocolo de descubrimiento y no ve los anuncios mDNS.
+- **WebDAV / FTP**: gestores de archivos de Linux (Otras ubicaciones en Nautilus y otros basados en GVfs) y apps compatibles con Bonjour (algunos gestores de archivos y reproductores de Android). El Finder de macOS y Windows no muestran estos dos tipos de servicio.
+
+El nombre mostrado es «nombre de host (Gately)» por defecto, para distinguirlo de los servicios del mismo tipo del propio NAS, y se puede cambiar por cualquier nombre en «Nombre mostrado»; los servicios del mismo tipo con el mismo nombre reciben un sufijo como « (2)». Con la dirección de escucha vacía, el anuncio lleva las direcciones IPv4 de esta máquina en la interfaz por la que llegó la consulta (nunca las de puentes de Docker u otras interfaces); con una dirección concreta, esa dirección; con una dirección de loopback no se anuncia nada.
+
+Todos los anuncios comparten un único respondedor, que comparte el puerto 5353 con avahi o mDNSResponder del sistema y solo responde a consultas de las subredes de la propia máquina. En Docker se necesita la red host; los anuncios desde una red bridge no llegan a la LAN.
 
 ## Usuarios compartidos {#shared-users}
 

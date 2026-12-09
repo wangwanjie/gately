@@ -8,5 +8,6 @@
   "statusError": "Failed to start",
   "statusNotRunning": "Not running",
   "desc": "Share local directories over WebDAV with computers, phones and media players",
-  "tlsHelp": "The certificate is chosen from \"SSL Certificates\" by the access domain"
+  "tlsHelp": "The certificate is chosen from \"SSL Certificates\" by the access domain",
+  "mdnsHelp": "Linux file managers (such as Other Locations in Nautilus) and apps that support Bonjour can find this service directly"
 }

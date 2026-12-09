@@ -24,6 +24,11 @@
             </el-select>
             <span class="help">{{ t('ftp.tlsHelp') }}</span>
           </el-form-item>
+          <DiscoveryFields
+            v-model:enabled="settings.mdns"
+            v-model:name="settings.mdnsName"
+            :help="settings.tlsMode === 2 ? t('ftp.mdnsImplicit') : t('ftp.mdnsHelp')"
+          />
           <el-form-item :label="t('ftp.passivePorts')">
             <el-input-number v-model="settings.passiveStart" :min="0" :max="65535" :controls="false" class="w-110" />
             <span class="range-sep">—</span>
@@ -65,6 +70,7 @@ import FileUsers, { type FileUser } from '../components/FileUsers.vue'
 import SharedFileUsers from '../components/SharedFileUsers.vue'
 import { useSharedFileUsers } from '../composables/useSharedFileUsers'
 import { useFormLayout } from '../composables/useIsMobile'
+import DiscoveryFields from '../components/DiscoveryFields.vue'
 
 interface Settings {
   enable: boolean
@@ -74,6 +80,8 @@ interface Settings {
   passiveEnd: number
   publicHost: string
   tlsMode: number
+  mdns: boolean
+  mdnsName: string
   idleTimeout: number
   connectionTimeout: number
   disableActiveMode: boolean

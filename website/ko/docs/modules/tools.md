@@ -10,6 +10,8 @@
 | `listenIp` | 비어 있음 | 수신 주소이며 비우면 모든 주소에서 수신합니다 |
 | `port` | 18800 | 수신 포트 |
 | `tls` | 꺼짐 | HTTPS를 켭니다. 인증서는 [SSL 인증서](/ko/docs/modules/ssl) 모듈이 SNI에 따라 제공합니다 |
+| `mdns` | 꺼짐 | 이 서비스를 로컬 네트워크에 알립니다(`_webdav._tcp`, HTTPS 사용 시 `_webdavs._tcp`). [LAN 검색](#discovery) 참고 |
+| `mdnsName` | 비어 있음 | 알릴 때 표시할 이름. 비워 두면 "호스트 이름 (Gately)". 63바이트 이하, 점은 쓸 수 없습니다 |
 | `users` | 없음 | 다중 사용자. 사용자마다 `name`, `password`, `root`(절대 경로 디렉터리), `readOnly`를 지정하거나 `mounts`로 여러 디렉터리를 마운트합니다 |
 | `sharedUsers` | 꺼짐 | [공유 사용자](#shared-users)가 이 서비스에 로그인하도록 허용 |
 
@@ -40,6 +42,8 @@
 | `passiveStart` / `passiveEnd` | 0 | 패시브 모드 데이터 포트 범위. 둘 다 0이면 시스템이 무작위로 할당하고, 입력할 때는 1 ≤ 시작 ≤ 끝 ≤ 65535를 만족해야 하며 방화벽과 포트 매핑에서 이 범위를 열어 두어야 합니다 |
 | `publicHost` | 비어 있음 | 패시브 모드에서 외부에 알리는 IP. NAT 뒤에 있을 때 공인 IP 또는 포워딩된 IP를 입력하며 IP 주소만 가능하고, 비우면 연결 주소를 자동으로 사용합니다 |
 | `tlsMode` | 0 | 0은 평문과 FTPS 모두 허용, 1은 명시적 FTPS(`AUTH TLS`) 필수, 2는 암시적 FTPS(연결 즉시 암호화)입니다. 0이 아니면 인증서는 [SSL 인증서](/ko/docs/modules/ssl) 모듈이 SNI에 따라 제공합니다 |
+| `mdns` | 꺼짐 | 이 서비스를 로컬 네트워크에 알립니다(`_ftp._tcp`). [LAN 검색](#discovery) 참고. 암시적 FTPS 는 대응하는 검색 유형이 없어 알리지 않습니다 |
+| `mdnsName` | 비어 있음 | 알릴 때 표시할 이름. 비워 두면 "호스트 이름 (Gately)". 63바이트 이하, 점은 쓸 수 없습니다 |
 | `idleTimeout` | 900 | 연결이 유휴 상태로 몇 초가 지나면 끊을지 |
 | `connectionTimeout` | 30 | 데이터 연결을 맺는 타임아웃(초) |
 | `disableActiveMode` | 꺼짐 | 패시브 모드만 사용하며 NAT 환경에 더 적합합니다 |
@@ -58,7 +62,8 @@
 | `listenIp` | 비어 있음 | 수신 주소이며 비우면 모든 주소에서 수신합니다 |
 | `port` | 445 | 수신 포트. Windows 는 445 에만 연결합니다. fnOS, Synology 등 NAS 에 기본 탑재된 Samba 가 445 를 사용 중이면 다른 포트를 사용하세요. macOS, Linux 와 대부분의 플레이어는 주소에 포트를 지정할 수 있습니다 |
 | `requireEncryption` | 꺼짐 | 모든 연결에 SMB 3 암호화를 요구합니다. SMB 2 만 지원하는 오래된 기기와 일부 TV 는 연결할 수 없습니다 |
-| `mdns` | 꺼짐 | Bonjour 로 서비스를 알려 macOS Finder 의 '네트워크' 에 표시합니다. Docker에서는 host 네트워크일 때만 동작합니다 |
+| `mdns` | 꺼짐 | 이 서비스를 로컬 네트워크에 알려(`_smb._tcp`) macOS Finder 의 '네트워크'에 표시합니다. [LAN 검색](#discovery) 참고 |
+| `mdnsName` | 비어 있음 | 알릴 때 표시할 이름. 비워 두면 "호스트 이름 (Gately)". 63바이트 이하, 점은 쓸 수 없습니다 |
 | `users` | 없음 | 다중 사용자이며 필드는 WebDAV 와 같은 `name`, `password`, `root`, `readOnly` 또는 `mounts` 입니다. 사용자 이름은 대소문자를 구분하지 않으며 중복될 수 없습니다 |
 | `sharedUsers` | 꺼짐 | [공유 사용자](#shared-users)가 이 서비스에 로그인하도록 허용 |
 
@@ -78,6 +83,17 @@
 - Linux: `mount -t cifs //호스트/공유이름 /mnt -o username=사용자이름,port=포트`
 
 클라이언트가 연결되지 않거나 인증에 실패하면 환경 변수 `GATELY_SMB_DEBUG=1`을 설정하고 Gately를 다시 시작하세요. 프로토콜 디버그 로그가 실행 로그에 기록됩니다. 확인이 끝나면 변수를 제거하세요.
+
+## LAN 검색 {#discovery}
+
+WebDAV, FTP, SMB 는 각각 'LAN 검색'을 켜서 mDNS(Bonjour / DNS-SD)로 서비스를 로컬 네트워크에 알릴 수 있습니다. 지원하는 클라이언트는 주소를 입력하지 않고도 서비스를 보고 열 수 있습니다.
+
+- **SMB**: macOS Finder 사이드바의 '네트워크', Linux 파일 관리자(Nautilus 의 '다른 위치' 등), Android 와 TV 의 대부분 SMB 클라이언트. Windows 탐색기의 '네트워크'는 다른 검색 프로토콜을 써서 mDNS 알림을 보지 못합니다.
+- **WebDAV / FTP**: Linux 파일 관리자(Nautilus 의 '다른 위치' 등 GVfs 기반 파일 관리자)와 Bonjour 를 지원하는 앱(일부 Android 파일 관리자와 플레이어 등). macOS Finder 와 Windows 는 이 두 서비스를 표시하지 않습니다.
+
+표시 이름 기본값은 "호스트 이름 (Gately)"로 NAS 자체의 같은 종류 서비스와 구분되며, '표시 이름'에서 원하는 이름으로 바꿀 수 있습니다. 같은 유형에 이름이 겹치면 " (2)" 같은 접미사가 붙습니다. 수신 주소를 비워 두면 질의를 받은 네트워크 인터페이스의 이 기기 IPv4 주소를 알리고(Docker 브리지 등 다른 인터페이스 주소는 넣지 않음), 특정 주소를 지정하면 그 주소를, 루프백 주소이면 알리지 않습니다.
+
+모든 알림은 하나의 응답기를 함께 쓰며, 시스템의 avahi·mDNSResponder 와 5353 포트를 공유하고 이 기기 서브넷에서 온 질의에만 응답합니다. Docker 배포는 host 네트워크가 필요하며, 브리지 네트워크의 알림은 LAN 에 닿지 않습니다.
 
 ## 공유 사용자 {#shared-users}
 

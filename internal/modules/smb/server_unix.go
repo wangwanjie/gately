@@ -15,13 +15,11 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/gosamba/config"
-	"github.com/wangwanjie/gately/internal/gosamba/discovery"
 	"github.com/wangwanjie/gately/internal/gosamba/parent"
 	"github.com/wangwanjie/gately/internal/gosamba/transport"
 	"github.com/wangwanjie/gately/internal/gosamba/userdb"
@@ -259,9 +257,6 @@ func startServer(s Settings, accounts []account, logs *logbuf.Buffer, throttle *
 			parent.ServeConn(ctx, c, lg, maxFrame, o)
 		},
 	}
-	if s.MDNS {
-		advertise(ctx, ln, log, logs)
-	}
 	go func() {
 		defer close(srv.done)
 		// 被封禁的地址在 Accept 时直接断开
@@ -276,44 +271,6 @@ func startServer(s Settings, accounts []account, logs *logbuf.Buffer, throttle *
 		}
 	}()
 	return srv, nil
-}
-
-// advertise 通过 mDNS 广播 _smb._tcp 服务，失败只记录日志。
-func advertise(ctx context.Context, ln net.Listener, log *slog.Logger, logs *logbuf.Buffer) {
-	port := ln.Addr().(*net.TCPAddr).Port
-	host, _ := os.Hostname()
-	instance, host := mdnsNames(host)
-	closer, err := discovery.Advertise(ctx, instance, host, port, log)
-	if err != nil {
-		logs.Add(logbuf.LevelWarn, "", "Bonjour 广播失败: "+err.Error())
-		return
-	}
-	go func() {
-		<-ctx.Done()
-		_ = closer.Close()
-	}()
-}
-
-// mdnsNames 由系统主机名生成 Bonjour 服务实例名与主机名：主机名只取第一段，
-// DNS 标签不超过 63 字节，实例名形如「主机名 (Gately)」，便于与 NAS 自带的 SMB 服务区分。
-func mdnsNames(hostname string) (instance, host string) {
-	host, _, _ = strings.Cut(hostname, ".")
-	if host == "" {
-		host = "gately"
-	}
-	host = truncateBytes(host, 63)
-	return truncateBytes(host, 63-len(" (Gately)")) + " (Gately)", host
-}
-
-// truncateBytes 按字节截断字符串，不截断多字节字符。
-func truncateBytes(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	for n > 0 && !utf8.RuneStart(s[n]) {
-		n--
-	}
-	return s[:n]
 }
 
 // Addr 返回实际监听地址。

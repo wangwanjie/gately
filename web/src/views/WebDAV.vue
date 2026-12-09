@@ -20,6 +20,7 @@
             <el-switch v-model="settings.tls" />
             <span class="help">{{ t('webdav.tlsHelp') }}</span>
           </el-form-item>
+          <DiscoveryFields v-model:enabled="settings.mdns" v-model:name="settings.mdnsName" :help="t('webdav.mdnsHelp')" />
         </el-form>
       </div>
     </div>
@@ -50,12 +51,15 @@ import FileUsers, { type FileUser } from '../components/FileUsers.vue'
 import SharedFileUsers from '../components/SharedFileUsers.vue'
 import { useSharedFileUsers } from '../composables/useSharedFileUsers'
 import { useFormLayout } from '../composables/useIsMobile'
+import DiscoveryFields from '../components/DiscoveryFields.vue'
 
 interface Settings {
   enable: boolean
   listenIp: string
   port: number
   tls: boolean
+  mdns: boolean
+  mdnsName: string
   users: FileUser[]
   // sharedUsers 为 true 时文件服务共享用户也可登录本服务
   sharedUsers: boolean

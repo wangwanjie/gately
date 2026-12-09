@@ -216,5 +216,11 @@
     "helpYaml": "Opções que o formulário não oferece, no formato YAML da configuração do {program}. Ao salvar, elas são mescladas nível a nível na configuração gerada pelo Gately; os valores daqui têm prioridade. Ajuste no formulário as opções que ele já oferece.",
     "helpArgs": "Argumentos acrescentados à linha de comando do {program}; aspas são aceitas. Ajuste no formulário o token, o protocolo e as demais opções que ele já oferece.",
     "docs": "Referência de opções"
+  },
+  "discovery": {
+    "label": "Descoberta na LAN",
+    "name": "Nome exibido",
+    "namePlaceholder": "Vazio para \"nome do host (Gately)\"",
+    "nameHelp": "Nome do serviço exibido na rede local"
   }
 }

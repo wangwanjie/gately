@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/mdns"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/mountfs"
 )
@@ -61,8 +62,12 @@ type Settings struct {
 	ListenIP string `json:"listenIp"`
 	Port     int    `json:"port"`
 	// TLS 时证书由证书模块按 SNI 提供
-	TLS   bool   `json:"tls"`
-	Users []User `json:"users"`
+	TLS bool `json:"tls"`
+	// MDNS 为在局域网中广播服务（mDNS / Bonjour），Linux 文件管理器（Nautilus 等）与支持的客户端可以直接发现；
+	// MDNSName 为广播时显示的名称，留空为「主机名 (Gately)」
+	MDNS     bool   `json:"mdns"`
+	MDNSName string `json:"mdnsName"`
+	Users    []User `json:"users"`
 	// SharedUsers 为 true 时文件服务共享用户（见 fileusers 包）也可登录，与本地用户同名时只按本地用户校验
 	SharedUsers bool `json:"sharedUsers"`
 }
@@ -83,6 +88,10 @@ func (s *Settings) Validate() error {
 	s.ListenIP = strings.Trim(strings.TrimSpace(s.ListenIP), "[]")
 	if s.ListenIP != "" && net.ParseIP(s.ListenIP) == nil {
 		return errors.New("监听地址无效")
+	}
+	s.MDNSName = strings.TrimSpace(s.MDNSName)
+	if err := mdns.ValidateName(s.MDNSName); err != nil {
+		return err
 	}
 	seen := map[string]bool{}
 	for i := range s.Users {
@@ -213,6 +222,7 @@ func (m *Module) Stop() error {
 }
 
 func (m *Module) stopLocked() {
+	_ = mdns.Set(ID, nil)
 	if m.srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -261,6 +271,21 @@ func (m *Module) restartLocked() {
 	m.ln = ln
 	go func() { _ = srv.Serve(ln) }()
 	m.logListenLocked(addr)
+	m.advertiseLocked()
+}
+
+// advertiseLocked 按设置在局域网中广播服务：HTTPS 时类型为 _webdavs._tcp。广播失败不影响服务本身，只记录日志
+func (m *Module) advertiseLocked() {
+	if !m.settings.MDNS {
+		return
+	}
+	typ := "_webdav._tcp"
+	if m.settings.TLS {
+		typ = "_webdavs._tcp"
+	}
+	if err := mdns.Set(ID, mdns.FileService(m.settings.MDNSName, typ, m.settings.ListenIP, m.settings.Port, "path=/")); err != nil {
+		m.logs.Add(logbuf.LevelWarn, "", "Bonjour 广播失败: "+err.Error())
+	}
 }
 
 // sharedCountLocked 返回开启共享用户时可以登录的共享用户数（与本地用户同名的按本地用户，用户名区分大小写），未开启时为 0。

@@ -20,5 +20,7 @@
   "idleTimeout": "Délai d'inactivité",
   "seconds": "secondes",
   "disableActive": "Désactiver le mode actif",
-  "disableActiveHelp": "Utiliser uniquement le mode passif, mieux adapté aux environnements NAT"
+  "disableActiveHelp": "Utiliser uniquement le mode passif, mieux adapté aux environnements NAT",
+  "mdnsHelp": "Les gestionnaires de fichiers Linux (comme Autres emplacements dans Nautilus) et les applications compatibles Bonjour trouvent ce service directement",
+  "mdnsImplicit": "Le FTPS implicite n’a pas de type de découverte : il n’est pas annoncé même si l’option est activée"
 }

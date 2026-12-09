@@ -8,5 +8,6 @@
   "statusError": "Échec du démarrage",
   "statusNotRunning": "Non démarré",
   "desc": "Partagez des dossiers locaux via WebDAV avec ordinateurs, téléphones et lecteurs multimédias",
-  "tlsHelp": "Le certificat est choisi dans « Certificats SSL » selon le domaine d'accès"
+  "tlsHelp": "Le certificat est choisi dans « Certificats SSL » selon le domaine d'accès",
+  "mdnsHelp": "Les gestionnaires de fichiers Linux (comme Autres emplacements dans Nautilus) et les applications compatibles Bonjour trouvent ce service directement"
 }

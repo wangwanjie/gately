@@ -8,5 +8,6 @@
   "statusError": "起動失敗",
   "statusNotRunning": "未実行",
   "desc": "本機のディレクトリを WebDAV でパソコン・スマートフォン・プレーヤーに共有します",
-  "tlsHelp": "証明書はアクセス用ドメインに合わせて「SSL 証明書」から選択します"
+  "tlsHelp": "証明書はアクセス用ドメインに合わせて「SSL 証明書」から選択します",
+  "mdnsHelp": "Linux のファイルマネージャー（Nautilus の「他の場所」など）と Bonjour 対応アプリから直接見つけられます"
 }
