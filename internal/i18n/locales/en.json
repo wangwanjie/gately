@@ -3961,6 +3961,7 @@
   "远端子目录不能包含 ..": "The remote subdirectory must not contain ..",
   "远端子目录包含不允许的控制字符": "The remote subdirectory contains disallowed control characters",
   "连接 %s 失败": "Failed to connect to %s",
+  "连接 %s 失败：证书校验未通过（%v）": "Failed to connect to %s: certificate verification failed (%v)",
   "连接 ACME 服务失败: %w": "Failed to connect to the ACME service: %w",
   "连接 Docker 失败: ": "Failed to connect to Docker: ",
   "连接 SSH 失败: %v": "Failed to connect via SSH: %v",

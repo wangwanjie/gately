@@ -252,12 +252,37 @@ func (m *Module) forgetStatusLocked(bin, key string) {
 }
 
 // 读取运行状态的 HTTP 客户端：只连接本机或用户自己填写的 webServer 地址，不走代理。
-// 回环地址上的 HTTPS 是 frp 自己的证书（常为自签名），只对回环地址跳过证书校验。
+// 回环地址与本机网卡地址上的 HTTPS 是本机 frp 自己的证书（常为自签名），流量不离开本机，跳过证书校验；
+// 其他地址照常校验，避免把 webServer 的用户名密码发给冒充的服务。
 var (
 	statusClient         = &http.Client{Transport: &http.Transport{Proxy: nil, MaxIdleConnsPerHost: 4, IdleConnTimeout: 30 * time.Second}}
 	statusClientLoopback = &http.Client{Transport: &http.Transport{Proxy: nil, MaxIdleConnsPerHost: 4, IdleConnTimeout: 30 * time.Second,
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}} // #nosec G402 -- 仅用于回环地址上 frp 自己的 webServer
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}} // #nosec G402 -- 仅用于本机地址上 frp 自己的 webServer
 )
+
+// isLocalIP 判断地址是否属于本机网卡，测试中可替换。
+var isLocalIP = func(ip net.IP) bool {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return false
+	}
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && n.IP.Equal(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+// trustFrpCert 判断连接 host 上的 webServer 时能否跳过证书校验：回环地址与本机网卡地址上只可能是本机的 frp，
+// 地址来自管理员填写的控制台或附加配置，接口另有 Basic 认证。域名与其他地址照常校验。
+func trustFrpCert(host string) bool {
+	ip := net.ParseIP(host)
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || isLocalIP(ip)
+}
 
 // 单次读取的超时与响应大小上限。
 const (
@@ -275,7 +300,7 @@ func (a *statsAPI) get(ctx context.Context, path string, out any) error {
 	if a.tls {
 		scheme = "https"
 		host, _, _ := net.SplitHostPort(a.addr)
-		if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+		if trustFrpCert(host) {
 			client = statusClientLoopback
 		}
 	}
@@ -291,6 +316,11 @@ func (a *statsAPI) get(ctx context.Context, path string, out any) error {
 		var ne net.Error
 		if errors.As(err, &ne) && ne.Timeout() {
 			return errors.New("读取运行状态超时")
+		}
+		// 证书校验失败时说明原因（如自签名证书、证书与地址不符），否则界面只显示连接失败，看不出该改哪里
+		var cve *tls.CertificateVerificationError
+		if errors.As(err, &cve) {
+			return fmt.Errorf("连接 %s 失败：证书校验未通过（%v）", a.addr, cve.Err)
 		}
 		return fmt.Errorf("连接 %s 失败", a.addr)
 	}

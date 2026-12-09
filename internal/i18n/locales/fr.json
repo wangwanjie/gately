@@ -3961,6 +3961,7 @@
   "远端子目录不能包含 ..": "Le sous-répertoire distant ne peut pas contenir ..",
   "远端子目录包含不允许的控制字符": "Le sous-répertoire distant contient des caractères de contrôle non autorisés",
   "连接 %s 失败": "Échec de la connexion à %s",
+  "连接 %s 失败：证书校验未通过（%v）": "Échec de la connexion à %s : la vérification du certificat a échoué (%v)",
   "连接 ACME 服务失败: %w": "Échec de la connexion au service ACME : %w",
   "连接 Docker 失败: ": "Échec de la connexion à Docker : ",
   "连接 SSH 失败: %v": "Échec de la connexion SSH : %v",

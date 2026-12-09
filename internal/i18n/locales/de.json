@@ -3961,6 +3961,7 @@
   "远端子目录不能包含 ..": "Das Remote-Unterverzeichnis darf .. nicht enthalten",
   "远端子目录包含不允许的控制字符": "Das Remote-Unterverzeichnis enthält unzulässige Steuerzeichen",
   "连接 %s 失败": "Verbindung zu %s fehlgeschlagen",
+  "连接 %s 失败：证书校验未通过（%v）": "Verbindung zu %s fehlgeschlagen: Zertifikatsprüfung nicht bestanden (%v)",
   "连接 ACME 服务失败: %w": "Verbindung zum ACME-Dienst fehlgeschlagen: %w",
   "连接 Docker 失败: ": "Verbindung zu Docker fehlgeschlagen: ",
   "连接 SSH 失败: %v": "SSH-Verbindung fehlgeschlagen: %v",
