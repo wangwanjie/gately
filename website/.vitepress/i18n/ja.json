@@ -99,8 +99,8 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 リリース：apt と Homebrew でのインストール、管理対象プログラムの追加設定、Compose のプロジェクトディレクトリ、管理画面の PWA 対応 →",
-      "link": "/ja/news/v0.7.5"
+      "text": "v0.7.6 リリース：ヘルスチェックと高可用性、ネットワーク接続機能のファイアウォール自動開放、LAN 内での検出 →",
+      "link": "/ja/news/v0.7.6"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",

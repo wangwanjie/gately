@@ -99,8 +99,8 @@
   "home": {
     "pill": "Gratis y de código abierto · Apache-2.0",
     "announce": {
-      "text": "v0.7.5: instalación con apt y Homebrew, configuración adicional de programas gestionados, directorio de proyecto Compose, interfaz de administración como PWA →",
-      "link": "/es/news/v0.7.5"
+      "text": "v0.7.6: comprobación de estado y alta disponibilidad, apertura automática del cortafuegos para redes superpuestas, descubrimiento en la red local →",
+      "link": "/es/news/v0.7.6"
     },
     "titleLine1": "Una sola puerta de entrada para tus servicios autoalojados",
     "titleLine2": "Proxy inverso, HTTPS, DDNS, traversal de NAT, WAF y bloqueos en un solo binario",

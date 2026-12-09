@@ -7,6 +7,10 @@ description: Gately の各バージョンのリリースのお知らせと更新
 
 主要なバージョンのリリースのお知らせを以下に掲載します。各バージョンの変更点の全体とダウンロードファイルは [GitHub Releases](https://github.com/wangwanjie/gately/releases) を参照してください。
 
+## [v0.7.6](/ja/news/v0.7.6)
+
+2026 年 12 月 9 日 · ヘルスチェック API と主系・待機系の高可用性構成ガイドを追加。EasyTier と Tailscale がファイアウォールを自動で開放し、firewalld にも対応。WebDAV、FTP、ナビゲーションパネルのリンクを LAN 内で検出可能に。frp がプロキシと接続の状態を表示。Webhook とスクリプトを保存前にテスト可能。セキュリティスコアの強化リマインダーを非表示にできる。ワイルドカード DDNS のセルフチェック誤報、多段リバースプロキシの X-Forwarded-Port などを修正。
+
 ## [v0.7.5](/ja/news/v0.7.5)
 
 2026 年 12 月 7 日 · Homebrew と apt（Debian / Ubuntu）によるインストール方法を追加し、管理画面をアプリ（PWA）としてインストール可能に。frp、File Browser、ntfy、cloudflared で追加設定に対応。Docker Compose でプロジェクトのディレクトリを指定可能に。ナビゲーションパネルに訪問者向けの表示オプションとログイン後のみ表示する検索エンジンを追加。メール通知で送信者名に対応。WAF の drop が 200 を返す問題や、飛牛の再起動後にアプリが停止と表示される問題などを修正。

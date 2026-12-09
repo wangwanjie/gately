@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.7.6](/es/news/v0.7.6)
+
+9 de diciembre de 2026 · Nuevo punto de comprobación de estado y guía de alta disponibilidad activo-pasivo; EasyTier y Tailscale abren el cortafuegos automáticamente, con compatibilidad con firewalld; WebDAV, FTP y los enlaces del panel de navegación pueden descubrirse en la red local; frp muestra el estado de proxies y conexiones; los webhooks y los scripts pueden probarse antes de guardar; la puntuación de seguridad permite ignorar los avisos de refuerzo; corrige falsos avisos de la autocomprobación de DDNS con comodín, X-Forwarded-Port tras varias capas de proxy inverso y más.
+
 ## [v0.7.5](/es/news/v0.7.5)
 
 7 de diciembre de 2026 · Nuevas formas de instalación con Homebrew y apt (Debian / Ubuntu); la interfaz de administración puede instalarse como aplicación (PWA); frp, File Browser, ntfy y cloudflared admiten configuración adicional; los proyectos de Docker Compose pueden usar un directorio propio; el panel de navegación incorpora opciones de visualización para visitantes y buscadores visibles tras iniciar sesión; las notificaciones por correo admiten un nombre de remitente; corrige que WAF drop devolviera 200, que la aplicación apareciera detenida tras reiniciar fnOS y más.

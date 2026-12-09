@@ -7,6 +7,10 @@ description: Gately 各版本的发布公告与更新说明。
 
 重要版本的发布公告如下，每个版本的完整变更与下载文件见 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.7.6](/news/v0.7.6)
+
+2026 年 12 月 9 日 · 新增健康检查接口与主备高可用部署指南；EasyTier、Tailscale 自动放行防火墙，支持 firewalld；WebDAV、FTP 与导航面板链接可在局域网中被发现；frp 显示代理与连接状态；Webhook 与脚本保存前可测试；安全评分可忽略加固提醒；修复泛域名 DDNS 自检误报、多层反代 X-Forwarded-Port 等问题。
+
 ## [v0.7.5](/news/v0.7.5)
 
 2026 年 12 月 7 日 · 新增 Homebrew 与 apt（Debian / Ubuntu）安装方式，管理界面支持安装为应用（PWA）；frp、File Browser、ntfy、cloudflared 支持附加配置；Docker Compose 可指定项目目录；导航面板新增访客显示选项与登录后可见的搜索引擎；邮件通知支持发件人名称；修复 WAF drop 返回 200、飞牛重启后应用显示已停止等问题。

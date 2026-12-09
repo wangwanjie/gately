@@ -99,8 +99,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.7.5 發佈：apt 與 Homebrew 安裝、託管程式附加設定、Compose 專案目錄、管理介面 PWA →",
-      "link": "/zh-TW/news/v0.7.5"
+      "text": "v0.7.6 發佈：健康檢查與高可用、組網自動放行防火牆、區域網路發現 →",
+      "link": "/zh-TW/news/v0.7.6"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

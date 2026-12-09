@@ -7,6 +7,10 @@ description: Gately 각 버전의 릴리스 공지와 변경 사항입니다.
 
 주요 버전의 릴리스 공지는 아래와 같습니다. 모든 버전의 전체 변경 사항과 다운로드 파일은 [GitHub Releases](https://github.com/wangwanjie/gately/releases)에서 확인하세요.
 
+## [v0.7.6](/ko/news/v0.7.6)
+
+2026년 12월 9일 · 상태 확인 API와 주·대기 고가용성 구성 가이드 추가, EasyTier와 Tailscale의 방화벽 자동 허용(firewalld 지원), WebDAV·FTP·탐색 패널 링크를 LAN에서 검색 가능, frp 프록시와 연결 상태 표시, Webhook과 스크립트를 저장 전에 테스트 가능, 보안 점수의 강화 알림 숨김 지원, 와일드카드 DDNS 자체 점검 오탐과 다단계 리버스 프록시의 X-Forwarded-Port 등 수정.
+
 ## [v0.7.5](/ko/news/v0.7.5)
 
 2026년 12월 7일 · Homebrew와 apt(Debian / Ubuntu) 설치 방법 추가, 관리 화면을 앱(PWA)으로 설치 가능, frp·File Browser·ntfy·cloudflared에서 추가 설정 지원, Docker Compose 프로젝트 디렉터리 지정 가능, 탐색 패널에 방문자 표시 옵션과 로그인 후에만 보이는 검색 엔진 추가, 메일 알림의 발신자 이름 지원, WAF drop이 200을 반환하던 문제와 fnOS 재부팅 후 앱이 중지로 표시되던 문제 등을 수정했습니다.
