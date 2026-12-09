@@ -160,6 +160,44 @@ func TestFirewalldKeepsForeignRules(t *testing.T) {
 	}
 }
 
+// 登记前用户已加的网卡与富规则（例如按 Tailscale 文档把 tailscale0 加入 trusted）：视为已放行，撤销登记时不删除
+func TestFirewalldKeepsPreexistingRules(t *testing.T) {
+	dir := fakeBins(t, map[string]string{"nft": fakeNFTFirewalld, "firewall-cmd": fakeFirewallCmd})
+	useFwdState(t, dir)
+	const rule = `rule port port="41641" protocol="udp" accept`
+	if err := os.WriteFile(filepath.Join(dir, "trusted.if"), []byte("tailscale0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "public.rich"), []byte(rule+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	m := &manager{be: &cmdBackend{}, owners: map[string]*ownerState{}}
+	ports := normalize(append([]Port{{Proto: "udp", Port: 41641}}, ForIface("tailscale0")...))
+	m.owners["a"] = &ownerState{ports: ports}
+	m.owners["b"] = &ownerState{ports: ports}
+	m.reconcile(ctx, false)
+	if o := m.owners["a"]; !o.ok {
+		t.Fatalf("已存在的规则应视为已放行: %+v", o)
+	}
+	if log := readFile(dir, "fwd.log"); strings.Contains(log, "--add-") {
+		t.Fatalf("已存在的规则不应重复写入: %q", log)
+	}
+	delete(m.owners, "a")
+	m.reconcile(ctx, false)
+	delete(m.owners, "b")
+	m.reconcile(ctx, false)
+	if readFile(dir, "trusted.if") != "tailscale0\n" || readFile(dir, "public.rich") != rule+"\n" {
+		t.Fatalf("用户原有的规则不应删除: if=%q rich=%q", readFile(dir, "trusted.if"), readFile(dir, "public.rich"))
+	}
+	if log := readFile(dir, "fwd.log"); strings.Contains(log, "--remove-") {
+		t.Fatalf("不应执行删除: %q", log)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "fwopen-firewalld.json")); !os.IsNotExist(err) {
+		t.Fatalf("撤销后应清空记录: %v", err)
+	}
+}
+
 func TestFirewalldZoneConflict(t *testing.T) {
 	dir := fakeBins(t, map[string]string{"nft": fakeNFTFirewalld, "firewall-cmd": fakeFirewallCmd})
 	useFwdState(t, dir)

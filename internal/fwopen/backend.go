@@ -39,6 +39,8 @@ type cmdBackend struct {
 	chain *chainState
 	// fwd 为 firewall-cmd 的路径，firewalld 在运行时非空，见 firewalld.go
 	fwd string
+	// fwdCurrent 为最近一次读取的各 firewalld 区域运行时规则（区域 → 富规则或网卡），fwdAdd 据此识别用户已有的规则
+	fwdCurrent map[string]map[string]bool
 }
 
 var (

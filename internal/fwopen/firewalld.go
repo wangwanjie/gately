@@ -33,11 +33,19 @@ const fwdMissing = "firewalld-missing"
 const fwdTrusted = "trusted"
 
 // fwdEntry 是 Gately 通过 firewall-cmd 写入的一条放行：Zone 区域，Rule 为富规则原文或网卡名（Iface 为 true 时）。
+// Foreign 表示登记时这条富规则或网卡已经存在（用户自己用 firewall-cmd 加的，例如按 Tailscale 文档把 tailscale0 加入 trusted），
+// 只记录以便对账时视为已放行，撤销时不删除。
 type fwdEntry struct {
 	Comment string `json:"comment"`
 	Zone    string `json:"zone"`
 	Rule    string `json:"rule"`
 	Iface   bool   `json:"iface,omitempty"`
+	Foreign bool   `json:"foreign,omitempty"`
+}
+
+// same 判断两条记录是否为同一登记（忽略 Foreign）。
+func (e fwdEntry) same(x fwdEntry) bool {
+	return e.Comment == x.Comment && e.Zone == x.Zone && e.Rule == x.Rule && e.Iface == x.Iface
 }
 
 // fwdStore 保存 Gately 写入的 firewalld 规则记录，path 为空时只保存在内存中。
@@ -99,7 +107,7 @@ func (s *fwdStore) add(e fwdEntry) {
 	defer s.mu.Unlock()
 	s.load()
 	for _, x := range s.entries {
-		if x == e {
+		if x.same(e) {
 			return
 		}
 	}
@@ -111,7 +119,7 @@ func (s *fwdStore) remove(e fwdEntry) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.load()
-	s.entries = slices.DeleteFunc(s.entries, func(x fwdEntry) bool { return x == e })
+	s.entries = slices.DeleteFunc(s.entries, func(x fwdEntry) bool { return x.same(e) })
 	s.save()
 }
 
@@ -196,12 +204,15 @@ func (b *cmdBackend) firewalldTargets(ctx context.Context) ([]target, map[string
 		}
 		current[t.Chain] = set
 	}
+	b.fwdCurrent = current
 	have := map[string][]existing{}
 	for _, e := range fwdState.list() {
 		set, ok := current[e.Zone]
 		if !ok {
-			// 区域不再活动（例如默认区域改了）：删除留在该区域的规则，需要时按登记在新区域放行
-			_ = b.fwdRemove(ctx, e)
+			// 区域不再活动（例如默认区域改了）：删除留在该区域的规则（原本就存在的不删），需要时按登记在新区域放行
+			if !e.Foreign {
+				_ = b.fwdRemove(ctx, e)
+			}
 			fwdState.remove(e)
 			continue
 		}
@@ -227,6 +238,19 @@ func (b *cmdBackend) fwdAdd(ctx context.Context, t target, c string, p Port) err
 		e.Rule = fwdRich(p)
 		args = append(args, "--add-rich-rule="+e.Rule)
 	}
+	// 规则已在运行时配置中：同一规则已有记录时沿用其归属，否则是用户自己加的，只记录不写入
+	for _, x := range fwdState.list() {
+		if x.Zone == e.Zone && x.Rule == e.Rule && x.Iface == e.Iface {
+			e.Foreign = x.Foreign
+			fwdState.add(e)
+			return nil
+		}
+	}
+	if b.fwdCurrent[t.Chain][e.Rule] {
+		e.Foreign = true
+		fwdState.add(e)
+		return nil
+	}
 	if _, err := run(ctx, "", b.fwd, args...); err != nil {
 		if strings.Contains(err.Error(), "ZONE_CONFLICT") {
 			return fmt.Errorf("网卡 %s 已绑定到 firewalld 的其他区域，请在该区域中放行，或用 firewall-cmd 把它移到 trusted 区域", p.Iface)
@@ -240,11 +264,20 @@ func (b *cmdBackend) fwdAdd(ctx context.Context, t target, c string, p Port) err
 // fwdDel 用 firewall-cmd 删除一条放行并去掉记录。同一条富规则或网卡被其他登记使用时只去掉记录，不删除。
 func (b *cmdBackend) fwdDel(ctx context.Context, t target, e existing) error {
 	entry := fwdEntry{Comment: e.Comment, Zone: t.Chain, Rule: e.Ref, Iface: t.Chain == fwdTrusted}
+	for _, x := range fwdState.list() {
+		if x.same(entry) {
+			entry.Foreign = x.Foreign
+		}
+	}
 	fwdState.remove(entry)
 	for _, x := range fwdState.list() {
 		if x.Zone == entry.Zone && x.Rule == entry.Rule {
 			return nil
 		}
+	}
+	if entry.Foreign {
+		// 登记前就存在的规则留给用户管理
+		return nil
 	}
 	return b.fwdRemove(ctx, entry)
 }
