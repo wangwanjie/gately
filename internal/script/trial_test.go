@@ -42,3 +42,11 @@ func TestTryTruncates(t *testing.T) {
 		t.Fatalf("应截断输出: ok=%v truncated=%v len=%d", tr.OK, tr.Truncated, len(tr.Output))
 	}
 }
+
+// 持续大量输出的脚本只保留前 outputLimit 字节，内存不随输出增长。
+func TestRunOutputLimit(t *testing.T) {
+	out, err := run(context.Background(), "head -c 5000000 /dev/zero; echo done >&2", nil)
+	if err != nil || len(out) != outputLimit {
+		t.Fatalf("输出应截在 %d 字节: err=%v len=%d", outputLimit, err, len(out))
+	}
+}

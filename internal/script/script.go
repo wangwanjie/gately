@@ -49,7 +49,28 @@ func run(ctx context.Context, content string, vars map[string]string) ([]byte, e
 	for k, v := range vars {
 		cmd.Env = append(cmd.Env, k+"="+v, "GATELY_"+strings.ToUpper(k)+"="+v)
 	}
-	return cmd.CombinedOutput()
+	// 输出只保留前 outputLimit 字节：脚本持续大量输出（如 yes）时不会把内存占满
+	var out limitedBuffer
+	out.limit = outputLimit
+	cmd.Stdout, cmd.Stderr = &out, &out
+	err := cmd.Run()
+	return out.buf, err
+}
+
+// outputLimit 是保留的脚本输出上限（字节），超出部分丢弃；需大于 trialOutputLimit，Try 据此判断是否截断。
+const outputLimit = 1 << 20
+
+// limitedBuffer 收集脚本输出，超过 limit 后丢弃后续内容但照常返回成功，脚本不会因管道写失败而退出。
+type limitedBuffer struct {
+	buf   []byte
+	limit int
+}
+
+func (b *limitedBuffer) Write(p []byte) (int, error) {
+	if room := b.limit - len(b.buf); room > 0 {
+		b.buf = append(b.buf, p[:min(len(p), room)]...)
+	}
+	return len(p), nil
 }
 
 // TrialTimeout 是手动测试执行脚本的超时，比正式执行短，避免测试请求长时间挂起。
