@@ -24,7 +24,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/wangwanjie/gately/internal/crud"
-	"github.com/wangwanjie/gately/internal/geoip"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/webpage"
 )
@@ -384,7 +383,11 @@ func requestIsHTTPS(r *http.Request) bool {
 		return false
 	}
 	peer := peerOf(r)
-	return peer.trusted || geoip.IsLocal(peer.addr) || viaTrustedProxy(r)
+	// 不用 geoip.IsLocal：它把运营商级 NAT 段 100.64.0.0/10 也算作本地，同一运营商 CGNAT 下的其他用户也在这段，
+	// 不能凭他们自带的 X-Forwarded-Proto 认定为 HTTPS
+	a := peer.addr.Unmap()
+	local := a.IsLoopback() || a.IsPrivate() || a.IsLinkLocalUnicast()
+	return peer.trusted || local || viaTrustedProxy(r)
 }
 
 // serveOIDC 在签发者域名上处理 OIDC 协议路径（调用方已通过 oidcTarget 确认，并执行过签发者域名所在站点的访问控制）。

@@ -113,6 +113,11 @@ func TestRequestIsHTTPSUntrusted(t *testing.T) {
 	if !requestIsHTTPS(r) {
 		t.Fatal("内网反向代理的 X-Forwarded-Proto 应被采信")
 	}
+	// 运营商级 NAT 段在国家过滤中算本地，但同运营商的其他用户也在这段，不采信其自带的 X-Forwarded-Proto
+	r.RemoteAddr = "100.64.3.4:1234"
+	if requestIsHTTPS(r) {
+		t.Fatal("100.64.0.0/10 来源自带的 X-Forwarded-Proto 不应被采信")
+	}
 }
 
 // 签发者为 https 的内置 OIDC：经可信 PROXY 来源明文转发且带 https 标记时照常提供协议路径，未带标记时仍跳转到签发者地址。
