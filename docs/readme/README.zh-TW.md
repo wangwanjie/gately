@@ -168,10 +168,10 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | SSL 憑證 | ACME 自動簽發與續期，支援 DNS-01（萬用字元；委派子網域依 SOA 自動識別 DNS 區域）與 HTTP-01（無需 DNS 服務商）；EAB、上傳、讀取檔案、對應到目錄並執行腳本；讀取飛牛系統憑證並跟隨飛牛續期；從 URL 定時拉取憑證（另一台 Gately、WebDAV、OpenList 等上游統一簽發，下游自動更新） |
 | SSL 憑證：IP 與短期憑證 | 短期憑證與公網 IP 位址憑證（Let's Encrypt shortlived 設定檔） |
 | SSL 憑證：部署 | 憑證更新後經 SSH 推送到其他主機並執行指令，或重新啟動使用憑證的 Docker 容器 |
-| Tailscale | 託管 tailscaled（使用者空間網路，容器友善）或接入系統既有的常駐程式；驗證金鑰／登入連結、Headscale、子網路由、出口節點、節點清單、SOCKS5 代理、固定連接埠、額外參數與環境變數；Linux 上可線上安裝 |
+| Tailscale | 託管 tailscaled（使用者空間網路，容器友善）或接入系統既有的常駐程式；驗證金鑰／登入連結、Headscale、子網路由、出口節點、節點清單、SOCKS5 代理、固定連接埠、額外參數與環境變數；Linux 上可線上安裝；核心模式實例可自動放行虛擬網卡與連接埠防火牆（OpenWrt fw4、firewalld） |
 | NetBird | 加入 NetBird 官方雲或自建管理服務；託管 netbird 常駐程式（使用者態網路，可讓其他節點存取本機服務）或接入系統既有服務；設定金鑰/登入連結、接受路由、作為路由節點、接受 DNS、拒絕入站、節點清單（直連/中繼、延遲）、SOCKS5 代理；Linux、macOS、Windows 可線上安裝 |
-| EasyTier | 託管 easytier-core：優先 P2P 打洞，支援自建或選擇中繼節點，使用者態網路、連接埠轉發、子網代理、出口節點、KCP/QUIC 代理 |
-| frp | 可同時執行多個 frpc 與 frps 實例：frpc（tcp/udp/http/https/stcp/xtcp 代理，新增刪除即時生效，代理存取位址可點擊、複製）與 frps（連接埠白名單、子網域、主控台、依來源 IP 限制 frpc 登入）；可一鍵匯入舊版 ini／新版 toml 設定；frps 的 KCP / QUIC 連接埠、兩端的 QUIC 調整、frps 連接埠自動放行防火牆 |
+| EasyTier | 託管 easytier-core：優先 P2P 打洞，支援自建或選擇中繼節點，使用者態網路、連接埠轉發、子網代理、出口節點、KCP/QUIC 代理；可自動放行虛擬網卡與監聽連接埠的防火牆（OpenWrt fw4、firewalld） |
+| frp | 可同時執行多個 frpc 與 frps 實例：frpc（tcp/udp/http/https/stcp/xtcp 代理，新增刪除即時生效，代理存取位址可點擊、複製）與 frps（連接埠白名單、子網域、主控台、依來源 IP 限制 frpc 登入）；可一鍵匯入舊版 ini／新版 toml 設定；frps 的 KCP / QUIC 連接埠、兩端的 QUIC 調整、frps 連接埠自動放行防火牆；每個 frpc 代理顯示執行狀態，frps 顯示線上用戶端、連線、流量與訪客來源 |
 | Cloudflare 通道 | cloudflared 權杖通道與 trycloudflare 臨時通道，多通道、自動重啟、公開位址顯示；權杖通道可透過 Cloudflare API 編輯路由規則並建立 DNS 記錄 |
 | WAF 防火牆 | Coraza + OWASP CRS v4，可依檔案啟用規則、自訂 SecLang、攔截／僅偵測；還可接入自行部署的雷池（SafeLine）偵測引擎；本實例管理員工作階段不經過 WAF；可信任已登入使用者 |
 | WAF：大型請求 | 請求內容檢查上限可調，超過上限時只檢查前段或依路徑略過，網盤、WebDAV 等上傳站台也能掛上 WAF |
@@ -189,7 +189,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | 命令列與 MCP | `gately ctl` 呼叫執行中的實例，`gately mcp` 以 stdio 提供 MCP 服務（預設唯讀）；`gately rollback` 在伺服器上撤銷設定修改，管理介面打不開時同樣可用 |
 | 網路喚醒 | 魔術封包廣播、上線探測；巴法雲語音控制（小愛同學、小度、Google Assistant） |
 | 網路喚醒：關機 | 遠端關機、重新開機與睡眠：裝置上的用戶端（Windows/Linux/macOS/OpenWrt，主動連線，無需開放連接埠）、Web 終端 SSH 命令或 HTTP 請求 |
-| WebDAV、FTP、SMB | 多使用者、獨立目錄、唯讀，三個服務共用一份共享使用者；FTP 另有 FTPS 與被動連接埠範圍；SMB 另有依使用者分享多個目錄、SMB 2/3、加密與 Bonjour 探索 |
+| WebDAV、FTP、SMB | 多使用者、獨立目錄、唯讀，三個服務共用一份共享使用者；FTP 另有 FTPS 與被動連接埠範圍；SMB 另有依使用者分享多個目錄、SMB 2/3 與加密；三個服務都可在區域網路中被探索（mDNS / Bonjour），探索名稱可自訂 |
 | File Browser | 託管 FileBrowser Quantum 網頁檔案管理器：多實例、多個共享目錄與唯讀、帳號密碼或反向代理驗證 |
 | ntfy | 託管自建 ntfy 推送伺服器：線上安裝、監聽位址與外部位址、管理員帳號與存取權杖、日誌；一鍵新增為通知中心通道 |
 | 儲存掛載 | 本機目錄、遠端 WebDAV 與 SMB 共用掛載，線上檔案管理 |
@@ -205,7 +205,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | 稽核與歷史 | 操作稽核日誌：登入、設定變更、存取敏感內容（不記錄請求內容與任何金鑰）；每次覆寫設定檔前保留舊版本，可比對差異並一鍵回滾；宣告式設定目錄（`-apply`），便於 GitOps |
 | 改設定防斷線 | 儲存連接埠轉發、協定分流、Web 服務與全域設定前，指出會影響目前管理介面存取路徑的改動；儲存後管理介面經新連線確認，確認不了時自動回復；批次修改讓多處改動一起生效，一起確認與回復 |
 | 監控 | 效能面板：主機、Gately 程序與站台的 60 秒 / 1 小時 / 24 小時趨勢，含首位元組延遲 P50 / P95；託管程序（frp、Tailscale、NetBird、cloudflared、File Browser）的 CPU 與記憶體；門檻告警（指標 + 門檻 + 持續時長），觸發與恢復經通知中心傳送 |
-| 指標與自檢 | 全域 Prometheus 指標 `/api/metrics`（憑證、DDNS、STUN、連接埠轉發、Web 服務），附 Grafana 儀表板；一鍵網路自檢（公網 IP、電信商 NAT（CGNAT）、系統時間、80/443 連接埠、DDNS 解析、憑證到期、HTTPS 站台缺少憑證、frp 代理衝突） |
+| 指標與自檢 | 全域 Prometheus 指標 `/api/metrics`（憑證、DDNS、STUN、連接埠轉發、Web 服務），附 Grafana 儀表板；一鍵網路自檢（公網 IP、電信商 NAT（CGNAT）、系統時間、80/443 連接埠、DDNS 解析、憑證到期、HTTPS 站台缺少憑證、frp 代理衝突、啟動失敗的 frpc 代理）；健康檢查 `/api/health` 供 keepalived、負載平衡與容器健康檢查使用，另有主備[高可用部署指南](https://gately.cn/zh-TW/docs/guide/high-availability) |
 | 遷移 | 匯入 nginx 設定（支援 `nginx -T` 輸出）：反向代理與 upstream、靜態目錄、跳轉、分路徑後端、存取控制，`auth_request` 轉換為轉發認證；直接匯入 Nginx Proxy Manager 設定（`set` 變數代入 `proxy_pass`）；Sun-Panel 1.x / 2.x 匯出檔轉換為導覽面板 |
 
 #### Web 服務
@@ -222,7 +222,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | 效能 | 壓縮、限流、回應快取（依路徑快取規則：不快取/單獨時長/強制快取）與清空快取 |
 | 錯誤頁 | 404 與 5xx 錯誤頁可選 10 種內建風格或自己的 HTML（上傳或伺服器檔案，經安全檢查並在沙箱中顯示），可攔截後端回傳的錯誤頁（類似 nginx `proxy_intercept_errors`） |
 | 可觀測 | 分鐘級存取統計與 Prometheus 指標、依站點查看即時連線並可中斷或封鎖、拓撲視圖即時顯示監聽 → 站點 → 後端的 QPS、流量與活動 IP（依 IP 醒目提示鏈路、遮蔽位址、「聚焦活動」、回放：快照依容量保留在記憶體中，預設關閉）、依位址的訪客稽核（站點、路徑、身分、被攔截占比、保留期限）、存取記錄依天壓縮封存與匯出 |
-| 導覽面板 | 以站點提供的連結頁：內網訪客看到內網位址、內建圖示、其他存取方式、與管理介面相同的換膚、搜尋引擎、背景圖片、登入後可見的連結、大小卡片、訪客語言切換、自訂頁尾；連結樣式（卡片或 App 圖示）與版面（圖示尺寸、每列數量、間距、內容寬度）；多位址連結點擊時選擇位址；可選的分組數量與位址數角標 |
+| 導覽面板 | 以站點提供的連結頁：內網訪客看到內網位址、內建圖示、其他存取方式、與管理介面相同的換膚、搜尋引擎、背景圖片、登入後可見的連結、大小卡片、訪客語言切換、自訂頁尾；連結樣式（卡片或 App 圖示）與版面（圖示尺寸、每列數量、間距、內容寬度）；多位址連結點擊時選擇位址；可選的分組數量與位址數角標；連結可透過 mDNS 在區域網路通告 |
 | 維運 | 修改站台不會中斷既有連線、站台分組、排序與搜尋、從可信代理（CDN、WAF）的請求標頭取得訪客真實 IP、網域可點擊、複製完整網址、HTTPS 站台列顯示比對到的憑證與剩餘天數 |
 
 </details>
