@@ -62,6 +62,7 @@
   "modeUserspace": "사용자 공간 네트워크",
   "modeExternal": "시스템의 기존 tailscaled",
   "kernelHelp": "커널 모드에는 TUN 장치와 root 권한이 필요합니다. 커널 모드 인스턴스는 동시에 하나만 활성화할 수 있으므로 다른 인스턴스에서는 사용자 공간 네트워크를 켜세요",
+  "autoFirewallHelp": "이 호스트의 방화벽에서 tailscale0 인터페이스(추가 인수의 --tun으로 이름을 바꾼 경우 그 이름)의 수신과 전달을 허용하고, WireGuard 포트를 고정한 경우 해당 UDP 포트도 허용합니다. tailscaled는 자체 규칙을 별도 테이블에 쓰므로 OpenWrt fw4 등의 방화벽은 이 인터페이스의 연결을 여전히 버립니다. 켜면 인터페이스와 방화벽 영역을 직접 추가할 필요가 없습니다. Linux(nftables / iptables)에서만 동작하며, 인스턴스를 비활성화하거나 삭제하면 취소됩니다",
   "stateDirPlaceholder": "비우면 설정 디렉터리 아래의 tailscale/<인스턴스 key> 사용",
   "stateDirHelp": "노드 ID와 로그인 상태를 저장합니다. 기존 상태 디렉터리(예: 이전 tailscale 컨테이너가 마운트하던 디렉터리)를 지정하면 다시 등록하지 않고 원래 노드를 그대로 사용합니다. 인스턴스끼리 공유할 수 없습니다",
   "socketManagedPlaceholder": "비우면 상태 디렉터리의 tailscaled.sock",

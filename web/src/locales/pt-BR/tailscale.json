@@ -62,6 +62,7 @@
   "modeUserspace": "Rede em espaço de usuário",
   "modeExternal": "tailscaled existente do sistema",
   "kernelHelp": "O modo kernel precisa de um dispositivo TUN e privilégios de root; só pode haver uma instância em modo kernel ativada por vez, então ative a rede em espaço de usuário nas outras",
+  "autoFirewallHelp": "Libera no firewall deste host o tráfego de entrada e encaminhado da interface tailscale0 (ou do nome definido com --tun nos argumentos extras) e, se a porta do WireGuard for fixa, essa porta UDP. O tailscaled grava suas regras em uma tabela separada, então firewalls como o fw4 do OpenWrt continuam descartando conexões da interface; com esta opção não é preciso adicionar a interface e uma zona de firewall manualmente. Somente Linux (nftables / iptables); removido quando a instância é desativada ou excluída",
   "stateDirPlaceholder": "Vazio para tailscale/<chave da instância> no diretório de configuração",
   "stateDirHelp": "Guarda a identidade do nó e o estado de login. Informe um diretório de estado existente (por exemplo, o que um contêiner tailscale anterior montava) para manter o nó sem registrar de novo; instâncias não podem compartilhá-lo",
   "socketManagedPlaceholder": "Vazio para tailscaled.sock no diretório de estado",

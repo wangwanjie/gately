@@ -39,6 +39,9 @@
               <Field v-if="v.advertiseRoutes?.length" :label="t('tailscale.subnetRoutes')" mono>{{ v.advertiseRoutes.join(', ') }}</Field>
               <Field v-if="v.manageDaemon && v.port" :label="t('tailscale.wgPort')" mono>{{ v.port }}</Field>
               <Field v-if="v.manageDaemon" :label="t('tailscale.stateDir')" mono>{{ v.stateDir || v.defaultStateDir }}</Field>
+              <Field v-if="v.enable && v.autoFirewall && v.firewall" :label="t('common.firewallTag')" wide>
+                <span class="fw-status" :class="{ 'is-failed': v.firewallFailed }">{{ v.firewall }}</span>
+              </Field>
               <template v-if="sorting" #actions>
                 <SortMoves :gl="gl" :it="it" />
               </template>
@@ -159,6 +162,10 @@
             <span class="help">{{ t('tailscale.userspaceHelp') }}</span>
             <div v-if="!editing.userspace" class="form-help">{{ t('tailscale.kernelHelp') }}</div>
           </el-form-item>
+          <el-form-item v-if="!editing.userspace" :label="t('common.autoFirewall')">
+            <el-switch v-model="editing.autoFirewall" />
+            <div class="form-help">{{ t('tailscale.autoFirewallHelp') }}</div>
+          </el-form-item>
           <el-form-item v-if="editing.userspace" :label="t('tailscale.socks5')">
             <el-input v-model="editing.socks5" :placeholder="t('tailscale.socks5Placeholder')" class="mono" />
             <div class="form-help">{{ t('tailscale.socks5Help') }}</div>
@@ -251,6 +258,8 @@ interface Instance {
   port: number
   daemonExtraArgs: string
   daemonEnv: string
+  // autoFirewall 为 true 时内核模式实例在本机防火墙放行 tailscale0 与固定的 WireGuard 端口
+  autoFirewall: boolean
   remark: string
   // legacyStateDir 表示实例迁移自旧版单实例配置，由服务端维护
   legacyStateDir?: boolean
@@ -261,6 +270,8 @@ type InstanceView = Instance & {
   state: { running: boolean; error?: string }
   error: string
   defaultStateDir: string
+  firewall?: string
+  firewallFailed?: boolean
 }
 interface Peer {
   name: string
@@ -436,6 +447,7 @@ function emptyInstance(): Instance {
     port: 0,
     daemonExtraArgs: '',
     daemonEnv: '',
+    autoFirewall: true,
     remark: '',
   }
 }
@@ -556,6 +568,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.fw-status {
+  overflow-wrap: anywhere;
+}
+.fw-status.is-failed {
+  color: var(--el-color-warning);
+}
 .block-gap {
   margin-bottom: 16px;
 }

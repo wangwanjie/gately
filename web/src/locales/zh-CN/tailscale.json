@@ -62,6 +62,7 @@
   "modeUserspace": "用户态网络",
   "modeExternal": "系统已有的 tailscaled",
   "kernelHelp": "内核模式需要 TUN 设备与 root 权限；同时只能启用一个内核模式的实例，其他实例请开启用户态网络",
+  "autoFirewallHelp": "在本机防火墙放行 tailscale0 网卡的入站与转发（额外参数用 --tun 改过网卡名时用改后的名字），固定了 WireGuard 端口时一并放行该 UDP 端口。tailscaled 自己的规则写在单独的表里，OpenWrt fw4 等防火墙仍会丢弃来自该网卡的连接，开启后无需再手动添加网卡与防火墙区域。只在 Linux（nftables / iptables）上生效，实例停用或删除时撤销",
   "stateDirPlaceholder": "留空使用配置目录下的 tailscale/<实例 key>",
   "stateDirHelp": "保存节点身份与登录状态。可填写已有的状态目录（例如原先 tailscale 容器挂载的目录）沿用原节点，无需重新注册；不同实例不能共用",
   "socketManagedPlaceholder": "留空为状态目录下的 tailscaled.sock",

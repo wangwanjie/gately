@@ -62,6 +62,7 @@
   "modeUserspace": "Réseau en espace utilisateur",
   "modeExternal": "tailscaled système existant",
   "kernelHelp": "Le mode noyau nécessite un périphérique TUN et les privilèges root ; une seule instance en mode noyau peut être activée à la fois, activez donc le réseau en espace utilisateur pour les autres",
+  "autoFirewallHelp": "Autorise dans le pare-feu de cet hôte le trafic entrant et transféré de l'interface tailscale0 (ou du nom défini avec --tun dans les arguments supplémentaires) et, si le port WireGuard est fixe, ce port UDP. tailscaled écrit ses règles dans une table séparée, donc des pare-feu comme fw4 d'OpenWrt rejettent toujours les connexions venant de l'interface ; avec cette option, inutile d'ajouter l'interface et une zone de pare-feu à la main. Linux uniquement (nftables / iptables) ; retiré quand l'instance est désactivée ou supprimée",
   "stateDirPlaceholder": "Vide pour tailscale/<clé d'instance> dans le répertoire de configuration",
   "stateDirHelp": "Stocke l'identité du nœud et l'état de connexion. Indiquez un répertoire d'état existant (par exemple celui monté par un ancien conteneur tailscale) pour conserver le nœud sans réenregistrement ; les instances ne peuvent pas le partager",
   "socketManagedPlaceholder": "Vide pour tailscaled.sock dans le répertoire d'état",

@@ -2676,6 +2676,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array of string |
 | `authKey` | string |
+| `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
 | `enable` | boolean |

@@ -2676,6 +2676,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Lista de string |
 | `authKey` | string |
+| `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
 | `enable` | boolean |

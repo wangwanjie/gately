@@ -62,6 +62,7 @@
   "modeUserspace": "Userspace networking",
   "modeExternal": "Existing system tailscaled",
   "kernelHelp": "Kernel mode needs a TUN device and root privileges; only one kernel-mode instance can be enabled at a time, so turn on userspace networking for the others",
+  "autoFirewallHelp": "Allows input and forwarding on the tailscale0 interface in this host's firewall (or the name set with --tun in the extra arguments), plus the WireGuard UDP port when it is fixed. tailscaled writes its own rules into a separate table, so firewalls such as OpenWrt fw4 still drop connections from the interface; with this on there is no need to add the interface and a firewall zone by hand. Linux only (nftables / iptables); removed when the instance is disabled or deleted",
   "stateDirPlaceholder": "Empty for tailscale/<instance key> under the config directory",
   "stateDirHelp": "Stores the node identity and login state. Enter an existing state directory (for example the one an earlier tailscale container mounted) to keep the node without registering again; instances cannot share one",
   "socketManagedPlaceholder": "Empty for tailscaled.sock in the state directory",

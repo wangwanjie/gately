@@ -62,6 +62,7 @@
   "modeUserspace": "ユーザースペースネットワーク",
   "modeExternal": "システム既存の tailscaled",
   "kernelHelp": "カーネルモードには TUN デバイスと root 権限が必要です。カーネルモードのインスタンスは同時に 1 つしか有効にできないため、他のインスタンスではユーザースペースネットワークを有効にしてください",
+  "autoFirewallHelp": "このホストのファイアウォールで tailscale0 インターフェース（追加引数の --tun で名前を変えた場合はその名前）の受信と転送を許可し、WireGuard ポートを固定している場合はその UDP ポートも許可します。tailscaled は自身のルールを別のテーブルに書くため、OpenWrt fw4 などのファイアウォールはこのインターフェースからの接続を破棄します。オンにすればインターフェースやファイアウォールゾーンを手動で追加する必要はありません。Linux（nftables / iptables）のみ。インスタンスの無効化・削除時に取り消します",
   "stateDirPlaceholder": "空欄で設定ディレクトリ下の tailscale/<インスタンス key> を使用",
   "stateDirHelp": "ノード ID とログイン状態を保存します。既存の状態ディレクトリ（以前の tailscale コンテナがマウントしていたディレクトリなど）を指定すると、再登録せずに元のノードを使えます。インスタンス間で共有はできません",
   "socketManagedPlaceholder": "空欄で状態ディレクトリ内の tailscaled.sock",

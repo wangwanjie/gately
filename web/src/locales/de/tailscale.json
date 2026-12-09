@@ -62,6 +62,7 @@
   "modeUserspace": "Userspace-Netzwerk",
   "modeExternal": "Vorhandener System-tailscaled",
   "kernelHelp": "Der Kernel-Modus benötigt ein TUN-Gerät und Root-Rechte; es kann nur eine Kernel-Instanz gleichzeitig aktiviert sein, aktivieren Sie für die anderen das Userspace-Netzwerk",
+  "autoFirewallHelp": "Gibt in der Firewall dieses Hosts eingehenden und weitergeleiteten Verkehr der Schnittstelle tailscale0 frei (bzw. des mit --tun in den zusätzlichen Argumenten gesetzten Namens), bei festem WireGuard-Port auch diesen UDP-Port. tailscaled schreibt seine Regeln in eine eigene Tabelle, daher verwerfen Firewalls wie OpenWrt fw4 Verbindungen von der Schnittstelle weiterhin; damit entfällt das manuelle Anlegen von Schnittstelle und Firewall-Zone. Nur Linux (nftables / iptables); wird beim Deaktivieren oder Löschen der Instanz entfernt",
   "stateDirPlaceholder": "Leer für tailscale/<Instanz-Key> im Konfigurationsverzeichnis",
   "stateDirHelp": "Speichert Knotenidentität und Anmeldestatus. Geben Sie ein vorhandenes Statusverzeichnis an (z. B. das eines früheren tailscale-Containers), um den Knoten ohne erneute Registrierung weiter zu nutzen; Instanzen können es nicht gemeinsam nutzen",
   "socketManagedPlaceholder": "Leer für tailscaled.sock im Statusverzeichnis",

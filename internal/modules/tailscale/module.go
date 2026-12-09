@@ -22,6 +22,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/fsperm"
+	"github.com/wangwanjie/gately/internal/fwopen"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -86,6 +87,8 @@ type Module struct {
 	// httpClient 返回下载程序使用的 HTTP 客户端，由框架按“更新代理”设置注入
 	httpClient func() *http.Client
 	install    *binstall.Installer
+	// fw 为自动放行防火墙的登记，key 为实例 key
+	fw *fwopen.Group
 }
 
 // New 创建模块。
@@ -94,6 +97,7 @@ func New() *Module {
 		runs:       map[string]*instRuntime{},
 		versions:   map[string]string{},
 		httpClient: func() *http.Client { return outbound.DefaultClient() },
+		fw:         fwopen.NewGroup("tailscale"),
 	}
 }
 
@@ -114,6 +118,7 @@ func (m *Module) Title() string { return "Tailscale 组网" }
 func (m *Module) Init(env module.Env) error {
 	m.store, m.logs = env.Store, env.Logs
 	m.install = m.newInstaller()
+	fwopen.Setup(m.store.Dir())
 	cfg, migrated, err := loadConfig(m.store)
 	if err != nil {
 		return err
@@ -176,6 +181,8 @@ func (m *Module) Stop() error {
 		delete(m.runs, key)
 	}
 	m.mu.Unlock()
+	// 同步撤销放行：Gately 停止后网卡与端口不应继续对外放开
+	m.fw.ClearAll()
 	return nil
 }
 
@@ -214,7 +221,8 @@ func (m *Module) signature(in *Instance) string {
 		return ""
 	}
 	v := *in
-	v.Group, v.Remark = "", ""
+	// 自动放行只影响防火墙，切换开关不重启 tailscaled
+	v.Group, v.Remark, v.AutoFirewall = "", "", false
 	b, _ := json.Marshal(struct {
 		Instance
 		TailscaledPath string
@@ -240,8 +248,11 @@ func (m *Module) syncLocked(force func(key string) bool) {
 		}
 		rt := m.runs[in.Key]
 		if rt != nil && !force(in.Key) && rt.sig == sig && rt.conflict == conflict {
-			// 运行参数未变，只同步分组、备注等展示字段
+			// 运行参数未变，只同步分组、备注等展示字段与防火墙放行
 			rt.inst = *in
+			if sig != "" && conflict == "" {
+				m.syncFirewallLocked(in)
+			}
 			continue
 		}
 		m.runInstanceLocked(in, sig, conflict)
@@ -250,6 +261,7 @@ func (m *Module) syncLocked(force func(key string) bool) {
 		if !keep[key] {
 			stopRuntime(rt)
 			delete(m.runs, key)
+			m.fw.Want(key, nil, nil)
 		}
 	}
 }
@@ -281,12 +293,14 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
 	m.runs[in.Key] = rt
 	if sig == "" {
+		m.fw.Want(in.Key, nil, nil)
 		return
 	}
 	log := m.logs.Logger(cliSource(in.Name))
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
+		m.fw.Want(in.Key, nil, nil)
 	}
 	if conflict != "" {
 		fail(conflict)
@@ -318,7 +332,11 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		if in.Socks5 != "" && rt.releasePorts == nil {
 			rt.releasePorts = openports.HoldHostPort(in.Socks5)
 		}
+		// 网卡名固定，先放行再启动，组网建立后的第一批连接不会被拦截
+		m.syncFirewallLocked(in)
 		rt.daemon.Start(proc.Spec{Path: daemon, Args: in.DaemonArgs(dir), Env: in.DaemonEnvList(), Module: ID, Name: in.Name})
+	} else {
+		m.fw.Want(in.Key, nil, nil)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
@@ -328,6 +346,15 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		defer close(done)
 		bringUp(ctx, rt, log, cli, inst, dir)
 	}()
+}
+
+// syncFirewallLocked 按实例的自动放行开关登记或撤销防火墙放行，只对托管的内核模式实例生效。调用方持有 mu。
+func (m *Module) syncFirewallLocked(in *Instance) {
+	if !in.AutoFirewall {
+		m.fw.Want(in.Key, nil, nil)
+		return
+	}
+	m.fw.Want(in.Key, in.firewallPorts(), m.logs.Logger(daemonSource(in.Name)))
 }
 
 // bringUp 等待 tailscaled 就绪后执行 tailscale up。未提供认证密钥时 up 会一直等待，
@@ -593,6 +620,10 @@ type InstanceView struct {
 	Error string `json:"error"`
 	// DefaultStateDir 为 stateDir 留空时使用的状态目录
 	DefaultStateDir string `json:"defaultStateDir"`
+	// Firewall 为自动放行防火墙的结果说明，未开启、不是内核模式或实例未运行时为空
+	Firewall string `json:"firewall,omitempty"`
+	// FirewallFailed 表示自动放行失败（例如没有权限），界面据此提示
+	FirewallFailed bool `json:"firewallFailed,omitempty"`
 }
 
 func (m *Module) instanceView(in *Instance) InstanceView {
@@ -607,6 +638,10 @@ func (m *Module) instanceView(in *Instance) InstanceView {
 		if v.Error == "" {
 			v.Error = v.State.Error
 		}
+	}
+	if in.AutoFirewall && in.Enable && in.kernel() && m.started {
+		v.Firewall = m.fw.Status(in.Key)
+		v.FirewallFailed = m.fw.Failed(in.Key)
 	}
 	return v
 }
@@ -817,6 +852,7 @@ func (m *Module) removeLocked(key string) {
 	}
 	stopRuntime(rt)
 	delete(m.runs, key)
+	m.fw.Want(key, nil, nil)
 	if err := m.removeStateLocked(in); err != nil {
 		m.logs.Logger("tailscale").Warnf("%v", err)
 	}
