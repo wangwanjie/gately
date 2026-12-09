@@ -33,7 +33,7 @@ Toda la configuración vive en el directorio de configuración, con un archivo d
 
 **Ajustes → General → Uso de almacenamiento** muestra la capacidad de la partición que contiene el directorio de configuración, el tamaño total del directorio de configuración y el uso por finalidad: registros de ejecución, auditoría de visitantes, registro de auditoría de operaciones, historial de configuración, copias de configuración, datos de protección, cola de reenvío de notificaciones (`notify/`), datos de red superpuesta, listas de IP, certificados, base de datos GeoIP, programas gestionados (`bin/`), datos de File Browser (`filebrowser/`), datos y caché de los montajes de rclone (`rclone/`), archivos de configuración (incluidos los proyectos de Docker Compose en `compose/`) y otros, para saber qué está llenando el disco. Solo se cuentan tamaños y no se siguen enlaces simbólicos; un **Directorio de registros** fuera del directorio de configuración se lista aparte y no cuenta en su tamaño. Se cuenta al abrir la pestaña; pulse **Actualizar** para volver a contar.
 
-## Configuración declarativa
+## Configuración declarativa {#apply}
 
 Con `-apply <directorio>`, en cada arranque los archivos `<nombre>.json` de ese directorio se copian sobre el directorio de configuración; los archivos con contenido idéntico no se reescriben. Es útil para distribuir la configuración desde un repositorio git, un ConfigMap de Kubernetes o un script de despliegue.
 

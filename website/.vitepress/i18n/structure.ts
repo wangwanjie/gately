@@ -43,6 +43,7 @@ export const sidebarGroups: SidebarGroup[] = [
       'guide/configuration',
       'guide/lists',
       'guide/cli-mcp',
+      'guide/high-availability',
       'guide/migration',
       'guide/benchmarks',
       'guide/faq'

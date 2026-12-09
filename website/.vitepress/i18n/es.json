@@ -33,6 +33,7 @@
       "guide/configuration": "Configuración y parámetros de ejecución",
       "guide/lists": "Agrupar, ordenar, operar en lote y duplicar",
       "guide/cli-mcp": "CLI y MCP",
+      "guide/high-availability": "Alta disponibilidad",
       "guide/migration": "Guía de migración",
       "guide/benchmarks": "Comparativa de rendimiento",
       "guide/faq": "Preguntas frecuentes",

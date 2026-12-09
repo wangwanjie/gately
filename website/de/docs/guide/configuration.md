@@ -33,7 +33,7 @@ Die gesamte Konfiguration liegt im Konfigurationsverzeichnis, mit einer einfache
 
 **Einstellungen → Allgemein → Speicherbelegung** zeigt die Kapazität der Partition mit dem Konfigurationsverzeichnis, die Gesamtgröße des Konfigurationsverzeichnisses und die Belegung nach Zweck: Laufzeitprotokolle, Besucher-Audit, Audit-Protokoll der Vorgänge, Konfigurationsverlauf, Konfigurationssicherungen, Schutzdaten, Warteschlange für erneute Benachrichtigungen (`notify/`), Overlay-Netzwerkdaten, IP-Listen, Zertifikate, GeoIP-Datenbank, verwaltete Programme (`bin/`), File-Browser-Daten (`filebrowser/`), rclone-Mount-Daten und -Cache (`rclone/`), Konfigurationsdateien (einschließlich Docker-Compose-Projekte in `compose/`) und Sonstiges, damit Sie sehen, was den Datenträger füllt. Es werden nur Größen gezählt, symbolischen Links wird nicht gefolgt; ein **Protokollverzeichnis** außerhalb des Konfigurationsverzeichnisses wird separat aufgeführt und nicht zu dessen Größe gezählt. Gezählt wird beim Öffnen des Tabs; **Aktualisieren** zählt erneut.
 
-## Deklarative Konfiguration
+## Deklarative Konfiguration {#apply}
 
 Mit `-apply <Verzeichnis>` kopiert Gately bei jedem Start die Dateien `<Name>.json` aus diesem Verzeichnis in das Konfigurationsverzeichnis; Dateien mit identischem Inhalt werden nicht neu geschrieben. So lässt sich die Konfiguration zentral aus einem Git-Repository, einer Kubernetes-ConfigMap oder einem Deployment-Skript ausrollen.
 

@@ -33,6 +33,7 @@
       "guide/configuration": "配置与运行参数",
       "guide/lists": "列表分组、排序、批量操作与复制",
       "guide/cli-mcp": "命令行与 MCP",
+      "guide/high-availability": "主备部署",
       "guide/migration": "迁移指南",
       "guide/benchmarks": "性能对比",
       "guide/faq": "常见问题",

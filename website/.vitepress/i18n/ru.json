@@ -33,6 +33,7 @@
       "guide/configuration": "Конфигурация и параметры запуска",
       "guide/lists": "Группы, порядок, пакетные операции и дублирование",
       "guide/cli-mcp": "CLI и MCP",
+      "guide/high-availability": "Отказоустойчивость",
       "guide/migration": "Руководство по миграции",
       "guide/benchmarks": "Сравнение производительности",
       "guide/faq": "FAQ",

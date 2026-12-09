@@ -33,6 +33,7 @@
       "guide/configuration": "설정 및 실행 옵션",
       "guide/lists": "목록 그룹화, 정렬, 일괄 작업과 복제",
       "guide/cli-mcp": "명령줄 및 MCP",
+      "guide/high-availability": "이중화 구성(액티브/스탠바이)",
       "guide/migration": "마이그레이션 가이드",
       "guide/benchmarks": "성능 비교",
       "guide/faq": "자주 묻는 질문",

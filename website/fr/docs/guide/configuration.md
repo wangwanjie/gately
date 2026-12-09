@@ -33,7 +33,7 @@ Toute la configuration réside dans le dossier de configuration, avec un fichier
 
 **Paramètres → Général → Utilisation du stockage** affiche la capacité de la partition contenant le répertoire de configuration, la taille totale du répertoire de configuration et l'utilisation par usage : journaux d'exécution, audit des visiteurs, journal d'audit des opérations, historique de configuration, sauvegardes de configuration, données de protection, file de renvoi des notifications (`notify/`), données de réseau overlay, listes d'IP, certificats, base GeoIP, programmes gérés (`bin/`), données File Browser (`filebrowser/`), données et cache des montages rclone (`rclone/`), fichiers de configuration (y compris les projets Docker Compose dans `compose/`) et autres, pour savoir ce qui remplit le disque. Seules les tailles sont comptées et les liens symboliques ne sont pas suivis ; un **Répertoire des journaux** situé hors du répertoire de configuration est listé à part et n'est pas compté dans sa taille. Le comptage a lieu à l'ouverture de l'onglet ; cliquez sur **Actualiser** pour recompter.
 
-## Configuration déclarative
+## Configuration déclarative {#apply}
 
 Avec `-apply <dossier>`, chaque démarrage copie les fichiers `<nom>.json` de ce dossier par-dessus le dossier de configuration ; les fichiers au contenu identique ne sont pas réécrits. C'est pratique pour distribuer la configuration depuis un dépôt git, un ConfigMap Kubernetes ou un script de déploiement.
 

@@ -33,6 +33,7 @@
       "guide/configuration": "Konfiguration & Laufzeitoptionen",
       "guide/lists": "Listen gruppieren, sortieren, im Stapel bearbeiten und duplizieren",
       "guide/cli-mcp": "CLI & MCP",
+      "guide/high-availability": "Hochverfügbarkeit",
       "guide/migration": "Migrationsanleitung",
       "guide/benchmarks": "Leistungsvergleich",
       "guide/faq": "FAQ",

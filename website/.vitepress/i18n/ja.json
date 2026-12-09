@@ -33,6 +33,7 @@
       "guide/configuration": "設定と起動オプション",
       "guide/lists": "リストのグループ化・並べ替え・一括操作・複製",
       "guide/cli-mcp": "コマンドラインと MCP",
+      "guide/high-availability": "冗長構成（アクティブ/スタンバイ）",
       "guide/migration": "移行ガイド",
       "guide/benchmarks": "性能比較",
       "guide/faq": "よくある質問",
