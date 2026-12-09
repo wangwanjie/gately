@@ -110,6 +110,8 @@ When you manage Gately remotely through a domain, changing port forwarding, prot
 
 Confirmation uses a WebSocket: browsers always open a new connection for it, so it goes through the changed forwarding and listeners. Long-lived connections opened before the change still reach the old target after a hot update and prove nothing about the new configuration.
 
+When the WebSocket used for confirmation fails to open, the page sends an ordinary request to check whether Gately is reachable. If it is, only the new WebSocket connection failed, and the dialog points to a proxy or CDN in front of Gately, or browser proxy settings or extensions, blocking WebSockets (except when the change involves certificates, TLS versions or ports, which can break new connections by themselves). In that case "Keep" shows a matching hint.
+
 Settings that only take effect after a restart (admin UI listen addresses, module switches) are recorded when you restart from the admin UI, and the timer starts after the restart. If Gately starts 3 times in a row without a confirmation (for example the new configuration keeps it from running), the change is rolled back too. If you open the admin UI at a new address while a change is pending, a dialog asks you to "Keep changes" or "Roll back now".
 
 Adjust the time limit under "Settings → Admin Access → Console listener → Confirm after saving" (30–600 seconds, 90 by default), or turn it off. It only applies to saves from the admin UI; changes made with API tokens and scripts are not affected. The API is `GET /api/system/confirm`.

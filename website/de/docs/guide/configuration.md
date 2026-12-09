@@ -110,6 +110,8 @@ Wenn Sie Gately aus der Ferne über eine Domain verwalten, können Änderungen a
 
 Die Bestätigung läuft über einen WebSocket: Der Browser öffnet dafür immer eine neue Verbindung, die also über die geänderte Weiterleitung und die Listener geht. Vor der Änderung geöffnete langlebige Verbindungen erreichen nach einem Hot-Update weiterhin das alte Ziel und beweisen nichts über die neue Konfiguration.
 
+Schlägt der WebSocket für die Bestätigung fehl, sendet die Seite eine gewöhnliche Anfrage, um zu prüfen, ob Gately erreichbar ist. Ist es erreichbar, ist nur die neue WebSocket-Verbindung gescheitert, und der Dialog weist darauf hin, dass ein vorgeschalteter Proxy oder CDN, die Proxy-Einstellungen des Browsers oder Erweiterungen WebSockets blockieren könnten (außer die Änderung betrifft Zertifikate, TLS-Versionen oder Ports, die neue Verbindungen von sich aus scheitern lassen können). „Behalten“ zeigt dann einen passenden Hinweis.
+
 Einstellungen, die erst nach einem Neustart wirken (Listen-Adressen der Oberfläche, Modulschalter), werden beim Neustart aus der Verwaltungsoberfläche erfasst, und die Frist beginnt nach dem Neustart. Startet Gately 3-mal hintereinander ohne Bestätigung (etwa weil die neue Konfiguration den Betrieb verhindert), wird ebenfalls zurückgesetzt. Öffnen Sie die Oberfläche unter einer neuen Adresse, während eine Änderung aussteht, fragt ein Dialog „Behalten“ oder „Jetzt zurücksetzen“.
 
 Die Frist stellen Sie unter „Einstellungen → Verwaltungszugang → Konsolen-Listener → Nach dem Speichern bestätigen“ ein (30–600 Sekunden, Standard 90) oder schalten die Funktion ab. Sie gilt nur für Speichervorgänge in der Verwaltungsoberfläche; Änderungen per API-Token und Skript sind nicht betroffen. Die API ist `GET /api/system/confirm`.

@@ -110,6 +110,8 @@ Ao administrar o Gately remotamente por um domínio, alterar o encaminhamento de
 
 A confirmação usa um WebSocket: o navegador sempre abre uma conexão nova para ele, que passa pelo encaminhamento e pelas escutas alterados. Conexões persistentes abertas antes da alteração continuam chegando ao destino antigo após uma atualização a quente e não provam nada sobre a nova configuração.
 
+Quando o WebSocket da confirmação não consegue abrir, a página envia uma requisição comum para verificar se o Gately está acessível. Se estiver, apenas a nova conexão WebSocket falhou, e a janela indica que um proxy ou CDN na frente, as configurações de proxy do navegador ou extensões podem estar bloqueando WebSockets (exceto quando a alteração envolve certificados, versões de TLS ou portas, que por si só podem fazer novas conexões falharem). Nesse caso, "Manter" mostra uma dica correspondente.
+
 Configurações que só valem após reiniciar (endereços de escuta da interface, módulos ativados) são registradas quando você reinicia pela interface de administração, e o prazo começa após o reinício. Se o Gately iniciar 3 vezes seguidas sem confirmação (por exemplo, a nova configuração o impede de funcionar), a alteração também é revertida. Se você abrir a interface em um endereço novo com uma alteração pendente, uma caixa de diálogo pergunta se deseja "Manter alterações" ou "Reverter agora".
 
 O prazo é ajustado em "Configurações → Acesso administrativo → Listener do console → Confirmar após salvar" (30–600 segundos, 90 por padrão) e a função pode ser desativada. Ela vale apenas para o que é salvo pela interface de administração; alterações feitas com tokens de API e scripts não são afetadas. A API é `GET /api/system/confirm`.

@@ -110,6 +110,8 @@ Al administrar Gately a distancia mediante un dominio, cambiar el reenvío de pu
 
 La confirmación usa un WebSocket: el navegador siempre abre una conexión nueva para él, así que pasa por el reenvío y las escuchas modificados. Las conexiones persistentes abiertas antes del cambio siguen llegando al destino anterior tras una actualización en caliente y no prueban nada sobre la nueva configuración.
 
+Si el WebSocket de la confirmación no se establece, la página envía una petición normal para comprobar si Gately es accesible. Si lo es, solo falló la nueva conexión WebSocket, y el cuadro de diálogo indica que un proxy o CDN situado delante, la configuración de proxy del navegador o alguna extensión pueden estar bloqueando los WebSockets (salvo que el cambio afecte a certificados, versiones de TLS o puertos, que por sí mismos pueden hacer fallar las conexiones nuevas). En ese caso «Conservar» muestra un aviso acorde.
+
 Los ajustes que solo se aplican tras reiniciar (direcciones de escucha de la interfaz, módulos activados) se registran al reiniciar desde la interfaz de administración, y el plazo empieza tras el reinicio. Si Gately arranca 3 veces seguidas sin confirmación (por ejemplo, la nueva configuración impide que funcione), también se revierte. Si abres la interfaz en una dirección nueva con un cambio pendiente, un diálogo te pregunta si «Conservar cambios» o «Revertir ahora».
 
 El plazo se ajusta en «Ajustes → Acceso de administración → Listener de la consola → Confirmar tras guardar» (30–600 segundos, 90 por defecto) y también se puede desactivar. Solo afecta a lo que se guarda desde la interfaz de administración; los cambios hechos con tokens de API y scripts no se ven afectados. La API es `GET /api/system/confirm`.
