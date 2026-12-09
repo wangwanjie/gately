@@ -5,7 +5,9 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -158,4 +160,52 @@ func TestLiveFamilies(t *testing.T) {
 // devTCP 生成 bash /dev/tcp 路径：IPv6 地址不加方括号。
 func devTCP(host string, port int) string {
 	return host + "/" + strconv.Itoa(port)
+}
+
+// TestLiveHold 供多系统实测使用，仅在设置 GATELY_FWOPEN_HOLD 时运行：按 GATELY_FWOPEN_PORTS（如 tcp:34101,udp:34102）
+// 与 GATELY_FWOPEN_IFACE 放行端口与网卡，写入 GATELY_FWOPEN_HOLD 指定的文件表示已放行，
+// 等待同名加 .done 的文件出现（最多 10 分钟，期间按需模拟防火墙重载后的定时对账）后撤销并退出。
+// 连通性由外部脚本从其他网络命名空间检查。
+func TestLiveHold(t *testing.T) {
+	ready := os.Getenv("GATELY_FWOPEN_HOLD")
+	if ready == "" {
+		t.Skip("未设置 GATELY_FWOPEN_HOLD")
+	}
+	var ports []Port
+	for _, s := range strings.Split(os.Getenv("GATELY_FWOPEN_PORTS"), ",") {
+		proto, n, ok := strings.Cut(strings.TrimSpace(s), ":")
+		if !ok {
+			continue
+		}
+		p, _ := strconv.Atoi(n)
+		ports = append(ports, Port{Proto: proto, Port: p})
+	}
+	if iface := os.Getenv("GATELY_FWOPEN_IFACE"); iface != "" {
+		ports = append(ports, ForIface(iface)...)
+	}
+	// 记录文件（firewalld 模式）写在就绪文件所在目录
+	SetInstance(filepath.Dir(ready))
+	status, ok := Set("live:hold", ports, nil)
+	t.Logf("Set: ok=%v %s", ok, status)
+	if !ok {
+		t.Fatal(status)
+	}
+	if err := os.WriteFile(ready, []byte(status+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(10 * time.Minute)
+	for time.Now().Before(deadline) {
+		if _, err := os.Stat(ready + ".done"); err == nil {
+			break
+		}
+		// 外部脚本重载防火墙后创建 .reconcile，这里立即对账一次，代替 30 秒的定时对账
+		if _, err := os.Stat(ready + ".reconcile"); err == nil {
+			_ = os.Remove(ready + ".reconcile")
+			std.reconcile(context.Background(), true)
+			_ = os.WriteFile(ready+".reconciled", []byte(Status("live:hold")+"\n"), 0o644)
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	Clear("live:hold")
+	t.Log("已撤销")
 }

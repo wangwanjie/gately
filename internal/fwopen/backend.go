@@ -37,6 +37,8 @@ type cmdBackend struct {
 	iptNFT, ip6tNFT bool
 	// chain 不为 nil 时使用专用链模式（内核没有 nf_tables），见 chain.go
 	chain *chainState
+	// fwd 为 firewall-cmd 的路径，firewalld 在运行时非空，见 firewalld.go
+	fwd string
 }
 
 var (
@@ -127,6 +129,10 @@ func (b *cmdBackend) detect(ctx context.Context) {
 			b.ip6tNFT = strings.Contains(v, "nf_tables")
 		}
 	}
+	b.fwd = ""
+	if bin := lookFirewallCmd(); bin != "" && fwdRunning(ctx, bin) {
+		b.fwd = bin
+	}
 }
 
 // bin 返回 iptables 类链对应的命令。
@@ -142,7 +148,7 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 		return b.chainTargets(ctx)
 	}
 	b.detect(ctx)
-	if b.nft == "" && b.iptables == "" {
+	if b.nft == "" && b.iptables == "" && b.fwd == "" {
 		return nil, nil, errors.New("没有找到 nft 或 iptables 命令，无法放行防火墙")
 	}
 	var list []target
@@ -172,7 +178,15 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 		if err != nil {
 			return nil, nil, err
 		}
+		if hasFirewalldTable(chains) && b.fwd == "" {
+			// 表归 firewalld 所有、无法写入，又没有 firewall-cmd：报告原因，不误报成权限不足
+			list = append(list, target{Kind: fwdMissing, Family: "inet", Table: "firewalld", Chain: "INPUT", Hook: "input", Policy: "drop"})
+		}
 		for _, c := range chains {
+			if c.Table == "firewalld" {
+				// firewalld 的表带 owner 标志，其他程序写入会被内核拒绝，改用 firewall-cmd
+				continue
+			}
 			if c.Family == "ip" && c.Table == "filter" && (c.Chain == "INPUT" || c.Chain == "FORWARD") && b.iptNFT {
 				// iptables-nft 管理的 INPUT / FORWARD 链用 iptables 命令写入，iptables -L 等工具才能正常显示；
 				// 手写的同名表中其他名字的链（如 input）仍按 nft 处理
@@ -230,11 +244,21 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 			}
 		}
 	}
+	if b.fwd != "" {
+		fl, fh, err := b.firewalldTargets(ctx)
+		if err != nil {
+			return nil, nil, fmt.Errorf("读取 firewalld 配置失败: %w", err)
+		}
+		list = append(list, fl...)
+		for k, v := range fh {
+			have[k] = v
+		}
+	}
 	if b.ip6tables != "" && (!b.ip6tNFT || hasIP6Filter || b.nft == "") {
 		out, err := run(ctx, "", b.ip6tables, "-w", "-S", "INPUT")
 		if err != nil {
 			// 内核未启用 IPv6 时 ip6tables 会报错，不影响 IPv4 的放行
-			if b.iptables != "" || b.nft != "" {
+			if b.iptables != "" || b.nft != "" || b.fwd != "" {
 				return list, have, nil
 			}
 			return nil, nil, err
@@ -307,6 +331,12 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 	if b.chain != nil {
 		return b.chainAdd(ctx, t, c, p)
 	}
+	switch t.Kind {
+	case fwdKind:
+		return b.fwdAdd(ctx, t, c, p)
+	case fwdMissing:
+		return errFirewalldNoCmd
+	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
 		args := append([]string{"-w", "-I", t.Chain, "1"}, iptArgs(p)...)
 		args = append(args, "-m", "comment", "--comment", c, "-j", "ACCEPT")
@@ -321,6 +351,12 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 func (b *cmdBackend) del(ctx context.Context, t target, e existing) error {
 	if b.chain != nil {
 		return b.chainDel(ctx, t, e)
+	}
+	switch t.Kind {
+	case fwdKind:
+		return b.fwdDel(ctx, t, e)
+	case fwdMissing:
+		return nil
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
 		args := append([]string{"-w", "-D", t.Chain}, strings.Fields(e.Ref)...)

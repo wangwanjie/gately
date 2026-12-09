@@ -2,10 +2,11 @@
 // 以及 Gately 托管的组网程序创建的虚拟网卡（EasyTier 使用）。
 //
 // 做法是在宿主机已有防火墙的 input 链最前面插入带标记注释的放行规则：
-//   - nftables：所有 filter 类型、挂在 input 钩子上的 ip / inet 基础链（OpenWrt fw4、firewalld 等），
+//   - nftables：所有 filter 类型、挂在 input 钩子上的 ip / inet 基础链（OpenWrt fw4 等），
 //     不同表的基础链各自独立判定，必须插在会丢弃流量的那条链里才有效，所以不能只写 Gately 自己的表；
 //   - nftables 的 ip6 表与不限定地址族的 inet 表同样处理，IPv6 端口也能放行；
-//   - iptables / ip6tables：filter 表的 INPUT 链（OpenWrt fw3、ufw 等）。iptables-nft 的表交给对应命令处理。
+//   - iptables / ip6tables：filter 表的 INPUT 链（OpenWrt fw3、ufw 等）。iptables-nft 的表交给对应命令处理；
+//   - firewalld：它的 nftables 表不允许其他程序写入，改用 firewall-cmd 做运行时放行（富规则与 trusted 区域），见 firewalld.go。
 //
 // 每条规则只放行一个端口或一段连续端口，可限定地址族与目标地址（监听绑定了具体 IP 时），
 // 不会放开整个区域或其他端口。
@@ -55,6 +56,7 @@ func SetInstance(dir string) {
 	instMu.Lock()
 	instance = hex.EncodeToString(sum[:4])
 	instMu.Unlock()
+	setFirewalldStateDir(dir)
 }
 
 // setupOnce 保证实例标识与启动清理只做一次：多个模块都会调用 Setup。
@@ -179,7 +181,7 @@ func (p Port) key() string {
 
 // target 是一条可插入规则的防火墙链。
 type target struct {
-	// Kind 为 nft、iptables 或 ip6tables
+	// Kind 为 nft、iptables、ip6tables、firewalld（Chain 为区域名，Hook 为 iface 时是放行网卡的 trusted 区域）或 firewalld-missing
 	Kind   string
 	Family string
 	Table  string
@@ -192,6 +194,12 @@ type target struct {
 }
 
 func (t target) String() string {
+	switch t.Kind {
+	case fwdKind:
+		return fmt.Sprintf("firewalld 区域 %s", t.Chain)
+	case fwdMissing:
+		return "firewalld"
+	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
 		return t.Kind + " " + t.Chain
 	}
@@ -201,6 +209,16 @@ func (t target) String() string {
 // accepts 判断端口是否需要写入这条链：只处理 IPv4 的链（ip 表、iptables）跳过只放行 IPv6 的端口，反之亦然。
 // 端口只写入入站链；网卡的入站登记写入入站链与转发链，出站登记只写入转发链。
 func (t target) accepts(p Port) bool {
+	switch t.Kind {
+	case fwdKind:
+		// firewalld：网卡只加入 trusted 区域一次（入站登记），端口写入其他区域
+		if t.Hook == "iface" {
+			return p.Iface != "" && !p.Out
+		}
+		return p.Iface == ""
+	case fwdMissing:
+		return !p.Out
+	}
 	if t.Hook == "forward" {
 		if p.Iface == "" {
 			return false

@@ -24,9 +24,11 @@ func fakeBins(t *testing.T, scripts map[string]string) string {
 		}
 	}
 	t.Setenv("PATH", dir)
-	oldN, oldI, oldI6, oldC := nftPaths, iptablesPaths, ip6tablesPaths, chainDirs
-	nftPaths, iptablesPaths, ip6tablesPaths, chainDirs = nil, nil, nil, nil
-	t.Cleanup(func() { nftPaths, iptablesPaths, ip6tablesPaths, chainDirs = oldN, oldI, oldI6, oldC })
+	oldN, oldI, oldI6, oldC, oldF := nftPaths, iptablesPaths, ip6tablesPaths, chainDirs, firewallCmdPaths
+	nftPaths, iptablesPaths, ip6tablesPaths, chainDirs, firewallCmdPaths = nil, nil, nil, nil, nil
+	t.Cleanup(func() {
+		nftPaths, iptablesPaths, ip6tablesPaths, chainDirs, firewallCmdPaths = oldN, oldI, oldI6, oldC, oldF
+	})
 	return dir
 }
 
