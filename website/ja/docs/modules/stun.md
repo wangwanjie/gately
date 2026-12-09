@@ -30,8 +30,9 @@ STUN で得られる公開ポートは通常変化するため、次のものと
 
 ルールで「ファイアウォールを自動で開放」をオンにすると、Gately はこのホストのファイアウォールでチャネルポートを許可し（UPnP / NAT-PMP の内部ポートを指定した場合はそれも許可）、ルールの停止・削除時に取り除きます。OpenWrt などのルーター上、またはファイアウォールを有効にした Linux ホスト上で Gately を動かす場合に使います。Linux のみ対応です。
 
-- nftables：input フックにあるすべてのフィルターチェーン（OpenWrt fw4、firewalld など）の先頭に許可ルールを挿入します。
+- nftables：input フックにあるすべてのフィルターチェーン（OpenWrt fw4 など）の先頭に許可ルールを挿入します。
 - iptables：filter テーブルの INPUT チェーンの先頭に許可ルールを挿入します（OpenWrt fw3、ufw など）。
+- firewalld：`firewall-cmd` で実行時の許可を行います（デフォルトゾーンと有効なゾーンにリッチルールを追加）。詳しくは [Web サービス · ファイアウォールを自動で開放](/ja/docs/modules/web#auto-firewall)。
 - 許可ルールには `gately-open:` のコメントが付きます。ファイアウォールの再読み込みで消えた場合、Gately が 30 秒ごとに確認して追加し直します。
 - nf_tables のないカーネル（Synology DSM など）では iptables（legacy）を使います。許可ルールは Gately 専用の filter チェーン（`GTLY_OPEN_` で始まる）に書かれ、INPUT の先頭ルールがこのチェーンへジャンプします。システムのファイアウォールが自身のルールを前に入れた場合は 30 秒以内に先頭へ戻します。Docker イメージには iptables（legacy）が含まれます。
 - Docker では host ネットワークと `cap_add: NET_ADMIN` が必要です。ルールのカードに結果または失敗理由が表示されます。

@@ -30,8 +30,9 @@ STUN 得到的公网端口通常会变化，建议配合：
 
 规则开启「自动放行防火墙」后，Gately 会在本机防火墙放行通道端口（填写了 UPnP / NAT-PMP 内部端口时一并放行），规则停止或删除时移除。适合 Gately 运行在 OpenWrt 等路由器上，或运行在开启了防火墙的 Linux 主机上；只支持 Linux。
 
-- nftables：在所有挂在 input 钩子上的过滤链（例如 OpenWrt fw4、firewalld）最前面插入放行规则；
+- nftables：在所有挂在 input 钩子上的过滤链（例如 OpenWrt fw4）最前面插入放行规则；
 - iptables：在 filter 表的 INPUT 链最前面插入放行规则（例如 OpenWrt fw3、ufw）；
+- firewalld：改用 `firewall-cmd` 做运行时放行（富规则加到默认区域与活动区域），详见 [Web 服务 · 自动放行防火墙](/docs/modules/web#auto-firewall)；
 - 放行规则带 `gately-open:` 注释；防火墙重新加载会清掉这些规则，Gately 每 30 秒检查一次并补回；
 - 内核没有 nf_tables（如群晖 DSM）时改用 iptables（legacy）：放行规则写在 Gately 专用的 filter 链（`GTLY_OPEN_` 开头）中，INPUT 的第一条规则跳到这条链；系统防火墙把自己的规则插到前面时 30 秒内挪回第一位。Docker 镜像已自带 iptables（legacy）；
 - Docker 部署需要 host 网络与 `cap_add: NET_ADMIN`，规则卡片会显示放行结果或失败原因；

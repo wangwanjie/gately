@@ -30,8 +30,9 @@ STUN으로 얻은 공인 포트는 보통 바뀌므로 다음과 함께 쓰기�
 
 규칙에서 "방화벽 자동 허용"을 켜면 Gately가 이 호스트의 방화벽에서 채널 포트를 허용하고(UPnP / NAT-PMP 내부 포트를 지정했다면 그 포트도 허용), 규칙이 멈추거나 삭제되면 제거합니다. OpenWrt 같은 라우터나 방화벽을 켠 Linux 호스트에서 Gately를 실행할 때 사용합니다. Linux 전용입니다.
 
-- nftables: input 훅에 걸린 모든 필터 체인(예: OpenWrt fw4, firewalld) 맨 앞에 허용 규칙을 넣습니다.
+- nftables: input 훅에 걸린 모든 필터 체인(예: OpenWrt fw4) 맨 앞에 허용 규칙을 넣습니다.
 - iptables: filter 테이블 INPUT 체인 맨 앞에 허용 규칙을 넣습니다(예: OpenWrt fw3, ufw).
+- firewalld: `firewall-cmd`로 런타임 허용을 합니다(기본 영역과 활성 영역에 리치 규칙 추가). 자세한 내용은 [웹 서비스 · 방화벽 자동 허용](/ko/docs/modules/web#auto-firewall)을 참고하세요.
 - 허용 규칙에는 `gately-open:` 주석이 붙습니다. 방화벽을 다시 불러오면 규칙이 지워지며, Gately가 30초마다 확인해 다시 추가합니다.
 - nf_tables가 없는 커널(Synology DSM 등)에서는 iptables(legacy)를 사용합니다. 허용 규칙은 Gately 전용 filter 체인(`GTLY_OPEN_`으로 시작)에 쓰이고, INPUT의 첫 규칙이 이 체인으로 점프합니다. 시스템 방화벽이 자신의 규칙을 앞에 넣으면 30초 안에 점프 규칙을 맨 앞으로 되돌립니다. Docker 이미지에는 iptables(legacy)가 포함되어 있습니다.
 - Docker 배포에는 host 네트워크와 `cap_add: NET_ADMIN`이 필요하며, 규칙 카드에 결과나 실패 이유가 표시됩니다.

@@ -30,8 +30,9 @@ Le port public obtenu via STUN change généralement. Associez-le à :
 
 Lorsque « Ouvrir le port dans le pare-feu » est activé sur une règle, Gately autorise le port du canal dans le pare-feu de cet hôte (ainsi que le port interne UPnP / NAT-PMP s'il est renseigné) et retire l'autorisation quand la règle s'arrête ou est supprimée. À utiliser quand Gately tourne sur un routeur comme OpenWrt ou sur un hôte Linux avec pare-feu actif. Linux uniquement.
 
-- nftables : une règle d'autorisation est insérée en tête de chaque chaîne de filtrage sur le hook input (par exemple OpenWrt fw4 et firewalld) ;
+- nftables : une règle d'autorisation est insérée en tête de chaque chaîne de filtrage sur le hook input (par exemple OpenWrt fw4) ;
 - iptables : une règle d'autorisation est insérée en tête de la chaîne INPUT de la table filter (par exemple OpenWrt fw3 et ufw) ;
+- firewalld : `firewall-cmd` sert à autoriser à l'exécution (règles riches ajoutées à la zone par défaut et aux zones actives), voir [Services Web · Ouvrir le port dans le pare-feu](/fr/docs/modules/web#auto-firewall) ;
 - les règles portent le commentaire `gately-open:` ; un rechargement du pare-feu les efface, et Gately vérifie toutes les 30 secondes et les rajoute ;
 - les noyaux sans nf_tables (comme Synology DSM) utilisent iptables (legacy) : les règles sont placées dans une chaîne filter propre à Gately (commençant par `GTLY_OPEN_`), vers laquelle saute la première règle d'INPUT ; si le pare-feu du système place ses règles devant, le saut est remis en tête dans les 30 secondes. L'image Docker inclut iptables (legacy) ;
 - en Docker, il faut le réseau host et `cap_add: NET_ADMIN` ; la carte de la règle affiche le résultat ou la raison de l'échec ;

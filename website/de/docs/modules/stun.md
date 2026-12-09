@@ -30,8 +30,9 @@ Der per STUN erhaltene öffentliche Port ändert sich meist. Kombinieren Sie ihn
 
 Ist bei einer Regel „Firewall-Port freigeben" aktiviert, gibt Gately den Kanal-Port in der Firewall dieses Hosts frei (und den internen UPnP-/NAT-PMP-Port, falls angegeben) und entfernt die Freigabe, wenn die Regel stoppt oder gelöscht wird. Gedacht für Gately auf einem Router wie OpenWrt oder auf einem Linux-Host mit aktiver Firewall. Nur Linux.
 
-- nftables: Eine Freigaberegel wird am Anfang jeder Filterkette am input-Hook eingefügt (zum Beispiel OpenWrt fw4 und firewalld);
+- nftables: Eine Freigaberegel wird am Anfang jeder Filterkette am input-Hook eingefügt (zum Beispiel OpenWrt fw4);
 - iptables: Eine Freigaberegel wird am Anfang der INPUT-Kette der filter-Tabelle eingefügt (zum Beispiel OpenWrt fw3 und ufw);
+- firewalld: Für Laufzeitfreigaben dient `firewall-cmd` (Rich Rules in der Standardzone und den aktiven Zonen), siehe [Web-Dienste · Firewall-Port freigeben](/de/docs/modules/web#auto-firewall);
 - die Regeln tragen den Kommentar `gately-open:`; ein Neuladen der Firewall löscht sie, Gately prüft alle 30 Sekunden und fügt sie wieder hinzu;
 - Kernel ohne nf_tables (etwa Synology DSM) verwenden stattdessen iptables (legacy): Die Regeln stehen in einer eigenen filter-Kette von Gately (beginnend mit `GTLY_OPEN_`), auf die die erste Regel von INPUT springt; setzt die System-Firewall eigene Regeln davor, wird der Sprung innerhalb von 30 Sekunden wieder an die erste Stelle verschoben. Das Docker-Image enthält iptables (legacy);
 - Docker-Bereitstellungen brauchen das Host-Netzwerk und `cap_add: NET_ADMIN`; die Regelkarte zeigt das Ergebnis oder den Fehlergrund;

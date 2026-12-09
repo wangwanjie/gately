@@ -30,8 +30,9 @@ A porta pública obtida via STUN costuma mudar. Combine com:
 
 Com "Liberar porta no firewall" ativado em uma regra, o Gately libera a porta do canal no firewall deste host (e a porta interna de UPnP / NAT-PMP, se informada) e remove a liberação quando a regra para ou é excluída. Use quando o Gately roda em um roteador como o OpenWrt ou em um host Linux com firewall ativo. Somente Linux.
 
-- nftables: uma regra de liberação é inserida no topo de cada cadeia de filtro no hook input (por exemplo, OpenWrt fw4 e firewalld);
+- nftables: uma regra de liberação é inserida no topo de cada cadeia de filtro no hook input (por exemplo, OpenWrt fw4);
 - iptables: uma regra de liberação é inserida no topo da cadeia INPUT da tabela filter (por exemplo, OpenWrt fw3 e ufw);
+- firewalld: usa-se `firewall-cmd` para liberar em tempo de execução (regras ricas na zona padrão e nas zonas ativas), veja [Serviços Web · Liberar porta no firewall](/pt-BR/docs/modules/web#auto-firewall);
 - as regras levam o comentário `gately-open:`; recarregar o firewall as apaga, e o Gately verifica a cada 30 segundos e as adiciona de novo;
 - kernels sem nf_tables (como o Synology DSM) usam iptables (legacy): as regras ficam numa cadeia filter própria do Gately (que começa com `GTLY_OPEN_`), para a qual salta a primeira regra de INPUT; se o firewall do sistema puser regras próprias na frente, o salto volta ao topo em até 30 segundos. A imagem Docker inclui o iptables (legacy);
 - no Docker é preciso a rede host e `cap_add: NET_ADMIN`; o cartão da regra mostra o resultado ou o motivo da falha;

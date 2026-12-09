@@ -69,6 +69,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - 子网路由与出口节点；
 - 节点列表与 SOCKS5 代理。该代理没有认证，监听地址不限于本机（如 `0.0.0.0` 或局域网 IP）时界面会提示，建议只监听 `127.0.0.1`；
 - 固定 WireGuard UDP 端口，便于在防火墙放行直连；
+- **自动放行防火墙**（托管的内核模式实例，新实例默认开启，仅 Linux）：tailscaled 自己的放行规则写在单独的表里，OpenWrt fw4 等防火墙仍会丢弃来自 `tailscale0` 的连接，其他节点访问本机的 Tailscale IP 或经本机访问子网路由时不通。开启后 Gately 放行来自该网卡的入站与经它进出的转发（tailscaled 额外参数用 `--tun` 改了网卡名时用改后的名字），固定了 WireGuard 端口时一并放行该 UDP 端口。规则与 EasyTier 的自动放行相同：防火墙重载后 30 秒内补回，实例停用、删除或 Gately 退出时撤销。用户态网络与不托管守护进程的实例没有这个开关；
 - tailscaled 额外参数与环境变量。宿主机 iptables 是 nf_tables 后端时，在环境变量中加入 `TS_DEBUG_FIREWALL_MODE=nftables`，子网转发才会生效。
 
 ## NetBird
@@ -93,7 +94,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - 网络路由、出口节点与访问策略在 NetBird 管理端配置，Gately 中可以选择是否接受路由、是否作为路由节点、是否接受 DNS 以及拒绝入站；
 - 节点列表显示直连或中继、延迟与网络路由；
 - 固定 WireGuard 端口，守护进程额外参数与环境变量（NetBird 文档中 `NB_` 开头的高级选项）；
-- 关闭用户态网络时使用内核 WireGuard：需要 root 与 TUN 设备，会创建 `wt0` 网卡并自行添加防火墙规则（OpenWrt 的 fw4 中也会放行 `wt0` 入站），本机服务要监听在所有地址或组网地址上才能被其他节点访问；
+- 关闭用户态网络时使用内核 WireGuard：需要 root 与 TUN 设备，会创建 `wt0` 网卡并自行添加防火墙规则（在 OpenWrt fw4 等防火墙的 input / forward 链中放行 `wt0`，firewalld 系统中把网卡加入 trusted 区域，因此 NetBird 不需要「自动放行防火墙」开关），本机服务要监听在所有地址或组网地址上才能被其他节点访问；
 - `netbird` 程序约 41 MB，运行时内存约 60 MB，在线安装还会在 `bin/.versions/` 保留最多 3 个旧版本。闪存较小的路由器请留意剩余空间，可在安装卡片中删除旧版本，或把程序放在外部存储上并在设置中填写路径；
 - 恢复默认配置与 `POST /api/netbird/instances/{key}/logout` 会从管理服务注销本机，节点从组网中删除，再次加入需要重新认证。
 
@@ -111,7 +112,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - **管理端口**：Gately 在 `127.0.0.1` 上为每个实例随机分配并限定本机访问，状态（本机虚拟 IP、NAT 类型、公网地址、监听地址、节点的直连 / 中继、延迟、丢包、流量）通过 `easytier-cli` 读取；`easytier-core` 与 `easytier-cli` 一起安装；
 - **冲突检查**：同时启用的实例不能监听同一个端口（TCP 与 UDP 分别判断），不能绑定同一个本机转发端口，使用 TUN 时网卡名不能相同；实例名称不能重复。保存、启用与复制时都会检查；
 - 修改某个实例只重启它自己；只改分组或备注不重启；
-- **自动放行防火墙**（新实例默认开启，仅 Linux）：放行监听地址的端口（只监听 `127.0.0.1` 的不放行）；使用 TUN 网卡时，还在 input 链放行来自该网卡的流量、在 forward 链放行经该网卡进出的转发，组网内的其他节点可以访问本机的虚拟 IP 与共享的局域网网段，效果相当于把网卡加入一个入站、转发都允许的防火墙区域。规则带 Gately 的标记插在系统防火墙（OpenWrt fw4 / fw3、firewalld、ufw 等的 nftables 或 iptables）已有链的最前面，防火墙重载后 30 秒内补回，实例停用、删除或 Gately 退出时撤销。为了让规则在网卡出现前就写好，未填写网卡名时 Gately 按实例生成固定的网卡名（`et-` 加 8 位十六进制，实例卡片上可以看到），多个实例互不冲突；填写了网卡名时用填写的。未设置网络密钥时知道组网名称的人都能加入，因此只放行端口、不放行网卡，界面会提示。端口转发多用于本机或局域网访问组网内的服务，不自动放行；
+- **自动放行防火墙**（新实例默认开启，仅 Linux）：放行监听地址的端口（只监听 `127.0.0.1` 的不放行）；使用 TUN 网卡时，还在 input 链放行来自该网卡的流量、在 forward 链放行经该网卡进出的转发，组网内的其他节点可以访问本机的虚拟 IP 与共享的局域网网段，效果相当于把网卡加入一个入站、转发都允许的防火墙区域。规则带 Gately 的标记插在系统防火墙（OpenWrt fw4 / fw3、ufw 等的 nftables 或 iptables；firewalld 系统改用 `firewall-cmd`，网卡加入 trusted 区域）已有链的最前面，防火墙重载后 30 秒内补回，实例停用、删除或 Gately 退出时撤销。为了让规则在网卡出现前就写好，未填写网卡名时 Gately 按实例生成固定的网卡名（`et-` 加 8 位十六进制，实例卡片上可以看到），多个实例互不冲突；填写了网卡名时用填写的。未设置网络密钥时知道组网名称的人都能加入，因此只放行端口、不放行网卡，界面会提示。端口转发多用于本机或局域网访问组网内的服务，不自动放行；
 - **OpenWrt / iStoreOS / ImmortalWrt**：开启自动放行后无需再手动添加网卡与防火墙区域。关闭自动放行时，EasyTier 的 TUN 网卡（默认名 `tun0`，可用“网卡名”固定）不属于任何防火墙区域，fw4 的 input 默认丢弃，其他节点主动访问本机的虚拟 IP 会不通（本机访问别人没问题），需要手动把网卡加入 lan 区域：`uci add_list firewall.@zone[0].device='tun0'`、`uci commit firewall`、`/etc/init.d/firewall reload`（`@zone[0]` 通常是 lan，请按实际区域调整；网卡名改过时用改后的名字）。另外 ImmortalWrt 等精简固件默认没有 `/dev/net/tun`，需要先安装 `kmod-tun`（`apk add kmod-tun` 或 `opkg install kmod-tun`），否则 `easytier-core` 会启动失败并被反复重启，实例上会显示原因；也可以改用“用户态网络”；
 - **Windows**：在线安装会把 `easytier-core.exe`、`easytier-cli.exe` 与同目录依赖的 `wintun.dll`、`Packet.dll`、`WinDivert64.sys` 一并安装（缺少这些 DLL 程序无法启动）；使用 TUN 网卡需要以管理员身份运行 Gately（作为服务运行时即为 SYSTEM）；
 - 程序体积随平台不同：Linux x86_64 上 `easytier-core` 约 7.5 MB、`easytier-cli` 约 3 MB，macOS arm64 上分别约 21 MB 与 9 MB；Windows x86_64 的完整发布包（含依赖库）约 32 MB。

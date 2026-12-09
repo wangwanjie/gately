@@ -847,7 +847,8 @@ OpenWrt などのルーター、またはファイアウォールを有効にし
 - リスナーのネットワークに従います。「IPv6 のみ」は IPv6、「IPv4 のみ」は IPv4、デュアルスタックは両方を許可します。リッスンアドレスを指定した場合はそのアドレス宛ての接続だけを許可し、127.0.0.1・::1 だけで待ち受ける場合は許可不要です。
 - HTTP/3 が有効なら同じ番号の UDP ポートも許可します。
 - リスナーの無効化・削除・起動失敗・スイッチのオフで取り消し、Gately の終了時にも削除します。
-- nftables（OpenWrt fw4、firewalld など）は input フィルターチェーンの先頭に、iptables / ip6tables（OpenWrt fw3、ufw など）は INPUT チェーンの先頭にルールを挿入します。ルールには `gately-open:` コメントが付き、ファイアウォールの再読み込み後 30 秒以内に復元されます。
+- nftables（OpenWrt fw4 など）は input フィルターチェーンの先頭に、iptables / ip6tables（OpenWrt fw3、ufw など）は INPUT チェーンの先頭にルールを挿入します。ルールには `gately-open:` コメントが付き、ファイアウォールの再読み込み後 30 秒以内に復元されます。
+- firewalld（Fedora、RHEL 系、および firewalld を有効にした Debian / Ubuntu）の nftables テーブルは他のプログラムからの書き込みを受け付けないため、Gately は `firewall-cmd` で実行時の許可を行い、永続設定は書き込みません。ポートはリッチルールとしてデフォルトゾーンと有効なゾーンに追加され、仮想インターフェースは trusted ゾーンに追加されます。書き込んだルールは設定ディレクトリの `fwopen-firewalld.json` に記録され、`firewall-cmd --reload` の後 30 秒以内に復元されます。Gately がコンテナ内で動いていて `firewall-cmd` が見つからない場合は許可できず、カードに理由が表示されるので、ホスト側で `firewall-cmd` を使って許可してください。
 - nf_tables のないカーネル（Synology DSM など）では iptables（legacy）を使います。許可ルールは Gately 専用の filter チェーン（`GTLY_OPEN_` で始まる）に書かれ、INPUT の先頭ルールがこのチェーンへジャンプします。システムのファイアウォールが自身のルールを前に入れた場合は 30 秒以内に先頭へ戻します。Docker イメージには iptables（legacy）が含まれます。
 - Linux 専用です。Docker では host ネットワークと `cap_add: NET_ADMIN` が必要です。リスナーのカードに結果が表示され、失敗すると「ファイアウォール」タグがオレンジになります。
 

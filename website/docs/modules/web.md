@@ -847,7 +847,8 @@ Gately 运行在 OpenWrt 等路由器上，或运行在开启了防火墙的 Lin
 - 按监听的网络放行：「仅 IPv6」只放行 IPv6，「仅 IPv4」只放行 IPv4，双栈两者都放行；填写了监听地址时只放行发往该地址的连接；只监听 127.0.0.1、::1 时无需放行；
 - 开启 HTTP/3 时同时放行同号 UDP 端口；
 - 监听停用、删除、启动失败或关闭开关时撤销，Gately 退出时一并移除；
-- nftables（OpenWrt fw4、firewalld 等）在 input 过滤链最前面插入规则，iptables / ip6tables（OpenWrt fw3、ufw 等）在 INPUT 链最前面插入；规则带 `gately-open:` 注释，防火墙重新加载后 30 秒内补回；
+- nftables（OpenWrt fw4 等）在 input 过滤链最前面插入规则，iptables / ip6tables（OpenWrt fw3、ufw 等）在 INPUT 链最前面插入；规则带 `gately-open:` 注释，防火墙重新加载后 30 秒内补回；
+- firewalld（Fedora、RHEL 系，以及启用了 firewalld 的 Debian / Ubuntu）的 nftables 表不允许其他程序写入，Gately 改用 `firewall-cmd` 做运行时放行，不写永久配置：端口以富规则加到默认区域与活动区域，虚拟网卡加入 trusted 区域；写过的规则记在配置目录的 `fwopen-firewalld.json` 中，`firewall-cmd --reload` 后 30 秒内补回。Gately 在容器中运行、找不到 `firewall-cmd` 时无法放行，卡片会说明原因，请在宿主机用 `firewall-cmd` 放行；
 - 内核没有 nf_tables（如群晖 DSM）时改用 iptables（legacy）：放行规则写在 Gately 专用的 filter 链（`GTLY_OPEN_` 开头）中，INPUT 的第一条规则跳到这条链；系统防火墙把自己的规则插到前面时 30 秒内挪回第一位。Docker 镜像已自带 iptables（legacy）；
 - 只支持 Linux；Docker 部署需要 host 网络与 `cap_add: NET_ADMIN`。监听卡片显示放行结果，放行失败时「防火墙」标签显示为橙色。
 

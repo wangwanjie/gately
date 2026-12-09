@@ -30,8 +30,9 @@ El puerto público obtenido con STUN suele cambiar. Combínalo con:
 
 Con «Abrir puerto en el cortafuegos» activado en una regla, Gately permite el puerto del canal en el cortafuegos de este equipo (y el puerto interno de UPnP / NAT-PMP si se indica) y elimina el permiso cuando la regla se detiene o se borra. Sirve cuando Gately se ejecuta en un router como OpenWrt o en un equipo Linux con cortafuegos activo. Solo Linux.
 
-- nftables: se inserta una regla de permiso al principio de cada cadena de filtrado en el hook input (por ejemplo, OpenWrt fw4 y firewalld);
+- nftables: se inserta una regla de permiso al principio de cada cadena de filtrado en el hook input (por ejemplo, OpenWrt fw4);
 - iptables: se inserta una regla de permiso al principio de la cadena INPUT de la tabla filter (por ejemplo, OpenWrt fw3 y ufw);
+- firewalld: se usa `firewall-cmd` para permitir en tiempo de ejecución (reglas enriquecidas en la zona predeterminada y las zonas activas), consulta [Servicios web · Abrir puerto en el cortafuegos](/es/docs/modules/web#auto-firewall);
 - las reglas llevan el comentario `gately-open:`; recargar el cortafuegos las borra, y Gately comprueba cada 30 segundos y las vuelve a añadir;
 - los kernels sin nf_tables (como Synology DSM) usan iptables (legacy): las reglas van en una cadena filter propia de Gately (que empieza por `GTLY_OPEN_`) y la primera regla de INPUT salta a ella; si el cortafuegos del sistema pone sus reglas delante, el salto vuelve al primer puesto en menos de 30 segundos. La imagen Docker incluye iptables (legacy);
 - en Docker hacen falta la red host y `cap_add: NET_ADMIN`; la tarjeta de la regla muestra el resultado o el motivo del fallo;

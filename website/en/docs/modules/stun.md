@@ -30,8 +30,9 @@ The public port obtained through STUN usually changes. Combine it with:
 
 When a rule has "Open firewall port" turned on, Gately allows the channel port in this host's firewall (and the UPnP / NAT-PMP internal port when one is set), and removes the rule when the STUN rule stops or is deleted. Use it when Gately runs on a router such as OpenWrt, or on a Linux host with a firewall enabled. Linux only.
 
-- nftables: an allow rule is inserted at the top of every filter chain on the input hook (for example OpenWrt fw4 and firewalld);
+- nftables: an allow rule is inserted at the top of every filter chain on the input hook (for example OpenWrt fw4);
 - iptables: an allow rule is inserted at the top of the INPUT chain of the filter table (for example OpenWrt fw3 and ufw);
+- firewalld: `firewall-cmd` is used for runtime rules (rich rules added to the default zone and the active zones), see [Web Services · Auto firewall](/en/docs/modules/web#auto-firewall);
 - the rules carry a `gately-open:` comment; a firewall reload clears them, and Gately checks every 30 seconds and adds them back;
 - kernels without nf_tables (such as Synology DSM) use iptables (legacy) instead: the rules go into a filter chain of Gately's own (starting with `GTLY_OPEN_`), and the first rule of INPUT jumps to it; when the system firewall puts its own rules in front, the jump is moved back to the top within 30 seconds. The Docker image includes iptables (legacy);
 - Docker deployments need the host network and `cap_add: NET_ADMIN`; the rule card shows the result or the reason it failed;
