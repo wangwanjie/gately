@@ -47,6 +47,9 @@ var pathParamRe = regexp.MustCompile(`\{([^}/]+)\}`)
 // scopePublic 标记模块的免登录接口（/api/<模块>/public 下）：不接受登录会话与 API 令牌，凭模块自己的凭据访问。
 const scopePublic = "!public"
 
+// scopeOpen 标记应用自身无需任何凭据的接口（如健康检查）。
+const scopeOpen = "!open"
+
 // buildDoc 根据已登记的路由生成文档模型。
 func (a *App) buildDoc() docModel {
 	// 路由表来自处理器构建，重复构建只会刷新登记结果
@@ -64,6 +67,9 @@ func (a *App) buildDoc() docModel {
 		ep := endpoint{Method: r.Method, Path: r.Path, Scope: apitoken.Required(r.Method, r.Path)}
 		if r.Public {
 			ep.Scope = scopePublic
+		}
+		if r.Open {
+			ep.Scope = scopeOpen
 		}
 		ep.Tag = docTag(r, titles)
 		// 日志接口支持 since 增量拉取、before 加载更早的日志、limit 限制条数，以及按级别、关键词、IP 等过滤
@@ -268,6 +274,8 @@ func (m docModel) operation(e endpoint) map[string]any {
 		desc += "\n\n" + "**仅登录会话可用，API 令牌无法访问此接口。**"
 	case scopePublic:
 		desc += "\n\n" + "**免登录接口**：不使用登录会话或 API 令牌，凭模块自己的凭据访问；带有效凭据的请求可越过安全入口，封禁与仅限内网访问仍然生效。"
+	case scopeOpen:
+		desc += "\n\n" + "**免登录接口**：无需凭据；设置了安全入口时，带任意有效 API 令牌即可越过入口，封禁、仅限内网访问与隐藏管理端口仍然生效。"
 	case apitoken.Any:
 		desc += "\n\n" + "任何有效的 API 令牌均可访问，无需特定权限。"
 	default:
@@ -275,8 +283,8 @@ func (m docModel) operation(e endpoint) map[string]any {
 	}
 	op["description"] = strings.TrimSpace(desc)
 	op["x-required-scope"] = e.Scope
-	op["x-token-allowed"] = e.Scope != apitoken.Denied && e.Scope != scopePublic
-	if e.Scope != apitoken.Denied && e.Scope != scopePublic {
+	op["x-token-allowed"] = e.Scope != apitoken.Denied && e.Scope != scopePublic && e.Scope != scopeOpen
+	if e.Scope != apitoken.Denied && e.Scope != scopePublic && e.Scope != scopeOpen {
 		op["security"] = []map[string][]string{{"bearerAuth": {}}}
 	}
 	var params []map[string]any
@@ -311,7 +319,11 @@ func (m docModel) operation(e endpoint) map[string]any {
 			"schema": map[string]any{"$ref": "#/components/schemas/Error"}}}}
 	}
 	responses := map[string]any{"200": ok, "400": errResp("请求参数错误"), "401": errResp("令牌无效、已过期或未登录")}
-	if e.Scope == scopePublic {
+	if e.Scope == scopeOpen {
+		// 无需凭据，不会返回 401；不可用时返回 503，响应体与 200 结构相同
+		delete(responses, "401")
+		responses["503"] = map[string]any{"description": "服务不可用", "content": ok["content"]}
+	} else if e.Scope == scopePublic {
 		responses["401"] = map[string]any{"description": "凭据无效"}
 	} else if e.Scope != apitoken.Any {
 		responses["403"] = errResp("令牌缺少所需权限")

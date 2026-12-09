@@ -1009,6 +1009,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Método | Caminho | Permissão necessária | Descrição |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Sem login | Verificação de saúde |
 | GET | `/api/session` | Qualquer token válido | Ver a identidade autenticada atual |
 | GET | `/api/status` | `status:read` | Ver o estado do sistema e dos módulos |
 | PUT | `/api/system/server-name` | Somente sessão de login | Definir o nome do servidor |
@@ -1104,6 +1105,12 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/account/totp/disable` | Somente sessão de login | Desativar verificação em duas etapas |
 
 ## Estruturas de dados
+
+### app.healthResp
+
+| Campo | Tipo |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

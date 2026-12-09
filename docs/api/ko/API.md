@@ -1009,6 +1009,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | 로그인 없음 | 헬스 체크 |
 | GET | `/api/session` | 유효한 모든 토큰 | 현재 인증된 ID 보기 |
 | GET | `/api/status` | `status:read` | 시스템 및 각 모듈 상태 보기 |
 | PUT | `/api/system/server-name` | 로그인 세션 전용 | 서버 이름 설정 |
@@ -1104,6 +1105,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | 로그인 세션 전용 | 2단계 인증 끄기 |
 
 ## 데이터 구조
+
+### app.healthResp
+
+| 필드 | 타입 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

@@ -83,3 +83,17 @@ groups:
 ## Grafana 대시보드
 
 Grafana에서 Import를 선택하고 [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json)을 업로드한 뒤 사용하는 Prometheus 데이터 소스를 선택합니다.
+
+## 헬스 체크
+
+`GET /api/health`는 로그인이 필요 없으며 keepalived, 로드 밸런서, 컨테이너 헬스 체크가 이 장비의 서비스 가능 여부를 판단하는 데 쓰입니다. 정상이면 200과 `{"status":"ok"}`를, 그렇지 않으면 503과 `{"status":"unavailable"}`를 반환하며 응답에 다른 정보는 없습니다.
+
+- 기본으로 웹 서비스, 포트 포워딩, 프로토콜 분기를 검사하고(켜지 않은 모듈은 건너뜀), 어느 모듈이든 리스너 시작에 실패하면 사용 불가로 판단합니다.
+- `?modules=webservice,frp`는 나열한 모듈만 검사하며, 나열한 모듈이 꺼져 있거나 존재하지 않으면 사용 불가입니다. `?modules=`처럼 비워 두면 프로세스와 관리 UI가 응답하는지만 확인합니다.
+- 차단, 내부망 전용 접근, 관리 포트 숨김이 그대로 적용됩니다. 보안 진입 경로를 설정한 경우 요청에 유효한 API 토큰(`Authorization: Bearer gtl_xxxx`)이 필요합니다.
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Gately 두 대와 keepalived로 액티브/스탠바이를 구성하는 전체 절차는 [이중화 구성(액티브/스탠바이)](https://gately.cn/ko/docs/guide/high-availability)를 참고하세요.

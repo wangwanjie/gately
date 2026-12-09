@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -28842,6 +28850,49 @@
         ],
         "x-required-scope": "guard:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Permite que keepalived, los balanceadores de carga y las comprobaciones de salud de contenedores sepan si esta máquina puede seguir dando servicio: devuelve 200 con `{\"status\":\"ok\"}` cuando está sana y 503 con `{\"status\":\"unavailable\"}` en caso contrario; la respuesta no incluye nada más. Por defecto comprueba el servicio web, el reenvío de puertos y el enrutamiento por protocolo (los desactivados se omiten), y un listener que no pudo arrancar en cualquiera de ellos marca la máquina como no disponible. El parámetro `modules`, una lista de ID de módulo separados por comas, comprueba esos módulos en su lugar (un módulo listado que esté desactivado o no exista cuenta como no disponible); con un valor vacío solo comprueba que el proceso y la interfaz de administración respondan.\n\n**Endpoint sin inicio de sesión**: no necesita credenciales; si hay una entrada de seguridad configurada, cualquier token de API válido la atraviesa, y los bloqueos, el acceso solo desde la red local y el puerto de administración oculto siguen aplicándose.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Servicio no disponible"
+          }
+        },
+        "summary": "Comprobación de salud",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
       }
     },
     "/api/history": {

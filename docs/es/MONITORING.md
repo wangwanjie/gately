@@ -83,3 +83,17 @@ groups:
 ## Panel de Grafana
 
 En Grafana elige Import, sube [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) y selecciona tu origen de datos de Prometheus.
+
+## Comprobación de salud
+
+`GET /api/health` no requiere inicio de sesión y permite a keepalived, a los balanceadores de carga y a las comprobaciones de salud de contenedores saber si esta máquina puede seguir dando servicio: si funciona con normalidad devuelve 200 y `{"status":"ok"}`; en caso contrario, 503 y `{"status":"unavailable"}`. La respuesta no contiene más información.
+
+- Por defecto comprueba el servicio web, el reenvío de puertos y el enrutamiento por protocolo (los módulos desactivados se omiten); si algún módulo no consigue iniciar un listener, se considera no disponible.
+- `?modules=webservice,frp` comprueba solo los módulos indicados; si alguno está desactivado o no existe, el resultado es no disponible. Con `?modules=` vacío solo se comprueba que el proceso y la interfaz de administración respondan.
+- Los bloqueos, el acceso solo desde la red local y el puerto de administración oculto se aplican igual. Si has definido una ruta de acceso segura, la solicitud debe incluir un token de API válido (`Authorization: Bearer gtl_xxxx`).
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Los pasos completos para montar dos Gately en modo activo/pasivo con keepalived están en [Alta disponibilidad](https://gately.cn/es/docs/guide/high-availability).

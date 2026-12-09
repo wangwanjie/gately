@@ -1009,6 +1009,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Method | Path | Required permission | Description |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Login-free | Health check |
 | GET | `/api/session` | Any valid token | View the current authenticated identity |
 | GET | `/api/status` | `status:read` | View system and module status |
 | PUT | `/api/system/server-name` | Login sessions only | Set the server name |
@@ -1104,6 +1105,12 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/account/totp/disable` | Login sessions only | Disable two-factor authentication |
 
 ## Data structures
+
+### app.healthResp
+
+| Field | Type |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

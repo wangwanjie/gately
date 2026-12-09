@@ -1009,6 +1009,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | メソッド | パス | 必要な権限 | 説明 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | ログイン不要 | ヘルスチェック |
 | GET | `/api/session` | 任意の有効なトークン | 現在の認証 ID を表示 |
 | GET | `/api/status` | `status:read` | システムと各モジュールの状態を表示 |
 | PUT | `/api/system/server-name` | ログインセッションのみ | サーバー名を設定 |
@@ -1104,6 +1105,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | ログインセッションのみ | 2 要素認証を無効化 |
 
 ## データ構造
+
+### app.healthResp
+
+| フィールド | 型 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

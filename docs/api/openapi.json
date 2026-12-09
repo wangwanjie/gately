@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -28842,6 +28850,49 @@
         ],
         "x-required-scope": "guard:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "供 keepalived、负载均衡器与容器健康检查判断本机能否继续提供服务：正常时返回 200 与 `{\"status\":\"ok\"}`，否则返回 503 与 `{\"status\":\"unavailable\"}`，响应中不含其他信息。默认检查 Web 服务、端口转发与协议分流（未开启的跳过），任一模块的监听启动失败即为不可用。`modules` 参数为逗号分隔的模块 ID，改为检查这些模块（列出的模块未开启或不存在时为不可用），参数为空时只检查进程与管理界面能否响应。\n\n**免登录接口**：无需凭据；设置了安全入口时，带任意有效 API 令牌即可越过入口，封禁、仅限内网访问与隐藏管理端口仍然生效。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "服务不可用"
+          }
+        },
+        "summary": "健康检查",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
       }
     },
     "/api/history": {

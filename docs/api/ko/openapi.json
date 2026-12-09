@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -28842,6 +28850,49 @@
         ],
         "x-required-scope": "guard:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "keepalived, 로드 밸런서, 컨테이너 헬스 체크가 이 머신이 계속 서비스할 수 있는지 판단하는 데 사용합니다. 정상이면 200과 `{\"status\":\"ok\"}`, 그렇지 않으면 503과 `{\"status\":\"unavailable\"}`을 반환하며 응답에는 다른 정보가 없습니다. 기본적으로 웹 서비스, 포트 포워딩, 프로토콜 분기를 확인하고(비활성화된 모듈은 건너뜀) 어느 하나라도 리스너 시작에 실패하면 사용 불가로 판단합니다. `modules` 매개변수에 쉼표로 구분한 모듈 ID를 지정하면 해당 모듈을 확인합니다(지정한 모듈이 비활성화되었거나 없으면 사용 불가). 값이 비어 있으면 프로세스와 관리 화면이 응답하는지만 확인합니다.\n\n**로그인 없이 사용하는 엔드포인트**: 자격 증명이 필요 없습니다. 보안 입구를 설정한 경우 유효한 API 토큰이면 입구를 통과할 수 있으며, 차단, 내부망 전용 접근, 관리 포트 숨김은 그대로 적용됩니다.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "서비스 사용 불가"
+          }
+        },
+        "summary": "헬스 체크",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
       }
     },
     "/api/history": {

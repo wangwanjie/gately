@@ -16,6 +16,8 @@ type routeInfo struct {
 	Module string
 	// Public 表示模块的免登录接口（/api/<ID>/public 下），凭模块自己的凭据访问，只用于生成文档
 	Public bool
+	// Open 表示应用自身无需任何凭据的接口（如健康检查），只用于生成文档
+	Open bool
 }
 
 // routeRecorder 在向 mux 注册接口的同时记录路由表和文档信息。
@@ -41,4 +43,13 @@ func (r *routeRecorder) addPublic(pattern, mod string) {
 		return
 	}
 	r.routes = append(r.routes, routeInfo{Method: method, Path: path, Module: mod, Public: true})
+}
+
+// addOpen 登记一条无需凭据的应用接口供文档使用；接口本身直接挂在外层 mux 上。
+func (r *routeRecorder) addOpen(pattern string) {
+	method, path, ok := strings.Cut(pattern, " ")
+	if !ok {
+		return
+	}
+	r.routes = append(r.routes, routeInfo{Method: method, Path: path, Open: true})
 }

@@ -83,3 +83,17 @@ groups:
 ## Dashboard do Grafana
 
 No Grafana, escolha Import, envie o [deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) e selecione a sua fonte de dados do Prometheus.
+
+## Verificação de integridade
+
+`GET /api/health` não exige login e serve para o keepalived, balanceadores de carga e verificações de integridade de contêineres saberem se esta máquina pode continuar atendendo: estando tudo bem, responde 200 e `{"status":"ok"}`; caso contrário, 503 e `{"status":"unavailable"}`, sem nenhuma outra informação na resposta.
+
+- Por padrão são verificados o Serviço Web, o redirecionamento de portas e o roteamento de protocolos (módulos desativados são ignorados); se algum módulo tiver falha ao iniciar uma escuta, a máquina é considerada indisponível;
+- `?modules=webservice,frp` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem;
+- Banimentos, restrição à rede local e porta de administração oculta continuam valendo; se houver um caminho de entrada seguro, a requisição precisa trazer qualquer token de API válido (`Authorization: Bearer gtl_xxxx`).
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+Os passos completos para montar dois Gately em modo primário/secundário com o keepalived estão em [Alta disponibilidade](https://gately.cn/pt-BR/docs/guide/high-availability).

@@ -1009,6 +1009,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Método | Ruta | Permiso requerido | Descripción |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Sin inicio de sesión | Comprobación de salud |
 | GET | `/api/session` | Cualquier token válido | Ver la identidad autenticada actual |
 | GET | `/api/status` | `status:read` | Ver el estado del sistema y de cada módulo |
 | PUT | `/api/system/server-name` | Solo sesión iniciada | Establecer el nombre del servidor |
@@ -1104,6 +1105,12 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/account/totp/disable` | Solo sesión iniciada | Desactivar la verificación en dos pasos |
 
 ## Estructuras de datos
+
+### app.healthResp
+
+| Campo | Tipo |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

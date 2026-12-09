@@ -83,3 +83,17 @@ groups:
 ## Grafana 面板
 
 在 Grafana 中选择 Import，上传 [deploy/grafana/gately-dashboard.json](../deploy/grafana/gately-dashboard.json)，并选择你的 Prometheus 数据源。
+
+## 健康检查
+
+`GET /api/health` 无需登录，供 keepalived、负载均衡器与容器健康检查判断本机能否继续提供服务：正常时返回 200 与 `{"status":"ok"}`，否则返回 503 与 `{"status":"unavailable"}`，响应中不含其他信息。
+
+- 默认检查 Web 服务、端口转发与协议分流（未开启的模块跳过），任一模块有监听启动失败即为不可用；
+- `?modules=webservice,frp` 改为检查列出的模块，列出的模块未开启或不存在时为不可用；`?modules=` 留空只检查进程与管理界面能否响应；
+- 封禁、仅限内网访问与隐藏管理端口照常生效；设置了安全入口时，请求需带任意有效的 API 令牌（`Authorization: Bearer gtl_xxxx`）。
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+两台 Gately 配合 keepalived 做主备的完整步骤见 [主备部署](https://gately.cn/docs/guide/high-availability)。

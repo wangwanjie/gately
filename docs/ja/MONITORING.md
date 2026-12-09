@@ -83,3 +83,17 @@ groups:
 ## Grafana ダッシュボード
 
 Grafana で Import を選び、[deploy/grafana/gately-dashboard.json](../../deploy/grafana/gately-dashboard.json) をアップロードして、Prometheus のデータソースを選択します。
+
+## ヘルスチェック
+
+`GET /api/health` はログイン不要で、keepalived、ロードバランサー、コンテナのヘルスチェックが、このマシンでサービスを続けられるかを判断するために使います。正常なら 200 と `{"status":"ok"}` を返し、異常なら 503 と `{"status":"unavailable"}` を返します。レスポンスにそれ以外の情報は含まれません。
+
+- 既定では Web サービス、ポート転送、プロトコル振り分けを確認します（無効なモジュールは対象外）。いずれかのモジュールでリスナーの起動に失敗していると利用不可になります。
+- `?modules=webservice,frp` を付けると、列挙したモジュールだけを確認します。列挙したモジュールが無効または存在しない場合は利用不可です。`?modules=` を空にすると、プロセスと管理画面が応答するかだけを確認します。
+- ブロック、LAN 限定アクセス、管理ポートの非公開は通常どおり有効です。セキュアエントリーを設定している場合、リクエストには有効な API トークン（`Authorization: Bearer gtl_xxxx`）が必要です。
+
+```bash
+curl -fsS http://127.0.0.1:16680/api/health
+```
+
+2 台の Gately を keepalived でアクティブ/スタンバイ構成にする詳しい手順は、[冗長構成（アクティブ/スタンバイ）](https://gately.cn/ja/docs/guide/high-availability)を参照してください。

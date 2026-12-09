@@ -1009,6 +1009,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Ohne Anmeldung | Healthcheck |
 | GET | `/api/session` | Beliebiges gültiges Token | Aktuelle Authentifizierungsidentität anzeigen |
 | GET | `/api/status` | `status:read` | System- und Modulstatus anzeigen |
 | PUT | `/api/system/server-name` | Nur Anmeldesitzung | Servernamen festlegen |
@@ -1104,6 +1105,12 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/account/totp/disable` | Nur Anmeldesitzung | Zwei-Faktor-Authentifizierung deaktivieren |
 
 ## Datenstrukturen
+
+### app.healthResp
+
+| Feld | Typ |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

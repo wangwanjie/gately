@@ -1009,6 +1009,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Méthode | Chemin | Permission requise | Description |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Sans connexion | Contrôle de santé |
 | GET | `/api/session` | Tout jeton valide | Consulter l'identité authentifiée actuelle |
 | GET | `/api/status` | `status:read` | Consulter l'état du système et des modules |
 | PUT | `/api/system/server-name` | Session connectée uniquement | Définir le nom du serveur |
@@ -1104,6 +1105,12 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/account/totp/disable` | Session connectée uniquement | Désactiver l'authentification à deux facteurs |
 
 ## Structures de données
+
+### app.healthResp
+
+| Champ | Type |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

@@ -1009,6 +1009,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 方法 | 路徑 | 所需權限 | 說明 |
 | --- | --- | --- | --- |
+| GET | `/api/health` | 免登入 | 健康檢查 |
 | GET | `/api/session` | 任意有效權杖 | 檢視目前驗證身分 |
 | GET | `/api/status` | `status:read` | 檢視系統與各模組狀態 |
 | PUT | `/api/system/server-name` | 僅登入工作階段 | 設定伺服器名稱 |
@@ -1104,6 +1105,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | 僅登入工作階段 | 關閉兩步驟驗證 |
 
 ## 資料結構
+
+### app.healthResp
+
+| 欄位 | 類型 |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 

@@ -412,6 +412,10 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/login/fnos", a.handleGatewayLogin)
 	mux.HandleFunc("GET "+thirdauth.StartPath, a.handleThirdStart)
 	mux.HandleFunc("GET "+thirdauth.CallbackPath, a.handleThirdCallback)
+	// 健康检查免登录，供 keepalived、负载均衡器与容器健康检查调用，见 health.go
+	mux.HandleFunc("GET /api/health", a.handleHealth)
+	rec.addOpen("GET /api/health")
+	rec.docs["GET /api/health"] = module.Doc{Resp: &healthResp{}}
 
 	rec.add("GET /api/session", a.handleSession, "")
 	rec.add("GET /api/status", a.handleStatus, "")

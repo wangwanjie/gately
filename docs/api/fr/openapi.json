@@ -10,6 +10,14 @@
         },
         "type": "object"
       },
+      "app.healthResp": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "backup.LocalFile": {
         "properties": {
           "modTime": {
@@ -28842,6 +28850,49 @@
         ],
         "x-required-scope": "guard:read",
         "x-token-allowed": true
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Permet à keepalived, aux répartiteurs de charge et aux contrôles de santé des conteneurs de savoir si cette machine peut continuer à servir : renvoie 200 avec `{\"status\":\"ok\"}` lorsqu'elle est saine, sinon 503 avec `{\"status\":\"unavailable\"}` ; la réponse ne contient rien d'autre. Par défaut, le service Web, la redirection de ports et le routage par protocole sont vérifiés (ceux qui sont désactivés sont ignorés), et un écouteur qui n'a pas pu démarrer dans l'un d'eux rend la machine indisponible. Le paramètre `modules`, une liste d'ID de modules séparés par des virgules, vérifie ces modules à la place (un module listé désactivé ou absent compte comme indisponible) ; une valeur vide vérifie seulement que le processus et l'interface d'administration répondent.\n\n**Point de terminaison sans connexion** : aucun identifiant requis ; si une entrée de sécurité est définie, tout jeton d'API valide permet de la franchir, et les bannissements, l'accès limité au réseau local et le port d'administration masqué restent appliqués.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.healthResp"
+                }
+              }
+            },
+            "description": "Service indisponible"
+          }
+        },
+        "summary": "Contrôle de santé",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!open",
+        "x-token-allowed": false
       }
     },
     "/api/history": {

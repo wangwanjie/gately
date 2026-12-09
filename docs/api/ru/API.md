@@ -1009,6 +1009,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Метод | Путь | Необходимое право | Описание |
 | --- | --- | --- | --- |
+| GET | `/api/health` | Без входа | Проверка состояния |
 | GET | `/api/session` | Любой действующий токен | Просмотр текущего удостоверения аутентификации |
 | GET | `/api/status` | `status:read` | Просмотр состояния системы и модулей |
 | PUT | `/api/system/server-name` | Только сессия входа | Задать имя сервера |
@@ -1104,6 +1105,12 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/account/totp/disable` | Только сессия входа | Отключить двухфакторную аутентификацию |
 
 ## Структуры данных
+
+### app.healthResp
+
+| Поле | Тип |
+| --- | --- |
+| `status` | string |
 
 ### backup.LocalFile
 
