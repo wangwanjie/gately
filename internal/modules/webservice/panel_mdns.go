@@ -57,7 +57,12 @@ func (l *PanelLink) mdnsService() (mdns.Service, error) {
 	}
 	port := t.port
 	if p := u.Port(); p != "" {
-		port, _ = strconv.Atoi(p)
+		// 超出范围的端口无法写入 SRV 记录，保存时直接报错，避免界面显示已广播而实际没有
+		n, err := strconv.Atoi(p)
+		if err != nil || n < 1 || n > 65535 {
+			return mdns.Service{}, errors.New("端口应在 1-65535 之间")
+		}
+		port = n
 	}
 	path := u.EscapedPath()
 	if path == "" {

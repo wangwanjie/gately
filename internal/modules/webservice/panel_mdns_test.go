@@ -19,6 +19,8 @@ func TestPanelLinkMDNSService(t *testing.T) {
 		{link: PanelLink{Name: "邮件", URL: "mailto:a@b.c"}, err: "不能在局域网中广播"},
 		{link: PanelLink{Name: "本机", URL: "http://localhost:8080"}, err: "回环"},
 		{link: PanelLink{Name: "本机", URL: "http://127.0.0.1:8080"}, err: "回环"},
+		{link: PanelLink{Name: "端口", URL: "http://192.168.1.20:99999"}, err: "1-65535"},
+		{link: PanelLink{Name: "端口", URL: "http://192.168.1.20:0"}, err: "1-65535"},
 	}
 	for _, c := range cases {
 		svc, err := c.link.mdnsService()
