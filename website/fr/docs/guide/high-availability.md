@@ -13,7 +13,7 @@ La mise en place comporte trois parties :
 `GET /api/health` ne demande aucune connexion. Quand la machine fonctionne normalement, il renvoie 200 et `{"status":"ok"}` ; sinon 503 et `{"status":"unavailable"}`. La réponse ne contient aucune autre information.
 
 - Par défaut, il vérifie le service Web, la redirection de ports et l'aiguillage par protocole (les modules désactivés sont ignorés) ; si un module n'arrive pas à démarrer une écoute (port occupé, certificat invalide, etc.), la machine est considérée indisponible, comme pour l'état rouge de la page d'aperçu.
-- `?modules=webservice,frp` ne vérifie que les modules listés ; un module listé qui est désactivé ou inexistant rend la machine indisponible. Avec `?modules=` vide, seuls le processus et l'interface d'administration sont vérifiés.
+- `?modules=webservice,portforward` ne vérifie que les modules listés ; un module listé qui est désactivé ou inexistant rend la machine indisponible. Avec `?modules=` vide, seuls le processus et l'interface d'administration sont vérifiés. Sans connexion, seuls `webservice`, `portforward` et `protoroute` peuvent être listés et les autres modules renvoient 400 ; avec un jeton d'API valide ou une session connectée, tout module peut être listé (par ex. `?modules=webservice,frp`).
 - L'API passe par le port d'administration : les bannissements, l'accès limité au réseau local et le port d'administration masqué s'appliquent donc normalement. Si une [« Entrée sécurisée »](/fr/docs/guide/hardening) est définie, la requête doit porter un [jeton d'API](/fr/docs/reference/api) valide (`Authorization: Bearer gtl_xxxx`) ; il est recommandé de créer un jeton dédié avec uniquement la permission de lecture « Métriques (Prometheus) ».
 
 ```bash

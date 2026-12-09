@@ -89,7 +89,7 @@ No Grafana, escolha Import, envie o [deploy/grafana/gately-dashboard.json](../..
 `GET /api/health` não exige login e serve para o keepalived, balanceadores de carga e verificações de integridade de contêineres saberem se esta máquina pode continuar atendendo: estando tudo bem, responde 200 e `{"status":"ok"}`; caso contrário, 503 e `{"status":"unavailable"}`, sem nenhuma outra informação na resposta.
 
 - Por padrão são verificados o Serviço Web, o redirecionamento de portas e o roteamento de protocolos (módulos desativados são ignorados); se algum módulo tiver falha ao iniciar uma escuta, a máquina é considerada indisponível;
-- `?modules=webservice,frp` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem;
+- `?modules=webservice,portforward` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem. Sem login, só é possível listar `webservice`, `portforward` e `protoroute`, e outros módulos retornam 400; com qualquer token de API válido ou uma sessão logada, qualquer módulo pode ser listado (por exemplo `?modules=webservice,frp`);
 - Banimentos, restrição à rede local e porta de administração oculta continuam valendo; se houver um caminho de entrada seguro, a requisição precisa trazer qualquer token de API válido (`Authorization: Bearer gtl_xxxx`).
 
 ```bash

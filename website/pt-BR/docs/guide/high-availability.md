@@ -13,7 +13,7 @@ A solução tem três partes:
 `GET /api/health` não exige login. Com a máquina saudável, responde 200 e `{"status":"ok"}`; caso contrário, responde 503 e `{"status":"unavailable"}`, sem nenhuma outra informação na resposta.
 
 - Por padrão são verificados o Serviço Web, o redirecionamento de portas e o roteamento de protocolos (módulos desativados são ignorados). Se algum módulo tiver falha ao iniciar uma escuta (porta em uso, certificado inválido etc.), a máquina é considerada indisponível, de acordo com o status vermelho da página de visão geral;
-- `?modules=webservice,frp` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem;
+- `?modules=webservice,portforward` verifica apenas os módulos listados; se um módulo listado estiver desativado ou não existir, a máquina é considerada indisponível. Com `?modules=` vazio, só se verifica se o processo e a interface de administração respondem. Sem login, só é possível listar `webservice`, `portforward` e `protoroute`, e outros módulos retornam 400; com qualquer token de API válido ou uma sessão logada, qualquer módulo pode ser listado (por exemplo `?modules=webservice,frp`);
 - A interface usa a porta de administração; banimentos, restrição à rede local e porta de administração oculta continuam valendo. Se houver uma ["Entrada segura"](/pt-BR/docs/guide/hardening), a requisição precisa trazer qualquer [token de API](/pt-BR/docs/reference/api) válido (`Authorization: Bearer gtl_xxxx`); o ideal é criar um token só para isso, marcando apenas a permissão de leitura de "Métricas (Prometheus)".
 
 ```bash

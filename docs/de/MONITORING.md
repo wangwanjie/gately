@@ -89,7 +89,7 @@ Wählen Sie in Grafana „Import“, laden Sie [deploy/grafana/gately-dashboard.
 `GET /api/health` erfordert keine Anmeldung und dient keepalived, Load Balancern und Container-Health-Checks dazu, festzustellen, ob dieser Rechner weiter Dienst leisten kann: Ist alles in Ordnung, antwortet er mit 200 und `{"status":"ok"}`, sonst mit 503 und `{"status":"unavailable"}`; die Antwort enthält keine weiteren Angaben.
 
 - Standardmäßig werden Web-Dienst, Portweiterleitung und Protokoll-Routing geprüft (nicht aktivierte Module werden übersprungen); schlägt bei einem Modul der Start eines Listeners fehl, gilt der Rechner als nicht verfügbar;
-- Mit `?modules=webservice,frp` werden stattdessen die aufgeführten Module geprüft; ist ein aufgeführtes Modul nicht aktiviert oder unbekannt, gilt der Rechner als nicht verfügbar. Bleibt `?modules=` leer, wird nur geprüft, ob der Prozess und die Verwaltungsoberfläche antworten;
+- Mit `?modules=webservice,portforward` werden stattdessen die aufgeführten Module geprüft; ist ein aufgeführtes Modul nicht aktiviert oder unbekannt, gilt der Rechner als nicht verfügbar. Bleibt `?modules=` leer, wird nur geprüft, ob der Prozess und die Verwaltungsoberfläche antworten. Ohne Anmeldung dürfen nur `webservice`, `portforward` und `protoroute` aufgeführt werden, andere Module ergeben 400; mit einem beliebigen gültigen API-Token oder einer Anmeldesitzung ist jedes Modul erlaubt (z. B. `?modules=webservice,frp`);
 - Sperren, die Beschränkung auf das lokale Netz und der verborgene Verwaltungsport gelten wie gewohnt; ist ein sicherer Einstiegspfad festgelegt, muss die Anfrage ein beliebiges gültiges API-Token mitführen (`Authorization: Bearer gtl_xxxx`).
 
 ```bash

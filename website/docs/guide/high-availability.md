@@ -13,7 +13,7 @@ Gately 没有内置集群功能。需要避免单点故障时，可以用两台 
 `GET /api/health` 无需登录。本机正常时返回 200 与 `{"status":"ok"}`，否则返回 503 与 `{"status":"unavailable"}`，响应中不含其他信息。
 
 - 默认检查 Web 服务、端口转发与协议分流（未开启的模块跳过），任一模块有监听启动失败（端口被占用、证书无效等）即为不可用，与概览页的红色状态一致；
-- `?modules=webservice,frp` 改为检查列出的模块，列出的模块未开启或不存在时为不可用；`?modules=` 留空只检查进程与管理界面能否响应；
+- `?modules=webservice,portforward` 改为检查列出的模块，列出的模块未开启或不存在时为不可用；`?modules=` 留空只检查进程与管理界面能否响应。未登录时只能列出 `webservice`、`portforward`、`protoroute`，其他模块返回 400；带任意有效的 API 令牌或登录会话时可以列出任意模块（如 `?modules=webservice,frp`）；
 - 接口走管理端口，封禁、仅限内网访问与隐藏管理端口照常生效。设置了 [安全入口](/docs/guide/hardening) 时，请求需带任意有效的 [API 令牌](/docs/reference/api)（`Authorization: Bearer gtl_xxxx`），建议专门创建一个只勾选「监控指标（Prometheus）」只读权限的令牌。
 
 ```bash

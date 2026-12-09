@@ -13,7 +13,7 @@ The setup has three parts:
 `GET /api/health` needs no sign-in. When this machine is healthy it returns 200 with `{"status":"ok"}`; otherwise it returns 503 with `{"status":"unavailable"}`. The response contains nothing else.
 
 - By default it checks the Web service, port forwarding and protocol routing (modules that are not enabled are skipped). If any module has a listener that failed to start (port in use, invalid certificate and so on), the result is unavailable, matching the red status on the overview page;
-- `?modules=webservice,frp` checks only the listed modules instead; a listed module that is not enabled or does not exist counts as unavailable. An empty `?modules=` only checks that the process and the admin UI respond;
+- `?modules=webservice,portforward` checks only the listed modules instead; a listed module that is not enabled or does not exist counts as unavailable. An empty `?modules=` only checks that the process and the admin UI respond. Without login only `webservice`, `portforward` and `protoroute` may be listed and other modules return 400; with any valid API token or a login session any module may be listed (e.g. `?modules=webservice,frp`);
 - The endpoint is served on the admin port, so bans, LAN-only access and hidden admin port still apply. When a [Secure entry](/en/docs/guide/hardening) is set, the request must carry any valid [API token](/en/docs/reference/api) (`Authorization: Bearer gtl_xxxx`). Create a dedicated token with only the read permission of "Metrics (Prometheus)".
 
 ```bash

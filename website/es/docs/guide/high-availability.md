@@ -13,7 +13,7 @@ La solución consta de tres partes:
 `GET /api/health` no requiere inicio de sesión. Si esta máquina funciona con normalidad devuelve 200 y `{"status":"ok"}`; en caso contrario, 503 y `{"status":"unavailable"}`. La respuesta no contiene más información.
 
 - Por defecto comprueba el servicio web, el reenvío de puertos y el enrutamiento por protocolo (los módulos desactivados se omiten); si algún módulo no consigue iniciar un listener (puerto ocupado, certificado no válido, etc.) se considera no disponible, igual que el estado en rojo de la página de resumen.
-- `?modules=webservice,frp` comprueba solo los módulos indicados; si alguno está desactivado o no existe, el resultado es no disponible. Con `?modules=` vacío solo se comprueba que el proceso y la interfaz de administración respondan.
+- `?modules=webservice,portforward` comprueba solo los módulos indicados; si alguno está desactivado o no existe, el resultado es no disponible. Con `?modules=` vacío solo se comprueba que el proceso y la interfaz de administración respondan. Sin iniciar sesión solo se admiten `webservice`, `portforward` y `protoroute`, y los demás módulos devuelven 400; con cualquier token de API válido o una sesión iniciada se puede indicar cualquier módulo (por ejemplo `?modules=webservice,frp`).
 - La API usa el puerto de administración, por lo que los bloqueos, el acceso solo desde la red local y el puerto de administración oculto se aplican igual. Si has definido una [«Entrada segura»](/es/docs/guide/hardening), la solicitud debe incluir un [token de API](/es/docs/reference/api) válido (`Authorization: Bearer gtl_xxxx`); se recomienda crear uno exclusivo con solo el permiso de lectura de «Métricas (Prometheus)».
 
 ```bash

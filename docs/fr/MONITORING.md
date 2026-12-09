@@ -89,7 +89,7 @@ Dans Grafana, choisissez Import, téléversez [deploy/grafana/gately-dashboard.j
 `GET /api/health` ne demande aucune connexion et permet à keepalived, aux répartiteurs de charge et aux contrôles de santé de conteneurs de savoir si cette machine peut continuer à servir : quand elle fonctionne normalement, il renvoie 200 et `{"status":"ok"}` ; sinon 503 et `{"status":"unavailable"}`. La réponse ne contient aucune autre information.
 
 - Par défaut, il vérifie le service Web, la redirection de ports et l'aiguillage par protocole (les modules désactivés sont ignorés) ; si un module n'arrive pas à démarrer une écoute, la machine est considérée indisponible.
-- `?modules=webservice,frp` ne vérifie que les modules listés ; un module listé qui est désactivé ou inexistant rend la machine indisponible. Avec `?modules=` vide, seuls le processus et l'interface d'administration sont vérifiés.
+- `?modules=webservice,portforward` ne vérifie que les modules listés ; un module listé qui est désactivé ou inexistant rend la machine indisponible. Avec `?modules=` vide, seuls le processus et l'interface d'administration sont vérifiés. Sans connexion, seuls `webservice`, `portforward` et `protoroute` peuvent être listés et les autres modules renvoient 400 ; avec un jeton d'API valide ou une session connectée, tout module peut être listé (par ex. `?modules=webservice,frp`).
 - Les bannissements, l'accès limité au réseau local et le port d'administration masqué s'appliquent normalement ; si un chemin d'accès secret est défini, la requête doit porter un jeton d'API valide (`Authorization: Bearer gtl_xxxx`).
 
 ```bash

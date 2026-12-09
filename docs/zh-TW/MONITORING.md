@@ -89,7 +89,7 @@ groups:
 `GET /api/health` 無需登入，供 keepalived、負載平衡器與容器健康檢查判斷本機能否繼續提供服務：正常時回傳 200 與 `{"status":"ok"}`，否則回傳 503 與 `{"status":"unavailable"}`，回應中不含其他資訊。
 
 - 預設檢查 Web 服務、連接埠轉發與協定分流（未啟用的模組略過），任一模組有監聽啟動失敗即為不可用；
-- `?modules=webservice,frp` 改為檢查列出的模組，列出的模組未啟用或不存在時為不可用；`?modules=` 留空只檢查行程與管理介面能否回應；
+- `?modules=webservice,portforward` 改為檢查列出的模組，列出的模組未啟用或不存在時為不可用；`?modules=` 留空只檢查行程與管理介面能否回應。未登入時只能列出 `webservice`、`portforward`、`protoroute`，其他模組回傳 400；帶任意有效的 API 權杖或登入工作階段時可以列出任意模組（如 `?modules=webservice,frp`）；
 - 封鎖、僅限內網存取與隱藏管理連接埠照常生效；設定了安全入口時，請求需帶任意有效的 API 權杖（`Authorization: Bearer gtl_xxxx`）。
 
 ```bash

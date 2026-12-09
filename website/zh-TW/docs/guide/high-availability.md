@@ -13,7 +13,7 @@ Gately 沒有內建叢集功能。需要避免單點故障時，可以用兩台 
 `GET /api/health` 無需登入。本機正常時回傳 200 與 `{"status":"ok"}`，否則回傳 503 與 `{"status":"unavailable"}`，回應中不含其他資訊。
 
 - 預設檢查 Web 服務、連接埠轉發與協定分流（未啟用的模組略過），任一模組有監聽啟動失敗（連接埠被佔用、憑證無效等）即為不可用，與總覽頁的紅色狀態一致；
-- `?modules=webservice,frp` 改為檢查列出的模組，列出的模組未啟用或不存在時為不可用；`?modules=` 留空只檢查行程與管理介面能否回應；
+- `?modules=webservice,portforward` 改為檢查列出的模組，列出的模組未啟用或不存在時為不可用；`?modules=` 留空只檢查行程與管理介面能否回應。未登入時只能列出 `webservice`、`portforward`、`protoroute`，其他模組回傳 400；帶任意有效的 API 權杖或登入工作階段時可以列出任意模組（如 `?modules=webservice,frp`）；
 - 介面走管理連接埠，封鎖、僅限內網存取與隱藏管理連接埠照常生效。設定了 [安全入口](/zh-TW/docs/guide/hardening) 時，請求需帶任意有效的 [API 權杖](/zh-TW/docs/reference/api)（`Authorization: Bearer gtl_xxxx`），建議專門建立一個只勾選「監控指標（Prometheus）」唯讀權限的權杖。
 
 ```bash

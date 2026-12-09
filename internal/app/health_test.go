@@ -99,19 +99,37 @@ func TestHealth(t *testing.T) {
 		t.Fatalf("未开启的模块应跳过: %d", code)
 	}
 
-	// modules 参数：只检查列出的模块；列出的模块未开启或不存在时不可用
-	if code, _ := get("?modules=ddns", ""); code != http.StatusServiceUnavailable {
-		t.Fatalf("指定的模块出错应返回 503: %d", code)
-	}
-	ddns.Store(false)
-	if code, _ := get("?modules=ddns,%20portforward", ""); code != 200 {
-		t.Fatalf("指定的模块都正常应返回 200: %d", code)
-	}
+	// modules 参数：只检查列出的模块；列出的模块未开启时不可用
 	if code, _ := get("?modules=webservice", ""); code != http.StatusServiceUnavailable {
 		t.Fatalf("指定的模块未开启应返回 503: %d", code)
 	}
-	if code, _ := get("?modules=nope", ""); code != http.StatusServiceUnavailable {
-		t.Fatalf("指定的模块不存在应返回 503: %d", code)
+	if code, _ := get("?modules=portforward", ""); code != 200 {
+		t.Fatalf("指定的数据面模块正常应返回 200: %d", code)
+	}
+	// 免登录请求只能指定数据面模块：其他模块（无论存在、开启与否）一律 400，不能借此逐个探测本机开了哪些模块
+	for _, q := range []string{"?modules=ddns", "?modules=nope", "?modules=portforward,ddns"} {
+		if code, _ := get(q, ""); code != http.StatusBadRequest {
+			t.Fatalf("免登录请求指定非数据面模块 %s 应返回 400: %d", q, code)
+		}
+	}
+	// 无效令牌视同免登录
+	if code, _ := get("?modules=ddns", "gtl_invalid"); code != http.StatusBadRequest {
+		t.Fatalf("无效令牌指定非数据面模块应返回 400: %d", code)
+	}
+	// 带有效 API 令牌时可以检查任意模块
+	_, tok, err := a.tokens.Create(apitoken.Input{Name: "health-any", Scopes: []string{"metrics:read"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := get("?modules=ddns", tok); code != http.StatusServiceUnavailable {
+		t.Fatalf("带令牌时指定的模块出错应返回 503: %d", code)
+	}
+	ddns.Store(false)
+	if code, _ := get("?modules=ddns,%20portforward", tok); code != 200 {
+		t.Fatalf("带令牌时指定的模块都正常应返回 200: %d", code)
+	}
+	if code, _ := get("?modules=nope", tok); code != http.StatusServiceUnavailable {
+		t.Fatalf("带令牌时指定的模块不存在应返回 503: %d", code)
 	}
 	// 参数为空时只检查进程能否响应
 	pf.Store(true)
@@ -119,7 +137,7 @@ func TestHealth(t *testing.T) {
 		t.Fatalf("modules 为空时只检查进程: %d", code)
 	}
 	pf.Store(false)
-	if code, _ := get("?modules="+strings.Repeat("x,", healthMaxModules+1), ""); code != http.StatusBadRequest {
+	if code, _ := get("?modules="+strings.Repeat("x,", healthMaxModules+1), tok); code != http.StatusBadRequest {
 		t.Fatalf("模块数量超限应返回 400: %d", code)
 	}
 
@@ -128,6 +146,10 @@ func TestHealth(t *testing.T) {
 	c := &http.Client{Jar: cj}
 	if code, body := doJSON(t, c, "POST", srv.URL+"/api/login", map[string]string{"username": "admin", "password": "test-password"}); code != 200 {
 		t.Fatalf("登录失败 %d %s", code, body)
+	}
+	// 带登录会话时同样可以检查任意模块
+	if code, _ := doJSON(t, c, "GET", srv.URL+"/api/health?modules=ddns", nil); code != 200 {
+		t.Fatalf("带登录会话时应可检查任意模块: %d", code)
 	}
 	_, doc := doJSON(t, c, "GET", srv.URL+"/api/openapi.json", nil)
 	var spec struct {

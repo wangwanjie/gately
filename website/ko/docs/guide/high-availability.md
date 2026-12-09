@@ -13,7 +13,7 @@ Gately에는 클러스터 기능이 내장되어 있지 않습니다. 단일 장
 `GET /api/health`는 로그인이 필요 없습니다. 이 장비가 정상이면 200과 `{"status":"ok"}`를, 그렇지 않으면 503과 `{"status":"unavailable"}`를 반환하며 응답에 다른 정보는 없습니다.
 
 - 기본으로 웹 서비스, 포트 포워딩, 프로토콜 분기를 검사하고(켜지 않은 모듈은 건너뜀), 어느 모듈이든 리스너 시작에 실패하면(포트 사용 중, 인증서 무효 등) 사용 불가로 판단합니다. 개요 페이지의 빨간색 상태와 같습니다.
-- `?modules=webservice,frp`는 나열한 모듈만 검사하며, 나열한 모듈이 꺼져 있거나 존재하지 않으면 사용 불가입니다. `?modules=`처럼 비워 두면 프로세스와 관리 UI가 응답하는지만 확인합니다.
+- `?modules=webservice,portforward`는 나열한 모듈만 검사하며, 나열한 모듈이 꺼져 있거나 존재하지 않으면 사용 불가입니다. `?modules=`처럼 비워 두면 프로세스와 관리 UI가 응답하는지만 확인합니다. 로그인하지 않은 요청은 `webservice`, `portforward`, `protoroute`만 나열할 수 있고 그 밖의 모듈은 400을 반환합니다. 유효한 API 토큰이나 로그인 세션이 있으면 모든 모듈을 나열할 수 있습니다(예: `?modules=webservice,frp`).
 - 이 API는 관리 포트를 사용하므로 차단, 내부망 전용 접근, 관리 포트 숨김이 그대로 적용됩니다. [보안 진입 경로](/ko/docs/guide/hardening)를 설정한 경우 요청에 유효한 [API 토큰](/ko/docs/reference/api)(`Authorization: Bearer gtl_xxxx`)이 필요하며, 「모니터링 지표 (Prometheus)」 읽기 권한만 선택한 토큰을 따로 만들어 쓰는 것을 권장합니다.
 
 ```bash
