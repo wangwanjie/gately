@@ -3252,6 +3252,7 @@
   "网关描述中没有 WANIPConnection/WANPPPConnection 服务": "La descripción de la puerta de enlace no incluye el servicio WANIPConnection/WANPPPConnection",
   "网关超时": "Tiempo de espera de la puerta de enlace agotado",
   "网关错误": "Puerta de enlace incorrecta",
+  "网卡 %s": "interfaz %s",
   "网卡上没有可用的 IPv4 地址": "La tarjeta de red no tiene direcciones IPv4 disponibles",
   "网卡只有 %d 个地址，无法选择第 %d 个": "La tarjeta de red solo tiene %d direcciones; no se puede elegir la número %d",
   "网卡名 %s 已被实例 %s 使用": "El nombre de interfaz %s ya lo usa la instancia %s",

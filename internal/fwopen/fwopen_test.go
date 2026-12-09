@@ -187,7 +187,7 @@ func TestParseIPTables(t *testing.T) {
 -A INPUT -p tcp -m tcp --dport 34811 -m comment --comment "gately-open:stun:k:tcp:34811" -j ACCEPT
 -A INPUT -i lo -j ACCEPT
 `
-	tg, rules := parseIPTables(out)
+	tg, rules := parseIPTables(out, "INPUT")
 	if tg.Policy != "drop" || !tg.Busy || len(rules) != 1 {
 		t.Fatalf("target=%+v rules=%+v", tg, rules)
 	}

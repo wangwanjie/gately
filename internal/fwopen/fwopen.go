@@ -1,4 +1,5 @@
-// Package fwopen 在系统防火墙中自动放行 Gately 自身监听的端口（STUN 穿透、Web 服务监听、端口转发与协议分流使用）。
+// Package fwopen 在系统防火墙中自动放行 Gately 自身监听的端口（STUN 穿透、Web 服务监听、端口转发与协议分流使用），
+// 以及 Gately 托管的组网程序创建的虚拟网卡（EasyTier 使用）。
 //
 // 做法是在宿主机已有防火墙的 input 链最前面插入带标记注释的放行规则：
 //   - nftables：所有 filter 类型、挂在 input 钩子上的 ip / inet 基础链（OpenWrt fw4、firewalld 等），
@@ -8,6 +9,9 @@
 //
 // 每条规则只放行一个端口或一段连续端口，可限定地址族与目标地址（监听绑定了具体 IP 时），
 // 不会放开整个区域或其他端口。
+//
+// 虚拟网卡的放行写在 input 链（来自该网卡、发往本机的流量）与 forward 基础链（经该网卡进出的转发流量）中，
+// 只匹配网卡名，相当于把这块网卡加入一个入站、转发都允许的区域；没有 forward 链的专用链模式只放行入站。
 //
 // 防火墙重载（如 fw4 reload）会清掉插入的规则，管理器每 30 秒对账一次并补回；
 // 不再需要的端口按注释标记删除，进程重启后遗留的规则也会在下次对账时清理。
@@ -22,6 +26,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -95,6 +100,18 @@ type Port struct {
 	Family string
 	// Addr 非空时只放行发往该地址的连接（监听绑定了具体 IP 时使用），不含端口与 IPv6 区域标识
 	Addr string
+	// Iface 非空时表示放行一块网卡而不是端口（Proto、端口与 Addr 不使用）：
+	// Out 为 false 时放行来自该网卡的入站与转发流量，为 true 时放行转发到该网卡的流量
+	Iface string
+	Out   bool
+}
+
+// ifaceRe 为可以写入规则的网卡名（Linux 网卡名最长 15 个字符）。
+var ifaceRe = regexp.MustCompile(`^[A-Za-z0-9_.\-]{1,15}$`)
+
+// ForIface 返回放行一块网卡需要的两条登记：来自该网卡的入站与转发、转发到该网卡的流量。
+func ForIface(name string) []Port {
+	return []Port{{Iface: name}, {Iface: name, Out: true}}
 }
 
 // last 返回区间的最后一个端口。
@@ -114,6 +131,9 @@ func (p Port) portText() string {
 }
 
 func (p Port) String() string {
+	if p.Iface != "" {
+		return fmt.Sprintf("网卡 %s", p.Iface)
+	}
 	s := strings.ToUpper(p.Proto) + " "
 	switch {
 	case p.Addr != "" && strings.Contains(p.Addr, ":"):
@@ -142,6 +162,13 @@ func (p Port) v6() bool {
 
 // key 是端口在注释中的标识：协议 + 地址族 + 端口（区间）+ 目标地址摘要，不含冒号，便于从注释中拆出 owner。
 func (p Port) key() string {
+	if p.Iface != "" {
+		k := "if" + p.Family + "-" + p.Iface
+		if p.Out {
+			k += "-out"
+		}
+		return k
+	}
 	k := p.Proto + p.Family + "-" + p.portText()
 	if p.Addr != "" {
 		sum := sha256.Sum256([]byte(p.Addr))
@@ -157,6 +184,8 @@ type target struct {
 	Family string
 	Table  string
 	Chain  string
+	// Hook 为 forward 时是转发链，空或 input 为入站链
+	Hook string
 	// Policy 为链的默认策略（小写），Busy 表示链中有 Gately 以外的规则；两者都不会丢弃流量时无需放行
 	Policy string
 	Busy   bool
@@ -170,7 +199,15 @@ func (t target) String() string {
 }
 
 // accepts 判断端口是否需要写入这条链：只处理 IPv4 的链（ip 表、iptables）跳过只放行 IPv6 的端口，反之亦然。
+// 端口只写入入站链；网卡的入站登记写入入站链与转发链，出站登记只写入转发链。
 func (t target) accepts(p Port) bool {
+	if t.Hook == "forward" {
+		if p.Iface == "" {
+			return false
+		}
+	} else if p.Iface != "" && p.Out {
+		return false
+	}
 	switch {
 	case t.Kind == "ip6tables" || t.Family == "ip6":
 		return p.v6()
@@ -180,7 +217,7 @@ func (t target) accepts(p Port) bool {
 	return true
 }
 
-// needed 判断这条链是否可能丢弃入站流量。
+// needed 判断这条链是否可能丢弃流量。
 func (t target) needed() bool {
 	return t.Policy == "drop" || t.Busy
 }
@@ -341,6 +378,23 @@ func normalize(in []Port) []Port {
 	seen := map[Port]bool{}
 	var out []Port
 	for _, p := range in {
+		if p.Iface != "" {
+			if !ifaceRe.MatchString(p.Iface) {
+				continue
+			}
+			p = Port{Iface: p.Iface, Out: p.Out, Family: p.Family}
+			if p.Family != "4" && p.Family != "6" {
+				p.Family = ""
+			}
+			if !seen[p] {
+				seen[p] = true
+				out = append(out, p)
+			}
+			continue
+		}
+		if p.Out {
+			continue
+		}
 		p.Proto = strings.ToLower(p.Proto)
 		if p.Port <= 0 || p.Port > 65535 || (p.Proto != "tcp" && p.Proto != "udp") {
 			continue
@@ -517,7 +571,10 @@ func (m *manager) publish(results map[string]*ownerResult, periodic bool) {
 func describe(r *ownerResult) (string, bool) {
 	var ports []string
 	for _, p := range r.ports {
-		ports = append(ports, p.String())
+		// 同一网卡的入站与出站登记只列一次
+		if s := p.String(); !slices.Contains(ports, s) {
+			ports = append(ports, s)
+		}
 	}
 	portText := strings.Join(ports, "、")
 	if len(r.fail) > 0 {

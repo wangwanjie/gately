@@ -147,8 +147,10 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 	}
 	var list []target
 	have := map[string][]existing{}
-	// hasIPFilter / hasIP6Filter 表示 nft 中存在 iptables-nft / ip6tables-nft 的 filter 表 INPUT 链
+	// hasIPFilter / hasIP6Filter 表示 nft 中存在 iptables-nft / ip6tables-nft 的 filter 表 INPUT 链，
+	// ipFwd / ip6Fwd 表示存在其 FORWARD 链
 	hasIPFilter, hasIP6Filter := false, false
+	ipFwd, ip6Fwd := false, false
 	var chainsOut string
 	if b.nft != "" {
 		out, err := run(ctx, "", b.nft, "-j", "list", "chains")
@@ -171,14 +173,22 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 			return nil, nil, err
 		}
 		for _, c := range chains {
-			if c.Family == "ip" && c.Table == "filter" && c.Chain == "INPUT" && b.iptNFT {
-				// iptables-nft 管理的 INPUT 链用 iptables 命令写入，iptables -L 等工具才能正常显示；
+			if c.Family == "ip" && c.Table == "filter" && (c.Chain == "INPUT" || c.Chain == "FORWARD") && b.iptNFT {
+				// iptables-nft 管理的 INPUT / FORWARD 链用 iptables 命令写入，iptables -L 等工具才能正常显示；
 				// 手写的同名表中其他名字的链（如 input）仍按 nft 处理
-				hasIPFilter = true
+				if c.Chain == "INPUT" {
+					hasIPFilter = true
+				} else {
+					ipFwd = true
+				}
 				continue
 			}
-			if c.Family == "ip6" && c.Table == "filter" && c.Chain == "INPUT" && b.ip6tNFT {
-				hasIP6Filter = true
+			if c.Family == "ip6" && c.Table == "filter" && (c.Chain == "INPUT" || c.Chain == "FORWARD") && b.ip6tNFT {
+				if c.Chain == "INPUT" {
+					hasIP6Filter = true
+				} else {
+					ip6Fwd = true
+				}
 				continue
 			}
 			rout, err := run(ctx, "", b.nft, "-j", "-a", "list", "chain", c.Family, c.Table, c.Chain)
@@ -208,9 +218,17 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 		if err != nil {
 			return nil, nil, err
 		}
-		t, rules := parseIPTables(out)
+		t, rules := parseIPTables(out, "INPUT")
 		list = append(list, t)
 		have[t.String()] = rules
+		// FORWARD 链只用于放行虚拟网卡的转发，读取失败不影响端口放行
+		if !b.iptNFT || ipFwd || b.nft == "" {
+			if out, err := run(ctx, "", b.iptables, "-w", "-S", "FORWARD"); err == nil {
+				t, rules := parseIPTables(out, "FORWARD")
+				list = append(list, t)
+				have[t.String()] = rules
+			}
+		}
 	}
 	if b.ip6tables != "" && (!b.ip6tNFT || hasIP6Filter || b.nft == "") {
 		out, err := run(ctx, "", b.ip6tables, "-w", "-S", "INPUT")
@@ -221,10 +239,18 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 			}
 			return nil, nil, err
 		}
-		t, rules := parseIPTables(out)
+		t, rules := parseIPTables(out, "INPUT")
 		t.Kind, t.Family = "ip6tables", "ip6"
 		list = append(list, t)
 		have[t.String()] = rules
+		if !b.ip6tNFT || ip6Fwd || b.nft == "" {
+			if out, err := run(ctx, "", b.ip6tables, "-w", "-S", "FORWARD"); err == nil {
+				t, rules := parseIPTables(out, "FORWARD")
+				t.Kind, t.Family = "ip6tables", "ip6"
+				list = append(list, t)
+				have[t.String()] = rules
+			}
+		}
 	}
 	return list, have, nil
 }
@@ -232,6 +258,18 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 // nftMatch 生成 nft 规则的匹配部分：地址族、目标地址与端口（区间）。
 func nftMatch(t target, p Port) string {
 	var parts []string
+	if p.Iface != "" {
+		switch {
+		case t.Family == "inet" && p.Family == "4":
+			parts = append(parts, "meta nfproto ipv4")
+		case t.Family == "inet" && p.Family == "6":
+			parts = append(parts, "meta nfproto ipv6")
+		}
+		if p.Out {
+			return strings.Join(append(parts, fmt.Sprintf("oifname %q", p.Iface)), " ")
+		}
+		return strings.Join(append(parts, fmt.Sprintf("iifname %q", p.Iface)), " ")
+	}
 	switch {
 	case p.Addr != "" && p.Family == "6":
 		parts = append(parts, "ip6 daddr "+p.Addr)
@@ -248,6 +286,12 @@ func nftMatch(t target, p Port) string {
 
 // iptArgs 生成 iptables / ip6tables 规则的匹配参数。
 func iptArgs(p Port) []string {
+	if p.Iface != "" {
+		if p.Out {
+			return []string{"-o", p.Iface}
+		}
+		return []string{"-i", p.Iface}
+	}
 	port := strconv.Itoa(p.Port)
 	if p.last() > p.Port {
 		port += ":" + strconv.Itoa(p.last())
@@ -264,7 +308,7 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 		return b.chainAdd(ctx, t, c, p)
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
-		args := append([]string{"-w", "-I", "INPUT", "1"}, iptArgs(p)...)
+		args := append([]string{"-w", "-I", t.Chain, "1"}, iptArgs(p)...)
 		args = append(args, "-m", "comment", "--comment", c, "-j", "ACCEPT")
 		_, err := run(ctx, "", b.bin(t), args...)
 		return err
@@ -279,7 +323,7 @@ func (b *cmdBackend) del(ctx context.Context, t target, e existing) error {
 		return b.chainDel(ctx, t, e)
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
-		args := append([]string{"-w", "-D", "INPUT"}, strings.Fields(e.Ref)...)
+		args := append([]string{"-w", "-D", t.Chain}, strings.Fields(e.Ref)...)
 		_, err := run(ctx, "", b.bin(t), args...)
 		return err
 	}
@@ -288,7 +332,7 @@ func (b *cmdBackend) del(ctx context.Context, t target, e existing) error {
 	return err
 }
 
-// parseNFTChains 从 `nft -j list chains` 中取出 ip / ip6 / inet 的 filter 类型 input 基础链，跳过入侵防护使用的 inet gately 表。
+// parseNFTChains 从 `nft -j list chains` 中取出 ip / ip6 / inet 的 filter 类型 input 与 forward 基础链，跳过入侵防护使用的 inet gately 表。
 func parseNFTChains(raw []byte) ([]target, error) {
 	var doc struct {
 		Nftables []struct {
@@ -298,6 +342,7 @@ func parseNFTChains(raw []byte) ([]target, error) {
 				Name   string `json:"name"`
 				Type   string `json:"type"`
 				Hook   string `json:"hook"`
+				Prio   int    `json:"prio"`
 				Policy string `json:"policy"`
 			} `json:"chain"`
 		} `json:"nftables"`
@@ -308,7 +353,7 @@ func parseNFTChains(raw []byte) ([]target, error) {
 	var out []target
 	for _, it := range doc.Nftables {
 		c := it.Chain
-		if c == nil || c.Hook != "input" || c.Type != "filter" {
+		if c == nil || (c.Hook != "input" && c.Hook != "forward") || c.Type != "filter" {
 			continue
 		}
 		if c.Family != "ip" && c.Family != "ip6" && c.Family != "inet" {
@@ -317,10 +362,15 @@ func parseNFTChains(raw []byte) ([]target, error) {
 		if c.Family == "inet" && c.Table == "gately" {
 			continue
 		}
+		// 转发只写过滤优先级（0 及以后）的链：fw4 的 mangle_forward（-150）等改包链中提前 accept
+		// 会让经虚拟网卡出入的流量跳过其中的 MSS 钳制等规则，而这类链本身不丢弃流量
+		if c.Hook == "forward" && c.Prio < 0 {
+			continue
+		}
 		if !safeName.MatchString(c.Table) || !safeName.MatchString(c.Name) {
 			continue
 		}
-		out = append(out, target{Kind: "nft", Family: c.Family, Table: c.Table, Chain: c.Name, Policy: strings.ToLower(c.Policy)})
+		out = append(out, target{Kind: "nft", Family: c.Family, Table: c.Table, Chain: c.Name, Hook: c.Hook, Policy: strings.ToLower(c.Policy)})
 	}
 	return out, nil
 }
@@ -353,13 +403,16 @@ func parseNFTRules(raw []byte) (bool, []existing, error) {
 	return busy, rules, nil
 }
 
-// parseIPTables 解析 `iptables -S INPUT` 的输出。
-func parseIPTables(out string) (target, []existing) {
-	t := target{Kind: "iptables", Family: "ip", Table: "filter", Chain: "INPUT"}
+// parseIPTables 解析 `iptables -S <chain>` 的输出，chain 为 INPUT 或 FORWARD。
+func parseIPTables(out, chain string) (target, []existing) {
+	t := target{Kind: "iptables", Family: "ip", Table: "filter", Chain: chain, Hook: "input"}
+	if chain == "FORWARD" {
+		t.Hook = "forward"
+	}
 	var rules []existing
 	for _, line := range strings.Split(out, "\n") {
 		f := strings.Fields(strings.TrimSpace(line))
-		if len(f) < 2 || f[1] != "INPUT" {
+		if len(f) < 2 || f[1] != chain {
 			continue
 		}
 		switch f[0] {

@@ -182,9 +182,13 @@ func (st savedTable) busy(own string) bool {
 // iptables-save 会把参数规范化（补上 -m tcp、地址加 /32），这里统一去掉这些差异。
 func ruleKey(v6 bool, args string) string {
 	f := strings.Fields(args)
-	proto, port, addr := "", "", ""
+	proto, port, addr, iface := "", "", "", ""
 	for i := 0; i+1 < len(f); i++ {
 		switch f[i] {
+		case "-i":
+			iface = "i" + f[i+1]
+		case "-o":
+			iface = "o" + f[i+1]
 		case "-p":
 			proto = f[i+1]
 		case "--dport":
@@ -197,7 +201,7 @@ func ruleKey(v6 bool, args string) string {
 	if v6 {
 		fam = "6"
 	}
-	return fam + "|" + proto + "|" + port + "|" + addr
+	return fam + "|" + proto + "|" + port + "|" + addr + "|" + iface
 }
 
 // portKey 返回端口对应的 ruleKey。
@@ -222,7 +226,7 @@ func (b *cmdBackend) chainTargets(ctx context.Context) ([]target, map[string][]e
 			return nil, nil, err
 		}
 		st := parseSavedFilter(out, own)
-		t := target{Kind: f.kind(), Family: "ip", Table: "filter", Chain: "INPUT", Policy: st.policy, Busy: st.busy(own)}
+		t := target{Kind: f.kind(), Family: "ip", Table: "filter", Chain: "INPUT", Hook: "input", Policy: st.policy, Busy: st.busy(own)}
 		if f.v6 {
 			t.Family = "ip6"
 		}

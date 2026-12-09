@@ -3252,6 +3252,7 @@
   "网关描述中没有 WANIPConnection/WANPPPConnection 服务": "A descrição do gateway não contém o serviço WANIPConnection/WANPPPConnection",
   "网关超时": "Tempo limite do gateway esgotado",
   "网关错误": "Gateway inválido",
+  "网卡 %s": "interface %s",
   "网卡上没有可用的 IPv4 地址": "A placa de rede não tem endereço IPv4 disponível",
   "网卡只有 %d 个地址，无法选择第 %d 个": "A placa de rede tem apenas %d endereços, não é possível selecionar o nº %d",
   "网卡名 %s 已被实例 %s 使用": "O nome de interface %s já é usado pela instância %s",

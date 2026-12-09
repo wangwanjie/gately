@@ -3252,6 +3252,7 @@
   "网关描述中没有 WANIPConnection/WANPPPConnection 服务": "In der Gateway-Beschreibung ist kein WANIPConnection-/WANPPPConnection-Dienst vorhanden",
   "网关超时": "Gateway-Zeitüberschreitung",
   "网关错误": "Ungültiges Gateway",
+  "网卡 %s": "Schnittstelle %s",
   "网卡上没有可用的 IPv4 地址": "Auf der Netzwerkkarte ist keine verwendbare IPv4-Adresse vorhanden",
   "网卡只有 %d 个地址，无法选择第 %d 个": "Die Netzwerkkarte hat nur %d Adressen, die %d. kann nicht gewählt werden",
   "网卡名 %s 已被实例 %s 使用": "Der Gerätename %s wird bereits von der Instanz %s verwendet",
