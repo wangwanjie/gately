@@ -2734,6 +2734,7 @@
   "没有这个访客的记录": "No record for this visitor",
   "没有进行中的批量修改": "No batch changes in progress",
   "没有需要拦截的端口，已移除防火墙规则": "No ports to block, firewall rules removed",
+  "没有需要放行的端口或网卡": "No ports or interfaces to open",
   "注册 ACME 账户 %s": "Register ACME account %s",
   "注册 ACME 账户失败: %w": "Failed to register ACME account: %w",
   "注册为当前用户的登录项，登录后启动，无需管理员权限": "register as a login item of the current user, started at login, no administrator rights needed",

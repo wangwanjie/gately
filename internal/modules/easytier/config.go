@@ -1,16 +1,20 @@
 package easytier
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"net/url"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/fwopen"
 )
 
 // 以下结论对照 EasyTier v2.6.4（在线安装默认安装的最新版本）的 easytier-core --help 与实测，是参数设计的依据：
@@ -49,8 +53,11 @@ type Options struct {
 	Hostname string `json:"hostname"`
 	// NoTun 使用用户态网络，不创建 TUN 网卡（无需特权，适合容器）；此时本机经“端口转发”访问组网内的服务
 	NoTun bool `json:"noTun"`
-	// DevName 为 TUN 网卡名，留空由 EasyTier 决定
+	// DevName 为 TUN 网卡名，留空由 EasyTier 决定（Linux 上开启自动放行防火墙时由 Gately 按实例生成，见 TunName）
 	DevName string `json:"devName"`
+	// AutoFirewall 为 true 时在本机防火墙放行监听地址的端口，并在 TUN 模式下放行虚拟网卡的入站与转发
+	// （设置了网络密钥时）；实例停用或删除时撤销
+	AutoFirewall bool `json:"autoFirewall"`
 	// ProxyNetworks 是共享给组网的本地网段（子网代理），每行一个，例如 192.168.1.0/24，
 	// 也可写成 192.168.1.0/24->10.1.0.0/24 把网段映射为另一个网段
 	ProxyNetworks string `json:"proxyNetworks"`
@@ -82,9 +89,58 @@ type Instance struct {
 	Remark string `json:"remark"`
 }
 
-// DefaultOptions 是新实例的默认参数：自动分配虚拟 IP，不监听端口，只主动连接。
+// DefaultOptions 是新实例的默认参数：自动分配虚拟 IP，不监听端口，只主动连接，自动放行防火墙。
 func DefaultOptions() Options {
-	return Options{DHCP: true}
+	return Options{DHCP: true, AutoFirewall: true}
+}
+
+// hasTun 判断实例是否会创建 TUN 网卡：用户态网络不创建；不自动分配又没有固定虚拟 IP 时只转发数据，也不创建。
+func (s *Options) hasTun() bool {
+	return !s.NoTun && (s.DHCP || s.IPv4 != "")
+}
+
+// autoDevName 返回 Gately 为实例生成的网卡名：et- 加实例 key 摘要的前 8 位，同一实例固定，不同实例互不相同。
+func autoDevName(key string) string {
+	sum := sha256.Sum256([]byte(key))
+	return "et-" + hex.EncodeToString(sum[:4])
+}
+
+// TunName 返回实例使用的 TUN 网卡名，不创建网卡时为空。填写了网卡名时用填写的；
+// Linux 上开启自动放行防火墙且未填写时用 autoDevName，让防火墙规则能在进程启动前写好，
+// 多个实例也不会因为 tun0、tun1 的分配顺序变化而放行错网卡。其他情况（返回空）由 EasyTier 决定。
+func (in *Instance) TunName(goos string) string {
+	if !in.hasTun() {
+		return ""
+	}
+	if in.DevName != "" {
+		return in.DevName
+	}
+	if in.AutoFirewall && goos == "linux" {
+		return autoDevName(in.Key)
+	}
+	return ""
+}
+
+// firewallPorts 返回自动放行需要的端口与网卡：监听地址按传输层放行（只监听回环地址的不放行）；
+// 有网卡名且设置了网络密钥时放行该网卡。没有密钥时知道组网名称的人都能加入，不放开本机与局域网。
+// 端口转发多用于本机或局域网访问组网内的服务，不自动放行，避免把组网内的服务暴露到公网。
+func (in *Instance) firewallPorts(tun string) []fwopen.Port {
+	var out []fwopen.Port
+	for _, l := range lines(in.Listeners) {
+		u, err := url.Parse(l)
+		if err != nil {
+			continue
+		}
+		n, err := strconv.Atoi(u.Port())
+		if err != nil {
+			continue
+		}
+		out = append(out, fwopen.ForListen(transport(strings.ToLower(u.Scheme)), u.Hostname(), []int{n})...)
+	}
+	if tun != "" && in.NetworkSecret != "" {
+		out = append(out, fwopen.ForIface(tun)...)
+	}
+	return out
 }
 
 // fileConfig 是 easytier.json 的内容。
@@ -497,8 +553,8 @@ func checkConflicts(list []Instance, in *Instance, running bool) error {
 		if k := shared(binds, o.forwardBinds()); k != "" {
 			return fmt.Errorf("端口转发的本机端口 %s 已被实例 %s 使用", k, o.Name)
 		}
-		if in.DevName != "" && !in.NoTun && !o.NoTun && in.DevName == o.DevName {
-			return fmt.Errorf("网卡名 %s 已被实例 %s 使用", in.DevName, o.Name)
+		if name := in.TunName(runtime.GOOS); name != "" && name == o.TunName(runtime.GOOS) {
+			return fmt.Errorf("网卡名 %s 已被实例 %s 使用", name, o.Name)
 		}
 	}
 	return nil

@@ -103,7 +103,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 
 - **网络密钥**：通过环境变量 `ET_NETWORK_SECRET` 传给进程，不出现在命令行，日志中也会打码；界面里是带「显示 / 隐藏」的密码框，列表与接口返回的是脱敏值。没有密钥时，知道组网名称的人就能加入组网，所以共享本地网段或允许作为出口节点时必须设置密钥；密钥不能写在额外参数里（会出现在进程命令行中）；
 - **节点地址（peers）**：每行一个，例如 `tcp://public.easytier.cn:11010`；
-- **监听地址（listeners）**：必须写成 `协议://地址:端口`，留空则不监听任何端口，只主动连接。作为中继或公网节点时，需要自行在防火墙放行这些端口；
+- **监听地址（listeners）**：必须写成 `协议://地址:端口`，留空则不监听任何端口，只主动连接。作为中继或公网节点时需要在防火墙放行这些端口，开启「自动放行防火墙」后由 Gately 放行；
 - **虚拟 IP**：自动分配（DHCP）或填写固定 IPv4；两者都没有时只转发数据，不创建网卡；
 - **运行方式**：TUN 网卡需要 root 与 `/dev/net/tun`，Docker 需要 `NET_ADMIN` 与 `/dev/net/tun`；创建失败时实例会显示原因，进程不会退出。「用户态网络」无需特权，适合容器，通过「端口转发」访问组网内的服务；
 - **不提供 SOCKS5 选项**：EasyTier 的 SOCKS5 监听全部地址且没有认证。端口转发的绑定地址由你填写，建议 `127.0.0.1`；绑定到非回环地址时界面会提示（转发入口没有认证）；
@@ -111,7 +111,8 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - **管理端口**：Gately 在 `127.0.0.1` 上为每个实例随机分配并限定本机访问，状态（本机虚拟 IP、NAT 类型、公网地址、监听地址、节点的直连 / 中继、延迟、丢包、流量）通过 `easytier-cli` 读取；`easytier-core` 与 `easytier-cli` 一起安装；
 - **冲突检查**：同时启用的实例不能监听同一个端口（TCP 与 UDP 分别判断），不能绑定同一个本机转发端口，使用 TUN 时网卡名不能相同；实例名称不能重复。保存、启用与复制时都会检查；
 - 修改某个实例只重启它自己；只改分组或备注不重启；
-- **OpenWrt / iStoreOS / ImmortalWrt**：EasyTier 的 TUN 网卡（默认名 `tun0`，可用“网卡名”固定）不属于任何防火墙区域，fw4 的 input 默认丢弃，其他节点主动访问本机的虚拟 IP 会不通（本机访问别人没问题）。需要把网卡加入 lan 区域：`uci add_list firewall.@zone[0].device='tun0'`、`uci commit firewall`、`/etc/init.d/firewall reload`（`@zone[0]` 通常是 lan，请按实际区域调整；网卡名改过时用改后的名字）。已在 iStoreOS 24.10 与 ImmortalWrt 25.12 上验证加入后三台互通。另外 ImmortalWrt 等精简固件默认没有 `/dev/net/tun`，需要先安装 `kmod-tun`（`apk add kmod-tun` 或 `opkg install kmod-tun`），否则 `easytier-core` 会启动失败并被反复重启，实例上会显示原因；也可以改用“用户态网络”；
+- **自动放行防火墙**（新实例默认开启，仅 Linux）：放行监听地址的端口（只监听 `127.0.0.1` 的不放行）；使用 TUN 网卡时，还在 input 链放行来自该网卡的流量、在 forward 链放行经该网卡进出的转发，组网内的其他节点可以访问本机的虚拟 IP 与共享的局域网网段，效果相当于把网卡加入一个入站、转发都允许的防火墙区域。规则带 Gately 的标记插在系统防火墙（OpenWrt fw4 / fw3、firewalld、ufw 等的 nftables 或 iptables）已有链的最前面，防火墙重载后 30 秒内补回，实例停用、删除或 Gately 退出时撤销。为了让规则在网卡出现前就写好，未填写网卡名时 Gately 按实例生成固定的网卡名（`et-` 加 8 位十六进制，实例卡片上可以看到），多个实例互不冲突；填写了网卡名时用填写的。未设置网络密钥时知道组网名称的人都能加入，因此只放行端口、不放行网卡，界面会提示。端口转发多用于本机或局域网访问组网内的服务，不自动放行；
+- **OpenWrt / iStoreOS / ImmortalWrt**：开启自动放行后无需再手动添加网卡与防火墙区域。关闭自动放行时，EasyTier 的 TUN 网卡（默认名 `tun0`，可用“网卡名”固定）不属于任何防火墙区域，fw4 的 input 默认丢弃，其他节点主动访问本机的虚拟 IP 会不通（本机访问别人没问题），需要手动把网卡加入 lan 区域：`uci add_list firewall.@zone[0].device='tun0'`、`uci commit firewall`、`/etc/init.d/firewall reload`（`@zone[0]` 通常是 lan，请按实际区域调整；网卡名改过时用改后的名字）。另外 ImmortalWrt 等精简固件默认没有 `/dev/net/tun`，需要先安装 `kmod-tun`（`apk add kmod-tun` 或 `opkg install kmod-tun`），否则 `easytier-core` 会启动失败并被反复重启，实例上会显示原因；也可以改用“用户态网络”；
 - **Windows**：在线安装会把 `easytier-core.exe`、`easytier-cli.exe` 与同目录依赖的 `wintun.dll`、`Packet.dll`、`WinDivert64.sys` 一并安装（缺少这些 DLL 程序无法启动）；使用 TUN 网卡需要以管理员身份运行 Gately（作为服务运行时即为 SYSTEM）；
 - 程序体积随平台不同：Linux x86_64 上 `easytier-core` 约 7.5 MB、`easytier-cli` 约 3 MB，macOS arm64 上分别约 21 MB 与 9 MB；Windows x86_64 的完整发布包（含依赖库）约 32 MB。
 

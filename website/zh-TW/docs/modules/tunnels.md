@@ -103,7 +103,7 @@ Tailscale 在 macOS 與 Windows 上沒有可直接執行的程式套件，請使
 
 - **網路金鑰**：透過環境變數 `ET_NETWORK_SECRET` 傳給行程，不會出現在命令列，日誌中也會遮蔽；介面裡是帶「顯示 / 隱藏」的密碼框，列表與介面回傳的是遮蔽後的值。沒有金鑰時，知道組網名稱的人就能加入組網，所以共享本地網段或允許作為出口節點時必須設定金鑰；金鑰不能寫在額外參數裡（會出現在行程命令列中）；
 - **節點位址（peers）**：每行一個，例如 `tcp://public.easytier.cn:11010`；
-- **監聽位址（listeners）**：必須寫成 `協定://位址:連接埠`，留空則不監聽任何連接埠，只主動連線。作為中繼或公網節點時，需要自行在防火牆放行這些連接埠；
+- **監聽位址（listeners）**：必須寫成 `協定://位址:連接埠`，留空則不監聽任何連接埠，只主動連線。作為中繼或公網節點時需要在防火牆放行這些連接埠，開啟「自動放行防火牆」後由 Gately 放行；
 - **虛擬 IP**：自動分配（DHCP）或填寫固定 IPv4；兩者都沒有時只轉發資料，不建立網卡；
 - **執行方式**：TUN 網卡需要 root 與 `/dev/net/tun`，Docker 需要 `NET_ADMIN` 與 `/dev/net/tun`；建立失敗時實例會顯示原因，行程不會結束。「使用者態網路」無需特權，適合容器，透過「連接埠轉發」存取組網內的服務；
 - **不提供 SOCKS5 選項**：EasyTier 的 SOCKS5 監聽全部位址且沒有認證。連接埠轉發的綁定位址由你填寫，建議 `127.0.0.1`；綁定到非回環位址時介面會提示（轉發入口沒有認證）；
@@ -111,7 +111,8 @@ Tailscale 在 macOS 與 Windows 上沒有可直接執行的程式套件，請使
 - **管理連接埠**：Gately 在 `127.0.0.1` 上為每個實例隨機分配並限定本機存取，狀態（本機虛擬 IP、NAT 類型、公網位址、監聽位址、節點的直連 / 中繼、延遲、掉包、流量）透過 `easytier-cli` 讀取；`easytier-core` 與 `easytier-cli` 一起安裝；
 - **衝突檢查**：同時啟用的實例不能監聽同一個連接埠（TCP 與 UDP 分別判斷），不能綁定同一個本機轉發連接埠，使用 TUN 時網卡名不能相同；實例名稱不能重複。儲存、啟用與複製時都會檢查；
 - 修改某個實例只重啟它自己；只改分組或備註不重啟；
-- **OpenWrt / iStoreOS / ImmortalWrt**：EasyTier 的 TUN 網卡（預設名 `tun0`，可用「網卡名」固定）不屬於任何防火牆區域，fw4 的 input 預設丟棄，其他節點主動存取本機的虛擬 IP 會不通（本機存取別人沒問題）。需要把網卡加入 lan 區域：`uci add_list firewall.@zone[0].device='tun0'`、`uci commit firewall`、`/etc/init.d/firewall reload`（`@zone[0]` 通常是 lan，請依實際區域調整；網卡名改過時使用改後的名字）。已在 iStoreOS 24.10 與 ImmortalWrt 25.12 上驗證加入後三台互通。另外 ImmortalWrt 等精簡韌體預設沒有 `/dev/net/tun`，需要先安裝 `kmod-tun`（`apk add kmod-tun` 或 `opkg install kmod-tun`），否則 `easytier-core` 會啟動失敗並被反覆重啟，實例上會顯示原因；也可以改用「使用者態網路」；
+- **自動放行防火牆**（新實例預設開啟，僅 Linux）：放行監聽位址的連接埠（只監聽 `127.0.0.1` 的不放行）；使用 TUN 網卡時，還在 input 鏈放行來自該網卡的流量、在 forward 鏈放行經該網卡進出的轉發，組網內的其他節點可以存取本機的虛擬 IP 與共享的區域網路網段，效果相當於把網卡加入一個入站、轉發都允許的防火牆區域。規則帶 Gately 的標記，插在系統防火牆（OpenWrt fw4 / fw3、firewalld、ufw 等的 nftables 或 iptables）已有鏈的最前面，防火牆重載後 30 秒內補回，實例停用、刪除或 Gately 結束時撤銷。為了讓規則在網卡出現前就寫好，未填寫網卡名時 Gately 依實例產生固定的網卡名（`et-` 加 8 位十六進位，實例卡片上可以看到），多個實例互不衝突；填寫了網卡名時使用填寫的。未設定網路金鑰時知道組網名稱的人都能加入，因此只放行連接埠、不放行網卡，介面會提示。連接埠轉發多用於本機或區域網路存取組網內的服務，不自動放行；
+- **OpenWrt / iStoreOS / ImmortalWrt**：開啟自動放行後無需再手動新增網卡與防火牆區域。關閉自動放行時，EasyTier 的 TUN 網卡（預設名 `tun0`，可用「網卡名」固定）不屬於任何防火牆區域，fw4 的 input 預設丟棄，其他節點主動存取本機的虛擬 IP 會不通（本機存取別人沒問題），需要手動把網卡加入 lan 區域：`uci add_list firewall.@zone[0].device='tun0'`、`uci commit firewall`、`/etc/init.d/firewall reload`（`@zone[0]` 通常是 lan，請依實際區域調整；網卡名改過時使用改後的名字）。另外 ImmortalWrt 等精簡韌體預設沒有 `/dev/net/tun`，需要先安裝 `kmod-tun`（`apk add kmod-tun` 或 `opkg install kmod-tun`），否則 `easytier-core` 會啟動失敗並被反覆重啟，實例上會顯示原因；也可以改用「使用者態網路」；
 - **Windows**：線上安裝會把 `easytier-core.exe`、`easytier-cli.exe` 與同目錄依賴的 `wintun.dll`、`Packet.dll`、`WinDivert64.sys` 一併安裝（缺少這些 DLL 程式無法啟動）；使用 TUN 網卡需要以管理員身分執行 Gately（作為服務執行時即為 SYSTEM）；
 - 程式體積隨平台不同：Linux x86_64 上 `easytier-core` 約 7.5 MB、`easytier-cli` 約 3 MB，macOS arm64 上分別約 21 MB 與 9 MB；Windows x86_64 的完整發布包（含依賴庫）約 32 MB。
 

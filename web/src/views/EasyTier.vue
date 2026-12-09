@@ -28,6 +28,11 @@
               <Field :label="t('easytier.virtualIp')" mono>{{ ipText(v) }}</Field>
               <Field v-if="statusOf(v.key)?.self?.nat" :label="t('easytier.natType')">{{ statusOf(v.key)?.self?.nat }}</Field>
               <Field :label="t('easytier.listeners')" mono>{{ listenText(v) }}</Field>
+              <Field v-if="v.tunName" :label="t('easytier.devName')" mono>{{ v.tunName }}</Field>
+              <Field v-if="v.enable && v.autoFirewall && v.firewall" :label="t('common.firewallTag')" wide>
+                <span class="fw-status" :class="{ 'is-failed': v.firewallFailed || v.firewallNoSecret }">{{ v.firewall }}</span>
+                <div v-if="v.firewallNoSecret" class="fw-status is-failed">{{ t('easytier.firewallNoSecret') }}</div>
+              </Field>
               <template v-if="sorting" #actions>
                 <SortMoves :gl="gl" :it="it" />
               </template>
@@ -150,6 +155,11 @@
         <el-form-item v-if="!editing.noTun" :label="t('easytier.devName')">
           <el-input v-model="editing.devName" :placeholder="t('easytier.devNamePlaceholder')" class="mono" />
         </el-form-item>
+        <el-form-item :label="t('common.autoFirewall')">
+          <el-switch v-model="editing.autoFirewall" />
+          <div class="form-help">{{ t('easytier.autoFirewallHelp') }}</div>
+          <el-alert v-if="editing.autoFirewall && !editing.noTun && !editing.networkSecret" class="socks-warn" type="warning" :closable="false" show-icon :title="t('easytier.firewallNoSecret')" />
+        </el-form-item>
         <el-form-item :label="t('easytier.portForwards')">
           <el-input v-model="editing.portForwards" type="textarea" :rows="3" :placeholder="t('easytier.portForwardsPlaceholder')" class="mono" />
           <div class="form-help">{{ t('easytier.portForwardsHelp') }}</div>
@@ -243,6 +253,8 @@ interface Instance {
   hostname: string
   noTun: boolean
   devName: string
+  // autoFirewall 为 true 时在本机防火墙放行监听端口与 TUN 网卡
+  autoFirewall: boolean
   proxyNetworks: string
   portForwards: string
   enableExitNode: boolean
@@ -259,6 +271,11 @@ type InstanceView = Instance & {
   key: string
   state: { running: boolean; error?: string }
   error: string
+  // tunName 为实际使用的 TUN 网卡名，由 EasyTier 决定时为空
+  tunName?: string
+  firewall?: string
+  firewallFailed?: boolean
+  firewallNoSecret?: boolean
 }
 interface Peer {
   name: string
@@ -438,6 +455,7 @@ function emptyInstance(): Instance {
     hostname: '',
     noTun: false,
     devName: '',
+    autoFirewall: true,
     proxyNetworks: '',
     portForwards: '',
     enableExitNode: false,
@@ -595,6 +613,12 @@ onMounted(() => {
   color: var(--el-text-color-secondary);
   text-align: right;
   white-space: nowrap;
+}
+.fw-status {
+  overflow-wrap: anywhere;
+}
+.fw-status.is-failed {
+  color: var(--el-color-warning);
 }
 .socks-warn {
   margin-top: 6px;

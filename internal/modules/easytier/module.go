@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +22,7 @@ import (
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/fwopen"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
@@ -92,6 +94,10 @@ type Module struct {
 	// queries 合并同一实例同时发起的状态查询：管理端口未就绪时一次查询最多阻塞数秒，
 	// 总览页与状态页同时轮询不会叠加启动多个 easytier-cli 进程
 	queries singleflight.Group
+	// fw 为自动放行防火墙的登记，key 为实例 key
+	fw *fwopen.Group
+	// goos 为运行平台，决定是否由 Gately 生成网卡名；测试时替换
+	goos string
 }
 
 // New 创建模块。
@@ -100,6 +106,8 @@ func New() *Module {
 		runs:       map[string]*instRuntime{},
 		versions:   map[string]string{},
 		httpClient: func() *http.Client { return outbound.DefaultClient() },
+		fw:         fwopen.NewGroup("easytier"),
+		goos:       runtime.GOOS,
 	}
 }
 
@@ -124,6 +132,7 @@ func (m *Module) moduleLog() *logbuf.Logger {
 func (m *Module) Init(env module.Env) error {
 	m.store, m.logs = env.Store, env.Logs
 	m.install = m.newInstaller()
+	fwopen.Setup(m.store.Dir())
 	_, err := m.store.Load(ID, &m.cfg)
 	return err
 }
@@ -154,6 +163,8 @@ func (m *Module) Stop() error {
 		openports.Clear(openOwner(key))
 	}
 	m.mu.Unlock()
+	// 同步撤销放行：Gately 停止后虚拟网卡与端口不应继续对外放开
+	m.fw.ClearAll()
 	return nil
 }
 
@@ -180,6 +191,8 @@ func (m *Module) signature(in *Instance) string {
 	}
 	v := *in
 	v.Group, v.Remark = "", ""
+	// 自动放行开关只影响防火墙与生成的网卡名：网卡名变化时才需要重启进程
+	v.DevName, v.AutoFirewall = in.TunName(m.goos), false
 	b, _ := json.Marshal(struct {
 		Instance
 		CorePath string
@@ -203,8 +216,11 @@ func (m *Module) syncLocked(force func(key string) bool) {
 		}
 		rt := m.runs[in.Key]
 		if rt != nil && !force(in.Key) && rt.sig == sig && rt.conflict == conflict {
-			// 运行参数未变，只同步分组、备注等展示字段
+			// 运行参数未变，只同步分组、备注等展示字段与防火墙放行（开关与密钥变化不重启进程）
 			rt.inst = *in
+			if sig != "" && conflict == "" {
+				m.syncFirewallLocked(in)
+			}
 			continue
 		}
 		m.runInstanceLocked(in, sig, conflict)
@@ -214,6 +230,7 @@ func (m *Module) syncLocked(force func(key string) bool) {
 			rt.daemon.Stop()
 			delete(m.runs, key)
 			openports.Clear(openOwner(key))
+			m.fw.Want(key, nil, nil)
 		}
 	}
 }
@@ -276,15 +293,18 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	// 名称可能被修改，重建托管器以使用新的日志来源
 	rt := &instRuntime{daemon: proc.New(m.logs.Logger(logSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
 	m.runs[in.Key] = rt
-	// 进程停止或重建时先撤销开放端口登记，启动成功后按新参数重新登记
+	// 进程停止或重建时先撤销开放端口登记，启动成功后按新参数重新登记；防火墙放行按需撤销，
+	// 重启时登记不变，不会先删后加
 	openports.Clear(openOwner(in.Key))
 	if sig == "" {
+		m.fw.Want(in.Key, nil, nil)
 		return
 	}
 	log := m.logs.Logger(logSource(in.Name))
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
+		m.fw.Want(in.Key, nil, nil)
 	}
 	if conflict != "" {
 		fail(conflict)
@@ -302,8 +322,12 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	}
 	rt.rpcAddr = "127.0.0.1:" + strconv.Itoa(port)
 	openports.SetPorts(openOwner(in.Key), in.tcpOpenPorts())
+	// 先放行再启动：生成的网卡名固定，规则可以在网卡出现前写好，组网建立后的第一批连接不会被拦截
+	m.syncFirewallLocked(in)
+	opts := in.Options
+	opts.DevName = in.TunName(m.goos)
 	rt.daemon.Start(proc.Spec{
-		Path: core, Args: in.Args(rt.rpcAddr), Env: in.EnvList(), LogLine: maskLine,
+		Path: core, Args: opts.Args(rt.rpcAddr), Env: in.EnvList(), LogLine: maskLine,
 		Module: ID, Name: in.Name,
 		// 进程每次（重新）启动时清除上一次运行留下的错误：例如补装 TUN 驱动后被守护重启，旧的提示不应一直显示
 		OnStart: func() { rt.putErr("") },
@@ -314,6 +338,15 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 			}
 		},
 	})
+}
+
+// syncFirewallLocked 按实例的自动放行开关登记或撤销防火墙放行。调用方持有 mu。
+func (m *Module) syncFirewallLocked(in *Instance) {
+	if !in.AutoFirewall {
+		m.fw.Want(in.Key, nil, nil)
+		return
+	}
+	m.fw.Want(in.Key, in.firewallPorts(in.TunName(m.goos)), m.logs.Logger(logSource(in.Name)))
 }
 
 // rawPeer 对应 easytier-cli -o json peer 中的一项。
@@ -621,11 +654,27 @@ type InstanceView struct {
 	State proc.State `json:"state"`
 	// Error 为启动流程的错误（含与其他实例冲突而未启动的原因）
 	Error string `json:"error"`
+	// TunName 为实例使用的 TUN 网卡名，由 EasyTier 决定或不创建网卡时为空
+	TunName string `json:"tunName,omitempty"`
+	// Firewall 为自动放行防火墙的结果说明，未开启或实例未运行时为空
+	Firewall string `json:"firewall,omitempty"`
+	// FirewallFailed 表示自动放行失败（例如没有权限），界面据此提示
+	FirewallFailed bool `json:"firewallFailed,omitempty"`
+	// FirewallNoSecret 表示开启了自动放行但未设置网络密钥，虚拟网卡没有放行
+	FirewallNoSecret bool `json:"firewallNoSecret,omitempty"`
 }
 
 func (m *Module) instanceView(in *Instance) InstanceView {
-	v := InstanceView{Instance: *in}
+	v := InstanceView{Instance: *in, TunName: in.TunName(m.goos)}
 	v.NetworkSecret = crud.Mask(v.NetworkSecret)
+	if in.AutoFirewall && in.Enable && m.started {
+		v.Firewall = m.fw.Status(in.Key)
+		v.FirewallFailed = m.fw.Failed(in.Key)
+		v.FirewallNoSecret = in.hasTun() && in.NetworkSecret == ""
+		if v.Firewall == "" && len(in.firewallPorts(v.TunName)) == 0 {
+			v.Firewall = "没有需要放行的端口或网卡"
+		}
+	}
 	if rt := m.runs[in.Key]; rt != nil {
 		v.State = rt.daemon.State()
 		v.Error = rt.getErr()
@@ -752,8 +801,9 @@ func (m *Module) removeLocked(key string) {
 		rt.daemon.Stop()
 		delete(m.runs, key)
 	}
-	// 运行时已从 m.runs 删除，syncLocked 不会再处理该实例，在这里撤销它登记的开放端口
+	// 运行时已从 m.runs 删除，syncLocked 不会再处理该实例，在这里撤销它登记的开放端口与防火墙放行
 	openports.Clear(openOwner(key))
+	m.fw.Want(key, nil, nil)
 	m.syncLocked(func(string) bool { return false })
 }
 

@@ -2734,6 +2734,7 @@
   "没有这个访客的记录": "Não há registro deste visitante",
   "没有进行中的批量修改": "Nenhuma alteração em lote em andamento",
   "没有需要拦截的端口，已移除防火墙规则": "Não há portas a bloquear, regras do firewall removidas",
+  "没有需要放行的端口或网卡": "Nenhuma porta ou interface a liberar",
   "注册 ACME 账户 %s": "Registrar conta ACME %s",
   "注册 ACME 账户失败: %w": "Falha ao registrar a conta ACME: %w",
   "注册为当前用户的登录项，登录后启动，无需管理员权限": "registrar como item de login do usuário atual, iniciado no login, sem privilégios de administrador",

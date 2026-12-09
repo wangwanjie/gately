@@ -467,6 +467,9 @@
       },
       "easytier.Instance": {
         "properties": {
+          "autoFirewall": {
+            "type": "boolean"
+          },
           "devName": {
             "type": "string"
           },

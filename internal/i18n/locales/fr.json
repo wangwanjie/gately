@@ -2734,6 +2734,7 @@
   "没有这个访客的记录": "Aucun enregistrement pour ce visiteur",
   "没有进行中的批量修改": "Aucune série de modifications en cours",
   "没有需要拦截的端口，已移除防火墙规则": "Aucun port à bloquer, règles du pare-feu supprimées",
+  "没有需要放行的端口或网卡": "Aucun port ni interface à ouvrir",
   "注册 ACME 账户 %s": "Enregistrement du compte ACME %s",
   "注册 ACME 账户失败: %w": "Échec de l'enregistrement du compte ACME : %w",
   "注册为当前用户的登录项，登录后启动，无需管理员权限": "enregistrer comme élément d’ouverture de session de l’utilisateur courant, lancé à la connexion, sans droits d’administrateur",
