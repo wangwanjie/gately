@@ -3232,13 +3232,16 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `enable` | boolean |
 | `engines` | Array von `webservice.PanelEngine` |
 | `favicon` | string |
+| `foldNet` | boolean |
 | `footer` | string |
 | `footerUrl` | string |
 | `gap` | integer |
 | `group` | string |
 | `groupCount` | boolean |
 | `hideAppName` | boolean |
+| `hideBrand` | boolean |
 | `hideFooter` | boolean |
+| `hideGo` | boolean |
 | `hideLock` | boolean |
 | `hideSkin` | boolean |
 | `homeIcon` | string |

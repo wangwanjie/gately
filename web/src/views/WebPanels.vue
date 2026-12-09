@@ -398,6 +398,14 @@
               <el-switch v-model="editing.showLang" data-test="panel-lang-switch" />
               <div class="form-help">{{ t('panels.langSwitchHelp') }}</div>
             </el-form-item>
+            <el-form-item :label="t('panels.header')">
+              <div class="panel-header-opts">
+                <el-checkbox v-model="editing.hideBrand" data-test="panel-hide-brand">{{ t('panels.hideBrand') }}</el-checkbox>
+                <el-checkbox v-model="editing.hideGo" data-test="panel-hide-go">{{ t('panels.hideGo') }}</el-checkbox>
+                <el-checkbox v-model="editing.foldNet" data-test="panel-fold-net">{{ t('panels.foldNet') }}</el-checkbox>
+              </div>
+              <div class="form-help">{{ t('panels.headerHelp') }}</div>
+            </el-form-item>
             <el-form-item :label="t('panels.background')">
               <PanelBackgroundInput v-model="editing.background" @uploaded="onBgUploaded" />
             </el-form-item>
@@ -1288,6 +1296,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.panel-header-opts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  width: 100%;
+}
+.panel-header-opts .el-checkbox {
+  margin-right: 0;
+}
 .skin-select {
   width: 240px;
   max-width: 100%;

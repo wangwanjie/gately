@@ -5148,6 +5148,9 @@
           "favicon": {
             "type": "string"
           },
+          "foldNet": {
+            "type": "boolean"
+          },
           "footer": {
             "type": "string"
           },
@@ -5166,7 +5169,13 @@
           "hideAppName": {
             "type": "boolean"
           },
+          "hideBrand": {
+            "type": "boolean"
+          },
           "hideFooter": {
+            "type": "boolean"
+          },
+          "hideGo": {
             "type": "boolean"
           },
           "hideLock": {

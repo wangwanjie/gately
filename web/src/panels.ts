@@ -128,6 +128,10 @@ export interface Panel {
   // showLang 为显示语言切换（默认不显示）；hideSkin 为不显示换肤按钮（默认显示）
   showLang: boolean
   hideSkin: boolean
+  // hideBrand、hideGo、foldNet 为页头的默认外观：隐藏标题与图标、隐藏搜索按钮、收起内外网切换，访客可在页面设置中各自修改
+  hideBrand: boolean
+  hideGo: boolean
+  foldNet: boolean
   lanCidrs: string[]
   // authGroups 为只对已登录访客显示的链接分组（空字符串为未分组）：分组中的链接、包括之后加入的，都按登录后可见处理
   authGroups: string[]
@@ -232,7 +236,7 @@ export function moveEngine(engines: PanelEngine[], def: number, i: number, delta
 }
 
 export function emptyPanel(): Panel {
-  return { name: '', enable: true, group: '', title: '', subtitle: '', icon: '', tabTitle: '', favicon: '', homeIcon: '', description: '', footer: '', footerUrl: '', hideFooter: false, theme: '', skin: '', engines: [], defaultEngine: 0, background: '', bgDim: 0, bgBlur: 0, cardStyle: '', iconSize: 0, columns: 0, mobileColumns: 0, gap: 0, maxWidth: 0, groupCount: false, altBadge: false, altClick: '', hideAppName: false, hideLock: false, showLang: false, hideSkin: false, lanCidrs: [], authGroups: [], links: [], remark: '' }
+  return { name: '', enable: true, group: '', title: '', subtitle: '', icon: '', tabTitle: '', favicon: '', homeIcon: '', description: '', footer: '', footerUrl: '', hideFooter: false, theme: '', skin: '', engines: [], defaultEngine: 0, background: '', bgDim: 0, bgBlur: 0, cardStyle: '', iconSize: 0, columns: 0, mobileColumns: 0, gap: 0, maxWidth: 0, groupCount: false, altBadge: false, altClick: '', hideAppName: false, hideLock: false, showLang: false, hideSkin: false, hideBrand: false, hideGo: false, foldNet: false, lanCidrs: [], authGroups: [], links: [], remark: '' }
 }
 
 export function emptyLink(group = ''): PanelLink {
@@ -275,6 +279,9 @@ export function toPanel(v: PanelView | Panel): Panel {
     hideLock: v.hideLock ?? false,
     showLang: v.showLang ?? false,
     hideSkin: v.hideSkin ?? false,
+    hideBrand: v.hideBrand ?? false,
+    hideGo: v.hideGo ?? false,
+    foldNet: v.foldNet ?? false,
     lanCidrs: [...(v.lanCidrs ?? [])],
     authGroups: [...(v.authGroups ?? [])],
     links: (v.links ?? []).map((l) => ({ ...emptyLink(), ...l, alts: (l.alts ?? []).map((a) => ({ name: a.name, url: a.url })) })),

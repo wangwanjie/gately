@@ -86,10 +86,12 @@ type PanelLayout struct {
 	IconSize, Columns, MobileColumns, Gap, MaxWidth int
 	// HideAppName 为 App 图标样式下不在图标下方显示名称（宽块中的名称照常显示）
 	HideAppName bool
+	// HideBrand、HideGo、FoldNet 为页头的默认外观：隐藏标题与图标、隐藏搜索按钮、收起内外网切换，访客可在页面设置中另选
+	HideBrand, HideGo, FoldNet bool
 }
 
 // layoutCSS 把布局写成页面样式与 <html> 的类名：app 为 App 图标样式，lc 为设置了宽屏每行数量，lm 为设置了手机每行数量，
-// an 为 App 图标样式下不显示名称（访客在页面上切换到图标样式时同样生效）。
+// an 为 App 图标样式下不显示名称（访客在页面上切换到图标样式时同样生效），nb、ng、nf 为页头默认隐藏标题与图标、隐藏搜索按钮、收起内外网切换。
 // 写入样式的只有收紧到范围内的整数；手机每行数量要写进 repeat() 的次数，只能由服务端按样式分别输出。
 func layoutCSS(l PanelLayout) (css string, classes []string) {
 	clamp := func(v, lo, hi int) int {
@@ -105,6 +107,15 @@ func layoutCSS(l PanelLayout) (css string, classes []string) {
 	}
 	if l.HideAppName {
 		classes = append(classes, "an")
+	}
+	if l.HideBrand {
+		classes = append(classes, "nb")
+	}
+	if l.HideGo {
+		classes = append(classes, "ng")
+	}
+	if l.FoldNet {
+		classes = append(classes, "nf")
 	}
 	var vars []string
 	if icon > 0 {
@@ -615,10 +626,13 @@ func RenderPanel(r *http.Request, v PanelView) ([]byte, string) {
 		Logout  string            `json:"logout"`
 		// Direct 为多地址链接点击直接打开默认地址，右键或长按弹出地址选择
 		Direct bool `json:"direct"`
-		// Layout 为面板设置的链接样式（card 或 app）与图标大小（0 为默认），访客在页面设置中可以另选
+		// Layout 为面板设置的链接样式（card 或 app）、图标大小（0 为默认）与页头默认外观，访客在页面设置中可以另选
 		Layout struct {
-			Style string `json:"style"`
-			Icon  int    `json:"icon"`
+			Style     string `json:"style"`
+			Icon      int    `json:"icon"`
+			HideBrand bool   `json:"hideBrand,omitempty"`
+			HideGo    bool   `json:"hideGo,omitempty"`
+			FoldNet   bool   `json:"foldNet,omitempty"`
 		} `json:"layout"`
 	}{Logout: v.LogoutURL, Direct: v.AltDirect, T: Localize(lang, panelTexts), Engines: []uiEngine{}, Def: v.DefaultEngine, Lang: lang, Bg: map[string]any{"has": v.Background != "", "dim": dim, "blur": blur}}
 	engineName := Localize(lang, panelTexts)["local"]
@@ -644,6 +658,7 @@ func RenderPanel(r *http.Request, v PanelView) ([]byte, string) {
 	if v.Layout.IconSize >= 24 && v.Layout.IconSize <= 128 {
 		ui.Layout.Icon = v.Layout.IconSize
 	}
+	ui.Layout.HideBrand, ui.Layout.HideGo, ui.Layout.FoldNet = v.Layout.HideBrand, v.Layout.HideGo, v.Layout.FoldNet
 	layout, rootClass := layoutCSS(v.Layout)
 	if v.Background != "" {
 		rootClass = append([]string{"hasbg"}, rootClass...)
