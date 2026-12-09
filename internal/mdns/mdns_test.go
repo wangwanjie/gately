@@ -3,6 +3,7 @@ package mdns
 import (
 	"net"
 	"net/netip"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -165,6 +166,27 @@ func localIPv4(t *testing.T) netip.Addr {
 
 // TestResponderLegacyQuery 在随机端口上启动响应器，从本机网卡地址发出单播查询并检查回答，
 // 再撤销服务确认响应器关闭端口。
+// 同一回复键 1 秒内只允许一次；记录满时清掉过期的，仍满则拒绝新的键。
+func TestReplyLimiter(t *testing.T) {
+	var l replyLimiter
+	now := time.Now()
+	if !l.allow("a", now) || l.allow("a", now.Add(500*time.Millisecond)) || !l.allow("b", now) {
+		t.Fatal("同一键 1 秒内应只允许一次，不同键互不影响")
+	}
+	if !l.allow("a", now.Add(time.Second)) {
+		t.Fatal("满 1 秒后应再次允许")
+	}
+	for i := 0; len(l.last) < replyLimiterCap; i++ {
+		l.last[strconv.Itoa(i)] = now
+	}
+	if l.allow("new", now) {
+		t.Fatal("记录满且都未过期时应拒绝新的键")
+	}
+	if !l.allow("new", now.Add(2*time.Second)) || len(l.last) != 1 {
+		t.Fatalf("过期记录应被清掉: %d", len(l.last))
+	}
+}
+
 func TestResponderLegacyQuery(t *testing.T) {
 	ip := localIPv4(t)
 	probe, err := net.ListenPacket("udp4", "0.0.0.0:0")
@@ -214,6 +236,15 @@ func TestResponderLegacyQuery(t *testing.T) {
 	}
 	if !gotA {
 		t.Fatalf("附加记录中应有本机地址 %s: %+v", ip, m.Additionals)
+	}
+
+	// 1 秒内重复的同一查询不再回复
+	if _, err := c.WriteToUDP(b, &net.UDPAddr{IP: ip.AsSlice(), Port: port}); err != nil {
+		t.Fatal(err)
+	}
+	_ = c.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+	if _, _, err := c.ReadFromUDP(buf); err == nil {
+		t.Fatal("1 秒内重复的查询不应回复")
 	}
 
 	if err := r.Set("webdav", nil); err != nil {

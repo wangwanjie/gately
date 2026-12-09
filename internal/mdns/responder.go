@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -122,6 +123,54 @@ type runner struct {
 	present map[int]bool
 	stop    chan struct{}
 	wg      sync.WaitGroup
+	// limit 限制同一问题的回复频率，只由 readLoop 使用
+	limit replyLimiter
+}
+
+// replyInterval 是同一问题两次回复的最短间隔：RFC 6762 6 节要求同一记录每秒最多组播一次，
+// 也避免同网段主机连续发查询时 Gately 不断组播全部服务、或伪造来源让单播回复反射给别人。
+const replyInterval = time.Second
+
+// replyLimiterCap 是记录的上限，来源地址可以伪造，超过时先清掉已过期的，仍满则不再回复新的问题。
+const replyLimiterCap = 4096
+
+// replyLimiter 记录每个回复键（网卡或单播目标 + 问题）上次回复的时间。
+type replyLimiter struct {
+	last map[string]time.Time
+}
+
+// allow 判断 key 距上次回复是否已满 replyInterval，允许时记下本次时间。
+func (l *replyLimiter) allow(key string, now time.Time) bool {
+	if l.last == nil {
+		l.last = map[string]time.Time{}
+	}
+	if t, ok := l.last[key]; ok && now.Sub(t) < replyInterval {
+		return false
+	}
+	if len(l.last) >= replyLimiterCap {
+		for k, t := range l.last {
+			if now.Sub(t) >= replyInterval {
+				delete(l.last, k)
+			}
+		}
+		if len(l.last) >= replyLimiterCap {
+			return false
+		}
+	}
+	l.last[key] = now
+	return true
+}
+
+// questionKey 把查询的问题列表拼成回复限速用的键。
+func questionKey(qs []dnsmessage.Question) string {
+	var b strings.Builder
+	for _, q := range qs {
+		b.WriteString(strings.ToLower(q.Name.String()))
+		b.WriteByte('/')
+		b.WriteString(strconv.Itoa(int(q.Type)))
+		b.WriteByte(';')
+	}
+	return b.String()
 }
 
 func (r *Responder) startRunner() (*runner, error) {
@@ -276,6 +325,13 @@ func (rn *runner) readLoop() {
 		}
 		// 源端口不是 5353 的为普通单播查询（如 dig @224.0.0.251 -p 5353），按 RFC 6762 6.7 节单播回复给对方
 		legacy := ua.Port != rn.r.port
+		key := "m" + strconv.Itoa(ia.iface.Index) + "|" + questionKey(msg.Questions)
+		if legacy {
+			key = "u" + from.String() + "|" + questionKey(msg.Questions)
+		}
+		if !rn.limit.allow(key, time.Now()) {
+			continue
+		}
 		for _, b := range pack(groups, legacy, msg.Header.ID, msg.Questions) {
 			if legacy {
 				rn.write(b, nil, from)
