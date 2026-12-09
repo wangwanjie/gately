@@ -103,6 +103,8 @@ button.btn{font:inherit;cursor:pointer}
 .acts{order:2;gap:8px;flex:none}
 .sbox{order:3;flex:1 1 100%;margin-left:0}
 .net{order:4}
+html.nb .top .sbox{order:1;flex:1 1 calc(100% - 120px);min-width:0;margin-right:0}
+html.nb .acts{order:2}
 .eng{max-width:132px;padding:0 8px 0 10px}
 .pop{position:fixed;top:var(--pop-top,64px);bottom:auto;left:auto;right:16px;width:min(260px,calc(100vw - 32px));min-width:0;max-width:none;max-height:calc(100vh - var(--pop-top,64px) - 16px)}
 .pop.st{width:min(320px,calc(100vw - 32px))}
