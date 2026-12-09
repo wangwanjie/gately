@@ -106,14 +106,27 @@ type Port struct {
 	// Out 为 false 时放行来自该网卡的入站与转发流量，为 true 时放行转发到该网卡的流量
 	Iface string
 	Out   bool
+	// Src 只用于出站登记：为空时只放行已建立连接的回包（ct established,related），
+	// 非空时为一段来源网段（CIDR），放行从该网段发起、转发到网卡的新连接。
+	// 出站不限来源时，路由器 WAN 侧发往组网网段的连接也会被转发，因此只放行内网私有地址发起的连接
+	Src string
 }
 
 // ifaceRe 为可以写入规则的网卡名（Linux 网卡名最长 15 个字符）。
 var ifaceRe = regexp.MustCompile(`^[A-Za-z0-9_.\-]{1,15}$`)
 
-// ForIface 返回放行一块网卡需要的两条登记：来自该网卡的入站与转发、转发到该网卡的流量。
+// lanSources 是允许经本机转发到组网网卡的内网来源：RFC 1918 私有地址与 IPv6 ULA。
+// 不含运营商级 NAT 的 100.64.0.0/10：路由器 WAN 侧位于运营商 NAT 后面时，同一运营商的其他用户也是这个网段
+var lanSources = []Port{{Src: "10.0.0.0/8", Family: "4"}, {Src: "172.16.0.0/12", Family: "4"}, {Src: "192.168.0.0/16", Family: "4"}, {Src: "fc00::/7", Family: "6"}}
+
+// ForIface 返回放行一块网卡需要的登记：来自该网卡的入站与转发；转发到该网卡的已建立连接的回包；
+// 内网私有地址发起、转发到该网卡的新连接（局域网设备经本机访问组网中的其他节点与其宣告的网段）。
 func ForIface(name string) []Port {
-	return []Port{{Iface: name}, {Iface: name, Out: true}}
+	out := []Port{{Iface: name}, {Iface: name, Out: true}}
+	for _, s := range lanSources {
+		out = append(out, Port{Iface: name, Out: true, Src: s.Src, Family: s.Family})
+	}
+	return out
 }
 
 // last 返回区间的最后一个端口。
@@ -166,8 +179,13 @@ func (p Port) v6() bool {
 func (p Port) key() string {
 	if p.Iface != "" {
 		k := "if" + p.Family + "-" + p.Iface
-		if p.Out {
-			k += "-out"
+		// 出站登记不再使用旧版的 -out（不限来源），旧规则的注释对不上任何登记，对账时删除并按新规则补回
+		switch {
+		case p.Out && p.Src != "":
+			sum := sha256.Sum256([]byte(p.Src))
+			k += "-src-" + hex.EncodeToString(sum[:4])
+		case p.Out:
+			k += "-ret"
 		}
 		return k
 	}
@@ -191,6 +209,8 @@ type target struct {
 	// Policy 为链的默认策略（小写），Busy 表示链中有 Gately 以外的规则；两者都不会丢弃流量时无需放行
 	Policy string
 	Busy   bool
+	// InsertAt 为 iptables 链中插入放行规则的位置（从 1 开始），0 表示第一条；FORWARD 链中排在 Docker / ufw 的用户限制跳转之后
+	InsertAt int
 }
 
 func (t target) String() string {
@@ -400,9 +420,20 @@ func normalize(in []Port) []Port {
 			if !ifaceRe.MatchString(p.Iface) {
 				continue
 			}
-			p = Port{Iface: p.Iface, Out: p.Out, Family: p.Family}
+			p = Port{Iface: p.Iface, Out: p.Out, Family: p.Family, Src: p.Src}
 			if p.Family != "4" && p.Family != "6" {
 				p.Family = ""
+			}
+			if p.Src != "" {
+				// 来源网段只用于出站登记，必须是合法的 CIDR，地址族以网段为准
+				_, n, err := net.ParseCIDR(p.Src)
+				if err != nil || !p.Out {
+					continue
+				}
+				p.Src, p.Family = n.String(), "6"
+				if n.IP.To4() != nil {
+					p.Family = "4"
+				}
 			}
 			if !seen[p] {
 				seen[p] = true

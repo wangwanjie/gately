@@ -53,9 +53,8 @@ func TestFirewallPorts(t *testing.T) {
 		{Proto: "tcp", Port: 11010},
 		{Proto: "udp", Port: 11010},
 		{Proto: "udp", Port: 11011, Addr: "192.168.1.2"},
-		{Iface: "et-1"},
-		{Iface: "et-1", Out: true},
 	}
+	want = append(want, fwopen.ForIface("et-1")...)
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v\nwant %+v", got, want)
 	}

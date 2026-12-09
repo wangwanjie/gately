@@ -292,7 +292,16 @@ func nftMatch(t target, p Port) string {
 			parts = append(parts, "meta nfproto ipv6")
 		}
 		if p.Out {
-			return strings.Join(append(parts, fmt.Sprintf("oifname %q", p.Iface)), " ")
+			parts = append(parts, fmt.Sprintf("oifname %q", p.Iface))
+			switch {
+			case p.Src != "" && p.Family == "6":
+				parts = append(parts, "ip6 saddr "+p.Src)
+			case p.Src != "":
+				parts = append(parts, "ip saddr "+p.Src)
+			default:
+				parts = append(parts, "ct state established,related")
+			}
+			return strings.Join(parts, " ")
 		}
 		return strings.Join(append(parts, fmt.Sprintf("iifname %q", p.Iface)), " ")
 	}
@@ -314,7 +323,10 @@ func nftMatch(t target, p Port) string {
 func iptArgs(p Port) []string {
 	if p.Iface != "" {
 		if p.Out {
-			return []string{"-o", p.Iface}
+			if p.Src != "" {
+				return []string{"-o", p.Iface, "-s", p.Src}
+			}
+			return []string{"-o", p.Iface, "-m", "conntrack", "--ctstate", "RELATED,ESTABLISHED"}
 		}
 		return []string{"-i", p.Iface}
 	}
@@ -340,9 +352,16 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 		return errFirewalldNoCmd
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
-		args := append([]string{"-w", "-I", t.Chain, "1"}, iptArgs(p)...)
-		args = append(args, "-m", "comment", "--comment", c, "-j", "ACCEPT")
-		_, err := run(ctx, "", b.bin(t), args...)
+		if t.Hook == "forward" {
+			// 插入位置取决于 Docker / ufw 跳转的当前位置，同一轮对账中删除旧规则会让位置前移，写入前重新读取
+			out, err := run(ctx, "", b.bin(t), "-w", "-S", t.Chain)
+			if err != nil {
+				return err
+			}
+			cur, _ := parseIPTables(out, t.Chain)
+			t.InsertAt = cur.InsertAt
+		}
+		_, err := run(ctx, "", b.bin(t), iptInsertArgs(t, c, p)...)
 		return err
 	}
 	stmt := fmt.Sprintf("insert rule %s %s %s %s counter accept comment %q\n", t.Family, t.Table, t.Chain, nftMatch(t, p), c)
@@ -369,6 +388,24 @@ func (b *cmdBackend) del(ctx context.Context, t target, e existing) error {
 	_, err := run(ctx, stmt, b.nft, "-f", "-")
 	return err
 }
+
+// iptInsertArgs 生成插入一条 iptables 放行规则的参数：插在 t.InsertAt 指定的位置，未指定时插在第一条。
+func iptInsertArgs(t target, c string, p Port) []string {
+	pos := t.InsertAt
+	if pos < 1 {
+		pos = 1
+	}
+	args := append([]string{"-w", "-I", t.Chain, strconv.Itoa(pos)}, iptArgs(p)...)
+	return append(args, "-m", "comment", "--comment", c, "-j", "ACCEPT")
+}
+
+// forwardHooks 是 FORWARD 链中供用户编写转发限制的跳转目标：Docker 的 DOCKER-USER（Docker 文档要求自定义规则写在这里），
+// ufw 的 ufw-before-forward / ufw6-before-forward（其中调用 ufw route 规则所在的 ufw-user-forward）。
+// Gately 的转发放行插在这些跳转之后，用户的限制先于放行生效。
+var forwardHooks = map[string]bool{"DOCKER-USER": true, "ufw-before-forward": true, "ufw6-before-forward": true}
+
+// movedSuffix 加在排错位置的 Gately 规则注释后：注释仍归原 owner，但不再对应任何登记，对账时删除并按新位置补回
+const movedSuffix = "-moved"
 
 // parseNFTChains 从 `nft -j list chains` 中取出 ip / ip6 / inet 的 filter 类型 input 与 forward 基础链，跳过入侵防护使用的 inet gately 表。
 func parseNFTChains(raw []byte) ([]target, error) {
@@ -448,10 +485,32 @@ func parseIPTables(out, chain string) (target, []existing) {
 		t.Hook = "forward"
 	}
 	var rules []existing
-	for _, line := range strings.Split(out, "\n") {
+	lines := strings.Split(out, "\n")
+	// hookAt 为 FORWARD 链中最后一个用户限制跳转的序号（从 1 开始），插入位置在它之后；没有时为 0
+	hookAt, n := 0, 0
+	if t.Hook == "forward" {
+		for _, line := range lines {
+			f := strings.Fields(strings.TrimSpace(line))
+			if len(f) < 2 || f[0] != "-A" || f[1] != chain {
+				continue
+			}
+			n++
+			if len(f) == 4 && f[2] == "-j" && forwardHooks[f[3]] {
+				hookAt = n
+			}
+		}
+		if hookAt > 0 {
+			t.InsertAt = hookAt + 1
+		}
+	}
+	n = 0
+	for _, line := range lines {
 		f := strings.Fields(strings.TrimSpace(line))
 		if len(f) < 2 || f[1] != chain {
 			continue
+		}
+		if f[0] == "-A" {
+			n++
 		}
 		switch f[0] {
 		case "-P":
@@ -470,6 +529,10 @@ func parseIPTables(out, chain string) (target, []existing) {
 				ref := make([]string, 0, len(f)-2)
 				for _, s := range f[2:] {
 					ref = append(ref, strings.Trim(s, `"`))
+				}
+				if _, mine := ownerOf(c); mine && n < hookAt {
+					// 旧版插在第一条、排在 DOCKER-USER 等跳转之前的规则，标记后删除并按新位置补回
+					c += movedSuffix
 				}
 				rules = append(rules, existing{Comment: c, Ref: strings.Join(ref, " ")})
 				continue
