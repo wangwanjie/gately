@@ -52,6 +52,8 @@ Utilisez `network_mode: host` et accordez `NET_ADMIN` pour que les règles soien
 ```
 
 Sans cela, les bannissements s'appliquent toujours aux services de Gately. Pour lire les journaux de l'hôte, montez le répertoire des journaux dans le conteneur, par exemple `- /var/log:/var/log/host:ro`, et indiquez `/var/log/host/auth.log` dans la règle. La source « journal systemd » n'est pas disponible dans un conteneur.
+
+L'image utilise nftables 1.1.1 par défaut : les tables qu'elle écrit restent lisibles par la version 1.0.6 fournie par des hôtes comme Debian 12 et fnOS. Lorsque le nft de l'hôte est en version 1.1.2 ou ultérieure et a créé des ensembles (par exemple le backend nftables de Docker 29 ou Debian 13), 1.1.1 plante en lisant ces ensembles ; Gately le détecte, passe au nftables 1.1.5 fourni dans l'image (`/usr/lib/gately/nft/nft`) et consigne ce changement une fois dans le journal.
 :::
 
 ## Règles de journaux

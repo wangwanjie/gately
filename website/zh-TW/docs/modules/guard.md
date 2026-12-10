@@ -52,6 +52,8 @@
 ```
 
 未授予時封鎖仍對 Gately 自身的服務生效。讀取主機日誌需要把日誌目錄掛載進容器，例如 `- /var/log:/var/log/host:ro`，規則中填寫 `/var/log/host/auth.log`；systemd 日誌來源在容器中無法使用。
+
+映像預設使用 nftables 1.1.1，寫入的表在 Debian 12、飛牛等宿主機自帶的 1.0.6 中也能正常列出。宿主機的 nft 為 1.1.2 及以上並已建有集合時（例如 Docker 29 的 nftables 後端、Debian 13），1.1.1 讀取這些集合會崩潰，Gately 偵測到後自動改用映像內的 nftables 1.1.5（`/usr/lib/gately/nft/nft`），日誌中會記錄一次切換。
 :::
 
 ## 日誌規則

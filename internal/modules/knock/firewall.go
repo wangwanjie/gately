@@ -1,10 +1,8 @@
 package knock
 
 import (
-	"bytes"
 	"context"
 	"errors"
-	"github.com/wangwanjie/gately/internal/demo"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -13,6 +11,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/demo"
+	"github.com/wangwanjie/gately/internal/nftbin"
 
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/spa"
@@ -200,23 +201,18 @@ func execCmd(ctx context.Context, stdin, bin string, args ...string) (string, er
 	}
 	ctx, cancel := context.WithTimeout(ctx, cmdTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, args...)
-	if stdin != "" {
-		cmd.Stdin = strings.NewReader(stdin)
-	}
-	var out, errOut bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errOut
-	if err := cmd.Run(); err != nil {
-		msg := strings.TrimSpace(errOut.String())
+	out, errOut, err := nftbin.Run(ctx, stdin, bin, args...)
+	if err != nil {
+		msg := strings.TrimSpace(errOut)
 		if msg == "" {
 			msg = err.Error()
 		}
 		if len(msg) > 500 {
 			msg = msg[:500]
 		}
-		return out.String(), errors.New(msg)
+		return out, errors.New(msg)
 	}
-	return out.String(), nil
+	return out, nil
 }
 
 func isPermission(err error) bool {

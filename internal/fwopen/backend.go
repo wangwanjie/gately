@@ -1,18 +1,19 @@
 package fwopen
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/wangwanjie/gately/internal/demo"
 	"os/exec"
 	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/demo"
+	"github.com/wangwanjie/gately/internal/nftbin"
 )
 
 func newBackend() backend {
@@ -70,20 +71,15 @@ func run(ctx context.Context, stdin string, bin string, args ...string) (string,
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, args...)
-	if stdin != "" {
-		cmd.Stdin = strings.NewReader(stdin)
-	}
-	var out, errb bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errb
-	if err := cmd.Run(); err != nil {
-		msg := strings.TrimSpace(errb.String())
+	out, errb, err := nftbin.Run(ctx, stdin, bin, args...)
+	if err != nil {
+		msg := strings.TrimSpace(errb)
 		if msg == "" {
 			msg = err.Error()
 		}
-		return out.String(), classify(msg)
+		return out, classify(msg)
 	}
-	return out.String(), nil
+	return out, nil
 }
 
 // classify 把权限错误转换为带部署提示的说明。

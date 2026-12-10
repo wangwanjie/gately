@@ -52,6 +52,8 @@
 ```
 
 不授予时封禁仍对 Gately 自身的服务生效。读取宿主机日志需要把日志目录挂载进容器，例如 `- /var/log:/var/log/host:ro`，规则中填写 `/var/log/host/auth.log`；systemd 日志来源在容器中不可用。
+
+镜像默认使用 nftables 1.1.1，写入的表在 Debian 12、飞牛等宿主机自带的 1.0.6 中也能正常列出。宿主机的 nft 为 1.1.2 及以上并已建有集合时（例如 Docker 29 的 nftables 后端、Debian 13），1.1.1 读取这些集合会崩溃，Gately 检测到后自动改用镜像内的 nftables 1.1.5（`/usr/lib/gately/nft/nft`），日志中会记录一次切换。
 :::
 
 ## 日志规则

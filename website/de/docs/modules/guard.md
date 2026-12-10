@@ -52,6 +52,8 @@ Verwenden Sie `network_mode: host` und gewähren Sie `NET_ADMIN`, damit die Rege
 ```
 
 Ohne diese Berechtigung gelten Sperren weiterhin für Gatelys eigene Dienste. Um Protokolle des Hosts zu lesen, mounten Sie das Protokollverzeichnis in den Container, z. B. `- /var/log:/var/log/host:ro`, und tragen in der Regel `/var/log/host/auth.log` ein. Die Quelle „systemd-Journal“ ist im Container nicht verfügbar.
+
+Das Image verwendet standardmäßig nftables 1.1.1, sodass die geschriebenen Tabellen auch mit dem 1.0.6 von Hosts wie Debian 12 und fnOS aufgelistet werden können. Ist das nft des Hosts 1.1.2 oder neuer und hat bereits Sets angelegt (etwa das nftables-Backend von Docker 29 oder Debian 13), stürzt 1.1.1 beim Lesen dieser Sets ab; Gately erkennt das, wechselt zum im Image enthaltenen nftables 1.1.5 (`/usr/lib/gately/nft/nft`) und protokolliert den Wechsel einmal.
 :::
 
 ## Protokollregeln

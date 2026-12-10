@@ -1,12 +1,10 @@
 package guard
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/wangwanjie/gately/internal/demo"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -15,6 +13,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/demo"
+	"github.com/wangwanjie/gately/internal/nftbin"
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/logbuf"
@@ -93,6 +94,8 @@ type firewall struct {
 	cfg    Settings
 	status FirewallStatus
 	nft    string
+	// verBin 是 status.Version 对应的 nft 命令（镜像自带的旧版崩溃后会换成新版）
+	verBin string
 	// ipt 不为 nil 时使用 iptables（legacy）+ ipset 写入规则
 	ipt *iptBackend
 	// iptClamp 为最近一次提示过的扫描阈值截断，相同时不重复提示
@@ -187,21 +190,33 @@ func (f *firewall) execNFT(ctx context.Context, stdin string, args ...string) (s
 	}
 	ctx, cancel := context.WithTimeout(ctx, nftTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, f.nft, args...)
-	if stdin != "" {
-		cmd.Stdin = strings.NewReader(stdin)
-	}
-	var out, errOut bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errOut
-	err := cmd.Run()
+	out, errOut, err := nftbin.Run(ctx, stdin, f.nft, args...)
 	if err != nil {
-		msg := strings.TrimSpace(errOut.String())
+		msg := strings.TrimSpace(errOut)
 		if msg == "" {
 			msg = err.Error()
 		}
-		return out.String(), errors.New(msg)
+		return out, errors.New(msg)
 	}
-	return out.String(), nil
+	return out, nil
+}
+
+// refreshVersionLocked 读取 nft 版本：首次读取或实际使用的 nft 因崩溃换成镜像里的新版后重新读取。调用方持有 f.mu。
+func (f *firewall) refreshVersionLocked(ctx context.Context) {
+	if f.ipt != nil || f.nft == "" {
+		return
+	}
+	bin := nftbin.Resolve(f.nft)
+	if f.status.Version != "" && f.verBin == bin {
+		return
+	}
+	if f.verBin != "" && f.verBin != bin {
+		f.log.Infof("%s 读取宿主机较新版本 nft 写入的集合时崩溃，已改用 %s", f.nft, bin)
+	}
+	if out, err := f.run(ctx, "", "--version"); err == nil {
+		f.status.Version = strings.TrimSpace(out)
+		f.verBin = bin
+	}
 }
 
 // classify 把 nft 的错误归类为不可用原因。
@@ -460,11 +475,7 @@ func (f *firewall) applyLocked(ctx context.Context, s Settings) {
 	} else {
 		f.status.Backend = BackendNFT
 	}
-	if f.status.Version == "" && f.ipt == nil {
-		if out, err := f.run(ctx, "", "--version"); err == nil {
-			f.status.Version = strings.TrimSpace(out)
-		}
-	}
+	f.refreshVersionLocked(ctx)
 	listening, lerr := f.listeningLocked()
 	open, trap, skipped := portSets(s, listening)
 	f.warnDynamicLocked(s)
@@ -502,6 +513,10 @@ func (f *firewall) applyLocked(ctx context.Context, s Settings) {
 				members, deny, err, redir = members2, deny2, nil, false
 			}
 		}
+	}
+	// 写入时镜像自带的旧版 nft 可能崩溃并改用了新版，重新读取版本
+	if f.ipt == nil && f.verBin != "" && f.verBin != nftbin.Resolve(f.nft) {
+		f.refreshVersionLocked(ctx)
 	}
 	if err != nil {
 		if f.ipt != nil {

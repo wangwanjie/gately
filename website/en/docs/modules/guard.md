@@ -52,6 +52,8 @@ Use `network_mode: host` and grant `NET_ADMIN` so the rules are written to the h
 ```
 
 Without it, bans still apply to Gately's own services. To read host logs, mount the log directory into the container, e.g. `- /var/log:/var/log/host:ro`, and enter `/var/log/host/auth.log` in the jail. The systemd journal source is not available in a container.
+
+The image uses nftables 1.1.1 by default, so the tables it writes can still be listed by the 1.0.6 shipped with hosts such as Debian 12 and fnOS. When the host's nft is 1.1.2 or later and has created sets (for example Docker 29's nftables backend or Debian 13), 1.1.1 crashes while reading those sets; Gately detects this, switches to the nftables 1.1.5 bundled in the image (`/usr/lib/gately/nft/nft`) and logs the switch once.
 :::
 
 ## Log jails

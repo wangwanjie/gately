@@ -52,6 +52,8 @@ Use `network_mode: host` e conceda `NET_ADMIN` para que as regras sejam gravadas
 ```
 
 Sem isso, os bloqueios continuam valendo para os serviços do Gately. Para ler logs do host, monte o diretório de logs no contêiner, por exemplo `- /var/log:/var/log/host:ro`, e informe `/var/log/host/auth.log` na regra. A origem "journal do systemd" não está disponível em contêiner.
+
+A imagem usa nftables 1.1.1 por padrão, então as tabelas que ela grava podem ser listadas pela versão 1.0.6 incluída em hosts como Debian 12 e fnOS. Quando o nft do host é 1.1.2 ou posterior e já criou conjuntos (por exemplo, o backend nftables do Docker 29 ou o Debian 13), o 1.1.1 trava ao ler esses conjuntos; o Gately detecta isso, passa a usar o nftables 1.1.5 incluído na imagem (`/usr/lib/gately/nft/nft`) e registra a troca uma vez no log.
 :::
 
 ## Regras de logs

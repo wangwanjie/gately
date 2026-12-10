@@ -141,6 +141,8 @@
   "%s 认证失败（用户 %q）": "%s falha de autenticação (usuário %q)",
   "%s 记录 %s %s，当前值 %s": "%s registro %s %s, valor atual %s",
   "%s 记录 %s 同步失败：%v": "%s registro %s falha na sincronização: %v",
+  "%s 读取宿主机较新版本 nft 写入的集合时崩溃，已改用 %s": "%s travou ao ler conjuntos gravados por um nft mais recente no host; passou a usar %s",
+  "%s 读取规则时崩溃（%v），宿主机的 nft 版本较新，改用 %s": "%s travou ao ler as regras (%v); o nft do host é mais recente, passando a usar %s",
   "%s 超过 %d MB，已中止": "%s excede %d MB, cancelado",
   "%s 超过最大连接数 %d，拒绝 %s": "%s excedeu o máximo de conexões %d, recusando %s",
   "%s 超过最大连接数 %d，拒绝 %s（此前 10 秒内另有 %d 个连接因此被拒绝）": "%s excedeu o máximo de conexões %d, recusando %s (outras %d conexões recusadas por isso nos 10 segundos anteriores)",
