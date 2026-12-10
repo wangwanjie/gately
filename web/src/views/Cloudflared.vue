@@ -353,7 +353,4 @@ onMounted(() => {
 .muted {
   color: var(--el-text-color-secondary);
 }
-.card-grid + .g-card {
-  margin-top: 16px;
-}
 </style>

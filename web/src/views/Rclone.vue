@@ -556,9 +556,6 @@ onMounted(() => {
 .svc-form .el-form-item:last-child {
   margin-bottom: 0;
 }
-.card-grid + .g-card {
-  margin-top: 16px;
-}
 .mount-error {
   margin-top: 6px;
   color: var(--el-color-danger);
