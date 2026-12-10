@@ -1,0 +1,19 @@
+# 镜像只需要 Go 源码与 web/ 前端源码（web/dist 由 Dockerfile 的 web 阶段构建），其余不进入构建上下文
+.git
+.github
+.claude
+.local
+**/.DS_Store
+
+# 依赖与构建产物
+**/node_modules
+web/dist
+/dist
+/bin
+/data
+/gately
+*.test
+coverage.out
+
+# 官网与素材（另行部署，不打进镜像）
+website
