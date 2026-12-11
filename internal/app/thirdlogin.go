@@ -161,6 +161,14 @@ func (a *App) handleThirdCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !a.loginUsed.consume(rawState, loginStateTTL) {
+		// 同一次登录的回调被重复请求（浏览器、前置反代或身份提供方页面重发），而浏览器已经带着有效会话：
+		// 第一次回调已登录成功，直接回到管理界面，不再在登录页提示错误。回放不会签发新会话。
+		if c, err := r.Cookie(auth.CookieName); err == nil {
+			if _, ok := a.auth.Identify(c.Value); ok {
+				http.Redirect(w, r, "/", http.StatusFound)
+				return
+			}
+		}
 		loginFailure(w, r, "登录状态已使用，请重新登录")
 		return
 	}

@@ -110,8 +110,12 @@ func TestAdminThirdLogin(t *testing.T) {
 	if code, body := doJSON(t, b, "GET", srv.URL+"/api/session", nil); code != 200 {
 		t.Fatalf("第三方登录后应有会话 %d %s", code, body)
 	}
-	// state 不可重放
-	if resp := callback(b, "VanJay", state); !strings.HasPrefix(resp.Header.Get("Location"), "/#/login?oauthError=") {
+	// 已登录的浏览器重复请求同一回调（#190）：回到首页，不提示「登录状态已使用」
+	if resp := callback(b, "VanJay", state); resp.Header.Get("Location") != "/" {
+		t.Fatalf("已登录浏览器重复回调应回到首页: %s", resp.Header.Get("Location"))
+	}
+	// 没有会话的浏览器重放 state 仍然失败
+	if resp := callback(newBrowser(), "VanJay", state); !strings.HasPrefix(resp.Header.Get("Location"), "/#/login?oauthError=") {
 		t.Fatalf("重放 state 应失败: %s", resp.Header.Get("Location"))
 	}
 	// 同一用户名但数字 ID 不同的账号被拒绝，并提示完整标识
