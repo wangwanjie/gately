@@ -72,6 +72,16 @@ Cada instância oferece:
 - **Liberar porta no firewall** (instâncias gerenciadas em modo kernel, ativado por padrão nas instâncias novas, somente Linux): o tailscaled grava suas próprias regras de liberação em uma tabela separada, e firewalls como o OpenWrt fw4 continuam descartando as conexões que chegam por `tailscale0`, então os outros nós não alcançam o IP Tailscale desta máquina nem sub-redes através dela. Quando ligado, o Gately libera a entrada vinda dessa interface e o encaminhamento nos dois sentidos através dela (se o nome da interface foi mudado com `--tun` nos argumentos extras do tailscaled, usa-se o nome novo) e, havendo porta UDP fixa do WireGuard, também essa porta. As regras funcionam como a liberação automática do EasyTier: são restauradas em até 30 segundos após um recarregamento do firewall e removidas quando a instância é desativada ou excluída ou quando o Gately encerra. A rede em espaço de usuário e as instâncias que não gerenciam o daemon não têm esse interruptor;
 - Argumentos extras e variáveis de ambiente do tailscaled. Se o iptables do host usa o backend nf_tables, adicione `TS_DEBUG_FIREWALL_MODE=nftables` às variáveis de ambiente; sem isso, o encaminhamento de sub-rede não funciona.
 
+### Serve / Funnel {#tailscale-serve}
+
+Uma instância ativada e conectada ao tailnet mostra no cartão de status a lista de regras «Serve / Funnel». Ela associa um serviço local ou da rede local ao endereço HTTPS do nó `https://<nó>.<tailnet>.ts.net`:
+
+- Uma regra tem uma porta HTTPS (443 por padrão), um caminho (`/` por padrão) e o endereço do serviço de destino. Só a porta indica esta máquina (por exemplo `8080`), ou escreva um endereço completo como `http://192.168.1.5:5000`; para um destino com certificado autoassinado use `https+insecure://host:porta`;
+- Por padrão só os dispositivos do tailnet acessam. Ao ativar **Abrir para a internet (Funnel)** qualquer pessoa pode acessar; o Funnel só funciona nas portas 443, 8443 e 10000, e as regras de uma mesma porta precisam ter o mesmo ajuste;
+- Depois de salvar, as regras são aplicadas uma a uma em segundo plano, e a lista mostra se cada uma está ativa, seu endereço (copiável) e o motivo de uma eventual falha. Enquanto a instância não estiver conectada, as regras só são salvas e são aplicadas após o login;
+- A lista de regras é a única fonte: ao aplicar, a configuração de Serve existente do nó é limpa primeiro e depois as regras são adicionadas, então o que foi adicionado à mão pela linha de comando é sobrescrito (a interface mostra quantas entradas existem); excluir todas as regras também limpa a configuração;
+- Primeiro é preciso ativar os certificados HTTPS no console de administração do Tailscale; o Funnel exige ainda o atributo `funnel` para o nó nos controles de acesso, e o Headscale não suporta Funnel. Se o comando esgotar o tempo aguardando a autorização, a mensagem de erro traz o link para ativar.
+
 ## NetBird
 
 Há suporte a várias instâncias: cada instância executa seu próprio daemon do NetBird (diretório de estado, endereço do daemon, porta do WireGuard e processo separados), então uma mesma máquina pode entrar em redes NetBird diferentes, por exemplo uma instância em modo kernel para o NetBird Cloud e uma instância em espaço de usuário para um servidor de gerenciamento próprio.

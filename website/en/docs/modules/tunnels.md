@@ -72,6 +72,16 @@ Each instance supports:
 - **Auto firewall** (managed kernel-mode instances, on by default for new instances, Linux only): tailscaled keeps its own allow rules in a separate table, and firewalls such as OpenWrt fw4 still drop connections coming in on `tailscale0`, so other nodes cannot reach this machine's Tailscale IP or reach subnets through this machine. When on, Gately allows input from that interface and forwarding in and out through it (the interface name set with `--tun` in the extra tailscaled arguments is used when changed), and the fixed WireGuard UDP port as well when one is set. The rules work like EasyTier's auto firewall: restored within 30 seconds after a firewall reload, and removed when the instance is disabled or deleted or Gately exits. Userspace networking and instances that do not manage the daemon have no such switch;
 - Extra tailscaled arguments and environment variables. If the host's iptables uses the nf_tables backend, add `TS_DEBUG_FIREWALL_MODE=nftables` to the environment variables, otherwise subnet forwarding will not work.
 
+### Serve / Funnel {#tailscale-serve}
+
+An enabled instance that is connected to the tailnet shows a "Serve / Funnel" rule list in its status card. It maps a local or LAN service to the node's HTTPS address `https://<node>.<tailnet>.ts.net`:
+
+- A rule has an HTTPS port (443 by default), a path (`/` by default) and a backend address. A bare port means this machine (for example `8080`), or write a full address such as `http://192.168.1.5:5000`; for a backend with a self-signed certificate use `https+insecure://host:port`;
+- By default only devices inside the tailnet can reach it. Turning on **Expose to the internet (Funnel)** makes it reachable by anyone; Funnel only works on ports 443, 8443 and 10000, and all rules on one port must share the same setting;
+- Rules are applied one by one in the background after saving, and the list shows whether each rule is active, its address (copyable) and any failure reason. While the instance is not signed in, rules are only saved and are applied once the login completes;
+- The rule list is the single source of truth: applying first clears the node's existing Serve configuration and then adds the rules, so entries added by hand on the command line are overwritten (the page shows how many there are); deleting every rule clears the configuration too;
+- Enable HTTPS certificates in the Tailscale admin console first; Funnel additionally needs the `funnel` attribute granted to the node in the access controls, and Headscale does not support Funnel. When the command times out waiting for authorization, the error message contains the link to enable it.
+
 ## NetBird
 
 Multiple instances are supported: each instance runs its own NetBird daemon (separate state directory, daemon address, WireGuard port and process), so one machine can join different NetBird networks, for example a kernel-mode instance for NetBird Cloud and a userspace instance for a self-hosted management server.
