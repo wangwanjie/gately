@@ -188,6 +188,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Состояние подключения экземпляра Tailscale |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Перезапустить экземпляр Tailscale |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Выйти из учётной записи в экземпляре Tailscale |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Показать правила Serve / Funnel экземпляра и их состояние |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Сохранить и применить правила Serve / Funnel экземпляра |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Получить настройки программы Tailscale |
 | PUT | `/api/tailscale/settings` | Только сессия входа | Сохранить настройки программы Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Просмотр сведений об установке и хода установки управляемой программы |
@@ -2697,6 +2699,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Массив из `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2720,6 +2723,54 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `routes` | Массив из string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| Поле | Тип |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| Поле | Тип |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| Поле | Тип |
+| --- | --- |
+| `applied` | Массив из `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Массив из `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 

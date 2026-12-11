@@ -65,7 +65,10 @@ type Instance struct {
 	Group  string `json:"group"`
 	Enable bool   `json:"enable"`
 	Options
-	Remark string `json:"remark"`
+	// Serves 是 Serve / Funnel 规则：把节点的 HTTPS 端口反向代理到本机或内网服务，可选对公网开放。
+	// 通过 /instances/{key}/serve 维护，修改实例时沿用原有规则
+	Serves []ServeRule `json:"serves"`
+	Remark string      `json:"remark"`
 	// LegacyStateDir 表示实例由 0.6.4 及更早版本的单实例配置迁移而来：stateDir 留空时沿用升级前的默认目录
 	// <配置目录>/tailscale，节点身份不变。由服务端维护，修改时保留原值，复制时清除
 	LegacyStateDir bool `json:"legacyStateDir,omitempty"`
@@ -147,6 +150,11 @@ func (in *Instance) Validate() error {
 	if in.Name == "" {
 		return errors.New("名称不能为空")
 	}
+	serves, err := validateServes(in.Serves)
+	if err != nil {
+		return err
+	}
+	in.Serves = serves
 	return in.Options.Validate()
 }
 

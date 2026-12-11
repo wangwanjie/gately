@@ -188,6 +188,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Verbindungsstatus einer Tailscale-Instanz anzeigen |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Tailscale-Instanz neu starten |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale-Instanz abmelden |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Serve-/Funnel-Regeln einer Instanz und ihren Status anzeigen |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Serve-/Funnel-Regeln einer Instanz speichern und anwenden |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale-Programmeinstellungen lesen |
 | PUT | `/api/tailscale/settings` | Nur Anmeldesitzung | Tailscale-Programmeinstellungen speichern |
 | GET | `/api/tailscale/install` | `tailscale:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
@@ -2697,6 +2699,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Array von `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2720,6 +2723,54 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `routes` | Array von string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| Feld | Typ |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| Feld | Typ |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| Feld | Typ |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| Feld | Typ |
+| --- | --- |
+| `applied` | Array von `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Array von `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 

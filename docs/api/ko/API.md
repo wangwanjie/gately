@@ -188,6 +188,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Tailscale 인스턴스의 연결 상태 보기 |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Tailscale 인스턴스 다시 시작 |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale 인스턴스 로그아웃 |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | 인스턴스의 Serve / Funnel 규칙과 적용 상태 보기 |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | 인스턴스의 Serve / Funnel 규칙을 저장하고 적용 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale 프로그램 설정 읽기 |
 | PUT | `/api/tailscale/settings` | 로그인 세션 전용 | Tailscale 프로그램 설정 저장 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
@@ -2697,6 +2699,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Array of `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2720,6 +2723,54 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `routes` | Array of string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| 필드 | 타입 |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| 필드 | 타입 |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| 필드 | 타입 |
+| --- | --- |
+| `applied` | Array of `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Array of `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 

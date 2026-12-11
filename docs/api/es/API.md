@@ -188,6 +188,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/tailscale/instances/{key}/status` | `tailscale:read` | Ver el estado de conexión de una instancia de Tailscale |
 | POST | `/api/tailscale/instances/{key}/restart` | `tailscale:write` | Reiniciar una instancia de Tailscale |
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Cerrar la sesión de una instancia de Tailscale |
+| GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Ver las reglas de Serve / Funnel de una instancia y su estado |
+| PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Guardar y aplicar las reglas de Serve / Funnel de una instancia |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Leer la configuración del programa Tailscale |
 | PUT | `/api/tailscale/settings` | Solo sesión iniciada | Guardar la configuración del programa Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Ver la información de instalación y el progreso de un programa gestionado |
@@ -2697,6 +2699,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `serves` | Lista de `tailscale.ServeRule` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -2720,6 +2723,54 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `routes` | Lista de string |
 | `rxBytes` | integer |
 | `txBytes` | integer |
+
+### tailscale.ServeApplied
+
+| Campo | Tipo |
+| --- | --- |
+| `funnel` | boolean |
+| `host` | string |
+| `path` | string |
+| `port` | integer |
+| `target` | string |
+
+### tailscale.ServeRule
+
+| Campo | Tipo |
+| --- | --- |
+| `enable` | boolean |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+
+### tailscale.ServeRuleView
+
+| Campo | Tipo |
+| --- | --- |
+| `active` | boolean |
+| `enable` | boolean |
+| `error` | string |
+| `funnel` | boolean |
+| `id` | string |
+| `path` | string |
+| `port` | integer |
+| `remark` | string |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServeView
+
+| Campo | Tipo |
+| --- | --- |
+| `applied` | Lista de `tailscale.ServeApplied` |
+| `busy` | boolean |
+| `dnsName` | string |
+| `error` | string |
+| `rules` | Lista de `tailscale.ServeRuleView` |
+| `running` | boolean |
 
 ### tailscale.Settings
 
