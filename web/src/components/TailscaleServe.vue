@@ -21,7 +21,7 @@
             <StatusBadge v-if="r.enable" :type="r.active ? 'running' : 'pending'" :text="r.active ? t('tailscale.serveActive') : t('tailscale.serveInactive')" />
             <span class="rule-addr mono">
               <UrlLink v-if="r.url" :href="r.url" />
-              <template v-else>:{{ r.port }}{{ r.path }}</template>
+              <template v-else>{{ r.proto }}://:{{ r.port }}{{ r.path }}</template>
             </span>
           </div>
           <div class="rule-sub mono">→ {{ r.target }}<template v-if="r.remark"> · {{ r.remark }}</template></div>
@@ -40,9 +40,16 @@
     </div>
     <div v-else-if="view" class="empty">{{ t('tailscale.serveEmpty') }}</div>
 
-    <el-dialog v-model="editorVisible" :title="editing.id ? t('tailscale.serveEditTitle') : t('tailscale.serveAddTitle')" width="520px" :fullscreen="isMobile" append-to-body>
+    <el-dialog v-model="editorVisible" :title="editing.id ? t('tailscale.serveEditTitle') : t('tailscale.serveAddTitle')" width="520px" :fullscreen="isMobile" append-to-body class="ts-serve-dialog">
       <el-form :model="editing" label-width="110px" :label-position="labelPosition">
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+        <el-form-item :label="t('tailscale.serveProto')">
+          <el-radio-group v-model="editing.proto" data-testid="ts-serve-proto" @change="onProtoChange">
+            <el-radio-button value="https">HTTPS</el-radio-button>
+            <el-radio-button value="http" :disabled="editing.funnel">HTTP</el-radio-button>
+          </el-radio-group>
+          <div class="form-help">{{ t('tailscale.serveProtoHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('tailscale.serveFunnel')">
           <el-switch v-model="editing.funnel" data-testid="ts-serve-funnel" @change="onFunnelChange" />
           <div class="form-help">{{ t('tailscale.serveFunnelHelp') }}</div>
@@ -85,6 +92,8 @@ import { usePolling } from '../composables/usePolling'
 interface Rule {
   id: string
   enable: boolean
+  // proto 为 https（默认）或 http；http 只在 tailnet 内可用，不能开启 Funnel
+  proto: 'https' | 'http'
   funnel: boolean
   port: number
   path: string
@@ -94,6 +103,7 @@ interface Rule {
 type RuleView = Rule & { active: boolean; url?: string; error?: string }
 interface Applied {
   host: string
+  proto: string
   port: number
   path: string
   target: string
@@ -139,11 +149,11 @@ const foreignCount = computed(() => {
   if (!v || !v.rules.length) {
     return 0
   }
-  return v.applied.filter((a) => !v.rules.some((r) => r.port === a.port && r.path === a.path)).length
+  return v.applied.filter((a) => !v.rules.some((r) => r.proto === a.proto && r.port === a.port && r.path === a.path)).length
 })
 
 function plain(r: Rule): Rule {
-  return { id: r.id, enable: r.enable, funnel: r.funnel, port: r.port, path: r.path, target: r.target, remark: r.remark }
+  return { id: r.id, enable: r.enable, proto: r.proto || 'https', funnel: r.funnel, port: r.port, path: r.path, target: r.target, remark: r.remark }
 }
 
 // put 保存完整的规则列表；服务端校验失败时提示原因并保持原列表
@@ -171,7 +181,7 @@ const editorVisible = ref(false)
 const editing = ref<Rule>(emptyRule())
 
 function emptyRule(): Rule {
-  return { id: '', enable: true, funnel: false, port: 443, path: '/', target: '', remark: '' }
+  return { id: '', enable: true, proto: 'https', funnel: false, port: 443, path: '/', target: '', remark: '' }
 }
 
 function openEditor(r?: RuleView) {
@@ -179,9 +189,22 @@ function openEditor(r?: RuleView) {
   editorVisible.value = true
 }
 
-// 开启 Funnel 时端口只能是 443、8443、10000，当前端口不在其中就改回 443
+// 开启 Funnel 时只能用 https，端口只能是 443、8443、10000，当前不满足就改回 https 与 443
 function onFunnelChange(on: boolean | string | number) {
-  if (on && !funnelPorts.includes(editing.value.port)) {
+  if (!on) {
+    return
+  }
+  editing.value.proto = 'https'
+  if (!funnelPorts.includes(editing.value.port)) {
+    editing.value.port = 443
+  }
+}
+
+// 切换协议时，端口仍是另一协议的默认端口就跟着换（https 443 ↔ http 80）
+function onProtoChange(p: string | number | boolean | undefined) {
+  if (p === 'http' && editing.value.port === 443) {
+    editing.value.port = 80
+  } else if (p === 'https' && editing.value.port === 80) {
     editing.value.port = 443
   }
 }
