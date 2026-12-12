@@ -172,6 +172,15 @@ type ghAdvisory struct {
 	} `json:"vulnerabilities"`
 }
 
+// githubLimitError 表示 GitHub API 返回 403/429，多为匿名访问的每小时次数用完。
+type githubLimitError struct {
+	status string
+}
+
+func (e *githubLimitError) Error() string {
+	return "GitHub 返回 " + e.status + "（多为匿名访问次数用完，稍后再试，或配置更新代理）"
+}
+
 // getGitHubJSON 以匿名 GET 读取 GitHub API，响应超过 limit 字节视为异常。
 func getGitHubJSON(ctx context.Context, client *http.Client, rawURL string, limit int64, v any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
@@ -184,6 +193,9 @@ func getGitHubJSON(ctx context.Context, client *http.Client, rawURL string, limi
 		return fmt.Errorf("无法访问 GitHub: %v", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests {
+		return &githubLimitError{status: resp.Status}
+	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("GitHub 返回 %s", resp.Status)
 	}
@@ -541,7 +553,17 @@ func (a *App) saveUpdateCache(c updateCache) {
 func fetchUpdateInfo(ctx context.Context, client *http.Client) (c updateCache, advErr, err error) {
 	var rels []ghRelease
 	if err := getGitHubJSON(ctx, client, releasesAPI, maxReleasesBody, &rels); err != nil {
-		return c, nil, err
+		var limit *githubLimitError
+		if !errors.As(err, &limit) {
+			return c, nil, err
+		}
+		// API 限额用完：改读发布页取得最新版本号，更新说明与安全公告本次留空
+		rel, webErr := fetchLatestReleaseWeb(ctx, client)
+		if webErr != nil {
+			return c, nil, err
+		}
+		c.Latest = &releaseBrief{Version: rel.TagName, URL: releaseURL(rel.TagName, rel.HTMLURL)}
+		return c, err, nil
 	}
 	latest, notes, security := parseReleases(rels)
 	if latest == nil {

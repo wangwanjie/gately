@@ -18,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -277,6 +278,14 @@ func fetchLatestRelease(ctx context.Context, client *http.Client) (*releaseInfo,
 		return nil, fmt.Errorf("无法访问 GitHub: %v", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests {
+		// 匿名访问 API 每小时限额很低，共用出口 IP 时容易用完而返回 403/429；改读网页上的发布页，不受 API 限额影响
+		rel, webErr := fetchLatestReleaseWeb(ctx, client)
+		if webErr != nil {
+			return nil, fmt.Errorf("GitHub API 返回 %s（多为匿名访问次数用完），改读发布页也失败: %v", resp.Status, webErr)
+		}
+		return rel, nil
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("GitHub 返回 %s", resp.Status)
 	}
@@ -285,6 +294,73 @@ func fetchLatestRelease(ctx context.Context, client *http.Client) (*releaseInfo,
 		return nil, fmt.Errorf("解析版本信息失败: %v", err)
 	}
 	return &rel, nil
+}
+
+// releaseWebBase 是发布页地址，API 限额用完时用它确定最新版本并列出附件。
+var releaseWebBase = "https://github.com/wangwanjie/gately"
+
+// releaseAssetHrefRe 匹配发布页附件列表中的下载链接，捕获文件名。
+var releaseAssetHrefRe = regexp.MustCompile(`href="[^"]*/releases/download/[^"/]+/([^"/?]+)"`)
+
+// fetchLatestReleaseWeb 不经过 API，读取 releases/latest 的跳转得到最新标签，
+// 再读 expanded_assets 页面得到附件列表。附件大小未知（记为 0），下载进度改用响应头的长度。
+func fetchLatestReleaseWeb(ctx context.Context, client *http.Client) (*releaseInfo, error) {
+	// 复制客户端并禁止自动跳转，以便读取 Location 中的标签
+	noRedirect := *client
+	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, releaseWebBase+"/releases/latest", nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := noRedirect.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("无法访问 GitHub: %v", err)
+	}
+	resp.Body.Close()
+	loc := resp.Header.Get("Location")
+	i := strings.LastIndex(loc, "/releases/tag/")
+	if resp.StatusCode < 300 || resp.StatusCode >= 400 || i < 0 {
+		return nil, fmt.Errorf("GitHub 返回 %s", resp.Status)
+	}
+	tag, err := url.PathUnescape(loc[i+len("/releases/tag/"):])
+	if err != nil || tag == "" {
+		return nil, errors.New("无法从发布页识别最新版本")
+	}
+	rel := &releaseInfo{TagName: tag, HTMLURL: releaseWebBase + "/releases/tag/" + url.PathEscape(tag)}
+	areq, err := http.NewRequestWithContext(ctx, http.MethodGet, releaseWebBase+"/releases/expanded_assets/"+url.PathEscape(tag), nil)
+	if err != nil {
+		return nil, err
+	}
+	aresp, err := client.Do(areq)
+	if err != nil {
+		return nil, fmt.Errorf("无法访问 GitHub: %v", err)
+	}
+	defer aresp.Body.Close()
+	if aresp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GitHub 返回 %s", aresp.Status)
+	}
+	page, err := io.ReadAll(io.LimitReader(aresp.Body, 4<<20))
+	if err != nil {
+		return nil, fmt.Errorf("无法访问 GitHub: %v", err)
+	}
+	seen := map[string]bool{}
+	for _, m := range releaseAssetHrefRe.FindAllStringSubmatch(string(page), -1) {
+		name, err := url.PathUnescape(m[1])
+		if err != nil || seen[name] {
+			continue
+		}
+		seen[name] = true
+		rel.Assets = append(rel.Assets, releaseAsset{
+			Name: name,
+			URL:  releaseWebBase + "/releases/download/" + url.PathEscape(tag) + "/" + url.PathEscape(name),
+		})
+	}
+	if len(rel.Assets) == 0 {
+		return nil, errors.New("发布页中没有找到附件")
+	}
+	return rel, nil
 }
 
 // progressReader 在读取时累计字节数并回调，用于报告下载进度。

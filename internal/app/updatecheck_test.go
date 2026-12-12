@@ -247,9 +247,11 @@ func newFakeReleaseAPI(t *testing.T) *fakeReleaseAPI {
 		}
 	}))
 	t.Cleanup(f.srv.Close)
-	oldRel, oldAdv, oldVer := releasesAPI, advisoriesAPI, version.Version
+	oldRel, oldAdv, oldVer, oldWeb := releasesAPI, advisoriesAPI, version.Version, releaseWebBase
 	releasesAPI, advisoriesAPI = f.srv.URL+"/releases", f.srv.URL+"/advisories"
-	t.Cleanup(func() { releasesAPI, advisoriesAPI, version.Version = oldRel, oldAdv, oldVer })
+	// 发布页回退指向不可达地址，测试不访问真实 GitHub
+	releaseWebBase = "http://release.invalid"
+	t.Cleanup(func() { releasesAPI, advisoriesAPI, version.Version, releaseWebBase = oldRel, oldAdv, oldVer, oldWeb })
 	return f
 }
 
