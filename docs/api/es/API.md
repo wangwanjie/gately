@@ -2732,6 +2732,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `host` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `target` | string |
 
 ### tailscale.ServeRule
@@ -2743,6 +2744,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 
@@ -2757,6 +2759,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 | `url` | string |

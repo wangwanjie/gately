@@ -21,15 +21,18 @@ import (
 	"github.com/wangwanjie/gately/internal/proc"
 )
 
-// ServeRule 是一条 Tailscale Serve / Funnel 规则：把节点 HTTPS 端口上的一个路径反向代理到本机或内网的服务。
+// ServeRule 是一条 Tailscale Serve / Funnel 规则：把节点 HTTPS（或 HTTP）端口上的一个路径反向代理到本机或内网的服务。
 // Funnel 为 false 时只对 tailnet 内的设备开放（Serve），为 true 时通过 Tailscale 的 Funnel 对公网开放。
 type ServeRule struct {
 	// ID 由服务端分配，用于把应用结果对应到规则
 	ID     string `json:"id"`
 	Enable bool   `json:"enable"`
-	// Funnel 为 true 时对公网开放；公网只能使用 443、8443、10000 三个端口
+	// Proto 为节点上对外的协议：https（默认，需要控制服务器签发证书）或 http（只在 tailnet 内可用，
+	// Headscale 等不支持 HTTPS 证书的控制服务器只能用 http）
+	Proto string `json:"proto"`
+	// Funnel 为 true 时对公网开放，只支持 https；公网只能使用 443、8443、10000 三个端口
 	Funnel bool `json:"funnel"`
-	// Port 为节点上的 HTTPS 监听端口，默认 443
+	// Port 为节点上的监听端口，留空时 https 为 443、http 为 80
 	Port int `json:"port"`
 	// Path 为对外的访问路径，默认 /
 	Path string `json:"path"`
@@ -118,13 +121,28 @@ func validateServes(list []ServeRule) ([]ServeRule, error) {
 	}
 	paths := map[pathKey]bool{}
 	funnelOf := map[int]bool{}
+	protoOf := map[int]string{}
 	for i, r := range list {
 		r.Remark = strings.TrimSpace(r.Remark)
 		if len(r.Remark) > 200 {
 			return nil, fmt.Errorf("第 %d 条规则的备注不能超过 200 个字符", i+1)
 		}
+		r.Proto = strings.ToLower(strings.TrimSpace(r.Proto))
+		switch r.Proto {
+		case "":
+			r.Proto = "https"
+		case "https", "http":
+		default:
+			return nil, fmt.Errorf("第 %d 条规则的协议只能是 https 或 http", i+1)
+		}
+		if r.Funnel && r.Proto != "https" {
+			return nil, fmt.Errorf("第 %d 条规则开启 Funnel 时协议只能是 https", i+1)
+		}
 		if r.Port == 0 {
 			r.Port = 443
+			if r.Proto == "http" {
+				r.Port = 80
+			}
 		}
 		if r.Port < 1 || r.Port > 65535 {
 			return nil, fmt.Errorf("第 %d 条规则的端口需在 1-65535 之间", i+1)
@@ -149,6 +167,10 @@ func validateServes(list []ServeRule) ([]ServeRule, error) {
 				return nil, fmt.Errorf("端口 %d 的路径 %s 已被另一条启用的规则使用", r.Port, r.Path)
 			}
 			paths[k] = true
+			if p, ok := protoOf[r.Port]; ok && p != r.Proto {
+				return nil, fmt.Errorf("端口 %d 上的规则需要使用同一种协议", r.Port)
+			}
+			protoOf[r.Port] = r.Proto
 			if f, ok := funnelOf[r.Port]; ok && f != r.Funnel {
 				return nil, fmt.Errorf("端口 %d 上的规则需要统一：要么全部开启 Funnel，要么全部关闭", r.Port)
 			}
@@ -160,12 +182,17 @@ func validateServes(list []ServeRule) ([]ServeRule, error) {
 }
 
 // serveArgs 生成应用一条规则的命令行：funnel 与 serve 的参数一致，--bg 让配置写入 tailscaled 后立即返回。
+// http 规则用 --http，只在 tailnet 内可用。
 func (r *ServeRule) serveArgs(global []string) []string {
 	sub := "serve"
 	if r.Funnel {
 		sub = "funnel"
 	}
-	args := append(append([]string{}, global...), sub, "--bg", fmt.Sprintf("--https=%d", r.Port))
+	flag := "--https"
+	if r.Proto == "http" {
+		flag = "--http"
+	}
+	args := append(append([]string{}, global...), sub, "--bg", fmt.Sprintf("%s=%d", flag, r.Port))
 	if r.Path != "" && r.Path != "/" {
 		args = append(args, "--set-path="+r.Path)
 	}
@@ -220,6 +247,7 @@ func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli str
 		}
 		msg, timedOut := runServeCmd(ctx, log, cli, r.serveArgs(global))
 		if msg != "" {
+			msg = serveHint(msg)
 			st.ruleErr[r.ID] = msg
 			log.Errorf("应用规则 %s %d%s 失败: %s", r.Target, r.Port, r.Path, msg)
 		} else {
@@ -234,6 +262,14 @@ func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli str
 	if applied > 0 {
 		log.Infof("已应用 %d 条 Serve / Funnel 规则", applied)
 	}
+}
+
+// serveHint 给常见的失败原因补一句说明：Headscale 等不支持 HTTPS 证书的控制服务器对 --https 返回 501。
+func serveHint(msg string) string {
+	if strings.Contains(msg, "enabling https feature") && strings.Contains(msg, "501") {
+		return msg + "\n控制服务器不支持 HTTPS 证书（例如 Headscale），请把协议改为 HTTP"
+	}
+	return msg
 }
 
 // runServeCmd 执行一条 tailscale 命令，成功返回空串，失败返回输出里的错误信息；timedOut 表示命令超时。
@@ -286,8 +322,14 @@ func (m *Module) kickServeLocked(key string, resetIfEmpty bool) {
 	go rt.runServe(rt.serveCtx, log, cli, global, gen, resetIfEmpty)
 }
 
-// rawServeStatus 对应 tailscale serve status --json。
+// rawServeStatus 对应 tailscale serve status --json：TCP 按端口记录协议（HTTPS / HTTP 为 true，或 TCPForward 转发），
+// Web 按 主机:端口 记录各路径的反向代理，AllowFunnel 记录对公网开放的 主机:端口。
 type rawServeStatus struct {
+	TCP map[string]struct {
+		HTTPS      bool   `json:"HTTPS"`
+		HTTP       bool   `json:"HTTP"`
+		TCPForward string `json:"TCPForward"`
+	} `json:"TCP"`
 	Web map[string]struct {
 		Handlers map[string]struct {
 			Proxy string `json:"Proxy"`
@@ -298,7 +340,9 @@ type rawServeStatus struct {
 
 // ServeApplied 是 tailscaled 当前实际生效的一条反向代理。
 type ServeApplied struct {
-	Host   string `json:"host"`
+	Host string `json:"host"`
+	// Proto 为 https、http 或 tcp（TCP 转发，Target 为 主机:端口，Path 为空）
+	Proto  string `json:"proto"`
 	Port   int    `json:"port"`
 	Path   string `json:"path"`
 	Target string `json:"target"`
@@ -318,9 +362,21 @@ func parseServeStatus(out []byte) []ServeApplied {
 			host, portText = hostport, "443"
 		}
 		port, _ := strconv.Atoi(portText)
-		for path, h := range web.Handlers {
-			list = append(list, ServeApplied{Host: host, Port: port, Path: path, Target: h.Proxy, Funnel: raw.AllowFunnel[hostport]})
+		proto := "https"
+		if t, ok := raw.TCP[portText]; ok && t.HTTP && !t.HTTPS {
+			proto = "http"
 		}
+		for path, h := range web.Handlers {
+			list = append(list, ServeApplied{Host: host, Proto: proto, Port: port, Path: path, Target: h.Proxy, Funnel: raw.AllowFunnel[hostport]})
+		}
+	}
+	// 命令行添加的 TCP 转发没有 Web 配置，也列出来，避免界面以为节点上没有其他配置
+	for portText, t := range raw.TCP {
+		if t.TCPForward == "" {
+			continue
+		}
+		port, _ := strconv.Atoi(portText)
+		list = append(list, ServeApplied{Proto: "tcp", Port: port, Target: t.TCPForward})
 	}
 	sort.Slice(list, func(i, j int) bool {
 		if list[i].Port != list[j].Port {
@@ -362,8 +418,12 @@ func serveURL(dns string, r *ServeRule) string {
 	if dns == "" {
 		return ""
 	}
-	u := "https://" + dns
-	if r.Port != 443 {
+	scheme, def := "https", 443
+	if r.Proto == "http" {
+		scheme, def = "http", 80
+	}
+	u := scheme + "://" + dns
+	if r.Port != def {
 		u += ":" + strconv.Itoa(r.Port)
 	}
 	if r.Path != "/" {
@@ -418,7 +478,7 @@ func (m *Module) serveView(key string, canSeeURL bool) (ServeView, bool) {
 	for _, r := range inst.Serves {
 		rv := ServeRuleView{ServeRule: r, Error: mask(st.ruleErr[r.ID]), URL: serveURL(v.DNSName, &r)}
 		for _, a := range v.Applied {
-			if a.Port == r.Port && a.Path == r.Path && a.Funnel == r.Funnel && strings.TrimSuffix(a.Target, "/") == strings.TrimSuffix(r.Target, "/") {
+			if a.Proto == r.Proto && a.Port == r.Port && a.Path == r.Path && a.Funnel == r.Funnel && strings.TrimSuffix(a.Target, "/") == strings.TrimSuffix(r.Target, "/") {
 				rv.Active = r.Enable
 			}
 		}

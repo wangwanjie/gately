@@ -3959,6 +3959,9 @@
           "port": {
             "type": "integer"
           },
+          "proto": {
+            "type": "string"
+          },
           "target": {
             "type": "string"
           }
@@ -3981,6 +3984,9 @@
           },
           "port": {
             "type": "integer"
+          },
+          "proto": {
+            "type": "string"
           },
           "remark": {
             "type": "string"
@@ -4013,6 +4019,9 @@
           },
           "port": {
             "type": "integer"
+          },
+          "proto": {
+            "type": "string"
           },
           "remark": {
             "type": "string"

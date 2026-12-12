@@ -2732,6 +2732,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `host` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `target` | string |
 
 ### tailscale.ServeRule
@@ -2743,6 +2744,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 
@@ -2757,6 +2759,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 | `url` | string |

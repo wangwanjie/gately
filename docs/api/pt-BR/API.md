@@ -2732,6 +2732,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `host` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `target` | string |
 
 ### tailscale.ServeRule
@@ -2743,6 +2744,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 
@@ -2757,6 +2759,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `id` | string |
 | `path` | string |
 | `port` | integer |
+| `proto` | string |
 | `remark` | string |
 | `target` | string |
 | `url` | string |

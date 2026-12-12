@@ -241,3 +241,106 @@ exit 0`)
 		t.Errorf("清空规则应只执行一次 reset: %v", got[before:])
 	}
 }
+
+func TestValidateServesProto(t *testing.T) {
+	got, err := validateServes([]ServeRule{
+		{Enable: true, Proto: "HTTP", Target: "8080"},
+		{Enable: true, Proto: " https ", Path: "/a", Target: "8081"},
+		{Enable: true, Target: "8082", Port: 8443},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Proto != "http" || got[0].Port != 80 {
+		t.Errorf("http 规则默认端口应为 80: %+v", got[0])
+	}
+	if got[1].Proto != "https" || got[1].Port != 443 {
+		t.Errorf("https 规则默认端口应为 443: %+v", got[1])
+	}
+	if got[2].Proto != "https" {
+		t.Errorf("协议留空应为 https: %+v", got[2])
+	}
+	bad := map[string][]ServeRule{
+		"未知协议":           {{Enable: true, Proto: "tcp", Target: "80"}},
+		"Funnel 使用 http": {{Enable: true, Proto: "http", Funnel: true, Port: 443, Target: "80"}},
+		"同端口协议不一致":       {{Enable: true, Proto: "http", Port: 8080, Path: "/a", Target: "80"}, {Enable: true, Proto: "https", Port: 8080, Path: "/b", Target: "81"}},
+		"同端口同路径 http 重复": {{Enable: true, Proto: "http", Target: "80"}, {Enable: true, Proto: "http", Target: "81"}},
+	}
+	for name, list := range bad {
+		if _, err := validateServes(list); err == nil {
+			t.Errorf("%s 应被拒绝", name)
+		}
+	}
+	// 停用的规则不参与端口与协议冲突
+	if _, err := validateServes([]ServeRule{{Enable: true, Proto: "http", Port: 8080, Target: "80"}, {Proto: "https", Port: 8080, Target: "81"}}); err != nil {
+		t.Errorf("停用的规则不应参与冲突检查: %v", err)
+	}
+}
+
+func TestServeArgsHTTP(t *testing.T) {
+	r := ServeRule{Proto: "http", Port: 8081, Path: "/x", Target: "http://127.0.0.1:8080"}
+	if got := r.serveArgs([]string{"--socket=/s"}); !slices.Equal(got, []string{"--socket=/s", "serve", "--bg", "--http=8081", "--set-path=/x", "http://127.0.0.1:8080"}) {
+		t.Errorf("http 参数错误: %v", got)
+	}
+}
+
+// realServeStatus 是 tailscale 1.106.4 接入 Headscale 0.29.7 后，依次执行
+// serve --bg --http=80、serve --bg --http=8081 --set-path=/x、serve --bg --tcp=2222 tcp://127.0.0.1:22 得到的 serve status --json。
+const realServeStatus = `{
+  "TCP": {
+    "2222": {"TCPForward": "127.0.0.1:22"},
+    "80": {"HTTP": true},
+    "8081": {"HTTP": true}
+  },
+  "Web": {
+    "gately-serve-test.ts.vanjay.cn:80": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8080"}}},
+    "gately-serve-test.ts.vanjay.cn:8081": {"Handlers": {"/x": {"Proxy": "http://127.0.0.1:8080"}}}
+  }
+}`
+
+func TestParseRealServeStatus(t *testing.T) {
+	got := parseServeStatus([]byte(realServeStatus))
+	want := []ServeApplied{
+		{Host: "gately-serve-test.ts.vanjay.cn", Proto: "http", Port: 80, Path: "/", Target: "http://127.0.0.1:8080"},
+		{Proto: "tcp", Port: 2222, Target: "127.0.0.1:22"},
+		{Host: "gately-serve-test.ts.vanjay.cn", Proto: "http", Port: 8081, Path: "/x", Target: "http://127.0.0.1:8080"},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("解析真实输出错误:\n got %+v\nwant %+v", got, want)
+	}
+	// 空配置时 serve status --json 输出 {}
+	if got := parseServeStatus([]byte("{}\n")); len(got) != 0 || got == nil {
+		t.Errorf("空配置应得到空列表: %+v", got)
+	}
+}
+
+func TestServeURL(t *testing.T) {
+	cases := []struct {
+		r    ServeRule
+		want string
+	}{
+		{ServeRule{Proto: "https", Port: 443, Path: "/"}, "https://n.ts.net"},
+		{ServeRule{Proto: "https", Port: 8443, Path: "/a"}, "https://n.ts.net:8443/a"},
+		{ServeRule{Proto: "http", Port: 80, Path: "/"}, "http://n.ts.net"},
+		{ServeRule{Proto: "http", Port: 443, Path: "/b"}, "http://n.ts.net:443/b"},
+	}
+	for _, c := range cases {
+		if got := serveURL("n.ts.net", &c.r); got != c.want {
+			t.Errorf("%+v 的地址应为 %s: %s", c.r, c.want, got)
+		}
+	}
+	if got := serveURL("", &ServeRule{Proto: "https", Port: 443, Path: "/"}); got != "" {
+		t.Errorf("没有 MagicDNS 名称时不应生成地址: %s", got)
+	}
+}
+
+func TestServeHint(t *testing.T) {
+	// tailscale 1.106.4 接入 Headscale 0.29.7 执行 serve --https 的真实输出
+	real := "error enabling https feature: error 501 Not Implemented: Not implemented yet:"
+	if got := serveHint(real); !strings.Contains(got, real) || !strings.Contains(got, "改为 HTTP") {
+		t.Errorf("Headscale 不支持 HTTPS 时应提示改用 HTTP: %q", got)
+	}
+	if got := serveHint("boom"); got != "boom" {
+		t.Errorf("其他错误不应改动: %q", got)
+	}
+}
