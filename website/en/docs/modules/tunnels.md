@@ -76,7 +76,8 @@ Each instance supports:
 
 An enabled instance that is connected to the tailnet shows a "Serve / Funnel" rule list in its status card. It maps a local or LAN service to the node's HTTPS address `https://<node>.<tailnet>.ts.net`:
 
-- A rule has an HTTPS port (443 by default), a path (`/` by default) and a backend address. A bare port means this machine (for example `8080`), or write a full address such as `http://192.168.1.5:5000`; for a backend with a self-signed certificate use `https+insecure://host:port`;
+- A rule has a protocol, a port, a path (`/` by default) and a backend address. A bare port means this machine (for example `8080`), or write a full address such as `http://192.168.1.5:5000`; for a backend with a self-signed certificate use `https+insecure://host:port`;
+- The protocol is HTTPS (default, port 443 by default) or HTTP (port 80 by default, tailnet only). HTTPS needs the control server to issue certificates; Headscale does not, so `tailscale serve --https` returns `501 Not Implemented` and the list suggests switching to HTTP. Rules answer on the node's MagicDNS name, and requests to the node IP get a 404, so use the address shown in the list;
 - By default only devices inside the tailnet can reach it. Turning on **Expose to the internet (Funnel)** makes it reachable by anyone; Funnel only works on ports 443, 8443 and 10000, and all rules on one port must share the same setting;
 - Rules are applied one by one in the background after saving, and the list shows whether each rule is active, its address (copyable) and any failure reason. While the instance is not signed in, rules are only saved and are applied once the login completes;
 - The rule list is the single source of truth: applying first clears the node's existing Serve configuration and then adds the rules, so entries added by hand on the command line are overwritten (the page shows how many there are); deleting every rule clears the configuration too;
