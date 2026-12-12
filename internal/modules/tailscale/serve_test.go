@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNormalizeServeTarget(t *testing.T) {
@@ -331,6 +332,213 @@ func TestServeURL(t *testing.T) {
 	}
 	if got := serveURL("", &ServeRule{Proto: "https", Port: 443, Path: "/"}); got != "" {
 		t.Errorf("没有 MagicDNS 名称时不应生成地址: %s", got)
+	}
+}
+
+// startServeModule 启动只有一个用户态实例的模块，tailscale 命令为给定的脚本；返回模块与接口地址。
+func startServeModule(t *testing.T, script string, enable bool) (*Module, string, string) {
+	t.Helper()
+	m := newModule(t, t.TempDir())
+	bin := t.TempDir()
+	calls := filepath.Join(bin, "calls.log")
+	m.cfg.Settings.TailscaledPath = writeScript(t, filepath.Join(bin, "tailscaled"), "exec sleep 60")
+	m.cfg.Settings.TailscalePath = writeScript(t, filepath.Join(bin, "tailscale"), `echo "$@" >> `+calls+"\n"+script)
+	m.cfg.Instances = []Instance{{Key: "a", Name: "hk", Enable: enable, Options: Options{ManageDaemon: true, Userspace: true}}}
+	if err := m.Start(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = m.Stop() })
+	return m, serve(t, m).URL + "/api/tailscale/instances/a", calls
+}
+
+// serveCalls 返回已执行的 serve / funnel 命令（不含 status 查询）。
+func serveCalls(path string) []string {
+	b, _ := os.ReadFile(path)
+	var out []string
+	for _, l := range strings.Split(string(b), "\n") {
+		if (strings.Contains(l, "serve") || strings.Contains(l, "funnel")) && !strings.Contains(l, "status") {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+const runningStatus = `*"status --json"*) echo '{"BackendState":"Running","Self":{"HostName":"gately","DNSName":"gately.tail1.ts.net.","Online":true}}';;`
+
+// TestServeDisabledInstance 验证实例停用时规则只保存、不执行命令，启用并完成 up 后自动应用。
+func TestServeDisabledInstance(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	m, url, calls := startServeModule(t, "case \"$*\" in\n"+runningStatus+"\nesac\nexit 0", false)
+	var v ServeView
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": []ServeRule{{Enable: true, Proto: "http", Target: "8080"}}}, &v); code != 200 {
+		t.Fatal(code)
+	}
+	if v.Running || len(v.Rules) != 1 || v.Rules[0].Active || v.Rules[0].URL != "" {
+		t.Errorf("停用实例的规则应只保存: %+v", v)
+	}
+	if got := serveCalls(calls); len(got) != 0 {
+		t.Fatalf("停用时不应执行 serve 命令: %v", got)
+	}
+	// 规则落盘
+	data, _ := os.ReadFile(filepath.Join(m.store.Dir(), "tailscale.json"))
+	if !strings.Contains(string(data), `"serves"`) || !strings.Contains(string(data), `"proto": "http"`) {
+		t.Errorf("规则应保存到配置文件: %s", data)
+	}
+	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": true}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "启用后应用规则", func() bool { return len(serveCalls(calls)) >= 2 })
+	got := serveCalls(calls)
+	if !strings.HasSuffix(got[0], "serve reset") || !strings.HasSuffix(got[1], "serve --bg --http=80 http://127.0.0.1:8080") {
+		t.Errorf("启用后应 reset 并应用规则: %v", got)
+	}
+}
+
+// TestServeTimeout 验证命令等待授权超时：记录整体错误、跳过后面的规则，错误信息里的链接对只读身份隐藏路径。
+func TestServeTimeout(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	old := serveCmdTimeout
+	serveCmdTimeout = 500 * time.Millisecond
+	t.Cleanup(func() { serveCmdTimeout = old })
+	m, url, calls := startServeModule(t, "case \"$*\" in\n"+runningStatus+`
+*"funnel --bg"*) echo "Funnel is not enabled on your tailnet."; echo "To enable, visit: https://login.tailscale.com/f/funnel?node=abc123"; exec sleep 30;;
+esac
+exit 0`, true)
+	waitFor(t, "tailscale up 完成", func() bool {
+		b, _ := os.ReadFile(calls)
+		return strings.Contains(string(b), " up ")
+	})
+	rules := []ServeRule{{Enable: true, Funnel: true, Target: "8080"}, {Enable: true, Port: 8443, Target: "9000"}}
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": rules}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	rt := runOf(m, "a")
+	waitFor(t, "应用结束", func() bool {
+		rt.serveMu.Lock()
+		defer rt.serveMu.Unlock()
+		return !rt.serve.at.IsZero()
+	})
+	if got := serveCalls(calls); len(got) != 2 || !strings.Contains(got[1], "funnel --bg --https=443") {
+		t.Errorf("超时后应跳过后面的规则: %v", got)
+	}
+	// 测试服务没有身份，按无写权限处理：链接只保留主机部分
+	var v ServeView
+	doJSON(t, "GET", url+"/serve", nil, &v)
+	if !strings.Contains(v.Error, "等待超时") || v.Rules[0].Error == "" {
+		t.Fatalf("应记录超时与该规则的输出: %+v", v)
+	}
+	if strings.Contains(v.Rules[0].Error, "abc123") || !strings.Contains(v.Rules[0].Error, "https://login.tailscale.com/********") {
+		t.Errorf("无写权限时应隐藏链接路径: %q", v.Rules[0].Error)
+	}
+	// 有写权限时返回完整链接
+	full, _ := m.serveView("a", true)
+	if !strings.Contains(full.Rules[0].Error, "abc123") {
+		t.Errorf("有写权限时应返回完整链接: %q", full.Rules[0].Error)
+	}
+}
+
+// TestServeSuperseded 验证应用过程中再次保存时，旧的应用提前结束，最终只按最新的规则应用。
+func TestServeSuperseded(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	m, url, calls := startServeModule(t, "case \"$*\" in\n"+runningStatus+`
+*"8001"*) sleep 1;;
+esac
+exit 0`, true)
+	waitFor(t, "tailscale up 完成", func() bool {
+		b, _ := os.ReadFile(calls)
+		return strings.Contains(string(b), " up ")
+	})
+	first := []ServeRule{{Enable: true, Proto: "http", Port: 81, Target: "8001"}, {Enable: true, Proto: "http", Port: 82, Target: "8002"}}
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": first}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "第一次应用开始", func() bool { return len(serveCalls(calls)) >= 2 })
+	second := []ServeRule{{Enable: true, Proto: "http", Port: 83, Target: "8003"}}
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": second}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	rt := runOf(m, "a")
+	waitFor(t, "第二次应用完成", func() bool {
+		got := serveCalls(calls)
+		return len(got) > 0 && strings.HasSuffix(got[len(got)-1], "http://127.0.0.1:8003")
+	})
+	got := serveCalls(calls)
+	for _, l := range got {
+		if strings.Contains(l, "8002") {
+			t.Errorf("被取代的应用不应继续执行后面的规则: %v", got)
+		}
+	}
+	waitFor(t, "状态为最新", func() bool {
+		rt.serveMu.Lock()
+		defer rt.serveMu.Unlock()
+		return !rt.serve.busy && !rt.serve.at.IsZero()
+	})
+}
+
+// TestServeStopCancels 验证模块停止时终止进行中的 serve 命令，不会等到命令超时。
+func TestServeStopCancels(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	m, url, calls := startServeModule(t, "case \"$*\" in\n"+runningStatus+`
+*"serve --bg"*) exec sleep 30;;
+esac
+exit 0`, true)
+	waitFor(t, "tailscale up 完成", func() bool {
+		b, _ := os.ReadFile(calls)
+		return strings.Contains(string(b), " up ")
+	})
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": []ServeRule{{Enable: true, Target: "8080"}}}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "命令开始", func() bool { return len(serveCalls(calls)) >= 2 })
+	start := time.Now()
+	_ = m.Stop()
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("停止应终止进行中的命令，耗时 %s", d)
+	}
+}
+
+// TestServeInstanceFields 验证实例接口与规则的关系：视图里规则为 [] 而非 null，复制实例不带规则，
+// 新建实例时请求体里的非法规则被拒绝。
+func TestServeInstanceFields(t *testing.T) {
+	m := newModule(t, t.TempDir())
+	srv := serve(t, m)
+	base := srv.URL + "/api/tailscale/instances"
+	var a InstanceView
+	if code := doJSON(t, "POST", base, Instance{Name: "a", Options: DefaultOptions()}, &a); code != 200 {
+		t.Fatal(code)
+	}
+	var list []map[string]any
+	doJSON(t, "GET", base, nil, &list)
+	if s, ok := list[0]["serves"].([]any); len(list) != 1 || !ok || len(s) != 0 {
+		t.Errorf("视图中的规则应为空数组: %#v", list)
+	}
+	if code := doJSON(t, "PUT", base+"/"+a.Key+"/serve", map[string]any{"rules": []ServeRule{{Enable: true, Target: "8080"}}}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	// 复制时前端提交模板的实例字段（含规则也一样），副本不带规则
+	body := *m.findInstance(a.Key)
+	body.Key, body.Name = "", "a-copy"
+	var c InstanceView
+	if code := doJSON(t, "POST", base+"/"+a.Key+"/copy", body, &c); code != 200 || c.Key == "" {
+		t.Fatalf("复制失败: %d", code)
+	}
+	if n := len(m.findInstance(c.Key).Serves); n != 0 {
+		t.Errorf("复制的实例不应带规则: %d", n)
+	}
+	if n := len(m.findInstance(a.Key).Serves); n != 1 {
+		t.Errorf("模板的规则不应受影响: %d", n)
+	}
+	bad := Instance{Name: "b", Options: DefaultOptions(), Serves: []ServeRule{{Enable: true, Funnel: true, Port: 22, Target: "80"}}}
+	if code := doJSON(t, "POST", base, bad, nil); code != 400 {
+		t.Errorf("请求体中的非法规则应被拒绝: %d", code)
 	}
 }
 

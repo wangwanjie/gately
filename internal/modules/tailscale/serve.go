@@ -41,12 +41,12 @@ type ServeRule struct {
 	Remark string `json:"remark"`
 }
 
-const (
-	// maxServeRules 限制每个实例的规则数量
-	maxServeRules = 32
-	// serveCmdTimeout 是单条 serve/funnel 命令的最长执行时间；tailnet 未开启 Serve 时命令会一直等待用户授权
-	serveCmdTimeout = 25 * time.Second
-)
+// maxServeRules 限制每个实例的规则数量
+const maxServeRules = 32
+
+// serveCmdTimeout 是单条 serve/funnel 命令的最长执行时间：官方控制服务器的 tailnet 未开启 HTTPS 或 Funnel 时
+// 命令会打印开启链接并一直等待。测试中会调小
+var serveCmdTimeout = 25 * time.Second
 
 // funnelPorts 是 Tailscale 允许 Funnel 使用的端口。
 var funnelPorts = map[int]bool{443: true, 8443: true, 10000: true}
