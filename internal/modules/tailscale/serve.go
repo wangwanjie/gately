@@ -500,14 +500,19 @@ func (m *Module) serveRoutes(r module.Router, withInstance func(fn func(w http.R
 	module.DocOf(r, "GET /instances/{key}/serve", module.Doc{Summary: "查看实例的 Serve / Funnel 规则与生效情况", Resp: &ServeView{}})
 
 	r.HandleFunc("PUT /instances/{key}/serve", withInstance(func(w http.ResponseWriter, req *http.Request, key string) {
+		// 请求体可以是 GET 读回的视图：规则里的 active、url、error 是展示字段，接受后丢弃
 		var body struct {
-			Rules []ServeRule `json:"rules"`
+			Rules []ServeRuleView `json:"rules"`
 		}
 		if err := httpx.ReadJSON(req, &body); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
 			return
 		}
-		rules, err := validateServes(body.Rules)
+		input := make([]ServeRule, len(body.Rules))
+		for i := range body.Rules {
+			input[i] = body.Rules[i].ServeRule
+		}
+		rules, err := validateServes(input)
 		if err != nil {
 			httpx.Error(w, http.StatusBadRequest, "%v", err)
 			return

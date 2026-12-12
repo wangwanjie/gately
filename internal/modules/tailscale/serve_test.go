@@ -552,3 +552,44 @@ func TestServeHint(t *testing.T) {
 		t.Errorf("其他错误不应改动: %q", got)
 	}
 }
+
+// TestServeSaveReadBack 验证 GET 读回的视图（含 active、url、error 等展示字段）可以原样 PUT 保存，规则不变。
+func TestServeSaveReadBack(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	// serve status 要排在 runningStatus 的 "status --json" 之前，否则先被它匹配
+	m, url, calls := startServeModule(t, `case "$*" in
+*"serve status --json"*) echo '{"TCP":{"80":{"HTTP":true}},"Web":{"gately.tail1.ts.net:80":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:8080"}}}}}';;
+*"9999"*) echo "boom"; exit 1;;
+`+runningStatus+`
+esac
+exit 0`, true)
+	waitFor(t, "tailscale up 完成", func() bool {
+		b, _ := os.ReadFile(calls)
+		return strings.Contains(string(b), " up ")
+	})
+	rules := []ServeRule{{Enable: true, Proto: "http", Target: "8080"}, {Enable: true, Proto: "http", Port: 9999, Target: "1"}}
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": rules}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	rt := runOf(m, "a")
+	waitFor(t, "应用结束", func() bool {
+		rt.serveMu.Lock()
+		defer rt.serveMu.Unlock()
+		return !rt.serve.at.IsZero() && !rt.serve.busy
+	})
+	var v ServeView
+	doJSON(t, "GET", url+"/serve", nil, &v)
+	if !v.Rules[0].Active || v.Rules[0].URL == "" || v.Rules[1].Error == "" {
+		t.Fatalf("读回视图应带展示字段: %+v", v.Rules)
+	}
+	before := m.findInstance("a").Serves
+	var out ServeView
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": v.Rules}, &out); code != 200 {
+		t.Fatalf("读回视图原样保存应成功: %d", code)
+	}
+	if after := m.findInstance("a").Serves; !slices.Equal(after, before) {
+		t.Errorf("原样保存不应改动规则:\n%+v\n%+v", before, after)
+	}
+}
