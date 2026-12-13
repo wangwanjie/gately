@@ -4,13 +4,17 @@ package cloudflared
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wangwanjie/gately/internal/binstall"
 	"github.com/wangwanjie/gately/internal/cmdargs"
@@ -167,13 +171,100 @@ type runtime struct {
 	mu sync.Mutex
 	// url 为临时隧道分配的公网地址
 	url string
-	// conns 为已注册的边缘连接数
+	// conns 为当前已注册的边缘连接数，等于 registered 的元素个数
 	conns int
+	// registered 记录当前已注册的连接序号（connIndex）。同一序号断线重连只占一个位置，
+	// 避免把“注册事件次数”当成“当前连接数”而随重连不断增长
+	registered map[string]struct{}
+	// ready 为监控接口 /ready 返回的就绪连接数，readyOK 表示最近一次查询成功。
+	// 监控接口是 cloudflared 的公开接口，比解析日志文案稳定，可用时优先使用，查询失败时回退到日志计数
+	ready   int
+	readyOK bool
+	// cancel 停止监控接口的轮询
+	cancel context.CancelFunc
+}
+
+// stopPoll 停止监控接口轮询。
+func (rt *runtime) stopPoll() {
+	rt.mu.Lock()
+	c := rt.cancel
+	rt.cancel = nil
+	rt.mu.Unlock()
+	if c != nil {
+		c()
+	}
+}
+
+// connections 返回当前边缘连接数：监控接口可用时取其结果，否则取日志计数。
+func (rt *runtime) connections() int {
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.readyOK {
+		return rt.ready
+	}
+	return rt.conns
+}
+
+// fetchReady 查询 cloudflared 监控接口的 /ready，返回就绪连接数。
+// 无连接时接口返回 503，但响应体格式相同，因此不检查状态码。
+func fetchReady(ctx context.Context, cli *http.Client, addr string) (int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/ready", nil)
+	if err != nil {
+		return 0, err
+	}
+	resp, err := cli.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	var body struct {
+		ReadyConnections *int `json:"readyConnections"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&body); err != nil {
+		return 0, err
+	}
+	if body.ReadyConnections == nil {
+		return 0, errors.New("响应缺少 readyConnections")
+	}
+	return *body.ReadyConnections, nil
+}
+
+// poll 周期性查询 /ready 直到 ctx 结束。
+func (rt *runtime) poll(ctx context.Context, addr string) {
+	cli := &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{Proxy: nil}}
+	tick := time.NewTicker(3 * time.Second)
+	defer tick.Stop()
+	for {
+		n, err := fetchReady(ctx, cli, addr)
+		rt.mu.Lock()
+		if ctx.Err() == nil {
+			rt.ready, rt.readyOK = n, err == nil
+		}
+		rt.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// freeMetricsAddr 取一个本机空闲端口作为 cloudflared 监控接口地址。
+func freeMetricsAddr() (string, bool) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", false
+	}
+	defer l.Close()
+	return l.Addr().String(), true
 }
 
 var (
 	quickURLRe = regexp.MustCompile(`https://[a-z0-9-]+\.trycloudflare\.com`)
 	connRe     = regexp.MustCompile(`Registered tunnel connection`)
+	// 连接断开时 cloudflared 输出 “Connection terminated” 与 “Retrying connection”，二者都带 connIndex
+	connDownRe  = regexp.MustCompile(`Connection terminated|Retrying connection`)
+	connIndexRe = regexp.MustCompile(`connIndex=(\d+)`)
 )
 
 func (rt *runtime) onLine(line string) {
@@ -182,14 +273,26 @@ func (rt *runtime) onLine(line string) {
 	if u := quickURLRe.FindString(line); u != "" {
 		rt.url = u
 	}
-	if connRe.MatchString(line) {
-		rt.conns++
+	m := connIndexRe.FindStringSubmatch(line)
+	if m == nil {
+		return
 	}
+	if connRe.MatchString(line) {
+		if rt.registered == nil {
+			rt.registered = map[string]struct{}{}
+		}
+		rt.registered[m[1]] = struct{}{}
+	} else if connDownRe.MatchString(line) {
+		delete(rt.registered, m[1])
+	} else {
+		return
+	}
+	rt.conns = len(rt.registered)
 }
 
 func (rt *runtime) reset() {
 	rt.mu.Lock()
-	rt.url, rt.conns = "", 0
+	rt.url, rt.conns, rt.registered, rt.ready, rt.readyOK = "", 0, nil, 0, false
 	rt.mu.Unlock()
 }
 
@@ -256,6 +359,7 @@ func (m *Module) Stop() error {
 	m.runs = map[string]*runtime{}
 	m.mu.Unlock()
 	for _, rt := range runs {
+		rt.stopPoll()
 		rt.sup.Stop()
 	}
 	return nil
@@ -284,6 +388,7 @@ func (m *Module) applyLocked(key string) {
 		rt = &runtime{sup: proc.New(m.logs.Logger(t.Name))}
 		m.runs[key] = rt
 	}
+	rt.stopPoll()
 	rt.sup.Stop()
 	rt.err = ""
 	rt.reset()
@@ -299,11 +404,34 @@ func (m *Module) applyLocked(key string) {
 	// 名称可能被修改，重建托管器以使用新的日志来源
 	rt.sup = proc.New(m.logs.Logger(t.Name))
 	args, env := t.Args()
+	// 开启本机监控接口以读取就绪连接数；用户在附加参数里自行指定 --metrics 时不覆盖，回退到日志计数
+	if !hasMetricsArg(t.ExtraArgs) {
+		if addr, ok := freeMetricsAddr(); ok {
+			args = append([]string{args[0], "--metrics", addr}, args[1:]...)
+			ctx, cancel := context.WithCancel(context.Background())
+			rt.mu.Lock()
+			rt.cancel = cancel
+			rt.mu.Unlock()
+			go rt.poll(ctx, addr)
+		}
+	}
 	rt.sup.Start(proc.Spec{Path: bin, Args: args, Env: env, OnLine: rt.onLine, OnStart: rt.reset, Module: ID, Name: t.Name})
+}
+
+// hasMetricsArg 判断附加参数是否已指定 --metrics。
+func hasMetricsArg(extra string) bool {
+	args, _ := cmdargs.Split(extra)
+	for _, a := range goFlagNames(args) {
+		if a == "--metrics" || strings.HasPrefix(a, "--metrics=") {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *Module) dropLocked(key string) {
 	if rt := m.runs[key]; rt != nil {
+		rt.stopPoll()
 		rt.sup.Stop()
 		delete(m.runs, key)
 	}
@@ -336,8 +464,9 @@ func (m *Module) viewLocked(t *Tunnel) TunnelView {
 			v.Error = v.State.Error
 		}
 		rt.mu.Lock()
-		v.URL, v.Connections = rt.url, rt.conns
+		v.URL = rt.url
 		rt.mu.Unlock()
+		v.Connections = rt.connections()
 	}
 	return v
 }
