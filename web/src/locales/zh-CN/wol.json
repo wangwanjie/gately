@@ -17,6 +17,8 @@
   "repeat": "重复次数",
   "checkPlaceholder": "可选，如 192.168.1.10:3389",
   "checkHelp": "定期以 TCP 连接该地址判断设备是否在线",
+  "checkPlaceholderIcmp": "可选，如 192.168.1.10（只填主机，不带端口）",
+  "checkHelpIcmp": "定期对该主机发送 ICMP ping 判断是否在线；容器内需要 NET_RAW 权限或设置 net.ipv4.ping_group_range，否则一直显示离线",
   "noCheck": "未配置探测",
   "online": "在线",
   "offline": "离线",

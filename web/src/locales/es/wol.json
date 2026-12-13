@@ -17,6 +17,8 @@
   "repeat": "Número de repeticiones",
   "checkPlaceholder": "Opcional, p. ej. 192.168.1.10:3389",
   "checkHelp": "Abre periódicamente una conexión TCP a esta dirección para comprobar si el dispositivo está conectado",
+  "checkPlaceholderIcmp": "Opcional, p. ej. 192.168.1.10 (solo el host, sin puerto)",
+  "checkHelpIcmp": "Envía periódicamente un ping ICMP a este host para comprobar si el dispositivo está conectado. Dentro de un contenedor se necesita la capacidad NET_RAW o net.ipv4.ping_group_range; si no, siempre se mostrará como desconectado",
   "noCheck": "Sin comprobación configurada",
   "online": "Conectado",
   "offline": "Desconectado",

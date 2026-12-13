@@ -26,7 +26,7 @@
             <div v-for="m in d.macs" :key="m">{{ m }}</div>
           </Field>
           <Field :label="t('wol.broadcast')" mono>{{ (d.broadcastIps ?? []).length ? (d.broadcastIps ?? []).join(', ') : t('wol.auto') }}:{{ d.port }} ×{{ d.repeat }}</Field>
-          <Field v-if="d.checkAddr" :label="t('wol.onlineCheck')" mono>{{ d.checkAddr }}</Field>
+          <Field v-if="d.checkAddr" :label="t('wol.onlineCheck')" mono>{{ d.checkMode === 'icmp' ? `ICMP ${d.checkAddr}` : d.checkAddr }}</Field>
           <Field v-if="d.shutdownMode" :label="t('wol.shutdownField')" :mono="d.shutdownMode === 'http'">{{ shutdownSummary(d) }}</Field>
           <Field v-if="d.bemfaTopic" :label="t('wol.bemfa')" mono>{{ d.bemfaTopic }}</Field>
           <template v-if="sorting" #actions>
@@ -77,8 +77,14 @@
         <el-form-item :label="t('wol.port')"><el-input-number v-model="editing.port" :min="1" :max="65535" /></el-form-item>
         <el-form-item :label="t('wol.repeat')"><el-input-number v-model="editing.repeat" :min="1" :max="20" /></el-form-item>
         <el-form-item :label="t('wol.onlineCheck')">
-          <el-input v-model="editing.checkAddr" :placeholder="t('wol.checkPlaceholder')" />
-          <div class="form-help">{{ t('wol.checkHelp') }}</div>
+          <div class="check-row">
+            <el-select v-model="editing.checkMode" class="check-mode">
+              <el-option label="TCP" value="tcp" />
+              <el-option label="ICMP" value="icmp" />
+            </el-select>
+            <el-input v-model="editing.checkAddr" :placeholder="editing.checkMode === 'icmp' ? t('wol.checkPlaceholderIcmp') : t('wol.checkPlaceholder')" />
+          </div>
+          <div class="form-help">{{ editing.checkMode === 'icmp' ? t('wol.checkHelpIcmp') : t('wol.checkHelp') }}</div>
         </el-form-item>
         <!-- 远程关机方式：SSH 命令、设备上的客户端、HTTP 请求 -->
         <el-form-item :label="t('wol.shutdownMode')">
@@ -220,6 +226,9 @@ interface Device {
   port: number
   repeat: number
   checkAddr: string
+  // checkMode 为在线探测方式：tcp 连接 checkAddr（host:port），icmp 对 checkAddr（主机）发送 ping；
+  // 旧数据没有该字段时后端按 tcp 处理
+  checkMode?: 'tcp' | 'icmp'
   // shutdownMode 为远程关机方式：ssh、agent（设备上的客户端）、http，空表示不支持关机
   shutdownMode?: '' | 'ssh' | 'agent' | 'http'
   // shutdownConn 为 ssh 方式使用的 Web 终端 SSH 连接 key
@@ -318,6 +327,7 @@ function empty(): Device {
     port: 9,
     repeat: 3,
     checkAddr: '',
+    checkMode: 'tcp',
     shutdownMode: '',
     shutdownConn: '',
     shutdownCommand: '',
@@ -642,6 +652,15 @@ onMounted(() => {
 }
 .http-method {
   width: 110px;
+  flex: none;
+}
+.check-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.check-mode {
+  width: 100px;
   flex: none;
 }
 .presets {

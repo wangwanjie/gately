@@ -4085,6 +4085,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `bemfaTopic` | string |
 | `broadcastIps` | Lista de string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

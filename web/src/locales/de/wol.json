@@ -17,6 +17,8 @@
   "repeat": "Wiederholungen",
   "checkPlaceholder": "Optional, z. B. 192.168.1.10:3389",
   "checkHelp": "Öffnet regelmäßig eine TCP-Verbindung zu dieser Adresse, um zu prüfen, ob das Gerät online ist",
+  "checkPlaceholderIcmp": "Optional, z. B. 192.168.1.10 (nur Host, kein Port)",
+  "checkHelpIcmp": "Sendet regelmäßig einen ICMP-Ping an diesen Host, um zu prüfen, ob das Gerät online ist. Im Container ist die Fähigkeit NET_RAW oder net.ipv4.ping_group_range erforderlich, sonst wird immer „offline“ angezeigt",
   "noCheck": "Keine Prüfung eingerichtet",
   "online": "Online",
   "offline": "Offline",

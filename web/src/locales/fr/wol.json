@@ -17,6 +17,8 @@
   "repeat": "Nombre de répétitions",
   "checkPlaceholder": "Facultatif, p. ex. 192.168.1.10:3389",
   "checkHelp": "Ouvre périodiquement une connexion TCP vers cette adresse pour vérifier si l'appareil est en ligne",
+  "checkPlaceholderIcmp": "Facultatif, p. ex. 192.168.1.10 (hôte seul, sans port)",
+  "checkHelpIcmp": "Envoie périodiquement un ping ICMP à cet hôte pour vérifier si l'appareil est en ligne. Dans un conteneur, la capacité NET_RAW ou net.ipv4.ping_group_range est nécessaire, sinon l'état affiché reste toujours hors ligne",
   "noCheck": "Aucune vérification configurée",
   "online": "En ligne",
   "offline": "Hors ligne",

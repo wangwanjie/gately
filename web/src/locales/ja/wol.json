@@ -17,6 +17,8 @@
   "repeat": "送信回数",
   "checkPlaceholder": "任意（例: 192.168.1.10:3389）",
   "checkHelp": "このアドレスへ定期的に TCP 接続し、デバイスがオンラインか判定します",
+  "checkPlaceholderIcmp": "任意（例: 192.168.1.10、ホストのみでポートなし）",
+  "checkHelpIcmp": "このホストへ定期的に ICMP ping を送信し、デバイスがオンラインか判定します。コンテナ内では NET_RAW 権限または net.ipv4.ping_group_range の設定が必要で、なければ常にオフラインと表示されます",
   "noCheck": "確認未設定",
   "online": "オンライン",
   "offline": "オフライン",

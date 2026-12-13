@@ -21,10 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"golang.org/x/net/icmp"
-	"golang.org/x/net/ipv4"
-	"golang.org/x/net/ipv6"
-
+	"github.com/wangwanjie/gately/internal/icmpprobe"
 	"github.com/wangwanjie/gately/internal/outbound"
 	"github.com/wangwanjie/gately/internal/resolver"
 )
@@ -44,7 +41,7 @@ func pingTool(ctx context.Context, m *Module, req Request, out output) error {
 	if count > 20 {
 		count = 20
 	}
-	conn, v6, err := listenICMP(target)
+	conn, v6, err := icmpprobe.Open(target)
 	if err != nil {
 		return fmt.Errorf("无法创建 ICMP 套接字（%v）。容器内需要 NET_RAW 权限或设置 net.ipv4.ping_group_range；也可改用 TCP 端口探测", err)
 	}
@@ -59,7 +56,7 @@ func pingTool(ctx context.Context, m *Module, req Request, out output) error {
 			break
 		}
 		sent++
-		rtt, from, err := echoOnce(ctx, conn, target, v6, pid, seq, 2*time.Second)
+		rtt, from, err := icmpprobe.Echo(ctx, conn, target, v6, pid, seq, 2*time.Second)
 		if err != nil {
 			out.Line("seq=%d 请求超时", seq)
 		} else {
@@ -93,79 +90,6 @@ func pingTool(ctx context.Context, m *Module, req Request, out output) error {
 		return errors.New("目标无响应")
 	}
 	return nil
-}
-
-// listenICMP 先尝试无特权的 UDP 型 ICMP 套接字，失败再尝试原始套接字。
-func listenICMP(target netip.Addr) (*icmp.PacketConn, bool, error) {
-	v6 := target.Is6()
-	nets := []string{"udp4", "ip4:icmp"}
-	listen := "0.0.0.0"
-	if v6 {
-		nets = []string{"udp6", "ip6:ipv6-icmp"}
-		listen = "::"
-	}
-	var firstErr error
-	for _, n := range nets {
-		c, err := icmp.ListenPacket(n, listen)
-		if err == nil {
-			return c, v6, nil
-		}
-		if firstErr == nil {
-			firstErr = err
-		}
-	}
-	return nil, v6, firstErr
-}
-
-// echoOnce 发送一个回显请求并等待应答。
-func echoOnce(ctx context.Context, conn *icmp.PacketConn, target netip.Addr, v6 bool, id, seq int, timeout time.Duration) (time.Duration, string, error) {
-	var typ icmp.Type = ipv4.ICMPTypeEcho
-	proto := 1
-	if v6 {
-		typ, proto = ipv6.ICMPTypeEchoRequest, 58
-	}
-	msg := icmp.Message{Type: typ, Code: 0, Body: &icmp.Echo{ID: id, Seq: seq, Data: []byte("gately-ping")}}
-	b, err := msg.Marshal(nil)
-	if err != nil {
-		return 0, "", err
-	}
-	// 原始套接字需要 IPAddr，UDP 型需要 UDPAddr；通过本地地址类型区分
-	var dst net.Addr = &net.UDPAddr{IP: target.AsSlice()}
-	if _, ok := conn.LocalAddr().(*net.IPAddr); ok {
-		dst = &net.IPAddr{IP: target.AsSlice()}
-	}
-	start := time.Now()
-	if _, err := conn.WriteTo(b, dst); err != nil {
-		return 0, "", err
-	}
-	deadline := start.Add(timeout)
-	buf := make([]byte, 1500)
-	for {
-		if ctx.Err() != nil {
-			return 0, "", ctx.Err()
-		}
-		_ = conn.SetReadDeadline(deadline)
-		n, peer, err := conn.ReadFrom(buf)
-		if err != nil {
-			return 0, "", err
-		}
-		rm, err := icmp.ParseMessage(proto, buf[:n])
-		if err != nil {
-			continue
-		}
-		if rm.Type != ipv4.ICMPTypeEchoReply && rm.Type != ipv6.ICMPTypeEchoReply {
-			continue
-		}
-		echo, ok := rm.Body.(*icmp.Echo)
-		if !ok || echo.Seq != seq {
-			continue
-		}
-		host := peer.String()
-		if h, _, err := net.SplitHostPort(host); err == nil {
-			host = h
-		}
-		return time.Since(start), host, nil
-	}
 }
 
 // ---- Traceroute ----

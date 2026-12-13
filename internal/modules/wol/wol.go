@@ -10,6 +10,7 @@ import (
 	"github.com/wangwanjie/gately/internal/demo"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
@@ -18,6 +19,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/icmpprobe"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 )
@@ -36,8 +38,11 @@ type Device struct {
 	BroadcastIPs []string `json:"broadcastIps"`
 	Port         int      `json:"port"`
 	Repeat       int      `json:"repeat"`
-	// CheckAddr 为 host:port，用于探测设备是否在线（例如 192.168.1.10:3389），留空不探测
+	// CheckAddr 用于探测设备是否在线，留空不探测；CheckMode 为 tcp 时填 host:port（例如 192.168.1.10:3389），
+	// 为 icmp 时只填主机（IP 或域名）
 	CheckAddr string `json:"checkAddr"`
+	// CheckMode 为在线探测方式：tcp 连接指定端口，icmp 发送 ping；旧配置没有该字段时视为 tcp，与原行为一致
+	CheckMode string `json:"checkMode"`
 	// ShutdownMode 为远程关机方式：ssh 经 Web 终端的 SSH 连接执行命令，agent 由设备上运行的客户端执行，
 	// http 发送 HTTP 请求；留空表示不支持关机。旧配置没有该字段、只填了 ShutdownConn 时视为 ssh
 	ShutdownMode string `json:"shutdownMode"`
@@ -78,11 +83,21 @@ func MagicPacket(mac string) ([]byte, error) {
 	return pkt, nil
 }
 
+// 在线探测方式
+const (
+	CheckTCP  = "tcp"
+	CheckICMP = "icmp"
+)
+
 // fillDefaults 为留空（零值）的参数补默认值，不做校验、不会失败。保存时由 Validate 开头调用；
 // 从配置文件加载时也调用，手工编辑或外部生成的配置缺这些字段时不会以零值运行
 // （重复次数 0 时一个唤醒包都不发却显示成功，端口 0 时发送失败）。
 func (d *Device) fillDefaults() {
 	d.normalizeMode()
+	// 旧配置没有 CheckMode 字段，一律视为 TCP 端口探测，保持原有行为不变
+	if d.CheckMode == "" {
+		d.CheckMode = CheckTCP
+	}
 	if d.Port == 0 {
 		d.Port = 9
 	}
@@ -141,10 +156,21 @@ func (d *Device) Validate() error {
 		return errors.New("端口无效")
 	}
 	d.CheckAddr = strings.TrimSpace(d.CheckAddr)
-	if d.CheckAddr != "" {
-		if _, _, err := net.SplitHostPort(d.CheckAddr); err != nil {
-			return errors.New("在线探测地址格式应为 主机:端口")
+	switch d.CheckMode {
+	case CheckTCP:
+		if d.CheckAddr != "" {
+			if _, _, err := net.SplitHostPort(d.CheckAddr); err != nil {
+				return errors.New("在线探测地址格式应为 主机:端口")
+			}
 		}
+	case CheckICMP:
+		// ICMP 探测只需要主机（IP 或域名），不带端口；真正能否解析留到探测时判断，
+		// 填错时降级为「离线」而不是在这里阻止保存
+		if strings.ContainsAny(d.CheckAddr, " \t\r\n\x00") {
+			return errors.New("在线探测地址无效")
+		}
+	default:
+		return fmt.Errorf("不支持的在线探测方式 %q", d.CheckMode)
 	}
 	if err := d.validateShutdown(); err != nil {
 		return err
@@ -491,8 +517,7 @@ func (m *Module) handleStatus(w http.ResponseWriter, r *http.Request) {
 				mu.Unlock()
 				return
 			}
-			if c, err := net.DialTimeout("tcp", d.CheckAddr, 1500*time.Millisecond); err == nil {
-				c.Close()
+			if probeOnline(r.Context(), d) {
 				status = "online"
 			}
 			mu.Lock()
@@ -502,4 +527,29 @@ func (m *Module) handleStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	wg.Wait()
 	httpx.OK(w, out)
+}
+
+// probeOnline 按设备配置的探测方式判断是否在线：TCP 端口探测失败、ICMP 无应答（包括没有
+// NET_RAW 权限创建不了 ICMP 套接字、域名解析失败等情况）都视为离线，不中断其他设备的探测。
+func probeOnline(ctx context.Context, d Device) bool {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	if d.CheckMode == CheckICMP {
+		ipAddr, err := net.DefaultResolver.LookupIPAddr(ctx, d.CheckAddr)
+		if err != nil || len(ipAddr) == 0 {
+			return false
+		}
+		addr, err := netip.ParseAddr(ipAddr[0].IP.String())
+		if err != nil {
+			return false
+		}
+		ok, _ := icmpprobe.Reachable(ctx, addr, 1500*time.Millisecond)
+		return ok
+	}
+	c, err := net.DialTimeout("tcp", d.CheckAddr, 1500*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	c.Close()
+	return true
 }

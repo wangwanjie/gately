@@ -4085,6 +4085,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `bemfaTopic` | string |
 | `broadcastIps` | Array de string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

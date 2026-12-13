@@ -17,6 +17,8 @@
   "repeat": "Número de repetições",
   "checkPlaceholder": "Opcional, ex.: 192.168.1.10:3389",
   "checkHelp": "Abre periodicamente uma conexão TCP com este endereço para verificar se o dispositivo está online",
+  "checkPlaceholderIcmp": "Opcional, ex.: 192.168.1.10 (somente o host, sem porta)",
+  "checkHelpIcmp": "Envia periodicamente um ping ICMP para este host para verificar se o dispositivo está online. Dentro de um contêiner é necessária a capacidade NET_RAW ou net.ipv4.ping_group_range; caso contrário, sempre aparecerá como offline",
   "noCheck": "Nenhuma verificação configurada",
   "online": "Online",
   "offline": "Offline",

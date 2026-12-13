@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/config"
+	"github.com/wangwanjie/gately/internal/icmpprobe"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 )
@@ -221,7 +222,7 @@ func TestDefaultSpeedURLBytes(t *testing.T) {
 }
 
 func TestPingLoopback(t *testing.T) {
-	if _, _, err := listenICMP(netip.MustParseAddr("127.0.0.1")); err != nil {
+	if _, _, err := icmpprobe.Open(netip.MustParseAddr("127.0.0.1")); err != nil {
 		t.Skipf("当前环境无法创建 ICMP 套接字: %v", err)
 	}
 	m := newTestModule(t)

@@ -4085,6 +4085,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `bemfaTopic` | string |
 | `broadcastIps` | Tableau de string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

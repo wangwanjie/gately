@@ -7227,6 +7227,9 @@
           "checkAddr": {
             "type": "string"
           },
+          "checkMode": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },

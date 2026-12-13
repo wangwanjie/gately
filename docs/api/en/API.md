@@ -4085,6 +4085,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `bemfaTopic` | string |
 | `broadcastIps` | Array of string |
 | `checkAddr` | string |
+| `checkMode` | string |
 | `enable` | boolean |
 | `group` | string |
 | `key` | string |

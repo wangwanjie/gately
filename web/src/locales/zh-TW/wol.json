@@ -17,6 +17,8 @@
   "repeat": "重複次數",
   "checkPlaceholder": "選填，如 192.168.1.10:3389",
   "checkHelp": "定期以 TCP 連線該位址判斷裝置是否在線上",
+  "checkPlaceholderIcmp": "選填，如 192.168.1.10（只填主機，不帶埠）",
+  "checkHelpIcmp": "定期對該主機傳送 ICMP ping 判斷是否在線上；容器內需要 NET_RAW 權限或設定 net.ipv4.ping_group_range，否則會一直顯示離線",
   "noCheck": "未設定探測",
   "online": "線上",
   "offline": "離線",

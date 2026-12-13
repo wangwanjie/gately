@@ -17,6 +17,8 @@
   "repeat": "반복 횟수",
   "checkPlaceholder": "선택 사항, 예: 192.168.1.10:3389",
   "checkHelp": "이 주소에 주기적으로 TCP 연결을 시도하여 기기의 온라인 여부를 판단합니다",
+  "checkPlaceholderIcmp": "선택 사항, 예: 192.168.1.10(호스트만, 포트 없이)",
+  "checkHelpIcmp": "이 호스트에 주기적으로 ICMP ping을 보내 기기의 온라인 여부를 판단합니다. 컨테이너 내에서는 NET_RAW 권한 또는 net.ipv4.ping_group_range 설정이 필요하며, 없으면 항상 오프라인으로 표시됩니다",
   "noCheck": "확인 미설정",
   "online": "온라인",
   "offline": "오프라인",
