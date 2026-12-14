@@ -33,7 +33,9 @@
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('storage.remove') }}</el-button>
               </template>
             </el-popconfirm>
-            <el-button type="primary" size="small" :icon="FolderOpen" :disabled="!m.enable" @click="browse(m)">{{ t('storage.browse') }}</el-button>
+            <!-- 当前正在浏览的挂载点显示「收起」，再点一次关闭目录面板 -->
+            <el-button v-if="current?.key === m.key" size="small" :icon="FolderClosed" @click="closeBrowser">{{ t('common.collapse') }}</el-button>
+            <el-button v-else type="primary" size="small" :icon="FolderOpen" :disabled="!m.enable" @click="browse(m)">{{ t('storage.browse') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -49,6 +51,7 @@
             <el-button size="small" type="primary" :icon="Upload" :loading="uploading" @click="pickFiles">{{ t('common.upload') }}</el-button>
           </template>
           <input ref="fileInput" type="file" multiple hidden @change="onPicked" />
+          <el-button size="small" text :icon="X" :aria-label="t('common.close')" :title="t('common.close')" @click="closeBrowser" />
         </div>
       </div>
       <div class="g-card-body">
@@ -139,7 +142,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cloud, CopyPlus, Download, File, Folder, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from 'lucide-vue-next'
+import { Cloud, CopyPlus, Download, File, Folder, FolderClosed, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Server, Trash2, Upload, X } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import SecretInput from '../components/SecretInput.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
@@ -321,6 +324,14 @@ async function remove(m: Mount) {
 function browse(m: Mount) {
   current.value = m
   go('/')
+}
+
+// closeBrowser 收起目录面板，只清空浏览状态，不改挂载点本身
+function closeBrowser() {
+  current.value = undefined
+  cwd.value = '/'
+  entries.value = []
+  listError.value = ''
 }
 
 async function go(p: string) {
