@@ -69,8 +69,13 @@ func (m *Module) Summary() []module.SummaryItem {
 	if nFiring > 0 {
 		level = "error"
 	}
+	// 有启用的规则时规则数标 ok，概览显示绿点；没有启用的规则时标 info，与“触发中的告警 0”一起显示灰点（未在监控）
+	rulesLevel := "info"
+	if enabled > 0 {
+		rulesLevel = "ok"
+	}
 	return []module.SummaryItem{
-		{Label: "告警规则", Value: fmt.Sprint(enabled), Level: "info"},
+		{Label: "告警规则", Value: fmt.Sprint(enabled), Level: rulesLevel},
 		{Label: "触发中的告警", Value: fmt.Sprint(nFiring), Level: level},
 	}
 }

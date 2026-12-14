@@ -386,3 +386,23 @@ func (r prefixRouter) HandleFunc(p string, h http.HandlerFunc) {
 	method, path, _ := strings.Cut(p, " ")
 	r.mux.HandleFunc(method+" "+r.prefix+path, h)
 }
+
+// 概览摘要的状态（issue #198）：有启用的规则且无告警时规则数标 ok（绿点），没有启用的规则时标 info（灰点）。
+func TestSummaryLevelWithEnabledRules(t *testing.T) {
+	h := newHarness(t)
+	h.m.mu.Lock()
+	h.m.cfg.Rules = nil
+	h.m.mu.Unlock()
+	if s := h.m.Summary(); s[0].Value != "0" || s[0].Level != "info" || s[1].Level != "ok" {
+		t.Fatalf("没有启用的规则时应为 info: %+v", s)
+	}
+	if code, body := h.call(t, "POST", "/api/perf/rules", Rule{Name: "CPU", Enable: true, Metric: MetricHostCPU, Op: OpGT, Threshold: 80, Duration: 1}); code != 200 {
+		t.Fatalf("新增规则失败: %d %s", code, body)
+	}
+	if code, body := h.call(t, "POST", "/api/perf/rules", Rule{Name: "off", Enable: false, Metric: MetricHostCPU, Op: OpGT, Threshold: 90, Duration: 1}); code != 200 {
+		t.Fatalf("新增规则失败: %d %s", code, body)
+	}
+	if s := h.m.Summary(); s[0].Value != "1" || s[0].Level != "ok" || s[1].Value != "0" || s[1].Level != "ok" {
+		t.Fatalf("启用一条规则且无告警时应为 ok: %+v", s)
+	}
+}

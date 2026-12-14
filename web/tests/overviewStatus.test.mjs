@@ -17,6 +17,12 @@ test('serviceLevel 没有配置或未启用时为 idle', () => {
   assert.equal(serviceLevel([{ label: '运行中', value: '1 / 1', level: 'ok' }, { label: '活动连接', value: '0' }]), 'ok')
 })
 
+test('serviceLevel 性能监控：有启用规则且无告警为 ok，无启用规则为 idle（issue #198）', () => {
+  assert.equal(serviceLevel([{ label: '告警规则', value: '1', level: 'ok' }, { label: '触发中的告警', value: '0', level: 'ok' }]), 'ok')
+  assert.equal(serviceLevel([{ label: '告警规则', value: '0', level: 'info' }, { label: '触发中的告警', value: '0', level: 'ok' }]), 'idle')
+  assert.equal(serviceLevel([{ label: '告警规则', value: '1', level: 'ok' }, { label: '触发中的告警', value: '1', level: 'error' }]), 'error')
+})
+
 test('firstAttention 先错误后警告', () => {
   assert.equal(firstAttention(['ok', 'warn', 'error']), 2)
   assert.equal(firstAttention(['ok', 'warn', 'idle']), 1)
