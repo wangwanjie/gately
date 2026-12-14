@@ -11,13 +11,26 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/iplist"
+	"github.com/wangwanjie/gately/internal/l4proxy"
+	"github.com/wangwanjie/gately/internal/netpipe"
 	"github.com/wangwanjie/gately/internal/reuseport"
 	stunproto "github.com/wangwanjie/gately/internal/stun"
 )
+
+// defaultMaxUDPSessions 为规则未设置最大连接数时 UDP 会话数的上限，与 TCP 的默认最大连接数一致
+const defaultMaxUDPSessions = 256
+
+// udpBufPool 为会话读回包用的缓冲池：会话在等待回包期间不占用缓冲，只在目标有数据可读时借出，转发完立即归还。
+// 公网通道端口遇到变换来源端口或伪造来源的数据包时会建立大量只有一个包的会话，常驻缓冲会让每个会话多占 64 KB 直到空闲超时
+var udpBufPool = sync.Pool{New: func() any {
+	b := make([]byte, 64*1024)
+	return &b
+}}
 
 // udpDispatcher 读取通道端口上的所有数据包：STUN 响应交给等待者，其余转发给目标。
 type udpDispatcher struct {
@@ -31,7 +44,9 @@ type udpDispatcher struct {
 
 	sessMu   sync.Mutex
 	sessions map[string]*udpSession
-	wg       sync.WaitGroup
+	// full 为会话数达到上限时警告的节流
+	full l4proxy.WarnThrottle
+	wg   sync.WaitGroup
 }
 
 type udpSession struct {
@@ -242,6 +257,11 @@ func (d *udpDispatcher) readLoop(ctx context.Context) {
 // forward 把数据包转发到来源对应的会话，没有会话时新建；noKnock 为 true 表示来源没有有效的敲门授权，不新建会话。
 func (d *udpDispatcher) forward(ctx context.Context, from net.Addr, pkt []byte, noKnock bool) {
 	key := from.String()
+	// 会话数上限取规则的最大连接数，未设置时用默认值，避免变换来源端口的数据包无限新建会话
+	maxSessions := d.r.rule.MaxConnections
+	if maxSessions <= 0 {
+		maxSessions = defaultMaxUDPSessions
+	}
 	d.sessMu.Lock()
 	s := d.sessions[key]
 	if s == nil && noKnock {
@@ -250,6 +270,11 @@ func (d *udpDispatcher) forward(ctx context.Context, from net.Addr, pkt []byte, 
 		return
 	}
 	if s == nil {
+		if len(d.sessions) >= maxSessions {
+			d.sessMu.Unlock()
+			d.warnFull(maxSessions, key)
+			return
+		}
 		// 拨号（可能需要解析域名）放到锁外；只有读循环会新建会话，解锁期间不会出现重复会话
 		d.sessMu.Unlock()
 		var conn net.Conn
@@ -270,6 +295,12 @@ func (d *udpDispatcher) forward(ctx context.Context, from net.Addr, pkt []byte, 
 			conn.Close()
 			return
 		}
+		if len(d.sessions) >= maxSessions {
+			d.sessMu.Unlock()
+			conn.Close()
+			d.warnFull(maxSessions, key)
+			return
+		}
 		s = &udpSession{conn: conn}
 		s.lastActive.Store(time.Now().UnixNano())
 		d.sessions[key] = s
@@ -285,7 +316,21 @@ func (d *udpDispatcher) forward(ctx context.Context, from net.Addr, pkt []byte, 
 	}
 }
 
+// warnFull 记录会话数达到上限而丢弃数据包的警告，每 10 秒最多一条。
+func (d *udpDispatcher) warnFull(maxSessions int, key string) {
+	warn, more := d.full.Allow(time.Now())
+	if !warn {
+		return
+	}
+	if more > 0 {
+		d.r.log.Warnf("%s UDP 会话数达到上限 %d，丢弃 %s 的数据包（此前 10 秒内另有 %d 个数据包因此被丢弃）", d.pc.LocalAddr(), maxSessions, key, more)
+	} else {
+		d.r.log.Warnf("%s UDP 会话数达到上限 %d，丢弃 %s 的数据包", d.pc.LocalAddr(), maxSessions, key)
+	}
+}
+
 // pump 把目标的回包发回客户端，空闲超时后关闭会话。
+// 先不带缓冲地等到目标连接可读（见 netpipe.WaitReadable），再从池中借缓冲读取并转发：等待回包的会话只占一个协程，不占读缓冲。
 func (d *udpDispatcher) pump(ctx context.Context, client net.Addr, key string, s *udpSession) {
 	defer d.wg.Done()
 	defer d.r.stats.active.Add(-1)
@@ -301,11 +346,26 @@ func (d *udpDispatcher) pump(ctx context.Context, client net.Addr, key string, s
 	if idle <= 0 {
 		idle = 60 * time.Second
 	}
-	buf := make([]byte, 64*1024)
+	var raw syscall.RawConn
+	if sc, ok := s.conn.(syscall.Conn); ok {
+		raw, _ = sc.SyscallConn()
+	}
 	for {
 		_ = s.conn.SetReadDeadline(time.Now().Add(idle))
-		n, err := s.conn.Read(buf)
+		var err error
+		if raw != nil {
+			err = netpipe.WaitReadable(raw)
+		}
+		n := 0
+		var bp *[]byte
+		if err == nil {
+			bp = udpBufPool.Get().(*[]byte)
+			n, err = s.conn.Read(*bp)
+		}
 		if err != nil {
+			if bp != nil {
+				udpBufPool.Put(bp)
+			}
 			var ne net.Error
 			if errors.As(err, &ne) && ne.Timeout() && ctx.Err() == nil &&
 				time.Since(time.Unix(0, s.lastActive.Load())) < idle {
@@ -314,7 +374,9 @@ func (d *udpDispatcher) pump(ctx context.Context, client net.Addr, key string, s
 			return
 		}
 		s.lastActive.Store(time.Now().UnixNano())
-		if _, err := d.pc.WriteTo(buf[:n], client); err != nil {
+		_, err = d.pc.WriteTo((*bp)[:n], client)
+		udpBufPool.Put(bp)
+		if err != nil {
 			return
 		}
 		d.r.stats.out.Add(int64(n))

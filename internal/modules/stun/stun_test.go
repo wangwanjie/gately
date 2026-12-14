@@ -618,3 +618,94 @@ func TestUPnPMapsObservedPublicPort(t *testing.T) {
 		t.Fatalf("结束时应删除两条映射: %v", actions)
 	}
 }
+
+// TestUDPDispatcherEnforcesMaxConnections 检查内置转发的 UDP 会话数受最大连接数限制：
+// 来自不同来源端口的数据包超过上限后不再新建会话，日志记录一条节流警告。
+func TestUDPDispatcherEnforcesMaxConnections(t *testing.T) {
+	echoPC, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer echoPC.Close()
+	go func() {
+		buf := make([]byte, 2048)
+		for {
+			n, addr, err := echoPC.ReadFrom(buf)
+			if err != nil {
+				return
+			}
+			_, _ = echoPC.WriteTo(buf[:n], addr)
+		}
+	}()
+
+	listenPC, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listenPC.Close()
+
+	buf, lg := testLogger()
+	rule := Rule{
+		Name:              "udp-cap",
+		Protocol:          ProtoUDP4,
+		UseGlobalServers:  true,
+		TargetAddresses:   []string{"127.0.0.1"},
+		TargetPort:        echoPC.LocalAddr().(*net.UDPAddr).Port,
+		MaxConnections:    2,
+		UDPSessionTimeout: 5,
+		HeartbeatInterval: 500,
+		StunTimeout:       1000,
+		RetryInterval:     500,
+	}
+	if err := rule.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	r := newRunner(rule, Settings{StunServers: []string{"127.0.0.1:3478"}, AddrCheckInterval: 60}, lg)
+	d := &udpDispatcher{
+		r:        r,
+		pc:       listenPC,
+		waiters:  map[stunproto.TxID]chan []byte{},
+		sessions: map[string]*udpSession{},
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	d.wg.Add(1)
+	go d.readLoop(ctx)
+	defer func() {
+		cancel()
+		listenPC.Close()
+		d.closeSessions()
+		d.wg.Wait()
+	}()
+
+	const clients = 5
+	conns := make([]net.Conn, 0, clients)
+	for i := 0; i < clients; i++ {
+		c, err := net.Dial("udp4", listenPC.LocalAddr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		if _, err := c.Write([]byte{byte('a' + i)}); err != nil {
+			t.Fatal(err)
+		}
+		conns = append(conns, c)
+	}
+
+	waitFor(t, "前 2 个会话建立", func() bool {
+		return r.stats.active.Load() >= 2
+	})
+	waitFor(t, "会话数达到上限的警告", func() bool {
+		return strings.Contains(fmt.Sprint(buf.Since(0)), "UDP 会话数达到上限 2")
+	})
+	if got := r.stats.active.Load(); got != 2 {
+		t.Fatalf("UDP 会话数应停在 MaxConnections=2，实际 %d", got)
+	}
+	// 已建立的会话照常收到回包
+	_ = conns[0].SetReadDeadline(time.Now().Add(2 * time.Second))
+	_, _ = conns[0].Write([]byte("x"))
+	reply := make([]byte, 16)
+	if _, err := conns[0].Read(reply); err != nil {
+		t.Fatalf("已建立的会话应收到回包: %v", err)
+	}
+}
