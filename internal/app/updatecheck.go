@@ -111,6 +111,8 @@ type updateCache struct {
 	// Advisories 为 Gately 已公开的全部安全公告
 	Advisories []securityAdvisory `json:"advisories,omitempty"`
 	Notified   updateNotified     `json:"notified"`
+	// fromWeb 表示本次结果来自发布页回退（API 限额用完），只有最新版本号，不保存
+	fromWeb bool
 }
 
 // updateView 是返回给界面的检查结果。
@@ -563,6 +565,7 @@ func fetchUpdateInfo(ctx context.Context, client *http.Client) (c updateCache, a
 			return c, nil, err
 		}
 		c.Latest = &releaseBrief{Version: rel.TagName, URL: releaseURL(rel.TagName, rel.HTMLURL)}
+		c.fromWeb = true
 		return c, err, nil
 	}
 	latest, notes, security := parseReleases(rels)
@@ -617,7 +620,16 @@ func (a *App) checkSelf(ctx context.Context, minGap time.Duration) (updateView, 
 		}
 	} else {
 		next.CheckedAt, next.Error, next.FailedAt = time.Now(), "", time.Time{}
-		next.Latest, next.Notes, next.SecurityReleases = fetched.Latest, fetched.Notes, fetched.SecurityReleases
+		if fetched.fromWeb {
+			// 发布页回退只有最新版本号：沿用上次的安全版本列表（清空会让安全升级标记消失，API 恢复后又当作新版本重复通知），
+			// 最新版本没变时沿用上次的更新说明
+			if prev.Latest == nil || prev.Latest.Version != fetched.Latest.Version {
+				next.Notes = ""
+			}
+			next.Latest = fetched.Latest
+		} else {
+			next.Latest, next.Notes, next.SecurityReleases = fetched.Latest, fetched.Notes, fetched.SecurityReleases
+		}
 		if advErr != nil {
 			// 安全公告读取失败时沿用上次的公告列表
 			a.sysLogs.Add(logbuf.LevelWarn, "update", "读取安全公告失败: "+advErr.Error())

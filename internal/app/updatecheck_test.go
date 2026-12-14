@@ -1008,3 +1008,59 @@ func TestCheckProgramsCanceledKeepsRecords(t *testing.T) {
 		t.Fatalf("同一版本不应重复通知: %+v", evs)
 	}
 }
+
+// TestCheckUpdatesWebFallbackKeepsSecurity 验证 API 限额用完改读发布页时沿用上次的安全版本与更新说明：
+// 安全升级提示不消失，API 恢复后也不重复发送安全通知。
+func TestCheckUpdatesWebFallbackKeepsSecurity(t *testing.T) {
+	gh := newFakeReleaseAPI(t)
+	gh.set(func(f *fakeReleaseAPI) {
+		f.releases = `[{"tag_name":"v0.6.3","body":"## Security / 安全修复\n修复说明"}]`
+		f.advisories = advisoryJSON
+	})
+	var web *httptest.Server
+	web = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/releases/latest" {
+			http.Redirect(w, r, web.URL+"/releases/tag/v0.6.3", http.StatusFound)
+			return
+		}
+		if r.URL.Path == "/releases/expanded_assets/v0.6.3" {
+			_, _ = w.Write([]byte(`<a href="/o/r/releases/download/v0.6.3/checksums.txt">x</a>`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer web.Close()
+	releaseWebBase = web.URL
+	version.Version = "v0.6.0"
+	a, _, _ := loginApp(t)
+	got := collectEvents(t, events.SystemUpdate, events.SystemSecurity)
+
+	if _, err := a.checkUpdates(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	if evs := got(); len(evs) != 1 || evs[0].Type != events.SystemSecurity {
+		t.Fatalf("应发一条安全更新通知: %+v", evs)
+	}
+
+	// API 限额用完：改读发布页，最新版本不变
+	gh.set(func(f *fakeReleaseAPI) { f.failRel = true })
+	v, err := a.checkUpdates(context.Background(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !v.Security || len(v.SecurityReleases) != 1 || !strings.Contains(v.Notes, "修复说明") || v.Latest != "v0.6.3" {
+		t.Fatalf("发布页回退应沿用安全版本与更新说明: %+v", v)
+	}
+	if evs := got(); len(evs) != 0 {
+		t.Fatalf("发布页回退不应发送通知: %+v", evs)
+	}
+
+	// API 恢复：内容未变，不重复通知
+	gh.set(func(f *fakeReleaseAPI) { f.failRel = false })
+	if _, err := a.checkUpdates(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	if evs := got(); len(evs) != 0 {
+		t.Fatalf("API 恢复后不应重复通知: %+v", evs)
+	}
+}
