@@ -1246,6 +1246,8 @@ func TestAutoCheckStartStop(t *testing.T) {
 		t.Fatal("定时检查应触发")
 	}
 	_ = m.Stop()
+	// Stop 取消的在途请求可能稍后才到达假服务端，先等它落定再计数
+	time.Sleep(50 * time.Millisecond)
 	n := f.called("GET /containers/json")
 	time.Sleep(100 * time.Millisecond)
 	if f.called("GET /containers/json") != n {
