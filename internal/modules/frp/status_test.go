@@ -2,6 +2,7 @@ package frp
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -473,7 +474,9 @@ func TestStatusSelfSignedTLS(t *testing.T) {
 	_, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "https://"))
 	read := func(host string) ClientStatus {
 		api := &statsAPI{addr: net.JoinHostPort(host, port), user: "admin", pass: "pw", tls: true}
-		return clientStatus(context.Background(), statusTarget{running: true, api: api})
+		ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
+		defer cancel()
+		return clientStatus(ctx, statusTarget{running: true, api: api})
 	}
 	if st := read("127.0.0.1"); st.Error != "" || len(st.Proxies) != 1 {
 		t.Fatalf("回环地址上的自签名控制台应能读取: %+v", st)
@@ -498,9 +501,17 @@ func TestStatusSelfSignedTLS(t *testing.T) {
 			lan.Listener = ln
 			lan.StartTLS()
 			defer lan.Close()
-			api := &statsAPI{addr: ln.Addr().String(), user: "admin", pass: "pw", tls: true}
-			if st := clientStatus(context.Background(), statusTarget{running: true, api: api}); st.Error != "" || len(st.Proxies) != 1 {
-				t.Fatalf("本机网卡地址上的自签名控制台应能读取: %+v", st)
+			// 本机开了代理的 TUN 时，连本机网卡地址的流量也可能被接管而握手不通；先直接握手一次，不通就跳过这一段
+			if c, err := tls.DialWithDialer(&net.Dialer{Timeout: 2 * time.Second}, "tcp", ln.Addr().String(), &tls.Config{InsecureSkipVerify: true}); err != nil { // #nosec G402 -- 测试环境探测
+				t.Logf("当前网络连不通本机网卡地址 %s，跳过这一段: %v", ip, err)
+			} else {
+				c.Close()
+				api := &statsAPI{addr: ln.Addr().String(), user: "admin", pass: "pw", tls: true}
+				ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
+				defer cancel()
+				if st := clientStatus(ctx, statusTarget{running: true, api: api}); st.Error != "" || len(st.Proxies) != 1 {
+					t.Fatalf("本机网卡地址上的自签名控制台应能读取: %+v", st)
+				}
 			}
 		}
 	}
@@ -513,12 +524,19 @@ func TestStatusSelfSignedTLS(t *testing.T) {
 	}
 }
 
-// firstLocalIPv4 返回本机第一个非回环 IPv4 地址，没有时为空。
+// firstLocalIPv4 返回本机第一个已启用的普通网卡（非回环、非点对点）上的 IPv4 地址，没有时为空。
+// 点对点网卡多为代理或 VPN 的 TUN，连接其自身地址的流量会被代理接管，可能一直没有应答
 func firstLocalIPv4() string {
-	addrs, _ := net.InterfaceAddrs()
-	for _, a := range addrs {
-		if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && !n.IP.IsLoopback() && !n.IP.IsLinkLocalUnicast() {
-			return n.IP.String()
+	ifs, _ := net.Interfaces()
+	for _, ifc := range ifs {
+		if ifc.Flags&net.FlagUp == 0 || ifc.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
+			continue
+		}
+		addrs, _ := ifc.Addrs()
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && !n.IP.IsLoopback() && !n.IP.IsLinkLocalUnicast() {
+				return n.IP.String()
+			}
 		}
 	}
 	return ""
