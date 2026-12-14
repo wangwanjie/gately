@@ -50,7 +50,8 @@ func Echo(ctx context.Context, conn *icmp.PacketConn, target netip.Addr, v6 bool
 	}
 	// 原始套接字需要 IPAddr，UDP 型需要 UDPAddr；通过本地地址类型区分
 	var dst net.Addr = &net.UDPAddr{IP: target.AsSlice()}
-	if _, ok := conn.LocalAddr().(*net.IPAddr); ok {
+	_, raw := conn.LocalAddr().(*net.IPAddr)
+	if raw {
 		dst = &net.IPAddr{IP: target.AsSlice()}
 	}
 	start := time.Now()
@@ -79,12 +80,38 @@ func Echo(ctx context.Context, conn *icmp.PacketConn, target netip.Addr, v6 bool
 		if !ok || echo.Seq != seq {
 			continue
 		}
+		// 原始套接字会收到本机所有的回显应答（例如并发探测其他设备的应答），需按 ID 与应答方地址过滤；
+		// UDP 型套接字的 ID 由内核改写为本地端口，只按应答方地址过滤
+		if raw && echo.ID != id {
+			continue
+		}
+		if !peerIs(peer, target) {
+			continue
+		}
 		host := peer.String()
 		if h, _, err := net.SplitHostPort(host); err == nil {
 			host = h
 		}
 		return time.Since(start), host, nil
 	}
+}
+
+// peerIs 判断应答方地址是否为探测目标（忽略 IPv6 区域与 IPv4 映射形式）。
+func peerIs(peer net.Addr, target netip.Addr) bool {
+	var ip net.IP
+	switch a := peer.(type) {
+	case *net.IPAddr:
+		ip = a.IP
+	case *net.UDPAddr:
+		ip = a.IP
+	default:
+		return false
+	}
+	addr, ok := netip.AddrFromSlice(ip)
+	if !ok {
+		return false
+	}
+	return addr.Unmap() == target.Unmap().WithZone("")
 }
 
 // Reachable 发送一次 ICMP Echo 并等待应答，在超时内收到应答视为可达。
