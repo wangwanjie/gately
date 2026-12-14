@@ -39,7 +39,7 @@ func TestNormalizeServePath(t *testing.T) {
 			t.Errorf("%q 应规范化为 %q: %q %v", in, want, got, err)
 		}
 	}
-	for _, in := range []string{"app", "/a b", "/a?x=1", "/a#b", "/" + strings.Repeat("a", 250)} {
+	for _, in := range []string{"app", "/a b", "/a?x=1", "/a#b", "/" + strings.Repeat("a", 250), "/a//b", "/a/../b", "/./a", "/a/.", "//"} {
 		if _, err := normalizeServePath(in); err == nil {
 			t.Errorf("%q 应被拒绝", in)
 		}
@@ -591,5 +591,17 @@ exit 0`, true)
 	}
 	if after := m.findInstance("a").Serves; !slices.Equal(after, before) {
 		t.Errorf("原样保存不应改动规则:\n%+v\n%+v", before, after)
+	}
+}
+
+// TestServeRemarkRunes 验证备注按字符计数：200 个中文字符可以保存，201 个被拒绝。
+func TestServeRemarkRunes(t *testing.T) {
+	ok := []ServeRule{{Enable: true, Target: "8080", Remark: strings.Repeat("中", 200)}}
+	if _, err := validateServes(ok); err != nil {
+		t.Errorf("200 个中文字符的备注应可保存: %v", err)
+	}
+	bad := []ServeRule{{Enable: true, Target: "8080", Remark: strings.Repeat("中", 201)}}
+	if _, err := validateServes(bad); err == nil {
+		t.Error("超过 200 个字符的备注应被拒绝")
 	}
 }

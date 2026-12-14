@@ -3531,6 +3531,7 @@
   "访问日志总大小应在 %d~%d MB 之间": "Die Gesamtgröße der Zugriffsprotokolle muss zwischen %d und %d MB liegen",
   "访问端口无效": "ungültiger Zugriffsport",
   "访问路径 %q 无效，应类似 /files": "Ungültiger Basispfad %q, er sollte wie /files aussehen",
+  "访问路径不能包含 //、. 或 .. 路径段，可改为 %s": "Der Pfad darf keine Segmente //, . oder .. enthalten; verwenden Sie %s",
   "访问路径不能包含空白、? 或 #，且不超过 200 个字符": "Der Pfad darf keine Leerzeichen, ? oder # enthalten und höchstens 200 Zeichen lang sein",
   "访问路径需以 / 开头": "Der Pfad muss mit / beginnen",
   "访问这个页面需要先登录。": "Für den Zugriff auf diese Seite ist eine Anmeldung erforderlich.",

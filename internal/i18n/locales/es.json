@@ -3531,6 +3531,7 @@
   "访问日志总大小应在 %d~%d MB 之间": "El tamaño total de los registros de acceso debe estar entre %d y %d MB",
   "访问端口无效": "puerto de acceso no válido",
   "访问路径 %q 无效，应类似 /files": "Ruta base no válida %q, debe parecerse a /files",
+  "访问路径不能包含 //、. 或 .. 路径段，可改为 %s": "La ruta no puede contener segmentos //, . o ..; usa %s",
   "访问路径不能包含空白、? 或 #，且不超过 200 个字符": "La ruta no puede contener espacios, ? ni # y no puede superar los 200 caracteres",
   "访问路径需以 / 开头": "La ruta debe empezar por /",
   "访问这个页面需要先登录。": "Debes iniciar sesión para acceder a esta página.",

@@ -3531,6 +3531,7 @@
   "访问日志总大小应在 %d~%d MB 之间": "O tamanho total dos logs de acesso deve ficar entre %d e %d MB",
   "访问端口无效": "porta de acesso inválida",
   "访问路径 %q 无效，应类似 /files": "Caminho base inválido %q, deve ser algo como /files",
+  "访问路径不能包含 //、. 或 .. 路径段，可改为 %s": "O caminho não pode conter segmentos //, . ou ..; use %s",
   "访问路径不能包含空白、? 或 #，且不超过 200 个字符": "O caminho não pode conter espaços, ? ou # e não pode passar de 200 caracteres",
   "访问路径需以 / 开头": "O caminho deve começar com /",
   "访问这个页面需要先登录。": "É necessário entrar para acessar esta página.",

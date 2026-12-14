@@ -8,10 +8,12 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/crud"
@@ -104,6 +106,10 @@ func normalizeServePath(p string) (string, error) {
 	if len(p) > 200 || strings.ContainsAny(p, " \t\r\n?#") {
 		return "", errors.New("访问路径不能包含空白、? 或 #，且不超过 200 个字符")
 	}
+	// tailscale 只接受规范形式的路径（与 path.Clean 一致，末尾的 / 可保留），否则每次应用都会失败
+	if c := path.Clean(p); c != p && (c == "/" || c+"/" != p) {
+		return "", fmt.Errorf("访问路径不能包含 //、. 或 .. 路径段，可改为 %s", c)
+	}
 	return p, nil
 }
 
@@ -124,7 +130,7 @@ func validateServes(list []ServeRule) ([]ServeRule, error) {
 	protoOf := map[int]string{}
 	for i, r := range list {
 		r.Remark = strings.TrimSpace(r.Remark)
-		if len(r.Remark) > 200 {
+		if utf8.RuneCountInString(r.Remark) > 200 {
 			return nil, fmt.Errorf("第 %d 条规则的备注不能超过 200 个字符", i+1)
 		}
 		r.Proto = strings.ToLower(strings.TrimSpace(r.Proto))
