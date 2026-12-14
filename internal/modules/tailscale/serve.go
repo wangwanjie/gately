@@ -240,7 +240,7 @@ func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli str
 
 	if msg, _ := runServeCmd(ctx, log, cli, append(append([]string{}, global...), "serve", "reset")); msg != "" {
 		st.err = "清空 Serve 配置失败: " + msg
-		log.Errorf("%s", st.err)
+		log.Errorf("%s", proc.MaskURLPaths(st.err))
 		return
 	}
 	applied := 0
@@ -255,7 +255,7 @@ func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli str
 		if msg != "" {
 			msg = serveHint(msg)
 			st.ruleErr[r.ID] = msg
-			log.Errorf("应用规则 %s %d%s 失败: %s", r.Target, r.Port, r.Path, msg)
+			log.Errorf("应用规则 %s %d%s 失败: %s", r.Target, r.Port, r.Path, proc.MaskURLPaths(msg))
 		} else {
 			applied++
 		}

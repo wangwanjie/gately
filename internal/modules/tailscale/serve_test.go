@@ -434,6 +434,12 @@ exit 0`, true)
 	if strings.Contains(v.Rules[0].Error, "abc123") || !strings.Contains(v.Rules[0].Error, "https://login.tailscale.com/********") {
 		t.Errorf("无写权限时应隐藏链接路径: %q", v.Rules[0].Error)
 	}
+	// 日志对只读账号与令牌可见，失败原因里的链接同样只保留主机部分
+	for _, e := range m.logs.Since(0) {
+		if strings.Contains(e.Message, "abc123") {
+			t.Errorf("日志不应包含授权链接路径: %q", e.Message)
+		}
+	}
 	// 有写权限时返回完整链接
 	full, _ := m.serveView("a", true)
 	if !strings.Contains(full.Rules[0].Error, "abc123") {
