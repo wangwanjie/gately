@@ -146,7 +146,7 @@ async function load() {
 // foreignCount 为 tailscaled 里存在、但不对应任何规则的配置条数（保存规则时会被清除）
 const foreignCount = computed(() => {
   const v = view.value
-  if (!v || !v.rules.length) {
+  if (!v) {
     return 0
   }
   return v.applied.filter((a) => !v.rules.some((r) => r.proto === a.proto && r.port === a.port && r.path === a.path)).length
