@@ -19,7 +19,8 @@
           <div class="ico" :class="{ on: p.status !== 'stopped' }"><Layers :size="18" /></div>
         </template>
         <template #title>
-          <span>{{ p.name }}</span>
+          <!-- 点击项目名称直接打开 Compose 文件编辑器（只打开，保存/部署仍由编辑器里的按钮触发） -->
+          <NameLink :text="p.name" :hint="t('docker.compose.tab.editFile')" @open="onCommand(p, 'edit')" />
           <el-tag v-if="p.managed" size="small" type="success">{{ t('docker.compose.tab.managed') }}</el-tag>
         </template>
         <template #sub>{{ p.workingDir || '-' }}</template>
@@ -38,7 +39,6 @@
         </Field>
         <template #actions>
           <el-button v-if="p.status !== 'running'" text type="primary" :icon="Play" class="btn" :loading="busy[p.name]" @click="simple(p, 'start')">{{ t('common.start') }}</el-button>
-          <el-button v-if="p.status !== 'stopped'" text type="danger" :icon="Square" class="btn" :loading="busy[p.name]" :disabled="p.self" :title="p.self ? t('docker.compose.tab.selfHint') : ''" @click="stop(p)">{{ t('common.stop') }}</el-button>
           <el-button text :icon="RotateCw" class="btn" :loading="busy[p.name]" @click="simple(p, 'restart')">{{ t('common.restart') }}</el-button>
           <el-button text :icon="ScrollText" class="btn" @click="showLogs(p)">{{ t('docker.compose.tab.logs') }}</el-button>
           <el-dropdown trigger="click" @command="(c: string) => onCommand(p, c)">
@@ -46,6 +46,8 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="up" :icon="Rocket" :disabled="p.self" :title="p.self ? t('docker.compose.tab.selfUpHint') : ''">{{ t('docker.compose.tab.up') }}</el-dropdown-item>
+                <!-- 停止只停容器、保留容器；与下面会删除容器的 down 分在不同分组 -->
+                <el-dropdown-item v-if="p.status !== 'stopped'" command="stop" :icon="Square" :disabled="p.self || busy[p.name]" :title="p.self ? t('docker.compose.tab.selfHint') : ''">{{ t('common.stop') }}</el-dropdown-item>
                 <el-dropdown-item command="pull" :icon="CloudDownload">{{ t('docker.compose.tab.pull') }}</el-dropdown-item>
                 <el-dropdown-item command="edit" :icon="FilePen">{{ t('docker.compose.tab.editFile') }}</el-dropdown-item>
                 <el-dropdown-item v-if="!p.self" command="down" :icon="ArrowDownToLine" divided>{{ t('docker.compose.tab.down') }}</el-dropdown-item>
@@ -92,6 +94,7 @@ import Field from '../../components/Field.vue'
 import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
+import NameLink from './NameLink.vue'
 import { dockerInfo, reportError } from './state'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
@@ -196,7 +199,9 @@ async function runTask(p: ComposeProject, action: string, title: string) {
 }
 
 async function onCommand(p: ComposeProject, cmd: string) {
-  if (cmd === 'up') {
+  if (cmd === 'stop') {
+    await stop(p)
+  } else if (cmd === 'up') {
     await runTask(p, 'up', `up ${p.name}`)
   } else if (cmd === 'pull') {
     await runTask(p, 'pull', t('docker.compose.tab.taskPull', { name: p.name }))

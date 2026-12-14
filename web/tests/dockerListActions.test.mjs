@@ -47,3 +47,18 @@ test('容器：紧凑视图隐藏镜像一栏，卡片视图保留', () => {
   assert.match(src, /<Field :label="t\('docker\.container\.card\.image'\)"[^>]*class="f-image"/)
   assert.match(src, /@media \(min-width: 768px\)\s*\{[^}]*\.is-compact \.f-image\s*\{\s*display: none;/)
 })
+
+test('Compose：名称打开编辑器，停止在「更多」且与 down 分组，日志在行内', () => {
+  const src = read('ComposeTab.vue')
+  assert.match(src, /<NameLink :text="p\.name"[^>]*@open="onCommand\(p, 'edit'\)"/)
+  const { inline, menu } = splitActions(src)
+  assert.match(inline, /showLogs\(p\)/)
+  assert.match(inline, /simple\(p, 'restart'\)/)
+  assert.doesNotMatch(inline, /stop\(p\)/)
+  const stopAt = menu.indexOf('command="stop"')
+  const downAt = menu.indexOf('command="down"')
+  assert.ok(stopAt >= 0 && downAt > stopAt, '停止应在 down 之前')
+  // down 另起一组（divided），与停止区分
+  assert.match(menu, /command="down"[^>]*divided/)
+  assert.match(src, /if \(cmd === 'stop'\) \{\s*await stop\(p\)/)
+})
