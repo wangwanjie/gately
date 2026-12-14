@@ -276,6 +276,7 @@ func (m *Module) syncLocked(force func(key string) bool) {
 	}
 	for key, rt := range m.runs {
 		if !keep[key] {
+			m.resetServeLocked(rt)
 			stopRuntime(rt)
 			delete(m.runs, key)
 			m.fw.Want(key, nil, nil)
@@ -304,6 +305,10 @@ func (m *Module) restartLocked(key string) {
 func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt := m.runs[in.Key]
 	if rt != nil {
+		if sig == "" {
+			// 实例停用：先撤销它应用过的 Serve / Funnel
+			m.resetServeLocked(rt)
+		}
 		stopRuntime(rt)
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
@@ -879,6 +884,8 @@ func (m *Module) removeLocked(key string) {
 		return
 	}
 	in := rt.inst
+	// 先撤销 Serve / Funnel：系统自带的 tailscaled 与自定义状态目录不会随删除一起清掉
+	m.resetServeLocked(rt)
 	if in.StateDir == "" && !in.LegacyStateDir {
 		m.logoutLocked(rt)
 	}

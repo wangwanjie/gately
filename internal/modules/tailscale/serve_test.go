@@ -611,3 +611,46 @@ func TestServeRemarkRunes(t *testing.T) {
 		t.Error("超过 200 个字符的备注应被拒绝")
 	}
 }
+
+// TestServeResetOnDisableAndDelete 验证有规则的实例停用或删除时撤销节点上的 Serve / Funnel 配置，
+// 没有规则的实例停用时不动手工配置。
+func TestServeResetOnDisableAndDelete(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	for _, op := range []string{"disable", "delete", "no-rules"} {
+		t.Run(op, func(t *testing.T) {
+			_, url, calls := startServeModule(t, "case \"$*\" in\n"+runningStatus+"\nesac\nexit 0", true)
+			waitFor(t, "tailscale up 完成", func() bool {
+				b, _ := os.ReadFile(calls)
+				return strings.Contains(string(b), " up ")
+			})
+			want := 0
+			if op != "no-rules" {
+				rules := []ServeRule{{Enable: true, Funnel: true, Target: "8080"}}
+				if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": rules}, nil); code != 200 {
+					t.Fatal(code)
+				}
+				waitFor(t, "规则应用", func() bool { return len(serveCalls(calls)) >= 2 })
+				want = 3
+			}
+			switch op {
+			case "delete":
+				if code := doJSON(t, "DELETE", url, nil, nil); code != 200 {
+					t.Fatal(code)
+				}
+			default:
+				if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": false}, nil); code != 200 {
+					t.Fatal(code)
+				}
+			}
+			got := serveCalls(calls)
+			if len(got) != want {
+				t.Fatalf("%s 后的 serve 命令应为 %d 条: %v", op, want, got)
+			}
+			if want > 0 && !strings.HasSuffix(got[2], "serve reset") {
+				t.Errorf("%s 时应撤销 Serve 配置: %v", op, got)
+			}
+		})
+	}
+}
