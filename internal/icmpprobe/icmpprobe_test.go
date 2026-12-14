@@ -3,8 +3,8 @@ package icmpprobe
 import (
 	"context"
 	"net"
-	"os"
 	"net/netip"
+	"os"
 	"testing"
 	"time"
 )
