@@ -384,6 +384,7 @@
   "HiPM DNSMgr: 解析域名列表失败: %w": "HiPM DNSMgr: failed to parse domain list: %w",
   "HiPM DNSMgr: 解析记录列表失败: %w": "HiPM DNSMgr: failed to parse record list: %w",
   "Host 请使用域名匹配，不能作为请求头条件": "Use the domains field for Host; it cannot be a header condition",
+  "ICMP 在线探测只填主机（IP 或域名），不带端口": "ICMP online check takes a host only (IP or domain), without a port",
   "IP 列表不存在": "IP list not found",
   "IP 列表仍被 %s 引用，请先移除引用": "IP list is still referenced by %s; remove the references first",
   "IP 列表仍被站点 %s 引用，请先在站点中移除": "The IP list is still used by sites %s; remove it from those sites first",

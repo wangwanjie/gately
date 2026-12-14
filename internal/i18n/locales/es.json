@@ -384,6 +384,7 @@
   "HiPM DNSMgr: 解析域名列表失败: %w": "HiPM DNSMgr: error al analizar la lista de dominios: %w",
   "HiPM DNSMgr: 解析记录列表失败: %w": "HiPM DNSMgr: error al analizar la lista de registros: %w",
   "Host 请使用域名匹配，不能作为请求头条件": "Use el campo de dominios para Host; no puede ser una condición de cabecera",
+  "ICMP 在线探测只填主机（IP 或域名），不带端口": "La comprobación ICMP solo admite un host (IP o dominio), sin puerto",
   "IP 列表不存在": "La lista de IP no existe",
   "IP 列表仍被 %s 引用，请先移除引用": "La lista de IP sigue referenciada por %s; quita primero las referencias",
   "IP 列表仍被站点 %s 引用，请先在站点中移除": "La lista de IP aún la usan los sitios %s; quítala primero de esos sitios",

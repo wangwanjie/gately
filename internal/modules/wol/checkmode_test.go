@@ -55,6 +55,24 @@ func TestValidateCheckMode(t *testing.T) {
 		t.Fatal("icmp 模式下地址含非法字符应报错")
 	}
 
+	// icmp 模式带端口（从 tcp 切换过来遗留的写法）应报错，IPv6 地址可带方括号
+	for _, addr := range []string{"192.168.1.10:3389", "[fe80::1]:22", "nas.lan:80"} {
+		d = base
+		d.CheckMode = CheckICMP
+		d.CheckAddr = addr
+		if err := d.Validate(); err == nil {
+			t.Fatalf("icmp 模式下 %q 带端口应报错", addr)
+		}
+	}
+	for addr, want := range map[string]string{"fe80::1%eth0": "fe80::1%eth0", "[fd00::1]": "fd00::1"} {
+		d = base
+		d.CheckMode = CheckICMP
+		d.CheckAddr = addr
+		if err := d.Validate(); err != nil || d.CheckAddr != want {
+			t.Fatalf("icmp 模式下 %q 应通过并规范为 %q: %q %v", addr, want, d.CheckAddr, err)
+		}
+	}
+
 	// 不支持的探测方式应报错
 	d = base
 	d.CheckMode = "udp"

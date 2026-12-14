@@ -169,6 +169,13 @@ func (d *Device) Validate() error {
 		if strings.ContainsAny(d.CheckAddr, " \t\r\n\x00") {
 			return errors.New("在线探测地址无效")
 		}
+		// 方括号包住的 IPv6 地址去掉括号；从 TCP 切换过来时遗留的 主机:端口 会一直探测失败，直接提示
+		if strings.HasPrefix(d.CheckAddr, "[") && strings.HasSuffix(d.CheckAddr, "]") {
+			d.CheckAddr = d.CheckAddr[1 : len(d.CheckAddr)-1]
+		}
+		if _, _, err := net.SplitHostPort(d.CheckAddr); err == nil {
+			return errors.New("ICMP 在线探测只填主机（IP 或域名），不带端口")
+		}
 	default:
 		return fmt.Errorf("不支持的在线探测方式 %q", d.CheckMode)
 	}
@@ -535,13 +542,18 @@ func probeOnline(ctx context.Context, d Device) bool {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	if d.CheckMode == CheckICMP {
-		ipAddr, err := net.DefaultResolver.LookupIPAddr(ctx, d.CheckAddr)
-		if err != nil || len(ipAddr) == 0 {
-			return false
-		}
-		addr, err := netip.ParseAddr(ipAddr[0].IP.String())
+		// IP 地址直接使用（保留 IPv6 区域，如 fe80::1%eth0），域名再解析
+		addr, err := netip.ParseAddr(d.CheckAddr)
 		if err != nil {
-			return false
+			ipAddr, err := net.DefaultResolver.LookupIPAddr(ctx, d.CheckAddr)
+			if err != nil || len(ipAddr) == 0 {
+				return false
+			}
+			a, ok := netip.AddrFromSlice(ipAddr[0].IP)
+			if !ok {
+				return false
+			}
+			addr = a.Unmap().WithZone(ipAddr[0].Zone)
 		}
 		ok, _ := icmpprobe.Reachable(ctx, addr, 1500*time.Millisecond)
 		return ok
