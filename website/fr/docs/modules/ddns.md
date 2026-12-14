@@ -44,7 +44,8 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 - **URL** : interroge une adresse de consultation d'IP publique (remplacez-la par le service de votre choix, ou hébergez le vôtre) ;
 - **Interface réseau** : lit directement l'adresse d'une interface réseau précise, adapté aux appareils qui détiennent une IP publique ;
-- **Commande** : exécute une commande et utilise sa sortie, adapté aux configurations réseau atypiques.
+- **Commande** : exécute une commande et utilise sa sortie, adapté aux configurations réseau atypiques ;
+- **Bail DHCPv6** (IPv6 uniquement) : lorsque Gately tourne sur un routeur OpenWrt, récupère l'adresse IPv6 actuelle d'un appareil du réseau local dans les baux DHCPv6 d'odhcpd à partir de son DUID, pour créer des enregistrements AAAA pour les appareils du réseau local. Lors de l'édition de la tâche, choisissez l'appareil dans la liste des baux (nom d'hôte, DUID et adresse actuelle) ou saisissez directement le DUID si l'appareil est hors ligne. Les baux sont lus d'abord avec `ubus call dhcp ipv6leases`, puis à défaut dans le fichier de baux d'odhcpd (`dhcp.odhcpd.leasefile`, `/tmp/odhcpd.leases` par défaut). Avec l'expression régulière de filtre vide, seules les adresses publiques sont utilisées ; sélectionnez une ULA (`fd00::/8`) ou une adresse lien-local explicitement avec une expression comme `^fd`. Si l'appareil a plusieurs adresses, celle dont la durée de validité restante est la plus longue est retenue.
 
 IPv4 et IPv6 sont tous deux pris en charge.
 

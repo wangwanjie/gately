@@ -44,7 +44,8 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 - **URL**: Es wird eine Adresse zur Abfrage der öffentlichen IP angefragt (ersetzen Sie sie durch einen beliebigen Dienst oder hosten Sie selbst einen);
 - **Netzwerkschnittstelle**: Die Adresse einer bestimmten Netzwerkschnittstelle wird direkt gelesen, geeignet für Geräte mit öffentlicher IP;
-- **Befehl**: Ein Befehl wird ausgeführt und seine Ausgabe verwendet, geeignet für ungewöhnliche Netzwerkaufbauten.
+- **Befehl**: Ein Befehl wird ausgeführt und seine Ausgabe verwendet, geeignet für ungewöhnliche Netzwerkaufbauten;
+- **DHCPv6-Lease** (nur IPv6): Läuft Gately auf einem OpenWrt-Router, wird die aktuelle IPv6-Adresse eines LAN-Geräts anhand seiner DUID aus den DHCPv6-Leases von odhcpd gelesen, etwa für AAAA-Einträge von LAN-Geräten. Beim Bearbeiten der Aufgabe wählen Sie das Gerät aus der Lease-Liste (mit Hostname, DUID und aktueller Adresse) oder geben die DUID direkt ein, wenn das Gerät offline ist. Gelesen wird zuerst mit `ubus call dhcp ipv6leases`, ersatzweise aus der Lease-Datei von odhcpd (`dhcp.odhcpd.leasefile`, standardmäßig `/tmp/odhcpd.leases`). Bei leerem Filter-Regex werden nur öffentliche Adressen verwendet; eine ULA (`fd00::/8`) oder Link-Local-Adresse wählen Sie ausdrücklich mit einem Regex wie `^fd`. Hat das Gerät mehrere Adressen, gewinnt die mit der längsten Restgültigkeit.
 
 IPv4 und IPv6 werden beide unterstützt.
 

@@ -45,6 +45,7 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 - **URL**: 공인 IP 조회 주소를 요청합니다(원하는 서비스로 바꾸거나 직접 구축할 수 있습니다).
 - **네트워크 인터페이스**: 지정한 인터페이스의 주소를 직접 읽습니다. 공인 IP를 가진 장치에 적합합니다.
 - **명령어**: 명령을 실행해 그 출력을 사용합니다. 특수한 네트워크 환경에 적합합니다.
+- **DHCPv6 임대**(IPv6 전용): Gately가 OpenWrt 라우터에서 실행될 때 DUID로 odhcpd의 DHCPv6 임대에서 LAN 장치의 현재 IPv6 주소를 가져와 LAN 장치의 AAAA 레코드에 사용합니다. 작업을 편집할 때 임대 목록에서 장치를 고르고(호스트 이름, DUID, 현재 주소 표시), 장치가 오프라인이면 DUID를 직접 입력할 수도 있습니다. 먼저 `ubus call dhcp ipv6leases`로 읽고, 읽지 못하면 odhcpd 임대 파일(`dhcp.odhcpd.leasefile`, 기본값 `/tmp/odhcpd.leases`)을 사용합니다. 필터 정규식을 비워 두면 공인 주소만 사용하며, ULA(`fd00::/8`)나 링크 로컬 주소는 `^fd` 같은 정규식으로 명시적으로 선택합니다. 주소가 여러 개면 남은 유효 기간이 가장 긴 주소를 우선합니다.
 
 IPv4와 IPv6를 지원합니다.
 

@@ -44,7 +44,8 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 - **URL**: solicita una dirección de consulta de IP pública (sustitúyela por el servicio que prefieras o aloja el tuyo);
 - **Interfaz de red**: lee directamente la dirección de una interfaz de red concreta, adecuado para dispositivos que tienen IP pública;
-- **Comando**: ejecuta un comando y usa su salida, adecuado para configuraciones de red poco habituales.
+- **Comando**: ejecuta un comando y usa su salida, adecuado para configuraciones de red poco habituales;
+- **Concesión DHCPv6** (solo IPv6): cuando Gately se ejecuta en un router OpenWrt, toma la dirección IPv6 actual de un dispositivo de la LAN de las concesiones DHCPv6 de odhcpd según su DUID, para crear registros AAAA de dispositivos de la LAN. Al editar la tarea, elige el dispositivo en la lista de concesiones (muestra nombre de host, DUID y dirección actual) o introduce el DUID directamente si el dispositivo está desconectado. Las concesiones se leen primero con `ubus call dhcp ipv6leases` y, si no es posible, del archivo de concesiones de odhcpd (`dhcp.odhcpd.leasefile`, por defecto `/tmp/odhcpd.leases`). Con la expresión regular de filtro vacía solo se usan direcciones públicas; para usar una ULA (`fd00::/8`) o una dirección de enlace local, selecciónala con una expresión como `^fd`. Si el dispositivo tiene varias direcciones, se prefiere la de mayor vigencia restante.
 
 Se admiten tanto IPv4 como IPv6.
 
