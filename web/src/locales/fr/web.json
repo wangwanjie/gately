@@ -141,6 +141,8 @@
   "enableModule": "Activer le module",
   "trustedProxies": "Sources PROXY approuvées",
   "trustedPlaceholder": "Une IP ou un sous-réseau par ligne ; laisser vide pour n'approuver aucune source",
+  "lanCidrs": "Plages LAN",
+  "lanCidrsHelp": "Une IP ou un CIDR par ligne. Les visiteurs de ces adresses comptent comme LAN, comme les adresses privées : les panneaux de navigation affichent les adresses LAN et les sites à accès contrôlé qui laissent passer le LAN s'ouvrent directement. Pour Tailscale, NetBird et les réseaux superposés similaires, saisissez leur plage, par exemple 100.64.0.0/10. Sur les lignes en CGNAT, d'autres clients du même opérateur peuvent aussi avoir des adresses 100.64.0.0/10 : ne saisissez que les plages réellement utilisées par le réseau superposé. Préfixe IPv4 d'au moins /8 et IPv6 d'au moins /16.",
   "realIPDivider": "IP réelle du visiteur (derrière un CDN / WAF)",
   "realIPFrom": "Proxys de confiance",
   "realIPFromPlaceholder": "Une IP ou un sous-réseau par ligne, comme les plages de retour à l'origine de votre CDN ; laisser vide pour désactiver",

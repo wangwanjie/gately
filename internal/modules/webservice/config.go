@@ -286,6 +286,9 @@ type Settings struct {
 	// RealPortHeader 为可信代理写入访客源端口的请求头（如 X-Real-Port），为空表示代理不提供端口。
 	// 从请求头取得访客地址时，源端口只能来自这个头；取不到时端口未知，不向后端传递端口头
 	RealPortHeader string `json:"realPortHeader"`
+	// LANCIDRs 为全局额外视为内网的访客网段（IP 或 CIDR），例如 Tailscale、NetBird 等组网使用的 100.64.0.0/10。
+	// 回环、私有与链路本地地址始终算内网；这里的网段同时作用于导航面板的内外网判断与站点准入的“局域网地址无需放行”
+	LANCIDRs []string `json:"lanCidrs"`
 	// AuthSecret 用于签名网页认证 Cookie，首次启动自动生成
 	AuthSecret string `json:"authSecret"`
 	// OAuthProviders 为自建的第三方登录配置
@@ -356,6 +359,27 @@ func uniqueList(in []string) []string {
 // parsePrefixes 解析 IP 或 CIDR 列表。
 func parsePrefixes(list []string) ([]netip.Prefix, error) {
 	return iplist.ParsePrefixes(list)
+}
+
+// 全局内网网段允许的最短前缀：过宽的网段（如 0.0.0.0/0）会让所有访客都算内网，准入站点的局域网免放行随之失效
+const (
+	minLANBits4 = 8
+	minLANBits6 = 16
+)
+
+// normalizeLANCIDRs 规范化全局内网网段：去空白去重，格式错误或网段过宽时报错。
+func normalizeLANCIDRs(list []string) ([]string, []netip.Prefix, error) {
+	list = uniqueList(list)
+	ps, err := parsePrefixes(list)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, p := range ps {
+		if (p.Addr().Is4() && p.Bits() < minLANBits4) || (p.Addr().Is6() && p.Bits() < minLANBits6) {
+			return nil, nil, fmt.Errorf("内网网段 %s 范围过大，IPv4 前缀至少 /%d、IPv6 至少 /%d", p, minLANBits4, minLANBits6)
+		}
+	}
+	return list, ps, nil
 }
 
 // assignSiteKeys 为没有 key 或 key 重复的站点分配新 key。站点的统计、连接与拓扑都按 key 关联，

@@ -141,6 +141,8 @@
   "enableModule": "Enable module",
   "trustedProxies": "Trusted PROXY sources",
   "trustedPlaceholder": "One IP or subnet per line; leave empty to trust no source",
+  "lanCidrs": "LAN ranges",
+  "lanCidrsHelp": "One IP or CIDR per line. Visitors from these addresses count as LAN, like private addresses: navigation panels show LAN addresses, and sites with admission that let LAN addresses through open directly. For Tailscale, NetBird and similar overlay networks, enter the overlay range, such as 100.64.0.0/10. On carrier-grade NAT lines other customers of the same ISP can also have 100.64.0.0/10 addresses, so enter only the ranges your overlay actually uses. IPv4 prefixes must be at least /8 and IPv6 at least /16.",
   "realIPDivider": "Visitor real IP (behind a CDN / WAF)",
   "realIPFrom": "Trusted proxies",
   "realIPFromPlaceholder": "One IP or subnet per line, such as your CDN's origin-pull ranges; leave empty to disable",

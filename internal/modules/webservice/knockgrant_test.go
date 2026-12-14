@@ -133,6 +133,8 @@ func TestKnockGrantPrefix(t *testing.T) {
 type knockEnv struct {
 	t    *testing.T
 	addr string
+	// auth 为运行器的认证器，用于设置全局内网网段
+	auth *authenticator
 	mu   sync.Mutex
 	evts []events.Event
 }
@@ -148,9 +150,9 @@ func newKnockEnv(t *testing.T) *knockEnv {
 		{Enable: true, Key: "lan", Domains: []string{"lan.test"}, Type: TypeText, Text: "lan", Knock: "k", KnockLAN: true, KnockLANCIDRs: []string{"100.64.0.0/10"}},
 		{Enable: true, Key: "close", Domains: []string{"close.test"}, Type: TypeText, Text: "c", Knock: "k", DenyClose: true},
 	}
-	addr, _ := startRunnerLogs(t, Listener{Key: "L", AcceptProxyProtocol: true, Sites: sites}, nil, []string{"127.0.0.1"},
+	addr, r := startRunnerLogs(t, Listener{Key: "L", AcceptProxyProtocol: true, Sites: sites}, nil, []string{"127.0.0.1"},
 		logbuf.New(500, log.New(io.Discard, "", 0)))
-	e := &knockEnv{t: t, addr: addr}
+	e := &knockEnv{t: t, addr: addr, auth: r.auth}
 	unsub := events.Subscribe(func(ev events.Event) {
 		if ev.Type == events.KnockOpened {
 			e.mu.Lock()
@@ -571,5 +573,39 @@ func TestKnockHolderAliases(t *testing.T) {
 	s.OAuthUsers = []string{"github:other"}
 	if a.knockHolderValid(s, nil, o) {
 		t.Fatal("移出允许列表后应失效")
+	}
+}
+
+// 全局内网网段（issue #195）：开启局域网免放行的站点把它当局域网；没开启的站点照常要求放行；
+// 放行页面对组网地址说明原因，加入内网网段后改为说明无需放行。
+func TestKnockGlobalLANCIDRs(t *testing.T) {
+	e := newKnockEnv(t)
+	// lan.test 自己指定了 100.64.0.0/10，这里用一个未被站点指定的网段验证全局网段
+	if code := e.status("198.18.0.9", "lan.test"); code != http.StatusForbidden {
+		t.Fatalf("未加入内网网段前应需放行: %d", code)
+	}
+	code, body, _ := e.do("100.90.1.2", "GET", "in.test", knockPagePath, "alice:pw", nil, nil)
+	if code != http.StatusForbidden || !strings.Contains(body, "100.64.0.0/10") || !strings.Contains(body, "内网网段") {
+		t.Fatalf("组网地址应提示加入内网网段: %d %s", code, body)
+	}
+	e.auth.setLANNets([]string{"198.18.0.0/15", "100.64.0.0/10"})
+	t.Cleanup(func() { e.auth.setLANNets(nil) })
+	if code := e.status("198.18.0.9", "lan.test"); code != http.StatusOK {
+		t.Fatalf("全局内网网段应免放行: %d", code)
+	}
+	if code := e.status("198.18.0.9", "nas.test"); code != http.StatusForbidden {
+		t.Fatalf("未开启局域网免放行的站点仍需放行: %d", code)
+	}
+	code, body, _ = e.do("100.90.1.2", "GET", "in.test", knockPagePath, "alice:pw", nil, nil)
+	if code != http.StatusForbidden || !strings.Contains(body, "不需要放行") {
+		t.Fatalf("内网网段内的地址应说明无需放行: %d %s", code, body)
+	}
+	if len(e.opened()) != 0 {
+		t.Fatal("内网地址不应登记放行")
+	}
+	// 回环地址仍沿用原说明
+	code, body, _ = e.do("127.0.0.1", "GET", "in.test", knockPagePath, "alice:pw", nil, nil)
+	if code != http.StatusForbidden || !strings.Contains(body, "可信代理") {
+		t.Fatalf("回环地址: %d %s", code, body)
 	}
 }

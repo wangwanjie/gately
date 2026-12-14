@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"testing"
 
@@ -114,5 +115,46 @@ func TestPutSettingsRealPortHeader(t *testing.T) {
 	}
 	if p := m.realIP.p.Load(); p == nil || p.portHeader != "X-Real-Port" {
 		t.Fatalf("保存后应立即生效: %+v", p)
+	}
+}
+
+// TestPutSettingsLANCIDRs 保存全局内网网段：去空白去重，格式错误或过宽拒绝，保存后立即作用于内网判断（issue #195）。
+func TestPutSettingsLANCIDRs(t *testing.T) {
+	st, _ := config.Open(t.TempDir())
+	m := New(nil, nil)
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(50, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	put := func(body string) int {
+		rec := httptest.NewRecorder()
+		r := httptest.NewRequest("PUT", "/settings", strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		m.handlePutSettings(rec, r)
+		return rec.Code
+	}
+	for _, bad := range []string{`["abc"]`, `["0.0.0.0/0"]`, `["10.0.0.0/7"]`, `["::/0"]`, `["2000::/15"]`} {
+		if code := put(`{"enable":true,"lanCidrs":` + bad + `}`); code != http.StatusBadRequest {
+			t.Fatalf("%s 应拒绝保存: %d", bad, code)
+		}
+	}
+	if code := put(`{"enable":true,"lanCidrs":[" 100.64.0.0/10 ","","100.64.0.0/10","fd7a:115c:a1e0::/48"]}`); code != 200 {
+		t.Fatalf("保存失败: %d", code)
+	}
+	if got := m.cfg.Settings.LANCIDRs; len(got) != 2 || got[0] != "100.64.0.0/10" {
+		t.Fatalf("应去空白去重: %v", got)
+	}
+	if !m.auth.inGlobalLAN(netip.MustParseAddr("100.100.1.1")) || m.auth.inGlobalLAN(netip.MustParseAddr("203.0.113.1")) {
+		t.Fatal("保存后应立即生效")
+	}
+	// 重新加载配置后仍生效
+	m2 := New(nil, nil)
+	if err := m2.Init(module.Env{Store: st, Logs: logbuf.New(50, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	if !m2.auth.inGlobalLAN(netip.MustParseAddr("100.100.1.1")) {
+		t.Fatal("重启后应生效")
+	}
+	if code := put(`{"enable":true}`); code != 200 || len(m.cfg.Settings.LANCIDRs) != 0 || m.auth.inGlobalLAN(netip.MustParseAddr("100.100.1.1")) {
+		t.Fatalf("清空后应不再生效: %d %v", code, m.cfg.Settings.LANCIDRs)
 	}
 }

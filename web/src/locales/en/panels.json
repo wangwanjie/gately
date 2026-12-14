@@ -34,7 +34,7 @@
   "importSites": "Add from Web service sites",
   "imported": "Added {n} links",
   "lanCidrs": "Extra LAN addresses",
-  "lanCidrsHelp": "Visitors from these IPs or ranges also get LAN addresses, for example 100.64.0.0/10 for Tailscale. Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) and link-local addresses always count as LAN.",
+  "lanCidrsHelp": "Visitors from these IPs or ranges also get LAN addresses, for example 100.64.0.0/10 for Tailscale. Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) and link-local addresses always count as LAN. The LAN ranges in the Web service global settings also count.",
   "lanShort": "LAN",
   "lanUrl": "LAN address",
   "lanUrlHelp": "Visitors on the LAN open this address; when empty they use the address above too. Visitors can switch between LAN and internet in the top-right corner of the page.",

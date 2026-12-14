@@ -141,6 +141,8 @@
   "enableModule": "Modul aktivieren",
   "trustedProxies": "Vertrauenswürdige PROXY-Quellen",
   "trustedPlaceholder": "Eine IP oder ein Subnetz pro Zeile; leer lassen, um keiner Quelle zu vertrauen",
+  "lanCidrs": "LAN-Bereiche",
+  "lanCidrsHelp": "Eine IP oder CIDR pro Zeile. Besucher aus diesen Adressen gelten wie private Adressen als LAN: Navigationspanels zeigen LAN-Adressen, und Websites mit Zugangskontrolle, die LAN-Adressen durchlassen, öffnen direkt. Für Tailscale, NetBird und ähnliche Overlay-Netze den Overlay-Bereich eintragen, etwa 100.64.0.0/10. Bei Carrier-Grade-NAT können auch andere Kunden desselben Anbieters 100.64.0.0/10-Adressen haben, daher nur die tatsächlich vom Overlay genutzten Bereiche eintragen. IPv4-Präfixe mindestens /8, IPv6 mindestens /16.",
   "realIPDivider": "Echte Besucher-IP (hinter CDN / WAF)",
   "realIPFrom": "Vertrauenswürdige Proxys",
   "realIPFromPlaceholder": "Eine IP oder ein Subnetz pro Zeile, etwa die Origin-Pull-Bereiche Ihres CDN; leer lassen zum Deaktivieren",

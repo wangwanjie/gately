@@ -34,7 +34,7 @@
   "importSites": "Añadir desde sitios del servicio web",
   "imported": "Se añadieron {n} enlaces",
   "lanCidrs": "Direcciones LAN adicionales",
-  "lanCidrsHelp": "Los visitantes desde estas IP o rangos también reciben direcciones LAN, por ejemplo 100.64.0.0/10 para Tailscale. Las direcciones de bucle local, privadas (10/8, 172.16/12, 192.168/16, fc00::/7) y de enlace local siempre cuentan como LAN.",
+  "lanCidrsHelp": "Los visitantes desde estas IP o rangos también reciben direcciones LAN, por ejemplo 100.64.0.0/10 para Tailscale. Las direcciones de bucle local, privadas (10/8, 172.16/12, 192.168/16, fc00::/7) y de enlace local siempre cuentan como LAN. También cuentan los rangos de LAN de la configuración global del servicio web.",
   "lanShort": "LAN",
   "lanUrl": "Dirección LAN",
   "lanUrlHelp": "Los visitantes de la LAN abren esta dirección; si está vacía también usan la de arriba. Los visitantes pueden alternar entre LAN e Internet en la esquina superior derecha de la página.",

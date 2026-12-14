@@ -3511,6 +3511,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | 陣列 of `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | 陣列 of string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | 陣列 of `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

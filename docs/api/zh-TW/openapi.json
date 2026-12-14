@@ -5769,6 +5769,12 @@
           "enable": {
             "type": "boolean"
           },
+          "lanCidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "oauthCallbackBase": {
             "type": "string"
           },

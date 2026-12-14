@@ -3511,6 +3511,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | Массив из `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Массив из string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Массив из `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

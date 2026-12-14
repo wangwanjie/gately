@@ -141,6 +141,8 @@
   "enableModule": "Ativar módulo",
   "trustedProxies": "Origens PROXY confiáveis",
   "trustedPlaceholder": "Um IP ou sub-rede por linha; deixe em branco para não confiar em nenhuma origem",
+  "lanCidrs": "Faixas de LAN",
+  "lanCidrsHelp": "Um IP ou CIDR por linha. Visitantes desses endereços contam como LAN, assim como endereços privados: os painéis de navegação mostram endereços de LAN e os sites com controle de acesso que liberam a LAN abrem direto. Para Tailscale, NetBird e redes sobrepostas semelhantes, informe a faixa delas, por exemplo 100.64.0.0/10. Em linhas com CGNAT outros clientes do mesmo provedor também podem ter endereços 100.64.0.0/10, então informe só as faixas que a rede sobreposta realmente usa. Prefixos IPv4 de pelo menos /8 e IPv6 de pelo menos /16.",
   "realIPDivider": "IP real do visitante (atrás de CDN / WAF)",
   "realIPFrom": "Proxies confiáveis",
   "realIPFromPlaceholder": "Um IP ou sub-rede por linha, como as faixas de origem da sua CDN; deixe em branco para desativar",

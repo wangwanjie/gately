@@ -34,7 +34,7 @@
   "importSites": "Ajouter depuis les sites du service Web",
   "imported": "{n} liens ajoutés",
   "lanCidrs": "Adresses LAN supplémentaires",
-  "lanCidrsHelp": "Les visiteurs venant de ces IP ou plages reçoivent aussi les adresses LAN, par exemple 100.64.0.0/10 pour Tailscale. Les adresses de bouclage, privées (10/8, 172.16/12, 192.168/16, fc00::/7) et lien-local comptent toujours comme LAN.",
+  "lanCidrsHelp": "Les visiteurs venant de ces IP ou plages reçoivent aussi les adresses LAN, par exemple 100.64.0.0/10 pour Tailscale. Les adresses de bouclage, privées (10/8, 172.16/12, 192.168/16, fc00::/7) et lien-local comptent toujours comme LAN. Les plages LAN des paramètres globaux du service Web comptent aussi.",
   "lanShort": "LAN",
   "lanUrl": "Adresse LAN",
   "lanUrlHelp": "Les visiteurs du LAN ouvrent cette adresse ; vide, ils utilisent aussi celle du dessus. Les visiteurs peuvent basculer entre LAN et Internet en haut à droite de la page.",

@@ -64,7 +64,9 @@ type authenticator struct {
 	files    fileUserStore
 	// passkeyOn 为是否允许共享用户使用 Passkey；pkChal 为已下发的挑战，见 passkey.go
 	passkeyOn atomic.Bool
-	pkChal    passkeyChallenges
+	// lanNets 为全局额外内网网段（Settings.LANCIDRs），设置保存时整体替换，见 lan.go
+	lanNets atomic.Pointer[[]netip.Prefix]
+	pkChal  passkeyChallenges
 	// look 为认证页面的外观设置，见 loginpage.go
 	look lookHolder
 	// savePasskeys 在配置锁内修改用户的 Passkey 列表：mutate 收到全部共享用户与目标用户下标，返回新的列表（不得修改传入的列表）；

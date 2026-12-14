@@ -855,13 +855,13 @@ func (s *panelStore) get(key string) (*compiledPanel, bool) {
 	return p, ok
 }
 
-// isLAN 判断访客地址是否在内网：回环、私有、链路本地地址，或面板额外指定的地址段。
-func (p *compiledPanel) isLAN(a netip.Addr) bool {
+// isLAN 判断访客地址是否在内网：回环、私有、链路本地地址，全局设置的内网网段（auth 可为 nil），或面板额外指定的地址段。
+func (p *compiledPanel) isLAN(a netip.Addr, auth *authenticator) bool {
 	if !a.IsValid() {
 		return false
 	}
 	a = a.Unmap()
-	if a.IsLoopback() || a.IsPrivate() || a.IsLinkLocalUnicast() {
+	if a.IsLoopback() || a.IsPrivate() || a.IsLinkLocalUnicast() || auth.inGlobalLAN(a) {
 		return true
 	}
 	for _, pre := range p.lan {
@@ -873,7 +873,7 @@ func (p *compiledPanel) isLAN(a netip.Addr) bool {
 }
 
 // network 返回本次请求使用内网地址与否，以及是否为访客手动选择。
-func (p *compiledPanel) network(r *http.Request) (lan, forced bool) {
+func (p *compiledPanel) network(r *http.Request, auth *authenticator) (lan, forced bool) {
 	if c, err := r.Cookie(panelNetCookie); err == nil {
 		switch c.Value {
 		case "lan":
@@ -882,7 +882,7 @@ func (p *compiledPanel) network(r *http.Request) (lan, forced bool) {
 			return false, true
 		}
 	}
-	return p.isLAN(clientAddr(r).Addr()), false
+	return p.isLAN(clientAddr(r).Addr(), auth), false
 }
 
 // linkAddress 返回卡片上显示的地址：主机与端口，mailto 显示收件人。
@@ -1038,7 +1038,7 @@ func (h *siteHandler) newPanel(s Site) http.Handler {
 			http.Redirect(w, r, r.URL.Path, http.StatusSeeOther)
 			return
 		}
-		lan, forced := p.network(r)
+		lan, forced := p.network(r, h.auth)
 		q := redirectRequest{r: r, wildcard: wildcardPart(s.Domains, hostOnly(r.Host))}
 		authed := panelAuthed(r)
 		v := p.view(q, lan, forced, false, authed)

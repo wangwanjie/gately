@@ -151,6 +151,13 @@ func (m *Module) Init(env module.Env) error {
 		m.realIP.set(from, headers, port)
 	}
 	m.auth.shared.set(m.cfg.Settings.AuthUsers, m.cfg.Settings.SSODomains)
+	// 手工编辑配置填入无效或过宽的内网网段时不启用，避免所有访客都被当作内网
+	if _, _, err := normalizeLANCIDRs(m.cfg.Settings.LANCIDRs); err != nil {
+		m.logs.Logger("").Errorf("全局内网网段无效，未启用: %v", err)
+		m.auth.setLANNets(nil)
+	} else {
+		m.auth.setLANNets(m.cfg.Settings.LANCIDRs)
+	}
 	m.refreshAdminPass()
 	// 手工编辑配置填入过短的认证标记密钥时不启用，避免弱密钥被猜出后伪造标记
 	if k := m.cfg.Settings.AuthMarkerKey; k != "" && len(k) < minAuthMarkerKey {
@@ -648,6 +655,12 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
+	lanCIDRs, _, err := normalizeLANCIDRs(s.LANCIDRs)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	s.LANCIDRs = lanCIDRs
 	from, headers, err := normalizeRealIP(s.RealIPFrom, s.RealIPHeaders)
 	if err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
@@ -757,6 +770,8 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	// 真实 IP 在每个请求进入时判断，替换设置即可生效，不需要重新监听
 	m.realIP.set(s.RealIPFrom, s.RealIPHeaders, s.RealPortHeader)
+	// 全局内网网段同样在每个请求判断时读取，替换即生效
+	m.auth.setLANNets(s.LANCIDRs)
 	// 可信代理在监听层校验 PROXY 协议来源，变化时接收 PROXY 协议的监听器需要重新监听；
 	// 其余设置只需热替换站点表，避免断开正经由这些监听器访问的管理界面（包括本次保存请求）
 	trustedChanged := !slices.Equal(old.TrustedProxies, s.TrustedProxies)

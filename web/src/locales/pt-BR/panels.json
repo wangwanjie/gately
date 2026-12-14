@@ -34,7 +34,7 @@
   "importSites": "Adicionar dos sites do serviço Web",
   "imported": "{n} links adicionados",
   "lanCidrs": "Endereços de LAN extras",
-  "lanCidrsHelp": "Visitantes desses IPs ou faixas também recebem os endereços da LAN, por exemplo 100.64.0.0/10 do Tailscale. Endereços de loopback, privados (10/8, 172.16/12, 192.168/16, fc00::/7) e link-local sempre contam como LAN.",
+  "lanCidrsHelp": "Visitantes desses IPs ou faixas também recebem os endereços da LAN, por exemplo 100.64.0.0/10 do Tailscale. Endereços de loopback, privados (10/8, 172.16/12, 192.168/16, fc00::/7) e link-local sempre contam como LAN. As faixas de LAN das configurações globais do serviço Web também contam.",
   "lanShort": "LAN",
   "lanUrl": "Endereço na LAN",
   "lanUrlHelp": "Visitantes da LAN abrem este endereço; vazio, usam também o de cima. O visitante pode alternar entre LAN e internet no canto superior direito da página.",

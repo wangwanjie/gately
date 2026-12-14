@@ -677,6 +677,11 @@
         <el-form-item :label="t('web.trustedProxies')">
           <el-input v-model="trustedText" type="textarea" :rows="4" class="mono" :placeholder="t('web.trustedPlaceholder')" />
         </el-form-item>
+        <!-- 全局内网网段：导航面板内外网判断与站点准入“局域网地址无需放行”共用 -->
+        <el-form-item :label="t('web.lanCidrs')" data-test="web-lan-cidrs">
+          <el-input v-model="lanCidrsText" type="textarea" :rows="2" class="mono" placeholder="100.64.0.0/10" />
+          <div class="form-help">{{ t('web.lanCidrsHelp') }}</div>
+        </el-form-item>
         <!-- 站点在 CDN / WAF 之后时，按可信代理的请求头取得访客真实地址 -->
         <el-divider content-position="left">{{ t('web.realIPDivider') }}</el-divider>
         <el-form-item :label="t('web.realIPFrom')">
@@ -1148,6 +1153,8 @@ const enabling = ref(false)
 interface WebSettings {
   enable: boolean
   trustedProxies: string[] | null
+  // lanCidrs 为全局额外视为内网的访客网段（如组网的 100.64.0.0/10）
+  lanCidrs?: string[] | null
   // realIPFrom 为可信代理（CDN / WAF 回源地址段），为空不启用真实 IP；realIPHeaders 为按顺序查找的真实 IP 头
   realIPFrom: string[] | null
   realIPHeaders: string[] | null
@@ -1251,6 +1258,15 @@ const trustedText = bind(
   (v) => {
     if (settings.value) {
       settings.value.trustedProxies = v
+    }
+  },
+)
+
+const lanCidrsText = bind(
+  () => settings.value?.lanCidrs,
+  (v) => {
+    if (settings.value) {
+      settings.value.lanCidrs = v
     }
   },
 )

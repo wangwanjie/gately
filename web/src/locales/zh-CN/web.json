@@ -141,6 +141,8 @@
   "enableModule": "启用模块",
   "trustedProxies": "可信 PROXY 来源",
   "trustedPlaceholder": "每行一个 IP 或网段；留空表示不信任任何来源",
+  "lanCidrs": "内网网段",
+  "lanCidrsHelp": "每行一个 IP 或 CIDR，这些地址的访客与私有地址一样算内网：导航面板使用内网地址，开启了“局域网地址无需放行”的准入站点直接可访问。经 Tailscale、NetBird 等组网访问时可填组网网段，例如 100.64.0.0/10。运营商级 NAT 宽带下同一运营商的其他用户也可能是 100.64.0.0/10 地址，建议只填组网实际使用的网段。IPv4 前缀至少 /8，IPv6 至少 /16。",
   "realIPDivider": "访客真实 IP（CDN / WAF 之后）",
   "realIPFrom": "可信代理",
   "realIPFromPlaceholder": "每行一个 IP 或网段，例如 CDN 的回源地址段；留空不启用",

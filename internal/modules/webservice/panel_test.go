@@ -136,23 +136,37 @@ func TestPanelNetwork(t *testing.T) {
 		"::ffff:192.168.1.9": true, "100.100.1.1": true, "::1": true,
 		"203.0.113.9": false, "2001:db8::1": false, "172.32.0.1": false,
 	} {
-		if got := cp.isLAN(netip.MustParseAddr(addr)); got != want {
+		if got := cp.isLAN(netip.MustParseAddr(addr), nil); got != want {
 			t.Errorf("%s 内网=%v，期望 %v", addr, got, want)
 		}
 	}
+	// 全局内网网段（issue #195）：面板没指定的网段也按全局设置算内网，与站点准入同一口径
+	auth := newAuthenticator("secret")
+	if cp.isLAN(netip.MustParseAddr("198.18.0.9"), auth) {
+		t.Fatal("未设置全局网段时应为外网")
+	}
+	auth.setLANNets([]string{"198.18.0.0/15"})
+	if !cp.isLAN(netip.MustParseAddr("198.18.0.9"), auth) || !cp.isLAN(netip.MustParseAddr("::ffff:198.18.0.9"), auth) {
+		t.Fatal("全局内网网段应算内网")
+	}
 	r := httptest.NewRequest("GET", "/", nil)
+	r.RemoteAddr = "198.18.0.9:5000"
+	if lan, forced := cp.network(r, auth); !lan || forced {
+		t.Fatal("全局内网网段的访客应为内网")
+	}
+	r = httptest.NewRequest("GET", "/", nil)
 	r.RemoteAddr = "203.0.113.9:5000"
-	if lan, forced := cp.network(r); lan || forced {
+	if lan, forced := cp.network(r, auth); lan || forced {
 		t.Fatal("公网访客应为外网")
 	}
 	r.AddCookie(&http.Cookie{Name: panelNetCookie, Value: "lan"})
-	if lan, forced := cp.network(r); !lan || !forced {
+	if lan, forced := cp.network(r, nil); !lan || !forced {
 		t.Fatal("手动选择内网应优先")
 	}
 	r = httptest.NewRequest("GET", "/", nil)
 	r.RemoteAddr = "192.168.1.9:5000"
 	r.AddCookie(&http.Cookie{Name: panelNetCookie, Value: "bogus"})
-	if lan, forced := cp.network(r); !lan || forced {
+	if lan, forced := cp.network(r, nil); !lan || forced {
 		t.Fatal("无效的选择应忽略")
 	}
 	// 配置文件中手工写入的无效面板不进入运行时面板库

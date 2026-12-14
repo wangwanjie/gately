@@ -141,6 +141,8 @@
   "enableModule": "Activar módulo",
   "trustedProxies": "Orígenes PROXY de confianza",
   "trustedPlaceholder": "Una IP o subred por línea; déjalo vacío para no confiar en ningún origen",
+  "lanCidrs": "Rangos de LAN",
+  "lanCidrsHelp": "Una IP o CIDR por línea. Los visitantes de estas direcciones cuentan como LAN, igual que las direcciones privadas: los paneles de navegación muestran direcciones de LAN y los sitios con control de acceso que dejan pasar la LAN se abren directamente. Para Tailscale, NetBird y redes superpuestas similares, introduce su rango, por ejemplo 100.64.0.0/10. En líneas con CGNAT otros clientes del mismo proveedor también pueden tener direcciones 100.64.0.0/10, así que introduce solo los rangos que use realmente la red superpuesta. Los prefijos IPv4 deben ser al menos /8 y los IPv6 al menos /16.",
   "realIPDivider": "IP real del visitante (detrás de una CDN / WAF)",
   "realIPFrom": "Proxies de confianza",
   "realIPFromPlaceholder": "Una IP o subred por línea, como los rangos de origen de tu CDN; déjalo vacío para desactivar",

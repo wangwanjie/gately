@@ -3511,6 +3511,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `authUsers` | Array de `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Array de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Array de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

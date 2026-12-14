@@ -3511,6 +3511,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `authUsers` | Lista de `webservice.AuthUser` |
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
+| `lanCidrs` | Lista de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Lista de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

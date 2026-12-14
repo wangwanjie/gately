@@ -34,7 +34,7 @@
   "importSites": "Aus Webdienst-Sites hinzufügen",
   "imported": "{n} Links hinzugefügt",
   "lanCidrs": "Zusätzliche LAN-Adressen",
-  "lanCidrsHelp": "Besucher aus diesen IPs oder Bereichen erhalten ebenfalls LAN-Adressen, z. B. 100.64.0.0/10 für Tailscale. Loopback-, private (10/8, 172.16/12, 192.168/16, fc00::/7) und Link-Local-Adressen gelten immer als LAN.",
+  "lanCidrsHelp": "Besucher aus diesen IPs oder Bereichen erhalten ebenfalls LAN-Adressen, z. B. 100.64.0.0/10 für Tailscale. Loopback-, private (10/8, 172.16/12, 192.168/16, fc00::/7) und Link-Local-Adressen gelten immer als LAN. Die LAN-Bereiche aus den globalen Einstellungen des Webdiensts zählen ebenfalls.",
   "lanShort": "LAN",
   "lanUrl": "LAN-Adresse",
   "lanUrlHelp": "Besucher aus dem LAN öffnen diese Adresse; leer wird auch für sie die obige verwendet. Besucher können oben rechts auf der Seite zwischen LAN und Internet wechseln.",

@@ -185,8 +185,11 @@ func (h *siteHandler) knockAdmitted(a netip.Addr) bool {
 		if knockLAN(a) {
 			return true
 		}
-		// 额外局域网网段（如组网的 100.64.0.0/10）；来源可能是 IPv4 映射的 IPv6 地址，先还原
+		// 额外局域网网段（如组网的 100.64.0.0/10）：全局内网网段与站点自己指定的网段；来源可能是 IPv4 映射的 IPv6 地址，先还原
 		u := a.Unmap()
+		if h.auth.inGlobalLAN(u) {
+			return true
+		}
 		for _, p := range h.knockLAN {
 			if p.Contains(u) {
 				return true
@@ -269,6 +272,26 @@ func knockAliases(names []string) []string {
 
 // errKnockAddr 表示访客地址不能放行（内网、回环等），见 knockGrantable。
 var errKnockAddr = errors.New("当前地址是内网或本机地址，不能放行；经隧道或转发访问时请检查可信代理与真实 IP 设置")
+
+// 不能放行时按地址类型给出的说明（未翻译的中文原文，由调用方按访客语言翻译），见 knockAddrMessage。
+const (
+	knockMsgLAN   = "当前地址 %s 属于内网，不需要放行：开启了“局域网地址无需放行”的准入站点可直接访问"
+	knockMsgCGNAT = "当前地址 %s 属于组网或运营商共享网段（100.64.0.0/10），不能放行。经 Tailscale、NetBird 等组网访问时，请管理员把该网段加入 Web 服务全局设置的“内网网段”"
+)
+
+// knockAddrMessage 返回地址不能放行时给访客看的说明（已按 lang 翻译）：内网地址（私有、链路本地、全局内网网段）说明无需放行；
+// 未加入内网网段的运营商级 NAT 地址提示把组网网段加入全局内网网段；其余（回环等）沿用 errKnockAddr。
+// 与导航面板、站点准入使用同一内网口径，同一访客在各处看到的内外网结论一致（issue #195）。
+func (h *siteHandler) knockAddrMessage(lang string, a netip.Addr) string {
+	u := a.Unmap()
+	switch {
+	case knockLAN(u) || h.auth.inGlobalLAN(u):
+		return fmt.Sprintf(i18n.Tr(lang, knockMsgLAN), u)
+	case cgnatPrefix.Contains(u):
+		return fmt.Sprintf(i18n.Tr(lang, knockMsgCGNAT), u)
+	}
+	return i18n.Tr(lang, errKnockAddr.Error())
+}
 
 // grantKnockPrefix 为访客身份 names（第一个为用户，其余为第三方登录的别名）登记网段 p 的授权。
 func (h *siteHandler) grantKnockPrefix(r *http.Request, p netip.Prefix, names []string) (netip.Prefix, bool, error) {
@@ -398,7 +421,8 @@ func (h *siteHandler) handleKnockProbe(w http.ResponseWriter, r *http.Request) {
 	}
 	p, ok := h.site.KnockGrant.prefix(a)
 	if !ok {
-		fail(http.StatusForbidden, errKnockAddr.Error())
+		// 说明已按访客语言翻译，不再经 fail 翻译
+		writeKnockJSON(w, http.StatusForbidden, map[string]string{"error": h.knockAddrMessage(lang, a)})
 		return
 	}
 	if _, _, err := h.grantKnockPrefix(r, p, append([]string{pr.User}, prefixAliases(pr.User, pr.A)...)); err != nil {
@@ -544,6 +568,9 @@ func (h *siteHandler) handleKnockPage(w http.ResponseWriter, r *http.Request, id
 	p, _, err := h.grantKnock(r, id)
 	if err != nil {
 		data["Error"] = i18n.Tr(lang, err.Error())
+		if errors.Is(err, errKnockAddr) {
+			data["Error"] = h.knockAddrMessage(lang, a)
+		}
 		if errors.Is(err, knockgate.ErrRuleDisabled) {
 			data["Error"] = i18n.Tr(lang, "敲门规则不存在或已停用，请联系管理员")
 		}

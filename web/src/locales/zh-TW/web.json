@@ -141,6 +141,8 @@
   "enableModule": "啟用模組",
   "trustedProxies": "可信 PROXY 來源",
   "trustedPlaceholder": "每行一個 IP 或網段；留空表示不信任任何來源",
+  "lanCidrs": "內網網段",
+  "lanCidrsHelp": "每行一個 IP 或 CIDR，這些位址的訪客與私有位址一樣算內網：導覽面板使用內網位址，開啟了「區域網路位址無需放行」的准入站點可直接存取。經 Tailscale、NetBird 等組網存取時可填組網網段，例如 100.64.0.0/10。電信級 NAT 寬頻下同一業者的其他使用者也可能是 100.64.0.0/10 位址，建議只填組網實際使用的網段。IPv4 前綴至少 /8，IPv6 至少 /16。",
   "realIPDivider": "訪客真實 IP（CDN / WAF 之後）",
   "realIPFrom": "可信代理",
   "realIPFromPlaceholder": "每行一個 IP 或網段，例如 CDN 的回源位址段；留空不啟用",
