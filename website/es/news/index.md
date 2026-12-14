@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.7.7](/es/news/v0.7.7)
+
+14 de diciembre de 2026 · Las instancias de Tailscale pueden gestionar reglas de Serve / Funnel; DDNS puede tomar la dirección IPv6 de un dispositivo de la LAN de las concesiones DHCPv6 en OpenWrt; el servicio Web añade rangos de LAN globales; Wake-on-LAN admite la comprobación de conexión por ICMP; las páginas de Docker y almacenamiento son más cómodas; corrige problemas de seguridad como el número ilimitado de sesiones UDP de STUN, además del fallo de nft con Docker 29, las devoluciones de llamada duplicadas del inicio de sesión de terceros y más.
+
 ## [v0.7.6](/es/news/v0.7.6)
 
 9 de diciembre de 2026 · Nuevo punto de comprobación de estado y guía de alta disponibilidad activo-pasivo; EasyTier y Tailscale abren el cortafuegos automáticamente, con compatibilidad con firewalld; WebDAV, FTP y los enlaces del panel de navegación pueden descubrirse en la red local; frp muestra el estado de proxies y conexiones; los webhooks y los scripts pueden probarse antes de guardar; la puntuación de seguridad permite ignorar los avisos de refuerzo; corrige falsos avisos de la autocomprobación de DDNS con comodín, X-Forwarded-Port tras varias capas de proxy inverso y más.

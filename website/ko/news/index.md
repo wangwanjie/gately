@@ -7,6 +7,10 @@ description: Gately 각 버전의 릴리스 공지와 변경 사항입니다.
 
 주요 버전의 릴리스 공지는 아래와 같습니다. 모든 버전의 전체 변경 사항과 다운로드 파일은 [GitHub Releases](https://github.com/wangwanjie/gately/releases)에서 확인하세요.
 
+## [v0.7.7](/ko/news/v0.7.7)
+
+2026년 12월 14일 · Tailscale 인스턴스에서 Serve / Funnel 규칙 관리, DDNS가 OpenWrt의 DHCPv6 임대에서 LAN 장치의 IPv6 주소를 가져오기, Web 서비스에 전역 내부망 대역 추가, Wake-on-LAN의 ICMP 온라인 확인 지원, Docker와 스토리지 화면 사용성 개선, STUN UDP 세션 수 제한이 없던 문제 등의 보안 수정과 Docker 29에서의 nft 충돌, 서드파티 로그인 콜백 중복 등 수정.
+
 ## [v0.7.6](/ko/news/v0.7.6)
 
 2026년 12월 9일 · 상태 확인 API와 주·대기 고가용성 구성 가이드 추가, EasyTier와 Tailscale의 방화벽 자동 허용(firewalld 지원), WebDAV·FTP·탐색 패널 링크를 LAN에서 검색 가능, frp 프록시와 연결 상태 표시, Webhook과 스크립트를 저장 전에 테스트 가능, 보안 점수의 강화 알림 숨김 지원, 와일드카드 DDNS 자체 점검 오탐과 다단계 리버스 프록시의 X-Forwarded-Port 등 수정.

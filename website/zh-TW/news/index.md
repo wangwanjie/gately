@@ -7,6 +7,10 @@ description: Gately 各版本的發布公告與更新說明。
 
 重要版本的發布公告如下，每個版本的完整變更與下載檔案見 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.7.7](/zh-TW/news/v0.7.7)
+
+2026 年 12 月 14 日 · Tailscale 實例可管理 Serve / Funnel 規則；DDNS 可從 OpenWrt 的 DHCPv6 租約取得區域網路裝置的 IPv6 位址；Web 服務新增全域內網網段；網路喚醒支援 ICMP 線上探測；Docker 與儲存頁面操作更順手；修復 STUN UDP 工作階段數不受限制等安全問題，以及 Docker 29 下 nft 當機、第三方登入重複回呼等問題。
+
 ## [v0.7.6](/zh-TW/news/v0.7.6)
 
 2026 年 12 月 9 日 · 新增健康檢查介面與主備高可用部署指南；EasyTier、Tailscale 自動放行防火牆，支援 firewalld；WebDAV、FTP 與導覽面板連結可在區域網路中被發現；frp 顯示代理與連線狀態；Webhook 與指令碼儲存前可測試；安全評分可忽略加固提醒；修復萬用字元 DDNS 自檢誤報、多層反向代理 X-Forwarded-Port 等問題。

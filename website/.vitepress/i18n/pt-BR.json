@@ -99,8 +99,8 @@
   "home": {
     "pill": "Gratuito e de código aberto · Apache-2.0",
     "announce": {
-      "text": "v0.7.6: verificação de integridade e alta disponibilidade, abertura automática do firewall para redes sobrepostas, descoberta na rede local →",
-      "link": "/pt-BR/news/v0.7.6"
+      "text": "v0.7.7: Tailscale Serve / Funnel, DDNS por concessões DHCPv6, faixas de LAN globais →",
+      "link": "/pt-BR/news/v0.7.7"
     },
     "titleLine1": "Uma única entrada para os seus serviços auto-hospedados",
     "titleLine2": "Proxy reverso, HTTPS, DDNS, travessia de NAT, WAF e bloqueios em um único binário",

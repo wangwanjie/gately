@@ -99,8 +99,8 @@
   "home": {
     "pill": "Kostenlos und Open Source · Apache-2.0",
     "announce": {
-      "text": "v0.7.6: Health-Check und Hochverfügbarkeit, automatische Firewall-Freigabe für Netzwerk-Overlays, LAN-Erkennung →",
-      "link": "/de/news/v0.7.6"
+      "text": "v0.7.7: Tailscale Serve / Funnel, DDNS aus DHCPv6-Leases, globale LAN-Bereiche →",
+      "link": "/de/news/v0.7.7"
     },
     "titleLine1": "Ein Eingang für Ihre selbst gehosteten Dienste",
     "titleLine2": "Reverse Proxy, HTTPS, DDNS, NAT-Traversal, WAF und Sperren in einer Binärdatei",
