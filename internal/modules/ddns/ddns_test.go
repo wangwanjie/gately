@@ -143,6 +143,28 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+// IPv6 可以用 DHCPv6 租约获取，IPv4 不行；DUID 保存时规范化。
+func TestValidateDHCPLeaseSource(t *testing.T) {
+	task := sampleTask()
+	task.IPv6 = ipsource.Source{Enable: true, Type: ipsource.TypeDHCPLease, DUID: "00:01:00:01:AA:BB"}
+	if err := task.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if task.IPv6.DUID != "00010001aabb" {
+		t.Fatalf("DUID 应规范化: %q", task.IPv6.DUID)
+	}
+	task = sampleTask()
+	task.IPv4 = ipsource.Source{Enable: true, Type: ipsource.TypeDHCPLease, DUID: "00010001aabb"}
+	if err := task.Validate(); err == nil {
+		t.Fatal("IPv4 不能使用 DHCPv6 租约")
+	}
+	task = sampleTask()
+	task.IPv6 = ipsource.Source{Enable: true, Type: ipsource.TypeDHCPLease}
+	if err := task.Validate(); err == nil {
+		t.Fatal("缺少 DUID 应报错")
+	}
+}
+
 // 分组名称去掉首尾空白，超过 64 个字符时拒绝保存。
 func TestValidateGroup(t *testing.T) {
 	task := sampleTask()

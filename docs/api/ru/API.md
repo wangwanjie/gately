@@ -135,6 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Изменить порядок и группы DNS-записей задачи |
 | GET | `/api/ddns/providers` | `ddns:read` | Список поддерживаемых DNS-провайдеров и необходимых им параметров |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Список сетевых адаптеров и адресов этой машины |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Список устройств с текущими арендами DHCPv6 от odhcpd в OpenWrt (сгруппированы по DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Проверить получение публичного IP |
 | POST | `/api/ddns/test-webhook` | Только сессия входа | Однократно вызывает Webhook по (возможно, ещё не сохранённой) настройке задачи; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/ddns/defaults` | `ddns:read` | Чтение значений DDNS по умолчанию |
@@ -1887,11 +1888,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Поле | Тип |
+| --- | --- |
+| `address` | string |
+| `addrs` | Массив из string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Поле | Тип |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

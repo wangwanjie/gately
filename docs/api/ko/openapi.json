@@ -1829,9 +1829,35 @@
         },
         "type": "object"
       },
+      "ipsource.DHCPv6Device": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "addrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "interface": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ipsource.Source": {
         "properties": {
           "command": {
+            "type": "string"
+          },
+          "duid": {
             "type": "string"
           },
           "enable": {
@@ -13206,6 +13232,67 @@
           }
         ],
         "summary": "DDNS 기본값 읽기",
+        "tags": [
+          "동적 도메인"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/dhcpv6-leases": {
+      "get": {
+        "description": "필요한 권한: `ddns:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ipsource.DHCPv6Device"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "OpenWrt odhcpd의 현재 DHCPv6 임대 장치 목록(DUID별로 묶음)",
         "tags": [
           "동적 도메인"
         ],

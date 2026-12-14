@@ -1829,9 +1829,35 @@
         },
         "type": "object"
       },
+      "ipsource.DHCPv6Device": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "addrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "interface": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ipsource.Source": {
         "properties": {
           "command": {
+            "type": "string"
+          },
+          "duid": {
             "type": "string"
           },
           "enable": {
@@ -13206,6 +13232,67 @@
           }
         ],
         "summary": "DDNS の既定値を読み取り",
+        "tags": [
+          "ダイナミック DNS"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/dhcpv6-leases": {
+      "get": {
+        "description": "必要な権限: `ddns:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ipsource.DHCPv6Device"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "OpenWrt の odhcpd が現在割り当てている DHCPv6 リースのデバイスを一覧表示（DUID ごとに集約）",
         "tags": [
           "ダイナミック DNS"
         ],

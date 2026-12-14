@@ -135,6 +135,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Reordenar y agrupar los registros DNS de una tarea |
 | GET | `/api/ddns/providers` | `ddns:read` | Listar los proveedores DNS compatibles y los parámetros que requieren |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar las tarjetas de red de este equipo y sus direcciones |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Listar los dispositivos con concesiones DHCPv6 actuales de odhcpd en OpenWrt (agrupados por DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Probar la obtención de la IP pública |
 | POST | `/api/ddns/test-webhook` | Solo sesión iniciada | Llama una vez al webhook con la configuración (aún sin guardar) de la tarea; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Leer los valores predeterminados de DDNS |
@@ -1887,11 +1888,22 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Campo | Tipo |
+| --- | --- |
+| `address` | string |
+| `addrs` | Lista de string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Campo | Tipo |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

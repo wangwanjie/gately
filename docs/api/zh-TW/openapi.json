@@ -1829,9 +1829,35 @@
         },
         "type": "object"
       },
+      "ipsource.DHCPv6Device": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "addrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "interface": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ipsource.Source": {
         "properties": {
           "command": {
+            "type": "string"
+          },
+          "duid": {
             "type": "string"
           },
           "enable": {
@@ -13206,6 +13232,67 @@
           }
         ],
         "summary": "讀取 DDNS 預設值",
+        "tags": [
+          "動態網域"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/dhcpv6-leases": {
+      "get": {
+        "description": "所需權限：`ddns:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ipsource.DHCPv6Device"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "列出 OpenWrt 上 odhcpd 目前的 DHCPv6 租約裝置（依 DUID 彙總）",
         "tags": [
           "動態網域"
         ],

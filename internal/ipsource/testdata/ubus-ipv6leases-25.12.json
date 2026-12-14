@@ -1,0 +1,99 @@
+{
+	"device": {
+		"br-lan": {
+			"leases": [
+				{
+					"duid": "00030001aabbccddeeff",
+					"iaid": -1582976046,
+					"hostname": "static1",
+					"accept-reconf": true,
+					"assigned": 153,
+					"flags": [
+						"bound",
+						"static"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fd08:2d14:80da::99",
+							"preferred-lifetime": 103,
+							"valid-lifetime": 103
+						}
+					],
+					"valid": 103
+				},
+				{
+					"duid": "00030001969515bb4720",
+					"iaid": -1582976046,
+					"hostname": "",
+					"accept-reconf": true,
+					"assigned": 1824,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fd08:2d14:80da::720",
+							"preferred-lifetime": 2484,
+							"valid-lifetime": 5184
+						}
+					],
+					"valid": 5184
+				},
+				{
+					"duid": "00030001f6e60be9da81",
+					"iaid": 842298286,
+					"hostname": "gamma",
+					"accept-reconf": true,
+					"assigned": 1877,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fd08:2d14:80da::755",
+							"preferred-lifetime": 2484,
+							"valid-lifetime": 5184
+						}
+					],
+					"valid": 5184
+				},
+				{
+					"duid": "00030001f6e60be9da81",
+					"iaid": -1582976046,
+					"hostname": "gamma",
+					"accept-reconf": true,
+					"assigned": 1878,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fd08:2d14:80da::756",
+							"preferred-lifetime": 2485,
+							"valid-lifetime": 5185
+						}
+					],
+					"valid": 5185
+				},
+				{
+					"duid": "00030001ea9fe3641feb",
+					"iaid": -1582976046,
+					"hostname": "alpha",
+					"accept-reconf": true,
+					"assigned": 3465,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fd08:2d14:80da::d89",
+							"preferred-lifetime": 2447,
+							"valid-lifetime": 5147
+						}
+					],
+					"valid": 5147
+				}
+			]
+		}
+	}
+}

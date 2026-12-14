@@ -1,0 +1,62 @@
+{
+	"device": {
+		"br-lan": {
+			"leases": [
+				{
+					"duid": "000300019668d2b93210",
+					"iaid": 1,
+					"hostname": "",
+					"accept-reconf": true,
+					"assigned": 852,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fdc6:454a:59f1::354",
+							"preferred-lifetime": 2681,
+							"valid-lifetime": 5381
+						}
+					],
+					"valid": 5381
+				},
+				{
+					"duid": "00030001aabbccddeeff",
+					"iaid": 1,
+					"hostname": "clientstatic",
+					"accept-reconf": true,
+					"assigned": 3527,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fdc6:454a:59f1::dc7",
+							"preferred-lifetime": 2694,
+							"valid-lifetime": 5394
+						}
+					],
+					"valid": 5394
+				},
+				{
+					"duid": "00030001ce2123e2a591",
+					"iaid": 1,
+					"hostname": "alpha24",
+					"accept-reconf": true,
+					"assigned": 3829,
+					"flags": [
+						"bound"
+					],
+					"ipv6-addr": [
+						{
+							"address": "fdc6:454a:59f1::ef5",
+							"preferred-lifetime": 2672,
+							"valid-lifetime": 5372
+						}
+					],
+					"valid": 5372
+				}
+			]
+		}
+	}
+}

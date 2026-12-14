@@ -1,4 +1,5 @@
-// Package ipsource 获取本机公网 IP，支持查询 URL、读取网卡和执行命令三种方式。
+// Package ipsource 获取本机公网 IP，支持查询 URL、读取网卡、执行命令三种方式，
+// 以及在 OpenWrt 上读取 odhcpd 的 DHCPv6 租约获取局域网设备的 IPv6 地址。
 package ipsource
 
 import (
@@ -26,6 +27,8 @@ const (
 	TypeURL       = "url"
 	TypeInterface = "netInterface"
 	TypeCommand   = "command"
+	// TypeDHCPLease 按 DUID 从 OpenWrt 的 DHCPv6 租约中取局域网设备的地址，只用于 IPv6
+	TypeDHCPLease = "dhcpLease"
 )
 
 // Family 表示地址族。
@@ -99,6 +102,8 @@ type Source struct {
 	Regex string `json:"regex"`
 	// Command 通过 sh -c（Windows 为 cmd /C）执行，从输出中提取 IP
 	Command string `json:"command"`
+	// DUID 为局域网设备的 DHCPv6 DUID（十六进制，分隔符可有可无），Type 为 dhcpLease 时使用
+	DUID string `json:"duid,omitempty"`
 }
 
 // Validate 校验配置。
@@ -126,6 +131,13 @@ func (s *Source) Validate() error {
 		if strings.TrimSpace(s.Command) == "" {
 			return errors.New("命令不能为空")
 		}
+	case TypeDHCPLease:
+		duid := NormalizeDUID(s.DUID)
+		if err := validateDUID(duid); err != nil {
+			return err
+		}
+		// 保存规范化后的写法，与租约列表中的显示一致
+		s.DUID = duid
 	default:
 		return fmt.Errorf("未知的获取方式 %q", s.Type)
 	}
@@ -150,6 +162,11 @@ func Get(ctx context.Context, s Source, fam Family) (netip.Addr, error) {
 		cands, err = fromInterface(s.Interface, fam)
 	case TypeCommand:
 		cands, err = fromCommand(ctx, s.Command, fam)
+	case TypeDHCPLease:
+		if fam != IPv6 {
+			return netip.Addr{}, errors.New("DHCPv6 租约只能用于获取 IPv6 地址")
+		}
+		cands, err = fromDHCPLease(ctx, s.DUID)
 	default:
 		return netip.Addr{}, fmt.Errorf("未知的获取方式 %q", s.Type)
 	}

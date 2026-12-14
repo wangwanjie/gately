@@ -1829,9 +1829,35 @@
         },
         "type": "object"
       },
+      "ipsource.DHCPv6Device": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "addrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "interface": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ipsource.Source": {
         "properties": {
           "command": {
+            "type": "string"
+          },
+          "duid": {
             "type": "string"
           },
           "enable": {
@@ -13206,6 +13232,67 @@
           }
         ],
         "summary": "Read DDNS defaults",
+        "tags": [
+          "Dynamic DNS"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/dhcpv6-leases": {
+      "get": {
+        "description": "Required permission: `ddns:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ipsource.DHCPv6Device"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List devices with current odhcpd DHCPv6 leases on OpenWrt (grouped by DUID)",
         "tags": [
           "Dynamic DNS"
         ],

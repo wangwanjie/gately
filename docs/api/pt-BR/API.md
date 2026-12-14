@@ -135,6 +135,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Reordenar e agrupar os registros DNS de uma tarefa |
 | GET | `/api/ddns/providers` | `ddns:read` | Listar provedores de DNS suportados e seus parâmetros necessários |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Listar placas de rede e endereços desta máquina |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Listar dispositivos com concessões DHCPv6 atuais do odhcpd no OpenWrt (agrupados por DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Testar a obtenção do IP público |
 | POST | `/api/ddns/test-webhook` | Somente sessão de login | Chama o webhook uma vez com a configuração (ainda não salva) da tarefa; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/ddns/defaults` | `ddns:read` | Ler valores padrão do DDNS |
@@ -1887,11 +1888,22 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Campo | Tipo |
+| --- | --- |
+| `address` | string |
+| `addrs` | Array de string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Campo | Tipo |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

@@ -230,6 +230,10 @@ func (t *Task) Validate() error {
 	if err := t.IPv4.Validate(); err != nil {
 		return fmt.Errorf("IPv4 获取: %w", err)
 	}
+	// DHCPv6 租约只提供 IPv6 地址
+	if t.IPv4.Enable && t.IPv4.Type == ipsource.TypeDHCPLease {
+		return errors.New("IPv4 获取: DHCPv6 租约只能用于获取 IPv6 地址")
+	}
 	if err := t.IPv6.Validate(); err != nil {
 		return fmt.Errorf("IPv6 获取: %w", err)
 	}

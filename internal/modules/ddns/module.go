@@ -259,6 +259,21 @@ func (m *Module) Routes(r module.Router) {
 		}
 		httpx.OK(w, list)
 	})
+	// 列出 OpenWrt 上 odhcpd 当前的 DHCPv6 租约（按 DUID 汇总），供 IPv6 获取方式选择局域网设备
+	r.HandleFunc("GET /dhcpv6-leases", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		list, err := ipsource.ListDHCPv6Devices(ctx)
+		if err != nil {
+			httpx.Error(w, http.StatusBadRequest, "%v", err)
+			return
+		}
+		httpx.OK(w, list)
+	})
+	module.DocOf(r, "GET /dhcpv6-leases", module.Doc{
+		Summary: "列出 OpenWrt 上 odhcpd 当前的 DHCPv6 租约设备（按 DUID 汇总）",
+		Resp:    []ipsource.DHCPv6Device{},
+	})
 	r.HandleFunc("POST /iptest", m.handleIPTest)
 	r.HandleFunc("POST /test-webhook", m.handleTestWebhook)
 	module.DocOf(r, "POST /test-webhook", module.Doc{Summary: "用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应", Req: &Task{}, Resp: &hooktest.Result{}})

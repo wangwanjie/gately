@@ -135,6 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | 调整任务内解析记录的顺序与分组 |
 | GET | `/api/ddns/providers` | `ddns:read` | 列出支持的 DNS 服务商及其所需参数 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 列出本机网卡及地址 |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | 列出 OpenWrt 上 odhcpd 当前的 DHCPv6 租约设备（按 DUID 汇总） |
 | POST | `/api/ddns/iptest` | `ddns:write` | 测试获取公网 IP |
 | POST | `/api/ddns/test-webhook` | 仅登录会话 | 用（可以尚未保存的）任务配置测试调用一次 Webhook，返回变量取值、渲染后的请求与响应 |
 | GET | `/api/ddns/defaults` | `ddns:read` | 读取 DDNS 默认值 |
@@ -1887,11 +1888,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| 字段 | 类型 |
+| --- | --- |
+| `address` | string |
+| `addrs` | 数组 of string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | 字段 | 类型 |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

@@ -135,6 +135,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Reorder and group a task's DNS records |
 | GET | `/api/ddns/providers` | `ddns:read` | List supported DNS providers and their required parameters |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | List network interfaces and addresses on this machine |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | List devices with current odhcpd DHCPv6 leases on OpenWrt (grouped by DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Test public IP lookup |
 | POST | `/api/ddns/test-webhook` | Login sessions only | Call the webhook once with a (possibly unsaved) task configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/ddns/defaults` | `ddns:read` | Read DDNS defaults |
@@ -1887,11 +1888,22 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Field | Type |
+| --- | --- |
+| `address` | string |
+| `addrs` | Array of string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Field | Type |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

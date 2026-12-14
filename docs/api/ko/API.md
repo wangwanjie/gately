@@ -135,6 +135,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | 작업 내 DNS 레코드의 순서와 그룹 조정 |
 | GET | `/api/ddns/providers` | `ddns:read` | 지원되는 DNS 서비스 제공자와 필요한 매개변수 목록 조회 |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | 이 장치의 네트워크 카드 및 주소 목록 조회 |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | OpenWrt odhcpd의 현재 DHCPv6 임대 장치 목록(DUID별로 묶음) |
 | POST | `/api/ddns/iptest` | `ddns:write` | 공인 IP 가져오기 테스트 |
 | POST | `/api/ddns/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) 작업 설정으로 Webhook을 한 번 테스트 호출하고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/ddns/defaults` | `ddns:read` | DDNS 기본값 읽기 |
@@ -1887,11 +1888,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| 필드 | 타입 |
+| --- | --- |
+| `address` | string |
+| `addrs` | Array of string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | 필드 | 타입 |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |

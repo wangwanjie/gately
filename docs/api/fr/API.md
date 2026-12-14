@@ -135,6 +135,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/ddns/tasks/{key}/records-layout` | `ddns:write` | Réordonner et grouper les enregistrements DNS d'une tâche |
 | GET | `/api/ddns/providers` | `ddns:read` | Lister les fournisseurs DNS pris en charge et leurs paramètres requis |
 | GET | `/api/ddns/netinterfaces` | `ddns:read` | Lister les cartes réseau de cette machine et leurs adresses |
+| GET | `/api/ddns/dhcpv6-leases` | `ddns:read` | Lister les appareils ayant un bail DHCPv6 odhcpd en cours sur OpenWrt (regroupés par DUID) |
 | POST | `/api/ddns/iptest` | `ddns:write` | Tester l'obtention de l'IP publique |
 | POST | `/api/ddns/test-webhook` | Session connectée uniquement | Appelle une fois le webhook avec la configuration (éventuellement non enregistrée) de la tâche ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/ddns/defaults` | `ddns:read` | Lire les valeurs par défaut DDNS |
@@ -1887,11 +1888,22 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `sample` | boolean |
 | `value` | string |
 
+### ipsource.DHCPv6Device
+
+| Champ | Type |
+| --- | --- |
+| `address` | string |
+| `addrs` | Tableau de string |
+| `duid` | string |
+| `hostname` | string |
+| `interface` | string |
+
 ### ipsource.Source
 
 | Champ | Type |
 | --- | --- |
 | `command` | string |
+| `duid` | string |
 | `enable` | boolean |
 | `interface` | string |
 | `regex` | string |
