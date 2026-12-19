@@ -197,6 +197,16 @@ func isDefaultRoute(p netip.Prefix) bool {
 	return p.Bits() == 0
 }
 
+// isBroadRoute 判断网段是否等同于接管默认路由：默认路由本身，以及前缀短于 /8（IPv6 短于 /7）的网段。
+// wg-quick 常用 0.0.0.0/1 + 128.0.0.0/1（::/1 + 8000::/1）代替默认路由，这些路由比默认路由更具体，
+// 添加后本机（包括管理界面与对端地址本身）的流量会全部进入隧道；局域网网段不会这么大（10.0.0.0/8、fc00::/7 仍照常添加）。
+func isBroadRoute(p netip.Prefix) bool {
+	if p.Addr().Is4() {
+		return p.Bits() < 8
+	}
+	return p.Bits() < 7
+}
+
 // Validate 校验并规范化实例：去掉首尾空白、补默认值、由私钥推出公钥。不检查与其他实例的冲突（见 checkConflicts）。
 func (in *Instance) Validate() error {
 	in.Name = strings.TrimSpace(in.Name)
@@ -421,7 +431,7 @@ func (in *Instance) localPrefixes() []netip.Prefix {
 	return out
 }
 
-// routePrefixes 返回需要添加路由的网段：全部启用对端的 AllowedIPs，去掉默认路由、重复项，
+// routePrefixes 返回需要添加路由的网段：全部启用对端的 AllowedIPs，去掉默认路由（含等同默认路由的大网段，见 isBroadRoute）、重复项，
 // 以及已被网卡地址所在网段覆盖的部分（内核会自动添加这些网段的路由）。
 func (in *Instance) routePrefixes() []netip.Prefix {
 	local := in.localPrefixes()
@@ -433,7 +443,7 @@ func (in *Instance) routePrefixes() []netip.Prefix {
 		}
 		ps, _ := parsePrefixes(p.AllowedIPs, "", false, maxPrefixes)
 		for _, x := range ps {
-			if isDefaultRoute(x) || seen[x] || coveredBy(x, local) {
+			if isBroadRoute(x) || seen[x] || coveredBy(x, local) {
 				continue
 			}
 			seen[x] = true
@@ -453,7 +463,7 @@ func coveredBy(p netip.Prefix, list []netip.Prefix) bool {
 	return false
 }
 
-// hasDefaultRoute 判断是否有启用的对端在 AllowedIPs 中写了默认路由。
+// hasDefaultRoute 判断是否有启用的对端在 AllowedIPs 中写了默认路由或等同默认路由的大网段。
 func (in *Instance) hasDefaultRoute() bool {
 	for _, p := range in.Peers {
 		if !p.Enable {
@@ -461,7 +471,7 @@ func (in *Instance) hasDefaultRoute() bool {
 		}
 		ps, _ := parsePrefixes(p.AllowedIPs, "", false, maxPrefixes)
 		for _, x := range ps {
-			if isDefaultRoute(x) {
+			if isBroadRoute(x) {
 				return true
 			}
 		}

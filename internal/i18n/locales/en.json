@@ -1828,6 +1828,7 @@
   "对端最多 %d 个": "At most %d peers are allowed",
   "对端的 AllowedIPs 中没有主机地址（如 10.8.0.2/32），无法确定对端的网卡地址": "The peer's AllowedIPs contain no host address (such as 10.8.0.2/32), so the peer's interface address cannot be determined",
   "对端的 AllowedIPs 含默认路由（0.0.0.0/0 或 ::/0）：该对端可以经隧道转发任意地址的流量，但 Gately 不会把本机的默认路由改到隧道": "The peer's AllowedIPs contain a default route (0.0.0.0/0 or ::/0): the peer can send traffic for any address through the tunnel, but Gately does not move this machine's default route to the tunnel",
+  "对端的 AllowedIPs 含默认路由（0.0.0.0/0、::/0，或 0.0.0.0/1 + 128.0.0.0/1 这类短于 /8 的大网段）：该对端可以经隧道转发任意地址的流量，但 Gately 不为这些网段添加路由，本机的流量不会改走隧道": "A peer's AllowedIPs include a default route (0.0.0.0/0, ::/0, or wide prefixes shorter than /8 such as 0.0.0.0/1 + 128.0.0.0/1): that peer can forward traffic for any address through the tunnel, but Gately adds no routes for these prefixes, so this machine's own traffic does not move into the tunnel",
   "对端返回的不是 STUN 消息": "The peer returned a message that is not a STUN message",
   "对端连接本机的地址": "Address peers use to connect to this machine",
   "对该实例执行 `netbird logout`：从管理服务注销本机的这个节点并删除本地登录信息，节点会从组网的节点列表中移除，再次加入需要重新登录或使用设置密钥。": "Runs `netbird logout` for this instance: this machine's peer is deregistered from the management service and the local login is removed, so the peer disappears from the network's peer list; joining again requires logging in again or a setup key.",

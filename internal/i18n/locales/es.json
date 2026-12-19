@@ -1828,6 +1828,7 @@
   "对端最多 %d 个": "Se admiten como máximo %d pares",
   "对端的 AllowedIPs 中没有主机地址（如 10.8.0.2/32），无法确定对端的网卡地址": "El AllowedIPs del par no incluye una dirección de host (como 10.8.0.2/32), así que no se puede determinar la dirección de interfaz del par",
   "对端的 AllowedIPs 含默认路由（0.0.0.0/0 或 ::/0）：该对端可以经隧道转发任意地址的流量，但 Gately 不会把本机的默认路由改到隧道": "El AllowedIPs del par contiene una ruta predeterminada (0.0.0.0/0 o ::/0): el par puede reenviar por el túnel tráfico hacia cualquier dirección, pero Gately no cambia la ruta predeterminada de este equipo al túnel",
+  "对端的 AllowedIPs 含默认路由（0.0.0.0/0、::/0，或 0.0.0.0/1 + 128.0.0.0/1 这类短于 /8 的大网段）：该对端可以经隧道转发任意地址的流量，但 Gately 不为这些网段添加路由，本机的流量不会改走隧道": "Los AllowedIPs de un par incluyen una ruta predeterminada (0.0.0.0/0, ::/0 o prefijos amplios más cortos que /8, como 0.0.0.0/1 + 128.0.0.0/1): ese par puede reenviar tráfico de cualquier dirección por el túnel, pero Gately no añade rutas para estos prefijos, así que el tráfico de esta máquina no pasa al túnel",
   "对端返回的不是 STUN 消息": "La respuesta del par no es un mensaje STUN",
   "对端连接本机的地址": "Dirección con la que los pares se conectan a este equipo",
   "对该实例执行 `netbird logout`：从管理服务注销本机的这个节点并删除本地登录信息，节点会从组网的节点列表中移除，再次加入需要重新登录或使用设置密钥。": "Ejecuta `netbird logout` en esta instancia: el par de este equipo se da de baja en el servicio de gestión y se borra el inicio de sesión local, por lo que desaparece de la lista de pares de la red; para volver a unirse hay que iniciar sesión de nuevo o usar una clave de configuración.",

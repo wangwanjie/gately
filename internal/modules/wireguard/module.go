@@ -275,7 +275,7 @@ func (m *Module) applyLocked(key string) {
 	}
 	rt.routes = routes
 	if in.hasDefaultRoute() {
-		rt.notes = append(rt.notes, "对端的 AllowedIPs 含默认路由（0.0.0.0/0 或 ::/0）：该对端可以经隧道转发任意地址的流量，但 Gately 不会把本机的默认路由改到隧道")
+		rt.notes = append(rt.notes, "对端的 AllowedIPs 含默认路由（0.0.0.0/0、::/0，或 0.0.0.0/1 + 128.0.0.0/1 这类短于 /8 的大网段）：该对端可以经隧道转发任意地址的流量，但 Gately 不为这些网段添加路由，本机的流量不会改走隧道")
 	}
 	m.applyForwardLocked(in, rt)
 	m.syncFirewallLocked(in, rt)

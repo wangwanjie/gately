@@ -174,6 +174,20 @@ func TestRoutePrefixes(t *testing.T) {
 	if in.hasDefaultRoute() {
 		t.Fatal("停用的对端不算")
 	}
+	// wg-quick 式拆分默认路由与其他大网段等同默认路由：不添加路由并提示；/8、fc00::/7 等局域网规模的网段照常添加
+	in.Peers[0].AllowedIPs = "10.8.0.2/32, 0.0.0.0/1, 128.0.0.0/1, ::/1, 8000::/1, 2000::/3, 64.0.0.0/2, 10.0.0.0/8, fc00::/7"
+	got = in.routePrefixes()
+	want := []netip.Prefix{netip.MustParsePrefix("10.0.0.0/8"), netip.MustParsePrefix("fc00::/7")}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("路由: %v，应为 %v", got, want)
+	}
+	if !in.hasDefaultRoute() {
+		t.Fatal("拆分的默认路由应提示")
+	}
+	in.Peers[0].AllowedIPs = "10.8.0.2/32, 10.0.0.0/8, fc00::/7"
+	if in.hasDefaultRoute() {
+		t.Fatal("/8 与 fc00::/7 不算默认路由")
+	}
 }
 
 func TestPeerConfigFile(t *testing.T) {
