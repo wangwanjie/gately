@@ -4,6 +4,8 @@ package wireguard
 
 import (
 	"net/netip"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -87,5 +89,80 @@ func TestIptCommentMatch(t *testing.T) {
 	got := splitIptLine(`FORWARD -i wg0 -m comment --comment "a b" -j ACCEPT`)
 	if len(got) != 9 || got[6] != "a b" || got[7] != "-j" {
 		t.Fatalf("拆分: %q", got)
+	}
+}
+
+// 放行规则插在 DOCKER-USER、ufw-before-forward 等用户限制跳转之后
+func TestIptForwardPos(t *testing.T) {
+	cases := []struct {
+		rules string
+		want  int
+	}{
+		{"-P FORWARD DROP\n", 1},
+		{"-P FORWARD DROP\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n", 2},
+		{"-P FORWARD DROP\n-A FORWARD -i eth0 -j ACCEPT\n-A FORWARD -j ufw-before-logging-forward\n-A FORWARD -j ufw-before-forward\n-A FORWARD -j ufw-after-forward\n", 4},
+		{"-P FORWARD ACCEPT\n-A FORWARD -o br0 -j DOCKER-USER-X\n", 1},
+	}
+	for i, c := range cases {
+		if got := iptForwardPos(c.rules); got != c.want {
+			t.Errorf("case %d: pos = %d, want %d", i, got, c.want)
+		}
+	}
+}
+
+func TestIsIptNFTChain(t *testing.T) {
+	if !isIptNFTChain(nftChain{Family: "ip", Table: "filter", Name: "FORWARD"}) || !isIptNFTChain(nftChain{Family: "ip6", Table: "filter", Name: "FORWARD"}) {
+		t.Fatal("iptables-nft 的 FORWARD 链应交给 iptables 命令")
+	}
+	for _, c := range []nftChain{{Family: "inet", Table: "fw4", Name: "forward"}, {Family: "inet", Table: "filter", Name: "FORWARD"}, {Family: "ip", Table: "docker-bridges", Name: "filter-FORWARD"}} {
+		if isIptNFTChain(c) {
+			t.Fatalf("%+v 是原生 nft 链", c)
+		}
+	}
+}
+
+// 打开 IPv6 转发前把 accept_ra=1 的网卡改为 2，其他取值不动；已开启转发时不改
+func TestEnableIPForwardKeepsRA(t *testing.T) {
+	dir := t.TempDir()
+	write := func(p, v string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(v+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	read := func(p string) string {
+		b, _ := os.ReadFile(p)
+		return strings.TrimSpace(string(b))
+	}
+	old := procForward
+	t.Cleanup(func() { procForward = old })
+	procForward.v4 = filepath.Join(dir, "ip_forward")
+	procForward.v6conf = filepath.Join(dir, "conf")
+	procForward.v6 = filepath.Join(procForward.v6conf, "all", "forwarding")
+	write(procForward.v4, "0")
+	write(procForward.v6, "0")
+	for name, v := range map[string]string{"all": "1", "default": "1", "lo": "1", "eth0": "1", "eth1": "0", "eth2": "2"} {
+		write(filepath.Join(procForward.v6conf, name, "accept_ra"), v)
+	}
+	if n := enableIPForward(true); n != "" {
+		t.Fatalf("note = %q", n)
+	}
+	if read(procForward.v4) != "1" || read(procForward.v6) != "1" {
+		t.Fatal("IP 转发未打开")
+	}
+	want := map[string]string{"all": "1", "default": "1", "lo": "1", "eth0": "2", "eth1": "0", "eth2": "2"}
+	for name, v := range want {
+		if got := read(filepath.Join(procForward.v6conf, name, "accept_ra")); got != v {
+			t.Errorf("%s accept_ra = %s, want %s", name, got, v)
+		}
+	}
+	// 已开启转发：不再改网卡参数
+	write(filepath.Join(procForward.v6conf, "eth3", "accept_ra"), "1")
+	enableIPForward(true)
+	if got := read(filepath.Join(procForward.v6conf, "eth3", "accept_ra")); got != "1" {
+		t.Fatalf("eth3 accept_ra = %s, want 1", got)
 	}
 }
