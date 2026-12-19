@@ -133,3 +133,23 @@ func (g *generator) netbird() error {
 		),
 	})
 }
+
+func (g *generator) wireguard() error {
+	// 密钥为随机生成的演示数据，不对应任何真实设备
+	return g.write("wireguard", obj{
+		"instances": list(
+			obj{"key": "wg-vps", "name": "两地互联", "group": "", "enable": true, "ifName": "wg0", "driver": "auto",
+				"privateKey": "3j+AWpUDvWBp9l3g+nwMHVjHwk+bWyGHXtXCbCBdFmY=", "listenPort": 51821, "addresses": "198.51.100.1/26", "mtu": 0,
+				"forward": true, "masquerade": false, "autoFirewall": true, "publicEndpoint": "vpn.example.com:51821",
+				"peers": list(
+					obj{"name": "家里路由器", "enable": true, "publicKey": "yqcrNVWWkoOTfYIwAWpPvlYzazCWWGlYIV4vHqbgo1Y=", "privateKey": "", "presharedKey": "",
+						"endpoint": "", "allowedIPs": "198.51.100.2/32, 192.0.2.0/26", "keepalive": 0, "clientAllowedIPs": "", "clientDNS": "", "remark": "MikroTik"},
+					obj{"name": "公司", "enable": true, "publicKey": "d4t3R4ESw5WAQ827M5O4atucHr175G7JMTvAwxkcoeM=", "privateKey": "", "presharedKey": "",
+						"endpoint": "", "allowedIPs": "198.51.100.3/32, 192.0.2.64/26", "keepalive": 0, "clientAllowedIPs": "", "clientDNS": "", "remark": "OpenWrt"},
+					obj{"name": "手机", "enable": true, "publicKey": "wHm+6h1mUtuM2Els50ROMkboWXgMiDfgjKCh+C+cGaA=", "privateKey": "", "presharedKey": "",
+						"endpoint": "", "allowedIPs": "198.51.100.4/32", "keepalive": 0, "clientAllowedIPs": "", "clientDNS": "", "remark": ""},
+				),
+				"remark": "VPS 作为服务端连接家里与公司的局域网"},
+		),
+	})
+}

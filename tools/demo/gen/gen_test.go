@@ -19,6 +19,7 @@ import (
 	"github.com/wangwanjie/gately/internal/modules/tailscale"
 	"github.com/wangwanjie/gately/internal/modules/waf"
 	"github.com/wangwanjie/gately/internal/modules/webservice"
+	"github.com/wangwanjie/gately/internal/modules/wireguard"
 	"github.com/wangwanjie/gately/internal/modules/wol"
 )
 
@@ -123,6 +124,11 @@ func TestGeneratedItemsValidate(t *testing.T) {
 	for _, in := range loadItems[netbird.Instance](t, dir, "netbird", "instances") {
 		if err := in.Validate(); err != nil {
 			t.Errorf("NetBird 实例 %s: %v", in.Key, err)
+		}
+	}
+	for _, in := range loadItems[wireguard.Instance](t, dir, "wireguard", "instances") {
+		if err := in.Validate(); err != nil {
+			t.Errorf("WireGuard 实例 %s: %v", in.Key, err)
 		}
 	}
 	for _, r := range loadItems[perf.Rule](t, dir, "perf", "rules") {

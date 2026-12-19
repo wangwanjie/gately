@@ -71,6 +71,27 @@ func TestDemoOverlayAllEndpoints(t *testing.T) {
 	enabledHaveState("/api/frp/clients", "state")
 	enabledHaveState("/api/cron/tasks", "history")
 
+	// WireGuard：启用的实例显示运行中，运行状态带对端在线情况（演示环境不创建网卡）
+	for _, it := range asMaps(demoGet(t, c, srv.URL+"/api/wireguard/instances")) {
+		if isOn(it, "enable") && (str(it, "status") != "running" || str(it, "error") != "" || str(it, "iface") == "") {
+			t.Errorf("WireGuard 实例 %s 应显示运行中: %v", str(it, "key"), it)
+		}
+	}
+	wgSt := asMaps(demoGet(t, c, srv.URL+"/api/wireguard/status"))
+	if len(wgSt) == 0 {
+		t.Fatal("WireGuard 演示数据为空")
+	}
+	for _, it := range wgSt {
+		if !isOn(it, "enable") {
+			continue
+		}
+		peers := asMaps(it["peers"])
+		online, _ := it["online"].(float64)
+		if str(it, "status") != "running" || len(peers) < 2 || int(online) != len(peers)-1 || str(peers[0], "name") == "" || str(peers[0], "endpoint") == "" {
+			t.Errorf("WireGuard 运行状态不完整: %v", it)
+		}
+	}
+
 	// 监听器里启用的站点都有请求统计
 	for _, l := range asMaps(demoGet(t, c, srv.URL+"/api/webservice/listeners")) {
 		if !isOn(l, "enable") {
@@ -119,7 +140,7 @@ func TestDemoOverlayAllEndpoints(t *testing.T) {
 			}
 		}
 	}
-	for _, id := range []string{"portforward", "ddns", "stun", "guard", "knock", "webservice", "frp"} {
+	for _, id := range []string{"portforward", "ddns", "stun", "guard", "knock", "webservice", "frp", "wireguard"} {
 		if !seen[id] {
 			t.Errorf("演示总览缺少模块 %s 的摘要", id)
 		}

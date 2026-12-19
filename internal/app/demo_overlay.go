@@ -42,6 +42,8 @@ func init() {
 	demoXforms["/api/tailscale/instances"] = demoProcState
 	demoXforms["/api/netbird/instances"] = demoProcState
 	demoXforms["/api/easytier/instances"] = demoProcState
+	demoXforms["/api/wireguard/instances"] = demoWireGuardInstances
+	demoXforms["/api/wireguard/status"] = demoWireGuardStatus
 	demoXforms["/api/tailscale/status"] = demoTailscaleStatus
 	demoXforms["/api/netbird/status"] = demoNetbirdStatus
 	demoXforms["/api/guard/jails"] = demoJails
@@ -416,6 +418,66 @@ func demoNetbirdStatus(a *App, r *http.Request, v any) any {
 		}
 		it["peers"] = peers
 		it["peersConnected"] = 2
+	}
+	return v
+}
+
+// demoWireGuardIface 返回实例的网卡名（未填写时默认 wg0）。
+func demoWireGuardIface(it demoMap) string {
+	if n := str(it, "ifName"); n != "" {
+		return n
+	}
+	return "wg0"
+}
+
+// demoWireGuardInstances 让启用的实例显示为运行中（演示环境不创建网卡）。
+func demoWireGuardInstances(a *App, r *http.Request, v any) any {
+	for _, it := range asMaps(v) {
+		if !isOn(it, "enable") {
+			continue
+		}
+		it["status"], it["error"], it["iface"], it["kind"] = "running", "", demoWireGuardIface(it), "kernel"
+	}
+	return v
+}
+
+// demoWireGuardStatus 为启用的实例生成运行状态：对端名称与公钥取自配置，最后一个对端离线，其余在线。
+func demoWireGuardStatus(a *App, r *http.Request, v any) any {
+	now := time.Now()
+	cfg := map[string]demoMap{}
+	for _, in := range asMaps(a.demoConfig("wireguard")["instances"]) {
+		cfg[str(in, "key")] = in
+	}
+	for _, it := range asMaps(v) {
+		in, ok := cfg[str(it, "key")]
+		if !isOn(it, "enable") || !ok {
+			continue
+		}
+		it["status"], it["error"], it["iface"], it["kind"] = "running", "", demoWireGuardIface(in), "kernel"
+		it["notes"] = []any{}
+		if port, ok := in["listenPort"].(float64); ok && port > 0 {
+			it["listenPort"] = int(port)
+		}
+		var enabled []demoMap
+		for _, p := range asMaps(in["peers"]) {
+			if isOn(p, "enable") {
+				enabled = append(enabled, p)
+			}
+		}
+		peers, online := []any{}, 0
+		for i, p := range enabled {
+			ps := demoMap{"name": str(p, "name"), "publicKey": str(p, "publicKey"),
+				"rx": int64(3e8) * int64(i+1), "tx": int64(1e8) * int64(i+2), "online": i != len(enabled)-1}
+			if i != len(enabled)-1 {
+				ps["endpoint"] = fmt.Sprintf("203.0.113.%d:%d", 60+i, 40000+demoHash(str(p, "publicKey"))%20000)
+				ps["lastHandshake"] = now.Add(-time.Duration(10+demoHash(str(p, "name"))%100) * time.Second)
+				online++
+			} else {
+				ps["lastHandshake"] = now.Add(-5 * time.Hour)
+			}
+			peers = append(peers, ps)
+		}
+		it["peers"], it["online"] = peers, online
 	}
 	return v
 }
@@ -890,6 +952,28 @@ func (a *App) demoSummary(id string) []summaryItem {
 		return []summaryItem{{"状态", "已连接", "ok"}, {"节点", "4", ""}}
 	case "netbird":
 		return []summaryItem{{"状态", "已连接", "ok"}, {"节点", "2/3", ""}}
+	case "wireguard":
+		// 与 demoWireGuardStatus 一致：每个启用实例的最后一个启用对端离线
+		n, peers := 0, 0
+		for _, in := range asMaps(a.demoConfig("wireguard")["instances"]) {
+			if !isOn(in, "enable") {
+				continue
+			}
+			n++
+			for _, p := range asMaps(in["peers"]) {
+				if isOn(p, "enable") {
+					peers++
+				}
+			}
+		}
+		if n == 0 {
+			return nil
+		}
+		online := peers - n
+		if online < 0 {
+			online = 0
+		}
+		return []summaryItem{{"状态", fmt.Sprintf("%d / %d 运行中", n, n), "ok"}, {"对端在线", fmt.Sprintf("%d/%d", online, peers), ""}}
 	case "frp":
 		return []summaryItem{{"客户端", "运行中", "ok"}, {"代理", "3 / 3", ""}, {"服务端", "运行中", "ok"}}
 	}
