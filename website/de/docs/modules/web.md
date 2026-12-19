@@ -277,7 +277,7 @@ So funktioniert es:
 
 Legen Sie Konten einmal an und nutzen Sie sie auf mehreren Sites, optional mit TOTP-Zwei-Faktor-Prüfung. Das deckt ab, wofür viele Authelia betreiben.
 
-Auf der Seite „Web → Auth-Benutzer“ in der Seitenleiste (der Dialog mit den globalen Einstellungen des Webdienstes zeigt nur eine Übersicht und einen Link):
+Im Tab „Auth-Benutzer“ oben auf der Seite „Web → Web-Dienste“ in der Seitenleiste (`#/web/users`; der Dialog mit den globalen Einstellungen des Webdienstes zeigt nur eine Übersicht und einen Link):
 
 - Fügen Sie Benutzer mit Benutzername und Passwort hinzu. Passwörter werden als bcrypt-Hashes gespeichert und nie von der API zurückgegeben. Für TOTP klicken Sie auf „TOTP aktivieren“, scannen den QR-Code mit einer Authenticator-App (Google Authenticator, 1Password usw.) und speichern. Ein neu erzeugter Schlüssel macht den alten ungültig;
 - Optional E-Mail, Anzeigename und Gruppen angeben; [OIDC-Single-Sign-on](/de/docs/modules/oidc) gibt sie als Claims `email`, `name` und `groups` an Anwendungen weiter, und die erlaubten Benutzer eines OIDC-Clients können mit `group:Name` gruppenweise freigeben;

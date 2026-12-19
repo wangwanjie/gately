@@ -277,7 +277,7 @@ How it works:
 
 Define accounts once and use them on several sites, with optional TOTP two-step verification. It covers what many people run Authelia for.
 
-On the "Web → Auth users" page in the sidebar (the Web service global settings dialog only shows a summary and a link):
+On the "Auth users" tab at the top of the sidebar page "Web → Web Services" (`#/web/users`; the Web service global settings dialog only shows a summary and a link):
 
 - Add users with a username and a password. Passwords are stored as bcrypt hashes and never returned by the API. To add TOTP, click "Enable TOTP", scan the QR code with an authenticator app (Google Authenticator, 1Password and so on) and save. Regenerating the key invalidates the old one;
 - Optionally fill in an email, display name and groups; [OIDC single sign-on](/en/docs/modules/oidc) passes them to applications as the `email`, `name` and `groups` claims, and an OIDC client's allowed users can grant access by group with `group:name`;

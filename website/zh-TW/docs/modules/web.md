@@ -277,7 +277,7 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 帳號只需定義一次，就能用於多個站台，並可選擇啟用 TOTP 二次驗證，涵蓋了很多人使用 Authelia 的主要目的。
 
-在側邊欄「Web → 認證使用者」頁面中（Web 服務的全域設定對話框只顯示摘要和入口）：
+在側邊欄「Web → Web 服務」頁頂部的「認證使用者」分頁（`#/web/users`）中（Web 服務的全域設定對話框只顯示摘要和入口）：
 
 - 新增使用者名稱與密碼；密碼以 bcrypt 雜湊儲存，API 不會回傳。要啟用 TOTP，點「啟用 TOTP」，用驗證器 App（Google Authenticator、1Password 等）掃描 QR Code 並儲存；重新產生會使舊金鑰失效；
 - 可選填電子郵件、顯示名稱和群組，[OIDC 單一登入](/zh-TW/docs/modules/oidc) 會把它們作為 `email`、`name`、`groups` 聲明提供給應用程式，OIDC 用戶端的允許使用者可用 `group:群組名` 按群組授權；

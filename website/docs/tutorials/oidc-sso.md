@@ -12,7 +12,7 @@ description: 把 Gately 作为 OIDC 身份提供方，让 Gitea、Grafana、Open
 - 已经登录过 Gately 保护的站点后，打开这些应用直接进入，反过来也一样。
 
 ::: tip 先看看界面
-在线演示 [demo.gately.cn](https://demo.gately.cn)（点「演示账号一键进入」，只读，每小时重置）的「Web → 认证用户」页就是本文操作的页面。
+在线演示 [demo.gately.cn](https://demo.gately.cn)（点「演示账号一键进入」，只读，每小时重置）的「Web → Web 服务」页顶部「认证用户」标签（`#/web/users`）就是本文操作的页面。
 :::
 
 ## 适用场景与前提
@@ -69,7 +69,7 @@ git.example.com/user/oauth2/gately/callback → 登录完成
 
 OIDC 只接受「共享用户」。站点自己的用户和第三方登录身份用不了 OIDC。
 
-1. 打开侧边栏「Web → 认证用户」；
+1. 打开侧边栏「Web → Web 服务」，点页面顶部的「认证用户」标签；
 2. 在「共享用户」卡片点「添加共享用户」，或在已有用户上点「编辑」；
 3. 填写：
    - 「用户名」：例如 `alice`，应用里的用户名就是它（Gitea、Grafana、OpenList 都按下文配置读取 `preferred_username`）；

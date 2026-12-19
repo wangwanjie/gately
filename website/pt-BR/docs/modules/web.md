@@ -277,7 +277,7 @@ Como funciona:
 
 Defina as contas uma só vez e use-as em vários sites, com verificação em dois fatores TOTP opcional. Cobre o que muita gente usa o Authelia para fazer.
 
-Na página "Web → Usuários de autenticação" da barra lateral (o diálogo de configurações globais do serviço web mostra apenas um resumo e um link):
+Na aba "Usuários de autenticação", no topo da página "Web → Serviços Web" da barra lateral (`#/web/users`; o diálogo de configurações globais do serviço web mostra apenas um resumo e um link):
 
 - Adicione usuários com um nome de usuário e uma senha. As senhas são armazenadas como hashes bcrypt e nunca são retornadas pela API. Para adicionar o TOTP, clique em "Ativar TOTP", escaneie o QR code com um app autenticador (Google Authenticator, 1Password etc.) e salve. Gerar a chave novamente invalida a anterior;
 - Opcionalmente, informe e-mail, nome de exibição e grupos; o [login único OIDC](/pt-BR/docs/modules/oidc) os entrega aos aplicativos como as declarações `email`, `name` e `groups`, e os usuários permitidos de um cliente OIDC podem liberar acesso por grupo com `group:nome`;
