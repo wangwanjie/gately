@@ -85,7 +85,7 @@ func TestIptCommentMatch(t *testing.T) {
 		t.Fatal("不应匹配其他实例")
 	}
 	got := splitIptLine(`FORWARD -i wg0 -m comment --comment "a b" -j ACCEPT`)
-	if len(got) != 8 || got[6] != "-j" || got[5] != "a b" {
+	if len(got) != 9 || got[6] != "a b" || got[7] != "-j" {
 		t.Fatalf("拆分: %q", got)
 	}
 }
