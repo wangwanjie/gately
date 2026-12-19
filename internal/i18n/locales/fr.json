@@ -3257,6 +3257,7 @@
   "等 %d 个": " et d'autres, %d au total",
   "等待 NetBird 守护进程就绪超时，请检查日志": "Délai dépassé en attendant le démon NetBird ; consultez les journaux",
   "等待 tailscaled 就绪超时，请检查日志": "Délai d'attente de tailscaled dépassé, consultez les journaux",
+  "等待删除转发规则超时": "Délai dépassé en attendant la suppression des règles de transfert",
   "等待后端响应头超时需在 1 到 %d 秒之间（0 为不限）": "Le délai d'attente des en-têtes de réponse du backend doit être compris entre 1 et %d secondes (0 pour aucune limite)",
   "等待服务停止超时": "Délai dépassé en attendant l'arrêt du service",
   "等待登录": "En attente de connexion",

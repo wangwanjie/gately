@@ -3257,6 +3257,7 @@
   "等 %d 个": " and others, %d in total",
   "等待 NetBird 守护进程就绪超时，请检查日志": "Timed out waiting for the NetBird daemon; check the logs",
   "等待 tailscaled 就绪超时，请检查日志": "Timed out waiting for tailscaled to be ready; check the logs",
+  "等待删除转发规则超时": "Timed out waiting for forwarding rules to be removed",
   "等待后端响应头超时需在 1 到 %d 秒之间（0 为不限）": "The backend response header timeout must be 1 to %d seconds (0 for no limit)",
   "等待服务停止超时": "Timed out waiting for the service to stop",
   "等待登录": "Waiting for sign-in",

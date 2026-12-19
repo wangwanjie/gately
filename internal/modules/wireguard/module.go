@@ -55,8 +55,11 @@ type instRuntime struct {
 	notes []string
 	// routes 为已添加的路由
 	routes []netip.Prefix
-	// fwd 为最近一次写入的转发规则，Forward 为 false 表示没有规则
+	// fwd 为最近一次登记写入的转发规则，Forward 为 false 表示没有规则
 	fwd fwdRules
+	// fwdGen 为最近一次登记的序号，fwdNotes 为该次执行的提示与错误（规则由 fwdQueue 在锁外执行，完成后回写）
+	fwdGen   uint64
+	fwdNotes []string
 	// resolved 记录对端域名最近一次解析的结果，key 为对端公钥
 	resolved map[string]string
 }
@@ -77,14 +80,45 @@ type Module struct {
 	done   chan struct{}
 	// wgc 是 wgctrl 客户端，首次使用时创建
 	wgc wgClient
+	// fwq 在锁外执行转发规则的写入与删除
+	fwq *fwdQueue
 }
 
 // New 创建模块。
 func New() *Module {
-	return &Module{
+	m := &Module{
 		runs: map[string]*instRuntime{},
 		fw:   fwopen.NewGroup("wireguard"),
 		kick: make(chan struct{}, 1),
+	}
+	m.fwq = newFwdQueue(m.fwdDone)
+	return m
+}
+
+// fwdStopWait 是停止模块时等待转发规则删除完成的最长时间。
+const fwdStopWait = 30 * time.Second
+
+// fwdDone 回写一次转发规则执行的结果：只有仍是该实例最近一次登记的结果才显示在运行状态中。
+func (m *Module) fwdDone(key string, gen uint64, notes []string, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	log := m.moduleLog()
+	if in := m.findInstance(key); in != nil {
+		log = m.instLog(in)
+	}
+	if err != nil {
+		log.Warnf("%s", err)
+	}
+	for _, n := range notes {
+		log.Warnf("%s", n)
+	}
+	rt := m.runs[key]
+	if rt == nil || rt.fwdGen != gen {
+		return
+	}
+	rt.fwdNotes = append([]string(nil), notes...)
+	if err != nil {
+		rt.fwdNotes = append(rt.fwdNotes, err.Error())
 	}
 }
 
@@ -155,6 +189,10 @@ func (m *Module) Stop() error {
 		cancel()
 		<-done
 	}
+	// 退出前等待转发规则删除完成，不在系统防火墙里留下规则
+	if !m.fwq.wait(fwdStopWait) {
+		m.moduleLog().Warnf("等待删除转发规则超时")
+	}
 	m.fw.ClearAll()
 	return nil
 }
@@ -194,7 +232,7 @@ func (m *Module) teardownLocked(key string) {
 		return
 	}
 	if rt.fwd.Forward {
-		removeForward(context.Background(), key)
+		m.fwq.put(key, fwdRules{})
 	}
 	if rt.link != nil {
 		if err := rt.link.Close(); err != nil {
@@ -289,8 +327,8 @@ func (m *Module) applyLocked(key string) {
 // dropLinkLocked 删除网卡与转发规则，但保留运行时（错误信息）。调用方持有 mu。
 func (m *Module) dropLinkLocked(key string, rt *instRuntime) {
 	if rt.fwd.Forward {
-		removeForward(context.Background(), key)
 		rt.fwd = fwdRules{}
+		rt.fwdGen, rt.fwdNotes = m.fwq.put(key, rt.fwd), nil
 	}
 	m.fw.Want(key, nil, nil)
 	if rt.link != nil {
@@ -405,7 +443,7 @@ func prefixIPNet(p netip.Prefix) *net.IPNet {
 	return &net.IPNet{IP: p.Addr().AsSlice(), Mask: net.CIDRMask(p.Bits(), p.Addr().BitLen())}
 }
 
-// applyForwardLocked 写入或删除转发规则。调用方持有 mu。
+// applyForwardLocked 登记写入或删除转发规则，由 fwdQueue 在锁外执行。调用方持有 mu。
 func (m *Module) applyForwardLocked(in *Instance, rt *instRuntime) {
 	r := fwdRules{Iface: rt.link.Name(), Forward: in.Forward, Masquerade: in.Masquerade}
 	r.V4, r.V6 = prefixesByFamily(in.localPrefixes())
@@ -423,16 +461,11 @@ func (m *Module) applyForwardLocked(in *Instance, rt *instRuntime) {
 	if !r.Forward && !rt.fwd.Forward {
 		return
 	}
-	notes, err := applyForward(context.Background(), in.Key, r)
-	rt.notes = append(rt.notes, notes...)
-	if err != nil {
-		rt.notes = append(rt.notes, err.Error())
-		m.instLog(in).Warnf("%s", err)
-	}
-	for _, n := range notes {
-		m.instLog(in).Warnf("%s", n)
-	}
 	rt.fwd = r
+	rt.fwdGen = m.fwq.put(in.Key, r)
+	if !r.Forward {
+		rt.fwdNotes = nil
+	}
 }
 
 // firewallPorts 返回自动放行需要的端口：监听端口（UDP）与网卡入站。
@@ -689,6 +722,7 @@ func (m *Module) statusLocked(in *Instance) StatusView {
 		return v
 	}
 	v.Notes = append(v.Notes, rt.notes...)
+	v.Notes = append(v.Notes, rt.fwdNotes...)
 	if rt.err != "" {
 		v.Status, v.Error = "error", rt.err
 	}
