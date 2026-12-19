@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Tailscale 네트워킹 | `tailscale:read`、`tailscale:write` |
 | `netbird` | NetBird 네트워크 | `netbird:read`、`netbird:write` |
 | `easytier` | EasyTier 네트워크 | `easytier:read`、`easytier:write` |
+| `wireguard` | WireGuard 네트워크 | `wireguard:read`、`wireguard:write` |
 | `frp` | frp 내부망 터널링 | `frp:read`、`frp:write` |
 | `cloudflared` | Cloudflare 터널 | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL 인증서 | `ssl:read`、`ssl:write` |
@@ -265,6 +266,33 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/easytier/install` | `easytier:write` | 관리 프로그램 제거 |
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | 저장된 이전 버전 삭제 |
 | POST | `/api/easytier/reset` | `easytier:write` | 모듈 기본 설정 복원 |
+
+## WireGuard 네트워크
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | 모듈 실행 로그 보기 |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | 모듈 로그 내보내기 |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/wireguard/instances` | `wireguard:read` | WireGuard 인터페이스 목록 조회 |
+| POST | `/api/wireguard/instances` | `wireguard:write` | WireGuard 인터페이스 추가 |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | WireGuard 인터페이스 복제 |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard 인터페이스 수정 |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard 인터페이스 삭제 |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | WireGuard 인터페이스 사용 설정/해제 |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | WireGuard 인터페이스 순서 변경 |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | WireGuard 인터페이스 일괄 사용/사용 안 함 |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | WireGuard 인터페이스 일괄 삭제 |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | WireGuard 인터페이스 그룹 일괄 설정 |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | 비밀 값 평문 보기 |
+| GET | `/api/wireguard/status` | `wireguard:read` | 모든 WireGuard 인터페이스의 실행 상태 보기 |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | WireGuard 인터페이스의 실행 상태 보기 |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | WireGuard 인터페이스 재생성 |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | 피어 설정 파일 내보내기 |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | WireGuard 키 쌍 생성 |
+| POST | `/api/wireguard/psk` | `wireguard:write` | 사전 공유 키 생성 |
+| POST | `/api/wireguard/reset` | `wireguard:write` | 모듈 기본 설정 복원 |
 
 ## frp 내부망 터널링
 
@@ -4061,6 +4089,86 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | `webterminal.Proxy` |
 | `timeout` | integer |
 | `username` | string |
+
+### wireguard.Instance
+
+| 필드 | 타입 |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Array of `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| 필드 | 타입 |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| 필드 | 타입 |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| 필드 | 타입 |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | 시간 (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Array of string |
+| `online` | integer |
+| `peers` | Array of `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
 
 ### wol.AgentInfo
 

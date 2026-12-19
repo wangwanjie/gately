@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Tailscale-Netzwerk | `tailscale:read`、`tailscale:write` |
 | `netbird` | NetBird-Netzwerk | `netbird:read`、`netbird:write` |
 | `easytier` | EasyTier-Netzwerk | `easytier:read`、`easytier:write` |
+| `wireguard` | WireGuard-Netzwerk | `wireguard:read`、`wireguard:write` |
 | `frp` | frp-Intranet-Durchleitung | `frp:read`、`frp:write` |
 | `cloudflared` | Cloudflare-Tunnel | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL-Zertifikate | `ssl:read`、`ssl:write` |
@@ -265,6 +266,33 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | DELETE | `/api/easytier/install` | `easytier:write` | Verwaltetes Programm deinstallieren |
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | Gespeicherte frühere Version löschen |
 | POST | `/api/easytier/reset` | `easytier:write` | Standardeinstellungen des Moduls wiederherstellen |
+
+## WireGuard-Netzwerk
+
+| Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | Laufzeitprotokolle eines Moduls anzeigen |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | Alle Quellen der Modulprotokolle auflisten |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | Modulprotokolle exportieren |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | Modulprotokolle leeren |
+| GET | `/api/wireguard/instances` | `wireguard:read` | WireGuard-Schnittstellen auflisten |
+| POST | `/api/wireguard/instances` | `wireguard:write` | WireGuard-Schnittstelle hinzufügen |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | WireGuard-Schnittstellen duplizieren |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard-Schnittstellen ändern |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard-Schnittstellen löschen |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | WireGuard-Schnittstellen aktivieren oder deaktivieren |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | WireGuard-Schnittstellen neu anordnen |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | Im Stapel aktivieren oder deaktivieren: WireGuard-Schnittstellen |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | Im Stapel löschen: WireGuard-Schnittstellen |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | Gruppe mehrerer Einträge festlegen: WireGuard-Schnittstellen |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | Geheimnisse im Klartext anzeigen |
+| GET | `/api/wireguard/status` | `wireguard:read` | Laufzeitstatus aller WireGuard-Schnittstellen anzeigen |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | Laufzeitstatus einer WireGuard-Schnittstelle anzeigen |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | WireGuard-Schnittstelle neu erstellen |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | Konfigurationsdatei des Peers exportieren |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | WireGuard-Schlüsselpaar erzeugen |
+| POST | `/api/wireguard/psk` | `wireguard:write` | Pre-Shared Key erzeugen |
+| POST | `/api/wireguard/reset` | `wireguard:write` | Standardeinstellungen des Moduls wiederherstellen |
 
 ## frp-Intranet-Durchleitung
 
@@ -4061,6 +4089,86 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `proxy` | `webterminal.Proxy` |
 | `timeout` | integer |
 | `username` | string |
+
+### wireguard.Instance
+
+| Feld | Typ |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Array von `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| Feld | Typ |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| Feld | Typ |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| Feld | Typ |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| Feld | Typ |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | Zeit (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| Feld | Typ |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Array von string |
+| `online` | integer |
+| `peers` | Array von `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
 
 ### wol.AgentInfo
 

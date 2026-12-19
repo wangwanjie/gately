@@ -53,6 +53,7 @@ var storageTopLevel = map[string]string{
 	"tailscale":   "network",
 	"netbird":     "network",
 	"easytier":    "network",
+	"wireguard":   "network",
 	"cloudflared": "network",
 	"iplists":     "iplists",
 	"certs":       "certs",

@@ -178,6 +178,24 @@
       "sizeKB": 192
     },
     {
+      "id": "wireguard",
+      "group": "tunnel",
+      "core": false,
+      "tag": "no_wireguard",
+      "title": {
+        "zh-CN": "WireGuard",
+        "zh-TW": "WireGuard",
+        "en": "WireGuard"
+      },
+      "desc": {
+        "zh-CN": "创建 WireGuard 网卡，作为服务端或客户端连接多台服务器、路由器与内网",
+        "zh-TW": "建立 WireGuard 網卡，作為伺服端或用戶端連接多台伺服器、路由器與內網",
+        "en": "WireGuard interfaces acting as server or client to link servers, routers and LANs"
+      },
+      "requires": [],
+      "sizeKB": 0
+    },
+    {
       "id": "frp",
       "group": "tunnel",
       "core": false,
@@ -768,6 +786,7 @@
         "ddns",
         "stun",
         "frp",
+        "wireguard",
         "guard",
         "knock",
         "wol",

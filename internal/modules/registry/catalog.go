@@ -15,6 +15,7 @@ var Catalog = []Info{
 	{ID: "tailscale", Title: "Tailscale 组网"},
 	{ID: "netbird", Title: "NetBird 组网"},
 	{ID: "easytier", Title: "EasyTier 组网"},
+	{ID: "wireguard", Title: "WireGuard 组网"},
 	{ID: "frp", Title: "frp 内网穿透"},
 	{ID: "cloudflared", Title: "Cloudflare 隧道"},
 	{ID: "ssl", Title: "SSL 证书"},

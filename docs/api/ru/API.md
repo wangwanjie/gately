@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Сеть Tailscale | `tailscale:read`、`tailscale:write` |
 | `netbird` | Сеть NetBird | `netbird:read`、`netbird:write` |
 | `easytier` | Сеть EasyTier | `easytier:read`、`easytier:write` |
+| `wireguard` | Сеть WireGuard | `wireguard:read`、`wireguard:write` |
 | `frp` | Проброс внутренней сети frp | `frp:read`、`frp:write` |
 | `cloudflared` | Туннель Cloudflare | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL-сертификат | `ssl:read`、`ssl:write` |
@@ -265,6 +266,33 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/easytier/install` | `easytier:write` | Удалить управляемую программу |
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | Удалить сохранённую предыдущую версию |
 | POST | `/api/easytier/reset` | `easytier:write` | Сбросить настройки модуля по умолчанию |
+
+## Сеть WireGuard
+
+| Метод | Путь | Необходимое право | Описание |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | Просмотр журнала работы модуля |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | Список всех источников журналов модуля |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | Экспорт журналов модуля |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | Очистить журнал работы модуля |
+| GET | `/api/wireguard/instances` | `wireguard:read` | Список: Интерфейсы WireGuard |
+| POST | `/api/wireguard/instances` | `wireguard:write` | Добавление интерфейса WireGuard |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | Дублировать: Интерфейсы WireGuard |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | Изменить: Интерфейсы WireGuard |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | Удалить: Интерфейсы WireGuard |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | Включить или отключить: Интерфейсы WireGuard |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | Изменить порядок: Интерфейсы WireGuard |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | Пакетно включить или отключить: Интерфейсы WireGuard |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | Пакетно удалить: Интерфейсы WireGuard |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | Задать группу сразу для нескольких: Интерфейсы WireGuard |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | Показать секреты открытым текстом |
+| GET | `/api/wireguard/status` | `wireguard:read` | Просмотр состояния всех интерфейсов WireGuard |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | Просмотр состояния интерфейса WireGuard |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | Пересоздание интерфейса WireGuard |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | Экспорт файла конфигурации пира |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | Создание пары ключей WireGuard |
+| POST | `/api/wireguard/psk` | `wireguard:write` | Создание общего ключа (PSK) |
+| POST | `/api/wireguard/reset` | `wireguard:write` | Сбросить настройки модуля по умолчанию |
 
 ## Проброс внутренней сети frp
 
@@ -4061,6 +4089,86 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | `webterminal.Proxy` |
 | `timeout` | integer |
 | `username` | string |
+
+### wireguard.Instance
+
+| Поле | Тип |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | Массив из `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| Поле | Тип |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| Поле | Тип |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| Поле | Тип |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| Поле | Тип |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | Время (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | Массив из string |
+| `online` | integer |
+| `peers` | Массив из `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
 
 ### wol.AgentInfo
 

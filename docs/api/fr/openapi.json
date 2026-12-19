@@ -7188,6 +7188,196 @@
         },
         "type": "object"
       },
+      "wireguard.Instance": {
+        "properties": {
+          "addresses": {
+            "type": "string"
+          },
+          "autoFirewall": {
+            "type": "boolean"
+          },
+          "driver": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "forward": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "string"
+          },
+          "ifName": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "listenPort": {
+            "type": "integer"
+          },
+          "masquerade": {
+            "type": "boolean"
+          },
+          "mtu": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/wireguard.Peer"
+            },
+            "type": "array"
+          },
+          "privateKey": {
+            "type": "string"
+          },
+          "publicEndpoint": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.KeyPair": {
+        "properties": {
+          "privateKey": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.Peer": {
+        "properties": {
+          "allowedIPs": {
+            "type": "string"
+          },
+          "clientAllowedIPs": {
+            "type": "string"
+          },
+          "clientDNS": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "keepalive": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "presharedKey": {
+            "type": "string"
+          },
+          "privateKey": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.PeerConfigView": {
+        "properties": {
+          "config": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.PeerStatus": {
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "lastHandshake": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "rx": {
+            "type": "integer"
+          },
+          "tx": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.StatusView": {
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "iface": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listenPort": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "online": {
+            "type": "integer"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/wireguard.PeerStatus"
+            },
+            "type": "array"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "wol.AgentInfo": {
         "properties": {
           "addr": {
@@ -64383,6 +64573,1606 @@
         "x-token-allowed": true
       }
     },
+    "/api/wireguard/instances": {
+      "get": {
+        "description": "Permission requise : `wireguard:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/wireguard.Instance"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Lister Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Chaque instance est une interface WireGuard, à la fois serveur (écoute sur un port et accepte les pairs) et client (se connecte activement aux pairs dont l'adresse est renseignée). Champs du corps de requête : `name` nom ; `enable` activation ; `ifName` nom de l'interface (`wg0` par défaut ; lettres, chiffres et `_ . -`, 15 caractères au maximum ; sous macOS, utunN est attribué par le système) ; `privateKey` clé privée de cette machine (Base64, générée automatiquement si vide ; masquée en lecture, renvoyée telle quelle pour conserver la valeur) ; `listenPort` port UDP d'écoute (0 = aléatoire) ; `addresses` adresses de l'interface, séparées par des virgules ou des sauts de ligne, p. ex. `10.8.0.1/24, fd08::1/64` ; `mtu` (1420 par défaut) ; `driver` vaut `auto` (sous Linux, crée d'abord une interface WireGuard du noyau et se rabat sur l'implémentation intégrée en espace utilisateur si le noyau ne la prend pas en charge), `kernel` ou `userspace` ; `forward` autorise les pairs à accéder à d'autres réseaux via cette machine (active le transfert IP et autorise le transfert de cette interface dans nftables / iptables, Linux uniquement) ; `masquerade` applique une traduction d'adresse source au trafic transféré par cette machine (`forward` doit aussi être activé) ; `autoFirewall` autorise dans le pare-feu de cette machine le port d'écoute et le trafic entrant de l'interface ; `publicEndpoint` est l'`hôte:port` utilisé par les pairs pour joindre cette machine, uniquement pour exporter la configuration des pairs. `peers` est la liste des pairs, chacun avec : `name` (unique dans l'instance), `enable`, `publicKey`, `privateKey` (à renseigner seulement si la paire de clés est générée par Gately, pour exporter la configuration du pair ; `publicKey` peut alors rester vide et est déduite de la clé privée), `presharedKey`, `endpoint` (`hôte:port`, vide pour attendre la connexion du pair ; un nom de domaine est résolu à nouveau régulièrement), `allowedIPs` (obligatoire, séparés par des virgules ou des sauts de ligne ; un même sous-réseau ne peut appartenir à deux pairs activés), `keepalive` intervalle de maintien en secondes, `clientAllowedIPs` et `clientDNS` (écrits uniquement dans la configuration exportée du pair). Les AllowedIPs d'un pair sont ajoutés comme routes via cette interface ; la route par défaut (`0.0.0.0/0`, `::/0`) et les sous-réseaux en conflit avec des routes existantes ne sont pas ajoutés. Renvoie 400 si deux instances activées ont le même nom d'interface ou le même port d'écoute ; l'instance ne démarre pas si une interface du même nom existe déjà sans avoir été créée par Gately. À l'arrêt de Gately, toutes les interfaces et règles de transfert sont supprimées.\n\nPermission requise : `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ajouter une interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-delete": {
+      "post": {
+        "description": "Permission requise : `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Supprimer en lot : Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-enable": {
+      "put": {
+        "description": "Permission requise : `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Activer ou désactiver en lot : Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-group": {
+      "put": {
+        "description": "Permission requise : `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.groupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Définir le groupe de plusieurs éléments : Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-order": {
+      "put": {
+        "description": "Permission requise : `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Réordonner Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}": {
+      "delete": {
+        "description": "Permission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Supprimer Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Permission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modifier Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/copy": {
+      "post": {
+        "description": "Permission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Dupliquer Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/enable": {
+      "put": {
+        "description": "Permission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Activer ou désactiver Interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/peers/{peer}/config": {
+      "get": {
+        "description": "`peer` est le nom du pair. Renvoie `config` : la configuration du pair au format wg-quick (`[Interface]` pour le pair, `[Peer]` pour cette machine), à importer dans un client WireGuard ou à convertir en QR code. Seuls les pairs dont la paire de clés a été générée par Gately peuvent être exportés ; les AllowedIPs du pair doivent contenir une adresse d'hôte (p. ex. `10.8.0.2/32`) qui sert d'adresse d'interface au pair. Le contenu renvoyé inclut la clé privée du pair et est donc soumis à l'autorisation d'écriture.\n\nPermission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "peer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.PeerConfigView"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exporter le fichier de configuration d'un pair",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/restart": {
+      "post": {
+        "description": "Supprime et recrée cette interface ; tous les pairs refont un handshake.\n\nPermission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Recréer l'interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/secrets": {
+      "get": {
+        "description": "Permission requise : `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Afficher les secrets en clair",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/status": {
+      "get": {
+        "description": "`status` vaut stopped (désactivée), error (échec de création ou de configuration, cause dans `error`) ou running ; `notes` contient des avertissements sans effet sur le fonctionnement (conflit de routes, transfert IP désactivé, etc.) ; `iface` est le nom réel de l'interface et `kind` vaut kernel ou userspace ; `listenPort` est le port d'écoute réel ; `peers` donne l'état des pairs : `endpoint` est l'adresse actuelle du pair, `lastHandshake` l'heure du dernier handshake, `rx` et `tx` les octets reçus et envoyés, et `online` indique un handshake dans les 3 dernières minutes.\n\nPermission requise : `wireguard:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.StatusView"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Voir l'état d'exécution d'une interface WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/keypair": {
+      "post": {
+        "description": "Renvoie un nouveau `privateKey` et un nouveau `publicKey`, sans les enregistrer.\n\nPermission requise : `wireguard:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.KeyPair"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Générer une paire de clés WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs": {
+      "delete": {
+        "description": "Supprime aussi les fichiers journaux sur disque, les fichiers tournés, les archives et la liste des sources.\n\nPermission requise : `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vider les journaux d'exécution d'un module",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Prend en charge la récupération incrémentale avec le paramètre `since`, qui renvoie les journaux dont le numéro de séquence est supérieur à cette valeur ; `before` renvoie les journaux dont le numéro de séquence est inférieur à cette valeur, pour charger les entrées plus anciennes ; `limit` ne renvoie que les entrées les plus récentes et, si la mémoire n’en contient pas assez, recherche aussi dans l’historique conservé dans les fichiers journaux. Paramètres de filtre : `level` niveau minimal, `source` source, `q` mots-clés (séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un `-` initial exclut), `ip` adresse du client (adresse complète, CIDR ou partie d’adresse, séparées par des virgules), `host` nom du site ou domaine (correspondance partielle), `site` nom du site (correspondance exacte, ne renvoie que le journal d'accès de ce site), `status` code d’état (par exemple `404`, `4xx`, `500-599`), `from` et `to` plage horaire (RFC 3339 ou horodatage en millisecondes). `exclude` liste les termes à exclure : les entrées contenant l’un d’eux ne sont pas renvoyées ; même syntaxe que `q`, le `-` initial est facultatif.\n\nPermission requise : `wireguard:read`.",
+        "parameters": [
+          {
+            "description": "Récupération incrémentale : ne renvoie que les journaux dont le numéro de séquence est supérieur à cette valeur",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Charger les journaux plus anciens : ne renvoie que les journaux dont le numéro de séquence est inférieur à cette valeur",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Nombre maximal d'entrées renvoyées, en prenant les plus récentes qui correspondent ; 0 ou absent signifie sans limite",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Niveau minimal : debug, info, warn ou error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Étiquette de source, correspondance exacte sans tenir compte de la casse",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés : séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un - initial exclut",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés exclus : séparés par des espaces, les guillemets doubles regroupent une expression ; une entrée contenant l’un d’eux est exclue ; s’applique avec q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Adresse du client : adresse complète, CIDR ou partie d'adresse, séparées par des virgules ; le préfixe ! ou - exclut",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partie du nom du site ou du domaine",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nom du site, correspondance exacte sans tenir compte de la casse ; ne renvoie que les journaux d'accès de ce site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clé de l’écouteur des services Web, correspondance exacte ; distingue les sites ou écouteurs de même nom (par exemple des écouteurs IPv4 et IPv6 séparés)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Code d’état comme 404, 4xx, 500-599, séparés par des virgules",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "À 1, masque les journaux d'accès des sources bannies : les requêtes refusées à cause du bannissement et toutes celles des sources encore bannies, y compris celles qui l'ont déclenché (n'affecte que la réponse ; les journaux sont conservés)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Avec 1, masque les requêtes portant une session de la console d'administration, c'est-à-dire les journaux d'accès produits par les administrateurs qui accèdent à la console via un site du Service Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de début, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de fin, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consulter les journaux d'exécution d'un module",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/export": {
+      "get": {
+        "description": "Renvoie en flux, en pièce jointe, tous les journaux correspondant aux filtres, du plus ancien au plus récent, y compris les fichiers tournés et les archives compressées sur disque. `format` vaut `jsonl` (par défaut, un objet JSON par ligne) ou `csv` (UTF-8 avec BOM ; les cellules commençant par = + - @ sont préfixées d’une apostrophe pour empêcher l’injection de formules). Les paramètres de filtre sont les mêmes que pour consulter les journaux. Pour les identités en lecture seule, les identifiants sont masqués dans l’export comme lors de la consultation. `lang` définit la langue du contenu exporté (par exemple `en`) ; par défaut, Accept-Language est utilisé.\n\nPermission requise : `wireguard:read`.",
+        "parameters": [
+          {
+            "description": "Format d'export : jsonl (par défaut, un objet JSON par ligne) ou csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Langue du contenu exporté, par exemple en ; par défaut, Accept-Language est utilisé",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Niveau minimal : debug, info, warn ou error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Étiquette de source, correspondance exacte sans tenir compte de la casse",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés : séparés par des espaces, tous doivent correspondre ; les guillemets doubles regroupent une expression ; un - initial exclut",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mots-clés exclus : séparés par des espaces, les guillemets doubles regroupent une expression ; une entrée contenant l’un d’eux est exclue ; s’applique avec q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Adresse du client : adresse complète, CIDR ou partie d'adresse, séparées par des virgules ; le préfixe ! ou - exclut",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partie du nom du site ou du domaine",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nom du site, correspondance exacte sans tenir compte de la casse ; ne renvoie que les journaux d'accès de ce site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clé de l’écouteur des services Web, correspondance exacte ; distingue les sites ou écouteurs de même nom (par exemple des écouteurs IPv4 et IPv6 séparés)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Code d’état comme 404, 4xx, 500-599, séparés par des virgules",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "À 1, masque les journaux d'accès des sources bannies : les requêtes refusées à cause du bannissement et toutes celles des sources encore bannies, y compris celles qui l'ont déclenché (n'affecte que la réponse ; les journaux sont conservés)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Avec 1, masque les requêtes portant une session de la console d'administration, c'est-à-dire les journaux d'accès produits par les administrateurs qui accèdent à la console via un site du Service Web",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de début, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Heure de fin, RFC 3339 ou horodatage en millisecondes",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exporter les journaux du module",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/sources": {
+      "get": {
+        "description": "Renvoie un tableau des libellés de source triés par nom : les sources apparues dans les journaux (conservées après redémarrage lorsqu’ils sont enregistrés sur disque) et celles de la configuration du module (par exemple tous les écouteurs et listes d’IP des Services Web), pour filtrer avec `source`. Les sources sont traduites dans la langue de la requête comme les journaux.\n\nPermission requise : `wireguard:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Lister toutes les sources des journaux du module",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/psk": {
+      "post": {
+        "description": "Renvoie un nouveau `presharedKey`, sans l'enregistrer.\n\nPermission requise : `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Générer une clé pré-partagée",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/reset": {
+      "post": {
+        "description": "Disponible pour frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy et rclone ; aucun corps de requête n'est nécessaire. Arrête tous les processus du module, rétablit la configuration (y compris le chemin du programme et le proxy de téléchargement) à ses valeurs par défaut et supprime les fichiers générés par Gately pour lui : le fichier de configuration de frp, le répertoire de données de chaque instance File Browser (utilisateurs, liens de partage et cache), le répertoire de données et le cache de chaque point de montage rclone (démontés au préalable), l'état de connexion dans le répertoire d'état par défaut de Tailscale (si le tailscaled géré par Gately est en cours d'exécution, la session est d'abord fermée ; les répertoires d'état personnalisés et un tailscaled déjà présent sur le système ne sont pas touchés) ainsi que l'état de connexion et les clés dans le répertoire d'état par défaut de NetBird (si le démon géré par Gately est en cours d'exécution, la session est d'abord fermée et cette machine est retirée du réseau ; les répertoires d'état personnalisés et un service NetBird déjà présent sur le système ne sont pas touchés). L'ancienne configuration est conservée dans l'historique de configuration et peut être restaurée ; les programmes installés ne sont pas affectés, et la désinstallation se fait avec `DELETE /api/{module}/install`.\n\nPermission requise : `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rétablir les paramètres par défaut du module",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/status": {
+      "get": {
+        "description": "Renvoie un tableau dans l'ordre de la liste des instances, avec les mêmes champs que `GET /api/wireguard/instances/{key}/status`.\n\nPermission requise : `wireguard:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/wireguard.StatusView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Voir l'état d'exécution de toutes les interfaces WireGuard",
+        "tags": [
+          "Réseau WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/wol/agent-script/{name}": {
       "get": {
         "description": "Permission requise : `wol:read`.",
@@ -66436,6 +68226,9 @@
       "name": "Réseau EasyTier"
     },
     {
+      "name": "Réseau WireGuard"
+    },
+    {
       "name": "Traversée de réseau frp"
     },
     {
@@ -66525,6 +68318,7 @@
     "tailscale",
     "netbird",
     "easytier",
+    "wireguard",
     "frp",
     "cloudflared",
     "ssl",

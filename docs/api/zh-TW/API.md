@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Tailscale 組網 | `tailscale:read`、`tailscale:write` |
 | `netbird` | NetBird 組網 | `netbird:read`、`netbird:write` |
 | `easytier` | EasyTier 組網 | `easytier:read`、`easytier:write` |
+| `wireguard` | WireGuard 組網 | `wireguard:read`、`wireguard:write` |
 | `frp` | frp 內網穿透 | `frp:read`、`frp:write` |
 | `cloudflared` | Cloudflare 通道 | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL 憑證 | `ssl:read`、`ssl:write` |
@@ -265,6 +266,33 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/easytier/install` | `easytier:write` | 解除安裝託管程式 |
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | 刪除保存的舊版本 |
 | POST | `/api/easytier/reset` | `easytier:write` | 恢復模組預設設定 |
+
+## WireGuard 組網
+
+| 方法 | 路徑 | 所需權限 | 說明 |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | 檢視模組執行日誌 |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | 列出模組日誌的全部來源 |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | 匯出模組執行日誌 |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | 清空模組執行日誌 |
+| GET | `/api/wireguard/instances` | `wireguard:read` | 取得WireGuard 網卡清單 |
+| POST | `/api/wireguard/instances` | `wireguard:write` | 新增 WireGuard 網卡 |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | 複製WireGuard 網卡 |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | 修改WireGuard 網卡 |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | 刪除WireGuard 網卡 |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | 啟用或停用WireGuard 網卡 |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | 調整WireGuard 網卡排序 |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | 批次啟用或停用WireGuard 網卡 |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | 批次刪除WireGuard 網卡 |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | 批次設定WireGuard 網卡分組 |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | 查看金鑰明文 |
+| GET | `/api/wireguard/status` | `wireguard:read` | 檢視全部 WireGuard 網卡的運行狀態 |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | 檢視 WireGuard 網卡的運行狀態 |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | 重建 WireGuard 網卡 |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | 匯出對端的設定檔 |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | 產生 WireGuard 金鑰對 |
+| POST | `/api/wireguard/psk` | `wireguard:write` | 產生預共享金鑰 |
+| POST | `/api/wireguard/reset` | `wireguard:write` | 恢復模組預設設定 |
 
 ## frp 內網穿透
 
@@ -4061,6 +4089,86 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | `webterminal.Proxy` |
 | `timeout` | integer |
 | `username` | string |
+
+### wireguard.Instance
+
+| 欄位 | 類型 |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | 陣列 of `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| 欄位 | 類型 |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| 欄位 | 類型 |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| 欄位 | 類型 |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| 欄位 | 類型 |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | 時間 (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| 欄位 | 類型 |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | 陣列 of string |
+| `online` | integer |
+| `peers` | 陣列 of `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
 
 ### wol.AgentInfo
 

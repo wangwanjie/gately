@@ -7188,6 +7188,196 @@
         },
         "type": "object"
       },
+      "wireguard.Instance": {
+        "properties": {
+          "addresses": {
+            "type": "string"
+          },
+          "autoFirewall": {
+            "type": "boolean"
+          },
+          "driver": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "forward": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "string"
+          },
+          "ifName": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "listenPort": {
+            "type": "integer"
+          },
+          "masquerade": {
+            "type": "boolean"
+          },
+          "mtu": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/wireguard.Peer"
+            },
+            "type": "array"
+          },
+          "privateKey": {
+            "type": "string"
+          },
+          "publicEndpoint": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.KeyPair": {
+        "properties": {
+          "privateKey": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.Peer": {
+        "properties": {
+          "allowedIPs": {
+            "type": "string"
+          },
+          "clientAllowedIPs": {
+            "type": "string"
+          },
+          "clientDNS": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "keepalive": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "presharedKey": {
+            "type": "string"
+          },
+          "privateKey": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.PeerConfigView": {
+        "properties": {
+          "config": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.PeerStatus": {
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "lastHandshake": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "rx": {
+            "type": "integer"
+          },
+          "tx": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "wireguard.StatusView": {
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "iface": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listenPort": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "online": {
+            "type": "integer"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/wireguard.PeerStatus"
+            },
+            "type": "array"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "wol.AgentInfo": {
         "properties": {
           "addr": {
@@ -64383,6 +64573,1606 @@
         "x-token-allowed": true
       }
     },
+    "/api/wireguard/instances": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `wireguard:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/wireguard.Instance"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen auflisten",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Jede Instanz ist eine WireGuard-Schnittstelle und kann gleichzeitig Server (lauscht auf einem Port, Peers verbinden sich) und Client (verbindet sich aktiv zu Peers mit eingetragener Adresse) sein. Felder des Request-Bodys: `name` Name; `enable` ob aktiviert; `ifName` Schnittstellenname (Standard `wg0`, Buchstaben, Ziffern und `_ . -`, höchstens 15 Zeichen; unter macOS vergibt das System utunN); `privateKey` privater Schlüssel dieses Hosts (Base64, leer = automatisch generieren; beim Lesen maskiert, unverändert zurückgesendet bleibt der alte Wert erhalten); `listenPort` UDP-Listen-Port (0 = zufällig); `addresses` Schnittstellenadressen, durch Komma oder Zeilenumbruch getrennt, z. B. `10.8.0.1/24, fd08::1/64`; `mtu` (Standard 1420); `driver` ist `auto` (unter Linux wird bevorzugt eine Kernel-WireGuard-Schnittstelle erstellt, ohne Kernel-Unterstützung die eingebettete Userspace-Implementierung), `kernel` oder `userspace`; `forward` erlaubt Peers den Zugriff auf andere Netze über diesen Host (aktiviert IP-Weiterleitung und gibt die Weiterleitung der Schnittstelle in nftables / iptables frei, nur Linux); `masquerade` setzt die Quelladresse des über diesen Host weitergeleiteten Verkehrs um (erfordert `forward`); `autoFirewall` gibt in der Firewall dieses Hosts den Listen-Port und eingehenden Verkehr der Schnittstelle frei; `publicEndpoint` ist der `host:port`, über den Peers diesen Host erreichen, nur für den Export der Peer-Konfiguration. `peers` ist die Peer-Liste, je Eintrag: `name` (innerhalb der Instanz eindeutig), `enable`, `publicKey`, `privateKey` (nur auszufüllen, wenn das Schlüsselpaar von Gately erzeugt wurde, für den Export der Peer-Konfiguration; dann kann `publicKey` leer bleiben und wird aus dem privaten Schlüssel abgeleitet), `presharedKey`, `endpoint` (`host:port`, leer = auf Verbindung des Peers warten; Domains werden regelmäßig neu aufgelöst), `allowedIPs` (Pflicht, durch Komma oder Zeilenumbruch getrennt, ein Netz darf nicht zu zwei aktivierten Peers gehören), `keepalive` Keepalive-Intervall in Sekunden, `clientAllowedIPs` und `clientDNS` (werden nur in die exportierte Peer-Konfiguration geschrieben). Die AllowedIPs eines Peers werden als Routen über diese Schnittstelle angelegt; die Standardroute (`0.0.0.0/0`, `::/0`) und Netze, die mit vorhandenen Routen kollidieren, werden nicht hinzugefügt. Haben gleichzeitig aktivierte Instanzen denselben Schnittstellennamen oder Listen-Port, wird 400 zurückgegeben; existiert eine gleichnamige Schnittstelle bereits und wurde nicht von Gately erstellt, startet die Instanz nicht. Beim Beenden von Gately werden alle Schnittstellen und Weiterleitungsregeln gelöscht.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstelle hinzufügen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-delete": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel löschen: WireGuard-Schnittstellen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel aktivieren oder deaktivieren: WireGuard-Schnittstellen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-group": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.groupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Gruppe mehrerer Einträge festlegen: WireGuard-Schnittstellen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances-order": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen neu anordnen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen löschen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen ändern",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/copy": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireguard.Instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.Instance"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen duplizieren",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstellen aktivieren oder deaktivieren",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/peers/{peer}/config": {
+      "get": {
+        "description": "`peer` ist der Name des Peers. Liefert `config`: die Peer-Konfiguration im wg-quick-Format (`[Interface]` ist der Peer, `[Peer]` dieser Host), importierbar in einen WireGuard-Client oder als QR-Code darstellbar. Nur Peers, deren Schlüsselpaar von Gately erzeugt wurde, lassen sich exportieren; die AllowedIPs des Peers müssen eine Host-Adresse (z. B. `10.8.0.2/32`) als Schnittstellenadresse des Peers enthalten. Die Antwort enthält den privaten Schlüssel des Peers und wird mit Schreibberechtigung geprüft.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "peer",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.PeerConfigView"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Konfigurationsdatei des Peers exportieren",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/restart": {
+      "post": {
+        "description": "Löscht die Schnittstelle und erstellt sie neu; alle Peers führen den Handshake erneut durch.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schnittstelle neu erstellen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/secrets": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `wireguard:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Geheimnisse im Klartext anzeigen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/instances/{key}/status": {
+      "get": {
+        "description": "`status` ist stopped (nicht aktiviert), error (Erstellung oder Konfiguration fehlgeschlagen, Ursache siehe `error`) oder running; `notes` sind Hinweise ohne Auswirkung auf den Betrieb (Routenkonflikt, IP-Weiterleitung nicht aktiviert usw.); `iface` ist der tatsächliche Schnittstellenname, `kind` ist kernel oder userspace; `listenPort` ist der tatsächliche Listen-Port; `peers` ist der Peer-Status: `endpoint` ist die aktuelle Adresse des Peers, `lastHandshake` der Zeitpunkt des letzten Handshakes, `rx` und `tx` die empfangenen und gesendeten Bytes, `online` bedeutet einen Handshake innerhalb der letzten 3 Minuten.\n\nErforderliche Berechtigung: `wireguard:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.StatusView"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Laufzeitstatus einer WireGuard-Schnittstelle anzeigen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/keypair": {
+      "post": {
+        "description": "Liefert einen neuen `privateKey` und `publicKey`, ohne sie zu speichern.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireguard.KeyPair"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "WireGuard-Schlüsselpaar erzeugen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs": {
+      "delete": {
+        "description": "Löscht auch die Protokolldateien auf der Festplatte, rotierte Dateien, Archive und die Quellenliste.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modulprotokolle leeren",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Unterstützt inkrementelles Abrufen mit dem Parameter `since` und liefert Logs mit einer Sequenznummer größer als dieser Wert; `before` liefert Logs mit einer Sequenznummer kleiner als dieser Wert, um ältere Einträge zu laden; `limit` liefert nur die neuesten Einträge davon und durchsucht, wenn der Speicher nicht genug enthält, auch den in den Logdateien aufbewahrten Verlauf. Filterparameter: `level` Mindeststufe, `source` Quelle, `q` Suchbegriffe (durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes `-` schließt aus), `ip` Client-Adresse (vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt), `host` Site-Name oder Domain (Teilübereinstimmung), `site` Site-Name (exakte Übereinstimmung, liefert nur das Zugriffsprotokoll dieser Site), `status` Statuscode (z. B. `404`, `4xx`, `500-599`), `from` und `to` Zeitraum (RFC 3339 oder Zeitstempel in Millisekunden). `exclude` enthält auszuschließende Begriffe: Einträge mit einem davon werden nicht zurückgegeben; Schreibweise wie bei `q`, das führende `-` ist optional.\n\nErforderliche Berechtigung: `wireguard:read`.",
+        "parameters": [
+          {
+            "description": "Inkrementeller Abruf: gibt nur Protokolle mit einer größeren Sequenznummer zurück",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Ältere Protokolle laden: gibt nur Protokolle mit einer Sequenznummer kleiner als dieser Wert zurück",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Maximale Anzahl zurückgegebener Einträge, wobei die neuesten passenden genommen werden; 0 oder weggelassen bedeutet unbegrenzt",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Mindeststufe: debug, info, warn oder error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quellbezeichnung, exakte Übereinstimmung ohne Groß-/Kleinschreibung",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Suchbegriffe: durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes - schließt aus",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ausgeschlossene Stichwörter: durch Leerzeichen getrennt, doppelte Anführungszeichen bilden eine Phrase; ein Eintrag mit einem davon wird ausgeschlossen; gilt zusammen mit q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-Adresse: vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt; Präfix ! oder - schließt aus",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Teil des Site-Namens oder der Domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site-Name, exakte Übereinstimmung ohne Beachtung der Groß-/Kleinschreibung; liefert nur die Zugriffsprotokolle dieser Site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Listener-Key der Webdienste, exakte Übereinstimmung; unterscheidet gleichnamige Sites oder Listener (zum Beispiel getrennte IPv4- und IPv6-Listener)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Statuscode wie 404, 4xx, 500-599, durch Kommas getrennt",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Zugriffsprotokolle gesperrter Quellen ausgeblendet: wegen der Sperre abgelehnte Anfragen und alle Anfragen noch gesperrter Quellen, einschließlich derer, die die Sperre ausgelöst haben (betrifft nur die Antwort; Protokolle bleiben erhalten)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Anfragen mit einer Sitzung der Verwaltungsoberfläche ausgeblendet, also Zugriffsprotokolle, die entstehen, wenn Administratoren die Oberfläche über eine Web-Service-Site aufrufen",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Startzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Endzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Laufzeitprotokolle eines Moduls anzeigen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/export": {
+      "get": {
+        "description": "Liefert alle zu den Filtern passenden Protokolle als Anhang im Stream, älteste zuerst, einschließlich rotierter Dateien und komprimierter Archive auf der Festplatte. `format` ist `jsonl` (Standard, ein JSON-Objekt pro Zeile) oder `csv` (UTF-8 mit BOM; Zellen, die mit = + - @ beginnen, erhalten ein vorangestelltes einfaches Anführungszeichen gegen Formel-Injection). Die Filterparameter sind dieselben wie beim Anzeigen der Protokolle. Für schreibgeschützte Identitäten werden Zugangsdaten im Export wie beim Anzeigen maskiert. `lang` legt die Sprache des exportierten Inhalts fest (etwa `en`); standardmäßig gilt Accept-Language.\n\nErforderliche Berechtigung: `wireguard:read`.",
+        "parameters": [
+          {
+            "description": "Exportformat: jsonl (Standard, ein JSON-Objekt pro Zeile) oder csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sprache des exportierten Inhalts, etwa en; standardmäßig gilt Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mindeststufe: debug, info, warn oder error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quellbezeichnung, exakte Übereinstimmung ohne Groß-/Kleinschreibung",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Suchbegriffe: durch Leerzeichen getrennt müssen alle zutreffen, doppelte Anführungszeichen fassen eine Phrase zusammen, ein vorangestelltes - schließt aus",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ausgeschlossene Stichwörter: durch Leerzeichen getrennt, doppelte Anführungszeichen bilden eine Phrase; ein Eintrag mit einem davon wird ausgeschlossen; gilt zusammen mit q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-Adresse: vollständige Adresse, CIDR oder Adressteil, mehrere durch Kommas getrennt; Präfix ! oder - schließt aus",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Teil des Site-Namens oder der Domain",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Site-Name, exakte Übereinstimmung ohne Beachtung der Groß-/Kleinschreibung; liefert nur die Zugriffsprotokolle dieser Site",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Listener-Key der Webdienste, exakte Übereinstimmung; unterscheidet gleichnamige Sites oder Listener (zum Beispiel getrennte IPv4- und IPv6-Listener)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Statuscode wie 404, 4xx, 500-599, durch Kommas getrennt",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Zugriffsprotokolle gesperrter Quellen ausgeblendet: wegen der Sperre abgelehnte Anfragen und alle Anfragen noch gesperrter Quellen, einschließlich derer, die die Sperre ausgelöst haben (betrifft nur die Antwort; Protokolle bleiben erhalten)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bei 1 werden Anfragen mit einer Sitzung der Verwaltungsoberfläche ausgeblendet, also Zugriffsprotokolle, die entstehen, wenn Administratoren die Oberfläche über eine Web-Service-Site aufrufen",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Startzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Endzeit, RFC 3339 oder Zeitstempel in Millisekunden",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Modulprotokolle exportieren",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/sources": {
+      "get": {
+        "description": "Liefert ein nach Namen sortiertes Array von Quellbezeichnungen: Quellen, die in den Protokollen vorkamen (bei Speicherung auf der Festplatte über Neustarts erhalten), sowie Quellen aus der Modulkonfiguration (etwa alle Listener und IP-Listen der Webdienste), zum Filtern mit `source`. Quellen werden wie die Protokolle in die Sprache der Anfrage übersetzt.\n\nErforderliche Berechtigung: `wireguard:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Alle Quellen der Modulprotokolle auflisten",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/psk": {
+      "post": {
+        "description": "Liefert einen neuen `presharedKey`, ohne ihn zu speichern.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pre-Shared Key erzeugen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/reset": {
+      "post": {
+        "description": "Verfügbar für frp, Cloudflare Tunnel, Tailscale, NetBird, EasyTier, File Browser, ntfy und rclone; kein Request-Body erforderlich. Beendet alle Prozesse des Moduls, setzt die Konfiguration (einschließlich Programmpfad und Download-Proxy) auf die Standardwerte zurück und löscht die von Gately dafür erzeugten Dateien: die frp-Konfigurationsdatei, die Datenverzeichnisse der File-Browser-Instanzen (Benutzer, Freigabelinks und Cache), die Datenverzeichnisse und Caches der rclone-Mountpunkte (zuvor wird ausgehängt), den Anmeldestatus im Standard-Statusverzeichnis von Tailscale (läuft das von Gately verwaltete tailscaled, wird zuerst abgemeldet; benutzerdefinierte Statusverzeichnisse und ein bereits im System vorhandenes tailscaled bleiben unberührt) sowie den Anmeldestatus und die Schlüssel im Standard-Statusverzeichnis von NetBird (läuft der von Gately verwaltete Daemon, wird zuerst abgemeldet und dieses Gerät aus dem Netzwerk entfernt; benutzerdefinierte Statusverzeichnisse und ein bereits im System vorhandener NetBird-Dienst bleiben unberührt). Die alte Konfiguration bleibt im Konfigurationsverlauf erhalten und kann wiederhergestellt werden; installierte Programme sind nicht betroffen, zum Deinstallieren dient `DELETE /api/{module}/install`.\n\nErforderliche Berechtigung: `wireguard:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Standardeinstellungen des Moduls wiederherstellen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/status": {
+      "get": {
+        "description": "Liefert ein Array in der Reihenfolge der Instanzliste, mit denselben Feldern wie `GET /api/wireguard/instances/{key}/status`.\n\nErforderliche Berechtigung: `wireguard:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/wireguard.StatusView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Laufzeitstatus aller WireGuard-Schnittstellen anzeigen",
+        "tags": [
+          "WireGuard-Netzwerk"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/wol/agent-script/{name}": {
       "get": {
         "description": "Erforderliche Berechtigung: `wol:read`.",
@@ -66436,6 +68226,9 @@
       "name": "EasyTier-Netzwerk"
     },
     {
+      "name": "WireGuard-Netzwerk"
+    },
+    {
       "name": "frp-Intranet-Durchleitung"
     },
     {
@@ -66525,6 +68318,7 @@
     "tailscale",
     "netbird",
     "easytier",
+    "wireguard",
     "frp",
     "cloudflared",
     "ssl",

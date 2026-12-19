@@ -38,6 +38,7 @@ var crudNouns = map[string]string{
 	"tailscale/instances":     "Tailscale 实例",
 	"netbird/instances":       "NetBird 实例",
 	"easytier/instances":      "EasyTier 实例",
+	"wireguard/instances":     "WireGuard 网卡",
 	"notify/channels":         "通知渠道",
 	"notify/rules":            "通知规则",
 	"perf/rules":              "性能告警规则",
@@ -349,4 +350,13 @@ var apiCatalog = map[string]epDoc{
 	"POST /api/webterminal/security/2fa/disable":         {Summary: "关闭终端两步验证", Body: true},
 	"POST /api/webterminal/security/verify2fa":           {Summary: "校验终端两步验证码", Body: true},
 	"GET /api/webterminal/security/check2fa":             {Summary: "检查终端两步验证是否已通过"},
+
+	// WireGuard 的导出接口路径较长，单独成段放在表尾，免得整张表重新对齐
+	"POST /api/wireguard/instances":                          {Summary: "新增 WireGuard 网卡", Desc: "每个实例是一个 WireGuard 网卡，可同时作为服务端（监听端口等对端连入）与客户端（主动连接填写了地址的对端）。请求体字段：`name` 名称；`enable` 是否启用；`ifName` 网卡名（默认 `wg0`，字母、数字与 `_ . -`，最长 15 个字符；macOS 上由系统分配 utunN）；`privateKey` 本机私钥（Base64，留空自动生成；读取时脱敏，原样提交保留原值）；`listenPort` 监听的 UDP 端口（0 为随机）；`addresses` 网卡地址，逗号或换行分隔，如 `10.8.0.1/24, fd08::1/64`；`mtu`（默认 1420）；`driver` 为 `auto`（Linux 上优先创建内核 WireGuard 网卡，内核不支持时使用内嵌的用户态实现）、`kernel` 或 `userspace`；`forward` 允许对端经本机访问其他网络（打开 IP 转发，并在 nftables / iptables 中放行该网卡的转发，仅 Linux）；`masquerade` 对经本机转发的流量做源地址转换（需同时开启 `forward`）；`autoFirewall` 在本机防火墙放行监听端口与该网卡的入站；`publicEndpoint` 对端连接本机使用的 `主机:端口`，只用于导出对端配置。`peers` 为对端列表，每项：`name`（实例内不能重复）、`enable`、`publicKey`、`privateKey`（只在密钥对由 Gately 生成时填写，用于导出对端配置；填写时 `publicKey` 可留空，由私钥推出）、`presharedKey`、`endpoint`（`主机:端口`，留空等对端连入；域名会定期重新解析）、`allowedIPs`（必填，逗号或换行分隔，同一网段不能属于两个启用的对端）、`keepalive` 保活间隔秒数、`clientAllowedIPs` 与 `clientDNS`（只写入导出的对端配置）。对端的 AllowedIPs 会添加为经该网卡的路由，默认路由（`0.0.0.0/0`、`::/0`）与已有路由冲突的网段不添加。同时启用的实例网卡名或监听端口相同时返回 400；同名网卡已存在且不是 Gately 创建的时实例不启动。Gately 停止时删除全部网卡与转发规则。"},
+	"GET /api/wireguard/status":                              {Summary: "查看全部 WireGuard 网卡的运行状态", Desc: "返回数组，顺序同实例列表，字段同 `GET /api/wireguard/instances/{key}/status`。"},
+	"GET /api/wireguard/instances/{key}/status":              {Summary: "查看 WireGuard 网卡的运行状态", Desc: "`status` 为 stopped（未启用）、error（创建或配置失败，原因见 `error`）或 running；`notes` 为不影响运行的提示（路由冲突、IP 转发未开启等）；`iface` 为实际网卡名，`kind` 为 kernel 或 userspace；`listenPort` 为实际监听端口；`peers` 为对端状态：`endpoint` 为对端当前地址，`lastHandshake` 为最近一次握手时间，`rx`、`tx` 为收发字节数，`online` 表示 3 分钟内有过握手。"},
+	"POST /api/wireguard/instances/{key}/restart":            {Summary: "重建 WireGuard 网卡", Desc: "删除并重新创建该网卡，全部对端重新握手。"},
+	"GET /api/wireguard/instances/{key}/peers/{peer}/config": {Summary: "导出对端的配置文件", Desc: "`peer` 为对端名称。返回 `config`：wg-quick 格式的对端配置（`[Interface]` 为对端，`[Peer]` 为本机），可导入 WireGuard 客户端或生成二维码。只有密钥对由 Gately 生成的对端可以导出；对端的 AllowedIPs 中需要有主机地址（如 `10.8.0.2/32`）作为对端的网卡地址。返回内容含对端私钥，按写权限鉴权。"},
+	"POST /api/wireguard/keypair":                            {Summary: "生成 WireGuard 密钥对", Desc: "返回新的 `privateKey` 与 `publicKey`，不保存。"},
+	"POST /api/wireguard/psk":                                {Summary: "生成预共享密钥", Desc: "返回新的 `presharedKey`，不保存。"},
 }

@@ -38,6 +38,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `tailscale` | Tailscale ネットワーク | `tailscale:read`、`tailscale:write` |
 | `netbird` | NetBird ネットワーク | `netbird:read`、`netbird:write` |
 | `easytier` | EasyTier ネットワーク | `easytier:read`、`easytier:write` |
+| `wireguard` | WireGuard ネットワーク | `wireguard:read`、`wireguard:write` |
 | `frp` | frp イントラネット穿透 | `frp:read`、`frp:write` |
 | `cloudflared` | Cloudflare トンネル | `cloudflared:read`、`cloudflared:write` |
 | `ssl` | SSL 証明書 | `ssl:read`、`ssl:write` |
@@ -265,6 +266,33 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/easytier/install` | `easytier:write` | 管理プログラムをアンインストール |
 | DELETE | `/api/easytier/install/backups/{id}` | `easytier:write` | 保存された旧バージョンを削除 |
 | POST | `/api/easytier/reset` | `easytier:write` | モジュールのデフォルト設定に戻す |
+
+## WireGuard ネットワーク
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/wireguard/logs` | `wireguard:read` | モジュールの実行ログを表示 |
+| GET | `/api/wireguard/logs/sources` | `wireguard:read` | モジュールログのすべてのソースを一覧表示 |
+| GET | `/api/wireguard/logs/export` | `wireguard:read` | モジュールログをエクスポート |
+| DELETE | `/api/wireguard/logs` | `wireguard:write` | モジュールの実行ログを消去 |
+| GET | `/api/wireguard/instances` | `wireguard:read` | WireGuard インターフェース の一覧を取得 |
+| POST | `/api/wireguard/instances` | `wireguard:write` | WireGuard インターフェースを追加 |
+| POST | `/api/wireguard/instances/{key}/copy` | `wireguard:write` | WireGuard インターフェース を複製 |
+| PUT | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard インターフェース を更新 |
+| DELETE | `/api/wireguard/instances/{key}` | `wireguard:write` | WireGuard インターフェース を削除 |
+| PUT | `/api/wireguard/instances/{key}/enable` | `wireguard:write` | WireGuard インターフェース の有効/無効を切り替え |
+| PUT | `/api/wireguard/instances-order` | `wireguard:write` | WireGuard インターフェース の並び順を変更 |
+| PUT | `/api/wireguard/instances-enable` | `wireguard:write` | WireGuard インターフェース の一括有効化・無効化 |
+| POST | `/api/wireguard/instances-delete` | `wireguard:write` | WireGuard インターフェース の一括削除 |
+| PUT | `/api/wireguard/instances-group` | `wireguard:write` | WireGuard インターフェース のグループを一括設定 |
+| GET | `/api/wireguard/instances/{key}/secrets` | `wireguard:write` | シークレットを平文で表示 |
+| GET | `/api/wireguard/status` | `wireguard:read` | すべての WireGuard インターフェースの稼働状況を表示 |
+| GET | `/api/wireguard/instances/{key}/status` | `wireguard:read` | WireGuard インターフェースの稼働状況を表示 |
+| POST | `/api/wireguard/instances/{key}/restart` | `wireguard:write` | WireGuard インターフェースを再作成 |
+| GET | `/api/wireguard/instances/{key}/peers/{peer}/config` | `wireguard:write` | ピアの設定ファイルを書き出す |
+| POST | `/api/wireguard/keypair` | `wireguard:write` | WireGuard の鍵ペアを生成 |
+| POST | `/api/wireguard/psk` | `wireguard:write` | 事前共有鍵を生成 |
+| POST | `/api/wireguard/reset` | `wireguard:write` | モジュールのデフォルト設定に戻す |
 
 ## frp イントラネット穿透
 
@@ -4061,6 +4089,86 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `proxy` | `webterminal.Proxy` |
 | `timeout` | integer |
 | `username` | string |
+
+### wireguard.Instance
+
+| フィールド | 型 |
+| --- | --- |
+| `addresses` | string |
+| `autoFirewall` | boolean |
+| `driver` | string |
+| `enable` | boolean |
+| `forward` | boolean |
+| `group` | string |
+| `ifName` | string |
+| `key` | string |
+| `listenPort` | integer |
+| `masquerade` | boolean |
+| `mtu` | integer |
+| `name` | string |
+| `peers` | 配列 of `wireguard.Peer` |
+| `privateKey` | string |
+| `publicEndpoint` | string |
+| `remark` | string |
+
+### wireguard.KeyPair
+
+| フィールド | 型 |
+| --- | --- |
+| `privateKey` | string |
+| `publicKey` | string |
+
+### wireguard.Peer
+
+| フィールド | 型 |
+| --- | --- |
+| `allowedIPs` | string |
+| `clientAllowedIPs` | string |
+| `clientDNS` | string |
+| `enable` | boolean |
+| `endpoint` | string |
+| `keepalive` | integer |
+| `name` | string |
+| `presharedKey` | string |
+| `privateKey` | string |
+| `publicKey` | string |
+| `remark` | string |
+
+### wireguard.PeerConfigView
+
+| フィールド | 型 |
+| --- | --- |
+| `config` | string |
+| `name` | string |
+
+### wireguard.PeerStatus
+
+| フィールド | 型 |
+| --- | --- |
+| `endpoint` | string |
+| `lastHandshake` | 時刻 (RFC 3339) |
+| `name` | string |
+| `online` | boolean |
+| `publicKey` | string |
+| `rx` | integer |
+| `tx` | integer |
+
+### wireguard.StatusView
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `error` | string |
+| `iface` | string |
+| `key` | string |
+| `kind` | string |
+| `listenPort` | integer |
+| `name` | string |
+| `notes` | 配列 of string |
+| `online` | integer |
+| `peers` | 配列 of `wireguard.PeerStatus` |
+| `publicKey` | string |
+| `status` | string |
 
 ### wol.AgentInfo
 
