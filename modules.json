@@ -1,7 +1,7 @@
 {
   "$comment": "Gately 定制构建清单：可选功能模块、语言档位与构建目标。docker 目标为多架构镜像，用仓库根目录的 Dockerfile 加 custombuild 输出的 dockerArgs 构建。build.gately.cn 按各版本 tag 下的这份文件生成选项；internal/modules/registry 的测试校验它与代码一致。baseSizeKB 为 linux/arm64 完整版的体积，sizeKB 为 linux/arm64 去掉该模块（语言档位则为去掉对应语言）后的体积减少量，均取整到 64 KB；这些体积由 go run ./tools/custombuild measure -write 实测写回，发版前重跑。",
   "schema": 1,
-  "baseSizeKB": 41152,
+  "baseSizeKB": 42560,
   "groups": [
     {
       "id": "network",
@@ -85,7 +85,7 @@
         "en": "Share ports by protocol, SNI and Host, replacing sslh and haproxy SNI routing"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "ddns",
@@ -121,7 +121,7 @@
         "en": "Reach services behind NAT1 without a public IP"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "tailscale",
@@ -139,7 +139,7 @@
         "en": "Join a Tailscale / Headscale network"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "netbird",
@@ -175,7 +175,7 @@
         "en": "Join an EasyTier mesh network (P2P first, self-hosted relays)"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "wireguard",
@@ -193,7 +193,7 @@
         "en": "WireGuard interfaces acting as server or client to link servers, routers and LANs"
       },
       "requires": [],
-      "sizeKB": 0
+      "sizeKB": 1280
     },
     {
       "id": "frp",
@@ -211,7 +211,7 @@
         "en": "frpc / frps NAT traversal"
       },
       "requires": [],
-      "sizeKB": 832
+      "sizeKB": 704
     },
     {
       "id": "cloudflared",
@@ -263,7 +263,7 @@
         "en": "Web application firewall based on OWASP CRS"
       },
       "requires": [],
-      "sizeKB": 5184
+      "sizeKB": 5120
     },
     {
       "id": "webservice",
@@ -297,7 +297,7 @@
         "en": "Ban malicious IPs at the system firewall"
       },
       "requires": [],
-      "sizeKB": 576
+      "sizeKB": 384
     },
     {
       "id": "knock",
@@ -333,7 +333,7 @@
         "en": "Wake up devices on your LAN remotely"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "webterminal",
@@ -351,7 +351,7 @@
         "en": "SSH and local shell in your browser"
       },
       "requires": [],
-      "sizeKB": 1088
+      "sizeKB": 1024
     },
     {
       "id": "cron",
@@ -369,7 +369,7 @@
         "en": "Run commands or HTTP requests on a schedule"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 64
     },
     {
       "id": "docker",
@@ -387,7 +387,7 @@
         "en": "Container management and image updates"
       },
       "requires": [],
-      "sizeKB": 1344
+      "sizeKB": 1216
     },
     {
       "id": "webdav",
@@ -405,7 +405,7 @@
         "en": "WebDAV file sharing service"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "ftp",
@@ -423,7 +423,7 @@
         "en": "FTP / FTPS file sharing service"
       },
       "requires": [],
-      "sizeKB": 384
+      "sizeKB": 320
     },
     {
       "id": "smb",
@@ -459,7 +459,7 @@
         "en": "Web file manager with previews and sharing"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 64
     },
     {
       "id": "storage",
@@ -513,7 +513,7 @@
         "en": "Push events to Telegram, email, WeCom and more"
       },
       "requires": [],
-      "sizeKB": 384
+      "sizeKB": 320
     },
     {
       "id": "ntfy",
@@ -531,7 +531,7 @@
         "en": "One-click self-hosted ntfy push server for the notification center"
       },
       "requires": [],
-      "sizeKB": 64
+      "sizeKB": 0
     },
     {
       "id": "perf",
@@ -567,7 +567,7 @@
         "en": "Ping, traceroute, port probe, DNS and LAN scan"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 64
     },
     {
       "id": "backup",
@@ -587,7 +587,7 @@
       "requires": [
         "storage"
       ],
-      "sizeKB": 128
+      "sizeKB": 64
     }
   ],
   "languages": [
@@ -604,7 +604,7 @@
         "zh-TW": "簡體中文",
         "en": "Simplified Chinese"
       },
-      "sizeKB": 3328
+      "sizeKB": 3392
     },
     {
       "id": "cjk-en",
@@ -621,7 +621,7 @@
         "zh-TW": "簡體中文、繁體中文、英文",
         "en": "Simplified Chinese, Traditional Chinese, English"
       },
-      "sizeKB": 2624
+      "sizeKB": 2688
     },
     {
       "id": "all",
