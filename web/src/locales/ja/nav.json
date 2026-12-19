@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "EasyTier ネットワークに参加（P2P 優先、自前リレー対応）"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "WireGuard インターフェースを作成し、サーバー、ルーター、社内ネットワークに接続"
+    },
     "frp": {
       "title": "frp",
       "desc": "frpc / frps による社内サービスの外部公開"

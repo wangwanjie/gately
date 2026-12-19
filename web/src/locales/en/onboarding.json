@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "Mesh networking",
-        "desc": "Tailscale, NetBird and EasyTier connect devices across sites"
+        "desc": "Tailscale, NetBird, EasyTier and WireGuard connect devices across sites"
       },
       "files": {
         "title": "File sharing",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "Join a mesh network",
-      "desc": "Add a Tailscale, NetBird or EasyTier instance",
+      "desc": "Add a Tailscale, NetBird or EasyTier instance, or a WireGuard interface",
       "action": "Add"
     },
     "fileuser": {

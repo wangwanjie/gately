@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "Подключение к сети EasyTier (сначала P2P, собственные ретрансляторы)"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "Создание интерфейсов WireGuard для связи серверов, маршрутизаторов и локальных сетей"
+    },
     "frp": {
       "title": "frp",
       "desc": "Обход NAT через frpc / frps"

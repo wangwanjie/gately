@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "异地组网",
-        "desc": "Tailscale、NetBird、EasyTier，让异地设备互相访问"
+        "desc": "Tailscale、NetBird、EasyTier、WireGuard，让异地设备互相访问"
       },
       "files": {
         "title": "文件共享",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "加入一个组网",
-      "desc": "添加 Tailscale、NetBird 或 EasyTier 实例",
+      "desc": "添加 Tailscale、NetBird、EasyTier 实例或 WireGuard 网卡",
       "action": "去添加"
     },
     "fileuser": {

@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "EasyTier 네트워크 참여(P2P 우선, 자체 릴레이 지원)"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "WireGuard 인터페이스를 만들어 서버·라우터·내부망을 연결"
+    },
     "frp": {
       "title": "frp",
       "desc": "frpc / frps 내부망 터널링"

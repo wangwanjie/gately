@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "Rejoindre un réseau EasyTier (P2P d'abord, relais personnels)"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "Créez une interface WireGuard pour relier serveurs, routeurs et réseaux locaux"
+    },
     "frp": {
       "title": "frp",
       "desc": "Traversée NAT frpc / frps"

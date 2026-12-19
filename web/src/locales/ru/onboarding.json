@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "Объединение сетей",
-        "desc": "Tailscale, NetBird и EasyTier соединяют устройства в разных местах"
+        "desc": "Tailscale, NetBird, EasyTier и WireGuard соединяют устройства в разных местах"
       },
       "files": {
         "title": "Общий доступ к файлам",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "Подключитесь к объединённой сети",
-      "desc": "Добавьте экземпляр Tailscale, NetBird или EasyTier",
+      "desc": "Добавьте экземпляр Tailscale, NetBird или EasyTier либо интерфейс WireGuard",
       "action": "Добавить"
     },
     "fileuser": {

@@ -18,7 +18,7 @@ export const SCENES: Scene[] = [
   { id: 'forward', modules: ['portforward', 'stun', 'ddns', 'guard'] },
   { id: 'ddns', modules: ['ddns'] },
   // 异地组网
-  { id: 'mesh', modules: ['tailscale', 'netbird', 'easytier'] },
+  { id: 'mesh', modules: ['tailscale', 'netbird', 'easytier', 'wireguard'] },
   // 文件共享；配置备份依赖存储挂载
   { id: 'files', modules: ['webdav', 'smb', 'ftp', 'filebrowser', 'storage', 'rclone', 'backup'] },
   // VPS 入口：协议分流 + frp 服务端，常与反向代理同机
@@ -103,7 +103,7 @@ export const CHECKLIST: Record<ChecklistId, ChecklistDef> = {
   ddns: { id: 'ddns', modules: ['ddns'] },
   portforward: { id: 'portforward', modules: ['portforward'] },
   stun: { id: 'stun', modules: ['stun'] },
-  mesh: { id: 'mesh', modules: ['tailscale', 'netbird', 'easytier'] },
+  mesh: { id: 'mesh', modules: ['tailscale', 'netbird', 'easytier', 'wireguard'] },
   fileuser: { id: 'fileuser', modules: ['webdav', 'smb', 'ftp'] },
   fileservice: { id: 'fileservice', modules: ['webdav', 'smb', 'ftp', 'filebrowser'] },
   protoroute: { id: 'protoroute', modules: ['protoroute'] },

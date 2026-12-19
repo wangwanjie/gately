@@ -93,6 +93,7 @@ export const pageKeywords: Record<string, string> = {
   '/mesh/tailscale': 'tailscale 组网 虚拟局域网 异地组网 子网路由 exit node 出口节点 headscale vpn',
   '/mesh/netbird': 'netbird 组网 虚拟局域网 异地组网 vpn wireguard',
   '/mesh/easytier': 'easytier 组网 虚拟局域网 异地组网 p2p vpn',
+  '/mesh/wireguard': 'wireguard wg 组网 vpn 虚拟局域网 异地组网 点对点 服务端 客户端 peer 对端 二维码 site-to-site',
   '/frp': 'frp frpc frps 内网穿透 反向代理 穿透 隧道 tunnel',
   '/cloudflared': 'cloudflare tunnel 隧道 内网穿透 cloudflared 零信任 argo',
   '/stun': 'stun 内网穿透 nat 打洞 公网端口 nat1 端口映射 ipv6 回流 upnp 自动放行',

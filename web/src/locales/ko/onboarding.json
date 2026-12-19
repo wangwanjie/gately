@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "원격지 네트워크 연결",
-        "desc": "Tailscale, NetBird, EasyTier로 떨어진 장소의 기기끼리 서로 접속"
+        "desc": "Tailscale, NetBird, EasyTier, WireGuard로 떨어진 장소의 기기끼리 서로 접속"
       },
       "files": {
         "title": "파일 공유",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "네트워크 참여",
-      "desc": "Tailscale, NetBird 또는 EasyTier 인스턴스를 추가합니다",
+      "desc": "Tailscale, NetBird, EasyTier 인스턴스 또는 WireGuard 인터페이스를 추가합니다",
       "action": "추가하기"
     },
     "fileuser": {

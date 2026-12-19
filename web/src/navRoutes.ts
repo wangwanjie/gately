@@ -5,7 +5,7 @@
 // hubTabs 为每个汇总页的标签路径，顺序即标签顺序；第一个可见标签是汇总页的默认落点
 export const hubTabs: Record<string, string[]> = {
   '/web': ['/web', '/web/topology', '/web/visitors', '/web/panels', '/web/users'],
-  '/mesh': ['/mesh/tailscale', '/mesh/netbird', '/mesh/easytier'],
+  '/mesh': ['/mesh/tailscale', '/mesh/netbird', '/mesh/easytier', '/mesh/wireguard'],
   '/files': ['/files/webdav', '/files/ftp', '/files/smb', '/files/users'],
   '/logs': ['/logs/system', '/logs/audit', '/logs/history'],
   '/diagnostics': ['/diagnostics/nettools', '/diagnostics/selfcheck', '/diagnostics/bundle'],

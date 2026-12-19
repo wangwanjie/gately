@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "拠点間ネットワーク",
-        "desc": "Tailscale、NetBird、EasyTier で離れた場所の機器を相互に接続"
+        "desc": "Tailscale、NetBird、EasyTier、WireGuard で離れた場所の機器を相互に接続"
       },
       "files": {
         "title": "ファイル共有",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "ネットワークに参加",
-      "desc": "Tailscale、NetBird、EasyTier のインスタンスを追加します",
+      "desc": "Tailscale、NetBird、EasyTier のインスタンス、または WireGuard インターフェースを追加します",
       "action": "追加へ"
     },
     "fileuser": {

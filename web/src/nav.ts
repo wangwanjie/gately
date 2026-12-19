@@ -45,6 +45,7 @@ import {
   ListChecks,
   PackageOpen,
   Stethoscope,
+  Lock,
 } from 'lucide-vue-next'
 
 export interface NavItem {
@@ -119,6 +120,7 @@ export const navGroups: NavGroup[] = [
       { path: '/mesh/tailscale', titleKey: 'nav.items.tailscale.title', icon: Network, moduleId: 'tailscale', descKey: 'nav.items.tailscale.desc', hub: '/mesh' },
       { path: '/mesh/netbird', titleKey: 'nav.items.netbird.title', icon: Bird, moduleId: 'netbird', descKey: 'nav.items.netbird.desc', hub: '/mesh' },
       { path: '/mesh/easytier', titleKey: 'nav.items.easytier.title', icon: Cable, moduleId: 'easytier', descKey: 'nav.items.easytier.desc', hub: '/mesh' },
+      { path: '/mesh/wireguard', titleKey: 'nav.items.wireguard.title', icon: Lock, moduleId: 'wireguard', descKey: 'nav.items.wireguard.desc', hub: '/mesh' },
       { path: '/frp', titleKey: 'nav.items.frp.title', icon: Waypoints, moduleId: 'frp', descKey: 'nav.items.frp.desc' },
       { path: '/cloudflared', titleKey: 'nav.items.cloudflared.title', icon: Cloud, moduleId: 'cloudflared', descKey: 'nav.items.cloudflared.desc' },
       { path: '/stun', titleKey: 'nav.items.stun.title', icon: Radar, moduleId: 'stun', descKey: 'nav.items.stun.desc' },

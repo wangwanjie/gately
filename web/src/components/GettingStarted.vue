@@ -151,7 +151,7 @@ function run(id: ChecklistId) {
       router.push({ path: '/settings', query: { tab: 'account' } })
       break
     case 'mesh':
-      router.push(firstEnabled([['tailscale', '/tailscale'], ['easytier', '/easytier'], ['netbird', '/netbird']]))
+      router.push(firstEnabled([['tailscale', '/tailscale'], ['easytier', '/easytier'], ['netbird', '/netbird'], ['wireguard', '/mesh/wireguard']]))
       break
     case 'fileuser':
       router.push('/fileusers')
@@ -205,7 +205,7 @@ async function loadFacts() {
     }
   }
   if (need.has('mesh')) {
-    for (const mod of ['tailscale', 'netbird', 'easytier']) {
+    for (const mod of ['tailscale', 'netbird', 'easytier', 'wireguard']) {
       if (moduleEnabled(mod)) {
         get<{ enable?: boolean }[]>(`/api/${mod}/instances`, (v) => (f.meshInstances += countEnabled(v)))
       }

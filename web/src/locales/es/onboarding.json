@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "Red entre sedes",
-        "desc": "Tailscale, NetBird y EasyTier conectan dispositivos situados en lugares distintos"
+        "desc": "Tailscale, NetBird, EasyTier y WireGuard conectan dispositivos situados en lugares distintos"
       },
       "files": {
         "title": "Compartir archivos",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "Únete a una red entre sedes",
-      "desc": "Añade una instancia de Tailscale, NetBird o EasyTier",
+      "desc": "Añade una instancia de Tailscale, NetBird o EasyTier, o una interfaz WireGuard",
       "action": "Añadir"
     },
     "fileuser": {

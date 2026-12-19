@@ -50,6 +50,7 @@ const router = createRouter({
             { path: 'tailscale', name: 'tailscale', component: () => import('./views/Tailscale.vue'), meta: { titleKey: 'nav.items.tailscale.title' } },
             { path: 'netbird', name: 'netbird', component: () => import('./views/NetBird.vue'), meta: { titleKey: 'nav.items.netbird.title' } },
             { path: 'easytier', name: 'easytier', component: () => import('./views/EasyTier.vue'), meta: { titleKey: 'nav.items.easytier.title' } },
+            { path: 'wireguard', name: 'wireguard', component: () => import('./views/WireGuard.vue'), meta: { titleKey: 'nav.items.wireguard.title' } },
           ],
         },
         {

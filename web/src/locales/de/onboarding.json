@@ -17,7 +17,7 @@
       },
       "mesh": {
         "title": "Standortübergreifendes Netzwerk",
-        "desc": "Tailscale, NetBird und EasyTier verbinden Geräte an verschiedenen Orten"
+        "desc": "Tailscale, NetBird, EasyTier und WireGuard verbinden Geräte an verschiedenen Orten"
       },
       "files": {
         "title": "Dateifreigabe",
@@ -76,7 +76,7 @@
     },
     "mesh": {
       "title": "Einem Netzwerk beitreten",
-      "desc": "Eine Tailscale-, NetBird- oder EasyTier-Instanz hinzufügen",
+      "desc": "Eine Tailscale-, NetBird- oder EasyTier-Instanz oder eine WireGuard-Schnittstelle hinzufügen",
       "action": "Hinzufügen"
     },
     "fileuser": {

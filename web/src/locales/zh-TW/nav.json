@@ -54,6 +54,10 @@
       "title": "EasyTier",
       "desc": "加入 EasyTier 組網（P2P 優先，支援自建中繼）"
     },
+    "wireguard": {
+      "title": "WireGuard",
+      "desc": "建立 WireGuard 網卡，連線伺服器、路由器與內網"
+    },
     "frp": {
       "title": "frp",
       "desc": "frpc / frps 內網穿透"
