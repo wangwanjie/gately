@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/maxmind/mmdbwriter"
@@ -90,7 +91,8 @@ func TestIsLocal(t *testing.T) {
 	}
 }
 
-// buildCityDB 生成城市库：1.0.0.0/24 有中英文省市，2.0.0.0/24 为直辖市（省市同名），3.0.0.0/24 只有英文名称。
+// buildCityDB 生成城市库：1.0.0.0/24 有中英文省市，2.0.0.0/24 为直辖市（省市同名），3.0.0.0/24 只有英文名称；
+// 4.0.0.0/24 起模拟 DB-IP 城市库，中国省市只有英文（拼音）名称，城市名常带括号里的区县。
 func buildCityDB(t *testing.T) []byte {
 	t.Helper()
 	w, err := mmdbwriter.New(mmdbwriter.Options{DatabaseType: "Test-City", RecordSize: 24})
@@ -112,9 +114,17 @@ func buildCityDB(t *testing.T) []byte {
 		}
 	}
 	data := map[string]mmdbtype.Map{
-		"1.0.0.0/24": rec("CN", nm("en", "Guangdong", "zh-CN", "广东"), nm("en", "Guangzhou", "zh-CN", "广州")),
-		"2.0.0.0/24": rec("CN", nm("en", "Beijing", "zh-CN", "北京市"), nm("en", "Beijing", "zh-CN", "北京")),
-		"3.0.0.0/24": rec("GB", nm("en", "England"), nm("en", "London")),
+		"1.0.0.0/24":  rec("CN", nm("en", "Guangdong", "zh-CN", "广东"), nm("en", "Guangzhou", "zh-CN", "广州")),
+		"2.0.0.0/24":  rec("CN", nm("en", "Beijing", "zh-CN", "北京市"), nm("en", "Beijing", "zh-CN", "北京")),
+		"3.0.0.0/24":  rec("GB", nm("en", "England"), nm("en", "London")),
+		"4.0.0.0/24":  rec("CN", nm("en", "Fujian"), nm("en", "Fuzhou (Taijiang Qu)")),
+		"5.0.0.0/24":  rec("CN", nm("en", "Jiangxi"), nm("en", "Fuzhou (Guangchang County)")),
+		"6.0.0.0/24":  rec("CN", nm("en", "Beijing"), nm("en", "Unknownstreet (Chaoyang Qu)")),
+		"7.0.0.0/24":  rec("CN", nm("en", "Shanghai"), nm("en", "Shanghai")),
+		"9.0.0.0/24":  rec("CN", nm("en", "Sichuan"), nm("en", "Unknowntown")),
+		"11.0.0.0/24": rec("HK", nm("en", "Kowloon City"), nm("en", "Tsim Sha Tsui")),
+		"12.0.0.0/24": rec("GH", nm("en", "Central"), nm("en", "Islands")),
+		"13.0.0.0/24": rec("TW", nm("en", "Taiwan"), nm("en", "Kaohsiung City")),
 	}
 	for cidr, v := range data {
 		_, n, _ := net.ParseCIDR(cidr)
@@ -154,6 +164,20 @@ func TestLookupCity(t *testing.T) {
 		{"2.0.0.1", "zh-CN", Location{"CN", "北京市", ""}},
 		{"2.0.0.1", "en", Location{"CN", "Beijing", ""}},
 		{"3.0.0.1", "zh-CN", Location{"GB", "England", "London"}},
+		// 库里没有中文名称时按内置对照表翻译，同名城市按省份区分
+		{"4.0.0.1", "zh-CN", Location{"CN", "福建", "福州"}},
+		{"5.0.0.1", "zh-CN", Location{"CN", "江西", "抚州"}},
+		{"5.0.0.1", "zh-TW", Location{"CN", "江西", "抚州"}},
+		{"5.0.0.1", "en", Location{"CN", "Jiangxi", "Fuzhou (Guangchang County)"}},
+		// 街道查不到时用括号里的区县
+		{"6.0.0.1", "zh-CN", Location{"CN", "北京", "朝阳"}},
+		{"7.0.0.1", "zh-CN", Location{"CN", "上海", ""}},
+		// 对照表没有的地名保留英文
+		{"9.0.0.1", "zh-CN", Location{"CN", "四川", "Unknowntown"}},
+		{"11.0.0.1", "zh-CN", Location{"HK", "九龙城", "尖沙咀"}},
+		// 中国大陆与港澳台以外不查表
+		{"12.0.0.1", "zh-CN", Location{"GH", "Central", "Islands"}},
+		{"13.0.0.1", "zh-CN", Location{"TW", "台湾", "高雄"}},
 		{"8.8.8.8", "zh-CN", Location{}},
 	}
 	for _, c := range cases {
@@ -226,5 +250,32 @@ func TestSaveCompressed(t *testing.T) {
 	}
 	if _, err := Save(filepath.Join(t.TempDir(), "c.mmdb"), bytes.NewReader([]byte{0x1f, 0x8b, 0, 0})); err == nil {
 		t.Fatal("损坏的 gzip 应被拒绝")
+	}
+}
+
+// TestZhNamesTable 检查中文对照表：每行都是「英文名<Tab>中文名」，同一个键不能对应不同的中文名。
+func TestZhNamesTable(t *testing.T) {
+	seen := map[string]string{}
+	for i, line := range strings.Split(zhNamesData, "\n") {
+		if line == "" || line[0] == '#' {
+			continue
+		}
+		en, zh, ok := strings.Cut(line, "\t")
+		if !ok || en == "" || zh == "" || strings.Contains(zh, "\t") || strings.TrimSpace(en) != en {
+			t.Errorf("第 %d 行格式不对: %q", i+1, line)
+			continue
+		}
+		qual, name, ok := strings.Cut(en, "|")
+		if !ok {
+			qual, name = "", en
+		}
+		k := zhKey(qual, name)
+		if old, dup := seen[k]; dup && old != zh {
+			t.Errorf("第 %d 行 %q 与前面的 %q 冲突", i+1, line, old)
+		}
+		seen[k] = zh
+	}
+	if len(zhNames()) < 400 {
+		t.Fatalf("对照表条目过少: %d", len(zhNames()))
 	}
 }

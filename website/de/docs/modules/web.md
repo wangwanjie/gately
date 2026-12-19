@@ -451,7 +451,7 @@ Der „Länderfilter“ einer Site hat drei Modi: aus, nur erlauben und verweige
 
 Mit importierter GeoIP-Datenbank zeigt die Verwaltungsoberfläche überall, wo IP-Adressen aufgelistet werden, deren Standort: Besucherprüfung, häufigste Quell-IPs in der Site-Statistik, aktive Verbindungen, Sperrlisten (auch im Einbruchschutz), Modulprotokolle, aktive IPs in der Netzwerktopologie (bei aktivierter Maskierung ausgeblendet), Betriebsprüfung und per Port-Knocking freigegebene Adressen.
 
-- Eine Länderdatenbank zeigt nur das Land, eine Städtedatenbank (z. B. DB-IP City Lite oder MaxMind GeoLite2-City) zusätzlich Region und Stadt. Namen folgen der Oberflächensprache; fehlt diese in der Datenbank, wird Englisch verwendet. Die DB-IP-Städtedatenbank enthält nur englische Namen;
+- Eine Länderdatenbank zeigt nur das Land, eine Städtedatenbank (z. B. DB-IP City Lite oder MaxMind GeoLite2-City) zusätzlich Region und Stadt. Namen folgen der Oberflächensprache; fehlt diese in der Datenbank, wird Englisch verwendet. Die DB-IP-Städtedatenbank enthält nur englische Namen; in der chinesischen Oberfläche werden Provinzen und Städte (sowie häufige Bezirke und Straßen) in Festlandchina, Hongkong, Macau und Taiwan über eine eingebaute Tabelle auf Chinesisch angezeigt, Namen außerhalb der Tabelle bleiben englisch;
 - Private und lokale Adressen werden ohne Datenbank als „LAN“ markiert, in Protokollen nicht;
 - Abfragen nutzen ausschließlich die auf diesem Gerät importierte Datenbank, Besucheradressen gehen an keinen Dritten;
 - Abschalten unter „Globale Einstellungen → IP-Standort anzeigen“; die Einstellung gilt nur für den aktuellen Browser;

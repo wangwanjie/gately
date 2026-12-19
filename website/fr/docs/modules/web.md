@@ -451,7 +451,7 @@ Le « Filtre de pays » d'un site propose trois modes : désactivé, autoriser u
 
 Avec une base GeoIP importée, l'interface d'administration indique la localisation des adresses IP partout où elle les affiche : audit des visiteurs, principales IP sources des statistiques de site, connexions en cours, listes de bannissement (y compris la protection contre les intrusions), journaux des modules, IP actives de la topologie réseau (masquées pendant l'anonymisation), audit des opérations et adresses autorisées par le port knocking.
 
-- Une base de pays n'affiche que le pays ; une base de villes (comme DB-IP City Lite ou MaxMind GeoLite2-City) affiche aussi la région et la ville. Les noms suivent la langue de l'interface, avec repli sur l'anglais quand la base ne la fournit pas. La base de villes DB-IP ne contient que des noms anglais ;
+- Une base de pays n'affiche que le pays ; une base de villes (comme DB-IP City Lite ou MaxMind GeoLite2-City) affiche aussi la région et la ville. Les noms suivent la langue de l'interface, avec repli sur l'anglais quand la base ne la fournit pas. La base de villes DB-IP ne contient que des noms anglais ; dans l'interface en chinois, les provinces et villes (ainsi que les districts et rues courants) de Chine continentale, Hong Kong, Macao et Taïwan s'affichent en chinois grâce à une table intégrée, les noms absents de la table restent en anglais ;
 - Les adresses privées et locales sont marquées « LAN » sans base ; les journaux ne les marquent pas ;
 - Les recherches utilisent uniquement la base importée sur cette machine : les adresses des visiteurs ne sont transmises à aucun tiers ;
 - Désactivable dans « Paramètres globaux → Afficher la localisation des IP » ; le réglage s'applique à ce navigateur uniquement ;

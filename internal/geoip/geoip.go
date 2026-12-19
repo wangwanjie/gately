@@ -109,7 +109,7 @@ type Location struct {
 // names 是库中按语言索引的名称，例如 {"en": "Guangdong", "zh-CN": "广东"}。
 type names map[string]string
 
-// pick 按语言取名称：先取 lang，再取 en，都没有时取任意一个（按键排序保证结果稳定）。
+// pick 按语言取名称：先取 lang，再取 en，都没有时取任意一个（按键排序保证结果稳定）。nil 时返回空串。
 func (n names) pick(lang string) string {
 	if v := n[lang]; v != "" {
 		return v
@@ -174,9 +174,18 @@ func (d *DB) Lookup(addr netip.Addr, lang string) Location {
 		code = rec.Registered.ISOCode
 	}
 	lang = dbLang(lang)
-	loc := Location{Country: strings.ToUpper(code), City: rec.City.Names.pick(lang)}
+	loc := Location{Country: strings.ToUpper(code)}
+	var region names
 	if len(rec.Subdivisions) > 0 {
-		loc.Region = rec.Subdivisions[0].Names.pick(lang)
+		region = rec.Subdivisions[0].Names
+	}
+	if lang == "zh-CN" {
+		// DB-IP 等库的中国省市只有英文（拼音）名称，按内置对照表换成中文
+		loc.Region = region.pickZh("", loc.Country)
+		loc.City = rec.City.Names.pickZh(region["en"], loc.Country)
+	} else {
+		loc.Region = region.pick(lang)
+		loc.City = rec.City.Names.pick(lang)
 	}
 	if strings.TrimSuffix(loc.City, string(cityShi)) == strings.TrimSuffix(loc.Region, string(cityShi)) {
 		loc.City = ""

@@ -451,7 +451,7 @@ A site's "Country filter" has three modes: off, allow only, and deny. Enter two-
 
 With a GeoIP database imported, the admin UI shows where an IP address is located wherever it lists addresses: visitor audit, top source IPs in site statistics, live connections, ban lists (including intrusion protection), module logs, active IPs in the network topology (hidden while masking is on), the operation audit, and addresses allowed by port knocking.
 
-- A country database shows the country only; a city database (such as DB-IP City Lite or MaxMind GeoLite2-City) also shows the region and city. Names follow the UI language and fall back to English when the database has no name in that language. The DB-IP city database has English names only;
+- A country database shows the country only; a city database (such as DB-IP City Lite or MaxMind GeoLite2-City) also shows the region and city. Names follow the UI language and fall back to English when the database has no name in that language. The DB-IP city database has English names only; in the Chinese UI, provinces and cities (and common districts and streets) in mainland China, Hong Kong, Macao and Taiwan are shown in Chinese from a built-in table, and names not in the table stay in English;
 - Private and local addresses are marked "LAN" without a database; logs leave them unmarked;
 - Lookups use the database on this machine only, so visitor addresses are never sent to a third party;
 - Turn it off under "Global settings → Show IP location"; the setting applies to the current browser only;

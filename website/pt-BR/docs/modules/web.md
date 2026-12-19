@@ -451,7 +451,7 @@ O "Filtro de países" de um site tem três modos: desativado, permitir apenas e 
 
 Com um banco GeoIP importado, a interface de administração mostra a localização dos endereços IP onde quer que os liste: auditoria de visitantes, principais IPs de origem nas estatísticas do site, conexões ativas, listas de bloqueio (inclusive na proteção contra intrusão), logs dos módulos, IPs ativos na topologia de rede (ocultos enquanto o mascaramento está ativo), auditoria de operações e endereços liberados por port knocking.
 
-- Um banco de países mostra só o país; um banco de cidades (como DB-IP City Lite ou MaxMind GeoLite2-City) mostra também a região e a cidade. Os nomes seguem o idioma da interface e, quando o banco não o tem, usam o inglês. O banco de cidades da DB-IP só tem nomes em inglês;
+- Um banco de países mostra só o país; um banco de cidades (como DB-IP City Lite ou MaxMind GeoLite2-City) mostra também a região e a cidade. Os nomes seguem o idioma da interface e, quando o banco não o tem, usam o inglês. O banco de cidades da DB-IP só tem nomes em inglês; na interface em chinês, províncias e cidades (e distritos e ruas comuns) da China continental, Hong Kong, Macau e Taiwan aparecem em chinês por meio de uma tabela embutida, e nomes fora dela ficam em inglês;
 - Endereços privados e locais aparecem como «LAN» sem precisar de banco; nos logs não são marcados;
 - As consultas usam apenas o banco importado nesta máquina; os endereços dos visitantes não são enviados a terceiros;
 - Desative em "Configurações globais → Mostrar localização de IP"; a opção vale só para este navegador;

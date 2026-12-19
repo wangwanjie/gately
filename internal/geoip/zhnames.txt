@@ -1,0 +1,779 @@
+# 城市库里没有简体中文名称（zh-CN）时使用的中文对照表，主要用于 DB-IP 城市库：
+# 它的中国省份与城市只有拼音名称。每行「英文名<Tab>中文名」；同名地点在不同省份时写成
+# 「省份英文名|英文名<Tab>中文名」或「国家代码|英文名<Tab>中文名」，查询时依次按省份、国家、
+# 不限定匹配。英文名比较时忽略大小写与括号部分；完整名称查不到时再去掉「 City / Shi / District /
+# Qu」等后缀查一次，见 zhnames.go。
+
+# 省级行政区（DB-IP 与 GeoLite2 使用的英文名）
+Anhui	安徽
+Beijing	北京
+Chongqing	重庆
+Fujian	福建
+Gansu	甘肃
+Guangdong	广东
+Guangxi	广西
+Guizhou	贵州
+Hainan	海南
+Hebei	河北
+Heilongjiang	黑龙江
+Henan	河南
+Hubei	湖北
+Hunan	湖南
+Inner Mongolia	内蒙古
+Jiangsu	江苏
+Jiangxi	江西
+Jilin	吉林
+Liaoning	辽宁
+Ningxia	宁夏
+Ningxia Hui Autonomous Region	宁夏
+Qinghai	青海
+Shaanxi	陕西
+Shandong	山东
+Shanghai	上海
+Shanxi	山西
+Sichuan	四川
+Tianjin	天津
+Tibet	西藏
+Xizang	西藏
+Xinjiang	新疆
+Xinjiang Uyghur Autonomous Region	新疆
+Yunnan	云南
+Zhejiang	浙江
+Guangxi Zhuang Autonomous Region	广西
+Inner Mongolia Autonomous Region	内蒙古
+Tibet Autonomous Region	西藏
+Hong Kong	香港
+Macao	澳门
+Macau	澳门
+Taiwan	台湾
+
+# 河北
+Shijiazhuang	石家庄
+Tangshan	唐山
+Qinhuangdao	秦皇岛
+Handan	邯郸
+Xingtai	邢台
+Baoding	保定
+Zhangjiakou	张家口
+Chengde	承德
+Cangzhou	沧州
+Langfang	廊坊
+Hengshui	衡水
+Dingzhou	定州
+Xinji	辛集
+
+# 山西
+Taiyuan	太原
+Datong	大同
+Yangquan	阳泉
+Changzhi	长治
+Jincheng	晋城
+Shuozhou	朔州
+Jinzhong	晋中
+Yuncheng	运城
+Xinzhou	忻州
+Linfen	临汾
+Lüliang	吕梁
+Lvliang	吕梁
+Luliang	吕梁
+
+# 内蒙古
+Hohhot	呼和浩特
+Baotou	包头
+Wuhai	乌海
+Chifeng	赤峰
+Tongliao	通辽
+Ordos	鄂尔多斯
+Hulunbuir	呼伦贝尔
+Bayannur	巴彦淖尔
+Ulanqab	乌兰察布
+Ulanhot	乌兰浩特
+Xilinhot	锡林浩特
+Manzhouli	满洲里
+Erenhot	二连浩特
+Hailar	海拉尔
+Yakeshi	牙克石
+
+# 辽宁
+Shenyang	沈阳
+Dalian	大连
+Anshan	鞍山
+Fushun	抚顺
+Benxi	本溪
+Dandong	丹东
+Jinzhou	锦州
+Yingkou	营口
+Fuxin	阜新
+Liaoyang	辽阳
+Panjin	盘锦
+Tieling	铁岭
+Chaoyang	朝阳
+Huludao	葫芦岛
+Wafangdian	瓦房店
+
+# 吉林
+Changchun	长春
+Jilin City	吉林
+Siping	四平
+Liaoyuan	辽源
+Tonghua	通化
+Baishan	白山
+Songyuan	松原
+Baicheng	白城
+Yanji	延吉
+Yanbian	延边
+Hunchun	珲春
+
+# 黑龙江
+Harbin	哈尔滨
+Qiqihar	齐齐哈尔
+Jixi	鸡西
+Hegang	鹤岗
+Shuangyashan	双鸭山
+Daqing	大庆
+Heilongjiang|Yichun	伊春
+Jiamusi	佳木斯
+Qitaihe	七台河
+Mudanjiang	牡丹江
+Heihe	黑河
+Suihua	绥化
+Daxing'anling	大兴安岭
+Suifenhe	绥芬河
+
+# 上海（区）
+Pudong	浦东
+Pudong New Area	浦东新区
+Shanghai|Huangpu	黄浦
+Xuhui	徐汇
+Changning	长宁
+Jing'an	静安
+Putuo	普陀
+Hongkou	虹口
+Yangpu	杨浦
+Minhang	闵行
+Shanghai|Baoshan	宝山
+Jiading	嘉定
+Jinshan	金山
+Songjiang	松江
+Qingpu	青浦
+Fengxian	奉贤
+Chongming	崇明
+Zhabei	闸北
+Lujiazui	陆家嘴
+Zhangjiang	张江
+Huamu	花木
+
+# 江苏
+Nanjing	南京
+Wuxi	无锡
+Xuzhou	徐州
+Changzhou	常州
+Jiangsu|Suzhou	苏州
+Nantong	南通
+Lianyungang	连云港
+Huai'an	淮安
+Yancheng	盐城
+Yangzhou	扬州
+Zhenjiang	镇江
+Jiangsu|Taizhou	泰州
+Suqian	宿迁
+Kunshan	昆山
+Changshu	常熟
+Zhangjiagang	张家港
+Jiangyin	江阴
+Yixing	宜兴
+Taicang	太仓
+
+# 浙江
+Hangzhou	杭州
+Ningbo	宁波
+Wenzhou	温州
+Jiaxing	嘉兴
+Huzhou	湖州
+Shaoxing	绍兴
+Jinhua	金华
+Quzhou	衢州
+Zhoushan	舟山
+Zhejiang|Taizhou	台州
+Lishui	丽水
+Yiwu	义乌
+Cixi	慈溪
+Yuyao	余姚
+Rui'an	瑞安
+Yueqing	乐清
+Wenling	温岭
+Haining	海宁
+Tongxiang	桐乡
+Zhuji	诸暨
+Xiaoshan	萧山
+Yuhang	余杭
+Dongyang	东阳
+Yongkang	永康
+
+# 安徽
+Hefei	合肥
+Wuhu	芜湖
+Bengbu	蚌埠
+Huainan	淮南
+Ma'anshan	马鞍山
+Huaibei	淮北
+Tongling	铜陵
+Anqing	安庆
+Huangshan	黄山
+Chuzhou	滁州
+Fuyang	阜阳
+Anhui|Suzhou	宿州
+Lu'an	六安
+Bozhou	亳州
+Chizhou	池州
+Xuancheng	宣城
+
+# 福建
+Fujian|Fuzhou	福州
+Xiamen	厦门
+Putian	莆田
+Sanming	三明
+Quanzhou	泉州
+Zhangzhou	漳州
+Nanping	南平
+Longyan	龙岩
+Ningde	宁德
+Jinjiang	晋江
+Shishi	石狮
+Fuqing	福清
+
+# 江西
+Nanchang	南昌
+Jingdezhen	景德镇
+Pingxiang	萍乡
+Jiujiang	九江
+Xinyu	新余
+Yingtan	鹰潭
+Ganzhou	赣州
+Ji'an	吉安
+Jiangxi|Yichun	宜春
+Jiangxi|Fuzhou	抚州
+Shangrao	上饶
+
+# 山东
+Jinan	济南
+Qingdao	青岛
+Zibo	淄博
+Zaozhuang	枣庄
+Dongying	东营
+Yantai	烟台
+Weifang	潍坊
+Jining	济宁
+Tai'an	泰安
+Weihai	威海
+Rizhao	日照
+Linyi	临沂
+Dezhou	德州
+Liaocheng	聊城
+Binzhou	滨州
+Heze	菏泽
+Laiwu	莱芜
+Qufu	曲阜
+Zhangqiu	章丘
+Huangdao	黄岛
+
+# 河南
+Zhengzhou	郑州
+Kaifeng	开封
+Luoyang	洛阳
+Pingdingshan	平顶山
+Anyang	安阳
+Hebi	鹤壁
+Xinxiang	新乡
+Jiaozuo	焦作
+Puyang	濮阳
+Xuchang	许昌
+Luohe	漯河
+Sanmenxia	三门峡
+Nanyang	南阳
+Shangqiu	商丘
+Xinyang	信阳
+Zhoukou	周口
+Zhumadian	驻马店
+Jiyuan	济源
+
+# 湖北
+Wuhan	武汉
+Huangshi	黄石
+Shiyan	十堰
+Yichang	宜昌
+Xiangyang	襄阳
+Xiangfan	襄阳
+Ezhou	鄂州
+Jingmen	荆门
+Xiaogan	孝感
+Jingzhou	荆州
+Huanggang	黄冈
+Xianning	咸宁
+Suizhou	随州
+Enshi	恩施
+Xiantao	仙桃
+Qianjiang	潜江
+Tianmen	天门
+Hankou	汉口
+Wuchang	武昌
+Hanyang	汉阳
+
+# 湖南
+Changsha	长沙
+Zhuzhou	株洲
+Xiangtan	湘潭
+Hengyang	衡阳
+Shaoyang	邵阳
+Yueyang	岳阳
+Changde	常德
+Zhangjiajie	张家界
+Yiyang	益阳
+Chenzhou	郴州
+Yongzhou	永州
+Huaihua	怀化
+Loudi	娄底
+Jishou	吉首
+Xiangxi	湘西
+
+# 广东
+Guangzhou	广州
+Shaoguan	韶关
+Shenzhen	深圳
+Zhuhai	珠海
+Shantou	汕头
+Foshan	佛山
+Jiangmen	江门
+Zhanjiang	湛江
+Maoming	茂名
+Zhaoqing	肇庆
+Huizhou	惠州
+Meizhou	梅州
+Shanwei	汕尾
+Heyuan	河源
+Yangjiang	阳江
+Guangdong|Qingyuan	清远
+Dongguan	东莞
+Zhongshan	中山
+Chaozhou	潮州
+Jieyang	揭阳
+Yunfu	云浮
+Shunde	顺德
+Nanhai	南海
+Panyu	番禺
+Baiyun	白云
+Tianhe	天河
+Haizhu	海珠
+Yuexiu	越秀
+Liwan	荔湾
+Huadu	花都
+Zengcheng	增城
+Conghua	从化
+Guangdong|Huangpu	黄埔
+Futian	福田
+Luohu	罗湖
+Nanshan	南山
+Bao'an	宝安
+Longgang	龙岗
+Longhua	龙华
+Yantian	盐田
+Guangming	光明
+Pingshan	坪山
+
+# 广西
+Nanning	南宁
+Liuzhou	柳州
+Guilin	桂林
+Wuzhou	梧州
+Beihai	北海
+Fangchenggang	防城港
+Qinzhou	钦州
+Guigang	贵港
+Yulin	玉林
+Baise	百色
+Hezhou	贺州
+Hechi	河池
+Laibin	来宾
+Chongzuo	崇左
+
+# 海南
+Haikou	海口
+Sanya	三亚
+Sansha	三沙
+Danzhou	儋州
+Wenchang	文昌
+Qionghai	琼海
+Wanning	万宁
+Wuzhishan	五指山
+Dongfang	东方
+
+# 重庆（区县）
+Yubei	渝北
+Yuzhong	渝中
+Jiangbei	江北
+Shapingba	沙坪坝
+Jiulongpo	九龙坡
+Nan'an	南岸
+Banan	巴南
+Beibei	北碚
+Wanzhou	万州
+Fuling	涪陵
+Yongchuan	永川
+Hechuan	合川
+Jiangjin	江津
+
+# 四川
+Chengdu	成都
+Zigong	自贡
+Panzhihua	攀枝花
+Luzhou	泸州
+Deyang	德阳
+Mianyang	绵阳
+Guangyuan	广元
+Suining	遂宁
+Neijiang	内江
+Leshan	乐山
+Nanchong	南充
+Meishan	眉山
+Yibin	宜宾
+Guang'an	广安
+Dazhou	达州
+Ya'an	雅安
+Bazhong	巴中
+Ziyang	资阳
+Xichang	西昌
+Kangding	康定
+Barkam	马尔康
+
+# 贵州
+Guiyang	贵阳
+Liupanshui	六盘水
+Zunyi	遵义
+Anshun	安顺
+Bijie	毕节
+Tongren	铜仁
+Kaili	凯里
+Duyun	都匀
+Xingyi	兴义
+
+# 云南
+Kunming	昆明
+Qujing	曲靖
+Yuxi	玉溪
+Yunnan|Baoshan	保山
+Zhaotong	昭通
+Lijiang	丽江
+Pu'er	普洱
+Lincang	临沧
+Dali	大理
+Chuxiong	楚雄
+Mengzi	蒙自
+Gejiu	个旧
+Wenshan	文山
+Jinghong	景洪
+Mangshi	芒市
+Ruili	瑞丽
+Shangri-La	香格里拉
+Kaiyuan	开远
+
+# 西藏
+Lhasa	拉萨
+Shigatse	日喀则
+Xigaze	日喀则
+Qamdo	昌都
+Nyingchi	林芝
+Shannan	山南
+Nagqu	那曲
+Ngari	阿里
+
+# 陕西
+Xi'an	西安
+Tongchuan	铜川
+Baoji	宝鸡
+Xianyang	咸阳
+Weinan	渭南
+Yan'an	延安
+Hanzhong	汉中
+Shaanxi|Yulin	榆林
+Ankang	安康
+Shangluo	商洛
+Yangling	杨凌
+
+# 甘肃
+Lanzhou	兰州
+Jiayuguan	嘉峪关
+Jinchang	金昌
+Baiyin	白银
+Tianshui	天水
+Wuwei	武威
+Zhangye	张掖
+Pingliang	平凉
+Jiuquan	酒泉
+Qingyang	庆阳
+Dingxi	定西
+Longnan	陇南
+Linxia	临夏
+Hezuo	合作
+Dunhuang	敦煌
+
+# 青海
+Xining	西宁
+Haidong	海东
+Golmud	格尔木
+Delingha	德令哈
+Yushu	玉树
+
+# 宁夏
+Yinchuan	银川
+Shizuishan	石嘴山
+Ningxia|Wuzhong	吴忠
+Guyuan	固原
+Zhongwei	中卫
+
+# 新疆
+Urumqi	乌鲁木齐
+Ürümqi	乌鲁木齐
+Karamay	克拉玛依
+Turpan	吐鲁番
+Hami	哈密
+Changji	昌吉
+Bole	博乐
+Korla	库尔勒
+Aksu	阿克苏
+Artux	阿图什
+Kashgar	喀什
+Kashi	喀什
+Hotan	和田
+Yining	伊宁
+Ghulja	伊宁
+Tacheng	塔城
+Altay	阿勒泰
+Shihezi	石河子
+Kuytun	奎屯
+Wujiaqu	五家渠
+
+# 北京（区与常见地名）
+Haidian	海淀
+Dongcheng	东城
+Xicheng	西城
+Fengtai	丰台
+Shijingshan	石景山
+Mentougou	门头沟
+Fangshan	房山
+Tongzhou	通州
+Shunyi	顺义
+Changping	昌平
+Daxing	大兴
+Huairou	怀柔
+Pinggu	平谷
+Miyun	密云
+Yanqing	延庆
+Jinrongjie	金融街
+Zhongguancun	中关村
+Wangjing	望京
+Yizhuang	亦庄
+
+# 天津（区）
+Heping	和平
+Hexi	河西
+Nankai	南开
+Hongqiao	红桥
+Hedong	河东
+Binhai	滨海
+Tanggu	塘沽
+Wuqing	武清
+Baodi	宝坻
+Jinghai	静海
+Ninghe	宁河
+Jizhou	蓟州
+Xiqing	西青
+Jinnan	津南
+Dongli	东丽
+Beichen	北辰
+
+# 香港（区与常见地名）
+Central and Western	中西区
+Central and Western District	中西区
+Wan Chai	湾仔
+Wanchai	湾仔
+Eastern	东区
+Eastern District	东区
+HK|Southern	南区
+HK|Southern District	南区
+Yau Tsim Mong	油尖旺
+Yau Tsim Mong District	油尖旺
+Sham Shui Po	深水埗
+Sham Shui Po District	深水埗
+Kowloon City	九龙城
+Wong Tai Sin	黄大仙
+Wong Tai Sin District	黄大仙
+Kwun Tong	观塘
+Kwun Tong District	观塘
+Tsuen Wan	荃湾
+Tuen Mun	屯门
+Yuen Long	元朗
+HK|North	北区
+HK|North District	北区
+Tai Po	大埔
+Sai Kung	西贡
+Sai Kung District	西贡
+Sha Tin	沙田
+Kwai Tsing	葵青
+Kwai Tsing District	葵青
+Islands	离岛
+Kowloon	九龙
+New Territories	新界
+Central	中环
+Kwai Chung	葵涌
+Tsing Yi	青衣
+Tsing Yi Town	青衣
+Chai Wan	柴湾
+Chai Wan Kok	柴湾角
+Quarry Bay	鲗鱼涌
+Causeway Bay	铜锣湾
+Kowloon Bay	九龙湾
+Tseung Kwan O	将军澳
+Mong Kok	旺角
+Tsim Sha Tsui	尖沙咀
+Sheung Wan	上环
+San Po Kong	新蒲岗
+Kau Wa Keng	九华径
+Lau Fau Shan	流浮山
+Hung Hom	红磡
+Aberdeen	香港仔
+North Point	北角
+Cheung Sha Wan	长沙湾
+Lai Chi Kok	荔枝角
+Kwun Tong Town	观塘
+Fanling	粉岭
+Sheung Shui	上水
+Tin Shui Wai	天水围
+Ma On Shan	马鞍山
+Tung Chung	东涌
+
+# 澳门
+Our Lady of Carmo	嘉模堂区
+Nossa Senhora do Carmo	嘉模堂区
+Saint Francis Xavier	圣方济各堂区
+São Francisco Xavier	圣方济各堂区
+São Lourenço	风顺堂区
+Santo António	花地玛堂区
+Sé	大堂区
+Cotai	路氹
+Taipa	氹仔
+Coloane	路环
+Luhuan	路环
+Lai Chi Van	荔枝碗
+Zhuojiacun	卓家村
+
+# 台湾
+Taipei	台北
+New Taipei	新北
+Kaohsiung	高雄
+Taichung	台中
+Tainan	台南
+Taoyuan	桃园
+Hsinchu	新竹
+Keelung	基隆
+Chiayi	嘉义
+Changhua	彰化
+Pingtung	屏东
+Yilan	宜兰
+Hualien	花莲
+Taitung	台东
+Nantou	南投
+Miaoli	苗栗
+Yunlin	云林
+Penghu	澎湖
+Kinmen	金门
+Fukien	福建
+TW|Fujian	福建
+Neihu	内湖
+Banqiao	板桥
+Yingge	莺歌
+Xindian	新店
+Shulin	树林
+Danshui	淡水
+Tamsui	淡水
+Zhubei	竹北
+Fengyuan	丰原
+Xinying	新营
+Fongshan	凤山
+Fengshan	凤山
+Neili	内坜
+Zhongli	中坜
+Sanchong	三重
+Xinzhuang	新庄
+Zhonghe	中和
+Yonghe	永和
+Tucheng	土城
+Xizhi	汐止
+Luzhu	芦竹
+Buzi	埔子
+
+# 街道、乡镇等常见地名（按 DB-IP 城市库中网段数较多的补充）
+Chaowai	朝外
+Jingshan	景山
+Beijing|Longtan	龙潭
+Qiongshan	琼山
+Guancheng	管城
+Liuxiang	柳巷
+Shizishan	狮子山
+Xingfulu	幸福路
+Youyilu	友谊路
+Zhangyelu	张掖路
+Wanghailou	望海楼
+Dawangzhuang	大王庄
+Wangdingdi	王顶堤
+Shaanxi|Xincheng	新城
+Yanguan	盐官
+Jinqiao	金桥
+Changqiao	长桥
+Guangdong|Qianshan	前山
+Daan	大安
+Da'an	大安
+Daxi	大溪
+Toufen	头份
+Toufen Township	头份
+Zhudong	竹东
+Bade	八德
+Wufeng	雾峰
+Douliu	斗六
+Sanxia	三峡
+Yuanlin	员林
+Puli	埔里
+Caotun	草屯
+Lugu	鹿谷
+Beigang	北港
+Zhongliao	中寮
+Taibao	太保
+Erlun	二仑
+Erlin	二林
+Yujing	玉井
+TW|Xihu	溪湖
+TW|Shimen	石门
+Kwu Tung	古洞
+Fo Tan	火炭
+Tai Wo Hau	大窝口
+Ha Kwai Chung	下葵涌
+Mid Levels	半山
+Hang Hau	坑口
+Sau Mau Ping	秀茂坪
+Admiralty	金钟
+Tiu Keng Leng	调景岭
+Ho Man Tin	何文田
+Hong Kong Island	香港岛
+Discovery Park	愉景新城
+Tuenmen	屯门
+Shek Lei	石篱
+Kam Ying	锦英
+Sha Tin Wai	沙田围
+MO|Se	大堂区
+Nanchangshi	南昌
+Guangdong|Chang'an	长安
+Tsimshatsui East	尖东
+Sai Ying Pun	西营盘
+Yau Tong	油塘
+Tai Kok Tsui	大角咀
+Tuen Mun San Hui	屯门新墟
+Magong	马公
