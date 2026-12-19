@@ -230,6 +230,12 @@ func (m *Module) applyLocked(key string) {
 			log.Errorf("%s", rt.err)
 		}
 	}
+	// 网卡名会写进防火墙规则：手改配置文件或导入备份时不经过接口校验，这里再查一次
+	if in.IfName != "" && !ifNameRe.MatchString(in.IfName) {
+		fail(errors.New("网卡名只能包含字母、数字与 _ . -，最长 15 个字符"))
+		m.dropLinkLocked(key, rt)
+		return
+	}
 	if err := checkConflicts(m.cfg.Instances, in, true); err != nil {
 		m.dropLinkLocked(key, rt)
 		fail(err)
