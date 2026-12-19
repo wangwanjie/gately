@@ -145,6 +145,7 @@ func (h *siteHandler) trustedAuth(r *http.Request) bool {
 }
 
 // trustedCred 返回请求中受信任的本站点 Gately 认证凭据（见 credSession / credBasic），没有时返回空。
+// 站点会话、共享单点登录会话、后台登录免认证的桥接凭据与近期验证过的基本认证凭据都算。
 // 在 WAF 之前调用：只校验签名与凭据指纹，不写响应、不计登录失败，也不处理登录页等认证保留路径。
 // 返回的凭据用于给反向代理到这里的外层 Gately 签发认证标记（见 authmarker.go）。
 func (h *siteHandler) trustedCred(r *http.Request) string {
@@ -171,6 +172,10 @@ func (h *siteHandler) trustedCred(r *http.Request) string {
 				}
 			}
 		}
+	}
+	// 后台登录免认证放行的管理员（#201）：桥接凭据由本实例签发、绑定后台会话，访客无法伪造，与站点会话同等信任
+	if v := h.auth.adminPassCred(r, s); v != "" {
+		return credSession(v)
 	}
 	// 网页认证对非浏览器客户端同样回退到基本认证
 	if h.auth.trustedBasic(r, s) {

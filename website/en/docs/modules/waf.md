@@ -29,7 +29,7 @@ When the admin UI is reverse proxied through a site with WAF, requests carrying 
 
 ## Signed-in users
 
-When a site enables "Trust signed-in users" (see [Web service](./web)), visitors authenticated by that site's Gately authentication (web authentication, third-party login identities listed one by one in the allow list, shared-user single sign-on, verified basic authentication) skip the WAF. Visitors who are not signed in, requests to the login page itself, third-party login identities allowed through a wildcard such as `github:*`, forward authentication and share links are still checked.
+When a site enables "Trust signed-in users" (see [Web service](./web)), visitors authenticated by that site's Gately authentication (web authentication, third-party login identities listed one by one in the allow list, shared-user single sign-on, administrators let in by admin sign-in bypass, verified basic authentication) skip the WAF. Visitors who are not signed in, requests to the login page itself, third-party login identities allowed through a wildcard such as `github:*`, forward authentication and share links are still checked.
 
 With two-tier Gately (the outer instance only runs the WAF, the inner one handles sign-in), once the outer site enables "Trust backend auth marker" and both use the same auth marker key, users confirmed as signed in by the inner instance also skip the WAF on the outer one; see [Web service](./web).
 

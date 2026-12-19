@@ -10,6 +10,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/webprobe"
 )
 
 // adminEnv 是后台登录免认证测试的环境：一个真实的管理员账号管理器，已注册为桥接凭据的签发与校验来源。
@@ -395,5 +396,99 @@ func BenchmarkAdminPassIdleRequest(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		a.issueAdminBridge(w, r)
 		_, _ = a.adminPassVisitor(r, site)
+	}
+}
+
+// 后台登录免认证放行的管理员在开启信任已认证用户的站点上算已登录用户（#201）：不经过 WAF、不计入路径探测；
+// 未开启信任、未开启后台登录免认证、单点登录域之外的站点照常检查与计数，伪造的凭据也不算。
+func TestAdminPassTrustedUser(t *testing.T) {
+	var mu sync.Mutex
+	var hits []string
+	webprobe.SetHandler(func(h webprobe.Hit) {
+		mu.Lock()
+		hits = append(hits, h.Host+h.Path)
+		mu.Unlock()
+	})
+	t.Cleanup(func() { webprobe.SetHandler(nil) })
+
+	env := newAdminEnv(t)
+	site := func(key, domain string, trust, adminPass bool) Site {
+		return Site{Enable: true, Key: key, Domains: []string{domain}, Type: TypeText, Text: "nope", StatusCode: 404,
+			BasicAuth: true, Users: []string{"bob:pw"}, AdminPass: adminPass, TrustAuthUsers: trust, WAF: "w"}
+	}
+	l := Listener{Sites: []Site{
+		{Enable: true, Key: "adm", Domains: []string{"admin.example.test"}, Type: TypeText, Text: "admin-ui"},
+		site("on", "on.example.test", true, true),
+		site("notrust", "notrust.example.test", false, true),
+		site("nopass", "nopass.example.test", true, false),
+		site("outside", "outside.test", true, true),
+	}}
+	addr, r := startRunnerWAF(t, l, blockingWAF{})
+	r.auth.shared.set(nil, ssoList("example.test"))
+	r.auth.adminPass.Store(true)
+
+	resp, _ := get(t, noRedirect(), addr, "admin.example.test", "/", hdr("Cookie", env.login(t, "1.1.1.1"), "X-Forwarded-Proto", "https"))
+	bridge := hdr("Cookie", adminBridgeCookie+"="+bridgeCookie(resp).Value)
+
+	// 已登录后台的管理员：WAF 放行（后端 404），不存在的路径不计入探测
+	if resp, _ := get(t, noRedirect(), addr, "on.example.test", "/attack", bridge); resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("后台免认证的管理员应跳过 WAF: %d", resp.StatusCode)
+	}
+	get(t, noRedirect(), addr, "on.example.test", "/locales/zh/a.json", bridge)
+	// 伪造的凭据：既不能免认证，也不算已登录
+	if resp, _ := get(t, noRedirect(), addr, "on.example.test", "/forged", hdr("Cookie", adminBridgeCookie+"=forged")); resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("伪造的凭据应要求认证: %d", resp.StatusCode)
+	}
+	// 未开启信任：免认证照常生效，但仍经过 WAF、计入探测
+	if resp, _ := get(t, noRedirect(), addr, "notrust.example.test", "/attack", bridge); resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("未开启信任的站点应照常经过 WAF: %d", resp.StatusCode)
+	}
+	get(t, noRedirect(), addr, "notrust.example.test", "/missing", bridge)
+	// 未开启后台登录免认证、单点登录域之外：凭据不算数
+	get(t, noRedirect(), addr, "nopass.example.test", "/missing", bridge)
+	get(t, noRedirect(), addr, "outside.test", "/missing", bridge)
+
+	want := "admin.example.test/,on.example.test/forged,notrust.example.test/attack,notrust.example.test/missing,nopass.example.test/missing,outside.test/missing"
+	for i := 0; i < 200; i++ {
+		mu.Lock()
+		got := strings.Join(hits, ",")
+		mu.Unlock()
+		if strings.Count(got, ",") >= strings.Count(want, ",") {
+			if got != want {
+				t.Fatalf("上报不符:\n got %s\nwant %s", got, want)
+			}
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("没有收到全部上报")
+}
+
+// 双层部署（#201）：内层对后台登录免认证的管理员同样签发认证标记，标记绑定桥接凭据；
+// 外层从请求的 gately_admin Cookie 取出同一凭据哈希比对。
+func TestAdminPassAuthMarker(t *testing.T) {
+	env := newAdminEnv(t)
+	addr, r := startRunner(t, Listener{Sites: []Site{
+		{Enable: true, Key: "adm", Domains: []string{"admin.example.test"}, Type: TypeText, Text: "admin-ui"},
+		{Enable: true, Key: "on", Domains: []string{"on.example.test"}, Type: TypeText, Text: "ok", BasicAuth: true, Users: []string{"bob:pw"}, AdminPass: true, TrustAuthUsers: true},
+	}}, nil, nil)
+	r.auth.shared.set(nil, ssoList("example.test"))
+	r.auth.adminPass.Store(true)
+	r.auth.marker.set(testMarkerKey)
+
+	resp, _ := get(t, noRedirect(), addr, "admin.example.test", "/", hdr("Cookie", env.login(t, "1.1.1.1"), "X-Forwarded-Proto", "https"))
+	value := bridgeCookie(resp).Value
+	resp, body := get(t, noRedirect(), addr, "on.example.test", "/", hdr("Cookie", adminBridgeCookie+"="+value))
+	if resp.StatusCode != http.StatusOK || body != "ok" {
+		t.Fatalf("应免认证: %d %q", resp.StatusCode, body)
+	}
+	hash, _, ok := verifyAuthMarker([]byte(testMarkerKey), resp.Header.Get(authMarkerHeader), time.Now())
+	if !ok || hash != credHash(credSession(value)) {
+		t.Fatalf("应签发绑定桥接凭据的标记: %v %q", ok, resp.Header.Get(authMarkerHeader))
+	}
+	req := httptest.NewRequest("GET", "/", nil)
+	req.Header.Set("Cookie", adminBridgeCookie+"="+value)
+	if got := requestCredHashes(req); len(got) != 1 || got[0] != hash {
+		t.Fatalf("外层应取出桥接凭据的哈希: %v", got)
 	}
 }

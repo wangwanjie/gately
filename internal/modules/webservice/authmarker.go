@@ -107,7 +107,7 @@ func verifyAuthMarker(key []byte, v string, now time.Time) (hash string, exp int
 	return parts[2], exp, true
 }
 
-// requestCredHashes 返回请求携带的、可能由后端 Gately 校验的凭据哈希：Gately 会话 Cookie（站点会话与单点登录）
+// requestCredHashes 返回请求携带的、可能由后端 Gately 校验的凭据哈希：Gately 会话 Cookie（站点会话、单点登录与后台登录免认证凭据）
 // 与 Authorization 头，最多 maxCandidateCreds 个
 func requestCredHashes(r *http.Request) []string {
 	var out []string
@@ -118,7 +118,7 @@ func requestCredHashes(r *http.Request) []string {
 		if len(out) >= maxCandidateCreds {
 			break
 		}
-		if c.Name == ssoCookie || strings.HasPrefix(c.Name, "gately_site_") {
+		if c.Name == ssoCookie || c.Name == adminBridgeCookie || strings.HasPrefix(c.Name, "gately_site_") {
 			out = append(out, credHash(credSession(c.Value)))
 		}
 	}

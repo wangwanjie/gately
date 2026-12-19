@@ -47,7 +47,7 @@ func (a *authenticator) issueAdminBridge(w http.ResponseWriter, r *http.Request)
 	if domain == "" {
 		return
 	}
-	if a.bridgeUser(r) != "" {
+	if user, _ := a.bridgeUser(r); user != "" {
 		return
 	}
 	value, exp := httpx.IssueAdminBridge(r)
@@ -60,8 +60,8 @@ func (a *authenticator) issueAdminBridge(w http.ResponseWriter, r *http.Request)
 	})
 }
 
-// bridgeUser 返回请求所带桥接凭据对应的管理员用户名，没有有效凭据时返回空串。
-func (a *authenticator) bridgeUser(r *http.Request) string {
+// bridgeUser 返回请求所带桥接凭据对应的管理员用户名与校验通过的那个 Cookie 值，没有有效凭据时都返回空串。
+func (a *authenticator) bridgeUser(r *http.Request) (user, value string) {
 	n := 0
 	for _, c := range r.Cookies() {
 		if c.Name != adminBridgeCookie {
@@ -71,10 +71,10 @@ func (a *authenticator) bridgeUser(r *http.Request) string {
 			break
 		}
 		if user := httpx.VerifyAdminBridge(c.Value); user != "" {
-			return user
+			return user, c.Value
 		}
 	}
-	return ""
+	return "", ""
 }
 
 // adminPassVisitor 判断请求是否来自已登录后台的管理员，且站点开启了后台登录免认证；是则返回对应的访客身份。
@@ -84,11 +84,21 @@ func (a *authenticator) adminPassVisitor(r *http.Request, s Site) (visitor, bool
 	if !s.AdminPass || a.shared.get().ssoFor(hostOnly(r.Host)) == "" {
 		return visitor{}, false
 	}
-	user := a.bridgeUser(r)
+	user, _ := a.bridgeUser(r)
 	if user == "" {
 		return visitor{}, false
 	}
 	return visitor{names: []string{adminVisitorPrefix + user}}, true
+}
+
+// adminPassCred 返回请求所带、在本站点可用于后台登录免认证的桥接凭据 Cookie 值，没有时返回空串。
+// 条件与 adminPassVisitor 相同：站点开启后台登录免认证、域名在单点登录域下、凭据有效。
+func (a *authenticator) adminPassCred(r *http.Request, s Site) string {
+	if !s.AdminPass || a.shared.get().ssoFor(hostOnly(r.Host)) == "" {
+		return ""
+	}
+	_, value := a.bridgeUser(r)
+	return value
 }
 
 // anyAdminPass 判断配置中是否有站点开启了后台登录免认证（只统计启用的监听器与站点）。
