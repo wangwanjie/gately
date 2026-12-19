@@ -54,7 +54,7 @@
       "modules/waf": "Pare-feu WAF",
       "modules/guard": "Prévention d'intrusion",
       "modules/knock": "Port Knocking",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Gestion de Docker",
       "modules/terminal": "Terminal Web",
       "modules/nettools": "Diagnostic réseau",
@@ -155,7 +155,7 @@
         {
           "from": "frpc, cloudflared et tailscaled lancés à la main",
           "module": "Réseaux et tunnels",
-          "text": "frp, Cloudflare Tunnel, Tailscale, NetBird et EasyTier gérés, avec installation, mise à jour et retour arrière"
+          "text": "WireGuard intégré, ainsi que frp, Cloudflare Tunnel, Tailscale, NetBird et EasyTier gérés, avec installation, mise à jour et retour arrière"
         },
         {
           "from": "Les solutions de perçage NAT sans IPv4 publique",
@@ -193,7 +193,7 @@
       },
       {
         "title": "Réseaux et tunnels",
-        "text": "Supervise Tailscale, NetBird, EasyTier, frp (frpc / frps) et les tunnels cloudflared comme processus gérés, avec installation, mise à jour, retour arrière et désinstallation en ligne."
+        "text": "WireGuard intégré. Supervise Tailscale, NetBird, EasyTier, frp (frpc / frps) et les tunnels cloudflared comme processus gérés, avec installation, mise à jour, retour arrière et désinstallation en ligne."
       },
       {
         "title": "Gestion de Docker",

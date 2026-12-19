@@ -54,7 +54,7 @@
       "modules/waf": "WAF ファイアウォール",
       "modules/guard": "侵入防御",
       "modules/knock": "ポートノッキング",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Docker 管理",
       "modules/terminal": "Web ターミナル",
       "modules/nettools": "ネットワーク診断",
@@ -155,7 +155,7 @@
         {
           "from": "手動で動かす frpc、cloudflared、tailscaled",
           "module": "ネットワーク接続と NAT 越え",
-          "text": "frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier を管理。インストール、更新、ロールバック付き"
+          "text": "WireGuard を内蔵。frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier を管理。インストール、更新、ロールバック付き"
         },
         {
           "from": "グローバル IPv4 がないときのホールパンチング",
@@ -193,7 +193,7 @@
       },
       {
         "title": "ネットワーク接続と NAT 越え",
-        "text": "Tailscale、NetBird、EasyTier、frp（frpc / frps）、cloudflared トンネルをプロセス管理方式で統合し、オンラインでのインストール、更新、ロールバック、アンインストールに対応します。"
+        "text": "WireGuard を内蔵。Tailscale、NetBird、EasyTier、frp（frpc / frps）、cloudflared トンネルをプロセス管理方式で統合し、オンラインでのインストール、更新、ロールバック、アンインストールに対応します。"
       },
       {
         "title": "Docker 管理",

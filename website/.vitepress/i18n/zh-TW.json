@@ -54,7 +54,7 @@
       "modules/waf": "WAF 防火牆",
       "modules/guard": "入侵防護",
       "modules/knock": "連接埠敲門",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Docker 管理",
       "modules/terminal": "Web 終端機",
       "modules/nettools": "網路診斷",
@@ -155,7 +155,7 @@
         {
           "from": "手動維護的 frpc、cloudflared、tailscaled",
           "module": "組網與穿透",
-          "text": "託管 frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier，含安裝、更新、回滾"
+          "text": "內建 WireGuard，託管 frp、Cloudflare Tunnel、Tailscale、NetBird、EasyTier，含安裝、更新、回滾"
         },
         {
           "from": "沒有公網 IPv4 時的各種打洞方案",
@@ -193,7 +193,7 @@
       },
       {
         "title": "組網與穿透",
-        "text": "以行程託管方式整合 Tailscale、NetBird、EasyTier、frp（frpc / frps）與 cloudflared 通道，支援線上安裝、更新、回滾與解除安裝。"
+        "text": "內建 WireGuard 組網；以行程託管方式整合 Tailscale、NetBird、EasyTier、frp（frpc / frps）與 cloudflared 通道，支援線上安裝、更新、回滾與解除安裝。"
       },
       {
         "title": "Docker 管理",

@@ -54,7 +54,7 @@
       "modules/waf": "Брандмауэр WAF",
       "modules/guard": "Защита от вторжений",
       "modules/knock": "Port Knocking",
-      "modules/tunnels": "Tailscale / NetBird / EasyTier / frp / cloudflared",
+      "modules/tunnels": "Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared",
       "modules/docker": "Управление Docker",
       "modules/terminal": "Веб-терминал",
       "modules/nettools": "Сетевая диагностика",
@@ -155,7 +155,7 @@
         {
           "from": "Вручную запускаемые frpc, cloudflared, tailscaled",
           "module": "Сети и туннели",
-          "text": "Управляемые frp, Cloudflare Tunnel, Tailscale, NetBird и EasyTier с установкой, обновлением и откатом"
+          "text": "Встроенный WireGuard, а также управляемые frp, Cloudflare Tunnel, Tailscale, NetBird и EasyTier с установкой, обновлением и откатом"
         },
         {
           "from": "Пробивка NAT без публичного IPv4",
@@ -193,7 +193,7 @@
       },
       {
         "title": "Сети и туннели",
-        "text": "Запускает и контролирует туннели Tailscale, NetBird, EasyTier, frp (frpc / frps) и cloudflared как управляемые процессы, с онлайн-установкой, обновлением, откатом и удалением."
+        "text": "Встроенный WireGuard. Запускает и контролирует туннели Tailscale, NetBird, EasyTier, frp (frpc / frps) и cloudflared как управляемые процессы, с онлайн-установкой, обновлением, откатом и удалением."
       },
       {
         "title": "Управление Docker",
