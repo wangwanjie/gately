@@ -143,7 +143,7 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
   - **对端地址**留空表示等对端连入（服务端用法）；填写 `主机:端口` 后本机主动连接对端（客户端用法）。域名会在握手超过约 2 分钟没有更新时重新解析，适合对端使用 DDNS；
   - **保活间隔**：本机在 NAT 之后、又需要对端能随时访问本机时填 25；
 - **生成对端配置**：点「添加对端」会自动生成密钥对，并按网卡网段分配下一个空闲地址。密钥对由 Gately 生成的对端，保存后可以点对端旁的「配置」查看 wg-quick 格式的配置文件与二维码：手机 WireGuard App 扫码导入，电脑或路由器下载 `.conf` 导入。导出的配置以本机为 `[Peer]`，`Endpoint` 取「本机公网地址」（可以填 DDNS 域名），`AllowedIPs` 默认为本网卡的网段，可以按对端改成 `0.0.0.0/0, ::/0` 让对端全部流量经本机（需开启转发与源地址转换），还可以写入 DNS。对端自己生成密钥时，填写它的公钥即可，这类对端不能导出配置；
-- **允许转发**（仅 Linux）：对端可以经本机访问本机所在的局域网或其他网络。Gately 打开内核 IP 转发，在独立的 nftables 表中放行该网卡的转发，并在系统防火墙已有的 forward 链（Docker 的 `ip filter FORWARD`、OpenWrt fw4、firewalld 等）开头插入带 Gately 标记的放行规则；没有 nftables 时使用 iptables。防火墙重载或 `nft flush ruleset` 清掉规则后，约 1 分钟内补回。容器内 `/proc/sys` 只读、宿主机又没开 IP 转发时，运行状态会提示在宿主机执行 `sysctl -w net.ipv4.ip_forward=1`；停用时不关闭 IP 转发（它是全局开关，可能被其他程序依赖）；
+- **允许转发**（仅 Linux）：对端可以经本机访问本机所在的局域网或其他网络。Gately 打开内核 IP 转发，在独立的 nftables 表中放行该网卡的转发，并在系统防火墙已有的 forward 链（OpenWrt fw4、firewalld 等）开头插入带 Gately 标记的放行规则；没有 nftables 时使用 iptables。Docker 等使用 iptables-nft 的 `ip filter FORWARD` 链改用 iptables 命令写入，并插在 Docker 的 `DOCKER-USER` 与 ufw 的 `ufw-before-forward` 跳转之后，在那里写的限制对 WireGuard 对端照常生效；打开 IPv6 转发前，会把 `accept_ra` 为 1 的网卡改为 2，本机仍能通过路由通告获得 IPv6 默认路由。防火墙重载或 `nft flush ruleset` 清掉规则后，约 1 分钟内补回。容器内 `/proc/sys` 只读、宿主机又没开 IP 转发时，运行状态会提示在宿主机执行 `sysctl -w net.ipv4.ip_forward=1`；停用时不关闭 IP 转发（它是全局开关，可能被其他程序依赖）；
 - **源地址转换**：开启转发后可以再开启，对端经本机访问其他网络时把来源改成本机地址（masquerade），局域网里的设备不需要添加回到隧道网段的路由；
 - **自动放行防火墙**（仅 Linux）：放行监听端口（UDP）与该网卡的入站；
 - **修改即生效**：只改密钥、端口或对端时原地更新网卡，其他对端的连接不中断；修改网卡名、驱动、MTU 或地址时重建网卡。同时启用的实例网卡名与监听端口不能相同；
