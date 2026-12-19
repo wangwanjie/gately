@@ -99,8 +99,8 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.7.7 : Tailscale Serve / Funnel, DDNS depuis les baux DHCPv6, plages LAN globales →",
-      "link": "/fr/news/v0.7.7"
+      "text": "v0.7.8 : WireGuard intégré, état du proxy Cloudflare par enregistrement, ouverture automatique du pare-feu fnOS →",
+      "link": "/fr/news/v0.7.8"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",

@@ -7,6 +7,10 @@ description: Gately 各版本的发布公告与更新说明。
 
 重要版本的发布公告如下，每个版本的完整变更与下载文件见 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.7.8](/news/v0.7.8)
+
+2026 年 12 月 19 日 · 内置 WireGuard 组网模块；DDNS 可逐条设置 Cloudflare 代理状态；新增 WPush 通知渠道；飞牛 fnOS 系统防火墙支持自动放行；GeoIP 省市显示中文名；后台免认证进入的管理员按已登录用户处理；认证用户并入 Web 服务页标签，修复 Docker 任务无法中断。
+
 ## [v0.7.7](/news/v0.7.7)
 
 2026 年 12 月 14 日 · Tailscale 实例可管理 Serve / Funnel 规则；DDNS 可从 OpenWrt 的 DHCPv6 租约取得局域网设备的 IPv6 地址；Web 服务新增全局内网网段；网络唤醒支持 ICMP 在线探测；Docker 与存储页面操作更顺手；修复 STUN UDP 会话数不受限制等安全问题，以及 Docker 29 下 nft 崩溃、第三方登录重复回调等问题。

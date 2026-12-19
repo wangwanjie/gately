@@ -99,8 +99,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.7.7 發佈：Tailscale Serve / Funnel、DHCPv6 租約 DDNS、全域內網網段 →",
-      "link": "/zh-TW/news/v0.7.7"
+      "text": "v0.7.8 發佈：內建 WireGuard、Cloudflare 逐筆代理狀態、飛牛防火牆自動放行 →",
+      "link": "/zh-TW/news/v0.7.8"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

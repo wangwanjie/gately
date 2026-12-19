@@ -7,6 +7,10 @@ description: Gately の各バージョンのリリースのお知らせと更新
 
 主要なバージョンのリリースのお知らせを以下に掲載します。各バージョンの変更点の全体とダウンロードファイルは [GitHub Releases](https://github.com/wangwanjie/gately/releases) を参照してください。
 
+## [v0.7.8](/ja/news/v0.7.8)
+
+2026 年 12 月 19 日 · WireGuard のネットワーク接続モジュールを内蔵。DDNS で Cloudflare のプロキシ状態をレコードごとに設定可能に。WPush 通知チャネルを追加。飛牛 fnOS のシステムファイアウォールの自動開放に対応。GeoIP の省・市を中国語名で表示。管理画面ログインで認証免除により入った管理者をログイン済みユーザーとして扱うように。認証ユーザーを Web サービス画面のタブに統合し、Docker タスクを中断できない問題を修正。
+
 ## [v0.7.7](/ja/news/v0.7.7)
 
 2026 年 12 月 14 日 · Tailscale インスタンスで Serve / Funnel ルールを管理可能に。DDNS が OpenWrt の DHCPv6 リースから LAN デバイスの IPv6 アドレスを取得可能に。Web サービスにグローバルな LAN の範囲を追加。Wake-on-LAN が ICMP による稼働確認に対応。Docker とストレージ画面の操作性を改善。STUN の UDP セッション数が無制限だった問題などのセキュリティ修正と、Docker 29 での nft クラッシュ、外部ログインのコールバック重複などの修正。

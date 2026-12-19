@@ -99,8 +99,8 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.7.7 リリース：Tailscale Serve / Funnel、DHCPv6 リースによる DDNS、グローバルな LAN の範囲 →",
-      "link": "/ja/news/v0.7.7"
+      "text": "v0.7.8 リリース：WireGuard を内蔵、Cloudflare のレコードごとのプロキシ状態、飛牛ファイアウォールの自動開放 →",
+      "link": "/ja/news/v0.7.8"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",

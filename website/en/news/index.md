@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.7.8](/en/news/v0.7.8)
+
+December 19, 2026 · Built-in WireGuard networking module; DDNS can set the Cloudflare proxy status per record; new WPush notification channel; automatic opening for the fnOS system firewall; GeoIP shows Chinese names for provinces and cities; admins who enter through admin sign-in bypass are treated as signed-in users; auth users become a tab on the Web services page, and Docker tasks can be stopped again.
+
 ## [v0.7.7](/en/news/v0.7.7)
 
 December 14, 2026 · Tailscale instances can manage Serve / Funnel rules; DDNS can take the IPv6 address of a LAN device from the DHCPv6 leases on OpenWrt; the Web service gains global LAN ranges; Wake-on-LAN supports ICMP online checks; the Docker and storage pages are easier to use; fixes security issues such as the unlimited number of STUN UDP sessions, as well as the nft crash under Docker 29, duplicate third-party sign-in callbacks and more.
