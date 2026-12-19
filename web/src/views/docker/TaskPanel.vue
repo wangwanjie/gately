@@ -10,9 +10,10 @@
         <CircleX v-else :size="16" class="bad" />
         <span class="task-title">{{ task.title || t('docker.taskPanel.defaultTitle') }}</span>
         <!-- 进行中的任务可以中断：拉取、构建等随即中止，批量升级在当前容器处理完后停止 -->
+        <!-- 确认气泡留在浮条内渲染：浮条 z-index 固定 2100，挂到 body 的弹出层从 2000 起递增，会被浮条盖住点不到确定 -->
         <template v-if="task.status === 'running'">
           <span v-if="task.cancelling" class="stopping">{{ t('docker.task.stopping') }}</span>
-          <el-popconfirm v-else :title="t('docker.task.cancelConfirm')" width="260" @confirm="cancelTask(task.id)">
+          <el-popconfirm v-else :title="t('docker.task.cancelConfirm')" width="260" :teleported="false" @confirm="cancelTask(task.id)">
             <template #reference>
               <el-button text size="small" type="danger" :icon="Square" class="task-btn">{{ t('docker.task.cancel') }}</el-button>
             </template>
