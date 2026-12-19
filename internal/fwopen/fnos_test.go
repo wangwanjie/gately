@@ -3,6 +3,7 @@ package fwopen
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -314,4 +315,57 @@ func TestFnosLive(t *testing.T) {
 	Clear("live:fnos")
 	time.Sleep(8 * time.Second)
 	waitNext("CLOSED")
+}
+
+// 读取之后配置被系统设置页面改过时放弃写入，用户刚保存的内容不被覆盖
+func TestFnosSaveConflict(t *testing.T) {
+	path, _ := setupFnos(t, fnosSample)
+	st, _, _, err := loadFnos()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.add("c", Port{Proto: "tcp", Port: 8080}); err != nil {
+		t.Fatal(err)
+	}
+	user := strings.Replace(fnosSample, `"memo": ""}]}]`, `"memo": "user-new"}]}]`, 1)
+	if err := os.WriteFile(path, []byte(user), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.save(); !errors.Is(err, errFnosChanged) {
+		t.Fatalf("save err = %v, want errFnosChanged", err)
+	}
+	if b, _ := os.ReadFile(path); string(b) != user {
+		t.Fatalf("user config overwritten: %s", b)
+	}
+	// 重新读取后可以写入
+	st, _, _, err = loadFnos()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.add("c", Port{Proto: "tcp", Port: 8080}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.save(); err != nil {
+		t.Fatal(err)
+	}
+	if _, rules := readFnos(t, path); len(rules) != 6 || rules[3].Memo != "user-new" {
+		t.Fatalf("rules = %+v", rules)
+	}
+}
+
+// 防火墙未启用时删除遗留规则只改文件，不重启 security_service
+func TestFnosDisabledNoRestart(t *testing.T) {
+	conf := strings.Replace(fnosSample, `"memo": ""}]}]`,
+		`"memo": ""},{"flowdir": 1, "priority": 10, "memo": "`+comment("pf:old", Port{Proto: "tcp", Port: 1})+`"}]}]`, 1)
+	conf = strings.Replace(conf, `"enable": true, "workmode"`, `"enable": false, "workmode"`, 1)
+	path, restarts := setupFnos(t, conf)
+	m := newTestManager(&fnosOnly{})
+	m.reconcile(context.Background(), false)
+	if _, rules := readFnos(t, path); len(rules) != 4 {
+		t.Fatalf("rules = %+v", rules)
+	}
+	time.Sleep(100 * time.Millisecond)
+	if n := restarts.Load(); n != 0 {
+		t.Fatalf("restarts = %d, want 0", n)
+	}
 }

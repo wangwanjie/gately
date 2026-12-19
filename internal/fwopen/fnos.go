@@ -43,6 +43,10 @@ type fnosState struct {
 	idx      int
 	rules    []map[string]json.RawMessage
 	dirty    bool
+	// raw 为读取时的文件内容，写回前比对，期间被系统设置页面改过时放弃本次写入，留到下一轮对账重读
+	raw []byte
+	// enabled 为防火墙是否启用，未启用时改规则不必重启 security_service
+	enabled bool
 }
 
 // fnosAvailable 判断当前系统是否为启用了自带防火墙服务的飞牛 fnOS。
@@ -61,7 +65,7 @@ func loadFnos() (*fnosState, target, []existing, error) {
 	if err != nil {
 		return nil, t, nil, fmt.Errorf("读取飞牛防火墙配置失败: %w", err)
 	}
-	st := &fnosState{}
+	st := &fnosState{raw: raw}
 	if err := json.Unmarshal(raw, &st.profiles); err != nil || len(st.profiles) == 0 {
 		return nil, t, nil, fmt.Errorf("解析飞牛防火墙配置 %s 失败", fnosConfPath)
 	}
@@ -82,6 +86,7 @@ func loadFnos() (*fnosState, target, []existing, error) {
 	var enable, rxFallback bool
 	_ = json.Unmarshal(p["enable"], &enable)
 	_ = json.Unmarshal(p["rxfallback"], &rxFallback)
+	st.enabled = enable
 	if enable && !rxFallback {
 		t.Policy = "drop"
 	}
@@ -219,15 +224,28 @@ func (st *fnosState) save() error {
 		tmp.Close()
 		return err
 	}
+	// 落盘后再改名，断电时不会留下空文件
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
 	if err := tmp.Close(); err != nil {
 		return err
+	}
+	// 读取之后文件被系统设置页面改过：放弃本次写入，避免覆盖用户刚保存的规则，下一轮对账会重新读取
+	if cur, err := os.ReadFile(fnosConfPath); err != nil || !bytes.Equal(cur, st.raw) {
+		return errFnosChanged
 	}
 	if err := os.Rename(tmp.Name(), fnosConfPath); err != nil {
 		return fmt.Errorf("写入飞牛防火墙配置失败: %w", classify(err.Error()))
 	}
 	st.dirty = false
+	st.raw = out
 	return nil
 }
+
+// errFnosChanged 表示飞牛防火墙配置在本轮对账读取后被其他程序修改。
+var errFnosChanged = errors.New("飞牛防火墙配置在读取后被修改，将在下一轮重新放行")
 
 // fnosReloader 合并接连的重启请求，并保证两次重启间隔不小于 gap：coalesce 为合并接连修改的等待时间，
 // restart 让 security_service 重新加载配置（测试时替换）。

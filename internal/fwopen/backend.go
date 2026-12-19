@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os/exec"
 	"regexp"
 	"runtime"
@@ -44,6 +45,8 @@ type cmdBackend struct {
 	fwdCurrent map[string]map[string]bool
 	// fnos 为最近一次读取的飞牛系统防火墙配置，不是飞牛时为 nil，见 fnos.go
 	fnos *fnosState
+	// fnosErr 为上次读取飞牛配置的错误，同一错误只记一次日志（对账周期性执行）
+	fnosErr string
 }
 
 var (
@@ -152,9 +155,15 @@ func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existi
 	}
 	st, t, rules, err := loadFnos()
 	if err != nil {
-		return nil, nil, err
+		// 飞牛配置读不了（例如系统升级改了格式）时只跳过它，nftables / iptables 等仍照常放行
+		if msg := err.Error(); msg != b.fnosErr {
+			b.fnosErr = msg
+			log.Printf("自动放行防火墙：跳过飞牛系统防火墙: %v", err)
+		}
+		return list, have, nil
 	}
 	b.fnos = st
+	b.fnosErr = ""
 	if have == nil {
 		have = map[string][]existing{}
 	}
@@ -173,7 +182,9 @@ func (b *cmdBackend) flush(context.Context) error {
 	if err := b.fnos.save(); err != nil {
 		return err
 	}
-	fnosReload.request()
+	if b.fnos.enabled {
+		fnosReload.request()
+	}
 	return nil
 }
 
