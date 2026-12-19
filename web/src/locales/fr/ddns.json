@@ -109,5 +109,12 @@
     "value": "Les enregistrements CNAME et TXT nécessitent une valeur",
     "zone": "Une zone par défaut est requise si seul l’hôte est indiqué",
     "address": "La valeur n’est pas une adresse IP valide"
-  }
+  },
+  "proxied": "Proxy",
+  "proxiedTag": "Proxifié",
+  "proxiedFollow": "Selon tâche",
+  "proxiedOn": "Proxifié",
+  "proxiedOff": "DNS seul",
+  "proxiedHelp": "Proxy : chaque enregistrement peut être proxifié (nuage orange : le trafic passe par Cloudflare et l'IP d'origine est masquée ; ne fonctionne que sur les ports HTTP/HTTPS courants) ou en DNS uniquement (nuage gris : résolution directe vers l'IP de cette machine). « Selon tâche » suit le statut du proxy de l'onglet Général. Seuls les enregistrements A, AAAA et CNAME peuvent être proxifiés.",
+  "proxiedTaskHelp": "S'applique aux enregistrements réglés sur « Selon tâche » dans l'onglet Enregistrements. « Ne pas modifier » conserve le statut du proxy des enregistrements existants sur Cloudflare ; les nouveaux sont en DNS uniquement"
 }

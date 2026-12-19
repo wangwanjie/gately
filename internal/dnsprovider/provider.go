@@ -40,6 +40,9 @@ type Record struct {
 	// Remark 为写到服务商处的记录备注，仅 Meta.SupportsRemark 的服务商使用；
 	// 空表示不修改服务商处已有的备注
 	Remark string
+	// Proxied 为这条记录指定的代理状态，仅 Meta.SupportsProxied 的服务商使用；
+	// nil 表示按服务商凭据中的设置处理
+	Proxied *bool
 }
 
 // FQDN 返回完整域名（不带结尾点）。
@@ -77,6 +80,14 @@ type Field struct {
 	Placeholder string `json:"placeholder,omitempty"`
 	Multiline   bool   `json:"multiline,omitempty"`
 	Required    bool   `json:"required,omitempty"`
+	// Options 非空时界面渲染为下拉选择，只能取其中的值
+	Options []Option `json:"options,omitempty"`
+}
+
+// Option 是 Field 下拉选择的一个选项。
+type Option struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
 }
 
 // Meta 描述一个服务商。
@@ -96,6 +107,8 @@ type Meta struct {
 	SupportsRemark bool `json:"supportsRemark,omitempty"`
 	// SupportsDelete 表示删除动态域名记录时可以同时删除服务商处的解析
 	SupportsDelete bool `json:"supportsDelete,omitempty"`
+	// SupportsProxied 表示可以逐条记录设置代理状态（Record.Proxied）
+	SupportsProxied bool `json:"supportsProxied,omitempty"`
 }
 
 // Factory 根据凭据创建 Provider。

@@ -1290,6 +1290,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `group` | string |
 | `key` | string |
 | `line` | string |
+| `proxied` | boolean |
 | `remark` | string |
 | `sub` | string |
 | `ttl` | integer |

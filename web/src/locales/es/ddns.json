@@ -109,5 +109,12 @@
     "value": "Los registros CNAME y TXT necesitan un valor",
     "zone": "Se necesita una zona predeterminada si solo se indica el host",
     "address": "El valor no es una dirección IP válida"
-  }
+  },
+  "proxied": "Proxy",
+  "proxiedTag": "Con proxy",
+  "proxiedFollow": "Según tarea",
+  "proxiedOn": "Con proxy",
+  "proxiedOff": "Solo DNS",
+  "proxiedHelp": "Proxy: cada registro puede ir con proxy (nube naranja: el tráfico pasa por Cloudflare y se oculta la IP de origen; solo funciona en los puertos HTTP/HTTPS habituales) o solo DNS (nube gris: resuelve directamente a la IP de este equipo). «Según tarea» usa el estado de proxy de la pestaña Básico. Solo los registros A, AAAA y CNAME pueden ir con proxy.",
+  "proxiedTaskHelp": "Se aplica a los registros con «Según tarea» en la pestaña Registros. «No cambiar» conserva el estado de proxy de los registros existentes en Cloudflare; los nuevos son solo DNS"
 }

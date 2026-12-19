@@ -126,7 +126,17 @@
               <SecretInput v-model="editing.acme.credentials.secret" :placeholder="t('ssl.secretPlaceholder')" :reveal="secretOf(secretKey && `/api/ssl/certs/${secretKey}/secrets`, 'secret')" />
             </el-form-item>
             <el-form-item v-for="f in currentProvider?.extra ?? []" :key="f.key" :label="f.label">
-              <el-input v-model="extra[f.key]" :placeholder="f.placeholder" />
+              <!-- 有选项的附加字段（如 Cloudflare 的代理状态）用下拉选择 -->
+              <!-- 空字符串是有效选项（如「不修改」），不能当作未选择；未设置时按空字符串显示 -->
+              <el-select
+                v-if="f.options?.length"
+                :model-value="extra[f.key] ?? ''"
+                :empty-values="[null, undefined]"
+                @update:model-value="(v: string) => (extra[f.key] = v)"
+              >
+                <el-option v-for="o in f.options" :key="o.value" :label="o.label" :value="o.value" />
+              </el-select>
+              <el-input v-else v-model="extra[f.key]" :placeholder="f.placeholder" />
             </el-form-item>
           </template>
           <!-- 邮箱、CA、密钥类型与 DNS 检查参数多数情况用默认值，收在「高级设置」里；有改动时打开编辑框会自动展开 -->
@@ -373,7 +383,7 @@ interface ProviderMeta {
   title: string
   idLabel?: string
   secretLabel?: string
-  extra?: { key: string; label: string; placeholder?: string }[]
+  extra?: { key: string; label: string; placeholder?: string; options?: { value: string; label: string }[] }[]
   // docUrl 为服务商获取 API 凭据的页面
   docUrl?: string
 }

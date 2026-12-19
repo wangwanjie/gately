@@ -81,7 +81,7 @@ Gately 表单里服务商旁边的「获取凭据」链接会打开对应服务�
 3. 「域名」填 `nas.example.com`，每行一个，可以写多个，例如再加一行 `photos.example.com`。
 4. 「方式」选「DNS-01（支持通配符）」。
 5. 「DNS 服务商」与凭据：
-   - Cloudflare：选「Cloudflare」，把令牌粘贴到「API Token / Global API Key」，「账号邮箱」留空（只有使用 Global API Key 时才填）；「代理状态」只对动态域名有用，这里留空；
+   - Cloudflare：选「Cloudflare」，把令牌粘贴到「API Token / Global API Key」，「账号邮箱」留空（只有使用 Global API Key 时才填）；「代理状态」只对动态域名有用，这里保持「不修改」；
    - 阿里云：选「阿里云 DNS」，填「AccessKey ID」与「AccessKey Secret」。
 
    ![添加证书：DNS-01，Cloudflare 令牌](/tutorials/https-certificate-dns.zh-CN.webp)

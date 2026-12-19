@@ -109,5 +109,12 @@
     "value": "CNAME、TXT 记录需要填写记录值",
     "zone": "只写主机记录时需要填写默认主域名",
     "address": "记录值不是有效的 IP 地址"
-  }
+  },
+  "proxied": "代理",
+  "proxiedTag": "代理",
+  "proxiedFollow": "跟随任务",
+  "proxiedOn": "代理",
+  "proxiedOff": "仅 DNS",
+  "proxiedHelp": "代理：每条记录可单独设为代理（橙色云朵，经 Cloudflare 转发，隐藏源站 IP，只适用于 HTTP/HTTPS 常用端口）或仅 DNS（灰色云朵，直接解析到本机 IP）；选「跟随任务」时按「基本」页的「代理状态」处理。只有 A、AAAA、CNAME 记录能开启代理。",
+  "proxiedTaskHelp": "作用于记录页选「跟随任务」的记录；「不修改」时保留 Cloudflare 上已有记录的代理状态，新建的记录为仅 DNS"
 }

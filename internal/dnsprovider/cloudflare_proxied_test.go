@@ -213,3 +213,75 @@ func TestCloudflareProxiedSync(t *testing.T) {
 		t.Fatalf("新建应开启代理: %v %v", posted, err)
 	}
 }
+
+// 记录自身指定的代理状态优先于凭据里的设置；TXT 等不能代理的类型不管理代理状态。
+func TestCloudflareRecordProxied(t *testing.T) {
+	var posted, patched map[string]any
+	listJSON := `[]`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/zones":
+			_, _ = w.Write([]byte(`{"success":true,"result":[{"id":"z1","name":"example.com"}]}`))
+		case r.Method == "GET" && r.URL.Path == "/zones/z1/dns_records":
+			_, _ = w.Write([]byte(`{"success":true,"result":` + listJSON + `}`))
+		case r.Method == "POST":
+			posted = readJSON(t, r)
+			_, _ = w.Write([]byte(`{"success":true,"result":{}}`))
+		case r.Method == "PATCH":
+			patched = readJSON(t, r)
+			_, _ = w.Write([]byte(`{"success":true,"result":{}}`))
+		default:
+			t.Errorf("意外请求 %s %s", r.Method, r.URL)
+		}
+	}))
+	defer srv.Close()
+	on, off := true, false
+	// 凭据未设置代理状态：记录指定代理时新建为代理
+	p, _ := New("cloudflare", Credentials{Secret: "tok"}, srv.Client())
+	p.(*cloudflare).endpoint = srv.URL
+	ctx := context.Background()
+	if got, err := p.Upsert(ctx, Record{Zone: "example.com", Sub: "home", Type: "A", Value: "1.1.1.1", TTL: 300, Proxied: &on}); err != nil || got != ActionCreated {
+		t.Fatalf("创建: %v %v", got, err)
+	}
+	if posted["proxied"] != true || posted["ttl"].(float64) != 1 {
+		t.Fatalf("记录指定代理时应新建为代理记录: %v", posted)
+	}
+	// 已有灰云记录、值相同：记录指定代理时改成代理
+	listJSON = `[{"id":"r1","type":"A","name":"home.example.com","content":"1.1.1.1","ttl":300,"proxied":false}]`
+	patched = nil
+	if got, err := p.Upsert(ctx, Record{Zone: "example.com", Sub: "home", Type: "A", Value: "1.1.1.1", Proxied: &on}); err != nil || got != ActionUpdated {
+		t.Fatalf("开启代理: %v %v", got, err)
+	}
+	if patched["proxied"] != true {
+		t.Fatalf("应发送 proxied=true: %v", patched)
+	}
+	// 未指定时不发送 proxied，已有的橙云保持不变
+	listJSON = `[{"id":"r1","type":"A","name":"home.example.com","content":"1.1.1.1","ttl":1,"proxied":true}]`
+	patched = nil
+	if got, err := p.Upsert(ctx, Record{Zone: "example.com", Sub: "home", Type: "A", Value: "2.2.2.2"}); err != nil || got != ActionUpdated {
+		t.Fatalf("更新: %v %v", got, err)
+	}
+	if _, ok := patched["proxied"]; ok {
+		t.Fatalf("未指定代理状态时不应发送 proxied: %v", patched)
+	}
+
+	// 凭据设置为代理，记录指定仅 DNS：记录优先
+	p2, _ := New("cloudflare", Credentials{Secret: "tok", Extra: map[string]string{"proxied": "true"}}, srv.Client())
+	p2.(*cloudflare).endpoint = srv.URL
+	patched = nil
+	if got, err := p2.Upsert(ctx, Record{Zone: "example.com", Sub: "home", Type: "A", Value: "1.1.1.1", Proxied: &off}); err != nil || got != ActionUpdated {
+		t.Fatalf("关闭代理: %v %v", got, err)
+	}
+	if patched["proxied"] != false {
+		t.Fatalf("记录指定仅 DNS 应发送 proxied=false: %v", patched)
+	}
+	// TXT 记录即使凭据设置为代理也按仅 DNS 新建
+	listJSON = `[]`
+	posted = nil
+	if got, err := p2.Upsert(ctx, Record{Zone: "example.com", Sub: "txt", Type: "TXT", Value: "hello"}); err != nil || got != ActionCreated {
+		t.Fatalf("创建 TXT: %v %v", got, err)
+	}
+	if posted["proxied"] != false {
+		t.Fatalf("TXT 记录不能开启代理: %v", posted)
+	}
+}

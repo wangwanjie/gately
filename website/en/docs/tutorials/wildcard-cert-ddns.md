@@ -56,7 +56,7 @@ The "Get credentials" link next to the provider in Gately's task and certificate
    - Task name: `Home NAS`.
    - DNS provider: "Cloudflare" for Cloudflare, "Alibaba Cloud DNS" for Alibaba.
    - Credentials: for Cloudflare paste the token into "API Token / Global API Key" and leave "Account email" empty (the email is only for a Global API Key). For Alibaba fill "AccessKey ID" and "AccessKey Secret".
-   - For Cloudflare, set "Proxy status" to `false` so the records point straight at your IP instead of going through Cloudflare's proxy (the orange cloud).
+   - For Cloudflare, set "Proxy status" to "DNS only (grey cloud)" so the records point straight at your IP instead of going through Cloudflare's proxy (the orange cloud).
    - Leave the rest at the defaults (check interval 300 seconds).
 
    ![Basic settings of the DDNS task](/tutorials/wildcard-cert-ddns-task.en.webp)
@@ -122,7 +122,7 @@ On the DDNS task card each record shows "Created", "Updated" or "Up to date" whe
 
 **The certificate works for subdomains but the bare domain shows a mismatch.** The `example.com` line is missing from the domain list.
 
-**The Cloudflare orange cloud is on.** With the proxy on, visitors reach Cloudflare instead of your IP, non-HTTP ports stop working, and upload size is limited. For a personal NAS, keep "Proxy status" at `false`.
+**The Cloudflare orange cloud is on.** With the proxy on, visitors reach Cloudflare instead of your IP, non-HTTP ports stop working, and upload size is limited. For a personal NAS, keep "Proxy status" at "DNS only".
 
 **Your IP changed but DNS did not follow.** Gately checks every 300 seconds by default. Shorten the check interval in the task or click "Force sync".
 

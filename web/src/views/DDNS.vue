@@ -66,6 +66,8 @@
                     <div class="rec-name">
                       <span class="mono rec-domain">{{ fqdn(rec) }}</span>
                       <el-tag size="small" type="info" class="mono">{{ rec.type }}</el-tag>
+                      <!-- 生效的代理状态为开启（Cloudflare 橙色云朵）时标出，记录未指定时按任务设置 -->
+                      <el-tag v-if="recordProxied(tk, rec)" size="small" type="warning" class="rec-proxied">{{ t('ddns.proxiedTag') }}</el-tag>
                       <!-- 备注单独占一行，不挤占域名的宽度 -->
                       <span v-if="rec.remark" class="meta rec-remark" :title="rec.remark">{{ rec.remark }}</span>
                     </div>
@@ -153,7 +155,17 @@
               <SecretInput v-model="editing.credentials.secret" :placeholder="t('ddns.secretPlaceholder')" :reveal="secretOf(secretKey && `/api/ddns/tasks/${secretKey}/secrets`, 'secret')" />
             </el-form-item>
             <el-form-item v-for="f in currentProvider?.extra ?? []" :key="f.key" :label="f.label" :required="f.required">
-              <el-input v-model="extra[f.key]" :type="f.multiline ? 'textarea' : 'text'" :rows="3" :placeholder="f.placeholder" />
+              <!-- 空字符串是有效选项（如「不修改」），不能当作未选择；未设置时按空字符串显示 -->
+              <el-select
+                v-if="f.options?.length"
+                :model-value="extra[f.key] ?? ''" class="w-260"
+                :empty-values="[null, undefined]"
+                @update:model-value="(v: string) => (extra[f.key] = v)"
+              >
+                <el-option v-for="o in f.options" :key="o.value" :label="o.label" :value="o.value" />
+              </el-select>
+              <el-input v-else v-model="extra[f.key]" :type="f.multiline ? 'textarea' : 'text'" :rows="3" :placeholder="f.placeholder" />
+              <span v-if="f.key === 'proxied' && currentProvider?.supportsProxied" class="help">{{ t('ddns.proxiedTaskHelp') }}</span>
             </el-form-item>
             <el-form-item :label="t('ddns.interval')">
               <el-input-number v-model="editing.interval" :min="30" :max="86400" />
@@ -175,7 +187,7 @@
           <el-tab-pane :label="t('ddns.tabRecords')" name="records">
             <div class="rec-edit-head">
               <span>{{ t('common.enable') }}</span><span>{{ t('ddns.host') }}</span><span>{{ t('ddns.zone') }}</span><span>{{ t('ddns.type') }}</span><span>{{ t('ddns.value') }}</span><span>TTL</span>
-              <span>{{ t('common.remark') }}</span><span>{{ currentProvider?.supportsLine ? t('ddns.line') : '' }}</span><span />
+              <span>{{ t('common.remark') }}</span><span>{{ currentProvider?.supportsLine ? t('ddns.line') : currentProvider?.supportsProxied ? t('ddns.proxied') : '' }}</span><span />
             </div>
             <div v-for="(row, i) in editing.records" :key="i" class="rec-edit">
               <div class="re-cell re-enable"><label class="re-label">{{ t('common.enable') }}</label><el-switch v-model="row.enable" size="small" /></div>
@@ -201,6 +213,22 @@
                   <label class="re-label">{{ t('ddns.line') }}</label>
                   <el-input v-model="row.line" size="small" :placeholder="t('ddns.default')" />
                 </template>
+                <!-- 逐条设置代理状态（Cloudflare）：跟随任务 / 代理 / 仅 DNS；TXT 等不能代理的类型禁用 -->
+                <template v-else-if="currentProvider?.supportsProxied">
+                  <label class="re-label">{{ t('ddns.proxied') }}</label>
+                  <el-select
+                    :model-value="proxyMode(row)"
+                    size="small"
+                    :empty-values="[null, undefined]"
+                    :disabled="!proxiable(row.type)"
+                    data-test="ddns-rec-proxied"
+                    @update:model-value="(v: string) => setProxyMode(row, v)"
+                  >
+                    <el-option value="" :label="t('ddns.proxiedFollow')" />
+                    <el-option value="on" :label="t('ddns.proxiedOn')" />
+                    <el-option value="off" :label="t('ddns.proxiedOff')" />
+                  </el-select>
+                </template>
               </div>
               <div class="re-cell re-del">
                 <el-button text size="small" :icon="CopyPlus" :aria-label="t('ddns.copyRecord')" :title="t('ddns.copyRecord')" @click="copyRecord(i)" />
@@ -217,6 +245,7 @@
             <div v-if="editing.records.length" class="form-help">
               {{ currentProvider?.supportsRemark ? t('ddns.remarkHelp') : t('ddns.remarkLocalOnly') }}
             </div>
+            <div v-if="editing.records.length && currentProvider?.supportsProxied" class="form-help">{{ t('ddns.proxiedHelp') }}</div>
             <div class="form-help">
               <i18n-t keypath="ddns.recordValueHelp" tag="span">
                 <template #v4><span class="mono">{ipv4Addr}</span></template>
@@ -332,7 +361,9 @@ interface ProviderMeta {
   supportsRemark?: boolean
   supportsDelete?: boolean
   docUrl?: string
-  extra?: { key: string; label: string; placeholder?: string; multiline?: boolean; required?: boolean }[]
+  // supportsProxied 表示可以逐条记录设置代理状态（Cloudflare 的橙色/灰色云朵）
+  supportsProxied?: boolean
+  extra?: { key: string; label: string; placeholder?: string; multiline?: boolean; required?: boolean; options?: { value: string; label: string }[] }[]
 }
 
 interface DNSRecord {
@@ -347,6 +378,8 @@ interface DNSRecord {
   remark: string
   // group 为任务内记录列表中的分组名称，只影响展示
   group?: string
+  // proxied 为这条记录的代理状态，未设置（null）时跟随任务的“代理状态”
+  proxied?: boolean | null
 }
 
 interface Task {
@@ -726,6 +759,38 @@ function openTemplate(tp: DDNSTemplate) {
   editing.value.ipv6.enable = tp.ipv6
 }
 
+// proxiable 判断记录类型能否开启代理：只有 A/AAAA/CNAME 可以
+function proxiable(type: string) {
+  return type === 'A' || type === 'AAAA' || type === 'CNAME'
+}
+
+// proxyMode 把记录的 proxied 映射成下拉选项：'' 跟随任务、'on' 代理、'off' 仅 DNS
+function proxyMode(row: DNSRecord) {
+  if (row.proxied == null || !proxiable(row.type)) {
+    return ''
+  }
+  return row.proxied ? 'on' : 'off'
+}
+
+function setProxyMode(row: DNSRecord, v: string) {
+  if (v === 'on' || v === 'off') {
+    row.proxied = v === 'on'
+  } else {
+    delete row.proxied
+  }
+}
+
+// recordProxied 返回记录生效的代理状态是否为开启：记录指定的优先，否则按任务凭据中的“代理状态”
+function recordProxied(tk: TaskView, rec: DNSRecord) {
+  if (!providers.value.find((p) => p.name === tk.provider)?.supportsProxied || !proxiable(rec.type)) {
+    return false
+  }
+  if (rec.proxied != null) {
+    return rec.proxied
+  }
+  return (tk.credentials.extra?.proxied ?? '').trim().toLowerCase() === 'true'
+}
+
 function onProviderChange() {
   extra.value = {}
 }
@@ -1078,6 +1143,9 @@ onMounted(async () => {
 .rec.is-off .rec-value {
   opacity: 0.55;
 }
+.rec-proxied {
+  flex: none;
+}
 .rec-name {
   display: flex;
   flex-wrap: wrap;
@@ -1120,7 +1188,7 @@ onMounted(async () => {
 .rec-edit-head,
 .rec-edit {
   display: grid;
-  grid-template-columns: 44px 100px minmax(0, 1.2fr) 80px minmax(0, 1.1fr) 60px minmax(0, 1fr) 80px 72px;
+  grid-template-columns: 44px 100px minmax(0, 1.2fr) 80px minmax(0, 1.1fr) 60px minmax(0, 1fr) 96px 72px;
   gap: 8px;
   align-items: center;
 }

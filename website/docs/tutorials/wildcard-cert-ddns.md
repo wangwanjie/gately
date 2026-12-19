@@ -55,7 +55,7 @@ Gately 的任务和证书页面里服务商旁边的「获取凭据」链接会�
    - 任务名称：`家里的 NAS`；
    - DNS 服务商：Cloudflare 选「Cloudflare」，阿里云选「阿里云 DNS」；
    - 填写凭据：Cloudflare 把令牌填进「API Token / Global API Key」，「账号邮箱」留空（只有使用 Global API Key 时才填邮箱）；阿里云填「AccessKey ID」与「AccessKey Secret」；
-   - Cloudflare 的「代理状态」建议填 `false`，让记录直接指向你的 IP，不经过 Cloudflare 的代理（橙色云朵）；
+   - Cloudflare 的「代理状态」建议选「仅 DNS（灰色云朵）」，让记录直接指向你的 IP，不经过 Cloudflare 的代理（橙色云朵）；
    - 其余保持默认（检查周期 300 秒）。
 
    ![动态域名任务的基本设置](/tutorials/wildcard-cert-ddns-task.zh-CN.webp)
@@ -121,7 +121,7 @@ echo | openssl s_client -connect nas.example.com:443 -servername nas.example.com
 
 **证书只覆盖子域名，访问根域名提示证书不匹配。** 域名里漏了 `example.com` 那一行。
 
-**Cloudflare 的橙色云朵打开了。** 开启代理后，访客连到的是 Cloudflare 而不是你的 IP，非 HTTP 端口不通，且上传大小受限。个人 NAS 通常把「代理状态」设为 `false`。
+**Cloudflare 的橙色云朵打开了。** 开启代理后，访客连到的是 Cloudflare 而不是你的 IP，非 HTTP 端口不通，且上传大小受限。个人 NAS 通常把「代理状态」设为「仅 DNS」。
 
 **IP 变了但解析迟迟没更新。** 默认每 300 秒检查一次，可以在任务里缩短检查周期，或点「强制同步」。
 

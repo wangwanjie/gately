@@ -22,10 +22,15 @@ func init() {
 		IDLabel:     "账号邮箱",
 		SecretLabel: "API Token / Global API Key",
 		Extra: []Field{
-			{Key: "proxied", Label: "代理状态", Placeholder: "true 或 false；留空不管理已有记录的代理状态，新建记录默认 false"},
+			{Key: "proxied", Label: "代理状态", Options: []Option{
+				{Value: "", Label: "不修改（新建记录为仅 DNS）"},
+				{Value: "true", Label: "代理（橙色云朵）"},
+				{Value: "false", Label: "仅 DNS（灰色云朵）"},
+			}},
 		},
-		DocURL:         "https://dash.cloudflare.com/profile/api-tokens",
-		SupportsRemark: true,
+		DocURL:          "https://dash.cloudflare.com/profile/api-tokens",
+		SupportsRemark:  true,
+		SupportsProxied: true,
 	}, func(c Credentials, hc *http.Client) (Provider, error) {
 		if err := requireCreds(c, false, true); err != nil {
 			return nil, err
@@ -127,9 +132,17 @@ func (c *cloudflare) globalKey() bool {
 	return strings.Contains(c.creds.ID, "@")
 }
 
-// proxiedSetting 解析额外字段“代理状态”：managed 表示填写了 true/false 并需要同步已有记录，
-// desired 为期望的代理状态；留空（或无法识别的值）时不管理已有记录，新建记录按 false 处理。
-func (c *cloudflare) proxiedSetting() (managed, desired bool) {
+// proxiedSetting 返回记录 r 的代理状态设置：managed 表示需要把已有记录同步成 desired。
+// 记录自身指定了代理状态时以记录为准，否则解析凭据的额外字段“代理状态”：填写了 true/false 时管理，
+// 留空（或无法识别的值）时不管理已有记录，新建记录按 false 处理。
+// 只有 A/AAAA/CNAME 记录能开启代理，其他类型（如 TXT）一律不管理，避免 Cloudflare 拒绝请求。
+func (c *cloudflare) proxiedSetting(r Record) (managed, desired bool) {
+	if r.Type != "A" && r.Type != "AAAA" && r.Type != "CNAME" {
+		return false, false
+	}
+	if r.Proxied != nil {
+		return true, *r.Proxied
+	}
 	switch strings.ToLower(strings.TrimSpace(c.creds.Extra["proxied"])) {
 	case "true":
 		return true, true
@@ -177,7 +190,7 @@ func (c *cloudflare) Upsert(ctx context.Context, r Record) (string, error) {
 			}
 		}
 		recs[0], recs[keep] = recs[keep], recs[0]
-		managed, desired := c.proxiedSetting()
+		managed, desired := c.proxiedSetting(r)
 		updated := false
 		for i, cur := range recs {
 			if i > 0 {
@@ -225,7 +238,7 @@ func (c *cloudflare) Upsert(ctx context.Context, r Record) (string, error) {
 		}
 		return ActionUnchanged, nil
 	}
-	_, proxied := c.proxiedSetting()
+	_, proxied := c.proxiedSetting(r)
 	ttl := r.TTL
 	if ttl <= 0 || proxied {
 		// 1 表示自动；开启代理时只能用自动

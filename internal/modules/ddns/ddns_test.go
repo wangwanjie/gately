@@ -833,3 +833,70 @@ func TestSyncLowercasesLegacySub(t *testing.T) {
 		t.Fatalf("应同步 2 条记录，实际 %d", fp.callCount())
 	}
 }
+
+// 修改记录或任务级的代理状态后要重新同步，才能把橙色/灰色云朵写到服务商处
+func TestProxiedChangeResyncs(t *testing.T) {
+	fp, _ := setupFakes(t)
+	task := sampleTask()
+	_ = task.Validate()
+	r := newRunner(task, testLogger(), nil, nil)
+	r.syncOnce(context.Background(), false)
+	prev := r.snapshot()
+
+	on := true
+	changed := sampleTask()
+	_ = changed.Validate()
+	changed.Records[1].Proxied = &on
+	r2 := newRunner(changed, testLogger(), &prev, &task)
+	if _, ok := r2.snapshot().Records["b"]; ok {
+		t.Fatal("改了代理状态的记录不应保留旧状态")
+	}
+	if _, ok := r2.snapshot().Records["a"]; !ok {
+		t.Fatal("未改动的记录应保留状态")
+	}
+	before := fp.callCount()
+	r2.syncOnce(context.Background(), false)
+	if fp.callCount() != before+1 {
+		t.Fatalf("只应重新同步改了代理状态的记录，实际调用 %d 次", fp.callCount()-before)
+	}
+
+	// 任务级“代理状态”变化影响所有跟随任务设置的记录，只指定了代理状态的记录 b 不受影响
+	prev2 := r2.snapshot()
+	taskLevel := changed
+	taskLevel.Credentials.Extra = map[string]string{"proxied": "true"}
+	r3 := newRunner(taskLevel, testLogger(), &prev2, &changed)
+	if _, ok := r3.snapshot().Records["a"]; ok {
+		t.Fatal("任务级代理状态变化后，跟随任务设置的记录应重新同步")
+	}
+	if _, ok := r3.snapshot().Records["b"]; !ok {
+		t.Fatal("记录自身指定了代理状态时，任务级设置变化不应影响它")
+	}
+}
+
+// 保存时清掉不生效的代理状态：服务商不支持逐条设置，或记录类型不能代理
+func TestValidateProxied(t *testing.T) {
+	on := true
+	task := sampleTask()
+	task.Records[0].Proxied = &on
+	if err := task.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if task.Records[0].Proxied != nil {
+		t.Fatal("不支持逐条代理的服务商应清掉 proxied")
+	}
+
+	cf := Task{Name: "cf", Provider: "cloudflare", Credentials: dnsprovider.Credentials{Secret: "tok"}, IPv4: task.IPv4,
+		Records: []Record{
+			{Enable: true, Zone: "example.com", Sub: "a", Type: "A", Value: "1.1.1.1", Proxied: &on},
+			{Enable: true, Zone: "example.com", Sub: "t", Type: "TXT", Value: "hello", Proxied: &on},
+		}}
+	if err := cf.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if cf.Records[0].Proxied == nil || !*cf.Records[0].Proxied {
+		t.Fatal("Cloudflare 的 A 记录应保留 proxied")
+	}
+	if cf.Records[1].Proxied != nil {
+		t.Fatal("TXT 记录不能代理，应清掉 proxied")
+	}
+}

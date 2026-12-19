@@ -329,6 +329,9 @@
           "line": {
             "type": "string"
           },
+          "proxied": {
+            "type": "boolean"
+          },
           "remark": {
             "type": "string"
           },

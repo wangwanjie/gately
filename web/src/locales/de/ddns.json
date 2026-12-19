@@ -109,5 +109,12 @@
     "value": "CNAME- und TXT-Einträge brauchen einen Wert",
     "zone": "Bei reinem Host ist eine Standardzone nötig",
     "address": "Der Wert ist keine gültige IP-Adresse"
-  }
+  },
+  "proxied": "Proxy",
+  "proxiedTag": "Proxied",
+  "proxiedFollow": "Wie Aufgabe",
+  "proxiedOn": "Proxied",
+  "proxiedOff": "Nur DNS",
+  "proxiedHelp": "Proxy: Jeder Eintrag kann über Cloudflare geleitet werden (orangefarbene Wolke, die Ursprungs-IP bleibt verborgen; nur für übliche HTTP/HTTPS-Ports) oder nur DNS sein (graue Wolke, löst direkt auf die IP dieses Hosts auf). „Wie Aufgabe“ folgt dem Proxy-Status im Tab Allgemein. Nur A-, AAAA- und CNAME-Einträge können über den Proxy laufen.",
+  "proxiedTaskHelp": "Gilt für Einträge, die im Tab Einträge auf „Wie Aufgabe“ stehen. „Nicht ändern“ behält den Proxy-Status vorhandener Einträge bei Cloudflare bei; neue Einträge sind nur DNS"
 }

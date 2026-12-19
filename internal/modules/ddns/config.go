@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -47,6 +48,9 @@ type Record struct {
 	Remark string `json:"remark"`
 	// Group 为任务内记录列表中的分组名称，只影响管理界面的展示，留空为未分组
 	Group string `json:"group"`
+	// Proxied 为这条记录的代理状态（Cloudflare 的橙色/灰色云朵），仅支持逐条设置代理的服务商使用；
+	// 留空（null）表示跟随任务凭据中的“代理状态”设置
+	Proxied *bool `json:"proxied,omitempty"`
 }
 
 // Task 是一个 DDNS 任务：一组记录共用 IP 来源与服务商凭据。
@@ -121,6 +125,20 @@ func normalizeLoaded(tasks []Task) []string {
 	return bad
 }
 
+// proxiableType 判断记录类型能否开启代理：只有地址记录与 CNAME 可以。
+func proxiableType(typ string) bool {
+	return typ == "A" || typ == "AAAA" || typ == "CNAME"
+}
+
+// proxiedOf 返回记录生效的代理状态设置，用于判断修改任务后是否需要重新同步：
+// 记录自身指定的优先（"true"/"false"），否则为凭据中的“代理状态”（Cloudflare 的 proxied，留空为不管理）。
+func (t *Task) proxiedOf(r Record) string {
+	if r.Proxied != nil {
+		return strconv.FormatBool(*r.Proxied)
+	}
+	return strings.ToLower(strings.TrimSpace(t.Credentials.Extra["proxied"]))
+}
+
 // remarkOf 返回同步到服务商的备注：记录备注优先，留空时用任务备注，再留空用默认备注 DefaultRemark
 // （含从 Lucky 迁移来的记录，原先服务商处的 LuckyDDNS 会被改为默认备注）；
 // 过长时截断，避免因备注超出服务商限制导致解析更新失败。
@@ -188,7 +206,8 @@ func (t *Task) Validate() error {
 	if err := crud.NormalizeGroup(&t.Group); err != nil {
 		return err
 	}
-	if _, ok := dnsprovider.Lookup(t.Provider); !ok {
+	meta, ok := dnsprovider.Lookup(t.Provider)
+	if !ok {
 		return fmt.Errorf("不支持的 DNS 服务商 %q", t.Provider)
 	}
 	if t.Interval == 0 {
@@ -211,6 +230,10 @@ func (t *Task) Validate() error {
 		r := &t.Records[i]
 		if err := r.validate(); err != nil {
 			return fmt.Errorf("第 %d 条记录: %w", i+1, err)
+		}
+		// 服务商不支持逐条设置代理，或记录类型不能开启代理（如 TXT）时清掉，避免配置里残留不生效的设置
+		if r.Proxied != nil && (!meta.SupportsProxied || !proxiableType(r.Type)) {
+			r.Proxied = nil
 		}
 		id := r.Type + " " + r.Sub + "." + r.Zone + " " + r.Line
 		if seen[id] {
