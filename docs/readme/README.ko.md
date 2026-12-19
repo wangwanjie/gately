@@ -171,6 +171,7 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 | Tailscale | tailscaled 관리(유저스페이스 네트워킹, 컨테이너 친화적) 또는 시스템에 이미 있는 데몬 연결. 인증 키/로그인 링크, Headscale, 서브넷 라우트, 출구 노드, 노드 목록, SOCKS5 프록시, 고정 포트, 추가 인수 및 환경 변수. Linux에서 온라인 설치; 커널 모드 인스턴스는 가상 인터페이스와 포트의 방화벽 자동 허용(OpenWrt fw4, firewalld) |
 | NetBird | NetBird 클라우드 또는 자체 호스팅 관리 서버. netbird 데몬 관리(유저스페이스 네트워킹, 다른 피어가 로컬 서비스에 접근 가능) 또는 기존 시스템 서비스 연결. 설정 키/로그인 링크, 경로, 라우팅 피어, DNS, 인바운드 차단, 피어 목록(직접/릴레이, 지연), SOCKS5 프록시. Linux·macOS·Windows에서 온라인 설치 |
 | EasyTier | easytier-core 관리: P2P 홀 펀칭 우선, 자체 운영 또는 선택한 릴레이 노드, 포트 포워딩을 지원하는 유저스페이스 네트워킹, 서브넷 프록시, 출구 노드, KCP / QUIC 프록시; 가상 인터페이스와 수신 포트의 방화벽 자동 허용(OpenWrt fw4, firewalld) |
+| WireGuard | 내장 WireGuard 인터페이스(Linux는 커널 우선, 없으면 내장 유저스페이스)로 서버와 클라이언트를 동시에 겸함; 다중 피어, 키와 주소 자동 생성, QR 코드가 포함된 피어 설정 내보내기; AllowedIPs 기준 경로 추가, 선택적 포워딩과 소스 NAT, 도메인 피어 주기적 재확인 |
 | frp | 여러 frpc / frps 인스턴스: frpc(tcp/udp/http/https/stcp/xtcp 프록시, 추가·삭제 즉시 적용, 접속 주소 클릭·복사)와 frps(포트 허용 목록, 서브도메인, 대시보드, 출발지 IP로 frpc 로그인 제한). 기존 ini / 신규 toml 설정을 한 번에 가져오기; frps KCP / QUIC 포트, 양쪽의 QUIC 조정, frps 포트 방화벽 자동 허용; 각 frpc 프록시에 실행 상태 표시, frps는 온라인 클라이언트, 연결, 트래픽, 방문자 출처 표시 |
 | Cloudflare 터널 | cloudflared 토큰 터널과 trycloudflare 임시 터널, 다중 터널, 자동 재시작, 공개 주소 표시. 토큰 터널의 라우팅 규칙을 Cloudflare API로 편집하고 DNS 레코드 생성 |
 | WAF 방화벽 | Coraza + OWASP CRS v4, 파일 단위 규칙 활성화, 사용자 지정 SecLang, 차단/탐지 전용. 직접 구축한 SafeLine(雷池) 탐지 엔진에도 연결 가능. 이 인스턴스의 관리자 세션은 WAF를 거치지 않으며 로그인한 사용자를 신뢰하도록 설정 가능 |

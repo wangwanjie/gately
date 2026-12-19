@@ -23,6 +23,7 @@ Para los módulos que no se compilaron en una compilación personalizada, sus ar
 | Prevención de intrusiones | Reglas de registros (al estilo fail2ban), puertos trampa y detección de escaneos, con bloqueos sincronizados en nftables | [Ver](/es/docs/modules/guard) |
 | Port Knocking | Autorización de paquete único (SPA) compatible con fwknop: el cortafuegos bloquea puertos como SSH, y Reenvío de puertos, Enrutamiento por protocolo y STUN abren según la llamada | [Ver](/es/docs/modules/knock) |
 | Tailscale / NetBird / EasyTier / frp / cloudflared | Redes y traversal NAT con binarios oficiales gestionados | [Ver](/es/docs/modules/tunnels) |
+| WireGuard | Interfaces WireGuard integradas, como servidor o cliente, para conectar servidores, routers y redes internas de varios sitios | [Ver](/es/docs/modules/tunnels#wireguard) |
 | Docker | Creación y edición de contenedores, registros y terminal, Compose, actualización de imágenes, redes y volúmenes | [Ver](/es/docs/modules/docker) |
 | Terminal web | SSH, Telnet, shell local, gestor de archivos SFTP, sesiones persistentes | [Ver](/es/docs/modules/terminal) |
 | Diagnóstico de red | Ping, traceroute, sondeo de puertos, consultas DNS, prueba de velocidad, escaneo de la red local | [Ver](/es/docs/modules/nettools) |

@@ -1,6 +1,6 @@
-# Tailscale / NetBird / EasyTier / frp / cloudflared
+# Tailscale / NetBird / EasyTier / WireGuard / frp / cloudflared
 
-Estes cinco módulos integram os programas oficiais como processos gerenciados: reinício automático, logs reunidos na interface e configuração feita na interface. O Gately não embute esses programas; eles podem ser instalados, atualizados e revertidos online pela página.
+Tailscale, NetBird, EasyTier, frp e cloudflared integram os programas oficiais como processos gerenciados: reinício automático, logs reunidos na interface e configuração feita na interface. O Gately não embute esses programas; eles podem ser instalados, atualizados e revertidos online pela página. O WireGuard é embutido no Gately e dispensa a instalação de programas externos; veja [WireGuard](#wireguard).
 
 ## Instalação, atualização e reversão online {#install}
 
@@ -130,6 +130,33 @@ Há suporte a várias instâncias: cada instância executa seu próprio processo
 
 Em redes em que o hole punching UDP é difícil (tipo de NAT restrito ou alta perda de pacotes UDP até o retransmissor), compare os resultados de conexão direta do EasyTier e do Tailscale; os nós de retransmissão do EasyTier podem ser escolhidos livremente, inclusive nós na China continental.
 
+## WireGuard {#wireguard}
+
+Crie uma interface WireGuard nesta máquina para unir vários servidores, VPS, roteadores (como MikroTik e OpenWrt) e redes internas em uma rede privada. O WireGuard é embutido no Gately e dispensa a instalação de programas externos. Cada instância é uma interface que pode atuar ao mesmo tempo como servidor (escuta uma porta e aguarda a conexão dos peers) e como cliente (conecta-se ativamente aos peers que têm endereço preenchido), de modo que um único Gately serve de nó central de uma rede entre vários locais.
+
+- **Interface e driver**: no Linux, a interface WireGuard do kernel é preferida, com o melhor desempenho e exigindo apenas a permissão `NET_ADMIN` (já incluída na implantação oficial com Docker); se o kernel não tiver o módulo WireGuard, usa-se automaticamente a implementação embutida em espaço de usuário (wireguard-go), que exige `/dev/net/tun` (no Docker, adicione `--device /dev/net/tun`). Também é possível fixar o driver em "Avançado". No macOS só há espaço de usuário, o nome da interface é atribuído pelo sistema (`utunN`) e é preciso executar como root. Windows e FreeBSD ainda não são suportados. Os dois drivers expõem a mesma interface de controle das ferramentas oficiais, então `wg show` no host mostra a interface criada pelo Gately;
+- **Endereços da interface**: o endereço deste host no túnel, por exemplo `10.8.0.1/24`; também é possível incluir IPv6 (como `fd08::1/64`), e a máscara define a sub-rede do túnel;
+- **Chave privada**: ao adicionar, deixe vazio para o Gately gerar; a chave pública aparece na lista e pode ser copiada com um clique para o peer; a chave privada é ocultada na interface e na API;
+- **Porta de escuta**: como servidor, informe uma porta UDP fixa (geralmente `51820`) e libere-a no roteador ou no grupo de segurança do servidor em nuvem; se o host apenas se conecta a peers, pode usar 0 (porta aleatória);
+- **Peers**: cada peer tem chave pública e AllowedIPs, além de chave pré-compartilhada, endereço do peer e intervalo de keepalive, opcionais:
+  - **AllowedIPs** são os endereços enviados e recebidos por esse peer: o endereço dele no túnel (como `10.8.0.2/32`) e as sub-redes locais atrás dele (como `192.168.2.0/24`). A mesma sub-rede não pode pertencer a dois peers ativados. O Gately adiciona rotas por essa interface para essas sub-redes, mas não adiciona a rota padrão (`0.0.0.0/0`, `::/0`): assumir a rota padrão faria todo o tráfego desta máquina, inclusive o da interface de administração, entrar no túnel. Sub-redes que conflitam com rotas já existentes no sistema (por exemplo, a LAN em que esta máquina está, informada por engano) também não são adicionadas, e o status de execução avisa;
+  - **Endereço do peer** vazio significa aguardar a conexão do peer (uso como servidor); preenchido com `host:porta`, esta máquina se conecta ativamente ao peer (uso como cliente). Domínios são resolvidos de novo quando o handshake passa de cerca de 2 minutos sem atualização, o que serve para peers que usam DDNS;
+  - **Intervalo de keepalive**: use 25 quando esta máquina está atrás de NAT e o peer precisa alcançá-la a qualquer momento;
+- **Gerar a configuração do peer**: "Adicionar peer" gera automaticamente o par de chaves e atribui o próximo endereço livre da sub-rede da interface. Para peers cujo par de chaves foi gerado pelo Gately, depois de salvar, clique em "Configuração" ao lado do peer para ver o arquivo de configuração no formato wg-quick e o QR code: escaneie no app WireGuard do celular ou baixe o `.conf` para importar no computador ou roteador. A configuração exportada usa esta máquina como `[Peer]`, com `Endpoint` vindo de "Endereço público deste host" (pode ser um domínio DDNS) e `AllowedIPs` por padrão igual à sub-rede desta interface; é possível alterar por peer para `0.0.0.0/0, ::/0`, de modo que todo o tráfego do peer passe por esta máquina (exige encaminhamento e tradução de endereço de origem ativados), e também gravar DNS. Se o peer gera as próprias chaves, basta informar a chave pública dele; esse tipo de peer não permite exportar a configuração;
+- **Permitir encaminhamento** (somente Linux): os peers podem acessar, por esta máquina, a rede local dela ou outras redes. O Gately ativa o encaminhamento de IP do kernel, libera o encaminhamento da interface em uma tabela nftables própria e insere uma regra de liberação com a marca do Gately no início das cadeias forward que o firewall do sistema já tem (`ip filter FORWARD` do Docker, OpenWrt fw4, firewalld etc.); sem nftables, usa-se iptables. Se um recarregamento do firewall ou `nft flush ruleset` apagar as regras, elas voltam em cerca de 1 minuto. Quando `/proc/sys` é somente leitura no contêiner e o host não tem o encaminhamento de IP ativado, o status de execução orienta a executar `sysctl -w net.ipv4.ip_forward=1` no host; ao desativar, o encaminhamento de IP não é desligado (é uma chave global que outros programas podem usar);
+- **Tradução de endereço de origem (source NAT)**: depois de ativar o encaminhamento, pode ser ativada para que, ao acessar outras redes por esta máquina, o endereço de origem dos peers vire o desta máquina (masquerade); assim os dispositivos da LAN não precisam de uma rota de volta para a sub-rede do túnel;
+- **Liberar porta no firewall** (somente Linux): libera a porta de escuta (UDP) e a entrada da interface;
+- **Alterações valem imediatamente**: ao mudar apenas chaves, porta ou peers, a interface é atualizada no lugar e as conexões dos outros peers não são interrompidas; ao mudar o nome da interface, o driver, o MTU ou os endereços, a interface é recriada. Instâncias ativadas ao mesmo tempo não podem ter o mesmo nome de interface nem a mesma porta de escuta;
+- **Interfaces existentes do sistema não são alteradas**: se já existe uma interface com o mesmo nome que não foi criada pelo Gately (por exemplo, um `wg0` configurado pelo UCI no OpenWrt), a instância não inicia e pede para escolher outro nome. Ao parar, o Gately remove a interface e as regras que criou; uma interface do kernel deixada por uma saída anormal do processo é limpa na próxima inicialização;
+- **Status de execução**: estado online de cada peer (houve handshake nos últimos 3 minutos), endereço atual, último handshake e tráfego enviado e recebido.
+
+### Exemplo: um VPS conectando as redes internas de dois locais {#wireguard-example}
+
+1. No Gately do VPS, adicione uma interface: endereço `10.8.0.1/24`, porta de escuta `51820`, "Endereço público deste host" `vps.example.com:51820`, e ative "Permitir encaminhamento";
+2. Adicione o peer "roteador de casa" com AllowedIPs `10.8.0.2/32, 192.168.1.0/24` (a LAN de casa) e o peer "escritório" com AllowedIPs `10.8.0.3/32, 192.168.2.0/24`;
+3. Depois de salvar, clique em "Configuração" ao lado de cada peer e importe o arquivo nos roteadores dos dois locais (qualquer WireGuard nativo, como MikroTik e OpenWrt, serve; se os dois locais também executam o Gately, adicione a interface lá e informe a chave privada, o endereço e a chave pública do VPS). Altere o `AllowedIPs` exportado, conforme a necessidade, para `10.8.0.0/24, 192.168.1.0/24, 192.168.2.0/24`, e as duas redes internas passam a se acessar pelo VPS;
+4. Os roteadores dos dois locais precisam encaminhar o tráfego da sub-rede do outro lado para a interface WireGuard e permitir o encaminhamento; se você não quiser adicionar rotas nos dois locais, ative a tradução de endereço de origem no VPS.
+
 ## frp
 
 - **Cliente frpc**: adicione quantas instâncias do frpc precisar; cada uma se conecta a um frps e roda, ativa, para e reinicia de forma independente. Os proxies pertencem a uma instância e suportam tcp / udp / http / https / stcp / xtcp; alterar um proxy reinicia apenas a instância dele;
@@ -195,6 +222,7 @@ Os hostnames públicos e os serviços de origem (rotas) de um túnel com token f
 | Criar uma rede privada entre vários dispositivos | Tailscale |
 | Uma rede privada em que o cliente e o servidor de gerenciamento são de código aberto e auto-hospedáveis | NetBird |
 | Uma rede em que o hole punching UDP é difícil ou em que você quer escolher seus próprios nós de retransmissão | EasyTier |
+| Conectar servidores, roteadores e redes internas de vários locais com o WireGuard padrão, sem depender de um serviço de coordenação de terceiros | WireGuard |
 | Você tem um servidor público e quer expor serviços internos por ele | frp |
 | Sem IP público e sem servidor, e você quer expor rapidamente um serviço web | Cloudflare Tunnel |
 | Sua operadora oferece um NAT que permite hole punching | [Travessia STUN](/pt-BR/docs/modules/stun) |

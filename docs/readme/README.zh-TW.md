@@ -171,6 +171,7 @@ Cloudflare、阿里雲、DNSPod、Route 53 等都能用。支援 IPv4 與 IPv6�
 | Tailscale | 託管 tailscaled（使用者空間網路，容器友善）或接入系統既有的常駐程式；驗證金鑰／登入連結、Headscale、子網路由、出口節點、節點清單、SOCKS5 代理、固定連接埠、額外參數與環境變數；Linux 上可線上安裝；核心模式實例可自動放行虛擬網卡與連接埠防火牆（OpenWrt fw4、firewalld） |
 | NetBird | 加入 NetBird 官方雲或自建管理服務；託管 netbird 常駐程式（使用者態網路，可讓其他節點存取本機服務）或接入系統既有服務；設定金鑰/登入連結、接受路由、作為路由節點、接受 DNS、拒絕入站、節點清單（直連/中繼、延遲）、SOCKS5 代理；Linux、macOS、Windows 可線上安裝 |
 | EasyTier | 託管 easytier-core：優先 P2P 打洞，支援自建或選擇中繼節點，使用者態網路、連接埠轉發、子網代理、出口節點、KCP/QUIC 代理；可自動放行虛擬網卡與監聽連接埠的防火牆（OpenWrt fw4、firewalld） |
+| WireGuard | 內建 WireGuard 網卡（Linux 優先核心，否則使用內嵌的使用者態實作），可同時作為伺服器與用戶端；多對端、自動產生金鑰與位址、匯出對端設定與 QR Code；按 AllowedIPs 新增路由，可選轉發與來源位址轉換，網域對端定期重新解析 |
 | frp | 可同時執行多個 frpc 與 frps 實例：frpc（tcp/udp/http/https/stcp/xtcp 代理，新增刪除即時生效，代理存取位址可點擊、複製）與 frps（連接埠白名單、子網域、主控台、依來源 IP 限制 frpc 登入）；可一鍵匯入舊版 ini／新版 toml 設定；frps 的 KCP / QUIC 連接埠、兩端的 QUIC 調整、frps 連接埠自動放行防火牆；每個 frpc 代理顯示執行狀態，frps 顯示線上用戶端、連線、流量與訪客來源 |
 | Cloudflare 通道 | cloudflared 權杖通道與 trycloudflare 臨時通道，多通道、自動重啟、公開位址顯示；權杖通道可透過 Cloudflare API 編輯路由規則並建立 DNS 記錄 |
 | WAF 防火牆 | Coraza + OWASP CRS v4，可依檔案啟用規則、自訂 SecLang、攔截／僅偵測；還可接入自行部署的雷池（SafeLine）偵測引擎；本實例管理員工作階段不經過 WAF；可信任已登入使用者 |
