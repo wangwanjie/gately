@@ -225,7 +225,7 @@
       },
       {
         "title": "Benachrichtigungszentrale",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu und E-Mail; eingebaute Regelvorlagen und Deduplizierung per Ruhezeit."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu und E-Mail; eingebaute Regelvorlagen und Deduplizierung per Ruhezeit."
       },
       {
         "title": "Konfigurationssicherung",

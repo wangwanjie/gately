@@ -225,7 +225,7 @@
       },
       {
         "title": "Notification Center",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu and email; built-in rule templates, with silencing and de-duplication."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu and email; built-in rule templates, with silencing and de-duplication."
       },
       {
         "title": "Configuration Backup",

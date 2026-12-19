@@ -554,6 +554,8 @@
   "WAF 拦截了请求": "WAF 攔截了請求",
   "WAF 防火墙": "WAF 防火牆",
   "WAF：拦截请求": "WAF：攔截請求",
+  "WPush 接收渠道只能填写渠道代码，多个用逗号分隔，例如 wechat,app": "WPush 接收管道只能填寫管道代碼，多個用逗號分隔，例如 wechat,app",
+  "WPush 需要填写 API Key": "WPush 需要填寫 API Key",
   "Web 404 探测": "Web 404 探測",
   "Web 服务": "Web 服務",
   "Web 服务拓扑视图快照": "Web 服務拓撲視圖快照",

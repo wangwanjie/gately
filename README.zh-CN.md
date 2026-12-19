@@ -191,7 +191,7 @@ Cloudflare、阿里云、DNSPod、Route 53 等都能用。IPv4 与 IPv6，IP 可
 | Docker：升级自身 | 升级 Gately 自身所在的容器（经临时辅助容器，失败时恢复旧容器） |
 | Web 终端 | SSH（主机密钥首次信任）、Telnet、本机 Shell（默认关闭）；代理、持久会话、SFTP 文件管理、2FA 与协议确认、快捷命令、分屏；手机上长按选择复制、粘贴面板与剪贴板记录 |
 | 网络诊断 | Ping、路由追踪、端口探测、DNS 查询、测速、局域网扫描 |
-| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留）；可一键添加本机 ntfy 为渠道；Bark 推送加密（AES GCM/CBC/ECB） |
+| 通知中心 | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企业微信、钉钉、飞书、邮件；级别、通配与静默去重规则；全局或按渠道的代理（HTTP 与 SOCKS5）；内置规则模板（关键故障、证书到期、地址变化、登录、配置变更、版本更新）；管理后台新地址登录提醒；推送失败自动重试，仍失败时排队并在渠道恢复后补推（重启后保留）；可一键添加本机 ntfy 为渠道；Bark 推送加密（AES GCM/CBC/ECB） |
 | 配置备份 | 加密备份（scrypt + AES-GCM）、保留策略、定时备份到本地目录或存储挂载点 |
 | 命令行与 MCP | `gately ctl` 调用运行中的实例，`gately mcp` 以 stdio 提供 MCP 服务（默认只读）；`gately rollback` 在服务器上撤销配置修改，管理界面打不开时同样可用 |
 | 网络唤醒 | 魔术包广播、在线探测；巴法云语音控制（小爱同学、小度、Google Assistant） |

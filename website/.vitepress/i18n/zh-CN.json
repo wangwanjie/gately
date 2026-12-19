@@ -244,7 +244,7 @@
       },
       {
         "title": "通知中心",
-        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书与邮件；内置规则模板，支持静默去重。"
+        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企业微信、钉钉、飞书与邮件；内置规则模板，支持静默去重。"
       },
       {
         "title": "配置备份",

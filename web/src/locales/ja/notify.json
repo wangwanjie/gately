@@ -85,6 +85,8 @@
   "accessToken": "アクセストークン（任意）",
   "appToken": "アプリトークン",
   "userKey": "ユーザーキー",
+  "wpushChannels": "受信チャネル",
+  "wpushChannelsHelp": "空欄の場合は WeChat 公式アカウント（wechat）に送信します。app、dingtalk、feishu などを複数選択でき、事前に WPush コンソールで各チャネルを連携してください。sms と mail は 1 件ごとに WPush のポイントを消費します。",
   "webhookUrl": "Webhook URL",
   "template": "テンプレート",
   "tpl": {

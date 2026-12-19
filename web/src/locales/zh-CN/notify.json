@@ -85,6 +85,8 @@
   "accessToken": "访问令牌（可选）",
   "appToken": "应用令牌",
   "userKey": "用户 Key",
+  "wpushChannels": "接收渠道",
+  "wpushChannelsHelp": "留空发到微信公众号（wechat）；可多选 app、钉钉（dingtalk）、飞书（feishu）等，需先在 WPush 控制台绑定对应渠道。sms、mail 按条扣 WPush 积分。",
   "webhookUrl": "Webhook 地址",
   "template": "模板",
   "tpl": {

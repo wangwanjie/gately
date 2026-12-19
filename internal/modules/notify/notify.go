@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -43,6 +44,7 @@ const historySize = 200
 //	pushover  Secret=应用令牌，Target=用户 Key，URL 可选
 //	discord / slack  URL=Webhook 地址
 //	serverchan / pushplus  Secret=SendKey / token，URL 可选
+//	wpush     Secret=API Key，Target=接收渠道（逗号分隔，可选，默认 wechat），URL 可选
 //	smtp      Host/Port/Security/User/Secret=密码/From，Target=收件人（逗号分隔）
 type Channel struct {
 	Key  string `json:"key"`
@@ -240,6 +242,15 @@ func (c *Channel) Validate() error {
 			return errors.New("PushPlus 需要填写 token")
 		}
 		return validateOptionalURL(c.URL)
+	case KindWPush:
+		if c.Secret == "" {
+			return errors.New("WPush 需要填写 API Key")
+		}
+		c.Target = normalizeWPushChannels(c.Target)
+		if c.Target != "" && !wpushChannelsRe.MatchString(c.Target) {
+			return errors.New("WPush 接收渠道只能填写渠道代码，多个用逗号分隔，例如 wechat,app")
+		}
+		return validateOptionalURL(c.URL)
 	case KindSMTP:
 		c.Host = strings.TrimSpace(c.Host)
 		if c.Host == "" || c.Target == "" {
@@ -267,6 +278,21 @@ func validateRequiredURL(s string) error {
 		return errors.New("地址无效，需要 http(s):// 开头的完整地址")
 	}
 	return nil
+}
+
+// wpushChannelsRe 匹配 WPush 接收渠道：渠道代码（小写字母、数字、下划线）用逗号分隔。
+var wpushChannelsRe = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}(,[a-z][a-z0-9_]{0,31}){0,15}$`)
+
+// normalizeWPushChannels 去掉渠道代码两侧的空白与空项、转为小写，并兼容中文逗号。
+func normalizeWPushChannels(s string) string {
+	parts := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return r == ',' || r == '，' })
+	out := parts[:0]
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return strings.Join(out, ",")
 }
 
 func validateOptionalURL(s string) error {

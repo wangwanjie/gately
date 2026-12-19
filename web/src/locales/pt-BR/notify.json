@@ -85,6 +85,8 @@
   "accessToken": "Token de acesso (opcional)",
   "appToken": "Token do aplicativo",
   "userKey": "Chave do usuário",
+  "wpushChannels": "Canais de recebimento",
+  "wpushChannelsHelp": "Vazio envia para a conta oficial do WeChat (wechat). Você pode escolher vários, como app, dingtalk ou feishu, depois de vinculá-los no console do WPush. sms e mail consomem créditos do WPush por mensagem.",
   "webhookUrl": "URL do webhook",
   "template": "Modelo",
   "tpl": {

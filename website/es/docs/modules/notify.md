@@ -1,6 +1,6 @@
 # Centro de notificaciones
 
-El Centro de notificaciones se suscribe al bus de eventos interno de Gately y, según tus reglas, envía eventos como cambios de DDNS, caducidad de certificados, bloqueos del WAF y fallos de procesos a Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu y correo electrónico. La interfaz de administración está en el grupo «Sistema» de la barra lateral → «Notificaciones».
+El Centro de notificaciones se suscribe al bus de eventos interno de Gately y, según tus reglas, envía eventos como cambios de DDNS, caducidad de certificados, bloqueos del WAF y fallos de procesos a Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu y correo electrónico. La interfaz de administración está en el grupo «Sistema» de la barra lateral → «Notificaciones».
 
 ## Cómo funciona
 
@@ -50,6 +50,7 @@ Pulsa «Añadir canal», elige un tipo y rellena los campos. Todos los canales t
 | Slack | URL del webhook | Ninguno |
 | ServerChan | SendKey | Ninguno |
 | PushPlus | Token | Ninguno |
+| WPush | API Key | Canales de recepción (vacío es wechat; puedes elegir varios como app, dingtalk, feishu) |
 
 Los campos de URL requieren una dirección completa que empiece por `http://` o `https://`.
 

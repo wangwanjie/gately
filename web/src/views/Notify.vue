@@ -209,6 +209,16 @@
           <el-form-item label="Token"><SecretInput v-model="editingChannel.secret" :reveal="secretReveal" :placeholder="secretHint" /></el-form-item>
         </template>
 
+        <template v-else-if="editingChannel.kind === 'wpush'">
+          <el-form-item label="API Key"><SecretInput v-model="editingChannel.secret" :reveal="secretReveal" :placeholder="secretHint" /></el-form-item>
+          <el-form-item :label="t('notify.wpushChannels')">
+            <el-select v-model="wpushChannels" multiple filterable allow-create default-first-option placeholder="wechat" style="width: 100%" data-testid="wpush-channels">
+              <el-option v-for="c in WPUSH_CHANNELS" :key="c" :label="c" :value="c" />
+            </el-select>
+            <div class="form-help">{{ t('notify.wpushChannelsHelp') }}</div>
+          </el-form-item>
+        </template>
+
         <template v-else-if="editingChannel.kind === 'smtp'">
           <el-form-item :label="t('notify.server')"><el-input v-model="editingChannel.host" placeholder="smtp.example.com" /></el-form-item>
           <el-form-item :label="t('notify.security')">
@@ -449,7 +459,17 @@ const kinds = computed(() => [
   { value: 'slack', label: 'Slack' },
   { value: 'serverchan', label: 'Server酱' },
   { value: 'pushplus', label: 'PushPlus' },
+  { value: 'wpush', label: 'WPush' },
 ])
+
+// WPush 的接收渠道代码，保存为逗号分隔的 target；sms、mail 按条扣 WPush 积分
+const WPUSH_CHANNELS = ['wechat', 'app', 'sms', 'mail', 'webhook', 'dingtalk', 'feishu', 'wechat_work', 'clawbot', 'qqbot']
+const wpushChannels = computed<string[]>({
+  get: () => editingChannel.value.target.split(',').map((x) => x.trim()).filter(Boolean),
+  set: (v) => {
+    editingChannel.value.target = v.map((x) => x.trim().toLowerCase()).filter(Boolean).join(',')
+  },
+})
 
 // 内置规则模板：点击后预填表单，仍需选择渠道后保存
 const ruleTemplates = computed(() => [
@@ -599,6 +619,8 @@ function channelTarget(c: Channel) {
     case 'serverchan':
     case 'pushplus':
       return kindLabel(c.kind)
+    case 'wpush':
+      return `${kindLabel(c.kind)} · ${c.target || 'wechat'}`
     default:
       return c.url
   }

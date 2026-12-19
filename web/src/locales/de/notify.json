@@ -85,6 +85,8 @@
   "accessToken": "Zugriffstoken (optional)",
   "appToken": "App-Token",
   "userKey": "Benutzerschlüssel",
+  "wpushChannels": "Empfangskanäle",
+  "wpushChannelsHelp": "Leer sendet an das offizielle WeChat-Konto (wechat). Mehrere Kanäle wie app, dingtalk oder feishu sind möglich, nachdem sie in der WPush-Konsole verknüpft wurden. sms und mail kosten WPush-Guthaben pro Nachricht.",
   "webhookUrl": "Webhook-URL",
   "template": "Vorlage",
   "tpl": {

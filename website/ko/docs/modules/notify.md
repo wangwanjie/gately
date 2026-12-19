@@ -1,6 +1,6 @@
 # 알림 센터
 
-알림 센터는 Gately 내부 이벤트 버스를 구독하여 DDNS 변경, 인증서 만료, WAF 차단, 프로세스 이상 등의 이벤트를 규칙에 따라 Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, 이메일로 푸시합니다. 관리 UI는 사이드바 「자동화 → 알림 센터」에 있습니다.
+알림 센터는 Gately 내부 이벤트 버스를 구독하여 DDNS 변경, 인증서 만료, WAF 차단, 프로세스 이상 등의 이벤트를 규칙에 따라 Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu, 이메일로 푸시합니다. 관리 UI는 사이드바 「자동화 → 알림 센터」에 있습니다.
 
 ## 동작 방식
 
@@ -50,6 +50,7 @@ API: `GET /api/notify/pending`은 재전송 대기 알림을 나열하고 `DELET
 | Slack | Webhook 주소 | 없음 |
 | ServerChan | SendKey | 없음 |
 | PushPlus | Token | 없음 |
+| WPush | API Key | 수신 채널(비우면 wechat, app·dingtalk·feishu 등 여러 개 선택 가능) |
 
 주소 필드에는 `http://` 또는 `https://`로 시작하는 전체 주소가 필요합니다.
 

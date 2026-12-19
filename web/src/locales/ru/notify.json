@@ -85,6 +85,8 @@
   "accessToken": "Токен доступа (необязательно)",
   "appToken": "Токен приложения",
   "userKey": "Ключ пользователя",
+  "wpushChannels": "Каналы получения",
+  "wpushChannelsHelp": "Пусто — отправка в официальный аккаунт WeChat (wechat). Можно выбрать несколько, например app, dingtalk или feishu, предварительно привязав их в консоли WPush. sms и mail списывают баллы WPush за каждое сообщение.",
   "webhookUrl": "URL вебхука",
   "template": "Шаблон",
   "tpl": {

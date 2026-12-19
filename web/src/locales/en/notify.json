@@ -85,6 +85,8 @@
   "accessToken": "Access token (optional)",
   "appToken": "App token",
   "userKey": "User key",
+  "wpushChannels": "Receiving channels",
+  "wpushChannelsHelp": "Empty sends to the WeChat official account (wechat). You can pick several, such as app, dingtalk or feishu, after binding them in the WPush console. sms and mail cost WPush credits per message.",
   "webhookUrl": "Webhook URL",
   "template": "Template",
   "tpl": {

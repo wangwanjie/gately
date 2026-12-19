@@ -554,6 +554,8 @@
   "WAF 拦截了请求": "El WAF bloqueó la solicitud",
   "WAF 防火墙": "Firewall WAF",
   "WAF：拦截请求": "WAF: solicitud bloqueada",
+  "WPush 接收渠道只能填写渠道代码，多个用逗号分隔，例如 wechat,app": "Los canales de recepción de WPush deben ser códigos de canal separados por comas, por ejemplo wechat,app",
+  "WPush 需要填写 API Key": "WPush requiere una API Key",
   "Web 404 探测": "Sondeo web 404",
   "Web 服务": "Servicio web",
   "Web 服务拓扑视图快照": "Instantánea de la topología de Servicios web",

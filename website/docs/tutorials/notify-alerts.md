@@ -144,6 +144,7 @@ Gately 跑稳以后，平时很少有人打开管理界面。证书续期失败�
 | Discord、Slack | 「Webhook 地址」 |
 | Server酱 | 「SendKey」 |
 | PushPlus | 「Token」 |
+| WPush | 「API Key」；「接收渠道」留空发到微信公众号，也可多选 app、钉钉、飞书等（需先在 WPush 控制台绑定） |
 
 Token、密码这类密钥保存后不再回显，编辑时输入框显示「已设置，留空保持不变」，点眼睛图标可以查看明文。
 

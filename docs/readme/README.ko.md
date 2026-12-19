@@ -184,7 +184,7 @@ fail2ban 방식 규칙이 로그 파일, journald, 컨테이너 로그를 읽고
 | Docker: 자체 업그레이드 | Gately 자신이 실행 중인 컨테이너를 임시 도우미 컨테이너로 업그레이드하며, 실패 시 기존 컨테이너 복원 |
 | 웹 터미널 | SSH(호스트 키 최초 신뢰), Telnet, 로컬 셸(기본 비활성). 프록시, 지속 세션, SFTP 파일 관리, 2FA 및 프로토콜 확인, 빠른 명령, 화면 분할. 휴대폰에서 길게 눌러 선택·복사, 붙여넣기 패널과 클립보드 기록 |
 | 네트워크 진단 | Ping, 경로 추적, 포트 탐색, DNS 조회, 속도 측정, LAN 스캔 |
-| 알림 센터 | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, 이메일. 수준, 와일드카드, 무음 및 중복 제거 규칙. 전역 또는 채널별 프록시(HTTP와 SOCKS5). 기본 제공 규칙 템플릿(심각한 장애, 인증서 만료, 주소 변경, 로그인, 설정 변경, 버전 업데이트). 관리 콘솔 새 주소 로그인 알림; 푸시 실패 시 자동 재시도, 그래도 실패하면 대기열에 넣었다가 채널이 복구되면 재전송(재시작 후에도 유지); Bark 푸시 암호화(AES GCM/CBC/ECB) |
+| 알림 센터 | Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu, 이메일. 수준, 와일드카드, 무음 및 중복 제거 규칙. 전역 또는 채널별 프록시(HTTP와 SOCKS5). 기본 제공 규칙 템플릿(심각한 장애, 인증서 만료, 주소 변경, 로그인, 설정 변경, 버전 업데이트). 관리 콘솔 새 주소 로그인 알림; 푸시 실패 시 자동 재시도, 그래도 실패하면 대기열에 넣었다가 채널이 복구되면 재전송(재시작 후에도 유지); Bark 푸시 암호화(AES GCM/CBC/ECB) |
 | 설정 백업 | 암호화 백업(scrypt + AES-GCM), 보존 정책, 로컬 디렉터리 또는 스토리지 마운트 지점으로 예약 백업 |
 | 명령줄 및 MCP | `gately ctl`로 실행 중인 인스턴스를 호출하고, `gately mcp`로 stdio MCP 서비스를 제공(기본 읽기 전용); `gately rollback`으로 서버에서 설정 변경을 되돌림(관리 화면에 접속할 수 없을 때도 사용 가능) |
 | Wake-on-LAN | 매직 패킷 브로드캐스트, 온라인 탐지, Bemfa 음성 제어(Xiao AI, Xiaodu, Google Assistant) |

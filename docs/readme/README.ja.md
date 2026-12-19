@@ -184,7 +184,7 @@ fail2ban 風のルールがログファイル、journald、コンテナのログ
 | Docker：自己アップグレード | Gately 自身が動作するコンテナを一時ヘルパーコンテナ経由で更新し、失敗時は旧コンテナを復元 |
 | Web ターミナル | SSH（ホストキーは初回接続時に信頼）、Telnet、ローカルシェル（既定は無効）；プロキシ、永続セッション、SFTP ファイル管理、2FA とプロトコル確認、クイックコマンド、画面分割；スマートフォンでの長押し選択とコピー、貼り付けパネルとクリップボード履歴 |
 | ネットワーク診断 | Ping、トレースルート、ポート探査、DNS 照会、速度測定、LAN スキャン |
-| 通知センター | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WeCom、DingTalk、Feishu、メール；レベル、ワイルドカード、サイレント・重複排除ルール；全体またはチャネルごとのプロキシ（HTTP と SOCKS5）；組み込みルールテンプレート（重大な障害、証明書の期限、アドレス変更、ログイン、設定変更、バージョン更新）；管理画面への新しいアドレスからのログイン通知；送信失敗は自動で再試行し、それでも失敗したらキューに入れてチャネル復旧後に再送（再起動後も保持）；Bark プッシュの暗号化（AES GCM/CBC/ECB） |
+| 通知センター | Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WPush、WeCom、DingTalk、Feishu、メール；レベル、ワイルドカード、サイレント・重複排除ルール；全体またはチャネルごとのプロキシ（HTTP と SOCKS5）；組み込みルールテンプレート（重大な障害、証明書の期限、アドレス変更、ログイン、設定変更、バージョン更新）；管理画面への新しいアドレスからのログイン通知；送信失敗は自動で再試行し、それでも失敗したらキューに入れてチャネル復旧後に再送（再起動後も保持）；Bark プッシュの暗号化（AES GCM/CBC/ECB） |
 | 設定バックアップ | 暗号化バックアップ（scrypt + AES-GCM）、保持ポリシー、ローカルディレクトリやストレージのマウントポイントへの定期バックアップ |
 | コマンドラインと MCP | `gately ctl` で稼働中のインスタンスを操作、`gately mcp` で stdio 経由の MCP サービスを提供（既定は読み取り専用）；`gately rollback` でサーバー上から設定変更を取り消せます（管理画面に接続できないときも利用可能） |
 | Wake-on-LAN | マジックパケットのブロードキャスト、オンライン検出；Bemfa 音声操作（Xiao AI、Xiaodu、Google Assistant） |

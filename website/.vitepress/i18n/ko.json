@@ -225,7 +225,7 @@
       },
       {
         "title": "알림 센터",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu, 이메일을 지원합니다. 내장 규칙 템플릿과 알림 음소거·중복 제거를 제공합니다."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu, 이메일을 지원합니다. 내장 규칙 템플릿과 알림 음소거·중복 제거를 제공합니다."
       },
       {
         "title": "설정 백업",

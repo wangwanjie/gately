@@ -85,6 +85,8 @@
   "accessToken": "액세스 토큰(선택)",
   "appToken": "앱 토큰",
   "userKey": "사용자 키",
+  "wpushChannels": "수신 채널",
+  "wpushChannelsHelp": "비워 두면 WeChat 공식 계정(wechat)으로 보냅니다. app, dingtalk, feishu 등을 여러 개 선택할 수 있으며, 먼저 WPush 콘솔에서 해당 채널을 연결해야 합니다. sms와 mail은 건당 WPush 포인트가 차감됩니다.",
   "webhookUrl": "Webhook URL",
   "template": "템플릿",
   "tpl": {

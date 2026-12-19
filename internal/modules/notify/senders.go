@@ -48,6 +48,8 @@ const (
 	// KindServerChan 为 Server酱（Turbo 版）
 	KindServerChan = "serverchan"
 	KindPushPlus   = "pushplus"
+	// KindWPush 为 WPush（wpush.cn），一次调用可同时推到微信、App、短信、邮件、钉钉、飞书等
+	KindWPush = "wpush"
 )
 
 // Message 是投递给渠道的内容。
@@ -180,6 +182,8 @@ func send(ctx context.Context, ch Channel, msg Message) error {
 		return sendServerChan(ctx, ch, msg)
 	case KindPushPlus:
 		return sendPushPlus(ctx, ch, msg)
+	case KindWPush:
+		return sendWPush(ctx, ch, msg)
 	}
 	return fmt.Errorf("不支持的渠道类型 %q", ch.Kind)
 }
@@ -581,4 +585,28 @@ func sendPushPlus(ctx context.Context, ch Channel, msg Message) error {
 		"content":  strings.ReplaceAll(html.EscapeString(msg.Text), "\n", "<br/>"),
 		"template": "html",
 	}, "code", 200)
+}
+
+// wpushMarkdownEscaper 用反斜杠转义能构成链接、图片、HTML 与代码的 Markdown 字符，事件中的访客文本（如 WAF 拦截的请求路径）按原文展示。
+// 只转义这几个少见字符：渠道以纯文本展示摘要时（如微信模板消息）多出的反斜杠也很少出现。
+var wpushMarkdownEscaper = strings.NewReplacer(
+	`\`, `\\`, "`", "\\`", `[`, `\[`, `]`, `\]`, `<`, `\<`, `>`, `\>`,
+)
+
+// sendWPush 通过 WPush 推送，Secret 为 API Key，Target 为接收渠道（逗号分隔，留空使用 wechat）；业务成功码为 0。
+// 正文按 Markdown 展示：先转义，再把换行换成硬换行，保持逐行显示。
+func sendWPush(ctx context.Context, ch Channel, msg Message) error {
+	target := ch.URL
+	if target == "" {
+		target = "https://api.wpush.cn/api/v1/send"
+	}
+	body := map[string]any{
+		"apikey":  ch.Secret,
+		"title":   truncate(msg.Title, 255),
+		"content": truncate(strings.ReplaceAll(wpushMarkdownEscaper.Replace(msg.Text), "\n", "  \n"), 10000),
+	}
+	if ch.Target != "" {
+		body["channel"] = ch.Target
+	}
+	return postJSON(ctx, target, body, "code", 0)
 }

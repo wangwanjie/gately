@@ -1,6 +1,6 @@
 # 通知中心
 
-通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「自动化」分组 → 「通知中心」。
+通知中心订阅 Gately 内部的事件总线，按规则把 DDNS 变更、证书到期、WAF 拦截、进程异常等事件推送到 Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、Server酱、PushPlus、WPush、企业微信、钉钉、飞书和邮件。管理界面位于侧边栏「自动化」分组 → 「通知中心」。
 
 ## 工作方式
 
@@ -50,6 +50,7 @@
 | Slack | Webhook 地址 | 无 |
 | Server酱 | SendKey | 无 |
 | PushPlus | Token | 无 |
+| WPush | API Key | 接收渠道（留空为 wechat，可多选 app、钉钉、飞书等） |
 
 地址类字段需要以 `http://` 或 `https://` 开头的完整地址。
 

@@ -85,6 +85,8 @@
   "accessToken": "存取權杖（選填）",
   "appToken": "應用程式權杖",
   "userKey": "使用者 Key",
+  "wpushChannels": "接收管道",
+  "wpushChannelsHelp": "留空發到微信公眾號（wechat）；可多選 app、釘釘（dingtalk）、飛書（feishu）等，需先在 WPush 控制台綁定對應管道。sms、mail 按則扣 WPush 點數。",
   "webhookUrl": "Webhook 位址",
   "template": "範本",
   "tpl": {

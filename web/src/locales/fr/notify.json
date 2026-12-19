@@ -85,6 +85,8 @@
   "accessToken": "Jeton d'accès (facultatif)",
   "appToken": "Jeton d'application",
   "userKey": "Clé utilisateur",
+  "wpushChannels": "Canaux de réception",
+  "wpushChannelsHelp": "Vide envoie au compte officiel WeChat (wechat). Vous pouvez en choisir plusieurs, comme app, dingtalk ou feishu, après les avoir liés dans la console WPush. sms et mail consomment des crédits WPush par message.",
   "webhookUrl": "URL du webhook",
   "template": "Modèle",
   "tpl": {

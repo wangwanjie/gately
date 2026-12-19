@@ -1,6 +1,6 @@
 # 通知センター
 
-通知センターは Gately 内部のイベントバスを購読し、ルールに従って、DDNS の変更、証明書の期限、WAF のブロック、プロセスの異常などのイベントを Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WeCom、DingTalk、Feishu、メールに通知します。管理画面はサイドバーの「自動化 → 通知センター」にあります。
+通知センターは Gately 内部のイベントバスを購読し、ルールに従って、DDNS の変更、証明書の期限、WAF のブロック、プロセスの異常などのイベントを Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WPush、WeCom、DingTalk、Feishu、メールに通知します。管理画面はサイドバーの「自動化 → 通知センター」にあります。
 
 ## 仕組み
 
@@ -50,6 +50,7 @@ API：`GET /api/notify/pending` で再送待ちの通知を一覧し、`DELETE /
 | Slack | Webhook URL | なし |
 | ServerChan | SendKey | なし |
 | PushPlus | Token | なし |
+| WPush | API Key | 受信チャネル（空欄は wechat。app、dingtalk、feishu などを複数選択可） |
 
 URL 系のフィールドには、`http://` または `https://` で始まる完全なアドレスが必要です。
 

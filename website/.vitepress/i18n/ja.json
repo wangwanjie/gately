@@ -225,7 +225,7 @@
       },
       {
         "title": "通知センター",
-        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WeCom、DingTalk、Feishu、メール。ルールテンプレートを内蔵し、サイレントと重複排除に対応します。"
+        "text": "Webhook、Telegram、Bark、ntfy、Gotify、Pushover、Discord、Slack、ServerChan、PushPlus、WPush、WeCom、DingTalk、Feishu、メール。ルールテンプレートを内蔵し、サイレントと重複排除に対応します。"
       },
       {
         "title": "設定バックアップ",

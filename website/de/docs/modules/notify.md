@@ -1,6 +1,6 @@
 # Benachrichtigungszentrale
 
-Die Benachrichtigungszentrale abonniert den internen Ereignisbus von Gately und sendet nach Ihren Regeln Ereignisse wie DDNS-Änderungen, ablaufende Zertifikate, WAF-Blockierungen und Prozessausfälle an Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu und E-Mail. Die Verwaltung finden Sie in der Seitenleiste unter der Gruppe „System“ → „Benachrichtigungen“.
+Die Benachrichtigungszentrale abonniert den internen Ereignisbus von Gately und sendet nach Ihren Regeln Ereignisse wie DDNS-Änderungen, ablaufende Zertifikate, WAF-Blockierungen und Prozessausfälle an Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu und E-Mail. Die Verwaltung finden Sie in der Seitenleiste unter der Gruppe „System“ → „Benachrichtigungen“.
 
 ## Funktionsweise
 
@@ -50,6 +50,7 @@ Klicken Sie auf „Kanal hinzufügen“, wählen Sie einen Typ und füllen Sie d
 | Slack | Webhook-URL | Keine |
 | ServerChan | SendKey | Keine |
 | PushPlus | Token | Keine |
+| WPush | API Key | Empfangskanäle (leer = wechat; mehrere wie app, dingtalk, feishu möglich) |
 
 URL-Felder brauchen eine vollständige Adresse, die mit `http://` oder `https://` beginnt.
 

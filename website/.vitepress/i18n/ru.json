@@ -225,7 +225,7 @@
       },
       {
         "title": "Центр уведомлений",
-        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu и электронная почта; встроенные шаблоны правил и подавление дубликатов."
+        "text": "Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu и электронная почта; встроенные шаблоны правил и подавление дубликатов."
       },
       {
         "title": "Резервное копирование конфигурации",

@@ -1,6 +1,6 @@
 # Центр уведомлений
 
-Центр уведомлений подписывается на внутреннюю шину событий Gately и по правилам отправляет события — смену DDNS, истечение сертификатов, блокировки WAF, аварии процессов и другие — в Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WeCom, DingTalk, Feishu и по электронной почте. Интерфейс находится в боковой панели: группа «Автоматизация» → «Уведомления».
+Центр уведомлений подписывается на внутреннюю шину событий Gately и по правилам отправляет события — смену DDNS, истечение сертификатов, блокировки WAF, аварии процессов и другие — в Webhook, Telegram, Bark, ntfy, Gotify, Pushover, Discord, Slack, ServerChan, PushPlus, WPush, WeCom, DingTalk, Feishu и по электронной почте. Интерфейс находится в боковой панели: группа «Автоматизация» → «Уведомления».
 
 ## Принцип работы
 
@@ -50,6 +50,7 @@ API: `GET /api/notify/pending` возвращает ожидающие увед�
 | Slack | Адрес webhook | Нет |
 | ServerChan | SendKey | Нет |
 | PushPlus | Token | Нет |
+| WPush | API Key | Каналы получения (пусто — wechat; можно выбрать несколько: app, dingtalk, feishu) |
 
 Поля с адресами требуют полный адрес, начинающийся с `http://` или `https://`.
 

@@ -47,6 +47,7 @@ func TestAllHTTPKindsUseProxy(t *testing.T) {
 		{Kind: KindSlack, URL: c0},
 		{Kind: KindServerChan, URL: c0, Secret: "S"},
 		{Kind: KindPushPlus, URL: target.URL + "/c200", Secret: "P"},
+		{Kind: KindWPush, URL: c0, Secret: "W"},
 	}
 	for _, ch := range chans {
 		before := hits.Load()
