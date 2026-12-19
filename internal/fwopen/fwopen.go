@@ -219,6 +219,8 @@ func (t target) String() string {
 		return fmt.Sprintf("firewalld 区域 %s", t.Chain)
 	case fwdMissing:
 		return "firewalld"
+	case fnosKind:
+		return "飞牛系统防火墙"
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
 		return t.Kind + " " + t.Chain
@@ -238,6 +240,9 @@ func (t target) accepts(p Port) bool {
 		return p.Iface == ""
 	case fwdMissing:
 		return !p.Out
+	case fnosKind:
+		// 虚拟网卡的流量不经过网卡上的 XDP 程序，只写入端口
+		return p.Iface == ""
 	}
 	if t.Hook == "forward" {
 		if p.Iface == "" {
@@ -272,6 +277,11 @@ type backend interface {
 	targets(ctx context.Context) ([]target, map[string][]existing, error)
 	add(ctx context.Context, t target, comment string, p Port) error
 	del(ctx context.Context, t target, e existing) error
+}
+
+// flusher 由需要在一轮对账结束后统一提交修改的后端实现（飞牛系统防火墙改配置文件后重新加载）。
+type flusher interface {
+	flush(ctx context.Context) error
 }
 
 // errUnsupported 由不支持的平台返回。
@@ -572,6 +582,13 @@ func (m *manager) reconcile(ctx context.Context, periodic bool) {
 			}
 			if okAll && used {
 				r.targets = append(r.targets, key)
+			}
+		}
+	}
+	if f, ok := m.be.(flusher); ok {
+		if ferr := f.flush(ctx); ferr != nil {
+			for _, r := range results {
+				r.fail = append(r.fail, ferr.Error())
 			}
 		}
 	}

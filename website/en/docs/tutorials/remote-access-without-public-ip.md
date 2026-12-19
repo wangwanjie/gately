@@ -94,7 +94,7 @@ STUN punches through NAT to obtain a public address and port, and outside connec
 
 1. Open "Network → STUN Traversal" and click "Add rule".
 2. On the "Basic" tab enter: Rule name `nas`, Traversal type `TCP`, a fixed "Channel local port" such as `50443` (`0` is random and changes on every start), the NAS's LAN address as "Target address" and the service port as "Target port".
-3. On a router or a Linux host with a firewall, turn on "Open firewall port". System firewalls that do not use nftables or iptables, such as fnOS's, need the port opened in the system settings by hand.
+3. On a router or a Linux host with a firewall, turn on "Open firewall port". On the fnOS native app, the port is written into the fnOS system firewall and the rules are reloaded; Gately in Docker cannot see the fnOS system firewall, so open the port in the system settings by hand.
 4. Save. The "Public address" on the rule card shows the IP and port obtained; click it to copy.
 5. For a domain name: in a DDNS task's "DNS records" add an A record with the value `{STUN_nas_IP}`, and a TXT record `port={STUN_nas_PORT}` to keep the port. A task that references them syncs immediately when the address or port changes. See [record value variables](/en/docs/modules/ddns#record-vars).
 6. The public port changes, so the address is `https://nas.example.com:public-port`. To avoid typing the port, put a "Redirect" site on an entry that is always reachable (for example the IPv6 site from route A) with the target `https://{host}:{STUN_nas_PORT}`; see [redirect variables in Web Services](/en/docs/modules/web#redirect-vars).

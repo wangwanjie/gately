@@ -850,6 +850,7 @@ Gately 运行在 OpenWrt 等路由器上，或运行在开启了防火墙的 Lin
 - 监听停用、删除、启动失败或关闭开关时撤销，Gately 退出时一并移除；
 - nftables（OpenWrt fw4 等）在 input 过滤链最前面插入规则，iptables / ip6tables（OpenWrt fw3、ufw 等）在 INPUT 链最前面插入；规则带 `gately-open:` 注释，防火墙重新加载后 30 秒内补回；
 - firewalld（Fedora、RHEL 系，以及启用了 firewalld 的 Debian / Ubuntu）的 nftables 表不允许其他程序写入，Gately 改用 `firewall-cmd` 做运行时放行，不写永久配置：端口以富规则加到默认区域与活动区域，虚拟网卡加入 trusted 区域；写过的规则记在配置目录的 `fwopen-firewalld.json` 中，`firewall-cmd --reload` 后 30 秒内补回。Gately 在容器中运行、找不到 `firewall-cmd` 时无法放行，卡片会说明原因，请在宿主机用 `firewall-cmd` 放行；
+- 飞牛 fnOS 原生应用（fpk）：把端口写入飞牛系统防火墙，每个端口一对入站 / 出站规则，备注以 `gately-open:` 开头，排在已有规则之后，在系统设置的防火墙页面里能看到；写入后重启飞牛的 security_service 使规则生效（约 3 秒），停用或删除时撤销。只有飞牛防火墙已启用、且未匹配规则的入站流量会被拒绝时才写入。Docker 部署的 Gately 看不到飞牛系统防火墙，需要在飞牛系统设置中手动放行端口；
 - 内核没有 nf_tables（如群晖 DSM）时改用 iptables（legacy）：放行规则写在 Gately 专用的 filter 链（`GTLY_OPEN_` 开头）中，INPUT 的第一条规则跳到这条链；系统防火墙把自己的规则插到前面时 30 秒内挪回第一位。Docker 镜像已自带 iptables（legacy）；
 - 只支持 Linux；Docker 部署需要 host 网络与 `cap_add: NET_ADMIN`。监听卡片显示放行结果，放行失败时「防火墙」标签显示为橙色。
 

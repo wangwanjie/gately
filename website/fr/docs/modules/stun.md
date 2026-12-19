@@ -23,7 +23,7 @@ Le port public obtenu via STUN change généralement. Associez-le à :
 
 - **NAT de niveau opérateur (CGNAT)** : quand le WAN du routeur reçoit une adresse interne comme `100.64.0.0/10`, la traversée dépend du type de NAT de l'opérateur. Un NAT à cône complet (toute adresse extérieure peut joindre le port mappé) fonctionne ; un NAT à port restreint ou symétrique ne fonctionne pas, utilisez alors [Tailscale, frp ou Cloudflare Tunnel](/fr/docs/modules/tunnels).
 - **UPnP derrière plusieurs NAT** : avec UPnP / NAT-PMP, Gately mappe le port du tunnel vers cet hôte sur le routeur. Si l'adresse externe du routeur diffère de l'adresse publique obtenue par STUN, un autre NAT se trouve à l'extérieur et le port public lui appartient : Gately ne garde que le mappage du port du tunnel et n'ajoute plus de mappage pour le port public.
-- **Fixer le port local et l'autoriser dans le pare-feu** : un port local vide est choisi au hasard à chaque démarrage. Si l'hôte utilise un pare-feu (par exemple le pare-feu système de fnOS), fixez le port local de la règle et autorisez-le dans le pare-feu (vous pouvez réserver une plage de ports aux règles STUN) ; sinon le pare-feu rejette les connexions entrantes et l'adresse de traversée reste injoignable.
+- **Fixer le port local et l'autoriser dans le pare-feu** : un port local vide est choisi au hasard à chaque démarrage. Si l'hôte utilise un pare-feu (par exemple le pare-feu système de fnOS), fixez le port local de la règle et autorisez-le dans le pare-feu (vous pouvez réserver une plage de ports aux règles STUN) ; sinon le pare-feu rejette les connexions entrantes et l'adresse de traversée reste injoignable. Sur l'application native fnOS, l'ouverture automatique du pare-feu peut s'en charger.
 - **TCP et NAT à cône du routeur** : sur certains routeurs, « NAT1 / cône complet » ne s'applique qu'à l'UDP et le port source TCP est réécrit en sortie. Les règles TCP nécessitent UPnP, ou un mappage du port du tunnel vers cet hôte sur le routeur.
 
 ## Ouvrir le port dans le pare-feu {#auto-firewall}
@@ -36,7 +36,7 @@ Lorsque « Ouvrir le port dans le pare-feu » est activé sur une règle, Gately
 - les règles portent le commentaire `gately-open:` ; un rechargement du pare-feu les efface, et Gately vérifie toutes les 30 secondes et les rajoute ;
 - les noyaux sans nf_tables (comme Synology DSM) utilisent iptables (legacy) : les règles sont placées dans une chaîne filter propre à Gately (commençant par `GTLY_OPEN_`), vers laquelle saute la première règle d'INPUT ; si le pare-feu du système place ses règles devant, le saut est remis en tête dans les 30 secondes. L'image Docker inclut iptables (legacy) ;
 - en Docker, il faut le réseau host et `cap_add: NET_ADMIN` ; la carte de la règle affiche le résultat ou la raison de l'échec ;
-- les pare-feu qui ne passent pas par nftables / iptables, comme le pare-feu système de fnOS, demandent toujours d'ouvrir le port à la main dans leurs réglages.
+- Application native fnOS (fpk) : l'ouverture automatique écrit le port du canal dans le pare-feu système de fnOS et recharge ses règles (environ 3 secondes), puis le retire à l'arrêt ou à la suppression de la règle ; Gately dans Docker ne voit pas le pare-feu système de fnOS, il faut donc autoriser le port à la main dans les réglages système.
 
 ## Contrôle d'accès par IP source
 

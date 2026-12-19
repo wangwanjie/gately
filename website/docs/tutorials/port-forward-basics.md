@@ -176,7 +176,7 @@ Gately 运行在 OpenWrt 等路由器上，或者运行在开启了防火墙（f
 1. 在「高级设置」里打开「自动放行防火墙」。
 2. 保存后卡片标题旁多一个「防火墙」标签，卡片里的「防火墙」一栏显示放行结果。
 
-Gately 只放行这条规则监听成功的端口：连续端口合并为一条防火墙规则，按勾选的协议放行 TCP / UDP 和 IPv4 / IPv6，填写了监听地址时只放行发往该地址的连接；规则停用、删除或关闭开关时撤销放行。支持 nftables、iptables / ip6tables，只在 Linux 上生效；Docker 部署需要 host 网络和 `cap_add: NET_ADMIN`。放行失败（例如没有权限）时「防火墙」标签变成橙色，卡片上显示失败原因。细节见 [Web 服务 · 自动放行防火墙](/docs/modules/web#auto-firewall)。
+Gately 只放行这条规则监听成功的端口：连续端口合并为一条防火墙规则，按勾选的协议放行 TCP / UDP 和 IPv4 / IPv6，填写了监听地址时只放行发往该地址的连接；规则停用、删除或关闭开关时撤销放行。支持 nftables、iptables / ip6tables 和飞牛 fnOS 系统防火墙（原生应用版），只在 Linux 上生效；Docker 部署需要 host 网络和 `cap_add: NET_ADMIN`。放行失败（例如没有权限）时「防火墙」标签变成橙色，卡片上显示失败原因。细节见 [Web 服务 · 自动放行防火墙](/docs/modules/web#auto-firewall)。
 
 云服务器的安全组和家用路由器的端口映射在 Gately 之外，仍需手动配置。
 

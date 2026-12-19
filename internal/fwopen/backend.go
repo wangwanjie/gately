@@ -42,6 +42,8 @@ type cmdBackend struct {
 	fwd string
 	// fwdCurrent 为最近一次读取的各 firewalld 区域运行时规则（区域 → 富规则或网卡），fwdAdd 据此识别用户已有的规则
 	fwdCurrent map[string]map[string]bool
+	// fnos 为最近一次读取的飞牛系统防火墙配置，不是飞牛时为 nil，见 fnos.go
+	fnos *fnosState
 }
 
 var (
@@ -141,7 +143,41 @@ func (b *cmdBackend) bin(t target) string {
 	return b.iptables
 }
 
+// targets 返回内核防火墙（nftables / iptables / firewalld）的链，飞牛 fnOS 上再加上它的系统防火墙。
 func (b *cmdBackend) targets(ctx context.Context) ([]target, map[string][]existing, error) {
+	b.fnos = nil
+	list, have, err := b.kernelTargets(ctx)
+	if err != nil || !fnosAvailable() {
+		return list, have, err
+	}
+	st, t, rules, err := loadFnos()
+	if err != nil {
+		return nil, nil, err
+	}
+	b.fnos = st
+	if have == nil {
+		have = map[string][]existing{}
+	}
+	have[t.String()] = rules
+	return append(list, t), have, nil
+}
+
+// flush 把本轮对账对飞牛防火墙配置的修改写回文件，并让 security_service 重新加载。
+func (b *cmdBackend) flush(context.Context) error {
+	if b.fnos == nil || !b.fnos.dirty {
+		return nil
+	}
+	if err := demo.Check(); err != nil {
+		return err
+	}
+	if err := b.fnos.save(); err != nil {
+		return err
+	}
+	fnosReload.request()
+	return nil
+}
+
+func (b *cmdBackend) kernelTargets(ctx context.Context) ([]target, map[string][]existing, error) {
 	if b.chain != nil {
 		return b.chainTargets(ctx)
 	}
@@ -338,7 +374,7 @@ func iptArgs(p Port) []string {
 }
 
 func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error {
-	if b.chain != nil {
+	if b.chain != nil && t.Kind != fnosKind {
 		return b.chainAdd(ctx, t, c, p)
 	}
 	switch t.Kind {
@@ -346,6 +382,11 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 		return b.fwdAdd(ctx, t, c, p)
 	case fwdMissing:
 		return errFirewalldNoCmd
+	case fnosKind:
+		if b.fnos == nil {
+			return errors.New("没有读取飞牛防火墙配置")
+		}
+		return b.fnos.add(c, p)
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {
 		if t.Hook == "forward" {
@@ -366,13 +407,18 @@ func (b *cmdBackend) add(ctx context.Context, t target, c string, p Port) error 
 }
 
 func (b *cmdBackend) del(ctx context.Context, t target, e existing) error {
-	if b.chain != nil {
+	if b.chain != nil && t.Kind != fnosKind {
 		return b.chainDel(ctx, t, e)
 	}
 	switch t.Kind {
 	case fwdKind:
 		return b.fwdDel(ctx, t, e)
 	case fwdMissing:
+		return nil
+	case fnosKind:
+		if b.fnos != nil {
+			b.fnos.del(e.Ref)
+		}
 		return nil
 	}
 	if t.Kind == "iptables" || t.Kind == "ip6tables" {

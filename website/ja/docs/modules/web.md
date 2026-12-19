@@ -850,6 +850,7 @@ OpenWrt などのルーター、またはファイアウォールを有効にし
 - リスナーの無効化・削除・起動失敗・スイッチのオフで取り消し、Gately の終了時にも削除します。
 - nftables（OpenWrt fw4 など）は input フィルターチェーンの先頭に、iptables / ip6tables（OpenWrt fw3、ufw など）は INPUT チェーンの先頭にルールを挿入します。ルールには `gately-open:` コメントが付き、ファイアウォールの再読み込み後 30 秒以内に復元されます。
 - firewalld（Fedora、RHEL 系、および firewalld を有効にした Debian / Ubuntu）の nftables テーブルは他のプログラムからの書き込みを受け付けないため、Gately は `firewall-cmd` で実行時の許可を行い、永続設定は書き込みません。ポートはリッチルールとしてデフォルトゾーンと有効なゾーンに追加され、仮想インターフェースは trusted ゾーンに追加されます。書き込んだルールは設定ディレクトリの `fwopen-firewalld.json` に記録され、`firewall-cmd --reload` の後 30 秒以内に復元されます。Gately がコンテナ内で動いていて `firewall-cmd` が見つからない場合は許可できず、カードに理由が表示されるので、ホスト側で `firewall-cmd` を使って許可してください。
+- fnOS ネイティブアプリ（fpk）：ポートを fnOS のシステムファイアウォールに書き込みます。ポートごとに受信・送信のルールを 1 つずつ作り、備考は `gately-open:` で始まり、既存のルールの後ろに並び、システム設定のファイアウォール画面で確認できます。書き込み後に fnOS の security_service を再起動してルールを反映し（約 3 秒）、無効化または削除時に取り消します。書き込むのは、fnOS のファイアウォールが有効で、どのルールにも一致しない受信を拒否する設定のときだけです。Docker 上の Gately は fnOS のシステムファイアウォールを参照できないため、fnOS のシステム設定でポートを手動で許可してください；
 - nf_tables のないカーネル（Synology DSM など）では iptables（legacy）を使います。許可ルールは Gately 専用の filter チェーン（`GTLY_OPEN_` で始まる）に書かれ、INPUT の先頭ルールがこのチェーンへジャンプします。システムのファイアウォールが自身のルールを前に入れた場合は 30 秒以内に先頭へ戻します。Docker イメージには iptables（legacy）が含まれます。
 - Linux 専用です。Docker では host ネットワークと `cap_add: NET_ADMIN` が必要です。リスナーのカードに結果が表示され、失敗すると「ファイアウォール」タグがオレンジになります。
 

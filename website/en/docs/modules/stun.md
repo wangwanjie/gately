@@ -23,7 +23,7 @@ The public port obtained through STUN usually changes. Combine it with:
 
 - **Carrier-grade NAT (CGNAT)**: when the router's WAN gets an internal address such as `100.64.0.0/10`, traversal depends on the type of the carrier's NAT. Full cone (any outside address can reach the mapped port) works; port-restricted or symmetric NAT does not, in which case use [Tailscale, frp or Cloudflare Tunnel](/en/docs/modules/tunnels) instead.
 - **UPnP behind multiple NATs**: with UPnP / NAT-PMP on, Gately maps the tunnel port to this host on the router. If the router's external address differs from the public address STUN reports, there is another NAT outside it and the public port belongs to that outer NAT, so Gately keeps only the tunnel port mapping and no longer adds a mapping for the public port.
-- **Fix the local port and open it in the firewall**: an empty local port is picked at random on every start. If the host runs a firewall (for example the fnOS system firewall), give the rule a fixed local port and allow it in the firewall (you can reserve a port range for STUN rules); otherwise the firewall drops inbound connections and the traversal address cannot be reached.
+- **Fix the local port and open it in the firewall**: an empty local port is picked at random on every start. If the host runs a firewall (for example the fnOS system firewall), give the rule a fixed local port and allow it in the firewall (you can reserve a port range for STUN rules); otherwise the firewall drops inbound connections and the traversal address cannot be reached. On the fnOS native app, turn on "Open firewall port" to do this automatically.
 - **TCP and the router's cone NAT**: on some routers "NAT1 / full cone" only applies to UDP and TCP source ports are rewritten on the way out. TCP rules need UPnP enabled, or a port mapping of the tunnel port to this host on the router.
 
 ## Open firewall port {#auto-firewall}
@@ -36,7 +36,7 @@ When a rule has "Open firewall port" turned on, Gately allows the channel port i
 - the rules carry a `gately-open:` comment; a firewall reload clears them, and Gately checks every 30 seconds and adds them back;
 - kernels without nf_tables (such as Synology DSM) use iptables (legacy) instead: the rules go into a filter chain of Gately's own (starting with `GTLY_OPEN_`), and the first rule of INPUT jumps to it; when the system firewall puts its own rules in front, the jump is moved back to the top within 30 seconds. The Docker image includes iptables (legacy);
 - Docker deployments need the host network and `cap_add: NET_ADMIN`; the rule card shows the result or the reason it failed;
-- firewalls that do not go through nftables / iptables, such as the fnOS system firewall, still need the port allowed by hand in their settings.
+- fnOS native app (fpk): auto firewall writes the channel port into the fnOS system firewall and reloads its rules (about 3 seconds), and removes it when the rule stops or is deleted; Gately in Docker cannot see the fnOS system firewall, so allow the port by hand in system settings.
 
 ## Source IP access control
 

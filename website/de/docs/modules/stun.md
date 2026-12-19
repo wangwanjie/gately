@@ -23,7 +23,7 @@ Der per STUN erhaltene öffentliche Port ändert sich meist. Kombinieren Sie ihn
 
 - **Carrier-Grade-NAT (CGNAT)**: Bekommt der WAN-Anschluss des Routers eine interne Adresse wie `100.64.0.0/10`, hängt das Durchdringen vom Typ des NAT beim Anbieter ab. Bei Full Cone (jede Adresse von außen erreicht den zugeordneten Port) funktioniert es, bei portbeschränktem oder symmetrischem NAT nicht; verwenden Sie dann [Tailscale, frp oder Cloudflare Tunnel](/de/docs/modules/tunnels).
 - **UPnP hinter mehreren NAT-Stufen**: Mit UPnP / NAT-PMP ordnet Gately den Tunnelport am Router diesem Host zu. Weicht die externe Adresse des Routers von der per STUN ermittelten öffentlichen Adresse ab, liegt außen noch ein NAT und der öffentliche Port gehört zu diesem äußeren NAT; Gately behält dann nur die Zuordnung des Tunnelports und legt keine zusätzliche Zuordnung für den öffentlichen Port an.
-- **Lokalen Port festlegen und in der Firewall freigeben**: Ein leerer lokaler Port wird bei jedem Start zufällig gewählt. Läuft auf dem Host eine Firewall (zum Beispiel die Systemfirewall von fnOS), legen Sie für die Regel einen festen lokalen Port fest und geben ihn in der Firewall frei (Sie können einen Portbereich für STUN-Regeln reservieren); sonst verwirft die Firewall eingehende Verbindungen und die Adresse ist nicht erreichbar.
+- **Lokalen Port festlegen und in der Firewall freigeben**: Ein leerer lokaler Port wird bei jedem Start zufällig gewählt. Läuft auf dem Host eine Firewall (zum Beispiel die Systemfirewall von fnOS), legen Sie für die Regel einen festen lokalen Port fest und geben ihn in der Firewall frei (Sie können einen Portbereich für STUN-Regeln reservieren); sonst verwirft die Firewall eingehende Verbindungen und die Adresse ist nicht erreichbar. In der fnOS-App genügt die automatische Firewall-Freigabe.
 - **TCP und Cone-NAT des Routers**: Bei manchen Routern gilt „NAT1 / Full Cone“ nur für UDP, und bei TCP wird der Quellport beim Verlassen umgeschrieben. TCP-Regeln brauchen UPnP oder eine Portzuordnung des Tunnelports auf diesen Host am Router.
 
 ## Firewall-Port freigeben {#auto-firewall}
@@ -36,7 +36,7 @@ Ist bei einer Regel „Firewall-Port freigeben" aktiviert, gibt Gately den Kanal
 - die Regeln tragen den Kommentar `gately-open:`; ein Neuladen der Firewall löscht sie, Gately prüft alle 30 Sekunden und fügt sie wieder hinzu;
 - Kernel ohne nf_tables (etwa Synology DSM) verwenden stattdessen iptables (legacy): Die Regeln stehen in einer eigenen filter-Kette von Gately (beginnend mit `GTLY_OPEN_`), auf die die erste Regel von INPUT springt; setzt die System-Firewall eigene Regeln davor, wird der Sprung innerhalb von 30 Sekunden wieder an die erste Stelle verschoben. Das Docker-Image enthält iptables (legacy);
 - Docker-Bereitstellungen brauchen das Host-Netzwerk und `cap_add: NET_ADMIN`; die Regelkarte zeigt das Ergebnis oder den Fehlergrund;
-- Firewalls, die nicht über nftables / iptables laufen, etwa die Systemfirewall von fnOS, müssen den Port weiterhin manuell in ihren Einstellungen freigeben.
+- fnOS-App (fpk): Die automatische Freigabe schreibt den Kanal-Port in die fnOS-Systemfirewall und lädt deren Regeln neu (etwa 3 Sekunden); beim Stoppen oder Löschen der Regel wird er entfernt. Gately in Docker sieht die fnOS-Systemfirewall nicht, dort muss der Port manuell in den Systemeinstellungen freigegeben werden.
 
 ## Quell-IP-Zugriffskontrolle
 

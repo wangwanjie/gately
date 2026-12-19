@@ -850,6 +850,7 @@ OpenWrt 같은 라우터나 방화벽을 켠 Linux 호스트에서 Gately를 실
 - 리스너를 끄거나 삭제하거나 시작에 실패하거나 스위치를 끄면 취소되며, Gately가 종료될 때도 제거됩니다.
 - nftables(OpenWrt fw4 등)는 input 필터 체인 맨 앞에, iptables / ip6tables(OpenWrt fw3, ufw 등)는 INPUT 체인 맨 앞에 규칙을 넣습니다. 규칙에는 `gately-open:` 주석이 붙고, 방화벽을 다시 불러온 뒤 30초 안에 복구됩니다.
 - firewalld(Fedora, RHEL 계열, firewalld를 켠 Debian / Ubuntu)의 nftables 테이블은 다른 프로그램의 쓰기를 허용하지 않으므로 Gately는 `firewall-cmd`로 런타임 허용을 하고 영구 설정은 쓰지 않습니다. 포트는 리치 규칙으로 기본 영역과 활성 영역에 추가되고, 가상 인터페이스는 trusted 영역에 추가됩니다. 쓴 규칙은 설정 디렉터리의 `fwopen-firewalld.json`에 기록되며 `firewall-cmd --reload` 후 30초 안에 복구됩니다. Gately가 컨테이너에서 실행되어 `firewall-cmd`를 찾지 못하면 허용할 수 없고 카드에 이유가 표시되니, 호스트에서 `firewall-cmd`로 허용하세요.
+- fnOS 네이티브 앱(fpk): 포트를 fnOS 시스템 방화벽에 기록합니다. 포트마다 인바운드·아웃바운드 규칙을 한 쌍씩 만들고, 비고는 `gately-open:`으로 시작하며, 기존 규칙 뒤에 놓이고 시스템 설정의 방화벽 페이지에서 볼 수 있습니다. 기록한 뒤 fnOS의 security_service를 재시작해 규칙을 적용하고(약 3초), 끄거나 삭제하면 취소합니다. fnOS 방화벽이 켜져 있고 어떤 규칙에도 맞지 않는 인바운드를 거부할 때만 기록합니다. Docker의 Gately는 fnOS 시스템 방화벽을 볼 수 없으므로 fnOS 시스템 설정에서 포트를 직접 허용해야 합니다.
 - nf_tables가 없는 커널(Synology DSM 등)에서는 iptables(legacy)를 사용합니다. 허용 규칙은 Gately 전용 filter 체인(`GTLY_OPEN_`으로 시작)에 쓰이고, INPUT의 첫 규칙이 이 체인으로 점프합니다. 시스템 방화벽이 자신의 규칙을 앞에 넣으면 30초 안에 점프 규칙을 맨 앞으로 되돌립니다. Docker 이미지에는 iptables(legacy)가 포함되어 있습니다.
 - Linux 전용입니다. Docker 배포에는 host 네트워크와 `cap_add: NET_ADMIN`이 필요합니다. 리스너 카드에 결과가 표시되고, 허용에 실패하면 「방화벽」 태그가 주황색으로 바뀝니다.
 

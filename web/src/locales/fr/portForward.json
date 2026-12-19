@@ -64,5 +64,5 @@
   "filterPlaceholder": "Rechercher nom, groupe, port ou cible",
   "groupCount": "{count} règle(s)",
   "ipAccessNote": "UDP est vérifié par paquet : les paquets des sessions existantes suivent immédiatement la liste modifiée. Modifier la liste n'interrompt pas l'écoute.",
-  "autoFirewallHelp": "Autorise dans le pare-feu local (nftables / iptables / ip6tables) uniquement les ports sur lesquels cette règle écoute, les ports consécutifs étant regroupés en une seule règle et limités à l’adresse d’écoute si elle est renseignée ; retiré quand la règle est désactivée ou supprimée. Pour Gately sur un routeur comme OpenWrt ou un hôte Linux avec pare-feu"
+  "autoFirewallHelp": "Autorise dans le pare-feu local (nftables / iptables / ip6tables, pare-feu système de fnOS) uniquement les ports sur lesquels cette règle écoute, les ports consécutifs étant regroupés en une seule règle et limités à l’adresse d’écoute si elle est renseignée ; retiré quand la règle est désactivée ou supprimée. Pour Gately sur un routeur comme OpenWrt ou un hôte Linux avec pare-feu"
 }
