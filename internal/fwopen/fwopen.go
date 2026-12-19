@@ -1,5 +1,5 @@
 // Package fwopen 在系统防火墙中自动放行 Gately 自身监听的端口（STUN 穿透、Web 服务监听、端口转发与协议分流使用），
-// 以及 Gately 托管的组网程序创建的虚拟网卡（EasyTier 使用）。
+// 以及组网虚拟网卡（EasyTier、Tailscale 与内置 WireGuard 使用）；飞牛 fnOS 上还写入它的系统防火墙配置，见 fnos.go。
 //
 // 做法是在宿主机已有防火墙的 input 链最前面插入带标记注释的放行规则：
 //   - nftables：所有 filter 类型、挂在 input 钩子上的 ip / inet 基础链（OpenWrt fw4 等），
