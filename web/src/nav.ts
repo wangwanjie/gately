@@ -107,8 +107,9 @@ export const navGroups: NavGroup[] = [
       { path: '/web/topology', titleKey: 'nav.items.webtopology.title', icon: Workflow, anyModule: ['webservice'], hub: '/web' },
       { path: '/web/visitors', titleKey: 'nav.items.webvisitors.title', icon: Footprints, anyModule: ['webservice'], hub: '/web' },
       { path: '/web/panels', titleKey: 'nav.items.webpanels.title', icon: LayoutGrid, anyModule: ['webservice'], hub: '/web' },
+      // 认证用户（共享用户、OIDC 身份提供方）属于 Web 服务，作为它的标签，不单独占侧边栏（#202）
+      { path: '/web/users', titleKey: 'nav.items.webusers.title', icon: UserCog, anyModule: ['webservice'], hub: '/web' },
       { path: '/ssl', titleKey: 'nav.items.ssl.title', icon: ShieldCheck, moduleId: 'ssl', descKey: 'nav.items.ssl.desc' },
-      { path: '/webusers', titleKey: 'nav.items.webusers.title', icon: UserCog, anyModule: ['webservice'] },
     ],
   },
   {

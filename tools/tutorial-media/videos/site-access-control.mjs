@@ -53,7 +53,7 @@ await record('site-access-control', {
   await v.click(d.getByRole('button', { name: '保存', exact: true }))
   await v.sleep(2000)
   await v.step('第 4 步')
-  await v.go('webusers', 1500)
+  await v.go('web/users', 1500)
   await v.cap('「Web → 认证用户」集中管理共享用户：密码、TOTP、所属分组，以及能访问哪些站点')
   await v.sleep(5000)
   await v.scroll(400)

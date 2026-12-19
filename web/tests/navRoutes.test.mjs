@@ -30,6 +30,7 @@ test('旧地址全部重定向到新位置', () => {
     '/webtopology': '/web/topology',
     '/webvisitors': '/web/visitors',
     '/webpanels': '/web/panels',
+    '/webusers': '/web/users',
     '/tailscale': '/mesh/tailscale',
     '/netbird': '/mesh/netbird',
     '/easytier': '/mesh/easytier',
@@ -46,7 +47,7 @@ test('旧地址全部重定向到新位置', () => {
     assert.equal(resolveLegacy(from), to)
   }
   // 未合并的页面与 API 页面地址不变
-  for (const p of ['/web', '/ssl', '/webusers', '/frp', '/storage', '/settings', '/api-tokens', '/api-docs', '/overview']) {
+  for (const p of ['/web', '/ssl', '/frp', '/storage', '/settings', '/api-tokens', '/api-docs', '/overview']) {
     assert.equal(resolveLegacy(p), p)
   }
 })
@@ -115,5 +116,5 @@ test('侧边栏入口数量收敛', () => {
     return !hub || hub[1] === path
   })
   assert.equal(items.length, 47)
-  assert.equal(sidebar.length, 29)
+  assert.equal(sidebar.length, 28)
 })

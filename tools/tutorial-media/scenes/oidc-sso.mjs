@@ -25,7 +25,7 @@ await page.waitForTimeout(300)
 await shot(page, 'oidc-sso-site-auth', sd.locator('.el-tab-pane:visible').first())
 
 
-await go(page, 'webusers')
+await go(page, 'web/users')
 
 const usersCard = page.locator('.g-card').filter({ hasText: '共享用户' }).first()
 const oidcCard = page.locator('.g-card').filter({ hasText: 'OIDC 身份提供方' }).last()

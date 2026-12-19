@@ -120,7 +120,7 @@ await page.keyboard.press('Escape')
 await page.waitForTimeout(500)
 
 // ---------- 5. 认证用户页：共享用户、单点登录域与 Passkey ----------
-await go(page, 'webusers')
+await go(page, 'web/users')
 const usersCard = page.locator('.g-card').filter({ hasText: '单点登录域' }).first()
 await usersCard.locator('input[placeholder="example.com"]').fill('example.com')
 const switches = usersCard.locator('.el-switch')

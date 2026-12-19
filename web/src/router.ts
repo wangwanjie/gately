@@ -38,6 +38,7 @@ const router = createRouter({
             { path: 'topology', name: 'webtopology', component: () => import('./views/WebTopologyPage.vue'), meta: { titleKey: 'nav.items.webtopology.title' } },
             { path: 'visitors', name: 'webvisitors', component: () => import('./views/WebVisitors.vue'), meta: { titleKey: 'nav.items.webvisitors.title' } },
             { path: 'panels', name: 'webpanels', component: () => import('./views/WebPanels.vue'), meta: { titleKey: 'nav.items.webpanels.title' } },
+            { path: 'users', name: 'webusers', component: () => import('./views/WebUsers.vue'), meta: { titleKey: 'nav.items.webusers.title' } },
           ],
         },
         {
@@ -88,7 +89,6 @@ const router = createRouter({
         // 合并前的旧地址：重定向到新位置，查询参数与锚点原样保留
         ...Object.entries(legacyRoutes).map(([from, to]) => ({ path: from.slice(1), redirect: to })),
         { path: 'ssl', name: 'ssl', component: () => import('./views/SSL.vue'), meta: { titleKey: 'nav.items.ssl.title' } },
-        { path: 'webusers', name: 'webusers', component: () => import('./views/WebUsers.vue'), meta: { titleKey: 'nav.items.webusers.title' } },
         { path: 'portforward', name: 'portforward', component: () => import('./views/PortForward.vue'), meta: { titleKey: 'nav.items.portforward.title' } },
         { path: 'protoroute', name: 'protoroute', component: () => import('./views/ProtoRoute.vue'), meta: { titleKey: 'nav.items.protoroute.title' } },
         { path: 'waf', name: 'waf', component: () => import('./views/WAF.vue'), meta: { titleKey: 'nav.items.waf.title' } },

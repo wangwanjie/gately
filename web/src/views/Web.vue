@@ -743,7 +743,7 @@
           <div class="users-summary">
             <span>{{ t('web.usersSummary', { users: settings.authUsers.length, clients: settings.oidc.clients.length }) }}</span>
             <el-tag size="small" :type="settings.oidc.enable ? 'success' : 'info'">{{ settings.oidc.enable ? t('web.oidcOn') : t('web.oidcOff') }}</el-tag>
-            <router-link to="/webusers" class="users-link" @click="settingsVisible = false">{{ t('web.manageUsers') }}</router-link>
+            <router-link to="/web/users" class="users-link" @click="settingsVisible = false">{{ t('web.manageUsers') }}</router-link>
           </div>
           <div class="form-help">{{ t('web.manageUsersHelp') }}</div>
         </el-form-item>

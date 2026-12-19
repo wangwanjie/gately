@@ -1,7 +1,7 @@
 <template>
   <!-- 汇总页外壳：顶部为标签栏，下方原样渲染各标签对应的原页面组件；只有一个可见标签时不显示标签栏 -->
   <div class="hub">
-    <nav v-if="tabs.length > 1" class="hub-tabs" :aria-label="title">
+    <nav v-if="tabs.length > 1" ref="tabsEl" class="hub-tabs" :aria-label="title">
       <router-link
         v-for="it in tabs"
         :key="it.path"
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { hubTabItems, itemEnabled, navByPath } from '../nav'
@@ -35,6 +35,28 @@ const title = computed(() => {
   const item = navByPath(hub.value)
   return item ? t(item.titleKey) : ''
 })
+
+// 窄屏下标签栏横向滚动：进入或切换标签时把当前标签滚到可见处，直接打开靠后的标签（如 Web 服务的「认证用户」）时不会被截在屏幕外
+const tabsEl = ref<HTMLElement | null>(null)
+watch(
+  () => [route.path, tabs.value.length],
+  async () => {
+    await nextTick()
+    const bar = tabsEl.value
+    const active = bar?.querySelector<HTMLElement>('.hub-tab.active')
+    if (!bar || !active) {
+      return
+    }
+    const left = active.offsetLeft - bar.offsetLeft
+    const right = left + active.offsetWidth
+    if (left < bar.scrollLeft) {
+      bar.scrollLeft = left
+    } else if (right > bar.scrollLeft + bar.clientWidth) {
+      bar.scrollLeft = right - bar.clientWidth
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>

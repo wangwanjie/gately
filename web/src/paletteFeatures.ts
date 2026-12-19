@@ -89,7 +89,7 @@ export const pageKeywords: Record<string, string> = {
   '/web/visitors': '访客 访问者 来访 审计 ip 归属地 visitors',
   '/web/panels': '导航面板 导航页 起始页 书签 面板 sun-panel homepage dashboard 图标',
   '/ssl': '证书 https 加密 acme let\'s encrypt letsencrypt zerossl 自动续期 申请证书 泛域名 通配符 上传证书 ip证书 certificate cert tls',
-  '/webusers': '认证用户 共享用户 网页登录 站点登录 用户管理 oidc passkey 单点登录 sso',
+  '/web/users': '认证用户 共享用户 网页登录 站点登录 用户管理 oidc passkey 单点登录 sso',
   '/mesh/tailscale': 'tailscale 组网 虚拟局域网 异地组网 子网路由 exit node 出口节点 headscale vpn',
   '/mesh/netbird': 'netbird 组网 虚拟局域网 异地组网 vpn wireguard',
   '/mesh/easytier': 'easytier 组网 虚拟局域网 异地组网 p2p vpn',
