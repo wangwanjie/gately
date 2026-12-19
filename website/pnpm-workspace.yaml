@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: true
+# vitepress 1.x 依赖 vite 5，5.x 没有 GHSA-p4f5-76q4-ffq7（开发服务器远程代码执行）的修复版，强制使用 6.4.6 及以上
+overrides:
+  vite: ^6.4.6
