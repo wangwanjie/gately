@@ -103,6 +103,25 @@ func TestRedactWOLAgent(t *testing.T) {
 	}
 }
 
+// WireGuard 实例私钥、对端私钥与预共享密钥：只读身份看不到明文
+func TestRedactWireGuard(t *testing.T) {
+	var v any
+	raw := `{"instances":[{"name":"wg","privateKey":"aW5zdGFuY2Vwcml2YXRla2V5MDAwMDAwMDAwMDAwMDA=","peers":[{"name":"p","publicKey":"cHVibGlj","privateKey":"cGVlcnByaXZhdGVrZXkwMDAwMDAwMDAwMDAwMDAwMDA=","presharedKey":"cHJlc2hhcmVka2V5MDAwMDAwMDAwMDAwMDAwMDAwMDA="}]}]}`
+	if err := json.Unmarshal([]byte(raw), &v); err != nil {
+		t.Fatal(err)
+	}
+	out, _ := json.Marshal(redactJSON(v))
+	s := string(out)
+	for _, leak := range []string{"aW5zdGFuY2Vwcml2", "cGVlcnByaXZhdGVr", "cHJlc2hhcmVka2V5"} {
+		if strings.Contains(s, leak) {
+			t.Errorf("脱敏后仍含明文 %q: %s", leak, s)
+		}
+	}
+	if !strings.Contains(s, "cHVibGlj") {
+		t.Errorf("公钥不应脱敏: %s", s)
+	}
+}
+
 // EasyTier 等托管程序的环境变量与附加参数常带密钥：只读身份只能看到变量名
 func TestRedactEnvAndExtraArgs(t *testing.T) {
 	in := map[string]any{

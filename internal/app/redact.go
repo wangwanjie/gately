@@ -33,6 +33,8 @@ var secretKeys = map[string]bool{
 	"dashboardpwd": true, "consumerkey": true, "twofakey": true, "signingkey": true, "keypem": true, "authmarkerkey": true,
 	// Bark 推送加密密钥
 	"cipherkey": true,
+	// WireGuard 对端预共享密钥
+	"presharedkey": true,
 }
 
 // opaqueKeys 是内容由用户自由填写、常夹带密钥的字段名（小写），只读身份一律看不到内容：
