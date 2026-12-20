@@ -294,14 +294,20 @@ func runDiagnose(ctx context.Context, tgt diagTarget, domain string, public []ne
 			}
 		}
 	}
-	rep.Checks = []sitediag.Check{
-		dns,
-		diagEntry(tgt, domain, probeHost, dial),
-		diagCert(tgt, domain, reply),
-		diagBackend(tgt, backends, reply),
-		diagAuth(tgt, reply),
-		recent,
+	entry, cert, backend, auth := diagEntry(tgt, domain, probeHost, dial), diagCert(tgt, domain, reply), diagBackend(tgt, backends, reply), diagAuth(tgt, reply)
+	// 各项的探测是并行进行的，汇总只花很少时间：耗时取该项实际探测所用的时间
+	var dialTime, backendTime time.Duration
+	for _, d := range dial {
+		dialTime += d.elapsed
 	}
+	for _, b := range backends {
+		backendTime = max(backendTime, b.elapsed)
+	}
+	entry.DurationMs = max(entry.DurationMs, dialTime.Milliseconds())
+	cert.DurationMs = max(cert.DurationMs, reply.elapsed.Milliseconds())
+	auth.DurationMs = max(auth.DurationMs, reply.elapsed.Milliseconds())
+	backend.DurationMs = max(backend.DurationMs, backendTime.Milliseconds())
+	rep.Checks = []sitediag.Check{dns, entry, cert, backend, auth, recent}
 	rep.FinishedAt = time.Now()
 	rep.Summarize()
 	return rep
@@ -531,8 +537,7 @@ func diagCert(tgt diagTarget, domain string, reply siteReply) sitediag.Check {
 	}
 	cert, err := tgt.certs.GetCertificate(&tls.ClientHelloInfo{ServerName: domain})
 	if err != nil || cert == nil {
-		c.Add("cert.missing", sitediag.StatusError, "domain", domain)
-		c.Link(sitediag.LinkCertAdd, domain)
+		diagMissingCert(c, tgt.certs, domain)
 	} else {
 		stored = sitediag.LeafOf(cert)
 	}
@@ -555,6 +560,45 @@ func diagCert(tgt diagTarget, domain string, reply siteReply) sitediag.Check {
 		c.Link(sitediag.LinkCert, domain)
 	}
 	return c.Finish()
+}
+
+// certExplainer 由证书模块实现：没有可用证书时说明原因（已过期、已停用、申请中、申请失败、尚未签发）。
+type certExplainer interface {
+	CertMissingReason(name string) (reason, cert, detail string)
+}
+
+// diagMissingCert 报告没有可用证书覆盖域名：证书模块能说明原因时给出原因并跳到对应证书，
+// 否则为未签发，跳到新增证书并预填域名（通配站点预填通配域名）。
+func diagMissingCert(c *sitediag.Check, certs CertSource, domain string) {
+	if ex, ok := certs.(certExplainer); ok {
+		reason, name, detail := ex.CertMissingReason(domain)
+		code := map[string]string{
+			"expired": "cert.storedExpired", "disabled": "cert.disabled", "obtaining": "cert.obtaining",
+			"failed": "cert.obtainFailed", "pending": "cert.pending",
+		}[reason]
+		if code != "" {
+			st := sitediag.StatusError
+			if reason == "obtaining" {
+				st = sitediag.StatusWarn
+			}
+			kv := []string{"domain", domain, "cert", name}
+			switch reason {
+			case "expired":
+				kv = append(kv, "notAfter", detail)
+			case "failed":
+				kv = append(kv, "error", detail)
+			}
+			c.Add(code, st, kv...)
+			c.Link(sitediag.LinkCert, domain)
+			return
+		}
+	}
+	c.Add("cert.missing", sitediag.StatusError, "domain", domain)
+	add := domain
+	if rest, ok := strings.CutPrefix(domain, wildcardProbeLabel); ok {
+		add = "*." + rest
+	}
+	c.Link(sitediag.LinkCertAdd, add)
 }
 
 // backendResult 是一个后端的探测结果。
@@ -761,6 +805,16 @@ func diagAuth(tgt diagTarget, reply siteReply) sitediag.Check {
 			c.Add("common.canceled", sitediag.StatusSkip)
 			return c.Finish()
 		}
+		if kind == sitediag.ErrTimeout && s.Type == TypeProxy && diagAuthKind(s) == sitediag.AuthNone {
+			// 无需认证的反代站点首页超时，原因在后端（见后端检查），认证没有可验证的内容
+			c.Add("auth.backendFailed", sitediag.StatusSkip, "reason", kind)
+			return c.Finish()
+		}
+		if kind == sitediag.ErrTLS && tgt.listener.TLS {
+			// TLS 握手失败（多为缺少证书）已在证书检查中报告，认证跳转无法验证
+			c.Add("auth.tlsFailed", sitediag.StatusSkip)
+			return c.Finish()
+		}
 		c.Add("auth.requestFailed", sitediag.StatusError, "reason", kind)
 		return c.Finish()
 	}
@@ -769,6 +823,12 @@ func diagAuth(tgt diagTarget, reply siteReply) sitediag.Check {
 		return c.Finish()
 	}
 	kind := diagAuthKind(s)
+	if st := reply.resp.Status; kind == sitediag.AuthNone && s.Type == TypeProxy &&
+		(st == http.StatusBadGateway || st == http.StatusServiceUnavailable || st == http.StatusGatewayTimeout) {
+		// 网关错误由后端不可用引起，已在后端检查中报告
+		c.Add("auth.backendFailed", sitediag.StatusSkip, "status", strconv.Itoa(st))
+		return c.Finish()
+	}
 	if s.AuthOptional && kind != sitediag.AuthNone {
 		// 认证只作用于标记为必须认证的路径，首页按公开访问判断
 		c.Add("auth.optional", sitediag.StatusInfo)

@@ -175,6 +175,10 @@ func TestDiagnoseHTTPSWebAuthAndMissingCert(t *testing.T) {
 		t.Fatalf("应能跳到新增证书: %+v", cert.Links)
 	}
 	findEv(t, cert, "cert.handshakeFailed")
+	// 握手失败已在证书检查中报告，认证检查跳过，不重复报错
+	if a := checkOf(t, rep, sitediag.IDAuth); a.Status != sitediag.StatusSkip || findEv(t, a, "auth.tlsFailed").Status != sitediag.StatusSkip {
+		t.Fatalf("认证检查应跳过: %+v", a)
+	}
 	if rep.Status != sitediag.StatusError {
 		t.Fatalf("整体应为错误: %s", rep.Status)
 	}
@@ -283,6 +287,10 @@ func TestDiagnoseBackendDown(t *testing.T) {
 	if findEv(t, b, "backend.viaGateway").Params["status"] != "502" {
 		t.Fatalf("经 Gately 访问应为 502: %+v", b.Evidence)
 	}
+	// 网关错误已在后端检查中报告，认证检查跳过
+	if a := checkOf(t, rep, sitediag.IDAuth); a.Status != sitediag.StatusSkip || findEv(t, a, "auth.backendFailed").Params["status"] != "502" {
+		t.Fatalf("认证检查应跳过: %+v", a)
+	}
 	if !hasLink(b, sitediag.LinkSite, "") {
 		t.Fatalf("后端异常应能跳到站点编辑: %+v", b.Links)
 	}
@@ -314,8 +322,11 @@ func TestDiagnoseBackendTimeout(t *testing.T) {
 	if e := findEv(t, b, "backend.timeout"); e.Status != sitediag.StatusError || e.Params["seconds"] != "0.4" {
 		t.Fatalf("应报告超时: %+v", e)
 	}
-	if a := checkOf(t, rep, sitediag.IDAuth); findEv(t, a, "auth.requestFailed").Params["reason"] != sitediag.ErrTimeout {
-		t.Fatalf("经 Gately 的请求应超时: %+v", a.Evidence)
+	if b.DurationMs < 300 {
+		t.Fatalf("耗时应为实际探测时间: %d", b.DurationMs)
+	}
+	if a := checkOf(t, rep, sitediag.IDAuth); a.Status != sitediag.StatusSkip || findEv(t, a, "auth.backendFailed").Params["reason"] != sitediag.ErrTimeout {
+		t.Fatalf("经 Gately 的请求超时应归因于后端: %+v", a.Evidence)
 	}
 }
 
@@ -495,5 +506,51 @@ func TestDiagDialHostAndTrust(t *testing.T) {
 	}
 	if redactURL("https://u:p@a.test/x?token=1#f") != "https://a.test/x" {
 		t.Fatalf("redactURL = %q", redactURL("https://u:p@a.test/x?token=1#f"))
+	}
+}
+
+// explainCerts 在 leafCerts 之外实现证书模块的缺证书原因说明。
+type explainCerts struct {
+	leafCerts
+	reasons map[string][3]string
+}
+
+func (e explainCerts) CertMissingReason(name string) (string, string, string) {
+	r := e.reasons[name]
+	return r[0], r[1], r[2]
+}
+
+// 证书模块能说明原因时区分已过期、申请失败等情况并跳到对应证书；
+// 无法说明时为未签发，通配站点的新增证书预填通配域名。
+func TestDiagnoseCertMissingReason(t *testing.T) {
+	useDiagFakes(t)
+	certs := explainCerts{leafCerts: leafCerts{}, reasons: map[string][3]string{
+		"old.test": {"expired", "旧证书", "2026-12-01T00:00:00Z"},
+		"bad.test": {"failed", "申请", "DNS 验证失败"},
+		"new.test": {"obtaining", "申请中", ""},
+	}}
+	l := Listener{Key: "tls", Enable: true, Network: "tcp4", Port: freePort(t), TLS: true, Sites: []Site{
+		{Key: "s", Enable: true, Domains: []string{"old.test", "bad.test", "new.test", "*.w.test"}, Type: TypeText, Text: "ok"},
+	}}
+	m := newDiagModule(t, certs, l)
+	c := checkOf(t, diagnose(t, m, "tls", "s", "old.test"), sitediag.IDCert)
+	if e := findEv(t, c, "cert.storedExpired"); e.Status != sitediag.StatusError || e.Params["cert"] != "旧证书" || e.Params["notAfter"] == "" || !hasLink(c, sitediag.LinkCert, "old.test") {
+		t.Fatalf("已过期: %+v %+v", c.Evidence, c.Links)
+	}
+	c = checkOf(t, diagnose(t, m, "tls", "s", "bad.test"), sitediag.IDCert)
+	if e := findEv(t, c, "cert.obtainFailed"); e.Params["error"] != "DNS 验证失败" {
+		t.Fatalf("申请失败: %+v", e)
+	}
+	if e := findEv(t, checkOf(t, diagnose(t, m, "tls", "s", "new.test"), sitediag.IDCert), "cert.obtaining"); e.Status != sitediag.StatusWarn {
+		t.Fatalf("申请中应为警告: %+v", e)
+	}
+	c = checkOf(t, diagnose(t, m, "tls", "s", "a.w.test"), sitediag.IDCert)
+	findEv(t, c, "cert.missing")
+	if !hasLink(c, sitediag.LinkCertAdd, "a.w.test") {
+		t.Fatalf("实际子域名原样预填: %+v", c.Links)
+	}
+	c = checkOf(t, diagnose(t, m, "tls", "s", "gately-check.w.test"), sitediag.IDCert)
+	if !hasLink(c, sitediag.LinkCertAdd, "*.w.test") {
+		t.Fatalf("换出来的子域名应预填通配域名: %+v", c.Links)
 	}
 }
