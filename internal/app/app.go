@@ -811,8 +811,9 @@ func (a *App) handleSession(w http.ResponseWriter, r *http.Request) {
 	if role == auth.RoleAdmin {
 		issue = a.auth.PasswordIssue()
 	}
+	// serverName 为生效的服务器名称（自定义名称优先，否则为主机名），前端放进浏览器标签标题区分同时打开的多台实例
 	httpx.OK(w, map[string]any{"username": auth.UserFromContext(r.Context()), "role": role, "disabledModules": a.disabledModuleIDs(),
-		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue})
+		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue, "serverName": servername.Get()})
 }
 
 type moduleInfo struct {

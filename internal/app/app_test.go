@@ -28,6 +28,7 @@ import (
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/modules/portforward"
 	"github.com/wangwanjie/gately/internal/modules/ssl"
+	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/webauthn"
 	"github.com/wangwanjie/gately/internal/webauthn/webauthntest"
 )
@@ -792,6 +793,10 @@ func TestReadonlyUser(t *testing.T) {
 	}
 	if code, body := doJSON(t, ro, "GET", srv.URL+"/api/session", nil); code != 200 || !bytes.Contains(body, []byte(`"readonly"`)) {
 		t.Fatalf("会话应返回只读角色: %d %s", code, body)
+	}
+	// 会话返回生效的服务器名称（管理界面放进浏览器标签标题），只读账号同样可见
+	if _, body := doJSON(t, ro, "GET", srv.URL+"/api/session", nil); !bytes.Contains(body, []byte(`"serverName":"`+servername.Get()+`"`)) {
+		t.Fatalf("会话应返回服务器名称 %q: %s", servername.Get(), body)
 	}
 	if code, _ := doJSON(t, ro, "GET", srv.URL+"/api/portforward/rules", nil); code != 200 {
 		t.Fatalf("只读账号应能查看规则，实际 %d", code)
