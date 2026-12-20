@@ -1,0 +1,88 @@
+// 引用与变更影响（管理体验第 5 阶段 5A）的数据结构与展示辅助：引用分析与证书影响都由后端计算，这里只做格式整理。
+
+export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert'
+export type ImpactAction = 'delete' | 'disable'
+
+export interface ImpactRef {
+  module: string
+  type: string
+  key: string
+  name: string
+  parent?: string
+  parentName?: string
+  field: string
+  enabled: boolean
+  inferred?: boolean
+  detail?: string
+  effect: string
+}
+
+export interface CertSite {
+  listener: string
+  listenerName: string
+  site: string
+  siteName: string
+  default?: boolean
+  domain: string
+  enabled: boolean
+  alternative?: { key: string; name: string } | null
+}
+
+// ImpactInfo 是统一后的影响结果：对象引用（waf、监听、渠道）与证书影响的站点两类
+export interface ImpactInfo {
+  revision: string
+  found: boolean
+  contains: number
+  unavailable: string[]
+  refs: ImpactRef[]
+  certSites: CertSite[]
+}
+
+interface RefsResponse {
+  revision: string
+  found: boolean
+  contains?: number
+  unavailable?: string[]
+  refs?: ImpactRef[]
+}
+
+interface CertResponse {
+  revision: string
+  sites?: CertSite[]
+}
+
+export function refsUrl(kind: Exclude<ImpactKind, 'cert'>, key: string): string {
+  return `/api/system/refs/${encodeURIComponent(kind)}/${encodeURIComponent(key)}`
+}
+
+export function certUrl(key: string): string {
+  return `/api/webservice/cert-impact?cert=${encodeURIComponent(key)}`
+}
+
+export function fromRefs(r: RefsResponse): ImpactInfo {
+  return { revision: r.revision, found: r.found, contains: r.contains ?? 0, unavailable: r.unavailable ?? [], refs: r.refs ?? [], certSites: [] }
+}
+
+export function fromCert(r: CertResponse): ImpactInfo {
+  return { revision: r.revision, found: true, contains: 0, unavailable: [], refs: [], certSites: r.sites ?? [] }
+}
+
+// hasImpact 判断是否有需要提醒用户的内容
+export function hasImpact(i: ImpactInfo): boolean {
+  return i.refs.length > 0 || i.contains > 0 || i.certSites.length > 0
+}
+
+// moduleLabelKey 返回模块名的文案键，未登记的模块用原始标识
+export function moduleLabelKey(module: string): string | null {
+  return ['waf', 'webservice', 'protoroute', 'portforward', 'notify'].includes(module) ? `explain.impact.module.${module}` : null
+}
+
+// effectKey 返回影响说明的文案键，未知影响返回 null
+export function effectKey(effect: string): string | null {
+  return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent'].includes(effect) ? `explain.impact.effect.${effect}` : null
+}
+
+// certLosesAll 统计删除或停用证书后没有备选证书的站点数（HTTPS 握手会失败）
+export function certLosesAll(sites: CertSite[]): number {
+  return sites.filter((s) => !s.alternative).length
+}

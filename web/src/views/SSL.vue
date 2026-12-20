@@ -63,11 +63,7 @@
             </el-dropdown>
             <el-button text size="small" :icon="Pencil" @click="openEditor(c)">{{ t('common.edit') }}</el-button>
             <el-button text size="small" :icon="CopyPlus" @click="openEditor(c, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('ssl.confirmDelete')" width="240" @confirm="remove(c)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <el-button text size="small" type="danger" :icon="Trash2" @click="remove(c)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -350,6 +346,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { CopyPlus, Download, Pencil, Plus, RotateCw, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import { moduleBuilt } from '../nav'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
@@ -880,6 +877,9 @@ async function save() {
 }
 
 async function toggle(row: CertView, enable: boolean) {
+  if (!enable && !(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/ssl/certs/${row.key}/enable`, { enable })
     await load()
@@ -903,6 +903,9 @@ function download(row: CertView, type: string) {
 }
 
 async function remove(row: CertView) {
+  if (!(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'delete', message: t('ssl.confirmDelete') }))) {
+    return
+  }
   try {
     await api.del(`/api/ssl/certs/${row.key}`)
     await load()

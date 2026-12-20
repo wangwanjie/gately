@@ -47,11 +47,7 @@
           <template v-else #actions>
             <el-button text size="small" :icon="Pencil" @click="openEditor(w)">{{ t('common.edit') }}</el-button>
             <el-button text size="small" :icon="CopyPlus" @click="openEditor(w, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('waf.deleteConfirm')" width="240" @confirm="remove(w)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <el-button text size="small" type="danger" :icon="Trash2" @click="remove(w)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -181,6 +177,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { ChevronDown, ChevronUp, CopyPlus, Pencil, Plus, ShieldHalf, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import PageHeader from '../components/PageHeader.vue'
 import CompactToggle from '../components/CompactToggle.vue'
 import EntityCard from '../components/EntityCard.vue'
@@ -383,6 +380,9 @@ async function testSafeLine() {
 }
 
 async function toggle(row: InstanceView, enable: boolean) {
+  if (!enable && !(await confirmImpact({ kind: 'waf', key: row.key, name: row.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/waf/instances/${row.key}/enable`, { enable })
     await load()
@@ -392,6 +392,9 @@ async function toggle(row: InstanceView, enable: boolean) {
 }
 
 async function remove(row: InstanceView) {
+  if (!(await confirmImpact({ kind: 'waf', key: row.key, name: row.name, action: 'delete', message: t('waf.deleteConfirm') }))) {
+    return
+  }
   try {
     await api.del(`/api/waf/instances/${row.key}`)
     await load()

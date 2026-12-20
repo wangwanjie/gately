@@ -248,11 +248,7 @@
           <el-button text size="small" :icon="CopyPlus" @click="openListener(l, true)">{{ t('web.copyListener') }}</el-button>
           <!-- 规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建 -->
           <el-button text size="small" :icon="ShieldBan" :title="t('web.probeRuleHelp')" @click="router.push({ name: 'guard', query: { webProbe: l.key } })">{{ t('web.probeRule') }}</el-button>
-          <el-popconfirm :title="t('web.deleteListenerConfirm')" width="240" @confirm="removeListener(l)">
-            <template #reference>
-              <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-            </template>
-          </el-popconfirm>
+          <el-button text size="small" type="danger" :icon="Trash2" @click="removeListener(l)">{{ t('common.delete') }}</el-button>
         </template>
       </EntityCard>
     </div>
@@ -811,6 +807,7 @@ import {
   Route as RouteIcon,
 } from 'lucide-vue-next'
 import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import ListPager from '../components/ListPager.vue'
 import { useGroupPagers } from '../composables/useGroupPagers'
 import { moduleEnabled as navModuleEnabled } from '../nav'
@@ -2092,6 +2089,9 @@ async function saveListener() {
 }
 
 async function toggleListener(l: ListenerView, enable: boolean) {
+  if (!enable && !(await confirmImpact({ kind: 'listener', key: l.key, name: l.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/webservice/listeners/${l.key}/enable`, { enable })
     await load()
@@ -2101,6 +2101,9 @@ async function toggleListener(l: ListenerView, enable: boolean) {
 }
 
 async function removeListener(l: ListenerView) {
+  if (!(await confirmImpact({ kind: 'listener', key: l.key, name: l.name, action: 'delete', message: t('web.deleteListenerConfirm') }))) {
+    return
+  }
   try {
     await api.del(`/api/webservice/listeners/${l.key}`)
     await load()
