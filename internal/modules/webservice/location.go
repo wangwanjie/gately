@@ -113,15 +113,24 @@ func (h *siteHandler) buildLocations() error {
 // dispatchLocations 按路径前缀在 locs 中选择后端，未命中时交给 fallback。
 func (h *siteHandler) dispatchLocations(locs []*locationHandler, fallback http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p := cleanReqPath(r.URL.Path)
-		for _, l := range locs {
-			if prefixMatch(l.prefix, p) {
-				l.handler.ServeHTTP(w, r)
-				return
-			}
+		if l := matchLocation(locs, r.URL.Path); l != nil {
+			l.handler.ServeHTTP(w, r)
+			return
 		}
 		fallback.ServeHTTP(w, r)
 	})
+}
+
+// matchLocation 返回 locs（已按前缀长度从长到短排序）中第一条与请求路径匹配的规则，没有时为 nil。
+// 运行时分流与管理界面的请求路由试匹配共用这一个函数。
+func matchLocation(locs []*locationHandler, reqPath string) *locationHandler {
+	p := cleanReqPath(reqPath)
+	for _, l := range locs {
+		if prefixMatch(l.prefix, p) {
+			return l
+		}
+	}
+	return nil
 }
 
 // stripPrefixOf 返回需要在转发前去掉的路径前缀，未开启时为空。

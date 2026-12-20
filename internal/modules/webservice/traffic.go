@@ -104,24 +104,26 @@ func compileRewrites(rs []Rewrite) ([]compiledRewrite, error) {
 // redirectBeforeAuth 找到第一条匹配的重写规则，是跳转时直接写出跳转并返回 true；
 // 是路径重写时不处理，留给认证之后的 applyRewrite，保持“命中第一条即停止”的顺序语义。
 func (h *siteHandler) redirectBeforeAuth(w http.ResponseWriter, r *http.Request) bool {
-	for _, rw := range h.rewrites {
-		if rw.re.MatchString(r.URL.Path) {
-			if rw.redirect {
-				return h.applyRewrite(w, r)
-			}
-			return false
-		}
+	if rw := h.firstRewrite(r.URL.Path); rw != nil && rw.redirect {
+		return h.applyRewrite(w, r)
 	}
 	return false
+}
+
+// firstRewrite 返回第一条匹配请求路径的重写规则，没有时为 nil。运行时与请求路由试匹配共用。
+func (h *siteHandler) firstRewrite(p string) *compiledRewrite {
+	for i := range h.rewrites {
+		if h.rewrites[i].re.MatchString(p) {
+			return &h.rewrites[i]
+		}
+	}
+	return nil
 }
 
 // applyRewrite 按顺序匹配重写规则。命中重定向时直接写出响应并返回 true；
 // 命中重写时就地修改请求路径。
 func (h *siteHandler) applyRewrite(w http.ResponseWriter, r *http.Request) bool {
-	for _, rw := range h.rewrites {
-		if !rw.re.MatchString(r.URL.Path) {
-			continue
-		}
+	if rw := h.firstRewrite(r.URL.Path); rw != nil {
 		out := rw.re.ReplaceAllString(r.URL.Path, rw.to)
 		if rw.redirect {
 			// 跳转目标中的 {host} 替换为访客请求的域名，便于多个域名共用一条规则跳到各自的 HTTPS。

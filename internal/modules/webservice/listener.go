@@ -185,11 +185,18 @@ func (l *listenerRunner) misdirected(r *http.Request) bool {
 
 // match 返回明确配置了该域名（已规范化）的站点，没有时为 nil，不回落到默认站点。
 func (t *siteTable) match(host string) *siteHandler {
+	s, _ := t.matchWithDomain(host)
+	return s
+}
+
+// matchWithDomain 与 match 相同，另返回命中的站点域名规则，供请求路由试匹配说明命中原因。
+func (t *siteTable) matchWithDomain(host string) (*siteHandler, string) {
 	// 精确匹配的优先级最高，命中索引即可直接返回
 	if s, ok := t.exact[host]; ok {
-		return s
+		return s, host
 	}
 	var best *siteHandler
+	bestDomain := ""
 	bestScore, bestLen := 0, 0
 	consider := func(s *siteHandler, d string) {
 		score := matchDomain(d, host)
@@ -197,7 +204,7 @@ func (t *siteTable) match(host string) *siteHandler {
 			return
 		}
 		if score > bestScore || (score == bestScore && len(d) > bestLen) {
-			best, bestScore, bestLen = s, score, len(d)
+			best, bestScore, bestLen, bestDomain = s, score, len(d), d
 		}
 	}
 	if t.wildReady {
@@ -212,7 +219,7 @@ func (t *siteTable) match(host string) *siteHandler {
 			}
 		}
 	}
-	return best
+	return best, bestDomain
 }
 
 // redirectable 判断明文请求能否跳转到 HTTPS：域名没有对应站点（也没有默认站点），或默认站点是断开连接时不跳转，
@@ -245,49 +252,35 @@ func (l *listenerRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.TLS == nil && acmehttp.Serve(w, r) {
 		return
 	}
-	// HTTPS 端口收到的明文请求按设置跳转到同端口的 https 地址，额外 HTTP 端口的请求跳转到主端口（ACME 验证已在上面应答）；
-	// 可信反向代理已终止 TLS 并以 X-Forwarded-Proto: https 转来的请求不再跳转，否则会循环跳转
-	if fromHTTPPort(r) {
-		if l.httpPortMode == PlainHTTPRedirect && !requestIsHTTPS(r) && l.redirectable(r) {
-			l.acts.redirect.hit(r)
-			redirectToHTTPSPort(w, r, l.current().httpsPort)
-			return
-		}
-	} else if l.plainHTTP == PlainHTTPRedirect && !requestIsHTTPS(r) && l.redirectable(r) {
+	d := l.dispatch(r)
+	switch d.step {
+	case stepRedirectHTTPSPort:
+		l.acts.redirect.hit(r)
+		redirectToHTTPSPort(w, r, l.current().httpsPort)
+		return
+	case stepRedirectHTTPS:
 		l.acts.redirect.hit(r)
 		redirectToHTTPS(w, r)
 		return
-	}
-	// 第三方登录回调只在配置的认证域名上处理，与站点路由无关
-	if r.URL.Path == oauthCallback && l.auth != nil {
-		env := l.auth.oauthEnv()
-		if u, err := url.Parse(env.callbackBase); err == nil && env.callbackBase != "" && hostOnly(u.Host) == hostOnly(r.Host) {
-			l.auth.handleOAuthCallback(w, r, env)
-			return
-		}
-	}
-	// 内置 OIDC 身份提供方只在签发者域名的协议路径上处理，其余请求照常按站点路由
-	if l.auth != nil {
-		if e := l.auth.oidcTarget(r); e != nil {
-			// 签发者域名配有站点时，先执行该站点的访问控制（IP 名单、国家过滤、限流），不能借协议路径绕过
-			if s := l.route(r.Host); s != nil {
-				release, ok := s.accessCheck(w, r)
-				if !ok {
-					return
-				}
-				defer release()
+	case stepOAuthCallback:
+		l.auth.handleOAuthCallback(w, r, d.oauth)
+		return
+	case stepOIDC:
+		// 签发者域名配有站点时，先执行该站点的访问控制（IP 名单、国家过滤、限流），不能借协议路径绕过
+		if d.site != nil {
+			release, ok := d.site.accessCheck(w, r)
+			if !ok {
+				return
 			}
-			l.auth.serveOIDC(w, r, e, l.log)
-			return
+			defer release()
 		}
-	}
-	// 浏览器连接合并把别的域名的请求投到了这里：应答 421 让其新建连接重试，不计入未知域名与路径探测
-	if l.misdirected(r) {
+		l.auth.serveOIDC(w, r, d.oidc, l.log)
+		return
+	case stepMisdirected:
+		// 浏览器连接合并把别的域名的请求投到了这里：应答 421 让其新建连接重试，不计入未知域名与路径探测
 		http.Error(w, "421 Misdirected Request", http.StatusMisdirectedRequest)
 		return
-	}
-	s := l.route(r.Host)
-	if s == nil {
+	case stepNotFound:
 		l.acts.notFound.hit(r)
 		writeNotFound(l.current().missPage, w, r, "站点不存在", "这个域名没有配置对应的站点，请检查访问地址是否正确。")
 		// 未知域名且没有默认站点时，同样交给路径探测规则计数
@@ -299,7 +292,74 @@ func (l *listenerRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	s.ServeHTTP(w, r)
+	d.site.ServeHTTP(w, r)
+}
+
+// routeStep 是监听层对一个请求的处理方式，见 dispatch。
+type routeStep int
+
+const (
+	// stepSite 交给 routeDecision.site 处理（明确配置的站点或默认站点）
+	stepSite routeStep = iota
+	// stepRedirectHTTPS HTTPS 端口收到明文请求，跳转到同端口的 https 地址
+	stepRedirectHTTPS
+	// stepRedirectHTTPSPort 额外 HTTP 端口收到的请求，跳转到主端口的 https 地址
+	stepRedirectHTTPSPort
+	// stepOAuthCallback 认证域名上的第三方登录回调
+	stepOAuthCallback
+	// stepOIDC 内置 OIDC 身份提供方的协议路径（site 为签发者域名所在站点，可为 nil）
+	stepOIDC
+	// stepMisdirected HTTP/2 连接合并误投，应答 421
+	stepMisdirected
+	// stepNotFound 没有站点匹配且没有启用默认站点，应答 404
+	stepNotFound
+)
+
+// routeDecision 是 dispatch 的结果。
+type routeDecision struct {
+	step routeStep
+	// site 为处理请求的站点（stepSite），或签发者域名所在站点（stepOIDC，可为 nil）
+	site *siteHandler
+	// oauth 为第三方登录回调使用的设置（stepOAuthCallback）
+	oauth oauthEnv
+	// oidc 为命中的 OIDC 身份提供方（stepOIDC）
+	oidc *oidcEnv
+}
+
+// dispatch 按监听设置与站点表决定请求的去向，不写响应、不计数，没有副作用。
+// ServeHTTP 与管理界面的请求路由试匹配（routematch.go）共用这一个函数，保证预览与实际处理一致。
+// ACME HTTP-01 验证只在签发进行中命中，由 ServeHTTP 在调用前处理。
+func (l *listenerRunner) dispatch(r *http.Request) routeDecision {
+	// HTTPS 端口收到的明文请求按设置跳转到同端口的 https 地址，额外 HTTP 端口的请求跳转到主端口（ACME 验证已在之前应答）；
+	// 可信反向代理已终止 TLS 并以 X-Forwarded-Proto: https 转来的请求不再跳转，否则会循环跳转
+	if fromHTTPPort(r) {
+		if l.httpPortMode == PlainHTTPRedirect && !requestIsHTTPS(r) && l.redirectable(r) {
+			return routeDecision{step: stepRedirectHTTPSPort}
+		}
+	} else if l.plainHTTP == PlainHTTPRedirect && !requestIsHTTPS(r) && l.redirectable(r) {
+		return routeDecision{step: stepRedirectHTTPS}
+	}
+	// 第三方登录回调只在配置的认证域名上处理，与站点路由无关
+	if r.URL.Path == oauthCallback && l.auth != nil {
+		env := l.auth.oauthEnv()
+		if u, err := url.Parse(env.callbackBase); err == nil && env.callbackBase != "" && hostOnly(u.Host) == hostOnly(r.Host) {
+			return routeDecision{step: stepOAuthCallback, oauth: env}
+		}
+	}
+	// 内置 OIDC 身份提供方只在签发者域名的协议路径上处理，其余请求照常按站点路由
+	if l.auth != nil {
+		if e := l.auth.oidcTarget(r); e != nil {
+			return routeDecision{step: stepOIDC, site: l.route(r.Host), oidc: e}
+		}
+	}
+	if l.misdirected(r) {
+		return routeDecision{step: stepMisdirected}
+	}
+	s := l.route(r.Host)
+	if s == nil {
+		return routeDecision{step: stepNotFound}
+	}
+	return routeDecision{step: stepSite, site: s}
 }
 
 func newListenerRunner(cfg Listener, log *logbuf.Logger, auth *authenticator, waf WAFProvider) (*listenerRunner, error) {
