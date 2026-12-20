@@ -8,7 +8,7 @@
       <div class="g-card-head g-sticky-bar">
         <div class="g-card-title"><Lock :size="16" />{{ t('wireguard.instances') }}</div>
         <div class="head-actions">
-          <ListTools v-if="!isReadonly" :gl="gl" size="small" />
+          <ListTools :gl="gl" size="small" />
           <CompactToggle v-model="compact" size="small" />
           <el-button v-if="!isReadonly" type="primary" size="small" :icon="Plus" @click="openEditor()">{{ t('wireguard.addInstance') }}</el-button>
         </div>
@@ -36,12 +36,12 @@
               <template v-if="sorting" #actions>
                 <SortMoves :gl="gl" :it="it" />
               </template>
-              <template v-else-if="!isReadonly" #actions>
-                <el-switch :model-value="v.enable" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
-                <el-button text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
-                <el-button text size="small" :icon="Pencil" @click="openEditor(v)">{{ t('common.edit') }}</el-button>
-                <el-button text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm :title="t('wireguard.confirmDelete')" width="300" @confirm="remove(v.key)">
+              <template v-else #actions>
+                <el-switch :model-value="v.enable" :disabled="isReadonly" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
+                <el-button v-if="!isReadonly" text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
+                <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(v)">{{ editText }}</el-button>
+                <el-button v-if="!isReadonly" text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
+                <el-popconfirm v-if="!isReadonly" :title="t('wireguard.confirmDelete')" width="300" @confirm="remove(v.key)">
                   <template #reference>
                     <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
                   </template>
@@ -86,9 +86,9 @@
     <LogCard url="/api/wireguard/logs" :clearable="!isReadonly" />
 
     <!-- 实例编辑 -->
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('wireguard.editInstance') : t('wireguard.addInstance')" width="720px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="isReadonly ? t('viewState.viewItem') : editing.key ? t('wireguard.editInstance') : t('wireguard.addInstance')" width="720px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="140px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="140px" :label-position="labelPosition" :disabled="isReadonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" :placeholder="t('wireguard.namePlaceholder')" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
@@ -130,8 +130,9 @@
             <el-switch v-model="p.enable" size="small" :aria-label="t('common.toggleItem', { name: p.name || '-' })" />
             <el-input v-model="p.name" size="small" :placeholder="t('wireguard.peerNamePlaceholder')" class="peer-name-input" />
             <!-- 已保存且密钥对由 Gately 生成的对端可以导出配置，网卡未运行时也能导出 -->
-            <el-button v-if="editing.key && p.privateKey && savedPeers.has(p.name)" text size="small" :icon="QrCode" @click="openExport(editing.key, p.name)">{{ t('wireguard.peerConfig') }}</el-button>
-            <el-button text size="small" :icon="Settings2" @click="p.$open = !p.$open">{{ p.$open ? t('wireguard.collapse') : t('wireguard.expand') }}</el-button>
+            <el-button v-if="!isReadonly && editing.key && p.privateKey && savedPeers.has(p.name)" text size="small" :icon="QrCode" @click="openExport(editing.key, p.name)">{{ t('wireguard.peerConfig') }}</el-button>
+            <!-- 展开收起只是查看，只读查看时也可用（显式 false 不随表单禁用） -->
+            <el-button text size="small" :icon="Settings2" :disabled="false" @click="p.$open = !p.$open">{{ p.$open ? t('wireguard.collapse') : t('wireguard.expand') }}</el-button>
             <el-button text size="small" type="danger" :icon="Trash2" :aria-label="t('common.delete')" @click="editing.peers.splice(i, 1)" />
           </div>
           <div v-show="p.$open" class="peer-edit-body">
@@ -194,8 +195,7 @@
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
@@ -219,9 +219,11 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
-import { Copy, CopyPlus, Download, KeyRound, Pencil, Plus, QrCode, RefreshCw, Settings2, Lock, Trash2, Waypoints } from 'lucide-vue-next'
+import { Copy, CopyPlus, Download, Eye, KeyRound, Lock, Pencil, Plus, QrCode, RefreshCw, Settings2, Trash2, Waypoints } from 'lucide-vue-next'
 import { api, errorText, formatBytes } from '../api'
 import { isReadonly } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import SecretInput from '../components/SecretInput.vue'
 import { secretOf } from '../secrets'
 import CopyHint from '../components/CopyHint.vue'
@@ -434,6 +436,15 @@ async function refresh() {
 
 const editorVisible = ref(false)
 const editing = ref<Instance>(emptyInstance())
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// 对端的 $open 与 $gen 只是界面状态（展开、生成密钥中），比较时去掉，展开收起不算修改
+const editorGuard = useEditGuard({
+  visible: editorVisible,
+  value: () => ({ ...editing.value, peers: editing.value.peers.map(({ $open: _open, $gen: _gen, ...q }) => q) }),
+  disabled: () => isReadonly.value,
+})
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (isReadonly.value ? t('viewState.view') : t('common.edit')))
 const copyFrom = ref<CopySource | null>(null)
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 // savedPeers 是打开编辑框时已保存的对端名称：新增或改名后未保存的对端还不能导出

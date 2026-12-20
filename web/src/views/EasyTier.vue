@@ -9,7 +9,7 @@
         <div class="g-card-title"><Cable :size="16" />{{ t('easytier.instances') }} <span v-if="anyStatus?.version" class="g-card-desc">{{ anyStatus.version }}</span></div>
         <div class="head-actions">
           <!-- 排序与批量操作会修改配置，只读账号不显示 -->
-          <ListTools v-if="!isReadonly" :gl="gl" size="small" />
+          <ListTools :gl="gl" size="small" />
           <CompactToggle v-model="compact" size="small" />
           <el-button v-if="!isReadonly" type="primary" size="small" :icon="Plus" @click="openEditor()">{{ t('easytier.addInstance') }}</el-button>
         </div>
@@ -36,12 +36,12 @@
               <template v-if="sorting" #actions>
                 <SortMoves :gl="gl" :it="it" />
               </template>
-              <template v-else-if="!isReadonly" #actions>
-                <el-switch :model-value="v.enable" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
-                <el-button text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
-                <el-button text size="small" :icon="Pencil" @click="openEditor(v)">{{ t('common.edit') }}</el-button>
-                <el-button text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm :title="t('easytier.confirmDelete')" width="300" @confirm="remove(v.key)">
+              <template v-else #actions>
+                <el-switch :model-value="v.enable" :disabled="isReadonly" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
+                <el-button v-if="!isReadonly" text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
+                <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(v)">{{ editText }}</el-button>
+                <el-button v-if="!isReadonly" text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
+                <el-popconfirm v-if="!isReadonly" :title="t('easytier.confirmDelete')" width="300" @confirm="remove(v.key)">
                   <template #reference>
                     <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
                   </template>
@@ -116,9 +116,9 @@
     <LogCard url="/api/easytier/logs" :clearable="!isReadonly" />
 
     <!-- 实例编辑 -->
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('easytier.editInstance') : t('easytier.addInstance')" width="640px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="isReadonly ? t('viewState.viewItem') : editing.key ? t('easytier.editInstance') : t('easytier.addInstance')" width="640px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="130px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="130px" :label-position="labelPosition" :disabled="isReadonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" :placeholder="t('easytier.namePlaceholder')" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
@@ -200,8 +200,7 @@
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
   </div>
@@ -211,9 +210,11 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cable, CopyPlus, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
+import { Cable, CopyPlus, Eye, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import SecretInput from '../components/SecretInput.vue'
 import { secretOf } from '../secrets'
 import CopyHint from '../components/CopyHint.vue'
@@ -437,6 +438,11 @@ async function saveSettings() {
 
 const editorVisible = ref(false)
 const editing = ref<Instance>(emptyInstance())
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// 保存的内容都在 editing 中
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => isReadonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (isReadonly.value ? t('viewState.view') : t('common.edit')))
 // 复制实例时的模板，普通新增与编辑时为 null；查看密钥明文时复制取自模板
 const copyFrom = ref<CopySource | null>(null)
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)

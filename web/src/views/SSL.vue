@@ -3,12 +3,12 @@
     <PageHeader :title="t('ssl.title')" doc="modules/ssl" :desc="t('ssl.desc')" :icon="ShieldCheck">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('ssl.filterPlaceholder')" />
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('ssl.settingsTitle') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('ssl.addCert') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('ssl.settingsTitle') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ssl.addCert') }}</el-button>
     </PageHeader>
 
     <ModuleBanner
-      v-if="renewSettings && !renewSettings.enable"
+      v-if="renewSettings && !renewSettings.enable && !readonly"
       :title="t('ssl.renewOffTitle')"
       :desc="t('ssl.renewOffDesc')"
       :action="t('ssl.renewOffAction')"
@@ -21,7 +21,7 @@
         <EntityCard v-bind="bind" :off="!c.enable" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="c.enable" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
+            <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ c.remark || t('ssl.unnamed') }}</span>
@@ -49,8 +49,8 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button v-if="c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
-            <el-button v-if="c.info && enabledDeploys(c).length" text size="small" :icon="Send" :loading="deploying === c.key" :disabled="!c.enable" @click="deployNow(c)">{{ t('ssl.deployNow') }}</el-button>
+            <el-button v-if="!readonly && c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
+            <el-button v-if="!readonly && c.info && enabledDeploys(c).length" text size="small" :icon="Send" :loading="deploying === c.key" :disabled="!c.enable" @click="deployNow(c)">{{ t('ssl.deployNow') }}</el-button>
             <el-dropdown v-if="c.info" trigger="click" @command="(cmd: string) => download(c, cmd)">
               <el-button text size="small" :icon="Download">{{ t('common.download') }}</el-button>
               <template #dropdown>
@@ -61,9 +61,9 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(c)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(c, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('ssl.confirmDelete')" width="240" @confirm="remove(c)">
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(c)">{{ editText }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(c, true)">{{ t('common.duplicate') }}</el-button>
+            <el-popconfirm v-if="!readonly" :title="t('ssl.confirmDelete')" width="240" @confirm="remove(c)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
               </template>
@@ -73,13 +73,13 @@
       </template>
     </GroupedList>
 
-    <LogCard url="/api/ssl/logs" clearable />
+    <LogCard url="/api/ssl/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('ssl.editCert') : t('ssl.addCert')" width="760px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('ssl.editCert') : t('ssl.addCert')" width="760px" top="5vh" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
       <el-alert v-if="copyFrom && editing.source !== 'upload'" type="warning" :closable="false" show-icon :title="t('ssl.copyReissue')" class="copy-reissue" />
       <el-alert v-if="copyFrom && editing.deploys.length" type="warning" :closable="false" show-icon :title="t('ssl.copyDeploysOff')" class="copy-reissue" />
-      <el-form ref="formRef" :model="editing" :rules="rules" label-width="130px" :label-position="labelPosition">
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="130px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('ssl.source')">
           <el-radio-group v-model="editing.source" :disabled="!!editing.key">
             <el-radio-button value="acme">{{ t('ssl.sourceAcme') }}</el-radio-button>
@@ -323,12 +323,11 @@
         <el-form-item :label="t('common.enable')" class="enable-row"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('ssl.settingsTitle')" width="520px" :fullscreen="isMobile">
+    <el-dialog v-model="settingsVisible" :title="t('ssl.settingsTitle')" width="520px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
       <el-form v-if="settings" :model="settings" label-width="170px" :label-position="labelPosition">
         <el-form-item :label="t('ssl.autoRenew')"><el-switch v-model="settings.enable" /></el-form-item>
         <el-form-item :label="t('ssl.renewBeforeDays')"><el-input-number v-model="settings.renewBeforeDays" :min="1" :max="60" /></el-form-item>
@@ -336,8 +335,7 @@
         <el-form-item :label="t('ssl.defaultEmail')"><el-input v-model="settings.defaultEmail" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
   </div>
@@ -348,9 +346,11 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { CopyPlus, Download, Pencil, Plus, RotateCw, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
+import { CopyPlus, Download, Eye, Pencil, Plus, RotateCw, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
-import { moduleBuilt } from '../nav'
+import { isReadonly as readonly, moduleBuilt } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
 import HookTestButton from '../components/HookTestButton.vue'
@@ -514,6 +514,12 @@ const loadError = ref('')
 const { isMobile, labelPosition } = useFormLayout()
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 5000)
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// extra 是保存时写入 acme.credentials.extra 的独立缓冲，一并纳入比较
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value], disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 
 const currentProvider = computed(() => providers.value.find((p) => p.name === editing.value.acme.provider))
 // 输入框保留原始文本，回车、逗号可正常输入（见 useListText）

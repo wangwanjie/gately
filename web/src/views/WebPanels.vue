@@ -4,7 +4,7 @@
     <PageHeader :title="t('panels.title')" doc="modules/web#nav-panel" :desc="t('panels.desc')" :icon="LayoutGrid">
       <template v-if="!notFound && panels.length">
         <CompactToggle v-model="compact" />
-        <ListTools v-if="!isReadonly" :gl="gl" :placeholder="t('panels.searchPlaceholder')" />
+        <ListTools :gl="gl" :placeholder="t('panels.searchPlaceholder')" />
       </template>
       <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       <el-button v-if="!isReadonly && !notFound" :icon="Import" data-test="sp-open" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>

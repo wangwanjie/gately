@@ -6,11 +6,11 @@
       </el-button>
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('ddns.filterPlaceholder')" />
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('ddns.globalSettings') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('ddns.addTask') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('ddns.globalSettings') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ddns.addTask') }}</el-button>
     </PageHeader>
 
-    <ModuleBanner v-if="moduleOff" :title="t('ddns.moduleOffTitle')" :desc="t('ddns.moduleOffDesc')" :loading="enabling" @enable="enableModule" />
+    <ModuleBanner v-if="moduleOff && !readonly" :title="t('ddns.moduleOffTitle')" :desc="t('ddns.moduleOffDesc')" :loading="enabling" @enable="enableModule" />
 
     <GroupedList :gl="gl" :error="loadError" @retry="settingsLoaded ? load() : init()" :loading="loading" :compact="compact" :empty-text="t('ddns.empty')" :empty-image-size="120" :count-text="(n: number) => t('ddns.groupCount', { count: n })">
       <template #empty>
@@ -33,7 +33,7 @@
         >
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="tk.enable" :aria-label="t('common.toggleItem', { name: tk.name || '-' })" @change="(v: string | number | boolean) => toggle(tk, Boolean(v))" />
+            <el-switch v-else :model-value="tk.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: tk.name || '-' })" @change="(v: string | number | boolean) => toggle(tk, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ tk.name || t('ddns.unnamedTask') }}</span>
@@ -79,7 +79,7 @@
                     <!-- 不进入编辑页直接删除单条记录；任务至少保留一条记录，最后一条时禁用 -->
                     <div class="rec-ops">
                       <el-button
-                        v-if="rec.key && tk.records.length > 1"
+                        v-if="!readonly && rec.key && tk.records.length > 1"
                         text
                         type="danger"
                         size="small"
@@ -90,7 +90,7 @@
                         @click="removeRecord(tk, rec)"
                       />
                       <el-button
-                        v-else
+                        v-else-if="!readonly"
                         text
                         size="small"
                         class="rec-del"
@@ -110,12 +110,12 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
-            <el-button text size="small" :icon="Zap" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, true)">{{ t('ddns.forceSync') }}</el-button>
-            <el-button v-if="tk.records.length > 1" text size="small" :icon="ArrowUpDown" @click="openRecordSort(tk)">{{ t('ddns.sortRecords') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(tk)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
-            <el-button text size="small" type="danger" :icon="Trash2" @click="remove(tk)">{{ t('common.delete') }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="Zap" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, true)">{{ t('ddns.forceSync') }}</el-button>
+            <el-button v-if="!readonly && tk.records.length > 1" text size="small" :icon="ArrowUpDown" @click="openRecordSort(tk)">{{ t('ddns.sortRecords') }}</el-button>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(tk)">{{ editText }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(tk)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -132,12 +132,12 @@
 
     <SortDialog v-model="recordSort.visible" :title="recordSort.title" :entries="recordSort.entries" :save="recordSort.save" mono />
 
-    <LogCard url="/api/ddns/logs" clearable />
+    <LogCard url="/api/ddns/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('ddns.editTask') : t('ddns.addTask')" width="900px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('ddns.editTask') : t('ddns.addTask')" width="900px" top="5vh" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
       <!-- 标签宽 150px：服务商凭据的标签（如 AccessKey Secret）在 120px 下会换行压到下一行 -->
-      <el-form ref="formRef" :model="editing" :rules="rules" label-width="150px" :label-position="labelPosition">
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="150px" :label-position="labelPosition" :disabled="readonly">
         <el-tabs v-model="tab">
           <el-tab-pane :label="t('ddns.tabBasic')" name="basic">
             <el-form-item :label="t('ddns.taskName')"><el-input v-model="editing.name" /></el-form-item>
@@ -273,12 +273,11 @@
         </el-tabs>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('ddns.settingsTitle')" width="560px" :fullscreen="isMobile">
+    <el-dialog v-model="settingsVisible" :title="t('ddns.settingsTitle')" width="560px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
       <el-form :model="settingsForm" label-width="180px" :label-position="labelPosition">
         <el-form-item :label="t('ddns.enableModule')">
           <el-switch v-model="settingsForm.enable" />
@@ -290,8 +289,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="settingsSaving" @click="submitSettings">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="settingsSaving" @cancel="settingsGuard.close()" @save="submitSettings" />
       </template>
     </el-dialog>
 
@@ -318,7 +316,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Globe, ListPlus, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
+import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Eye, Globe, ListPlus, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import GroupHeader from '../components/GroupHeader.vue'
 import GroupedList from '../components/GroupedList.vue'
@@ -349,6 +347,9 @@ import type { HookTestResult } from '../hookTest'
 import IPSourceEditor, { type IPSource, type NetInterface } from '../components/IPSourceEditor.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import { isReadonly as readonly } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import { validateForm } from '../composables/useFormValidate'
 
 interface ProviderMeta {
@@ -480,6 +481,12 @@ const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 const extra = ref<Record<string, string>>({})
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 5000)
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// extra 是保存时写入 credentials.extra 的独立缓冲，一并纳入比较
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value], disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settingsForm, disabled: () => readonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 
 // 列表的筛选、分组与排序；顺序与分组的修改不会重启任务
 const gl = useGroupedList<TaskView>({

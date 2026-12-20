@@ -3,18 +3,18 @@
     <PageHeader :title="t('protoRoute.title')" doc="modules/protoroute" :desc="t('protoRoute.desc')" :icon="Split">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('protoRoute.filterPlaceholder')" />
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('protoRoute.globalSettings') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('protoRoute.addRule') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('protoRoute.globalSettings') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('protoRoute.addRule') }}</el-button>
     </PageHeader>
 
-    <ModuleBanner v-if="settings && !settings.enable" :title="t('protoRoute.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
+    <ModuleBanner v-if="settings && !settings.enable && !readonly" :title="t('protoRoute.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
 
     <GroupedList :gl="gl" :error="loadError" @retry="load" :loading="loading" :compact="compact" :empty-text="t('protoRoute.empty')" :count-text="(n: number) => t('protoRoute.groupCount', { count: n })">
       <template #item="{ it, sorting, bind }">
         <EntityCard v-bind="bind" :compact="compact || sorting" :off="!it.item.enable || moduleOff">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="it.item.enable" :aria-label="t('common.toggleItem', { name: it.item.name || '-' })" @change="(v: string | number | boolean) => toggle(it.item, Boolean(v))" />
+            <el-switch v-else :model-value="it.item.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: it.item.name || '-' })" @change="(v: string | number | boolean) => toggle(it.item, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ it.item.name || t('protoRoute.unnamed') }}</span>
@@ -64,7 +64,7 @@
               <el-switch
                 size="small"
                 :model-value="!rt.disabled"
-                :disabled="sorting || routeToggling === it.item.key"
+                :disabled="readonly || sorting || routeToggling === it.item.key"
                 :title="rt.disabled ? t('protoRoute.routeEnableTip') : t('protoRoute.routeDisableTip')"
                 @change="(v: string | number | boolean) => toggleRoute(it.item, i, Boolean(v))"
               />
@@ -90,9 +90,9 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(it.item)">{{ t('common.edit') }}</el-button>
-          <el-button text size="small" :icon="CopyPlus" @click="openEditor(it.item, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('protoRoute.deleteConfirm')" @confirm="remove(it.item)">
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(it.item)">{{ editText }}</el-button>
+          <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(it.item, true)">{{ t('common.duplicate') }}</el-button>
+            <el-popconfirm v-if="!readonly" :title="t('protoRoute.deleteConfirm')" @confirm="remove(it.item)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
               </template>
@@ -102,11 +102,11 @@
       </template>
     </GroupedList>
 
-    <LogCard url="/api/protoroute/logs" clearable />
+    <LogCard url="/api/protoroute/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('protoRoute.editRule') : t('protoRoute.addRule')" width="760px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('protoRoute.editRule') : t('protoRoute.addRule')" width="760px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="110px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="110px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('common.name')">
           <el-input v-model="editing.name" :placeholder="t('protoRoute.namePlaceholder')" />
         </el-form-item>
@@ -244,12 +244,11 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('protoRoute.settingsTitle')" width="560px" :fullscreen="isMobile">
+    <el-dialog v-model="settingsVisible" :title="t('protoRoute.settingsTitle')" width="560px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
       <el-form v-if="settingsForm" :model="settingsForm" label-width="170px" :label-position="labelPosition">
         <el-form-item :label="t('protoRoute.enableModule')"><el-switch v-model="settingsForm.enable" /></el-form-item>
         <el-form-item :label="t('protoRoute.defaultMaxConnections')"><el-input-number v-model="settingsForm.defaultMaxConnections" :min="1" /></el-form-item>
@@ -264,8 +263,7 @@
         <el-form-item :label="t('protoRoute.dialTimeout')"><el-input-number v-model="settingsForm.dialTimeout" :min="1" :max="60" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
   </div>
@@ -275,14 +273,16 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { ArrowDown, ArrowUp, CopyPlus, Pencil, Plus, SlidersHorizontal, Split, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, CopyPlus, Eye, Pencil, Plus, SlidersHorizontal, Split, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { api, errorText, formatBytes } from '../api'
 import GroupedList from '../components/GroupedList.vue'
 import GroupInput from '../components/GroupInput.vue'
 import IPAccessEditor from '../components/IPAccessEditor.vue'
 import { knockRuleName, useKnockRules } from '../composables/useKnockRules'
 import KnockSelect from '../components/KnockSelect.vue'
-import { moduleBuilt } from '../nav'
+import { isReadonly as readonly, moduleBuilt } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import ListTools from '../components/ListTools.vue'
 import SortCheck from '../components/SortCheck.vue'
 import SortMoves from '../components/SortMoves.vue'
@@ -473,6 +473,12 @@ const settingsVisible = ref(false)
 const enabling = ref(false)
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 3000)
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// targetsText 与 routeForms 是保存时转换成 targetAddresses / routes 的独立缓冲，一并纳入比较
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, targetsText.value, routeForms.value], disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settingsForm.value, disabled: () => readonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 
 const moduleOff = computed(() => settings.value?.enable === false)
 // 列表的筛选、分组与排序；顺序与分组的修改不会重启监听

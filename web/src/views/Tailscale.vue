@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHeader title="Tailscale" doc="modules/tunnels#tailscale" :desc="t('tailscale.desc')" :icon="Network">
-      <ResetConfigButton base="/api/tailscale" :desc="t('components.resetConfig.tailscale')" @done="onReset" />
+      <ResetConfigButton v-if="!isReadonly" base="/api/tailscale" :desc="t('components.resetConfig.tailscale')" @done="onReset" />
     </PageHeader>
 
     <!-- 每个等待登录的实例单独提示；登录链接只返回给有写权限的身份 -->
@@ -18,7 +18,7 @@
         <div class="head-actions">
           <ListTools :gl="gl" size="small" />
           <CompactToggle v-model="compact" size="small" />
-          <el-button type="primary" size="small" :icon="Plus" @click="openEditor()">{{ t('tailscale.addInstance') }}</el-button>
+          <el-button v-if="!isReadonly" type="primary" size="small" :icon="Plus" @click="openEditor()">{{ t('tailscale.addInstance') }}</el-button>
         </div>
       </div>
       <div class="g-card-body">
@@ -46,11 +46,11 @@
                 <SortMoves :gl="gl" :it="it" />
               </template>
               <template v-else #actions>
-                <el-switch :model-value="v.enable" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
-                <el-button text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
-                <el-button text size="small" :icon="Pencil" @click="openEditor(v)">{{ t('common.edit') }}</el-button>
-                <el-button text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm :title="t('tailscale.confirmDelete')" width="300" @confirm="remove(v.key)">
+                <el-switch :model-value="v.enable" :disabled="isReadonly" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
+                <el-button v-if="!isReadonly" text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
+                <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(v)">{{ editText }}</el-button>
+                <el-button v-if="!isReadonly" text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
+                <el-popconfirm v-if="!isReadonly" :title="t('tailscale.confirmDelete')" width="300" @confirm="remove(v.key)">
                   <template #reference>
                     <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
                   </template>
@@ -69,7 +69,7 @@
           <Waypoints :size="16" />{{ st.name }}
           <span v-if="st.peers.length" class="g-card-desc">{{ t('tailscale.peerCount', { count: st.peers.length }) }}</span>
         </div>
-        <el-popconfirm v-if="st.backendState === 'Running'" :title="t('tailscale.confirmLogout')" width="280" @confirm="logout(st.key)">
+        <el-popconfirm v-if="!isReadonly && st.backendState === 'Running'" :title="t('tailscale.confirmLogout')" width="280" @confirm="logout(st.key)">
           <template #reference>
             <el-button size="small" :icon="LogOut">{{ t('tailscale.logout') }}</el-button>
           </template>
@@ -110,27 +110,27 @@
     <div class="g-card">
       <div class="g-card-head">
         <div class="g-card-title"><Terminal :size="16" />{{ t('tailscale.program') }}</div>
-        <el-button size="small" :icon="Save" :loading="savingSettings" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <el-button v-if="!isReadonly" size="small" :icon="Save" :loading="savingSettings" @click="saveSettings">{{ t('common.save') }}</el-button>
       </div>
       <div class="g-card-body">
         <el-form label-width="130px" :label-position="labelPosition" class="svc-form">
-          <el-form-item :label="t('tailscale.tailscaledPath')"><el-input v-model="program.tailscaledPath" :placeholder="t('tailscale.autoFind')" class="mono" /></el-form-item>
+          <el-form-item :label="t('tailscale.tailscaledPath')"><el-input v-model="program.tailscaledPath" :placeholder="t('tailscale.autoFind')" :disabled="isReadonly" class="mono" /></el-form-item>
           <el-form-item :label="t('tailscale.tailscalePath')">
-            <el-input v-model="program.tailscalePath" :placeholder="cliPath || t('tailscale.autoFind')" class="mono" />
+            <el-input v-model="program.tailscalePath" :placeholder="cliPath || t('tailscale.autoFind')" :disabled="isReadonly" class="mono" />
             <div class="form-help">{{ t('tailscale.programHelp') }}</div>
           </el-form-item>
         </el-form>
       </div>
     </div>
 
-    <ProgramInstall :key="resetCount" base="/api/tailscale" :active-paths="[cliPath]" @changed="load" />
+    <ProgramInstall v-if="!isReadonly" :key="resetCount" base="/api/tailscale" :active-paths="[cliPath]" @changed="load" />
 
-    <LogCard url="/api/tailscale/logs" clearable />
+    <LogCard url="/api/tailscale/logs" :clearable="!isReadonly" />
 
     <!-- 实例编辑 -->
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('tailscale.editInstance') : t('tailscale.addInstance')" width="640px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="isReadonly ? t('viewState.viewItem') : editing.key ? t('tailscale.editInstance') : t('tailscale.addInstance')" width="640px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="130px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="130px" :label-position="labelPosition" :disabled="isReadonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" :placeholder="t('tailscale.namePlaceholder')" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
@@ -198,8 +198,7 @@
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
   </div>
@@ -209,8 +208,11 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { CopyPlus, LogOut, Network, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
+import { CopyPlus, Eye, LogOut, Network, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { isReadonly } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import SecretInput from '../components/SecretInput.vue'
 import { secretOf } from '../secrets'
 import CopyHint from '../components/CopyHint.vue'
@@ -416,6 +418,11 @@ async function saveSettings() {
 
 const editorVisible = ref(false)
 const editing = ref<Instance>(emptyInstance())
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+// 保存的内容都在 editing 中（routesText 读写 editing.advertiseRoutes）；editingDefaultStateDir 只用于占位提示，不参与比较
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => isReadonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (isReadonly.value ? t('viewState.view') : t('common.edit')))
 // editingDefaultStateDir 为正在编辑的实例留空状态目录时使用的目录，新增时为空（key 由服务端分配）
 const editingDefaultStateDir = ref('')
 // 复制实例时的模板，普通新增与编辑时为 null；查看密钥明文时复制取自模板
