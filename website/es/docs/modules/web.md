@@ -733,6 +733,8 @@ La conclusión refleja el punto de vista de este host. Las peticiones de este ho
 
 El diagnóstico envía al sitio un único `GET /` sin credenciales, conectando por la dirección de bucle local (por esa dirección concreta cuando el listener está enlazado a una), envía una sola petición a cada backend, no escanea rutas y no activa las reglas de sondeo de rutas de la Prevención de intrusiones. Cada sondeo tiene un tiempo de espera de 5 segundos, un diagnóstico ejecuta como máximo 4 elementos a la vez con un límite total de 25 segundos, y se ejecutan como máximo 2 diagnósticos a la vez; cerrar la ventana o repetir el diagnóstico cancela los sondeos en curso. El diagnóstico requiere permiso de escritura; consulta `POST /api/webservice/diagnose` en la [documentación de la API](/es/docs/reference/api).
 
+Las conexiones que abre el diagnóstico (incluidas las pruebas de puerto, los handshakes HTTPS y las pruebas de backend) se registran dentro del servicio web y la prevención de intrusiones no las cuenta, así que repetir el diagnóstico nunca bloquea la dirección del propio equipo, aunque el listener esté enlazado a una dirección de la LAN y la prevención de intrusiones no ignore las direcciones privadas.
+
 ### Conexiones en vivo {#connections}
 
 En un listener en ejecución, cada fila de sitio (incluido el sitio predeterminado) muestra «N activas» tras sus estadísticas: las solicitudes que el sitio atiende en este momento, actualizadas al refrescar la página. Haz clic en **Conexiones** para abrir la ventana de conexiones; se actualiza cada 2 segundos y permite buscar por IP:

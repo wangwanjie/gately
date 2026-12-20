@@ -733,6 +733,8 @@ Das Ergebnis gibt die Sicht dieses Hosts wieder. Anfragen von diesem Host könne
 
 Die Prüfung sendet an die Site genau ein `GET /` ohne Anmeldedaten, verbindet sich über die Loopback-Adresse (über diese Adresse, wenn der Listener an eine bestimmte gebunden ist), sendet an jedes Backend nur eine Anfrage, scannt keine Pfade und löst die Pfad-Sondierungsregeln des Einbruchschutzes nicht aus. Jede Sondierung hat eine Zeitüberschreitung von 5 Sekunden, eine Prüfung führt höchstens 4 Punkte gleichzeitig aus bei einem Gesamtlimit von 25 Sekunden, und es laufen höchstens 2 Prüfungen gleichzeitig; Schließen des Fensters oder erneutes Prüfen bricht laufende Sondierungen ab. Die Prüfung benötigt Schreibrechte; siehe `POST /api/webservice/diagnose` in der [API-Dokumentation](/de/docs/reference/api).
 
+Verbindungen der Prüfung (einschließlich Porttest, HTTPS-Handshake und Backend-Proben) werden im Web-Dienst registriert und vom Einbruchschutz nicht gezählt; wiederholte Prüfungen sperren daher nie die eigene Adresse des Hosts, auch wenn der Listener an eine LAN-Adresse gebunden ist und der Einbruchschutz private Adressen nicht ignoriert.
+
 ### Live-Verbindungen {#connections}
 
 Bei einem laufenden Listener zeigt jede Site-Zeile (auch die Standard-Site) nach ihrer Statistik „N aktiv“: die Anzahl der Anfragen, die die Site gerade bearbeitet, aktualisiert beim Neuladen der Seite. Ein Klick auf **Verbindungen** öffnet das Verbindungsfenster; es aktualisiert sich alle 2 Sekunden und lässt sich nach IP durchsuchen:

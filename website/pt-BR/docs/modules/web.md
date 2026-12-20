@@ -733,6 +733,8 @@ A conclusão representa o ponto de vista deste host. Requisições deste host po
 
 O diagnóstico envia ao site um único `GET /` sem credenciais, conectando pelo endereço de loopback (por esse endereço quando o listener está vinculado a um específico), envia apenas uma requisição a cada backend, não varre caminhos e não aciona as regras de sondagem de caminhos da Prevenção de intrusão. Cada sondagem tem tempo limite de 5 segundos, um diagnóstico executa no máximo 4 itens ao mesmo tempo dentro de um limite total de 25 segundos, e no máximo 2 diagnósticos rodam ao mesmo tempo; fechar a janela ou diagnosticar de novo cancela as sondagens em andamento. O diagnóstico exige permissão de escrita; veja `POST /api/webservice/diagnose` na [documentação da API](/pt-BR/docs/reference/api).
 
+As conexões abertas pela verificação (incluindo testes de porta, handshakes HTTPS e testes de backend) são registradas dentro do serviço web e não são contadas pela prevenção de intrusão, então repetir a verificação nunca bloqueia o próprio endereço do host, mesmo quando o listener está vinculado a um endereço da LAN e a prevenção de intrusão não ignora endereços privados.
+
 ### Conexões ao vivo {#connections}
 
 Em um listener em execução, cada linha de site (incluindo o site padrão) mostra «N ativas» após as estatísticas: quantas requisições o site está atendendo agora, atualizado junto com a página. Clique em **Conexões** para abrir a janela de conexões; ela atualiza a cada 2 segundos e permite buscar por IP:

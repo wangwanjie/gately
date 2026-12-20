@@ -733,6 +733,8 @@ The conclusion reflects the view from this host. Requests from this host may be 
 
 The diagnosis sends the site a single `GET /` without credentials, connecting over the loopback address (over that address when the listener is bound to a specific one), sends one request to each backend, does not scan paths and does not trigger the path probing rules of Intrusion Prevention. Each probe has a 5-second timeout, one diagnosis runs at most 4 items at the same time within a total limit of 25 seconds, and at most 2 diagnoses run at the same time; closing the window or running the diagnosis again cancels the probes in progress. The diagnosis needs write permission; see `POST /api/webservice/diagnose` in the [API documentation](/en/docs/reference/api).
 
+Connections opened by the diagnosis (port reachability tests, HTTPS handshakes and backend probes included) are registered inside the Web service and are not counted by Intrusion Prevention, so repeated diagnoses never ban this host's own address, even when the listener is bound to a LAN address and Intrusion Prevention does not ignore private addresses.
+
 ### Live connections {#connections}
 
 For a running listener, each site row (including the default site) shows "N active" after its statistics: the number of requests the site is handling right now, updated as the page refreshes. Click **Connections** to open the connections window. It refreshes every 2 seconds and can be searched by IP:

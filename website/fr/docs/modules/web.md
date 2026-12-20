@@ -733,6 +733,8 @@ La conclusion reflète le point de vue de cet hôte. Les requêtes de cet hôte 
 
 Le diagnostic envoie au site un seul `GET /` sans identifiants, en se connectant par l'adresse de bouclage (par cette adresse quand l'écouteur est lié à une adresse précise), envoie une seule requête à chaque backend, ne scanne aucun chemin et ne déclenche pas les règles de détection de sondage de chemins de la Prévention d'intrusion. Chaque sonde a un délai de 5 secondes, un diagnostic exécute au plus 4 éléments à la fois dans une limite totale de 25 secondes, et au plus 2 diagnostics s'exécutent en même temps ; fermer la fenêtre ou relancer le diagnostic annule les sondes en cours. Le diagnostic exige la permission d'écriture ; voir `POST /api/webservice/diagnose` dans la [documentation de l'API](/fr/docs/reference/api).
 
+Les connexions ouvertes par le diagnostic (tests de port, négociations HTTPS et sondes de backend compris) sont enregistrées dans le service Web et ne sont pas comptées par la prévention d'intrusion : répéter le diagnostic ne bannit jamais l'adresse de cet hôte, même quand l'écouteur est lié à une adresse du réseau local et que la prévention d'intrusion n'ignore pas les adresses privées.
+
 ### Connexions en direct {#connections}
 
 Pour un listener en cours d’exécution, chaque ligne de site (y compris le site par défaut) affiche « N actives » après ses statistiques : le nombre de requêtes que le site traite en ce moment, mis à jour au rafraîchissement de la page. Cliquez sur **Connexions** pour ouvrir la fenêtre des connexions ; elle s’actualise toutes les 2 secondes et permet de rechercher par IP :
