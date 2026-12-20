@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "只读查看",
+  "readonlyHint": "当前为只读账号：可以浏览和搜索，修改配置需要管理员账号。",
+  "view": "查看",
+  "viewSite": "查看站点",
+  "viewListener": "查看监听",
+  "viewItem": "查看详情",
+  "readonlyFooter": "只读查看，修改不会保存",
+  "staleTag": "数据延迟",
+  "staleTitle": "已超过 {seconds} 秒没有刷新成功，最后成功刷新于 {time}。",
+  "offlineTag": "网络已断开",
+  "offlineTitle": "浏览器处于离线状态，网络恢复后会立即刷新。最后成功刷新于 {time}。",
+  "neverRefreshed": "尚未刷新成功",
+  "disableListenerTitle": "停用监听",
+  "disableListenerConfirm": "停用「{name}」后，它下面 {count} 个启用中的站点都将无法访问。确定停用？",
+  "disableListenerOk": "停用",
+  "deleteListenerConfirm": "确定删除监听「{name}」及其 {count} 个站点？此操作无法撤销。",
+  "deleteListenerEmpty": "确定删除监听「{name}」？",
+  "modulesOffTitle": "停用模块",
+  "modulesOffConfirm": "保存后将停用以下模块：{names}。重启后这些模块的服务会停止运行，配置仍会保留。",
+  "modulesOffOk": "停用并保存"
+}

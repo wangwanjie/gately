@@ -2,7 +2,8 @@
   <el-button v-if="state.selecting.value" :size="size" type="primary" :disabled="busy" :icon="Check" @click="state.setMode('')">
     {{ state.sortMode.value ? t('groupSort.sortDone') : t('groupSort.batchDone') }}
   </el-button>
-  <div v-else class="list-modes">
+  <!-- 批量与排序都是写操作，只读账号不显示入口 -->
+  <div v-else-if="!isReadonly" class="list-modes">
     <el-button v-if="batch" :size="size" :disabled="busy" :icon="ListChecks" @click="state.setMode('batch')">{{ t('groupSort.batch') }}</el-button>
     <el-button v-if="sort" :size="size" :disabled="busy" :icon="ArrowUpDown" @click="state.setMode('sort')">{{ t('groupSort.sort') }}</el-button>
   </div>
@@ -12,6 +13,7 @@
 import { useI18n } from 'vue-i18n'
 import { ArrowUpDown, Check, ListChecks } from 'lucide-vue-next'
 import type { useSortSelect } from '../composables/useGroupSort'
+import { isReadonly } from '../nav'
 
 withDefaults(defineProps<{
   state: Pick<ReturnType<typeof useSortSelect>, 'selecting' | 'sortMode' | 'setMode'>

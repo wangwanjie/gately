@@ -73,6 +73,8 @@
           <SecurityBanner v-if="role === 'admin' && !passwordIssue" :status="secStatus" :level="bannerKind" @fix="goFix" @snooze="snoozeBanner" @ack="confirmSecurityAck(t)" />
           <!-- 批量修改中：修改已保存但暂缓生效，改好后一起生效 -->
           <HoldBanner v-if="role === 'admin'" />
+          <!-- 只读账号：说明可以浏览和搜索、不能修改 -->
+          <ReadonlyBanner />
           <!-- 自动检查发现新版本或当前版本受安全问题影响时提示 -->
           <UpdateBanner :is-admin="role === 'admin'" />
           <!-- 赞助提示只在概览页显示，规则见 sponsorBanner.ts -->
@@ -126,6 +128,7 @@ import ThemePicker from '../components/ThemePicker.vue'
 import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 import InstallAppDialog from '../components/InstallAppDialog.vue'
 import { currentGuide, promptInstall, pwaState, type InstallGuide } from '../pwa'
+import ReadonlyBanner from '../components/ReadonlyBanner.vue'
 import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled, sessionRole } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'

@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "Visualização somente leitura",
+  "readonlyHint": "Esta é uma conta somente leitura: você pode navegar e pesquisar, mas alterar a configuração exige uma conta de administrador.",
+  "view": "Ver",
+  "viewSite": "Ver site",
+  "viewListener": "Ver listener",
+  "viewItem": "Ver detalhes",
+  "readonlyFooter": "Somente leitura, as alterações não serão salvas",
+  "staleTag": "Dados atrasados",
+  "staleTitle": "Há mais de {seconds} segundos sem atualização bem-sucedida. Última atualização bem-sucedida: {time}.",
+  "offlineTag": "Offline",
+  "offlineTitle": "O navegador está offline. Os dados serão atualizados assim que a rede voltar. Última atualização bem-sucedida: {time}.",
+  "neverRefreshed": "Ainda não atualizado",
+  "disableListenerTitle": "Desativar listener",
+  "disableListenerConfirm": "Ao desativar “{name}”, os {count} sites ativos dentro dele ficarão inacessíveis. Desativar?",
+  "disableListenerOk": "Desativar",
+  "deleteListenerConfirm": "Excluir o listener “{name}” e seus {count} sites? Esta ação não pode ser desfeita.",
+  "deleteListenerEmpty": "Excluir o listener “{name}”?",
+  "modulesOffTitle": "Desativar módulos",
+  "modulesOffConfirm": "Os seguintes módulos serão desativados após salvar: {names}. Após reiniciar, os serviços deles deixam de ser executados, e a configuração é mantida.",
+  "modulesOffOk": "Desativar e salvar"
+}

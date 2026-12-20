@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "Vista de solo lectura",
+  "readonlyHint": "Esta cuenta es de solo lectura: puede explorar y buscar, pero modificar la configuración requiere una cuenta de administrador.",
+  "view": "Ver",
+  "viewSite": "Ver sitio",
+  "viewListener": "Ver listener",
+  "viewItem": "Ver detalles",
+  "readonlyFooter": "Vista de solo lectura, los cambios no se guardarán",
+  "staleTag": "Datos retrasados",
+  "staleTitle": "Hace más de {seconds} segundos que no se actualiza correctamente. Última actualización correcta: {time}.",
+  "offlineTag": "Sin conexión",
+  "offlineTitle": "El navegador está sin conexión. Los datos se actualizarán en cuanto vuelva la red. Última actualización correcta: {time}.",
+  "neverRefreshed": "Aún sin actualizar",
+  "disableListenerTitle": "Desactivar listener",
+  "disableListenerConfirm": "Al desactivar «{name}», sus {count} sitios activos dejarán de ser accesibles. ¿Desactivar?",
+  "disableListenerOk": "Desactivar",
+  "deleteListenerConfirm": "¿Eliminar el listener «{name}» y sus {count} sitios? Esta acción no se puede deshacer.",
+  "deleteListenerEmpty": "¿Eliminar el listener «{name}»?",
+  "modulesOffTitle": "Desactivar módulos",
+  "modulesOffConfirm": "Al guardar se desactivarán los siguientes módulos: {names}. Tras reiniciar, sus servicios dejarán de ejecutarse, pero la configuración se conserva.",
+  "modulesOffOk": "Desactivar y guardar"
+}

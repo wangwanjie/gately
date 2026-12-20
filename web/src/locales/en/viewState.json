@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "Read-only view",
+  "readonlyHint": "This is a read-only account: you can browse and search, but changing the configuration requires an administrator account.",
+  "view": "View",
+  "viewSite": "View site",
+  "viewListener": "View listener",
+  "viewItem": "View details",
+  "readonlyFooter": "Read-only view, changes will not be saved",
+  "staleTag": "Data delayed",
+  "staleTitle": "No successful refresh for over {seconds} seconds. Last successful refresh at {time}.",
+  "offlineTag": "Offline",
+  "offlineTitle": "The browser is offline. Data will refresh as soon as the network is back. Last successful refresh at {time}.",
+  "neverRefreshed": "Not refreshed yet",
+  "disableListenerTitle": "Disable listener",
+  "disableListenerConfirm": "After disabling \"{name}\", its {count} enabled sites will become unreachable. Disable it?",
+  "disableListenerOk": "Disable",
+  "deleteListenerConfirm": "Delete listener \"{name}\" and its {count} sites? This cannot be undone.",
+  "deleteListenerEmpty": "Delete listener \"{name}\"?",
+  "modulesOffTitle": "Disable modules",
+  "modulesOffConfirm": "The following modules will be disabled after saving: {names}. Their services stop running after a restart, and the configuration is kept.",
+  "modulesOffOk": "Disable and save"
+}

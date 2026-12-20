@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "읽기 전용 보기",
+  "readonlyHint": "현재 읽기 전용 계정입니다. 탐색과 검색은 가능하지만 설정을 변경하려면 관리자 계정이 필요합니다.",
+  "view": "보기",
+  "viewSite": "사이트 보기",
+  "viewListener": "리스너 보기",
+  "viewItem": "상세 보기",
+  "readonlyFooter": "읽기 전용 보기이므로 변경은 저장되지 않습니다",
+  "staleTag": "데이터 지연",
+  "staleTitle": "{seconds}초 넘게 새로 고침에 성공하지 못했습니다. 마지막 성공: {time}.",
+  "offlineTag": "오프라인",
+  "offlineTitle": "브라우저가 오프라인 상태입니다. 네트워크가 복구되면 즉시 새로 고칩니다. 마지막 성공: {time}.",
+  "neverRefreshed": "아직 새로 고침에 성공하지 않았습니다",
+  "disableListenerTitle": "리스너 비활성화",
+  "disableListenerConfirm": "「{name}」을(를) 비활성화하면 하위의 활성 사이트 {count}개에 접근할 수 없게 됩니다. 비활성화하시겠습니까?",
+  "disableListenerOk": "비활성화",
+  "deleteListenerConfirm": "리스너 「{name}」와(과) 하위 사이트 {count}개를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+  "deleteListenerEmpty": "리스너 「{name}」을(를) 삭제하시겠습니까?",
+  "modulesOffTitle": "모듈 비활성화",
+  "modulesOffConfirm": "저장하면 다음 모듈이 비활성화됩니다: {names}. 재시작 후 해당 모듈의 서비스는 중지되며 설정은 유지됩니다.",
+  "modulesOffOk": "비활성화 후 저장"
+}

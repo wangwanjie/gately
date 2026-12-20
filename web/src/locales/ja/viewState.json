@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "読み取り専用表示",
+  "readonlyHint": "現在は読み取り専用アカウントです。閲覧と検索はできますが、設定の変更には管理者アカウントが必要です。",
+  "view": "表示",
+  "viewSite": "サイトを表示",
+  "viewListener": "リスナーを表示",
+  "viewItem": "詳細を表示",
+  "readonlyFooter": "読み取り専用表示のため、変更は保存されません",
+  "staleTag": "データ遅延",
+  "staleTitle": "{seconds} 秒以上更新に成功していません。最終更新成功: {time}。",
+  "offlineTag": "オフライン",
+  "offlineTitle": "ブラウザがオフラインです。ネットワークが回復するとすぐに更新します。最終更新成功: {time}。",
+  "neverRefreshed": "まだ更新に成功していません",
+  "disableListenerTitle": "リスナーを無効化",
+  "disableListenerConfirm": "「{name}」を無効化すると、配下の有効な {count} 件のサイトにアクセスできなくなります。無効化しますか？",
+  "disableListenerOk": "無効化",
+  "deleteListenerConfirm": "リスナー「{name}」と配下の {count} 件のサイトを削除しますか？この操作は元に戻せません。",
+  "deleteListenerEmpty": "リスナー「{name}」を削除しますか？",
+  "modulesOffTitle": "モジュールを無効化",
+  "modulesOffConfirm": "保存後、次のモジュールが無効化されます: {names}。再起動後にこれらのサービスは停止しますが、設定は保持されます。",
+  "modulesOffOk": "無効化して保存"
+}

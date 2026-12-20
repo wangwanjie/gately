@@ -1,0 +1,22 @@
+{
+  "readonlyBadge": "Schreibgeschützte Ansicht",
+  "readonlyHint": "Dies ist ein schreibgeschütztes Konto: Durchsuchen und Suchen sind möglich, für Konfigurationsänderungen ist ein Administratorkonto nötig.",
+  "view": "Ansehen",
+  "viewSite": "Site ansehen",
+  "viewListener": "Listener ansehen",
+  "viewItem": "Details ansehen",
+  "readonlyFooter": "Schreibgeschützte Ansicht, Änderungen werden nicht gespeichert",
+  "staleTag": "Daten verzögert",
+  "staleTitle": "Seit über {seconds} Sekunden keine erfolgreiche Aktualisierung. Letzte erfolgreiche Aktualisierung: {time}.",
+  "offlineTag": "Offline",
+  "offlineTitle": "Der Browser ist offline. Die Daten werden aktualisiert, sobald das Netzwerk wieder verfügbar ist. Letzte erfolgreiche Aktualisierung: {time}.",
+  "neverRefreshed": "Noch nicht aktualisiert",
+  "disableListenerTitle": "Listener deaktivieren",
+  "disableListenerConfirm": "Wenn Sie „{name}“ deaktivieren, sind die {count} aktivierten Sites darunter nicht mehr erreichbar. Wirklich deaktivieren?",
+  "disableListenerOk": "Deaktivieren",
+  "deleteListenerConfirm": "Listener „{name}“ und seine {count} Sites löschen? Dies kann nicht rückgängig gemacht werden.",
+  "deleteListenerEmpty": "Listener „{name}“ löschen?",
+  "modulesOffTitle": "Module deaktivieren",
+  "modulesOffConfirm": "Nach dem Speichern werden folgende Module deaktiviert: {names}. Nach einem Neustart laufen ihre Dienste nicht mehr, die Konfiguration bleibt erhalten.",
+  "modulesOffOk": "Deaktivieren und speichern"
+}
