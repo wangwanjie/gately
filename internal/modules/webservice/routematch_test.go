@@ -364,6 +364,19 @@ func TestRouteMatchRevisionAndAPI(t *testing.T) {
 	}
 }
 
+// TestRouteMatchOddQueryNoPanic 查询串含空格、引号等字符时照常匹配，不 panic。
+func TestRouteMatchOddQueryNoPanic(t *testing.T) {
+	f := newRouteFixture(t)
+	for _, raw := range []string{"/?a b", "/p?x=1 HTTP/1.0", "/?q=\"x\"#frag", "/%zz?a"} {
+		target := "http://foo.example.test:" + strconv.Itoa(f.plain) + raw
+		rec := httptest.NewRecorder()
+		f.m.handleRouteMatch(rec, httptest.NewRequest(http.MethodGet, "/route-match?url="+url.QueryEscape(target), nil))
+		if rec.Code != http.StatusOK && rec.Code != http.StatusBadRequest {
+			t.Fatalf("%q 返回 %d: %s", raw, rec.Code, rec.Body)
+		}
+	}
+}
+
 // TestRouteMatchConcurrentWithReload 在站点热更新的同时并发试匹配，结果始终是新旧两种之一，不出现数据竞争。
 func TestRouteMatchConcurrentWithReload(t *testing.T) {
 	f := newRouteFixture(t)

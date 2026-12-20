@@ -232,9 +232,13 @@ func (m *Module) routeMatch(q routeMatchQuery) (*RouteMatchResult, error) {
 // routeRequest 构造与真实请求等价的请求对象：Host、路径、查询串、方法，经 HTTPS 时带 TLS 状态与 SNI，
 // 经额外 HTTP 端口时带上与 start 中相同的上下文标记。对端地址为访客地址（未提供时用文档地址，不参与判断）。
 func routeRequest(u *url.URL, method string, entry string, tlsOn bool, client netip.Addr) *http.Request {
-	r := httptest.NewRequest(method, u.RequestURI(), nil)
-	r.Host = u.Host
-	r.URL.Scheme, r.URL.Host = "", ""
+	// 直接构造请求对象：httptest.NewRequest 会把 RequestURI 重新按请求行解析，查询串含空格等字符时直接 panic
+	uu := *u
+	uu.Scheme, uu.Host, uu.User, uu.Fragment, uu.RawFragment = "", "", nil, "", ""
+	r := (&http.Request{
+		Method: method, URL: &uu, Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1,
+		Header: http.Header{}, Body: http.NoBody, Host: u.Host, RequestURI: uu.RequestURI(),
+	}).WithContext(context.Background())
 	if tlsOn {
 		r.TLS = &tls.ConnectionState{ServerName: hostOnly(u.Host), HandshakeComplete: true}
 	}
