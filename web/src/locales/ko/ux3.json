@@ -1,0 +1,8 @@
+{
+  "offPage": "그중 {count}개는 현재 페이지에 없음",
+  "moreActions": "더 보기",
+  "cumErrors": "누적 오류 {count}",
+  "statsHint": "요청 및 오류 수는 이번 실행 이후의 누적 값이며, 현재 장애가 있다는 뜻이 아닙니다.",
+  "downNow": "현재 백엔드 {count}개 중단",
+  "downNowTip": "가장 최근 상태 점검 결과이며, 백엔드가 복구되면 자동으로 사라집니다."
+}

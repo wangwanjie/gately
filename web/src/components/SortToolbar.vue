@@ -3,7 +3,11 @@
   <div class="sort-bar">
     <div v-if="!batching" class="sort-hint">{{ isMobile ? t('groupSort.hintMobile') : t('groupSort.hint') }}</div>
     <div class="sort-ops">
-      <span class="sort-count" aria-live="polite">{{ t('groupSort.selectedCount', { count: selectedCount }) }}</span>
+      <span class="sort-count" aria-live="polite">
+        {{ t('groupSort.selectedCount', { count: selectedCount }) }}
+        <!-- 已选项分布在其他页时单独提示，避免误以为只选了眼前这一页 -->
+        <span v-if="offPageCount" class="sort-off-page" data-test="off-page-count">{{ t('ux3.offPage', { count: offPageCount }) }}</span>
+      </span>
       <el-button v-if="pageCount !== undefined && pageCount < total" link type="primary" :disabled="busy || !pageCount || pageSelected" @click="emit('selectPage')">{{ t('groupSort.selectPage', { count: pageCount }) }}</el-button>
       <el-button link type="primary" :disabled="busy || !total || selectedCount === total" @click="emit('selectAll')">{{ batching ? t('groupSort.selectMatches', { count: total }) : t('groupSort.selectAll') }}</el-button>
       <el-button link :disabled="!selectedCount" @click="emit('clear')">{{ t('groupSort.clearSelection') }}</el-button>
@@ -44,7 +48,7 @@ import { useIsMobile } from '../composables/useIsMobile'
 
 // groups 为已有分组名称，用于输入提示；busy 为保存中，期间不能重复提交
 // batch 为可用的批量操作（启停、删除），缺省时不显示对应按钮
-const props = defineProps<{ batching?: boolean; pageCount?: number; pageSelected?: boolean; selectedCount: number; total: number; groups: string[]; busy?: boolean; batch?: { enable?: boolean; remove?: boolean } | null }>()
+const props = defineProps<{ batching?: boolean; pageCount?: number; offPageCount?: number; pageSelected?: boolean; selectedCount: number; total: number; groups: string[]; busy?: boolean; batch?: { enable?: boolean; remove?: boolean } | null }>()
 const emit = defineEmits<{ selectPage: []; selectAll: []; clear: []; setGroup: [name: string]; enable: [enable: boolean]; remove: [] }>()
 const { t } = useI18n()
 const isMobile = useIsMobile()
@@ -87,6 +91,10 @@ function apply() {
 }
 .sort-count {
   color: var(--el-text-color-secondary);
+}
+.sort-off-page {
+  margin-left: 4px;
+  color: var(--g-text-warning);
 }
 .sort-group {
   min-width: 0;

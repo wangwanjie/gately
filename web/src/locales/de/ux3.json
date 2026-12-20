@@ -1,0 +1,8 @@
+{
+  "offPage": "davon {count} nicht auf dieser Seite",
+  "moreActions": "Weitere Aktionen",
+  "cumErrors": "{count} Fehler gesamt",
+  "statsHint": "Anfragen und Fehler sind Summen seit dem Start dieses Laufs; sie bedeuten nicht, dass gerade ein Backend ausfällt.",
+  "downNow": "Aktuell {count} Backends nicht erreichbar",
+  "downNowTip": "Ergebnis der letzten Integritätsprüfung; verschwindet automatisch, sobald das Backend wieder erreichbar ist."
+}

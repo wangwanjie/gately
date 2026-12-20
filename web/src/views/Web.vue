@@ -33,6 +33,7 @@
       :page-count="batchMode ? pageIds.length : undefined"
       :page-selected="batchMode && pageIds.every(sel.isSelected)"
       :selected-count="sel.selected.value.size"
+      :off-page-count="batchMode ? offPageSelected : 0"
       :total="scopeIds.length"
       :groups="allGroupNames"
       :busy="busy"
@@ -815,6 +816,7 @@ import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
+import { offPageCount } from '../webToolbar'
 import WebBatch from '../components/WebBatch.vue'
 import { crossListenerDrop, type MoveListener, type SiteRef } from '../siteMove'
 import GroupInput from '../components/GroupInput.vue'
@@ -1640,6 +1642,8 @@ const scopeIds = computed(() => batchMode.value
   : allSiteIds.value)
 const pageIds = computed(() => listeners.value.flatMap((l) => selectableIds(visibleItems(l), (row) => !row.isDefault)))
 sel.bindScope(scopeIds, [filterText])
+// 已选项里不在当前显示页的数量：工具栏提示，避免误以为只选了眼前这一页
+const offPageSelected = computed(() => offPageCount(sel.selected.value, pageIds.value))
 const allGroupNames = computed(() => listeners.value.flatMap((l) => (l.sites ?? []).map((s) => s.group ?? '')).filter(Boolean))
 
 function siteMatches(s: Site, q: string) {

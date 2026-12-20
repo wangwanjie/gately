@@ -1,0 +1,8 @@
+{
+  "offPage": "{count} not on this page",
+  "moreActions": "More actions",
+  "cumErrors": "{count} errors in total",
+  "statsHint": "Requests and errors are totals since this run started; they do not mean a backend is failing right now.",
+  "downNow": "{count} backends down now",
+  "downNowTip": "From the latest health check; clears automatically once the backend recovers."
+}
