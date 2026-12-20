@@ -133,6 +133,7 @@
       "perfRuleIdle": "Solange sie deaktiviert sind, sind alle in der Leistungs-Warnregel aufgeführten Websites aus; die Regel gilt vorerst für keine Website"
     },
     "contains": "Mitgelöschte Sites: {count}",
+    "containsDisable": "Sites, die nicht mehr erreichbar sind: {count}",
     "unavailable": "Diese Module sind auf dieser Instanz nicht verfügbar, daher lassen sich Verweise darin nicht prüfen: {modules}",
     "refsTitle": "Verweise darauf: {count}",
     "parent": "In: {name}",

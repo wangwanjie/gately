@@ -133,6 +133,7 @@
       "perfRuleIdle": "While disabled, every site listed in the performance alert rule is off, so the rule applies to no site for now"
     },
     "contains": "Sites deleted along with it: {count}",
+    "containsDisable": "Sites under it that become unreachable: {count}",
     "unavailable": "These modules are unavailable on this instance, so references in them cannot be checked: {modules}",
     "refsTitle": "References to it: {count}",
     "parent": "In: {name}",

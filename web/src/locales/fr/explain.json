@@ -133,6 +133,7 @@
       "perfRuleIdle": "Pendant la désactivation, tous les sites de la règle d’alerte de performances sont arrêtés : la règle ne s’applique pour l’instant à aucun site"
     },
     "contains": "Sites supprimés en même temps : {count}",
+    "containsDisable": "Sites qui deviendront inaccessibles : {count}",
     "unavailable": "Ces modules sont indisponibles sur cette instance, leurs références ne peuvent donc pas être vérifiées : {modules}",
     "refsTitle": "Références : {count}",
     "parent": "Dans : {name}",

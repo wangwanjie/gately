@@ -1,7 +1,8 @@
 <template>
-  <!-- 引用与影响列表：谁在引用将被删除或停用的对象，以及删除后各自会发生什么（数据全部来自后端） -->
+  <!-- 引用与影响列表：谁在引用将被删除或停用的对象，以及删除后各自会发生什么（数据全部来自后端）；
+       监听包含的站点在删除时一起删除，停用时只是无法访问，两种文案分开 -->
   <div class="impact-list" data-test="impact-list">
-    <el-alert v-if="kind === 'listener' && info.contains > 0" type="warning" :closable="false" show-icon :title="t('explain.impact.contains', { count: info.contains })" class="note" />
+    <el-alert v-if="kind === 'listener' && info.contains > 0" type="warning" :closable="false" show-icon :title="t(action === 'disable' ? 'explain.impact.containsDisable' : 'explain.impact.contains', { count: info.contains })" class="note" />
     <el-alert v-if="info.unavailable.length" type="info" :closable="false" show-icon :title="t('explain.impact.unavailable', { modules: info.unavailable.map(moduleName).join('、') })" class="note" />
 
     <template v-if="info.refs.length">

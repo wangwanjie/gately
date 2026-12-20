@@ -133,6 +133,7 @@
       "perfRuleIdle": "停用期間效能告警規則列出的站點全部停用，規則暫不對任何站點生效"
     },
     "contains": "將一併刪除 {count} 個站點",
+    "containsDisable": "停用後其下站點將無法存取：{count} 個",
     "unavailable": "此實例上以下模組無法使用，無法檢查其中的引用：{modules}",
     "refsTitle": "以下 {count} 處引用了它",
     "parent": "所屬：{name}",

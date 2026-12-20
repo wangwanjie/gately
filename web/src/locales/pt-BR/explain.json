@@ -133,6 +133,7 @@
       "perfRuleIdle": "Enquanto estiverem desativados, todos os sites da regra de alerta de desempenho ficam desligados e a regra não se aplica a nenhum site por enquanto"
     },
     "contains": "Sites excluídos junto com ele: {count}",
+    "containsDisable": "Sites que ficarão inacessíveis: {count}",
     "unavailable": "Estes módulos estão indisponíveis nesta instância, então as referências neles não podem ser verificadas: {modules}",
     "refsTitle": "Referências: {count}",
     "parent": "Em: {name}",

@@ -133,6 +133,7 @@
       "perfRuleIdle": "비활성화된 동안 성능 알림 규칙에 지정된 사이트가 모두 꺼져 있어 규칙이 당분간 어떤 사이트에도 적용되지 않습니다"
     },
     "contains": "함께 삭제되는 사이트: {count}개",
+    "containsDisable": "비활성화하면 접근할 수 없게 되는 사이트: {count}개",
     "unavailable": "이 인스턴스에서 다음 모듈을 사용할 수 없어 해당 모듈의 참조를 확인할 수 없습니다: {modules}",
     "refsTitle": "다음 {count}곳에서 참조 중",
     "parent": "소속: {name}",

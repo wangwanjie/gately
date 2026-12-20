@@ -133,6 +133,7 @@
       "perfRuleIdle": "Mientras estén desactivados, todos los sitios de la regla de alerta de rendimiento estarán apagados y la regla no se aplicará a ningún sitio"
     },
     "contains": "Sitios que se eliminarán junto con él: {count}",
+    "containsDisable": "Sitios que dejarán de estar accesibles: {count}",
     "unavailable": "Estos módulos no están disponibles en esta instancia, por lo que no se pueden comprobar las referencias en ellos: {modules}",
     "refsTitle": "Referencias: {count}",
     "parent": "En: {name}",
