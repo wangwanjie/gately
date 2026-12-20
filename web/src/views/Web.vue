@@ -230,7 +230,7 @@
             >
               {{ t('web.dropHere') }}
             </div>
-            <ListPager v-if="!sortMode && displayItems(l).length > SITE_PAGE" :pager="sitePager(l.key)" class="site-pager" />
+            <ListPager v-if="!sortMode && sitePager(l.key).paginated.value" :pager="sitePager(l.key)" class="site-pager" />
             <div v-if="!siteRows(l).length" class="meta empty-sites">{{ t('web.noSites') }}</div>
             <div v-else-if="!displayItems(l).length" class="meta empty-sites">{{ t('web.noMatchedSites') }}</div>
           </div>
@@ -775,7 +775,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
@@ -809,8 +809,7 @@ import {
 } from 'lucide-vue-next'
 import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
 import ListPager from '../components/ListPager.vue'
-import type { Pager } from '../composables/usePager'
-import { PAGE_SIZES, pageSlice } from '../paging'
+import { useGroupPagers } from '../composables/useGroupPagers'
 import { moduleEnabled as navModuleEnabled } from '../nav'
 import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
@@ -1897,39 +1896,18 @@ async function poll() {
   }
 }
 
-// 站点很多（单个监听超过 SITE_PAGE 个）时分页显示，只渲染当前页；排序模式需要拖动全部站点，不分页
-const SITE_PAGE = 50
-const pagerScope = effectScope(true)
-const sitePagers = new Map<string, Pager<GroupItem<SiteRow>>>()
-onBeforeUnmount(() => pagerScope.stop())
-
-// sitePager 返回监听的站点分页器；监听对象每次刷新都会替换，按 key 读取最新的
-function sitePager(key: string): Pager<GroupItem<SiteRow>> {
-  let p = sitePagers.get(key)
-  if (!p) {
-    p = pagerScope.run(() => {
-      const page = ref(1)
-      const size = ref(SITE_PAGE)
-      const items = computed(() => {
-        const l = listeners.value.find((x) => x.key === key)
-        return l ? displayItems(l) : []
-      })
-      const total = computed(() => items.value.length)
-      const rows = computed(() => pageSlice(items.value, page.value, size.value))
-      return { page, size, sizes: PAGE_SIZES, total, rows }
-    })!
-    sitePagers.set(key, p)
-  }
-  return p
-}
+// 各监听独立分页；拖动排序需要完整列表，批量模式只勾选本页分组成员。
+const sitePager = useGroupPagers({
+  lists: () => listeners.value,
+  items: displayItems,
+  filterText,
+  batchMode,
+  isSelected: sel.isSelected,
+})
 
 // visibleItems 为监听卡片里实际渲染的分组标题与站点
 function visibleItems(l: ListenerView): GroupItem<SiteRow>[] {
-  const all = displayItems(l)
-  if (sortMode.value || all.length <= SITE_PAGE) {
-    return all
-  }
-  return sitePager(l.key).rows.value
+  return sortMode.value ? displayItems(l) : sitePager(l.key).rows.value
 }
 
 // ---- 从拓扑页跳转编辑站点 ----
