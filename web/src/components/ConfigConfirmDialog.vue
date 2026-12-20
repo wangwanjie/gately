@@ -207,7 +207,7 @@ watch(
   color: var(--el-color-warning);
 }
 .spin {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   animation: spin 1s linear infinite;
 }
 @keyframes spin {

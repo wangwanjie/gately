@@ -401,7 +401,7 @@ defineExpose({ open })
   gap: 3px;
 }
 .detail .rx {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .detail .tx {
   color: var(--g-chart-2);

@@ -223,7 +223,7 @@ function swatchVars(f: ThemeFamily) {
     border-color 0.15s;
 }
 .picker-btn:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   border-color: var(--el-color-primary-light-5);
 }
 .head {
@@ -269,7 +269,7 @@ function swatchVars(f: ThemeFamily) {
 }
 .mode.active {
   background: var(--el-bg-color);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 .group + .group {
@@ -391,7 +391,7 @@ function swatchVars(f: ThemeFamily) {
 }
 .swatch.active .sw-name {
   font-weight: 600;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .custom {
   margin-top: 10px;
@@ -470,7 +470,7 @@ function swatchVars(f: ThemeFamily) {
   cursor: pointer;
 }
 .reset:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-fill-color);
 }
 .modes.radius {

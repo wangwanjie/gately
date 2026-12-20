@@ -52,7 +52,7 @@ const show = computed(() => sessionRole.value === 'admin' && disabledModules.val
 .af-link:hover {
   border-color: var(--el-color-primary-light-5);
   background: var(--el-fill-color-light);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .af-icon {
   flex-shrink: 0;

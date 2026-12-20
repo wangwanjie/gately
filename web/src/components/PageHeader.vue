@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
   flex-shrink: 0;
 }
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 3px;
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
   white-space: nowrap;
 }

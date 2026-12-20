@@ -1391,7 +1391,7 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .muted {
   color: var(--el-text-color-secondary);
@@ -1508,7 +1508,7 @@ onMounted(async () => {
   -webkit-touch-callout: none;
 }
 .link-grip:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .links-list.is-dragging,
 .links-list.is-dragging .link-grip,
@@ -1864,7 +1864,7 @@ onMounted(async () => {
   font-size: 11px;
   line-height: 18px;
   vertical-align: 1px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .import-row.added {
@@ -1971,7 +1971,7 @@ onMounted(async () => {
   padding: 4px 10px;
   border-radius: 12px;
   background: var(--el-color-primary);
-  color: #fff;
+  color: var(--g-on-primary);
   font: 600 13px/1.4 var(--el-font-family, sans-serif);
   white-space: nowrap;
   overflow: hidden;

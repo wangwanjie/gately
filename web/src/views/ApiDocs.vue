@@ -614,7 +614,7 @@ onMounted(load)
   background: var(--el-fill-color-light);
 }
 .nav-item.active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
   font-weight: 600;
 }

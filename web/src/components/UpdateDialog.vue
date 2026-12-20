@@ -436,7 +436,7 @@ defineExpose({ showRelease, upload, resume })
   margin-top: 2px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .head-meta {
   margin-top: 4px;
@@ -507,7 +507,7 @@ defineExpose({ showRelease, upload, resume })
   margin: 4px 0;
 }
 .md :deep(li::marker) {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .md :deep(strong) {
   font-weight: 600;
@@ -543,7 +543,7 @@ defineExpose({ showRelease, upload, resume })
   border-top: 1px solid var(--g-border);
 }
 .md :deep(a) {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
   overflow-wrap: anywhere;
 }

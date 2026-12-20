@@ -95,7 +95,7 @@ const { t } = useI18n()
   cursor: pointer;
 }
 .entity-collapsed-hint:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .entity-lead {
   display: flex;

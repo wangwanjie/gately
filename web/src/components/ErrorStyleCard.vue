@@ -90,7 +90,7 @@ const { t } = useI18n()
   white-space: nowrap;
 }
 .card.active .name {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-weight: 600;
 }
 .eye {
@@ -106,7 +106,7 @@ const { t } = useI18n()
   cursor: pointer;
 }
 .eye:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-fill-color);
 }
 .check {
@@ -119,6 +119,6 @@ const { t } = useI18n()
   height: 18px;
   border-radius: 50%;
   background: var(--el-color-primary);
-  color: #fff;
+  color: var(--g-on-primary);
 }
 </style>

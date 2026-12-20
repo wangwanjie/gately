@@ -169,7 +169,7 @@ function onMore(cmd: string) {
   color: var(--el-text-color-secondary);
 }
 .is-current {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 @media (max-width: 767.98px) {
   .tb {

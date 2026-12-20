@@ -266,7 +266,7 @@ onMounted(load)
   align-items: center;
   justify-content: center;
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .conn {
   display: flex;

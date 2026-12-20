@@ -1023,7 +1023,7 @@ watch(
   gap: 4px;
   margin-top: 6px;
   font-size: 12px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   cursor: pointer;
 }
 .file-pick input {

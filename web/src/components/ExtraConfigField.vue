@@ -84,7 +84,7 @@ const docsLink = computed(() => (String(locale.value).startsWith('zh') && props.
   align-items: center;
   gap: 2px;
   margin-left: 4px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
   white-space: nowrap;
 }

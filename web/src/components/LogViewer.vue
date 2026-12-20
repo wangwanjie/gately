@@ -1098,7 +1098,7 @@ mark {
   border: 1px solid var(--el-color-primary-light-5);
   border-radius: 999px;
   background: var(--el-bg-color-overlay);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 12px;
   line-height: 1.4;
   box-shadow: var(--el-box-shadow-light);

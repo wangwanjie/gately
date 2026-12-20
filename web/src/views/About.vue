@@ -494,7 +494,7 @@ h1 {
 }
 .bv {
   padding: 0 8px;
-  color: #fff;
+  color: var(--g-on-primary);
   background: var(--el-color-primary);
 }
 .actions {
@@ -568,7 +568,7 @@ h2 {
   border-bottom: 1px solid var(--g-border);
 }
 h2 svg {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .small {
   font-size: 13px;
@@ -642,7 +642,7 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .feature-title {
@@ -728,7 +728,7 @@ code {
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .steps li:not(:last-child)::after {

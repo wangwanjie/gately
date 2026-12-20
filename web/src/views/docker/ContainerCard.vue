@@ -111,7 +111,7 @@ const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id
   word-break: break-all;
 }
 .port {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
 }
 .port:hover {

@@ -38,7 +38,7 @@ const { t } = useI18n()
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   cursor: pointer;
   white-space: nowrap;
 }

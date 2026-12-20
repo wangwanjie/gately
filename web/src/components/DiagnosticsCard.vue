@@ -248,7 +248,7 @@ async function download() {
   background: var(--el-fill-color-light);
 }
 .file.active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .fname {

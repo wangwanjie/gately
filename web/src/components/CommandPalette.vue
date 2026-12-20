@@ -347,7 +347,7 @@ function onClosed() {
 .cp-close {
   border: none;
   background: transparent;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 15px;
   padding: 8px 0 8px 8px;
   cursor: pointer;
@@ -394,7 +394,7 @@ kbd {
 }
 .cp-item.active {
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .cp-item-icon {
   flex-shrink: 0;

@@ -84,7 +84,7 @@ html {
 }
 
 a {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary, var(--el-color-primary));
 }
 
 .mono {
@@ -208,7 +208,7 @@ a {
 }
 .copyable {
   cursor: pointer;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary, var(--el-color-primary));
 }
 .copyable:hover {
   text-decoration: underline;
@@ -329,6 +329,50 @@ a {
 }
 .el-switch {
   --el-switch-on-color: var(--el-color-primary);
+}
+
+/* ---------- 主题对比度（WCAG 2.1 AA）----------
+   主色按钮上的文字取白色或深色中对比度达标的一个（--g-on-primary，自定义强调色同样自动计算），
+   悬停、按下的背景沿增强对比的方向变化；主色用作文字（链接、文字按钮、标签）时使用 --g-text-primary，
+   图标、描边与开关仍用原主色。算法见 src/themes.ts，全部配色在 tests/themeContrast.test.mjs 中校验。 */
+html .el-button--primary {
+  --el-button-text-color: var(--g-on-primary);
+  --el-button-hover-text-color: var(--g-on-primary);
+  --el-button-active-text-color: var(--g-on-primary);
+  --el-button-hover-bg-color: var(--g-on-primary-hover-bg);
+  --el-button-hover-border-color: var(--g-on-primary-hover-bg);
+  --el-button-active-bg-color: var(--g-on-primary-active-bg);
+  --el-button-active-border-color: var(--g-on-primary-active-bg);
+}
+html .el-button--primary.is-plain {
+  --el-button-text-color: var(--g-text-primary);
+  --el-button-hover-text-color: var(--g-on-primary);
+  --el-button-active-text-color: var(--g-on-primary);
+  --el-button-hover-bg-color: var(--el-color-primary);
+  --el-button-hover-border-color: var(--el-color-primary);
+}
+html .el-button--primary.is-text,
+html .el-button--primary.is-link {
+  --el-button-text-color: var(--g-text-primary);
+  --el-button-hover-text-color: var(--g-text-primary-hover);
+  --el-button-hover-link-text-color: var(--g-text-primary-hover);
+  --el-button-active-text-color: var(--g-text-primary-hover);
+}
+html .el-link--primary {
+  --el-link-text-color: var(--g-text-primary);
+  --el-link-hover-text-color: var(--g-text-primary-hover);
+}
+html .el-tag--primary {
+  --el-tag-text-color: var(--g-text-primary);
+}
+html .el-radio-button {
+  --el-radio-button-checked-text-color: var(--g-on-primary);
+}
+html .el-segmented {
+  --el-segmented-item-selected-color: var(--g-on-primary);
+}
+html .el-pagination.is-background .el-pager li.is-active {
+  color: var(--g-on-primary);
 }
 
 /* ---------- 移动端 ---------- */

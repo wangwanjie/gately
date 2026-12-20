@@ -972,7 +972,7 @@ async function onDrop(e: DragEvent) {
   background: var(--el-fill-color);
 }
 .crumb.cur {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-weight: 600;
 }
 .crumb-sep {
@@ -1062,7 +1062,7 @@ async function onDrop(e: DragEvent) {
   background: var(--el-fill-color-light);
 }
 .ico.dir {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .r-main {
@@ -1159,7 +1159,7 @@ async function onDrop(e: DragEvent) {
   border: 2px dashed var(--el-color-primary);
   border-radius: var(--g-radius);
   background: color-mix(in srgb, var(--el-bg-color) 88%, var(--el-color-primary));
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   pointer-events: none;
 }
 .sheet-title {
@@ -1220,7 +1220,7 @@ async function onDrop(e: DragEvent) {
   word-break: break-all;
 }
 .is-current {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 @media (max-width: 767.98px) {
   .row {

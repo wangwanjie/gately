@@ -61,7 +61,7 @@ async function onCommand(code: string) {
     border-color 0.15s;
 }
 .picker-btn:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   border-color: var(--el-color-primary);
 }
 .check {
@@ -70,7 +70,7 @@ async function onCommand(code: string) {
   margin-right: 6px;
 }
 .active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 /* 手机上点击目标至少 40px */
 @media (max-width: 767.98px) {

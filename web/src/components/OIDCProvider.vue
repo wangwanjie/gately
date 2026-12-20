@@ -212,6 +212,6 @@ function applyEditor() {
 }
 .doc-link {
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 </style>

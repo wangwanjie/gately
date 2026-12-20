@@ -117,7 +117,7 @@ watch(site, () => {
   background: none;
   font: inherit;
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   cursor: pointer;
 }
 .opt-adv-btn:focus-visible {

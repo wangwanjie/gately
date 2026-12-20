@@ -635,7 +635,7 @@ defineExpose({ togglePlay, step })
   flex-wrap: wrap;
 }
 .rp-off-icon {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   flex-shrink: 0;
 }
 .rp-off-text {
@@ -687,7 +687,7 @@ defineExpose({ togglePlay, step })
   cursor: pointer;
 }
 .rp-btn:hover:not(:disabled) {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   border-color: var(--el-color-primary-light-5);
 }
 .rp-btn:disabled {

@@ -1597,7 +1597,7 @@ onMounted(async () => {
   border-radius: 10px;
 }
 .upload-icon {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .upload-text {
   margin-top: 6px;
@@ -1605,7 +1605,7 @@ onMounted(async () => {
   color: var(--el-text-color-regular);
 }
 .upload-text em {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-style: normal;
 }
 .keep-enable {
@@ -1719,7 +1719,7 @@ div.warns {
 }
 .file-btn:hover {
   border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .file-btn input {
   display: none;
@@ -1752,7 +1752,7 @@ div.warns {
 }
 .module-icon {
   flex-shrink: 0;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .module-text {
   flex: 1;

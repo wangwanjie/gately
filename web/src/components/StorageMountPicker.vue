@@ -104,7 +104,7 @@ function onPick(m: LocalMount) {
 }
 .smp-trigger:hover,
 .smp-trigger:focus-visible {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-fill-color-light);
   outline: none;
 }
@@ -156,6 +156,6 @@ function onPick(m: LocalMount) {
 }
 .smp-menu .smp-empty a {
   margin-left: 4px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 </style>

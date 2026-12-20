@@ -345,7 +345,7 @@ onMounted(async () => {
   justify-content: center;
 }
 .collapse-btn:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .main {
   flex: 1;
@@ -434,7 +434,7 @@ onMounted(async () => {
   height: 28px;
   border-radius: 50%;
   background: var(--el-color-primary);
-  color: #fff;
+  color: var(--g-on-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -455,7 +455,7 @@ onMounted(async () => {
   padding: 8px 14px;
   border-radius: 6px;
   font-size: 14px;
-  color: #fff;
+  color: var(--g-on-primary);
   background: var(--el-color-primary);
   text-decoration: none;
   transform: translateY(-200%);

@@ -89,10 +89,10 @@ watch(
     border-color 0.15s;
 }
 .hub-tab:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .hub-tab.active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   border-bottom-color: var(--el-color-primary);
   font-weight: 600;
 }

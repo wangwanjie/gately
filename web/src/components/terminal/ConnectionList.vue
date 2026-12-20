@@ -189,7 +189,7 @@ async function onCommand(c: Conn, cmd: string) {
   align-items: center;
   justify-content: center;
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   flex-shrink: 0;
 }
 .conn-icon.telnet {

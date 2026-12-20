@@ -166,7 +166,7 @@ onMounted(async () => {
   gap: 12px;
 }
 .head-icon {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   flex-shrink: 0;
 }
 .title {
@@ -217,11 +217,11 @@ onMounted(async () => {
   height: 36px;
   flex-shrink: 0;
   border-radius: 9px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .scene.on .sc-icon {
-  color: #fff;
+  color: var(--g-on-primary);
   background: var(--el-color-primary);
 }
 .sc-text {
@@ -248,7 +248,7 @@ onMounted(async () => {
   flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--el-border-color);
-  color: #fff;
+  color: var(--g-on-primary);
 }
 .scene.on .sc-check {
   border-color: var(--el-color-primary);

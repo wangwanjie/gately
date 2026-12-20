@@ -2632,7 +2632,7 @@ onMounted(async () => {
   margin-left: 12px;
 }
 .users-link {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
 }
 .users-link:hover {
@@ -2727,7 +2727,7 @@ onMounted(async () => {
   width: 220px;
 }
 .text-active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .grip {
   color: var(--el-text-color-secondary);
@@ -2757,7 +2757,7 @@ onMounted(async () => {
 }
 .drop-zone.is-over {
   border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .site.drop-after {
@@ -2873,7 +2873,7 @@ onMounted(async () => {
 .panel-manage {
   margin-left: 12px;
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .w-160 {
   width: 160px;
