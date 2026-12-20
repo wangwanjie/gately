@@ -48,6 +48,25 @@ export async function fetchImpact(opts: Pick<ImpactOpts, 'kind' | 'key'>): Promi
   return info
 }
 
+// 事件类型到名称的映射，来自通知模块的事件目录（名称随界面语言翻译），按语言缓存。
+// 通知规则的影响只给出事件类型，列表展示时用它换成名称；请求失败时返回空映射且不缓存，下次重试
+const eventNameCache = new Map<string, Promise<Record<string, string>>>()
+
+export function eventTypeNames(lang: string): Promise<Record<string, string>> {
+  let p = eventNameCache.get(lang)
+  if (!p) {
+    p = api
+      .get<{ type: string; name: string }[]>('/api/notify/event-types')
+      .then((list) => Object.fromEntries(list.map((e) => [e.type, e.name])))
+      .catch(() => {
+        eventNameCache.delete(lang)
+        return {}
+      })
+    eventNameCache.set(lang, p)
+  }
+  return p
+}
+
 function finish(ok: boolean) {
   const r = pending
   pending = null

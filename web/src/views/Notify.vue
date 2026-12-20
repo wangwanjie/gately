@@ -70,11 +70,7 @@
             <template v-else #actions>
               <el-button text size="small" :icon="Pencil" @click="openRule(r)">{{ t('common.edit') }}</el-button>
               <el-button text size="small" :icon="CopyPlus" @click="openRule(r, true)">{{ t('common.duplicate') }}</el-button>
-              <el-popconfirm :title="t('notify.confirmDeleteRule')" @confirm="removeRule(r)">
-                <template #reference>
-                  <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-                </template>
-              </el-popconfirm>
+              <el-button text size="small" type="danger" :icon="Trash2" @click="removeRule(r)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
         </template>
@@ -798,6 +794,10 @@ async function toggleChannel(c: Channel, enable: boolean) {
 }
 
 async function toggleRule(r: Rule, enable: boolean) {
+  // 停用前列出之后不再有任何规则推送的事件；没有这类事件时直接停用
+  if (!enable && !(await confirmImpact({ kind: 'notifyRule', key: r.key ?? '', name: r.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/notify/rules/${r.key}/enable`, { enable })
     await load()
@@ -819,6 +819,9 @@ async function removeChannel(c: Channel) {
 }
 
 async function removeRule(r: Rule) {
+  if (!(await confirmImpact({ kind: 'notifyRule', key: r.key ?? '', name: r.name, action: 'delete', message: t('notify.confirmDeleteRule') }))) {
+    return
+  }
   try {
     await api.del(`/api/notify/rules/${r.key}`)
     await load()

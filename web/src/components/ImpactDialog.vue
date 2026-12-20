@@ -47,7 +47,14 @@ const opts = computed(() => impactState.opts)
 const info = computed(() => impactState.info)
 
 const title = computed(() => t(opts.value?.action === 'disable' ? 'explain.impact.titleDisable' : 'explain.impact.titleDelete', { name: opts.value?.name ?? '' }))
-const lead = computed(() => t(opts.value?.action === 'disable' ? 'explain.impact.leadDisable' : 'explain.impact.leadDelete', { name: opts.value?.name ?? '' }))
+// 通知规则没有引用方，影响是之后不再推送的事件，使用专门的引导语
+const lead = computed(() => {
+  const disable = opts.value?.action === 'disable'
+  if (opts.value?.kind === 'notifyRule') {
+    return t(disable ? 'explain.impact.leadNotifyRuleDisable' : 'explain.impact.leadNotifyRuleDelete', { name: opts.value?.name ?? '' })
+  }
+  return t(disable ? 'explain.impact.leadDisable' : 'explain.impact.leadDelete', { name: opts.value?.name ?? '' })
+})
 const plain = computed(() => t('explain.impact.plainDelete', { name: opts.value?.name ?? '' }))
 </script>
 

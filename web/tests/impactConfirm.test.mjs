@@ -18,7 +18,7 @@ registerHooks({
     return next(specifier, context)
   },
 })
-const { confirmImpact, answerImpact, impactState } = await import('../src/composables/useImpactConfirm.ts')
+const { confirmImpact, answerImpact, impactState, eventTypeNames } = await import('../src/composables/useImpactConfirm.ts')
 const impact = await import('../src/impact.ts')
 
 const tick = () => new Promise((r) => setTimeout(r, 0))
@@ -194,4 +194,56 @@ test('站点停用：站点相关影响使用停用专用说明，其余影响�
   assert.equal(impact.effectKey('perfRuleIdle', 'delete'), 'explain.impact.effect.perfRuleIdle')
   assert.equal(impact.effectKey('wafBypass', 'disable'), 'explain.impact.effect.wafBypass')
   assert.equal(impact.effectKey('unknown', 'disable'), null)
+})
+
+test('通知规则：不再推送的事件计入影响，停用时没有这类事件直接放行', async () => {
+  assert.equal(impact.refsUrl('notifyRule', 'r1'), '/api/system/refs/notifyRule/r1')
+  const covered = impact.fromRefs({ revision: 'a', found: true, refs: [] })
+  assert.deepEqual(covered.uncovered, [])
+  assert.equal(impact.hasImpact(covered), false)
+  assert.deepEqual(impact.fromCert({ revision: 'a' }).uncovered, [])
+
+  // 停用：其他规则仍覆盖全部事件，不弹窗
+  let asked = ''
+  globalThis.impactGet = async (url) => {
+    asked = url
+    return { kind: 'notifyRule', key: 'r1', revision: 'a', found: true, enabled: true, refs: [] }
+  }
+  assert.equal(await confirmImpact({ kind: 'notifyRule', key: 'r1', name: '证书', action: 'disable' }), true)
+  assert.equal(asked, '/api/system/refs/notifyRule/r1')
+  assert.equal(impactState.visible, false)
+
+  // 停用：有事件将不再推送，弹窗确认
+  globalThis.impactGet = async () => ({ kind: 'notifyRule', key: 'r1', revision: 'b', found: true, enabled: true, refs: [], uncovered: ['ssl.expiring'] })
+  const p = confirmImpact({ kind: 'notifyRule', key: 'r1', name: '证书', action: 'disable' })
+  await tick()
+  assert.equal(impactState.visible, true)
+  assert.deepEqual(impactState.info.uncovered, ['ssl.expiring'])
+  assert.equal(impact.hasImpact(impactState.info), true)
+  await answerImpact(true)
+  assert.equal(await p, true)
+
+  // 删除：即使没有影响也显示原有的确认文案
+  globalThis.impactGet = async () => ({ kind: 'notifyRule', key: 'r1', revision: 'a', found: true, enabled: true, refs: [] })
+  const q = confirmImpact({ kind: 'notifyRule', key: 'r1', name: '证书', action: 'delete', message: '删除该规则？' })
+  await tick()
+  assert.equal(impactState.visible, true)
+  await answerImpact(false)
+  assert.equal(await q, false)
+})
+
+test('事件名称按语言缓存，请求失败时不缓存', async () => {
+  let n = 0
+  globalThis.impactGet = async (url) => {
+    n++
+    assert.equal(url, '/api/notify/event-types')
+    if (n === 1) {
+      throw new Error('offline')
+    }
+    return [{ type: 'ssl.expiring', name: '证书：即将到期', level: 'warn' }]
+  }
+  assert.deepEqual(await eventTypeNames('zh-CN'), {})
+  assert.deepEqual(await eventTypeNames('zh-CN'), { 'ssl.expiring': '证书：即将到期' })
+  await eventTypeNames('zh-CN')
+  assert.equal(n, 2)
 })

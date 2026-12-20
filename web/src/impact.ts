@@ -1,7 +1,8 @@
 // 引用与变更影响（管理体验第 5 阶段 5A）的数据结构与展示辅助：引用分析与证书影响都由后端计算，这里只做格式整理。
 
-// site 的 key 为「监听key/站点key」，批量删除时多个站点用逗号连接（见 siteRefsKey）
-export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert' | 'site'
+// site 的 key 为「监听key/站点key」，批量删除时多个站点用逗号连接（见 siteRefsKey）；
+// notifyRule 没有引用方，影响为删除或停用后不再有任何规则推送的事件类型（ImpactInfo.uncovered）
+export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert' | 'site' | 'notifyRule'
 export type ImpactAction = 'delete' | 'disable'
 
 export interface ImpactRef {
@@ -37,6 +38,8 @@ export interface ImpactInfo {
   unavailable: string[]
   refs: ImpactRef[]
   certSites: CertSite[]
+  // uncovered 为删除或停用通知规则后不再有任何规则推送的事件类型
+  uncovered: string[]
 }
 
 interface RefsResponse {
@@ -45,6 +48,7 @@ interface RefsResponse {
   contains?: number
   unavailable?: string[]
   refs?: ImpactRef[]
+  uncovered?: string[]
 }
 
 interface CertResponse {
@@ -66,16 +70,16 @@ export function siteRefsKey(refs: { listener: string; site: string }[]): string 
 }
 
 export function fromRefs(r: RefsResponse): ImpactInfo {
-  return { revision: r.revision, found: r.found, contains: r.contains ?? 0, unavailable: r.unavailable ?? [], refs: r.refs ?? [], certSites: [] }
+  return { revision: r.revision, found: r.found, contains: r.contains ?? 0, unavailable: r.unavailable ?? [], refs: r.refs ?? [], certSites: [], uncovered: r.uncovered ?? [] }
 }
 
 export function fromCert(r: CertResponse): ImpactInfo {
-  return { revision: r.revision, found: true, contains: 0, unavailable: [], refs: [], certSites: r.sites ?? [] }
+  return { revision: r.revision, found: true, contains: 0, unavailable: [], refs: [], certSites: r.sites ?? [], uncovered: [] }
 }
 
 // hasImpact 判断是否有需要提醒用户的内容
 export function hasImpact(i: ImpactInfo): boolean {
-  return i.refs.length > 0 || i.contains > 0 || i.certSites.length > 0
+  return i.refs.length > 0 || i.contains > 0 || i.certSites.length > 0 || i.uncovered.length > 0
 }
 
 // moduleLabelKey 返回模块名的文案键，未登记的模块用原始标识

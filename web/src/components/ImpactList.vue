@@ -21,6 +21,18 @@
       </ul>
     </template>
 
+    <template v-if="info.uncovered.length">
+      <div class="head">{{ t('explain.impact.uncoveredTitle', { count: info.uncovered.length }) }}</div>
+      <ul class="items" data-test="impact-uncovered">
+        <li v-for="ev in info.uncovered" :key="ev" class="item">
+          <div class="line">
+            <span class="name">{{ eventNames[ev] || ev }}</span>
+            <el-tag size="small" effect="plain" class="mono">{{ ev }}</el-tag>
+          </div>
+        </li>
+      </ul>
+    </template>
+
     <template v-if="info.certSites.length">
       <div class="head">{{ t('explain.impact.certTitle', { count: info.certSites.length }) }}</div>
       <ul class="items">
@@ -41,12 +53,28 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { eventTypeNames } from '../composables/useImpactConfirm'
 import { effectKey, moduleLabelKey, type ImpactAction, type ImpactInfo, type ImpactKind } from '../impact'
 
 const props = defineProps<{ info: ImpactInfo; kind: ImpactKind; action?: ImpactAction }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const eventNames = ref<Record<string, string>>({})
+
+// 有不再推送的事件时按界面语言取事件名称（名称由后端翻译，结果已缓存）
+watch(
+  () => [props.info.uncovered.length, locale.value] as const,
+  async ([count, lang]) => {
+    if (count === 0) {
+      return
+    }
+    eventNames.value = await eventTypeNames(lang)
+  },
+  { immediate: true },
+)
 
 function moduleName(id: string): string {
   const key = moduleLabelKey(id)
