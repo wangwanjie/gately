@@ -34,7 +34,7 @@ Hover over a group heading and click the pencil button to rename the group: all 
 
 ## Sort mode
 
-Click "Sort & batch" to enter sort mode. All entries are shown, and search and filters are paused:
+Click "Sort" to enter sort mode. All entries are shown, and search and filters are paused:
 
 - Use the arrows to move entries up or down within a group, or on a group heading to move the whole group;
 - On desktop you can drag entries directly; dropping onto an entry or heading of another group adds the entry to that group;
@@ -45,7 +45,7 @@ Phones and other narrow screens do not support dragging; use the arrows and the 
 
 ## Bulk operations
 
-After checking entries in sort mode, the toolbar can also:
+Click “Batch” to keep the current search and instance filters. Select all includes every matching item across pages. Group checkboxes apply to the current page. Changing filters clears the selection. The toolbar offers:
 
 - **Enable / Disable**: saves all checked entries at once; entries already in the target state are not restarted;
 - **Delete**: the confirmation dialog lists the entries to be deleted, and deletion cannot be undone. If any entry cannot be deleted (for example a certificate still used by a site), nothing is deleted and the reason is shown.

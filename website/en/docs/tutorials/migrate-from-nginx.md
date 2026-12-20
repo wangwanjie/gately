@@ -57,7 +57,7 @@ The preview lists the certificate files nginx uses. You have two options:
 While nginx still holds 80 and 443, make Gately listen elsewhere:
 
 1. On the Web Services page find the "nginx :443" listener, click "Edit listener", change the port to `8443`, turn on "Enable" and save.
-2. Click "Sort & batch" in the page header, tick the sites to test, click "Enable" in the toolbar, then "Done sorting".
+2. Click "Batch" in the page header, tick the sites to test, click "Enable" in the toolbar, then "Done selecting".
 3. Reach Gately's port with `curl` and an explicit domain; no DNS change is needed:
 
 ```bash

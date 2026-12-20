@@ -34,7 +34,7 @@ Survolez l'en-tête d'un groupe et cliquez sur le bouton crayon pour le renommer
 
 ## Mode de tri
 
-Cliquez sur « Tri et lot » pour passer en mode de tri. Toutes les entrées sont alors affichées, et la recherche et les filtres sont suspendus :
+Cliquez sur « Trier » pour passer en mode de tri. Toutes les entrées sont alors affichées, et la recherche et les filtres sont suspendus :
 
 - Utilisez les flèches pour monter ou descendre une entrée dans son groupe, ou celles de l'en-tête pour déplacer tout le groupe ;
 - Sur ordinateur, vous pouvez faire glisser les entrées directement ; les déposer sur une entrée ou l'en-tête d'un autre groupe les ajoute à ce groupe ;
@@ -45,7 +45,7 @@ Les téléphones et autres écrans étroits ne prennent pas en charge le glisser
 
 ## Opérations en lot
 
-Après avoir coché des entrées en mode de tri, la barre d'outils permet aussi de :
+« Par lot » conserve la recherche et le filtre d’instance. La sélection de tous les résultats couvre toutes les pages ; la case du groupe concerne la page en cours. Un changement de filtre efface la sélection. La barre d’outils permet de :
 
 - **Activer / Désactiver** : enregistre toutes les entrées cochées en une fois ; les entrées déjà dans l'état visé ne sont pas redémarrées ;
 - **Supprimer** : la boîte de confirmation liste les entrées à supprimer, et la suppression est définitive. Si une entrée ne peut pas être supprimée (par exemple un certificat encore utilisé par un site), aucune n'est supprimée et la raison est affichée.

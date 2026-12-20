@@ -34,7 +34,7 @@ Pasa el ratón sobre el encabezado de un grupo y pulsa el botón del lápiz para
 
 ## Modo de ordenación
 
-Pulsa "Ordenar y lotes" para entrar en el modo de ordenación. Se muestran todas las entradas y la búsqueda y los filtros quedan en pausa:
+Pulsa "Ordenar" para entrar en el modo de ordenación. Se muestran todas las entradas y la búsqueda y los filtros quedan en pausa:
 
 - Usa las flechas para subir o bajar entradas dentro de un grupo, o las del encabezado para mover el grupo completo;
 - En escritorio puedes arrastrar las entradas directamente; al soltarlas sobre una entrada o el encabezado de otro grupo pasan a ese grupo;
@@ -45,7 +45,7 @@ Los teléfonos y otras pantallas estrechas no admiten arrastrar; usa las flechas
 
 ## Operaciones en lote
 
-Tras marcar entradas en el modo de ordenación, la barra de herramientas también permite:
+Pulsa «En lote» para mantener la búsqueda y el filtro de instancia. Puedes seleccionar todos los resultados de todas las páginas o marcar un grupo de la página actual. Al cambiar el filtro se borra la selección. La barra de herramientas permite:
 
 - **Activar / Desactivar**: guarda todas las entradas marcadas de una vez; las que ya están en el estado deseado no se reinician;
 - **Eliminar**: el diálogo de confirmación enumera las entradas que se van a eliminar, y la eliminación no se puede deshacer. Si alguna entrada no se puede eliminar (por ejemplo, un certificado que aún usa un sitio), no se elimina ninguna y se muestra el motivo.

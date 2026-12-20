@@ -34,7 +34,7 @@ Fahren Sie mit der Maus über eine Gruppenüberschrift und klicken Sie auf den S
 
 ## Sortiermodus
 
-Klicken Sie auf „Sortieren & Stapel“, um den Sortiermodus zu öffnen. Dabei werden alle Einträge angezeigt, Suche und Filter sind vorübergehend ausgesetzt:
+Klicken Sie auf „Sortieren“, um den Sortiermodus zu öffnen. Dabei werden alle Einträge angezeigt, Suche und Filter sind vorübergehend ausgesetzt:
 
 - Mit den Pfeilen verschieben Sie Einträge innerhalb einer Gruppe nach oben oder unten, mit den Pfeilen an der Gruppenüberschrift die ganze Gruppe;
 - Am Desktop lassen sich Einträge direkt ziehen; wer sie auf einen Eintrag oder die Überschrift einer anderen Gruppe zieht, fügt sie dieser Gruppe hinzu;
@@ -45,7 +45,7 @@ Smartphones und andere schmale Bildschirme unterstützen kein Ziehen; dieselben 
 
 ## Stapelverarbeitung
 
-Nachdem Sie im Sortiermodus Einträge markiert haben, bietet die Werkzeugleiste außerdem:
+„Mehrfachauswahl“ behält Suche und Instanzfilter bei. „Alle auswählen“ umfasst alle Treffer auf allen Seiten, das Gruppenkästchen nur die aktuelle Seite. Ein Filterwechsel hebt die Auswahl auf. Die Werkzeugleiste bietet:
 
 - **Aktivieren / Deaktivieren**: speichert alle markierten Einträge auf einmal; Einträge, die bereits den Zielzustand haben, werden nicht neu gestartet;
 - **Löschen**: Der Bestätigungsdialog listet die zu löschenden Einträge auf; das Löschen lässt sich nicht rückgängig machen. Lässt sich ein Eintrag nicht löschen (etwa ein Zertifikat, das noch von einer Site verwendet wird), wird keiner gelöscht und der Grund angezeigt.

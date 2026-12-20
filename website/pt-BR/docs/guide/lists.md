@@ -34,7 +34,7 @@ Passe o mouse sobre o título de um grupo e clique no botão de lápis para reno
 
 ## Modo de ordenação
 
-Clique em "Ordenar e lote" para entrar no modo de ordenação. Todas as entradas são exibidas, e a pesquisa e os filtros ficam suspensos:
+Clique em "Ordenar" para entrar no modo de ordenação. Todas as entradas são exibidas, e a pesquisa e os filtros ficam suspensos:
 
 - Use as setas para mover entradas para cima ou para baixo dentro de um grupo, ou as do título do grupo para mover o grupo inteiro;
 - No desktop, é possível arrastar as entradas diretamente; soltá-las sobre uma entrada ou o título de outro grupo as adiciona a esse grupo;
@@ -45,7 +45,7 @@ Celulares e outras telas estreitas não oferecem suporte a arrastar; use as seta
 
 ## Operações em lote
 
-Depois de marcar entradas no modo de ordenação, a barra de ferramentas também permite:
+Clique em “Em lote” para manter a pesquisa e o filtro de instância. Selecionar tudo inclui os resultados de todas as páginas. A caixa do grupo vale para a página atual. Alterar o filtro limpa a seleção. A barra de ferramentas permite:
 
 - **Ativar / Desativar**: salva todas as entradas marcadas de uma vez; as entradas que já estão no estado desejado não são reiniciadas;
 - **Excluir**: a caixa de confirmação lista as entradas que serão excluídas, e a exclusão não pode ser desfeita. Se alguma entrada não puder ser excluída (por exemplo, um certificado ainda usado por um site), nenhuma é excluída e o motivo é exibido.
