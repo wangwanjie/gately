@@ -499,6 +499,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/stats` | `webservice:read` | Statistiques par minute du site (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Métriques au format texte Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Instantané de la topologie des services Web |
+| GET | `/api/webservice/route-match` | `webservice:read` | Test de correspondance de route d'une requête : à partir d'une adresse d'accès (?url=&method=&listener=&ip=), renvoie l'écouteur, le site, la règle de chemin et la raison de l'acheminement ; le résultat provient des écouteurs en cours d'exécution et correspond au traitement réel, et les étapes qui dépendent de l'adresse du visiteur, de l'état de connexion, etc. sont marquées comme décidées à l'exécution |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Impact d'un changement de certificat (?cert=key du certificat) : énumère les domaines de sites servis en HTTPS par ce certificat et les certificats que le handshake utiliserait après sa suppression ou désactivation (vide s'il n'y a pas de remplaçant) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Utilise un site existant comme modèle : énumère les réglages qu'un site de proxy inverse peut reprendre (site, même structure que la configuration du site), sans la key, le nom, les domaines, les backends, les remarques, les comptes et mots de passe, les liens de partage, les backends par chemin, la répartition par utilisateur, le proxy sortant, l'icône du site ni l'entrée « Autoriser après connexion » ; omitted liste les champs définis par le site mais absents du modèle |
 | GET | `/api/webservice/visitors` | `webservice:read` | Liste de l'audit des visiteurs |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Enregistrement d'audit d'un visiteur |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Supprimer des enregistrements de l'audit des visiteurs |
@@ -1069,8 +1072,10 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/metrics` | `metrics:read` | Métriques Prometheus globales |
 | GET | `/api/history` | Session connectée uniquement | Lister les versions de l'historique de configuration |
 | GET | `/api/history/{name}/{id}/diff` | Session connectée uniquement | Comparer une version de l'historique avec la configuration actuelle |
+| GET | `/api/history/{name}/{id}/changes` | Session connectée uniquement | Changements au niveau des objets d'un retour à une version antérieure |
 | POST | `/api/history/{name}/{id}/restore` | Session connectée uniquement | Restaurer une configuration à une version de l'historique |
 | POST | `/api/system/restore` | Session connectée uniquement | Restaurer la configuration depuis une sauvegarde |
+| POST | `/api/system/restore/check` | Session connectée uniquement | Pré-vérification de la restauration |
 | POST | `/api/system/restart` | Session connectée uniquement | Redémarrer Gately |
 | GET | `/api/system/confirm` | Session connectée uniquement | Voir la modification de configuration en attente |
 | GET | `/api/system/confirm/connect` | Session connectée uniquement | Confirmer la modification de configuration |
@@ -1080,6 +1085,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/system/changeset/apply` | Session connectée uniquement | Appliquer la série de modifications |
 | POST | `/api/system/changeset/discard` | Session connectée uniquement | Abandonner la série de modifications |
 | GET | `/api/system/access-path` | Session connectée uniquement | Voir le chemin d’accès actuel |
+| GET | `/api/system/refs/{kind}/{key}` | Session connectée uniquement | Voir les références et l'impact des modifications d'un objet |
 | POST | `/api/system/access-path/check` | Session connectée uniquement | Vérifier si une modification touche le chemin d’accès actuel |
 | POST | `/api/system/selfcheck` | Session connectée uniquement | Autodiagnostic du réseau et de la configuration |
 | GET | `/api/system/public-ip` | `status:read` | Voir les adresses IP publiques |
@@ -2644,6 +2650,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Champ | Type |
@@ -3063,6 +3076,27 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Champ | Type |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Tableau de `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Champ | Type |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Champ | Type |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Tableau de `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Champ | Type |
+| --- | --- |
+| `candidates` | Tableau de `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Champ | Type |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Champ | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Table de correspondance de string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Champ | Type |
@@ -3790,6 +3877,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `topCountries` | Tableau de `webservice.TopItem` |
 | `topIps` | Tableau de `webservice.TopItem` |
 | `upstreams` | Tableau de `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Tableau de string |
+| `site` | Table de correspondance de Tous |
 
 ### webservice.SunPanelIconStats
 

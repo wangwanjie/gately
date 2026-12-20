@@ -3644,6 +3644,17 @@
         },
         "type": "object"
       },
+      "ssl.CertMatch": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.Deploy": {
         "properties": {
           "certName": {
@@ -4673,6 +4684,52 @@
           },
           "maxBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpact": {
+        "properties": {
+          "cert": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.CertImpactSite"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpactSite": {
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/ssl.CertMatch"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5899,6 +5956,134 @@
         },
         "type": "object"
       },
+      "webservice.RouteMatchListener": {
+        "properties": {
+          "cert": {
+            "$ref": "#/components/schemas/webservice.SiteCert"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "redirectTo": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "site": {
+            "$ref": "#/components/schemas/webservice.RouteMatchSite"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchStep"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchResult": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchListener"
+            },
+            "type": "array"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchSite": {
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "matchKind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchStep": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.Settings": {
         "properties": {
           "authMarkerKey": {
@@ -6473,6 +6658,33 @@
               "$ref": "#/components/schemas/webservice.UpstreamStatus"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteTemplateView": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "omitted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "additionalProperties": {},
+            "type": "object"
           }
         },
         "type": "object"
@@ -29486,6 +29698,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/history/{name}/{id}/changes": {
+      "get": {
+        "description": "Nur für Anmeldesitzungen verfügbar. Schreibgeschützt; ändert die Konfiguration nicht. `file.objects` listet pro Sammlung (z. B. `rules`, `listeners`) die Objekte auf, die das Zurücksetzen hinzufügen würde (`added`), ändern würde (`modified`; `children` enthält Änderungen von Sammlungen innerhalb eines Objekts, etwa einer Site) oder entfernen würde (`removed`); Felder der obersten Ebene, die keine Sammlungen sind (z. B. `settings`), werden als `field` angegeben. Geliefert werden nur key, Name und Änderungsart, nie Feldwerte. `summary` enthält die Anzahlen.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Änderungen auf Objektebene beim Zurücksetzen auf eine frühere Version",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/history/{name}/{id}/diff": {
       "get": {
         "description": "Nur für Anmeldesitzungen verfügbar.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
@@ -49917,6 +50193,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/refs/{kind}/{key}": {
+      "get": {
+        "description": "Schreibgeschützt; für schreibgeschützte Konten verfügbar; Tokens benötigen Leseberechtigung für die beteiligten Module. `kind` ist `waf` (WAF-Instanz, benötigt Leseberechtigung für waf und webservice), `listener` (Web-Dienst-Listener, benötigt Leseberechtigung für webservice, protoroute und portforward) oder `channel` (Benachrichtigungskanal, benötigt Leseberechtigung für notify). `refs` listet die referenzierenden Elemente (`module`, `type`, `key`, `name`, übergeordnetes Element `parent`/`parentName`, Feld `field`, ob aktiviert `enabled`) und die Auswirkung `effect` nach Löschen oder Deaktivieren: `wafBypass` die Site läuft nicht mehr über die WAF, `targetLost` eine Weiterleitung verliert ihr Ziel, `channelDropped` einer Regel fehlt dieser Kanal, `ruleSilent` eine Regel hat keinen nutzbaren Kanal mehr. `inferred` bedeutet, dass aus Loopback-Zieladresse und -Port abgeleitet wurde (`detail` nennt die Grundlage). `contains` ist die Anzahl der Sites, die mit dem Listener entfernt würden; `unavailable` listet betroffene Module, die diese Instanz nicht bereitstellt (nicht einkompiliert oder deaktiviert); `revision` ist ein Digest der betroffenen Konfiguration; vor dem Löschen oder Deaktivieren erneut anfragen und vergleichen, um zu bestätigen, dass sich die Konfiguration nicht geändert hat.\n\n`kind` kann auch `site` sein (eine Website des Web-Dienstes; erfordert Leserechte für webservice und perf): Der key lautet `Listener-key/Website-key`, wobei `/` als `%2F` kodiert wird; beim Stapellöschen werden mehrere Websites durch Kommas verbunden (höchstens 500), und die Auswirkung wird so berechnet, als würden sie gemeinsam gelöscht. Verweise stammen aus Leistungs-Warnregeln, mit der Auswirkung `siteUnwatched` (die Regel überwacht diese Website nicht mehr) oder `perfRuleIdle` (alle in der Regel aufgeführten Websites werden gelöscht, sodass sie für keine Website mehr gilt); `contains` ist die Anzahl der gefundenen Websites.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Verweise und Änderungsauswirkungen eines Objekts anzeigen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/restart": {
       "post": {
         "description": "Nur für Anmeldesitzungen. Mit dem Header `X-Gately-Confirm: 1` werden Einstellungen, die erst nach einem Neustart wirken (Listen-Adressen der Verwaltungsoberfläche, Modulschalter) und sich vom aktuellen Start unterscheiden, als ausstehende Konfigurationsänderung erfasst; die Frist beginnt nach dem Neustart, ohne rechtzeitige Bestätigung werden diese Einstellungen wiederhergestellt. Siehe `GET /api/system/confirm`.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
@@ -50002,6 +50342,52 @@
           }
         },
         "summary": "Konfiguration aus Backup wiederherstellen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/restore/check": {
+      "post": {
+        "description": "Die Parameter entsprechen „Konfiguration aus Backup wiederherstellen“ (multipart-Felder `file`, `password`, `keepAccount`); das Backup wird nur geparst und mit der aktuellen Konfiguration verglichen, es werden keine Dateien geschrieben und nichts neu gestartet. `files` listet die Änderungen nach Konfigurationsnamen: `added` neu, `modified` geändert, `unchanged` unverändert, `kept` aktuell vorhanden, im Backup aber nicht (bleibt bei der Wiederherstellung unberührt), `invalid` die Datei im Backup ist kein gültiges JSON; `objects` listet Änderungen auf Objektebene (Konto- und Token-Dateien werden nicht aufgeführt). `summary` enthält die Anzahlen, `sessionsReset` bedeutet, dass die Kontodatei wiederhergestellt wird (danach sind alle Anmeldesitzungen ungültig), `restart` bedeutet, dass nach der Wiederherstellung automatisch neu gestartet wird. Nur für Anmeldesitzungen verfügbar.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Prüfung vor der Wiederherstellung",
         "tags": [
           "System"
         ],
@@ -55507,6 +55893,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/cert-impact": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read,ssl:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.CertImpact"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Auswirkung einer Zertifikatsänderung (?cert=Zertifikat-key): listet die Site-Domains auf, die aktuell über dieses Zertifikat per HTTPS bedient werden, sowie die Zertifikate, die der Handshake nach dem Löschen oder Deaktivieren stattdessen verwenden würde (leer, wenn es keinen Ersatz gibt)",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read,ssl:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/connections": {
       "get": {
         "description": "Erforderliche Berechtigung: `webservice:read`.",
@@ -59415,6 +59859,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/route-match": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.RouteMatchResult"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Probeabgleich der Anfrageroute: Zu einer Zugriffsadresse (?url=\u0026method=\u0026listener=\u0026ip=) werden Listener, Site, Pfadregel und Grund geliefert, in die eine Anfrage laufen würde; das Ergebnis stammt von den laufenden Listenern und entspricht der tatsächlichen Verarbeitung, Schritte, die von Besucheradresse, Anmeldestatus usw. abhängen, sind als zur Laufzeit entschieden markiert",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/settings": {
       "get": {
         "description": "Erforderliche Berechtigung: `webservice:read`.",
@@ -59718,6 +60220,67 @@
           "Web-Dienst"
         ],
         "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/site-templates": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.SiteTemplateView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eine vorhandene Site als Vorlage verwenden: listet die Einstellungen auf, die eine Reverse-Proxy-Site übernehmen kann (site, gleiche Struktur wie die Site-Konfiguration); key, Name, Domains, Backends, Notizen, Konten und Passwörter, Freigabelinks, Backends pro Pfad, „Nach Benutzer verteilen“, ausgehender Proxy, Site-Symbol und Eintrag „Nach Anmeldung freigeben“ sind entfernt; omitted nennt die Felder, die die Site setzt, die Vorlage aber nicht übernimmt",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read",
         "x-token-allowed": true
       }
     },

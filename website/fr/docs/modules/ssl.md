@@ -91,6 +91,10 @@ Le déploiement automatique ne fait jamais confiance à un hôte inconnu : conne
 
 Lors de la modification d'un certificat, les déploiements dont les réglages de cible n'ont pas changé ne sont pas réexécutés ; modifier le répertoire distant, la commande ou les conteneurs déclenche un nouveau déploiement.
 
+## Impact avant de supprimer ou de désactiver un certificat {#impact}
+
+Avant de supprimer ou de désactiver un certificat (le module de service web doit être activé), la boîte de confirmation liste les domaines de sites qui obtiennent actuellement HTTPS grâce à ce certificat, ainsi que le certificat que la négociation utilisera à la place une fois qu'il aura disparu. Les domaines sans certificat de remplacement sont signalés, et ces domaines ne pourront plus établir de connexions HTTPS. Le certificat de remplacement est calculé avec les mêmes règles que la négociation : le domaine exact l'emporte, puis le certificat générique du niveau supérieur, et lorsque plusieurs certificats couvrent le même domaine, celui qui expire le plus tard est choisi. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Le point d'accès est `GET /api/webservice/cert-impact?cert=<clé du certificat>`.
+
 ## Note de sécurité
 
 Les clés privées sont stockées dans `ssl.json`, dans le répertoire de configuration. Conservez ce fichier en lieu sûr, et assurez-vous que le dépôt est privé si vous le placez sous gestion de versions.

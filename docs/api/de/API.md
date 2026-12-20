@@ -499,6 +499,9 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/webservice/stats` | `webservice:read` | Minutenstatistik einer Site (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Metriken im Prometheus-Textformat |
 | GET | `/api/webservice/topology` | `webservice:read` | Topologie-Snapshot der Webdienste |
+| GET | `/api/webservice/route-match` | `webservice:read` | Probeabgleich der Anfrageroute: Zu einer Zugriffsadresse (?url=&method=&listener=&ip=) werden Listener, Site, Pfadregel und Grund geliefert, in die eine Anfrage laufen würde; das Ergebnis stammt von den laufenden Listenern und entspricht der tatsächlichen Verarbeitung, Schritte, die von Besucheradresse, Anmeldestatus usw. abhängen, sind als zur Laufzeit entschieden markiert |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Auswirkung einer Zertifikatsänderung (?cert=Zertifikat-key): listet die Site-Domains auf, die aktuell über dieses Zertifikat per HTTPS bedient werden, sowie die Zertifikate, die der Handshake nach dem Löschen oder Deaktivieren stattdessen verwenden würde (leer, wenn es keinen Ersatz gibt) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Eine vorhandene Site als Vorlage verwenden: listet die Einstellungen auf, die eine Reverse-Proxy-Site übernehmen kann (site, gleiche Struktur wie die Site-Konfiguration); key, Name, Domains, Backends, Notizen, Konten und Passwörter, Freigabelinks, Backends pro Pfad, „Nach Benutzer verteilen“, ausgehender Proxy, Site-Symbol und Eintrag „Nach Anmeldung freigeben“ sind entfernt; omitted nennt die Felder, die die Site setzt, die Vorlage aber nicht übernimmt |
 | GET | `/api/webservice/visitors` | `webservice:read` | Liste der Besucherprüfung |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Prüfeintrag eines Besuchers |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Einträge der Besucherprüfung löschen |
@@ -1069,8 +1072,10 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/metrics` | `metrics:read` | Globale Prometheus-Metriken |
 | GET | `/api/history` | Nur Anmeldesitzung | Verlaufsversionen der Konfiguration auflisten |
 | GET | `/api/history/{name}/{id}/diff` | Nur Anmeldesitzung | Verlaufsversion mit der aktuellen Konfiguration vergleichen |
+| GET | `/api/history/{name}/{id}/changes` | Nur Anmeldesitzung | Änderungen auf Objektebene beim Zurücksetzen auf eine frühere Version |
 | POST | `/api/history/{name}/{id}/restore` | Nur Anmeldesitzung | Konfiguration auf eine Verlaufsversion zurücksetzen |
 | POST | `/api/system/restore` | Nur Anmeldesitzung | Konfiguration aus Backup wiederherstellen |
+| POST | `/api/system/restore/check` | Nur Anmeldesitzung | Prüfung vor der Wiederherstellung |
 | POST | `/api/system/restart` | Nur Anmeldesitzung | Gately neu starten |
 | GET | `/api/system/confirm` | Nur Anmeldesitzung | Ausstehende Konfigurationsänderung anzeigen |
 | GET | `/api/system/confirm/connect` | Nur Anmeldesitzung | Konfigurationsänderung bestätigen |
@@ -1080,6 +1085,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/system/changeset/apply` | Nur Anmeldesitzung | Sammeländerung anwenden |
 | POST | `/api/system/changeset/discard` | Nur Anmeldesitzung | Sammeländerung verwerfen |
 | GET | `/api/system/access-path` | Nur Anmeldesitzung | Aktuellen Zugriffsweg anzeigen |
+| GET | `/api/system/refs/{kind}/{key}` | Nur Anmeldesitzung | Verweise und Änderungsauswirkungen eines Objekts anzeigen |
 | POST | `/api/system/access-path/check` | Nur Anmeldesitzung | Prüfen, ob eine Änderung den aktuellen Zugriffsweg betrifft |
 | POST | `/api/system/selfcheck` | Nur Anmeldesitzung | Selbsttest von Netzwerk und Konfiguration |
 | GET | `/api/system/public-ip` | `status:read` | Öffentliche IP-Adressen anzeigen |
@@ -2644,6 +2650,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Feld | Typ |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Feld | Typ |
@@ -3063,6 +3076,27 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Feld | Typ |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Array von `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Feld | Typ |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Feld | Typ |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Array von `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Feld | Typ |
+| --- | --- |
+| `candidates` | Array von `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Feld | Typ |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Feld | Typ |
+| --- | --- |
+| `code` | string |
+| `params` | Map von string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Feld | Typ |
@@ -3790,6 +3877,17 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `topCountries` | Array von `webservice.TopItem` |
 | `topIps` | Array von `webservice.TopItem` |
 | `upstreams` | Array von `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Feld | Typ |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Array von string |
+| `site` | Map von Beliebig |
 
 ### webservice.SunPanelIconStats
 

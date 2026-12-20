@@ -34,11 +34,7 @@
               <el-button text size="small" :icon="Send" :loading="testing[c.key ?? '']" @click="test(c)">{{ t('common.test') }}</el-button>
               <el-button text size="small" :icon="Pencil" @click="openChannel(c)">{{ t('common.edit') }}</el-button>
               <el-button text size="small" :icon="CopyPlus" @click="openChannel(c, true)">{{ t('common.duplicate') }}</el-button>
-              <el-popconfirm :title="t('notify.confirmDeleteChannel')" @confirm="removeChannel(c)">
-                <template #reference>
-                  <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-                </template>
-              </el-popconfirm>
+              <el-button text size="small" type="danger" :icon="Trash2" @click="removeChannel(c)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
         </template>
@@ -333,6 +329,7 @@ import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Bell, CopyPlus, Pencil, Plus, Send, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import { SECRET_MASK, secretOf } from '../secrets'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
@@ -789,6 +786,9 @@ async function saveRule() {
 }
 
 async function toggleChannel(c: Channel, enable: boolean) {
+  if (!enable && !(await confirmImpact({ kind: 'channel', key: c.key ?? '', name: c.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/notify/channels/${c.key}/enable`, { enable })
     await load()
@@ -807,6 +807,9 @@ async function toggleRule(r: Rule, enable: boolean) {
 }
 
 async function removeChannel(c: Channel) {
+  if (!(await confirmImpact({ kind: 'channel', key: c.key ?? '', name: c.name, action: 'delete', message: t('notify.confirmDeleteChannel') }))) {
+    return
+  }
   try {
     await api.del(`/api/notify/channels/${c.key}`)
     await load()

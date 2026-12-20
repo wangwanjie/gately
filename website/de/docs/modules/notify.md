@@ -155,6 +155,10 @@ Klicken Sie auf „Regel hinzufügen“:
 WAF-Blockierungen und Statusänderungen von Upstreams können häufig auftreten. Setzen Sie bei Regeln, die sie abdecken, eine Ruhezeit von 300 Sekunden oder mehr.
 :::
 
+### Referenzen vor dem Löschen oder Deaktivieren eines Kanals
+
+Vor dem Löschen oder Deaktivieren eines Kanals listet der Bestätigungsdialog die Regeln auf, die ihn verwenden. Hat die Regel noch andere aktivierte Kanäle, verliert sie lediglich diesen; ist er der einzige aktivierte Kanal der Regel, senden Ereignisse, die zu dieser Regel passen, keine Benachrichtigung mehr. Beim Deaktivieren erscheint der Dialog nur, wenn Referenzen existieren. Die Referenzen werden bei der Bestätigung noch einmal geprüft; hat sich die Konfiguration in der Zwischenzeit geändert, wird die Liste aktualisiert und eine erneute Bestätigung verlangt. Der Endpunkt ist `GET /api/system/refs/channel/<Kanal-Key>`.
+
 ## Regelvorlagen
 
 Beim Anlegen einer Regel können Sie eine Vorlage anklicken, die Ereignisse, Stufe und Ruhezeit vorbelegt; danach wählen Sie die Kanäle und speichern:

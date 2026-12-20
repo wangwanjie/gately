@@ -1,0 +1,196 @@
+{
+  "route": {
+    "button": "ルートテスト",
+    "title": "リクエストルートのテスト",
+    "url": "アクセスアドレス",
+    "method": "メソッド",
+    "ip": "訪問者 IP（任意）",
+    "ipPlaceholder": "入力すると現在の状態でアクセス制御を評価します",
+    "listener": "リスナー（任意）",
+    "listenerAuto": "ポートから自動検索",
+    "listenerHelp": "リスナーを指定しない場合は、アクセスアドレスのポートでローカルのリスナーを探します。ポート転送、プロトコル振り分け、frp 経由で届くリクエストは、「リスナー」で実際に受信するリスナーを選択してください。訪問者 IP が未入力の場合、アクセス制御は「実行時に決定」と表示されます。",
+    "run": "テスト",
+    "refreshed": "Web サービスの設定が変更されたため、結果を再確認しました",
+    "noListener": "ポート {port} をリッスンするローカルのリスナーがありません",
+    "noListenerHelp": "リクエストはポート転送、プロトコル振り分け、frp 経由で届く可能性があります。「リスナー」で実際に受信するリスナーを選択してください。",
+    "portTag": "ポート {port}",
+    "entry": {
+      "main": "メインポート",
+      "httpPort": "追加 HTTP ポート"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "平文 HTTP",
+    "cert": "ハンドシェイクの証明書：{name}",
+    "runtime": "実行時に決定",
+    "runtimeTip": "この手順は、リクエスト到着時の訪問者アドレス、ログイン状態、レート制限のカウントなどに依存するため、事前には判定できません",
+    "allow": "許可",
+    "deny": "拒否",
+    "ruleScope": "（パスルール {rule}）",
+    "stripOn": "、転送時にプレフィックスを除去",
+    "match": {
+      "exact": "完全一致 {domain}",
+      "wildcard": "ワイルドカード一致 {domain}",
+      "any": "すべてのドメインに一致 (*)",
+      "default": "一致するサイトがないため、デフォルトサイトで処理"
+    },
+    "ipMode": {
+      "whitelist": "許可リスト",
+      "blacklist": "拒否リスト"
+    },
+    "countryMode": {
+      "allow": "指定した国のみ許可",
+      "deny": "指定した国を拒否"
+    },
+    "authMode": {
+      "basic": "Basic 認証",
+      "web": "Web ログイン認証",
+      "forward": "フォワード認証"
+    },
+    "policy": {
+      "round": "ラウンドロビン",
+      "random": "ランダム",
+      "ip_hash": "訪問者 IP ハッシュ",
+      "least_conn": "最小接続数"
+    },
+    "concl": {
+      "site": "サイト {site} に一致（{match}）",
+      "location": "パス別バックエンド {prefix}",
+      "upstream": "バックエンド {targets}",
+      "redirect": "{to} へリダイレクト（{status}）",
+      "redirectPending": "リダイレクト（宛先はリクエストに依存）",
+      "text": "固定テキスト応答（ステータス {status}）",
+      "static": "{root} の静的ファイル",
+      "panel": "ナビゲーションパネル {panel}",
+      "close": "接続を切断",
+      "denied": "{chain}。この訪問者アドレスでは「{step}」で拒否されます",
+      "redirectHTTPS": "{to} へリダイレクト（{status}）",
+      "oauthCallback": "サードパーティログインのコールバック。Gately が処理します",
+      "oidc": "内蔵 ID プロバイダーのプロトコルパス。Gately が処理します",
+      "misdirected": "接続の統合（コアレッシング）による誤配送のため、421 を返します",
+      "notFound": "404：{host} に一致するサイトがなく、デフォルトサイトもありません",
+      "notRunning": "リスナーが起動していません",
+      "notRunningError": "リスナーが起動していません：{error}",
+      "plainRejected": "この HTTPS ポートは平文 HTTP リクエストを拒否します",
+      "tlsOnHTTP": "このポートは平文 HTTP です。https で接続するとハンドシェイクに失敗します",
+      "noCert": "{sni} をカバーする証明書がないため、ハンドシェイクに失敗します",
+      "unknown": "結果：{outcome}"
+    },
+    "step": {
+      "listener": "リスナーのポート {port} に入る（{entryText}、{tlsText}）",
+      "noCert": "SNI {sni} の証明書：利用可能なものなし",
+      "cert": "SNI {sni} の証明書：{cert}",
+      "redirectHTTPS": "平文リクエストのため、{to} へリダイレクト",
+      "oauthCallback": "このパスはサードパーティログインのコールバックです",
+      "oidc": "このパスは内蔵 ID プロバイダーに属します",
+      "notFound": "{host} に一致するサイトがなく、デフォルトサイトもありません",
+      "site": "サイトの一致：{match}",
+      "close": "サイトの種類が接続切断のため、応答は送信されません",
+      "ban": "ブロック判定：訪問者アドレスがブロックリストにあるか",
+      "ipAccess": "IP アクセス制御（{modeText}）{where}",
+      "knock": "ノック許可制：ルール {rule}",
+      "country": "国フィルター（{modeText}）：{countries}",
+      "rateLimit": "レート制限：リクエスト数のカウントで判定",
+      "waf": "WAF 検査：インスタンス {instance}",
+      "corsPreflight": "CORS プリフライトリクエスト。サイトが応答します",
+      "knockPage": "ノックページ {path}。サイトが応答します",
+      "siteFile": "サイトファイル {path}。サイトが応答します",
+      "panelHome": "ナビゲーションパネルのホームアイコンリソース {path}",
+      "authPath": "Web 認証のログインパス。サイトが処理します",
+      "rewriteRedirect": "書き換えルール {pattern} に一致、{to} へリダイレクト",
+      "auth": "認証が必要：{modeText} {where}",
+      "authSkipped": "このパスは認証をスキップします {where}",
+      "userRoutes": "ユーザー別振り分け：計 {count} 件。ログインユーザーによってバックエンドを決定",
+      "rewrite": "パスの書き換え {pattern}：{from} が {to} になる",
+      "location": "パス別バックエンド {prefix}{stripText} に一致、バックエンド {targets}",
+      "upstream": "{targets} へリバースプロキシ（{policyText}）",
+      "redirectPending": "サイトのリダイレクト。宛先はリクエストに依存",
+      "redirect": "サイトが {to} へリダイレクト（{code}）",
+      "text": "固定テキスト応答、ステータス {status}",
+      "static": "{root} から静的ファイルを配信",
+      "panel": "ナビゲーションパネル {panel} を表示",
+      "unknown": "手順 {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "Web サービス",
+      "protoroute": "プロトコル振り分け",
+      "portforward": "ポート転送",
+      "notify": "通知",
+      "perf": "パフォーマンス監視"
+    },
+    "effect": {
+      "wafBypass": "このサイトは WAF の検査を受けなくなります",
+      "targetLost": "転送先が無効になり、そこから入る接続は Web サービスに到達できません",
+      "channelDropped": "このルールの通知チャネルが 1 つ減りますが、他のチャネルは引き続き使えます",
+      "ruleSilent": "このルールには使える通知チャネルがなくなり、該当するイベントは通知されません",
+      "siteUnwatched": "パフォーマンスのアラートルールはこのサイトを監視しなくなります。リスト内の他のサイトは引き続き監視されます",
+      "perfRuleIdle": "パフォーマンスのアラートルールに指定されたサイトがすべて削除され、ルールはどのサイトにも適用されなくなります"
+    },
+    "effectDisable": {
+      "siteUnwatched": "停止中、パフォーマンスのアラートルールはこのサイトを監視しません。リスト内の他のサイトは引き続き監視されます",
+      "perfRuleIdle": "停止中はパフォーマンスのアラートルールに指定したサイトがすべて停止しているため、ルールは当面どのサイトにも適用されません"
+    },
+    "contains": "一緒に削除されるサイト：{count} 件",
+    "unavailable": "このインスタンスでは次のモジュールが利用できないため、参照を確認できません：{modules}",
+    "refsTitle": "次の {count} か所から参照されています",
+    "parent": "所属：{name}",
+    "disabled": "無効",
+    "inferred": "ターゲットアドレスから推定：{detail}",
+    "certTitle": "この証明書を使用しているサイトドメイン：{count} 件",
+    "certAlt": "操作後に使用する証明書：{name}",
+    "certNone": "操作後、このドメインに使える証明書がなくなり、HTTPS ハンドシェイクに失敗します",
+    "changed": "設定が変更されたため再確認しました。もう一度ご確認ください",
+    "failed": "参照を確認できませんでした。続行できますが、影響範囲は不明です",
+    "titleDelete": "「{name}」を削除",
+    "titleDisable": "「{name}」を無効化",
+    "leadDelete": "「{name}」は使用中です。削除すると次の影響があります：",
+    "leadDisable": "「{name}」は使用中です。無効化すると次の影響があります：",
+    "plainDelete": "「{name}」を削除しますか？",
+    "confirmDelete": "削除する",
+    "confirmDisable": "無効化する"
+  },
+  "change": {
+    "added": "追加",
+    "modified": "変更",
+    "removed": "削除"
+  },
+  "file": {
+    "added": "新規ファイル",
+    "modified": "変更あり",
+    "unchanged": "変更なし",
+    "kept": "そのまま保持"
+  },
+  "restore": {
+    "title": "変更の概要",
+    "sessionsReset": "復元後はすべてのログインセッションが終了します。バックアップ内のアカウントで再度ログインしてください",
+    "restart": "確定するとサービスが自動で再起動し、新しい設定を読み込みます",
+    "added": "追加 {count} 件",
+    "modified": "変更 {count} 件",
+    "removed": "削除 {count} 件",
+    "invalid": "{name}：バックアップ内のファイルが有効な JSON ではないため、復元できません",
+    "noObjects": "設定ファイル全体が変更されます",
+    "nothing": "現在の設定との差分はありません",
+    "quiet": "変更なし、または保持される設定ファイル（{count}）",
+    "continue": "復元を続行"
+  },
+  "template": {
+    "label": "既存のサイトをテンプレートにする",
+    "placeholder": "既存のサイトを検索して選択（任意）",
+    "help": "そのサイトのアクセス制御、WAF、タイムアウト、ヘッダーなどの設定を引き継ぎます。ドメインとバックエンドは入力した内容が使われます。アプリテンプレートとは同時に使えません。",
+    "omitted": "次の設定は引き継がれないため、作成後に設定してください：{fields}",
+    "field": {
+      "users": "アカウントとパスワード",
+      "shareLinks": "共有リンク",
+      "locations": "パス別バックエンド",
+      "userRoutes": "ユーザー別振り分け",
+      "upstreamProxy": "アウトバウンドプロキシ",
+      "favicon": "サイトアイコン",
+      "robots": "robots 設定",
+      "robotsText": "robots の内容",
+      "knockGrant": "ログイン後に許可（ノック）",
+      "other": "その他の設定"
+    }
+  }
+}

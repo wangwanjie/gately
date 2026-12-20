@@ -155,6 +155,10 @@ Click "Add rule":
 WAF blocks and upstream state changes can happen frequently. For rules covering them, set a silence time of 300 seconds or more.
 :::
 
+### References before deleting or disabling a channel
+
+Before deleting or disabling a channel, the confirmation dialog lists the rules that use it. If the rule has other enabled channels, it simply loses this one; if this is the only enabled channel of the rule, events matching that rule no longer send any notification. When disabling, the dialog appears only if there are references. The references are checked once more on confirmation; if the configuration changed in between, the list is refreshed and a second confirmation is required. The endpoint is `GET /api/system/refs/channel/<channel key>`.
+
 ## Rule templates
 
 When creating a rule, click a template to prefill the events, level and silence time, then pick channels and save:

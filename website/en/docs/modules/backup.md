@@ -16,7 +16,7 @@ The "Download backup" button on the "Back up Gately configuration" card download
 
 ### Restore
 
-On the "Restore configuration" card, choose a backup file, click "Restore", and type the word "restore" in the confirmation dialog.
+On the "Restore configuration" card, choose a backup file and click "Restore". A "Change summary" (restore pre-check) is shown first: per configuration file it lists the objects that will be added, modified or removed (rules, listeners, sites, channels and so on, with names and change types only, never field contents); configuration files that exist now but not in the backup stay unchanged; when account files will be restored, it warns that all login sessions end afterwards. The pre-check only parses the backup and compares it with the current configuration; it writes no file and does not restart. After clicking "Continue restore", type the word "restore" in the confirmation dialog. The pre-check endpoint is `POST /api/system/restore/check`, with the same parameters as the restore endpoint.
 
 - Restoring overwrites all current configuration. The upload size limit is 64 MB.
 - Before overwriting, the existing configuration is copied to a `backup-<time>` folder in the configuration directory (time format `YYYYMMDD-HHMMSS`), and the UI shows that path after a successful restore.

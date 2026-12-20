@@ -91,6 +91,10 @@ Auto deploy never trusts an unknown host: connect to the selected SSH connection
 
 When you edit a certificate, deployments whose target settings did not change are not run again; changing the remote directory, command or containers triggers one new deployment.
 
+## Impact before deleting or disabling a certificate {#impact}
+
+Before deleting or disabling a certificate (the web service module must be enabled), the confirmation dialog lists the site domains that currently get HTTPS from this certificate, and the certificate the handshake will use instead once it is gone. Domains without a replacement certificate are marked, and those domains will no longer be able to establish HTTPS connections. The replacement is computed with the same rules as the handshake: an exact domain wins, then the wildcard certificate one level up, and when several certificates cover the same domain the one expiring latest is chosen. When disabling, the dialog appears only if there are references. The references are checked once more on confirmation; if the configuration changed in between, the list is refreshed and a second confirmation is required. The endpoint is `GET /api/webservice/cert-impact?cert=<cert key>`.
+
 ## Security note
 
 Private keys are stored in `ssl.json` in the configuration directory. Keep that file safe, and make sure the repository is private if you put it under version control.

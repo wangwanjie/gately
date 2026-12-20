@@ -31,6 +31,7 @@ var errBodyTooSlow = errors.New("请求体发送过慢或超时")
 // bulkUploadPaths 是接收大文件的接口（精确路径）。
 var bulkUploadPaths = map[string]bool{
 	"/api/system/restore":        true,
+	"/api/system/restore/check":  true,
 	"/api/system/upgrade/upload": true,
 	"/api/import/lucky":          true,
 	"/api/docker/images/load":    true,

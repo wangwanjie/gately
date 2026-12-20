@@ -91,6 +91,10 @@ Die automatische Bereitstellung vertraut keinem unbekannten Host: Mit der gewäh
 
 Beim Bearbeiten eines Zertifikats werden Bereitstellungen, deren Zieleinstellungen unverändert sind, nicht erneut ausgeführt; nach einer Änderung von entferntem Verzeichnis, Befehl oder Containern wird einmal neu bereitgestellt.
 
+## Auswirkungen vor dem Löschen oder Deaktivieren eines Zertifikats {#impact}
+
+Vor dem Löschen oder Deaktivieren eines Zertifikats (das Webdienst-Modul muss aktiviert sein) listet der Bestätigungsdialog die Site-Domains auf, die derzeit über dieses Zertifikat HTTPS erhalten, sowie das Zertifikat, das der Handshake danach stattdessen verwendet. Domains ohne Ersatzzertifikat werden markiert; sie können dann keine HTTPS-Verbindungen mehr aufbauen. Das Ersatzzertifikat wird nach denselben Regeln wie beim Handshake bestimmt: Eine exakte Domain hat Vorrang, danach das Platzhalterzertifikat der übergeordneten Ebene, und decken mehrere Zertifikate dieselbe Domain ab, wird das mit dem spätesten Ablauf gewählt. Beim Deaktivieren erscheint der Dialog nur, wenn Referenzen existieren. Die Referenzen werden bei der Bestätigung noch einmal geprüft; hat sich die Konfiguration in der Zwischenzeit geändert, wird die Liste aktualisiert und eine erneute Bestätigung verlangt. Der Endpunkt ist `GET /api/webservice/cert-impact?cert=<Zertifikat-Key>`.
+
 ## Sicherheitshinweis
 
 Private Schlüssel werden in `ssl.json` im Konfigurationsverzeichnis gespeichert. Bewahren Sie diese Datei sicher auf und stellen Sie sicher, dass das Repository privat ist, wenn Sie sie unter Versionsverwaltung stellen.

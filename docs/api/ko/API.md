@@ -499,6 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | 사이트 분 단위 통계 (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus 텍스트 형식 지표 |
 | GET | `/api/webservice/topology` | `webservice:read` | Web 서비스 토폴로지 스냅숏 |
+| GET | `/api/webservice/route-match` | `webservice:read` | 요청 라우팅 시험 매칭: 접속 주소(?url=&method=&listener=&ip=)를 주면 요청이 들어갈 리스너, 사이트, 경로 규칙과 이유를 반환합니다. 결과는 실행 중인 리스너에서 가져오므로 실제 처리와 일치하며, 방문자 주소나 로그인 상태 등에 따라 달라지는 단계는 런타임에 결정됨으로 표시됩니다 |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 인증서 변경 영향(?cert=인증서key): 현재 해당 인증서로 HTTPS를 제공하는 사이트 도메인과, 삭제 또는 비활성화 후 핸드셰이크에 대신 사용될 인증서를 나열합니다(대체가 없으면 비어 있음) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 기존 사이트를 템플릿으로 사용합니다. 리버스 프록시 사이트에서 그대로 쓸 수 있는 설정(site, 구조는 사이트 설정과 동일)을 나열하며, key, 이름, 도메인, 백엔드, 비고, 계정과 비밀번호, 공유 링크, 경로별 백엔드, 사용자별 분배, 아웃바운드 프록시, 사이트 아이콘, 허용 입구는 제외됩니다. omitted는 사이트에 설정되어 있지만 템플릿에 포함되지 않은 필드입니다 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 방문자 감사 목록 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 방문자 한 명의 감사 기록 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 방문자 감사 기록 삭제 |
@@ -1069,8 +1072,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Prometheus 전역 지표 |
 | GET | `/api/history` | 로그인 세션 전용 | 설정 기록 버전 목록 조회 |
 | GET | `/api/history/{name}/{id}/diff` | 로그인 세션 전용 | 기록 버전과 현재 설정 비교 |
+| GET | `/api/history/{name}/{id}/changes` | 로그인 세션 전용 | 과거 버전으로 롤백할 때의 개체 단위 변경 |
 | POST | `/api/history/{name}/{id}/restore` | 로그인 세션 전용 | 설정을 기록 버전으로 롤백 |
 | POST | `/api/system/restore` | 로그인 세션 전용 | 백업에서 설정 복원 |
+| POST | `/api/system/restore/check` | 로그인 세션 전용 | 복원 사전 점검 |
 | POST | `/api/system/restart` | 로그인 세션 전용 | Gately 재시작 |
 | GET | `/api/system/confirm` | 로그인 세션 전용 | 확인 대기 중인 설정 변경 보기 |
 | GET | `/api/system/confirm/connect` | 로그인 세션 전용 | 설정 변경 확인 |
@@ -1080,6 +1085,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | 로그인 세션 전용 | 일괄 변경 모두 적용 |
 | POST | `/api/system/changeset/discard` | 로그인 세션 전용 | 일괄 변경 취소 |
 | GET | `/api/system/access-path` | 로그인 세션 전용 | 현재 접속 경로 보기 |
+| GET | `/api/system/refs/{kind}/{key}` | 로그인 세션 전용 | 개체의 참조 및 변경 영향 보기 |
 | POST | `/api/system/access-path/check` | 로그인 세션 전용 | 변경이 현재 접속 경로에 영향을 주는지 확인 |
 | POST | `/api/system/selfcheck` | 로그인 세션 전용 | 네트워크 및 설정 자가 점검 |
 | GET | `/api/system/public-ip` | `status:read` | 공인 IP 주소 보기 |
@@ -2644,6 +2650,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | 필드 | 타입 |
@@ -3063,6 +3076,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| 필드 | 타입 |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Array of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| 필드 | 타입 |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| 필드 | 타입 |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Array of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| 필드 | 타입 |
+| --- | --- |
+| `candidates` | Array of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| 필드 | 타입 |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | 필드 | 타입 |
@@ -3790,6 +3877,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | Array of `webservice.TopItem` |
 | `topIps` | Array of `webservice.TopItem` |
 | `upstreams` | Array of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Array of string |
+| `site` | Map of 모두 |
 
 ### webservice.SunPanelIconStats
 

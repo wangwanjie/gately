@@ -155,6 +155,10 @@ Cliquez sur « Ajouter une règle » :
 Les blocages WAF et les changements d'état des amonts peuvent être fréquents. Pour les règles qui les couvrent, définissez un temps de silence de 300 secondes ou plus.
 :::
 
+### Références avant de supprimer ou de désactiver un canal
+
+Avant de supprimer ou de désactiver un canal, la boîte de confirmation liste les règles qui l'utilisent. Si la règle a d'autres canaux activés, elle perd simplement celui-ci ; s'il s'agit du seul canal activé de la règle, les événements correspondant à cette règle n'enverront plus aucune notification. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Le point d'accès est `GET /api/system/refs/channel/<clé du canal>`.
+
 ## Modèles de règles
 
 Lors de la création d'une règle, cliquez sur un modèle pour préremplir les événements, le niveau et le temps de silence, puis choisissez les canaux et enregistrez :

@@ -16,7 +16,7 @@ Die Schaltfläche „Sicherung herunterladen“ auf der Karte „Gately-Konfigur
 
 ### Wiederherstellen
 
-Wählen Sie auf der Karte „Konfiguration wiederherstellen“ eine Sicherungsdatei, klicken Sie auf „Wiederherstellen“ und geben Sie im Bestätigungsdialog das Wort „wiederherstellen“ ein.
+Wählen Sie auf der Karte „Konfiguration wiederherstellen“ eine Sicherungsdatei und klicken Sie auf „Wiederherstellen“. Zuerst erscheint die „Änderungsübersicht“ (Vorabprüfung der Wiederherstellung): Pro Konfigurationsdatei listet sie die Objekte auf, die hinzugefügt, geändert oder entfernt werden (Regeln, Listener, Sites, Kanäle usw., nur mit Namen und Änderungsart, nie mit Feldinhalten); Konfigurationsdateien, die jetzt existieren, aber nicht in der Sicherung enthalten sind, bleiben unverändert; werden Kontodateien wiederhergestellt, weist ein Hinweis darauf hin, dass danach alle Anmeldesitzungen enden. Die Vorabprüfung analysiert die Sicherung nur und vergleicht sie mit der aktuellen Konfiguration; sie schreibt keine Datei und startet nicht neu. Nach einem Klick auf „Wiederherstellung fortsetzen“ geben Sie im Bestätigungsdialog das Wort „wiederherstellen“ ein. Der Endpunkt der Vorabprüfung ist `POST /api/system/restore/check` mit denselben Parametern wie der Wiederherstellungs-Endpunkt.
 
 - Die Wiederherstellung überschreibt die gesamte aktuelle Konfiguration. Die Upload-Größe ist auf 64 MB begrenzt.
 - Vor dem Überschreiben wird die vorhandene Konfiguration in einen Ordner `backup-<Zeit>` im Konfigurationsverzeichnis kopiert (Zeitformat `YYYYMMDD-HHMMSS`); die Oberfläche zeigt diesen Pfad nach erfolgreicher Wiederherstellung an.

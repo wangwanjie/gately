@@ -155,6 +155,10 @@ Clique em "Adicionar regra":
 Bloqueios do WAF e mudanças de estado de upstream podem ocorrer com frequência. Nas regras que os cobrem, defina um tempo de silêncio de 300 segundos ou mais.
 :::
 
+### Referências antes de excluir ou desativar um canal
+
+Antes de excluir ou desativar um canal, a janela de confirmação lista as regras que o usam. Se a regra tem outros canais ativados, ela apenas perde este; se este é o único canal ativado da regra, os eventos que correspondem a ela deixam de enviar notificações. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. O endpoint é `GET /api/system/refs/channel/<chave do canal>`.
+
 ## Modelos de regra
 
 Ao criar uma regra, clique em um modelo para preencher eventos, nível e tempo de silêncio; depois escolha os canais e salve:

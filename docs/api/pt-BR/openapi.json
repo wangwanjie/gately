@@ -3644,6 +3644,17 @@
         },
         "type": "object"
       },
+      "ssl.CertMatch": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.Deploy": {
         "properties": {
           "certName": {
@@ -4673,6 +4684,52 @@
           },
           "maxBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpact": {
+        "properties": {
+          "cert": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.CertImpactSite"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpactSite": {
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/ssl.CertMatch"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5899,6 +5956,134 @@
         },
         "type": "object"
       },
+      "webservice.RouteMatchListener": {
+        "properties": {
+          "cert": {
+            "$ref": "#/components/schemas/webservice.SiteCert"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "redirectTo": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "site": {
+            "$ref": "#/components/schemas/webservice.RouteMatchSite"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchStep"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchResult": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchListener"
+            },
+            "type": "array"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchSite": {
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "matchKind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchStep": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.Settings": {
         "properties": {
           "authMarkerKey": {
@@ -6473,6 +6658,33 @@
               "$ref": "#/components/schemas/webservice.UpstreamStatus"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteTemplateView": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "omitted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "additionalProperties": {},
+            "type": "object"
           }
         },
         "type": "object"
@@ -29486,6 +29698,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/history/{name}/{id}/changes": {
+      "get": {
+        "description": "Disponível apenas para sessões de login. Somente leitura; não altera a configuração. `file.objects` lista, por coleção (como `rules`, `listeners`), os objetos que a reversão adicionaria (`added`), modificaria (`modified`; `children` traz as mudanças de coleções dentro de um objeto, como um site) ou removeria (`removed`); campos de nível superior que não são coleções (como `settings`) aparecem como `field`. Só são informados a key, o nome e o tipo de mudança, nunca os valores dos campos. `summary` traz as contagens.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Mudanças em nível de objeto ao reverter para uma versão histórica",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/history/{name}/{id}/diff": {
       "get": {
         "description": "Disponível apenas para sessões de login.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
@@ -49917,6 +50193,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/refs/{kind}/{key}": {
+      "get": {
+        "description": "Somente leitura; disponível para contas somente leitura; os tokens precisam de permissão de leitura nos módulos envolvidos. `kind` é `waf` (instância WAF, exige permissão de leitura de waf e webservice), `listener` (listener do serviço web, exige permissão de leitura de webservice, protoroute e portforward) ou `channel` (canal de notificação, exige permissão de leitura de notify). `refs` lista quem faz referência (`module`, `type`, `key`, `name`, o superior `parent`/`parentName`, o campo `field`, se está ativo `enabled`) e o impacto `effect` após excluir ou desativar: `wafBypass` o site deixa de passar pelo WAF, `targetLost` um encaminhamento perde o destino, `channelDropped` uma regra perde esse canal, `ruleSilent` uma regra fica sem canal utilizável. `inferred` indica dedução a partir do endereço e da porta de destino de loopback (`detail` traz a base). `contains` é o número de sites removidos junto com o listener; `unavailable` lista módulos relacionados que esta instância não oferece (não compilados ou desativados); `revision` é um resumo da configuração envolvida; solicite novamente antes de excluir ou desativar para confirmar que a configuração não mudou.\n\n`kind` também pode ser `site` (um site do serviço web; requer permissão de leitura de webservice e perf): a key é `key-do-listener/key-do-site`, com `/` codificado como `%2F`; na exclusão em lote, junte vários sites com vírgulas (até 500), e o impacto é calculado como se fossem excluídos juntos. As referências vêm das regras de alerta de desempenho, com o efeito `siteUnwatched` (a regra deixa de monitorar este site) ou `perfRuleIdle` (todos os sites da regra são excluídos e ela deixa de se aplicar a qualquer site); `contains` é o número de sites encontrados.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Ver as referências e o impacto de mudança de um objeto",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/restart": {
       "post": {
         "description": "Somente sessões autenticadas. Com o cabeçalho `X-Gately-Confirm: 1`, as configurações que só valem após reiniciar (endereços de escuta da interface de administração, módulos ativados) que diferirem desta inicialização são registradas como alteração de configuração pendente; o prazo começa após o reinício e, sem confirmação a tempo, essas configurações são restauradas. Veja `GET /api/system/confirm`.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
@@ -50002,6 +50342,52 @@
           }
         },
         "summary": "Restaurar a configuração a partir do backup",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/restore/check": {
+      "post": {
+        "description": "Os parâmetros são os mesmos de \"Restaurar configuração a partir do backup\" (campos multipart `file`, `password`, `keepAccount`); apenas analisa o backup e o compara com a configuração atual, sem gravar arquivos nem reiniciar. `files` lista as mudanças por nome de configuração: `added` novo, `modified` modificado, `unchanged` sem mudança, `kept` existe agora mas não no backup (não é alterado na restauração), `invalid` o arquivo no backup não é JSON válido; `objects` lista as mudanças em nível de objeto (arquivos de contas e tokens não são listados). `summary` traz as contagens, `sessionsReset` indica que o arquivo de contas será restaurado (depois disso todas as sessões de login deixam de valer) e `restart` indica que haverá reinício automático após a restauração. Disponível apenas para sessões de login.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Pré-verificação da restauração",
         "tags": [
           "Sistema"
         ],
@@ -55507,6 +55893,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/cert-impact": {
+      "get": {
+        "description": "Permissão necessária: `webservice:read,ssl:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.CertImpact"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Impacto da mudança de certificado (?cert=key do certificado): lista os domínios de sites atendidos por HTTPS com esse certificado e os certificados que o handshake usaria após excluí-lo ou desativá-lo (vazio se não houver substituto)",
+        "tags": [
+          "Serviço web"
+        ],
+        "x-required-scope": "webservice:read,ssl:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/connections": {
       "get": {
         "description": "Permissão necessária: `webservice:read`.",
@@ -59415,6 +59859,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/route-match": {
+      "get": {
+        "description": "Permissão necessária: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.RouteMatchResult"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Teste de correspondência de rota de uma requisição: dado um endereço de acesso (?url=\u0026method=\u0026listener=\u0026ip=), retorna o listener, o site, a regra de caminho e o motivo pelos quais a requisição entraria; o resultado vem dos listeners em execução e coincide com o tratamento real, e as etapas que dependem do endereço do visitante, do estado de login etc. são marcadas como decididas em tempo de execução",
+        "tags": [
+          "Serviço web"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/settings": {
       "get": {
         "description": "Permissão necessária: `webservice:read`.",
@@ -59718,6 +60220,67 @@
           "Serviço web"
         ],
         "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/site-templates": {
+      "get": {
+        "description": "Permissão necessária: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.SiteTemplateView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Usa um site existente como modelo: lista as configurações que um site de proxy reverso pode reaproveitar (site, com a mesma estrutura da configuração do site), sem a key, o nome, os domínios, os backends, as observações, as contas e senhas, os links de compartilhamento, os backends por caminho, a distribuição por usuário, o proxy de saída, o ícone do site e a entrada \"Liberar após login\"; omitted são os campos que o site define mas o modelo não inclui",
+        "tags": [
+          "Serviço web"
+        ],
+        "x-required-scope": "webservice:read",
         "x-token-allowed": true
       }
     },

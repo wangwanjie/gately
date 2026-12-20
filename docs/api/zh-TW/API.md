@@ -499,6 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | 站點分鐘級統計（?listener=&site=&minutes=） |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus 文字格式指標 |
 | GET | `/api/webservice/topology` | `webservice:read` | Web 服務拓撲視圖快照 |
+| GET | `/api/webservice/route-match` | `webservice:read` | 請求路由試匹配：給定存取位址（?url=&method=&listener=&ip=），回傳會進入的監聽、站點、路徑規則與原因；結果取自執行中的監聽，與實際處理一致，依賴訪客位址、登入狀態等的環節標為執行時決定 |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 憑證變更影響（?cert=憑證key）：列出目前由該憑證提供 HTTPS 的站點網域，以及刪除或停用它之後握手會改用的憑證（沒有替代時為空） |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 以現有站點為範本：列出反向代理站點可沿用的設定（site，結構與站點設定相同），已去掉 key、名稱、網域、後端、備註、帳號密碼、分享連結、分路徑、依使用者分流、出站代理、站點圖示與放行入口；omitted 為該站點設定了但範本未帶上的欄位 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 訪客稽核清單 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 單一訪客的稽核記錄 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 刪除訪客稽核記錄 |
@@ -1069,8 +1072,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Prometheus 全域指標 |
 | GET | `/api/history` | 僅登入工作階段 | 列出設定歷史版本 |
 | GET | `/api/history/{name}/{id}/diff` | 僅登入工作階段 | 比較歷史版本與目前設定 |
+| GET | `/api/history/{name}/{id}/changes` | 僅登入工作階段 | 回滾到歷史版本的物件層級變化 |
 | POST | `/api/history/{name}/{id}/restore` | 僅登入工作階段 | 將設定還原到歷史版本 |
 | POST | `/api/system/restore` | 僅登入工作階段 | 從備份還原設定 |
+| POST | `/api/system/restore/check` | 僅登入工作階段 | 還原預檢 |
 | POST | `/api/system/restart` | 僅登入工作階段 | 重新啟動 Gately |
 | GET | `/api/system/confirm` | 僅登入工作階段 | 查看待確認的設定變更 |
 | GET | `/api/system/confirm/connect` | 僅登入工作階段 | 確認設定變更 |
@@ -1080,6 +1085,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | 僅登入工作階段 | 批次修改全部生效 |
 | POST | `/api/system/changeset/discard` | 僅登入工作階段 | 放棄批次修改 |
 | GET | `/api/system/access-path` | 僅登入工作階段 | 查看目前存取路徑 |
+| GET | `/api/system/refs/{kind}/{key}` | 僅登入工作階段 | 檢視物件的引用與變更影響 |
 | POST | `/api/system/access-path/check` | 僅登入工作階段 | 檢查修改是否影響目前存取路徑 |
 | POST | `/api/system/selfcheck` | 僅登入工作階段 | 網路與設定自我檢查 |
 | GET | `/api/system/public-ip` | `status:read` | 查看本機公網位址 |
@@ -2644,6 +2650,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| 欄位 | 類型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | 欄位 | 類型 |
@@ -3063,6 +3076,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| 欄位 | 類型 |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | 陣列 of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| 欄位 | 類型 |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| 欄位 | 類型 |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | 陣列 of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| 欄位 | 類型 |
+| --- | --- |
+| `candidates` | 陣列 of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| 欄位 | 類型 |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| 欄位 | 類型 |
+| --- | --- |
+| `code` | string |
+| `params` | 對應 of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | 欄位 | 類型 |
@@ -3790,6 +3877,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | 陣列 of `webservice.TopItem` |
 | `topIps` | 陣列 of `webservice.TopItem` |
 | `upstreams` | 陣列 of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| 欄位 | 類型 |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | 陣列 of string |
+| `site` | 對應 of 任意 |
 
 ### webservice.SunPanelIconStats
 

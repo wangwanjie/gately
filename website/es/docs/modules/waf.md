@@ -13,6 +13,10 @@ Un cortafuegos de aplicaciones web basado en [Coraza](https://coraza.io/) y OWAS
 - Puede usar un motor de detección SafeLine autoalojado, solo o junto con grupos de reglas;
 - Varias instancias, a las que los sitios hacen referencia según necesiten.
 
+## Referencias antes de eliminar o desactivar una instancia
+
+Antes de eliminar o desactivar una instancia de WAF, el cuadro de confirmación enumera los sitios que la referencian (incluidos los sitios por defecto, con la indicación de si el sitio y su listener están activados). Si la instancia no existe o está desactivada, las solicitudes a esos sitios pasan directamente sin ninguna inspección. Al desactivar, el cuadro aparece solo si hay referencias. Las referencias se comprueban una vez más al confirmar; si la configuración cambió entretanto, la lista se actualiza y se pide una segunda confirmación. Las cuentas de solo lectura pueden ver las referencias mediante `GET /api/system/refs/waf/<clave de la instancia>`.
+
 ## Recomendaciones
 
 1. En un sitio nuevo, empieza con «Solo detectar» y observa los registros durante un tiempo para confirmar que no hay falsos positivos;

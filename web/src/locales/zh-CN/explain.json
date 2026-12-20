@@ -1,0 +1,196 @@
+{
+  "route": {
+    "button": "试匹配",
+    "title": "请求路由试匹配",
+    "url": "访问地址",
+    "method": "请求方法",
+    "ip": "访客 IP（可选）",
+    "ipPlaceholder": "填写后按当前状态评估访问控制",
+    "listener": "指定监听（可选）",
+    "listenerAuto": "自动按端口查找",
+    "listenerHelp": "不指定监听时，按访问地址的端口查找本机监听。经端口转发、协议分流或 frp 进入的请求，请用「指定监听」选择实际接收的监听。未填访客 IP 时，访问控制显示为「运行时决定」。",
+    "run": "试匹配",
+    "refreshed": "Web 服务配置已变化，结果已重新核对",
+    "noListener": "本机没有监听端口 {port}",
+    "noListenerHelp": "请求可能经端口转发、协议分流或 frp 进入，请用「指定监听」选择实际接收请求的监听。",
+    "portTag": "端口 {port}",
+    "entry": {
+      "main": "主端口",
+      "httpPort": "额外 HTTP 端口"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "明文 HTTP",
+    "cert": "握手选用证书：{name}",
+    "runtime": "运行时决定",
+    "runtimeTip": "这一步取决于请求到达时的访客地址、登录状态、限流计数等，无法提前确定",
+    "allow": "放行",
+    "deny": "拒绝",
+    "ruleScope": "（路径规则 {rule}）",
+    "stripOn": "，转发时去掉前缀",
+    "match": {
+      "exact": "精确匹配 {domain}",
+      "wildcard": "通配匹配 {domain}",
+      "any": "匹配所有域名（*）",
+      "default": "没有站点匹配，交给默认站点"
+    },
+    "ipMode": {
+      "whitelist": "白名单",
+      "blacklist": "黑名单"
+    },
+    "countryMode": {
+      "allow": "仅允许列出的国家",
+      "deny": "拒绝列出的国家"
+    },
+    "authMode": {
+      "basic": "基本认证",
+      "web": "网页登录认证",
+      "forward": "转发认证"
+    },
+    "policy": {
+      "round": "轮询",
+      "random": "随机",
+      "ip_hash": "按访客 IP 哈希",
+      "least_conn": "最少连接"
+    },
+    "concl": {
+      "site": "命中站点 {site}（{match}）",
+      "location": "分路径 {prefix}",
+      "upstream": "后端 {targets}",
+      "redirect": "跳转到 {to}（{status}）",
+      "redirectPending": "跳转（目标取决于请求）",
+      "text": "返回固定文本（状态码 {status}）",
+      "static": "静态文件目录 {root}",
+      "panel": "导航面板 {panel}",
+      "close": "直接断开连接",
+      "denied": "{chain}；按该访客地址会在「{step}」被拒绝",
+      "redirectHTTPS": "跳转到 {to}（{status}）",
+      "oauthCallback": "第三方登录回调，由 Gately 处理",
+      "oidc": "内置身份提供方的协议路径，由 Gately 处理",
+      "misdirected": "连接合并误投，应答 421",
+      "notFound": "404：没有匹配 {host} 的站点，也没有默认站点",
+      "notRunning": "监听未运行",
+      "notRunningError": "监听未运行：{error}",
+      "plainRejected": "该 HTTPS 端口不接受明文 HTTP 请求",
+      "tlsOnHTTP": "该端口是明文 HTTP，用 https 访问会握手失败",
+      "noCert": "没有覆盖 {sni} 的证书，握手失败",
+      "unknown": "结果：{outcome}"
+    },
+    "step": {
+      "listener": "进入监听端口 {port}（{entryText}，{tlsText}）",
+      "noCert": "按 SNI {sni} 选证书：没有可用证书",
+      "cert": "按 SNI {sni} 选证书：{cert}",
+      "redirectHTTPS": "明文请求，跳转到 {to}",
+      "oauthCallback": "路径是第三方登录回调",
+      "oidc": "路径属于内置身份提供方",
+      "notFound": "没有匹配 {host} 的站点，也没有默认站点",
+      "site": "站点匹配：{match}",
+      "close": "站点类型为断开连接，不返回任何响应",
+      "ban": "封禁检查：访客地址是否在封禁列表中",
+      "ipAccess": "IP 访问控制（{modeText}）{where}",
+      "knock": "敲门准入：规则 {rule}",
+      "country": "国家过滤（{modeText}）：{countries}",
+      "rateLimit": "限流：按请求计数判断",
+      "waf": "WAF 检查：实例 {instance}",
+      "corsPreflight": "跨域预检请求，由站点直接应答",
+      "knockPage": "敲门页面 {path}，由站点直接应答",
+      "siteFile": "站点文件 {path}，由站点直接应答",
+      "panelHome": "导航面板桌面图标资源 {path}",
+      "authPath": "网页认证的登录路径，由站点直接处理",
+      "rewriteRedirect": "路径重写规则 {pattern} 命中，跳转到 {to}",
+      "auth": "需要认证：{modeText} {where}",
+      "authSkipped": "该路径免认证 {where}",
+      "userRoutes": "按用户分流：共 {count} 条，按登录用户决定后端",
+      "rewrite": "路径重写 {pattern}：{from} 改为 {to}",
+      "location": "命中分路径 {prefix}{stripText}，后端 {targets}",
+      "upstream": "反向代理到 {targets}（{policyText}）",
+      "redirectPending": "站点重定向，目标取决于请求",
+      "redirect": "站点重定向到 {to}（{code}）",
+      "text": "返回固定文本，状态码 {status}",
+      "static": "提供静态文件，目录 {root}",
+      "panel": "显示导航面板 {panel}",
+      "unknown": "步骤 {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "Web 服务",
+      "protoroute": "协议分流",
+      "portforward": "端口转发",
+      "notify": "通知",
+      "perf": "性能监控"
+    },
+    "effect": {
+      "wafBypass": "该站点将不再经过 WAF 检查",
+      "targetLost": "转发目标将失效，经它进入的连接无法转到 Web 服务",
+      "channelDropped": "该规则将少一个通知渠道，仍有其他渠道可用",
+      "ruleSilent": "该规则将没有可用渠道，命中的事件不会发出通知",
+      "siteUnwatched": "性能告警规则将不再监控该站点，仍监控列表中的其他站点",
+      "perfRuleIdle": "性能告警规则列出的站点将全部被删除，规则不再对任何站点生效"
+    },
+    "effectDisable": {
+      "siteUnwatched": "停用期间性能告警规则不再监控该站点，仍监控列表中的其他站点",
+      "perfRuleIdle": "停用期间性能告警规则列出的站点全部停用，规则暂不对任何站点生效"
+    },
+    "contains": "将一起删除 {count} 个站点",
+    "unavailable": "以下模块在当前实例中不可用，其中的引用无法核对：{modules}",
+    "refsTitle": "以下 {count} 处引用了它",
+    "parent": "所在：{name}",
+    "disabled": "已停用",
+    "inferred": "按目标地址推断：{detail}",
+    "certTitle": "以下 {count} 个站点域名使用了这张证书",
+    "certAlt": "操作后将改用证书：{name}",
+    "certNone": "操作后该域名没有可用证书，HTTPS 握手会失败",
+    "changed": "配置已变化，已重新核对，请再次确认",
+    "failed": "无法核对引用关系，可以继续操作，但影响范围未知",
+    "titleDelete": "删除「{name}」",
+    "titleDisable": "停用「{name}」",
+    "leadDelete": "「{name}」正在被使用，删除后会产生以下影响：",
+    "leadDisable": "「{name}」正在被使用，停用后会产生以下影响：",
+    "plainDelete": "确定删除「{name}」？",
+    "confirmDelete": "确认删除",
+    "confirmDisable": "确认停用"
+  },
+  "change": {
+    "added": "新增",
+    "modified": "修改",
+    "removed": "删除"
+  },
+  "file": {
+    "added": "新增文件",
+    "modified": "有修改",
+    "unchanged": "无变化",
+    "kept": "保持不变"
+  },
+  "restore": {
+    "title": "变更说明",
+    "sessionsReset": "恢复后所有登录会话失效，需用备份中的账号重新登录",
+    "restart": "确认后将自动重启以载入新配置",
+    "added": "新增 {count}",
+    "modified": "修改 {count}",
+    "removed": "删除 {count}",
+    "invalid": "{name}：备份中的文件不是合法的 JSON，无法恢复",
+    "noObjects": "整个配置文件有变化",
+    "nothing": "与当前配置相比没有变化",
+    "quiet": "无变化或保持不变的配置文件（{count}）",
+    "continue": "继续恢复"
+  },
+  "template": {
+    "label": "以现有站点为模板",
+    "placeholder": "搜索并选择现有站点（可选）",
+    "help": "沿用该站点的访问控制、WAF、超时、请求头等设置，域名与后端以上面填写的为准。与应用模板二选一。",
+    "omitted": "以下设置未沿用，需建好后另行设置：{fields}",
+    "field": {
+      "users": "账号密码",
+      "shareLinks": "分享链接",
+      "locations": "分路径",
+      "userRoutes": "按用户分流",
+      "upstreamProxy": "出站代理",
+      "favicon": "站点图标",
+      "robots": "robots 设置",
+      "robotsText": "robots 内容",
+      "knockGrant": "敲门放行入口",
+      "other": "其他设置"
+    }
+  }
+}

@@ -43,6 +43,8 @@
         </button>
       </div>
       <el-alert v-if="tpl" type="info" :closable="false" show-icon class="qs-note" :title="t(`quickSite.tpl.${tpl.id}`)" />
+      <!-- 以现有站点为模板：与上面的应用模板二选一 -->
+      <SiteTemplatePicker :model-value="reuse" @update:model-value="pickReuse" />
 
       <label class="qs-label" for="qs-target">{{ t('quickSite.targetLabel') }}</label>
       <div class="qs-row">
@@ -200,6 +202,8 @@ import {
   type ListenerBrief,
   type SiteTemplate,
 } from '../quickSite'
+import { mergeReusable, type SiteTemplateView } from '../siteReuse'
+import SiteTemplatePicker from './SiteTemplatePicker.vue'
 
 const emit = defineEmits<{ done: []; diagnose: [listenerKey: string, siteKey: string] }>()
 
@@ -237,6 +241,8 @@ const domainErr = ref('')
 const targetInput = ref('')
 const targetErr = ref('')
 const tpl = ref<SiteTemplate | null>(null)
+// 以现有站点为模板时选中的站点，与 tpl 互斥
+const reuse = ref<SiteTemplateView | null>(null)
 const skipVerify = ref(false)
 const probing = ref(false)
 const probeResult = ref<ProbeResult | null>(null)
@@ -305,12 +311,21 @@ function pickTemplate(tp: SiteTemplate) {
     tpl.value = null
     return
   }
+  reuse.value = null
   tpl.value = tp
   targetInput.value = templateTarget(tp, hostOfTarget(targetInput.value))
   skipVerify.value = !!tp.site.insecureSkipVerify
   https.value = tp.https && sslOn.value
   probeResult.value = null
   targetErr.value = ''
+}
+
+// pickReuse 选择现有站点作模板，同时清掉应用模板
+function pickReuse(v: SiteTemplateView | null) {
+  reuse.value = v
+  if (v) {
+    tpl.value = null
+  }
 }
 
 async function probe() {
@@ -428,7 +443,11 @@ async function submit() {
       await api.post('/api/ssl/certs', certPayload())
       certRequested.value = true
     }
-    const site = sitePayload(domain.value, target.value, tpl.value, skipVerify.value)
+    let site = sitePayload(domain.value, target.value, tpl.value, skipVerify.value)
+    // 选了现有站点作模板时沿用它的设置，域名与后端仍以这里填写的为准
+    if (reuse.value) {
+      site = mergeReusable(site, reuse.value.site)
+    }
     let port = newPort.value
     if (listenerKey.value) {
       // 复用已有监听：重新读取最新内容再追加站点，避免覆盖别处的修改
@@ -475,6 +494,7 @@ function reset() {
   targetInput.value = ''
   targetErr.value = ''
   tpl.value = null
+  reuse.value = null
   skipVerify.value = false
   probeResult.value = null
   credId.value = ''

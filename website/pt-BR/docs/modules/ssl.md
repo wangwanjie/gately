@@ -91,6 +91,10 @@ A implantação automática nunca confia em um host desconhecido: conecte-se uma
 
 Ao editar o certificado, destinos com configuração inalterada não são implantados de novo; alterar o diretório remoto, o comando ou os contêineres faz uma nova implantação.
 
+## Impacto antes de excluir ou desativar um certificado {#impact}
+
+Antes de excluir ou desativar um certificado (o módulo de serviço web precisa estar ativado), a janela de confirmação lista os domínios de sites que hoje obtêm HTTPS deste certificado e o certificado que o handshake passará a usar no lugar dele. Domínios sem certificado substituto são marcados, e esses domínios deixarão de conseguir estabelecer conexões HTTPS. O certificado substituto é calculado com as mesmas regras do handshake: o domínio exato tem prioridade, depois o certificado curinga do nível acima e, quando vários certificados cobrem o mesmo domínio, escolhe-se o que expira mais tarde. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. O endpoint é `GET /api/webservice/cert-impact?cert=<chave do certificado>`.
+
 ## Nota de segurança
 
 As chaves privadas ficam no `ssl.json` do diretório de configuração. Guarde esse arquivo com cuidado e, se for versioná-lo, confirme que o repositório é privado.

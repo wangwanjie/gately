@@ -499,6 +499,9 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/webservice/stats` | `webservice:read` | Per-minute site statistics (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Metrics in Prometheus text format |
 | GET | `/api/webservice/topology` | `webservice:read` | Web Services topology snapshot |
+| GET | `/api/webservice/route-match` | `webservice:read` | Request route dry run: given an access URL (?url=&method=&listener=&ip=), returns the listener, site, path rule and reason a request would hit; the result comes from the running listeners and matches actual handling, and steps that depend on the visitor address, login state and so on are marked as decided at runtime |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Certificate change impact (?cert=certificate key): lists the site domains currently served over HTTPS by this certificate, and the certificates handshakes would use after it is deleted or disabled (empty when there is no replacement) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Use an existing site as a template: lists the settings a reverse proxy site can carry over (site, same structure as the site configuration), with the key, name, domains, backends, remarks, accounts and passwords, share links, path backends, route by user, outbound proxy, site icon and release-after-login entry removed; omitted lists the fields the site sets but the template does not carry |
 | GET | `/api/webservice/visitors` | `webservice:read` | Visitor audit list |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Audit record of one visitor |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Delete visitor audit records |
@@ -1069,8 +1072,10 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/metrics` | `metrics:read` | Global Prometheus metrics |
 | GET | `/api/history` | Login sessions only | List configuration history versions |
 | GET | `/api/history/{name}/{id}/diff` | Login sessions only | Compare a history version with the current configuration |
+| GET | `/api/history/{name}/{id}/changes` | Login sessions only | Object-level changes of rolling back to a historical version |
 | POST | `/api/history/{name}/{id}/restore` | Login sessions only | Roll a configuration back to a history version |
 | POST | `/api/system/restore` | Login sessions only | Restore configuration from a backup |
+| POST | `/api/system/restore/check` | Login sessions only | Restore pre-check |
 | POST | `/api/system/restart` | Login sessions only | Restart Gately |
 | GET | `/api/system/confirm` | Login sessions only | View the pending configuration change |
 | GET | `/api/system/confirm/connect` | Login sessions only | Confirm the configuration change |
@@ -1080,6 +1085,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/system/changeset/apply` | Login sessions only | Apply batch changes |
 | POST | `/api/system/changeset/discard` | Login sessions only | Discard batch changes |
 | GET | `/api/system/access-path` | Login sessions only | View the current access path |
+| GET | `/api/system/refs/{kind}/{key}` | Login sessions only | View the references and change impact of an object |
 | POST | `/api/system/access-path/check` | Login sessions only | Check whether a change affects the current access path |
 | POST | `/api/system/selfcheck` | Login sessions only | Network and configuration self-check |
 | GET | `/api/system/public-ip` | `status:read` | View public IP addresses |
@@ -2644,6 +2650,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Field | Type |
@@ -3063,6 +3076,27 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Field | Type |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Array of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Field | Type |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Field | Type |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Array of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Field | Type |
+| --- | --- |
+| `candidates` | Array of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Field | Type |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Field | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Field | Type |
@@ -3790,6 +3877,17 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `topCountries` | Array of `webservice.TopItem` |
 | `topIps` | Array of `webservice.TopItem` |
 | `upstreams` | Array of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Array of string |
+| `site` | Map of Any |
 
 ### webservice.SunPanelIconStats
 

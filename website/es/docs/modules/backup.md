@@ -16,7 +16,7 @@ El botón «Descargar copia» de la tarjeta «Copia de seguridad de la configura
 
 ### Restaurar
 
-En la tarjeta «Restaurar configuración», elige un archivo de copia, pulsa «Restaurar» y escribe la palabra «restaurar» en el cuadro de confirmación.
+En la tarjeta «Restaurar configuración», elige un archivo de copia y pulsa «Restaurar». Primero se muestra el «Resumen de cambios» (comprobación previa de la restauración): por cada archivo de configuración enumera los objetos que se añadirán, modificarán o eliminarán (reglas, listeners, sitios, canales, etc., solo con nombres y tipos de cambio, nunca el contenido de los campos); los archivos de configuración que existen ahora pero no en la copia quedan sin cambios; cuando se van a restaurar archivos de cuenta, avisa de que después terminan todas las sesiones. La comprobación previa solo analiza la copia y la compara con la configuración actual; no escribe ningún archivo ni reinicia. Tras pulsar «Continuar la restauración», escribe la palabra «restaurar» en el cuadro de confirmación. El endpoint de la comprobación previa es `POST /api/system/restore/check`, con los mismos parámetros que el de restauración.
 
 - La restauración sobrescribe toda la configuración actual. El límite de tamaño de subida es de 64 MB.
 - Antes de sobrescribir, la configuración existente se copia en una carpeta `backup-<hora>` dentro del directorio de configuración (formato de hora `YYYYMMDD-HHMMSS`), y la interfaz muestra esa ruta tras una restauración correcta.

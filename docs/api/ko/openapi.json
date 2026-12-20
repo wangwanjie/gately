@@ -3644,6 +3644,17 @@
         },
         "type": "object"
       },
+      "ssl.CertMatch": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.Deploy": {
         "properties": {
           "certName": {
@@ -4673,6 +4684,52 @@
           },
           "maxBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpact": {
+        "properties": {
+          "cert": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.CertImpactSite"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpactSite": {
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/ssl.CertMatch"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5899,6 +5956,134 @@
         },
         "type": "object"
       },
+      "webservice.RouteMatchListener": {
+        "properties": {
+          "cert": {
+            "$ref": "#/components/schemas/webservice.SiteCert"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "redirectTo": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "site": {
+            "$ref": "#/components/schemas/webservice.RouteMatchSite"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchStep"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchResult": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchListener"
+            },
+            "type": "array"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchSite": {
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "matchKind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchStep": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.Settings": {
         "properties": {
           "authMarkerKey": {
@@ -6473,6 +6658,33 @@
               "$ref": "#/components/schemas/webservice.UpstreamStatus"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteTemplateView": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "omitted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "additionalProperties": {},
+            "type": "object"
           }
         },
         "type": "object"
@@ -29486,6 +29698,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/history/{name}/{id}/changes": {
+      "get": {
+        "description": "로그인 세션에서만 사용할 수 있습니다. 읽기 전용이며 설정을 변경하지 않습니다. `file.objects`는 롤백 시 추가(`added`), 수정(`modified`, `children`은 사이트 등 개체 내부 컬렉션의 변경), 삭제(`removed`)될 개체를 컬렉션(`rules`, `listeners` 등)별로 나열하며, 최상위의 컬렉션이 아닌 필드(`settings` 등)는 `field`로 표시합니다. key, 이름, 변경 유형만 제공하고 필드 값은 포함하지 않습니다. `summary`는 개수 통계입니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "과거 버전으로 롤백할 때의 개체 단위 변경",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/history/{name}/{id}/diff": {
       "get": {
         "description": "로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
@@ -49917,6 +50193,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/refs/{kind}/{key}": {
+      "get": {
+        "description": "읽기 전용이며 읽기 전용 계정에서도 사용할 수 있습니다. 토큰에는 관련 모듈의 읽기 권한이 필요합니다. `kind`는 `waf`(WAF 인스턴스, waf 및 webservice 읽기 권한 필요), `listener`(Web 서비스 리스너, webservice, protoroute, portforward 읽기 권한 필요) 또는 `channel`(알림 채널, notify 읽기 권한 필요)입니다. `refs`는 참조하는 쪽(`module`, `type`, `key`, `name`, 상위 `parent`/`parentName`, 필드 `field`, 활성 여부 `enabled`)과 삭제 또는 비활성화 후의 영향 `effect`를 나열합니다: `wafBypass` 사이트가 더 이상 WAF를 거치지 않음, `targetLost` 전달이 대상을 잃음, `channelDropped` 규칙에서 해당 채널이 빠짐, `ruleSilent` 규칙에 사용할 수 있는 채널이 없음. `inferred`는 루프백 대상 주소와 포트로 추정했음을 나타냅니다(`detail`이 근거). `contains`는 리스너를 삭제할 때 함께 제거되는 사이트 수이고, `unavailable`은 현재 인스턴스가 제공하지 않는(컴파일되지 않았거나 꺼진) 관련 모듈이며, `revision`은 관련 설정의 요약으로, 삭제 또는 비활성화 전에 다시 요청해 비교하면 설정이 바뀌지 않았음을 확인할 수 있습니다.\n\n`kind`에는 `site`(Web 서비스 사이트, webservice와 perf 읽기 권한 필요)도 지정할 수 있습니다. key는 `리스너key/사이트key`이며 `/`는 `%2F`로 인코딩합니다. 일괄 삭제 시 여러 사이트를 쉼표로 연결하고(최대 500개) 함께 삭제하는 것으로 영향을 계산합니다. 참조하는 쪽은 성능 모니터링 알림 규칙이며, 영향은 `siteUnwatched`(규칙이 이 사이트를 더 이상 모니터링하지 않음) 또는 `perfRuleIdle`(규칙에 지정된 사이트가 모두 삭제되어 어떤 사이트에도 적용되지 않음)입니다. `contains`는 찾은 사이트 수입니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "개체의 참조 및 변경 영향 보기",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/restart": {
       "post": {
         "description": "로그인 세션만 사용할 수 있습니다. 요청 헤더 `X-Gately-Confirm: 1`을 붙이면 재시작해야 적용되는 설정(관리 화면 수신 주소, 기능 모듈 켜기/끄기)이 이번 시작 때와 다를 경우 확인 대기 중인 설정 변경으로 기록하고 재시작 후 시간을 잽니다. 시간 안에 확인되지 않으면 이 설정들을 복원합니다. `GET /api/system/confirm`을 참고하세요.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
@@ -50002,6 +50342,52 @@
           }
         },
         "summary": "백업에서 설정 복원",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/restore/check": {
+      "post": {
+        "description": "매개변수는 \"백업에서 설정 복원\"과 같습니다(multipart 필드 `file`, `password`, `keepAccount`). 백업을 분석해 현재 설정과 비교만 하며 파일을 쓰거나 다시 시작하지 않습니다. `files`는 설정 이름별 변경을 나열합니다: `added` 추가, `modified` 수정, `unchanged` 변경 없음, `kept` 현재는 있지만 백업에 없음(복원 시 변경하지 않음), `invalid` 백업의 파일이 올바른 JSON이 아님; `objects`는 개체 단위 변경입니다(계정 및 토큰 파일은 나열하지 않음). `summary`는 개수 통계이고, `sessionsReset`은 계정 파일이 복원되어 복원 후 모든 로그인 세션이 무효화됨을, `restart`는 복원 후 자동으로 다시 시작됨을 나타냅니다. 로그인 세션에서만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "복원 사전 점검",
         "tags": [
           "시스템"
         ],
@@ -55507,6 +55893,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/cert-impact": {
+      "get": {
+        "description": "필요한 권한: `webservice:read,ssl:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.CertImpact"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "인증서 변경 영향(?cert=인증서key): 현재 해당 인증서로 HTTPS를 제공하는 사이트 도메인과, 삭제 또는 비활성화 후 핸드셰이크에 대신 사용될 인증서를 나열합니다(대체가 없으면 비어 있음)",
+        "tags": [
+          "Web 서비스"
+        ],
+        "x-required-scope": "webservice:read,ssl:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/connections": {
       "get": {
         "description": "필요한 권한: `webservice:read`.",
@@ -59415,6 +59859,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/route-match": {
+      "get": {
+        "description": "필요한 권한: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.RouteMatchResult"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "요청 라우팅 시험 매칭: 접속 주소(?url=\u0026method=\u0026listener=\u0026ip=)를 주면 요청이 들어갈 리스너, 사이트, 경로 규칙과 이유를 반환합니다. 결과는 실행 중인 리스너에서 가져오므로 실제 처리와 일치하며, 방문자 주소나 로그인 상태 등에 따라 달라지는 단계는 런타임에 결정됨으로 표시됩니다",
+        "tags": [
+          "Web 서비스"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/settings": {
       "get": {
         "description": "필요한 권한: `webservice:read`.",
@@ -59718,6 +60220,67 @@
           "Web 서비스"
         ],
         "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/site-templates": {
+      "get": {
+        "description": "필요한 권한: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.SiteTemplateView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "기존 사이트를 템플릿으로 사용합니다. 리버스 프록시 사이트에서 그대로 쓸 수 있는 설정(site, 구조는 사이트 설정과 동일)을 나열하며, key, 이름, 도메인, 백엔드, 비고, 계정과 비밀번호, 공유 링크, 경로별 백엔드, 사용자별 분배, 아웃바운드 프록시, 사이트 아이콘, 허용 입구는 제외됩니다. omitted는 사이트에 설정되어 있지만 템플릿에 포함되지 않은 필드입니다",
+        "tags": [
+          "Web 서비스"
+        ],
+        "x-required-scope": "webservice:read",
         "x-token-allowed": true
       }
     },

@@ -74,11 +74,7 @@
             </el-dropdown>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(c)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(c, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm v-if="!readonly" :title="t('ssl.confirmDelete')" width="240" @confirm="remove(c)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(c)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -362,6 +358,7 @@ import { api, errorText } from '../api'
 import { isReadonly as readonly, moduleBuilt } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
 import HookTestButton from '../components/HookTestButton.vue'
@@ -899,6 +896,9 @@ async function save() {
 }
 
 async function toggle(row: CertView, enable: boolean) {
+  if (!enable && !(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/ssl/certs/${row.key}/enable`, { enable })
     await load()
@@ -938,6 +938,9 @@ function download(row: CertView, type: string) {
 }
 
 async function remove(row: CertView) {
+  if (!(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'delete', message: t('ssl.confirmDelete') }))) {
+    return
+  }
   try {
     await api.del(`/api/ssl/certs/${row.key}`)
     await load()

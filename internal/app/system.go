@@ -61,53 +61,8 @@ func (a *App) handleBackup(w http.ResponseWriter, r *http.Request) {
 // handleRestore 用备份 zip 覆盖配置文件，随后重启生效。原配置先备份到 config/backup-时间 目录。
 // 加密备份（定时备份可设置口令）需同时提交表单字段 password。
 func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "读取上传文件失败: %v", err)
-		return
-	}
-	fhs := r.MultipartForm.File["file"]
-	if len(fhs) != 1 {
-		httpx.Error(w, http.StatusBadRequest, "请上传一个备份文件")
-		return
-	}
-	data, err := readUpload(fhs[0])
-	if err != nil {
-		httpx.Error(w, http.StatusBadRequest, "%v", err)
-		return
-	}
-	restored, err := backup.Parse(data, r.FormValue("password"))
-	if err != nil {
-		status := http.StatusBadRequest
-		if errors.Is(err, backup.ErrPasswordRequired) {
-			status = http.StatusUnprocessableEntity
-		}
-		httpx.Error(w, status, "%v", err)
-		return
-	}
-	// keepAccount=1：保留当前管理员账号，不用备份中的 account.json 覆盖（账号、密码、两步验证与只读账号均不变），
-	// 适合把别处的备份迁到已改过密码的新实例。此时备份无需包含 account.json。
-	keepAccount := r.FormValue("keepAccount") == "1"
-	if keepAccount {
-		delete(restored, accountName+".json")
-		// 管理员凭据不止账号文件：API 令牌与系统设置中的第三方登录（允许登录管理界面的身份）同样保持当前值，
-		// 否则恢复另一台实例的备份会让对方的令牌与第三方身份在本机生效
-		delete(restored, "tokens.json")
-		if b, ok := restored[settingsName+".json"]; ok {
-			cur, _ := os.ReadFile(filepath.Join(a.opts.ConfigDir, settingsName+".json"))
-			nb, err := keepAdminSettings(b, cur)
-			if err != nil {
-				httpx.Error(w, http.StatusBadRequest, "%s.json 格式错误: %v", settingsName, err)
-				return
-			}
-			restored[settingsName+".json"] = nb
-		}
-		if len(restored) == 0 {
-			httpx.Error(w, http.StatusBadRequest, "备份中没有可恢复的配置文件，不像是 Gately 的配置备份")
-			return
-		}
-	} else if _, ok := restored[accountName+".json"]; !ok {
-		httpx.Error(w, http.StatusBadRequest, "备份中缺少 %s.json，不像是 Gately 的配置备份", accountName)
+	restored, ok := a.prepareRestore(w, r)
+	if !ok {
 		return
 	}
 	if b, ok := restored[accountName+".json"]; ok {

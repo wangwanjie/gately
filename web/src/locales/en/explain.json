@@ -1,0 +1,196 @@
+{
+  "route": {
+    "button": "Test route",
+    "title": "Request route test",
+    "url": "URL",
+    "method": "Method",
+    "ip": "Visitor IP (optional)",
+    "ipPlaceholder": "When filled in, access control is evaluated against the current state",
+    "listener": "Listener (optional)",
+    "listenerAuto": "Find by port automatically",
+    "listenerHelp": "When no listener is selected, the local listener is looked up by the port in the URL. For requests arriving through port forwarding, protocol routing or frp, use the Listener field to pick the listener that actually receives them. Without a visitor IP, access control shows as \"Decided at runtime\".",
+    "run": "Test",
+    "refreshed": "The web service configuration changed; the result was re-checked",
+    "noListener": "No local listener on port {port}",
+    "noListenerHelp": "The request may arrive through port forwarding, protocol routing or frp. Use the Listener field to pick the listener that actually receives it.",
+    "portTag": "Port {port}",
+    "entry": {
+      "main": "main port",
+      "httpPort": "extra HTTP port"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "plain HTTP",
+    "cert": "Certificate for the handshake: {name}",
+    "runtime": "Decided at runtime",
+    "runtimeTip": "This step depends on the visitor address, login state, rate counters and so on when the request arrives, so it cannot be known in advance",
+    "allow": "Allowed",
+    "deny": "Denied",
+    "ruleScope": "(path rule {rule})",
+    "stripOn": ", prefix stripped when forwarding",
+    "match": {
+      "exact": "exact match {domain}",
+      "wildcard": "wildcard match {domain}",
+      "any": "matches all domains (*)",
+      "default": "no site matched, handled by the default site"
+    },
+    "ipMode": {
+      "whitelist": "allowlist",
+      "blacklist": "blocklist"
+    },
+    "countryMode": {
+      "allow": "allow only the listed countries",
+      "deny": "reject the listed countries"
+    },
+    "authMode": {
+      "basic": "basic authentication",
+      "web": "web sign-in authentication",
+      "forward": "forward authentication"
+    },
+    "policy": {
+      "round": "round robin",
+      "random": "random",
+      "ip_hash": "visitor IP hash",
+      "least_conn": "least connections"
+    },
+    "concl": {
+      "site": "Matches site {site} ({match})",
+      "location": "path backend {prefix}",
+      "upstream": "backend {targets}",
+      "redirect": "redirect to {to} ({status})",
+      "redirectPending": "redirect (target depends on the request)",
+      "text": "fixed text response (status {status})",
+      "static": "static files in {root}",
+      "panel": "navigation panel {panel}",
+      "close": "connection closed",
+      "denied": "{chain}; for this visitor address it would be denied at \"{step}\"",
+      "redirectHTTPS": "Redirects to {to} ({status})",
+      "oauthCallback": "Third-party sign-in callback, handled by Gately",
+      "oidc": "Built-in identity provider protocol path, handled by Gately",
+      "misdirected": "Misdirected request caused by connection coalescing, answered with 421",
+      "notFound": "404: no site matches {host} and there is no default site",
+      "notRunning": "The listener is not running",
+      "notRunningError": "The listener is not running: {error}",
+      "plainRejected": "This HTTPS port rejects plain HTTP requests",
+      "tlsOnHTTP": "This port is plain HTTP; connecting with https fails the handshake",
+      "noCert": "No certificate covers {sni}; the handshake fails",
+      "unknown": "Result: {outcome}"
+    },
+    "step": {
+      "listener": "Enters listener port {port} ({entryText}, {tlsText})",
+      "noCert": "Certificate for SNI {sni}: none available",
+      "cert": "Certificate for SNI {sni}: {cert}",
+      "redirectHTTPS": "Plain request, redirected to {to}",
+      "oauthCallback": "The path is a third-party sign-in callback",
+      "oidc": "The path belongs to the built-in identity provider",
+      "notFound": "No site matches {host} and there is no default site",
+      "site": "Site match: {match}",
+      "close": "The site type is close connection; no response is sent",
+      "ban": "Ban check: whether the visitor address is banned",
+      "ipAccess": "IP access control ({modeText}) {where}",
+      "knock": "Knock admission: rule {rule}",
+      "country": "Country filter ({modeText}): {countries}",
+      "rateLimit": "Rate limit: decided by request counters",
+      "waf": "WAF check: instance {instance}",
+      "corsPreflight": "CORS preflight request, answered by the site",
+      "knockPage": "Knock page {path}, answered by the site",
+      "siteFile": "Site file {path}, answered by the site",
+      "panelHome": "Navigation panel home icon resource {path}",
+      "authPath": "Web auth sign-in path, handled by the site",
+      "rewriteRedirect": "Rewrite rule {pattern} matched, redirect to {to}",
+      "auth": "Authentication required: {modeText} {where}",
+      "authSkipped": "This path skips authentication {where}",
+      "userRoutes": "Route by user: {count} in total, backend chosen by the signed-in user",
+      "rewrite": "Path rewrite {pattern}: {from} becomes {to}",
+      "location": "Matches path backend {prefix}{stripText}, backend {targets}",
+      "upstream": "Reverse proxy to {targets} ({policyText})",
+      "redirectPending": "Site redirect, target depends on the request",
+      "redirect": "Site redirects to {to} ({code})",
+      "text": "Fixed text response, status {status}",
+      "static": "Serves static files from {root}",
+      "panel": "Shows navigation panel {panel}",
+      "unknown": "Step {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "Web service",
+      "protoroute": "Protocol routing",
+      "portforward": "Port forwarding",
+      "notify": "Notifications",
+      "perf": "Performance"
+    },
+    "effect": {
+      "wafBypass": "This site will no longer be checked by the WAF",
+      "targetLost": "The forwarding target becomes invalid; connections entering through it cannot reach the web service",
+      "channelDropped": "This rule loses one channel; other channels are still available",
+      "ruleSilent": "This rule will have no usable channel; matching events will not be notified",
+      "siteUnwatched": "The performance alert rule will stop watching this site and keep watching the other sites in its list",
+      "perfRuleIdle": "All sites listed in the performance alert rule will be deleted, so the rule will no longer apply to any site"
+    },
+    "effectDisable": {
+      "siteUnwatched": "While disabled, the performance alert rule stops watching this site and keeps watching the other sites in its list",
+      "perfRuleIdle": "While disabled, every site listed in the performance alert rule is off, so the rule applies to no site for now"
+    },
+    "contains": "Sites deleted along with it: {count}",
+    "unavailable": "These modules are unavailable on this instance, so references in them cannot be checked: {modules}",
+    "refsTitle": "References to it: {count}",
+    "parent": "In: {name}",
+    "disabled": "Disabled",
+    "inferred": "Inferred from target address: {detail}",
+    "certTitle": "Site domains using this certificate: {count}",
+    "certAlt": "After this change it will use certificate: {name}",
+    "certNone": "After this change the domain has no usable certificate; the HTTPS handshake will fail",
+    "changed": "The configuration changed and was re-checked. Please confirm again",
+    "failed": "References could not be checked. You can continue, but the impact is unknown",
+    "titleDelete": "Delete \"{name}\"",
+    "titleDisable": "Disable \"{name}\"",
+    "leadDelete": "\"{name}\" is in use. Deleting it has these effects:",
+    "leadDisable": "\"{name}\" is in use. Disabling it has these effects:",
+    "plainDelete": "Delete \"{name}\"?",
+    "confirmDelete": "Delete",
+    "confirmDisable": "Disable"
+  },
+  "change": {
+    "added": "Added",
+    "modified": "Modified",
+    "removed": "Removed"
+  },
+  "file": {
+    "added": "new file",
+    "modified": "modified",
+    "unchanged": "unchanged",
+    "kept": "kept as is"
+  },
+  "restore": {
+    "title": "Change summary",
+    "sessionsReset": "After the restore all sign-in sessions end; sign in again with the account in the backup",
+    "restart": "After confirming, the service restarts automatically to load the new configuration",
+    "added": "Added {count}",
+    "modified": "Modified {count}",
+    "removed": "Removed {count}",
+    "invalid": "{name}: the file in the backup is not valid JSON and cannot be restored",
+    "noObjects": "The whole configuration file changes",
+    "nothing": "No difference from the current configuration",
+    "quiet": "Unchanged or kept configuration files ({count})",
+    "continue": "Continue restore"
+  },
+  "template": {
+    "label": "Use an existing site as template",
+    "placeholder": "Search and pick an existing site (optional)",
+    "help": "Reuses that site's access control, WAF, timeouts, headers and similar settings. The domain and backend come from what you entered. Mutually exclusive with app templates.",
+    "omitted": "These settings are not reused and must be set after creation: {fields}",
+    "field": {
+      "users": "accounts and passwords",
+      "shareLinks": "share links",
+      "locations": "path backends",
+      "userRoutes": "route by user",
+      "upstreamProxy": "outbound proxy",
+      "favicon": "site icon",
+      "robots": "robots settings",
+      "robotsText": "robots content",
+      "knockGrant": "knock release after login",
+      "other": "other settings"
+    }
+  }
+}

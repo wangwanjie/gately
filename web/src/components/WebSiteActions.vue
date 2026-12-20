@@ -14,11 +14,8 @@
         <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('common.reset')" :title="t('common.reset')" />
       </template>
     </el-popconfirm>
-    <el-popconfirm v-else :title="t('web.deleteSiteConfirm')" @confirm="emit('remove')">
-      <template #reference>
-        <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" />
-      </template>
-    </el-popconfirm>
+    <!-- 删除确认由父组件的影响确认弹窗负责（会列出引用该站点的告警规则），这里不再重复确认 -->
+    <el-button v-else text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" @click="emit('remove')" />
     </template>
   </template>
   <template v-else>
@@ -54,11 +51,11 @@ const { t } = useI18n()
 const isMobile = useIsMobile()
 const editText = computed(() => (props.readonly ? t('viewState.view') : t('common.edit')))
 
-// 下拉里的删除与重置没有气泡确认，先弹出确认框再执行；取消时不做任何事
+// 下拉里的重置没有气泡确认，先弹出确认框再执行；删除的确认由父组件的影响确认负责
 async function onCommand(cmd: string) {
-  if (cmd === 'remove' || cmd === 'reset') {
+  if (cmd === 'reset') {
     try {
-      await ElMessageBox.confirm(cmd === 'remove' ? t('web.deleteSiteConfirm') : t('web.resetDefaultConfirm'), cmd === 'remove' ? t('web.deleteSite') : t('common.reset'), { type: 'warning' })
+      await ElMessageBox.confirm(t('web.resetDefaultConfirm'), t('common.reset'), { type: 'warning' })
     } catch {
       return
     }

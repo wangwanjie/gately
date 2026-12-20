@@ -97,6 +97,9 @@
     <ConfigConfirmDialog v-if="role === 'admin'" />
     <!-- 保存前提醒：修改会影响当前访问管理界面经过的转发 -->
     <AccessRiskDialog v-if="role === 'admin'" />
+    <!-- 删除或停用前的影响确认、恢复备份与回滚历史版本前的变更说明 -->
+    <ImpactDialog v-if="role === 'admin'" />
+    <RestorePreview v-if="role === 'admin'" />
   </div>
 </template>
 
@@ -109,6 +112,8 @@ import SecurityBanner from '../components/SecurityBanner.vue'
 import ForcePasswordDialog from '../components/ForcePasswordDialog.vue'
 import ConfigConfirmDialog from '../components/ConfigConfirmDialog.vue'
 import AccessRiskDialog from '../components/AccessRiskDialog.vue'
+import ImpactDialog from '../components/ImpactDialog.vue'
+import RestorePreview from '../components/RestorePreview.vue'
 import HoldBanner from '../components/HoldBanner.vue'
 import { loadConfirmStatus } from '../configConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'

@@ -18,10 +18,13 @@
       <CompactToggle v-if="!isMobile" v-model="compact" />
       <ListModes v-if="!readonly && (canSort || selecting)" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
       <template v-if="!selecting">
-        <template v-if="!isMobile && !readonly">
-          <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
-          <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
-          <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
+        <template v-if="!isMobile">
+          <el-button :icon="RouteIcon" data-testid="route-match" @click="routeMatch?.open()">{{ t('explain.route.button') }}</el-button>
+          <template v-if="!readonly">
+            <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
+            <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
+            <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
+          </template>
         </template>
         <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
         <!-- 手机上次要操作收进「更多」，首屏留给站点列表；只读时菜单只保留查看类操作 -->
@@ -247,11 +250,8 @@
           <el-button text size="small" :icon="CopyPlus" @click="openListener(l, true)">{{ t('web.copyListener') }}</el-button>
           <!-- 规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建 -->
           <el-button text size="small" :icon="ShieldBan" :title="t('web.probeRuleHelp')" @click="router.push({ name: 'guard', query: { webProbe: l.key } })">{{ t('web.probeRule') }}</el-button>
-          <el-popconfirm :title="deleteListenerText(l)" width="260" @confirm="removeListener(l)">
-            <template #reference>
-              <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-            </template>
-          </el-popconfirm>
+          <!-- 删除确认由 removeListener 的影响确认弹窗负责，文案带上名称与站点数 -->
+          <el-button text size="small" type="danger" :icon="Trash2" @click="removeListener(l)">{{ t('common.delete') }}</el-button>
           </template>
         </template>
       </EntityCard>
@@ -768,6 +768,7 @@
     </el-dialog>
     <NginxImport ref="nginxImport" @imported="load" />
     <QuickSite ref="quickSite" @done="load" @diagnose="(lk, sk) => withRow(lk, sk, openDiagnose)" />
+    <RouteMatch ref="routeMatch" :listeners="listeners" />
     <ErrorPagesManager v-model="errorPagesVisible" />
     <LoginPageEditor v-if="loginPageVisible" v-model="loginPageVisible" @closed="loginPageVisible = false" />
   </div>
@@ -803,14 +804,16 @@ import {
   Trash2,
   Workflow,
   ArrowRightLeft,
+  Route as RouteIcon,
 } from 'lucide-vue-next'
 import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import ListPager from '../components/ListPager.vue'
 import { useGroupPagers } from '../composables/useGroupPagers'
 import { isReadonly as readonly, moduleEnabled as navModuleEnabled } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
-import { confirmDisableListener, deleteListenerText as deleteListenerMessage } from '../impactConfirm'
+import { deleteListenerText as deleteListenerMessage } from '../impactConfirm'
 import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
@@ -841,6 +844,7 @@ import AccessSettings from '../components/AccessSettings.vue'
 import IPListsManager from '../components/IPListsManager.vue'
 import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
+import RouteMatch from '../components/RouteMatch.vue'
 import SiteTraffic, { type BackendTimeouts, type CacheSettings, type CacheTarget, type ClientTimeouts, type Rewrite } from '../components/SiteTraffic.vue'
 import SiteStats from '../components/SiteStats.vue'
 import SiteDiagnose from '../components/SiteDiagnose.vue'
@@ -1067,6 +1071,7 @@ const allListenersCollapsed = allCollapsed(() => listeners.value.map((l) => l.ke
 const wafInstances = ref<{ key: string; name: string }[]>([])
 const nginxImport = ref<InstanceType<typeof NginxImport>>()
 const quickSite = ref<InstanceType<typeof QuickSite>>()
+const routeMatch = ref<InstanceType<typeof RouteMatch>>()
 // ipLists 为订阅的 IP 列表，供站点与路径规则的访问控制引用
 const ipLists = ref<{ key: string; name: string; loaded: boolean }[]>([])
 const loading = ref(true)
@@ -1674,6 +1679,9 @@ function onToolbarMore(cmd: string) {
     case 'addListener':
       openListener()
       break
+    case 'routeMatch':
+      routeMatch.value?.open()
+      break
   }
 }
 const allGroupNames = computed(() => listeners.value.flatMap((l) => (l.sites ?? []).map((s) => s.group ?? '')).filter(Boolean))
@@ -1792,7 +1800,7 @@ async function runBatch(fn: (refs: SiteRef[], names: string[]) => Promise<boolea
   }
 }
 
-const batchEnable = (on: boolean) => runBatch((refs) => batchDialog.value!.enable(refs, on))
+const batchEnable = (on: boolean) => runBatch((refs, names) => batchDialog.value!.enable(refs, on, names))
 const batchRemove = () => runBatch((refs, names) => batchDialog.value!.remove(refs, names))
 
 function openBatch(mode: 'domains' | 'options' | 'move') {
@@ -2123,8 +2131,9 @@ async function saveListener() {
 }
 
 async function toggleListener(l: ListenerView, enable: boolean) {
-  // 停用会让该监听下的全部站点无法访问，先确认
-  if (!enable && !(await confirmDisableListener(listenerLabel(l), (l.sites ?? []).filter((s) => s.enable).length))) {
+  // 停用会让该监听下的全部站点无法访问：有引用时列出影响，有启用中的站点时即使没有引用也要确认
+  const enabledSites = (l.sites ?? []).filter((s) => s.enable).length
+  if (!enable && !(await confirmImpact({ kind: 'listener', key: l.key, name: l.name, action: 'disable', always: enabledSites > 0, message: enabledSites > 0 ? t('viewState.disableListenerConfirm', { name: listenerLabel(l), count: enabledSites }) : undefined }))) {
     return
   }
   try {
@@ -2136,6 +2145,9 @@ async function toggleListener(l: ListenerView, enable: boolean) {
 }
 
 async function removeListener(l: ListenerView) {
+  if (!(await confirmImpact({ kind: 'listener', key: l.key, name: l.name, action: 'delete', message: deleteListenerText(l) }))) {
+    return
+  }
   try {
     await api.del(`/api/webservice/listeners/${l.key}`)
     await load()
@@ -2441,6 +2453,14 @@ async function saveSite() {
 }
 
 async function toggleSite(lv: ListenerView, row: SiteRow, enable: boolean) {
+  // 停用前列出引用该站点的性能监控告警规则；没有引用时直接停用（与原来一致）
+  if (!enable) {
+    const name = row.site.name || row.site.domains?.[0] || row.site.key || ''
+    const key = row.isDefault ? lv.default.key : row.site.key
+    if (!(await confirmImpact({ kind: 'site', key: `${lv.key}/${key ?? ''}`, name, action: 'disable' }))) {
+      return
+    }
+  }
   const l = plain(lv)
   if (row.isDefault) {
     l.default.enable = enable
@@ -2456,6 +2476,11 @@ async function toggleSite(lv: ListenerView, row: SiteRow, enable: boolean) {
 }
 
 async function removeSite(lv: ListenerView, row: SiteRow) {
+  // 先列出引用该站点的对象（性能监控告警规则），没有引用时等同原来的删除确认
+  const name = row.site.name || row.site.domains?.[0] || row.site.key || ''
+  if (!(await confirmImpact({ kind: 'site', key: `${lv.key}/${row.site.key ?? ""}`, name, action: 'delete', message: t('web.deleteSiteConfirm') }))) {
+    return
+  }
   const l = plain(lv)
   l.sites?.splice(row.index, 1)
   try {

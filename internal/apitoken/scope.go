@@ -132,6 +132,9 @@ func Required(method, path string) string {
 	case "/api/import/lucky":
 		return DomainImport + ":" + LevelWrite
 	}
+	if need, ok := explainScope(method, path); ok {
+		return need
+	}
 	rest := strings.TrimPrefix(path, "/api/")
 	mod, tail, _ := strings.Cut(rest, "/")
 	if mod == "" {
@@ -159,6 +162,33 @@ func Required(method, path string) string {
 		}
 	}
 	return mod + ":" + level
+}
+
+// explainScope 返回配置可解释性接口所需的权限：结果包含多个模块的对象，需要所涉各模块的读权限。
+// 引用与变更影响 /api/system/refs/{类型}/{key} 按对象类型区分；证书变更影响 /api/webservice/cert-impact 列出站点与证书。
+// 不是这两类接口时 ok 为 false。
+func explainScope(method, path string) (need string, ok bool) {
+	if rest, found := strings.CutPrefix(path, "/api/system/refs/"); found {
+		if method != http.MethodGet {
+			return Denied, true
+		}
+		kind, _, _ := strings.Cut(rest, "/")
+		switch kind {
+		case "waf":
+			return "waf:read,webservice:read", true
+		case "listener":
+			return "webservice:read,protoroute:read,portforward:read", true
+		case "channel":
+			return "notify:read", true
+		case "site":
+			return "webservice:read,perf:read", true
+		}
+		return Denied, true
+	}
+	if path == "/api/webservice/cert-impact" && method == http.MethodGet {
+		return "webservice:read,ssl:read", true
+	}
+	return "", false
 }
 
 // wolTerminalScope 返回网络唤醒中涉及 Web 终端 SSH 连接的接口所需的权限，其他接口返回空串。

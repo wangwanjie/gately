@@ -13,6 +13,10 @@ Um firewall de aplicações web baseado no [Coraza](https://coraza.io/) e no OWA
 - Pode usar um mecanismo de detecção SafeLine auto-hospedado, sozinho ou junto com grupos de regras;
 - Várias instâncias, referenciadas pelos sites conforme necessário.
 
+## Referências antes de excluir ou desativar uma instância
+
+Antes de excluir ou desativar uma instância de WAF, a janela de confirmação lista os sites que a referenciam (incluindo sites padrão, com a indicação de se o site e o listener dele estão ativados). Quando a instância não existe ou está desativada, as requisições a esses sites passam direto, sem nenhuma inspeção. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. Contas somente leitura podem ver as referências por meio de `GET /api/system/refs/waf/<chave da instância>`.
+
 ## Recomendações
 
 1. Em um site novo, comece com "Apenas detectar" e acompanhe os logs por algum tempo para confirmar que não há falsos positivos;

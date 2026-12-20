@@ -499,6 +499,9 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/stats` | `webservice:read` | Estadísticas por minuto del sitio (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Métricas en formato de texto de Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Instantánea de la topología de Servicios web |
+| GET | `/api/webservice/route-match` | `webservice:read` | Prueba de coincidencia de ruta de una solicitud: dada una dirección de acceso (?url=&method=&listener=&ip=), devuelve el listener, el sitio, la regla de ruta y el motivo por los que entraría; el resultado se obtiene de los listeners en ejecución y coincide con el tratamiento real, y los pasos que dependen de la dirección del visitante, el estado de inicio de sesión, etc. se marcan como decididos en tiempo de ejecución |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Impacto del cambio de certificado (?cert=key del certificado): enumera los dominios de sitios que sirven HTTPS con ese certificado y los certificados que usaría el handshake tras eliminarlo o desactivarlo (vacío si no hay sustituto) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Usa un sitio existente como plantilla: enumera los ajustes que un sitio de proxy inverso puede reutilizar (site, con la misma estructura que la configuración del sitio), sin la key, el nombre, los dominios, los backends, las notas, las cuentas y contraseñas, los enlaces para compartir, los backends por ruta, el reparto por usuario, el proxy de salida, el icono del sitio ni la entrada «Permitir tras iniciar sesión»; omitted son los campos que el sitio define pero la plantilla no incluye |
 | GET | `/api/webservice/visitors` | `webservice:read` | Lista de auditoría de visitantes |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Registro de auditoría de un visitante |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Eliminar registros de auditoría de visitantes |
@@ -1069,8 +1072,10 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/metrics` | `metrics:read` | Métricas globales de Prometheus |
 | GET | `/api/history` | Solo sesión iniciada | Listar las versiones del historial de configuración |
 | GET | `/api/history/{name}/{id}/diff` | Solo sesión iniciada | Comparar una versión del historial con la configuración actual |
+| GET | `/api/history/{name}/{id}/changes` | Solo sesión iniciada | Cambios a nivel de objeto al revertir a una versión histórica |
 | POST | `/api/history/{name}/{id}/restore` | Solo sesión iniciada | Revertir una configuración a una versión del historial |
 | POST | `/api/system/restore` | Solo sesión iniciada | Restaurar la configuración desde una copia de seguridad |
+| POST | `/api/system/restore/check` | Solo sesión iniciada | Comprobación previa de la restauración |
 | POST | `/api/system/restart` | Solo sesión iniciada | Reiniciar Gately |
 | GET | `/api/system/confirm` | Solo sesión iniciada | Ver el cambio de configuración pendiente |
 | GET | `/api/system/confirm/connect` | Solo sesión iniciada | Confirmar el cambio de configuración |
@@ -1080,6 +1085,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/system/changeset/apply` | Solo sesión iniciada | Aplicar los cambios por lotes |
 | POST | `/api/system/changeset/discard` | Solo sesión iniciada | Descartar los cambios por lotes |
 | GET | `/api/system/access-path` | Solo sesión iniciada | Ver el camino de acceso actual |
+| GET | `/api/system/refs/{kind}/{key}` | Solo sesión iniciada | Ver las referencias y el impacto de cambio de un objeto |
 | POST | `/api/system/access-path/check` | Solo sesión iniciada | Comprobar si un cambio afecta al camino de acceso actual |
 | POST | `/api/system/selfcheck` | Solo sesión iniciada | Autodiagnóstico de red y configuración |
 | GET | `/api/system/public-ip` | `status:read` | Ver direcciones IP públicas |
@@ -2644,6 +2650,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Campo | Tipo |
@@ -3063,6 +3076,27 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Lista de `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Campo | Tipo |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3593,6 +3627,59 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Lista de `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Campo | Tipo |
+| --- | --- |
+| `candidates` | Lista de `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Campo | Tipo |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Campo | Tipo |
@@ -3790,6 +3877,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `topCountries` | Lista de `webservice.TopItem` |
 | `topIps` | Lista de `webservice.TopItem` |
 | `upstreams` | Lista de `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Lista de string |
+| `site` | Mapa de Cualquiera |
 
 ### webservice.SunPanelIconStats
 
