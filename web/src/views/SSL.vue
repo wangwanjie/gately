@@ -53,11 +53,11 @@
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
           </template>
-          <!-- 手机：只保留续签（ACME）与编辑，其余收进「更多」 -->
+          <!-- 手机：只保留续签（ACME）与编辑，其余收进「更多」；只读账号只看到查看与下载 -->
           <template v-else-if="isMobile" #actions>
-            <el-button v-if="c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(c)">{{ t('common.edit') }}</el-button>
-            <MoreActions :items="moreItems(c)" />
+            <el-button v-if="!readonly && c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(c)">{{ editText }}</el-button>
+            <MoreActions v-if="moreItems(c).length" :items="moreItems(c)" />
           </template>
           <template v-else #actions>
             <el-button v-if="!readonly && c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
@@ -907,16 +907,19 @@ async function toggle(row: CertView, enable: boolean) {
   }
 }
 
-// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致
+// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致；只读账号只保留下载类
 function moreItems(c: CertView): MoreItem[] {
   const items: MoreItem[] = []
-  if (c.info && enabledDeploys(c).length) {
+  if (!readonly.value && c.info && enabledDeploys(c).length) {
     items.push({ key: 'deploy', label: t('ssl.deployNow'), icon: Send, disabled: !c.enable || deploying.value === c.key, run: () => deployNow(c) })
   }
   if (c.info) {
     items.push({ key: 'dl-crt', label: t('ssl.dlCrt'), icon: Download, run: () => download(c, 'crt') })
     items.push({ key: 'dl-key', label: t('ssl.dlKey'), icon: Download, run: () => download(c, 'key') })
     items.push({ key: 'dl-issuer', label: t('ssl.dlIssuer'), icon: Download, disabled: !c.issuerPem, run: () => download(c, 'issuer') })
+  }
+  if (readonly.value) {
+    return items
   }
   items.push({ key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(c, true) })
   items.push({ key: 'del', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('ssl.confirmDelete'), run: () => remove(c) })

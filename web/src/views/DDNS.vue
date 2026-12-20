@@ -112,11 +112,11 @@
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
           </template>
-          <!-- 手机：只保留检查与编辑，其余收进「更多」 -->
+          <!-- 手机：只保留检查与编辑，其余收进「更多」；只读账号只看到查看 -->
           <template v-else-if="isMobile" #actions>
-            <el-button text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(tk)">{{ t('common.edit') }}</el-button>
-            <MoreActions :items="moreItems(tk)" />
+            <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(tk)">{{ editText }}</el-button>
+            <MoreActions v-if="moreItems(tk).length" :items="moreItems(tk)" />
           </template>
           <template v-else #actions>
             <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
@@ -1004,8 +1004,12 @@ function remove(tk: TaskView) {
   })
 }
 
-// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致（删除沿用自带的确认对话框）
+// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致（删除沿用自带的确认对话框）；
+// 这些都是写操作，只读账号返回空列表，菜单整个不渲染
 function moreItems(tk: TaskView): MoreItem[] {
+  if (readonly.value) {
+    return []
+  }
   const items: MoreItem[] = [{ key: 'force', label: t('ddns.forceSync'), icon: Zap, disabled: !taskActive(tk) || !tk.state.running, run: () => sync(tk, true) }]
   if (tk.records.length > 1) {
     items.push({ key: 'sort', label: t('ddns.sortRecords'), icon: ArrowUpDown, run: () => openRecordSort(tk) })
