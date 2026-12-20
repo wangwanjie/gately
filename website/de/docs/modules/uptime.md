@@ -20,7 +20,7 @@ Das Modul ist standardmäßig ausgeschaltet. Die Abtastung beginnt, sobald der S
 | Timeout | 1 bis 60 Sekunden, Standard 10 Sekunden, muss kleiner als das Intervall sein |
 | Aufeinanderfolgende Fehlschläge | Standard 2. Das Ziel gilt erst nach so vielen Fehlschlägen in Folge als ausgefallen; ein einziger Erfolg stellt es wieder her |
 
-Prüfungen desselben Monitors überlappen sich nie. „Jetzt prüfen“ führt einen Monitor sofort aus. Beim Bearbeiten führt „Testen“ den aktuellen Formularinhalt einmal aus (der Test-Endpunkt akzeptiert nur angemeldete Sitzungen; API-Tokens können ihn nicht aufrufen).
+Prüfungen desselben Monitors überlappen sich nie. „Jetzt prüfen“ führt einen Monitor sofort aus. Beim Bearbeiten führt „Testen“ den aktuellen Formularinhalt einmal aus (die Endpunkte für „Jetzt prüfen“ und den Test akzeptieren nur angemeldete Sitzungen; API-Tokens können sie nicht aufrufen).
 
 ## Globale Einstellungen
 

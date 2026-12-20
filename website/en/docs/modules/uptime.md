@@ -20,7 +20,7 @@ The module is off by default. Sampling starts after you turn on the "Enable" swi
 | Timeout | 1 to 60 seconds, default 10 seconds, must be smaller than the interval |
 | Consecutive failures | Default 2. The target is declared down only after this many failures in a row; a single success recovers it |
 
-Checks of the same monitor never overlap. "Check now" runs a monitor immediately. While editing, "Test" runs the current form once (the test endpoint accepts logged-in sessions only; API tokens cannot call it).
+Checks of the same monitor never overlap. "Check now" runs a monitor immediately. While editing, "Test" runs the current form once (the check-now and test endpoints accept logged-in sessions only; API tokens cannot call them).
 
 ## Global settings
 

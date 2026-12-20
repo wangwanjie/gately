@@ -20,7 +20,7 @@ Le module est désactivé par défaut. L'échantillonnage démarre lorsque l'int
 | Délai d'attente | De 1 à 60 secondes, 10 par défaut, inférieur à l'intervalle |
 | Échecs consécutifs | 2 par défaut. La cible est déclarée en panne seulement après ce nombre d'échecs d'affilée ; un seul succès la rétablit |
 
-Les contrôles d'un même moniteur ne se chevauchent jamais. « Contrôler maintenant » lance un moniteur immédiatement. Pendant l'édition, « Tester » exécute une fois le contenu actuel du formulaire (le point d'accès de test n'accepte que les sessions connectées ; les jetons d'API ne peuvent pas l'appeler).
+Les contrôles d'un même moniteur ne se chevauchent jamais. « Contrôler maintenant » lance un moniteur immédiatement. Pendant l'édition, « Tester » exécute une fois le contenu actuel du formulaire (les points d'accès de contrôle immédiat et de test n'acceptent que les sessions connectées ; les jetons d'API ne peuvent pas les appeler).
 
 ## Paramètres globaux
 

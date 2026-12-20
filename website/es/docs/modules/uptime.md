@@ -20,7 +20,7 @@ El módulo está desactivado de forma predeterminada. El muestreo empieza al act
 | Tiempo de espera | De 1 a 60 segundos, 10 por defecto, debe ser menor que el intervalo |
 | Fallos consecutivos | 2 por defecto. El destino se declara caído solo tras ese número de fallos seguidos; basta un éxito para recuperarlo |
 
-Las comprobaciones de un mismo monitor no se solapan. "Comprobar ahora" ejecuta un monitor de inmediato. Al editar, "Probar" ejecuta una vez el contenido actual del formulario (el punto de prueba solo admite sesiones iniciadas; los tokens de API no pueden llamarlo).
+Las comprobaciones de un mismo monitor no se solapan. "Comprobar ahora" ejecuta un monitor de inmediato. Al editar, "Probar" ejecuta una vez el contenido actual del formulario (los puntos de comprobación inmediata y de prueba solo admiten sesiones iniciadas; los tokens de API no pueden llamarlos).
 
 ## Ajustes globales
 

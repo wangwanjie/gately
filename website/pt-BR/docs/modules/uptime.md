@@ -20,7 +20,7 @@ O módulo vem desativado. A amostragem começa quando o interruptor "Ativar" no 
 | Tempo limite | De 1 a 60 segundos, padrão 10, deve ser menor que o intervalo |
 | Falhas consecutivas | Padrão 2. O alvo é declarado fora do ar apenas após essa quantidade de falhas seguidas; um único sucesso o recupera |
 
-As verificações de um mesmo monitor nunca se sobrepõem. "Verificar agora" executa um monitor imediatamente. Ao editar, "Testar" executa uma vez o conteúdo atual do formulário (o endpoint de teste aceita apenas sessões autenticadas; tokens de API não podem chamá-lo).
+As verificações de um mesmo monitor nunca se sobrepõem. "Verificar agora" executa um monitor imediatamente. Ao editar, "Testar" executa uma vez o conteúdo atual do formulário (os endpoints de verificação imediata e de teste aceitam apenas sessões autenticadas; tokens de API não podem chamá-los).
 
 ## Configurações globais
 
