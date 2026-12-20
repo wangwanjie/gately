@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "返回 `username`、`role`（`admin` 或 `readonly`）、`disabledModules`（已关闭的功能模块 ID）、`absentModules`（定制构建中没有编译进来的模块 ID，完整版为空）、`passwordIssue`（`default` 为仍在使用默认密码 `gately.cn`，`weak` 为密码过弱，空为正常；不为空时管理界面强制修改密码，服务端拒绝其他写操作）与 `defaultPassword`（旧版字段，与 `passwordIssue` 为 `default` 等价）。\n\n任何有效的 API 令牌均可访问，无需特定权限。",
+        "description": "返回 `username`、`role`（`admin` 或 `readonly`）、`disabledModules`（已关闭的功能模块 ID）、`absentModules`（定制构建中没有编译进来的模块 ID，完整版为空）、`passwordIssue`（`default` 为仍在使用默认密码 `gately.cn`，`weak` 为密码过弱，空为正常；不为空时管理界面强制修改密码，服务端拒绝其他写操作）、`defaultPassword`（旧版字段，与 `passwordIssue` 为 `default` 等价）与 `serverName`（生效的服务器名称，未设置自定义名称时为主机名，管理界面用于浏览器标签标题）。\n\n任何有效的 API 令牌均可访问，无需特定权限。",
         "responses": {
           "200": {
             "description": "成功"

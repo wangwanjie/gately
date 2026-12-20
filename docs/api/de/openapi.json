@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "Liefert `username`, `role` (`admin` oder `readonly`), `disabledModules` (IDs abgeschalteter Module), `absentModules` (IDs der nicht in einen benutzerdefinierten Build einkompilierten Module; in der Vollversion leer), `passwordIssue` (`default`, solange das Standardpasswort `gately.cn` verwendet wird, `weak` bei zu schwachem Passwort, sonst leer; ist es gesetzt, erzwingt die Admin-Oberfläche eine Passwortänderung und der Server lehnt andere Schreibvorgänge ab) und `defaultPassword` (Altfeld, gleichbedeutend mit `passwordIssue` = `default`).\n\nJedes gültige API-Token hat Zugriff; eine bestimmte Berechtigung ist nicht erforderlich.",
+        "description": "Liefert `username`, `role` (`admin` oder `readonly`), `disabledModules` (IDs abgeschalteter Module), `absentModules` (IDs der nicht in einen benutzerdefinierten Build einkompilierten Module; in der Vollversion leer), `passwordIssue` (`default`, solange das Standardpasswort `gately.cn` verwendet wird, `weak` bei zu schwachem Passwort, sonst leer; ist es gesetzt, erzwingt die Admin-Oberfläche eine Passwortänderung und der Server lehnt andere Schreibvorgänge ab), `defaultPassword` (Altfeld, gleichbedeutend mit `passwordIssue` = `default`) und `serverName` (der wirksame Servername, ohne eigenen Namen der Hostname; die Admin-Oberfläche nutzt ihn im Titel des Browser-Tabs).\n\nJedes gültige API-Token hat Zugriff; eine bestimmte Berechtigung ist nicht erforderlich.",
         "responses": {
           "200": {
             "description": "Erfolgreich"

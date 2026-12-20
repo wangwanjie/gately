@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "`username`、`role`（`admin` または `readonly`）、`disabledModules`（無効にした機能モジュールの ID）、`absentModules`（カスタムビルドに含まれていないモジュールの ID。フル版では空）、`passwordIssue`（デフォルトパスワード `gately.cn` のままなら `default`、パスワードが弱すぎる場合は `weak`、問題なければ空。空でない間は管理画面がパスワード変更を強制し、サーバーはその他の書き込み操作を拒否します）、`defaultPassword`（旧フィールド。`passwordIssue` が `default` であることと同じ）を返します。\n\n有効な API トークンであれば、特定の権限なしでアクセスできます。",
+        "description": "`username`、`role`（`admin` または `readonly`）、`disabledModules`（無効にした機能モジュールの ID）、`absentModules`（カスタムビルドに含まれていないモジュールの ID。フル版では空）、`passwordIssue`（デフォルトパスワード `gately.cn` のままなら `default`、パスワードが弱すぎる場合は `weak`、問題なければ空。空でない間は管理画面がパスワード変更を強制し、サーバーはその他の書き込み操作を拒否します）、`defaultPassword`（旧フィールド。`passwordIssue` が `default` であることと同じ）、`serverName`（有効なサーバー名。独自名が未設定ならホスト名。管理画面はブラウザーのタブタイトルに使用）を返します。\n\n有効な API トークンであれば、特定の権限なしでアクセスできます。",
         "responses": {
           "200": {
             "description": "成功"

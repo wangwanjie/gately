@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "Retorna `username`, `role` (`admin` ou `readonly`), `disabledModules` (IDs dos módulos desativados), `absentModules` (IDs dos módulos não incluídos em uma compilação personalizada; vazio na edição completa), `passwordIssue` (`default` enquanto a senha padrão `gately.cn` estiver em uso, `weak` quando a senha for fraca demais, vazio caso contrário; quando preenchido, a interface obriga a troca de senha e o servidor recusa outras gravações) e `defaultPassword` (campo legado, equivalente a `passwordIssue` ser `default`).\n\nQualquer token de API válido pode acessar; nenhuma permissão específica é necessária.",
+        "description": "Retorna `username`, `role` (`admin` ou `readonly`), `disabledModules` (IDs dos módulos desativados), `absentModules` (IDs dos módulos não incluídos em uma compilação personalizada; vazio na edição completa), `passwordIssue` (`default` enquanto a senha padrão `gately.cn` estiver em uso, `weak` quando a senha for fraca demais, vazio caso contrário; quando preenchido, a interface obriga a troca de senha e o servidor recusa outras gravações), `defaultPassword` (campo legado, equivalente a `passwordIssue` ser `default`) e `serverName` (o nome do servidor em vigor, o nome do host quando não há nome personalizado; a interface o usa no título da aba do navegador).\n\nQualquer token de API válido pode acessar; nenhuma permissão específica é necessária.",
         "responses": {
           "200": {
             "description": "Sucesso"

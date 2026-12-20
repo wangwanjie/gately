@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "回傳 `username`、`role`（`admin` 或 `readonly`）、`disabledModules`（已關閉的功能模組 ID）、`absentModules`（自訂建置中沒有編譯進來的模組 ID，完整版為空）、`passwordIssue`（`default` 為仍在使用預設密碼 `gately.cn`，`weak` 為密碼過弱，空為正常；不為空時管理介面強制修改密碼，伺服器拒絕其他寫入操作）與 `defaultPassword`（舊版欄位，與 `passwordIssue` 為 `default` 等價）。\n\n任何有效的 API 權杖皆可存取，無需特定權限。",
+        "description": "回傳 `username`、`role`（`admin` 或 `readonly`）、`disabledModules`（已關閉的功能模組 ID）、`absentModules`（自訂建置中沒有編譯進來的模組 ID，完整版為空）、`passwordIssue`（`default` 為仍在使用預設密碼 `gately.cn`，`weak` 為密碼過弱，空為正常；不為空時管理介面強制修改密碼，伺服器拒絕其他寫入操作）、`defaultPassword`（舊版欄位，與 `passwordIssue` 為 `default` 等價）與 `serverName`（生效的伺服器名稱，未設定自訂名稱時為主機名稱，管理介面用於瀏覽器分頁標題）。\n\n任何有效的 API 權杖皆可存取，無需特定權限。",
         "responses": {
           "200": {
             "description": "成功"

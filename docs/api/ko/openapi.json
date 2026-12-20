@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "`username`, `role`(`admin` 또는 `readonly`), `disabledModules`(꺼진 기능 모듈 ID), `absentModules`(사용자 지정 빌드에 포함되지 않은 모듈 ID, 전체 버전에서는 비어 있음), `passwordIssue`(기본 비밀번호 `gately.cn`를 사용 중이면 `default`, 비밀번호가 너무 약하면 `weak`, 정상이면 빈 값이며, 비어 있지 않으면 관리 화면이 비밀번호 변경을 강제하고 서버는 다른 쓰기 작업을 거부합니다), `defaultPassword`(이전 필드로, `passwordIssue`가 `default`인 것과 같음)를 반환합니다.\n\n유효한 API 토큰이면 특정 권한 없이 접근할 수 있습니다.",
+        "description": "`username`, `role`(`admin` 또는 `readonly`), `disabledModules`(꺼진 기능 모듈 ID), `absentModules`(사용자 지정 빌드에 포함되지 않은 모듈 ID, 전체 버전에서는 비어 있음), `passwordIssue`(기본 비밀번호 `gately.cn`를 사용 중이면 `default`, 비밀번호가 너무 약하면 `weak`, 정상이면 빈 값이며, 비어 있지 않으면 관리 화면이 비밀번호 변경을 강제하고 서버는 다른 쓰기 작업을 거부합니다), `defaultPassword`(이전 필드로, `passwordIssue`가 `default`인 것과 같음), `serverName`(적용 중인 서버 이름으로, 사용자 지정 이름이 없으면 호스트 이름이며 관리 화면이 브라우저 탭 제목에 사용)을 반환합니다.\n\n유효한 API 토큰이면 특정 권한 없이 접근할 수 있습니다.",
         "responses": {
           "200": {
             "description": "성공"

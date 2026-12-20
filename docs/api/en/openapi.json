@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "Returns `username`, `role` (`admin` or `readonly`), `disabledModules` (IDs of turned-off modules), `absentModules` (IDs of modules not compiled into a custom build; empty in the full edition), `passwordIssue` (`default` while the default password `gately.cn` is still in use, `weak` when the password is too weak, empty otherwise; when set, the admin UI forces a password change and the server refuses other write operations) and `defaultPassword` (legacy field, equivalent to `passwordIssue` being `default`).\n\nAny valid API token can access this endpoint; no specific permission is required.",
+        "description": "Returns `username`, `role` (`admin` or `readonly`), `disabledModules` (IDs of turned-off modules), `absentModules` (IDs of modules not compiled into a custom build; empty in the full edition), `passwordIssue` (`default` while the default password `gately.cn` is still in use, `weak` when the password is too weak, empty otherwise; when set, the admin UI forces a password change and the server refuses other write operations), `defaultPassword` (legacy field, equivalent to `passwordIssue` being `default`) and `serverName` (the effective server name, the host name when no custom name is set; the admin UI uses it in browser tab titles).\n\nAny valid API token can access this endpoint; no specific permission is required.",
         "responses": {
           "200": {
             "description": "Success"

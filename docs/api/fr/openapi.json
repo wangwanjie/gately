@@ -44181,7 +44181,7 @@
     },
     "/api/session": {
       "get": {
-        "description": "Renvoie `username`, `role` (`admin` ou `readonly`), `disabledModules` (ID des modules désactivés), `absentModules` (ID des modules non compilés dans une version personnalisée ; vide dans l’édition complète), `passwordIssue` (`default` tant que le mot de passe par défaut `gately.cn` est utilisé, `weak` si le mot de passe est trop faible, vide sinon ; s'il est renseigné, l'interface impose un changement de mot de passe et le serveur refuse les autres écritures) et `defaultPassword` (ancien champ, équivalent à `passwordIssue` égal à `default`).\n\nTout jeton d'API valide peut y accéder, sans permission spécifique.",
+        "description": "Renvoie `username`, `role` (`admin` ou `readonly`), `disabledModules` (ID des modules désactivés), `absentModules` (ID des modules non compilés dans une version personnalisée ; vide dans l’édition complète), `passwordIssue` (`default` tant que le mot de passe par défaut `gately.cn` est utilisé, `weak` si le mot de passe est trop faible, vide sinon ; s'il est renseigné, l'interface impose un changement de mot de passe et le serveur refuse les autres écritures), `defaultPassword` (ancien champ, équivalent à `passwordIssue` égal à `default`) et `serverName` (le nom de serveur effectif, le nom d'hôte si aucun nom personnalisé n'est défini ; l'interface l'utilise dans le titre de l'onglet du navigateur).\n\nTout jeton d'API valide peut y accéder, sans permission spécifique.",
         "responses": {
           "200": {
             "description": "Succès"
