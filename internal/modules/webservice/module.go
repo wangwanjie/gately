@@ -583,10 +583,10 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("GET /topology", m.handleTopology)
 	r.HandleFunc("GET /route-match", m.handleRouteMatch)
 	r.HandleFunc("GET /cert-impact", m.handleCertImpact)
+	r.HandleFunc("GET /site-templates", m.handleSiteTemplates)
+	module.DocOf(r, "GET /site-templates", module.Doc{Summary: "以现有站点为模板：列出反向代理站点可沿用的设置（site，结构与站点配置相同），去掉 key、名称、域名、后端、备注、账号密码、分享链接、分路径、按用户分流、出站代理、站点图标与放行入口；omitted 为该站点设置了但模板未带上的字段", Resp: []SiteTemplateView{}})
 	module.DocOf(r, "GET /cert-impact", module.Doc{Summary: "证书变更影响（?cert=证书key）：列出当前由该证书提供 HTTPS 的站点域名，以及删除或停用它之后握手会改用的证书（没有替代时为空）", Resp: &CertImpact{}})
-
 	module.DocOf(r, "GET /route-match", module.Doc{Summary: "请求路由试匹配：给定访问地址（?url=&method=&listener=&ip=），返回会进入的监听、站点、路径规则与原因；结果取自运行中的监听，与实际处理一致，依赖访客地址、登录状态等的环节标为运行时决定", Resp: &RouteMatchResult{}})
-
 	// 访客审计
 	r.HandleFunc("GET /visitors", m.handleVisitors)
 	r.HandleFunc("GET /visitors/detail", m.handleVisitorDetail)
