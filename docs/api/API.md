@@ -510,6 +510,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | 读取网页认证页面（登录、修改密码、Passkey 管理）的外观设置与内置样式列表 |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | 保存网页认证页面的外观：样式、主色、背景图、Logo、标题、说明、页脚标识与自定义 CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | 按（可以尚未保存的）外观设置生成登录页预览，styles 为空时生成默认样式与全部内置样式 |
+| POST | `/api/webservice/diagnose` | `webservice:write` | 站点体检 |
 | GET | `/api/webservice/connections` | `webservice:read` | 站点进行中的请求与最近结束的长请求（?listener=&site=&q=） |
 | POST | `/api/webservice/connections/close` | `webservice:write` | 断开站点的一个进行中请求，可同时封禁其来源地址（banSeconds 为 -1 表示永久） |
 | GET | `/api/webservice/bans` | `webservice:read` | 当前被封禁的 IP |
@@ -2545,6 +2546,55 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| 字段 | 类型 |
+| --- | --- |
+| `at` | 时间 (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | 数组 of `sitediag.Evidence` |
+| `id` | string |
+| `links` | 数组 of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| 字段 | 类型 |
+| --- | --- |
+| `code` | string |
+| `params` | 映射 of string |
+| `status` | string |
+
+### sitediag.External
+
+| 字段 | 类型 |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | 数组 of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| 字段 | 类型 |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| 字段 | 类型 |
+| --- | --- |
+| `checks` | 数组 of `sitediag.Check` |
+| `domain` | string |
+| `domains` | 数组 of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | 时间 (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | 时间 (RFC 3339) |
+| `status` | string |
+| `trust` | 数组 of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | 字段 | 类型 |
@@ -3990,6 +4040,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| 字段 | 类型 |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | 数组 of string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

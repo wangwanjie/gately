@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "Eine laufende Anfrage einer Website trennen und optional ihre Quelladresse sperren (banSeconds -1 bedeutet dauerhaft)",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "Erfordert Schreibrechte. Läuft nur auf Anforderung, im Hintergrund bleibt nichts aktiv. Anfragetext `{\"listener\": \"Listener-Key\", \"site\": \"Website-Key\", \"domain\": \"\", \"publicIps\": []}`: `site` mit `default` bezeichnet die Standardwebsite; `domain` muss eine der Domains der Website sein (oder eine von einer Platzhalterdomain abgedeckte Subdomain); leer wird die erste prüfbare Domain verwendet, eine Platzhalterdomain wird durch eine konkrete Subdomain ersetzt; `publicIps` sind bekannte öffentliche Adressen dieses Hosts und dienen zur Feststellung, ob das DNS hierher zeigt; die Prüfung selbst fragt die öffentliche Adresse nicht ab. Alle Proben gehen von diesem Host aus (`vantage` ist `local`): DNS fragt A, AAAA und CNAME über den Resolver dieses Hosts ab und erkennt CDNs; Zugang prüft, ob der Listener läuft, ob der Port lokal erreichbar ist, ob die Domain zu dieser Website geroutet wird und die automatische Firewall-Freigabe; Zertifikat prüft, ob das Zertifikatsmodul ein Zertifikat für die Domain hat und ob das im Handshake tatsächlich vorgelegte Zertifikat abgelaufen ist oder einen abweichenden Namen hat; Backend prüft jedes Ziel wie die Zustandsprüfung (höchstens 8); Anmeldung ruft die Startseite einmal ohne Anmeldedaten ab, um zu sehen, ob Anmeldeweiterleitung, Basic-Authentifizierung und Forward-Authentifizierung greifen; aktuelle Anfragen nutzen die Statistik der letzten 15 Minuten und die heutige Zusammenfassung der Besucherprüfung, ohne die eigene Anfrage der Prüfung. Jede Prüfung liefert `status` (ok, warn, error, info, skip), `evidence` (`code` und `params`, von der Oberfläche übersetzt), `links` (Zertifikat, Listener, Website oder Besucherprüfung als Sprungziel), den Abschlusszeitpunkt `at` und die Dauer `durationMs`. `trust` nennt Gründe, warum Anfragen dieses Hosts als vertrauenswürdige Quelle gelten können (etwa sperrt der Einbruchschutz lokale Adressen nie, oder die Zulassungsliste der Website enthält Loopback); das Ergebnis gibt daher nicht wieder, was Besucher aus dem Internet erleben. `external.configured` false bedeutet, dass keine externe Probe konfiguriert ist; diese Version sendet die Domain an keinen Drittanbieterdienst. Jede Probe hat ein Zeitlimit, eine Begrenzung der Parallelität und ein Gesamtlimit (25 Sekunden); höchstens 2 Prüfungen laufen gleichzeitig, weitere Anfragen erhalten 429; eine unbekannte Website liefert 404, eine Domain, die nicht zur Website gehört, liefert 400.\n\nErforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Website-Prüfung",
         "tags": [
           "Web-Dienst"
         ],

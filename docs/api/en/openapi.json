@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "Close a request in progress on a site, optionally banning its source address (banSeconds -1 means permanent)",
+        "tags": [
+          "Web service"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "Requires write permission. Runs on demand only, nothing stays in the background. Request body `{\"listener\": \"listener key\", \"site\": \"site key\", \"domain\": \"\", \"publicIps\": []}`: `site` set to `default` means the default site; `domain` must be one of the site's domains (or a subdomain covered by a wildcard domain); when empty the first checkable domain is used, and a wildcard domain is replaced with a concrete subdomain; `publicIps` lists known public addresses of this host and is used to tell whether DNS points here; the check itself does not look up the public address. All probes start from this host (`vantage` is `local`): DNS queries A, AAAA and CNAME through this host's resolver and detects CDNs; entry checks whether the listener is running, whether the port is reachable locally, whether the domain is routed to this site, and the auto-open firewall; certificate checks whether the certificate module has a certificate covering the domain and whether the certificate actually presented in the handshake is expired or has a mismatched name; backend probes each target the way health checks do (at most 8); authentication requests the home page once without credentials to see whether the login redirect, basic authentication and forward authentication take effect; recent requests use the last 15 minutes of statistics and today's visitor audit summary, excluding the check's own request. Each check returns `status` (ok, warn, error, info, skip), `evidence` (`code` and `params` for the UI to translate), `links` (certificate, listener, site or visitor audit to jump to), the completion time `at` and the duration `durationMs`. `trust` lists why requests from this host may be treated as a trusted source (for example intrusion prevention never bans local addresses, or the site allowlist includes loopback), so the result does not represent what internet visitors see. `external.configured` false means no external probe is configured; this version never sends the domain to any third-party service. Every probe has a timeout, a concurrency limit and an overall limit (25 seconds); at most 2 checks run at the same time and further requests get 429; an unknown site returns 404 and a domain that does not belong to the site returns 400.\n\nRequired permission: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Site check",
         "tags": [
           "Web service"
         ],

@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "Разорвать выполняющийся запрос сайта с возможной блокировкой адреса источника (banSeconds -1 — навсегда)",
+        "tags": [
+          "Веб-служба"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "Требуется право записи. Запускается только по запросу, в фоне ничего не остаётся. Тело запроса `{\"listener\": \"ключ слушателя\", \"site\": \"ключ сайта\", \"domain\": \"\", \"publicIps\": []}`: `site` со значением `default` означает сайт по умолчанию; `domain` должен быть одним из доменов сайта (или поддоменом, который покрывает wildcard-домен); если пусто, берётся первый проверяемый домен, а wildcard-домен заменяется конкретным поддоменом; `publicIps` — известные публичные адреса этого хоста, по ним определяется, указывает ли DNS сюда; сама проверка публичный адрес не запрашивает. Все проверки выполняются с этого хоста (`vantage` равно `local`): DNS запрашивает A, AAAA и CNAME через резолвер этого хоста и распознаёт CDN; точка входа — работает ли слушатель, доступен ли порт локально, направляется ли домен на этот сайт и автоматическое открытие брандмауэра; сертификат — есть ли в модуле сертификатов сертификат для домена и не истёк ли сертификат, фактически предъявленный при рукопожатии, и совпадает ли имя; бэкенд проверяется по одной цели так же, как при проверке работоспособности (не более 8); аутентификация — один запрос главной страницы без учётных данных, чтобы понять, срабатывают ли перенаправление на вход, базовая и внешняя аутентификация; недавние запросы — статистика за последние 15 минут и сводка аудита посетителей за сегодня, без учёта запроса самой проверки. Каждая проверка возвращает `status` (ok, warn, error, info, skip), `evidence` (`code` и `params` для перевода в интерфейсе), `links` (сертификат, слушатель, сайт или аудит посетителей для перехода), время завершения `at` и длительность `durationMs`. `trust` перечисляет причины, по которым запросы с этого хоста могут считаться доверенными (например, защита от вторжений никогда не блокирует локальные адреса или белый список сайта содержит loopback), поэтому результат не отражает опыт посетителей из интернета. `external.configured` равное false означает, что внешняя проверка не настроена; эта версия не отправляет домен сторонним сервисам. У каждой проверки есть тайм-аут, ограничение параллельности и общий лимит (25 секунд); одновременно выполняется не более 2 проверок, остальные получают 429; для несуществующего сайта возвращается 404, для домена, не относящегося к сайту, — 400.\n\nТребуемое разрешение: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Проверка сайта",
         "tags": [
           "Веб-служба"
         ],

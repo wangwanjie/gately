@@ -510,6 +510,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/webservice/loginpage` | `webservice:read` | Ler a aparência das páginas de autenticação web (login, alteração de senha, gerenciamento de Passkey) e a lista de estilos integrados |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Salvar a aparência das páginas de autenticação web: estilo, cor principal, imagem de fundo, logotipo, título, descrição, marca no rodapé e CSS personalizado |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Gerar prévias da página de login para uma aparência (mesmo não salva); se styles estiver vazio, são gerados o estilo padrão e todos os estilos integrados |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Verificação do site |
 | GET | `/api/webservice/connections` | `webservice:read` | Requisições em andamento e requisições longas encerradas recentemente de um site (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Encerrar uma solicitação em andamento em um site, bloqueando opcionalmente o endereço de origem (banSeconds -1 significa permanente) |
 | GET | `/api/webservice/bans` | `webservice:read` | IPs atualmente bloqueados |
@@ -2545,6 +2546,55 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Campo | Tipo |
+| --- | --- |
+| `at` | Hora (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Array de `sitediag.Evidence` |
+| `id` | string |
+| `links` | Array de `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `status` | string |
+
+### sitediag.External
+
+| Campo | Tipo |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Array de `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Campo | Tipo |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Campo | Tipo |
+| --- | --- |
+| `checks` | Array de `sitediag.Check` |
+| `domain` | string |
+| `domains` | Array de string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Hora (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Hora (RFC 3339) |
+| `status` | string |
+| `trust` | Array de string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Campo | Tipo |
@@ -3990,6 +4040,15 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| Campo | Tipo |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Array de string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

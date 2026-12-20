@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "Cerrar una solicitud en curso de un sitio y, opcionalmente, bloquear su dirección de origen (banSeconds -1 significa permanente)",
+        "tags": [
+          "Servicio web"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "Requiere permiso de escritura. Se ejecuta solo bajo demanda y no queda nada en segundo plano. Cuerpo de la solicitud `{\"listener\": \"clave del listener\", \"site\": \"clave del sitio\", \"domain\": \"\", \"publicIps\": []}`: `site` con valor `default` indica el sitio predeterminado; `domain` debe ser uno de los dominios del sitio (o un subdominio cubierto por un dominio comodín); si está vacío se usa el primer dominio comprobable y un dominio comodín se sustituye por un subdominio concreto; `publicIps` son las direcciones públicas conocidas de este equipo y sirven para saber si el DNS apunta aquí; la revisión no consulta la dirección pública. Todas las pruebas parten de este equipo (`vantage` es `local`): el DNS consulta A, AAAA y CNAME con el resolvedor de este equipo e identifica CDN; la entrada comprueba si el listener está en marcha, si el puerto responde localmente, si el dominio se enruta a este sitio y la apertura automática del cortafuegos; el certificado comprueba si el módulo de certificados tiene uno que cubra el dominio y si el certificado presentado realmente en el handshake ha caducado o tiene un nombre que no coincide; el backend prueba cada destino como lo hacen las comprobaciones de salud (8 como máximo); la autenticación solicita la página de inicio una vez sin credenciales para ver si la redirección de inicio de sesión, la autenticación básica y la autenticación delegada surten efecto; las solicitudes recientes usan las estadísticas de los últimos 15 minutos y el resumen de hoy de la auditoría de visitantes, sin contar la propia solicitud de la revisión. Cada comprobación devuelve `status` (ok, warn, error, info, skip), `evidence` (`code` y `params` que traduce la interfaz), `links` (certificado, listener, sitio o auditoría de visitantes a los que saltar), el momento de finalización `at` y la duración `durationMs`. `trust` enumera por qué las solicitudes de este equipo pueden tratarse como origen de confianza (por ejemplo, la prevención de intrusiones nunca bloquea direcciones locales o la lista de permitidos del sitio incluye loopback), así que el resultado no representa la experiencia de los visitantes de Internet. `external.configured` en false significa que no hay sondeo externo configurado; esta versión nunca envía el dominio a servicios de terceros. Cada prueba tiene tiempo de espera, límite de concurrencia y un límite total (25 segundos); se ejecutan como máximo 2 revisiones a la vez y las demás reciben 429; un sitio inexistente devuelve 404 y un dominio que no pertenece al sitio devuelve 400.\n\nPermiso necesario: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revisión del sitio",
         "tags": [
           "Servicio web"
         ],

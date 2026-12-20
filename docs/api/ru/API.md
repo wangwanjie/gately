@@ -510,6 +510,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | Получить оформление страниц веб-аутентификации (вход, смена пароля, управление Passkey) и список встроенных стилей |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Сохранить оформление страниц веб-аутентификации: стиль, основной цвет, фоновое изображение, логотип, заголовок, описание, логотип в подвале и пользовательский CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Сформировать предпросмотр страницы входа для оформления (можно несохранённого); если styles пуст, формируются стиль по умолчанию и все встроенные стили |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Проверка сайта |
 | GET | `/api/webservice/connections` | `webservice:read` | Выполняющиеся и недавно завершённые длительные запросы сайта (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Разорвать выполняющийся запрос сайта с возможной блокировкой адреса источника (banSeconds -1 — навсегда) |
 | GET | `/api/webservice/bans` | `webservice:read` | Заблокированные в данный момент IP |
@@ -2545,6 +2546,55 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Поле | Тип |
+| --- | --- |
+| `at` | Время (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Массив из `sitediag.Evidence` |
+| `id` | string |
+| `links` | Массив из `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Поле | Тип |
+| --- | --- |
+| `code` | string |
+| `params` | Словарь из string |
+| `status` | string |
+
+### sitediag.External
+
+| Поле | Тип |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Массив из `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Поле | Тип |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Поле | Тип |
+| --- | --- |
+| `checks` | Массив из `sitediag.Check` |
+| `domain` | string |
+| `domains` | Массив из string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Время (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Время (RFC 3339) |
+| `status` | string |
+| `trust` | Массив из string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Поле | Тип |
@@ -3990,6 +4040,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| Поле | Тип |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Массив из string |
+| `site` | string |
 
 ### webservice.geoipDownload
 
