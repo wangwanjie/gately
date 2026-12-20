@@ -36,6 +36,8 @@ Laufzeitprotokolle werden nur bei gewähltem Modul zusammengeführt. Listener un
 | Schreibgeschütztes Konto | Änderungen und Ereignisse, ohne Audit-Einträge und Bediener |
 | API-Token | Benötigt `logs:read` und sieht nur Module, die es lesen darf |
 
+Fehlgeschlagene Admin-Anmeldungen, Sperren und andere Authentifizierungsereignisse enthalten die Quell-IP und den versuchten Benutzernamen und sind daher nur für Admins sichtbar; fehlgeschlagene Anmeldungen bei Dateidiensten (WebDAV, FTP, SMB) gehören zu den gemeinsamen Benutzern und folgen deren Leseberechtigung.
+
 ### Aufbewahrung
 
 Änderungs- und Ereignisaufzeichnungen liegen in `timeline/` im Konfigurationsverzeichnis, nach Tagen aufgeteilt, höchstens 30 Tage und insgesamt 32 MiB.

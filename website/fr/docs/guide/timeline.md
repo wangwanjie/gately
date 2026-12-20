@@ -36,6 +36,8 @@ Les journaux d'exécution ne sont fusionnés que lorsqu'un module est sélection
 | Compte en lecture seule | Modifications et événements, sans enregistrements d'audit ni opérateurs |
 | Jeton d'API | Exige `logs:read` et ne voit que les modules qu'il peut lire |
 
+Les échecs de connexion à l'administration, les blocages et autres événements d'authentification contiennent l'IP source et le nom d'utilisateur tenté : seuls les administrateurs les voient. Les échecs de connexion aux services de fichiers (WebDAV, FTP, SMB) relèvent des utilisateurs partagés et suivent leur droit de lecture.
+
 ### Conservation
 
 Les enregistrements de modifications et d'événements sont stockés dans `timeline/` du répertoire de configuration, découpés par jour, pendant 30 jours au plus et 32 Mio au total.

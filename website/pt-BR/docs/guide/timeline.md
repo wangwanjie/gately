@@ -36,6 +36,8 @@ Os logs de execução só são combinados quando um módulo é selecionado. List
 | Conta somente leitura | Alterações e eventos, sem registros de auditoria nem operadores |
 | Token de API | Exige `logs:read` e vê apenas os módulos que pode ler |
 
+Falhas de login na administração, bloqueios e outros eventos de autenticação trazem o IP de origem e o nome de usuário tentado, por isso só administradores os veem; falhas de login nos serviços de arquivos (WebDAV, FTP, SMB) pertencem aos usuários compartilhados e seguem a permissão de leitura deles.
+
 ### Retenção
 
 Os registros de alterações e eventos ficam em `timeline/` dentro do diretório de configuração, divididos por dia, por no máximo 30 dias e 32 MiB no total.

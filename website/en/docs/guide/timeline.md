@@ -36,6 +36,8 @@ Runtime logs are merged only when a module is selected. Web service listeners an
 | Read-only account | Changes and events, without audit records or operators |
 | API token | Needs `logs:read` and sees only the modules it may read |
 
+Admin sign-in failures, bans and other authentication events carry the source IP and the attempted user name, so only admins see them; file service (WebDAV, FTP, SMB) sign-in failures belong to shared users and follow that module's read permission.
+
 ### Retention
 
 Change and event records are stored in `timeline/` under the config directory, sharded by day, for at most 30 days and 32 MiB in total.

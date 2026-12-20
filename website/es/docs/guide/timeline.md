@@ -36,6 +36,8 @@ Los registros de ejecución solo se combinan al seleccionar un módulo. Los list
 | Cuenta de solo lectura | Cambios y eventos, sin registros de auditoría ni operadores |
 | Token de API | Requiere `logs:read` y solo ve los módulos que puede leer |
 
+Los fallos de inicio de sesión en la administración, los bloqueos y otros eventos de autenticación incluyen la IP de origen y el nombre de usuario intentado, por lo que solo los ven los administradores; los fallos de inicio de sesión en los servicios de archivos (WebDAV, FTP, SMB) pertenecen a los usuarios compartidos y siguen su permiso de lectura.
+
 ### Retención
 
 Los registros de cambios y eventos se guardan en `timeline/` dentro del directorio de configuración, divididos por día, con un máximo de 30 días y 32 MiB en total.
