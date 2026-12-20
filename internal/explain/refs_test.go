@@ -203,12 +203,19 @@ func TestSiteRefs(t *testing.T) {
 	if !im.Found || im.Contains != 2 || effects["p2"] != EffectPerfRuleIdle || effects["p4"] != EffectPerfRuleIdle || len(effects) != 3 {
 		t.Fatalf("批量影响异常: %+v %v", im, effects)
 	}
-	// 不存在的站点：Found 为 false；默认站点不在站点列表中
+	// 规则中其他站点已删除或已停用时不算仍在监控：b 已停用、x 不存在
+	cfgs["perf"] = []byte(`{"rules":[{"key":"p5","name":"含失效站点","enable":true,"sites":["l1/a","l1/b","l1/x"]}]}`)
+	if im := Analyze(cfgs, KindSite, "l1/a", nil); len(im.Refs) != 1 || im.Refs[0].Effect != EffectPerfRuleIdle {
+		t.Fatalf("其他站点都已失效时应为 perfRuleIdle: %+v", im.Refs)
+	}
+	// 不存在的站点：Found 为 false
 	if im := Analyze(cfgs, KindSite, "l1/a,l1/none", nil); im.Found || im.Contains != 1 {
 		t.Fatalf("部分不存在: %+v", im)
 	}
-	if im := Analyze(cfgs, KindSite, "l1/default", nil); im.Found {
-		t.Fatalf("默认站点不应算作可删除站点: %+v", im)
+	// 默认站点可以停用，按「监听key/default」引用
+	cfgs["perf"] = []byte(`{"rules":[{"key":"pd","name":"默认站点","enable":true,"sites":["l1/default"]}]}`)
+	if im := Analyze(cfgs, KindSite, "l1/default", nil); !im.Found || len(im.Refs) != 1 || im.Refs[0].Effect != EffectPerfRuleIdle {
+		t.Fatalf("默认站点应能分析: %+v", im)
 	}
 	if im := Analyze(cfgs, KindSite, " , ", nil); im.Found || len(im.Refs) != 0 {
 		t.Fatalf("空列表: %+v", im)

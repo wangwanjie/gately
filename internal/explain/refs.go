@@ -23,7 +23,7 @@ const (
 	KindWAF      = "waf"      // WAF 实例（waf.json instances）
 	KindListener = "listener" // Web 服务监听（webservice.json listeners）
 	KindChannel  = "channel"  // 通知渠道（notify.json channels）
-	// KindSite 为 Web 服务站点：key 为「监听key/站点key」，批量删除时可用逗号连接多个，按一起删除计算影响
+	// KindSite 为 Web 服务站点（含默认站点）：key 为「监听key/站点key」，批量删除或停用时可用逗号连接多个，按一起操作计算影响
 	KindSite = "site"
 )
 
@@ -55,9 +55,9 @@ const (
 	EffectChannelDropped = "channelDropped"
 	// EffectRuleSilent 规则不再有可用渠道，命中的事件不会发出通知
 	EffectRuleSilent = "ruleSilent"
-	// EffectSiteUnwatched 性能告警规则不再监控被删除的站点，仍监控列表中的其他站点
+	// EffectSiteUnwatched 性能告警规则不再监控被删除（或停用）的站点，仍监控列表中其他存在且启用的站点
 	EffectSiteUnwatched = "siteUnwatched"
-	// EffectPerfRuleIdle 性能告警规则列出的站点全部被删除，规则不再对任何站点生效（站点标识不会自动清理）
+	// EffectPerfRuleIdle 性能告警规则列出的站点中已没有其他存在且启用的站点，规则不再对任何站点生效（站点标识不会自动清理）
 	EffectPerfRuleIdle = "perfRuleIdle"
 )
 
@@ -364,8 +364,8 @@ type perfRule struct {
 }
 
 // analyzeSites 计算一起删除若干站点的影响。out.Key 为逗号连接的「监听key/站点key」；全部存在时 Found 为 true，
-// Name 为站点显示名（多个时用顿号连接），Contains 为找到的站点数。默认站点不能删除，不计入。
-// 引用方为性能监控告警规则：规则按站点标识列出生效的站点，站点删除后标识不会自动清理。
+// Name 为站点显示名（多个时用顿号连接），Contains 为找到的站点数。删除与停用共用同一结果：
+// 引用方为性能监控告警规则，规则按站点标识列出生效的站点，站点删除后标识不会自动清理，停用期间站点没有数据。
 func analyzeSites(cfgs map[string][]byte, out *Impact) {
 	var ids []string
 	for _, k := range strings.Split(out.Key, ",") {
@@ -381,10 +381,17 @@ func analyzeSites(cfgs map[string][]byte, out *Impact) {
 	}](cfgs, "webservice")
 	var names []string
 	found := map[string]bool{}
+	// live 为当前存在且启用（所在监听也启用）的站点，规则中其余标识（已删除或已停用的站点）不算仍在监控
+	live := map[string]bool{}
 	for _, l := range ws.Listeners {
-		for _, s := range l.Sites {
+		// 默认站点不能删除，但可以停用，性能告警规则同样可以按「监听key/default」引用它
+		all := append(slices.Clone(l.Sites), l.Default)
+		for _, s := range all {
 			id := l.Key + "/" + s.Key
-			if slices.Contains(ids, id) && !found[id] {
+			if s.Key != "" && l.Enable && s.Enable {
+				live[id] = true
+			}
+			if s.Key != "" && slices.Contains(ids, id) && !found[id] {
 				found[id] = true
 				names = append(names, siteName(s))
 			}
@@ -401,7 +408,7 @@ func analyzeSites(cfgs map[string][]byte, out *Impact) {
 		for _, s := range r.Sites {
 			if found[s] {
 				hit = true
-			} else {
+			} else if live[s] {
 				remaining++
 			}
 		}
