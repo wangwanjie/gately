@@ -157,7 +157,7 @@
         "en": "Join a NetBird network (cloud or self-hosted)"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "easytier",
@@ -193,7 +193,7 @@
         "en": "WireGuard interfaces acting as server or client to link servers, routers and LANs"
       },
       "requires": [],
-      "sizeKB": 1408
+      "sizeKB": 1344
     },
     {
       "id": "frp",
@@ -263,7 +263,7 @@
         "en": "Web application firewall based on OWASP CRS"
       },
       "requires": [],
-      "sizeKB": 5120
+      "sizeKB": 5056
     },
     {
       "id": "webservice",
@@ -369,7 +369,7 @@
         "en": "Run commands or HTTP requests on a schedule"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "docker",
@@ -441,7 +441,7 @@
         "en": "SMB file sharing service"
       },
       "requires": [],
-      "sizeKB": 832
+      "sizeKB": 768
     },
     {
       "id": "filebrowser",
@@ -495,7 +495,7 @@
         "en": "One-click rclone install to mount remote WebDAV drives as local disks or folders"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "notify",
@@ -513,7 +513,7 @@
         "en": "Push events to Telegram, email, WeCom and more"
       },
       "requires": [],
-      "sizeKB": 384
+      "sizeKB": 320
     },
     {
       "id": "ntfy",
@@ -531,7 +531,7 @@
         "en": "One-click self-hosted ntfy push server for the notification center"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 64
     },
     {
       "id": "perf",
@@ -549,7 +549,7 @@
         "en": "Performance trends and threshold alerts"
       },
       "requires": [],
-      "sizeKB": 256
+      "sizeKB": 192
     },
     {
       "id": "uptime",
