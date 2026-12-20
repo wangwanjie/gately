@@ -56,7 +56,7 @@ Lorsque vous gérez plusieurs instances Gately, « Supervision et diagnostic →
 - Seuls l'adresse et l'alias sont enregistrés, jamais le compte, le mot de passe ni le jeton de l'autre côté ;
 - L'adresse doit être en http ou https et ne peut contenir ni nom d'utilisateur, ni mot de passe, ni paramètres de requête, ce qui évite de stocker des jetons dans la configuration ;
 - Les données sont dans le fichier de configuration local `instances.json`, 100 entrées au maximum ;
-- Les comptes en lecture seule peuvent les consulter et les ouvrir ;
+- Les comptes en lecture seule et les jetons de lecture ne voient que le schéma et l'hôte de chaque adresse ; le chemin (éventuellement l'entrée sécurisée de l'autre instance) est masqué ;
 - Point d'accès : `GET/PUT /api/instances`.
 
 Les instances favorites offrent l'enregistrement et la navigation ; les données ne sont pas agrégées entre instances.

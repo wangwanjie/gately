@@ -56,7 +56,7 @@ Ao gerenciar várias instâncias do Gately, "Monitoramento e diagnóstico → In
 - Somente o endereço e o apelido são guardados, nunca a conta, a senha ou o token do outro lado;
 - O endereço deve ser http ou https e não pode conter usuário, senha nem parâmetros de consulta, o que evita guardar tokens na configuração;
 - Os dados ficam no arquivo de configuração local `instances.json`, até 100 entradas;
-- Contas somente leitura podem ver e abrir as entradas;
+- Contas somente leitura e tokens de leitura veem apenas o esquema e o host de cada endereço; o caminho (que pode ser a entrada segura da outra instância) é substituído por uma máscara;
 - Endpoint: `GET/PUT /api/instances`.
 
 As instâncias salvas oferecem armazenamento e navegação; os dados não são agregados entre instâncias.

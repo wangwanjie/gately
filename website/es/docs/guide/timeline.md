@@ -56,7 +56,7 @@ Si gestiona varias instancias de Gately, "Monitorización y diagnóstico → Ins
 - Solo se guardan la dirección y el alias, nunca la cuenta, la contraseña ni el token del otro lado;
 - La dirección debe ser http o https y no puede contener usuario, contraseña ni parámetros de consulta, lo que evita guardar tokens en la configuración;
 - Los datos se guardan en el archivo de configuración local `instances.json`, hasta 100 entradas;
-- Las cuentas de solo lectura pueden verlas y abrirlas;
+- Las cuentas de solo lectura y los tokens de lectura solo ven el esquema y el host de cada dirección; la ruta (que puede ser la entrada segura de la otra instancia) se sustituye por una máscara;
 - Punto de acceso: `GET/PUT /api/instances`.
 
 Las instancias guardadas ofrecen almacenamiento y navegación; los datos no se agregan entre instancias.

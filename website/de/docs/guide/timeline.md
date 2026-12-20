@@ -56,7 +56,7 @@ Wer mehrere Gately-Instanzen betreibt, findet unter „Überwachung & Diagnose �
 - Gespeichert werden nur Adresse und Alias, niemals Konto, Passwort oder Token der Gegenseite;
 - Die Adresse muss http oder https sein und darf weder Benutzername und Passwort noch Query-Parameter enthalten, damit keine Tokens in der Konfiguration landen;
 - Die Daten liegen in der lokalen Konfiguration `instances.json`, höchstens 100 Einträge;
-- Schreibgeschützte Konten können Einträge ansehen und öffnen;
+- Schreibgeschützte Konten und Lese-Token sehen nur Schema und Host jeder Adresse; der Pfad (möglicherweise der sichere Einstieg der anderen Instanz) wird maskiert;
 - Endpunkt: `GET/PUT /api/instances`.
 
 Gespeicherte Instanzen bieten Ablage und Navigation; Daten werden nicht instanzübergreifend zusammengefasst.

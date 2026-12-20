@@ -56,7 +56,7 @@ When you run several Gately instances, "Monitoring & Diagnostics → Saved insta
 - Only the address and alias are stored, never the other side's account, password or token;
 - The address must be http or https and cannot contain a username, password or query parameters, which keeps tokens out of the config;
 - Data lives in the local config file `instances.json`, up to 100 entries;
-- Read-only accounts can view and open entries;
+- Read-only accounts and read tokens see only the scheme and host of each address; the path (which may be the other instance's secure entrance) is replaced by a mask;
 - Endpoint: `GET/PUT /api/instances`.
 
 Saved instances provide storage and navigation; data is not aggregated across instances.
