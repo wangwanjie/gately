@@ -373,7 +373,7 @@ func (m *Module) handleIncidents(w http.ResponseWriter, r *http.Request) {
 		limit = 100
 	}
 	limit = min(limit, 1000)
-	out := m.eng.incidentsOf(qs.Get("monitor"), time.Time{}, limit)
+	out := m.eng.incidentsOf(qs.Get("monitor"), time.Time{}, time.Time{}, limit, nil)
 	loc := m.eng.loc()
 	for i := range out {
 		out[i].Time = out[i].Time.In(loc)
@@ -443,15 +443,16 @@ func (m *Module) TimelineEntries(q timeline.Query) []timeline.Entry {
 	if (q.Module != "" && q.Module != ID) || !q.Want(timeline.KindUptime) {
 		return nil
 	}
+	objOf := func(inc Incident) *timeline.Object {
+		return &timeline.Object{Module: ID, ID: "monitors/" + inc.Monitor, Kind: "monitors", Name: inc.Name}
+	}
+	// 截止时间与对象过滤在扫描中完成，再计数截断
+	match := func(inc Incident) bool {
+		return q.MatchObject(ID, objOf(inc))
+	}
 	var out []timeline.Entry
-	for _, inc := range m.eng.incidentsOf("", q.From, max(q.Limit, 1)*2) {
-		if inc.Time.After(q.To) {
-			continue
-		}
-		obj := &timeline.Object{Module: ID, ID: "monitors/" + inc.Monitor, Kind: "monitors", Name: inc.Name}
-		if !q.MatchObject(ID, obj) {
-			continue
-		}
+	for _, inc := range m.eng.incidentsOf("", q.From, q.To, max(q.Limit, 1), match) {
+		obj := objOf(inc)
 		level, title := events.LevelInfo, fmt.Sprintf("目标恢复：%s", inc.Name)
 		if inc.State == StateDown {
 			level, title = events.LevelError, fmt.Sprintf("目标故障：%s", inc.Name)

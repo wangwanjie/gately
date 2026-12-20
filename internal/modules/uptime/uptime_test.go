@@ -119,7 +119,7 @@ func TestStateMachineRetriesAndRecovery(t *testing.T) {
 	if st.State != StateUp || st.Checks24h != 5 || st.Uptime24h == nil || *st.Uptime24h != 40 {
 		t.Fatalf("status %+v uptime=%v", st, st.Uptime24h)
 	}
-	incs := h.e.incidentsOf("a", time.Time{}, 10)
+	incs := h.e.incidentsOf("a", time.Time{}, time.Time{}, 10, nil)
 	if len(incs) != 2 || incs[0].State != StateUp || !incs[1].Notified {
 		t.Fatalf("incidents %+v", incs)
 	}
@@ -138,7 +138,7 @@ func TestNotifyDisabledRecordsOnly(t *testing.T) {
 	if len(h.eventTypes()) != 0 {
 		t.Fatal("notify=false must not publish")
 	}
-	if incs := h.e.incidentsOf("a", time.Time{}, 10); len(incs) != 1 || incs[0].Notified {
+	if incs := h.e.incidentsOf("a", time.Time{}, time.Time{}, 10, nil); len(incs) != 1 || incs[0].Notified {
 		t.Fatalf("%+v", incs)
 	}
 }
@@ -158,7 +158,7 @@ func TestMaintenanceSuppressesAndNotifiesAfterWindow(t *testing.T) {
 	if len(h.eventTypes()) != 0 {
 		t.Fatalf("alert during maintenance: %v", h.eventTypes())
 	}
-	incs := h.e.incidentsOf("a", time.Time{}, 10)
+	incs := h.e.incidentsOf("a", time.Time{}, time.Time{}, 10, nil)
 	if len(incs) != 1 || !incs[0].Suppressed || incs[0].Notified {
 		t.Fatalf("incident %+v", incs)
 	}
@@ -327,7 +327,7 @@ func TestStopCancelsInflightWithoutRecordingFailure(t *testing.T) {
 	h.e.tick(ctx)
 	cancel()
 	h.e.wg.Wait()
-	if incs := h.e.incidentsOf("", time.Time{}, 10); len(incs) != 0 {
+	if incs := h.e.incidentsOf("", time.Time{}, time.Time{}, 10, nil); len(incs) != 0 {
 		t.Fatalf("stop recorded as incident: %+v", incs)
 	}
 }
@@ -575,5 +575,22 @@ func TestRestoreSkipsDeletedMonitors(t *testing.T) {
 	}
 	if _, ok := h2.e.states["a"]; !ok {
 		t.Fatal("monitor a not restored")
+	}
+}
+
+// 按对象与截止时间过滤在计数前完成，其他监控的大量记录不会挤掉目标监控。
+func TestIncidentsFilterBeforeLimit(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	base := h.now
+	h.e.recordIncident(Incident{Time: base.Add(-time.Hour), Monitor: "a", Name: "a", State: StateDown})
+	for i := 0; i < 20; i++ {
+		h.e.recordIncident(Incident{Time: base.Add(time.Duration(i) * time.Second), Monitor: "b", Name: "b", State: StateDown})
+	}
+	got := h.e.incidentsOf("", time.Time{}, time.Time{}, 2, func(inc Incident) bool { return inc.Monitor == "a" })
+	if len(got) != 1 || got[0].Monitor != "a" {
+		t.Fatalf("got %+v", got)
+	}
+	if got := h.e.incidentsOf("", time.Time{}, base.Add(-time.Minute), 5, nil); len(got) != 1 || got[0].Monitor != "a" {
+		t.Fatalf("until filter: %+v", got)
 	}
 }

@@ -565,8 +565,9 @@ func (e *engine) samplesOf(key string, from, to time.Time, limit int) ([]Sample,
 	return out, truncated
 }
 
-// incidentsOf 返回最近的状态变化（新到旧），monitor 为空表示全部。
-func (e *engine) incidentsOf(monitor string, since time.Time, limit int) []Incident {
+// incidentsOf 返回最近的状态变化（新到旧），monitor 为空表示全部；until 非零时跳过晚于它的记录，
+// match 非空时只保留它接受的记录。过滤在计数之前完成，其他监控的大量记录不会占满 limit。
+func (e *engine) incidentsOf(monitor string, since, until time.Time, limit int, match func(Incident) bool) []Incident {
 	out := []Incident{}
 	if e.incidents == nil {
 		return out
@@ -577,6 +578,9 @@ func (e *engine) incidentsOf(monitor string, since time.Time, limit int) []Incid
 			return nil
 		}
 		if (monitor != "" && inc.Monitor != monitor) || (!since.IsZero() && inc.Time.Before(since)) {
+			return nil
+		}
+		if (!until.IsZero() && inc.Time.After(until)) || (match != nil && !match(inc)) {
 			return nil
 		}
 		out = append(out, inc)
