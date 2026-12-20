@@ -1,0 +1,189 @@
+{
+  "route": {
+    "button": "Route testen",
+    "title": "Test der Anfrage-Route",
+    "url": "URL",
+    "method": "Methode",
+    "ip": "Besucher-IP (optional)",
+    "ipPlaceholder": "Zugriffskontrolle anhand des aktuellen Zustands auswerten",
+    "listener": "Listener (optional)",
+    "listenerAuto": "Automatisch per Port finden",
+    "listenerHelp": "Ohne Listener wird der Port der URL genutzt, um lokale Listener zu finden. Bei Anfragen über Portweiterleitung, Protokoll-Routing oder frp wählen Sie den Listener, der sie tatsächlich empfängt. Ohne Besucher-IP werden Schritte der Zugriffskontrolle als zur Laufzeit entschieden angezeigt.",
+    "run": "Testen",
+    "refreshed": "Die Konfiguration des Webdienstes hat sich geändert; das Ergebnis wurde erneut geprüft",
+    "noListener": "Kein lokaler Listener auf Port {port}",
+    "noListenerHelp": "Die Anfrage kann über Portweiterleitung, Protokoll-Routing oder frp eintreffen. Wählen Sie den empfangenden Listener über die Listener-Option.",
+    "portTag": "Port {port}",
+    "entry": {
+      "main": "Hauptport",
+      "httpPort": "zusätzlicher HTTP-Port"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "unverschlüsseltes HTTP",
+    "cert": "Zertifikat für den Handshake: {name}",
+    "runtime": "Zur Laufzeit entschieden",
+    "runtimeTip": "Dieser Schritt hängt bei Eintreffen der Anfrage von Besucheradresse, Anmeldestatus, Ratenzählern usw. ab und lässt sich vorab nicht bestimmen",
+    "allow": "Erlaubt",
+    "deny": "Abgelehnt",
+    "ruleScope": "(Pfadregel {rule})",
+    "stripOn": ", Präfix wird beim Weiterleiten entfernt",
+    "match": {
+      "exact": "exakte Übereinstimmung {domain}",
+      "wildcard": "Wildcard-Übereinstimmung {domain}",
+      "any": "passt auf alle Domains (*)",
+      "default": "keine Site passt, wird von der Standard-Site bearbeitet"
+    },
+    "ipMode": {
+      "whitelist": "Zulassungsliste",
+      "blacklist": "Sperrliste"
+    },
+    "countryMode": {
+      "allow": "nur die aufgeführten Länder",
+      "deny": "die aufgeführten Länder abweisen"
+    },
+    "authMode": {
+      "basic": "Basic-Authentifizierung",
+      "web": "Web-Login-Authentifizierung",
+      "forward": "Weiterleitungs-Authentifizierung"
+    },
+    "policy": {
+      "round": "Round Robin",
+      "random": "zufällig",
+      "ip_hash": "Hash der Besucher-IP",
+      "least_conn": "wenigste Verbindungen"
+    },
+    "concl": {
+      "site": "Passt auf Site {site} ({match})",
+      "location": "Location {prefix}",
+      "upstream": "Backend {targets}",
+      "redirect": "Weiterleitung nach {to} ({status})",
+      "redirectPending": "Weiterleitung (Ziel hängt von der Anfrage ab)",
+      "text": "feste Textantwort (Status {status})",
+      "static": "statische Dateien in {root}",
+      "panel": "Navigationspanel {panel}",
+      "close": "Verbindung geschlossen",
+      "denied": "{chain}; mit dieser Besucheradresse abgelehnt bei: {step}",
+      "redirectHTTPS": "Leitet weiter nach {to} ({status})",
+      "oauthCallback": "Callback der Drittanbieter-Anmeldung, von Gately bearbeitet",
+      "oidc": "Protokollpfad des integrierten Identitätsanbieters, von Gately bearbeitet",
+      "misdirected": "Fehlgeleitete Wiederverwendung der Verbindung, antwortet mit 421",
+      "notFound": "404: Keine Site passt zu {host} und es gibt keine Standard-Site",
+      "notRunning": "Der Listener läuft nicht",
+      "notRunningError": "Der Listener läuft nicht: {error}",
+      "plainRejected": "Dieser HTTPS-Port weist unverschlüsselte HTTP-Anfragen ab",
+      "tlsOnHTTP": "Dieser Port ist unverschlüsseltes HTTP; bei einer Verbindung per https scheitert der Handshake",
+      "noCert": "Kein Zertifikat deckt {sni} ab; der Handshake scheitert",
+      "unknown": "Ergebnis: {outcome}"
+    },
+    "step": {
+      "listener": "Gelangt an Listener-Port {port} ({entryText}, {tlsText})",
+      "noCert": "Zertifikat für SNI {sni}: keines verfügbar",
+      "cert": "Zertifikat für SNI {sni}: {cert}",
+      "redirectHTTPS": "Unverschlüsselte Anfrage, weitergeleitet nach {to}",
+      "oauthCallback": "Der Pfad ist ein Callback der Drittanbieter-Anmeldung",
+      "oidc": "Der Pfad gehört zum integrierten Identitätsanbieter",
+      "notFound": "Keine Site passt zu {host} und es gibt keine Standard-Site",
+      "site": "Site-Zuordnung: {match}",
+      "close": "Der Site-Typ ist Verbindung schließen; es wird keine Antwort gesendet",
+      "ban": "Sperrprüfung: ob die Besucheradresse gesperrt ist",
+      "ipAccess": "IP-Zugriffskontrolle ({modeText}) {where}",
+      "knock": "Knock-Zulassung: Regel {rule}",
+      "country": "Länderfilter ({modeText}): {countries}",
+      "rateLimit": "Ratenbegrenzung: entschieden anhand der Anfragezähler",
+      "waf": "WAF-Prüfung: Instanz {instance}",
+      "corsPreflight": "CORS-Preflight-Anfrage, von der Site beantwortet",
+      "knockPage": "Knock-Seite {path}, von der Site beantwortet",
+      "siteFile": "Site-Datei {path}, von der Site beantwortet",
+      "panelHome": "Ressource des Startsymbols des Navigationspanels {path}",
+      "authPath": "Anmeldepfad der Web-Authentifizierung, von der Site bearbeitet",
+      "rewriteRedirect": "Rewrite-Regel {pattern} greift, Weiterleitung nach {to}",
+      "auth": "Authentifizierung erforderlich: {modeText} {where}",
+      "authSkipped": "Dieser Pfad überspringt die Authentifizierung {where}",
+      "userRoutes": "Routing pro Benutzer: {count} Routen, Backend richtet sich nach dem angemeldeten Benutzer",
+      "rewrite": "Pfad-Rewrite {pattern}: {from} wird zu {to}",
+      "location": "Passt auf Location {prefix}{stripText}, Backend {targets}",
+      "upstream": "Reverse-Proxy zu {targets} ({policyText})",
+      "redirectPending": "Weiterleitung der Site, Ziel hängt von der Anfrage ab",
+      "redirect": "Die Site leitet weiter nach {to} ({code})",
+      "text": "Feste Textantwort, Status {status}",
+      "static": "Liefert statische Dateien aus {root}",
+      "panel": "Zeigt Navigationspanel {panel}",
+      "unknown": "Schritt {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "Webdienst",
+      "protoroute": "Protokoll-Routing",
+      "portforward": "Portweiterleitung",
+      "notify": "Benachrichtigungen"
+    },
+    "effect": {
+      "wafBypass": "Diese Site wird nicht mehr vom WAF geprüft",
+      "targetLost": "Das Weiterleitungsziel wird ungültig; darüber eingehende Verbindungen erreichen den Webdienst nicht mehr",
+      "channelDropped": "Diese Regel verliert einen Kanal; die übrigen Kanäle bleiben erhalten",
+      "ruleSilent": "Diese Regel hat keinen nutzbaren Kanal mehr; passende Ereignisse werden nicht gemeldet"
+    },
+    "contains": "{count} Sites werden zusammen damit gelöscht",
+    "unavailable": "Diese Module sind auf dieser Instanz nicht verfügbar, daher lassen sich Verweise darin nicht prüfen: {modules}",
+    "refsTitle": "An {count} Stellen referenziert",
+    "parent": "In: {name}",
+    "disabled": "Deaktiviert",
+    "inferred": "Aus der Zieladresse abgeleitet: {detail}",
+    "certTitle": "{count} Site-Domains verwenden dieses Zertifikat",
+    "certAlt": "Stattdessen wird Zertifikat verwendet: {name}",
+    "certNone": "Für diese Domain bleibt kein nutzbares Zertifikat übrig; der HTTPS-Handshake scheitert",
+    "changed": "Die Konfiguration hat sich geändert und wurde erneut geprüft. Bitte erneut bestätigen",
+    "failed": "Verweise konnten nicht geprüft werden. Sie können fortfahren, die Auswirkungen sind aber unbekannt",
+    "titleDelete": "\"{name}\" löschen",
+    "titleDisable": "\"{name}\" deaktivieren",
+    "leadDelete": "\"{name}\" wird verwendet. Das Löschen hat folgende Auswirkungen:",
+    "leadDisable": "\"{name}\" wird verwendet. Das Deaktivieren hat folgende Auswirkungen:",
+    "plainDelete": "\"{name}\" löschen?",
+    "confirmDelete": "Löschen",
+    "confirmDisable": "Deaktivieren"
+  },
+  "change": {
+    "added": "Hinzugefügt",
+    "modified": "Geändert",
+    "removed": "Entfernt"
+  },
+  "file": {
+    "added": "neue Datei",
+    "modified": "geändert",
+    "unchanged": "unverändert",
+    "kept": "unverändert beibehalten"
+  },
+  "restore": {
+    "title": "Änderungsübersicht",
+    "sessionsReset": "Nach der Wiederherstellung enden alle Anmeldesitzungen; melden Sie sich mit dem Konto aus der Sicherung neu an",
+    "restart": "Nach der Bestätigung startet der Dienst automatisch neu, um die neue Konfiguration zu laden",
+    "added": "{count} hinzugefügt",
+    "modified": "{count} geändert",
+    "removed": "{count} entfernt",
+    "invalid": "{name}: Die Datei in der Sicherung ist kein gültiges JSON und kann nicht wiederhergestellt werden",
+    "noObjects": "Die gesamte Konfigurationsdatei ändert sich",
+    "nothing": "Kein Unterschied zur aktuellen Konfiguration",
+    "quiet": "Unveränderte oder beibehaltene Konfigurationsdateien ({count})",
+    "continue": "Wiederherstellung fortsetzen"
+  },
+  "template": {
+    "label": "Bestehende Site als Vorlage verwenden",
+    "placeholder": "Bestehende Site suchen und auswählen (optional)",
+    "help": "Übernimmt Zugriffskontrolle, WAF, Timeouts, Header und ähnliche Einstellungen dieser Site. Domain und Backend stammen aus Ihrer Eingabe. Schließt sich mit App-Vorlagen gegenseitig aus.",
+    "omitted": "Diese Einstellungen werden nicht übernommen und müssen nach dem Erstellen gesetzt werden: {fields}",
+    "field": {
+      "users": "Konten und Passwörter",
+      "shareLinks": "Freigabelinks",
+      "locations": "Locations",
+      "userRoutes": "Routing pro Benutzer",
+      "upstreamProxy": "ausgehender Proxy",
+      "favicon": "Site-Symbol",
+      "robots": "robots-Einstellungen",
+      "robotsText": "robots-Inhalt",
+      "knockGrant": "Knock-Freigabe-Eintrag",
+      "other": "weitere Einstellungen"
+    }
+  }
+}

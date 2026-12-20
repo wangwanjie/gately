@@ -1,0 +1,189 @@
+{
+  "route": {
+    "button": "라우트 테스트",
+    "title": "요청 라우트 테스트",
+    "url": "URL",
+    "method": "메서드",
+    "ip": "방문자 IP (선택)",
+    "ipPlaceholder": "현재 상태를 기준으로 접근 제어를 평가합니다",
+    "listener": "리스너 (선택)",
+    "listenerAuto": "포트로 자동 검색",
+    "listenerHelp": "리스너를 지정하지 않으면 URL의 포트로 로컬 리스너를 찾습니다. 포트 포워딩, 프로토콜 분류 또는 frp를 거쳐 들어오는 요청은 실제로 수신하는 리스너를 선택하세요. 방문자 IP를 입력하지 않으면 접근 제어 단계는 런타임에 결정되는 것으로 표시됩니다.",
+    "run": "테스트",
+    "refreshed": "웹 서비스 설정이 변경되어 결과를 다시 확인했습니다",
+    "noListener": "포트 {port}에 로컬 리스너가 없습니다",
+    "noListenerHelp": "요청이 포트 포워딩, 프로토콜 분류 또는 frp를 거쳐 들어올 수 있습니다. 리스너 옵션으로 수신하는 리스너를 선택하세요.",
+    "portTag": "포트 {port}",
+    "entry": {
+      "main": "기본 포트",
+      "httpPort": "추가 HTTP 포트"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "평문 HTTP",
+    "cert": "핸드셰이크 인증서: {name}",
+    "runtime": "런타임에 결정",
+    "runtimeTip": "이 단계는 요청 도착 시점의 방문자 주소, 로그인 상태, 속도 카운터 등에 따라 달라지므로 미리 알 수 없습니다",
+    "allow": "허용",
+    "deny": "거부",
+    "ruleScope": "(경로 규칙 {rule})",
+    "stripOn": ", 전달 시 접두사 제거",
+    "match": {
+      "exact": "정확히 일치 {domain}",
+      "wildcard": "와일드카드 일치 {domain}",
+      "any": "모든 도메인과 일치 (*)",
+      "default": "일치하는 사이트가 없어 기본 사이트가 처리"
+    },
+    "ipMode": {
+      "whitelist": "허용 목록",
+      "blacklist": "차단 목록"
+    },
+    "countryMode": {
+      "allow": "나열된 국가만 허용",
+      "deny": "나열된 국가 거부"
+    },
+    "authMode": {
+      "basic": "기본 인증",
+      "web": "웹 로그인 인증",
+      "forward": "전달 인증"
+    },
+    "policy": {
+      "round": "라운드 로빈",
+      "random": "무작위",
+      "ip_hash": "방문자 IP 해시",
+      "least_conn": "최소 연결"
+    },
+    "concl": {
+      "site": "사이트 {site}와 일치 ({match})",
+      "location": "분경로 {prefix}",
+      "upstream": "백엔드 {targets}",
+      "redirect": "{to}(으)로 리디렉션 ({status})",
+      "redirectPending": "리디렉션 (대상은 요청에 따라 결정)",
+      "text": "고정 텍스트 응답 (상태 {status})",
+      "static": "{root}의 정적 파일",
+      "panel": "내비게이션 패널 {panel}",
+      "close": "연결 종료",
+      "denied": "{chain}. 이 방문자 주소는 다음 단계에서 거부됩니다: {step}",
+      "redirectHTTPS": "{to}(으)로 리디렉션 ({status})",
+      "oauthCallback": "서드파티 로그인 콜백이며 Gately가 처리합니다",
+      "oidc": "내장 ID 공급자 프로토콜 경로이며 Gately가 처리합니다",
+      "misdirected": "잘못된 연결 재사용, 421 응답",
+      "notFound": "404: {host}와 일치하는 사이트가 없고 기본 사이트도 없습니다",
+      "notRunning": "리스너가 실행 중이 아닙니다",
+      "notRunningError": "리스너가 실행 중이 아닙니다: {error}",
+      "plainRejected": "이 HTTPS 포트는 평문 HTTP 요청을 거부합니다",
+      "tlsOnHTTP": "이 포트는 평문 HTTP입니다. https로 연결하면 핸드셰이크가 실패합니다",
+      "noCert": "{sni}를 포함하는 인증서가 없어 핸드셰이크가 실패합니다",
+      "unknown": "결과: {outcome}"
+    },
+    "step": {
+      "listener": "리스너 포트 {port}로 진입 ({entryText}, {tlsText})",
+      "noCert": "SNI {sni}의 인증서: 사용 가능한 인증서 없음",
+      "cert": "SNI {sni}의 인증서: {cert}",
+      "redirectHTTPS": "평문 요청이므로 {to}(으)로 리디렉션",
+      "oauthCallback": "이 경로는 서드파티 로그인 콜백입니다",
+      "oidc": "이 경로는 내장 ID 공급자에 속합니다",
+      "notFound": "{host}와 일치하는 사이트가 없고 기본 사이트도 없습니다",
+      "site": "사이트 일치: {match}",
+      "close": "사이트 유형이 연결 종료이므로 응답을 보내지 않습니다",
+      "ban": "차단 확인: 방문자 주소가 차단되었는지 여부",
+      "ipAccess": "IP 접근 제어 ({modeText}) {where}",
+      "knock": "노크 허용: 규칙 {rule}",
+      "country": "국가 필터 ({modeText}): {countries}",
+      "rateLimit": "속도 제한: 요청 카운터로 결정",
+      "waf": "WAF 검사: 인스턴스 {instance}",
+      "corsPreflight": "CORS 프리플라이트 요청, 사이트가 응답",
+      "knockPage": "노크 페이지 {path}, 사이트가 응답",
+      "siteFile": "사이트 파일 {path}, 사이트가 응답",
+      "panelHome": "내비게이션 패널 홈 아이콘 리소스 {path}",
+      "authPath": "웹 인증 로그인 경로, 사이트가 처리",
+      "rewriteRedirect": "재작성 규칙 {pattern}에 일치, {to}(으)로 리디렉션",
+      "auth": "인증 필요: {modeText} {where}",
+      "authSkipped": "이 경로는 인증을 건너뜁니다 {where}",
+      "userRoutes": "사용자별 라우팅: 라우트 {count}개, 로그인한 사용자에 따라 백엔드 선택",
+      "rewrite": "경로 재작성 {pattern}: {from}이(가) {to}(으)로 변경",
+      "location": "분경로 {prefix}{stripText}에 일치, 백엔드 {targets}",
+      "upstream": "{targets}(으)로 리버스 프록시 ({policyText})",
+      "redirectPending": "사이트 리디렉션, 대상은 요청에 따라 결정",
+      "redirect": "사이트가 {to}(으)로 리디렉션 ({code})",
+      "text": "고정 텍스트 응답, 상태 {status}",
+      "static": "{root}에서 정적 파일 제공",
+      "panel": "내비게이션 패널 {panel} 표시",
+      "unknown": "단계 {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "웹 서비스",
+      "protoroute": "프로토콜 분류",
+      "portforward": "포트 포워딩",
+      "notify": "알림"
+    },
+    "effect": {
+      "wafBypass": "이 사이트는 더 이상 WAF 검사를 받지 않습니다",
+      "targetLost": "전달 대상이 무효가 되어 이를 통해 들어오는 연결은 웹 서비스에 도달할 수 없습니다",
+      "channelDropped": "이 규칙은 채널 하나를 잃으며 다른 채널은 유지됩니다",
+      "ruleSilent": "이 규칙에는 사용 가능한 채널이 없어 일치하는 이벤트가 알림으로 전송되지 않습니다"
+    },
+    "contains": "사이트 {count}개가 함께 삭제됩니다",
+    "unavailable": "이 인스턴스에서 다음 모듈을 사용할 수 없어 해당 모듈의 참조를 확인할 수 없습니다: {modules}",
+    "refsTitle": "{count}곳에서 참조 중",
+    "parent": "소속: {name}",
+    "disabled": "비활성화됨",
+    "inferred": "대상 주소로 추정: {detail}",
+    "certTitle": "사이트 도메인 {count}개가 이 인증서를 사용합니다",
+    "certAlt": "대신 사용할 인증서: {name}",
+    "certNone": "이 도메인에 사용할 수 있는 인증서가 남지 않아 HTTPS 핸드셰이크가 실패합니다",
+    "changed": "설정이 변경되어 다시 확인했습니다. 한 번 더 확인해 주세요",
+    "failed": "참조를 확인하지 못했습니다. 계속할 수 있지만 영향은 알 수 없습니다",
+    "titleDelete": "\"{name}\" 삭제",
+    "titleDisable": "\"{name}\" 비활성화",
+    "leadDelete": "\"{name}\"은(는) 사용 중입니다. 삭제하면 다음과 같은 영향이 있습니다:",
+    "leadDisable": "\"{name}\"은(는) 사용 중입니다. 비활성화하면 다음과 같은 영향이 있습니다:",
+    "plainDelete": "\"{name}\"을(를) 삭제하시겠습니까?",
+    "confirmDelete": "삭제",
+    "confirmDisable": "비활성화"
+  },
+  "change": {
+    "added": "추가됨",
+    "modified": "수정됨",
+    "removed": "제거됨"
+  },
+  "file": {
+    "added": "새 파일",
+    "modified": "수정됨",
+    "unchanged": "변경 없음",
+    "kept": "그대로 유지"
+  },
+  "restore": {
+    "title": "변경 요약",
+    "sessionsReset": "복원 후 모든 로그인 세션이 종료됩니다. 백업에 있는 계정으로 다시 로그인하세요",
+    "restart": "확인하면 서비스가 자동으로 재시작되어 새 설정을 불러옵니다",
+    "added": "추가 {count}건",
+    "modified": "수정 {count}건",
+    "removed": "제거 {count}건",
+    "invalid": "{name}: 백업의 파일이 올바른 JSON이 아니어서 복원할 수 없습니다",
+    "noObjects": "설정 파일 전체가 변경됩니다",
+    "nothing": "현재 설정과 차이가 없습니다",
+    "quiet": "변경 없음 또는 유지되는 설정 파일 ({count})",
+    "continue": "복원 계속"
+  },
+  "template": {
+    "label": "기존 사이트를 템플릿으로 사용",
+    "placeholder": "기존 사이트 검색 및 선택 (선택)",
+    "help": "해당 사이트의 접근 제어, WAF, 타임아웃, 헤더 등의 설정을 재사용합니다. 도메인과 백엔드는 입력한 값을 따릅니다. 앱 템플릿과 함께 사용할 수 없습니다.",
+    "omitted": "다음 설정은 재사용되지 않으므로 생성 후 직접 설정해야 합니다: {fields}",
+    "field": {
+      "users": "계정 및 비밀번호",
+      "shareLinks": "공유 링크",
+      "locations": "분경로",
+      "userRoutes": "사용자별 라우팅",
+      "upstreamProxy": "아웃바운드 프록시",
+      "favicon": "사이트 아이콘",
+      "robots": "robots 설정",
+      "robotsText": "robots 내용",
+      "knockGrant": "노크 허용 진입점",
+      "other": "기타 설정"
+    }
+  }
+}

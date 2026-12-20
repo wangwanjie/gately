@@ -1,0 +1,189 @@
+{
+  "route": {
+    "button": "Probar ruta",
+    "title": "Prueba de ruta de solicitud",
+    "url": "URL",
+    "method": "Método",
+    "ip": "IP del visitante (opcional)",
+    "ipPlaceholder": "Evaluar el control de acceso con el estado actual",
+    "listener": "Listener (opcional)",
+    "listenerAuto": "Buscar automáticamente por puerto",
+    "listenerHelp": "Sin listener, se usa el puerto de la URL para buscar listeners locales. Para solicitudes que llegan por reenvío de puertos, enrutamiento de protocolos o frp, elija el listener que realmente las recibe. Sin IP de visitante, los pasos de control de acceso se muestran como decididos en tiempo de ejecución.",
+    "run": "Probar",
+    "refreshed": "La configuración del servicio web cambió; se volvió a comprobar el resultado",
+    "noListener": "No hay ningún listener local en el puerto {port}",
+    "noListenerHelp": "La solicitud puede llegar por reenvío de puertos, enrutamiento de protocolos o frp. Elija el listener receptor con la opción de listener.",
+    "portTag": "Puerto {port}",
+    "entry": {
+      "main": "puerto principal",
+      "httpPort": "puerto HTTP adicional"
+    },
+    "tlsOn": "HTTPS",
+    "tlsOff": "HTTP sin cifrar",
+    "cert": "Certificado para el handshake: {name}",
+    "runtime": "Se decide en tiempo de ejecución",
+    "runtimeTip": "Este paso depende de la dirección del visitante, el estado de inicio de sesión, los contadores de tasa, etc. al llegar la solicitud, por lo que no se puede saber de antemano",
+    "allow": "Permitido",
+    "deny": "Denegado",
+    "ruleScope": "(regla de ruta {rule})",
+    "stripOn": ", prefijo eliminado al reenviar",
+    "match": {
+      "exact": "coincidencia exacta {domain}",
+      "wildcard": "coincidencia con comodín {domain}",
+      "any": "coincide con todos los dominios (*)",
+      "default": "ningún site coincide, lo gestiona el site predeterminado"
+    },
+    "ipMode": {
+      "whitelist": "lista de permitidos",
+      "blacklist": "lista de denegados"
+    },
+    "countryMode": {
+      "allow": "solo los países indicados",
+      "deny": "rechazar los países indicados"
+    },
+    "authMode": {
+      "basic": "autenticación básica",
+      "web": "autenticación de inicio de sesión web",
+      "forward": "autenticación por reenvío"
+    },
+    "policy": {
+      "round": "round robin",
+      "random": "aleatorio",
+      "ip_hash": "hash de IP del visitante",
+      "least_conn": "menos conexiones"
+    },
+    "concl": {
+      "site": "Coincide con el site {site} ({match})",
+      "location": "location {prefix}",
+      "upstream": "backend {targets}",
+      "redirect": "redirige a {to} ({status})",
+      "redirectPending": "redirección (el destino depende de la solicitud)",
+      "text": "respuesta de texto fijo (estado {status})",
+      "static": "archivos estáticos en {root}",
+      "panel": "panel de navegación {panel}",
+      "close": "conexión cerrada",
+      "denied": "{chain}; con esta dirección de visitante se deniega en: {step}",
+      "redirectHTTPS": "Redirige a {to} ({status})",
+      "oauthCallback": "Callback de inicio de sesión de terceros, gestionado por Gately",
+      "oidc": "Ruta del protocolo del proveedor de identidad integrado, gestionada por Gately",
+      "misdirected": "Reutilización de conexión mal dirigida, responde 421",
+      "notFound": "404: ningún site coincide con {host} y no hay site predeterminado",
+      "notRunning": "El listener no está en ejecución",
+      "notRunningError": "El listener no está en ejecución: {error}",
+      "plainRejected": "Este puerto HTTPS rechaza las solicitudes HTTP sin cifrar",
+      "tlsOnHTTP": "Este puerto es HTTP sin cifrar; conectar con https hace fallar el handshake",
+      "noCert": "Ningún certificado cubre {sni}; el handshake falla",
+      "unknown": "Resultado: {outcome}"
+    },
+    "step": {
+      "listener": "Entra por el puerto de listener {port} ({entryText}, {tlsText})",
+      "noCert": "Certificado para SNI {sni}: ninguno disponible",
+      "cert": "Certificado para SNI {sni}: {cert}",
+      "redirectHTTPS": "Solicitud sin cifrar, redirigida a {to}",
+      "oauthCallback": "La ruta es un callback de inicio de sesión de terceros",
+      "oidc": "La ruta pertenece al proveedor de identidad integrado",
+      "notFound": "Ningún site coincide con {host} y no hay site predeterminado",
+      "site": "Coincidencia de site: {match}",
+      "close": "El tipo de site es cerrar conexión; no se envía respuesta",
+      "ban": "Comprobación de bloqueo: si la dirección del visitante está bloqueada",
+      "ipAccess": "Control de acceso por IP ({modeText}) {where}",
+      "knock": "Admisión por knock: regla {rule}",
+      "country": "Filtro de países ({modeText}): {countries}",
+      "rateLimit": "Límite de tasa: se decide según los contadores de solicitudes",
+      "waf": "Comprobación de WAF: instancia {instance}",
+      "corsPreflight": "Solicitud preflight de CORS, respondida por el site",
+      "knockPage": "Página de knock {path}, respondida por el site",
+      "siteFile": "Archivo del site {path}, respondido por el site",
+      "panelHome": "Recurso del icono de inicio del panel de navegación {path}",
+      "authPath": "Ruta de inicio de sesión de la autenticación web, gestionada por el site",
+      "rewriteRedirect": "Regla de reescritura {pattern} coincidente, redirige a {to}",
+      "auth": "Autenticación requerida: {modeText} {where}",
+      "authSkipped": "Esta ruta omite la autenticación {where}",
+      "userRoutes": "Enrutamiento por usuario: {count} rutas, backend elegido según el usuario con sesión iniciada",
+      "rewrite": "Reescritura de ruta {pattern}: {from} se convierte en {to}",
+      "location": "Coincide con la location {prefix}{stripText}, backend {targets}",
+      "upstream": "Proxy inverso a {targets} ({policyText})",
+      "redirectPending": "Redirección del site, el destino depende de la solicitud",
+      "redirect": "El site redirige a {to} ({code})",
+      "text": "Respuesta de texto fijo, estado {status}",
+      "static": "Sirve archivos estáticos desde {root}",
+      "panel": "Muestra el panel de navegación {panel}",
+      "unknown": "Paso {code}"
+    }
+  },
+  "impact": {
+    "module": {
+      "waf": "WAF",
+      "webservice": "Servicio web",
+      "protoroute": "Enrutamiento de protocolos",
+      "portforward": "Reenvío de puertos",
+      "notify": "Notificaciones"
+    },
+    "effect": {
+      "wafBypass": "Este site dejará de ser revisado por el WAF",
+      "targetLost": "El destino de reenvío deja de ser válido; las conexiones que entran por él no podrán llegar al servicio web",
+      "channelDropped": "Esta regla pierde un canal; los demás canales se mantienen",
+      "ruleSilent": "Esta regla se quedará sin canales utilizables; los eventos coincidentes no se notificarán"
+    },
+    "contains": "Se eliminarán {count} sites junto con él",
+    "unavailable": "Estos módulos no están disponibles en esta instancia, por lo que no se pueden comprobar las referencias en ellos: {modules}",
+    "refsTitle": "Referenciado en {count} lugares",
+    "parent": "En: {name}",
+    "disabled": "Deshabilitado",
+    "inferred": "Inferido de la dirección de destino: {detail}",
+    "certTitle": "{count} dominios de sites usan este certificado",
+    "certAlt": "Usará en su lugar el certificado: {name}",
+    "certNone": "No queda ningún certificado utilizable para este dominio; el handshake HTTPS fallará",
+    "changed": "La configuración cambió y se volvió a comprobar. Confirme de nuevo",
+    "failed": "No se pudieron comprobar las referencias. Puede continuar, pero se desconoce el impacto",
+    "titleDelete": "Eliminar \"{name}\"",
+    "titleDisable": "Deshabilitar \"{name}\"",
+    "leadDelete": "\"{name}\" está en uso. Eliminarlo tiene estos efectos:",
+    "leadDisable": "\"{name}\" está en uso. Deshabilitarlo tiene estos efectos:",
+    "plainDelete": "¿Eliminar \"{name}\"?",
+    "confirmDelete": "Eliminar",
+    "confirmDisable": "Deshabilitar"
+  },
+  "change": {
+    "added": "Añadido",
+    "modified": "Modificado",
+    "removed": "Eliminado"
+  },
+  "file": {
+    "added": "archivo nuevo",
+    "modified": "modificado",
+    "unchanged": "sin cambios",
+    "kept": "se conserva tal cual"
+  },
+  "restore": {
+    "title": "Resumen de cambios",
+    "sessionsReset": "Tras la restauración finalizan todas las sesiones; inicie sesión de nuevo con la cuenta de la copia de seguridad",
+    "restart": "Tras confirmar, el servicio se reinicia automáticamente para cargar la nueva configuración",
+    "added": "Añadidos {count}",
+    "modified": "Modificados {count}",
+    "removed": "Eliminados {count}",
+    "invalid": "{name}: el archivo de la copia de seguridad no es un JSON válido y no se puede restaurar",
+    "noObjects": "Cambia todo el archivo de configuración",
+    "nothing": "Sin diferencias con la configuración actual",
+    "quiet": "Archivos de configuración sin cambios o conservados ({count})",
+    "continue": "Continuar la restauración"
+  },
+  "template": {
+    "label": "Usar un site existente como plantilla",
+    "placeholder": "Buscar y elegir un site existente (opcional)",
+    "help": "Reutiliza el control de acceso, el WAF, los tiempos de espera, las cabeceras y ajustes similares de ese site. El dominio y el backend provienen de lo que introdujo. Es excluyente con las plantillas de aplicaciones.",
+    "omitted": "Estos ajustes no se reutilizan y deben configurarse tras la creación: {fields}",
+    "field": {
+      "users": "cuentas y contraseñas",
+      "shareLinks": "enlaces para compartir",
+      "locations": "locations",
+      "userRoutes": "enrutamiento por usuario",
+      "upstreamProxy": "proxy de salida",
+      "favicon": "icono del site",
+      "robots": "ajustes de robots",
+      "robotsText": "contenido de robots",
+      "knockGrant": "entrada de concesión por knock",
+      "other": "otros ajustes"
+    }
+  }
+}
