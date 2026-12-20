@@ -3,5 +3,5 @@
   "logSourcePlaceholder": "Choisir ou rechercher une source",
   "logSourceEmpty": "Aucune source correspondante",
   "clampToggle": "Afficher ou masquer le texte complet",
-  "updatedAt": "Mis à jour : {time}"
+  "updatedAt": "Certificat mis à jour : {time}"
 }

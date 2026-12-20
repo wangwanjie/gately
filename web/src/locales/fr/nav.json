@@ -165,7 +165,7 @@
     },
     "uptime": {
       "title": "Surveillance de disponibilité",
-      "desc": "État et latence des cibles"
+      "desc": "Sonde l'état en ligne et la latence des cibles"
     },
     "logsHub": {
       "title": "Journaux"

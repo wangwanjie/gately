@@ -1,6 +1,6 @@
 {
   "title": "Störungs-Zeitleiste",
-  "desc": "Ordnet Konfigurationsänderungen, Ereignisse, Aktionsprotokoll, Logs und Verfügbarkeitsstatus zeitlich an, um nachzuvollziehen, wann was geändert wurde und welche Probleme danach auftraten.",
+  "desc": "Ordnet Konfigurationsänderungen, Ereignisse, Audit-Protokoll, Logs und Verfügbarkeitsstatus zeitlich an, um nachzuvollziehen, wann was geändert wurde und welche Probleme danach auftraten.",
   "module": "Modul",
   "moduleSystem": "Globale Einstellungen",
   "object": "Objekt (durchsuchbar)",
@@ -18,7 +18,7 @@
   "kind": {
     "change": "Konfigurationsänderung",
     "event": "Ereignis",
-    "audit": "Aktionsprotokoll",
+    "audit": "Audit-Protokoll",
     "log": "Log",
     "uptime": "Verfügbarkeit"
   },

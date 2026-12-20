@@ -45,7 +45,7 @@
   "interval": "Intervalo de sondagem",
   "timeout": "Tempo limite",
   "timeoutHelp": "Deve ser menor que o intervalo de sondagem.",
-  "retries": "Falhas para declarar queda",
+  "retries": "Falhas para considerar fora do ar",
   "retriesHelp": "O destino é declarado em falha após esse número de falhas consecutivas, evitando alarmes por oscilações ocasionais.",
   "seconds": "segundos",
   "minutes": "minutos",

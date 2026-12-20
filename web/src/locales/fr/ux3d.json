@@ -8,6 +8,6 @@
   "hideSensitive": "Masquer les infos sensibles",
   "hideSensitiveHelp": "Masquer les adresses IP et les hôtes d'URL dans les résultats",
   "matched": "Correspondance : {text}",
-  "ownerListener": "Écoute",
+  "ownerListener": "Écouteur",
   "ownerTask": "Tâche"
 }

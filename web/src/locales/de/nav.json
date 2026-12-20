@@ -180,10 +180,10 @@
       "title": "Konfigurationsverlauf"
     },
     "timeline": {
-      "title": "Störungszeitachse"
+      "title": "Störungs-Zeitleiste"
     },
     "instances": {
-      "title": "Gespeicherte Instanzen",
+      "title": "Instanz-Favoriten",
       "desc": "Andere Gately-Instanzen mit einem Klick öffnen"
     },
     "apiTokens": {

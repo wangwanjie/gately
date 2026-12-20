@@ -1,8 +1,8 @@
 {
-  "offPage": "{count} fora desta página",
+  "offPage": "Destes, {count} estão fora da página atual",
   "moreActions": "Mais ações",
   "cumErrors": "{count} erros acumulados",
   "statsHint": "Requisições e erros são totais desde o início desta execução; não indicam que um backend esteja falhando agora.",
-  "downNow": "{count} backends fora do ar agora",
+  "downNow": "{count} backends fora do ar neste momento",
   "downNowTip": "Resultado da última verificação de integridade; some automaticamente quando o backend se recupera."
 }

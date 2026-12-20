@@ -184,7 +184,7 @@
     },
     "instances": {
       "title": "Saved instances",
-      "desc": "Bookmark other Gately instances"
+      "desc": "Bookmark other Gately instances and open them in one click"
     },
     "apiTokens": {
       "title": "API Tokens"

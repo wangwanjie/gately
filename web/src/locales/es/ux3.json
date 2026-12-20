@@ -1,5 +1,5 @@
 {
-  "offPage": "{count} fuera de esta página",
+  "offPage": "{count} de ellos fuera de la página actual",
   "moreActions": "Más acciones",
   "cumErrors": "{count} errores acumulados",
   "statsHint": "Las solicitudes y los errores son totales desde que se inició esta ejecución; no indican que un backend esté fallando ahora.",

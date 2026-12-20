@@ -6,13 +6,13 @@
     "method": "메서드",
     "ip": "방문자 IP (선택)",
     "ipPlaceholder": "입력하면 현재 상태를 기준으로 접근 제어를 평가합니다",
-    "listener": "리스너 (선택)",
+    "listener": "리스너 지정 (선택)",
     "listenerAuto": "포트로 자동 검색",
-    "listenerHelp": "리스너를 지정하지 않으면 접속 주소의 포트로 로컬 리스너를 찾습니다. 포트 포워딩, 프로토콜 라우팅 또는 frp를 거쳐 들어오는 요청은 「리스너」에서 실제로 수신하는 리스너를 선택하세요. 방문자 IP를 입력하지 않으면 접근 제어는 「런타임에 결정」으로 표시됩니다.",
+    "listenerHelp": "리스너를 지정하지 않으면 접속 주소의 포트로 로컬 리스너를 찾습니다. 포트 포워딩, 프로토콜 라우팅 또는 frp를 거쳐 들어오는 요청은 「리스너 지정」에서 실제로 수신하는 리스너를 선택하세요. 방문자 IP를 입력하지 않으면 접근 제어는 「런타임에 결정」으로 표시됩니다.",
     "run": "테스트",
     "refreshed": "웹 서비스 설정이 변경되어 결과를 다시 확인했습니다",
     "noListener": "포트 {port}에 로컬 리스너가 없습니다",
-    "noListenerHelp": "요청이 포트 포워딩, 프로토콜 라우팅 또는 frp를 거쳐 들어올 수 있습니다. 「리스너」에서 실제로 요청을 수신하는 리스너를 선택하세요.",
+    "noListenerHelp": "요청이 포트 포워딩, 프로토콜 라우팅 또는 frp를 거쳐 들어올 수 있습니다. 「리스너 지정」에서 실제로 요청을 수신하는 리스너를 선택하세요.",
     "portTag": "포트 {port}",
     "entry": {
       "main": "기본 포트",
@@ -53,7 +53,7 @@
       "least_conn": "최소 연결"
     },
     "concl": {
-      "site": "사이트 {site}와 일치 ({match})",
+      "site": "일치한 사이트: {site} ({match})",
       "location": "경로별 백엔드 {prefix}",
       "upstream": "백엔드 {targets}",
       "redirect": "{to}(으)로 리디렉션 ({status})",
@@ -87,7 +87,7 @@
       "close": "사이트 유형이 연결 끊기이므로 응답을 보내지 않습니다",
       "ban": "차단 확인: 방문자 주소가 차단 목록에 있는지 여부",
       "ipAccess": "IP 접근 제어 ({modeText}) {where}",
-      "knock": "노크 입장 제한: 규칙 {rule}",
+      "knock": "노크 허용: 규칙 {rule}",
       "country": "국가 필터 ({modeText}): {countries}",
       "rateLimit": "속도 제한: 요청 수 카운트로 판단",
       "waf": "WAF 검사: 인스턴스 {instance}",
@@ -142,7 +142,7 @@
     "certTitle": "이 인증서를 사용하는 사이트 도메인: {count}개",
     "certAlt": "작업 후 사용할 인증서: {name}",
     "certNone": "작업 후 이 도메인에 사용할 수 있는 인증서가 없어 HTTPS 핸드셰이크가 실패합니다",
-    "uncoveredTitle": "어떤 규칙도 더 이상 푸시하지 않는 이벤트 {count}종",
+    "uncoveredTitle": "알림을 보내는 규칙이 더 이상 없는 이벤트 {count}종",
     "changed": "설정이 변경되어 다시 확인했습니다. 한 번 더 확인해 주세요",
     "failed": "참조를 확인하지 못했습니다. 계속할 수 있지만 영향은 알 수 없습니다",
     "titleDelete": "\"{name}\" 삭제",
@@ -193,7 +193,7 @@
       "favicon": "사이트 아이콘",
       "robots": "robots 설정",
       "robotsText": "robots 내용",
-      "knockGrant": "로그인 후 허용(노크)",
+      "knockGrant": "노크 허용 진입점",
       "other": "기타 설정"
     }
   }

@@ -3,5 +3,5 @@
   "logSourcePlaceholder": "ログの取得元を選択・検索",
   "logSourceEmpty": "一致する取得元がありません",
   "clampToggle": "全文を展開／折りたたむ",
-  "updatedAt": "更新: {time}"
+  "updatedAt": "証明書の更新: {time}"
 }

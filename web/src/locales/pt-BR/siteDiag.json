@@ -22,7 +22,7 @@
     "warn": "Aviso",
     "error": "Erro",
     "info": "Informação",
-    "skip": "Ignorado"
+    "skip": "Não verificado"
   },
   "check": {
     "dns": "Resolução DNS",
@@ -66,7 +66,7 @@
   "trust": {
     "local": "Requisições deste host podem ser tratadas como confiáveis e ignorar o WAF, a autenticação ou os bloqueios; a proteção contra intrusões nunca bloqueia endereços locais. O resultado reflete a visão local, e visitantes externos podem ver algo diferente.",
     "ipWhitelist": "A lista de IPs permitidos do site inclui endereços de loopback, então requisições deste host são sempre liberadas.",
-    "knock": "O site usa admissão por knock, então o estado de admissão deste host pode diferir do dos visitantes externos.",
+    "knock": "O site usa admissão por port knocking, então o estado de admissão deste host pode diferir do dos visitantes externos.",
     "waf": "O site tem um WAF ativado, e requisições deste host podem passar pelas regras de origem confiável dele.",
     "authBypass": "O site permite login de administrador sem autenticação adicional ou confia em usuários autenticados, então o resultado de autenticação deste host pode diferir do dos visitantes externos."
   },
@@ -105,9 +105,9 @@
       "portClosed": "A porta {addr} não está acessível ({reason})",
       "httpPortClosed": "A porta HTTP {addr} não está acessível ({reason})",
       "routedDefault": "{domain} é atendido, na prática, pelo site padrão e não chega a este site",
-      "routedElsewhere": "{domain} é atendido, na prática, pelo site {site} e não chega a este site",
+      "routedElsewhere": "{domain} é atendido, na prática, pelo site \"{site}\" e não chega a este site",
       "loopbackOnly": "O listener está vinculado apenas ao endereço de loopback {addr}. O tráfego externo precisa chegar por redirecionamento de portas, roteamento por protocolo, frp ou similar",
-      "forwardedVia": "Entrada identificada: {kind} {rule}, porta externa {port}",
+      "forwardedVia": "Entrada identificada: {kind} \"{rule}\", porta externa {port}",
       "firewallFailed": "Falha ao liberar o firewall automaticamente: {message}",
       "firewall": "Firewall: {message}",
       "firewallManual": "A liberação automática do firewall está desligada. Confirme que o firewall, o grupo de segurança e o roteador permitem a porta {port}",
@@ -119,11 +119,11 @@
       "noDomain": "Não há domínio para verificar",
       "noSource": "O módulo de certificados está indisponível, não é possível verificar certificados",
       "missing": "Nenhum certificado do módulo de certificados cobre {domain}",
-      "storedExpired": "O certificado \"{cert}\" de {domain} expirou em {notAfter}; certificados expirados não são mais usados no handshake",
-      "disabled": "O certificado \"{cert}\" de {domain} está desativado",
-      "obtaining": "O certificado \"{cert}\" de {domain} está sendo solicitado e entra em vigor quando for emitido",
-      "obtainFailed": "A solicitação do certificado \"{cert}\" de {domain} falhou: {error}",
-      "pending": "O certificado \"{cert}\" de {domain} foi adicionado e ainda não foi emitido",
+      "storedExpired": "O certificado \"{cert}\", que cobre {domain}, expirou em {notAfter}; certificados expirados não são mais usados no handshake",
+      "disabled": "O certificado \"{cert}\", que cobre {domain}, está desativado",
+      "obtaining": "O certificado \"{cert}\", que cobre {domain}, está sendo solicitado e entra em vigor quando for emitido",
+      "obtainFailed": "A solicitação do certificado \"{cert}\", que cobre {domain}, falhou: {error}",
+      "pending": "O certificado \"{cert}\", que cobre {domain}, foi adicionado e ainda não foi emitido",
       "servedDiffers": "O certificado apresentado pelo listener difere do armazenado (pode ter sido renovado agora, ou o site usa um certificado próprio)",
       "served": "Handshake HTTPS bem-sucedido ({ms} ms)",
       "handshakeFailed": "Falha no handshake HTTPS ({reason})",
@@ -150,7 +150,7 @@
       "canceled": "A verificação do backend {url}{tags} foi cancelada ou excedeu o tempo limite total",
       "failed": "Não foi possível conectar ao backend {url}{tags} ({reason})",
       "truncated": "Há muitos backends, apenas os primeiros {count} foram verificados",
-      "markedDown": "{url} está marcado como indisponível em execução (falha na verificação de saúde ou remoção passiva)",
+      "markedDown": "{url} foi marcado como indisponível durante a execução (falha na verificação de integridade ou remoção passiva)",
       "viaGateway": "Acessar o site pelo Gately retornou {status}: todos os backends estão indisponíveis ou excederam o tempo limite"
     },
     "auth": {
@@ -161,7 +161,7 @@
       "backendFailed": "O backend do site está indisponível ({status}{reason}, veja a verificação do backend), então não foi possível verificar o redirecionamento de autenticação",
       "optional": "A autenticação vale apenas para os caminhos marcados como obrigatórios, então a página inicial é avaliada como pública",
       "configured": "Autenticação do site: {kind}, a página inicial respondeu em {ms} ms",
-      "forbidden": "A página inicial retornou {status}: o controle de acesso por IP, o filtro de países ou a admissão por knock rejeitou este host, então o redirecionamento de autenticação não pode ser verificado",
+      "forbidden": "A página inicial retornou {status}: o controle de acesso por IP, o filtro de países ou a admissão por port knocking rejeitou este host, então o redirecionamento de autenticação não pode ser verificado",
       "misdirected": "A página inicial retornou {status} (Misdirected Request): o domínio não corresponde ao certificado ou ao site da conexão",
       "basicChallenge": "Sem credenciais retorna 401 e pede autenticação básica, como configurado",
       "unauthorized": "Sem credenciais retorna {status}, a autenticação está ativa",

@@ -3,5 +3,5 @@
   "logSourcePlaceholder": "Selecione ou pesquise uma origem",
   "logSourceEmpty": "Nenhuma origem correspondente",
   "clampToggle": "Expandir ou recolher o texto completo",
-  "updatedAt": "Atualizado: {time}"
+  "updatedAt": "Certificado atualizado em {time}"
 }

@@ -165,7 +165,7 @@
     },
     "uptime": {
       "title": "Monitoramento de disponibilidade",
-      "desc": "Estado e latência dos destinos"
+      "desc": "Status online e latência dos destinos monitorados"
     },
     "logsHub": {
       "title": "Logs"
@@ -183,7 +183,7 @@
       "title": "Linha do tempo de falhas"
     },
     "instances": {
-      "title": "Instâncias salvas",
+      "title": "Instâncias favoritas",
       "desc": "Abra outras instâncias do Gately com um clique"
     },
     "apiTokens": {

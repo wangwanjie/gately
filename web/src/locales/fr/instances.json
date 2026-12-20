@@ -2,7 +2,7 @@
   "title": "Instances favorites",
   "desc": "Enregistrez l'adresse d'autres instances Gately et ouvrez-les en un clic dans un nouvel onglet.",
   "notice": "Seuls l'adresse et l'alias sont enregistrés. Aucun compte ni jeton des autres instances n'est conservé. Connectez-vous sur la page de l'instance ouverte.",
-  "search": "Rechercher un alias, une adresse, un groupe ou une note, Entrée ouvre le premier résultat",
+  "search": "Rechercher un alias, une adresse, un groupe ou une note (Entrée ouvre le premier résultat)",
   "keyboardHelp": "Utilisez ↑ ↓ pour choisir, Entrée pour ouvrir l'instance en surbrillance.",
   "count": "{count} / {max}",
   "ungrouped": "Sans groupe",

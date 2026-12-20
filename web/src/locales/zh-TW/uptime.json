@@ -103,7 +103,7 @@
   "windowEnd": "結束時間",
   "windowOnceHelp": "依目前瀏覽器所在時區選擇。",
   "windowStartTime": "開始時刻",
-  "windowTimeHelp": "格式 HH:MM，依執行個體時區 {tz} 計算。",
+  "windowTimeHelp": "格式 HH:MM，依實例時區 {tz} 計算。",
   "windowDuration": "持續時間",
   "windowDays": "星期",
   "windowWhen": "時間",

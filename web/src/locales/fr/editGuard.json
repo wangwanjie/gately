@@ -1,5 +1,5 @@
 {
-  "closeConfirm": "Des modifications non enregistrées seront perdues si vous fermez.",
+  "closeConfirm": "Les modifications non enregistrées seront perdues à la fermeture.",
   "discard": "Abandonner les modifications",
   "exitModeHint": "Vous pouvez aussi quitter avec Échap ou le bouton Précédent du navigateur"
 }

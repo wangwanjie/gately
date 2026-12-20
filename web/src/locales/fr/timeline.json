@@ -1,6 +1,6 @@
 {
   "title": "Chronologie des incidents",
-  "desc": "Réunit sur une même ligne de temps les changements de configuration, les événements, l'audit des actions, les journaux et l'état de disponibilité pour retrouver quand une modification a eu lieu et ce qui s'est passé ensuite.",
+  "desc": "Réunit sur une même chronologie les changements de configuration, événements, audits d'actions, journaux et états de disponibilité pour retrouver quand une modification a eu lieu et ce qui s'est passé ensuite.",
   "module": "Module",
   "moduleSystem": "Paramètres globaux",
   "object": "Objet (recherche possible)",
@@ -24,7 +24,7 @@
   },
   "level": "Niveau minimal",
   "levelInfo": "Tous les niveaux",
-  "levelWarn": "Avertissement et plus",
+  "levelWarn": "Avertissements et plus",
   "levelError": "Erreurs uniquement",
   "keyword": "Rechercher un mot-clé, Entrée pour valider",
   "tzNote": "Les heures s'affichent dans le fuseau de l'instance : {tz}",
@@ -47,6 +47,6 @@
   "nameMatched": "Associé par nom",
   "nameMatchedTip": "Ce journal est associé à l'objet par son nom. Les journaux d'objets portant le même nom peuvent se mélanger.",
   "source": "Source : {source}",
-  "actor": "Auteur : {actor}",
+  "actor": "Opérateur : {actor}",
   "dropped": "{count} enregistrements identiques précédents ont été fusionnés"
 }

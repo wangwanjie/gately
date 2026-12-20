@@ -8,6 +8,6 @@
   "hideSensitive": "Ocultar información sensible",
   "hideSensitiveHelp": "Enmascara las direcciones IP y los hosts de URL en los resultados",
   "matched": "Coincidencia: {text}",
-  "ownerListener": "Escucha",
+  "ownerListener": "Listener",
   "ownerTask": "Tarea"
 }

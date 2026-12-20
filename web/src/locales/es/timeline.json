@@ -1,5 +1,5 @@
 {
-  "title": "Línea de tiempo de incidencias",
+  "title": "Cronología de incidencias",
   "desc": "Reúne en orden cronológico los cambios de configuración, eventos, auditoría de operaciones, registros y estado de disponibilidad para averiguar qué se cambió y qué falló después.",
   "module": "Módulo",
   "moduleSystem": "Ajustes globales",
@@ -47,6 +47,6 @@
   "nameMatched": "Asociado por nombre",
   "nameMatchedTip": "Este registro se asoció al objeto por nombre, así que los registros de objetos con el mismo nombre pueden aparecer mezclados.",
   "source": "Origen: {source}",
-  "actor": "Operador: {actor}",
+  "actor": "Realizado por: {actor}",
   "dropped": "Antes se combinaron {count} registros idénticos"
 }

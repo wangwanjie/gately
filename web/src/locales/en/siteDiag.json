@@ -7,7 +7,7 @@
   "checkedAt": "Checked at {time}, took {duration}",
   "domain": "Probed domain",
   "rerun": "Run again",
-  "running": "Diagnosing, this can take up to about half a minute",
+  "running": "Diagnosing. This can take up to half a minute",
   "failed": "Diagnosis failed: {message}",
   "summaryOk": "No problems found",
   "summaryProblems": "Errors: {error}, warnings: {warn}",
@@ -56,7 +56,7 @@
   "authKind": {
     "none": "none",
     "basic": "basic authentication",
-    "web": "web login",
+    "web": "web sign-in",
     "forward": "forward authentication"
   },
   "forwardKind": {
@@ -76,12 +76,12 @@
     },
     "dns": {
       "noDomain": "The site has no domain that can be probed (wildcard and catch-all domains are skipped)",
-      "ipLiteral": "The domain is the IP address {addr}, no resolution needed",
+      "ipLiteral": "The domain is the IP address {addr}; no resolution needed",
       "canceled": "Resolution was canceled or exceeded the total time limit",
       "cname": "The domain is an alias (CNAME) of {cname}",
       "timeout": "Resolution returned nothing within {seconds} seconds",
       "none": "{domain} has no DNS records (both A and AAAA are empty)",
-      "wildcardNone": "{domain} has no DNS records. For wildcard sites the probe uses a generated subdomain, so a missing record is normal without a wildcard DNS record. Pick a subdomain you actually use above and run the diagnosis again",
+      "wildcardNone": "{domain} has no DNS records. For wildcard sites the probe uses a generated subdomain, so a missing record is expected when there is no wildcard DNS record. Pick a subdomain you actually use above and run the diagnosis again",
       "cdn": "DNS points to a CDN: {provider}. Visitors connect to CDN nodes",
       "divergent": "The {ok} record points to this host or a CDN while the {bad} record points elsewhere ({addrs}). Dual-stack visitors get different results depending on their network",
       "divergentCdn": "The {cdn} record goes through a CDN while the {direct} record points directly at this host. Visitors using the direct record get no CDN protection or caching",
@@ -105,17 +105,17 @@
       "portClosed": "Port {addr} is not reachable ({reason})",
       "httpPortClosed": "HTTP port {addr} is not reachable ({reason})",
       "routedDefault": "{domain} is actually handled by the default site and does not reach this site",
-      "routedElsewhere": "{domain} is actually handled by the site {site} and does not reach this site",
+      "routedElsewhere": "{domain} is actually handled by the site \"{site}\" and does not reach this site",
       "loopbackOnly": "The listener is bound to the loopback address {addr} only. External traffic must arrive through port forwarding, protocol routing, frp or similar",
-      "forwardedVia": "Entry found: {kind} {rule}, external port {port}",
+      "forwardedVia": "Entry found: {kind} \"{rule}\", external port {port}",
       "firewallFailed": "Opening the firewall automatically failed: {message}",
       "firewall": "Firewall: {message}",
       "firewallManual": "Automatic firewall opening is off. Confirm that the firewall, security group and router allow port {port}",
       "accessOverride": "The admin UI builds site links with scheme {scheme} and port {port}",
-      "proxyProtocol": "The listener accepts the PROXY protocol, so connections must come through a forwarder that sends the PROXY header"
+      "proxyProtocol": "The listener has the PROXY protocol enabled, so connections must come through a forwarder that sends the PROXY header"
     },
     "cert": {
-      "notTLS": "The listener does not use HTTPS, no certificate needed",
+      "notTLS": "The listener does not use HTTPS; no certificate needed",
       "noDomain": "There is no domain to check",
       "noSource": "The certificate module is unavailable, so certificates cannot be checked",
       "missing": "No certificate in the certificate module covers {domain}",
@@ -135,7 +135,7 @@
       "notYetValid": "The certificate is valid only from {notBefore}",
       "expiring": "The certificate expires within {days} days",
       "valid": "The certificate is valid, {days} days left",
-      "selfSigned": "The certificate is self-signed, browsers will warn that it is untrusted"
+      "selfSigned": "The certificate is self-signed; browsers will warn that it is untrusted"
     },
     "backend": {
       "staticMissing": "The static files directory {root} does not exist or is not a directory",
@@ -154,35 +154,35 @@
       "viaGateway": "Requesting the site through Gately returned {status}: all backends are unavailable or timed out"
     },
     "auth": {
-      "closeSite": "The site type is disconnect, authentication is not checked",
+      "closeSite": "The site type is disconnect; authentication is not checked",
       "notRunning": "The listener is not running, authentication was not checked",
       "requestFailed": "Requesting the site home page failed ({reason})",
       "tlsFailed": "The HTTPS handshake failed (see the certificate check), so the authentication redirect could not be verified",
       "backendFailed": "The site backend is unavailable ({status}{reason}, see the backend check), so the authentication redirect could not be verified",
       "optional": "Authentication applies only to paths marked as requiring it, so the home page is judged as public",
-      "configured": "Site authentication: {kind}, home page responded in {ms} ms",
+      "configured": "Site authentication: {kind}; home page responded in {ms} ms",
       "forbidden": "The home page returned {status}: IP access control, country filtering or knock admission rejected this host, so the authentication redirect cannot be verified",
       "misdirected": "The home page returned {status} (Misdirected Request): the domain does not match the certificate or site of the connection",
       "basicChallenge": "Without credentials it returns 401 and asks for basic authentication, as configured",
-      "unauthorized": "Without credentials it returns {status}, authentication is in effect",
-      "notEnforced": "Authentication is configured, but the home page returned {status} without credentials, so authentication did not stop the request",
+      "unauthorized": "Without credentials it returns {status}; authentication is in effect",
+      "notEnforced": "Authentication is configured, but the home page returned {status} without credentials, so authentication did not block the request",
       "unexpected": "The home page returned {status}, which does not match the authentication setup",
       "loginRedirect": "Unauthenticated requests are redirected to the login page {location}, as configured",
       "redirectElsewhere": "Unauthenticated requests get {status} and a redirect to {location}, which is another page rather than the login page",
-      "forwardChallenge": "Forward authentication returned {status}, authentication is in effect",
-      "forwardRedirect": "Forward authentication returned {status} and redirects to {location}, authentication is in effect",
+      "forwardChallenge": "Forward authentication returned {status}; authentication is in effect",
+      "forwardRedirect": "Forward authentication returned {status} and redirects to {location}; authentication is in effect",
       "forwardDown": "The home page returned {status}: when the forward authentication service is unreachable, no visitor can get in",
       "backendAuth": "The home page returned {status}, authentication is handled by the backend",
       "redirect": "The home page returned {status} and redirects to {location}",
       "serverError": "The home page returned {status} (server error)",
       "publicStatus": "The home page returned {status}",
-      "public": "The site needs no authentication, the home page returned {status}"
+      "public": "The site needs no authentication; the home page returned {status}"
     },
     "recent": {
       "notRunning": "The listener is not running, so there are no request statistics",
       "none": "No requests in the last {minutes} minutes",
       "requests": "{requests} requests in the last {minutes} minutes: 4xx {s4xx}, 5xx {s5xx}, time to first byte P95 {p95} ms",
-      "blocked": "{total} requests blocked in total: bans {ban}, IP access control {ip}, country filter {country}, rate limit {rateLimit}, WAF {waf}",
+      "blocked": "{total} requests blocked in total: bans {ban}, IP access control {ip}, country filter {country}, rate limiting {rateLimit}, WAF {waf}",
       "visitors": "Today: {visitors} visitors, {requests} requests, {denied} denied"
     }
   }

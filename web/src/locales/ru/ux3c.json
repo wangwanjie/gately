@@ -3,5 +3,5 @@
   "logSourcePlaceholder": "Выберите или найдите источник",
   "logSourceEmpty": "Нет подходящих источников",
   "clampToggle": "Показать или скрыть полный текст",
-  "updatedAt": "Обновлён: {time}"
+  "updatedAt": "Сертификат обновлён: {time}"
 }

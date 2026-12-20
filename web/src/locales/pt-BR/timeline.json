@@ -1,6 +1,6 @@
 {
   "title": "Linha do tempo de falhas",
-  "desc": "Reúne em ordem cronológica as alterações de configuração, eventos, auditoria de operações, logs e estado de disponibilidade para descobrir o que foi alterado e o que falhou depois.",
+  "desc": "Reúne em ordem cronológica as alterações de configuração, eventos, auditoria de operações, logs e estado de disponibilidade, para descobrir o que foi alterado, quando, e o que falhou depois.",
   "module": "Módulo",
   "moduleSystem": "Configurações globais",
   "object": "Objeto (com busca)",

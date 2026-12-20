@@ -3,5 +3,5 @@
   "logSourcePlaceholder": "로그 출처 선택 또는 검색",
   "logSourceEmpty": "일치하는 출처가 없습니다",
   "clampToggle": "전체 내용 펼치기/접기",
-  "updatedAt": "업데이트: {time}"
+  "updatedAt": "인증서 업데이트: {time}"
 }

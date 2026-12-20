@@ -1,6 +1,6 @@
 {
   "readonlyBadge": "Consultation en lecture seule",
-  "readonlyHint": "Ce compte est en lecture seule : vous pouvez parcourir et rechercher, mais modifier la configuration nécessite un compte administrateur.",
+  "readonlyHint": "Ce compte est en lecture seule : vous pouvez parcourir et rechercher, mais la modification de la configuration exige un compte administrateur.",
   "view": "Voir",
   "viewSite": "Voir le site",
   "viewListener": "Voir l'écouteur",
@@ -12,11 +12,11 @@
   "offlineTitle": "Le navigateur est hors ligne. Les données seront actualisées dès le retour du réseau. Dernière actualisation réussie : {time}.",
   "neverRefreshed": "Pas encore actualisé",
   "disableListenerTitle": "Désactiver l'écouteur",
-  "disableListenerConfirm": "Après la désactivation de « {name} », tous ses sites activés ne seront plus accessibles (sites activés : {count}). Désactiver ?",
+  "disableListenerConfirm": "Si vous désactivez « {name} », ses {count} sites activés deviendront inaccessibles. Désactiver ?",
   "disableListenerOk": "Désactiver",
-  "deleteListenerConfirm": "Supprimer l'écouteur « {name} » et tous ses sites (sites : {count}) ? Cette action est irréversible.",
+  "deleteListenerConfirm": "Supprimer l'écouteur « {name} » et ses {count} sites ? Cette action est irréversible.",
   "deleteListenerEmpty": "Supprimer l'écouteur « {name} » ?",
   "modulesOffTitle": "Désactiver des modules",
-  "modulesOffConfirm": "Les modules suivants seront désactivés après l'enregistrement : {names}. Leurs services s'arrêteront après un redémarrage, la configuration est conservée.",
+  "modulesOffConfirm": "Les modules suivants seront désactivés après l'enregistrement : {names}. Leurs services s'arrêteront au redémarrage ; la configuration est conservée.",
   "modulesOffOk": "Désactiver et enregistrer"
 }

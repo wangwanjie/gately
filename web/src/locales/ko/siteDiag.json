@@ -11,7 +11,7 @@
   "failed": "점검에 실패했습니다: {message}",
   "summaryOk": "문제가 발견되지 않았습니다",
   "summaryProblems": "오류 {error}건, 주의 {warn}건",
-  "external": "외부 검증: 외부 탐지가 설정되지 않았습니다",
+  "external": "외부 검증: 외부 점검이 설정되지 않았습니다",
   "externalHelp": "모든 점검은 Gately가 실행되는 호스트에서 수행되며, 도메인을 외부 서비스로 보내지 않습니다.",
   "noEvidence": "점검 결과가 없습니다",
   "sameAsListener": "리스너와 동일",
@@ -60,7 +60,7 @@
     "forward": "전달 인증"
   },
   "forwardKind": {
-    "protoroute": "프로토콜 분기",
+    "protoroute": "프로토콜 라우팅",
     "portforward": "포트 포워딩"
   },
   "trust": {
@@ -81,7 +81,7 @@
       "cname": "도메인은 {cname}의 별칭(CNAME)입니다",
       "timeout": "{seconds}초 안에 도메인 확인 결과가 돌아오지 않았습니다",
       "none": "{domain}에 DNS 레코드가 없습니다(A와 AAAA 모두 비어 있음)",
-      "wildcardNone": "{domain}의 DNS 레코드가 없습니다. 와일드카드 사이트는 생성한 하위 도메인으로 점검하므로 와일드카드 DNS가 없으면 레코드가 없는 것이 정상입니다. 위에서 실제로 쓰는 하위 도메인을 선택해 다시 점검하세요",
+      "wildcardNone": "{domain}의 DNS 레코드가 없습니다. 와일드카드 사이트는 임의로 만든 하위 도메인으로 점검하므로 와일드카드 DNS가 없으면 레코드가 없는 것이 정상입니다. 위에서 실제로 쓰는 하위 도메인을 선택해 다시 점검하세요",
       "cdn": "DNS가 CDN({provider})을 가리킵니다. 방문자는 CDN 노드에 연결합니다",
       "divergent": "{ok} 레코드는 이 호스트 또는 CDN을, {bad} 레코드는 다른 주소({addrs})를 가리킵니다. 듀얼 스택 방문자는 네트워크 환경에 따라 결과가 달라집니다",
       "divergentCdn": "{cdn} 레코드는 CDN을 거치고 {direct} 레코드는 이 호스트로 직접 연결됩니다. 직접 연결하는 방문자는 CDN의 보호와 캐시를 받지 못합니다",
@@ -105,13 +105,13 @@
       "portClosed": "포트 {addr}에 연결할 수 없습니다({reason})",
       "httpPortClosed": "HTTP 포트 {addr}에 연결할 수 없습니다({reason})",
       "routedDefault": "{domain}은(는) 실제로 기본 사이트가 받으며 이 사이트에는 도달하지 않습니다",
-      "routedElsewhere": "{domain}은(는) 실제로 사이트 {site}이(가) 받으며 이 사이트에는 도달하지 않습니다",
-      "loopbackOnly": "리스너가 루프백 주소 {addr}에만 바인딩되어 있습니다. 외부에서는 포트 포워딩, 프로토콜 분기, frp 등을 거쳐야 합니다",
-      "forwardedVia": "진입점을 찾았습니다: {kind} {rule}, 외부 포트 {port}",
+      "routedElsewhere": "{domain}은(는) 실제로 사이트 「{site}」이(가) 받으며 이 사이트에는 도달하지 않습니다",
+      "loopbackOnly": "리스너가 루프백 주소 {addr}에만 바인딩되어 있습니다. 외부에서는 포트 포워딩, 프로토콜 라우팅, frp 등을 거쳐야 합니다",
+      "forwardedVia": "진입점을 찾았습니다: {kind} 「{rule}」, 외부 포트 {port}",
       "firewallFailed": "방화벽 자동 허용에 실패했습니다: {message}",
       "firewall": "방화벽: {message}",
       "firewallManual": "자동 허용이 꺼져 있습니다. 방화벽, 보안 그룹, 공유기에서 포트 {port}이(가) 허용되어 있는지 확인하세요",
-      "accessOverride": "관리 화면이 만드는 접속 주소는 스킴 {scheme}, 포트 {port}를 사용합니다",
+      "accessOverride": "관리 화면이 만드는 접속 주소는 프로토콜 {scheme}, 포트 {port}를 사용합니다",
       "proxyProtocol": "리스너가 PROXY 프로토콜을 사용합니다. 연결은 PROXY 헤더를 보내는 전달 장치를 거쳐야 합니다"
     },
     "cert": {
@@ -150,7 +150,7 @@
       "canceled": "백엔드 {url}{tags} 점검이 취소되었거나 전체 제한 시간을 초과했습니다",
       "failed": "백엔드 {url}{tags}에 연결할 수 없습니다({reason})",
       "truncated": "백엔드가 많아 앞의 {count}개만 점검했습니다",
-      "markedDown": "{url}이(가) 실행 중 사용 불가로 표시되었습니다(상태 점검 실패 또는 수동 제외)",
+      "markedDown": "{url}이(가) 실행 중 사용 불가로 표시되었습니다(상태 점검 실패 또는 패시브 제외)",
       "viaGateway": "Gately를 거친 접속이 {status}을(를) 반환했습니다. 모든 백엔드가 사용할 수 없거나 시간이 초과되었습니다"
     },
     "auth": {

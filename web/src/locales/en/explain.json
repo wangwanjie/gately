@@ -62,7 +62,7 @@
       "static": "static files in {root}",
       "panel": "navigation panel {panel}",
       "close": "connection closed",
-      "denied": "{chain}; for this visitor address it would be denied at \"{step}\"",
+      "denied": "{chain}; this visitor address would be denied at \"{step}\"",
       "redirectHTTPS": "Redirects to {to} ({status})",
       "oauthCallback": "Third-party sign-in callback, handled by Gately",
       "oidc": "Built-in identity provider protocol path, handled by Gately",
@@ -84,7 +84,7 @@
       "oidc": "The path belongs to the built-in identity provider",
       "notFound": "No site matches {host} and there is no default site",
       "site": "Site match: {match}",
-      "close": "The site type is close connection; no response is sent",
+      "close": "The site type is disconnect; no response is sent",
       "ban": "Ban check: whether the visitor address is banned",
       "ipAccess": "IP access control ({modeText}) {where}",
       "knock": "Knock admission: rule {rule}",
@@ -94,7 +94,7 @@
       "corsPreflight": "CORS preflight request, answered by the site",
       "knockPage": "Knock page {path}, answered by the site",
       "siteFile": "Site file {path}, answered by the site",
-      "panelHome": "Navigation panel home icon resource {path}",
+      "panelHome": "Navigation panel home screen icon resource {path}",
       "authPath": "Web auth sign-in path, handled by the site",
       "rewriteRedirect": "Rewrite rule {pattern} matched, redirect to {to}",
       "auth": "Authentication required: {modeText} {where}",
@@ -193,7 +193,7 @@
       "favicon": "site icon",
       "robots": "robots settings",
       "robotsText": "robots content",
-      "knockGrant": "knock release after login",
+      "knockGrant": "knock grant entry",
       "other": "other settings"
     }
   }

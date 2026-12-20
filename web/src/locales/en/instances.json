@@ -22,7 +22,7 @@
   "errAlias": "Enter an alias",
   "errUrlEmpty": "Enter an address",
   "errUrlFormat": "The address must start with http:// or https://",
-  "errUrlCredentials": "The address must omit username and password",
-  "errUrlQuery": "The address must omit query parameters",
+  "errUrlCredentials": "The address cannot contain a username or password",
+  "errUrlQuery": "The address cannot contain query parameters",
   "errUrlDuplicate": "This address is already bookmarked"
 }

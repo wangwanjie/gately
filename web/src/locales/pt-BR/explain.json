@@ -66,7 +66,7 @@
       "redirectHTTPS": "Redireciona para {to} ({status})",
       "oauthCallback": "Callback de login de terceiros, tratado pelo Gately",
       "oidc": "Caminho do protocolo do provedor de identidade integrado, tratado pelo Gately",
-      "misdirected": "Requisição mal direcionada pela unificação de conexões, responde 421",
+      "misdirected": "Requisição direcionada por engano devido ao reaproveitamento de conexão (HTTP/2); responde 421",
       "notFound": "404: nenhum site corresponde a {host} e não há site padrão",
       "notRunning": "O listener não está em execução",
       "notRunningError": "O listener não está em execução: {error}",
@@ -76,7 +76,7 @@
       "unknown": "Resultado: {outcome}"
     },
     "step": {
-      "listener": "Entra pela porta de listener {port} ({entryText}, {tlsText})",
+      "listener": "Entra pela porta {port} do listener ({entryText}, {tlsText})",
       "noCert": "Certificado para o SNI {sni}: nenhum disponível",
       "cert": "Certificado para o SNI {sni}: {cert}",
       "redirectHTTPS": "Requisição simples, redirecionada para {to}",
@@ -87,7 +87,7 @@
       "close": "O tipo do site é encerrar conexão; nenhuma resposta é enviada",
       "ban": "Verificação de bloqueio: se o endereço do visitante está na lista de bloqueios",
       "ipAccess": "Controle de acesso por IP ({modeText}) {where}",
-      "knock": "Admissão por batida: regra {rule}",
+      "knock": "Admissão por port knocking: regra {rule}",
       "country": "Filtro de países ({modeText}): {countries}",
       "rateLimit": "Limite de taxa: decidido pelos contadores de requisições",
       "waf": "Verificação do WAF: instância {instance}",
@@ -193,7 +193,7 @@
       "favicon": "ícone do site",
       "robots": "configurações de robots",
       "robotsText": "conteúdo de robots",
-      "knockGrant": "liberar após login (batida)",
+      "knockGrant": "entrada de liberação do port knocking",
       "other": "outras configurações"
     }
   }
