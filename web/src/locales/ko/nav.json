@@ -163,6 +163,10 @@
       "title": "성능 모니터링",
       "desc": "성능 추이와 임계값 경보"
     },
+    "uptime": {
+      "title": "가용성 모니터링",
+      "desc": "대상의 가동 상태와 지연 시간 확인"
+    },
     "logsHub": {
       "title": "로그"
     },
@@ -174,6 +178,13 @@
     },
     "history": {
       "title": "설정 기록"
+    },
+    "timeline": {
+      "title": "장애 타임라인"
+    },
+    "instances": {
+      "title": "인스턴스 즐겨찾기",
+      "desc": "다른 Gately 인스턴스를 한 번에 열기"
     },
     "apiTokens": {
       "title": "API 토큰"

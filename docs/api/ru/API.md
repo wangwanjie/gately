@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | Центр уведомлений | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Производительность | `perf:read`、`perf:write` |
+| `uptime` | Мониторинг доступности | `uptime:read`、`uptime:write` |
 | `nettools` | Диагностика сети | `nettools:read`、`nettools:write` |
 | `backup` | Резервная копия конфигурации | `backup:read`、`backup:write` |
 | `status` | Состояние системы | `status:read` |
@@ -989,6 +990,41 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | Текущие оповещения (ожидание и сработавшие) |
 | GET | `/api/perf/processes` | `perf:read` | Управляемые процессы (frpc, tailscaled и др.): текущее потребление ресурсов и за последние примерно 60 секунд |
 
+## Мониторинг доступности
+
+| Метод | Путь | Необходимое право | Описание |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | Просмотр журнала работы модуля |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | Список всех источников журналов модуля |
+| GET | `/api/uptime/logs/export` | `uptime:read` | Экспорт журналов модуля |
+| DELETE | `/api/uptime/logs` | `uptime:write` | Очистить журнал работы модуля |
+| GET | `/api/uptime/monitors` | `uptime:read` | Список: Цели мониторинга доступности |
+| POST | `/api/uptime/monitors` | `uptime:write` | Добавить: Цели мониторинга доступности |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Дублировать: Цели мониторинга доступности |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Изменить: Цели мониторинга доступности |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Удалить: Цели мониторинга доступности |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Включить или отключить: Цели мониторинга доступности |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | Изменить порядок: Цели мониторинга доступности |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | Пакетно включить или отключить: Цели мониторинга доступности |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | Пакетно удалить: Цели мониторинга доступности |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | Задать группу сразу для нескольких: Цели мониторинга доступности |
+| GET | `/api/uptime/windows` | `uptime:read` | Список: Окно обслуживания |
+| POST | `/api/uptime/windows` | `uptime:write` | Добавить: Окно обслуживания |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | Дублировать: Окно обслуживания |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | Изменить: Окно обслуживания |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | Удалить: Окно обслуживания |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | Включить или отключить: Окно обслуживания |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | Изменить порядок: Окно обслуживания |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | Пакетно включить или отключить: Окно обслуживания |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | Пакетно удалить: Окно обслуживания |
+| GET | `/api/uptime/settings` | `uptime:read` | Прочитать настройки мониторинга доступности |
+| PUT | `/api/uptime/settings` | `uptime:write` | Сохранить настройки мониторинга доступности |
+| GET | `/api/uptime/status` | `uptime:read` | Общее состояние мониторинга доступности |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | Записи выборок мониторинга |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | Проверить сейчас |
+| GET | `/api/uptime/incidents` | `uptime:read` | Последние записи о сбоях и восстановлении |
+| POST | `/api/uptime/test` | `uptime:write` | Проверить один раз по несохранённой конфигурации |
+
 ## Диагностика сети
 
 | Метод | Путь | Необходимое право | Описание |
@@ -1053,6 +1089,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | Просмотр системного журнала |
 | GET | `/api/logs/sources` | `logs:read` | Список всех источников системных журналов |
 | GET | `/api/logs/export` | `logs:read` | Экспорт системных журналов |
+| GET | `/api/logs/timeline` | `logs:read` | Запрос временной шкалы сбоев |
+| GET | `/api/logs/timeline/objects` | `logs:read` | Список объектов, доступных для выбора на временной шкале сбоев |
+| GET | `/api/instances` | `instances:read` | Прочитать избранные экземпляры |
+| PUT | `/api/instances` | `instances:write` | Сохранить избранные экземпляры |
 | GET | `/api/system/settings` | Только сессия входа | Чтение глобальных настроек |
 | PUT | `/api/system/settings` | Только сессия входа | Сохранить глобальные настройки |
 | GET | `/api/system/settings/secrets` | Только сессия входа | Показать Client Secret стороннего входа открытым текстом |
@@ -2925,6 +2965,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| Поле | Тип |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | Время (RFC 3339) |
+
+### uptime.Monitor
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| Поле | Тип |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| Поле | Тип |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | Время (RFC 3339) |
+
+### uptime.SamplesResp
+
+| Поле | Тип |
+| --- | --- |
+| `samples` | Массив из `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| Поле | Тип |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| Поле | Тип |
+| --- | --- |
+| `activeWindows` | Массив из string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| Поле | Тип |
+| --- | --- |
+| `days` | Массив из integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Массив из string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

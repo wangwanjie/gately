@@ -42,6 +42,7 @@ import (
 	"github.com/wangwanjie/gately/internal/servername"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
+	"github.com/wangwanjie/gately/internal/timeline"
 	"github.com/wangwanjie/gately/internal/version"
 )
 
@@ -140,6 +141,8 @@ type App struct {
 	tokens     *apitoken.Manager
 	// audit 记录管理后台的操作审计日志
 	audit *audit.Log
+	// timeline 记录按对象聚合的配置变更与事件（故障时间线），初始化失败时为 nil
+	timeline *timeline.Recorder
 	// routes 为最近一次构建处理器时登记的全部接口，用于生成 API 文档
 	routes    []routeInfo
 	routeDocs map[string]module.Doc
@@ -389,6 +392,7 @@ func New(opts Options) (_ *App, err error) {
 		return nil, err
 	}
 	a.audit.SetHook(publishAudit)
+	a.initTimeline()
 	a.applyRuntime()
 	if err := a.snapshotDemo(); err != nil {
 		return nil, fmt.Errorf("保存演示快照失败: %w", err)
@@ -445,6 +449,10 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs", a.logsHandler(a.sysLogs), "")
 	rec.add("GET /api/logs/sources", a.logSourcesHandler(a.sysLogs, nil), "")
 	rec.add("GET /api/logs/export", a.logExportHandler(a.sysLogs, "system"), "")
+	rec.add("GET /api/logs/timeline", a.handleTimeline, "")
+	rec.add("GET /api/logs/timeline/objects", a.handleTimelineObjects, "")
+	rec.add("GET /api/instances", a.handleInstancesGet, "")
+	rec.add("PUT /api/instances", a.handleInstancesPut, "")
 	rec.add("POST /api/import/lucky", a.handleLuckyImport, "")
 	rec.add("GET /api/system/settings", a.handleGetSettings, "")
 	rec.add("PUT /api/system/settings", a.handlePutSettings, "")
@@ -532,7 +540,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/openapi.json", a.handleOpenAPI, "")
 	a.routes = rec.routes
 	a.routeDocs = rec.docs
-	mux.Handle("/api/", a.requireAuth(a.demoGuard(a.roleGuard(a.defaultPasswordGuard(a.redactReadOnly(a.audit.Middleware(a.demoOverlay(a.confirmGuard(protected)))))))))
+	mux.Handle("/api/", a.requireAuth(a.demoGuard(a.roleGuard(a.defaultPasswordGuard(a.redactReadOnly(a.audit.Middleware(a.timelineMiddleware(a.demoOverlay(a.confirmGuard(protected))))))))))
 	mux.Handle("/", a.staticHandler())
 	// 压缩放在翻译之外，压缩的是翻译后的最终内容；已预压缩的静态资源自带 Content-Encoding，不会重复压缩
 	// 最外层限制请求体读取速度，登录等未认证接口同样受限

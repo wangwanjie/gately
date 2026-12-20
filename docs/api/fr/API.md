@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | Centre de notifications | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performances | `perf:read`、`perf:write` |
+| `uptime` | Surveillance de disponibilité | `uptime:read`、`uptime:write` |
 | `nettools` | Diagnostic réseau | `nettools:read`、`nettools:write` |
 | `backup` | Sauvegarde de configuration | `backup:read`、`backup:write` |
 | `status` | État du système | `status:read` |
@@ -989,6 +990,41 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/perf/alerts` | `perf:read` | Alertes en cours (en attente et déclenchées) |
 | GET | `/api/perf/processes` | `perf:read` | Processus gérés (frpc, tailscaled, etc.) avec leur consommation de ressources actuelle et des 60 dernières secondes environ |
 
+## Surveillance de disponibilité
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | Consulter les journaux d'exécution d'un module |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | Lister toutes les sources des journaux du module |
+| GET | `/api/uptime/logs/export` | `uptime:read` | Exporter les journaux du module |
+| DELETE | `/api/uptime/logs` | `uptime:write` | Vider les journaux d'exécution d'un module |
+| GET | `/api/uptime/monitors` | `uptime:read` | Lister Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors` | `uptime:write` | Ajouter Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Dupliquer Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modifier Cibles de la surveillance de disponibilité |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Supprimer Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activer ou désactiver Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | Réordonner Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | Activer ou désactiver en lot : Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | Supprimer en lot : Cibles de la surveillance de disponibilité |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | Définir le groupe de plusieurs éléments : Cibles de la surveillance de disponibilité |
+| GET | `/api/uptime/windows` | `uptime:read` | Lister Fenêtre de maintenance |
+| POST | `/api/uptime/windows` | `uptime:write` | Ajouter Fenêtre de maintenance |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | Dupliquer Fenêtre de maintenance |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | Modifier Fenêtre de maintenance |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | Supprimer Fenêtre de maintenance |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | Activer ou désactiver Fenêtre de maintenance |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | Réordonner Fenêtre de maintenance |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | Activer ou désactiver en lot : Fenêtre de maintenance |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | Supprimer en lot : Fenêtre de maintenance |
+| GET | `/api/uptime/settings` | `uptime:read` | Lire les paramètres de la surveillance de disponibilité |
+| PUT | `/api/uptime/settings` | `uptime:write` | Enregistrer les paramètres de la surveillance de disponibilité |
+| GET | `/api/uptime/status` | `uptime:read` | État global de la surveillance de disponibilité |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | Enregistrements d'échantillons de la surveillance |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | Vérifier maintenant |
+| GET | `/api/uptime/incidents` | `uptime:read` | Enregistrements récents des pannes et rétablissements |
+| POST | `/api/uptime/test` | `uptime:write` | Tester une fois avec la configuration non enregistrée |
+
 ## Diagnostic réseau
 
 | Méthode | Chemin | Permission requise | Description |
@@ -1053,6 +1089,10 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/logs` | `logs:read` | Consulter les journaux système |
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
 | GET | `/api/logs/export` | `logs:read` | Exporter les journaux système |
+| GET | `/api/logs/timeline` | `logs:read` | Consulter la chronologie des incidents |
+| GET | `/api/logs/timeline/objects` | `logs:read` | Lister les objets sélectionnables pour la chronologie des incidents |
+| GET | `/api/instances` | `instances:read` | Lire les favoris d'instances |
+| PUT | `/api/instances` | `instances:write` | Enregistrer les favoris d'instances |
 | GET | `/api/system/settings` | Session connectée uniquement | Lire les paramètres globaux |
 | PUT | `/api/system/settings` | Session connectée uniquement | Enregistrer les paramètres globaux |
 | GET | `/api/system/settings/secrets` | Session connectée uniquement | Afficher en clair les Client Secret de la connexion tierce |
@@ -2925,6 +2965,106 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| Champ | Type |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | Heure (RFC 3339) |
+
+### uptime.Monitor
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| Champ | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| Champ | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | Heure (RFC 3339) |
+
+### uptime.SamplesResp
+
+| Champ | Type |
+| --- | --- |
+| `samples` | Tableau de `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| Champ | Type |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| Champ | Type |
+| --- | --- |
+| `activeWindows` | Tableau de string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| Champ | Type |
+| --- | --- |
+| `days` | Tableau de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Tableau de string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

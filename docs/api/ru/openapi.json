@@ -4332,6 +4332,240 @@
         },
         "type": "object"
       },
+      "uptime.Incident": {
+        "properties": {
+          "afterMaintenance": {
+            "type": "boolean"
+          },
+          "monitor": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notified": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "boolean"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.Monitor": {
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "expectStatus": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "ignoreTLS": {
+            "type": "boolean"
+          },
+          "interval": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer"
+          },
+          "target": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.Result": {
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "err": {
+            "type": "string"
+          },
+          "ms": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.Sample": {
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "err": {
+            "type": "string"
+          },
+          "k": {
+            "type": "string"
+          },
+          "m": {
+            "type": "boolean"
+          },
+          "ms": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "t": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.SamplesResp": {
+        "properties": {
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/uptime.Sample"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.Settings": {
+        "properties": {
+          "concurrency": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "maxStorageMB": {
+            "type": "integer"
+          },
+          "retentionDays": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.StatusSummary": {
+        "properties": {
+          "activeWindows": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "down": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "offset": {
+            "type": "string"
+          },
+          "paused": {
+            "type": "integer"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "storageBytes": {
+            "type": "integer"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "up": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "uptime.Window": {
+        "properties": {
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "end": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "monitors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "waf.Instance": {
         "properties": {
           "bodyLimitAction": {
@@ -29941,6 +30175,115 @@
         "x-token-allowed": true
       }
     },
+    "/api/instances": {
+      "get": {
+        "description": "Возвращает `{instances: [{key, alias, url, group, note}]}`. Избранные экземпляры хранят только адрес управления и псевдоним других экземпляров Gately, но не их учётную запись, пароль или токен. Учётные записи только для чтения могут их просматривать.\n\nТребуемое разрешение: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Прочитать избранные экземпляры",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Тело запроса: `{instances: [...]}`; заменяет весь список целиком (добавление, изменение, удаление и сортировка выполняются так), не более 100 элементов. `url` должен быть полным адресом http или https без имени пользователя, пароля и параметров запроса; адреса не должны повторяться. Элементам без `key` ключ назначается автоматически.\n\nТребуемое разрешение: `instances:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Сохранить избранные экземпляры",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "instances:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/knock/firewall/rules": {
       "get": {
         "description": "Требуемое разрешение: `knock:read`.",
@@ -31805,6 +32148,108 @@
           }
         ],
         "summary": "Список всех источников системных журналов",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/timeline": {
+      "get": {
+        "description": "Объединяет по объектам изменения конфигурации, события оповещений, аудит операций, журналы работы и изменения состояния мониторинга доступности и возвращает их в обратном хронологическом порядке. Параметры: `module` модуль (для глобальных настроек `system`), `object` путь объекта (например `listeners/\u003cключ слушателя\u003e/sites/\u003cключ сайта\u003e`, включая вложенные объекты), `from` и `to` диапазон времени (RFC 3339 или метка времени в миллисекундах, по умолчанию последние 7 дней), `kinds` категории (change, event, audit, log, uptime, через запятую), `level` минимальный уровень, `q` ключевое слово, `limit` число записей (по умолчанию 200, максимум 1000). Записи изменений содержат только идентификатор объекта, имя и названия изменённых полей, значения полей не включаются; одноимённые объекты различаются по стабильному ключу в пути. Журналы работы объединяются только при указании `module`; слушатели и сайты веб-сервиса сопоставляются точно по ключу слушателя, остальные объекты по имени источника (`nameMatched` равно true). Возвращаемые `timezone` и `offset` относятся к часовому поясу экземпляра, все время указано в нём. Содержимое каждого модуля фильтруется по праву чтения этого модуля; оператор и адрес источника в записях аудита и изменений возвращаются только сеансам входа администратора. Записи изменений и событий хранятся в каталоге timeline/ внутри каталога конфигурации, не более 30 дней и 32 МиБ в сумме.\n\nТребуемое разрешение: `logs:read`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Запрос временной шкалы сбоев",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/timeline/objects": {
+      "get": {
+        "description": "`module` необязателен. Возвращает объекты текущей конфигурации со стабильным ключом (включая вложенные элементы, например сайты под слушателем), а также объекты, которые встречались в записях временной шкалы, но были удалены (`deleted` равно true). `duplicate` равно true, если в одном списке одного модуля есть несколько объектов с одинаковым именем; интерфейс использует это, чтобы добавить имя родителя и ID для различения. Перечисляются только включённые модули, доступные вызывающему для чтения.\n\nТребуемое разрешение: `logs:read`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Список объектов, доступных для выбора на временной шкале сбоев",
         "tags": [
           "Система"
         ],
@@ -53583,6 +54028,2143 @@
         "x-token-allowed": false
       }
     },
+    "/api/uptime/incidents": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/uptime.Incident"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Последние записи о сбоях и восстановлении",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/logs": {
+      "delete": {
+        "description": "Также удаляет файлы журналов на диске, ротированные файлы, архивы и список источников.\n\nТребуемое разрешение: `uptime:write`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Очистить журнал работы модуля",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Поддерживает инкрементальное получение с параметром `since`, возвращая журналы с порядковым номером больше этого значения; `before` возвращает журналы с порядковым номером меньше этого значения для загрузки более ранних записей; `limit` возвращает только самые новые из них, а если в памяти их недостаточно, поиск продолжается по истории, сохранённой в файлах журнала. Параметры фильтра: `level` минимальный уровень, `source` источник, `q` ключевые слова (через пробел — должны совпасть все, двойные кавычки объединяют фразу, `-` в начале исключает), `ip` адрес клиента (полный адрес, CIDR или часть адреса, несколько через запятую), `host` имя сайта или домен (частичное совпадение), `site` имя сайта (точное совпадение, только журнал доступа этого сайта), `status` код состояния (например, `404`, `4xx`, `500-599`), `from` и `to` диапазон времени (RFC 3339 или метка времени в миллисекундах). `exclude` — исключаемые слова: записи, содержащие любое из них, не возвращаются; запись как у `q`, ведущий `-` необязателен.\n\nТребуемое разрешение: `uptime:read`.",
+        "parameters": [
+          {
+            "description": "Инкрементальная загрузка: возвращаются только записи журнала с номером больше указанного",
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Загрузка более ранних журналов: возвращаются только записи с порядковым номером меньше этого значения",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Максимальное число возвращаемых записей, берутся самые новые из подходящих; 0 или отсутствие параметра — без ограничения",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Минимальный уровень: debug, info, warn или error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Метка источника, точное совпадение без учёта регистра",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ключевые слова: через пробел — должны совпасть все, двойные кавычки объединяют фразу, - в начале исключает",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Исключаемые ключевые слова: через пробел, двойные кавычки объединяют фразу; запись с любым из них исключается; действует вместе с q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Адрес клиента: полный адрес, CIDR или часть адреса, несколько через запятую; префикс ! или - исключает",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Часть имени сайта или домена",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Имя сайта, точное совпадение без учёта регистра; возвращаются только журналы доступа этого сайта",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ключ слушателя веб-служб, точное совпадение; позволяет различать одноимённые сайты или слушатели (например, отдельные слушатели IPv4 и IPv6)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Код состояния, например 404, 4xx, 500-599, несколько через запятую",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "При 1 скрывает журналы доступа заблокированных источников: запросы, отклонённые из-за блокировки, и все запросы источников, которые всё ещё заблокированы, включая вызвавшие блокировку (влияет только на ответ; журналы сохраняются)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "При значении 1 скрывает запросы с сессией панели управления, то есть журналы доступа, возникающие, когда администраторы открывают панель через сайт веб-сервиса",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Время начала, RFC 3339 или метка времени в миллисекундах",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Время окончания, RFC 3339 или метка времени в миллисекундах",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Просмотр журнала работы модуля",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/logs/export": {
+      "get": {
+        "description": "Потоково возвращает вложением все журналы, соответствующие фильтрам, от старых к новым, включая ротированные файлы и сжатые архивы на диске. `format` — `jsonl` (по умолчанию, один объект JSON на строку) или `csv` (UTF-8 с BOM; к ячейкам, начинающимся с = + - @, добавляется одинарная кавычка для защиты от внедрения формул). Параметры фильтра те же, что при просмотре журналов. Для учётных записей только для чтения учётные данные в экспорте маскируются так же, как при просмотре. `lang` задаёт язык экспортируемого содержимого (например, `en`); по умолчанию используется Accept-Language.\n\nТребуемое разрешение: `uptime:read`.",
+        "parameters": [
+          {
+            "description": "Формат экспорта: jsonl (по умолчанию, один объект JSON на строку) или csv",
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Язык экспортируемого содержимого, например en; по умолчанию используется Accept-Language",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Минимальный уровень: debug, info, warn или error",
+            "in": "query",
+            "name": "level",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Метка источника, точное совпадение без учёта регистра",
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ключевые слова: через пробел — должны совпасть все, двойные кавычки объединяют фразу, - в начале исключает",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Исключаемые ключевые слова: через пробел, двойные кавычки объединяют фразу; запись с любым из них исключается; действует вместе с q",
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Адрес клиента: полный адрес, CIDR или часть адреса, несколько через запятую; префикс ! или - исключает",
+            "in": "query",
+            "name": "ip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Часть имени сайта или домена",
+            "in": "query",
+            "name": "host",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Имя сайта, точное совпадение без учёта регистра; возвращаются только журналы доступа этого сайта",
+            "in": "query",
+            "name": "site",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ключ слушателя веб-служб, точное совпадение; позволяет различать одноимённые сайты или слушатели (например, отдельные слушатели IPv4 и IPv6)",
+            "in": "query",
+            "name": "listener",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Код состояния, например 404, 4xx, 500-599, несколько через запятую",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "При 1 скрывает журналы доступа заблокированных источников: запросы, отклонённые из-за блокировки, и все запросы источников, которые всё ещё заблокированы, включая вызвавшие блокировку (влияет только на ответ; журналы сохраняются)",
+            "in": "query",
+            "name": "hideBanned",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "При значении 1 скрывает запросы с сессией панели управления, то есть журналы доступа, возникающие, когда администраторы открывают панель через сайт веб-сервиса",
+            "in": "query",
+            "name": "hideAdmin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Время начала, RFC 3339 или метка времени в миллисекундах",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Время окончания, RFC 3339 или метка времени в миллисекундах",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Экспорт журналов модуля",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/logs/sources": {
+      "get": {
+        "description": "Возвращает массив меток источников, отсортированный по имени: источники, встречавшиеся в журналах (сохраняются после перезапуска при записи на диск), и источники из конфигурации модуля (например, все слушатели и списки IP веб-сервисов), для фильтрации по `source`. Источники переводятся на язык запроса так же, как журналы.\n\nТребуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Список всех источников журналов модуля",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/uptime.Monitor"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Список: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Monitor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Monitor"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Добавить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors-delete": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Пакетно удалить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors-enable": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Пакетно включить или отключить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors-group": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.groupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Задать группу сразу для нескольких: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors-order": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Изменить порядок: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors/{key}": {
+      "delete": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Удалить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Monitor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Monitor"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Изменить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors/{key}/check": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Проверить сейчас",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors/{key}/copy": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Monitor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Monitor"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Дублировать: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors/{key}/enable": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Включить или отключить: Цели мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/monitors/{key}/samples": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.SamplesResp"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Записи выборок мониторинга",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/settings": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Settings"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Прочитать настройки мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Settings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Settings"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Сохранить настройки мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/status": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.StatusSummary"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Общее состояние мониторинга доступности",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/test": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Monitor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Result"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Проверить один раз по несохранённой конфигурации",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows": {
+      "get": {
+        "description": "Требуемое разрешение: `uptime:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/uptime.Window"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Список: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Window"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Window"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Добавить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows-delete": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Пакетно удалить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows-enable": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Пакетно включить или отключить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows-order": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Изменить порядок: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows/{key}": {
+      "delete": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Удалить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Window"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Window"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Изменить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows/{key}/copy": {
+      "post": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/uptime.Window"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/uptime.Window"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Дублировать: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/windows/{key}/enable": {
+      "put": {
+        "description": "Требуемое разрешение: `uptime:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Включить или отключить: Окно обслуживания",
+        "tags": [
+          "Мониторинг доступности"
+        ],
+        "x-required-scope": "uptime:write",
+        "x-token-allowed": true
+      }
+    },
     "/api/waf/crs": {
       "get": {
         "description": "Требуемое разрешение: `waf:read`.",
@@ -69063,6 +71645,9 @@
       "name": "Производительность"
     },
     {
+      "name": "Мониторинг доступности"
+    },
+    {
       "name": "Диагностика сети"
     },
     {
@@ -69113,6 +71698,7 @@
     "notify",
     "ntfy",
     "perf",
+    "uptime",
     "nettools",
     "backup",
     "status",

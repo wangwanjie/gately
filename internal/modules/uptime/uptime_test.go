@@ -1,0 +1,533 @@
+package uptime
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/jsonlstore"
+	"github.com/wangwanjie/gately/internal/timeline"
+)
+
+// harness 是可控时钟、可控检查结果的引擎测试环境。
+type harness struct {
+	t      *testing.T
+	e      *engine
+	mu     sync.Mutex
+	now    time.Time
+	cfg    snapshot
+	events []events.Event
+	// results 为各监控下一次检查的结果
+	results map[string]Result
+}
+
+func newHarness(t *testing.T, mons ...Monitor) *harness {
+	t.Helper()
+	h := &harness{t: t, now: time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC), results: map[string]Result{}}
+	for i := range mons {
+		mons[i].fillDefaults()
+	}
+	h.cfg = snapshot{settings: Settings{Enable: true, Concurrency: 4}, monitors: mons}
+	h.e = newEngine(func() snapshot {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		return h.cfg
+	})
+	h.e.now = func() time.Time {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		return h.now
+	}
+	h.e.loc = func() *time.Location { return time.UTC }
+	h.e.publish = func(ev events.Event) {
+		h.mu.Lock()
+		h.events = append(h.events, ev)
+		h.mu.Unlock()
+	}
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		return h.results[m.Key]
+	}
+	dir := t.TempDir()
+	h.e.samples, _ = jsonlstore.Open(dir, "samples", jsonlstore.Options{})
+	h.e.incidents, _ = jsonlstore.Open(dir, "incidents", jsonlstore.Options{})
+	// 首个节拍只建立状态并错开首次检查时间，之后每次前进一个间隔即到期
+	h.e.tick(context.Background())
+	return h
+}
+
+func (h *harness) advance(d time.Duration) {
+	h.mu.Lock()
+	h.now = h.now.Add(d)
+	h.mu.Unlock()
+}
+
+func (h *harness) set(key string, r Result) {
+	h.mu.Lock()
+	h.results[key] = r
+	h.mu.Unlock()
+}
+
+// step 前进到下一次检查时间并完成一轮检查。
+func (h *harness) step(key string, r Result) {
+	h.set(key, r)
+	h.advance(61 * time.Second)
+	h.e.tick(context.Background())
+	h.e.wg.Wait()
+}
+
+func (h *harness) eventTypes() []string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	var out []string
+	for _, e := range h.events {
+		out = append(out, e.Type)
+	}
+	return out
+}
+
+func mon(key string) Monitor {
+	return Monitor{Key: key, Name: "svc-" + key, Enable: true, Type: TypeTCP, Target: "127.0.0.1:1", Interval: 60, Timeout: 5, Retries: 2, Notify: true}
+}
+
+func TestStateMachineRetriesAndRecovery(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	h.step("a", Result{OK: true})
+	h.step("a", Result{Err: "refused"})
+	if got := h.eventTypes(); len(got) != 0 {
+		t.Fatalf("single failure must not alert: %v", got)
+	}
+	h.step("a", Result{Err: "refused"})
+	h.step("a", Result{Err: "refused"})
+	if got := fmt.Sprint(h.eventTypes()); got != "[uptime.down]" {
+		t.Fatalf("after retries: %s", got)
+	}
+	h.step("a", Result{OK: true, Code: 200})
+	if got := fmt.Sprint(h.eventTypes()); got != "[uptime.down uptime.up]" {
+		t.Fatalf("recovery: %s", got)
+	}
+	st := h.e.status(&h.cfg.monitors[0], true, nil)
+	if st.State != StateUp || st.Checks24h != 5 || st.Uptime24h == nil || *st.Uptime24h != 40 {
+		t.Fatalf("status %+v uptime=%v", st, st.Uptime24h)
+	}
+	incs := h.e.incidentsOf("a", time.Time{}, 10)
+	if len(incs) != 2 || incs[0].State != StateUp || !incs[1].Notified {
+		t.Fatalf("incidents %+v", incs)
+	}
+	samples, _ := h.e.samplesOf("a", h.now.Add(-time.Hour), h.now, 100)
+	if len(samples) != 5 || !samples[0].OK || samples[4].Code != 200 {
+		t.Fatalf("samples %+v", samples)
+	}
+}
+
+func TestNotifyDisabledRecordsOnly(t *testing.T) {
+	m := mon("a")
+	m.Notify = false
+	m.Retries = 1
+	h := newHarness(t, m)
+	h.step("a", Result{Err: "x"})
+	if len(h.eventTypes()) != 0 {
+		t.Fatal("notify=false must not publish")
+	}
+	if incs := h.e.incidentsOf("a", time.Time{}, 10); len(incs) != 1 || incs[0].Notified {
+		t.Fatalf("%+v", incs)
+	}
+}
+
+func TestMaintenanceSuppressesAndNotifiesAfterWindow(t *testing.T) {
+	m := mon("a")
+	m.Retries = 1
+	h := newHarness(t, m)
+	h.step("a", Result{OK: true})
+	// 窗口：从现在起 10 分钟，只针对 a
+	start := h.now
+	h.mu.Lock()
+	h.cfg.windows = []Window{{Key: "w", Name: "升级", Enable: true, Monitors: []string{"a"}, Kind: WindowOnce,
+		Start: start.Format(time.RFC3339), End: start.Add(10 * time.Minute).Format(time.RFC3339)}}
+	h.mu.Unlock()
+	h.step("a", Result{Err: "down for upgrade"})
+	if len(h.eventTypes()) != 0 {
+		t.Fatalf("alert during maintenance: %v", h.eventTypes())
+	}
+	incs := h.e.incidentsOf("a", time.Time{}, 10)
+	if len(incs) != 1 || !incs[0].Suppressed || incs[0].Notified {
+		t.Fatalf("incident %+v", incs)
+	}
+	samples, _ := h.e.samplesOf("a", start.Add(-time.Hour), h.now, 10)
+	if !samples[len(samples)-1].M {
+		t.Fatal("sample in window must be marked")
+	}
+	// 窗口结束时仍故障：补发一次
+	h.step("a", Result{Err: "still down"})
+	for h.now.Before(start.Add(10 * time.Minute)) {
+		h.step("a", Result{Err: "still down"})
+	}
+	h.advance(time.Second)
+	h.e.tick(context.Background())
+	h.e.wg.Wait()
+	if got := fmt.Sprint(h.eventTypes()); got != "[uptime.down]" {
+		t.Fatalf("after window: %s", got)
+	}
+	h.mu.Lock()
+	after := h.events[0].Fields["afterMaintenance"]
+	h.mu.Unlock()
+	if after != "1" {
+		t.Fatal("missing afterMaintenance flag")
+	}
+	// 不会重复补发
+	h.step("a", Result{Err: "still down"})
+	if len(h.eventTypes()) != 1 {
+		t.Fatalf("duplicate: %v", h.eventTypes())
+	}
+}
+
+func TestMaintenanceRecoveredInsideWindowNoNotify(t *testing.T) {
+	m := mon("a")
+	m.Retries = 1
+	h := newHarness(t, m)
+	h.step("a", Result{OK: true})
+	start := h.now
+	h.mu.Lock()
+	h.cfg.windows = []Window{{Key: "w", Name: "w", Enable: true, Kind: WindowOnce,
+		Start: start.Format(time.RFC3339), End: start.Add(5 * time.Minute).Format(time.RFC3339)}}
+	h.mu.Unlock()
+	h.step("a", Result{Err: "x"})
+	h.step("a", Result{OK: true})
+	h.advance(5 * time.Minute)
+	h.e.tick(context.Background())
+	h.e.wg.Wait()
+	if len(h.eventTypes()) != 0 {
+		t.Fatalf("outage fully inside window should stay silent: %v", h.eventTypes())
+	}
+}
+
+func TestConcurrencyLimit(t *testing.T) {
+	var mons []Monitor
+	for i := 0; i < 6; i++ {
+		mons = append(mons, mon(fmt.Sprintf("m%d", i)))
+	}
+	h := newHarness(t, mons...)
+	h.e.setConcurrency(2)
+	var cur, peak atomic.Int32
+	release := make(chan struct{})
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		n := cur.Add(1)
+		for {
+			p := peak.Load()
+			if n <= p || peak.CompareAndSwap(p, n) {
+				break
+			}
+		}
+		<-release
+		cur.Add(-1)
+		return Result{OK: true}
+	}
+	h.advance(time.Minute)
+	h.e.tick(context.Background())
+	time.Sleep(50 * time.Millisecond)
+	if peak.Load() != 2 {
+		t.Fatalf("peak %d", peak.Load())
+	}
+	// 并发满时不推迟计划：放行后下一节拍立即派发剩下的
+	close(release)
+	h.e.wg.Wait()
+	for i := 0; i < 3; i++ {
+		h.advance(time.Second)
+		h.e.tick(context.Background())
+		h.e.wg.Wait()
+	}
+	checked := 0
+	for i := range mons {
+		if st := h.e.status(&mons[i], true, nil); st.LastCheck != nil {
+			checked++
+		}
+	}
+	if checked != 6 || peak.Load() > 2 {
+		t.Fatalf("checked=%d peak=%d", checked, peak.Load())
+	}
+}
+
+func TestNoOverlapForSlowCheck(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	var calls atomic.Int32
+	release := make(chan struct{})
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		calls.Add(1)
+		<-release
+		return Result{OK: true}
+	}
+	h.advance(time.Minute)
+	h.e.tick(context.Background())
+	for i := 0; i < 5; i++ {
+		h.advance(2 * time.Minute)
+		h.e.tick(context.Background())
+	}
+	close(release)
+	h.e.wg.Wait()
+	if calls.Load() != 1 {
+		t.Fatalf("overlapping checks: %d", calls.Load())
+	}
+}
+
+func TestResetDiscardsInflightResult(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	release := make(chan struct{})
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		<-release
+		return Result{Err: "stale"}
+	}
+	h.advance(time.Minute)
+	h.e.tick(context.Background())
+	h.e.reset("a")
+	close(release)
+	h.e.wg.Wait()
+	if st := h.e.status(&h.cfg.monitors[0], true, nil); st.LastCheck != nil || len(st.Recent) != 0 {
+		t.Fatalf("stale result kept: %+v", st)
+	}
+}
+
+func TestDisabledSettingsNoChecks(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	h.cfg.settings.Enable = false
+	var calls atomic.Int32
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		calls.Add(1)
+		return Result{}
+	}
+	for i := 0; i < 5; i++ {
+		h.advance(time.Minute)
+		h.e.tick(context.Background())
+	}
+	h.e.wg.Wait()
+	if calls.Load() != 0 {
+		t.Fatal("checks ran while disabled")
+	}
+	if st := h.e.status(&h.cfg.monitors[0], false, nil); st.State != StateDisabled {
+		t.Fatalf("state %s", st.State)
+	}
+}
+
+func TestStopCancelsInflightWithoutRecordingFailure(t *testing.T) {
+	h := newHarness(t, mon("a"))
+	h.e.check = func(ctx context.Context, m Monitor) Result {
+		<-ctx.Done()
+		return Result{Err: "canceled"}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	h.advance(time.Minute)
+	h.e.tick(ctx)
+	cancel()
+	h.e.wg.Wait()
+	if incs := h.e.incidentsOf("", time.Time{}, 10); len(incs) != 0 {
+		t.Fatalf("stop recorded as incident: %+v", incs)
+	}
+}
+
+func TestRestoreKeepsNotifiedState(t *testing.T) {
+	m := mon("a")
+	m.Retries = 1
+	h := newHarness(t, m)
+	h.step("a", Result{Err: "x"})
+	if len(h.eventTypes()) != 1 {
+		t.Fatal("setup")
+	}
+	// 模拟重启：同一份存储上新建引擎
+	h2 := newHarness(t, m)
+	h2.e.samples, h2.e.incidents = h.e.samples, h.e.incidents
+	h2.now = h.now
+	h2.e.restore()
+	h2.step("a", Result{Err: "x"})
+	if len(h2.eventTypes()) != 0 {
+		t.Fatalf("re-alerted after restart: %v", h2.eventTypes())
+	}
+	if st := h2.e.status(&m, true, nil); st.State != StateDown || len(st.Recent) != 2 {
+		t.Fatalf("restored %+v", st)
+	}
+	h2.step("a", Result{OK: true})
+	if fmt.Sprint(h2.eventTypes()) != "[uptime.up]" {
+		t.Fatalf("recovery after restart: %v", h2.eventTypes())
+	}
+}
+
+func TestWindowActiveAt(t *testing.T) {
+	sh, _ := time.LoadLocation("Asia/Shanghai")
+	at := func(s string) time.Time {
+		tm, err := time.ParseInLocation("2006-01-02 15:04", s, sh)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tm
+	}
+	// 每天 23:30 起 90 分钟，跨午夜
+	daily := Window{Enable: true, Kind: WindowDaily, Start: "23:30", Duration: 90}
+	cases := map[string]bool{"2026-12-20 23:29": false, "2026-12-20 23:30": true, "2026-12-21 00:59": true, "2026-12-21 01:00": false}
+	for s, want := range cases {
+		if got := daily.activeAt(at(s), sh); got != want {
+			t.Errorf("daily %s: got %v", s, got)
+		}
+	}
+	// 每周日（0）02:00 起 60 分钟；2026-12-20 是周日
+	weekly := Window{Enable: true, Kind: WindowWeekly, Start: "02:00", Duration: 60, Days: []int{0}}
+	if !weekly.activeAt(at("2026-12-20 02:30"), sh) || weekly.activeAt(at("2026-12-21 02:30"), sh) {
+		t.Error("weekly")
+	}
+	// 同一 UTC 时刻按实例时区判断：上海 02:30 = UTC 18:30（前一天）
+	if !weekly.activeAt(at("2026-12-20 02:30").UTC(), sh) {
+		t.Error("weekly must use instance zone")
+	}
+	if next := weekly.nextStart(at("2026-12-20 03:00"), sh); !next.Equal(at("2026-12-27 02:00")) {
+		t.Errorf("next %v", next)
+	}
+	disabled := daily
+	disabled.Enable = false
+	if disabled.activeAt(at("2026-12-20 23:45"), sh) {
+		t.Error("disabled window active")
+	}
+}
+
+func TestValidate(t *testing.T) {
+	bad := []Monitor{
+		{Name: "", Type: TypeTCP, Target: "a:1"},
+		{Name: "x", Type: TypeTCP, Target: "nohost"},
+		{Name: "x", Type: TypeHTTP, Target: "ftp://a"},
+		{Name: "x", Type: TypeHTTP, Target: "http://a", ExpectStatus: "abc"},
+		{Name: "x", Type: TypeHTTP, Target: "http://a", Method: "HEAD", Keyword: "ok"},
+		{Name: "x", Type: TypeTCP, Target: "a:1", Interval: 10, Timeout: 10},
+		{Name: "x", Type: TypeTCP, Target: "a:1", Interval: 5},
+		{Name: "x", Type: "dns", Target: "a"},
+		{Name: "x", Type: TypeICMP, Target: "a b"},
+	}
+	for i, m := range bad {
+		if err := m.validate(); err == nil {
+			t.Errorf("case %d accepted: %+v", i, m)
+		}
+	}
+	good := Monitor{Name: " web ", Type: "HTTP", Target: "https://example.com/health"}
+	if err := good.validate(); err != nil || good.Method != "GET" || good.ExpectStatus != defaultExpectStatus || good.Interval != defaultInterval {
+		t.Fatalf("%v %+v", err, good)
+	}
+	icmp6 := Monitor{Name: "v6", Type: TypeICMP, Target: "2001:db8::1", IgnoreTLS: true}
+	if err := icmp6.validate(); err != nil || icmp6.IgnoreTLS {
+		t.Fatalf("%v %+v", err, icmp6)
+	}
+	w := Window{Name: "w", Kind: WindowWeekly, Start: "25:00", Duration: 10, Days: []int{1}}
+	if w.validate() == nil {
+		t.Error("bad clock accepted")
+	}
+	w = Window{Name: "w", Kind: WindowOnce, Start: "2026-12-20T10:00:00+08:00", End: "2026-12-20T09:00:00+08:00"}
+	if w.validate() == nil {
+		t.Error("end before start accepted")
+	}
+	s := Settings{Concurrency: 99}
+	if s.validate() == nil {
+		t.Error("concurrency cap")
+	}
+}
+
+func TestHTTPCheckStatusKeywordTimeout(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/ok":
+			_, _ = w.Write([]byte("hello healthy world"))
+		case "/err":
+			w.WriteHeader(503)
+		case "/slow":
+			time.Sleep(3 * time.Second)
+		}
+	}))
+	defer srv.Close()
+	run := func(path, kw string, timeout int) Result {
+		m := Monitor{Name: "x", Type: TypeHTTP, Target: srv.URL + path, Keyword: kw, Timeout: timeout, Interval: 60}
+		if err := m.validate(); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), m.timeout())
+		defer cancel()
+		return defaultCheck(ctx, m)
+	}
+	if r := run("/ok", "healthy", 5); !r.OK || r.Code != 200 {
+		t.Fatalf("ok: %+v", r)
+	}
+	if r := run("/ok", "missing", 5); r.OK || !strings.Contains(r.Err, "关键词") {
+		t.Fatalf("keyword: %+v", r)
+	}
+	if r := run("/err", "", 5); r.OK || r.Code != 503 {
+		t.Fatalf("status: %+v", r)
+	}
+	start := time.Now()
+	if r := run("/slow", "", 1); r.OK || !strings.Contains(r.Err, "超时") {
+		t.Fatalf("timeout: %+v", r)
+	}
+	if d := time.Since(start); d > 2500*time.Millisecond {
+		t.Fatalf("timeout not enforced: %v", d)
+	}
+}
+
+func TestTCPCheck(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			c.Close()
+		}
+	}()
+	m := Monitor{Name: "x", Type: TypeTCP, Target: addr, Timeout: 2, Interval: 60}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if r := defaultCheck(ctx, m); !r.OK {
+		t.Fatalf("%+v", r)
+	}
+	ln.Close()
+	if r := defaultCheck(ctx, m); r.OK {
+		t.Fatal("closed port reported up")
+	}
+}
+
+func TestDisplayTargetStripsCredentials(t *testing.T) {
+	m := Monitor{Type: TypeHTTP, Target: "https://user:pass@example.com/h?token=abc"}
+	if got := displayTarget(m); got != "https://example.com/h" {
+		t.Fatalf("%s", got)
+	}
+	ev := (&engine{}).eventFor(m, StateDown, "x", false)
+	if strings.Contains(ev.Message, "pass") || strings.Contains(ev.Message, "token") {
+		t.Fatalf("leak: %s", ev.Message)
+	}
+}
+
+func TestTimelineEntries(t *testing.T) {
+	m := mon("a")
+	m.Retries = 1
+	h := newHarness(t, m, mon("b"))
+	mod := &Module{eng: h.e}
+	h.step("a", Result{Err: "x"})
+	q := timeline.Query{Module: ID, Object: "monitors/a", From: h.now.Add(-time.Hour), To: h.now.Add(time.Hour), Limit: 10}
+	got := mod.TimelineEntries(q)
+	if len(got) != 1 || got[0].Kind != timeline.KindUptime || got[0].Object.ID != "monitors/a" || got[0].Level != events.LevelError {
+		t.Fatalf("%+v", got)
+	}
+	q.Object = "monitors/b"
+	if len(mod.TimelineEntries(q)) != 0 {
+		t.Fatal("object filter")
+	}
+	q.Module = "webservice"
+	q.Object = ""
+	if mod.TimelineEntries(q) != nil {
+		t.Fatal("module filter")
+	}
+}

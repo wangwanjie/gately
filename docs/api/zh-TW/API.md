@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | 通知中心 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 效能監控 | `perf:read`、`perf:write` |
+| `uptime` | 可用性監控 | `uptime:read`、`uptime:write` |
 | `nettools` | 網路診斷 | `nettools:read`、`nettools:write` |
 | `backup` | 設定備份 | `backup:read`、`backup:write` |
 | `status` | 系統狀態 | `status:read` |
@@ -989,6 +990,41 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | 進行中的告警（計時中與已觸發） |
 | GET | `/api/perf/processes` | `perf:read` | 託管程序（frpc、tailscaled 等）目前與最近約 60 秒的資源佔用 |
 
+## 可用性監控
+
+| 方法 | 路徑 | 所需權限 | 說明 |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | 檢視模組執行日誌 |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | 列出模組日誌的全部來源 |
+| GET | `/api/uptime/logs/export` | `uptime:read` | 匯出模組執行日誌 |
+| DELETE | `/api/uptime/logs` | `uptime:write` | 清空模組執行日誌 |
+| GET | `/api/uptime/monitors` | `uptime:read` | 取得可用性監控目標清單 |
+| POST | `/api/uptime/monitors` | `uptime:write` | 新增可用性監控目標 |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 複製可用性監控目標 |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 修改可用性監控目標 |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 刪除可用性監控目標 |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 啟用或停用可用性監控目標 |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | 調整可用性監控目標排序 |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | 批次啟用或停用可用性監控目標 |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | 批次刪除可用性監控目標 |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | 批次設定可用性監控目標分組 |
+| GET | `/api/uptime/windows` | `uptime:read` | 取得維護時段清單 |
+| POST | `/api/uptime/windows` | `uptime:write` | 新增維護時段 |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | 複製維護時段 |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | 修改維護時段 |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | 刪除維護時段 |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | 啟用或停用維護時段 |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | 調整維護時段排序 |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | 批次啟用或停用維護時段 |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | 批次刪除維護時段 |
+| GET | `/api/uptime/settings` | `uptime:read` | 讀取可用性監控設定 |
+| PUT | `/api/uptime/settings` | `uptime:write` | 儲存可用性監控設定 |
+| GET | `/api/uptime/status` | `uptime:read` | 可用性監控整體狀態 |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | 監控的取樣記錄 |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | 立即檢查一次 |
+| GET | `/api/uptime/incidents` | `uptime:read` | 最近的故障與恢復記錄 |
+| POST | `/api/uptime/test` | `uptime:write` | 依未儲存的設定測試一次 |
+
 ## 網路診斷
 
 | 方法 | 路徑 | 所需權限 | 說明 |
@@ -1053,6 +1089,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | 檢視系統日誌 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系統日誌的全部來源 |
 | GET | `/api/logs/export` | `logs:read` | 匯出系統日誌 |
+| GET | `/api/logs/timeline` | `logs:read` | 查詢故障時間軸 |
+| GET | `/api/logs/timeline/objects` | `logs:read` | 列出故障時間軸可選的物件 |
+| GET | `/api/instances` | `instances:read` | 讀取執行個體收藏 |
+| PUT | `/api/instances` | `instances:write` | 儲存執行個體收藏 |
 | GET | `/api/system/settings` | 僅登入工作階段 | 讀取全域設定 |
 | PUT | `/api/system/settings` | 僅登入工作階段 | 儲存全域設定 |
 | GET | `/api/system/settings/secrets` | 僅登入工作階段 | 查看第三方登入 Client Secret 明文 |
@@ -2925,6 +2965,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| 欄位 | 類型 |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | 時間 (RFC 3339) |
+
+### uptime.Monitor
+
+| 欄位 | 類型 |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| 欄位 | 類型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| 欄位 | 類型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | 時間 (RFC 3339) |
+
+### uptime.SamplesResp
+
+| 欄位 | 類型 |
+| --- | --- |
+| `samples` | 陣列 of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| 欄位 | 類型 |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| 欄位 | 類型 |
+| --- | --- |
+| `activeWindows` | 陣列 of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| 欄位 | 類型 |
+| --- | --- |
+| `days` | 陣列 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | 陣列 of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

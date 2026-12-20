@@ -323,6 +323,14 @@ func (l *Logger) With(fields Fields) *Logger {
 	return &Logger{buf: l.buf, source: l.source, fields: merged}
 }
 
+// Field 返回 With 附加的结构化字段值，没有时为空串。例如 Web 服务据此取得监听器 key，写入事件字段。
+func (l *Logger) Field(key string) string {
+	if l == nil {
+		return ""
+	}
+	return l.fields[key]
+}
+
 // Source 返回日志来源标签。
 func (l *Logger) Source() string {
 	return l.source

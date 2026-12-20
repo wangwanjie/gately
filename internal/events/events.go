@@ -55,6 +55,9 @@ const (
 	// ProgramUpdate 为托管程序（frp、Tailscale 等）有新版本，DockerUpdate 为 Docker 定时检查发现容器镜像有新版本
 	ProgramUpdate = "program.update"
 	DockerUpdate  = "docker.update"
+	// UptimeDown / UptimeUp 由可用性监控发布：监控目标连续检查失败判定为故障、故障后恢复。维护窗口期间不发布
+	UptimeDown = "uptime.down"
+	UptimeUp   = "uptime.up"
 	// ConfigRolledBack 为需要确认的配置变更（端口转发、协议分流、Web 服务、全局设置）未在时限内确认，已自动回滚
 	ConfigRolledBack = "config.rolledback"
 )
@@ -107,6 +110,8 @@ var Catalog = []TypeInfo{
 	{AuditChange, "管理后台：配置变更", LevelInfo},
 	{AuditAccess, "管理后台：访问敏感内容", LevelWarn},
 	{ConfigRolledBack, "管理后台：配置已自动回滚", LevelWarn},
+	{UptimeDown, "可用性监控：目标故障", LevelError},
+	{UptimeUp, "可用性监控：目标恢复", LevelInfo},
 	{PerfAlert, "性能监控：触发告警", LevelWarn},
 	{PerfRecovered, "性能监控：告警恢复", LevelInfo},
 	{SystemUpdate, "Gately：发现新版本", LevelInfo},

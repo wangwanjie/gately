@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | Notification center | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | Performance | `perf:read`、`perf:write` |
+| `uptime` | Uptime monitoring | `uptime:read`、`uptime:write` |
 | `nettools` | Network diagnostics | `nettools:read`、`nettools:write` |
 | `backup` | Configuration backup | `backup:read`、`backup:write` |
 | `status` | System status | `status:read` |
@@ -989,6 +990,41 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/perf/alerts` | `perf:read` | Alerts in progress (pending and firing) |
 | GET | `/api/perf/processes` | `perf:read` | Managed processes (frpc, tailscaled and so on) with their current and last 60 seconds of resource usage |
 
+## Uptime monitoring
+
+| Method | Path | Required permission | Description |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | View module runtime logs |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | List all sources of module logs |
+| GET | `/api/uptime/logs/export` | `uptime:read` | Export module logs |
+| DELETE | `/api/uptime/logs` | `uptime:write` | Clear module runtime logs |
+| GET | `/api/uptime/monitors` | `uptime:read` | List Uptime monitoring targets |
+| POST | `/api/uptime/monitors` | `uptime:write` | Create Uptime monitoring targets |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Duplicate Uptime monitoring targets |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Update Uptime monitoring targets |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Delete Uptime monitoring targets |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Enable or disable Uptime monitoring targets |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | Reorder Uptime monitoring targets |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | Enable or disable in bulk: Uptime monitoring targets |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | Delete in bulk: Uptime monitoring targets |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | Set group in bulk: Uptime monitoring targets |
+| GET | `/api/uptime/windows` | `uptime:read` | List Maintenance window |
+| POST | `/api/uptime/windows` | `uptime:write` | Create Maintenance window |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | Duplicate Maintenance window |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | Update Maintenance window |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | Delete Maintenance window |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | Enable or disable Maintenance window |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | Reorder Maintenance window |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | Enable or disable in bulk: Maintenance window |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | Delete in bulk: Maintenance window |
+| GET | `/api/uptime/settings` | `uptime:read` | Read uptime monitoring settings |
+| PUT | `/api/uptime/settings` | `uptime:write` | Save uptime monitoring settings |
+| GET | `/api/uptime/status` | `uptime:read` | Overall uptime monitoring status |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | Sample records of the monitor |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | Check now |
+| GET | `/api/uptime/incidents` | `uptime:read` | Recent outage and recovery records |
+| POST | `/api/uptime/test` | `uptime:write` | Test once with the unsaved configuration |
+
 ## Network diagnostics
 
 | Method | Path | Required permission | Description |
@@ -1053,6 +1089,10 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/logs` | `logs:read` | View system logs |
 | GET | `/api/logs/sources` | `logs:read` | List all sources of system logs |
 | GET | `/api/logs/export` | `logs:read` | Export system logs |
+| GET | `/api/logs/timeline` | `logs:read` | Query the incident timeline |
+| GET | `/api/logs/timeline/objects` | `logs:read` | List the objects selectable for the incident timeline |
+| GET | `/api/instances` | `instances:read` | Read instance bookmarks |
+| PUT | `/api/instances` | `instances:write` | Save instance bookmarks |
 | GET | `/api/system/settings` | Login sessions only | Read global settings |
 | PUT | `/api/system/settings` | Login sessions only | Save global settings |
 | GET | `/api/system/settings/secrets` | Login sessions only | View third-party login Client Secrets in plain text |
@@ -2925,6 +2965,106 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| Field | Type |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | Time (RFC 3339) |
+
+### uptime.Monitor
+
+| Field | Type |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| Field | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| Field | Type |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | Time (RFC 3339) |
+
+### uptime.SamplesResp
+
+| Field | Type |
+| --- | --- |
+| `samples` | Array of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| Field | Type |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| Field | Type |
+| --- | --- |
+| `activeWindows` | Array of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| Field | Type |
+| --- | --- |
+| `days` | Array of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Array of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

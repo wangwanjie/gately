@@ -29,5 +29,6 @@ For modules not compiled into a custom build, the configuration files stay untou
 | Network Diagnostics | Ping, traceroute, port probe, DNS lookup, speed test, LAN scan | [View](/en/docs/modules/nettools) |
 | Notification Center | Multi-channel event push and rules | [View](/en/docs/modules/notify) |
 | Performance | Trends for the host, the process and sites (including time to first byte), alerts on threshold plus duration | [View](/en/docs/modules/perf) |
+| Uptime Monitoring | HTTP, TCP and ICMP availability checks, failure threshold, maintenance windows and recovery notices | [View](/en/docs/modules/uptime) |
 | Configuration Backup | Encrypted backups, retention policy, scheduled backup and restore | [View](/en/docs/modules/backup) |
 | File and Ops Tools | WebDAV, FTP, SMB, File Browser, storage mounts, Wake-on-LAN, scheduled tasks | [View](/en/docs/modules/tools) |

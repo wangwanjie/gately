@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | 通知センター | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | パフォーマンス監視 | `perf:read`、`perf:write` |
+| `uptime` | 稼働監視 | `uptime:read`、`uptime:write` |
 | `nettools` | ネットワーク診断 | `nettools:read`、`nettools:write` |
 | `backup` | 設定バックアップ | `backup:read`、`backup:write` |
 | `status` | システムステータス | `status:read` |
@@ -989,6 +990,41 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | 進行中のアラート（計測中と発報中） |
 | GET | `/api/perf/processes` | `perf:read` | 管理対象プロセス（frpc、tailscaled など）の現在と直近約 60 秒のリソース使用量 |
 
+## 稼働監視
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | モジュールの実行ログを表示 |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | モジュールログのすべてのソースを一覧表示 |
+| GET | `/api/uptime/logs/export` | `uptime:read` | モジュールログをエクスポート |
+| DELETE | `/api/uptime/logs` | `uptime:write` | モジュールの実行ログを消去 |
+| GET | `/api/uptime/monitors` | `uptime:read` | 稼働監視のターゲット の一覧を取得 |
+| POST | `/api/uptime/monitors` | `uptime:write` | 稼働監視のターゲット を追加 |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 稼働監視のターゲット を複製 |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を更新 |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を削除 |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 稼働監視のターゲット の有効/無効を切り替え |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | 稼働監視のターゲット の並び順を変更 |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | 稼働監視のターゲット の一括有効化・無効化 |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | 稼働監視のターゲット の一括削除 |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | 稼働監視のターゲット のグループを一括設定 |
+| GET | `/api/uptime/windows` | `uptime:read` | メンテナンスウィンドウ の一覧を取得 |
+| POST | `/api/uptime/windows` | `uptime:write` | メンテナンスウィンドウ を追加 |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | メンテナンスウィンドウ を複製 |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | メンテナンスウィンドウ を更新 |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | メンテナンスウィンドウ を削除 |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | メンテナンスウィンドウ の有効/無効を切り替え |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | メンテナンスウィンドウ の並び順を変更 |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | メンテナンスウィンドウ の一括有効化・無効化 |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | メンテナンスウィンドウ の一括削除 |
+| GET | `/api/uptime/settings` | `uptime:read` | 稼働監視の設定を取得 |
+| PUT | `/api/uptime/settings` | `uptime:write` | 稼働監視の設定を保存 |
+| GET | `/api/uptime/status` | `uptime:read` | 稼働監視の全体状態 |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | 監視のサンプル記録 |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | 今すぐチェック |
+| GET | `/api/uptime/incidents` | `uptime:read` | 最近の障害と復旧の記録 |
+| POST | `/api/uptime/test` | `uptime:write` | 保存前の設定で一度テスト |
+
 ## ネットワーク診断
 
 | メソッド | パス | 必要な権限 | 説明 |
@@ -1053,6 +1089,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | システムログを表示 |
 | GET | `/api/logs/sources` | `logs:read` | システムログのすべてのソースを一覧表示 |
 | GET | `/api/logs/export` | `logs:read` | システムログをエクスポート |
+| GET | `/api/logs/timeline` | `logs:read` | 障害タイムラインを照会 |
+| GET | `/api/logs/timeline/objects` | `logs:read` | 障害タイムラインで選択できるオブジェクトを一覧表示 |
+| GET | `/api/instances` | `instances:read` | インスタンスのお気に入りを取得 |
+| PUT | `/api/instances` | `instances:write` | インスタンスのお気に入りを保存 |
 | GET | `/api/system/settings` | ログインセッションのみ | グローバル設定を読み取り |
 | PUT | `/api/system/settings` | ログインセッションのみ | グローバル設定を保存 |
 | GET | `/api/system/settings/secrets` | ログインセッションのみ | サードパーティログインの Client Secret を平文で表示 |
@@ -2925,6 +2965,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| フィールド | 型 |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | 時刻 (RFC 3339) |
+
+### uptime.Monitor
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| フィールド | 型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| フィールド | 型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | 時刻 (RFC 3339) |
+
+### uptime.SamplesResp
+
+| フィールド | 型 |
+| --- | --- |
+| `samples` | 配列 of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| フィールド | 型 |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| フィールド | 型 |
+| --- | --- |
+| `activeWindows` | 配列 of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| フィールド | 型 |
+| --- | --- |
+| `days` | 配列 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | 配列 of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

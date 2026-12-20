@@ -163,6 +163,10 @@
       "title": "效能監控",
       "desc": "效能趨勢與門檻告警"
     },
+    "uptime": {
+      "title": "可用性監控",
+      "desc": "探測目標的在線狀態與延遲"
+    },
     "logsHub": {
       "title": "日誌"
     },
@@ -174,6 +178,13 @@
     },
     "history": {
       "title": "設定歷史"
+    },
+    "timeline": {
+      "title": "故障時間線"
+    },
+    "instances": {
+      "title": "實例收藏",
+      "desc": "收藏其他 Gately 實例，一鍵開啟"
     },
     "apiTokens": {
       "title": "API 權杖"

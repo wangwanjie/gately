@@ -25,6 +25,17 @@ type Store struct {
 	mu  sync.Mutex
 	// history 非空时，覆盖配置前保存旧版本
 	history *historyConfig
+	// writeHook 非空时，在配置写入或删除成功后以新旧内容调用（故障时间线据此记录按对象聚合的变更）
+	writeHook func(name string, prev, next []byte)
+}
+
+// SetWriteHook 设置配置写入成功后的回调：prev 为写入前的内容（文件原本不存在时为 nil），
+// next 为新内容，删除配置时为 nil。回调在释放存储锁之后、写入方的协程中同步执行，
+// 不得再调用本存储的写入方法，应当快速返回。
+func (s *Store) SetWriteHook(h func(name string, prev, next []byte)) {
+	s.mu.Lock()
+	s.writeHook = h
+	s.mu.Unlock()
 }
 
 // Open 打开（必要时创建）配置目录，并把它登记为受保护目录：目录里有会话签名密钥、令牌与私钥，
@@ -86,11 +97,30 @@ func (s *Store) WriteRaw(name string, data []byte) error {
 		return err
 	}
 
+	prev, hook, err := s.writeRawLocked(name, p, data)
+	if err != nil || hook == nil {
+		return err
+	}
+	// 内容没有变化（例如重复保存）时不触发回调
+	if prev == nil || string(prev) != string(data) {
+		hook(name, prev, data)
+	}
+	return nil
+}
+
+// writeRawLocked 在持锁状态下原子写入，返回写入前的内容与当时设置的写入回调（回调为 nil 时不读取旧内容）。
+func (s *Store) writeRawLocked(name, p string, data []byte) (prev []byte, hook func(string, []byte, []byte), err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	hook = s.writeHook
+	if hook != nil {
+		if old, rerr := os.ReadFile(p); rerr == nil {
+			prev = old
+		}
+	}
 	tmp, err := os.CreateTemp(s.dir, "."+name+".*.tmp")
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	tmpName := tmp.Name()
 	// 任何失败路径都清理临时文件
@@ -98,23 +128,26 @@ func (s *Store) WriteRaw(name string, data []byte) error {
 
 	if err := tmp.Chmod(0o600); err != nil {
 		tmp.Close()
-		return err
+		return nil, nil, err
 	}
 	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
-		return err
+		return nil, nil, err
 	}
 	// 先落盘再 rename，避免断电后出现空文件
 	if err := tmp.Sync(); err != nil {
 		tmp.Close()
-		return err
+		return nil, nil, err
 	}
 	if err := tmp.Close(); err != nil {
-		return err
+		return nil, nil, err
 	}
 	// 新内容已安全落盘，覆盖前保存旧版本
 	s.snapshotLocked(name, p, data)
-	return os.Rename(tmpName, p)
+	if err := os.Rename(tmpName, p); err != nil {
+		return nil, nil, err
+	}
+	return prev, hook, nil
 }
 
 // Remove 删除配置文件，删除前把现有内容保存为历史版本，删除本身也可撤销；文件不存在时什么也不做。
@@ -124,10 +157,19 @@ func (s *Store) Remove(name string) error {
 		return err
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	hook := s.writeHook
+	var prev []byte
+	if hook != nil {
+		prev, _ = os.ReadFile(p)
+	}
 	s.snapshotLocked(name, p, nil)
 	if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
+		s.mu.Unlock()
 		return err
+	}
+	s.mu.Unlock()
+	if hook != nil && prev != nil {
+		hook(name, prev, nil)
 	}
 	return nil
 }
