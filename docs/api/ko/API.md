@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | 알림 센터 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 성능 모니터링 | `perf:read`、`perf:write` |
+| `uptime` | 가용성 모니터링 | `uptime:read`、`uptime:write` |
 | `nettools` | 네트워크 진단 | `nettools:read`、`nettools:write` |
 | `backup` | 설정 백업 | `backup:read`、`backup:write` |
 | `status` | 시스템 상태 | `status:read` |
@@ -985,6 +986,41 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | 진행 중인 경보(대기 중과 경보 중) |
 | GET | `/api/perf/processes` | `perf:read` | 관리 프로세스(frpc, tailscaled 등)의 현재 및 최근 약 60초 리소스 사용량 |
 
+## 가용성 모니터링
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | 모듈 실행 로그 보기 |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | 모듈 로그의 모든 소스 목록 |
+| GET | `/api/uptime/logs/export` | `uptime:read` | 모듈 로그 내보내기 |
+| DELETE | `/api/uptime/logs` | `uptime:write` | 모듈 실행 로그 비우기 |
+| GET | `/api/uptime/monitors` | `uptime:read` | 가용성 모니터링 대상 목록 조회 |
+| POST | `/api/uptime/monitors` | `uptime:write` | 가용성 모니터링 대상 추가 |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 가용성 모니터링 대상 복제 |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 수정 |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 삭제 |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 가용성 모니터링 대상 사용 설정/해제 |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | 가용성 모니터링 대상 순서 변경 |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | 가용성 모니터링 대상 일괄 사용/사용 안 함 |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | 가용성 모니터링 대상 일괄 삭제 |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | 가용성 모니터링 대상 그룹 일괄 설정 |
+| GET | `/api/uptime/windows` | `uptime:read` | 점검 시간대 목록 조회 |
+| POST | `/api/uptime/windows` | `uptime:write` | 점검 시간대 추가 |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | 점검 시간대 복제 |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | 점검 시간대 수정 |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | 점검 시간대 삭제 |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | 점검 시간대 사용 설정/해제 |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | 점검 시간대 순서 변경 |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | 점검 시간대 일괄 사용/사용 안 함 |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | 점검 시간대 일괄 삭제 |
+| GET | `/api/uptime/settings` | `uptime:read` | 가용성 모니터링 설정 읽기 |
+| PUT | `/api/uptime/settings` | `uptime:write` | 가용성 모니터링 설정 저장 |
+| GET | `/api/uptime/status` | `uptime:read` | 가용성 모니터링 전체 상태 |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | 모니터링의 샘플 기록 |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | 지금 한 번 확인 |
+| GET | `/api/uptime/incidents` | `uptime:read` | 최근 장애 및 복구 기록 |
+| POST | `/api/uptime/test` | `uptime:write` | 저장하지 않은 설정으로 한 번 테스트 |
+
 ## 네트워크 진단
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -1049,6 +1085,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | 시스템 로그 보기 |
 | GET | `/api/logs/sources` | `logs:read` | 시스템 로그의 모든 소스 목록 |
 | GET | `/api/logs/export` | `logs:read` | 시스템 로그 내보내기 |
+| GET | `/api/logs/timeline` | `logs:read` | 장애 타임라인 조회 |
+| GET | `/api/logs/timeline/objects` | `logs:read` | 장애 타임라인에서 선택할 수 있는 객체 나열 |
+| GET | `/api/instances` | `instances:read` | 인스턴스 즐겨찾기 읽기 |
+| PUT | `/api/instances` | `instances:write` | 인스턴스 즐겨찾기 저장 |
 | GET | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 읽기 |
 | PUT | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 저장 |
 | GET | `/api/system/settings/secrets` | 로그인 세션 전용 | 서드파티 로그인 Client Secret 평문 보기 |
@@ -2862,6 +2902,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| 필드 | 타입 |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | 시간 (RFC 3339) |
+
+### uptime.Monitor
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | 시간 (RFC 3339) |
+
+### uptime.SamplesResp
+
+| 필드 | 타입 |
+| --- | --- |
+| `samples` | Array of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| 필드 | 타입 |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| 필드 | 타입 |
+| --- | --- |
+| `activeWindows` | Array of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| 필드 | 타입 |
+| --- | --- |
+| `days` | Array of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | Array of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 

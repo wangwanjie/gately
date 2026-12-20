@@ -59,6 +59,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `notify` | 通知中心 | `notify:read`、`notify:write` |
 | `ntfy` | ntfy | `ntfy:read`、`ntfy:write` |
 | `perf` | 性能监控 | `perf:read`、`perf:write` |
+| `uptime` | 可用性监控 | `uptime:read`、`uptime:write` |
 | `nettools` | 网络诊断 | `nettools:read`、`nettools:write` |
 | `backup` | 配置备份 | `backup:read`、`backup:write` |
 | `status` | 系统状态 | `status:read` |
@@ -985,6 +986,41 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/alerts` | `perf:read` | 进行中的告警（计时中与已触发） |
 | GET | `/api/perf/processes` | `perf:read` | 托管进程（frpc、tailscaled 等）当前与最近约 60 秒的资源占用 |
 
+## 可用性监控
+
+| 方法 | 路径 | 所需权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/uptime/logs` | `uptime:read` | 查看模块运行日志 |
+| GET | `/api/uptime/logs/sources` | `uptime:read` | 列出模块日志的全部来源 |
+| GET | `/api/uptime/logs/export` | `uptime:read` | 导出模块运行日志 |
+| DELETE | `/api/uptime/logs` | `uptime:write` | 清空模块运行日志 |
+| GET | `/api/uptime/monitors` | `uptime:read` | 获取可用性监控目标列表 |
+| POST | `/api/uptime/monitors` | `uptime:write` | 新增可用性监控目标 |
+| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 复制可用性监控目标 |
+| PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 修改可用性监控目标 |
+| DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 删除可用性监控目标 |
+| PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 启用或停用可用性监控目标 |
+| PUT | `/api/uptime/monitors-order` | `uptime:write` | 调整可用性监控目标排序 |
+| PUT | `/api/uptime/monitors-enable` | `uptime:write` | 批量启用或停用可用性监控目标 |
+| POST | `/api/uptime/monitors-delete` | `uptime:write` | 批量删除可用性监控目标 |
+| PUT | `/api/uptime/monitors-group` | `uptime:write` | 批量设置可用性监控目标分组 |
+| GET | `/api/uptime/windows` | `uptime:read` | 获取维护窗口列表 |
+| POST | `/api/uptime/windows` | `uptime:write` | 新增维护窗口 |
+| POST | `/api/uptime/windows/{key}/copy` | `uptime:write` | 复制维护窗口 |
+| PUT | `/api/uptime/windows/{key}` | `uptime:write` | 修改维护窗口 |
+| DELETE | `/api/uptime/windows/{key}` | `uptime:write` | 删除维护窗口 |
+| PUT | `/api/uptime/windows/{key}/enable` | `uptime:write` | 启用或停用维护窗口 |
+| PUT | `/api/uptime/windows-order` | `uptime:write` | 调整维护窗口排序 |
+| PUT | `/api/uptime/windows-enable` | `uptime:write` | 批量启用或停用维护窗口 |
+| POST | `/api/uptime/windows-delete` | `uptime:write` | 批量删除维护窗口 |
+| GET | `/api/uptime/settings` | `uptime:read` | 读取可用性监控设置 |
+| PUT | `/api/uptime/settings` | `uptime:write` | 保存可用性监控设置 |
+| GET | `/api/uptime/status` | `uptime:read` | 可用性监控总体状态 |
+| GET | `/api/uptime/monitors/{key}/samples` | `uptime:read` | 监控的采样记录 |
+| POST | `/api/uptime/monitors/{key}/check` | `uptime:write` | 立即检查一次 |
+| GET | `/api/uptime/incidents` | `uptime:read` | 最近的故障与恢复记录 |
+| POST | `/api/uptime/test` | `uptime:write` | 按未保存的配置测试一次 |
+
 ## 网络诊断
 
 | 方法 | 路径 | 所需权限 | 说明 |
@@ -1049,6 +1085,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | 查看系统日志 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系统日志的全部来源 |
 | GET | `/api/logs/export` | `logs:read` | 导出系统日志 |
+| GET | `/api/logs/timeline` | `logs:read` | 查询故障时间线 |
+| GET | `/api/logs/timeline/objects` | `logs:read` | 列出故障时间线可选的对象 |
+| GET | `/api/instances` | `instances:read` | 读取实例收藏 |
+| PUT | `/api/instances` | `instances:write` | 保存实例收藏 |
 | GET | `/api/system/settings` | 仅登录会话 | 读取全局设置 |
 | PUT | `/api/system/settings` | 仅登录会话 | 保存全局设置 |
 | GET | `/api/system/settings/secrets` | 仅登录会话 | 查看第三方登录 Client Secret 明文 |
@@ -2862,6 +2902,106 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `proxy` | string |
 | `type` | string |
+
+### uptime.Incident
+
+| 字段 | 类型 |
+| --- | --- |
+| `afterMaintenance` | boolean |
+| `monitor` | string |
+| `name` | string |
+| `notified` | boolean |
+| `reason` | string |
+| `state` | string |
+| `suppressed` | boolean |
+| `time` | 时间 (RFC 3339) |
+
+### uptime.Monitor
+
+| 字段 | 类型 |
+| --- | --- |
+| `enable` | boolean |
+| `expectStatus` | string |
+| `group` | string |
+| `ignoreTLS` | boolean |
+| `interval` | integer |
+| `key` | string |
+| `keyword` | string |
+| `method` | string |
+| `name` | string |
+| `notify` | boolean |
+| `remark` | string |
+| `retries` | integer |
+| `target` | string |
+| `timeout` | integer |
+| `type` | string |
+
+### uptime.Result
+
+| 字段 | 类型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `ms` | integer |
+| `ok` | boolean |
+
+### uptime.Sample
+
+| 字段 | 类型 |
+| --- | --- |
+| `code` | integer |
+| `err` | string |
+| `k` | string |
+| `m` | boolean |
+| `ms` | integer |
+| `ok` | boolean |
+| `t` | 时间 (RFC 3339) |
+
+### uptime.SamplesResp
+
+| 字段 | 类型 |
+| --- | --- |
+| `samples` | 数组 of `uptime.Sample` |
+| `truncated` | boolean |
+
+### uptime.Settings
+
+| 字段 | 类型 |
+| --- | --- |
+| `concurrency` | integer |
+| `enable` | boolean |
+| `maxStorageMB` | integer |
+| `retentionDays` | integer |
+
+### uptime.StatusSummary
+
+| 字段 | 类型 |
+| --- | --- |
+| `activeWindows` | 数组 of string |
+| `down` | integer |
+| `enable` | boolean |
+| `offset` | string |
+| `paused` | integer |
+| `running` | boolean |
+| `storageBytes` | integer |
+| `timezone` | string |
+| `total` | integer |
+| `up` | integer |
+
+### uptime.Window
+
+| 字段 | 类型 |
+| --- | --- |
+| `days` | 数组 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `key` | string |
+| `kind` | string |
+| `monitors` | 数组 of string |
+| `name` | string |
+| `remark` | string |
+| `start` | string |
 
 ### waf.Instance
 
