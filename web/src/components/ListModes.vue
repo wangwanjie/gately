@@ -1,5 +1,6 @@
 <template>
-  <el-button v-if="state.selecting.value" :size="size" type="primary" :disabled="busy" :icon="Check" @click="state.setMode('')">
+  <!-- 批量与排序模式也可按 Esc 或浏览器返回退出（见 useBackDismiss），悬停提示这一点 -->
+  <el-button v-if="state.selecting.value" :size="size" type="primary" :disabled="busy" :icon="Check" :title="t('editGuard.exitModeHint')" @click="state.setMode('')">
     {{ state.sortMode.value ? t('groupSort.sortDone') : t('groupSort.batchDone') }}
   </el-button>
   <!-- 批量与排序都是写操作，只读账号不显示入口 -->

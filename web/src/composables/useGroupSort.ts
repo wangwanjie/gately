@@ -20,6 +20,7 @@ import {
   type Section,
 } from '../groupSort'
 import { useCollapsed } from './useCollapsed'
+import { useBackDismiss } from './useBackDismiss'
 
 // 兼容旧的导入位置
 export { displayItems, dropTarget, type DropOver, type GroupItem } from '../groupSort'
@@ -61,10 +62,19 @@ export function useSortSelect() {
     over.value = null
   }
 
+  // 批量与排序模式可用 Esc 或浏览器返回退出；有弹窗时先关弹窗（见 useBackDismiss）
+  const back = useBackDismiss(() => setMode(''))
+
   function setMode(next: typeof mode.value) {
+    const was = mode.value
     mode.value = next
     clearSelection()
     resetDrag()
+    if (next && !was) {
+      back.open()
+    } else if (!next && was) {
+      back.close()
+    }
   }
 
   // 切换筛选主动清空；轮询只剔除已消失或移出范围的对象，保留跨页勾选。

@@ -6,6 +6,7 @@ import { firstTab, legacyRoutes } from './navRoutes'
 // 汇总页外壳按需加载，与其他页面一致
 const Hub = () => import('./views/Hub.vue')
 import { clearClips } from './components/terminal/clipboard'
+import { releaseLayersForNavigation, setLayerHistory } from './composables/useBackDismiss'
 
 // hubLanding 返回打开汇总页时的落点：第一个可进入的标签。首次进入时模块状态可能尚未读取，
 // 落到的标签若不可进入，由下面的路由守卫再换到可进入的标签
@@ -120,6 +121,14 @@ function updateTitle() {
   const key = router.currentRoute.value.meta.titleKey as string | undefined
   document.title = key ? `${t(key)} - Gately` : 'Gately'
 }
+
+// 批量、排序等页面内模式在浏览器历史里有一条层记录：跳到其他页面前先撤掉，见 useBackDismiss
+setLayerHistory(router.options.history)
+router.beforeEach(async (to, from) => {
+  if (to.path !== from.path) {
+    await releaseLayersForNavigation()
+  }
+})
 
 // 会话保存在 HttpOnly Cookie 中，前端无法直接判断是否已登录。首次进入登录页以外的页面前先请求一次
 // /api/session，未登录时直接跳到登录页，避免先渲染主界面再因接口 401 跳转造成闪屏。
