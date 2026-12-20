@@ -284,6 +284,7 @@ import GettingStarted from '../components/GettingStarted.vue'
 import { firstAttention, serviceLevel, type SvcLevel } from '../overviewStatus'
 import FreshnessBadge from '../components/FreshnessBadge.vue'
 import { useFreshness } from '../composables/useFreshness'
+import { instanceName } from '../instanceName'
 
 const { t } = useI18n()
 
@@ -569,6 +570,8 @@ async function load() {
     status.value = await api.get<Status>('/api/status')
     now.value = Date.now()
     fresh.markOk()
+    // 服务器名称可能在别处修改过，浏览器标签标题随之更新
+    instanceName.value = status.value.serverName || status.value.host?.hostname || ''
     push(hist.cpu, host.value?.cpu.usage)
     push(hist.mem, memPercent.value)
     push(hist.rx, netTotal.value.rx)

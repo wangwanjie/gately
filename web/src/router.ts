@@ -7,6 +7,7 @@ import { firstTab, legacyRoutes } from './navRoutes'
 const Hub = () => import('./views/Hub.vue')
 import { clearClips } from './components/terminal/clipboard'
 import { releaseLayersForNavigation, setLayerHistory } from './composables/useBackDismiss'
+import { instanceName, pageTitle } from './instanceName'
 
 // hubLanding 返回打开汇总页时的落点：第一个可进入的标签。首次进入时模块状态可能尚未读取，
 // 落到的标签若不可进入，由下面的路由守卫再换到可进入的标签
@@ -119,7 +120,9 @@ const router = createRouter({
 // 按当前路由与界面语言刷新页面标题
 function updateTitle() {
   const key = router.currentRoute.value.meta.titleKey as string | undefined
-  document.title = key ? `${t(key)} - Gately` : 'Gately'
+  // 登录页不显示服务器名称：未登录时不暴露主机信息
+  const name = router.currentRoute.value.name === 'login' ? '' : instanceName.value
+  document.title = pageTitle(key ? t(key) : '', name)
 }
 
 // 批量、排序等页面内模式在浏览器历史里有一条层记录：跳到其他页面前先撤掉，见 useBackDismiss
@@ -146,9 +149,10 @@ async function hasSession(): Promise<boolean> {
     if (resp.ok) {
       // 先记下角色与已关闭模块再放行：只读账号直接打开管理员页面（如刷新 #/settings）时，
       // 路由守卫即可跳回总览，避免页面先挂载、请求管理员接口得到 403
-      const s = (await resp.json().catch(() => null)) as { role?: string; disabledModules?: string[]; absentModules?: string[] } | null
+      const s = (await resp.json().catch(() => null)) as { role?: string; disabledModules?: string[]; absentModules?: string[]; serverName?: string } | null
       if (s) {
         sessionRole.value = s.role === 'readonly' ? 'readonly' : 'admin'
+        instanceName.value = s.serverName ?? ''
         disabledModules.value = s.disabledModules ?? []
         absentModules.value = s.absentModules ?? []
       }
@@ -164,6 +168,7 @@ router.beforeEach(async (to) => {
     sessionChecked = false
     // 退出登录后可能换另一身份登录，角色由 Layout 重新读取
     sessionRole.value = ''
+    instanceName.value = ''
     // 退出登录或会话失效：清掉 Web 终端的复制记录，避免同一标签页里下一位登录的用户看到
     clearClips()
     return
@@ -184,8 +189,8 @@ router.afterEach(() => {
   updateTitle()
 })
 
-// 切换语言后同步更新标题
-watch(i18n.global.locale, () => {
+// 切换语言或修改服务器名称后同步更新标题
+watch([i18n.global.locale, instanceName], () => {
   updateTitle()
 })
 

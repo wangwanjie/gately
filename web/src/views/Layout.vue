@@ -129,6 +129,7 @@ import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 import InstallAppDialog from '../components/InstallAppDialog.vue'
 import { currentGuide, promptInstall, pwaState, type InstallGuide } from '../pwa'
 import ReadonlyBanner from '../components/ReadonlyBanner.vue'
+import { instanceName } from '../instanceName'
 import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled, sessionRole } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
@@ -278,10 +279,11 @@ onBeforeUnmount(() => {
 
 // 读取会话信息；强制修改密码完成后也会再调用，刷新密码状态
 async function loadSession() {
-  const s = await api.get<{ username: string; role?: string; disabledModules?: string[]; absentModules?: string[]; passwordIssue?: '' | 'default' | 'weak' }>('/api/session')
+  const s = await api.get<{ username: string; role?: string; disabledModules?: string[]; absentModules?: string[]; passwordIssue?: '' | 'default' | 'weak'; serverName?: string }>('/api/session')
   username.value = s.username
   role.value = s.role ?? 'admin'
   sessionRole.value = role.value
+  instanceName.value = s.serverName ?? ''
   passwordIssue.value = s.passwordIssue ?? ''
   disabledModules.value = s.disabledModules ?? []
   absentModules.value = s.absentModules ?? []
