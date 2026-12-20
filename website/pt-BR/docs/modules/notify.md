@@ -159,6 +159,10 @@ Bloqueios do WAF e mudanças de estado de upstream podem ocorrer com frequência
 
 Antes de excluir ou desativar um canal, a janela de confirmação lista as regras que o usam. Se a regra tem outros canais ativados, ela apenas perde este; se este é o único canal ativado da regra, os eventos que correspondem a ela deixam de enviar notificações. Ao desativar, a janela aparece apenas se houver referências. As referências são verificadas mais uma vez na confirmação; se a configuração mudou nesse intervalo, a lista é atualizada e uma segunda confirmação é exigida. O endpoint é `GET /api/system/refs/channel/<chave do canal>`.
 
+### Impacto antes de excluir ou desativar uma regra
+
+Antes de excluir ou desativar uma regra, a janela de confirmação lista os eventos que nenhuma regra enviará mais: com base no nível típico de cada evento, são os que esta regra envia e nenhuma das demais regras ativadas com canal ativado enviaria. Ao desativar, a janela só aparece se houver eventos assim; se a regra já estiver desativada ou não tiver canal ativado, ela não envia nada agora e nenhum evento é listado. O endpoint é `GET /api/system/refs/notifyRule/<key da regra>`.
+
 ## Modelos de regra
 
 Ao criar uma regra, clique em um modelo para preencher eventos, nível e tempo de silêncio; depois escolha os canais e salve:

@@ -159,6 +159,10 @@ WAF blocks and upstream state changes can happen frequently. For rules covering 
 
 Before deleting or disabling a channel, the confirmation dialog lists the rules that use it. If the rule has other enabled channels, it simply loses this one; if this is the only enabled channel of the rule, events matching that rule no longer send any notification. When disabling, the dialog appears only if there are references. The references are checked once more on confirmation; if the configuration changed in between, the list is refreshed and a second confirmation is required. The endpoint is `GET /api/system/refs/channel/<channel key>`.
 
+### Impact before deleting or disabling a rule
+
+Before deleting or disabling a rule, the confirmation dialog lists the events that no rule will push any more: based on each event's typical level, these are the events this rule pushes and none of the other enabled rules with an enabled channel would. When disabling, the dialog only appears if there are such events; if the rule is already disabled or has no enabled channel, it pushes nothing now and no events are listed. The endpoint is `GET /api/system/refs/notifyRule/<rule key>`.
+
 ## Rule templates
 
 When creating a rule, click a template to prefill the events, level and silence time, then pick channels and save:

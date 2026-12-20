@@ -159,6 +159,10 @@ Les blocages WAF et les changements d'état des amonts peuvent être fréquents.
 
 Avant de supprimer ou de désactiver un canal, la boîte de confirmation liste les règles qui l'utilisent. Si la règle a d'autres canaux activés, elle perd simplement celui-ci ; s'il s'agit du seul canal activé de la règle, les événements correspondant à cette règle n'enverront plus aucune notification. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Le point d'accès est `GET /api/system/refs/channel/<clé du canal>`.
 
+### Impact avant de supprimer ou de désactiver une règle
+
+Avant de supprimer ou de désactiver une règle, la boîte de confirmation liste les événements qu'aucune règle n'enverra plus : d'après le niveau typique de chaque événement, ce sont ceux que cette règle envoie et qu'aucune autre règle activée disposant d'un canal activé n'enverrait. Lors d'une désactivation, la boîte n'apparaît que s'il existe de tels événements ; si la règle est déjà désactivée ou n'a aucun canal activé, elle n'envoie rien actuellement et aucun événement n'est listé. Le point d'accès est `GET /api/system/refs/notifyRule/<key de la règle>`.
+
 ## Modèles de règles
 
 Lors de la création d'une règle, cliquez sur un modèle pour préremplir les événements, le niveau et le temps de silence, puis choisissez les canaux et enregistrez :
