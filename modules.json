@@ -552,6 +552,24 @@
       "sizeKB": 192
     },
     {
+      "id": "uptime",
+      "group": "system",
+      "core": false,
+      "tag": "no_uptime",
+      "title": {
+        "zh-CN": "可用性监控",
+        "zh-TW": "可用性監控",
+        "en": "Uptime Monitoring"
+      },
+      "desc": {
+        "zh-CN": "HTTP / TCP / ICMP 定时检查、故障告警与维护窗口",
+        "zh-TW": "HTTP / TCP / ICMP 定時檢查、故障告警與維護時段",
+        "en": "Scheduled HTTP / TCP / ICMP checks, outage alerts and maintenance windows"
+      },
+      "requires": [],
+      "sizeKB": 128
+    },
+    {
       "id": "nettools",
       "group": "tools",
       "core": false,
@@ -792,6 +810,7 @@
         "wol",
         "cron",
         "notify",
+        "uptime",
         "nettools"
       ]
     },
@@ -823,6 +842,7 @@
         "notify",
         "ntfy",
         "perf",
+        "uptime",
         "nettools",
         "backup"
       ]
