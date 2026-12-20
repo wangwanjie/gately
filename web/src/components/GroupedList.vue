@@ -2,13 +2,14 @@
   <!-- 分组列表：按 useGroupedList 的结果依次渲染分组标题与条目，处理排序模式下的拖动、勾选与分组操作。
        条目内容由 item 插槽提供，插槽根元素需绑定 bind（拖动事件与插入线样式）；排序模式下可用 SortCheck / SortMoves 显示勾选框与上下移按钮 -->
   <SortToolbar
-    v-if="toolbar && gl.sortMode.value"
+    v-if="toolbar && gl.selecting.value"
+    :batching="gl.batchMode.value"
     :class="{ 'is-flush': flush }"
     :selected-count="gl.selected.value.size"
-    :total="gl.total.value"
+    :total="gl.scopeIds.value.length"
     :groups="gl.groupNames.value"
     :busy="gl.busy.value"
-    :batch="gl.batchOps.value"
+    :batch="gl.batchMode.value ? gl.batchOps.value : null"
     @select-all="gl.selectAll()"
     @clear="gl.clearSelection()"
     @set-group="gl.setGroup"
@@ -30,7 +31,9 @@
         :name="b.header.name"
         :count-text="countText ? countText(b.header.count) : t('groupSort.count', { count: b.header.count })"
         :collapsed="b.header.collapsed"
-        :sorting="sorting"
+        :sorting="gl.sortMode.value"
+        :batching="gl.batchMode.value"
+        :batch-count="b.header.ids.length"
         :can-up="b.header.canUp"
         :can-down="b.header.canDown"
         :checked="b.header.checked"
@@ -94,7 +97,8 @@ defineSlots<{
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
-const sorting = computed(() => props.gl.sortMode.value)
+// 既有插槽用 sorting 切换勾选框和行操作，拖放与移动按钮单独由 sortMode 控制。
+const sorting = computed(() => props.gl.selecting.value)
 const dense = computed(() => props.compact || sorting.value)
 const layout = computed(() => {
   if (props.flush) {
@@ -127,7 +131,7 @@ function bindOf(it: Row) {
   const gl = props.gl
   return {
     class: ['gl-item', gl.dropClass(it.id)],
-    draggable: sorting.value && !isMobile.value,
+    draggable: gl.sortMode.value && !isMobile.value,
     onDragstart: (e: DragEvent) => gl.dragStart(it.id, e),
     onDragover: (e: DragEvent) => {
       e.preventDefault()

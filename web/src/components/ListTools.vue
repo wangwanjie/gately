@@ -11,19 +11,16 @@
     :prefix-icon="Search"
     :placeholder="placeholder"
   />
-  <el-button v-if="gl.total.value > 1" :size="size" :type="gl.sortMode.value ? 'primary' : 'default'" :icon="ArrowUpDown" @click="gl.toggleSortMode()">
-    {{ gl.sortMode.value ? t('groupSort.sortDone') : t('groupSort.sort') }}
-  </el-button>
+  <ListModes v-if="gl.total.value > 1 || gl.selecting.value" :state="gl" :size="size" :busy="gl.busy.value" />
 </template>
 
 <script setup lang="ts" generic="T">
-import { useI18n } from 'vue-i18n'
-import { ArrowUpDown, Search } from 'lucide-vue-next'
+import ListModes from './ListModes.vue'
+import { Search } from 'lucide-vue-next'
 import type { GroupedListState } from '../composables/useGroupSort'
 
 // placeholder 为搜索框提示，不提供时不显示搜索框
 defineProps<{ gl: GroupedListState<T>; placeholder?: string; size?: 'default' | 'small' }>()
-const { t } = useI18n()
 </script>
 
 <style scoped>

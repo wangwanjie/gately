@@ -684,6 +684,7 @@ const glProxies = useGroupedList<Proxy>({
   items: () => proxies.value,
   base: '/api/frp/proxies',
   reload: load,
+  filterKey: proxyFilter,
   visible: (p) => !proxyFilter.value || p.client === proxyFilter.value,
   matches: (p, q) =>
     [p.name, p.group ?? '', p.remark, p.type, `${p.localIp}:${p.localPort}`, String(p.remotePort || ''), ...(p.customDomains ?? []), p.subdomain ?? '', clientOf(p)?.name ?? '']

@@ -69,9 +69,7 @@ watch(visible, (v) => {
     return
   }
   local.value = props.entries.map((e) => ({ ...e }))
-  gl.clearSelection()
-  gl.resetDrag()
-  gl.sortMode.value = true
+  gl.setMode('sort')
 })
 
 async function submit() {

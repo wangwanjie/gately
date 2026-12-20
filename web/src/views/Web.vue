@@ -3,39 +3,42 @@
     <!-- dialogOnly 时只提供监听与站点的编辑弹窗，供网络拓扑页原地编辑，不渲染页面本身 -->
     <template v-if="!dialogOnly">
     <PageHeader :title="t('web.title')" doc="modules/web" :desc="t('web.desc')" :icon="Server">
-      <el-button :icon="Workflow" @click="router.push({ name: 'webtopology' })">{{ t('webTopology.title') }}</el-button>
-      <el-button v-if="listeners.length" :icon="allListenersCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(listeners.map((l) => l.key), !allListenersCollapsed)">
+      <el-button v-if="!selecting" :icon="Workflow" @click="router.push({ name: 'webtopology' })">{{ t('webTopology.title') }}</el-button>
+      <el-button v-if="listeners.length && !selecting && !siteFiltering" :icon="allListenersCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(listeners.map((l) => l.key), !allListenersCollapsed)">
         {{ allListenersCollapsed ? t('common.expandAll') : t('common.collapseAll') }}
       </el-button>
       <el-input
-        v-if="hasSites"
+        v-if="hasSites && !sortMode"
         v-model="filterText"
         class="site-filter"
         clearable
-        :disabled="sortMode"
         :prefix-icon="Search"
         :placeholder="t('web.filterPlaceholder')"
       />
       <CompactToggle v-model="compact" />
-      <el-button v-if="canSort" :type="sortMode ? 'primary' : 'default'" :icon="ArrowUpDown" @click="sel.toggleSortMode()">
-        {{ sortMode ? t('groupSort.sortDone') : t('groupSort.sort') }}
-      </el-button>
-      <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
-      <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
-      <el-button type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+      <ListModes v-if="canSort || selecting" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
+      <template v-if="!selecting">
+        <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
+        <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
+        <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
+        <el-button type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+      </template>
     </PageHeader>
 
     <ModuleBanner v-if="moduleOff" :title="t('web.moduleOffTitle')" :desc="t('web.moduleOffDesc')" :loading="enabling" @enable="enableModule" />
 
     <SortToolbar
-      v-if="sortMode"
+      v-if="selecting"
+      :batching="batchMode"
+      :page-count="batchMode ? pageIds.length : undefined"
+      :page-selected="batchMode && pageIds.every(sel.isSelected)"
       :selected-count="sel.selected.value.size"
-      :total="allSiteIds.length"
+      :total="scopeIds.length"
       :groups="allGroupNames"
       :busy="busy"
       :batch="{ enable: true, remove: true }"
-      @select-all="sel.setSelected(allSiteIds, true)"
+      @select-page="sel.setSelected(pageIds, true)"
+      @select-all="sel.setSelected(scopeIds, true)"
       @clear="sel.clearSelection()"
       @set-group="setGroupSelected"
       @enable="(v: boolean) => batchEnable(v)"
@@ -45,7 +48,7 @@
       <el-button size="small" :icon="ListChecks" :disabled="!sel.selected.value.size || busy" @click="openBatch('options')">{{ t('webBatch.options') }}</el-button>
       <el-button v-if="listeners.length > 1" size="small" :icon="ArrowRightLeft" :disabled="!sel.selected.value.size || busy" @click="openBatch('move')">{{ t('webBatch.move') }}</el-button>
     </SortToolbar>
-    <WebBatch ref="batchDialog" :waf-instances="wafInstances" :listeners="moveListeners" @done="onBatchDone" />
+    <WebBatch ref="batchDialog" :waf-instances="wafInstances" :listeners="moveListeners" @done="load" />
 
     <div v-loading="loading" class="card-list">
       <LoadError v-if="loadError && listeners.length" bar :error="loadError" @retry="load" />
@@ -59,12 +62,12 @@
         v-for="(l, li) in listeners"
         :key="l.key"
         :off="!l.enable || moduleOff"
-        collapsible
-        :collapsed="isCollapsed(l.key) && !siteFiltering"
+        :collapsible="!selecting && !siteFiltering"
+        :collapsed="isCollapsed(l.key) && !siteFiltering && !selecting"
         :collapsed-hint="t('web.sitesCollapsed', { count: siteRows(l).length })"
         @update:collapsed="(v: boolean) => setCollapsed(l.key, v)"
       >
-        <template #lead>
+        <template v-if="!selecting" #lead>
           <el-switch :model-value="l.enable" :aria-label="t('common.toggleItem', { name: l.name || '-' })" @change="(v: string | number | boolean) => toggleListener(l, Boolean(v))" />
         </template>
         <template #title>
@@ -95,6 +98,8 @@
               :count-text="t('web.groupCount', { count: item.count })"
               :collapsed="item.collapsed"
               :sorting="sortMode"
+              :batching="batchMode"
+              :batch-count="item.ids.length"
               :can-up="item.canUp"
               :can-down="item.canDown"
               :checked="item.checked"
@@ -122,18 +127,19 @@
             >
               <div class="site-switch">
                 <el-checkbox
-                  v-if="sortMode && !item.item.isDefault"
+                  v-if="selecting && !item.item.isDefault"
+                  :aria-label="t('groupSort.selectItem')"
                   :model-value="sel.isSelected(item.id)"
                   @change="(v: string | number | boolean) => sel.setSelected([item.id], Boolean(v))"
                 />
-                <el-switch v-else :model-value="item.item.site.enable" :aria-label="t('common.toggleItem', { name: item.item.site.name || item.item.site.domains?.[0] || '-' })" size="small" @change="(v: string | number | boolean) => toggleSite(l, item.item, Boolean(v))" />
+                <el-switch v-else-if="!selecting" :model-value="item.item.site.enable" :aria-label="t('common.toggleItem', { name: item.item.site.name || item.item.site.domains?.[0] || '-' })" size="small" @change="(v: string | number | boolean) => toggleSite(l, item.item, Boolean(v))" />
               </div>
               <div class="site-main">
                 <div v-if="item.item.isDefault" class="site-domains"><el-tag size="small" type="warning">{{ t('web.defaultSite') }}</el-tag> <span class="meta">{{ t('web.unmatchedDomains') }}</span></div>
                 <!-- 具体域名可点击打开、悬停显示并可复制带协议与端口的完整地址；通配域名与排序模式（需要拖拽）显示纯文本 -->
                 <div v-else class="site-domains domain-list mono">
                   <template v-for="d in domainLinks(l, item.item.site)" :key="d.domain">
-                    <UrlLink v-if="d.link && !sortMode" :href="d.link.href" :text="d.domain" :copy-value="d.link.text" :title="d.link.text" />
+                    <UrlLink v-if="d.link && !selecting" :href="d.link.href" :text="d.domain" :copy-value="d.link.text" :title="d.link.text" />
                     <span v-else>{{ d.domain }}</span>
                   </template>
                 </div>
@@ -143,7 +149,7 @@
                   <component :is="certState(l, item.item)!.kind === 'ok' ? ShieldCheck : ShieldAlert" :size="14" class="site-cert-icon" aria-hidden="true" />
                   <span :title="certTitle(l, item.item)">{{ certText(certState(l, item.item)!) }}</span>
                   <el-button
-                    v-if="certState(l, item.item)!.kind !== 'ok' && !sortMode"
+                    v-if="certState(l, item.item)!.kind !== 'ok' && !selecting"
                     link
                     type="primary"
                     size="small"
@@ -194,7 +200,7 @@
                 </template>
                 <span v-else class="meta">{{ t('web.defaultSiteLast') }}</span>
               </div>
-              <div v-else class="site-actions">
+              <div v-else-if="!batchMode" class="site-actions">
                 <el-button v-if="l.running" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="openStats(l, item.item)">{{ t('web.stats') }}</el-button>
                 <el-button v-if="l.running" text size="small" :icon="Cable" :title="t('web.connections')" @click="openConns(l, item.item)">{{ t('web.connections') }}</el-button>
                 <el-button v-if="!item.item.isDefault" text size="small" :icon="FileText" :title="t('web.siteLogs')" @click="openLogs(l, item.item)">{{ t('web.siteLogs') }}</el-button>
@@ -233,7 +239,7 @@
           <el-button text size="small" :icon="ChevronUp" :disabled="li === 0" @click="moveListener(li, -1)">{{ t('groupSort.moveUp') }}</el-button>
           <el-button text size="small" :icon="ChevronDown" :disabled="li === listeners.length - 1" @click="moveListener(li, 1)">{{ t('groupSort.moveDown') }}</el-button>
         </template>
-        <template v-else #actions>
+        <template v-else-if="!batchMode" #actions>
           <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
           <!-- 默认站点未配置时不在站点列表中显示，这里提供配置入口 -->
           <el-button v-if="!hasDefaultRow(l)" text size="small" :icon="Shield" @click="openDefaultSite(l)">{{ t('web.setDefaultSite') }}</el-button>
@@ -774,7 +780,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
-  ArrowUpDown,
   BarChart3,
   Cable,
   ChevronDown,
@@ -809,12 +814,13 @@ import { PAGE_SIZES, pageSlice } from '../paging'
 import { moduleEnabled as navModuleEnabled } from '../nav'
 import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
+import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
 import WebBatch from '../components/WebBatch.vue'
 import { crossListenerDrop, type MoveListener, type SiteRef } from '../siteMove'
 import GroupInput from '../components/GroupInput.vue'
 import { useGroupRename, useSortSelect } from '../composables/useGroupSort'
-import { buildSections, displayItems as displayGroupItems, dropTarget, flatten, moveInto, moveSection, moveStep, renameSection, type GroupItem, type Section } from '../groupSort'
+import { buildSections, displayItems as displayGroupItems, dropTarget, flatten, moveInto, moveSection, moveStep, renameSection, selectableIds, type GroupItem, type Section } from '../groupSort'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
 import ModuleBanner from '../components/ModuleBanner.vue'
@@ -1588,7 +1594,7 @@ function siteRows(l: ListenerView): SiteRow[] {
 const filterText = ref('')
 // 排序模式、多选与拖动状态；站点 id 为 监听key/站点key，拖到其他监听即移动站点
 const sel = useSortSelect()
-const { sortMode } = sel
+const { sortMode, batchMode, selecting } = sel
 // siteFiltering 表示正在按搜索词筛选站点，此时展开所有监听，避免匹配的站点藏在收起的卡片里
 const siteFiltering = computed(() => !sortMode.value && !!filterText.value.trim())
 // 分组的收起状态按 监听key/分组名 持久化，与监听器的收起状态分开存放
@@ -1629,6 +1635,12 @@ function listenerOption(l: { name: string; tls: boolean; port: number }) {
 }
 
 const allSiteIds = computed(() => listeners.value.flatMap((l) => flatten(siteSections(l)).map((r) => siteId(l, r))))
+// 每个监听独立分页，“当前页”只选当前渲染的站点；跨页选择显式使用完整匹配集。
+const scopeIds = computed(() => batchMode.value
+  ? listeners.value.flatMap((l) => selectableIds(displayItems(l), (row) => !row.isDefault))
+  : allSiteIds.value)
+const pageIds = computed(() => listeners.value.flatMap((l) => selectableIds(visibleItems(l), (row) => !row.isDefault)))
+sel.bindScope(scopeIds, [filterText])
 const allGroupNames = computed(() => listeners.value.flatMap((l) => (l.sites ?? []).map((s) => s.group ?? '')).filter(Boolean))
 
 function siteMatches(s: Site, q: string) {
@@ -1648,6 +1660,7 @@ function displayItems(l: ListenerView): GroupItem<SiteRow>[] {
   const items = displayGroupItems(siteSections(l), (r) => siteId(l, r), {
     query: filterText.value,
     sorting: sortMode.value,
+    batching: batchMode.value,
     matches: (r, q) => siteMatches(r.site, q),
     isCollapsed: (name) => groupCollapsed(l, name),
     isSelected: sel.isSelected,
@@ -1655,7 +1668,7 @@ function displayItems(l: ListenerView): GroupItem<SiteRow>[] {
   })
   const q = sortMode.value ? '' : filterText.value.trim().toLowerCase()
   const deflt = siteRows(l).find((r) => r.isDefault)
-  if (deflt && (!q || siteMatches(deflt.site, q))) {
+  if (!batchMode.value && deflt && (!q || siteMatches(deflt.site, q))) {
     items.push({ kind: 'item', id: `${l.key}/__default`, item: deflt, grouped: false, canUp: false, canDown: false })
   }
   return items
@@ -1693,7 +1706,7 @@ async function moveGroup(l: ListenerView, index: number, d: number) {
 
 // setGroupSelected 把选中的站点移到指定分组末尾（留空为移出分组），每个监听器各自保存
 async function setGroupSelected(name: string) {
-  const ids = new Set(sel.selected.value)
+  const ids = new Set(scopeIds.value.filter(sel.isSelected))
   for (const l of listeners.value) {
     const next = moveInto(siteSections(l), (r) => siteId(l, r), ids, { group: name })
     await saveSiteOrder(l, next)
@@ -1709,12 +1722,13 @@ const batchDialog = ref<InstanceType<typeof WebBatch>>()
 function selectedSites(): { refs: SiteRef[]; names: string[] } {
   const refs: SiteRef[] = []
   const names: string[] = []
+  const selected = new Set(scopeIds.value.filter(sel.isSelected))
   for (const l of listeners.value) {
     for (const row of flatten(siteSections(l))) {
       const key = row.site.key
-      if (key && sel.isSelected(siteId(l, row))) {
+      if (key && selected.has(siteId(l, row))) {
         refs.push({ listener: l.key, site: key })
-        names.push(row.site.name || row.site.domains?.[0] || key)
+        names.push(`${listenerOption(l)} · ${row.site.name || row.site.domains?.[0] || key}`)
       }
     }
   }
@@ -1744,17 +1758,6 @@ function openBatch(mode: 'domains' | 'options' | 'move') {
   const { refs } = selectedSites()
   if (refs.length) {
     batchDialog.value?.open(mode, refs)
-  }
-}
-
-// onBatchDone 在批量操作成功后刷新列表；修改域名与选项后保留选择，方便继续操作其他项；
-// 移到其他监听的站点 id 已变化，从选择中去掉
-async function onBatchDone() {
-  await load()
-  const valid = new Set(allSiteIds.value)
-  const stale = [...sel.selected.value].filter((id) => !valid.has(id))
-  if (stale.length) {
-    sel.setSelected(stale, false)
   }
 }
 

@@ -1,12 +1,12 @@
 <template>
   <!-- 分组标题行：平时点击收起或展开；命名分组可重命名；排序模式下可勾选整组、整体上移下移，也可作为拖动的放置目标（移到该分组末尾） -->
-  <div class="group-header" :class="{ 'is-sorting': sorting }" @click="!sorting && emit('toggle')">
-    <el-checkbox v-if="sorting" :model-value="checked" :indeterminate="indeterminate" :aria-label="t('groupSort.selectGroup')" @click.stop @change="(v: string | number | boolean) => emit('check', Boolean(v))" />
+  <div class="group-header" :class="{ 'is-sorting': sorting || batching }" @click="!sorting && !batching && emit('toggle')">
+    <el-checkbox v-if="sorting || batching" :model-value="checked" :indeterminate="indeterminate" :aria-label="batching ? t('groupSort.selectGroupItems', { name: name || t('groupSort.ungrouped'), count: batchCount }) : t('groupSort.selectGroup')" @click.stop @change="(v: string | number | boolean) => emit('check', Boolean(v))" />
     <ChevronRight v-else :size="14" class="group-arrow" :class="{ open: !collapsed }" />
     <Folder :size="14" class="group-icon" />
     <span class="group-name">{{ name || t('groupSort.ungrouped') }}</span>
     <span class="group-count">{{ countText }}</span>
-    <span v-if="name && (canRename || sorting)" class="group-ops" :class="{ 'is-hover': !sorting }" @click.stop>
+    <span v-if="name && !batching && (canRename || sorting)" class="group-ops" :class="{ 'is-hover': !sorting }" @click.stop>
       <el-button v-if="canRename" text size="small" :icon="Pencil" :aria-label="t('groupSort.rename')" :title="t('groupSort.rename')" @click="emit('rename')" />
       <template v-if="sorting">
       <el-button text size="small" :icon="ChevronUp" :disabled="!canUp" :aria-label="t('groupSort.moveGroupUp')" :title="t('groupSort.moveGroupUp')" @click="emit('up')" />
@@ -29,6 +29,8 @@ const props = withDefaults(
     countText: string
     collapsed?: boolean
     sorting?: boolean
+    batching?: boolean
+    batchCount?: number
     canUp?: boolean
     canDown?: boolean
     checked?: boolean

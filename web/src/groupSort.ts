@@ -190,6 +190,7 @@ export function displayItems<T>(
   opts: {
     query: string
     sorting: boolean
+    batching?: boolean
     matches: (it: T, q: string) => boolean
     isCollapsed: (name: string) => boolean
     isSelected: (id: string) => boolean
@@ -210,7 +211,7 @@ export function displayItems<T>(
     if (!rows.length) {
       return
     }
-    const collapsed = grouped && !q && !opts.sorting && opts.isCollapsed(sec.name)
+    const collapsed = grouped && !q && !opts.sorting && !opts.batching && opts.isCollapsed(sec.name)
     if (grouped) {
       const ids = rows.map(idOf)
       const n = ids.filter((id) => opts.isSelected(id)).length
@@ -234,6 +235,11 @@ export function displayItems<T>(
     rows.forEach((it, ri) => out.push({ kind: 'item', id: idOf(it), item: it, grouped, canUp: ri > 0, canDown: ri < rows.length - 1 }))
   })
   return out
+}
+
+// 只从实际筛选结果取 ID，分组标题可能包含跨页条目，不能把标题下的全部 ID 当作当前页。
+export function selectableIds<T>(rows: GroupItem<T>[], allowed: (item: T) => boolean = () => true): string[] {
+  return rows.flatMap((row) => row.kind === 'item' && allowed(row.item) ? [row.id] : [])
 }
 
 // dropTarget 把悬停位置换算为移动目标：放在分组标题上时移到该分组末尾

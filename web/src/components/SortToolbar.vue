@@ -1,10 +1,11 @@
 <template>
   <!-- 排序模式工具栏：显示操作提示、已选数量，并把选中项批量移到某个分组 -->
   <div class="sort-bar">
-    <div class="sort-hint">{{ isMobile ? t('groupSort.hintMobile') : t('groupSort.hint') }}</div>
+    <div v-if="!batching" class="sort-hint">{{ isMobile ? t('groupSort.hintMobile') : t('groupSort.hint') }}</div>
     <div class="sort-ops">
-      <span class="sort-count">{{ t('groupSort.selectedCount', { count: selectedCount }) }}</span>
-      <el-button link type="primary" :disabled="!total || selectedCount === total" @click="emit('selectAll')">{{ t('groupSort.selectAll') }}</el-button>
+      <span class="sort-count" aria-live="polite">{{ t('groupSort.selectedCount', { count: selectedCount }) }}</span>
+      <el-button v-if="pageCount !== undefined && pageCount < total" link type="primary" :disabled="busy || !pageCount || pageSelected" @click="emit('selectPage')">{{ t('groupSort.selectPage', { count: pageCount }) }}</el-button>
+      <el-button link type="primary" :disabled="busy || !total || selectedCount === total" @click="emit('selectAll')">{{ batching ? t('groupSort.selectMatches', { count: total }) : t('groupSort.selectAll') }}</el-button>
       <el-button link :disabled="!selectedCount" @click="emit('clear')">{{ t('groupSort.clearSelection') }}</el-button>
       <div class="sort-group">
         <el-autocomplete
@@ -22,7 +23,7 @@
         </el-button>
       </div>
       <!-- 批量启停与删除；页面可通过默认插槽补充自己的批量操作 -->
-      <div v-if="batch || $slots.default" class="sort-batch">
+      <div v-if="batching && (batch || $slots.default)" class="sort-batch">
         <template v-if="batch?.enable">
           <el-button size="small" :icon="Power" :disabled="!selectedCount || busy" @click="emit('enable', true)">{{ t('groupSort.batchEnable') }}</el-button>
           <el-button size="small" :icon="PowerOff" :disabled="!selectedCount || busy" @click="emit('enable', false)">{{ t('groupSort.batchDisable') }}</el-button>
@@ -43,8 +44,8 @@ import { useIsMobile } from '../composables/useIsMobile'
 
 // groups 为已有分组名称，用于输入提示；busy 为保存中，期间不能重复提交
 // batch 为可用的批量操作（启停、删除），缺省时不显示对应按钮
-const props = defineProps<{ selectedCount: number; total: number; groups: string[]; busy?: boolean; batch?: { enable?: boolean; remove?: boolean } | null }>()
-const emit = defineEmits<{ selectAll: []; clear: []; setGroup: [name: string]; enable: [enable: boolean]; remove: [] }>()
+const props = defineProps<{ batching?: boolean; pageCount?: number; pageSelected?: boolean; selectedCount: number; total: number; groups: string[]; busy?: boolean; batch?: { enable?: boolean; remove?: boolean } | null }>()
+const emit = defineEmits<{ selectPage: []; selectAll: []; clear: []; setGroup: [name: string]; enable: [enable: boolean]; remove: [] }>()
 const { t } = useI18n()
 const isMobile = useIsMobile()
 const target = ref('')
@@ -78,6 +79,7 @@ function apply() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   gap: 6px 12px;
 }
 .sort-ops :deep(.el-button + .el-button) {
@@ -87,6 +89,8 @@ function apply() {
   color: var(--el-text-color-secondary);
 }
 .sort-group {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -101,6 +105,7 @@ function apply() {
   margin-left: 0;
 }
 .sort-group-input {
+  min-width: 0;
   width: 180px;
 }
 @media (max-width: 767.98px) {

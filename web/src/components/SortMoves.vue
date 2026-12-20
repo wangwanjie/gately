@@ -1,6 +1,6 @@
 <template>
   <!-- 排序模式下条目的拖动把手与上移、下移按钮；窄屏不支持拖动，只显示按钮 -->
-  <span class="sort-moves" @click.stop>
+  <span v-if="gl.sortMode.value" class="sort-moves" @click.stop>
     <GripVertical v-if="!isMobile" :size="16" class="grip" />
     <el-button text size="small" :icon="ChevronUp" :disabled="!it.canUp || gl.busy.value" :aria-label="t('groupSort.moveUp')" :title="t('groupSort.moveUp')" @click="gl.moveItem(it.id, -1)" />
     <el-button text size="small" :icon="ChevronDown" :disabled="!it.canDown || gl.busy.value" :aria-label="t('groupSort.moveDown')" :title="t('groupSort.moveDown')" @click="gl.moveItem(it.id, 1)" />

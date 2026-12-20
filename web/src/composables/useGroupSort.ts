@@ -1,6 +1,6 @@
 // 列表分组、排序模式、多选与拖动的状态，所有支持分组排序的列表共用。
 // 页面一般只需调用 useGroupedList，再把返回值交给 components/GroupedList.vue 渲染；纯函数在 ../groupSort.ts。
-import { computed, ref } from 'vue'
+import { computed, ref, watch, type WatchSource } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
@@ -15,6 +15,7 @@ import {
   moveSection,
   moveStep,
   renameSection,
+  selectableIds,
   type DropOver,
   type Section,
 } from '../groupSort'
@@ -25,7 +26,11 @@ export { displayItems, dropTarget, type DropOver, type GroupItem } from '../grou
 
 // useSortSelect 管理排序模式、选中项与拖动状态。选中多项后拖动其中任一项，所有选中项一起移动。
 export function useSortSelect() {
-  const sortMode = ref(false)
+  const { t } = useI18n()
+  const mode = ref<'sort' | 'batch' | ''>('')
+  const sortMode = computed(() => mode.value === 'sort')
+  const batchMode = computed(() => mode.value === 'batch')
+  const selecting = computed(() => !!mode.value)
   const selected = ref(new Set<string>())
   // dragIds 为正在拖动的条目（按显示顺序），over 为当前悬停的放置位置
   const dragIds = ref<string[]>([])
@@ -56,14 +61,36 @@ export function useSortSelect() {
     over.value = null
   }
 
-  function toggleSortMode() {
-    sortMode.value = !sortMode.value
+  function setMode(next: typeof mode.value) {
+    mode.value = next
     clearSelection()
     resetDrag()
   }
 
+  // 切换筛选主动清空；轮询只剔除已消失或移出范围的对象，保留跨页勾选。
+  function bindScope(ids: WatchSource<string[]>, filters: WatchSource[]) {
+    watch(filters, () => {
+      if (batchMode.value && selected.value.size) {
+        clearSelection()
+        ElMessage.info(t('groupSort.filterCleared'))
+      }
+    })
+    watch(ids, (current) => {
+      if (selected.value.size) {
+        const valid = new Set(current)
+        const stale = [...selected.value].filter((id) => !valid.has(id))
+        if (stale.length) {
+          setSelected(stale, false)
+        }
+      }
+    })
+  }
+
   // dragStart 开始拖动：拖动的是选中项时带上同一范围内全部选中项，ordered 为该范围内按显示顺序排列的条目
   function dragStart(id: string, ordered: string[], e: DragEvent) {
+    if (!sortMode.value) {
+      return
+    }
     dragIds.value = isSelected(id) ? ordered.filter((x) => isSelected(x)) : [id]
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move'
@@ -115,7 +142,7 @@ export function useSortSelect() {
     }
   }
 
-  return { sortMode, selected, dragIds, over, isSelected, setSelected, clearSelection, toggleSortMode, dragStart, dragOver, dragLeave, takeDrop, resetDrag, dropClass }
+  return { sortMode, batchMode, selecting, setMode, bindScope, selected, dragIds, over, isSelected, setSelected, clearSelection, dragStart, dragOver, dragLeave, takeDrop, resetDrag, dropClass }
 }
 
 // setCountImage 拖动多项时用“N 项”小标签作为拖动图像，提示正在一起移动
@@ -183,6 +210,7 @@ export interface GroupedListOptions<T> {
   matches: (it: T, q: string) => boolean
   // visible 为搜索之外的额外筛选（如按 frpc 实例筛选代理），排序模式下不生效
   visible?: (it: T) => boolean
+  filterKey?: WatchSource
   base?: string
   // batch 控制排序模式工具栏上的批量启停与删除，仅在提供 base 时可用（走 <base>-enable 与 <base>-delete）；
   // 默认都开启，条目没有启用开关的列表设 enable: false，传 false 关闭全部
@@ -212,6 +240,7 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
     displayItems(sections.value, idOf, {
       query: filterText.value,
       sorting: sel.sortMode.value,
+      batching: sel.batchMode.value,
       matches: opts.matches,
       visible: opts.visible,
       isCollapsed: (name) => fold.isCollapsed(name),
@@ -220,6 +249,8 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
   )
   const orderedIds = computed(() => flatten(sections.value).map(idOf))
   const total = computed(() => orderedIds.value.length)
+  const scopeIds = computed(() => sel.batchMode.value ? selectableIds(items.value) : orderedIds.value)
+  sel.bindScope(scopeIds, opts.filterKey ? [filterText, opts.filterKey] : [filterText])
   const busy = ref(false)
 
   // saveCrud 通过通用 CRUD 接口保存：先按目标分组批量修改分组，再保存整体顺序
@@ -245,7 +276,7 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
 
   // selectedKeys 为选中且仍在列表中的条目 id，按显示顺序排列
   function selectedKeys() {
-    return orderedIds.value.filter((id) => sel.isSelected(id))
+    return scopeIds.value.filter((id) => sel.isSelected(id))
   }
 
   // runBatch 执行一次批量请求：提示结果后清空选择并重新加载列表，失败时保留选择方便重试
@@ -338,7 +369,7 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
 
   // setGroup 把选中项移到指定分组末尾，留空为移出分组
   function setGroup(name: string) {
-    return persist(moveInto(sections.value, idOf, new Set(sel.selected.value), { group: name.trim() }))
+    return persist(moveInto(sections.value, idOf, new Set(selectedKeys()), { group: name.trim() }))
   }
 
   function dragStart(id: string, e: DragEvent) {
@@ -357,7 +388,7 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
   }
 
   function selectAll() {
-    sel.setSelected(orderedIds.value, true)
+    sel.setSelected(scopeIds.value, true)
   }
 
   // renameGroup 重命名分组：组内条目一起改为新名称，位置与顺序不变；新名称已存在时并入该分组，收起状态随名称保留
@@ -381,6 +412,7 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
     groupNames,
     items,
     orderedIds,
+    scopeIds,
     total,
     busy,
     toggleGroup,

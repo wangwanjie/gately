@@ -99,9 +99,9 @@ function openCount(key: string): number {
   return props.openCounts[key] ?? 0
 }
 
-// 点击卡片即连接（排序模式下不触发）
+// 点击卡片即连接（选择条目时不触发）
 function onTap(c: Conn) {
-  if (gl.sortMode.value || !c.enable) {
+  if (gl.selecting.value || !c.enable) {
     return
   }
   if (props.isMobile) {
@@ -111,7 +111,7 @@ function onTap(c: Conn) {
 
 // 桌面端双击卡片连接
 function onDblClick(c: Conn) {
-  if (gl.sortMode.value || !c.enable || props.isMobile) {
+  if (gl.selecting.value || !c.enable || props.isMobile) {
     return
   }
   emit('connect', c)
