@@ -57,6 +57,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
 import { api, errorText } from '../api'
+import { confirmHistoryChanges } from '../changePreview'
 
 interface Version {
   id: string
@@ -124,12 +125,20 @@ async function showDiff(v: Version) {
 }
 
 async function restore(v: Version) {
+  const confirmText = t('history.restoreConfirm', { name: current.value, time: new Date(v.time).toLocaleString() })
+  // 先显示回滚后将新增、修改、删除哪些对象；说明不可用时沿用原有确认
+  const shown = await confirmHistoryChanges(url(v, 'changes'), confirmText, t('history.restore'))
+  if (shown === false) {
+    return
+  }
   try {
-    await ElMessageBox.confirm(t('history.restoreConfirm', { name: current.value, time: new Date(v.time).toLocaleString() }), t('history.restoreTitle'), {
-      type: 'warning',
-      confirmButtonText: t('history.restore'),
-      cancelButtonText: t('common.cancel'),
-    })
+    if (shown === null) {
+      await ElMessageBox.confirm(confirmText, t('history.restoreTitle'), {
+        type: 'warning',
+        confirmButtonText: t('history.restore'),
+        cancelButtonText: t('common.cancel'),
+      })
+    }
   } catch {
     return
   }

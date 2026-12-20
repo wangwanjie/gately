@@ -588,6 +588,7 @@ import {
   UserRound,
 } from 'lucide-vue-next'
 import { api, type ImportFileResult, type SystemInfo, type SystemSettings } from '../api'
+import { confirmRestoreChanges } from '../changePreview'
 import PageHeader from '../components/PageHeader.vue'
 import { useListText, splitLines } from '../composables/useListText'
 import { copyText } from '../composables/useClipboard'
@@ -1302,6 +1303,18 @@ async function confirmRestore() {
   }
   // 确认口令随当前语言变化
   const confirmWord = t('settings.restore.word')
+  // 先预检：显示恢复后将新增、修改、删除哪些对象；预检接口不可用时沿用原有确认
+  const previewForm = new FormData()
+  previewForm.append('file', restoreFile.value, restoreFile.value.name)
+  if (restorePassword.value) {
+    previewForm.append('password', restorePassword.value)
+  }
+  if (restoreKeepAccount.value) {
+    previewForm.append('keepAccount', '1')
+  }
+  if ((await confirmRestoreChanges(previewForm, t('explain.restore.continue'))) === false) {
+    return
+  }
   try {
     await ElMessageBox.prompt(
       t('settings.restore.confirm', { name: restoreFile.value.name, word: confirmWord }),
