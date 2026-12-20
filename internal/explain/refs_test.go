@@ -175,3 +175,45 @@ func TestAnalyzeConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestSiteRefs(t *testing.T) {
+	cfgs := fixtureCfgs()
+	cfgs["perf"] = []byte(`{"rules":[
+		{"key":"p1","name":"只看相册","enable":true,"sites":["l1/a"]},
+		{"key":"p2","name":"相册和 c","enable":true,"sites":["l1/a","l1/c"]},
+		{"key":"p3","name":"全部站点","enable":true,"sites":[]},
+		{"key":"p4","name":"停用的","enable":false,"sites":["l1/c"]}]}`)
+	im := Analyze(cfgs, KindSite, "l1/a", nil)
+	if !im.Found || im.Name != "相册" || im.Contains != 1 {
+		t.Fatalf("站点信息异常: %+v", im)
+	}
+	effects := map[string]string{}
+	for _, r := range im.Refs {
+		effects[r.Key] = r.Effect
+	}
+	if len(effects) != 2 || effects["p1"] != EffectPerfRuleIdle || effects["p2"] != EffectSiteUnwatched {
+		t.Fatalf("单个站点影响异常: %v", effects)
+	}
+	// 批量：一起删除 a 与 c 时 p2 也不再对任何站点生效；重复与空白项忽略
+	im = Analyze(cfgs, KindSite, "l1/a, l1/c,,l1/a", nil)
+	effects = map[string]string{}
+	for _, r := range im.Refs {
+		effects[r.Key] = r.Effect
+	}
+	if !im.Found || im.Contains != 2 || effects["p2"] != EffectPerfRuleIdle || effects["p4"] != EffectPerfRuleIdle || len(effects) != 3 {
+		t.Fatalf("批量影响异常: %+v %v", im, effects)
+	}
+	// 不存在的站点：Found 为 false；默认站点不在站点列表中
+	if im := Analyze(cfgs, KindSite, "l1/a,l1/none", nil); im.Found || im.Contains != 1 {
+		t.Fatalf("部分不存在: %+v", im)
+	}
+	if im := Analyze(cfgs, KindSite, "l1/default", nil); im.Found {
+		t.Fatalf("默认站点不应算作可删除站点: %+v", im)
+	}
+	if im := Analyze(cfgs, KindSite, " , ", nil); im.Found || len(im.Refs) != 0 {
+		t.Fatalf("空列表: %+v", im)
+	}
+	if Modules(KindSite)[1] != "perf" {
+		t.Fatal("站点分析需要读取 perf 配置")
+	}
+}

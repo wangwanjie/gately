@@ -23,7 +23,12 @@ const (
 	KindWAF      = "waf"      // WAF 实例（waf.json instances）
 	KindListener = "listener" // Web 服务监听（webservice.json listeners）
 	KindChannel  = "channel"  // 通知渠道（notify.json channels）
+	// KindSite 为 Web 服务站点：key 为「监听key/站点key」，批量删除时可用逗号连接多个，按一起删除计算影响
+	KindSite = "site"
 )
+
+// maxSites 为一次分析的站点数上限，与批量操作的上限一致。
+const maxSites = 500
 
 // Modules 返回分析某类对象需要读取的模块配置（第一个为对象自身所在模块）。
 func Modules(kind string) []string {
@@ -34,6 +39,8 @@ func Modules(kind string) []string {
 		return []string{"webservice", "protoroute", "portforward"}
 	case KindChannel:
 		return []string{"notify"}
+	case KindSite:
+		return []string{"webservice", "perf"}
 	}
 	return nil
 }
@@ -48,6 +55,10 @@ const (
 	EffectChannelDropped = "channelDropped"
 	// EffectRuleSilent 规则不再有可用渠道，命中的事件不会发出通知
 	EffectRuleSilent = "ruleSilent"
+	// EffectSiteUnwatched 性能告警规则不再监控被删除的站点，仍监控列表中的其他站点
+	EffectSiteUnwatched = "siteUnwatched"
+	// EffectPerfRuleIdle 性能告警规则列出的站点全部被删除，规则不再对任何站点生效（站点标识不会自动清理）
+	EffectPerfRuleIdle = "perfRuleIdle"
 )
 
 // Ref 是一个引用目标对象的对象。
@@ -113,6 +124,8 @@ func Analyze(cfgs map[string][]byte, kind, key string, unavailable []string) Imp
 		analyzeListener(cfgs, &out)
 	case KindChannel:
 		analyzeChannel(cfgs, &out)
+	case KindSite:
+		analyzeSites(cfgs, &out)
 	}
 	return out
 }
@@ -340,5 +353,65 @@ func analyzeChannel(cfgs map[string][]byte, out *Impact) {
 			}
 		}
 		out.Refs = append(out.Refs, Ref{Module: "notify", Type: "notifyRule", Key: r.Key, Name: r.Name, Field: "channels", Enabled: r.Enable, Effect: effect})
+	}
+}
+
+type perfRule struct {
+	Key    string   `json:"key"`
+	Name   string   `json:"name"`
+	Enable bool     `json:"enable"`
+	Sites  []string `json:"sites"`
+}
+
+// analyzeSites 计算一起删除若干站点的影响。out.Key 为逗号连接的「监听key/站点key」；全部存在时 Found 为 true，
+// Name 为站点显示名（多个时用顿号连接），Contains 为找到的站点数。默认站点不能删除，不计入。
+// 引用方为性能监控告警规则：规则按站点标识列出生效的站点，站点删除后标识不会自动清理。
+func analyzeSites(cfgs map[string][]byte, out *Impact) {
+	var ids []string
+	for _, k := range strings.Split(out.Key, ",") {
+		if k = strings.TrimSpace(k); k != "" && !slices.Contains(ids, k) {
+			ids = append(ids, k)
+		}
+	}
+	if len(ids) == 0 || len(ids) > maxSites {
+		return
+	}
+	ws := decode[struct {
+		Listeners []wsListener `json:"listeners"`
+	}](cfgs, "webservice")
+	var names []string
+	found := map[string]bool{}
+	for _, l := range ws.Listeners {
+		for _, s := range l.Sites {
+			id := l.Key + "/" + s.Key
+			if slices.Contains(ids, id) && !found[id] {
+				found[id] = true
+				names = append(names, siteName(s))
+			}
+		}
+	}
+	out.Found = len(found) == len(ids)
+	out.Contains = len(found)
+	out.Name = strings.Join(names, "、")
+	perf := decode[struct {
+		Rules []perfRule `json:"rules"`
+	}](cfgs, "perf")
+	for _, r := range perf.Rules {
+		hit, remaining := false, 0
+		for _, s := range r.Sites {
+			if found[s] {
+				hit = true
+			} else {
+				remaining++
+			}
+		}
+		if !hit {
+			continue
+		}
+		effect := EffectSiteUnwatched
+		if remaining == 0 {
+			effect = EffectPerfRuleIdle
+		}
+		out.Refs = append(out.Refs, Ref{Module: "perf", Type: "perfRule", Key: r.Key, Name: r.Name, Field: "sites", Enabled: r.Enable, Effect: effect})
 	}
 }

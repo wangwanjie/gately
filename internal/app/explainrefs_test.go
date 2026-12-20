@@ -32,3 +32,23 @@ func TestRefsAPI(t *testing.T) {
 		t.Fatalf("%d %s", code, body)
 	}
 }
+
+// TestRefsAPISiteKeys 验证站点 key 中的 / 以 %2F 编码时作为一个路径段传入，多个站点用逗号连接。
+func TestRefsAPISiteKeys(t *testing.T) {
+	a, srv, c := loginApp(t)
+	if err := a.store.WriteRaw("webservice", []byte(`{"listeners":[{"key":"l1","name":"L","enable":true,"sites":[{"key":"s1","name":"甲","enable":true},{"key":"s2","name":"乙","enable":true}]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.store.WriteRaw("perf", []byte(`{"rules":[{"key":"r1","name":"告警","enable":true,"sites":["l1/s1","l1/s2"]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	code, body := doJSON(t, c, "GET", srv.URL+"/api/system/refs/site/l1%2Fs1%2Cl1%2Fs2", nil)
+	if code != 200 {
+		t.Fatalf("%d %s", code, body)
+	}
+	var im explain.Impact
+	_ = json.Unmarshal(body, &im)
+	if !im.Found || im.Contains != 2 || len(im.Refs) != 1 || im.Refs[0].Effect != explain.EffectPerfRuleIdle {
+		t.Fatalf("站点引用异常: %s", body)
+	}
+}

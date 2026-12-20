@@ -180,6 +180,8 @@ func explainScope(method, path string) (need string, ok bool) {
 			return "webservice:read,protoroute:read,portforward:read", true
 		case "channel":
 			return "notify:read", true
+		case "site":
+			return "webservice:read,perf:read", true
 		}
 		return Denied, true
 	}
