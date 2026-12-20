@@ -27,7 +27,8 @@
           <div class="hero-meta">
             <span v-if="host?.bootTime"><Power :size="13" />{{ t('overview.systemUptime', { duration: formatDuration(now / 1000 - host.bootTime) }) }}</span>
             <span v-if="status"><Clock :size="13" />{{ status.timeZone }}</span>
-            <span v-if="host"><span class="live-dot" /><RefreshCw :size="13" />{{ t('overview.updatedAt', { time: new Date(host.sampledAt).toLocaleTimeString() }) }}</span>
+            <span v-if="host"><span class="live-dot" :class="{ 'is-stale': fresh.state.value.level === 'stale' || fresh.state.value.level === 'offline' }" /><RefreshCw :size="13" />{{ t('overview.updatedAt', { time: new Date(host.sampledAt).toLocaleTimeString() }) }}</span>
+            <FreshnessBadge :state="fresh.state.value" :last-ok="fresh.lastOk.value" :interval-ms="INTERVAL" />
           </div>
         </div>
       </div>
@@ -281,11 +282,15 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import { navByModule, sessionRole } from '../nav'
 import GettingStarted from '../components/GettingStarted.vue'
 import { firstAttention, serviceLevel, type SvcLevel } from '../overviewStatus'
+import FreshnessBadge from '../components/FreshnessBadge.vue'
+import { useFreshness } from '../composables/useFreshness'
 
 const { t } = useI18n()
 
 // 轮询间隔与趋势图保留的采样点数（约 3 分钟）
 const INTERVAL = 3000
+// 数据新鲜度：超过两个刷新周期没有成功取到状态时标记延迟，网络恢复后立即刷新
+const fresh = useFreshness(INTERVAL, () => load())
 const HISTORY = 60
 
 const selfCheck = ref<InstanceType<typeof SelfCheck>>()
@@ -563,6 +568,7 @@ async function load() {
   try {
     status.value = await api.get<Status>('/api/status')
     now.value = Date.now()
+    fresh.markOk()
     push(hist.cpu, host.value?.cpu.usage)
     push(hist.mem, memPercent.value)
     push(hist.rx, netTotal.value.rx)
@@ -646,6 +652,11 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: var(--el-color-success);
   animation: g-pulse 2s ease-out infinite;
+}
+/* 数据延迟或离线时停止脉动并改用警告色，避免误以为数据仍在实时更新 */
+.live-dot.is-stale {
+  background: var(--el-color-warning);
+  animation: none;
 }
 @keyframes g-pulse {
   0% {
