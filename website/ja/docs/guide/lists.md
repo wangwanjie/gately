@@ -74,3 +74,7 @@ API トークンを除く上表の項目はすべて「複製」でき、購読 
 汎用のリスト API はすべて、順序を変更する `PUT <リストのパス>-order`（リクエストボディ `{"keys": [...]}`、すべての項目を含める必要があります）と、グループを一括設定する `PUT <リストのパス>-group`（リクエストボディ `{"keys": [...], "group": "..."}`）、一括で有効化・無効化する `PUT <リストのパス>-enable`（リクエストボディ `{"keys": [...], "enable": true}`）、一括削除する `POST <リストのパス>-delete`（リクエストボディ `{"keys": [...]}`）を提供します。例：`PUT /api/stun/rules-group`、`POST /api/portforward/rules-delete`。DDNS タスク内のレコードは `PUT /api/ddns/tasks/{key}/records-layout`、API トークンは `PUT /api/tokens/order` と `PUT /api/tokens/group` を使います。詳しくは[エンドポイント一覧](/ja/docs/reference/api-reference)を参照してください。
 
 項目の複製には `POST <リストのパス>/{key}/copy` を使います。リクエスト本文は新しい項目で、プレースホルダー `********` のままの秘密情報は項目 `{key}` の値を引き継ぎます（例：`POST /api/frp/clients/{key}/copy`）。
+
+## スマートフォンでの一覧操作
+
+スマートフォンでは、DDNS、SSL 証明書、Web サービスの項目に最もよく使う操作（「編集」「確認」「更新」など）だけを表示し、残りは項目右下の「その他」ドロップダウンにまとめます。削除前の確認は同じです。ログページのソース選択はスマートフォンでは検索できるドロップダウンで、モジュール名を入力して絞り込めます。

@@ -74,3 +74,7 @@ Todos os itens da tabela acima, exceto os tokens de API, podem ser duplicados, a
 Todos os endpoints de listas genéricas oferecem `PUT <caminho da lista>-order` (corpo `{"keys": [...]}`, que deve conter todas as entradas) para alterar a ordem e `PUT <caminho da lista>-group` (corpo `{"keys": [...], "group": "..."}`) para definir o grupo em lote, `PUT <caminho da lista>-enable` (corpo `{"keys": [...], "enable": true}`) para ativar ou desativar em lote e `POST <caminho da lista>-delete` (corpo `{"keys": [...]}`) para excluir em lote, por exemplo `PUT /api/stun/rules-group` e `POST /api/portforward/rules-delete`. Os registros de uma tarefa DDNS usam `PUT /api/ddns/tasks/{key}/records-layout`, e os tokens de API usam `PUT /api/tokens/order` e `PUT /api/tokens/group`. Veja a [Referência da API](/pt-BR/docs/reference/api-reference) para mais detalhes.
 
 Para duplicar, use `POST <caminho da lista>/{key}/copy`. O corpo é o novo item, e segredos que continuam com o marcador `********` recebem os valores do item `{key}`, por exemplo `POST /api/frp/clients/{key}/copy`.
+
+## Ações de lista no celular
+
+No celular, os itens de DDNS, certificados SSL e serviços Web mantêm apenas as ações mais comuns (como "Editar", "Verificar" e "Renovar"); as demais ficam no menu suspenso "Mais" no canto inferior direito do item, e excluir continua pedindo confirmação. O seletor de origem da página de Logs é, no celular, um menu suspenso com busca: digite o nome de um módulo para filtrar.

@@ -74,3 +74,7 @@
 通用列表介面都提供 `PUT <列表路徑>-order`（請求主體 `{"keys": [...]}`，須包含全部條目）調整順序，`PUT <列表路徑>-group`（請求主體 `{"keys": [...], "group": "..."}`）批次設定分組，`PUT <列表路徑>-enable`（請求主體 `{"keys": [...], "enable": true}`）批次啟停，`POST <列表路徑>-delete`（請求主體 `{"keys": [...]}`）批次刪除，例如 `PUT /api/stun/rules-group`、`POST /api/portforward/rules-delete`。DDNS 任務內的記錄使用 `PUT /api/ddns/tasks/{key}/records-layout`，API 權杖使用 `PUT /api/tokens/order` 與 `PUT /api/tokens/group`。詳見[介面清單](/zh-TW/docs/reference/api-reference)。
 
 複製項目使用 `POST <列表路徑>/{key}/copy`，請求主體為新項目，仍為占位符 `********` 的金鑰沿用 `{key}` 項目的值，例如 `POST /api/frp/clients/{key}/copy`。
+
+## 手機上的清單操作
+
+手機上動態網域、SSL 憑證與 Web 服務的項目只保留最常用的操作（如「編輯」「檢查」「續簽」），其餘操作收進項目右下角的「更多」下拉選單，刪除前同樣會確認。日誌頁的來源選擇在手機上是可搜尋的下拉選單，輸入模組名稱即可篩選。

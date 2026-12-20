@@ -26,6 +26,8 @@ Each exact domain in the site list is a full clickable URL that opens in a new t
 
 On listeners with HTTPS, site rows show the certificate each domain matches (using the same matching as the TLS handshake and the self-check) and its remaining days, with a warning when it expires within 14 days or has expired. Domains no certificate covers are flagged; "Get a certificate" opens the SSL page's new certificate form with those domains filled in.
 
+The "N requests", "N errors in total" and "N active" figures on the right of a site row are cumulative since this run started and reset on restart; a high error total does not mean the backend is failing now. The red tag "N backends down now" comes from the latest health check and clears automatically once the backend recovers. On a phone the page header keeps only search, "Batch", "Sort" and "Quick site"; Topology, Collapse all, Import nginx, Global settings and Add listener move into "More". Each site row keeps "Edit" and "More", and stats, connections, logs, copy and delete (delete asks for confirmation) are in the "More" dropdown.
+
 A site can have a "Group" (up to 64 characters; the default site cannot be grouped). Under each listener, the list shows groups as collapsible sections: groups appear in the order they first occur, ungrouped sites come after them, and the default site always comes last. The collapsed state of each group is kept in the browser. Click "Sort" to enter sort mode, where you can move sites up and down, drag them within their group, move whole groups and reorder listeners. Order only affects the list: domain matching follows the priority above regardless of site order, and saving the new order swaps the site list in place without dropping connections. The search box at the top of the page filters sites by domain, name, group, backend or remark, and collapsed listener cards expand automatically while searching.
 
 In sort mode you can also check several sites (the checkbox on a group header selects the whole group). Dragging any checked site moves all of them, and dropping onto a site or the header of another group moves them into that group. The toolbar moves the checked sites into a group in one step, or out of their group when the name is left empty; checked sites under different listeners are saved per listener.
@@ -44,7 +46,7 @@ Each move is a single request: the source and target listeners are each reloaded
 
 ### Bulk operations
 
-Check sites in batch mode (across listeners if needed) and the toolbar offers the bulk operations below. Each operation is submitted in one go: it is saved only when every site passes validation, and if any site fails nothing changes and the failing site is named. Each affected listener reloads once and swaps its site list in place without dropping connections.
+Check sites in batch mode (across listeners if needed) and the toolbar offers the bulk operations below. When some selected items are on other pages, the toolbar shows "N not on this page" next to the selected count. Each operation is submitted in one go: it is saved only when every site passes validation, and if any site fails nothing changes and the failing site is named. Each affected listener reloads once and swaps its site list in place without dropping connections.
 
 - **Enable / Disable**: sites already in the target state are left alone.
 - **Delete**: deletes the checked sites after confirmation; the default site cannot be deleted.
