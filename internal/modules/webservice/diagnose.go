@@ -381,7 +381,8 @@ func diagDialPorts(ctx context.Context, l Listener, host string) []dialResult {
 	for i := range ports {
 		dctx, cancel := context.WithTimeout(ctx, diagProbeTimeout)
 		start := time.Now()
-		c, err := (&net.Dialer{}).DialContext(dctx, "tcp", net.JoinHostPort(host, strconv.Itoa(ports[i].port)))
+		// 连上即关：HTTPS 监听会把它记成一次中途断开的握手，经登记的拨号不交给入侵防护
+		c, err := diagDial(dctx, "tcp", net.JoinHostPort(host, strconv.Itoa(ports[i].port)))
 		cancel()
 		ports[i].elapsed, ports[i].err = time.Since(start), err
 		if c != nil {
@@ -405,8 +406,9 @@ func diagRequest(ctx context.Context, l Listener, host, domain string) siteReply
 	addr := net.JoinHostPort(host, strconv.Itoa(l.Port))
 	tr := &http.Transport{
 		Proxy: nil,
+		// 经登记的拨号连接：Web 服务不把体检请求交给入侵防护（见 diagconns.go）
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, network, addr)
+			return diagDial(ctx, network, addr)
 		},
 		// 证书是否有效由证书检查单独判断，这里只关心站点的响应
 		TLSClientConfig:   &tls.Config{ServerName: domain, InsecureSkipVerify: true},
@@ -636,6 +638,8 @@ func diagBackends(ctx context.Context, s Site) []backendResult {
 		if err != nil {
 			return
 		}
+		// 后端可能就是本实例的另一个监听，探测连接同样登记，不计入入侵防护
+		p.dial = diagDial
 		for _, u := range p.ups {
 			if len(jobs) >= diagMaxBackends {
 				return

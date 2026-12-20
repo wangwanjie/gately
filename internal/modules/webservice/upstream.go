@@ -106,6 +106,8 @@ type pool struct {
 	started sync.Once
 	// scope、match 为该组后端所属的分流（见 UpstreamStatus），站点后端为空
 	scope, match string
+	// dial 不为空时健康检查直连后端改用它拨号（站点体检据此登记探测连接），经代理时不使用
+	dial func(ctx context.Context, network, addr string) (net.Conn, error)
 }
 
 func newPool(s Site, log *logbuf.Logger) (*pool, error) {
@@ -328,6 +330,8 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 		var err error
 		if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
 			c, err = proxyx.DialUpstream(ctx, p.proxy, host, 0)
+		} else if p.dial != nil {
+			c, err = p.dial(ctx, "tcp", host)
 		} else {
 			c, err = (&net.Dialer{}).DialContext(ctx, "tcp", host)
 		}
@@ -349,6 +353,8 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 		tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
 			return proxyx.DialUpstream(ctx, p.proxy, addr, 0)
 		}
+	} else if p.dial != nil {
+		tr.DialContext = p.dial
 	}
 	if p.h2c && u.url.Scheme == "http" {
 		var protos http.Protocols

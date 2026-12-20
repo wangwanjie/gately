@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net"
@@ -11,6 +12,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -126,7 +128,7 @@ func captureHits(t *testing.T) func() []webprobe.Hit {
 }
 
 // HTTPS 监听：网页认证跳转登录页、证书有效且名称匹配；缺证书的站点报告未签发并可跳到新增证书。
-// 体检对站点只发一个 GET /，来源为回环地址，入侵防护不会据此封禁。
+// 体检请求与握手失败都不交给入侵防护。
 func TestDiagnoseHTTPSWebAuthAndMissingCert(t *testing.T) {
 	useDiagFakes(t)
 	hits := captureHits(t)
@@ -160,13 +162,17 @@ func TestDiagnoseHTTPSWebAuthAndMissingCert(t *testing.T) {
 	if dns := checkOf(t, rep, sitediag.IDDNS); findEv(t, dns, "dns.local").Status != sitediag.StatusOK {
 		t.Fatalf("解析应指向本机: %+v", dns.Evidence)
 	}
-	got := hits()
-	if len(got) != 1 || got[0].Path != "/" || !got[0].Addr.IsLoopback() || got[0].Site != "s1" {
-		t.Fatalf("体检只应发一个来自回环地址的 GET /: %+v", got)
+	// 体检请求经登记的连接发出，不交给入侵防护计数（监听绑定本机局域网地址时来源是本机地址，计数会封掉本机）
+	if got := hits(); len(got) != 0 {
+		t.Fatalf("体检请求不应交给入侵防护: %+v", got)
 	}
 
-	// 证书未签发：证书模块没有覆盖域名的证书，握手失败
+	// 证书未签发：证书模块没有覆盖域名的证书，握手失败；握手失败不交给入侵防护
+	tlsFails := captureTLSFails(t)
 	rep = diagnose(t, m, "tls", "s2", "")
+	if got := tlsFails(); len(got) != 0 {
+		t.Fatalf("体检的握手失败不应交给入侵防护: %+v", got)
+	}
 	cert = checkOf(t, rep, sitediag.IDCert)
 	if cert.Status != sitediag.StatusError || findEv(t, cert, "cert.missing").Params["domain"] != "c.test" {
 		t.Fatalf("应报告证书未签发: %+v", cert.Evidence)
@@ -215,6 +221,96 @@ func TestDiagnoseAuthKinds(t *testing.T) {
 	if !hasLink(a, sitediag.LinkSite, "") {
 		t.Fatalf("认证异常应能跳到站点编辑: %+v", a.Links)
 	}
+}
+
+// captureTLSFails 记录交给入侵防护的 TLS 握手失败。
+func captureTLSFails(t *testing.T) func() []webprobe.TLSFail {
+	t.Helper()
+	var mu sync.Mutex
+	var list []webprobe.TLSFail
+	webprobe.SetTLSHandler(func(f webprobe.TLSFail) {
+		mu.Lock()
+		list = append(list, f)
+		mu.Unlock()
+	})
+	t.Cleanup(func() { webprobe.SetTLSHandler(nil) })
+	return func() []webprobe.TLSFail {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]webprobe.TLSFail{}, list...)
+	}
+}
+
+// 后端是本实例的另一个监听（未知域名由默认站点返回 404）：后端探测同样不计入入侵防护；
+// 普通访客的请求照常上报，登记的连接关闭并过了保留时间后撤销。
+func TestDiagnoseProbesNotReportedToGuard(t *testing.T) {
+	useDiagFakes(t)
+	oldLinger := diagLinger
+	diagLinger = 50 * time.Millisecond
+	t.Cleanup(func() { diagLinger = oldLinger })
+	hits := captureHits(t)
+	innerPort := freePort(t)
+	inner := Listener{Key: "inner", Enable: true, Network: "tcp4", Port: innerPort,
+		Default: Site{Key: "default", Enable: true, Type: TypeText, Text: "nope", StatusCode: 404}}
+	outerPort := freePort(t)
+	outer := Listener{Key: "outer", Enable: true, Network: "tcp4", Port: outerPort, Sites: []Site{
+		{Key: "p", Enable: true, Domains: []string{"p.test"}, Type: TypeProxy, Targets: []string{"http://127.0.0.1:" + strconv.Itoa(innerPort)}, UseTargetHost: true},
+	}}
+	m := newDiagModule(t, nil, inner, outer)
+	for range 3 {
+		diagnose(t, m, "inner", "default", "")
+		diagnose(t, m, "outer", "p", "")
+	}
+	// 体检经 outer 访问站点时会转发到 inner：这是 Gately 自己发往后端的请求，来源为回环地址，属于正常转发
+	for _, h := range hits() {
+		if h.Listener == "inner" && h.Site == "" && h.Unknown && h.Path == "/" && !h.Addr.IsLoopback() {
+			t.Fatalf("体检探测不应计数: %+v", h)
+		}
+	}
+	direct := func() int {
+		n := 0
+		for _, h := range hits() {
+			if h.Listener == "outer" || (h.Listener == "inner" && h.Status == 404) {
+				n++
+			}
+		}
+		return n
+	}
+	before := direct()
+	// 普通访客直接访问 inner 的未知域名：照常上报
+	resp, err := http.Get("http://127.0.0.1:" + strconv.Itoa(innerPort) + "/x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	deadline := time.Now().Add(2 * time.Second)
+	for direct() == before && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if direct() == before {
+		t.Fatal("普通访客的请求应照常交给入侵防护")
+	}
+	// 本用例登记的连接（连向 inner、outer 两个监听）全部撤销；其他用例的登记按默认保留时间各自撤销
+	mine := func() []string {
+		var left []string
+		diagConns.Range(func(k, v any) bool {
+			ra := v.(*diagConn).RemoteAddr().String()
+			if strings.HasSuffix(ra, ":"+strconv.Itoa(innerPort)) || strings.HasSuffix(ra, ":"+strconv.Itoa(outerPort)) {
+				left = append(left, fmt.Sprintf("%v->%v", k, ra))
+			}
+			return true
+		})
+		return left
+	}
+	deadline = time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if len(mine()) == 0 {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	left := mine()
+	t.Fatalf("体检连接关闭后登记应撤销: %v", left)
 }
 
 // closedAddr 返回一个刚关闭、无人监听的本机地址。
