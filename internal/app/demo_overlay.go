@@ -86,6 +86,10 @@ func (a *App) demoOverlay(next http.Handler) http.Handler {
 			writeDemoJSON(w, full(a, r))
 			return
 		}
+		if key, ok := demoUptimeSamplesPath(r.URL.Path); ok {
+			writeDemoJSON(w, demoUptimeSamplesResp(a, key))
+			return
+		}
 		xf, ok := demoXforms[r.URL.Path]
 		if !ok {
 			next.ServeHTTP(w, r)

@@ -226,3 +226,33 @@ func TestDemoPublicIPHidesRealAddress(t *testing.T) {
 		t.Fatalf("演示模式返回了 %v", v)
 	}
 }
+
+// 演示实例的可用性监控：模块配置为关闭（不真正探测），接口显示运行中，启用的监控为正常并带最近采样，详情抽屉有 24 小时采样。
+func TestDemoOverlayUptime(t *testing.T) {
+	_, srv := newDemoApp(t, 0)
+	c := demoClient()
+	if code, body := doJSON(t, c, "POST", srv.URL+"/api/login/demo", nil); code != 200 {
+		t.Fatalf("一键进入失败 %d %s", code, body)
+	}
+	if st, _ := demoGet(t, c, srv.URL+"/api/uptime/status").(demoMap); !isOn(st, "enable") || !isOn(st, "running") || st["up"].(float64) == 0 {
+		t.Fatalf("status %+v", st)
+	}
+	mons := asMaps(demoGet(t, c, srv.URL+"/api/uptime/monitors"))
+	if len(mons) == 0 {
+		t.Fatal("no demo monitors")
+	}
+	for _, m := range mons {
+		st, _ := m["status"].(demoMap)
+		if isOn(m, "enable") && (str(st, "state") != "up" || len(st["recent"].([]any)) != 60 || st["uptime24h"] == nil) {
+			t.Fatalf("monitor %s status %+v", str(m, "key"), st)
+		}
+	}
+	key := str(mons[0], "key")
+	res, _ := demoGet(t, c, srv.URL+"/api/uptime/monitors/"+key+"/samples").(demoMap)
+	if s, _ := res["samples"].([]any); len(s) == 0 {
+		t.Fatalf("samples %+v", res)
+	}
+	if _, ok := demoUptimeSamplesPath("/api/uptime/monitors/a/b/samples"); ok {
+		t.Fatal("nested path matched")
+	}
+}

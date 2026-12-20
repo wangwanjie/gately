@@ -116,7 +116,8 @@ func (g *generator) wol() error {
 // uptime 写入可用性监控：HTTP、TCP、ICMP 各一条，另有一个只作用于 TCP 监控的每周维护窗口。
 func (g *generator) uptime() error {
 	return g.write("uptime", obj{
-		"settings": obj{"enable": true, "concurrency": 4, "retentionDays": 7, "maxStorageMB": 64},
+		// 模块保持关闭，不真正探测文档保留地址；演示实例的接口覆盖层显示运行中的合成状态
+		"settings": obj{"enable": false, "concurrency": 4, "retentionDays": 7, "maxStorageMB": 64},
 		"monitors": list(
 			obj{"key": "up-web", "name": "官网首页", "enable": true, "type": "http", "target": "https://www.example.com/", "interval": 60, "timeout": 10, "retries": 2,
 				"method": "GET", "expectStatus": "200-399", "keyword": "Example", "notify": true, "group": "网站", "remark": "检查首页能打开且包含关键词"},

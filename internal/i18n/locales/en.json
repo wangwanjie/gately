@@ -4238,6 +4238,7 @@
   "连接诱饵端口": "Connected to a trap port",
   "连接诱饵端口 %d": "Connected to trap port %d",
   "连接诱饵端口 %s": "Connected to trap ports %s",
+  "连接超时": "Connection timed out",
   "连接雷池检测引擎失败: %w": "Failed to connect to the SafeLine detection engine: %w",
   "连续 UDP 心跳失败": "Consecutive UDP heartbeat failures",
   "连续检测公网地址失败": "Consecutive public address detection failures",
