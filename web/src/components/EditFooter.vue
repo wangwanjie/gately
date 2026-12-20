@@ -29,4 +29,12 @@ const ro = computed(() => props.readonly ?? isReadonly.value)
   color: var(--el-text-color-secondary);
   font-size: 13px;
 }
+/* 窄屏上说明文字较长（如德语）时单独占一行放在按钮上方，避免与按钮挤在一起折行 */
+@media (max-width: 600px) {
+  .edit-footer-ro {
+    display: block;
+    margin: 0 0 8px;
+    line-height: 1.4;
+  }
+}
 </style>
