@@ -18,7 +18,7 @@
 
     <GroupedList :gl="gl" :error="loadError" @retry="load" :loading="loading" :compact="compact" :empty-text="t('ssl.empty')">
       <template #item="{ it, item: c, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!c.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="c.enable" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
@@ -31,12 +31,14 @@
           <template #status>
             <StatusBadge v-bind="certStatus(c)" />
           </template>
-          <Field :label="t('ssl.domain')" mono wide>{{ domainsOf(c).join(', ') || '-' }}</Field>
+          <!-- 域名很多时只显示两行，点击展开；桌面端与其他字段同占一行 -->
+          <Field :label="t('ssl.domain')" mono wide class="ssl-domain"><ClampText :text="domainsOf(c).join(', ') || '-'" /></Field>
           <Field :label="t('ssl.validUntil')">{{ validUntil(c) }}</Field>
-          <Field :label="t('ssl.issuer')">{{ c.info?.issuer || '-' }}</Field>
-          <Field :label="t('ssl.updatedAt')">{{ c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '-' }}</Field>
+          <Field :label="t('ssl.issuer')"><span class="one-line" :title="c.info?.issuer || ''">{{ c.info?.issuer || '-' }}</span></Field>
+          <!-- 手机上更新时间并入底部操作栏左侧，省一行 -->
+          <Field v-if="!isMobile" :label="t('ssl.updatedAt')">{{ c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '-' }}</Field>
           <template v-if="!sorting && (c.enable && (c.state.lastError || c.state.mappingNote || c.state.nextRetry || enabledDeploys(c).length))" #extra>
-            <div v-if="c.state.lastError" class="err-line">{{ c.state.lastError }}</div>
+            <div v-if="c.state.lastError" class="err-line"><ClampText :text="c.state.lastError" /></div>
             <div v-if="c.state.nextRetry" class="meta">{{ t('ssl.nextRetry', { time: new Date(c.state.nextRetry).toLocaleString() }) }}</div>
             <div v-if="c.state.mappingNote" class="meta">{{ c.state.mappingNote }}</div>
             <div v-for="d in enabledDeploys(c)" :key="d.index" class="deploy-line" :class="deployLine(c, d.index).cls">
@@ -45,8 +47,17 @@
               <span class="meta">{{ deployLine(c, d.index).text }}</span>
             </div>
           </template>
+          <template v-if="isMobile && !sorting" #meta>
+            <span class="one-line">{{ t('ux3c.updatedAt', { time: c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '-' }) }}</span>
+          </template>
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
+          </template>
+          <!-- 手机：只保留续签（ACME）与编辑，其余收进「更多」 -->
+          <template v-else-if="isMobile" #actions>
+            <el-button v-if="c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
+            <el-button text size="small" :icon="Pencil" @click="openEditor(c)">{{ t('common.edit') }}</el-button>
+            <MoreActions :items="moreItems(c)" />
           </template>
           <template v-else #actions>
             <el-button v-if="c.source === 'acme'" text size="small" :icon="RotateCw" :disabled="c.state.obtaining || !c.enable" @click="renew(c)">{{ t('ssl.renew') }}</el-button>
@@ -373,6 +384,8 @@ import { useCompactView } from '../composables/useCompactView'
 import Field from '../components/Field.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
+import ClampText from '../components/ClampText.vue'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitLinesOrCommas } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
@@ -888,6 +901,22 @@ async function toggle(row: CertView, enable: boolean) {
   }
 }
 
+// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致
+function moreItems(c: CertView): MoreItem[] {
+  const items: MoreItem[] = []
+  if (c.info && enabledDeploys(c).length) {
+    items.push({ key: 'deploy', label: t('ssl.deployNow'), icon: Send, disabled: !c.enable || deploying.value === c.key, run: () => deployNow(c) })
+  }
+  if (c.info) {
+    items.push({ key: 'dl-crt', label: t('ssl.dlCrt'), icon: Download, run: () => download(c, 'crt') })
+    items.push({ key: 'dl-key', label: t('ssl.dlKey'), icon: Download, run: () => download(c, 'key') })
+    items.push({ key: 'dl-issuer', label: t('ssl.dlIssuer'), icon: Download, disabled: !c.issuerPem, run: () => download(c, 'issuer') })
+  }
+  items.push({ key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(c, true) })
+  items.push({ key: 'del', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('ssl.confirmDelete'), run: () => remove(c) })
+  return items
+}
+
 async function renew(row: CertView) {
   try {
     await api.post(`/api/ssl/certs/${row.key}/renew`)
@@ -991,6 +1020,24 @@ watch(
 </script>
 
 <style scoped>
+.one-line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 桌面卡片视图：域名字段占多列而不是整行，与有效期、颁发者、更新时间同排 */
+@media (min-width: 768px) {
+  .entity-body .ssl-domain.field.wide {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .entity-body .ssl-domain.field.wide {
+    grid-column: span 3;
+  }
+}
 .cred-link {
   margin-left: 12px;
 }

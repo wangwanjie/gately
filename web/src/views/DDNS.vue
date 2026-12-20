@@ -24,6 +24,7 @@
       <template #item="{ it, item: tk, sorting, bind }">
         <EntityCard
           v-bind="bind"
+          dense
           :compact="compact || sorting"
           :off="!tk.enable || moduleOff"
           :collapsible="!sorting"
@@ -39,7 +40,7 @@
             <span>{{ tk.name || t('ddns.unnamedTask') }}</span>
             <el-tag size="small" effect="plain">{{ providerTitle(tk.provider) }}</el-tag>
           </template>
-          <template v-if="tk.remark" #sub>{{ tk.remark }}</template>
+          <template v-if="tk.remark" #sub><span :title="tk.remark">{{ tk.remark }}</span></template>
           <template #status>
             <StatusBadge v-bind="taskStatus(tk)" />
           </template>
@@ -48,7 +49,9 @@
           <Field :label="t('ddns.lastCheck')">{{ tk.state.lastRun ? fmtTime(tk.state.lastRun) : '-' }}</Field>
           <Field :label="t('ddns.nextCheck')">{{ taskActive(tk) && tk.state.nextRun ? fmtTime(tk.state.nextRun) : '-' }}</Field>
           <template v-if="!sorting" #extra>
-            <el-alert v-if="tk.state.ipError && taskActive(tk)" type="error" :title="tk.state.ipError" :closable="false" show-icon class="ip-error" />
+            <el-alert v-if="tk.state.ipError && taskActive(tk)" type="error" :closable="false" show-icon class="ip-error">
+              <template #title><ClampText :text="tk.state.ipError" /></template>
+            </el-alert>
             <div class="records">
               <template v-for="sec in recordSections(tk)" :key="sec.name">
                 <!-- 记录有分组时按分组显示，每组可单独收起；没有分组时直接列出 -->
@@ -108,6 +111,12 @@
           </template>
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
+          </template>
+          <!-- 手机：只保留检查与编辑，其余收进「更多」 -->
+          <template v-else-if="isMobile" #actions>
+            <el-button text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
+            <el-button text size="small" :icon="Pencil" @click="openEditor(tk)">{{ t('common.edit') }}</el-button>
+            <MoreActions :items="moreItems(tk)" />
           </template>
           <template v-else #actions>
             <el-button text size="small" :icon="RefreshCw" :disabled="!taskActive(tk) || !tk.state.running" @click="sync(tk, false)">{{ t('ddns.check') }}</el-button>
@@ -341,6 +350,8 @@ import { useCollapsed } from '../composables/useCollapsed'
 import Field from '../components/Field.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
+import ClampText from '../components/ClampText.vue'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import CopyHint from '../components/CopyHint.vue'
 import DDNSBatchRecords, { type BatchNewRecord } from '../components/DDNSBatchRecords.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
@@ -986,6 +997,17 @@ function remove(tk: TaskView) {
   })
 }
 
+// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致（删除沿用自带的确认对话框）
+function moreItems(tk: TaskView): MoreItem[] {
+  const items: MoreItem[] = [{ key: 'force', label: t('ddns.forceSync'), icon: Zap, disabled: !taskActive(tk) || !tk.state.running, run: () => sync(tk, true) }]
+  if (tk.records.length > 1) {
+    items.push({ key: 'sort', label: t('ddns.sortRecords'), icon: ArrowUpDown, run: () => openRecordSort(tk) })
+  }
+  items.push({ key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(tk, true) })
+  items.push({ key: 'del', label: t('common.delete'), icon: Trash2, danger: true, run: () => remove(tk) })
+  return items
+}
+
 function removeRecord(tk: TaskView, rec: DNSRecord) {
   if (!rec.key) {
     return
@@ -1130,7 +1152,7 @@ onMounted(async () => {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.6fr) auto;
   gap: 6px 16px;
   align-items: center;
-  padding: 9px 12px;
+  padding: 7px 12px;
   font-size: 13px;
 }
 .records > * + * {
@@ -1219,16 +1241,28 @@ onMounted(async () => {
 }
 @media (max-width: 767.98px) {
   /* 移动端记录纵向排列，删除按钮固定在右上角 */
+  /* 第一行域名与类型，第二行记录值与状态并排；删除按钮固定在右上角 */
   .rec {
-    grid-template-columns: 1fr;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
     position: relative;
-    padding-right: 40px;
+    padding: 6px 40px 6px 12px;
+  }
+  .rec.is-grouped {
+    padding-left: 24px;
+  }
+  .rec-name {
+    grid-column: 1 / -1;
+  }
+  .rec-status {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 6px;
   }
   .rec-ops {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: 2px;
+    right: 2px;
   }
   .w-260 {
     width: 100%;
