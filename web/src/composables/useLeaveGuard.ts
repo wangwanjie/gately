@@ -8,20 +8,39 @@ import { t } from '../i18n'
 // 当前挂载的页面注册的判断函数
 const checks = new Set<() => boolean>()
 
+// DiscardText 为放弃确认框的文案键：离开页面与关闭编辑弹窗的说明不同
+export interface DiscardText {
+  message: string
+  confirm: string
+}
+
+const LEAVE_TEXT: DiscardText = { message: 'common.leaveConfirm', confirm: 'common.leaveDiscard' }
+
+// asking 为正在显示的放弃确认；连续触发（如快速按两次 Esc、关闭与返回同时发生）时共用同一个确认框
+let asking: Promise<boolean> | null = null
+
 // askDiscard 弹出确认框，用户选择放弃修改时返回 true
-async function askDiscard(): Promise<boolean> {
-  try {
-    await ElMessageBox.confirm(t('common.leaveConfirm'), t('common.leaveTitle'), {
-      type: 'warning',
-      confirmButtonText: t('common.leaveDiscard'),
-      cancelButtonText: t('common.cancel'),
-      // 浏览器后退会先改变地址栏 hash，默认的 closeOnHashChange 会让确认框立刻关掉，这里保留到用户选择
-      closeOnHashChange: false,
-    })
-    return true
-  } catch {
-    return false
+export function askDiscard(text: DiscardText = LEAVE_TEXT): Promise<boolean> {
+  if (asking) {
+    return asking
   }
+  asking = (async () => {
+    try {
+      await ElMessageBox.confirm(t(text.message), t('common.leaveTitle'), {
+        type: 'warning',
+        confirmButtonText: t(text.confirm),
+        cancelButtonText: t('common.cancel'),
+        // 浏览器后退会先改变地址栏 hash，默认的 closeOnHashChange 会让确认框立刻关掉，这里保留到用户选择
+        closeOnHashChange: false,
+      })
+      return true
+    } catch {
+      return false
+    } finally {
+      asking = null
+    }
+  })()
+  return asking
 }
 
 // confirmDiscardChanges 在当前页面有未保存修改时询问是否放弃；没有修改或用户确认放弃时返回 true。

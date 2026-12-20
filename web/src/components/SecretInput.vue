@@ -25,6 +25,7 @@ import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
 import { SECRET_MASK } from '../secrets'
+import { noteRevealedSecret } from '../composables/useEditGuard'
 
 defineOptions({ inheritAttrs: false })
 
@@ -56,6 +57,8 @@ async function toggle() {
     try {
       const v = await props.reveal()
       if (v !== undefined) {
+        // 取回明文只是查看，编辑弹窗的未保存保护按占位符比较
+        noteRevealedSecret(v)
         emit('update:modelValue', v)
       }
     } catch (e) {
