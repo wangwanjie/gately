@@ -179,19 +179,14 @@
                 <el-tag v-if="item.item.site.sendProxyProtocol" size="small" type="info">PROXY v2</el-tag>
                 <el-tag v-if="item.item.site.upstreamH2c" size="small" type="info">h2c</el-tag>
                 <el-tag v-if="item.item.site.upstreamProxy" size="small" type="info" data-test="site-proxy-tag">{{ t('web.upstreamProxyTag') }}</el-tag>
-                <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger">{{ t('web.upstreamsDown', { count: downCount(l, item.item) }) }}</el-tag>
+                <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger" :title="t('ux3.downNowTip')" data-test="site-down-tag">{{ t('ux3.downNow', { count: downCount(l, item.item) }) }}</el-tag>
                 <el-tag v-if="item.item.site.insecureSkipVerify" size="small" type="info">{{ t('web.skipVerifyTag') }}</el-tag>
                 <el-tag v-if="item.item.site.waf && wafAvailable" size="small" :type="wafInstances.some((w) => w.key === item.item.site.waf) ? 'danger' : 'info'">
                   WAF{{ wafInstances.some((w) => w.key === item.item.site.waf) ? '' : t('web.wafMissingSuffix') }}
                 </el-tag>
               </div>
-              <div class="site-stats" :title="siteStatsText(l, item.item)">
-                <template v-if="siteStat(l, item.item)">
-                  <span>{{ t('web.requestsCount', { count: siteStat(l, item.item)!.requests }) }}</span>
-                  <span v-if="siteStat(l, item.item)!.errors" class="text-danger"> · {{ t('web.errorsCount', { count: siteStat(l, item.item)!.errors }) }}</span>
-                  <span v-if="siteStat(l, item.item)!.active" class="text-active"> · {{ t('web.activeCount', { count: siteStat(l, item.item)!.active }) }}</span>
-                </template>
-                <span v-else class="muted">-</span>
+              <div class="site-stats">
+                <WebSiteStats :stat="siteStat(l, item.item)" />
               </div>
               <div v-if="sortMode" class="site-actions">
                 <template v-if="!item.item.isDefault">
@@ -816,6 +811,7 @@ import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
+import WebSiteStats from '../components/WebSiteStats.vue'
 import { offPageCount } from '../webToolbar'
 import WebBatch from '../components/WebBatch.vue'
 import { crossListenerDrop, type MoveListener, type SiteRef } from '../siteMove'
@@ -2154,22 +2150,6 @@ function requestCert(st: SiteCertState) {
 function siteStat(l: ListenerView, row: SiteRow) {
   const k = statKey(row)
   return k ? l.stats?.[k] : undefined
-}
-
-// siteStatsText 为统计列的完整文字，列宽不足被省略时作为悬停提示
-function siteStatsText(l: ListenerView, row: SiteRow): string {
-  const st = siteStat(l, row)
-  if (!st) {
-    return ''
-  }
-  const parts = [t('web.requestsCount', { count: st.requests })]
-  if (st.errors) {
-    parts.push(t('web.errorsCount', { count: st.errors }))
-  }
-  if (st.active) {
-    parts.push(t('web.activeCount', { count: st.active }))
-  }
-  return parts.join(' · ')
 }
 
 function siteTitle(row: SiteRow) {
