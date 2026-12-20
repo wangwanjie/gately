@@ -14,9 +14,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   // 带上界面语言，后端据此翻译错误说明与状态文案
-  const init: RequestInit = { method, credentials: 'same-origin', headers: { 'Accept-Language': i18n.global.locale.value } }
+  const init: RequestInit = { method, credentials: 'same-origin', headers: { 'Accept-Language': i18n.global.locale.value }, signal }
   if (body instanceof FormData) {
     init.body = body
   } else if (body !== undefined) {
@@ -122,8 +122,9 @@ export async function getIfChanged<T>(url: string, etag: string): Promise<Condit
 }
 
 export const api = {
-  get: <T>(url: string) => request<T>('GET', url),
-  post: <T>(url: string, body?: unknown) => request<T>('POST', url, body),
+  get: <T>(url: string, signal?: AbortSignal) => request<T>('GET', url, undefined, signal),
+  // signal 可选：用于关闭对话框时取消进行中的请求（如站点体检）
+  post: <T>(url: string, body?: unknown, signal?: AbortSignal) => request<T>('POST', url, body, signal),
   put: <T>(url: string, body?: unknown) => request<T>('PUT', url, body),
   // DELETE 允许携带 JSON 请求体（如批量删除文件）
   del: <T>(url: string, body?: unknown) => request<T>('DELETE', url, body),

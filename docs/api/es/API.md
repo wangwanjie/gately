@@ -510,6 +510,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/loginpage` | `webservice:read` | Leer la apariencia de las páginas de autenticación web (inicio de sesión, cambio de contraseña, gestión de Passkey) y la lista de estilos integrados |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Guardar la apariencia de las páginas de autenticación web: estilo, color principal, imagen de fondo, logotipo, título, descripción, marca del pie y CSS personalizado |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Generar vistas previas de la página de inicio de sesión con una apariencia (aunque no esté guardada); si styles está vacío se generan el estilo predeterminado y todos los integrados |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Revisión del sitio |
 | GET | `/api/webservice/connections` | `webservice:read` | Solicitudes en curso y solicitudes largas terminadas recientemente de un sitio (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Cerrar una solicitud en curso de un sitio y, opcionalmente, bloquear su dirección de origen (banSeconds -1 significa permanente) |
 | GET | `/api/webservice/bans` | `webservice:read` | IP bloqueadas actualmente |
@@ -2545,6 +2546,55 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Campo | Tipo |
+| --- | --- |
+| `at` | Hora (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Lista de `sitediag.Evidence` |
+| `id` | string |
+| `links` | Lista de `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `status` | string |
+
+### sitediag.External
+
+| Campo | Tipo |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Lista de `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Campo | Tipo |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Campo | Tipo |
+| --- | --- |
+| `checks` | Lista de `sitediag.Check` |
+| `domain` | string |
+| `domains` | Lista de string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Hora (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Hora (RFC 3339) |
+| `status` | string |
+| `trust` | Lista de string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Campo | Tipo |
@@ -3990,6 +4040,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| Campo | Tipo |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Lista de string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

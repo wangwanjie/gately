@@ -510,6 +510,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | 讀取網頁認證頁面（登入、修改密碼、Passkey 管理）的外觀設定與內建樣式列表 |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | 儲存網頁認證頁面的外觀：樣式、主色、背景圖、Logo、標題、說明、頁尾標識與自訂 CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | 依（可以尚未儲存的）外觀設定產生登入頁預覽，styles 為空時產生預設樣式與全部內建樣式 |
+| POST | `/api/webservice/diagnose` | `webservice:write` | 網站體檢 |
 | GET | `/api/webservice/connections` | `webservice:read` | 站點進行中的請求與最近結束的長請求（?listener=&site=&q=） |
 | POST | `/api/webservice/connections/close` | `webservice:write` | 中斷站台的一個進行中請求，可同時封鎖其來源位址（banSeconds 為 -1 表示永久） |
 | GET | `/api/webservice/bans` | `webservice:read` | 目前被封鎖的 IP |
@@ -2545,6 +2546,55 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| 欄位 | 類型 |
+| --- | --- |
+| `at` | 時間 (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | 陣列 of `sitediag.Evidence` |
+| `id` | string |
+| `links` | 陣列 of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| 欄位 | 類型 |
+| --- | --- |
+| `code` | string |
+| `params` | 對應 of string |
+| `status` | string |
+
+### sitediag.External
+
+| 欄位 | 類型 |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | 陣列 of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| 欄位 | 類型 |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| 欄位 | 類型 |
+| --- | --- |
+| `checks` | 陣列 of `sitediag.Check` |
+| `domain` | string |
+| `domains` | 陣列 of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | 時間 (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | 時間 (RFC 3339) |
+| `status` | string |
+| `trust` | 陣列 of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | 欄位 | 類型 |
@@ -3990,6 +4040,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| 欄位 | 類型 |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | 陣列 of string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

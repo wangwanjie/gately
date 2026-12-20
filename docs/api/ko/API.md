@@ -510,6 +510,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | 웹 인증 페이지(로그인, 비밀번호 변경, Passkey 관리)의 외관 설정과 내장 스타일 목록 조회 |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | 웹 인증 페이지의 외관 저장: 스타일, 강조 색상, 배경 이미지, 로고, 제목, 설명, 바닥글 브랜드 표시, 사용자 정의 CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | (저장 전이어도 되는) 외관 설정으로 로그인 페이지 미리보기를 생성합니다. styles가 비어 있으면 기본 스타일과 모든 내장 스타일을 생성합니다 |
+| POST | `/api/webservice/diagnose` | `webservice:write` | 사이트 점검 |
 | GET | `/api/webservice/connections` | `webservice:read` | 사이트의 진행 중인 요청과 최근 종료된 장시간 요청 (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | 사이트에서 진행 중인 요청을 끊고 출발지 주소를 함께 차단할 수 있음(banSeconds가 -1이면 영구) |
 | GET | `/api/webservice/bans` | `webservice:read` | 현재 차단된 IP |
@@ -2545,6 +2546,55 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| 필드 | 타입 |
+| --- | --- |
+| `at` | 시간 (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Array of `sitediag.Evidence` |
+| `id` | string |
+| `links` | Array of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| 필드 | 타입 |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `status` | string |
+
+### sitediag.External
+
+| 필드 | 타입 |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Array of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| 필드 | 타입 |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| 필드 | 타입 |
+| --- | --- |
+| `checks` | Array of `sitediag.Check` |
+| `domain` | string |
+| `domains` | Array of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | 시간 (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | 시간 (RFC 3339) |
+| `status` | string |
+| `trust` | Array of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | 필드 | 타입 |
@@ -3990,6 +4040,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| 필드 | 타입 |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Array of string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

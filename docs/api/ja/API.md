@@ -510,6 +510,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/loginpage` | `webservice:read` | Web 認証ページ（ログイン、パスワード変更、Passkey 管理）の外観設定と組み込みスタイルの一覧を取得 |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Web 認証ページの外観（スタイル、アクセントカラー、背景画像、ロゴ、タイトル、説明、フッターのロゴ表示、カスタム CSS）を保存 |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | （未保存でもよい）外観設定でログインページのプレビューを生成。styles が空の場合はデフォルトとすべての組み込みスタイルを生成 |
+| POST | `/api/webservice/diagnose` | `webservice:write` | サイト診断 |
 | GET | `/api/webservice/connections` | `webservice:read` | サイトの進行中リクエストと最近終了した長時間リクエスト（?listener=&site=&q=） |
 | POST | `/api/webservice/connections/close` | `webservice:write` | サイトで進行中のリクエストを切断し、送信元アドレスを同時にブロックできます（banSeconds が -1 で無期限） |
 | GET | `/api/webservice/bans` | `webservice:read` | 現在ブロックされている IP |
@@ -2545,6 +2546,55 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| フィールド | 型 |
+| --- | --- |
+| `at` | 時刻 (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | 配列 of `sitediag.Evidence` |
+| `id` | string |
+| `links` | 配列 of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| フィールド | 型 |
+| --- | --- |
+| `code` | string |
+| `params` | マップ of string |
+| `status` | string |
+
+### sitediag.External
+
+| フィールド | 型 |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | 配列 of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| フィールド | 型 |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| フィールド | 型 |
+| --- | --- |
+| `checks` | 配列 of `sitediag.Check` |
+| `domain` | string |
+| `domains` | 配列 of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | 時刻 (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | 時刻 (RFC 3339) |
+| `status` | string |
+| `trust` | 配列 of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | フィールド | 型 |
@@ -3990,6 +4040,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| フィールド | 型 |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | 配列 of string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

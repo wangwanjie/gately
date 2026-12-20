@@ -378,6 +378,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Activity,
@@ -441,7 +442,9 @@ const sorts = computed(() => [
 const days = ref(7)
 const keyword = ref('')
 const filter = ref('')
-const site = ref('')
+// 站点体检等页面带来 ?site=监听/站点（默认站点为 -）时按该站点筛选
+const route = useRoute()
+const site = ref(typeof route.query.site === 'string' ? route.query.site : '')
 const sort = ref('last')
 const page = ref(1)
 const pageSize = 50

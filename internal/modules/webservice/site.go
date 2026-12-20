@@ -1131,6 +1131,10 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if !h.deflt && (trusted || (rec.req != nil && rec.req.authed.Load())) {
 			return
 		}
+		// 站点体检自己的请求不计入（见 diagconns.go）
+		if isDiagPeer(r.RemoteAddr) {
+			return
+		}
 		status := rec.status
 		if rec.denied && !h.deflt {
 			status = http.StatusForbidden

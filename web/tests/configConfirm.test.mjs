@@ -74,6 +74,8 @@ test('受保护的写请求：三个模块的写请求、保存全局设置与�
   assert.equal(cc.isProtectedWrite('GET', '/api/portforward/rules'), false)
   assert.equal(cc.isProtectedWrite('HEAD', '/api/webservice/listeners'), false)
   assert.equal(cc.isProtectedWrite('PUT', '/api/ddns/tasks/a'), false)
+  // 站点体检是只读的 POST，不触发访问路径提醒与保存后确认
+  assert.equal(cc.isProtectedWrite('POST', '/api/webservice/diagnose'), false)
   assert.equal(cc.isProtectedWrite('POST', '/api/system/settings'), false)
   assert.equal(cc.isProtectedWrite('PUT', '/api/portforwardx/rules/a'), false)
 })

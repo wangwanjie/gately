@@ -163,6 +163,7 @@
       </template>
       <template v-else>
         <el-button @click="restart">{{ t('quickSite.another') }}</el-button>
+        <el-button v-if="created" data-testid="qs-diagnose" @click="diagnoseNow">{{ t('siteDiag.quickAction') }}</el-button>
         <el-button type="primary" @click="visible = false">{{ t('common.close') }}</el-button>
       </template>
     </template>
@@ -200,7 +201,7 @@ import {
   type SiteTemplate,
 } from '../quickSite'
 
-const emit = defineEmits<{ done: [] }>()
+const emit = defineEmits<{ done: []; diagnose: [listenerKey: string, siteKey: string] }>()
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -382,6 +383,34 @@ function plainListener(l: ListenerView): Record<string, unknown> {
   return out
 }
 
+// created 为刚建好的站点所在的监听与站点 key，供完成页的「立即体检」使用；找不到时不显示按钮
+const created = ref<{ listener: string; site: string } | null>(null)
+
+// findCreated 重新读取监听列表，按域名与端口找到新站点的 key（站点 key 由服务端生成）
+async function findCreated(domainName: string, port: number): Promise<{ listener: string; site: string } | null> {
+  try {
+    const list = await api.get<{ key: string; port: number; sites?: { key?: string; domains?: string[] }[] | null }[]>('/api/webservice/listeners')
+    for (const l of list) {
+      const hit = l.port === port ? (l.sites ?? []).find((s) => s.key && (s.domains ?? []).includes(domainName)) : undefined
+      if (hit?.key) {
+        return { listener: l.key, site: hit.key }
+      }
+    }
+  } catch {
+    // 读取失败时不提供体检入口，不影响建站结果
+  }
+  return null
+}
+
+// diagnoseNow 关闭向导并请页面对新站点运行体检
+function diagnoseNow() {
+  if (!created.value) {
+    return
+  }
+  visible.value = false
+  emit('diagnose', created.value.listener, created.value.site)
+}
+
 async function submit() {
   if (https.value && !cert.value && challenge.value === 'http' && domain.value.startsWith('*.')) {
     return
@@ -393,6 +422,7 @@ async function submit() {
   saving.value = true
   try {
     certRequested.value = false
+    created.value = null
     // 先申请证书：凭据填错时在建站之前就报错；签发在后台进行
     if (https.value && !cert.value) {
       await api.post('/api/ssl/certs', certPayload())
@@ -419,6 +449,7 @@ async function submit() {
       await api.post('/api/webservice/listeners', listenerPayload(plan.value, [site]))
     }
     resultURL.value = siteURL(domain.value, https.value, port)
+    created.value = await findCreated(domain.value, port)
     step.value = 3
     emit('done')
   } catch (e) {

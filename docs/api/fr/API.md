@@ -510,6 +510,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/loginpage` | `webservice:read` | Lire l’apparence des pages d’authentification web (connexion, changement de mot de passe, gestion des Passkeys) et la liste des styles intégrés |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Enregistrer l’apparence des pages d’authentification web : style, couleur principale, image de fond, logo, titre, description, mention en pied de page et CSS personnalisé |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Générer des aperçus de la page de connexion pour une apparence (même non enregistrée) ; si styles est vide, le style par défaut et tous les styles intégrés sont générés |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Diagnostic du site |
 | GET | `/api/webservice/connections` | `webservice:read` | Requêtes en cours et longues requêtes récemment terminées d’un site (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Fermer une requête en cours sur un site, en bloquant éventuellement son adresse source (banSeconds -1 signifie permanent) |
 | GET | `/api/webservice/bans` | `webservice:read` | IP actuellement bannies |
@@ -2545,6 +2546,55 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Champ | Type |
+| --- | --- |
+| `at` | Heure (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Tableau de `sitediag.Evidence` |
+| `id` | string |
+| `links` | Tableau de `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Champ | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Table de correspondance de string |
+| `status` | string |
+
+### sitediag.External
+
+| Champ | Type |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Tableau de `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Champ | Type |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Champ | Type |
+| --- | --- |
+| `checks` | Tableau de `sitediag.Check` |
+| `domain` | string |
+| `domains` | Tableau de string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Heure (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Heure (RFC 3339) |
+| `status` | string |
+| `trust` | Tableau de string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Champ | Type |
@@ -3990,6 +4040,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| Champ | Type |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Tableau de string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "사이트에서 진행 중인 요청을 끊고 출발지 주소를 함께 차단할 수 있음(banSeconds가 -1이면 영구)",
+        "tags": [
+          "Web 서비스"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "쓰기 권한이 필요합니다. 필요할 때만 실행되며 백그라운드에 상주하지 않습니다. 요청 본문 `{\"listener\": \"리스너 key\", \"site\": \"사이트 key\", \"domain\": \"\", \"publicIps\": []}`: `site`가 `default`이면 기본 사이트입니다. `domain`은 사이트 도메인 중 하나(또는 와일드카드 도메인이 포함하는 하위 도메인)여야 하며, 비우면 점검 가능한 첫 번째 도메인을 사용하고 와일드카드 도메인은 구체적인 하위 도메인으로 바꿉니다. `publicIps`는 알려진 이 호스트의 공인 주소로, DNS가 이 호스트를 가리키는지 판단하는 데 쓰이며 점검 자체는 공인 주소를 조회하지 않습니다. 모든 탐지는 이 호스트에서 시작합니다(`vantage`는 `local`). DNS는 이 호스트의 DNS로 A, AAAA, CNAME을 조회하고 CDN을 식별합니다. 진입점은 리스너 실행 여부, 포트의 로컬 연결 가능 여부, 도메인이 이 사이트로 라우팅되는지, 방화벽 자동 개방을 확인합니다. 인증서는 인증서 모듈에 도메인을 포함하는 인증서가 있는지, 핸드셰이크에서 실제로 제시된 인증서가 만료되었거나 이름이 일치하지 않는지 확인합니다. 백엔드는 상태 점검과 같은 방식으로 하나씩 탐지합니다(최대 8개). 인증은 자격 증명 없이 첫 페이지를 한 번 요청해 웹 인증 리디렉션, 기본 인증, 전달 인증이 적용되는지 판단합니다. 최근 요청은 최근 15분 통계와 방문자 감사의 오늘 요약을 사용하며 점검 자체의 요청은 포함하지 않습니다. 각 점검은 `status`(ok, warn, error, info, skip), `evidence`(화면에서 번역할 `code`와 `params`), `links`(이동할 수 있는 인증서, 리스너, 사이트, 방문자 감사), 완료 시각 `at`과 소요 시간 `durationMs`를 반환합니다. `trust`는 이 호스트의 요청이 신뢰할 수 있는 출처로 취급될 수 있는 이유(침입 방지는 로컬 주소를 차단하지 않음, 사이트 허용 목록에 루프백 포함 등)를 나열하며, 결과는 인터넷 방문자의 경험을 나타내지 않습니다. `external.configured`가 false이면 외부 탐지가 설정되지 않은 것이며, 이 버전은 도메인을 어떤 서드파티 서비스에도 보내지 않습니다. 각 탐지에는 시간 제한, 동시 실행 제한, 전체 제한 시간(25초)이 있습니다. 동시에 최대 2개의 점검만 실행되며 초과하면 429를 반환합니다. 사이트가 없으면 404, 도메인이 사이트에 속하지 않으면 400을 반환합니다.\n\n필요한 권한: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "사이트 점검",
         "tags": [
           "Web 서비스"
         ],

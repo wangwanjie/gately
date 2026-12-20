@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "Fermer une requête en cours sur un site, en bloquant éventuellement son adresse source (banSeconds -1 signifie permanent)",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "Nécessite le droit d'écriture. S'exécute uniquement à la demande, rien ne reste en arrière-plan. Corps de la requête `{\"listener\": \"clé de l'écouteur\", \"site\": \"clé du site\", \"domain\": \"\", \"publicIps\": []}` : `site` à `default` désigne le site par défaut ; `domain` doit être l'un des domaines du site (ou un sous-domaine couvert par un domaine générique) ; vide, le premier domaine vérifiable est utilisé et un domaine générique est remplacé par un sous-domaine concret ; `publicIps` liste les adresses publiques connues de cet hôte et sert à savoir si le DNS pointe ici ; le diagnostic lui-même ne recherche pas l'adresse publique. Toutes les sondes partent de cet hôte (`vantage` vaut `local`) : le DNS interroge A, AAAA et CNAME via le résolveur de cet hôte et identifie les CDN ; l'entrée vérifie si l'écouteur fonctionne, si le port répond localement, si le domaine est routé vers ce site et l'ouverture automatique du pare-feu ; le certificat vérifie si le module de certificats en possède un qui couvre le domaine et si le certificat réellement présenté lors de la négociation est expiré ou porte un nom différent ; le backend sonde chaque cible comme les contrôles de santé (8 au maximum) ; l'authentification demande une fois la page d'accueil sans identifiants pour voir si la redirection vers la connexion, l'authentification basique et l'authentification déléguée s'appliquent ; les requêtes récentes reprennent les statistiques des 15 dernières minutes et le résumé du jour de l'audit des visiteurs, sans compter la requête du diagnostic. Chaque vérification renvoie `status` (ok, warn, error, info, skip), `evidence` (`code` et `params` traduits par l'interface), `links` (certificat, écouteur, site ou audit des visiteurs vers lesquels aller), l'heure de fin `at` et la durée `durationMs`. `trust` indique pourquoi les requêtes de cet hôte peuvent être traitées comme une source de confiance (par exemple la prévention d'intrusion ne bannit jamais les adresses locales, ou la liste d'autorisation du site inclut le loopback) ; le résultat ne reflète donc pas l'expérience des visiteurs d'Internet. `external.configured` à false signifie qu'aucune sonde externe n'est configurée ; cette version n'envoie jamais le domaine à un service tiers. Chaque sonde a un délai d'expiration, une limite de concurrence et une limite globale (25 secondes) ; au plus 2 diagnostics s'exécutent en même temps et les suivants reçoivent 429 ; un site inconnu renvoie 404 et un domaine qui n'appartient pas au site renvoie 400.\n\nPermission requise : `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Diagnostic du site",
         "tags": [
           "Service Web"
         ],

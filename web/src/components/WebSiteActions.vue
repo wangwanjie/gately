@@ -3,6 +3,8 @@
   <template v-if="!isMobile">
     <el-button v-if="running" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="emit('stats')">{{ t('web.stats') }}</el-button>
     <el-button v-if="running" text size="small" :icon="Cable" :title="t('web.connections')" @click="emit('conns')">{{ t('web.connections') }}</el-button>
+    <!-- 监听未运行时同样可以体检，体检会报告未运行的原因；体检接口需要写权限，只读时隐藏 -->
+    <el-button v-if="!readonly" text size="small" :icon="Stethoscope" :title="t('siteDiag.actionHelp')" :aria-label="t('siteDiag.action')" @click="emit('diagnose')">{{ t('siteDiag.action') }}</el-button>
     <el-button v-if="!isDefault" text size="small" :icon="FileText" :title="t('web.siteLogs')" @click="emit('logs')">{{ t('web.siteLogs') }}</el-button>
     <el-button text size="small" :icon="readonly ? Eye : Pencil" :title="editText" @click="emit('edit')">{{ editText }}</el-button>
     <template v-if="!readonly">
@@ -27,6 +29,7 @@
         <el-dropdown-menu>
           <el-dropdown-item v-if="running" command="stats" :icon="BarChart3">{{ t('web.stats') }}</el-dropdown-item>
           <el-dropdown-item v-if="running" command="conns" :icon="Cable">{{ t('web.connections') }}</el-dropdown-item>
+          <el-dropdown-item v-if="!readonly" command="diagnose" :icon="Stethoscope">{{ t('siteDiag.action') }}</el-dropdown-item>
           <el-dropdown-item v-if="!isDefault" command="logs" :icon="FileText">{{ t('web.siteLogs') }}</el-dropdown-item>
           <el-dropdown-item v-if="!isDefault && !readonly" command="copy" :icon="CopyPlus">{{ t('common.duplicate') }}</el-dropdown-item>
           <el-dropdown-item v-if="isDefault && !readonly" command="reset" divided class="danger-item" :icon="Trash2">{{ t('common.reset') }}</el-dropdown-item>
@@ -41,12 +44,12 @@
 import { useI18n } from 'vue-i18n'
 import { ElMessageBox } from 'element-plus'
 import { computed } from 'vue'
-import { BarChart3, Cable, CopyPlus, Eye, FileText, Ellipsis, Pencil, Trash2 } from 'lucide-vue-next'
+import { BarChart3, Cable, CopyPlus, Eye, FileText, Ellipsis, Pencil, Stethoscope, Trash2 } from 'lucide-vue-next'
 import { useIsMobile } from '../composables/useIsMobile'
 
 // readonly 为只读账号：「编辑」变为「查看」，隐藏复制、删除与重置
 const props = defineProps<{ running?: boolean; isDefault?: boolean; readonly?: boolean }>()
-const emit = defineEmits<{ stats: []; conns: []; logs: []; edit: []; copy: []; remove: []; reset: [] }>()
+const emit = defineEmits<{ stats: []; conns: []; diagnose: []; logs: []; edit: []; copy: []; remove: []; reset: [] }>()
 const { t } = useI18n()
 const isMobile = useIsMobile()
 const editText = computed(() => (props.readonly ? t('viewState.view') : t('common.edit')))
@@ -66,6 +69,9 @@ async function onCommand(cmd: string) {
       break
     case 'conns':
       emit('conns')
+      break
+    case 'diagnose':
+      emit('diagnose')
       break
     case 'logs':
       emit('logs')

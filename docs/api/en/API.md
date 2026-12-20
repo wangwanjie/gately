@@ -510,6 +510,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/webservice/loginpage` | `webservice:read` | Read the appearance settings of the web authentication pages (sign-in, password change, Passkey management) and the list of built-in styles |
 | PUT | `/api/webservice/loginpage` | `webservice:write` | Save the appearance of the web authentication pages: style, accent color, background image, logo, title, description, footer branding and custom CSS |
 | POST | `/api/webservice/loginpage/preview` | `webservice:write` | Generate login page previews for an appearance (which may not be saved yet); when styles is empty, the default style and all built-in styles are generated |
+| POST | `/api/webservice/diagnose` | `webservice:write` | Site check |
 | GET | `/api/webservice/connections` | `webservice:read` | Requests in progress and recently ended long requests of a site (?listener=&site=&q=) |
 | POST | `/api/webservice/connections/close` | `webservice:write` | Close a request in progress on a site, optionally banning its source address (banSeconds -1 means permanent) |
 | GET | `/api/webservice/bans` | `webservice:read` | Currently banned IPs |
@@ -2545,6 +2546,55 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `timedOut` | boolean |
 | `truncated` | boolean |
 
+### sitediag.Check
+
+| Field | Type |
+| --- | --- |
+| `at` | Time (RFC 3339) |
+| `durationMs` | integer |
+| `evidence` | Array of `sitediag.Evidence` |
+| `id` | string |
+| `links` | Array of `sitediag.Link` |
+| `status` | string |
+
+### sitediag.Evidence
+
+| Field | Type |
+| --- | --- |
+| `code` | string |
+| `params` | Map of string |
+| `status` | string |
+
+### sitediag.External
+
+| Field | Type |
+| --- | --- |
+| `configured` | boolean |
+| `evidence` | Array of `sitediag.Evidence` |
+
+### sitediag.Link
+
+| Field | Type |
+| --- | --- |
+| `kind` | string |
+| `query` | string |
+
+### sitediag.Report
+
+| Field | Type |
+| --- | --- |
+| `checks` | Array of `sitediag.Check` |
+| `domain` | string |
+| `domains` | Array of string |
+| `external` | `sitediag.External` |
+| `finishedAt` | Time (RFC 3339) |
+| `listener` | string |
+| `site` | string |
+| `startedAt` | Time (RFC 3339) |
+| `status` | string |
+| `trust` | Array of string |
+| `vantage` | string |
+
 ### ssl.ACMEConfig
 
 | Field | Type |
@@ -3990,6 +4040,15 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `banKey` | string |
 | `closed` | integer |
+
+### webservice.diagnoseRequest
+
+| Field | Type |
+| --- | --- |
+| `domain` | string |
+| `listener` | string |
+| `publicIps` | Array of string |
+| `site` | string |
 
 ### webservice.geoipDownload
 

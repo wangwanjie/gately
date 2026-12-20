@@ -290,9 +290,11 @@ func (l *listenerRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s == nil {
 		l.acts.notFound.hit(r)
 		writeNotFound(l.current().missPage, w, r, "站点不存在", "这个域名没有配置对应的站点，请检查访问地址是否正确。")
-		// 未知域名且没有默认站点时，同样交给路径探测规则计数
-		webprobe.Report(webprobe.Hit{Addr: clientAddr(r).Addr(), Listener: l.key, Unknown: true,
-			Method: r.Method, Host: r.Host, Path: r.URL.Path, Status: http.StatusNotFound})
+		// 未知域名且没有默认站点时，同样交给路径探测规则计数（站点体检自己的请求除外，见 diagconns.go）
+		if !isDiagPeer(r.RemoteAddr) {
+			webprobe.Report(webprobe.Hit{Addr: clientAddr(r).Addr(), Listener: l.key, Unknown: true,
+				Method: r.Method, Host: r.Host, Path: r.URL.Path, Status: http.StatusNotFound})
+		}
 		if l.auth != nil {
 			l.auth.visits.Record(visitors.Hit{Addr: clientAddr(r).Addr(), Listener: l.key, Unmatched: true, Host: hostOnly(r.Host),
 				Method: r.Method, Path: r.URL.Path, Status: http.StatusNotFound, UA: r.UserAgent()})
@@ -373,6 +375,10 @@ func (l *listenerRunner) reportTLSFail(addr, reason string) {
 	}
 	ap, err := netip.ParseAddrPort(addr)
 	if err != nil {
+		return
+	}
+	// 站点体检自己的握手（如缺少证书的站点）不算访客的异常握手，见 diagconns.go
+	if isDiagPeer(addr) {
 		return
 	}
 	// 对端是可信代理（CDN / WAF 回源节点）时，握手阶段拿不到访客的真实地址，计数只会落到代理身上。

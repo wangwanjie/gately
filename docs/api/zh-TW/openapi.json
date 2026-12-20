@@ -3386,6 +3386,127 @@
         },
         "type": "object"
       },
+      "sitediag.Check": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Link"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Evidence": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.External": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Evidence"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Link": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sitediag.Report": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/sitediag.Check"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external": {
+            "$ref": "#/components/schemas/sitediag.External"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trust": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vantage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.ACMEConfig": {
         "properties": {
           "ca": {
@@ -6971,6 +7092,26 @@
           },
           "closed": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.diagnoseRequest": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "publicIps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -55484,6 +55625,73 @@
           }
         ],
         "summary": "中斷站台的一個進行中請求，可同時封鎖其來源位址（banSeconds 為 -1 表示永久）",
+        "tags": [
+          "Web 服務"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/diagnose": {
+      "post": {
+        "description": "需要寫入權限，按需執行，不在背景常駐。請求體 `{\"listener\": \"監聽key\", \"site\": \"網站key\", \"domain\": \"\", \"publicIps\": []}`：`site` 為 `default` 表示預設網站；`domain` 須是網站的網域之一（或被萬用網域涵蓋的子網域），留空取第一個可探測的網域，萬用網域換成一個具體子網域；`publicIps` 為已知的本機公網位址，用於判斷解析是否指向本機，體檢本身不查詢公網位址。全部探測從本機發起（`vantage` 為 `local`）：解析用本機 DNS 查詢 A、AAAA 與 CNAME 並識別 CDN；入口檢查監聽是否執行、連接埠能否在本機連通、網域是否路由到本網站與自動放行防火牆；憑證檢查憑證模組中是否有涵蓋網域的憑證，以及實際握手出示的憑證是否過期、名稱是否相符；後端按健康檢查的方式逐一探測（最多 8 個）；認證不帶憑據請求一次首頁，判斷網頁認證跳轉、基本認證與轉發認證是否生效；近期請求取近 15 分鐘統計與訪客稽核中今天的彙總，體檢自身的請求不計入。每項檢查回傳 `status`（ok、warn、error、info、skip）、`evidence`（`code` 與 `params`，供介面翻譯）、`links`（可跳轉的憑證、監聽、網站或訪客稽核）、完成時刻 `at` 與耗時 `durationMs`。`trust` 列出本機請求可能被視為可信來源的原因（如入侵防護不封鎖本機位址、網站白名單包含迴環位址），結論不代表外網訪客的體驗。`external.configured` 為 false 表示未設定外部探測，本版本不會把網域傳給任何第三方服務。每項探測有逾時、並行與總時限（25 秒）；同時最多執行 2 次體檢，超出回傳 429；網站不存在回傳 404，網域不屬於網站回傳 400。\n\n所需權限：`webservice:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.diagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sitediag.Report"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "網站體檢",
         "tags": [
           "Web 服務"
         ],

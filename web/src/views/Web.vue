@@ -207,6 +207,7 @@
                   :readonly="readonly"
                   @stats="openStats(l, item.item)"
                   @conns="openConns(l, item.item)"
+                  @diagnose="openDiagnose(l, item.item)"
                   @logs="openLogs(l, item.item)"
                   @edit="openSite(l, item.item)"
                   @copy="openSite(l, item.item, true)"
@@ -258,6 +259,7 @@
 
     <LogCard url="/api/webservice/logs" :clearable="!readonly" />
     <SiteStats ref="statsDialog" />
+    <SiteDiagnose ref="diagDialog" @edit-site="(lk, sk) => withRow(lk, sk, openSite)" @edit-listener="(lk) => void editListenerByKey(lk)" />
     <SiteConns ref="connsDialog" @changed="load" />
     <SiteLogDialog ref="logsDialog" />
     </template>
@@ -765,7 +767,7 @@
       </template>
     </el-dialog>
     <NginxImport ref="nginxImport" @imported="load" />
-    <QuickSite ref="quickSite" @done="load" />
+    <QuickSite ref="quickSite" @done="load" @diagnose="(lk, sk) => withRow(lk, sk, openDiagnose)" />
     <ErrorPagesManager v-model="errorPagesVisible" />
     <LoginPageEditor v-if="loginPageVisible" v-model="loginPageVisible" @closed="loginPageVisible = false" />
   </div>
@@ -841,6 +843,7 @@ import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
 import SiteTraffic, { type BackendTimeouts, type CacheSettings, type CacheTarget, type ClientTimeouts, type Rewrite } from '../components/SiteTraffic.vue'
 import SiteStats from '../components/SiteStats.vue'
+import SiteDiagnose from '../components/SiteDiagnose.vue'
 import SiteConns from '../components/SiteConns.vue'
 import SiteLogDialog from '../components/SiteLogDialog.vue'
 import SiteAccess, { type PathRule, type ShareLink } from '../components/SiteAccess.vue'
@@ -2197,6 +2200,11 @@ function openStats(l: ListenerView, row: SiteRow) {
   statsDialog.value?.open(l.key ?? '', statKey(row), siteTitle(row))
 }
 
+// openDiagnose 打开站点体检；forwardSources 供入口检查识别只监听回环时的转发入口
+const diagDialog = ref<InstanceType<typeof SiteDiagnose>>()
+function openDiagnose(l: ListenerView, row: SiteRow) {
+  void diagDialog.value?.open({ key: l.key ?? '', listenIp: l.listenIp, port: l.port, tls: l.tls }, statKey(row), siteTitle(row), forwardSources.value)
+}
 const connsDialog = ref<InstanceType<typeof SiteConns>>()
 function openConns(l: ListenerView, row: SiteRow) {
   connsDialog.value?.open(l.key ?? '', statKey(row), siteTitle(row))
