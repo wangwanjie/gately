@@ -582,6 +582,9 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "GET /metrics", module.Doc{Summary: "Prometheus 文本格式指标"})
 	r.HandleFunc("GET /topology", m.handleTopology)
 	r.HandleFunc("GET /route-match", m.handleRouteMatch)
+	r.HandleFunc("GET /cert-impact", m.handleCertImpact)
+	module.DocOf(r, "GET /cert-impact", module.Doc{Summary: "证书变更影响（?cert=证书key）：列出当前由该证书提供 HTTPS 的站点域名，以及删除或停用它之后握手会改用的证书（没有替代时为空）", Resp: &CertImpact{}})
+
 	module.DocOf(r, "GET /route-match", module.Doc{Summary: "请求路由试匹配：给定访问地址（?url=&method=&listener=&ip=），返回会进入的监听、站点、路径规则与原因；结果取自运行中的监听，与实际处理一致，依赖访客地址、登录状态等的环节标为运行时决定", Resp: &RouteMatchResult{}})
 
 	// 访客审计
