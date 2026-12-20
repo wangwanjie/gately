@@ -39,8 +39,8 @@ type Window struct {
 	Remark string `json:"remark,omitempty"`
 }
 
-// validate 校验并规范化维护窗口。
-func (w *Window) validate() error {
+// Validate 校验并规范化维护窗口（保存与演示数据校验共用）。
+func (w *Window) Validate() error {
 	w.Name = strings.TrimSpace(w.Name)
 	w.Start = strings.TrimSpace(w.Start)
 	w.End = strings.TrimSpace(w.End)

@@ -113,4 +113,32 @@ func (g *generator) wol() error {
 	})
 }
 
+// uptime 写入可用性监控：HTTP、TCP、ICMP 各一条，另有一个只作用于 TCP 监控的每周维护窗口。
+func (g *generator) uptime() error {
+	return g.write("uptime", obj{
+		"settings": obj{"enable": true, "concurrency": 4, "retentionDays": 7, "maxStorageMB": 64},
+		"monitors": list(
+			obj{"key": "up-web", "name": "官网首页", "enable": true, "type": "http", "target": "https://www.example.com/", "interval": 60, "timeout": 10, "retries": 2,
+				"method": "GET", "expectStatus": "200-399", "keyword": "Example", "notify": true, "group": "网站", "remark": "检查首页能打开且包含关键词"},
+			obj{"key": "up-ssh", "name": "跳板机 SSH", "enable": true, "type": "tcp", "target": "198.51.100.20:22", "interval": 120, "timeout": 5, "retries": 3,
+				"notify": true, "group": "主机", "remark": ""},
+			obj{"key": "up-gw", "name": "机房出口网关", "enable": true, "type": "icmp", "target": "203.0.113.1", "interval": 30, "timeout": 3, "retries": 2,
+				"notify": false, "group": "网络", "remark": "只看可用率，不推送告警"},
+		),
+		"windows": list(
+			obj{"key": "uw-patch", "name": "每周系统更新", "enable": true, "monitors": strs("up-ssh"), "kind": "weekly", "start": "03:00", "duration": 60,
+				"days": []int{0}, "remark": "周日凌晨打补丁重启，期间不告警"},
+		),
+	})
+}
+
+// instances 写入实例收藏：其他 Gately 实例的管理地址，只有别名与地址。
+func (g *generator) instances() error {
+	return g.write("instances", obj{"instances": list(
+		obj{"key": "in-home", "alias": "家里路由器", "url": "https://router.example.com:16680/", "group": "家庭", "note": "OpenWrt 上的实例"},
+		obj{"key": "in-nas", "alias": "NAS", "url": "http://192.0.2.10:16680/", "group": "家庭"},
+		obj{"key": "in-hk", "alias": "香港 VPS", "url": "https://gw-hk.example.net/console", "group": "云主机", "note": "带安全入口路径"},
+	)})
+}
+
 func (g *generator) misc() error { return nil }

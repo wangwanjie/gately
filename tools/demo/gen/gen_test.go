@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/wangwanjie/gately/internal/app"
 	"github.com/wangwanjie/gately/internal/modules/cron"
 	"github.com/wangwanjie/gately/internal/modules/ddns"
 	"github.com/wangwanjie/gately/internal/modules/frp"
@@ -17,6 +18,7 @@ import (
 	"github.com/wangwanjie/gately/internal/modules/portforward"
 	"github.com/wangwanjie/gately/internal/modules/stun"
 	"github.com/wangwanjie/gately/internal/modules/tailscale"
+	"github.com/wangwanjie/gately/internal/modules/uptime"
 	"github.com/wangwanjie/gately/internal/modules/waf"
 	"github.com/wangwanjie/gately/internal/modules/webservice"
 	"github.com/wangwanjie/gately/internal/modules/wireguard"
@@ -139,6 +141,37 @@ func TestGeneratedItemsValidate(t *testing.T) {
 	for _, l := range loadItems[webservice.Listener](t, dir, "webservice", "listeners") {
 		if err := l.Validate(); err != nil {
 			t.Errorf("Web 监听 %s: %v", l.Key, err)
+		}
+	}
+	monitorKeys := map[string]bool{}
+	types := map[string]bool{}
+	for _, m := range loadItems[uptime.Monitor](t, dir, "uptime", "monitors") {
+		if err := m.Validate(); err != nil {
+			t.Errorf("可用性监控 %s: %v", m.Key, err)
+		}
+		monitorKeys[m.Key] = true
+		types[m.Type] = true
+	}
+	// 三种监控类型都要有演示数据
+	for _, typ := range []string{uptime.TypeHTTP, uptime.TypeTCP, uptime.TypeICMP} {
+		if !types[typ] {
+			t.Errorf("可用性监控缺少 %s 类型的演示数据", typ)
+		}
+	}
+	for _, w := range loadItems[uptime.Window](t, dir, "uptime", "windows") {
+		if err := w.Validate(); err != nil {
+			t.Errorf("维护窗口 %s: %v", w.Key, err)
+		}
+		// 保存时会检查窗口引用的监控存在
+		for _, k := range w.Monitors {
+			if !monitorKeys[k] {
+				t.Errorf("维护窗口 %s 引用的监控不存在：%s", w.Key, k)
+			}
+		}
+	}
+	for _, it := range loadItems[app.Instance](t, dir, "instances", "instances") {
+		if err := it.Validate(); err != nil {
+			t.Errorf("实例收藏 %s: %v", it.Alias, err)
 		}
 	}
 }

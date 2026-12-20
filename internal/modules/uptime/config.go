@@ -128,8 +128,8 @@ func (m *Monitor) fillDefaults() {
 	}
 }
 
-// validate 校验并规范化监控目标。
-func (m *Monitor) validate() error {
+// Validate 校验并规范化监控目标（保存与演示数据校验共用）。
+func (m *Monitor) Validate() error {
 	m.Name = strings.TrimSpace(m.Name)
 	m.Target = strings.TrimSpace(m.Target)
 	m.Type = strings.ToLower(strings.TrimSpace(m.Type))

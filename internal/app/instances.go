@@ -44,8 +44,8 @@ type instancesFile struct {
 // instancesMu 串行化实例收藏的读改写。
 var instancesMu sync.Mutex
 
-// validateInstance 校验并规范化一条收藏。
-func validateInstance(it *Instance) error {
+// Validate 校验并规范化一条收藏（保存与演示数据校验共用）。
+func (it *Instance) Validate() error {
 	it.Alias = strings.TrimSpace(it.Alias)
 	it.URL = strings.TrimSpace(it.URL)
 	it.Group = strings.TrimSpace(it.Group)
@@ -136,7 +136,7 @@ func (a *App) handleInstancesPut(w http.ResponseWriter, r *http.Request) {
 	seenURL := map[string]bool{}
 	for i := range req.Instances {
 		it := &req.Instances[i]
-		if err := validateInstance(it); err != nil {
+		if err := it.Validate(); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "第 %d 个实例：%v", i+1, err)
 			return
 		}

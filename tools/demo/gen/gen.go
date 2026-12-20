@@ -46,7 +46,8 @@ func Generate(opt Options) error {
 	}
 	steps := []func() error{
 		g.settings, g.ssl, g.waf, g.webservice, g.portforward, g.protoroute, g.ddns, g.stun,
-		g.frp, g.tailscale, g.netbird, g.wireguard, g.guard, g.knock, g.notify, g.cron, g.perf, g.wol, g.misc,
+		g.frp, g.tailscale, g.netbird, g.wireguard, g.guard, g.knock, g.notify, g.cron, g.perf, g.uptime, g.wol, g.misc,
+		g.instances,
 		g.visitors, g.logs,
 	}
 	for _, step := range steps {

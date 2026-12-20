@@ -156,7 +156,7 @@ func (m *Module) Routes(r module.Router) {
 		Key:      func(x *Monitor) *string { return &x.Key },
 		Enabled:  func(x *Monitor) *bool { return &x.Enable },
 		Group:    func(x *Monitor) *string { return &x.Group },
-		Validate: func(x *Monitor) error { return x.validate() },
+		Validate: func(x *Monitor) error { return x.Validate() },
 		View: func(x *Monitor) any {
 			return MonitorView{Monitor: *x, Status: m.eng.status(x, m.cfg.Settings.Enable, m.cfg.Windows)}
 		},
@@ -171,7 +171,7 @@ func (m *Module) Routes(r module.Router) {
 		Save:     m.saveLocked,
 		Key:      func(x *Window) *string { return &x.Key },
 		Enabled:  func(x *Window) *bool { return &x.Enable },
-		Validate: func(x *Window) error { return x.validate() },
+		Validate: func(x *Window) error { return x.Validate() },
 		Check:    m.checkWindowRefsLocked,
 		View:     m.windowView,
 		Max:      maxWindows,
@@ -414,7 +414,7 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 	if mon.Interval == 0 {
 		mon.Interval = maxInterval
 	}
-	if err := mon.validate(); err != nil {
+	if err := mon.Validate(); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}

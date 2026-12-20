@@ -408,24 +408,24 @@ func TestValidate(t *testing.T) {
 		{Name: "x", Type: TypeICMP, Target: "a b"},
 	}
 	for i, m := range bad {
-		if err := m.validate(); err == nil {
+		if err := m.Validate(); err == nil {
 			t.Errorf("case %d accepted: %+v", i, m)
 		}
 	}
 	good := Monitor{Name: " web ", Type: "HTTP", Target: "https://example.com/health"}
-	if err := good.validate(); err != nil || good.Method != "GET" || good.ExpectStatus != defaultExpectStatus || good.Interval != defaultInterval {
+	if err := good.Validate(); err != nil || good.Method != "GET" || good.ExpectStatus != defaultExpectStatus || good.Interval != defaultInterval {
 		t.Fatalf("%v %+v", err, good)
 	}
 	icmp6 := Monitor{Name: "v6", Type: TypeICMP, Target: "2001:db8::1", IgnoreTLS: true}
-	if err := icmp6.validate(); err != nil || icmp6.IgnoreTLS {
+	if err := icmp6.Validate(); err != nil || icmp6.IgnoreTLS {
 		t.Fatalf("%v %+v", err, icmp6)
 	}
 	w := Window{Name: "w", Kind: WindowWeekly, Start: "25:00", Duration: 10, Days: []int{1}}
-	if w.validate() == nil {
+	if w.Validate() == nil {
 		t.Error("bad clock accepted")
 	}
 	w = Window{Name: "w", Kind: WindowOnce, Start: "2026-12-20T10:00:00+08:00", End: "2026-12-20T09:00:00+08:00"}
-	if w.validate() == nil {
+	if w.Validate() == nil {
 		t.Error("end before start accepted")
 	}
 	s := Settings{Concurrency: 99}
@@ -448,7 +448,7 @@ func TestHTTPCheckStatusKeywordTimeout(t *testing.T) {
 	defer srv.Close()
 	run := func(path, kw string, timeout int) Result {
 		m := Monitor{Name: "x", Type: TypeHTTP, Target: srv.URL + path, Keyword: kw, Timeout: timeout, Interval: 60}
-		if err := m.validate(); err != nil {
+		if err := m.Validate(); err != nil {
 			t.Fatal(err)
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), m.timeout())
