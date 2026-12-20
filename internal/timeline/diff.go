@@ -54,7 +54,7 @@ type Change struct {
 var keyFields = []string{"key", "id"}
 
 // nameFields 是用于展示的名称字段，按优先级尝试。
-var nameFields = []string{"name", "remark", "title", "domain", "label", "host"}
+var nameFields = []string{"name", "alias", "remark", "title", "domain", "label", "host"}
 
 // skipFields 是运行时写回配置、不代表用户修改的字段（小写），差异中忽略：排序序号、使用统计等。
 var skipFields = map[string]bool{"lastused": true, "lastusedat": true, "lastip": true, "updatedat": true, "usedat": true}
