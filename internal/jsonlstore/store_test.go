@@ -203,3 +203,32 @@ func TestForeignFilesIgnoredAndClear(t *testing.T) {
 		t.Fatal("bad prefix accepted")
 	}
 }
+
+// 写入时钟在 UTC 负偏移时区、调用方用 UTC 时间查询时，不跳过写入时区里前一天的分片。
+func TestScanSinceUsesWriterZone(t *testing.T) {
+	dir := t.TempDir()
+	ny := time.FixedZone("UTC-5", -5*3600)
+	// 纽约 12-01 22:00 = UTC 12-02 03:00，落在 20261201 分片
+	now := time.Date(2026, 12, 1, 22, 0, 0, 0, ny)
+	s, err := Open(dir, "tl", Options{MaxDays: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.SetClock(clockAt(&now))
+	if err := s.Append(rec{N: 1}); err != nil {
+		t.Fatal(err)
+	}
+	var got []int
+	since := time.Date(2026, 12, 2, 2, 0, 0, 0, time.UTC)
+	for _, scan := range []func(time.Time, func([]byte) error) error{s.Scan, s.ScanForward} {
+		_ = scan(since, func(line []byte) error {
+			var r rec
+			_ = json.Unmarshal(line, &r)
+			got = append(got, r.N)
+			return nil
+		})
+	}
+	if fmt.Sprint(got) != "[1 1]" {
+		t.Fatalf("got %v", got)
+	}
+}

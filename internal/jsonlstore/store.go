@@ -292,6 +292,15 @@ func (s *Store) Clear() error {
 	return first
 }
 
+// minDayLocked 返回 since 所在日期的分片名前缀。分片按写入时钟所在时区的日期命名，
+// since 先换算到同一时区，避免调用方传入 UTC 等其他时区的时间时跳过前一天的分片。
+func (s *Store) minDayLocked(since time.Time) string {
+	if since.IsZero() {
+		return ""
+	}
+	return since.In(s.now().Location()).Format("20060102")
+}
+
 // ErrStop 由 Scan 的回调返回，表示提前结束扫描（Scan 本身返回 nil）。
 var ErrStop = errors.New("jsonlstore: stop")
 
@@ -300,11 +309,8 @@ var ErrStop = errors.New("jsonlstore: stop")
 func (s *Store) Scan(since time.Time, fn func(line []byte) error) error {
 	s.mu.Lock()
 	chunks := s.listLocked()
+	minDay := s.minDayLocked(since)
 	s.mu.Unlock()
-	minDay := ""
-	if !since.IsZero() {
-		minDay = since.Format("20060102")
-	}
 	for i := len(chunks) - 1; i >= 0; i-- {
 		c := chunks[i]
 		if minDay != "" && c.day < minDay {
@@ -335,11 +341,8 @@ func (s *Store) Scan(since time.Time, fn func(line []byte) error) error {
 func (s *Store) ScanForward(since time.Time, fn func(line []byte) error) error {
 	s.mu.Lock()
 	chunks := s.listLocked()
+	minDay := s.minDayLocked(since)
 	s.mu.Unlock()
-	minDay := ""
-	if !since.IsZero() {
-		minDay = since.Format("20060102")
-	}
 	for _, c := range chunks {
 		if minDay != "" && c.day < minDay {
 			continue
