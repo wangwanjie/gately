@@ -73,6 +73,16 @@ test('停用且没有引用时不弹窗直接放行', async () => {
   assert.equal(impactState.visible, false)
 })
 
+test('停用设置 always 时即使没有引用也弹窗，取消返回 false', async () => {
+  globalThis.impactGet = async () => refsReply('r1', [])
+  const p = confirmImpact({ ...opts, action: 'disable', always: true, message: '仍有 3 个启用中的站点' })
+  await tick()
+  assert.equal(impactState.visible, true)
+  assert.equal(impactState.opts.message, '仍有 3 个启用中的站点')
+  await answerImpact(false)
+  assert.equal(await p, false)
+})
+
 test('停用有引用时弹窗确认', async () => {
   globalThis.impactGet = async () => refsReply('r1')
   const p = confirmImpact({ ...opts, action: 'disable' })
