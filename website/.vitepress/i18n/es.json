@@ -101,8 +101,8 @@
   "home": {
     "pill": "Gratis y de código abierto · Apache-2.0",
     "announce": {
-      "text": "v0.7.8: WireGuard integrado, estado del proxy de Cloudflare por registro, apertura automática en el cortafuegos de fnOS →",
-      "link": "/es/news/v0.7.8"
+      "text": "v0.7.9: monitorización de disponibilidad, cronología de incidencias, diagnóstico del sitio, ver el impacto antes de cambiar la configuración →",
+      "link": "/es/news/v0.7.9"
     },
     "titleLine1": "Una sola puerta de entrada para tus servicios autoalojados",
     "titleLine2": "Proxy inverso, HTTPS, DDNS, traversal de NAT, WAF y bloqueos en un solo binario",

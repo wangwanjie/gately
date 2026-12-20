@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.7.9](/es/news/v0.7.9)
+
+20 de diciembre de 2026 · Nuevo módulo de monitorización de disponibilidad y cronología de incidencias; el diagnóstico del sitio revisa dominio, certificado, backends y autenticación con un clic; prueba de ruta de solicitudes; referencias e impacto listados antes de eliminar, desactivar o restaurar la configuración; los diálogos de edición evitan perder cambios y las cuentas de solo lectura pueden ver toda la configuración; listas en el móvil, acciones por lotes y búsqueda global más cómodas.
+
 ## [v0.7.8](/es/news/v0.7.8)
 
 19 de diciembre de 2026 · Módulo de red WireGuard integrado; DDNS puede fijar el estado del proxy de Cloudflare registro por registro; nuevo canal de notificación WPush; apertura automática en el cortafuegos del sistema de fnOS; GeoIP muestra nombres chinos de provincias y ciudades; los administradores que entran omitiendo la autenticación con sesión de administración se tratan como usuarios autenticados; los usuarios de autenticación pasan a ser una pestaña de la página de servicios web, y las tareas de Docker se pueden detener de nuevo.
