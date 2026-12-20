@@ -560,24 +560,28 @@ func writeFileAtomic(path string, data []byte, mode os.FileMode) error {
 	return os.Rename(tmp.Name(), path)
 }
 
-// rebuildTLSLocked 根据启用的证书重建 SNI 索引。
+// certCandidate 是 SNI 索引中某个名称选中的证书。
+type certCandidate struct {
+	cert     *tls.Certificate
+	notAfter time.Time
+	// key / name 为证书在配置中的 key 与名称，供变更影响分析说明选中的是哪一张
+	key, name string
+}
+
+// selectCerts 按启用的证书计算每个名称选用的证书：exact 为精确名称，wild 为 *.后缀 的后缀，ip 为第一张（到期最晚的）IP 证书。
 // 多张证书覆盖同一域名时选用到期时间最晚的一张（到期时间相同取列表中靠前的），
-// 这样列表排序与分组只影响展示，不会改变实际使用的证书。
-func (m *Module) rebuildTLSLocked() {
-	type candidate struct {
-		cert     *tls.Certificate
-		notAfter time.Time
-	}
-	exact := map[string]candidate{}
-	wild := map[string]candidate{}
-	var ipDefault candidate
+// 这样列表排序与分组只影响展示，不会改变实际使用的证书。skip 非空时跳过该 key 的证书，用于计算删除或停用它之后的替代证书。
+// 握手使用的索引（rebuildTLSLocked）与变更影响分析（CertFor）共用这一个函数。
+func selectCerts(certs []Cert, skip string, now time.Time) (exact, wild map[string]certCandidate, ip certCandidate) {
+	exact = map[string]certCandidate{}
+	wild = map[string]certCandidate{}
 	// better 判断新证书是否应替换已选中的证书
-	better := func(cur candidate, notAfter time.Time) bool {
+	better := func(cur certCandidate, notAfter time.Time) bool {
 		return cur.cert == nil || notAfter.After(cur.notAfter)
 	}
-	for i := range m.cfg.Certs {
-		c := &m.cfg.Certs[i]
-		if !c.Enable || c.CertPEM == "" || c.KeyPEM == "" {
+	for i := range certs {
+		c := &certs[i]
+		if !c.Enable || c.CertPEM == "" || c.KeyPEM == "" || (skip != "" && c.Key == skip) {
 			continue
 		}
 		pair, err := tls.X509KeyPair([]byte(c.CertPEM), []byte(c.KeyPEM))
@@ -589,14 +593,19 @@ func (m *Module) rebuildTLSLocked() {
 			continue
 		}
 		// 已过期的证书不参与选择
-		if time.Now().After(info.NotAfter) {
+		if now.After(info.NotAfter) {
 			continue
 		}
-		cand := candidate{cert: &pair, notAfter: info.NotAfter}
+		// 显示名用备注，没有备注时用证书的第一个域名
+		name := c.Remark
+		if name == "" && len(info.Domains) > 0 {
+			name = info.Domains[0]
+		}
+		cand := certCandidate{cert: &pair, notAfter: info.NotAfter, key: c.Key, name: name}
 		for _, d := range info.Domains {
 			d = strings.ToLower(d)
-			if _, ok := parseIPIdentifier(d); ok && better(ipDefault, info.NotAfter) {
-				ipDefault = cand
+			if _, ok := parseIPIdentifier(d); ok && better(ip, info.NotAfter) {
+				ip = cand
 			}
 			if strings.HasPrefix(d, "*.") {
 				if better(wild[d[2:]], info.NotAfter) {
@@ -607,6 +616,12 @@ func (m *Module) rebuildTLSLocked() {
 			}
 		}
 	}
+	return exact, wild, ip
+}
+
+// rebuildTLSLocked 根据启用的证书重建 SNI 索引，选择规则见 selectCerts。
+func (m *Module) rebuildTLSLocked() {
+	exact, wild, ipDefault := selectCerts(m.cfg.Certs, "", time.Now())
 	exactIdx := make(map[string]*tls.Certificate, len(exact))
 	for d, c := range exact {
 		exactIdx[d] = c.cert
@@ -620,22 +635,37 @@ func (m *Module) rebuildTLSLocked() {
 	m.tlsMu.Unlock()
 }
 
-// GetCertificate 按 SNI 选择证书，供 Web 服务模块的 tls.Config 使用。
-func (m *Module) GetCertificate(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
-	name := strings.ToLower(strings.TrimSuffix(hello.ServerName, "."))
+// normalizeSNI 统一 SNI 的写法：小写、去掉末尾的点，IP 地址转为证书索引中的规范写法。
+func normalizeSNI(name string) string {
+	name = strings.ToLower(strings.TrimSuffix(name, "."))
 	// 个别客户端会把 IP 地址放进 SNI，统一成证书索引中的规范写法
 	if ip, ok := parseIPIdentifier(name); ok {
 		name = ip.String()
 	}
-	m.tlsMu.RLock()
-	defer m.tlsMu.RUnlock()
-	if c, ok := m.tlsIndex[name]; ok {
-		return c, nil
+	return name
+}
+
+// pickByName 按名称在索引中查找证书：先精确名称，再上一级的通配证书（*.example.com 只覆盖一级子域名）。
+func pickByName[T any](exact, wild map[string]T, name string) (T, bool) {
+	if c, ok := exact[name]; ok {
+		return c, true
 	}
 	if i := strings.IndexByte(name, '.'); i > 0 {
-		if c, ok := m.wildcard[name[i+1:]]; ok {
-			return c, nil
+		if c, ok := wild[name[i+1:]]; ok {
+			return c, true
 		}
+	}
+	var zero T
+	return zero, false
+}
+
+// GetCertificate 实现 tls.Config.GetCertificate。
+func (m *Module) GetCertificate(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+	name := normalizeSNI(hello.ServerName)
+	m.tlsMu.RLock()
+	defer m.tlsMu.RUnlock()
+	if c, ok := pickByName(m.tlsIndex, m.wildcard, name); ok {
+		return c, nil
 	}
 	if name == "" {
 		// 按 IP 地址访问时客户端不发送 SNI：先按连接的本机地址选择 IP 证书，
@@ -652,6 +682,27 @@ func (m *Module) GetCertificate(hello *tls.ClientHelloInfo) (*tls.Certificate, e
 		}
 	}
 	return nil, fmt.Errorf("没有匹配 %q 的证书", name)
+}
+
+// CertMatch 是 CertFor 的结果：选中证书的 key 与名称。
+type CertMatch struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+}
+
+// CertFor 返回握手时会为各 SNI 名称选用的证书，键为传入的名称；without 非空时按删除或停用该证书之后的配置计算（替代证书）。
+// 与握手使用相同的选择（selectCerts）与查找（normalizeSNI、pickByName）规则。没有匹配证书的名称不在结果中。
+func (m *Module) CertFor(names []string, without string) map[string]CertMatch {
+	m.mu.Lock()
+	exact, wild, _ := selectCerts(m.cfg.Certs, without, time.Now())
+	m.mu.Unlock()
+	out := map[string]CertMatch{}
+	for _, n := range names {
+		if c, ok := pickByName(exact, wild, normalizeSNI(n)); ok {
+			out[n] = CertMatch{Key: c.key, Name: c.name}
+		}
+	}
+	return out
 }
 
 // HasCertificate 判断是否有覆盖该域名的证书。
