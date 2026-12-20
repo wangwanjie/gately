@@ -109,7 +109,7 @@ export const themeFamilies: ThemeFamily[] = [
     descKey: 'themes.fresh.desc',
     radius: 14,
     light: {
-      primary: '#2fa84f',
+      primary: '#2b9f4a',
       chart2: '#f59e0b',
       page: '#f3f9ee',
       card: '#ffffff',
@@ -633,6 +633,44 @@ export function statusTextColors(p: Palette, dark: boolean): [string, string, st
   return status.map((c) => readable(c, [p.card, p.page, mix(c, dark ? p.card : '#ffffff', 0.9)], 4.5, p.text)) as [string, string, string]
 }
 
+// 主色上的文字候选：白色优先，白色不够时依次尝试近黑色与纯黑，保证任意自定义强调色都有可读前景
+const ON_COLOR_CANDIDATES = ['#ffffff', '#111827', '#000000']
+
+// foregroundOn 返回放在 bg 背景上的文字颜色：取第一个对比度达到 min（默认 4.5，WCAG 2.1 AA 正文）的候选，
+// 都不够时（极少，黑白两端至少有一端 ≥ 4.58）取对比度最高的一个
+export function foregroundOn(bg: string, min = 4.5): string {
+  let best = ON_COLOR_CANDIDATES[0]
+  let bestRatio = 0
+  for (const c of ON_COLOR_CANDIDATES) {
+    const r = contrastRatio(c, bg)
+    if (r >= min) {
+      return c
+    }
+    if (r > bestRatio) {
+      best = c
+      bestRatio = r
+    }
+  }
+  return best
+}
+
+// primaryStateBg 返回主色按钮悬停（step 0.1）、按下（step 0.18）的背景：沿着让前景更清楚的方向调整
+// （白字时加深，深字时变浅），所以前景色在各状态下的对比度都不低于默认状态
+export function primaryStateBg(primary: string, step: number): string {
+  return mix(primary, foregroundOn(primary) === '#ffffff' ? '#000000' : '#ffffff', step)
+}
+
+// primaryTint 是主色按钮悬停、浅色标签等使用的浅底（--el-color-primary-light-9）
+export function primaryTint(p: Pick<Palette, 'primary' | 'card'>, dark: boolean): string {
+  return dark ? mix(p.primary, p.card, 0.86) : mix(p.primary, '#ffffff', 0.9)
+}
+
+// accentTextColor 返回主色用作文字（链接、文字按钮、标签文字）时的颜色：主色本身不够 4.5:1 时向正文色靠拢，
+// 在卡片、页面、侧栏与主色浅底上都达标；图标、描边、圆点仍用原主色
+export function accentTextColor(p: Palette, dark: boolean): string {
+  return readable(p.primary, [p.card, p.page, p.sidebar, primaryTint(p, dark)], 4.5, p.text)
+}
+
 // placeholderColor 返回输入框占位符颜色：比次要文字浅，但在卡片上至少 3:1，仍能看清
 export function placeholderColor(p: Palette): string {
   return readable(mix(p.textSub, p.card, 0.4), [p.card], 3, p.textSub)
@@ -664,7 +702,7 @@ export function buildThemeVars(t: ThemeDef): Record<string, string> {
     '--el-color-primary-light-5': lightStep(5),
     '--el-color-primary-light-7': lightStep(7),
     '--el-color-primary-light-8': lightStep(8),
-    '--el-color-primary-light-9': t.dark ? mix(t.primary, t.card, 0.86) : mix(t.primary, '#ffffff', 0.9),
+    '--el-color-primary-light-9': primaryTint(t, t.dark),
     '--el-color-primary-dark-2': t.dark ? mix(t.primary, '#ffffff', 0.2) : mix(t.primary, '#000000', 0.2),
     '--el-bg-color-page': t.page,
     '--el-bg-color': t.card,
@@ -686,6 +724,12 @@ export function buildThemeVars(t: ThemeDef): Record<string, string> {
     '--el-fill-color-blank': t.card,
     '--el-mask-color': t.dark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(255, 255, 255, 0.85)',
   }
+  // 主色按钮上的前景色（自定义强调色时同样自动计算）与主色用作文字时的颜色
+  v['--g-on-primary'] = foregroundOn(t.primary)
+  v['--g-on-primary-hover-bg'] = primaryStateBg(t.primary, 0.1)
+  v['--g-on-primary-active-bg'] = primaryStateBg(t.primary, 0.18)
+  v['--g-text-primary'] = accentTextColor(t, t.dark)
+  v['--g-text-primary-hover'] = readable(mix(v['--g-text-primary'], t.text, 0.3), [t.card, t.page], 4.5, t.text)
   // 状态色用作文字时的加深色（见 statusTextColors）
   const [okText, warnText, dangerText] = statusTextColors(t, t.dark)
   v['--g-text-success'] = okText
