@@ -7,12 +7,55 @@ import {
   dropTarget,
   flatten,
   groupChanges,
+  groupPageUnits,
+  groupPageRows,
   groupSuggestions,
   moveInto,
   moveSection,
   moveStep,
   renameSection,
+  selectableIds,
 } from '../src/groupSort.ts'
+import { pageSlice } from '../src/paging.ts'
+
+test('批量保留关键词与实例筛选，分组勾选只含匹配对象；排序展示完整列表', () => {
+  const proxies = Array.from({ length: 12 }, (_, i) => ({ key: `p${i}`, client: i % 2, group: '内网' }))
+  const sections = buildSections(proxies, groupOf)
+  const opts = {
+    query: 'P1', sorting: false, batching: true,
+    visible: (p) => p.client === 0, matches: (p, q) => p.key.startsWith(q),
+    isSelected: (id) => id === 'p10', isCollapsed: () => true,
+  }
+  const filtered = displayItems(sections, idOf, opts)
+  assert.deepEqual(selectableIds(filtered), ['p10'])
+  assert.deepEqual(filtered[0].ids, ['p10'])
+  assert.equal(filtered[0].checked, true)
+  assert.deepEqual(selectableIds(displayItems(sections, idOf, { ...opts, query: 'none' })), [])
+  assert.equal(selectableIds(displayItems(sections, idOf, { ...opts, query: '' })).length, 6)
+  assert.equal(selectableIds(displayItems(sections, idOf, { ...opts, batching: false, sorting: true })).length, 12)
+})
+
+test('批量站点按监听区分，当前页跳过组头与默认站点，跨页集合保持完整', () => {
+  const sites = Array.from({ length: 60 }, (_, i) => ({ key: `s${i}`, group: '同组' }))
+  const list = (listener) => displayItems(buildSections(sites, groupOf), (s) => `${listener}/${s.key}`, {
+    query: '', sorting: false, batching: true, matches: () => true, isSelected: () => false, isCollapsed: () => true,
+  })
+  const rows = list('a')
+  const units = groupPageUnits(rows)
+  assert.equal(units.length, 60)
+  const first = groupPageRows(pageSlice(units, 1, 50), () => true)
+  const second = groupPageRows(pageSlice(units, 2, 50), (id) => id === 'a/s53')
+  assert.equal(first[0].count, 50)
+  assert.equal(first[0].checked, true)
+  assert.deepEqual(first[0].ids, selectableIds(first))
+  assert.equal(second[0].count, 10)
+  assert.equal(second[0].indeterminate, true)
+  assert.deepEqual(second[0].ids, selectableIds(second))
+  assert.deepEqual(selectableIds([...first, ...second]), selectableIds(rows))
+  assert.equal(rows[0].ids.length, 60)
+  const both = [...rows, ...list('b'), { kind: 'item', id: 'a/default', item: { isDefault: true } }]
+  assert.equal(new Set(selectableIds(both, (s) => !s.isDefault)).size, 120)
+})
 
 const idOf = (it) => it.key
 const groupOf = (it) => it.group ?? ''
