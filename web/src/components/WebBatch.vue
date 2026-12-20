@@ -90,7 +90,7 @@ import { builtinStyles, errorPagesApi, type ErrorPageView } from '../errorPages'
 import { movePlainRisk, type MoveListener, type MoveTarget, type SiteRef } from '../siteMove'
 
 
-const props = defineProps<{ wafInstances: { key: string; name: string }[]; listeners?: MoveListener[] }>()
+const props = defineProps<{ selectionCurrent: (refs: SiteRef[]) => boolean; wafInstances: { key: string; name: string }[]; listeners?: MoveListener[] }>()
 const emit = defineEmits<{ done: [] }>()
 const { t } = useI18n()
 const isMobile = useIsMobile()
@@ -198,6 +198,11 @@ function summary(res: { changed: number; unchanged: number }) {
 }
 
 async function submit() {
+  if (!props.selectionCurrent(refs.value)) {
+    visible.value = false
+    ElMessage.warning(t('groupSort.selectionChanged'))
+    return
+  }
   if (mode.value === 'move') {
     const target: MoveTarget = { listener: moveListener.value }
     if (moveGroup.value !== '__keep') {
@@ -272,6 +277,10 @@ async function remove(r: SiteRef[], names: string[]) {
       confirmButtonClass: 'el-button--danger',
     })
   } catch {
+    return false
+  }
+  if (!props.selectionCurrent(r)) {
+    ElMessage.warning(t('groupSort.selectionChanged'))
     return false
   }
   try {

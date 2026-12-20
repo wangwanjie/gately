@@ -48,7 +48,7 @@
       <el-button size="small" :icon="ListChecks" :disabled="!sel.selected.value.size || busy" @click="openBatch('options')">{{ t('webBatch.options') }}</el-button>
       <el-button v-if="listeners.length > 1" size="small" :icon="ArrowRightLeft" :disabled="!sel.selected.value.size || busy" @click="openBatch('move')">{{ t('webBatch.move') }}</el-button>
     </SortToolbar>
-    <WebBatch ref="batchDialog" :waf-instances="wafInstances" :listeners="moveListeners" @done="load" />
+    <WebBatch ref="batchDialog" :selection-current="selectionCurrent" :waf-instances="wafInstances" :listeners="moveListeners" @done="load" />
 
     <div v-loading="loading" class="card-list">
       <LoadError v-if="loadError && listeners.length" bar :error="loadError" @retry="load" />
@@ -1732,6 +1732,12 @@ function selectedSites(): { refs: SiteRef[]; names: string[] } {
     }
   }
   return { refs, names }
+}
+
+// 批量弹窗打开期间列表仍会轮询。确认时按站点和监听的组合键核对，允许单纯重排。
+function selectionCurrent(refs: SiteRef[]) {
+  const keys = new Set(scopeIds.value.filter(sel.isSelected))
+  return batchMode.value && keys.size === refs.length && refs.every((r) => keys.has(`${r.listener}/${r.site}`))
 }
 
 // runBatch 串行化批量操作，期间禁用工具栏；成功后清空选择

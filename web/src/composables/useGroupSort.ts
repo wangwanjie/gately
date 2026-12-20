@@ -329,6 +329,11 @@ export function useGroupedList<T>(opts: GroupedListOptions<T>) {
     } catch {
       return
     }
+    const current = new Set(selectedKeys())
+    if (!sel.batchMode.value || current.size !== keys.length || keys.some((key) => !current.has(key))) {
+      ElMessage.warning(t('groupSort.selectionChanged'))
+      return
+    }
     await runBatch(() => api.post(`${opts.base}-delete`, { keys }), t('groupSort.batchRemoved', { count: keys.length }))
   }
 
