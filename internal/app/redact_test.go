@@ -229,3 +229,17 @@ func TestRedactArgsCommandsAndBodies(t *testing.T) {
 		}
 	}
 }
+
+// 需要多个权限的接口：缺任一模块写权限就脱敏，全部具备才原样返回。
+func TestNeedsRedactionMultiScope(t *testing.T) {
+	req := func(grant map[string]bool) *http.Request {
+		r := httptest.NewRequest(http.MethodGet, "/api/webservice/cert-impact", nil)
+		return r.WithContext(auth.WithScopeCheck(r.Context(), func(need string) bool { return grant[need] }))
+	}
+	if !needsRedaction(req(map[string]bool{"webservice:write": true, "ssl:read": true, "webservice:read": true})) {
+		t.Fatal("missing ssl:write should redact")
+	}
+	if needsRedaction(req(map[string]bool{"webservice:write": true, "ssl:write": true})) {
+		t.Fatal("all write scopes should not redact")
+	}
+}

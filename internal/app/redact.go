@@ -284,11 +284,20 @@ func needsRedaction(r *http.Request) bool {
 		return false
 	}
 	need := apitoken.Required(r.Method, r.URL.Path)
-	mod, _, _ := strings.Cut(need, ":")
-	if need == apitoken.Any || strings.Contains(need, ",") || mod == "" {
+	if need == apitoken.Any {
 		return false
 	}
-	return !auth.Allowed(r.Context(), mod+":"+apitoken.LevelWrite)
+	// 需要多个权限的接口逐项检查，缺任一模块的写权限就脱敏
+	for _, one := range strings.Split(need, ",") {
+		mod, _, _ := strings.Cut(strings.TrimSpace(one), ":")
+		if mod == "" {
+			continue
+		}
+		if !auth.Allowed(r.Context(), mod+":"+apitoken.LevelWrite) {
+			return true
+		}
+	}
+	return false
 }
 
 // redactReadOnly 对只读身份的 JSON 响应做凭据脱敏，其他响应（下载、流、WebSocket）原样透传。
