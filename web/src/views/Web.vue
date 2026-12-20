@@ -16,8 +16,8 @@
         :placeholder="t('web.filterPlaceholder')"
       />
       <CompactToggle v-model="compact" />
-      <ListModes v-if="canSort || selecting" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
-      <template v-if="!selecting">
+      <ListModes v-if="!readonly && (canSort || selecting)" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
+      <template v-if="!selecting && !readonly">
         <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
         <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
         <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
@@ -25,7 +25,7 @@
       </template>
     </PageHeader>
 
-    <ModuleBanner v-if="moduleOff" :title="t('web.moduleOffTitle')" :desc="t('web.moduleOffDesc')" :loading="enabling" @enable="enableModule" />
+    <ModuleBanner v-if="moduleOff && !readonly" :title="t('web.moduleOffTitle')" :desc="t('web.moduleOffDesc')" :loading="enabling" @enable="enableModule" />
 
     <SortToolbar
       v-if="selecting"
@@ -56,7 +56,7 @@
       <el-empty v-else-if="!loading && !listeners.length" :description="t('web.empty')">
         <!-- 空状态：一步建好监听与站点 -->
         <div class="empty-hint">{{ t('quickSite.emptyHint') }}</div>
-        <el-button type="primary" :icon="WandSparkles" data-testid="quick-site-empty" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+        <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site-empty" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
       </el-empty>
       <EntityCard
         v-for="(l, li) in listeners"
@@ -68,7 +68,7 @@
         @update:collapsed="(v: boolean) => setCollapsed(l.key, v)"
       >
         <template v-if="!selecting" #lead>
-          <el-switch :model-value="l.enable" :aria-label="t('common.toggleItem', { name: l.name || '-' })" @change="(v: string | number | boolean) => toggleListener(l, Boolean(v))" />
+          <el-switch :model-value="l.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: l.name || '-' })" @change="(v: string | number | boolean) => toggleListener(l, Boolean(v))" />
         </template>
         <template #title>
           <span>{{ l.name || t('web.unnamedListener') }}</span>
@@ -132,7 +132,7 @@
                   :model-value="sel.isSelected(item.id)"
                   @change="(v: string | number | boolean) => sel.setSelected([item.id], Boolean(v))"
                 />
-                <el-switch v-else-if="!selecting" :model-value="item.item.site.enable" :aria-label="t('common.toggleItem', { name: item.item.site.name || item.item.site.domains?.[0] || '-' })" size="small" @change="(v: string | number | boolean) => toggleSite(l, item.item, Boolean(v))" />
+                <el-switch v-else-if="!selecting" :model-value="item.item.site.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: item.item.site.name || item.item.site.domains?.[0] || '-' })" size="small" @change="(v: string | number | boolean) => toggleSite(l, item.item, Boolean(v))" />
               </div>
               <div class="site-main">
                 <div v-if="item.item.isDefault" class="site-domains"><el-tag size="small" type="warning">{{ t('web.defaultSite') }}</el-tag> <span class="meta">{{ t('web.unmatchedDomains') }}</span></div>
@@ -149,7 +149,7 @@
                   <component :is="certState(l, item.item)!.kind === 'ok' ? ShieldCheck : ShieldAlert" :size="14" class="site-cert-icon" aria-hidden="true" />
                   <span :title="certTitle(l, item.item)">{{ certText(certState(l, item.item)!) }}</span>
                   <el-button
-                    v-if="certState(l, item.item)!.kind !== 'ok' && !selecting"
+                    v-if="certState(l, item.item)!.kind !== 'ok' && !selecting && !readonly"
                     link
                     type="primary"
                     size="small"
@@ -204,7 +204,8 @@
                 <el-button v-if="l.running" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="openStats(l, item.item)">{{ t('web.stats') }}</el-button>
                 <el-button v-if="l.running" text size="small" :icon="Cable" :title="t('web.connections')" @click="openConns(l, item.item)">{{ t('web.connections') }}</el-button>
                 <el-button v-if="!item.item.isDefault" text size="small" :icon="FileText" :title="t('web.siteLogs')" @click="openLogs(l, item.item)">{{ t('web.siteLogs') }}</el-button>
-                <el-button text size="small" :icon="Pencil" :title="t('common.edit')" @click="openSite(l, item.item)">{{ t('common.edit') }}</el-button>
+                <el-button text size="small" :icon="readonly ? Eye : Pencil" :title="editText" @click="openSite(l, item.item)">{{ editText }}</el-button>
+                <template v-if="!readonly">
                 <el-button v-if="!item.item.isDefault" text size="small" :icon="CopyPlus" :title="t('web.copySite')" :aria-label="t('web.copySite')" @click="openSite(l, item.item, true)">{{ t('common.duplicate') }}</el-button>
                 <el-popconfirm v-if="item.item.isDefault" :title="t('web.resetDefaultConfirm')" width="260" @confirm="resetDefaultSite(l)">
                   <template #reference>
@@ -216,6 +217,7 @@
                     <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" />
                   </template>
                 </el-popconfirm>
+                </template>
               </div>
             </div>
             </template>
@@ -240,6 +242,8 @@
           <el-button text size="small" :icon="ChevronDown" :disabled="li === listeners.length - 1" @click="moveListener(li, 1)">{{ t('groupSort.moveDown') }}</el-button>
         </template>
         <template v-else-if="!batchMode" #actions>
+          <el-button v-if="readonly" text size="small" :icon="Eye" @click="openListener(l)">{{ t('viewState.viewListener') }}</el-button>
+          <template v-else>
           <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
           <!-- 默认站点未配置时不在站点列表中显示，这里提供配置入口 -->
           <el-button v-if="!hasDefaultRow(l)" text size="small" :icon="Shield" @click="openDefaultSite(l)">{{ t('web.setDefaultSite') }}</el-button>
@@ -252,20 +256,21 @@
               <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
             </template>
           </el-popconfirm>
+          </template>
         </template>
       </EntityCard>
     </div>
 
-    <LogCard url="/api/webservice/logs" clearable />
+    <LogCard url="/api/webservice/logs" :clearable="!readonly" />
     <SiteStats ref="statsDialog" />
     <SiteConns ref="connsDialog" @changed="load" />
     <SiteLogDialog ref="logsDialog" />
     </template>
 
-    <el-dialog v-model="listenerVisible" :title="editingListener.key ? t('web.editListener') : t('web.addListener')" width="560px" :fullscreen="isMobile">
+    <el-dialog v-model="listenerVisible" :title="readonly ? t('viewState.viewListener') : editingListener.key ? t('web.editListener') : t('web.addListener')" width="560px" :fullscreen="isMobile" :before-close="listenerGuard.beforeClose">
       <CopyHint :from="copyListenerFrom" />
       <el-alert v-if="!editingListener.key && !copyListenerFrom" :title="t('web.newListenerHint')" type="info" :closable="false" show-icon class="listener-hint" />
-      <el-form ref="listenerForm" :model="editingListener" :rules="listenerRules" label-width="130px" :label-position="labelPosition">
+      <el-form ref="listenerForm" :model="editingListener" :rules="listenerRules" label-width="130px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editingListener.name" /></el-form-item>
         <el-form-item :label="t('web.listenIp')"><el-input v-model="editingListener.listenIp" :placeholder="t('web.listenIpPlaceholder')" /></el-form-item>
         <el-form-item :label="t('web.port')" prop="port" required><el-input-number v-model="editingListener.port" :min="1" :max="65535" /></el-form-item>
@@ -369,14 +374,13 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="listenerVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="saveListener">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="listenerGuard.close()" @save="saveListener" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="siteVisible" :title="siteIsDefault ? t('web.defaultSite') : site.key ? t('web.editSite') : t('web.addSite')" width="760px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="siteVisible" :title="siteIsDefault ? t('web.defaultSite') : readonly ? t('viewState.viewSite') : site.key ? t('web.editSite') : t('web.addSite')" width="760px" top="5vh" :fullscreen="isMobile" :before-close="siteGuard.beforeClose">
       <CopyHint :from="copySiteFrom" />
-      <el-form ref="siteForm" :model="site" :rules="siteRules" label-width="130px" :label-position="labelPosition">
+      <el-form ref="siteForm" :model="site" :rules="siteRules" label-width="130px" :label-position="labelPosition" :disabled="readonly">
         <el-alert v-if="siteIsDefault" :title="t('web.defaultSiteHint')" type="info" :closable="false" show-icon class="listener-hint" />
         <!-- 所属监听：新建或复制时决定建在哪个监听下（例如把 HTTP 站点复制到 HTTPS 监听），编辑已有站点时改动即在保存后移到该监听；
              默认站点属于所在监听，不能移动 -->
@@ -672,12 +676,11 @@
         </el-tabs>
       </el-form>
       <template #footer>
-        <el-button @click="siteVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="saveSite">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="siteGuard.close()" @save="saveSite" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('web.settingsTitle')" width="640px" :fullscreen="isMobile">
+    <el-dialog v-model="settingsVisible" :title="t('web.settingsTitle')" width="640px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
       <el-form v-if="settings" :model="settings" label-width="150px" :label-position="labelPosition">
         <el-form-item :label="t('web.enableModule')"><el-switch v-model="settings.enable" /></el-form-item>
         <el-form-item :label="t('web.trustedProxies')">
@@ -763,8 +766,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
     <NginxImport ref="nginxImport" @imported="load" />
@@ -787,6 +789,7 @@ import {
   ChevronsUpDown,
   ChevronUp,
   CopyPlus,
+  Eye,
   FileCode,
   FileInput,
   FileText,
@@ -810,7 +813,9 @@ import {
 import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
 import ListPager from '../components/ListPager.vue'
 import { useGroupPagers } from '../composables/useGroupPagers'
-import { moduleEnabled as navModuleEnabled } from '../nav'
+import { isReadonly as readonly, moduleEnabled as navModuleEnabled } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
 import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
@@ -1182,6 +1187,12 @@ const ssoDomainSet = ref(true)
 // 定时刷新，标签页在后台时暂停；编辑对话框打开时也暂停，避免列表重新渲染打断编辑。
 // 轮询带上次的 ETag，列表没变化时服务端返回 304，跳过解析与重新渲染
 const polling = usePolling(() => (listenerVisible.value || siteVisible.value || settingsVisible.value ? undefined : poll()), 5000)
+// 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
+const listenerGuard = useEditGuard({ visible: listenerVisible, value: () => [editingListener.value, copyListenerSites.value], disabled: () => readonly.value })
+const siteGuard = useEditGuard({ visible: siteVisible, value: () => [site.value, siteOwnerKey.value, forwardAuthOn.value], disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
+// 只读查看时编辑入口显示为「查看」
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 let listEtag = ''
 let listEtagLocale = ''
 
@@ -2399,6 +2410,8 @@ async function saveSite() {
       await load()
       siteOwner = listeners.value.find((x) => x.key === l.key) ?? siteOwner
       saving.value = false
+      // 内容已保存，只是没能移动：之后关闭不再提示未保存
+      siteGuard.rebase()
       return
     }
   }
