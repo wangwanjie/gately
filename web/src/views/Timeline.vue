@@ -179,10 +179,16 @@ const levelOptions = computed(() => [
   { value: 'error', label: t('timeline.levelError') },
 ])
 
-// moduleLabel 返回模块的界面名称；system 对应全局设置，未知模块显示原 ID
+// moduleLabel 返回模块的界面名称；system 对应全局设置，auth 为管理后台认证事件，fileusers 为文件服务共享用户，未知模块显示原 ID
 function moduleLabel(id: string): string {
   if (id === 'system') {
     return t('timeline.moduleSystem')
+  }
+  if (id === 'auth') {
+    return t('visitors.kindAdmin')
+  }
+  if (id === 'fileusers') {
+    return t('nav.items.fileusers.title')
   }
   const item = navByModule(id)
   return item ? t(item.titleKey) : id

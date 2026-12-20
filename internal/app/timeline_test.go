@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/timeline"
 )
 
@@ -164,6 +165,35 @@ func TestTimelineRecordsChangesWithPermissions(t *testing.T) {
 	_, all := getTimeline(t, ro, srv.URL+"/api/logs/timeline?kinds=event")
 	if len(all.Entries) == 0 || all.Entries[0].Action != events.SystemUpdate {
 		t.Fatalf("system event %+v", all.Entries)
+	}
+
+	// 管理后台登录失败只给管理员；文件服务登录失败归入共享用户模块
+	a.timeline.HandleEvent(events.Event{Type: events.AuthFailed, Level: events.LevelWarn, Title: "admin login failed", Fields: map[string]string{"ip": "203.0.113.9", "user": "root"}, Time: time.Now()})
+	a.timeline.HandleEvent(events.Event{Type: events.FileAuthFailed, Level: events.LevelWarn, Title: "webdav login failed", Source: "WebDAV", Time: time.Now()})
+	_, adminAll := getTimeline(t, admin, srv.URL+"/api/logs/timeline?kinds=event")
+	mods := map[string]string{}
+	for _, e := range adminAll.Entries {
+		mods[e.Action] = e.Module
+	}
+	if mods[events.AuthFailed] != authEventsModule || mods[events.FileAuthFailed] != fileusers.ID {
+		t.Fatalf("event modules %v", mods)
+	}
+	req, _ = http.NewRequest("GET", srv.URL+"/api/logs/timeline?kinds=event", nil)
+	req.Header.Set("Authorization", "Bearer "+tok.Token)
+	resp, _ = http.DefaultClient.Do(req)
+	var tokAll timelineResp
+	_ = json.NewDecoder(resp.Body).Decode(&tokAll)
+	resp.Body.Close()
+	for _, e := range tokAll.Entries {
+		if e.Action == events.AuthFailed || e.Action == events.FileAuthFailed {
+			t.Fatalf("token with logs:read sees %s", e.Action)
+		}
+	}
+	_, roAll := getTimeline(t, ro, srv.URL+"/api/logs/timeline?kinds=event")
+	for _, e := range roAll.Entries {
+		if e.Action == events.AuthFailed {
+			t.Fatalf("readonly sees admin auth event: %+v", e)
+		}
 	}
 }
 

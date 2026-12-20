@@ -54,7 +54,14 @@ var eventModules = map[string]string{
 	"ddns": "ddns", "ssl": "ssl", "waf": "waf", "upstream": "webservice", "docker": "docker",
 	"backup": "backup", "cron": "cron", "guard": "guard", "knock": "knock", "stun": "stun", "perf": "perf",
 	"config": systemModule,
+	// 文件服务登录失败带来源 IP 与尝试的用户名，归入共享用户，按其读权限查看
+	"fileauth": fileusers.ID,
+	// 管理后台登录失败与封禁带来源 IP 与尝试的用户名，只给管理员查看（见 timelineAccess）
+	"auth": authEventsModule,
 }
+
+// authEventsModule 是管理后台认证事件在时间线中的归属，不对应真实模块，只有管理员登录会话可见。
+const authEventsModule = "auth"
 
 // mapEventObject 把事件映射到时间线对象：带稳定 key 的事件（上游、STUN 规则、性能告警规则）精确到对象，其余只到模块。
 func mapEventObject(e events.Event) (string, *timeline.Object) {
@@ -96,6 +103,9 @@ func timelineAccess(r *http.Request) timeline.Access {
 	ctx := r.Context()
 	return timeline.Access{
 		Module: func(id string) bool {
+			if id == authEventsModule {
+				return !auth.IsToken(ctx) && auth.RoleFromContext(ctx) == auth.RoleAdmin
+			}
 			if id == systemModule {
 				// 全局设置的变更与系统事件：能访问时间线（系统日志读权限）即可查看
 				return true
