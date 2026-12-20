@@ -58,3 +58,40 @@ func TestDetect(t *testing.T) {
 		t.Fatalf("偏移 %d，期望 28800", off)
 	}
 }
+
+func TestNameFromLocaltimeLink(t *testing.T) {
+	dir := t.TempDir()
+	oldLocal, oldTZ := localtimePath, timezonePath
+	t.Cleanup(func() { localtimePath, timezonePath = oldLocal, oldTZ })
+	t.Setenv("TZ", "")
+	_ = os.Unsetenv("TZ")
+	sh, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 模拟从 /etc/localtime 加载的本地时区：名称为 Local，偏移为 +08:00
+	local := time.FixedZone("Local", 8*3600)
+	link := filepath.Join(dir, "localtime")
+	if err := os.Symlink("/usr/share/zoneinfo/Asia/Shanghai", link); err != nil {
+		t.Fatal(err)
+	}
+	localtimePath, timezonePath = link, filepath.Join(dir, "none")
+	if got := Name(local); got != "Asia/Shanghai" {
+		t.Fatalf("link: %q", got)
+	}
+	// 没有链接时读 /etc/timezone
+	localtimePath = filepath.Join(dir, "missing")
+	timezonePath = filepath.Join(dir, "timezone")
+	_ = os.WriteFile(timezonePath, []byte("Asia/Shanghai\n"), 0o644)
+	if got := Name(local); got != "Asia/Shanghai" {
+		t.Fatalf("timezone file: %q", got)
+	}
+	// 文件里的时区与实际偏移不符时不采用
+	_ = os.WriteFile(timezonePath, []byte("Europe/Berlin\n"), 0o644)
+	if got := Name(local); got != "Local" {
+		t.Fatalf("mismatch accepted: %q", got)
+	}
+	if got := Name(sh); got != "Asia/Shanghai" {
+		t.Fatalf("named: %q", got)
+	}
+}

@@ -129,3 +129,45 @@ func posixName(s string) (name, rest string, ok bool) {
 	}
 	return s[:i], s[i:], true
 }
+
+// timezonePath 是 Debian 系发行版保存时区名的文件，测试时替换。
+var timezonePath = "/etc/timezone"
+
+// Name 返回时区的 IANA 名称，用于在界面上标注实例时区。从 /etc/localtime 加载的 time.Local 名称是 "Local"：
+// 这时依次尝试 TZ 环境变量、/etc/localtime 链接到的 zoneinfo 路径与 /etc/timezone，得到的名称须与 loc 当前的偏移一致；
+// 都取不到时原样返回 loc.String()，调用方可再结合 UTC 偏移展示。
+func Name(loc *time.Location) string {
+	if loc == nil {
+		return ""
+	}
+	name := loc.String()
+	if name != "Local" {
+		return name
+	}
+	now := time.Now()
+	_, want := now.In(loc).Zone()
+	match := func(cand string) bool {
+		cand = strings.TrimSpace(strings.TrimPrefix(cand, ":"))
+		if cand == "" || cand == "Local" {
+			return false
+		}
+		l, err := time.LoadLocation(cand)
+		if err != nil {
+			return false
+		}
+		_, off := now.In(l).Zone()
+		return off == want
+	}
+	if tz, ok := os.LookupEnv("TZ"); ok && match(tz) {
+		return strings.TrimPrefix(strings.TrimSpace(tz), ":")
+	}
+	if target, err := os.Readlink(localtimePath); err == nil {
+		if i := strings.Index(target, "zoneinfo/"); i >= 0 && match(target[i+len("zoneinfo/"):]) {
+			return target[i+len("zoneinfo/"):]
+		}
+	}
+	if b, err := os.ReadFile(timezonePath); err == nil && match(string(b)) {
+		return strings.TrimSpace(string(b))
+	}
+	return name
+}

@@ -23,6 +23,7 @@ import (
 	"github.com/wangwanjie/gately/internal/jsonlstore"
 	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/systz"
 	"github.com/wangwanjie/gately/internal/timeline"
 )
 
@@ -278,7 +279,7 @@ func (m *Module) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	now := m.eng.now()
 	loc := m.eng.loc()
 	out := StatusSummary{Enable: snap.settings.Enable, Running: running, Total: len(snap.monitors), ActiveWindows: []string{},
-		Timezone: loc.String(), Offset: now.In(loc).Format("-07:00")}
+		Timezone: systz.Name(loc), Offset: now.In(loc).Format("-07:00")}
 	for i := range snap.monitors {
 		switch m.eng.status(&snap.monitors[i], snap.settings.Enable, snap.windows).State {
 		case StateUp:

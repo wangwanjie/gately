@@ -1,6 +1,7 @@
 package timeline
 
 import (
+	"github.com/wangwanjie/gately/internal/systz"
 	"net/url"
 	"sort"
 	"strconv"
@@ -254,7 +255,7 @@ func (e *Engine) Query(q Query, acc Access) Result {
 	if res.Entries == nil {
 		res.Entries = []Entry{}
 	}
-	res.Timezone = loc.String()
+	res.Timezone = systz.Name(loc)
 	res.Offset = time.Now().In(loc).Format("-07:00")
 	return res
 }
