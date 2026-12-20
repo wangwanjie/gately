@@ -18,6 +18,7 @@
       <CompactToggle v-model="compact" />
       <ListModes v-if="canSort || selecting" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
       <template v-if="!selecting">
+        <el-button :icon="RouteIcon" data-testid="route-match" @click="routeMatch?.open()">{{ t('explain.route.button') }}</el-button>
         <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
         <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
         <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
@@ -769,6 +770,7 @@
     </el-dialog>
     <NginxImport ref="nginxImport" @imported="load" />
     <QuickSite ref="quickSite" @done="load" />
+    <RouteMatch ref="routeMatch" :listeners="listeners" />
     <ErrorPagesManager v-model="errorPagesVisible" />
     <LoginPageEditor v-if="loginPageVisible" v-model="loginPageVisible" @closed="loginPageVisible = false" />
   </div>
@@ -806,6 +808,7 @@ import {
   Trash2,
   Workflow,
   ArrowRightLeft,
+  Route as RouteIcon,
 } from 'lucide-vue-next'
 import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
 import ListPager from '../components/ListPager.vue'
@@ -837,6 +840,7 @@ import AccessSettings from '../components/AccessSettings.vue'
 import IPListsManager from '../components/IPListsManager.vue'
 import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
+import RouteMatch from '../components/RouteMatch.vue'
 import SiteTraffic, { type BackendTimeouts, type CacheSettings, type CacheTarget, type ClientTimeouts, type Rewrite } from '../components/SiteTraffic.vue'
 import SiteStats from '../components/SiteStats.vue'
 import SiteConns from '../components/SiteConns.vue'
@@ -1062,6 +1066,7 @@ const allListenersCollapsed = allCollapsed(() => listeners.value.map((l) => l.ke
 const wafInstances = ref<{ key: string; name: string }[]>([])
 const nginxImport = ref<InstanceType<typeof NginxImport>>()
 const quickSite = ref<InstanceType<typeof QuickSite>>()
+const routeMatch = ref<InstanceType<typeof RouteMatch>>()
 // ipLists 为订阅的 IP 列表，供站点与路径规则的访问控制引用
 const ipLists = ref<{ key: string; name: string; loaded: boolean }[]>([])
 const loading = ref(true)
