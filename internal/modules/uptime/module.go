@@ -89,7 +89,11 @@ func (m *Module) Init(env module.Env) error {
 	}
 	m.eng.samples, m.eng.incidents = samples, incidents
 	m.eng.setConcurrency(m.cfg.Settings.Concurrency)
-	m.eng.restore()
+	keep := make(map[string]bool, len(m.cfg.Monitors))
+	for _, mon := range m.cfg.Monitors {
+		keep[mon.Key] = true
+	}
+	m.eng.restore(keep)
 	return nil
 }
 

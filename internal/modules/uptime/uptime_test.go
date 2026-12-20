@@ -344,7 +344,7 @@ func TestRestoreKeepsNotifiedState(t *testing.T) {
 	h2 := newHarness(t, m)
 	h2.e.samples, h2.e.incidents = h.e.samples, h.e.incidents
 	h2.now = h.now
-	h2.e.restore()
+	h2.e.restore(map[string]bool{"a": true})
 	h2.step("a", Result{Err: "x"})
 	if len(h2.eventTypes()) != 0 {
 		t.Fatalf("re-alerted after restart: %v", h2.eventTypes())
@@ -558,5 +558,22 @@ func TestUptime24hCoversFullDayAtShortInterval(t *testing.T) {
 	// 一天后旧桶全部过期
 	if ok, total := st.uptime24h(now.Add(25 * time.Hour)); ok != 0 || total != 0 {
 		t.Fatalf("stale buckets counted: %d/%d", ok, total)
+	}
+}
+
+// 重启恢复时不为已删除的监控重建内存状态。
+func TestRestoreSkipsDeletedMonitors(t *testing.T) {
+	h := newHarness(t, mon("a"), mon("b"))
+	h.step("a", Result{OK: true})
+	h.step("b", Result{OK: true})
+	h2 := newHarness(t, mon("a"))
+	h2.e.samples, h2.e.incidents = h.e.samples, h.e.incidents
+	h2.now = h.now
+	h2.e.restore(map[string]bool{"a": true})
+	if _, ok := h2.e.states["b"]; ok {
+		t.Fatal("deleted monitor b restored into memory")
+	}
+	if _, ok := h2.e.states["a"]; !ok {
+		t.Fatal("monitor a not restored")
 	}
 }

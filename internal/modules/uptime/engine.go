@@ -482,7 +482,8 @@ func (e *engine) status(m *Monitor, enabled bool, windows []Window) Status {
 }
 
 // restore 在启动时从落盘记录恢复最近 24 小时的采样与每个监控最后的状态，重启后不会对仍在故障的目标重复告警。
-func (e *engine) restore() {
+// keep 为当前配置中的监控 key，已删除监控的历史只留在磁盘上，不在内存中重建状态。
+func (e *engine) restore(keep map[string]bool) {
 	now := e.now()
 	since := now.Add(-24 * time.Hour)
 	e.mu.Lock()
@@ -490,7 +491,7 @@ func (e *engine) restore() {
 	if e.incidents != nil {
 		_ = e.incidents.ScanForward(time.Time{}, func(line []byte) error {
 			var inc Incident
-			if json.Unmarshal(line, &inc) != nil || inc.Monitor == "" {
+			if json.Unmarshal(line, &inc) != nil || inc.Monitor == "" || !keep[inc.Monitor] {
 				return nil
 			}
 			st := e.states[inc.Monitor]
@@ -508,7 +509,7 @@ func (e *engine) restore() {
 	if e.samples != nil {
 		_ = e.samples.ScanForward(since, func(line []byte) error {
 			var s Sample
-			if json.Unmarshal(line, &s) != nil || s.K == "" || s.T.Before(since) {
+			if json.Unmarshal(line, &s) != nil || s.K == "" || !keep[s.K] || s.T.Before(since) {
 				return nil
 			}
 			st := e.states[s.K]
