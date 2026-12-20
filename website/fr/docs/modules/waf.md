@@ -15,7 +15,7 @@ Un pare-feu applicatif web basé sur [Coraza](https://coraza.io/) et OWASP CRS v
 
 ## Références avant de supprimer ou de désactiver une instance
 
-Avant de supprimer ou de désactiver une instance WAF, la boîte de confirmation liste les sites qui la référencent (y compris les sites par défaut, avec l'indication de l'activation du site et de son listener). Lorsque l'instance n'existe pas ou est désactivée, les requêtes de ces sites passent directement, sans aucune inspection. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Les comptes en lecture seule peuvent consulter les références via `GET /api/system/refs/waf/<clé de l'instance>`.
+Avant de supprimer ou de désactiver une instance WAF, la boîte de confirmation liste les sites qui la référencent (y compris les sites par défaut, avec l'indication de l'activation du site et de son écouteur). Lorsque l'instance n'existe pas ou est désactivée, les requêtes de ces sites passent directement, sans aucune inspection. Lors d'une désactivation, la boîte n'apparaît que s'il existe des références. Les références sont revérifiées à la confirmation ; si la configuration a changé entre-temps, la liste est actualisée et une seconde confirmation est demandée. Les comptes en lecture seule peuvent consulter les références via `GET /api/system/refs/waf/<clé de l'instance>`.
 
 ## Recommandations
 
