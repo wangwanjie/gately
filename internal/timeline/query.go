@@ -189,6 +189,9 @@ type Result struct {
 	To   time.Time `json:"to"`
 }
 
+// maxScanRecords 为单次查询最多扫描的记录行数（默认存储上限约 32 MiB，每行数百字节，足以覆盖常见范围）。
+var maxScanRecords = 100000
+
 // Query 按条件合并各来源的记录，按时间倒序返回。
 func (e *Engine) Query(q Query, acc Access) Result {
 	if q.Limit <= 0 {
@@ -201,6 +204,8 @@ func (e *Engine) Query(q Query, acc Access) Result {
 		}
 	}
 	var out []Entry
+	// scanCapped 表示扫描行数到达 maxScanRecords 提前结束，结果可能不完整
+	scanCapped := false
 	add := func(en Entry) {
 		if !acc.allow(en.Module) || !q.InRange(en.Time) || !q.matchLevel(en.Level) || !q.matchText(&en) {
 			return
@@ -215,7 +220,14 @@ func (e *Engine) Query(q Query, acc Access) Result {
 	if e.Rec != nil && (q.Want(KindChange) || q.Want(KindEvent)) {
 		// 多取一些，合并其他来源后再截断
 		budget := q.Limit * 4
+		scanned := 0
 		e.Rec.Scan(q.From, func(r Record) bool {
+			// 过滤条件很少命中时 budget 减不下来，按扫描行数封顶，避免每次请求解析整个存储
+			scanned++
+			if scanned > maxScanRecords {
+				scanCapped = true
+				return false
+			}
 			if r.Time.After(q.To) || !q.Want(r.Kind) || !q.MatchObject(r.Module, r.Object) {
 				return true
 			}
@@ -250,6 +262,9 @@ func (e *Engine) Query(q Query, acc Access) Result {
 	res := Result{Entries: out, From: q.From.In(loc), To: q.To.In(loc)}
 	if len(res.Entries) > q.Limit {
 		res.Entries = res.Entries[:q.Limit]
+		res.Truncated = true
+	}
+	if scanCapped {
 		res.Truncated = true
 	}
 	if res.Entries == nil {
@@ -299,7 +314,12 @@ func (e *Engine) ListObjects(module string, acc Access, read func(name string) [
 				seen[mod+"|"+o.ID] = true
 			}
 		}
+		scanned := 0
 		e.Rec.Scan(since, func(r Record) bool {
+			scanned++
+			if scanned > maxScanRecords {
+				return false
+			}
 			if r.Object == nil || r.Object.ID == SettingsObject || seen[r.Object.Module+"|"+r.Object.ID] {
 				return true
 			}

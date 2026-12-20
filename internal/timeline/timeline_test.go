@@ -337,3 +337,32 @@ func TestParseQueryDefaults(t *testing.T) {
 		t.Fatalf("%+v", q)
 	}
 }
+
+// 过滤条件很少命中时按扫描行数封顶，结果标记为截断。
+func TestQueryScanCap(t *testing.T) {
+	r := newRec(t)
+	base := time.Date(2026, 12, 20, 8, 0, 0, 0, time.UTC)
+	clock := base
+	r.SetClock(func() time.Time { return clock })
+	r.TrackConfig("ddns", "ddns")
+	r.TrackConfig("webservice", "webservice")
+	// 最早一条是要找的 webservice 变更，之后是大量 ddns 变更
+	r.ConfigWritten("webservice", []byte(`{"x":1}`), []byte(`{"x":2}`))
+	for i := 0; i < 30; i++ {
+		clock = base.Add(time.Duration(i+1) * 11 * time.Minute)
+		r.ConfigWritten("ddns", []byte(fmt.Sprintf(`{"x":%d}`, i)), []byte(fmt.Sprintf(`{"x":%d}`, i+1)))
+	}
+	old := maxScanRecords
+	maxScanRecords = 10
+	defer func() { maxScanRecords = old }()
+	eng := &Engine{Rec: r}
+	res := eng.Query(Query{Module: "webservice", From: base.Add(-time.Hour), To: base.Add(24 * time.Hour), Limit: 5}, Access{Admin: true})
+	if len(res.Entries) != 0 || !res.Truncated {
+		t.Fatalf("scan cap not applied: %+v", res)
+	}
+	maxScanRecords = old
+	res = eng.Query(Query{Module: "webservice", From: base.Add(-time.Hour), To: base.Add(24 * time.Hour), Limit: 5}, Access{Admin: true})
+	if len(res.Entries) != 1 || res.Truncated {
+		t.Fatalf("uncapped query: %+v", res)
+	}
+}
