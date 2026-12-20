@@ -291,6 +291,6 @@ watch([server, insecure], remember)
 }
 .agent-download {
   margin-left: 6px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 </style>

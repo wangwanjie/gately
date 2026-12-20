@@ -1,0 +1,7 @@
+{
+  "logSourceLabel": "日誌來源",
+  "logSourcePlaceholder": "選擇或搜尋日誌來源",
+  "logSourceEmpty": "沒有符合的來源",
+  "clampToggle": "展開或收合完整內容",
+  "updatedAt": "憑證更新於 {time}"
+}

@@ -106,7 +106,7 @@ async function discard() {
 .icon {
   flex: none;
   margin-top: 2px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .text {
   flex: 1;

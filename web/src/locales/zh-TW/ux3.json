@@ -1,0 +1,8 @@
+{
+  "offPage": "其中 {count} 項不在目前頁",
+  "moreActions": "更多操作",
+  "cumErrors": "累計錯誤 {count}",
+  "statsHint": "請求與錯誤數為本次執行以來的累計值，不代表目前仍有故障。",
+  "downNow": "目前 {count} 個後端無法使用",
+  "downNowTip": "來自最近一次健康檢查，後端恢復後自動消失。"
+}

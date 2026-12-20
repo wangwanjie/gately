@@ -263,7 +263,7 @@ onMounted(async () => {
 }
 .gs-icon {
   flex-shrink: 0;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .gs-title-wrap {
   flex: 1;
@@ -304,7 +304,7 @@ onMounted(async () => {
   height: 30px;
   flex-shrink: 0;
   border-radius: 8px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .gs-list li.done .gs-state {

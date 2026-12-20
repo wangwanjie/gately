@@ -1,0 +1,13 @@
+{
+  "favorites": "お気に入り",
+  "recent": "最近開いた項目",
+  "clearRecent": "最近の項目を消去",
+  "favAdd": "{title} をお気に入りに追加",
+  "favRemove": "{title} をお気に入りから削除",
+  "favHint": "お気に入り",
+  "hideSensitive": "機密情報を隠す",
+  "hideSensitiveHelp": "結果内の IP アドレスと URL のホスト名をマスクします",
+  "matched": "一致：{text}",
+  "ownerListener": "リスナー",
+  "ownerTask": "タスク"
+}

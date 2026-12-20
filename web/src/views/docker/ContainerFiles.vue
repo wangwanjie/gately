@@ -249,7 +249,7 @@ onMounted(load)
 .crumb {
   border: none;
   background: transparent;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   padding: 4px 4px;
   font: inherit;
   cursor: pointer;

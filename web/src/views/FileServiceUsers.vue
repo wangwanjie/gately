@@ -115,7 +115,7 @@ onMounted(() => shared.load())
 .svc-name {
   font-size: 14px;
   font-weight: 500;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
   margin-right: 4px;
 }

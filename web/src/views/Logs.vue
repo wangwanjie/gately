@@ -4,9 +4,9 @@
       <!-- 日志级别、保留与归档设置，仅管理员可改 -->
       <el-button v-if="!isReadonly" :icon="Settings2" data-test="log-settings" @click="settingsVisible = true">{{ t('logs.settings.button') }}</el-button>
     </PageHeader>
-    <!-- 来源较多，单独占一行并允许横向滚动，避免被页头的 flex 布局撑出页面 -->
+    <!-- 来源较多，单独占一行并允许横向滚动，避免被页头的 flex 布局撑出页面；手机上改为可搜索的下拉 -->
     <div class="sources-row">
-      <el-segmented v-model="source" :options="sources" class="sources" />
+      <LogSourcePicker v-model="source" :options="sources" />
     </div>
     <div class="g-card logs-card">
       <div class="g-card-body">
@@ -25,6 +25,8 @@ import { useI18n } from 'vue-i18n'
 import { ScrollText, Settings2 } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import LogViewer from '../components/LogViewer.vue'
+import LogSourcePicker from '../components/LogSourcePicker.vue'
+import { resolveLogSource } from '../logSources'
 import LogSettingsDialog from '../components/LogSettingsDialog.vue'
 import { isReadonly, moduleEnabled, navItems } from '../nav'
 
@@ -38,8 +40,7 @@ function navTitle(i: { titleKey: string }): string {
   return t(i.titleKey)
 }
 const sources = computed(() => [{ label: t('logs.system'), value: 'system' }, ...navItems.filter((i) => i.moduleId && moduleEnabled(i.moduleId)).map((i) => ({ label: navTitle(i), value: i.moduleId as string }))])
-const initial = String(route.query.source ?? 'system')
-const source = ref(sources.value.some((s) => s.value === initial) ? initial : 'system')
+const source = ref(resolveLogSource(route.query.source, sources.value))
 const url = computed(() => (source.value === 'system' ? '/api/logs' : `/api/${source.value}/logs`))
 
 // 来源写入地址栏，刷新或分享链接时保持选择
@@ -79,9 +80,6 @@ if (route.query.settings !== undefined) {
   overflow-x: auto;
   margin-bottom: 14px;
   padding-bottom: 2px;
-}
-.sources {
-  width: max-content;
 }
 @media (max-width: 767.98px) {
   .g-card-body {

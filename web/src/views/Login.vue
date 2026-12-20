@@ -740,7 +740,7 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--el-color-primary) 7%, transparent);
 }

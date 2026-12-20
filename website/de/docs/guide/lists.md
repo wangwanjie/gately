@@ -82,3 +82,7 @@ Alle Einträge aus der Tabelle oben außer API-Token lassen sich duplizieren, eb
 Alle allgemeinen Listen-Endpunkte bieten `PUT <Listenpfad>-order` (Body `{"keys": [...]}`, der alle Einträge enthalten muss) zum Ändern der Reihenfolge und `PUT <Listenpfad>-group` (Body `{"keys": [...], "group": "..."}`) zum gesammelten Setzen der Gruppe, `PUT <Listenpfad>-enable` (Body `{"keys": [...], "enable": true}`) zum gesammelten Aktivieren oder Deaktivieren und `POST <Listenpfad>-delete` (Body `{"keys": [...]}`) zum gesammelten Löschen, zum Beispiel `PUT /api/stun/rules-group` und `POST /api/portforward/rules-delete`. Einträge innerhalb einer DDNS-Aufgabe verwenden `PUT /api/ddns/tasks/{key}/records-layout`, API-Tokens verwenden `PUT /api/tokens/order` und `PUT /api/tokens/group`. Details finden Sie in der [API-Referenz](/de/docs/reference/api-reference).
 
 Zum Duplizieren dient `POST <Listenpfad>/{key}/copy`. Der Body ist der neue Eintrag; Geheimnisse, die noch den Platzhalter `********` enthalten, übernehmen die Werte des Eintrags `{key}`, zum Beispiel `POST /api/frp/clients/{key}/copy`.
+
+## Listenaktionen auf dem Smartphone
+
+Auf dem Smartphone zeigen die Einträge für DDNS, SSL-Zertifikate und Web-Dienste nur die häufigsten Aktionen (etwa „Bearbeiten“, „Prüfen“ und „Erneuern“); die übrigen liegen im Dropdown „Mehr“ unten rechts am Eintrag, und vor dem Löschen wird weiterhin nachgefragt. Die Quellenauswahl auf der Log-Seite ist auf dem Smartphone ein durchsuchbares Dropdown: Modulnamen eingeben, um zu filtern.

@@ -124,7 +124,7 @@ defineExpose({ start })
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.3);
 }
 .spin {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   animation: spin 1s linear infinite;
 }
 .warn {

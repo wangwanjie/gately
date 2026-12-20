@@ -147,7 +147,7 @@ const title = computed(() => {
   border-radius: 6px;
 }
 .spin {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   animation: spin 1s linear infinite;
 }
 .ok {

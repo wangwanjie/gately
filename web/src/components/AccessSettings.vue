@@ -209,7 +209,7 @@ onMounted(() => {
   flex: 1;
 }
 .link {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 13px;
 }
 .meta,

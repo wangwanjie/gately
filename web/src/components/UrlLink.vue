@@ -46,7 +46,7 @@ function copy() {
 .url-link-a {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
 }
 .url-link-a:hover,
@@ -67,7 +67,7 @@ function copy() {
   transition: opacity 0.15s;
 }
 .url-link-copy:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-fill-color);
 }
 /* 桌面端悬停或键盘聚焦时显示复制按钮，触屏设备没有悬停，始终显示 */

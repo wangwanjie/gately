@@ -21,6 +21,7 @@
       <template #item="{ it, sorting, bind }">
       <EntityCard
         v-bind="bind"
+        dense
         :compact="compact || sorting"
         :off="!it.item.enable || moduleOff"
       >
@@ -35,7 +36,7 @@
             <el-tag v-if="it.item.autoFirewall" size="small" :type="it.item.firewallFailed ? 'warning' : 'info'">{{ t('common.firewallTag') }}</el-tag>
           </span>
         </template>
-        <template v-if="it.item.remark" #sub>{{ it.item.remark }}</template>
+        <template v-if="it.item.remark" #sub><span :title="it.item.remark">{{ it.item.remark }}</span></template>
         <template #status>
           <el-tooltip v-if="it.item.details?.length && it.item.enable" placement="top">
             <template #content>
@@ -48,10 +49,10 @@
         <Field :label="t('portForward.listen')" mono>{{ listenText(it.item) }}</Field>
         <!-- 自动放行防火墙的结果：放行失败（如没有权限）时用警告色 -->
         <Field v-if="it.item.enable && it.item.autoFirewall && it.item.firewall" :label="t('common.firewallTag')" wide>
-          <span class="fw-status" :class="{ 'is-failed': it.item.firewallFailed }">{{ it.item.firewall }}</span>
+          <ClampText class="fw-status" :class="{ 'is-failed': it.item.firewallFailed }" :text="it.item.firewall" />
         </Field>
         <Field :label="t('portForward.target')" mono>
-          <div v-for="addr in it.item.targetAddresses" :key="addr">{{ addr }}:{{ it.item.targetPorts || it.item.listenPorts }}</div>
+          <div v-for="addr in it.item.targetAddresses" :key="addr" :title="`${addr}:${it.item.targetPorts || it.item.listenPorts}`">{{ addr }}:{{ it.item.targetPorts || it.item.listenPorts }}</div>
         </Field>
         <Field :label="t('portForward.connections')">{{ t('portForward.connectionsValue', { active: it.item.stats.activeConns, total: it.item.stats.totalConns }) }}</Field>
         <Field :label="t('portForward.traffic')">↑ {{ formatBytes(it.item.stats.bytesOut) }} · ↓ {{ formatBytes(it.item.stats.bytesIn) }}</Field>
@@ -200,6 +201,7 @@ import { useCompactView } from '../composables/useCompactView'
 import Field from '../components/Field.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
+import ClampText from '../components/ClampText.vue'
 import CopyHint from '../components/CopyHint.vue'
 import TargetHint from '../components/TargetHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'

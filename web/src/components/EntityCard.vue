@@ -1,6 +1,6 @@
 <template>
   <!-- 列表项卡片：桌面与移动端共用一套模板，字段区按宽度自动换列 -->
-  <div class="entity" :class="{ 'is-off': off, 'is-compact': compact }">
+  <div class="entity" :class="{ 'is-off': off, 'is-compact': compact, 'is-dense': dense }">
     <div class="entity-head">
       <button
         v-if="collapsible"
@@ -40,7 +40,8 @@ import { ChevronDown } from 'lucide-vue-next'
 
 // off 为 true 时整体置灰，表示该项已停用；compact 为 true 时压缩成单行（仅桌面宽度生效）
 // collapsible 为 true 时标题左侧显示展开/收起按钮，收起后隐藏 extra 区（组内列表），collapsedHint 为收起后底部的提示文字
-defineProps<{ off?: boolean; compact?: boolean; collapsible?: boolean; collapsed?: boolean; collapsedHint?: string }>()
+// dense 为 true 时收紧卡片的内边距与字段间距，备注只占一行，同屏能看到更多条目（用于 DDNS、证书、端口转发等高频列表）
+defineProps<{ off?: boolean; compact?: boolean; collapsible?: boolean; collapsed?: boolean; collapsedHint?: string; dense?: boolean }>()
 const emit = defineEmits<{ 'update:collapsed': [value: boolean] }>()
 const { t } = useI18n()
 </script>
@@ -95,7 +96,7 @@ const { t } = useI18n()
   cursor: pointer;
 }
 .entity-collapsed-hint:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .entity-lead {
   display: flex;
@@ -184,6 +185,61 @@ const { t } = useI18n()
 .is-off .entity-body,
 .is-off .entity-extra {
   opacity: 0.6;
+}
+/* 密集模式：收紧内边距与间距，备注单行省略（完整内容在 title 中） */
+.is-dense .entity-head {
+  padding-top: 10px;
+}
+.is-dense .entity-head:has(+ .entity-foot) {
+  padding-bottom: 10px;
+}
+.is-dense .entity-body {
+  gap: 8px 16px;
+  padding: 10px 16px;
+}
+.is-dense .entity-head + .entity-extra {
+  padding-top: 10px;
+}
+.is-dense .entity-extra {
+  padding-bottom: 10px;
+}
+.is-dense .entity-foot {
+  min-height: 32px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.is-dense :deep(.field-label) {
+  margin-bottom: 1px;
+}
+.is-dense .entity-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
+@media (max-width: 767.98px) {
+  .is-dense .entity-head {
+    padding: 8px 12px 0;
+  }
+  .is-dense .entity-head:has(+ .entity-foot) {
+    padding-bottom: 8px;
+  }
+  .is-dense .entity-title {
+    font-size: 14px;
+  }
+  .is-dense .entity-body {
+    padding: 8px 12px;
+    gap: 6px 12px;
+  }
+  .is-dense .entity-head + .entity-extra {
+    padding-top: 8px;
+  }
+  .is-dense .entity-extra {
+    padding: 0 12px 8px;
+  }
+  .is-dense .entity-foot {
+    padding: 0 4px 0 12px;
+  }
 }
 /* 紧凑视图：标题、状态、字段、操作排成一行，字段不显示标签，超长内容省略 */
 @media (min-width: 768px) {

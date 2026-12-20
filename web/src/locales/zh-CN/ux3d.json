@@ -1,0 +1,13 @@
+{
+  "favorites": "收藏",
+  "recent": "最近访问",
+  "clearRecent": "清除最近访问",
+  "favAdd": "收藏 {title}",
+  "favRemove": "取消收藏 {title}",
+  "favHint": "收藏",
+  "hideSensitive": "隐藏敏感信息",
+  "hideSensitiveHelp": "用掩码显示结果中的 IP 地址与 URL 主机名",
+  "matched": "匹配：{text}",
+  "ownerListener": "监听",
+  "ownerTask": "任务"
+}

@@ -454,7 +454,7 @@ onMounted(load)
 }
 .name:hover,
 .crumb:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .ico {
   flex: none;
@@ -467,7 +467,7 @@ onMounted(load)
   height: 36px;
   border-radius: 10px;
   background: var(--el-fill-color);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .active {
   outline: 2px solid var(--el-color-primary);

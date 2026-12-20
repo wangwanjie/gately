@@ -1,0 +1,8 @@
+{
+  "offPage": "{count} fuera de esta página",
+  "moreActions": "Más acciones",
+  "cumErrors": "{count} errores acumulados",
+  "statsHint": "Las solicitudes y los errores son totales desde que se inició esta ejecución; no indican que un backend esté fallando ahora.",
+  "downNow": "{count} backends caídos ahora",
+  "downNowTip": "Resultado de la última comprobación de estado; desaparece solo cuando el backend se recupera."
+}

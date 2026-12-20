@@ -85,3 +85,7 @@ Web 服务的监听、站点与全局设置，动态域名、SSL 证书、协议
 通用列表接口都提供 `PUT <列表路径>-order`（请求体 `{"keys": [...]}`，须包含全部条目）调整顺序，`PUT <列表路径>-group`（请求体 `{"keys": [...], "group": "..."}`）批量设置分组，`PUT <列表路径>-enable`（请求体 `{"keys": [...], "enable": true}`）批量启停，`POST <列表路径>-delete`（请求体 `{"keys": [...]}`）批量删除，例如 `PUT /api/stun/rules-group`、`POST /api/portforward/rules-delete`。DDNS 任务内的记录使用 `PUT /api/ddns/tasks/{key}/records-layout`，API 令牌使用 `PUT /api/tokens/order` 与 `PUT /api/tokens/group`。详见[接口清单](/docs/reference/api-reference)。
 
 复制条目使用 `POST <列表路径>/{key}/copy`，请求体为新条目，仍为占位符 `********` 的密钥沿用 `{key}` 条目的值，例如 `POST /api/frp/clients/{key}/copy`。
+
+## 手机上的列表操作
+
+手机上动态域名、SSL 证书与 Web 服务的条目只保留最常用的操作（如「编辑」「检查」「续签」），其余操作收进条目右下角的「更多」下拉，删除前同样会确认。日志页的来源选择在手机上是可搜索的下拉，输入模块名称即可过滤。

@@ -121,7 +121,7 @@ watch(
 .tab.active {
   background: var(--el-color-primary-light-9);
   border-color: var(--el-color-primary-light-5);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .tab.insplit:not(.active) {
   border-style: dashed;
@@ -182,7 +182,7 @@ watch(
   cursor: pointer;
 }
 .add-btn:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   border-color: var(--el-color-primary);
 }
 @media (max-width: 767.98px) {

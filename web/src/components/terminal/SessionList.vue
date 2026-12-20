@@ -178,7 +178,7 @@ onBeforeUnmount(stopTimer)
 }
 .stats {
   margin-top: 2px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .ops {
   display: flex;

@@ -2256,7 +2256,7 @@ defineExpose({ reload })
 }
 .filter-state {
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .opt-meta {
   float: right;
@@ -2443,7 +2443,7 @@ defineExpose({ reload })
   padding: 0 6px;
   border: 0;
   background: none;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font: inherit;
   cursor: pointer;
 }
@@ -2672,7 +2672,7 @@ defineExpose({ reload })
   padding: 0 5px;
   border-radius: 9px;
   background: var(--el-color-primary-light-8);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 11px;
   font-weight: 600;
   line-height: 18px;
@@ -3181,7 +3181,7 @@ defineExpose({ reload })
   cursor: pointer;
 }
 .ip-log:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-fill-color);
 }
 .live {
@@ -3241,7 +3241,7 @@ defineExpose({ reload })
   line-height: 1.35;
 }
 .topo-layout-menu .el-dropdown-menu__item.on {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .topo-layout-menu .lm-icon {
   flex-shrink: 0;

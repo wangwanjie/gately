@@ -82,3 +82,7 @@ Every entry in the table above except API tokens can be duplicated, and so can s
 Every general list endpoint provides `PUT <list path>-order` (body `{"keys": [...]}`, which must contain all entries) to change the order and `PUT <list path>-group` (body `{"keys": [...], "group": "..."}`) to set the group in bulk, `PUT <list path>-enable` (body `{"keys": [...], "enable": true}`) to enable or disable in bulk, and `POST <list path>-delete` (body `{"keys": [...]}`) to delete in bulk, for example `PUT /api/stun/rules-group` and `POST /api/portforward/rules-delete`. Records within a DDNS task use `PUT /api/ddns/tasks/{key}/records-layout`, and API tokens use `PUT /api/tokens/order` and `PUT /api/tokens/group`. See the [API reference](/en/docs/reference/api-reference) for details.
 
 Duplicating uses `POST <list path>/{key}/copy`. The body is the new entry, and secrets that are still the `********` placeholder take the values of entry `{key}`, for example `POST /api/frp/clients/{key}/copy`.
+
+## List actions on phones
+
+On phones, entries for DDNS, SSL certificates and Web sites keep only the most common actions (such as "Edit", "Check" and "Renew"); the rest go into the "More" dropdown at the bottom right of the entry, and deleting still asks for confirmation. The source picker on the Logs page is a searchable dropdown on phones: type a module name to filter.

@@ -196,7 +196,7 @@ function disable() {
 .secret {
   word-break: break-all;
   user-select: all;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .code-row {
   display: flex;

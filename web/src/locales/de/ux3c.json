@@ -1,0 +1,7 @@
+{
+  "logSourceLabel": "Logquelle",
+  "logSourcePlaceholder": "Logquelle auswählen oder suchen",
+  "logSourceEmpty": "Keine passende Quelle",
+  "clampToggle": "Vollständigen Text ein-/ausklappen",
+  "updatedAt": "Aktualisiert: {time}"
+}

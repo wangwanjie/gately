@@ -326,7 +326,7 @@ function confirm() {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 12px;
   text-align: center;
 }
@@ -354,7 +354,7 @@ function confirm() {
   border-style: solid;
 }
 .sp-drop-icon {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .sp-drop-text {
   font-weight: 600;

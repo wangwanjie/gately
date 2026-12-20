@@ -1,0 +1,13 @@
+{
+  "favorites": "Избранное",
+  "recent": "Недавние",
+  "clearRecent": "Очистить недавние",
+  "favAdd": "Добавить {title} в избранное",
+  "favRemove": "Убрать {title} из избранного",
+  "favHint": "Избранное",
+  "hideSensitive": "Скрыть чувствительные данные",
+  "hideSensitiveHelp": "Маскировать IP-адреса и хосты URL в результатах",
+  "matched": "Совпадение: {text}",
+  "ownerListener": "Слушатель",
+  "ownerTask": "Задача"
+}

@@ -1,0 +1,8 @@
+{
+  "offPage": "其中 {count} 项不在当前页",
+  "moreActions": "更多操作",
+  "cumErrors": "累计错误 {count}",
+  "statsHint": "请求与错误数为本次运行以来的累计值，不代表当前仍有故障。",
+  "downNow": "当前 {count} 个后端不可用",
+  "downNowTip": "来自最近一次健康检查，后端恢复后自动消失。"
+}

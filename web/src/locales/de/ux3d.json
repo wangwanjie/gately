@@ -1,0 +1,13 @@
+{
+  "favorites": "Favoriten",
+  "recent": "Zuletzt geöffnet",
+  "clearRecent": "Zuletzt geöffnet löschen",
+  "favAdd": "{title} zu Favoriten hinzufügen",
+  "favRemove": "{title} aus Favoriten entfernen",
+  "favHint": "Favorit",
+  "hideSensitive": "Sensible Infos ausblenden",
+  "hideSensitiveHelp": "IP-Adressen und URL-Hosts in den Ergebnissen maskieren",
+  "matched": "Treffer: {text}",
+  "ownerListener": "Listener",
+  "ownerTask": "Aufgabe"
+}

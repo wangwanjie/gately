@@ -1,0 +1,8 @@
+{
+  "offPage": "dont {count} hors de cette page",
+  "moreActions": "Autres actions",
+  "cumErrors": "{count} erreurs au total",
+  "statsHint": "Les requêtes et les erreurs sont des totaux depuis le démarrage en cours ; elles n'indiquent pas qu'un backend est en panne actuellement.",
+  "downNow": "{count} backends hors service actuellement",
+  "downNowTip": "Résultat du dernier contrôle de santé ; disparaît automatiquement dès que le backend est rétabli."
+}

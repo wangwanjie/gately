@@ -19,12 +19,12 @@ const emit = defineEmits<{ open: [] }>()
   outline: none;
 }
 .name-link:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .name-link:focus-visible {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   /* 紧凑视图下外层裁剪溢出，阴影可能被切掉，下划线保证焦点仍可见 */
   text-decoration: underline;
   text-underline-offset: 3px;

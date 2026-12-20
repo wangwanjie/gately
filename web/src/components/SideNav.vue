@@ -256,7 +256,7 @@ function toggleGroup(key: string) {
 }
 .nav-item.active {
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-weight: 600;
 }
 .nav-icon {

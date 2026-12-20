@@ -114,7 +114,7 @@ defineExpose({ reload: load })
 }
 .ub-icon {
   flex-shrink: 0;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .security .ub-icon {
   color: var(--el-color-danger);

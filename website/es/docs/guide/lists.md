@@ -82,3 +82,7 @@ Todos los elementos de la tabla anterior, salvo los tokens de API, se pueden dup
 Todos los endpoints de listas genéricas ofrecen `PUT <ruta de la lista>-order` (cuerpo `{"keys": [...]}`, que debe incluir todas las entradas) para cambiar el orden y `PUT <ruta de la lista>-group` (cuerpo `{"keys": [...], "group": "..."}`) para asignar el grupo en bloque, `PUT <ruta de la lista>-enable` (cuerpo `{"keys": [...], "enable": true}`) para activar o desactivar en lote y `POST <ruta de la lista>-delete` (cuerpo `{"keys": [...]}`) para eliminar en lote, por ejemplo `PUT /api/stun/rules-group` y `POST /api/portforward/rules-delete`. Los registros de una tarea DDNS usan `PUT /api/ddns/tasks/{key}/records-layout`, y los tokens de API usan `PUT /api/tokens/order` y `PUT /api/tokens/group`. Consulta la [Referencia de la API](/es/docs/reference/api-reference) para más detalles.
 
 Para duplicar se usa `POST <ruta de la lista>/{key}/copy`. El cuerpo es el elemento nuevo, y los secretos que sigan siendo el marcador `********` toman los valores del elemento `{key}`, por ejemplo `POST /api/frp/clients/{key}/copy`.
+
+## Acciones de lista en el móvil
+
+En el móvil, los elementos de DDNS, certificados SSL y servicios Web solo conservan las acciones más habituales (como «Editar», «Comprobar» y «Renovar»); el resto pasa al desplegable «Más» de la esquina inferior derecha del elemento, y eliminar sigue pidiendo confirmación. El selector de origen de la página de Registros es en el móvil un desplegable con búsqueda: escribe el nombre de un módulo para filtrar.

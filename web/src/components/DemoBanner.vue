@@ -53,7 +53,7 @@ onMounted(async () => {
   align-items: center;
   gap: 2px;
   font-weight: 600;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
   white-space: nowrap;
 }

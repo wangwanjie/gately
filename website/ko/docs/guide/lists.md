@@ -82,3 +82,7 @@ API 토큰을 제외한 위 표의 항목은 모두 "복제"할 수 있으며, �
 일반 목록 API는 모두 순서를 바꾸는 `PUT <목록 경로>-order`(요청 본문 `{"keys": [...]}`, 모든 항목을 포함해야 함)와 그룹을 일괄 설정하는 `PUT <목록 경로>-group`(요청 본문 `{"keys": [...], "group": "..."}`), 일괄 사용·사용 안 함을 위한 `PUT <목록 경로>-enable`(요청 본문 `{"keys": [...], "enable": true}`), 일괄 삭제를 위한 `POST <목록 경로>-delete`(요청 본문 `{"keys": [...]}`)를 제공합니다. 예: `PUT /api/stun/rules-group`, `POST /api/portforward/rules-delete`. DDNS 작업 안의 레코드는 `PUT /api/ddns/tasks/{key}/records-layout`을, API 토큰은 `PUT /api/tokens/order`와 `PUT /api/tokens/group`을 사용합니다. 자세한 내용은 [API 레퍼런스](/ko/docs/reference/api-reference)를 참고하세요.
 
 항목 복제는 `POST <목록 경로>/{key}/copy`를 사용합니다. 요청 본문은 새 항목이며, 자리표시자 `********`로 남아 있는 비밀 값은 `{key}` 항목의 값을 이어받습니다(예: `POST /api/frp/clients/{key}/copy`).
+
+## 휴대폰에서의 목록 작업
+
+휴대폰에서는 DDNS, SSL 인증서, 웹 서비스 항목에 가장 자주 쓰는 작업(「편집」「확인」「갱신」 등)만 남기고, 나머지는 항목 오른쪽 아래의 「더보기」 드롭다운에 모읍니다. 삭제 전 확인은 동일합니다. 로그 페이지의 소스 선택은 휴대폰에서 검색 가능한 드롭다운이며, 모듈 이름을 입력해 필터링할 수 있습니다.

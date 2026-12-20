@@ -81,7 +81,7 @@ const items = [
   cursor: pointer;
 }
 .help-btn:hover {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .opts-help {
   font-size: 13px;

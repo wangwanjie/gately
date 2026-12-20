@@ -682,7 +682,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--g-on-primary);
   background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
   flex-shrink: 0;
 }
@@ -714,7 +714,7 @@ onBeforeUnmount(() => {
 }
 .name-edit:hover {
   background: var(--el-fill-color);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .name-form {
   display: inline-flex;
@@ -735,7 +735,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 500;
   border-radius: 999px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .hero-sub {
@@ -1040,7 +1040,7 @@ onBeforeUnmount(() => {
   word-break: break-all;
 }
 .addr.v4 {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .addr.v6 {

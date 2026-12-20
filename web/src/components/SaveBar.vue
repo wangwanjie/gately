@@ -49,7 +49,7 @@ defineEmits<{ save: []; reset: [] }>()
   color: var(--el-text-color-secondary);
 }
 .dirty .sb-text {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-weight: 500;
 }
 .sb-ops {

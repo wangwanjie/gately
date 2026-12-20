@@ -3,8 +3,8 @@
     <!-- dialogOnly 时只提供监听与站点的编辑弹窗，供网络拓扑页原地编辑，不渲染页面本身 -->
     <template v-if="!dialogOnly">
     <PageHeader :title="t('web.title')" doc="modules/web" :desc="t('web.desc')" :icon="Server">
-      <el-button v-if="!selecting" :icon="Workflow" @click="router.push({ name: 'webtopology' })">{{ t('webTopology.title') }}</el-button>
-      <el-button v-if="listeners.length && !selecting && !siteFiltering" :icon="allListenersCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(listeners.map((l) => l.key), !allListenersCollapsed)">
+      <el-button v-if="!selecting && !isMobile" :icon="Workflow" @click="router.push({ name: 'webtopology' })">{{ t('webTopology.title') }}</el-button>
+      <el-button v-if="listeners.length && !selecting && !siteFiltering && !isMobile" :icon="allListenersCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(listeners.map((l) => l.key), !allListenersCollapsed)">
         {{ allListenersCollapsed ? t('common.expandAll') : t('common.collapseAll') }}
       </el-button>
       <el-input
@@ -15,13 +15,17 @@
         :prefix-icon="Search"
         :placeholder="t('web.filterPlaceholder')"
       />
-      <CompactToggle v-model="compact" />
+      <CompactToggle v-if="!isMobile" v-model="compact" />
       <ListModes v-if="!readonly && (canSort || selecting)" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
-      <template v-if="!selecting && !readonly">
-        <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
-        <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
-        <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
-        <el-button type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+      <template v-if="!selecting">
+        <template v-if="!isMobile && !readonly">
+          <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
+          <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
+          <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
+        </template>
+        <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+        <!-- 手机上次要操作收进「更多」，首屏留给站点列表；只读时菜单只保留查看类操作 -->
+        <WebToolbarMore v-if="isMobile" :readonly="readonly" :can-collapse="listeners.length > 0 && !siteFiltering" :all-collapsed="allListenersCollapsed" @command="onToolbarMore" />
       </template>
     </PageHeader>
 
@@ -33,6 +37,7 @@
       :page-count="batchMode ? pageIds.length : undefined"
       :page-selected="batchMode && pageIds.every(sel.isSelected)"
       :selected-count="sel.selected.value.size"
+      :off-page-count="batchMode ? offPageSelected : 0"
       :total="scopeIds.length"
       :groups="allGroupNames"
       :busy="busy"
@@ -178,19 +183,14 @@
                 <el-tag v-if="item.item.site.sendProxyProtocol" size="small" type="info">PROXY v2</el-tag>
                 <el-tag v-if="item.item.site.upstreamH2c" size="small" type="info">h2c</el-tag>
                 <el-tag v-if="item.item.site.upstreamProxy" size="small" type="info" data-test="site-proxy-tag">{{ t('web.upstreamProxyTag') }}</el-tag>
-                <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger">{{ t('web.upstreamsDown', { count: downCount(l, item.item) }) }}</el-tag>
+                <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger" :title="t('ux3.downNowTip')" data-test="site-down-tag">{{ t('ux3.downNow', { count: downCount(l, item.item) }) }}</el-tag>
                 <el-tag v-if="item.item.site.insecureSkipVerify" size="small" type="info">{{ t('web.skipVerifyTag') }}</el-tag>
                 <el-tag v-if="item.item.site.waf && wafAvailable" size="small" :type="wafInstances.some((w) => w.key === item.item.site.waf) ? 'danger' : 'info'">
                   WAF{{ wafInstances.some((w) => w.key === item.item.site.waf) ? '' : t('web.wafMissingSuffix') }}
                 </el-tag>
               </div>
-              <div class="site-stats" :title="siteStatsText(l, item.item)">
-                <template v-if="siteStat(l, item.item)">
-                  <span>{{ t('web.requestsCount', { count: siteStat(l, item.item)!.requests }) }}</span>
-                  <span v-if="siteStat(l, item.item)!.errors" class="text-danger"> · {{ t('web.errorsCount', { count: siteStat(l, item.item)!.errors }) }}</span>
-                  <span v-if="siteStat(l, item.item)!.active" class="text-active"> · {{ t('web.activeCount', { count: siteStat(l, item.item)!.active }) }}</span>
-                </template>
-                <span v-else class="muted">-</span>
+              <div class="site-stats">
+                <WebSiteStats :stat="siteStat(l, item.item)" />
               </div>
               <div v-if="sortMode" class="site-actions">
                 <template v-if="!item.item.isDefault">
@@ -201,23 +201,18 @@
                 <span v-else class="meta">{{ t('web.defaultSiteLast') }}</span>
               </div>
               <div v-else-if="!batchMode" class="site-actions">
-                <el-button v-if="l.running" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="openStats(l, item.item)">{{ t('web.stats') }}</el-button>
-                <el-button v-if="l.running" text size="small" :icon="Cable" :title="t('web.connections')" @click="openConns(l, item.item)">{{ t('web.connections') }}</el-button>
-                <el-button v-if="!item.item.isDefault" text size="small" :icon="FileText" :title="t('web.siteLogs')" @click="openLogs(l, item.item)">{{ t('web.siteLogs') }}</el-button>
-                <el-button text size="small" :icon="readonly ? Eye : Pencil" :title="editText" @click="openSite(l, item.item)">{{ editText }}</el-button>
-                <template v-if="!readonly">
-                <el-button v-if="!item.item.isDefault" text size="small" :icon="CopyPlus" :title="t('web.copySite')" :aria-label="t('web.copySite')" @click="openSite(l, item.item, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm v-if="item.item.isDefault" :title="t('web.resetDefaultConfirm')" width="260" @confirm="resetDefaultSite(l)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('common.reset')" :title="t('common.reset')" />
-                  </template>
-                </el-popconfirm>
-                <el-popconfirm v-else :title="t('web.deleteSiteConfirm')" @confirm="removeSite(l, item.item)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" />
-                  </template>
-                </el-popconfirm>
-                </template>
+                <WebSiteActions
+                  :running="l.running"
+                  :is-default="item.item.isDefault"
+                  :readonly="readonly"
+                  @stats="openStats(l, item.item)"
+                  @conns="openConns(l, item.item)"
+                  @logs="openLogs(l, item.item)"
+                  @edit="openSite(l, item.item)"
+                  @copy="openSite(l, item.item, true)"
+                  @remove="removeSite(l, item.item)"
+                  @reset="resetDefaultSite(l)"
+                />
               </div>
             </div>
             </template>
@@ -782,8 +777,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
-  BarChart3,
-  Cable,
   ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
@@ -792,7 +785,6 @@ import {
   Eye,
   FileCode,
   FileInput,
-  FileText,
   Globe,
   GripVertical,
   ListChecks,
@@ -821,6 +813,10 @@ import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
+import WebSiteActions from '../components/WebSiteActions.vue'
+import WebSiteStats from '../components/WebSiteStats.vue'
+import WebToolbarMore from '../components/WebToolbarMore.vue'
+import { offPageCount } from '../webToolbar'
 import WebBatch from '../components/WebBatch.vue'
 import { crossListenerDrop, type MoveListener, type SiteRef } from '../siteMove'
 import GroupInput from '../components/GroupInput.vue'
@@ -1192,8 +1188,6 @@ const polling = usePolling(() => (listenerVisible.value || siteVisible.value || 
 const listenerGuard = useEditGuard({ visible: listenerVisible, value: () => [editingListener.value, copyListenerSites.value], disabled: () => readonly.value })
 const siteGuard = useEditGuard({ visible: siteVisible, value: () => [site.value, siteOwnerKey.value, forwardAuthOn.value], disabled: () => readonly.value })
 const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
-// 只读查看时编辑入口显示为「查看」
-const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 // deleteListenerText 删除监听的确认文案带上名称与站点数
 function deleteListenerText(l: ListenerView) {
   return deleteListenerMessage(listenerLabel(l), (l.sites ?? []).length)
@@ -1656,6 +1650,29 @@ const scopeIds = computed(() => batchMode.value
   : allSiteIds.value)
 const pageIds = computed(() => listeners.value.flatMap((l) => selectableIds(visibleItems(l), (row) => !row.isDefault)))
 sel.bindScope(scopeIds, [filterText])
+// 已选项里不在当前显示页的数量：工具栏提示，避免误以为只选了眼前这一页
+const offPageSelected = computed(() => offPageCount(sel.selected.value, pageIds.value))
+
+// 手机头部「更多」菜单的命令分发
+function onToolbarMore(cmd: string) {
+  switch (cmd) {
+    case 'topology':
+      router.push({ name: 'webtopology' })
+      break
+    case 'toggleAll':
+      setAll(listeners.value.map((l) => l.key), !allListenersCollapsed.value)
+      break
+    case 'importNginx':
+      nginxImport.value?.open()
+      break
+    case 'settings':
+      openSettings()
+      break
+    case 'addListener':
+      openListener()
+      break
+  }
+}
 const allGroupNames = computed(() => listeners.value.flatMap((l) => (l.sites ?? []).map((s) => s.group ?? '')).filter(Boolean))
 
 function siteMatches(s: Site, q: string) {
@@ -2172,22 +2189,6 @@ function siteStat(l: ListenerView, row: SiteRow) {
   return k ? l.stats?.[k] : undefined
 }
 
-// siteStatsText 为统计列的完整文字，列宽不足被省略时作为悬停提示
-function siteStatsText(l: ListenerView, row: SiteRow): string {
-  const st = siteStat(l, row)
-  if (!st) {
-    return ''
-  }
-  const parts = [t('web.requestsCount', { count: st.requests })]
-  if (st.errors) {
-    parts.push(t('web.errorsCount', { count: st.errors }))
-  }
-  if (st.active) {
-    parts.push(t('web.activeCount', { count: st.active }))
-  }
-  return parts.join(' · ')
-}
-
 function siteTitle(row: SiteRow) {
   return row.site.name || row.site.domains?.[0] || t('web.defaultSite')
 }
@@ -2654,7 +2655,7 @@ onMounted(async () => {
   margin-left: 12px;
 }
 .users-link {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   text-decoration: none;
 }
 .users-link:hover {
@@ -2749,7 +2750,7 @@ onMounted(async () => {
   width: 220px;
 }
 .text-active {
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .grip {
   color: var(--el-text-color-secondary);
@@ -2779,7 +2780,7 @@ onMounted(async () => {
 }
 .drop-zone.is-over {
   border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .site.drop-after {
@@ -2895,7 +2896,7 @@ onMounted(async () => {
 .panel-manage {
   margin-left: 12px;
   font-size: 13px;
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
 }
 .w-160 {
   width: 160px;
@@ -2970,7 +2971,7 @@ onMounted(async () => {
 /* 1680px 以下（含常见的 1440 桌面）：操作按钮只显示图标（悬停有标题），给域名与后端列留出空间；
    带文字的按钮在中文下约 360px、英文下更宽，会把域名挤成一行几个字符 */
 @media (min-width: 768px) and (max-width: 1679.98px) {
-  .site-actions :deep(.el-button > span:not(.el-icon)) {
+  .site-actions :deep(.el-button:not(.keep-label) > span:not(.el-icon)) {
     display: none;
   }
 }
@@ -3040,7 +3041,7 @@ onMounted(async () => {
     justify-content: flex-end;
   }
   /* 窄屏下操作按钮只显示图标（悬停有标题），避免挤压域名列 */
-  .site-actions :deep(.el-button > span:not(.el-icon)) {
+  .site-actions :deep(.el-button:not(.keep-label) > span:not(.el-icon)) {
     display: none;
   }
   .site-target,

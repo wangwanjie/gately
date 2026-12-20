@@ -934,7 +934,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--el-color-primary-light-5);
   border-radius: var(--g-radius);
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--g-text-primary);
   font-size: 14px;
   cursor: pointer;
 }
