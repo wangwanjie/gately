@@ -74,6 +74,7 @@ const router = createRouter({
             { path: 'system', name: 'logs', component: () => import('./views/Logs.vue'), meta: { titleKey: 'nav.items.logs.title' } },
             { path: 'audit', name: 'audit', component: () => import('./views/Audit.vue'), meta: { titleKey: 'nav.items.audit.title' } },
             { path: 'history', name: 'history', component: () => import('./views/History.vue'), meta: { titleKey: 'nav.items.history.title' } },
+            { path: 'timeline', name: 'timeline', component: () => import('./views/Timeline.vue'), meta: { titleKey: 'nav.items.timeline.title' } },
           ],
         },
         {
@@ -105,6 +106,8 @@ const router = createRouter({
         { path: 'notify', name: 'notify', component: () => import('./views/Notify.vue'), meta: { titleKey: 'nav.items.notify.title' } },
         { path: 'ntfy', name: 'ntfy', component: () => import('./views/Ntfy.vue'), meta: { titleKey: 'nav.items.ntfy.title' } },
         { path: 'perf', name: 'perf', component: () => import('./views/Perf.vue'), meta: { titleKey: 'nav.items.perf.title' } },
+        { path: 'uptime', name: 'uptime', component: () => import('./views/Uptime.vue'), meta: { titleKey: 'nav.items.uptime.title' } },
+        { path: 'instances', name: 'instances', component: () => import('./views/Instances.vue'), meta: { titleKey: 'nav.items.instances.title' } },
         { path: 'api-tokens', name: 'api-tokens', component: () => import('./views/ApiTokens.vue'), meta: { titleKey: 'nav.items.apiTokens.title' } },
         { path: 'api-docs', name: 'api-docs', component: () => import('./views/ApiDocs.vue'), meta: { titleKey: 'nav.items.apiDocs.title' } },
         { path: 'settings', name: 'settings', component: () => import('./views/Settings.vue'), meta: { titleKey: 'nav.items.settings.title' } },

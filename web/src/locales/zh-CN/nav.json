@@ -163,6 +163,10 @@
       "title": "性能监控",
       "desc": "性能趋势与阈值告警"
     },
+    "uptime": {
+      "title": "可用性监控",
+      "desc": "探测目标在线状态与延迟"
+    },
     "logsHub": {
       "title": "日志"
     },
@@ -174,6 +178,13 @@
     },
     "history": {
       "title": "配置历史"
+    },
+    "timeline": {
+      "title": "故障时间线"
+    },
+    "instances": {
+      "title": "实例收藏",
+      "desc": "收藏其他 Gately 实例，一键打开"
     },
     "apiTokens": {
       "title": "API 令牌"

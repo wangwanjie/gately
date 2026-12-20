@@ -7,7 +7,7 @@ export const hubTabs: Record<string, string[]> = {
   '/web': ['/web', '/web/topology', '/web/visitors', '/web/panels', '/web/users'],
   '/mesh': ['/mesh/tailscale', '/mesh/netbird', '/mesh/easytier', '/mesh/wireguard'],
   '/files': ['/files/webdav', '/files/ftp', '/files/smb', '/files/users'],
-  '/logs': ['/logs/system', '/logs/audit', '/logs/history'],
+  '/logs': ['/logs/system', '/logs/audit', '/logs/history', '/logs/timeline'],
   '/diagnostics': ['/diagnostics/nettools', '/diagnostics/selfcheck', '/diagnostics/bundle'],
 }
 

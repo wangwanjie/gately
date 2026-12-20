@@ -163,6 +163,10 @@
       "title": "Rendimiento",
       "desc": "Tendencias de rendimiento y alertas por umbral"
     },
+    "uptime": {
+      "title": "Monitorización de disponibilidad",
+      "desc": "Estado y latencia de los destinos"
+    },
     "logsHub": {
       "title": "Registros"
     },
@@ -174,6 +178,13 @@
     },
     "history": {
       "title": "Historial de configuración"
+    },
+    "timeline": {
+      "title": "Cronología de incidencias"
+    },
+    "instances": {
+      "title": "Instancias guardadas",
+      "desc": "Abre otras instancias de Gately con un clic"
     },
     "apiTokens": {
       "title": "Tokens de API"

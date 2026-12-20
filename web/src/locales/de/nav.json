@@ -163,6 +163,10 @@
       "title": "Leistung",
       "desc": "Leistungsverläufe und Schwellwert-Warnungen"
     },
+    "uptime": {
+      "title": "Verfügbarkeitsüberwachung",
+      "desc": "Status und Latenz der Ziele"
+    },
     "logsHub": {
       "title": "Protokolle"
     },
@@ -174,6 +178,13 @@
     },
     "history": {
       "title": "Konfigurationsverlauf"
+    },
+    "timeline": {
+      "title": "Störungszeitachse"
+    },
+    "instances": {
+      "title": "Gespeicherte Instanzen",
+      "desc": "Andere Gately-Instanzen mit einem Klick öffnen"
     },
     "apiTokens": {
       "title": "API-Tokens"

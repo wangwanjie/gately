@@ -46,6 +46,9 @@ import {
   PackageOpen,
   Stethoscope,
   Lock,
+  GanttChart,
+  HeartPulse,
+  Star,
 } from 'lucide-vue-next'
 
 export interface NavItem {
@@ -162,15 +165,18 @@ export const navGroups: NavGroup[] = [
     titleKey: 'nav.groups.monitor',
     items: [
       { path: '/perf', titleKey: 'nav.items.perf.title', icon: Gauge, moduleId: 'perf', descKey: 'nav.items.perf.desc' },
+      { path: '/uptime', titleKey: 'nav.items.uptime.title', icon: HeartPulse, moduleId: 'uptime', descKey: 'nav.items.uptime.desc' },
       { path: '/logs', titleKey: 'nav.items.logsHub.title', icon: ScrollText, hubRoot: true },
       { path: '/logs/system', titleKey: 'nav.items.logs.title', icon: ScrollText, hub: '/logs' },
       { path: '/logs/audit', titleKey: 'nav.items.audit.title', icon: ClipboardList, adminOnly: true, hub: '/logs' },
       { path: '/logs/history', titleKey: 'nav.items.history.title', icon: History, adminOnly: true, hub: '/logs' },
+      { path: '/logs/timeline', titleKey: 'nav.items.timeline.title', icon: GanttChart, hub: '/logs' },
       { path: '/diagnostics', titleKey: 'nav.items.diagnostics.title', icon: Stethoscope, hubRoot: true },
       { path: '/diagnostics/nettools', titleKey: 'nav.items.nettools.title', icon: Activity, moduleId: 'nettools', descKey: 'nav.items.nettools.desc', hub: '/diagnostics' },
       { path: '/diagnostics/selfcheck', titleKey: 'nav.items.selfcheck.title', icon: ListChecks, hub: '/diagnostics' },
       // 诊断包原在设置页（仅管理员），接口包含配置结构，保持仅管理员可见
       { path: '/diagnostics/bundle', titleKey: 'nav.items.diagBundle.title', icon: PackageOpen, adminOnly: true, hub: '/diagnostics' },
+      { path: '/instances', titleKey: 'nav.items.instances.title', icon: Star, descKey: 'nav.items.instances.desc' },
     ],
   },
   {
