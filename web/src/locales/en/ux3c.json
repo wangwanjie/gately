@@ -1,0 +1,7 @@
+{
+  "logSourceLabel": "Log source",
+  "logSourcePlaceholder": "Select or search a log source",
+  "logSourceEmpty": "No matching source",
+  "clampToggle": "Expand or collapse full text",
+  "updatedAt": "Updated {time}"
+}

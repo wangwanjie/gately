@@ -1,0 +1,7 @@
+{
+  "logSourceLabel": "日志来源",
+  "logSourcePlaceholder": "选择或搜索日志来源",
+  "logSourceEmpty": "没有匹配的来源",
+  "clampToggle": "展开或收起完整内容",
+  "updatedAt": "证书更新于 {time}"
+}
