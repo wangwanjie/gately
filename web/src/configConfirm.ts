@@ -84,6 +84,10 @@ export function isProtectedWrite(method: string, url: string): boolean {
     return false
   }
   const p = pathOf(url)
+  // 站点体检只读，不改配置，不需要访问路径提醒与保存后确认
+  if (p === '/api/webservice/diagnose') {
+    return false
+  }
   return CONFIRM_MODULES.test(p) || (method === 'PUT' && p === '/api/system/settings') || (method === 'POST' && p === '/api/system/restart')
 }
 
