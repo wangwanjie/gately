@@ -38,7 +38,12 @@ export async function fetchImpact(opts: Pick<ImpactOpts, 'kind' | 'key'>): Promi
     }
     return fromCert(await api.get(certUrl(opts.key)))
   }
-  return fromRefs(await api.get(refsUrl(opts.kind, opts.key)))
+  const info = fromRefs(await api.get(refsUrl(opts.kind, opts.key)))
+  // 站点的 contains 是找到的站点数，不是「随之一起删除」的子对象，不作为影响提示
+  if (opts.kind === 'site') {
+    info.contains = 0
+  }
+  return info
 }
 
 function finish(ok: boolean) {

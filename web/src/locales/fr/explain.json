@@ -117,13 +117,16 @@
       "webservice": "Service web",
       "protoroute": "Routage par protocole",
       "portforward": "Redirection de ports",
-      "notify": "Notifications"
+      "notify": "Notifications",
+      "perf": "Performances"
     },
     "effect": {
       "wafBypass": "Ce site ne sera plus contrôlé par le WAF",
       "targetLost": "La cible de redirection devient invalide ; les connexions entrant par elle ne peuvent plus atteindre le service web",
       "channelDropped": "Cette règle perd un canal de notification ; d'autres canaux restent disponibles",
-      "ruleSilent": "Cette règle n'aura plus aucun canal de notification utilisable ; les événements correspondants ne seront pas notifiés"
+      "ruleSilent": "Cette règle n'aura plus aucun canal de notification utilisable ; les événements correspondants ne seront pas notifiés",
+      "siteUnwatched": "La règle d’alerte de performances ne surveillera plus ce site et continuera de surveiller les autres sites de sa liste",
+      "perfRuleIdle": "Tous les sites de la règle d’alerte de performances seront supprimés : la règle ne s’appliquera plus à aucun site"
     },
     "contains": "Sites supprimés en même temps : {count}",
     "unavailable": "Ces modules sont indisponibles sur cette instance, leurs références ne peuvent donc pas être vérifiées : {modules}",

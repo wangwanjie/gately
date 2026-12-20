@@ -212,11 +212,7 @@
                     <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('common.reset')" :title="t('common.reset')" />
                   </template>
                 </el-popconfirm>
-                <el-popconfirm v-else :title="t('web.deleteSiteConfirm')" @confirm="removeSite(l, item.item)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" />
-                  </template>
-                </el-popconfirm>
+                <el-button v-else text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" @click="removeSite(l, item.item)" />
               </div>
             </div>
             </template>
@@ -2433,6 +2429,11 @@ async function toggleSite(lv: ListenerView, row: SiteRow, enable: boolean) {
 }
 
 async function removeSite(lv: ListenerView, row: SiteRow) {
+  // 先列出引用该站点的对象（性能监控告警规则），没有引用时等同原来的删除确认
+  const name = row.site.name || row.site.domains?.[0] || row.site.key || ''
+  if (!(await confirmImpact({ kind: 'site', key: `${lv.key}/${row.site.key ?? ""}`, name, action: 'delete', message: t('web.deleteSiteConfirm') }))) {
+    return
+  }
   const l = plain(lv)
   l.sites?.splice(row.index, 1)
   try {

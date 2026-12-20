@@ -117,13 +117,16 @@
       "webservice": "Web 服务",
       "protoroute": "协议分流",
       "portforward": "端口转发",
-      "notify": "通知"
+      "notify": "通知",
+      "perf": "性能监控"
     },
     "effect": {
       "wafBypass": "该站点将不再经过 WAF 检查",
       "targetLost": "转发目标将失效，经它进入的连接无法转到 Web 服务",
       "channelDropped": "该规则将少一个通知渠道，仍有其他渠道可用",
-      "ruleSilent": "该规则将没有可用渠道，命中的事件不会发出通知"
+      "ruleSilent": "该规则将没有可用渠道，命中的事件不会发出通知",
+      "siteUnwatched": "性能告警规则将不再监控该站点，仍监控列表中的其他站点",
+      "perfRuleIdle": "性能告警规则列出的站点将全部被删除，规则不再对任何站点生效"
     },
     "contains": "将一起删除 {count} 个站点",
     "unavailable": "以下模块在当前实例中不可用，其中的引用无法核对：{modules}",

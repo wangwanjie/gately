@@ -88,6 +88,8 @@ import { moduleEnabled } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 import { builtinStyles, errorPagesApi, type ErrorPageView } from '../errorPages'
 import { movePlainRisk, type MoveListener, type MoveTarget, type SiteRef } from '../siteMove'
+import { confirmImpact } from '../composables/useImpactConfirm'
+import { siteRefsKey } from '../impact'
 
 
 const props = defineProps<{ selectionCurrent: (refs: SiteRef[]) => boolean; wafInstances: { key: string; name: string }[]; listeners?: MoveListener[] }>()
@@ -269,14 +271,8 @@ async function enable(r: SiteRef[], on: boolean) {
 // remove 确认后批量删除站点，names 为用于确认提示的站点名称；返回是否已删除
 async function remove(r: SiteRef[], names: string[]) {
   const shown = names.slice(0, 5).join('、') + (names.length > 5 ? t('groupSort.batchRemoveMore', { count: names.length - 5 }) : '')
-  try {
-    await ElMessageBox.confirm(t('webBatch.removeConfirm', { count: r.length, names: shown }), t('groupSort.batchRemoveTitle'), {
-      type: 'warning',
-      confirmButtonText: t('common.delete'),
-      cancelButtonText: t('common.cancel'),
-      confirmButtonClass: 'el-button--danger',
-    })
-  } catch {
+  // 一起列出引用这些站点的对象（性能监控告警规则），按一起删除计算影响；没有引用时显示原来的确认文案
+  if (!(await confirmImpact({ kind: 'site', key: siteRefsKey(r), name: shown, action: 'delete', message: t('webBatch.removeConfirm', { count: r.length, names: shown }) }))) {
     return false
   }
   if (!props.selectionCurrent(r)) {

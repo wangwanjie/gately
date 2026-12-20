@@ -1,6 +1,7 @@
 // 引用与变更影响（管理体验第 5 阶段 5A）的数据结构与展示辅助：引用分析与证书影响都由后端计算，这里只做格式整理。
 
-export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert'
+// site 的 key 为「监听key/站点key」，批量删除时多个站点用逗号连接（见 siteRefsKey）
+export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert' | 'site'
 export type ImpactAction = 'delete' | 'disable'
 
 export interface ImpactRef {
@@ -59,6 +60,11 @@ export function certUrl(key: string): string {
   return `/api/webservice/cert-impact?cert=${encodeURIComponent(key)}`
 }
 
+// siteRefsKey 把要一起删除的站点转换为引用分析的 key：「监听key/站点key」，多个用逗号连接
+export function siteRefsKey(refs: { listener: string; site: string }[]): string {
+  return refs.map((r) => `${r.listener}/${r.site}`).join(',')
+}
+
 export function fromRefs(r: RefsResponse): ImpactInfo {
   return { revision: r.revision, found: r.found, contains: r.contains ?? 0, unavailable: r.unavailable ?? [], refs: r.refs ?? [], certSites: [] }
 }
@@ -74,12 +80,12 @@ export function hasImpact(i: ImpactInfo): boolean {
 
 // moduleLabelKey 返回模块名的文案键，未登记的模块用原始标识
 export function moduleLabelKey(module: string): string | null {
-  return ['waf', 'webservice', 'protoroute', 'portforward', 'notify'].includes(module) ? `explain.impact.module.${module}` : null
+  return ['waf', 'webservice', 'protoroute', 'portforward', 'notify', 'perf'].includes(module) ? `explain.impact.module.${module}` : null
 }
 
 // effectKey 返回影响说明的文案键，未知影响返回 null
 export function effectKey(effect: string): string | null {
-  return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent'].includes(effect) ? `explain.impact.effect.${effect}` : null
+  return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent', 'siteUnwatched', 'perfRuleIdle'].includes(effect) ? `explain.impact.effect.${effect}` : null
 }
 
 // certLosesAll 统计删除或停用证书后没有备选证书的站点数（HTTPS 握手会失败）

@@ -117,13 +117,16 @@
       "webservice": "Web service",
       "protoroute": "Protocol routing",
       "portforward": "Port forwarding",
-      "notify": "Notifications"
+      "notify": "Notifications",
+      "perf": "Performance"
     },
     "effect": {
       "wafBypass": "This site will no longer be checked by the WAF",
       "targetLost": "The forwarding target becomes invalid; connections entering through it cannot reach the web service",
       "channelDropped": "This rule loses one channel; other channels are still available",
-      "ruleSilent": "This rule will have no usable channel; matching events will not be notified"
+      "ruleSilent": "This rule will have no usable channel; matching events will not be notified",
+      "siteUnwatched": "The performance alert rule will stop watching this site and keep watching the other sites in its list",
+      "perfRuleIdle": "All sites listed in the performance alert rule will be deleted, so the rule will no longer apply to any site"
     },
     "contains": "Sites deleted along with it: {count}",
     "unavailable": "These modules are unavailable on this instance, so references in them cannot be checked: {modules}",

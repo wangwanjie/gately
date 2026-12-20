@@ -117,13 +117,16 @@
       "webservice": "Webdienst",
       "protoroute": "Protokoll-Routing",
       "portforward": "Portweiterleitung",
-      "notify": "Benachrichtigungen"
+      "notify": "Benachrichtigungen",
+      "perf": "Leistung"
     },
     "effect": {
       "wafBypass": "Diese Site wird nicht mehr vom WAF geprüft",
       "targetLost": "Das Weiterleitungsziel wird ungültig; darüber eingehende Verbindungen erreichen den Webdienst nicht mehr",
       "channelDropped": "Diese Regel verliert einen Benachrichtigungskanal; andere Kanäle sind weiterhin verfügbar",
-      "ruleSilent": "Diese Regel hat keinen nutzbaren Benachrichtigungskanal mehr; passende Ereignisse werden nicht gemeldet"
+      "ruleSilent": "Diese Regel hat keinen nutzbaren Benachrichtigungskanal mehr; passende Ereignisse werden nicht gemeldet",
+      "siteUnwatched": "Die Leistungs-Warnregel überwacht diese Website nicht mehr, die übrigen Websites in ihrer Liste weiterhin",
+      "perfRuleIdle": "Alle in der Leistungs-Warnregel aufgeführten Websites werden gelöscht; die Regel gilt dann für keine Website mehr"
     },
     "contains": "Mitgelöschte Sites: {count}",
     "unavailable": "Diese Module sind auf dieser Instanz nicht verfügbar, daher lassen sich Verweise darin nicht prüfen: {modules}",

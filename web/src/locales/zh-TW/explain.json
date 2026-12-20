@@ -117,13 +117,16 @@
       "webservice": "Web 服務",
       "protoroute": "協定分流",
       "portforward": "連接埠轉發",
-      "notify": "通知"
+      "notify": "通知",
+      "perf": "效能監控"
     },
     "effect": {
       "wafBypass": "此站點將不再經過 WAF 檢查",
       "targetLost": "轉發目標將失效，經由它進入的連線無法到達 Web 服務",
       "channelDropped": "此規則將少一個通知管道，仍有其他管道可用",
-      "ruleSilent": "此規則將沒有可用的通知管道，符合的事件不會發出通知"
+      "ruleSilent": "此規則將沒有可用的通知管道，符合的事件不會發出通知",
+      "siteUnwatched": "效能告警規則將不再監控該站點，仍監控清單中的其他站點",
+      "perfRuleIdle": "效能告警規則列出的站點將全部被刪除，規則不再對任何站點生效"
     },
     "contains": "將一併刪除 {count} 個站點",
     "unavailable": "此實例上以下模組無法使用，無法檢查其中的引用：{modules}",

@@ -156,3 +156,24 @@ test('引用结果整理：监听包含的站点数与不可用模块', () => {
   assert.equal(impact.moduleLabelKey('notify'), 'explain.impact.module.notify')
   assert.equal(impact.moduleLabelKey('x'), null)
 })
+
+test('站点删除：key 编码为一个路径段，找到的站点数不作为「一起删除」提示', async () => {
+  assert.equal(impact.siteRefsKey([{ listener: 'l1', site: 's1' }, { listener: 'l2', site: 's2' }]), 'l1/s1,l2/s2')
+  assert.equal(impact.refsUrl('site', 'l1/s1,l2/s2'), '/api/system/refs/site/l1%2Fs1%2Cl2%2Fs2')
+  assert.equal(impact.effectKey('perfRuleIdle'), 'explain.impact.effect.perfRuleIdle')
+  assert.equal(impact.effectKey('siteUnwatched'), 'explain.impact.effect.siteUnwatched')
+  assert.equal(impact.moduleLabelKey('perf'), 'explain.impact.module.perf')
+  let asked = ''
+  globalThis.impactGet = async (url) => {
+    asked = url
+    return { revision: 'r1', found: true, contains: 2, refs: [] }
+  }
+  const p = confirmImpact({ kind: 'site', key: 'l1/s1,l2/s2', name: 'A、B', action: 'delete' })
+  await tick()
+  await tick()
+  assert.equal(asked, '/api/system/refs/site/l1%2Fs1%2Cl2%2Fs2')
+  assert.equal(impactState.info.contains, 0)
+  assert.equal(impact.hasImpact(impactState.info), false)
+  answerImpact(false)
+  assert.equal(await p, false)
+})
