@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "`{instances: [{key, alias, url, group, note}]}`를 반환합니다. 인스턴스 즐겨찾기에는 다른 Gately 인스턴스의 관리 주소와 별칭만 저장하며 상대방의 계정, 비밀번호, 토큰은 저장하지 않습니다. 읽기 전용 계정도 볼 수 있습니다.\n\n필요한 권한: `instances:read`.",
+        "description": "`{instances: [{key, alias, url, group, note}]}`를 반환합니다. 인스턴스 즐겨찾기에는 다른 Gately 인스턴스의 관리 주소와 별칭만 저장하며 상대방의 계정, 비밀번호, 토큰은 저장하지 않습니다. 읽기 전용 계정과 읽기 토큰도 볼 수 있지만 `url`에는 스킴과 호스트만 담기며 경로(상대 인스턴스의 보안 진입 경로일 수 있음)는 마스크됩니다.\n\n필요한 권한: `instances:read`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "필요한 권한: `uptime:write`.",
+        "description": "로그인 세션에서만 사용할 수 있으며 API 토큰은 403을 받습니다. 이번 결과만 반환하고 일정과 장애 판정은 바꾸지 않으며 샘플도 기록하지 않습니다.\n\n필요한 권한: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "필요한 권한: `uptime:write`.",
+        "description": "로그인 세션에서만 사용할 수 있으며 API 토큰은 403을 받습니다.\n\n필요한 권한: `uptime:write`.",
         "requestBody": {
           "content": {
             "application/json": {

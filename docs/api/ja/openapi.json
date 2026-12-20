@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "`{instances: [{key, alias, url, group, note}]}` を返します。インスタンスのお気に入りには他の Gately インスタンスの管理アドレスとエイリアスのみを保存し、相手のアカウント、パスワード、トークンは保存しません。読み取り専用アカウントでも閲覧できます。\n\n必要な権限: `instances:read`。",
+        "description": "`{instances: [{key, alias, url, group, note}]}` を返します。インスタンスのお気に入りには他の Gately インスタンスの管理アドレスとエイリアスのみを保存し、相手のアカウント、パスワード、トークンは保存しません。読み取り専用アカウントと読み取りトークンも閲覧できますが、`url` にはスキームとホストだけが含まれ、パス（相手のセキュアエントリの可能性があります）はマスクされます。\n\n必要な権限: `instances:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "必要な権限: `uptime:write`。",
+        "description": "ログインセッションでのみ利用できます。API トークンでは 403 が返ります。今回の結果だけを返し、スケジュールや障害判定は変えず、サンプルも記録しません。\n\n必要な権限: `uptime:write`。",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "必要な権限: `uptime:write`。",
+        "description": "ログインセッションでのみ利用できます。API トークンでは 403 が返ります。\n\n必要な権限: `uptime:write`。",
         "requestBody": {
           "content": {
             "application/json": {

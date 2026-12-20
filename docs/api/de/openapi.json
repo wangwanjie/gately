@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Gibt `{instances: [{key, alias, url, group, note}]}` zurück. Instanz-Favoriten speichern nur die Verwaltungsadresse und den Alias anderer Gately-Instanzen, niemals deren Konto, Passwort oder Token. Schreibgeschützte Konten können sie ansehen.\n\nErforderliche Berechtigung: `instances:read`.",
+        "description": "Gibt `{instances: [{key, alias, url, group, note}]}` zurück. Instanz-Favoriten speichern nur die Verwaltungsadresse und den Alias anderer Gately-Instanzen, niemals deren Konto, Passwort oder Token. Schreibgeschützte Konten und Lese-Token können sie ansehen, `url` enthält dann aber nur Schema und Host; der Pfad (möglicherweise der sichere Einstieg der anderen Instanz) wird maskiert.\n\nErforderliche Berechtigung: `instances:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "Erforderliche Berechtigung: `uptime:write`.",
+        "description": "Nur für angemeldete Sitzungen verfügbar; API-Token erhalten 403. Gibt nur dieses Ergebnis zurück, ändert weder Zeitplan noch Störungsstatus und schreibt keine Messung.\n\nErforderliche Berechtigung: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "Erforderliche Berechtigung: `uptime:write`.",
+        "description": "Nur für angemeldete Sitzungen verfügbar; API-Token erhalten 403.\n\nErforderliche Berechtigung: `uptime:write`.",
         "requestBody": {
           "content": {
             "application/json": {

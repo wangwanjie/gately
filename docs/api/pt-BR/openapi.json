@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Retorna `{instances: [{key, alias, url, group, note}]}`. Os favoritos de instâncias guardam apenas o endereço de administração e o apelido de outras instâncias do Gately, nunca a conta, a senha ou o token delas. Contas somente leitura podem visualizá-los.\n\nPermissão necessária: `instances:read`.",
+        "description": "Retorna `{instances: [{key, alias, url, group, note}]}`. Os favoritos de instâncias guardam apenas o endereço de administração e o apelido de outras instâncias do Gately, nunca a conta, a senha ou o token delas. Contas somente leitura e tokens de leitura podem vê-la, mas `url` contém apenas o esquema e o host; o caminho (possivelmente a entrada segura da outra instância) é mascarado.\n\nPermissão necessária: `instances:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "Permissão necessária: `uptime:write`.",
+        "description": "Disponível apenas para sessões conectadas; tokens de API recebem 403. Retorna apenas este resultado, sem alterar o agendamento nem o estado de falha e sem gravar amostra.\n\nPermissão necessária: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "Permissão necessária: `uptime:write`.",
+        "description": "Disponível apenas para sessões conectadas; tokens de API recebem 403.\n\nPermissão necessária: `uptime:write`.",
         "requestBody": {
           "content": {
             "application/json": {

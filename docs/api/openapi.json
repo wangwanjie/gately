@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "返回 `{instances: [{key, alias, url, group, note}]}`。实例收藏只保存其他 Gately 实例的管理地址与别名，不保存对方的账号、密码或令牌。只读账号可以查看。\n\n所需权限：`instances:read`。",
+        "description": "返回 `{instances: [{key, alias, url, group, note}]}`。实例收藏只保存其他 Gately 实例的管理地址与别名，不保存对方的账号、密码或令牌。只读账号与只读令牌可以查看，但 `url` 只含协议与主机端口，路径（可能是对方的安全入口）以掩码代替。\n\n所需权限：`instances:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "所需权限：`uptime:write`。",
+        "description": "仅登录会话可用，API 令牌返回 403。只返回本次结果，不改变调度状态与故障判定，也不写采样记录。\n\n所需权限：`uptime:write`。",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "所需权限：`uptime:write`。",
+        "description": "仅登录会话可用，API 令牌返回 403。\n\n所需权限：`uptime:write`。",
         "requestBody": {
           "content": {
             "application/json": {

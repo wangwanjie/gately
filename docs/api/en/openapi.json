@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Returns `{instances: [{key, alias, url, group, note}]}`. Instance bookmarks store only the management address and alias of other Gately instances, never their account, password or token. Read-only accounts can view them.\n\nRequired permission: `instances:read`.",
+        "description": "Returns `{instances: [{key, alias, url, group, note}]}`. Instance bookmarks store only the management address and alias of other Gately instances, never their account, password or token. Read-only accounts and read tokens can view it, but `url` holds only the scheme and host; the path (possibly the other instance's secure entrance) is masked.\n\nRequired permission: `instances:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "Required permission: `uptime:write`.",
+        "description": "Available only to signed-in sessions; API tokens get 403. Returns this result only; it does not change scheduling or failure state and writes no sample.\n\nRequired permission: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "Required permission: `uptime:write`.",
+        "description": "Available only to signed-in sessions; API tokens get 403.\n\nRequired permission: `uptime:write`.",
         "requestBody": {
           "content": {
             "application/json": {

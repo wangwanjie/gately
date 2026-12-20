@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Renvoie `{instances: [{key, alias, url, group, note}]}`. Les favoris d'instances ne conservent que l'adresse d'administration et l'alias des autres instances Gately, jamais leur compte, mot de passe ou jeton. Les comptes en lecture seule peuvent les consulter.\n\nPermission requise : `instances:read`.",
+        "description": "Renvoie `{instances: [{key, alias, url, group, note}]}`. Les favoris d'instances ne conservent que l'adresse d'administration et l'alias des autres instances Gately, jamais leur compte, mot de passe ou jeton. Les comptes en lecture seule et les jetons de lecture peuvent la consulter, mais `url` ne contient que le schéma et l'hôte ; le chemin (éventuellement l'entrée sécurisée de l'autre instance) est masqué.\n\nPermission requise : `instances:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "Permission requise : `uptime:write`.",
+        "description": "Réservé aux sessions connectées ; les jetons d'API reçoivent 403. Renvoie seulement ce résultat, sans modifier la planification ni l'état de panne et sans enregistrer d'échantillon.\n\nPermission requise : `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "Permission requise : `uptime:write`.",
+        "description": "Réservé aux sessions connectées ; les jetons d'API reçoivent 403.\n\nPermission requise : `uptime:write`.",
         "requestBody": {
           "content": {
             "application/json": {

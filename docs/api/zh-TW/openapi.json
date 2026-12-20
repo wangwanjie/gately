@@ -30177,7 +30177,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "傳回 `{instances: [{key, alias, url, group, note}]}`。執行個體收藏只儲存其他 Gately 執行個體的管理位址與別名，不儲存對方的帳號、密碼或權杖。唯讀帳號可以檢視。\n\n所需權限：`instances:read`。",
+        "description": "傳回 `{instances: [{key, alias, url, group, note}]}`。執行個體收藏只儲存其他 Gately 執行個體的管理位址與別名，不儲存對方的帳號、密碼或權杖。唯讀帳號與唯讀權杖可以檢視，但 `url` 只含協定與主機連接埠，路徑（可能是對方的安全入口）以遮罩取代。\n\n所需權限：`instances:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -55047,7 +55047,7 @@
     },
     "/api/uptime/monitors/{key}/check": {
       "post": {
-        "description": "所需權限：`uptime:write`。",
+        "description": "僅限登入工作階段使用，API 權杖回傳 403。只回傳本次結果，不改變排程狀態與故障判定，也不寫入取樣紀錄。\n\n所需權限：`uptime:write`。",
         "parameters": [
           {
             "in": "path",
@@ -55511,7 +55511,7 @@
     },
     "/api/uptime/test": {
       "post": {
-        "description": "所需權限：`uptime:write`。",
+        "description": "僅限登入工作階段使用，API 權杖回傳 403。\n\n所需權限：`uptime:write`。",
         "requestBody": {
           "content": {
             "application/json": {
