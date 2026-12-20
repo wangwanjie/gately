@@ -478,6 +478,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("POST /api/system/changeset/apply", a.handleHoldApply, "")
 	rec.add("POST /api/system/changeset/discard", a.handleHoldDiscard, "")
 	rec.add("GET /api/system/access-path", a.handleAccessPath, "")
+	rec.add("GET /api/system/refs/{kind}/{key}", a.handleRefs, "")
 	rec.add("POST /api/system/access-path/check", a.handleAccessCheck, "")
 	rec.add("POST /api/system/selfcheck", a.handleSelfCheck, "")
 	rec.add("GET /api/system/public-ip", a.handlePublicIP, "")
