@@ -17,7 +17,7 @@
       <el-alert v-if="impactState.failed" type="warning" :closable="false" show-icon :title="t('explain.impact.failed')" class="note" />
       <template v-if="info && hasImpact(info)">
         <p class="lead">{{ lead }}</p>
-        <ImpactList :info="info" :kind="opts?.kind ?? 'waf'" />
+        <ImpactList :info="info" :kind="opts?.kind ?? 'waf'" :action="opts?.action" />
       </template>
       <template v-else>
         <p class="lead">{{ opts?.message || plain }}</p>

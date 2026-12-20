@@ -41,9 +41,9 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { effectKey, moduleLabelKey, type ImpactInfo, type ImpactKind } from '../impact'
+import { effectKey, moduleLabelKey, type ImpactAction, type ImpactInfo, type ImpactKind } from '../impact'
 
-defineProps<{ info: ImpactInfo; kind: ImpactKind }>()
+const props = defineProps<{ info: ImpactInfo; kind: ImpactKind; action?: ImpactAction }>()
 
 const { t } = useI18n()
 
@@ -53,7 +53,7 @@ function moduleName(id: string): string {
 }
 
 function effectText(effect: string): string {
-  const key = effectKey(effect)
+  const key = effectKey(effect, props.action)
   return key ? t(key) : ''
 }
 </script>

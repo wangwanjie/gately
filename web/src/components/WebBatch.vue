@@ -255,8 +255,19 @@ async function submit() {
   }
 }
 
-// enable 批量启用或停用站点，返回是否成功
-async function enable(r: SiteRef[], on: boolean) {
+// enable 批量启用或停用站点，names 为用于确认提示的站点名称；返回是否成功
+async function enable(r: SiteRef[], on: boolean, names: string[] = []) {
+  // 批量停用前列出引用这些站点的性能监控告警规则，按一起停用计算；没有引用时直接停用
+  if (!on) {
+    const shown = names.slice(0, 5).join('、') + (names.length > 5 ? t('groupSort.batchRemoveMore', { count: names.length - 5 }) : '')
+    if (!(await confirmImpact({ kind: 'site', key: siteRefsKey(r), name: shown, action: 'disable' }))) {
+      return false
+    }
+    if (!props.selectionCurrent(r)) {
+      ElMessage.warning(t('groupSort.selectionChanged'))
+      return false
+    }
+  }
   try {
     const res = await api.post<{ changed: number; unchanged: number }>(BATCH_URL, { sites: r, action: on ? 'enable' : 'disable' })
     ElMessage.success(summary(res))

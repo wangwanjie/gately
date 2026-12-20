@@ -128,6 +128,10 @@
       "siteUnwatched": "La règle d’alerte de performances ne surveillera plus ce site et continuera de surveiller les autres sites de sa liste",
       "perfRuleIdle": "Tous les sites de la règle d’alerte de performances seront supprimés : la règle ne s’appliquera plus à aucun site"
     },
+    "effectDisable": {
+      "siteUnwatched": "Pendant la désactivation, la règle d’alerte de performances ne surveille plus ce site et continue de surveiller les autres sites de sa liste",
+      "perfRuleIdle": "Pendant la désactivation, tous les sites de la règle d’alerte de performances sont arrêtés : la règle ne s’applique pour l’instant à aucun site"
+    },
     "contains": "Sites supprimés en même temps : {count}",
     "unavailable": "Ces modules sont indisponibles sur cette instance, leurs références ne peuvent donc pas être vérifiées : {modules}",
     "refsTitle": "Références : {count}",

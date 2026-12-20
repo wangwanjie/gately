@@ -128,6 +128,10 @@
       "siteUnwatched": "The performance alert rule will stop watching this site and keep watching the other sites in its list",
       "perfRuleIdle": "All sites listed in the performance alert rule will be deleted, so the rule will no longer apply to any site"
     },
+    "effectDisable": {
+      "siteUnwatched": "While disabled, the performance alert rule stops watching this site and keeps watching the other sites in its list",
+      "perfRuleIdle": "While disabled, every site listed in the performance alert rule is off, so the rule applies to no site for now"
+    },
     "contains": "Sites deleted along with it: {count}",
     "unavailable": "These modules are unavailable on this instance, so references in them cannot be checked: {modules}",
     "refsTitle": "References to it: {count}",

@@ -128,6 +128,10 @@
       "siteUnwatched": "性能告警规则将不再监控该站点，仍监控列表中的其他站点",
       "perfRuleIdle": "性能告警规则列出的站点将全部被删除，规则不再对任何站点生效"
     },
+    "effectDisable": {
+      "siteUnwatched": "停用期间性能告警规则不再监控该站点，仍监控列表中的其他站点",
+      "perfRuleIdle": "停用期间性能告警规则列出的站点全部停用，规则暂不对任何站点生效"
+    },
     "contains": "将一起删除 {count} 个站点",
     "unavailable": "以下模块在当前实例中不可用，其中的引用无法核对：{modules}",
     "refsTitle": "以下 {count} 处引用了它",

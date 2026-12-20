@@ -128,6 +128,10 @@
       "siteUnwatched": "A regra de alerta de desempenho deixará de monitorar este site e continuará monitorando os outros sites da lista",
       "perfRuleIdle": "Todos os sites da regra de alerta de desempenho serão excluídos, e a regra deixará de se aplicar a qualquer site"
     },
+    "effectDisable": {
+      "siteUnwatched": "Enquanto estiver desativado, a regra de alerta de desempenho não monitora este site e continua monitorando os outros sites da lista",
+      "perfRuleIdle": "Enquanto estiverem desativados, todos os sites da regra de alerta de desempenho ficam desligados e a regra não se aplica a nenhum site por enquanto"
+    },
     "contains": "Sites excluídos junto com ele: {count}",
     "unavailable": "Estes módulos estão indisponíveis nesta instância, então as referências neles não podem ser verificadas: {modules}",
     "refsTitle": "Referências: {count}",

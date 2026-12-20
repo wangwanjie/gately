@@ -177,3 +177,11 @@ test('站点删除：key 编码为一个路径段，找到的站点数不作为�
   answerImpact(false)
   assert.equal(await p, false)
 })
+
+test('站点停用：站点相关影响使用停用专用说明，其余影响沿用通用说明', () => {
+  assert.equal(impact.effectKey('perfRuleIdle', 'disable'), 'explain.impact.effectDisable.perfRuleIdle')
+  assert.equal(impact.effectKey('siteUnwatched', 'disable'), 'explain.impact.effectDisable.siteUnwatched')
+  assert.equal(impact.effectKey('perfRuleIdle', 'delete'), 'explain.impact.effect.perfRuleIdle')
+  assert.equal(impact.effectKey('wafBypass', 'disable'), 'explain.impact.effect.wafBypass')
+  assert.equal(impact.effectKey('unknown', 'disable'), null)
+})

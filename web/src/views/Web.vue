@@ -1754,7 +1754,7 @@ async function runBatch(fn: (refs: SiteRef[], names: string[]) => Promise<boolea
   }
 }
 
-const batchEnable = (on: boolean) => runBatch((refs) => batchDialog.value!.enable(refs, on))
+const batchEnable = (on: boolean) => runBatch((refs, names) => batchDialog.value!.enable(refs, on, names))
 const batchRemove = () => runBatch((refs, names) => batchDialog.value!.remove(refs, names))
 
 function openBatch(mode: 'domains' | 'options' | 'move') {
@@ -2414,6 +2414,14 @@ async function saveSite() {
 }
 
 async function toggleSite(lv: ListenerView, row: SiteRow, enable: boolean) {
+  // 停用前列出引用该站点的性能监控告警规则；没有引用时直接停用（与原来一致）
+  if (!enable) {
+    const name = row.site.name || row.site.domains?.[0] || row.site.key || ''
+    const key = row.isDefault ? lv.default.key : row.site.key
+    if (!(await confirmImpact({ kind: 'site', key: `${lv.key}/${key ?? ''}`, name, action: 'disable' }))) {
+      return
+    }
+  }
   const l = plain(lv)
   if (row.isDefault) {
     l.default.enable = enable

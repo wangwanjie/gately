@@ -128,6 +128,10 @@
       "siteUnwatched": "Die Leistungs-Warnregel überwacht diese Website nicht mehr, die übrigen Websites in ihrer Liste weiterhin",
       "perfRuleIdle": "Alle in der Leistungs-Warnregel aufgeführten Websites werden gelöscht; die Regel gilt dann für keine Website mehr"
     },
+    "effectDisable": {
+      "siteUnwatched": "Solange die Website deaktiviert ist, überwacht die Leistungs-Warnregel sie nicht, die übrigen Websites in ihrer Liste weiterhin",
+      "perfRuleIdle": "Solange sie deaktiviert sind, sind alle in der Leistungs-Warnregel aufgeführten Websites aus; die Regel gilt vorerst für keine Website"
+    },
     "contains": "Mitgelöschte Sites: {count}",
     "unavailable": "Diese Module sind auf dieser Instanz nicht verfügbar, daher lassen sich Verweise darin nicht prüfen: {modules}",
     "refsTitle": "Verweise darauf: {count}",

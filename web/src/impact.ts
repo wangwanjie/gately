@@ -84,7 +84,11 @@ export function moduleLabelKey(module: string): string | null {
 }
 
 // effectKey 返回影响说明的文案键，未知影响返回 null
-export function effectKey(effect: string): string | null {
+// action 为 disable 时，站点相关的影响使用停用专用的说明（停用期间站点没有数据，重新启用后恢复）
+export function effectKey(effect: string, action: ImpactAction = 'delete'): string | null {
+  if (action === 'disable' && ['siteUnwatched', 'perfRuleIdle'].includes(effect)) {
+    return `explain.impact.effectDisable.${effect}`
+  }
   return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent', 'siteUnwatched', 'perfRuleIdle'].includes(effect) ? `explain.impact.effect.${effect}` : null
 }
 
