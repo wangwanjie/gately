@@ -1,6 +1,7 @@
 package uptime
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -539,7 +540,13 @@ func (e *engine) samplesOf(key string, from, to time.Time, limit int) ([]Sample,
 	if e.samples == nil {
 		return []Sample{}, false
 	}
+	// 采样按 json.Marshal 落盘，先按 "k":<key> 的字节预筛，避免把其他监控的采样逐行完整解析
+	kb, _ := json.Marshal(key)
+	needle := append([]byte(`"k":`), kb...)
 	_ = e.samples.Scan(from, func(line []byte) error {
+		if !bytes.Contains(line, needle) {
+			return nil
+		}
 		var s Sample
 		if json.Unmarshal(line, &s) != nil || s.K != key {
 			return nil
