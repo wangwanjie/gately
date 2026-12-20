@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHeader :title="t('notify.title')" doc="modules/notify" :desc="t('notify.desc')" :icon="Bell">
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('notify.settings') }}</el-button>
-      <el-button :icon="Plus" @click="openRule()">{{ t('notify.addRule') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openChannel()">{{ t('notify.addChannel') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('notify.settings') }}</el-button>
+      <el-button v-if="!readonly" :icon="Plus" @click="openRule()">{{ t('notify.addRule') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openChannel()">{{ t('notify.addChannel') }}</el-button>
     </PageHeader>
 
     <!-- 分区头吸顶范围限于本分区（issue #64） -->
@@ -20,7 +20,7 @@
           <EntityCard v-bind="bind" :off="!c.enable" :compact="compactChannels || sorting">
             <template #lead>
               <SortCheck v-if="sorting" :gl="glChannels" :id="it.id" />
-              <el-switch v-else :model-value="c.enable" :aria-label="t('common.toggleItem', { name: c.name || '-' })" @change="(v: string | number | boolean) => toggleChannel(c, Boolean(v))" />
+              <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: c.name || '-' })" @change="(v: string | number | boolean) => toggleChannel(c, Boolean(v))" />
             </template>
             <template #title>{{ c.name }}</template>
             <template #sub>{{ kindLabel(c.kind) }}</template>
@@ -31,10 +31,10 @@
               <SortMoves :gl="glChannels" :it="it" />
             </template>
             <template v-else #actions>
-              <el-button text size="small" :icon="Send" :loading="testing[c.key ?? '']" @click="test(c)">{{ t('common.test') }}</el-button>
-              <el-button text size="small" :icon="Pencil" @click="openChannel(c)">{{ t('common.edit') }}</el-button>
-              <el-button text size="small" :icon="CopyPlus" @click="openChannel(c, true)">{{ t('common.duplicate') }}</el-button>
-              <el-button text size="small" type="danger" :icon="Trash2" @click="removeChannel(c)">{{ t('common.delete') }}</el-button>
+              <el-button v-if="!readonly" text size="small" :icon="Send" :loading="testing[c.key ?? '']" @click="test(c)">{{ t('common.test') }}</el-button>
+              <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openChannel(c)">{{ editText }}</el-button>
+              <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openChannel(c, true)">{{ t('common.duplicate') }}</el-button>
+              <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="removeChannel(c)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
         </template>
@@ -54,7 +54,7 @@
           <EntityCard v-bind="bind" :off="!r.enable" :compact="compactRules || sorting">
             <template #lead>
               <SortCheck v-if="sorting" :gl="glRules" :id="it.id" />
-              <el-switch v-else :model-value="r.enable" :aria-label="t('common.toggleItem', { name: r.name || '-' })" @change="(v: string | number | boolean) => toggleRule(r, Boolean(v))" />
+              <el-switch v-else :model-value="r.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: r.name || '-' })" @change="(v: string | number | boolean) => toggleRule(r, Boolean(v))" />
             </template>
             <template #title>{{ r.name }}</template>
             <template #sub>{{ t('notify.levelAtLeast', { level: levelLabel(r.minLevel) }) }}<span v-if="r.silence">{{ t('notify.silenceSuffix', { seconds: r.silence }) }}</span></template>
@@ -68,9 +68,9 @@
               <SortMoves :gl="glRules" :it="it" />
             </template>
             <template v-else #actions>
-              <el-button text size="small" :icon="Pencil" @click="openRule(r)">{{ t('common.edit') }}</el-button>
-              <el-button text size="small" :icon="CopyPlus" @click="openRule(r, true)">{{ t('common.duplicate') }}</el-button>
-              <el-button text size="small" type="danger" :icon="Trash2" @click="removeRule(r)">{{ t('common.delete') }}</el-button>
+              <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openRule(r)">{{ editText }}</el-button>
+              <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openRule(r, true)">{{ t('common.duplicate') }}</el-button>
+              <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="removeRule(r)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
         </template>
@@ -83,7 +83,7 @@
       <template #title>
         <span>{{ t('notify.pendingCount', { n: pending.length }) }}</span>
         <span class="pending-channels">{{ pendingChannels }}</span>
-        <el-popconfirm :title="t('notify.clearPendingConfirm')" @confirm="clearPending">
+        <el-popconfirm v-if="!readonly" :title="t('notify.clearPendingConfirm')" @confirm="clearPending">
           <template #reference>
             <el-button link type="primary" size="small">{{ t('notify.clearPending') }}</el-button>
           </template>
@@ -110,11 +110,11 @@
       </el-table-column>
     </el-table>
 
-    <LogCard url="/api/notify/logs" clearable />
+    <LogCard url="/api/notify/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="channelVisible" :title="editingChannel.key ? t('notify.editChannel') : t('notify.addChannel')" width="560px" :fullscreen="isMobile">
+    <el-dialog v-model="channelVisible" :title="readonly ? t('viewState.viewItem') : editingChannel.key ? t('notify.editChannel') : t('notify.addChannel')" width="560px" :fullscreen="isMobile">
       <CopyHint :from="copyChannelFrom" :secrets="editingChannel.hasSecret" />
-      <el-form :model="editingChannel" label-width="100px" :label-position="labelPosition">
+      <el-form :model="editingChannel" label-width="100px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editingChannel.name" /></el-form-item>
         <GroupInput v-model="editingChannel.group" :groups="glChannels.groupNames.value" />
         <el-form-item :label="t('notify.type')">
@@ -248,8 +248,7 @@
         <el-form-item :label="t('common.enable')"><el-switch v-model="editingChannel.enable" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="channelVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveChannel">{{ t('common.save') }}</el-button>
+        <EditFooter @cancel="channelVisible = false" @save="saveChannel" />
       </template>
     </el-dialog>
 
@@ -275,9 +274,9 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="ruleVisible" :title="editingRule.key ? t('notify.editRule') : t('notify.addRule')" width="560px" :fullscreen="isMobile">
+    <el-dialog v-model="ruleVisible" :title="readonly ? t('viewState.viewItem') : editingRule.key ? t('notify.editRule') : t('notify.addRule')" width="560px" :fullscreen="isMobile">
       <CopyHint :from="copyRuleFrom" />
-      <el-form :model="editingRule" label-width="100px" :label-position="labelPosition">
+      <el-form :model="editingRule" label-width="100px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item v-if="!editingRule.key" :label="t('notify.template')">
           <div class="tpl-list">
             <el-tooltip v-for="tpl in ruleTemplates" :key="tpl.id" :content="tpl.desc" placement="top">
@@ -312,8 +311,7 @@
         <el-form-item :label="t('common.enable')"><el-switch v-model="editingRule.enable" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="ruleVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveRule">{{ t('common.save') }}</el-button>
+        <EditFooter @cancel="ruleVisible = false" @save="saveRule" />
       </template>
     </el-dialog>
   </div>
@@ -323,7 +321,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Bell, CopyPlus, Pencil, Plus, Send, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { Bell, CopyPlus, Eye, Pencil, Plus, Send, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import { SECRET_MASK, secretOf } from '../secrets'
@@ -347,6 +345,8 @@ import Field from '../components/Field.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { isReadonly as readonly } from '../nav'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitLines } from '../composables/useListText'
@@ -515,6 +515,8 @@ const copyChannelFrom = ref<CopySource | null>(null)
 const copyRuleFrom = ref<CopySource | null>(null)
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 15000)
+// 只读账号：编辑按钮改为「查看」，弹窗表单整体禁用、底部只留关闭（后端对写操作返回 403）
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 
 // secretReveal 取回已保存渠道的密钥明文，新渠道没有可取回的内容
 // 查看密钥明文时取自哪个渠道：复制时为模板，提交占位符即沿用模板的密钥

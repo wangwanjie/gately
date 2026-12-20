@@ -3,7 +3,7 @@
     <PageHeader :title="t('waf.title')" doc="modules/waf" :desc="t('waf.desc')" :icon="ShieldHalf">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('waf.addInstance') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('waf.addInstance') }}</el-button>
     </PageHeader>
 
     <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('waf.empty')">
@@ -11,7 +11,7 @@
         <EntityCard v-bind="bind" :off="!w.enable" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="w.enable" :aria-label="t('common.toggleItem', { name: w.name || '-' })" @change="(v: string | number | boolean) => toggle(w, Boolean(v))" />
+            <el-switch v-else :model-value="w.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: w.name || '-' })" @change="(v: string | number | boolean) => toggle(w, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ w.name }}</span>
@@ -45,19 +45,19 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(w)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(w, true)">{{ t('common.duplicate') }}</el-button>
-            <el-button text size="small" type="danger" :icon="Trash2" @click="remove(w)">{{ t('common.delete') }}</el-button>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(w)">{{ editText }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(w, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(w)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
     </GroupedList>
 
-    <LogCard url="/api/waf/logs" :title="t('waf.logTitle')" clearable />
+    <LogCard url="/api/waf/logs" :title="t('waf.logTitle')" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('waf.editInstance') : t('waf.addInstance')" width="760px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('waf.editInstance') : t('waf.addInstance')" width="760px" top="5vh" :fullscreen="isMobile">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="120px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="120px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('waf.mode')">
@@ -164,18 +164,17 @@
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorVisible = false" @save="save" />
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { ChevronDown, ChevronUp, CopyPlus, Pencil, Plus, ShieldHalf, Trash2 } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, CopyPlus, Eye, Pencil, Plus, ShieldHalf, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import PageHeader from '../components/PageHeader.vue'
@@ -192,6 +191,8 @@ import Field from '../components/Field.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { isReadonly as readonly } from '../nav'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
@@ -266,6 +267,8 @@ const editing = ref<Instance>(empty())
 const copyFrom = ref<CopySource | null>(null)
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 5000)
+// 只读账号：编辑按钮改为「查看」，弹窗表单整体禁用、底部只留关闭（后端对写操作返回 403）
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 
 function empty(): Instance {
   return { name: '', enable: true, mode: 'block', paranoia: 1, inboundThreshold: 5, outboundThreshold: 4, ruleSets: [{ enable: true, remark: t('waf.defaultRuleSetRemark'), type: 'crs', param: '' }], bodyLimitMB: 0, bodyLimitAction: 'reject', skipBodyPaths: '', webdav: false, regexPrefilter: true, safeline: emptySafeLine(), remark: '' }
