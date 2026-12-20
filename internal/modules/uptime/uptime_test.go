@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/jsonlstore"
 	"github.com/wangwanjie/gately/internal/timeline"
@@ -592,5 +593,20 @@ func TestIncidentsFilterBeforeLimit(t *testing.T) {
 	}
 	if got := h.e.incidentsOf("", time.Time{}, base.Add(-time.Minute), 5, nil); len(got) != 1 || got[0].Monitor != "a" {
 		t.Fatalf("until filter: %+v", got)
+	}
+}
+
+// 立即检查与测试接口都只允许登录会话，API 令牌一律 403。
+func TestCheckNowAndTestRejectTokens(t *testing.T) {
+	m := &Module{}
+	ctx := auth.WithScopeCheck(context.Background(), func(string) bool { return true })
+	for name, h := range map[string]http.HandlerFunc{"check": m.handleCheckNow, "test": m.handleTest} {
+		req := httptest.NewRequest(http.MethodPost, "/monitors/a/check", strings.NewReader("{}")).WithContext(ctx)
+		req.SetPathValue("key", "a")
+		rec := httptest.NewRecorder()
+		h(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("%s with token: %d", name, rec.Code)
+		}
 	}
 }

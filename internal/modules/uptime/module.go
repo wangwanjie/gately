@@ -382,7 +382,12 @@ func (m *Module) handleIncidents(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleCheckNow 立即检查一次已保存的监控。只返回结果，不改变调度状态与故障判定，也不写采样记录。
+// 与 /test 一样只允许登录会话：否则令牌可以先建任意目标的监控再立即检查，逐次改关键词探测内网页面内容。
 func (m *Module) handleCheckNow(w http.ResponseWriter, r *http.Request) {
+	if auth.IsToken(r.Context()) {
+		httpx.Error(w, http.StatusForbidden, "该接口不允许使用 API 令牌访问，请使用登录会话")
+		return
+	}
 	mon, ok := m.findMonitor(r.PathValue("key"))
 	if !ok {
 		httpx.Error(w, http.StatusNotFound, "监控不存在")
