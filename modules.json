@@ -567,7 +567,7 @@
         "en": "Scheduled HTTP / TCP / ICMP checks, outage alerts and maintenance windows"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 192
     },
     {
       "id": "nettools",
