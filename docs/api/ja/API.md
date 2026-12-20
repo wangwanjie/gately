@@ -499,6 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | サイトの分単位統計（?listener=&site=&minutes=） |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus テキスト形式のメトリクス |
 | GET | `/api/webservice/topology` | `webservice:read` | Web サービスのトポロジースナップショット |
+| GET | `/api/webservice/route-match` | `webservice:read` | リクエストのルート試行：アクセスアドレス（?url=&method=&listener=&ip=）を指定すると、リクエストが入るリッスン、サイト、パスルールとその理由を返します。結果は稼働中のリッスンから取得され実際の処理と一致します。訪問者アドレスやログイン状態などに依存する段階は実行時に決まるものとして示されます |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 証明書変更の影響（?cert=証明書key）：現在その証明書で HTTPS を提供しているサイトのドメインと、削除または無効化後にハンドシェイクで使われる証明書を列挙します（代替がない場合は空） |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 既存のサイトをテンプレートにします。リバースプロキシサイトで引き継げる設定（site、構造はサイト設定と同じ）を列挙します。key、名前、ドメイン、バックエンド、備考、アカウントとパスワード、共有リンク、パス別ルール、ユーザー別振り分け、アウトバウンドプロキシ、サイトアイコン、許可エントリは除きます。omitted はサイトに設定されているがテンプレートに含まれないフィールドです |
 | GET | `/api/webservice/visitors` | `webservice:read` | 訪問者監査の一覧 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 訪問者 1 件の監査記録 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 訪問者監査の記録を削除 |
@@ -1068,8 +1071,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Prometheus グローバルメトリクス |
 | GET | `/api/history` | ログインセッションのみ | 設定の履歴バージョンを一覧表示 |
 | GET | `/api/history/{name}/{id}/diff` | ログインセッションのみ | 履歴バージョンと現在の設定を比較 |
+| GET | `/api/history/{name}/{id}/changes` | ログインセッションのみ | 過去のバージョンへロールバックした場合のオブジェクト単位の変化 |
 | POST | `/api/history/{name}/{id}/restore` | ログインセッションのみ | 設定を履歴バージョンにロールバック |
 | POST | `/api/system/restore` | ログインセッションのみ | バックアップから設定を復元 |
+| POST | `/api/system/restore/check` | ログインセッションのみ | 復元の事前チェック |
 | POST | `/api/system/restart` | ログインセッションのみ | Gately を再起動 |
 | GET | `/api/system/confirm` | ログインセッションのみ | 未確認の設定変更を表示 |
 | GET | `/api/system/confirm/connect` | ログインセッションのみ | 設定変更を確認 |
@@ -1079,6 +1084,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | ログインセッションのみ | 一括変更をすべて反映 |
 | POST | `/api/system/changeset/discard` | ログインセッションのみ | 一括変更を破棄 |
 | GET | `/api/system/access-path` | ログインセッションのみ | 現在のアクセス経路を表示 |
+| GET | `/api/system/refs/{kind}/{key}` | ログインセッションのみ | オブジェクトの参照元と変更の影響を表示 |
 | POST | `/api/system/access-path/check` | ログインセッションのみ | 変更が現在のアクセス経路に影響するか確認 |
 | POST | `/api/system/selfcheck` | ログインセッションのみ | ネットワークと設定のセルフチェック |
 | GET | `/api/system/public-ip` | `status:read` | グローバル IP アドレスを表示 |
@@ -2594,6 +2600,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| フィールド | 型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | フィールド | 型 |
@@ -3013,6 +3026,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| フィールド | 型 |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | 配列 of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| フィールド | 型 |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3543,6 +3577,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| フィールド | 型 |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | 配列 of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| フィールド | 型 |
+| --- | --- |
+| `candidates` | 配列 of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| フィールド | 型 |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| フィールド | 型 |
+| --- | --- |
+| `code` | string |
+| `params` | マップ of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | フィールド | 型 |
@@ -3740,6 +3827,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | 配列 of `webservice.TopItem` |
 | `topIps` | 配列 of `webservice.TopItem` |
 | `upstreams` | 配列 of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| フィールド | 型 |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | 配列 of string |
+| `site` | マップ of 任意 |
 
 ### webservice.SunPanelIconStats
 

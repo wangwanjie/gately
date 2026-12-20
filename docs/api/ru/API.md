@@ -499,6 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | Поминутная статистика сайта (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Метрики в текстовом формате Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Снимок топологии веб-сервисов |
+| GET | `/api/webservice/route-match` | `webservice:read` | Пробное сопоставление маршрута запроса: по адресу доступа (?url=&method=&listener=&ip=) возвращает прослушивание, сайт, правило пути и причину, по которым пойдёт запрос; результат берётся из работающих прослушиваний и совпадает с реальной обработкой, а этапы, зависящие от адреса посетителя, состояния входа и т. п., помечаются как определяемые во время выполнения |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Влияние смены сертификата (?cert=key сертификата): перечисляет домены сайтов, которые сейчас обслуживаются по HTTPS с этим сертификатом, и сертификаты, которые будут использоваться при рукопожатии после его удаления или отключения (пусто, если замены нет) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Использовать существующий сайт как шаблон: перечисляет настройки, которые сайт обратного прокси может унаследовать (site, структура как у конфигурации сайта), без key, имени, доменов, бэкендов, примечаний, учётных записей и паролей, ссылок для доступа, правил по путям, разделения по пользователям, исходящего прокси, значка сайта и разрешающей записи; omitted содержит поля, которые заданы у сайта, но не вошли в шаблон |
 | GET | `/api/webservice/visitors` | `webservice:read` | Список аудита посетителей |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Запись аудита одного посетителя |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Удалить записи аудита посетителей |
@@ -1068,8 +1071,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Глобальные метрики Prometheus |
 | GET | `/api/history` | Только сессия входа | Список версий истории конфигурации |
 | GET | `/api/history/{name}/{id}/diff` | Только сессия входа | Сравнить версию из истории с текущей конфигурацией |
+| GET | `/api/history/{name}/{id}/changes` | Только сессия входа | Изменения на уровне объектов при откате к прежней версии |
 | POST | `/api/history/{name}/{id}/restore` | Только сессия входа | Откатить конфигурацию к версии из истории |
 | POST | `/api/system/restore` | Только сессия входа | Восстановить конфигурацию из резервной копии |
+| POST | `/api/system/restore/check` | Только сессия входа | Предварительная проверка восстановления |
 | POST | `/api/system/restart` | Только сессия входа | Перезапустить Gately |
 | GET | `/api/system/confirm` | Только сессия входа | Просмотр ожидающего подтверждения изменения конфигурации |
 | GET | `/api/system/confirm/connect` | Только сессия входа | Подтвердить изменение конфигурации |
@@ -1079,6 +1084,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | Только сессия входа | Применить пакетные изменения |
 | POST | `/api/system/changeset/discard` | Только сессия входа | Отменить пакетные изменения |
 | GET | `/api/system/access-path` | Только сессия входа | Просмотр текущего пути доступа |
+| GET | `/api/system/refs/{kind}/{key}` | Только сессия входа | Просмотр ссылок на объект и влияния изменений |
 | POST | `/api/system/access-path/check` | Только сессия входа | Проверить, затрагивает ли изменение текущий путь доступа |
 | POST | `/api/system/selfcheck` | Только сессия входа | Самопроверка сети и конфигурации |
 | GET | `/api/system/public-ip` | `status:read` | Просмотр публичных IP-адресов |
@@ -2594,6 +2600,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Поле | Тип |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Поле | Тип |
@@ -3013,6 +3026,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Поле | Тип |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Массив из `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Поле | Тип |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3543,6 +3577,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Поле | Тип |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Массив из `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Поле | Тип |
+| --- | --- |
+| `candidates` | Массив из `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Поле | Тип |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Поле | Тип |
+| --- | --- |
+| `code` | string |
+| `params` | Словарь из string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Поле | Тип |
@@ -3740,6 +3827,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | Массив из `webservice.TopItem` |
 | `topIps` | Массив из `webservice.TopItem` |
 | `upstreams` | Массив из `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Поле | Тип |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Массив из string |
+| `site` | Словарь из Любое |
 
 ### webservice.SunPanelIconStats
 

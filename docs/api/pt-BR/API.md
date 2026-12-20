@@ -499,6 +499,9 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/webservice/stats` | `webservice:read` | Estatísticas por minuto do site (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Métricas em formato de texto do Prometheus |
 | GET | `/api/webservice/topology` | `webservice:read` | Instantâneo da topologia dos Serviços Web |
+| GET | `/api/webservice/route-match` | `webservice:read` | Teste de correspondência de rota de uma requisição: dado um endereço de acesso (?url=&method=&listener=&ip=), retorna a escuta, o site, a regra de caminho e o motivo pelos quais a requisição entraria; o resultado vem das escutas em execução e coincide com o tratamento real, e as etapas que dependem do endereço do visitante, do estado de login etc. são marcadas como decididas em tempo de execução |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | Impacto da mudança de certificado (?cert=key do certificado): lista os domínios de sites atendidos por HTTPS com esse certificado e os certificados que o handshake usaria após excluí-lo ou desativá-lo (vazio se não houver substituto) |
+| GET | `/api/webservice/site-templates` | `webservice:read` | Usa um site existente como modelo: lista as configurações que um site de proxy reverso pode reaproveitar (site, com a mesma estrutura da configuração do site), sem a key, o nome, os domínios, os backends, as observações, as contas e senhas, os links de compartilhamento, as regras de caminho, a divisão por usuário, o proxy de saída, o ícone do site e a entrada de liberação; omitted são os campos que o site define mas o modelo não inclui |
 | GET | `/api/webservice/visitors` | `webservice:read` | Lista da auditoria de visitantes |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | Registro de auditoria de um visitante |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | Excluir registros da auditoria de visitantes |
@@ -1068,8 +1071,10 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/metrics` | `metrics:read` | Métricas globais do Prometheus |
 | GET | `/api/history` | Somente sessão de login | Listar versões do histórico de configuração |
 | GET | `/api/history/{name}/{id}/diff` | Somente sessão de login | Comparar uma versão do histórico com a configuração atual |
+| GET | `/api/history/{name}/{id}/changes` | Somente sessão de login | Mudanças em nível de objeto ao reverter para uma versão histórica |
 | POST | `/api/history/{name}/{id}/restore` | Somente sessão de login | Reverter uma configuração para uma versão do histórico |
 | POST | `/api/system/restore` | Somente sessão de login | Restaurar a configuração a partir do backup |
+| POST | `/api/system/restore/check` | Somente sessão de login | Pré-verificação da restauração |
 | POST | `/api/system/restart` | Somente sessão de login | Reiniciar o Gately |
 | GET | `/api/system/confirm` | Somente sessão de login | Ver a alteração de configuração pendente |
 | GET | `/api/system/confirm/connect` | Somente sessão de login | Confirmar a alteração de configuração |
@@ -1079,6 +1084,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | POST | `/api/system/changeset/apply` | Somente sessão de login | Aplicar alterações em lote |
 | POST | `/api/system/changeset/discard` | Somente sessão de login | Descartar alterações em lote |
 | GET | `/api/system/access-path` | Somente sessão de login | Ver o caminho de acesso atual |
+| GET | `/api/system/refs/{kind}/{key}` | Somente sessão de login | Ver as referências e o impacto de mudança de um objeto |
 | POST | `/api/system/access-path/check` | Somente sessão de login | Verificar se uma alteração afeta o caminho de acesso atual |
 | POST | `/api/system/selfcheck` | Somente sessão de login | Autoverificação de rede e configuração |
 | GET | `/api/system/public-ip` | `status:read` | Ver endereços IP públicos |
@@ -2594,6 +2600,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | Campo | Tipo |
@@ -3013,6 +3026,27 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | Array de `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| Campo | Tipo |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3543,6 +3577,59 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| Campo | Tipo |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | Array de `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| Campo | Tipo |
+| --- | --- |
+| `candidates` | Array de `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| Campo | Tipo |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| Campo | Tipo |
+| --- | --- |
+| `code` | string |
+| `params` | Mapa de string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | Campo | Tipo |
@@ -3740,6 +3827,17 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `topCountries` | Array de `webservice.TopItem` |
 | `topIps` | Array de `webservice.TopItem` |
 | `upstreams` | Array de `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | Array de string |
+| `site` | Mapa de Qualquer |
 
 ### webservice.SunPanelIconStats
 

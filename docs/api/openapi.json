@@ -3523,6 +3523,17 @@
         },
         "type": "object"
       },
+      "ssl.CertMatch": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.Deploy": {
         "properties": {
           "certName": {
@@ -4552,6 +4563,52 @@
           },
           "maxBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpact": {
+        "properties": {
+          "cert": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.CertImpactSite"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpactSite": {
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/ssl.CertMatch"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5778,6 +5835,134 @@
         },
         "type": "object"
       },
+      "webservice.RouteMatchListener": {
+        "properties": {
+          "cert": {
+            "$ref": "#/components/schemas/webservice.SiteCert"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "redirectTo": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "site": {
+            "$ref": "#/components/schemas/webservice.RouteMatchSite"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchStep"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchResult": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchListener"
+            },
+            "type": "array"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchSite": {
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "matchKind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchStep": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.Settings": {
         "properties": {
           "authMarkerKey": {
@@ -6352,6 +6537,33 @@
               "$ref": "#/components/schemas/webservice.UpstreamStatus"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteTemplateView": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "omitted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "additionalProperties": {},
+            "type": "object"
           }
         },
         "type": "object"
@@ -29345,6 +29557,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/history/{name}/{id}/changes": {
+      "get": {
+        "description": "仅登录会话可用。只读，不改动配置。`file.objects` 按集合（如 `rules`、`listeners`）列出回滚后将新增（`added`）、修改（`modified`，`children` 为对象内集合如站点的变化）、删除（`removed`）的对象，顶层非集合字段（如 `settings`）以 `field` 表示；只给出 key、名称与变化类型，不含字段取值。`summary` 为数量统计。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "回滚到历史版本的对象级变化",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/history/{name}/{id}/diff": {
       "get": {
         "description": "仅登录会话可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
@@ -49776,6 +50052,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/refs/{kind}/{key}": {
+      "get": {
+        "description": "只读，只读账号可用；令牌需具备所涉模块的读权限。`kind` 为 `waf`（WAF 实例，需 waf、webservice 读权限）、`listener`（Web 服务监听，需 webservice、protoroute、portforward 读权限）或 `channel`（通知渠道，需 notify 读权限）。`refs` 列出引用方（`module`、`type`、`key`、`name`、上级 `parent`/`parentName`、字段 `field`、是否启用 `enabled`）及删除或停用后的影响 `effect`：`wafBypass` 站点不再经过 WAF、`targetLost` 转发失去目标、`channelDropped` 规则少了该渠道、`ruleSilent` 规则不再有可用渠道。`inferred` 表示按回环目标地址与端口推断（`detail` 为依据）。`contains` 为监听下会随删除移除的站点数；`unavailable` 为当前实例未提供（未编译或已关闭）的相关模块；`revision` 为所涉配置的摘要，删除或停用前可再次请求比对以确认配置未变。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "查看对象的引用与变更影响",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/restart": {
       "post": {
         "description": "仅登录会话可用。带请求头 `X-Gately-Confirm: 1` 时，需要重启才生效的设置（管理界面监听地址、功能模块开关）与本次启动时不同就登记为待确认的配置变更，重启后开始计时，超时未确认自动恢复这几项设置，见 `GET /api/system/confirm`。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
@@ -49861,6 +50201,52 @@
           }
         },
         "summary": "从备份恢复配置",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/restore/check": {
+      "post": {
+        "description": "参数与「从备份恢复配置」相同（multipart 字段 `file`、`password`、`keepAccount`），只解析备份并与当前配置比对，不写入任何文件、不重启。`files` 按配置名列出变化：`added` 新增、`modified` 修改、`unchanged` 不变、`kept` 当前有而备份中没有（恢复时不改动）、`invalid` 备份中的文件不是合法 JSON；`objects` 为对象级变化（账号与令牌文件不列出）。`summary` 为数量统计，`sessionsReset` 表示会恢复账号文件（恢复后所有登录会话失效），`restart` 表示恢复后会自动重启。仅登录会话可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "恢复预检",
         "tags": [
           "系统"
         ],
@@ -55366,6 +55752,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/cert-impact": {
+      "get": {
+        "description": "所需权限：`webservice:read,ssl:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.CertImpact"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "证书变更影响（?cert=证书key）：列出当前由该证书提供 HTTPS 的站点域名，以及删除或停用它之后握手会改用的证书（没有替代时为空）",
+        "tags": [
+          "Web 服务"
+        ],
+        "x-required-scope": "webservice:read,ssl:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/connections": {
       "get": {
         "description": "所需权限：`webservice:read`。",
@@ -59207,6 +59651,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/route-match": {
+      "get": {
+        "description": "所需权限：`webservice:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.RouteMatchResult"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "请求路由试匹配：给定访问地址（?url=\u0026method=\u0026listener=\u0026ip=），返回会进入的监听、站点、路径规则与原因；结果取自运行中的监听，与实际处理一致，依赖访客地址、登录状态等的环节标为运行时决定",
+        "tags": [
+          "Web 服务"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/settings": {
       "get": {
         "description": "所需权限：`webservice:read`。",
@@ -59510,6 +60012,67 @@
           "Web 服务"
         ],
         "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/site-templates": {
+      "get": {
+        "description": "所需权限：`webservice:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.SiteTemplateView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "以现有站点为模板：列出反向代理站点可沿用的设置（site，结构与站点配置相同），去掉 key、名称、域名、后端、备注、账号密码、分享链接、分路径、按用户分流、出站代理、站点图标与放行入口；omitted 为该站点设置了但模板未带上的字段",
+        "tags": [
+          "Web 服务"
+        ],
+        "x-required-scope": "webservice:read",
         "x-token-allowed": true
       }
     },

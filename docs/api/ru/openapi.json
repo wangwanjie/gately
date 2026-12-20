@@ -3523,6 +3523,17 @@
         },
         "type": "object"
       },
+      "ssl.CertMatch": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ssl.Deploy": {
         "properties": {
           "certName": {
@@ -4552,6 +4563,52 @@
           },
           "maxBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpact": {
+        "properties": {
+          "cert": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.CertImpactSite"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.CertImpactSite": {
+        "properties": {
+          "alternative": {
+            "$ref": "#/components/schemas/ssl.CertMatch"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5778,6 +5835,134 @@
         },
         "type": "object"
       },
+      "webservice.RouteMatchListener": {
+        "properties": {
+          "cert": {
+            "$ref": "#/components/schemas/webservice.SiteCert"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "redirectTo": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "site": {
+            "$ref": "#/components/schemas/webservice.RouteMatchSite"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchStep"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchResult": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RouteMatchListener"
+            },
+            "type": "array"
+          },
+          "clientIp": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchSite": {
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "matchKind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RouteMatchStep": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "webservice.Settings": {
         "properties": {
           "authMarkerKey": {
@@ -6352,6 +6537,33 @@
               "$ref": "#/components/schemas/webservice.UpstreamStatus"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.SiteTemplateView": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "listenerName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "omitted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "site": {
+            "additionalProperties": {},
+            "type": "object"
           }
         },
         "type": "object"
@@ -29345,6 +29557,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/history/{name}/{id}/changes": {
+      "get": {
+        "description": "Доступно только для сессий входа. Только чтение; конфигурацию не меняет. `file.objects` перечисляет по коллекциям (например, `rules`, `listeners`) объекты, которые откат добавит (`added`), изменит (`modified`; `children` содержит изменения коллекций внутри объекта, например сайта) или удалит (`removed`); поля верхнего уровня, не являющиеся коллекциями (например, `settings`), указываются как `field`. Возвращаются только key, имя и тип изменения, без значений полей. `summary` содержит количество.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "summary": "Изменения на уровне объектов при откате к прежней версии",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/history/{name}/{id}/diff": {
       "get": {
         "description": "Доступно только для сессий входа.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
@@ -49776,6 +50052,70 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/refs/{kind}/{key}": {
+      "get": {
+        "description": "Только чтение; доступно учётным записям только для чтения; токену нужно право чтения на затрагиваемые модули. `kind` равен `waf` (экземпляр WAF, нужно право чтения waf и webservice), `listener` (прослушивание веб-службы, нужно право чтения webservice, protoroute и portforward) или `channel` (канал уведомлений, нужно право чтения notify). `refs` перечисляет ссылающиеся элементы (`module`, `type`, `key`, `name`, родитель `parent`/`parentName`, поле `field`, включён ли `enabled`) и последствия `effect` после удаления или отключения: `wafBypass` сайт больше не проходит через WAF, `targetLost` перенаправление теряет цель, `channelDropped` у правила пропадает этот канал, `ruleSilent` у правила не остаётся доступных каналов. `inferred` означает вывод по адресу и порту цели на loopback (`detail` указывает основание). `contains` — число сайтов, которые будут удалены вместе с прослушиванием; `unavailable` — связанные модули, которых нет в этом экземпляре (не скомпилированы или отключены); `revision` — дайджест затрагиваемой конфигурации; перед удалением или отключением запросите повторно и сравните, чтобы убедиться, что конфигурация не изменилась.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "summary": "Просмотр ссылок на объект и влияния изменений",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/restart": {
       "post": {
         "description": "Только для сеансов входа. С заголовком `X-Gately-Confirm: 1` настройки, вступающие в силу после перезапуска (адреса прослушивания панели управления, включение модулей), отличающиеся от текущего запуска, записываются как ожидающее подтверждения изменение конфигурации; отсчёт начинается после перезапуска, и без подтверждения вовремя эти настройки восстанавливаются. См. `GET /api/system/confirm`.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
@@ -49861,6 +50201,52 @@
           }
         },
         "summary": "Восстановить конфигурацию из резервной копии",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/restore/check": {
+      "post": {
+        "description": "Параметры те же, что у «Восстановить конфигурацию из резервной копии» (поля multipart `file`, `password`, `keepAccount`); копия только разбирается и сравнивается с текущей конфигурацией, файлы не записываются и перезапуска нет. `files` перечисляет изменения по именам конфигураций: `added` добавлено, `modified` изменено, `unchanged` без изменений, `kept` есть сейчас, но нет в копии (при восстановлении не затрагивается), `invalid` файл в копии не является корректным JSON; `objects` содержит изменения на уровне объектов (файлы учётных записей и токенов не перечисляются). `summary` содержит количество, `sessionsReset` означает, что файл учётных записей будет восстановлен (после этого все сессии входа станут недействительными), `restart` означает автоматический перезапуск после восстановления. Доступно только для сессий входа.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "summary": "Предварительная проверка восстановления",
         "tags": [
           "Система"
         ],
@@ -55366,6 +55752,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/cert-impact": {
+      "get": {
+        "description": "Требуемое разрешение: `webservice:read,ssl:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.CertImpact"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Влияние смены сертификата (?cert=key сертификата): перечисляет домены сайтов, которые сейчас обслуживаются по HTTPS с этим сертификатом, и сертификаты, которые будут использоваться при рукопожатии после его удаления или отключения (пусто, если замены нет)",
+        "tags": [
+          "Веб-служба"
+        ],
+        "x-required-scope": "webservice:read,ssl:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/connections": {
       "get": {
         "description": "Требуемое разрешение: `webservice:read`.",
@@ -59207,6 +59651,64 @@
         "x-token-allowed": true
       }
     },
+    "/api/webservice/route-match": {
+      "get": {
+        "description": "Требуемое разрешение: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.RouteMatchResult"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Пробное сопоставление маршрута запроса: по адресу доступа (?url=\u0026method=\u0026listener=\u0026ip=) возвращает прослушивание, сайт, правило пути и причину, по которым пойдёт запрос; результат берётся из работающих прослушиваний и совпадает с реальной обработкой, а этапы, зависящие от адреса посетителя, состояния входа и т. п., помечаются как определяемые во время выполнения",
+        "tags": [
+          "Веб-служба"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
     "/api/webservice/settings": {
       "get": {
         "description": "Требуемое разрешение: `webservice:read`.",
@@ -59510,6 +60012,67 @@
           "Веб-служба"
         ],
         "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/site-templates": {
+      "get": {
+        "description": "Требуемое разрешение: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/webservice.SiteTemplateView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Использовать существующий сайт как шаблон: перечисляет настройки, которые сайт обратного прокси может унаследовать (site, структура как у конфигурации сайта), без key, имени, доменов, бэкендов, примечаний, учётных записей и паролей, ссылок для доступа, правил по путям, разделения по пользователям, исходящего прокси, значка сайта и разрешающей записи; omitted содержит поля, которые заданы у сайта, но не вошли в шаблон",
+        "tags": [
+          "Веб-служба"
+        ],
+        "x-required-scope": "webservice:read",
         "x-token-allowed": true
       }
     },

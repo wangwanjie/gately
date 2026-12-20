@@ -499,6 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | 站点分钟级统计（?listener=&site=&minutes=） |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus 文本格式指标 |
 | GET | `/api/webservice/topology` | `webservice:read` | Web 服务拓扑视图快照 |
+| GET | `/api/webservice/route-match` | `webservice:read` | 请求路由试匹配：给定访问地址（?url=&method=&listener=&ip=），返回会进入的监听、站点、路径规则与原因；结果取自运行中的监听，与实际处理一致，依赖访客地址、登录状态等的环节标为运行时决定 |
+| GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 证书变更影响（?cert=证书key）：列出当前由该证书提供 HTTPS 的站点域名，以及删除或停用它之后握手会改用的证书（没有替代时为空） |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 以现有站点为模板：列出反向代理站点可沿用的设置（site，结构与站点配置相同），去掉 key、名称、域名、后端、备注、账号密码、分享链接、分路径、按用户分流、出站代理、站点图标与放行入口；omitted 为该站点设置了但模板未带上的字段 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 访客审计列表 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 单个访客的审计记录 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 删除访客审计记录 |
@@ -1068,8 +1071,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/metrics` | `metrics:read` | Prometheus 全局指标 |
 | GET | `/api/history` | 仅登录会话 | 列出配置历史版本 |
 | GET | `/api/history/{name}/{id}/diff` | 仅登录会话 | 比较历史版本与当前配置 |
+| GET | `/api/history/{name}/{id}/changes` | 仅登录会话 | 回滚到历史版本的对象级变化 |
 | POST | `/api/history/{name}/{id}/restore` | 仅登录会话 | 回滚配置到历史版本 |
 | POST | `/api/system/restore` | 仅登录会话 | 从备份恢复配置 |
+| POST | `/api/system/restore/check` | 仅登录会话 | 恢复预检 |
 | POST | `/api/system/restart` | 仅登录会话 | 重启 Gately |
 | GET | `/api/system/confirm` | 仅登录会话 | 查看待确认的配置变更 |
 | GET | `/api/system/confirm/connect` | 仅登录会话 | 确认配置变更 |
@@ -1079,6 +1084,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/system/changeset/apply` | 仅登录会话 | 批量修改全部生效 |
 | POST | `/api/system/changeset/discard` | 仅登录会话 | 放弃批量修改 |
 | GET | `/api/system/access-path` | 仅登录会话 | 查看当前访问路径 |
+| GET | `/api/system/refs/{kind}/{key}` | 仅登录会话 | 查看对象的引用与变更影响 |
 | POST | `/api/system/access-path/check` | 仅登录会话 | 检查修改是否影响当前访问路径 |
 | POST | `/api/system/selfcheck` | 仅登录会话 | 网络与配置自检 |
 | GET | `/api/system/public-ip` | `status:read` | 查看本机公网地址 |
@@ -2594,6 +2600,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `urlHeaders` | string |
 | `urlProxy` | string |
 
+### ssl.CertMatch
+
+| 字段 | 类型 |
+| --- | --- |
+| `key` | string |
+| `name` | string |
+
 ### ssl.Deploy
 
 | 字段 | 类型 |
@@ -3013,6 +3026,27 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enabled` | boolean |
 | `entries` | integer |
 | `maxBytes` | integer |
+
+### webservice.CertImpact
+
+| 字段 | 类型 |
+| --- | --- |
+| `cert` | string |
+| `revision` | string |
+| `sites` | 数组 of `webservice.CertImpactSite` |
+
+### webservice.CertImpactSite
+
+| 字段 | 类型 |
+| --- | --- |
+| `alternative` | `ssl.CertMatch` |
+| `default` | boolean |
+| `domain` | string |
+| `enabled` | boolean |
+| `listener` | string |
+| `listenerName` | string |
+| `site` | string |
+| `siteName` | string |
 
 ### webservice.ClientTimeouts
 
@@ -3543,6 +3577,59 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `redirect` | boolean |
 | `to` | string |
 
+### webservice.RouteMatchListener
+
+| 字段 | 类型 |
+| --- | --- |
+| `cert` | `webservice.SiteCert` |
+| `entry` | string |
+| `error` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `location` | string |
+| `outcome` | string |
+| `port` | integer |
+| `redirectTo` | string |
+| `rule` | string |
+| `running` | boolean |
+| `site` | `webservice.RouteMatchSite` |
+| `status` | integer |
+| `steps` | 数组 of `webservice.RouteMatchStep` |
+
+### webservice.RouteMatchResult
+
+| 字段 | 类型 |
+| --- | --- |
+| `candidates` | 数组 of `webservice.RouteMatchListener` |
+| `clientIp` | string |
+| `host` | string |
+| `method` | string |
+| `path` | string |
+| `port` | integer |
+| `revision` | string |
+| `scheme` | string |
+| `url` | string |
+
+### webservice.RouteMatchSite
+
+| 字段 | 类型 |
+| --- | --- |
+| `default` | boolean |
+| `domain` | string |
+| `key` | string |
+| `matchKind` | string |
+| `name` | string |
+| `type` | string |
+
+### webservice.RouteMatchStep
+
+| 字段 | 类型 |
+| --- | --- |
+| `code` | string |
+| `params` | 映射 of string |
+| `runtime` | boolean |
+| `verdict` | string |
+
 ### webservice.Settings
 
 | 字段 | 类型 |
@@ -3740,6 +3827,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `topCountries` | 数组 of `webservice.TopItem` |
 | `topIps` | 数组 of `webservice.TopItem` |
 | `upstreams` | 数组 of `webservice.UpstreamStatus` |
+
+### webservice.SiteTemplateView
+
+| 字段 | 类型 |
+| --- | --- |
+| `key` | string |
+| `listener` | string |
+| `listenerName` | string |
+| `name` | string |
+| `omitted` | 数组 of string |
+| `site` | 映射 of 任意 |
 
 ### webservice.SunPanelIconStats
 
