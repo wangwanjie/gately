@@ -445,6 +445,8 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs", a.logsHandler(a.sysLogs), "")
 	rec.add("GET /api/logs/sources", a.logSourcesHandler(a.sysLogs, nil), "")
 	rec.add("GET /api/logs/export", a.logExportHandler(a.sysLogs, "system"), "")
+	rec.add("GET /api/instances", a.handleInstancesGet, "")
+	rec.add("PUT /api/instances", a.handleInstancesPut, "")
 	rec.add("POST /api/import/lucky", a.handleLuckyImport, "")
 	rec.add("GET /api/system/settings", a.handleGetSettings, "")
 	rec.add("PUT /api/system/settings", a.handlePutSettings, "")

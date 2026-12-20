@@ -284,6 +284,8 @@ var apiCatalog = map[string]epDoc{
 	"GET /api/system/upgrade/status":                     {Summary: "查看在线升级进度", Desc: "仅登录会话可用。`state` 依次为 `checking`、`downloading`、`verifying`、`installing`、`restarting`；失败时为 `failed` 并在 `error` 中说明原因，被取消时为 `canceled`。`downloaded` / `total` 为升级包已下载与总字节数。`unsigned` 为 true 表示该版本没有发布签名，只核对了 SHA-256。"},
 	"POST /api/system/upgrade/cancel":                    {Summary: "取消在线升级", Desc: "仅登录会话（管理员）可用。只能在替换可执行文件之前（`checking`、`downloading`、`verifying`）取消，安装阶段或没有进行中的升级时返回 409。"},
 	"POST /api/system/upgrade/upload":                    {Summary: "上传升级包升级", Desc: "仅登录会话（管理员）可用。表单字段 `file` 为发布页的 `gately_<版本>_linux_<架构>.tar.gz` 或解压后的 `gately` 程序，不限制版本高低，可用于离线升级或回退。定制构建也可以用此接口上传 build.gately.cn 生成的安装包。通过 OpenWrt ipk / apk 或 deb 安装包部署时返回 409，请使用在线升级，或用包管理器升级（apt upgrade、opkg install、apk add --allow-untrusted）。"},
+	"GET /api/instances":                                 {Summary: "读取实例收藏", Desc: "返回 `{instances: [{key, alias, url, group, note}]}`。实例收藏只保存其他 Gately 实例的管理地址与别名，不保存对方的账号、密码或令牌。只读账号可以查看。"},
+	"PUT /api/instances":                                 {Summary: "保存实例收藏", Desc: "请求体 `{instances: [...]}`，以整个列表替换（新增、修改、删除与排序都用它完成），最多 100 个。`url` 必须是 http 或 https 的完整地址，不能包含用户名、密码或查询参数；地址不能重复。没有 `key` 的条目自动分配。", Body: true},
 	"GET /api/audit":                                     {Summary: "查询操作审计日志", Desc: "仅登录会话可用。支持 `category`（login/change/access）、`module`、`actor`、`q`、`limit`、`offset` 参数，按时间倒序返回。"},
 	"GET /api/history":                                   {Summary: "列出配置历史版本", Desc: "仅登录会话可用。每次覆盖配置前自动保存旧版本，每个配置保留最近 30 个。"},
 	"GET /api/history/{name}/{id}/diff":                  {Summary: "比较历史版本与当前配置", Desc: "仅登录会话可用。"},
