@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"testing"
+
+	"github.com/wangwanjie/gately/internal/crud"
 )
 
 // 实例收藏只接受不带凭据与查询参数的 http(s) 地址，保留已有 key、为新条目分配随机 key；只读账号只能查看。
@@ -55,8 +57,15 @@ func TestInstancesValidation(t *testing.T) {
 	jar, _ := cookiejar.New(nil)
 	ro := &http.Client{Jar: jar}
 	doJSON(t, ro, "POST", srv.URL+"/api/login", map[string]string{"username": "viewer", "password": "tide-Lamp-47-oak"})
-	if code, body := doJSON(t, ro, "GET", srv.URL+"/api/instances", nil); code != 200 || !bytes.Contains(body, []byte("n.example")) {
+	code, body = doJSON(t, ro, "GET", srv.URL+"/api/instances", nil)
+	if code != 200 || !bytes.Contains(body, []byte("n.example")) {
 		t.Fatalf("readonly get %d %s", code, body)
+	}
+	// 只读身份看不到地址路径（可能是对方实例的安全入口）
+	var roGot instancesFile
+	_ = json.Unmarshal(body, &roGot)
+	if bytes.Contains(body, []byte("entry")) || roGot.Instances[0].URL != "https://router.example:16601/"+crud.SecretMask || roGot.Instances[1].URL != "https://n.example/" {
+		t.Fatalf("readonly urls not reduced to origin: %s", body)
 	}
 	if code, _ := doJSON(t, ro, "PUT", srv.URL+"/api/instances", map[string]any{"instances": []any{}}); code != http.StatusForbidden {
 		t.Fatalf("readonly put %d", code)

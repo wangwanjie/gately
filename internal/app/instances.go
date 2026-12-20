@@ -8,6 +8,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
+	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/httpx"
 )
@@ -100,7 +101,25 @@ func (a *App) handleInstancesGet(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
+	if !auth.Allowed(r.Context(), "instances:write") {
+		// 地址路径可能是对方实例的安全入口，只读身份只看协议与主机端口
+		for i := range f.Instances {
+			f.Instances[i].URL = instanceOrigin(f.Instances[i].URL)
+		}
+	}
 	httpx.OK(w, f)
+}
+
+// instanceOrigin 去掉地址中的路径，路径非空时以掩码占位，表示存在被隐藏的安全入口。
+func instanceOrigin(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return crud.SecretMask
+	}
+	if u.Path != "" && u.Path != "/" {
+		return u.Scheme + "://" + u.Host + "/" + crud.SecretMask
+	}
+	return u.Scheme + "://" + u.Host + "/"
 }
 
 // handleInstancesPut 以整个列表替换实例收藏（新增、修改、删除、排序都通过它完成）。
