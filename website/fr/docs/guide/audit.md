@@ -27,6 +27,6 @@ Dans l'onglet « Historique de configuration » de la page « Supervision et dia
 
 1. Choisissez un fichier de configuration pour voir la date d'enregistrement et la taille de chaque version ;
 2. Cliquez sur « Comparer » pour afficher les différences ligne par ligne entre cette version et la configuration actuelle ;
-3. Cliquez sur « Restaurer » pour rétablir cette version ; Gately redémarre ensuite automatiquement pour l'appliquer.
+3. Cliquez sur « Restaurer » : le « Résumé des changements » liste d'abord les objets que le retour arrière ajoutera, modifiera ou supprimera (uniquement les noms et les types de changement) ; après confirmation, cette version est rétablie et Gately redémarre automatiquement pour l'appliquer.
 
 Le contenu actuel est lui aussi enregistré comme nouvelle version avant la restauration : la restauration elle-même peut donc être annulée.

@@ -27,6 +27,6 @@ Na aba "Histórico de configuração" da página "Monitoramento e diagnóstico �
 
 1. Escolha o arquivo de configuração e veja o horário e o tamanho de cada versão salva;
 2. Clique em "Comparar" para ver as diferenças linha a linha entre essa versão e a configuração atual;
-3. Clique em "Reverter" para restaurar essa versão; em seguida o Gately reinicia automaticamente para aplicá-la.
+3. Clique em "Reverter": primeiro o "Resumo das alterações" lista os objetos que a reversão vai adicionar, modificar ou remover (apenas nomes e tipos de alteração); após a confirmação, essa versão é restaurada e o Gately reinicia automaticamente para aplicá-la.
 
 O conteúdo atual antes da reversão também é salvo como uma nova versão, então a própria reversão pode ser desfeita.

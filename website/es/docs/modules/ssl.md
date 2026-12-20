@@ -91,6 +91,10 @@ El despliegue automático nunca confía en un host desconocido: la conexión SSH
 
 Al editar un certificado, los despliegues cuyos ajustes de destino no han cambiado no se repiten; si cambias el directorio remoto, el comando o los contenedores, se vuelve a desplegar una vez.
 
+## Impacto antes de eliminar o desactivar un certificado {#impact}
+
+Antes de eliminar o desactivar un certificado (el módulo de servicio web debe estar activado), el cuadro de confirmación enumera los dominios de sitios que obtienen HTTPS de este certificado y el certificado que usará el handshake en su lugar cuando desaparezca. Los dominios sin certificado de sustitución aparecen marcados y dejarán de poder establecer conexiones HTTPS. El certificado de sustitución se calcula con las mismas reglas que el handshake: gana el dominio exacto, después el certificado comodín del nivel superior y, cuando varios certificados cubren el mismo dominio, se elige el que caduca más tarde. Al desactivar, el cuadro aparece solo si hay referencias. Las referencias se comprueban una vez más al confirmar; si la configuración cambió entretanto, la lista se actualiza y se pide una segunda confirmación. El endpoint es `GET /api/webservice/cert-impact?cert=<clave del certificado>`.
+
 ## Nota de seguridad
 
 Las claves privadas se guardan en `ssl.json` dentro del directorio de configuración. Guarda ese archivo con cuidado y, si lo pones bajo control de versiones, asegúrate de que el repositorio sea privado.

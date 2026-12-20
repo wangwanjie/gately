@@ -13,6 +13,10 @@ Eine Web Application Firewall auf Basis von [Coraza](https://coraza.io/) und OWA
 - Kann eine selbst betriebene SafeLine-Erkennungs-Engine nutzen, allein oder zusammen mit Regelgruppen;
 - Mehrere Instanzen, auf die Sites bei Bedarf verweisen.
 
+## Referenzen vor dem Löschen oder Deaktivieren einer Instanz
+
+Vor dem Löschen oder Deaktivieren einer WAF-Instanz listet der Bestätigungsdialog die Sites auf, die sie referenzieren (einschließlich Standard-Sites, mit Angabe, ob Site und zugehöriger Listener aktiviert sind). Existiert die Instanz nicht oder ist sie deaktiviert, werden Anfragen an diese Sites ohne jede Prüfung durchgelassen. Beim Deaktivieren erscheint der Dialog nur, wenn Referenzen existieren. Die Referenzen werden bei der Bestätigung noch einmal geprüft; hat sich die Konfiguration in der Zwischenzeit geändert, wird die Liste aktualisiert und eine erneute Bestätigung verlangt. Schreibgeschützte Konten können die Referenzen über `GET /api/system/refs/waf/<Instanz-Key>` einsehen.
+
 ## Empfehlungen
 
 1. Starten Sie bei einer neuen Site mit „Nur erkennen“ und beobachten Sie die Logs eine Weile, um Fehlalarme auszuschließen;

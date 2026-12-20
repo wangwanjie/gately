@@ -16,7 +16,7 @@ O botão "Baixar backup" no cartão "Fazer backup da configuração do Gately" b
 
 ### Restaurar
 
-No cartão "Restaurar configuração", escolha um arquivo de backup, clique em "Restaurar" e digite a palavra "restaurar" na janela de confirmação.
+No cartão "Restaurar configuração", escolha um arquivo de backup e clique em "Restaurar". Primeiro é exibido o "Resumo das alterações" (verificação prévia da restauração): para cada arquivo de configuração, lista os objetos que serão adicionados, modificados ou removidos (regras, listeners, sites, canais etc., apenas com nomes e tipos de alteração, nunca o conteúdo dos campos); arquivos de configuração que existem agora mas não estão no backup permanecem inalterados; quando arquivos de conta forem restaurados, um aviso informa que todas as sessões de login terminam depois. A verificação prévia apenas analisa o backup e o compara com a configuração atual; não grava nenhum arquivo nem reinicia. Depois de clicar em "Continuar a restauração", digite a palavra "restaurar" na janela de confirmação. O endpoint da verificação prévia é `POST /api/system/restore/check`, com os mesmos parâmetros do endpoint de restauração.
 
 - A restauração sobrescreve toda a configuração atual. O limite de tamanho do envio é 64 MB.
 - Antes de sobrescrever, a configuração existente é copiada para uma pasta `backup-<hora>` no diretório de configuração (formato de hora `YYYYMMDD-HHMMSS`), e a interface mostra esse caminho após uma restauração bem-sucedida.

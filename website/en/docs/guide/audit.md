@@ -27,6 +27,6 @@ In the "Config History" tab of "Monitoring & Diagnostics → Logs":
 
 1. Choose a configuration file to see the save time and size of each version;
 2. Click "Compare" to see a line-by-line diff between that version and the current configuration;
-3. Click "Roll back" to restore that version; Gately then restarts automatically to apply it.
+3. Click "Roll back": the "Change summary" first lists the objects the rollback will add, modify or remove (names and change types only); after you confirm, that version is restored and Gately restarts automatically to apply it.
 
 The current content before a rollback is also saved as a new history version, so a rollback can itself be undone.

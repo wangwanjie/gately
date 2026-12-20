@@ -13,6 +13,10 @@ A web application firewall based on [Coraza](https://coraza.io/) and OWASP CRS v
 - Can use a self-hosted SafeLine detection engine, alone or together with rule groups;
 - Multiple instances, referenced by sites as needed.
 
+## References before deleting or disabling an instance
+
+Before deleting or disabling a WAF instance, the confirmation dialog lists the sites that reference it (including default sites, with an indication of whether the site and its listener are enabled). When the instance does not exist or is disabled, requests to those sites pass straight through without any inspection. When disabling, the dialog appears only if there are references. The references are checked once more on confirmation; if the configuration changed in between, the list is refreshed and a second confirmation is required. Read-only accounts can view the references through `GET /api/system/refs/waf/<instance key>`.
+
 ## Recommendations
 
 1. For a new site, start with "Detect only" and watch the logs for a while to confirm there are no false positives;

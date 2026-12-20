@@ -27,6 +27,6 @@ Im Tab „Konfigurationsverlauf“ der Seite „Überwachung & Diagnose → Prot
 
 1. Konfigurationsdatei wählen und Speicherzeitpunkt sowie Größe der einzelnen Versionen ansehen;
 2. Auf „Vergleichen“ klicken, um die zeilenweisen Unterschiede zwischen dieser Version und der aktuellen Konfiguration zu sehen;
-3. Auf „Zurücksetzen“ klicken, um diese Version wiederherzustellen; Gately startet danach automatisch neu, damit sie wirksam wird.
+3. Auf „Zurücksetzen“ klicken: Zuerst listet die „Änderungsübersicht“ die Objekte auf, die das Zurücksetzen hinzufügt, ändert oder entfernt (nur Namen und Änderungsart); nach der Bestätigung wird diese Version wiederhergestellt und Gately startet automatisch neu, damit sie wirksam wird.
 
 Auch der aktuelle Inhalt vor dem Zurücksetzen wird als neue Version gespeichert, sodass sich das Zurücksetzen selbst wieder rückgängig machen lässt.
