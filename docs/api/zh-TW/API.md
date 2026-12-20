@@ -501,7 +501,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/topology` | `webservice:read` | Web 服務拓撲視圖快照 |
 | GET | `/api/webservice/route-match` | `webservice:read` | 請求路由試匹配：給定存取位址（?url=&method=&listener=&ip=），回傳會進入的監聽、站點、路徑規則與原因；結果取自執行中的監聽，與實際處理一致，依賴訪客位址、登入狀態等的環節標為執行時決定 |
 | GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 憑證變更影響（?cert=憑證key）：列出目前由該憑證提供 HTTPS 的站點網域，以及刪除或停用它之後握手會改用的憑證（沒有替代時為空） |
-| GET | `/api/webservice/site-templates` | `webservice:read` | 以現有站點為範本：列出反向代理站點可沿用的設定（site，結構與站點設定相同），已去掉 key、名稱、網域、後端、備註、帳號密碼、分享連結、分路徑、按使用者分流、出站代理、站點圖示與放行入口；omitted 為該站點設定了但範本未帶上的欄位 |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 以現有站點為範本：列出反向代理站點可沿用的設定（site，結構與站點設定相同），已去掉 key、名稱、網域、後端、備註、帳號密碼、分享連結、分路徑、依使用者分流、出站代理、站點圖示與放行入口；omitted 為該站點設定了但範本未帶上的欄位 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 訪客稽核清單 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 單一訪客的稽核記錄 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 刪除訪客稽核記錄 |

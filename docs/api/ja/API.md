@@ -499,9 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | サイトの分単位統計（?listener=&site=&minutes=） |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus テキスト形式のメトリクス |
 | GET | `/api/webservice/topology` | `webservice:read` | Web サービスのトポロジースナップショット |
-| GET | `/api/webservice/route-match` | `webservice:read` | リクエストのルート試行：アクセスアドレス（?url=&method=&listener=&ip=）を指定すると、リクエストが入るリッスン、サイト、パスルールとその理由を返します。結果は稼働中のリッスンから取得され実際の処理と一致します。訪問者アドレスやログイン状態などに依存する段階は実行時に決まるものとして示されます |
+| GET | `/api/webservice/route-match` | `webservice:read` | リクエストのルート試行：アクセスアドレス（?url=&method=&listener=&ip=）を指定すると、リクエストが入るリスナー、サイト、パスルールとその理由を返します。結果は稼働中のリスナーから取得され実際の処理と一致します。訪問者アドレスやログイン状態などに依存する段階は実行時に決まるものとして示されます |
 | GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 証明書変更の影響（?cert=証明書key）：現在その証明書で HTTPS を提供しているサイトのドメインと、削除または無効化後にハンドシェイクで使われる証明書を列挙します（代替がない場合は空） |
-| GET | `/api/webservice/site-templates` | `webservice:read` | 既存のサイトをテンプレートにします。リバースプロキシサイトで引き継げる設定（site、構造はサイト設定と同じ）を列挙します。key、名前、ドメイン、バックエンド、備考、アカウントとパスワード、共有リンク、パス別ルール、ユーザー別振り分け、アウトバウンドプロキシ、サイトアイコン、許可エントリは除きます。omitted はサイトに設定されているがテンプレートに含まれないフィールドです |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 既存のサイトをテンプレートにします。リバースプロキシサイトで引き継げる設定（site、構造はサイト設定と同じ）を列挙します。key、名前、ドメイン、バックエンド、備考、アカウントとパスワード、共有リンク、パス別バックエンド、ユーザー別振り分け、アウトバウンドプロキシ、サイトアイコン、許可入口は除きます。omitted はサイトに設定されているがテンプレートに含まれないフィールドです |
 | GET | `/api/webservice/visitors` | `webservice:read` | 訪問者監査の一覧 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 訪問者 1 件の監査記録 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 訪問者監査の記録を削除 |

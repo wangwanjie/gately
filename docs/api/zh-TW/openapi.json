@@ -29559,7 +29559,7 @@
     },
     "/api/history/{name}/{id}/changes": {
       "get": {
-        "description": "僅限登入工作階段使用。唯讀，不更動設定。`file.objects` 按集合（如 `rules`、`listeners`）列出回滾後將新增（`added`）、修改（`modified`，`children` 為物件內集合（如站點）的變化）、刪除（`removed`）的物件，頂層非集合欄位（如 `settings`）以 `field` 表示；只給出 key、名稱與變化類型，不含欄位取值。`summary` 為數量統計。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅限登入工作階段使用。唯讀，不更動設定。`file.objects` 依集合（如 `rules`、`listeners`）列出回滾後將新增（`added`）、修改（`modified`，`children` 為物件內集合（如站點）的變化）、刪除（`removed`）的物件，頂層非集合欄位（如 `settings`）以 `field` 表示；只給出 key、名稱與變化類型，不含欄位取值。`summary` 為數量統計。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "parameters": [
           {
             "in": "path",
@@ -50054,7 +50054,7 @@
     },
     "/api/system/refs/{kind}/{key}": {
       "get": {
-        "description": "唯讀，唯讀帳號可用；權杖需具備所涉模組的讀取權限。`kind` 為 `waf`（WAF 實例，需 waf、webservice 讀取權限）、`listener`（Web 服務監聽，需 webservice、protoroute、portforward 讀取權限）或 `channel`（通知管道，需 notify 讀取權限）。`refs` 列出引用方（`module`、`type`、`key`、`name`、上層 `parent`/`parentName`、欄位 `field`、是否啟用 `enabled`）及刪除或停用後的影響 `effect`：`wafBypass` 站點不再經過 WAF、`targetLost` 轉發失去目標、`channelDropped` 規則少了該管道、`ruleSilent` 規則不再有可用管道。`inferred` 表示依迴環目標位址與連接埠推斷（`detail` 為依據）。`contains` 為監聽下會隨刪除移除的站點數；`unavailable` 為目前實例未提供（未編譯或已關閉）的相關模組；`revision` 為所涉設定的摘要，刪除或停用前可再次請求比對以確認設定未變。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "唯讀，唯讀帳號可用；權杖需具備所涉模組的讀取權限。`kind` 為 `waf`（WAF 實例，需 waf、webservice 讀取權限）、`listener`（Web 服務監聽，需 webservice、protoroute、portforward 讀取權限）或 `channel`（通知管道，需 notify 讀取權限）。`refs` 列出引用方（`module`、`type`、`key`、`name`、上層 `parent`/`parentName`、欄位 `field`、是否啟用 `enabled`）及刪除或停用後的影響 `effect`：`wafBypass` 站點不再經過 WAF、`targetLost` 轉發失去目標、`channelDropped` 規則少了該管道、`ruleSilent` 規則不再有可用管道。`inferred` 表示依迴環目標位址與連接埠推斷（`detail` 為依據）。`contains` 為監聽下會隨刪除移除的站點數；`unavailable` 為目前實例未提供（未編譯或已關閉）的相關模組；`revision` 為所涉設定的摘要，刪除或停用前可再次請求比對以確認設定未變。\n\n`kind` 也可以是 `site`（Web 服務站點，需 webservice、perf 讀取權限）：key 為 `監聽key/站點key`，其中的 `/` 編碼為 `%2F`；批次刪除時多個站點以逗號連接（最多 500 個），依一起刪除計算。引用方為效能監控告警規則，影響為 `siteUnwatched`（規則不再監控該站點）或 `perfRuleIdle`（規則所列站點全部被刪除，不再對任何站點生效）；`contains` 為找到的站點數。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "parameters": [
           {
             "in": "path",
@@ -50210,7 +50210,7 @@
     },
     "/api/system/restore/check": {
       "post": {
-        "description": "參數與「從備份還原設定」相同（multipart 欄位 `file`、`password`、`keepAccount`），只解析備份並與目前設定比對，不寫入任何檔案、不重新啟動。`files` 按設定名稱列出變化：`added` 新增、`modified` 修改、`unchanged` 不變、`kept` 目前有而備份中沒有（還原時不更動）、`invalid` 備份中的檔案不是合法 JSON；`objects` 為物件層級變化（帳號與權杖檔案不列出）。`summary` 為數量統計，`sessionsReset` 表示會還原帳號檔案（還原後所有登入工作階段失效），`restart` 表示還原後會自動重新啟動。僅限登入工作階段使用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "參數與「從備份還原設定」相同（multipart 欄位 `file`、`password`、`keepAccount`），只解析備份並與目前設定比對，不寫入任何檔案、不重新啟動。`files` 依設定名稱列出變化：`added` 新增、`modified` 修改、`unchanged` 不變、`kept` 目前有而備份中沒有（還原時不更動）、`invalid` 備份中的檔案不是合法 JSON；`objects` 為物件層級變化（帳號與權杖檔案不列出）。`summary` 為數量統計，`sessionsReset` 表示會還原帳號檔案（還原後所有登入工作階段失效），`restart` 表示還原後會自動重新啟動。僅限登入工作階段使用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"
@@ -60068,7 +60068,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "以現有站點為範本：列出反向代理站點可沿用的設定（site，結構與站點設定相同），已去掉 key、名稱、網域、後端、備註、帳號密碼、分享連結、分路徑、按使用者分流、出站代理、站點圖示與放行入口；omitted 為該站點設定了但範本未帶上的欄位",
+        "summary": "以現有站點為範本：列出反向代理站點可沿用的設定（site，結構與站點設定相同），已去掉 key、名稱、網域、後端、備註、帳號密碼、分享連結、分路徑、依使用者分流、出站代理、站點圖示與放行入口；omitted 為該站點設定了但範本未帶上的欄位",
         "tags": [
           "Web 服務"
         ],

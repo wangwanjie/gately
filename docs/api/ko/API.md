@@ -499,9 +499,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/stats` | `webservice:read` | 사이트 분 단위 통계 (?listener=&site=&minutes=) |
 | GET | `/api/webservice/metrics` | `webservice:read` | Prometheus 텍스트 형식 지표 |
 | GET | `/api/webservice/topology` | `webservice:read` | Web 서비스 토폴로지 스냅숏 |
-| GET | `/api/webservice/route-match` | `webservice:read` | 요청 라우팅 시험 매칭: 접속 주소(?url=&method=&listener=&ip=)를 주면 요청이 들어갈 수신 대기, 사이트, 경로 규칙과 이유를 반환합니다. 결과는 실행 중인 수신 대기에서 가져오므로 실제 처리와 일치하며, 방문자 주소나 로그인 상태 등에 따라 달라지는 단계는 런타임에 결정됨으로 표시됩니다 |
+| GET | `/api/webservice/route-match` | `webservice:read` | 요청 라우팅 시험 매칭: 접속 주소(?url=&method=&listener=&ip=)를 주면 요청이 들어갈 리스너, 사이트, 경로 규칙과 이유를 반환합니다. 결과는 실행 중인 리스너에서 가져오므로 실제 처리와 일치하며, 방문자 주소나 로그인 상태 등에 따라 달라지는 단계는 런타임에 결정됨으로 표시됩니다 |
 | GET | `/api/webservice/cert-impact` | `webservice:read,ssl:read` | 인증서 변경 영향(?cert=인증서key): 현재 해당 인증서로 HTTPS를 제공하는 사이트 도메인과, 삭제 또는 비활성화 후 핸드셰이크에 대신 사용될 인증서를 나열합니다(대체가 없으면 비어 있음) |
-| GET | `/api/webservice/site-templates` | `webservice:read` | 기존 사이트를 템플릿으로 사용합니다. 리버스 프록시 사이트에서 그대로 쓸 수 있는 설정(site, 구조는 사이트 설정과 동일)을 나열하며, key, 이름, 도메인, 백엔드, 비고, 계정 비밀번호, 공유 링크, 경로별 규칙, 사용자별 분기, 아웃바운드 프록시, 사이트 아이콘, 허용 진입점은 제외됩니다. omitted는 사이트에 설정되어 있지만 템플릿에 포함되지 않은 필드입니다 |
+| GET | `/api/webservice/site-templates` | `webservice:read` | 기존 사이트를 템플릿으로 사용합니다. 리버스 프록시 사이트에서 그대로 쓸 수 있는 설정(site, 구조는 사이트 설정과 동일)을 나열하며, key, 이름, 도메인, 백엔드, 비고, 계정과 비밀번호, 공유 링크, 경로별 백엔드, 사용자별 분배, 아웃바운드 프록시, 사이트 아이콘, 허용 입구는 제외됩니다. omitted는 사이트에 설정되어 있지만 템플릿에 포함되지 않은 필드입니다 |
 | GET | `/api/webservice/visitors` | `webservice:read` | 방문자 감사 목록 |
 | GET | `/api/webservice/visitors/detail` | `webservice:read` | 방문자 한 명의 감사 기록 |
 | POST | `/api/webservice/visitors/delete` | `webservice:write` | 방문자 감사 기록 삭제 |
