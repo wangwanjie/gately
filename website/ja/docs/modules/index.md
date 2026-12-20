@@ -29,5 +29,6 @@ Gately の各機能は独立したモジュールで、個別に有効化・無�
 | ネットワーク診断 | Ping、トレースルート、ポート検査、DNS 照会、速度測定、LAN スキャン | [開く](/ja/docs/modules/nettools) |
 | 通知センター | 複数チャネルへのイベント通知とルール | [開く](/ja/docs/modules/notify) |
 | パフォーマンス監視 | ホスト・プロセス・サイトの推移（最初のバイトまでの時間を含む）、しきい値と継続時間によるアラート | [開く](/ja/docs/modules/perf) |
+| 可用性監視 | HTTP・TCP・ICMP の可用性チェック、連続失敗による障害判定、メンテナンス枠と復旧通知 | [開く](/ja/docs/modules/uptime) |
 | 設定バックアップ | 暗号化バックアップ、保持ポリシー、定期バックアップと復元 | [開く](/ja/docs/modules/backup) |
 | ファイルと運用ツール | WebDAV、FTP、SMB、File Browser、ストレージマウント、Wake-on-LAN、スケジュールタスク | [開く](/ja/docs/modules/tools) |

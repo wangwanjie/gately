@@ -1,0 +1,60 @@
+# Chronologie des incidents et instances favorites
+
+## Chronologie des incidents {#timeline}
+
+Quand quelque chose tombe en panne, la première question est ce qui est arrivé à cet objet auparavant. La chronologie des incidents fusionne les sources ci-dessous en un seul historique chronologique par objet. Elle se trouve dans la barre latérale, « Supervision et diagnostic → Journaux », onglet « Chronologie des incidents » (route `/logs/timeline`) :
+
+| Source | Contenu |
+| --- | --- |
+| Modifications de configuration | L'objet, l'action (créé, modifié, supprimé, activé, désactivé) et les noms des champs modifiés |
+| Événements d'alerte | Événements publiés par les modules : alertes de performance, échecs de certificats et de DDNS, blocages de la protection contre les intrusions |
+| Audit | Connexions, modifications et accès sensibles, voir [Audit et historique de configuration](/fr/docs/guide/audit) |
+| Journaux d'exécution | Le journal d'exécution du module sélectionné |
+| Surveillance de disponibilité | Pannes et rétablissements des moniteurs, voir [Surveillance de disponibilité](/fr/docs/modules/uptime) |
+
+### Identification des objets
+
+Les objets sont identifiés par un chemin « nom de liste/clé stable ». Par exemple, un site sous un listener du service web est `listeners/<clé du listener>/sites/<clé du site>`. Deux sites de même nom dans deux listeners restent distinguables : l'interface affiche le nom parent et l'ID. Les objets supprimés restent sélectionnables pour consulter leur historique.
+
+### Ce qui est enregistré
+
+- Une modification de configuration conserve seulement l'objet, l'action et les noms des champs modifiés, jamais leurs valeurs ; les mots de passe et les jetons n'entrent donc pas dans la chronologie ;
+- Les champs d'événements qui ressemblent à des identifiants sont retirés ;
+- Les événements très fréquents, comme les blocages du WAF, sont enregistrés au plus 30 fois par type et par minute ; l'excédent est seulement compté.
+
+Les heures s'affichent dans le fuseau horaire de l'instance, que la page indique.
+
+### Fusion des journaux d'exécution
+
+Les journaux d'exécution ne sont fusionnés que lorsqu'un module est sélectionné. Les listeners et sites du service web sont associés précisément par listener ; les autres objets le sont par nom de source, si bien que les journaux d'objets de même nom peuvent se mélanger, ce que l'interface signale. Les journaux d'audit et d'exécution sont fusionnés au moment de la requête et ne sont pas stockés deux fois.
+
+### Autorisations
+
+| Identité | Contenu visible |
+| --- | --- |
+| Administrateur | Tout, y compris les enregistrements d'audit et l'opérateur et l'IP source des modifications |
+| Compte en lecture seule | Modifications et événements, sans enregistrements d'audit ni opérateurs |
+| Jeton d'API | Exige `logs:read` et ne voit que les modules qu'il peut lire |
+
+### Conservation
+
+Les enregistrements de modifications et d'événements sont stockés dans `timeline/` du répertoire de configuration, découpés par jour, pendant 30 jours au plus et 32 Mio au total.
+
+### Points d'accès
+
+| Point d'accès | Description |
+| --- | --- |
+| `GET /api/logs/timeline` | Interroge la chronologie d'un objet |
+| `GET /api/logs/timeline/objects` | Liste les objets sélectionnables |
+
+## Instances favorites {#instances}
+
+Lorsque vous gérez plusieurs instances Gately, « Supervision et diagnostic → Instances favorites » (route `/instances`) conserve leurs adresses d'administration avec un alias, un groupe et une note. Recherchez puis appuyez sur Entrée pour en ouvrir une dans un nouvel onglet.
+
+- Seuls l'adresse et l'alias sont enregistrés, jamais le compte, le mot de passe ni le jeton de l'autre côté ;
+- L'adresse doit être en http ou https et ne peut contenir ni nom d'utilisateur, ni mot de passe, ni paramètres de requête, ce qui évite de stocker des jetons dans la configuration ;
+- Les données sont dans le fichier de configuration local `instances.json`, 100 entrées au maximum ;
+- Les comptes en lecture seule peuvent les consulter et les ouvrir ;
+- Point d'accès : `GET/PUT /api/instances`.
+
+Les instances favorites offrent l'enregistrement et la navigation ; les données ne sont pas agrégées entre instances.

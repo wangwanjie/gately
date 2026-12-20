@@ -1,0 +1,60 @@
+# Linha do tempo de falhas e instâncias salvas
+
+## Linha do tempo de falhas {#timeline}
+
+Quando algo falha, a primeira pergunta é o que aconteceu antes com aquele objeto. A linha do tempo de falhas reúne as fontes abaixo em um único registro cronológico por objeto. Ela fica na barra lateral, "Monitoramento e diagnóstico → Logs", aba "Linha do tempo de falhas" (rota `/logs/timeline`):
+
+| Fonte | Conteúdo |
+| --- | --- |
+| Alterações de configuração | O objeto, a ação (criado, modificado, excluído, ativado, desativado) e os nomes dos campos alterados |
+| Eventos de alerta | Eventos publicados pelos módulos, como alertas de desempenho, falhas de certificado e DDNS, bloqueios da proteção contra intrusões |
+| Auditoria | Logins, alterações e acessos sensíveis, veja [Auditoria e histórico de configuração](/pt-BR/docs/guide/audit) |
+| Logs de execução | O log de execução do módulo selecionado |
+| Monitoramento de disponibilidade | Quedas e recuperações de monitores, veja [Monitoramento de disponibilidade](/pt-BR/docs/modules/uptime) |
+
+### Identificação dos objetos
+
+Os objetos são identificados por um caminho "nome da lista/chave estável". Por exemplo, um site sob um listener do serviço web é `listeners/<chave do listener>/sites/<chave do site>`. Sites com o mesmo nome em dois listeners continuam distinguíveis: a interface mostra o nome superior e o ID. Objetos excluídos ainda podem ser selecionados para consultar o histórico.
+
+### O que é registrado
+
+- Uma alteração de configuração guarda apenas o objeto, a ação e os nomes dos campos modificados, nunca os valores; por isso senhas e tokens não entram na linha do tempo;
+- Campos de eventos que parecem credenciais são removidos;
+- Eventos de alta frequência, como bloqueios do WAF, são registrados no máximo 30 vezes por tipo e por minuto; o excedente apenas é contado.
+
+Os horários aparecem no fuso horário da instância, que a página informa.
+
+### Como os logs de execução são combinados
+
+Os logs de execução só são combinados quando um módulo é selecionado. Listeners e sites do serviço web são associados exatamente pelo listener; os demais objetos são associados pelo nome de origem, de modo que logs de objetos com o mesmo nome podem se misturar, e a interface avisa isso. Os logs de auditoria e de execução são combinados no momento da consulta e não são armazenados duas vezes.
+
+### Permissões
+
+| Identidade | Conteúdo visível |
+| --- | --- |
+| Administrador | Tudo, incluindo registros de auditoria e o operador e o IP de origem das alterações |
+| Conta somente leitura | Alterações e eventos, sem registros de auditoria nem operadores |
+| Token de API | Exige `logs:read` e vê apenas os módulos que pode ler |
+
+### Retenção
+
+Os registros de alterações e eventos ficam em `timeline/` dentro do diretório de configuração, divididos por dia, por no máximo 30 dias e 32 MiB no total.
+
+### Endpoints
+
+| Endpoint | Descrição |
+| --- | --- |
+| `GET /api/logs/timeline` | Consulta a linha do tempo de um objeto |
+| `GET /api/logs/timeline/objects` | Lista os objetos selecionáveis |
+
+## Instâncias salvas {#instances}
+
+Ao gerenciar várias instâncias do Gately, "Monitoramento e diagnóstico → Instâncias salvas" (rota `/instances`) guarda os endereços de administração delas com apelido, grupo e observação. Pesquise e pressione Enter para abrir uma em uma nova aba.
+
+- Somente o endereço e o apelido são guardados, nunca a conta, a senha ou o token do outro lado;
+- O endereço deve ser http ou https e não pode conter usuário, senha nem parâmetros de consulta, o que evita guardar tokens na configuração;
+- Os dados ficam no arquivo de configuração local `instances.json`, até 100 entradas;
+- Contas somente leitura podem ver e abrir as entradas;
+- Endpoint: `GET/PUT /api/instances`.
+
+As instâncias salvas oferecem armazenamento e navegação; os dados não são agregados entre instâncias.
