@@ -34,7 +34,7 @@ Hover over a group heading and click the pencil button to rename the group: all 
 
 ## Sort mode
 
-Click "Sort" to enter sort mode. All entries are shown, and search and filters are paused:
+Click "Sort" to enter sort mode. All entries are shown, and search and filters are paused. Click “Done sorting” to restore the previous filters; pressing Esc or the browser’s Back button also exits:
 
 - Use the arrows to move entries up or down within a group, or on a group heading to move the whole group;
 - On desktop you can drag entries directly; dropping onto an entry or heading of another group adds the entry to that group;
@@ -45,12 +45,20 @@ Phones and other narrow screens do not support dragging; use the arrows and the 
 
 ## Bulk operations
 
-Click “Batch” to keep the current search and instance filters. Select all includes every matching item across pages. Group checkboxes apply to the current page. Changing filters clears the selection. The toolbar offers:
+Click “Batch” to keep the current search and instance filters. Select all includes every matching item across pages. Group checkboxes apply to the current page. Changing filters clears the selection. Click “Done selecting”, press Esc or use the browser’s Back button to exit; while a dialog or dropdown is open, Esc and Back close it first, and only the next press leaves batch mode. Read-only accounts do not see “Batch” or “Sort”. The toolbar offers:
 
 - **Enable / Disable**: saves all checked entries at once; entries already in the target state are not restarted;
 - **Delete**: the confirmation dialog lists the entries to be deleted, and deletion cannot be undone. If any entry cannot be deleted (for example a certificate still used by a site), nothing is deleted and the reason is shown.
 
 A bulk operation handles up to 500 entries. It is saved only when every entry passes validation; if any entry fails, nothing changes. Wake-on-LAN devices have no enable switch and only support bulk delete; API tokens do not offer bulk enable, disable or delete yet. Web Services also has bulk domain and option changes, see [Web Services](/en/docs/modules/web#bulk-operations). Sites can also be moved to another listener, see [Moving sites](/en/docs/modules/web#move-sites).
+
+## Unsaved changes {#unsaved}
+
+The edit dialogs for Web Services listeners, sites and global settings, for Dynamic DNS, SSL Certificates and Protocol Routing (entries and global settings), and for Tailscale, NetBird, EasyTier and WireGuard instances remember what they contained when opened. If you changed something and then press Esc, click the backdrop, click the close button in the top-right corner or “Cancel”, you are asked whether to discard the changes. Leaving the page, reloading or closing the browser tab, and jumping elsewhere through the global search ask the same way.
+
+- Changing a value back to the original does not count as a change; revealing a saved secret with the eye button does not count either.
+- When saving fails the dialog stays open with your changes intact, so you can fix the reported problem and save again right away.
+- Dialogs opened by a read-only account are view-only and close without asking.
 
 ## Duplicating entries
 

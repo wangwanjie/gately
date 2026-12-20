@@ -30,6 +30,14 @@ Ja. Die Verwaltung ist eine PWA: Wähle im Benutzermenü oben rechts **Als App i
 
 Browser erlauben die Installation nur für HTTPS-Seiten (außer `localhost`). Greifst du über HTTP zu, richte zuerst in den Einstellungen einen HTTPS-Listener ein oder nutze einen HTTPS-Reverse-Proxy. Mit aktiviertem Sicherheitseinstieg startet die installierte App über den Einstieg und funktioniert daher auch, obwohl iOS-Home-Bildschirm-Apps keine Cookies mit Safari teilen; nach einer Änderung des Einstiegs neu installieren.
 
+## Ich habe mehrere Gately-Instanzen geöffnet. Wie unterscheide ich die Browser-Tabs?
+
+Der Tab-Titel hat die Form „Seitenname - Servername - Gately“. Den Servernamen legen Sie oben auf der Seite **Übersicht** fest; ohne Angabe wird der Hostname verwendet, und zu lange Namen werden gekürzt. Auf der Anmeldeseite wird der Servername nicht angezeigt. Geben Sie jeder Instanz einen gut erkennbaren Namen (etwa `home-nas` oder `vps-hk`), dann lassen sich auch Tabs derselben Seite sofort auseinanderhalten.
+
+## Was bedeutet „Daten verzögert“ auf der Übersichtsseite?
+
+Die Übersicht wird alle 3 Sekunden aktualisiert. Gelingt über mehr als zwei Aktualisierungszyklen keine Aktualisierung, erscheint neben „Aktualisiert“ der Hinweis „Daten verzögert“, der Indikatorpunkt hört auf zu blinken, und beim Darüberfahren sehen Sie den Zeitpunkt der letzten erfolgreichen Aktualisierung; ist der Browser offline, steht dort „Offline“. Sobald das Netzwerk wieder da ist, wird die Seite sofort aktualisiert und der Hinweis verschwindet. Solange er angezeigt wird, bleiben die Werte auf der Seite auf dem Stand der letzten erfolgreichen Aktualisierung; prüfen Sie dann das Netzwerk und ob Gately läuft.
+
 ## Warum wird `--network host` empfohlen?
 
 Portweiterleitung, STUN und Web-Dienste lauschen direkt auf Ports des Hosts. Beim Bridge-Netzwerk müssen Sie jeden verwendeten Port selbst veröffentlichen.

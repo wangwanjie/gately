@@ -2,7 +2,7 @@
 
 Jede Funktion von Gately ist ein eigenständiges Modul. Jedes lässt sich einzeln aktivieren, deaktivieren und konfigurieren und speichert seine Konfiguration als einfache JSON-Textdatei.
 
-Unter „Einstellungen → Module“ können Sie ein ganzes Modul ausschalten. Ein deaktiviertes Modul lädt seine Konfiguration weiterhin, startet aber keine Dienste, stellt keine Verwaltungs-API bereit (seine Endpunkte antworten mit 403) und wird in der Oberfläche ausgeblendet; die Konfiguration bleibt erhalten und ist nach dem Wiedereinschalten sofort zurück. Module, von denen andere abhängen, lassen sich nicht ausschalten, und Änderungen werden nach einem Neustart wirksam.
+Unter „Einstellungen → Module“ können Sie ein ganzes Modul ausschalten. Ein deaktiviertes Modul lädt seine Konfiguration weiterhin, startet aber keine Dienste, stellt keine Verwaltungs-API bereit (seine Endpunkte antworten mit 403) und wird in der Oberfläche ausgeblendet; die Konfiguration bleibt erhalten und ist nach dem Wiedereinschalten sofort zurück. Module, von denen andere abhängen, lassen sich nicht ausschalten, und Änderungen werden nach einem Neustart wirksam. Gibt es beim Speichern neu ausgeschaltete Module, werden diese zuerst aufgelistet und müssen bestätigt werden.
 
 ## Benutzerdefinierter Build {#custom-build}
 

@@ -2,7 +2,7 @@
 
 Every Gately capability is an independent module. Each can be enabled, disabled and configured on its own, and each saves its configuration as a plain-text JSON file.
 
-You can turn off a whole module under "Settings → Modules". A disabled module still loads its configuration but starts no services, serves no admin API (its endpoints return 403) and is hidden from the UI; its configuration is kept and comes back when you turn it on again. Modules that others depend on cannot be turned off, and changes take effect after a restart.
+You can turn off a whole module under "Settings → Modules". A disabled module still loads its configuration but starts no services, serves no admin API (its endpoints return 403) and is hidden from the UI; its configuration is kept and comes back when you turn it on again. Modules that others depend on cannot be turned off, and changes take effect after a restart. When you save and some modules are newly turned off, they are listed first and you are asked to confirm.
 
 ## Custom builds {#custom-build}
 

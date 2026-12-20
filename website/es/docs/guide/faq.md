@@ -30,6 +30,14 @@ Sí. La interfaz de administración es una PWA: elige **Instalar como app** en e
 
 Los navegadores solo permiten instalar páginas HTTPS (salvo `localhost`). Si accedes por HTTP, configura primero una escucha HTTPS en Ajustes o usa un proxy inverso HTTPS. Con una entrada de seguridad activada, la app instalada arranca desde la entrada, por lo que funciona aunque las apps de pantalla de inicio de iOS no compartan cookies con Safari; vuelve a instalarla si cambias la entrada.
 
+## Tengo varias instancias de Gately abiertas. ¿Cómo distingo las pestañas del navegador?
+
+El título de la pestaña tiene el formato «Nombre de la página - Nombre del servidor - Gately». El nombre del servidor se define en la parte superior de la página **Resumen**; si no se define, se usa el nombre de host, y los nombres demasiado largos se truncan. La página de inicio de sesión no muestra el nombre del servidor. Pon a cada instancia un nombre fácil de reconocer (como `home-nas` o `vps-hk`) y las pestañas de la misma página se distinguen de un vistazo.
+
+## ¿Qué significa «Datos retrasados» en la página de resumen?
+
+El resumen se actualiza cada 3 segundos. Cuando pasan más de dos ciclos sin una actualización correcta, junto a «Actualizado» aparece «Datos retrasados», el indicador deja de parpadear y al pasar el ratón se ve la hora de la última actualización correcta; si el navegador está sin conexión se muestra «Sin conexión». Cuando vuelve la red, la página se actualiza de inmediato y la marca desaparece. Mientras se muestra, los valores de la página se quedan en la última actualización correcta, así que conviene revisar la red y que Gately esté en ejecución.
+
 ## ¿Por qué se recomienda `--network host`?
 
 El reenvío de puertos, STUN y los servicios web escuchan directamente en puertos del host. Con una red bridge tienes que publicar tú mismo cada puerto en uso.

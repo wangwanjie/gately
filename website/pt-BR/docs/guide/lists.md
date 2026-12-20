@@ -34,7 +34,7 @@ Passe o mouse sobre o título de um grupo e clique no botão de lápis para reno
 
 ## Modo de ordenação
 
-Clique em "Ordenar" para entrar no modo de ordenação. Todas as entradas são exibidas, e a pesquisa e os filtros ficam suspensos:
+Clique em "Ordenar" para entrar no modo de ordenação. Todas as entradas são exibidas, e a pesquisa e os filtros ficam suspensos. “Concluir ordenação” restaura os filtros anteriores; Esc ou o botão Voltar do navegador também saem do modo:
 
 - Use as setas para mover entradas para cima ou para baixo dentro de um grupo, ou as do título do grupo para mover o grupo inteiro;
 - No desktop, é possível arrastar as entradas diretamente; soltá-las sobre uma entrada ou o título de outro grupo as adiciona a esse grupo;
@@ -45,12 +45,20 @@ Celulares e outras telas estreitas não oferecem suporte a arrastar; use as seta
 
 ## Operações em lote
 
-Clique em “Em lote” para manter a pesquisa e o filtro de instância. Selecionar tudo inclui os resultados de todas as páginas. A caixa do grupo vale para a página atual. Alterar o filtro limpa a seleção. A barra de ferramentas permite:
+Clique em “Em lote” para manter a pesquisa e o filtro de instância. Selecionar tudo inclui os resultados de todas as páginas. A caixa do grupo vale para a página atual. Alterar o filtro limpa a seleção. Para sair, clique em “Concluir seleção”, pressione Esc ou use o botão Voltar do navegador; com um diálogo ou uma lista suspensa aberta, Esc e Voltar fecham primeiro esse elemento, e só a ação seguinte sai do modo em lote. Contas somente leitura não veem “Em lote” nem “Ordenar”. A barra de ferramentas permite:
 
 - **Ativar / Desativar**: salva todas as entradas marcadas de uma vez; as entradas que já estão no estado desejado não são reiniciadas;
 - **Excluir**: a caixa de confirmação lista as entradas que serão excluídas, e a exclusão não pode ser desfeita. Se alguma entrada não puder ser excluída (por exemplo, um certificado ainda usado por um site), nenhuma é excluída e o motivo é exibido.
 
 Uma operação em lote processa até 500 entradas. Ela só é salva quando todas as entradas passam na validação; se alguma falhar, nada é alterado. Os dispositivos de Wake-on-LAN não têm chave de ativação e oferecem apenas a exclusão em lote; os tokens de API ainda não oferecem ativação, desativação nem exclusão em lote. Os Serviços Web também permitem alterar domínios e opções em lote; veja [Serviços Web](/pt-BR/docs/modules/web#operacoes-em-lote). Os sites também podem ser movidos para outro listener, veja [Mover sites](/pt-BR/docs/modules/web#move-sites).
+
+## Alterações não salvas {#unsaved}
+
+Os diálogos de edição dos listeners, sites e configurações globais dos Serviços Web, de DNS dinâmico, Certificados SSL e Roteamento por protocolo (entradas e configurações globais), e das instâncias de Tailscale, NetBird, EasyTier e WireGuard guardam o conteúdo de quando foram abertos. Se você alterou algo e depois pressiona Esc, clica no fundo, no botão de fechar no canto superior direito ou em “Cancelar”, o sistema pergunta se as alterações devem ser descartadas. Sair da página, recarregar ou fechar a aba do navegador e ir para outro lugar pela pesquisa global também geram a pergunta.
+
+- Voltar um valor ao original não conta como alteração; revelar um segredo salvo com o botão de olho também não.
+- Se o salvamento falhar, o diálogo continua aberto com as suas alterações; corrija o problema indicado e salve de novo imediatamente.
+- Diálogos abertos por uma conta somente leitura são apenas de consulta e fecham sem perguntar.
 
 ## Duplicar itens
 

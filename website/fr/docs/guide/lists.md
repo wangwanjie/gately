@@ -34,7 +34,7 @@ Survolez l'en-tête d'un groupe et cliquez sur le bouton crayon pour le renommer
 
 ## Mode de tri
 
-Cliquez sur « Trier » pour passer en mode de tri. Toutes les entrées sont alors affichées, et la recherche et les filtres sont suspendus :
+Cliquez sur « Trier » pour passer en mode de tri. Toutes les entrées sont alors affichées, et la recherche et les filtres sont suspendus. « Terminer le tri » rétablit les filtres précédents ; Échap ou le bouton Précédent du navigateur permettent aussi de quitter :
 
 - Utilisez les flèches pour monter ou descendre une entrée dans son groupe, ou celles de l'en-tête pour déplacer tout le groupe ;
 - Sur ordinateur, vous pouvez faire glisser les entrées directement ; les déposer sur une entrée ou l'en-tête d'un autre groupe les ajoute à ce groupe ;
@@ -45,12 +45,20 @@ Les téléphones et autres écrans étroits ne prennent pas en charge le glisser
 
 ## Opérations en lot
 
-« Par lot » conserve la recherche et le filtre d’instance. La sélection de tous les résultats couvre toutes les pages ; la case du groupe concerne la page en cours. Un changement de filtre efface la sélection. La barre d’outils permet de :
+« Par lot » conserve la recherche et le filtre d’instance. La sélection de tous les résultats couvre toutes les pages ; la case du groupe concerne la page en cours. Un changement de filtre efface la sélection. Pour quitter, cliquez sur « Terminer la sélection », appuyez sur Échap ou utilisez le bouton Précédent du navigateur ; lorsqu’une boîte de dialogue ou une liste déroulante est ouverte, Échap et Précédent la ferment d’abord, et seule l’action suivante quitte le mode par lot. Les comptes en lecture seule ne voient pas « Par lot » ni « Trier ». La barre d’outils permet de :
 
 - **Activer / Désactiver** : enregistre toutes les entrées cochées en une fois ; les entrées déjà dans l'état visé ne sont pas redémarrées ;
 - **Supprimer** : la boîte de confirmation liste les entrées à supprimer, et la suppression est définitive. Si une entrée ne peut pas être supprimée (par exemple un certificat encore utilisé par un site), aucune n'est supprimée et la raison est affichée.
 
 Une opération en lot traite jusqu'à 500 entrées. Elle n'est enregistrée que si toutes les entrées passent la validation ; si l'une échoue, rien n'est modifié. Les appareils Wake-on-LAN n'ont pas d'interrupteur d'activation et ne proposent que la suppression en lot ; les jetons d'API ne proposent pas encore l'activation, la désactivation ni la suppression en lot. Services Web propose aussi la modification en lot des domaines et des options, voir [Services Web](/fr/docs/modules/web#operations-en-lot). Les sites peuvent aussi être déplacés vers un autre écouteur, voir [Déplacer des sites](/fr/docs/modules/web#move-sites).
+
+## Modifications non enregistrées {#unsaved}
+
+Les boîtes de dialogue d’édition des écouteurs, des sites et des paramètres globaux des services Web, du DNS dynamique, des certificats SSL et du routage par protocole (éléments et paramètres globaux), ainsi que des instances Tailscale, NetBird, EasyTier et WireGuard, mémorisent leur contenu à l’ouverture. Si vous avez modifié quelque chose puis appuyez sur Échap, cliquez sur l’arrière-plan, sur le bouton de fermeture en haut à droite ou sur « Annuler », on vous demande s’il faut abandonner les modifications. Quitter la page, actualiser ou fermer l’onglet du navigateur, ou accéder à un autre endroit par la recherche globale déclenche la même question.
+
+- Remettre une valeur à son état d’origine ne compte pas comme une modification ; afficher un secret enregistré avec le bouton en forme d’œil non plus.
+- Si l’enregistrement échoue, la boîte de dialogue reste ouverte avec vos modifications ; corrigez le problème signalé et enregistrez de nouveau immédiatement.
+- Les boîtes de dialogue ouvertes par un compte en lecture seule sont en consultation seule et se ferment sans question.
 
 ## Dupliquer des éléments
 

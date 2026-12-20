@@ -30,6 +30,14 @@ Yes. The admin UI is a PWA: choose **Install app** from the user menu in the top
 
 Browsers only allow HTTPS pages to be installed (`localhost` excepted). If you access it over HTTP, configure an HTTPS listener in Settings or use an HTTPS reverse proxy first. With a security entrance enabled, the installed app starts from the entrance, so it works even though iOS home-screen apps don't share cookies with Safari; reinstall after changing the entrance.
 
+## I have several Gately instances open. How do I tell the browser tabs apart?
+
+The tab title has the form “Page name - Server name - Gately”. Set the server name at the top of the **Overview** page; it falls back to the hostname and is truncated when too long. The sign-in page does not show the server name. Give each instance a recognizable name (such as `home-nas` or `vps-hk`) and tabs of the same page are easy to tell apart.
+
+## What does “Data delayed” on the Overview page mean?
+
+The Overview refreshes every 3 seconds. When no refresh has succeeded for more than two refresh cycles, “Data delayed” appears next to “Updated”, the indicator dot stops blinking, and hovering shows the time of the last successful refresh; while the browser is offline it shows “Offline”. When the network is back the page refreshes immediately and the tag disappears. While the tag is shown, the numbers on the page stay at the last successful refresh, so check the network and whether Gately is running.
+
 ## Why is `--network host` recommended?
 
 Port forwarding, STUN and web services listen directly on host ports. With bridge networking you have to publish every port in use yourself.

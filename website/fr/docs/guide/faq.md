@@ -30,6 +30,14 @@ Oui. L’interface d’administration est une PWA : choisissez **Installer l’a
 
 Les navigateurs n’autorisent l’installation que pour les pages HTTPS (sauf `localhost`). Si vous y accédez en HTTP, configurez d’abord une écoute HTTPS dans les Paramètres ou passez par un proxy inverse HTTPS. Avec une entrée de sécurité activée, l’application installée démarre depuis l’entrée : elle fonctionne même si les applications de l’écran d’accueil iOS ne partagent pas les cookies avec Safari ; réinstallez-la après avoir changé l’entrée.
 
+## J’ai plusieurs instances Gately ouvertes. Comment distinguer les onglets du navigateur ?
+
+Le titre de l’onglet a la forme « Nom de la page - Nom du serveur - Gately ». Le nom du serveur se définit en haut de la page **Vue d’ensemble** ; à défaut, le nom d’hôte est utilisé, et un nom trop long est tronqué. La page de connexion n’affiche pas le nom du serveur. Donnez à chaque instance un nom facile à reconnaître (par exemple `home-nas` ou `vps-hk`) et les onglets d’une même page se distinguent d’un coup d’œil.
+
+## Que signifie « Données en retard » sur la vue d’ensemble ?
+
+La vue d’ensemble s’actualise toutes les 3 secondes. Lorsqu’aucune actualisation n’a réussi depuis plus de deux cycles, « Données en retard » apparaît à côté de « Mis à jour », le voyant cesse de clignoter et le survol affiche l’heure de la dernière actualisation réussie ; si le navigateur est hors ligne, « Hors ligne » s’affiche. Dès le retour du réseau, la page s’actualise immédiatement et l’indication disparaît. Tant qu’elle est affichée, les valeurs de la page restent figées à la dernière actualisation réussie : vérifiez le réseau et que Gately fonctionne.
+
 ## Pourquoi recommander `--network host` ?
 
 La redirection de ports, STUN et les services Web écoutent directement sur les ports de l'hôte. Avec le réseau bridge, il faut publier soi-même chaque port utilisé.

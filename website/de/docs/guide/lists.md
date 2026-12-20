@@ -34,7 +34,7 @@ Fahren Sie mit der Maus über eine Gruppenüberschrift und klicken Sie auf den S
 
 ## Sortiermodus
 
-Klicken Sie auf „Sortieren“, um den Sortiermodus zu öffnen. Dabei werden alle Einträge angezeigt, Suche und Filter sind vorübergehend ausgesetzt:
+Klicken Sie auf „Sortieren“, um den Sortiermodus zu öffnen. Dabei werden alle Einträge angezeigt, Suche und Filter sind vorübergehend ausgesetzt. Mit „Sortieren beenden“ kehren die vorherigen Filter zurück; auch Esc oder die Zurück-Taste des Browsers beenden den Modus:
 
 - Mit den Pfeilen verschieben Sie Einträge innerhalb einer Gruppe nach oben oder unten, mit den Pfeilen an der Gruppenüberschrift die ganze Gruppe;
 - Am Desktop lassen sich Einträge direkt ziehen; wer sie auf einen Eintrag oder die Überschrift einer anderen Gruppe zieht, fügt sie dieser Gruppe hinzu;
@@ -45,12 +45,20 @@ Smartphones und andere schmale Bildschirme unterstützen kein Ziehen; dieselben 
 
 ## Stapelverarbeitung
 
-„Mehrfachauswahl“ behält Suche und Instanzfilter bei. „Alle auswählen“ umfasst alle Treffer auf allen Seiten, das Gruppenkästchen nur die aktuelle Seite. Ein Filterwechsel hebt die Auswahl auf. Die Werkzeugleiste bietet:
+„Mehrfachauswahl“ behält Suche und Instanzfilter bei. „Alle auswählen“ umfasst alle Treffer auf allen Seiten, das Gruppenkästchen nur die aktuelle Seite. Ein Filterwechsel hebt die Auswahl auf. Mit „Auswahl beenden“, Esc oder der Zurück-Taste des Browsers verlassen Sie den Modus; ist ein Dialog oder eine Dropdown-Liste geöffnet, schließen Esc und Zurück zuerst diese, erst die nächste Eingabe beendet die Mehrfachauswahl. Nur-Lese-Konten sehen „Mehrfachauswahl“ und „Sortieren“ nicht. Die Werkzeugleiste bietet:
 
 - **Aktivieren / Deaktivieren**: speichert alle markierten Einträge auf einmal; Einträge, die bereits den Zielzustand haben, werden nicht neu gestartet;
 - **Löschen**: Der Bestätigungsdialog listet die zu löschenden Einträge auf; das Löschen lässt sich nicht rückgängig machen. Lässt sich ein Eintrag nicht löschen (etwa ein Zertifikat, das noch von einer Site verwendet wird), wird keiner gelöscht und der Grund angezeigt.
 
 Eine Stapeloperation verarbeitet bis zu 500 Einträge. Gespeichert wird nur, wenn alle Einträge die Prüfung bestehen; schlägt einer fehl, bleibt alles unverändert. Wake-on-LAN-Geräte haben keinen Aktivierungsschalter und bieten nur das Löschen im Stapel; API-Tokens bieten Aktivieren, Deaktivieren und Löschen im Stapel noch nicht an. Die Web-Dienste können zusätzlich Domains und Optionen im Stapel ändern, siehe [Web-Dienste](/de/docs/modules/web#stapelverarbeitung). Sites lassen sich außerdem in einen anderen Listener verschieben, siehe [Sites verschieben](/de/docs/modules/web#move-sites).
+
+## Ungespeicherte Änderungen {#unsaved}
+
+Die Bearbeitungsdialoge für Listener, Sites und globale Einstellungen der Web-Dienste, für Dynamisches DNS, SSL-Zertifikate und Protokoll-Routing (Einträge und globale Einstellungen) sowie für Instanzen von Tailscale, NetBird, EasyTier und WireGuard merken sich ihren Inhalt beim Öffnen. Haben Sie etwas geändert und drücken dann Esc, klicken auf den Hintergrund, auf „Schließen“ oben rechts oder auf „Abbrechen“, werden Sie gefragt, ob die Änderungen verworfen werden sollen. Dasselbe gilt beim Verlassen der Seite, beim Neuladen oder Schließen des Browser-Tabs und beim Wechsel an eine andere Stelle über die globale Suche.
+
+- Wird ein Wert auf den ursprünglichen zurückgesetzt, gilt das nicht als Änderung; auch das Anzeigen eines gespeicherten Geheimnisses über die Auge-Schaltfläche zählt nicht.
+- Schlägt das Speichern fehl, bleibt der Dialog mit Ihren Änderungen geöffnet; nach Behebung des gemeldeten Problems können Sie sofort erneut speichern.
+- Dialoge, die ein Nur-Lese-Konto öffnet, sind reine Ansichten und schließen ohne Nachfrage.
 
 ## Einträge duplizieren
 
