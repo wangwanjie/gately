@@ -4,6 +4,7 @@
 package events
 
 import (
+	"path"
 	"sync"
 	"time"
 )
@@ -129,6 +130,25 @@ func LevelRank(level string) int {
 		return 2
 	}
 	return 0
+}
+
+// MatchType 判断事件类型是否命中任一事件匹配式：「*」匹配全部，其余按 path.Match 通配（如 ddns.*），无效的匹配式不命中。
+// 通知规则的运行时匹配与删除、停用规则前的影响分析共用此函数。
+func MatchType(patterns []string, typ string) bool {
+	for _, p := range patterns {
+		if p == "*" {
+			return true
+		}
+		if ok, _ := path.Match(p, typ); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// LevelAtLeast 判断事件级别是否不低于最低级别 min（未知或留空的级别按 info 处理）。
+func LevelAtLeast(level, min string) bool {
+	return LevelRank(level) >= LevelRank(min)
 }
 
 // Handler 处理一个事件。

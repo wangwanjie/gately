@@ -347,19 +347,12 @@ func (r *Rule) Validate() error {
 	return nil
 }
 
+// matches 判断启用的规则是否命中事件：级别不低于最低级别且类型命中任一事件匹配式。
 func (r *Rule) matches(e events.Event) bool {
-	if !r.Enable || events.LevelRank(e.Level) < events.LevelRank(r.MinLevel) {
+	if !r.Enable || !events.LevelAtLeast(e.Level, r.MinLevel) {
 		return false
 	}
-	for _, p := range r.Events {
-		if p == "*" {
-			return true
-		}
-		if ok, _ := path.Match(p, e.Type); ok {
-			return true
-		}
-	}
-	return false
+	return events.MatchType(r.Events, e.Type)
 }
 
 // Module 是通知中心模块。
