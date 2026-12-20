@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/l4proxy"
 )
 
@@ -25,6 +26,8 @@ const (
 	KindChannel  = "channel"  // 通知渠道（notify.json channels）
 	// KindSite 为 Web 服务站点（含默认站点）：key 为「监听key/站点key」，批量删除或停用时可用逗号连接多个，按一起操作计算影响
 	KindSite = "site"
+	// KindNotifyRule 为通知规则（notify.json rules）：没有对象引用它，影响为删除或停用后不再有任何规则推送的事件类型（Impact.Uncovered）
+	KindNotifyRule = "notifyRule"
 )
 
 // maxSites 为一次分析的站点数上限，与批量操作的上限一致。
@@ -37,7 +40,7 @@ func Modules(kind string) []string {
 		return []string{"waf", "webservice"}
 	case KindListener:
 		return []string{"webservice", "protoroute", "portforward"}
-	case KindChannel:
+	case KindChannel, KindNotifyRule:
 		return []string{"notify"}
 	case KindSite:
 		return []string{"webservice", "perf"}
@@ -95,6 +98,9 @@ type Impact struct {
 	Contains int `json:"contains,omitempty"`
 	// Unavailable 为本次分析需要、但当前实例没有提供（未编译进来或已关闭）的模块，其中的引用无法核对
 	Unavailable []string `json:"unavailable,omitempty"`
+	// Uncovered 为删除或停用目标通知规则后不再有任何规则推送的事件类型（按 events.Catalog 的顺序），
+	// 只用于 notifyRule；目标规则当前已停用或没有启用的渠道时它本就不推送，为空
+	Uncovered []string `json:"uncovered,omitempty"`
 	// Revision 为参与分析的配置内容摘要，配置变化后不同，删除或停用前据此重新核对
 	Revision string `json:"revision"`
 }
@@ -126,6 +132,8 @@ func Analyze(cfgs map[string][]byte, kind, key string, unavailable []string) Imp
 		analyzeChannel(cfgs, &out)
 	case KindSite:
 		analyzeSites(cfgs, &out)
+	case KindNotifyRule:
+		analyzeNotifyRule(cfgs, &out)
 	}
 	return out
 }
@@ -180,6 +188,8 @@ type notifyRule struct {
 	Key      string   `json:"key"`
 	Name     string   `json:"name"`
 	Enable   bool     `json:"enable"`
+	Events   []string `json:"events"`
+	MinLevel string   `json:"minLevel"`
 	Channels []string `json:"channels"`
 }
 
@@ -353,6 +363,65 @@ func analyzeChannel(cfgs map[string][]byte, out *Impact) {
 			}
 		}
 		out.Refs = append(out.Refs, Ref{Module: "notify", Type: "notifyRule", Key: r.Key, Name: r.Name, Field: "channels", Enabled: r.Enable, Effect: effect})
+	}
+}
+
+// analyzeNotifyRule 计算删除或停用一条通知规则的影响：按事件目录中每类事件的典型级别，
+// 找出目标规则会推送、而其余规则都不会推送的事件类型。规则会推送指规则启用、至少有一个启用的渠道、
+// 级别不低于最低级别且类型命中事件匹配式，与通知模块运行时的匹配一致（共用 events.MatchType / LevelAtLeast）。
+// 事件实际发布时的级别可能与典型级别不同，结果按典型级别估算。
+func analyzeNotifyRule(cfgs map[string][]byte, out *Impact) {
+	cfg := decode[struct {
+		Channels []namedObj   `json:"channels"`
+		Rules    []notifyRule `json:"rules"`
+	}](cfgs, "notify")
+	enabled := map[string]bool{}
+	for _, c := range cfg.Channels {
+		enabled[c.Key] = c.Enable
+	}
+	// active 判断规则当前能否推送：启用且至少有一个启用的渠道
+	active := func(r notifyRule) bool {
+		if !r.Enable {
+			return false
+		}
+		for _, ck := range r.Channels {
+			if enabled[ck] {
+				return true
+			}
+		}
+		return false
+	}
+	hits := func(r notifyRule, ev events.TypeInfo) bool {
+		return events.LevelAtLeast(ev.Level, r.MinLevel) && events.MatchType(r.Events, ev.Type)
+	}
+	var target notifyRule
+	var others []notifyRule
+	for _, r := range cfg.Rules {
+		if r.Key == out.Key && !out.Found {
+			out.Found, out.Name, out.Enabled, target = true, r.Name, r.Enable, r
+			continue
+		}
+		if active(r) {
+			others = append(others, r)
+		}
+	}
+	if !out.Found || !active(target) {
+		return
+	}
+	for _, ev := range events.Catalog {
+		if !hits(target, ev) {
+			continue
+		}
+		covered := false
+		for _, r := range others {
+			if hits(r, ev) {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			out.Uncovered = append(out.Uncovered, ev.Type)
+		}
 	}
 }
 

@@ -8,6 +8,7 @@ func TestExplainScope(t *testing.T) {
 		{"GET", "/api/system/refs/waf/w1", "waf:read,webservice:read"},
 		{"GET", "/api/system/refs/listener/l1", "webservice:read,protoroute:read,portforward:read"},
 		{"GET", "/api/system/refs/channel/c1", "notify:read"},
+		{"GET", "/api/system/refs/notifyRule/r1", "notify:read"},
 		{"GET", "/api/system/refs/site/l1%2Fs1", "webservice:read,perf:read"},
 		{"GET", "/api/system/refs/other/x", Denied},
 		{"POST", "/api/system/refs/waf/w1", Denied},

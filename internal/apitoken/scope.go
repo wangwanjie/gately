@@ -178,7 +178,7 @@ func explainScope(method, path string) (need string, ok bool) {
 			return "waf:read,webservice:read", true
 		case "listener":
 			return "webservice:read,protoroute:read,portforward:read", true
-		case "channel":
+		case "channel", "notifyRule":
 			return "notify:read", true
 		case "site":
 			return "webservice:read,perf:read", true
