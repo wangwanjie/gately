@@ -251,7 +251,7 @@
           <el-button text size="small" :icon="CopyPlus" @click="openListener(l, true)">{{ t('web.copyListener') }}</el-button>
           <!-- 规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建 -->
           <el-button text size="small" :icon="ShieldBan" :title="t('web.probeRuleHelp')" @click="router.push({ name: 'guard', query: { webProbe: l.key } })">{{ t('web.probeRule') }}</el-button>
-          <el-popconfirm :title="t('web.deleteListenerConfirm')" width="240" @confirm="removeListener(l)">
+          <el-popconfirm :title="deleteListenerText(l)" width="260" @confirm="removeListener(l)">
             <template #reference>
               <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
             </template>
@@ -816,6 +816,7 @@ import { useGroupPagers } from '../composables/useGroupPagers'
 import { isReadonly as readonly, moduleEnabled as navModuleEnabled } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
+import { confirmDisableListener, deleteListenerText as deleteListenerMessage } from '../impactConfirm'
 import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
@@ -1193,6 +1194,10 @@ const siteGuard = useEditGuard({ visible: siteVisible, value: () => [site.value,
 const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
 // 只读查看时编辑入口显示为「查看」
 const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
+// deleteListenerText 删除监听的确认文案带上名称与站点数
+function deleteListenerText(l: ListenerView) {
+  return deleteListenerMessage(listenerLabel(l), (l.sites ?? []).length)
+}
 let listEtag = ''
 let listEtagLocale = ''
 
@@ -2098,6 +2103,10 @@ async function saveListener() {
 }
 
 async function toggleListener(l: ListenerView, enable: boolean) {
+  // 停用会让该监听下的全部站点无法访问，先确认
+  if (!enable && !(await confirmDisableListener(listenerLabel(l), (l.sites ?? []).filter((s) => s.enable).length))) {
+    return
+  }
   try {
     await api.put(`/api/webservice/listeners/${l.key}/enable`, { enable })
     await load()

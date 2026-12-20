@@ -606,6 +606,7 @@ import { useFormLayout } from '../composables/useIsMobile'
 import { locales } from '../i18n/locales'
 import { moduleEnabled, navByModule, navGroups } from '../nav'
 import { beginHold, confirmState } from '../configConfirm'
+import { confirmModulesOff, newlyDisabled } from '../impactConfirm'
 import AccessPathChain from '../components/AccessPathChain.vue'
 import type { AccessPath } from '../accessPath'
 
@@ -803,6 +804,12 @@ async function loadSettings() {
 
 async function saveSettings() {
   if (!form.value) {
+    return
+  }
+  // 新停用的模块会在重启后停止服务，先说明影响并确认
+  const savedOff = savedJSON.value ? ((JSON.parse(savedJSON.value) as SystemSettings).disabledModules ?? []) : []
+  const off = newlyDisabled(savedOff, form.value.disabledModules ?? [])
+  if (!(await confirmModulesOff(off.map(moduleLabel), t('settings.modules.separator')))) {
     return
   }
   saving.value = true
