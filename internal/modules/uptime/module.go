@@ -350,7 +350,7 @@ func (m *Module) handleSamples(w http.ResponseWriter, r *http.Request) {
 	}
 	limit, _ := strconv.Atoi(qs.Get("limit"))
 	if limit <= 0 {
-		limit = ringSize
+		limit = dayMinutes
 	}
 	limit = min(limit, 5000)
 	samples, truncated := m.eng.samplesOf(key, from, to, limit)

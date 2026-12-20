@@ -23,11 +23,17 @@ const (
 	StateDisabled = "disabled"
 )
 
-// ringSize 为每个监控在内存中保留的最近采样数（间隔 60 秒时约 24 小时），用于计算 24 小时可用率与迷你状态条。
-const ringSize = 1440
-
-// recentSize 为列表接口返回的最近采样数。
+// recentSize 为每个监控在内存中保留、列表接口返回的最近采样数（迷你状态条）。
 const recentSize = 60
+
+// dayMinutes 为 24 小时可用率的分钟计数桶数：按分钟聚合，任意检查间隔都覆盖完整 24 小时且内存固定。
+const dayMinutes = 1440
+
+// minuteBucket 是某一分钟内（不计维护窗口）的采样计数。
+type minuteBucket struct {
+	min       int64
+	ok, total uint16
+}
 
 // tickInterval 为调度循环的节拍。
 const tickInterval = time.Second
@@ -70,7 +76,9 @@ type monState struct {
 	lastCheck time.Time
 	running   bool
 	next      time.Time
-	ring      []Sample
+	// ring 为最近 recentSize 条采样；buckets 按分钟累计最近 24 小时的采样，用于可用率
+	ring    []Sample
+	buckets [dayMinutes]minuteBucket
 	// notified 为最近一次已发出告警的状态（"" 表示从未通知），维护窗口结束后据此判断是否补发
 	notified string
 	// maint 为上一个节拍时是否处于维护窗口
@@ -80,11 +88,40 @@ type monState struct {
 }
 
 func (s *monState) push(sm Sample) {
-	if len(s.ring) >= ringSize {
+	if len(s.ring) >= recentSize {
 		copy(s.ring, s.ring[1:])
-		s.ring = s.ring[:ringSize-1]
+		s.ring = s.ring[:recentSize-1]
 	}
 	s.ring = append(s.ring, sm)
+	// 维护窗口内的采样不计入可用率
+	if sm.M {
+		return
+	}
+	minute := sm.T.Unix() / 60
+	b := &s.buckets[minute%dayMinutes]
+	if b.min != minute {
+		*b = minuteBucket{min: minute}
+	}
+	if b.total < ^uint16(0) {
+		b.total++
+		if sm.OK {
+			b.ok++
+		}
+	}
+}
+
+// uptime24h 汇总最近 24 小时（含当前分钟）的分钟桶，返回正常采样数与总采样数。
+func (s *monState) uptime24h(now time.Time) (ok, total int) {
+	cut := now.Unix()/60 - dayMinutes
+	for i := range s.buckets {
+		b := &s.buckets[i]
+		if b.total == 0 || b.min <= cut {
+			continue
+		}
+		ok += int(b.ok)
+		total += int(b.total)
+	}
+	return ok, total
 }
 
 // snapshot 是调度时读取的配置快照。
@@ -423,17 +460,7 @@ func (e *engine) status(m *Monitor, enabled bool, windows []Window) Status {
 			out.LastCheck = &t
 			out.LatencyMs, out.LastCode, out.LastError = st.last.Ms, st.last.Code, st.last.Err
 		}
-		cut := now.Add(-24 * time.Hour)
-		ok, total := 0, 0
-		for _, s := range st.ring {
-			if s.T.Before(cut) || s.M {
-				continue
-			}
-			total++
-			if s.OK {
-				ok++
-			}
-		}
+		ok, total := st.uptime24h(now)
 		out.Checks24h = total
 		if total > 0 {
 			v := float64(ok) * 100 / float64(total)

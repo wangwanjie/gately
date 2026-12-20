@@ -531,3 +531,32 @@ func TestTimelineEntries(t *testing.T) {
 		t.Fatal("module filter")
 	}
 }
+
+// 检查间隔短于 1 分钟时，24 小时可用率仍覆盖完整 24 小时（按分钟桶聚合），维护窗口内采样不计入。
+func TestUptime24hCoversFullDayAtShortInterval(t *testing.T) {
+	st := &monState{}
+	now := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	start := now.Add(-24*time.Hour + time.Minute)
+	n, bad := 0, 0
+	for ts := start; !ts.After(now); ts = ts.Add(10 * time.Second) {
+		// 最早 1 小时全部失败，用来确认早期采样仍在窗口内
+		ok := ts.After(start.Add(time.Hour))
+		st.push(Sample{T: ts, OK: ok})
+		n++
+		if !ok {
+			bad++
+		}
+	}
+	st.push(Sample{T: now, OK: false, M: true})
+	ok, total := st.uptime24h(now)
+	if total != n || ok != n-bad {
+		t.Fatalf("uptime24h = %d/%d, want %d/%d", ok, total, n-bad, n)
+	}
+	if len(st.ring) != recentSize {
+		t.Fatalf("recent ring %d", len(st.ring))
+	}
+	// 一天后旧桶全部过期
+	if ok, total := st.uptime24h(now.Add(25 * time.Hour)); ok != 0 || total != 0 {
+		t.Fatalf("stale buckets counted: %d/%d", ok, total)
+	}
+}
