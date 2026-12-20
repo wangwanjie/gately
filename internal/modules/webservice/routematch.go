@@ -159,7 +159,8 @@ func (m *Module) routeMatch(q routeMatchQuery) (*RouteMatchResult, error) {
 	if method == "" {
 		method = http.MethodGet
 	}
-	if len(method) > 16 || strings.ContainsAny(method, " \t\r\n") {
+	// 只接受大写字母组成的方法名：构造请求的 httptest.NewRequest 遇到非法方法会 panic
+	if len(method) > 16 || strings.TrimFunc(method, func(r rune) bool { return r >= 'A' && r <= 'Z' }) != "" {
 		return nil, errors.New("请求方法无效")
 	}
 	var client netip.Addr

@@ -283,8 +283,13 @@ func TestRouteMatchListenerSelection(t *testing.T) {
 	if _, err := f.m.routeMatch(routeMatchQuery{URL: "http://a.test/", ClientIP: "not-ip"}); err == nil {
 		t.Fatal("非法访客地址应被拒绝")
 	}
-	if _, err := f.m.routeMatch(routeMatchQuery{URL: "http://a.test/", Method: "GE T"}); err == nil {
-		t.Fatal("非法请求方法应被拒绝")
+	for _, m := range []string{"GE T", "G(ET", "GET\x00", "ÄGET", strings.Repeat("A", 17)} {
+		if _, err := f.m.routeMatch(routeMatchQuery{URL: "http://a.test/", Method: m}); err == nil {
+			t.Fatalf("非法请求方法 %q 应被拒绝", m)
+		}
+	}
+	if res, err := f.m.routeMatch(routeMatchQuery{URL: "http://a.test/", Method: "propfind"}); err != nil || res.Method != "PROPFIND" {
+		t.Fatalf("方法应转为大写: %v %+v", err, res)
 	}
 }
 
