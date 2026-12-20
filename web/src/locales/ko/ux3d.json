@@ -1,0 +1,13 @@
+{
+  "favorites": "즐겨찾기",
+  "recent": "최근 항목",
+  "clearRecent": "최근 항목 지우기",
+  "favAdd": "{title} 즐겨찾기 추가",
+  "favRemove": "{title} 즐겨찾기 해제",
+  "favHint": "즐겨찾기",
+  "hideSensitive": "민감 정보 숨기기",
+  "hideSensitiveHelp": "결과의 IP 주소와 URL 호스트 이름을 가립니다",
+  "matched": "일치: {text}",
+  "ownerListener": "리스너",
+  "ownerTask": "작업"
+}

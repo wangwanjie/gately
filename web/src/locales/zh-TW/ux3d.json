@@ -1,0 +1,13 @@
+{
+  "favorites": "收藏",
+  "recent": "最近存取",
+  "clearRecent": "清除最近存取",
+  "favAdd": "收藏 {title}",
+  "favRemove": "取消收藏 {title}",
+  "favHint": "收藏",
+  "hideSensitive": "隱藏敏感資訊",
+  "hideSensitiveHelp": "以遮罩顯示結果中的 IP 位址與 URL 主機名稱",
+  "matched": "符合：{text}",
+  "ownerListener": "監聽",
+  "ownerTask": "任務"
+}

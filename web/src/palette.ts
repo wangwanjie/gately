@@ -17,6 +17,11 @@ export interface PaletteEntry {
   query?: Record<string, string>
   // 额外参与匹配、但不显示的文字（如路由路径、英文 ID）
   keywords?: string
+  // 所属对象：站点属于哪个监听、解析记录属于哪个任务；用于副文字写明「监听 xx」「任务 xx」，区分同名对象
+  ownerKind?: 'listener' | 'task'
+  owner?: string
+  // 副文字里除所属对象之外的部分（站点名、记录类型与备注）
+  detail?: string
 }
 
 // normalize 统一大小写与空白，便于不区分大小写匹配
@@ -67,7 +72,7 @@ export function score(e: PaletteEntry, query: string): number {
 }
 
 // search 返回匹配的条目：页面排在数据之前，同类按分数降序；每类最多 perKind 条
-export function search(entries: PaletteEntry[], query: string, perKind = 8): PaletteEntry[] {
+export function search(entries: PaletteEntry[], query: string, perKind = 8, favs?: ReadonlySet<string>): PaletteEntry[] {
   const order: EntryKind[] = ['page', 'feature', 'site', 'forward', 'ddns', 'cert']
   const scored = entries.map((e) => ({ e, s: score(e, query) })).filter((x) => x.s > 0)
   const out: PaletteEntry[] = []
@@ -75,7 +80,8 @@ export function search(entries: PaletteEntry[], query: string, perKind = 8): Pal
     const list = scored.filter((x) => x.e.kind === kind)
     // 空查询保持原顺序（页面按侧边栏顺序），有查询时按分数排序；sort 是稳定排序，同分保持原顺序
     if (normalize(query)) {
-      list.sort((a, b) => b.s - a.s)
+      // 同分时收藏过的条目靠前
+      list.sort((a, b) => b.s - a.s || (favs?.has(b.e.id) ? 1 : 0) - (favs?.has(a.e.id) ? 1 : 0))
     }
     out.push(...list.slice(0, perKind).map((x) => x.e))
   }
@@ -114,6 +120,9 @@ export function siteEntries(listeners: ListenerLike[] | null | undefined): Palet
         kind: 'site',
         title,
         sub: [s.name && s.name !== title ? s.name : '', lname].filter(Boolean).join(' · '),
+        ownerKind: 'listener',
+        owner: lname,
+        detail: s.name && s.name !== title ? s.name : '',
         path: '/web',
         query: { editListener: l.key, editSite: s.key },
         keywords: domains.slice(1).join(' '),
@@ -187,6 +196,9 @@ export function ddnsEntries(tasks: DDNSTaskLike[] | null | undefined): PaletteEn
         kind: 'ddns',
         title: name,
         sub: [task.name, r.type, r.remark].filter(Boolean).join(' · '),
+        ownerKind: 'task',
+        owner: task.name || '',
+        detail: [r.type, r.remark].filter(Boolean).join(' · '),
         path: '/ddns',
       })
     })

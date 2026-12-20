@@ -22,7 +22,7 @@
         type="text"
         role="combobox"
         aria-autocomplete="list"
-        :aria-expanded="results.length > 0"
+        :aria-expanded="rows.length > 0"
         aria-controls="cp-list"
         :aria-activedescendant="active >= 0 ? `cp-opt-${active}` : undefined"
         :aria-label="t('palette.ariaLabel')"
@@ -34,48 +34,101 @@
       <button v-if="isMobile" class="cp-close" type="button" @click="visible = false">{{ t('common.cancel') }}</button>
       <kbd v-else class="cp-kbd">Esc</kbd>
     </div>
+    <div class="cp-tools">
+      <button
+        class="cp-mask-btn"
+        type="button"
+        :aria-pressed="maskOn"
+        :title="t('ux3d.hideSensitiveHelp')"
+        @mousedown.prevent
+        @click="toggleMask"
+      >
+        <component :is="maskOn ? EyeOff : Eye" :size="14" aria-hidden="true" />
+        <span>{{ t('ux3d.hideSensitive') }}</span>
+      </button>
+    </div>
     <div ref="listEl" class="cp-list">
       <ul id="cp-list" role="listbox" :aria-label="t('palette.ariaLabel')">
-        <template v-for="(e, i) in results" :key="e.id">
-          <li v-if="i === 0 || results[i - 1].kind !== e.kind" class="cp-kind" role="presentation">{{ kindLabel(e.kind) }}</li>
+        <template v-for="(r, i) in rows" :key="r.key">
+          <li v-if="i === 0 || rows[i - 1].group !== r.group" class="cp-kind" role="presentation">
+            <span>{{ groupLabel(r) }}</span>
+            <button v-if="r.group === 'recent'" class="cp-clear" type="button" @mousedown.prevent @click.stop="clearRecentList">{{ t('ux3d.clearRecent') }}</button>
+          </li>
           <li
             :id="`cp-opt-${i}`"
             role="option"
             class="cp-item"
             :class="{ active: i === active }"
             :aria-selected="i === active"
-            :data-kind="e.kind"
+            :data-kind="r.entry.kind"
             @mousemove="active = i"
-            @click="go(e)"
+            @click="go(r.entry)"
           >
-            <component :is="iconOf(e)" :size="16" class="cp-item-icon" aria-hidden="true" />
-            <span class="cp-item-title">{{ e.title }}</span>
-            <span v-if="e.sub" class="cp-item-sub">{{ e.sub }}</span>
+            <component :is="iconOf(r.entry)" :size="16" class="cp-item-icon" aria-hidden="true" />
+            <span class="cp-item-title" :title="r.entry.title">
+              <template v-for="(p, pi) in highlightParts(r.entry.title, query)" :key="pi"><b v-if="p.hit" class="cp-hit">{{ p.text }}</b><template v-else>{{ p.text }}</template></template>
+              <span v-if="dupIndex.get(r.key)" class="cp-dup">#{{ dupIndex.get(r.key) }}</span>
+            </span>
+            <span v-if="r.group === 'fav' || r.group === 'recent'" class="cp-badge">{{ kindLabel(r.entry.kind) }}</span>
+            <span v-if="r.sub || r.reason" class="cp-item-sub" :title="r.sub">
+              <template v-for="(p, pi) in highlightParts(r.sub, query)" :key="pi"><b v-if="p.hit" class="cp-hit">{{ p.text }}</b><template v-else>{{ p.text }}</template></template>
+              <span v-if="r.reason" class="cp-reason">{{ r.sub ? ' · ' : '' }}{{ t('ux3d.matched', { text: r.reason }) }}</span>
+            </span>
+            <button
+              class="cp-star"
+              :class="{ on: isFav(r.entry.id) }"
+              type="button"
+              :tabindex="i === active ? 0 : -1"
+              :aria-pressed="isFav(r.entry.id)"
+              :aria-label="t(isFav(r.entry.id) ? 'ux3d.favRemove' : 'ux3d.favAdd', { title: r.entry.title })"
+              @mousedown.prevent
+              @click.stop="toggleFav(r.entry)"
+            >
+              <Star :size="16" aria-hidden="true" />
+            </button>
           </li>
         </template>
       </ul>
-      <div v-if="!results.length" class="cp-empty">{{ loading ? t('palette.loading') : t('palette.empty') }}</div>
+      <div v-if="!rows.length" class="cp-empty">{{ loading ? t('palette.loading') : t('palette.empty') }}</div>
       <div v-else-if="loading" class="cp-loading">{{ t('palette.loading') }}</div>
     </div>
     <div v-if="!isMobile" class="cp-foot">
       <span><kbd>↑</kbd><kbd>↓</kbd>{{ t('palette.hintSelect') }}</span>
       <span><kbd>Enter</kbd>{{ t('palette.hintOpen') }}</span>
+      <span><kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd>D</kbd>{{ t('ux3d.favHint') }}</span>
       <span><kbd>Esc</kbd>{{ t('palette.hintClose') }}</span>
     </div>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, type Component } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import { useRoute, useRouter, type RouteLocationNormalized } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeftRight, Globe, Search, Server, ShieldCheck, Settings, SlidersHorizontal } from 'lucide-vue-next'
+import { ArrowLeftRight, Eye, EyeOff, Globe, Search, Server, ShieldCheck, Settings, SlidersHorizontal, Star } from 'lucide-vue-next'
 import { api } from '../api'
 import { useIsMobile } from '../composables/useIsMobile'
 import { isReadonly, itemEnabled, moduleEnabled, navByPath, navGroups, pathEnabled, type NavItem } from '../nav'
 import { certEntries, ddnsEntries, forwardEntries, moveIndex, search, siteEntries, type EntryKind, type PaletteEntry } from '../palette'
 import { bumpPageKey } from '../composables/usePalette'
 import { confirmDiscardChanges } from '../composables/useLeaveGuard'
+import { disambiguate, displaySub, highlightParts, matchedKeyword } from '../paletteView'
+import {
+  clearRecent,
+  loadFavorites,
+  loadMask,
+  loadRecent,
+  pushRecent,
+  resolveFavorites,
+  resolveRecent,
+  saveFavorites,
+  saveMask,
+  saveRecent,
+  toRecent,
+  toggleFavorite,
+  type KV,
+  type RecentItem,
+} from '../paletteStore'
 import { featureTarget, pageKeywords, settingsFeatures, settingsTabs, type SettingsTab } from '../paletteFeatures'
 
 const visible = defineModel<boolean>({ default: false })
@@ -181,6 +234,7 @@ const sources: Source[] = [
 const CACHE_MS = 60_000
 const dataEntries = ref<PaletteEntry[]>([])
 const loading = ref(false)
+const dataLoaded = ref(false)
 let loadedAt = 0
 // 记录读取时的身份，换成只读账号或开关模块后重新读取
 let loadedFor = ''
@@ -205,6 +259,7 @@ async function loadData() {
   )
   dataEntries.value = results.flat()
   loadedAt = Date.now()
+  dataLoaded.value = true
   loadedFor = who
   loading.value = false
 }
@@ -214,15 +269,160 @@ function pathOf(kind: EntryKind): string {
   return { page: '/overview', feature: '/settings', site: '/web', forward: '/portforward', ddns: '/ddns', cert: '/ssl' }[kind]
 }
 
-// 空查询时只列页面，避免一打开就铺满配置数据
-const results = computed(() => (query.value.trim() ? search([...pageEntries.value, ...featureEntries.value, ...dataEntries.value], query.value) : search(pageEntries.value, '', 50)))
+// ---------- 收藏、最近访问与隐私开关（按用户名分开保存） ----------
+
+// 存储不可用（隐私模式等）时退化为空实现，只在本次会话生效
+function safeStorage(): KV {
+  try {
+    return window.localStorage
+  } catch {
+    return { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }
+  }
+}
+const store = safeStorage()
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '')
+// null 表示登录用户尚未取到：此时不记录；取不到用户名时用空串（共享键）
+const user = ref<string | null>(null)
+const favIds = ref<string[]>([])
+const recents = ref<RecentItem[]>([])
+const maskOn = ref(loadMask(store))
+const favSet = computed(() => new Set(favIds.value))
+
+function isFav(id: string): boolean {
+  return favSet.value.has(id)
+}
+
+function toggleFav(e: PaletteEntry) {
+  favIds.value = toggleFavorite(favIds.value, e.id)
+  saveFavorites(store, user.value ?? '', favIds.value)
+}
+
+function toggleMask() {
+  maskOn.value = !maskOn.value
+  saveMask(store, maskOn.value)
+}
+
+function remember(e: Pick<PaletteEntry, 'id' | 'kind' | 'title' | 'sub' | 'path' | 'query'>) {
+  if (user.value === null) {
+    return
+  }
+  recents.value = pushRecent(recents.value, toRecent(e))
+  saveRecent(store, user.value, recents.value)
+}
+
+function clearRecentList() {
+  recents.value = []
+  clearRecent(store, user.value ?? '')
+}
+
+// recordRoute 记录路由访问过的页面（只记侧边栏里的页面，设置页按标签分别记）
+function recordRoute(to: RouteLocationNormalized) {
+  const item = navByPath(to.path)
+  if (!item || item.hubRoot) {
+    return
+  }
+  const tab = typeof to.query.tab === 'string' && (settingsTabs as readonly string[]).includes(to.query.tab) ? (to.query.tab as SettingsTab) : ''
+  if (to.path === '/settings' && tab) {
+    remember({ id: 'page:/settings?tab=' + tab, kind: 'page', title: t(settingsTabKeys[tab]), sub: '', path: '/settings', query: { tab } })
+    return
+  }
+  remember({ id: 'page:' + to.path, kind: 'page', title: t(item.titleKey), sub: '', path: to.path })
+}
+
+async function initUser() {
+  let name = ''
+  try {
+    name = (await api.get<{ username?: string }>('/api/session')).username ?? ''
+  } catch {
+    // 取不到用户名时用共享键
+  }
+  user.value = name
+  favIds.value = loadFavorites(store, name)
+  recents.value = loadRecent(store, name)
+  recordRoute(route)
+}
+
+// 退出登录或会话失效跳到登录页时清掉本用户的最近访问，不在共用浏览器里残留
+const offAfterEach = router.afterEach((to) => {
+  if (to.name === 'login') {
+    if (user.value !== null) {
+      clearRecent(store, user.value)
+    }
+    user.value = null
+    recents.value = []
+    favIds.value = []
+    return
+  }
+  recordRoute(to)
+})
+onMounted(() => void initUser())
+onBeforeUnmount(offAfterEach)
+
+// ---------- 结果行 ----------
+
+type RowGroup = EntryKind | 'fav' | 'recent'
+interface Row {
+  key: string
+  group: RowGroup
+  entry: PaletteEntry
+  // 显示用副文字（已按隐私开关掩码）
+  sub: string
+  // 只靠隐藏关键词命中时的原因
+  reason: string
+}
+
+const ownerLabel = (k: 'listener' | 'task') => t(k === 'listener' ? 'ux3d.ownerListener' : 'ux3d.ownerTask')
+const allEntries = computed(() => [...pageEntries.value, ...featureEntries.value, ...dataEntries.value])
+const dataReady = computed(() => dataLoaded.value && !loading.value)
+
+// 空查询时先列收藏与最近访问，再列页面；有查询时按原逻辑搜索，收藏同分靠前
+const rows = computed<Row[]>(() => {
+  const q = query.value.trim()
+  const make = (group: RowGroup, e: PaletteEntry): Row => {
+    const sub = displaySub(e, ownerLabel, maskOn.value)
+    return { key: `${group}:${e.id}`, group, entry: e, sub, reason: q ? matchedKeyword(e, q, sub) : '' }
+  }
+  if (q) {
+    return search(allEntries.value, q, 8, favSet.value).map((e) => make(e.kind, e))
+  }
+  const out: Row[] = []
+  resolveFavorites(favIds.value, allEntries.value).forEach((e) => out.push(make('fav', e)))
+  resolveRecent(recents.value, allEntries.value, dataReady.value).forEach((e) => out.push(make('recent', e)))
+  search(pageEntries.value, '', 50).forEach((e) => out.push(make(e.kind, e)))
+  return out
+})
+
+// 标题与副文字都相同的同名对象加序号，避免看起来一模一样
+const dupIndex = computed(() => {
+  const m = new Map<string, number>()
+  const groups = new Map<string, Row[]>()
+  for (const r of rows.value) {
+    groups.set(r.group, [...(groups.get(r.group) ?? []), r])
+  }
+  for (const list of groups.values()) {
+    for (const [key, n] of disambiguate(list.map((r) => ({ id: r.key, kind: r.entry.kind, title: r.entry.title, sub: r.sub })))) {
+      m.set(key, n)
+    }
+  }
+  return m
+})
+
+function groupLabel(r: Row): string {
+  if (r.group === 'fav') {
+    return t('ux3d.favorites')
+  }
+  if (r.group === 'recent') {
+    return t('ux3d.recent')
+  }
+  return kindLabel(r.group)
+}
 
 // 改了查询词时回到第一条；配置数据读取完成后列表变短时把选中项收回范围内
 watch(query, () => {
   active.value = 0
 })
 watch(
-  () => results.value.length,
+  () => rows.value.length,
   (len) => {
     if (active.value >= len || active.value < 0) {
       active.value = len ? 0 : -1
@@ -262,13 +462,20 @@ function onKeydown(ev: KeyboardEvent) {
   }
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
     ev.preventDefault()
-    active.value = moveIndex(active.value, ev.key === 'ArrowDown' ? 1 : -1, results.value.length)
+    active.value = moveIndex(active.value, ev.key === 'ArrowDown' ? 1 : -1, rows.value.length)
     nextTick(scrollActive)
   } else if (ev.key === 'Enter') {
     ev.preventDefault()
-    const e = results.value[active.value]
-    if (e) {
-      go(e)
+    const r = rows.value[active.value]
+    if (r) {
+      go(r.entry)
+    }
+  } else if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === 'd') {
+    // Ctrl/⌘+D 收藏或取消收藏当前选中的条目（输入框保持焦点）
+    ev.preventDefault()
+    const r = rows.value[active.value]
+    if (r) {
+      toggleFav(r.entry)
     }
   }
 }
@@ -280,6 +487,7 @@ function scrollActive() {
 
 async function go(e: PaletteEntry) {
   visible.value = false
+  remember(e)
   const sameQuery = JSON.stringify(e.query ?? {}) === JSON.stringify(route.query)
   if (route.path === e.path && e.query && !sameQuery) {
     // 重新挂载不经过路由离开守卫，有未保存的修改（如设置页）时先询问，取消则留在原处
@@ -376,7 +584,43 @@ kbd {
   margin: 0;
   padding: 0;
 }
+.cp-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 10px 0;
+}
+.cp-mask-btn,
+.cp-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.cp-mask-btn[aria-pressed='true'] {
+  color: var(--g-accent-text, var(--el-color-primary));
+  font-weight: 600;
+}
+.cp-mask-btn:hover,
+.cp-clear:hover {
+  color: var(--g-text-primary);
+}
+.cp-mask-btn:focus-visible,
+.cp-clear:focus-visible,
+.cp-star:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 1px;
+}
 .cp-kind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 10px 10px 4px;
   font-size: 12px;
   font-weight: 600;
@@ -400,6 +644,7 @@ kbd {
   flex-shrink: 0;
 }
 .cp-item-title {
+  flex: 0 1 auto;
   font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
@@ -418,6 +663,61 @@ kbd {
   flex-shrink: 1;
   max-width: 55%;
   text-align: right;
+}
+.cp-hit {
+  font-weight: 700;
+  color: var(--g-text-primary);
+}
+.cp-dup,
+.cp-reason {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+.cp-dup {
+  margin-left: 4px;
+}
+.cp-badge {
+  flex-shrink: 0;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-light);
+}
+.cp-star {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  margin-right: -4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--el-text-color-placeholder);
+  cursor: pointer;
+  opacity: 0.55;
+}
+.cp-item-sub + .cp-star {
+  margin-left: 0;
+}
+.cp-item:hover .cp-star,
+.cp-item.active .cp-star,
+.cp-star.on,
+.cp-star:focus-visible {
+  opacity: 1;
+}
+.cp-star.on {
+  color: var(--el-color-warning);
+}
+.cp-star.on :deep(svg) {
+  fill: currentColor;
+}
+.cp-star:hover {
+  background: var(--el-fill-color);
 }
 .cp-empty,
 .cp-loading {
@@ -447,7 +747,23 @@ kbd {
     max-height: none;
   }
   .cp-item-sub {
-    max-width: 45%;
+    max-width: 40%;
+  }
+  .cp-item {
+    min-height: 48px;
+  }
+  /* 手机上类别靠图标与分组标题辨认，省出宽度给标题 */
+  .cp-badge {
+    display: none;
+  }
+  .cp-star {
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+  }
+  .cp-mask-btn,
+  .cp-clear {
+    padding: 10px 6px;
   }
 }
 </style>
