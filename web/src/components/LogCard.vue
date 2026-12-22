@@ -22,6 +22,6 @@ defineProps<{ url: string; clearable?: boolean; title?: string }>()
 
 <style scoped>
 .log-card {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 </style>

@@ -179,8 +179,8 @@ function timeLabel(t: number, withSeconds = false) {
   grid-template-columns: auto 1fr;
   /* 绘图区行用 minmax(0, 1fr)：图表很宽时 SVG 按 viewBox 比例算出的固有高度会超过容器，1fr 的最小值随之撑开、横轴溢出到下方内容上 */
   grid-template-rows: minmax(0, 1fr) auto;
-  column-gap: 6px;
-  font-size: 11px;
+  column-gap: var(--g-space-2);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -211,7 +211,7 @@ function timeLabel(t: number, withSeconds = false) {
   grid-column: 2;
   display: flex;
   justify-content: space-between;
-  padding-top: 3px;
+  padding-top: var(--g-space-0);
 }
 .cursor {
   position: absolute;
@@ -227,8 +227,8 @@ function timeLabel(t: number, withSeconds = false) {
   transform: translateX(8px);
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-light);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: var(--g-radius-xs);
+  padding: var(--g-space-2) var(--g-space-3);
   box-shadow: var(--el-box-shadow-light);
   white-space: nowrap;
   pointer-events: none;
@@ -239,17 +239,17 @@ function timeLabel(t: number, withSeconds = false) {
   transform: translateX(calc(-100% - 8px));
 }
 .tip-time {
-  margin-bottom: 3px;
+  margin-bottom: var(--g-space-0);
   color: var(--el-text-color-secondary);
 }
 .tip-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .tip-row b {
   margin-left: auto;
-  padding-left: 12px;
+  padding-left: var(--g-space-5);
 }
 .dot {
   width: 8px;

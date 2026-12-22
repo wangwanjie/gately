@@ -36,13 +36,13 @@ const text = computed(() => {
 .sec-banner {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-4) var(--g-space-5);
+  margin-bottom: var(--g-space-6);
   border-radius: var(--g-radius);
   border: 1px solid var(--el-color-warning-light-5);
   background: var(--el-color-warning-light-9);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
 }
 .sec-banner.risk {
@@ -64,7 +64,7 @@ const text = computed(() => {
 .sb-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   flex-shrink: 0;
 }
 @media (max-width: 767.98px) {
@@ -76,7 +76,7 @@ const text = computed(() => {
     flex-basis: calc(100% - 30px);
   }
   .sb-actions {
-    margin-left: 28px;
+    margin-left: var(--g-space-8);
   }
 }
 </style>

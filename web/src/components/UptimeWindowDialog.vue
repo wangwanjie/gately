@@ -164,6 +164,6 @@ async function save() {
 .num {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 </style>

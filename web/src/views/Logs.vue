@@ -78,12 +78,12 @@ if (route.query.settings !== undefined) {
   flex-shrink: 0;
   max-width: 100%;
   overflow-x: auto;
-  margin-bottom: 14px;
-  padding-bottom: 2px;
+  margin-bottom: var(--g-space-5);
+  padding-bottom: var(--g-space-0);
 }
 @media (max-width: 767.98px) {
   .g-card-body {
-    padding: 12px;
+    padding: var(--g-space-5);
   }
 }
 </style>

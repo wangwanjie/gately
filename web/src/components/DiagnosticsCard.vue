@@ -148,41 +148,41 @@ async function download() {
 
 <style scoped>
 .diag {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .desc {
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 var(--g-space-5);
+  font-size: var(--g-fs-md);
   line-height: 1.7;
   color: var(--el-text-color-regular);
 }
 .lists {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .col {
-  padding: 12px 14px;
+  padding: var(--g-space-5) var(--g-space-5);
   border-radius: var(--g-radius);
   border: 1px solid var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.7;
 }
 .col ul {
-  margin: 6px 0 0;
-  padding-left: 18px;
+  margin: var(--g-space-2) 0 0;
+  padding-left: var(--g-space-6);
   color: var(--el-text-color-regular);
 }
 .col-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .col.ok .col-title {
@@ -194,21 +194,21 @@ async function download() {
 .opts {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--g-space-5);
+  margin-top: var(--g-space-6);
 }
 .opt-title {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .note {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 .ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  gap: var(--g-space-4);
+  margin-top: var(--g-space-6);
 }
 .ops .el-button + .el-button {
   margin-left: 0;
@@ -217,30 +217,30 @@ async function download() {
   text-decoration: none;
 }
 .hint {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .viewer {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--g-space-5);
   height: 62vh;
 }
 .files {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--g-space-0);
   overflow: auto;
 }
 .file {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2) var(--g-space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-regular);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   cursor: pointer;
   text-align: left;
 }
@@ -263,9 +263,9 @@ async function download() {
 }
 .content {
   margin: 0;
-  padding: 12px;
+  padding: var(--g-space-5);
   overflow: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;

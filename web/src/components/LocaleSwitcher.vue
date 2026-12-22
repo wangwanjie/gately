@@ -67,7 +67,7 @@ async function onCommand(code: string) {
 .check {
   display: inline-block;
   width: 14px;
-  margin-right: 6px;
+  margin-right: var(--g-space-2);
 }
 .active {
   color: var(--g-text-primary);

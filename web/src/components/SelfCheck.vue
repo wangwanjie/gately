@@ -202,8 +202,8 @@ defineExpose({ open })
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
-  font-size: 13px;
+  margin: 0 0 var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .list {
@@ -213,8 +213,8 @@ defineExpose({ open })
 }
 .row {
   display: flex;
-  gap: 10px;
-  padding: 9px 4px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-3) var(--g-space-1);
   border-bottom: 1px solid var(--el-border-color-extra-light);
 }
 .icon {
@@ -234,18 +234,18 @@ defineExpose({ open })
   color: var(--el-color-danger);
 }
 .msg {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   line-height: 1.5;
   word-break: break-all;
 }
 .hint {
-  margin-top: 3px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .empty {
-  padding: 24px;
+  padding: var(--g-space-8);
   text-align: center;
   color: var(--el-text-color-placeholder);
 }
@@ -253,8 +253,8 @@ defineExpose({ open })
   max-height: none;
 }
 .summary {
-  margin-right: 12px;
-  font-size: 13px;
+  margin-right: var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 </style>

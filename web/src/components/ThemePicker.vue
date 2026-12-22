@@ -230,34 +230,34 @@ function swatchVars(f: ThemeFamily) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-4);
 }
 .picker-title {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   white-space: nowrap;
 }
 /* 分段控件 */
 .modes {
   display: inline-flex;
-  padding: 2px;
-  gap: 2px;
-  border-radius: 8px;
+  padding: var(--g-space-0);
+  gap: var(--g-space-0);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color);
   min-width: 0;
 }
 .mode {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   height: 26px;
-  padding: 0 8px;
+  padding: 0 var(--g-space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -273,22 +273,22 @@ function swatchVars(f: ThemeFamily) {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 .group + .group {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .group-title {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 600;
   letter-spacing: 0.3px;
   color: var(--el-text-color-secondary);
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .swatch {
-  padding: 4px 4px 5px;
+  padding: var(--g-space-1) var(--g-space-1) var(--g-space-1);
   border: 1.5px solid transparent;
   border-radius: var(--g-radius-sm);
   background: transparent;
@@ -296,7 +296,7 @@ function swatchVars(f: ThemeFamily) {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
   transition:
     border-color 0.15s,
@@ -326,10 +326,10 @@ function swatchVars(f: ThemeFamily) {
 }
 .pv-main {
   flex: 1;
-  padding: 4px;
+  padding: var(--g-space-1);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--g-space-0);
 }
 .pv-bar {
   height: 4px;
@@ -341,8 +341,8 @@ function swatchVars(f: ThemeFamily) {
   flex: 1;
   display: flex;
   align-items: flex-end;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--g-space-0);
+  padding: var(--g-space-0);
   background: var(--card);
   border: 1px solid var(--bd);
   border-radius: calc(var(--r) - 1px);
@@ -382,7 +382,7 @@ function swatchVars(f: ThemeFamily) {
   color: #fff;
 }
 .sw-name {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -394,10 +394,10 @@ function swatchVars(f: ThemeFamily) {
   color: var(--g-text-primary);
 }
 .custom {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .custom .group-title {
   margin-bottom: 0;
@@ -405,19 +405,19 @@ function swatchVars(f: ThemeFamily) {
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-height: 30px;
 }
 .row-label {
   width: 34px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-regular);
 }
 .dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex: 1;
   min-width: 0;
 }
@@ -464,7 +464,7 @@ function swatchVars(f: ThemeFamily) {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-secondary);
   cursor: pointer;
@@ -488,15 +488,15 @@ function swatchVars(f: ThemeFamily) {
   border-bottom: none;
 }
 .foot {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: var(--g-space-4);
+  padding-top: var(--g-space-3);
   border-top: 1px solid var(--g-border);
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: var(--g-space-0) var(--g-space-3);
   min-height: 20px;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .foot-name {
   font-weight: 600;
@@ -506,9 +506,9 @@ function swatchVars(f: ThemeFamily) {
 }
 .foot-only {
   color: var(--el-text-color-secondary);
-  font-size: 11px;
-  padding: 0 6px;
-  border-radius: 4px;
+  font-size: var(--g-fs-xs);
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
 }
 /* 窄屏：亮暗模式分段控件只显示图标 */

@@ -96,16 +96,16 @@ async function discard() {
 .hold-banner {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  border-radius: 10px;
+  gap: var(--g-space-5);
+  margin-bottom: var(--g-space-6);
+  padding: var(--g-space-5) var(--g-space-6);
+  border-radius: var(--g-radius);
   border: 1px solid var(--el-color-primary-light-5);
   background: var(--el-color-primary-light-9);
 }
 .icon {
   flex: none;
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
   color: var(--g-text-primary);
 }
 .text {
@@ -116,21 +116,21 @@ async function discard() {
   font-weight: 600;
 }
 .desc {
-  margin-top: 2px;
-  font-size: 13px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   color: var(--el-text-color-regular);
 }
 .items {
-  margin: 6px 0 0;
-  padding-left: 18px;
-  font-size: 13px;
+  margin: var(--g-space-2) 0 0;
+  padding-left: var(--g-space-6);
+  font-size: var(--g-fs-md);
   line-height: 1.7;
 }
 .actions {
   flex: none;
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 @media (max-width: 640px) {
   .hold-banner {

@@ -219,14 +219,14 @@ async function save() {
 .num {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .test-result {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .test-err {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 </style>

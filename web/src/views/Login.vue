@@ -437,7 +437,7 @@ function back() {
 .hero-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: 0.2px;
@@ -453,10 +453,10 @@ function back() {
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
+  gap: var(--g-space-3);
+  padding: 5px var(--g-space-5);
+  border-radius: var(--g-radius-pill);
+  font-size: var(--g-fs-sm);
   font-weight: 500;
   color: #fff;
   background: rgba(255, 255, 255, 0.12);
@@ -471,7 +471,7 @@ function back() {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-logo-dot) 30%, transparent);
 }
 .hero h1 {
-  margin: 20px 0 0;
+  margin: var(--g-space-7) 0 0;
   font-size: clamp(30px, 3.2vw, 44px);
   line-height: 1.25;
   font-weight: 800;
@@ -490,15 +490,15 @@ function back() {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .features li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--g-space-5);
+  padding: var(--g-space-5) 14px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(8px);
@@ -507,7 +507,7 @@ function back() {
   flex-shrink: 0;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -530,7 +530,7 @@ function back() {
   top: 18px;
   right: 20px;
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   z-index: 1;
 }
 .form-wrap {
@@ -551,13 +551,13 @@ h2 {
   letter-spacing: -0.3px;
 }
 .sub {
-  margin: 8px 0 0;
+  margin: var(--g-space-3) 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .login-form :deep(.el-form-item__label) {
   font-weight: 500;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 .login-form :deep(.el-input__wrapper) {
   height: 46px;
@@ -579,12 +579,12 @@ h2 {
     0 0 0 4px color-mix(in srgb, var(--el-color-primary) 16%, transparent);
 }
 .login-form :deep(.el-input__prefix) {
-  margin-right: 4px;
+  margin-right: var(--g-space-1);
 }
 .submit {
   width: 100%;
   height: 46px;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   border-radius: 11px;
   font-size: 15px;
   font-weight: 600;
@@ -605,7 +605,7 @@ h2 {
   transform: translateY(0);
 }
 .submit-icon {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   transition: transform 0.15s;
 }
 .submit:hover .submit-icon {
@@ -618,10 +618,10 @@ h2 {
 .third-title {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
   margin-bottom: 14px;
   color: var(--el-text-color-placeholder);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .third-title::before,
 .third-title::after {
@@ -633,7 +633,7 @@ h2 {
 .third-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .demo-card {
   margin-bottom: 18px;
@@ -643,7 +643,7 @@ h2 {
   font-weight: 600;
 }
 .demo-hint {
-  margin: 8px 0 14px;
+  margin: var(--g-space-3) 0 14px;
   font-size: 12.5px;
   color: var(--el-text-color-secondary);
   text-align: center;
@@ -652,16 +652,16 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--g-space-5);
   border: 1px solid var(--el-border-color);
   border-radius: 11px;
   color: var(--el-text-color-primary);
   background: var(--el-bg-color);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 500;
   transition:
     background 0.15s,
@@ -685,23 +685,23 @@ h2 {
 }
 .third-stack {
   display: grid;
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .pw-off-note {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 10px 12px;
+  gap: var(--g-space-3);
+  margin: 0 0 var(--g-space-6);
+  padding: var(--g-space-4) var(--g-space-5);
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   color: var(--el-text-color-regular);
   background: var(--el-fill-color-light);
 }
 .pw-off-note svg {
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
 }
 .passkey-btn {
   width: 100%;
@@ -731,7 +731,7 @@ h2 {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0 6px 4px;
+  padding: 0 var(--g-space-2) var(--g-space-1);
 }
 .totp-icon {
   width: 56px;
@@ -746,13 +746,13 @@ h2 {
 }
 .totp h3 {
   margin: 18px 0 0;
-  font-size: 20px;
+  font-size: var(--g-fs-xl);
   font-weight: 700;
   color: var(--el-text-color-primary);
 }
 .totp-sub {
-  margin: 8px 0 24px;
-  font-size: 13px;
+  margin: var(--g-space-3) 0 var(--g-space-8);
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
@@ -766,19 +766,19 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-height: 20px;
-  margin-top: 16px;
-  font-size: 12px;
+  margin-top: var(--g-space-6);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-placeholder);
 }
 .back {
-  margin-top: 10px;
-  gap: 4px;
+  margin-top: var(--g-space-4);
+  gap: var(--g-space-1);
 }
 .totp-lost {
-  margin: 12px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-5) 0 0;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   text-align: center;
   color: var(--el-text-color-placeholder);
@@ -833,7 +833,7 @@ h2 {
   }
   .form-side {
     align-items: flex-start;
-    padding: 72px 20px 32px;
+    padding: 72px var(--g-space-7) 32px;
     background:
       radial-gradient(600px 320px at 50% -80px, color-mix(in srgb, var(--el-color-primary) 18%, transparent), transparent 70%),
       var(--el-bg-color);
@@ -850,13 +850,13 @@ h2 {
     margin-bottom: 28px;
   }
   .mb-name {
-    margin-top: 12px;
+    margin-top: var(--g-space-5);
     font-size: 22px;
     font-weight: 750;
   }
   .mb-sub {
-    margin-top: 4px;
-    font-size: 13px;
+    margin-top: var(--g-space-1);
+    font-size: var(--g-fs-md);
     color: var(--el-text-color-secondary);
   }
   .form-head {

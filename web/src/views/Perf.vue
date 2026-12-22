@@ -739,49 +739,49 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 .section-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .section {
-  margin: 22px 0 10px;
-  font-size: 15px;
+  margin: var(--g-space-7) 0 var(--g-space-4);
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .charts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .chart-card {
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
-  padding: 10px 12px 8px;
+  border-radius: var(--g-radius);
+  padding: var(--g-space-4) var(--g-space-5) var(--g-space-3);
 }
 .chart-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
-  margin-bottom: 6px;
+  font-size: var(--g-fs-md);
+  margin-bottom: var(--g-space-2);
 }
 .chart-head b {
-  font-size: 16px;
+  font-size: var(--g-fs-lg);
   font-variant-numeric: tabular-nums;
 }
 .chart-latest {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 .chart-extra {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-success);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -789,18 +789,18 @@ onMounted(async () => {
 .alerts {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-3);
 }
 .alert {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  gap: var(--g-space-2) var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
   border: 1px solid var(--el-border-color-lighter);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .alert.error {
   border-color: var(--el-color-danger-light-5);
@@ -812,7 +812,7 @@ onMounted(async () => {
 }
 .meta {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .bad {
   color: var(--el-color-danger);
@@ -823,27 +823,27 @@ onMounted(async () => {
 .cond {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .tpl-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .notify-hint {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .notify-hint a {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .form-help {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .procs-card {
   overflow: hidden;
 }
 .procs-card .g-card-head {
   min-height: 0;
-  padding: 8px 16px;
+  padding: var(--g-space-3) var(--g-space-6);
 }
 </style>

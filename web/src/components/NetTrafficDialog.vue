@@ -327,14 +327,14 @@ defineExpose({ open })
 
 <style scoped>
 .tip {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .f-days {
   width: 120px;
@@ -348,26 +348,26 @@ defineExpose({ open })
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: var(--g-space-4);
+  margin-bottom: var(--g-space-5);
 }
 .tile {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-4) var(--g-space-5);
   background: var(--el-fill-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   min-width: 0;
 }
 .val {
-  font-size: 18px;
+  font-size: var(--g-fs-xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .sub {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .dot {
@@ -390,15 +390,15 @@ defineExpose({ open })
 .detail {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
   height: 22px;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-variant-numeric: tabular-nums;
 }
 .detail span {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--g-space-0);
 }
 .detail .rx {
   color: var(--g-text-primary);
@@ -416,7 +416,7 @@ defineExpose({ open })
 .bars {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--g-space-0);
   height: 130px;
 }
 .bar {
@@ -428,7 +428,7 @@ defineExpose({ open })
   align-items: flex-end;
   background: none;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--g-radius-xs);
   cursor: pointer;
 }
 .bar:hover,
@@ -442,7 +442,7 @@ defineExpose({ open })
   display: flex;
   flex-direction: column;
   width: 100%;
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--g-radius-xs) var(--g-radius-xs) 0 0;
   overflow: hidden;
 }
 .seg {
@@ -452,8 +452,8 @@ defineExpose({ open })
 .axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-size: 11px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .empty {
@@ -462,27 +462,27 @@ defineExpose({ open })
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 var(--g-space-6);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
   pointer-events: none;
 }
 .nics {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  gap: var(--g-space-2);
+  margin-top: var(--g-space-5);
 }
 .nic {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  font-size: 12px;
+  gap: var(--g-space-1);
+  padding: var(--g-space-0) var(--g-space-3);
+  font-size: var(--g-fs-sm);
   font-variant-numeric: tabular-nums;
   background: var(--el-fill-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--g-radius);
 }
 .nic.on {
   background: var(--el-color-primary-light-9);
@@ -491,29 +491,29 @@ defineExpose({ open })
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  gap: var(--g-space-3) var(--g-space-6);
+  margin-top: var(--g-space-5);
+  padding: var(--g-space-4) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .cfg-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .cfg-days {
   width: 110px;
 }
 .cfg-help {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .note {
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
@@ -526,7 +526,7 @@ defineExpose({ open })
     grid-column: 1 / -1;
   }
   .val {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

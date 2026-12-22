@@ -162,7 +162,7 @@ onMounted(load)
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
 }
 .f-name {
@@ -171,9 +171,9 @@ onMounted(load)
 }
 .legend {
   display: flex;
-  gap: 16px;
-  margin-bottom: 8px;
-  font-size: 12px;
+  gap: var(--g-space-6);
+  margin-bottom: var(--g-space-3);
+  font-size: var(--g-fs-sm);
 }
 .lg-del {
   color: var(--el-color-danger);
@@ -184,13 +184,13 @@ onMounted(load)
 .diff {
   max-height: 60vh;
   overflow: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
 }
 .line {
-  padding: 0 10px;
+  padding: 0 var(--g-space-4);
   white-space: pre-wrap;
   word-break: break-all;
 }

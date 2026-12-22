@@ -41,6 +41,6 @@ function dismiss() {
 
 <style scoped>
 .readonly-banner {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 </style>

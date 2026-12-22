@@ -24,9 +24,9 @@ defineEmits<{ enable: [] }>()
 .module-banner {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
+  gap: var(--g-space-5);
+  padding: var(--g-space-5) var(--g-space-6);
+  margin-bottom: var(--g-space-6);
   border-radius: var(--g-radius);
   border: 1px solid var(--el-color-warning-light-5);
   background: var(--el-color-warning-light-9);
@@ -34,7 +34,7 @@ defineEmits<{ enable: [] }>()
 .icon {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,12 +48,12 @@ defineEmits<{ enable: [] }>()
 }
 .title {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .desc {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-regular);
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
   line-height: 1.5;
 }
 @media (max-width: 767.98px) {

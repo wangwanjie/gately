@@ -124,13 +124,13 @@ watch(
 .su-summary {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--g-space-4);
+  margin-bottom: var(--g-space-5);
 }
 .su-row {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .su-label {
   flex: 0 0 120px;
@@ -144,12 +144,12 @@ watch(
   max-width: 480px;
 }
 .su-small {
-  font-size: 12px;
-  margin-left: 6px;
+  font-size: var(--g-fs-sm);
+  margin-left: var(--g-space-2);
 }
 .su-disk .su-small {
   margin-left: 0;
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .su-items {
   border-top: 1px solid var(--el-border-color-lighter);
@@ -158,19 +158,19 @@ watch(
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr) 160px 80px 80px;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
+  gap: var(--g-space-5);
+  padding: var(--g-space-3) 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .su-paths {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .su-bar {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
   overflow: hidden;
 }
@@ -180,7 +180,7 @@ watch(
   background: var(--el-color-primary);
 }
 .su-files {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   text-align: right;
 }
 .su-size {
@@ -197,7 +197,7 @@ watch(
       'name size'
       'paths files'
       'bar bar';
-    row-gap: 4px;
+    row-gap: var(--g-space-1);
   }
   .su-name {
     grid-area: name;

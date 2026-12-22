@@ -104,7 +104,7 @@ defineExpose({ start })
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--g-space-8);
   background: color-mix(in srgb, var(--el-bg-color-page) 80%, transparent);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -112,7 +112,7 @@ defineExpose({ start })
 .box {
   width: 100%;
   max-width: 380px;
-  padding: 32px 28px;
+  padding: var(--g-space-8) var(--g-space-8);
   border-radius: 14px;
   border: 1px solid var(--g-border);
   background: var(--el-bg-color);
@@ -120,7 +120,7 @@ defineExpose({ start })
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.3);
 }
 .spin {
@@ -131,16 +131,16 @@ defineExpose({ start })
   color: var(--el-color-warning);
 }
 .title {
-  font-size: 17px;
+  font-size: var(--g-fs-lg);
   font-weight: 600;
 }
 .desc {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
 }
 .elapsed {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-placeholder);
 }
 @keyframes spin {

@@ -63,10 +63,10 @@ const plain = computed(() => t('explain.impact.plainDelete', { name: opts.value?
   min-height: 80px;
 }
 .note {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .lead {
-  margin: 0 0 8px;
+  margin: 0 0 var(--g-space-3);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }

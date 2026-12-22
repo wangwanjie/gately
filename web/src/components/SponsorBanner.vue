@@ -56,13 +56,13 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-4) var(--g-space-5);
+  margin-bottom: var(--g-space-6);
   border-radius: var(--g-radius);
   border: 1px solid var(--el-color-warning-light-5);
   background: var(--el-color-warning-light-9);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
 }
 .sb-icon {
@@ -76,6 +76,6 @@ onMounted(async () => {
 .sb-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 </style>

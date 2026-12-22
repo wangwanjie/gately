@@ -34,9 +34,9 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 8px 16px;
-  font-size: 13px;
+  gap: var(--g-space-1) var(--g-space-4);
+  padding: var(--g-space-3) var(--g-space-6);
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   color: var(--el-color-warning-dark-2);
   background: var(--el-color-warning-light-9);
@@ -51,7 +51,7 @@ onMounted(async () => {
 .db-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--g-space-0);
   font-weight: 600;
   color: var(--g-text-primary);
   text-decoration: none;
