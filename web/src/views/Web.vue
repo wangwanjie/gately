@@ -719,9 +719,14 @@ const copySiteFrom = ref<CopySource | null>(null)
 const siteOwnerKey = ref('')
 const siteFromKey = ref('')
 let copySiteSource: { listener: string; index: number } | null = null
-// siteCacheTarget 指向编辑中的已保存站点，用于查看与清空其运行中的响应缓存；新建与复制时为 null
+// siteCacheTarget 指向编辑中的已保存站点，用于查看与清空其运行中的响应缓存；新建、复制、监听未运行或未启用缓存时为 null
 const siteCacheTarget = computed<CacheTarget | null>(() => {
   if (!siteVisible.value || !siteFromKey.value) {
+    return null
+  }
+  // 所属监听未运行（停用、端口被占用等）或站点没开缓存时没有运行中的缓存可查，不发请求，避免接口返回 404
+  const owner = listeners.value.find((x) => x.key === siteFromKey.value)
+  if (!owner?.running || !site.value.cache?.enable) {
     return null
   }
   if (siteIsDefault.value) {
