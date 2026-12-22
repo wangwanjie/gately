@@ -128,6 +128,10 @@ test('页面接入：上传走页面级队列，打开面板不清空，填入�
   const panel = read('components/terminal/SftpPanel.vue')
   assert.doesNotMatch(panel, /uploads\.value = \[\]/)
   assert.match(panel, /props\.queue\.add\(props\.conn\.key, props\.conn\.name, path\.value, list\)/)
+  // 按需加载后首次挂载即为打开状态：按显示状态读取目录；目录未读到时不建批
+  assert.match(panel, /watch\(\s*\(\) => props\.modelValue,\s*\(v\) => \{\s*if \(v\) \{\s*onOpen\(\)/)
+  assert.doesNotMatch(panel, /@open="onOpen"/)
+  assert.match(panel, /if \(!path\.value\) \{\s*ElMessage\.warning\(t\('sftp\.queue\.noDir'\)\)/)
   assert.match(panel, /props\.fillKey && props\.fillKey === key\.value && shellQuote\(e\.path\) !== null/)
   const page = read('views/Terminal.vue')
   assert.match(page, /:fill-key="activeTab\?\.status === 'connected' \? activeTab\.connKey : ''"/)

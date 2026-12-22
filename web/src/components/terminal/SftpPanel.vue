@@ -9,7 +9,6 @@
     destroy-on-close
     :before-close="beforeClose"
     @update:model-value="(v: boolean) => $emit('update:modelValue', v)"
-    @open="onOpen"
   >
     <div
       class="sftp"
@@ -33,8 +32,8 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <el-dropdown trigger="click" @command="onUploadPick">
-            <el-button class="icon" text :icon="Upload" :aria-label="t('common.upload')" />
+          <el-dropdown trigger="click" :disabled="!path" @command="onUploadPick">
+            <el-button class="icon" text :icon="Upload" :disabled="!path" :aria-label="t('common.upload')" />
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="files" :icon="Upload">{{ t('sftp.uploadFiles') }}</el-dropdown-item>
@@ -360,7 +359,18 @@ async function load(p: string) {
   }
 }
 
-// 打开面板时不清空上传队列：收起期间仍在进行的上传重新打开后继续显示
+// 打开面板时不清空上传队列：收起期间仍在进行的上传重新打开后继续显示。
+// 面板按需加载，首次挂载时已是打开状态，抽屉不会再发出 open 事件，因此按显示状态触发（含挂载时）
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v) {
+      onOpen()
+    }
+  },
+  { immediate: true },
+)
+
 function onOpen() {
   selectMode.value = false
   path.value = ''
@@ -858,6 +868,11 @@ function onPicked(ev: Event) {
 // uploadFiles 把文件加入页面级上传队列：这一批的连接、目录与文件列表在此刻固定
 function uploadFiles(list: UpFile[]) {
   if (!list.length || !props.conn) {
+    return
+  }
+  // 目录尚未读取成功时不知道上传到哪里，不建批
+  if (!path.value) {
+    ElMessage.warning(t('sftp.queue.noDir'))
     return
   }
   props.queue.add(props.conn.key, props.conn.name, path.value, list)
