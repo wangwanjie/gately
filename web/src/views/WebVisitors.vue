@@ -76,10 +76,12 @@
         <span class="g-card-desc total">{{ t('visitors.total', { n: num(total) }) }}</span>
       </div>
 
-      <div v-loading="loading" class="g-card-body list-body">
+      <!-- 首次加载显示骨架，之后切换条件时保留旧列表并加遮罩 -->
+      <div v-loading="loading && loaded" class="g-card-body list-body">
         <LoadError v-if="loadError && items.length" bar :error="loadError" class="list-load-error" @retry="load" />
-        <LoadError v-if="loadError && !items.length && !loading" compact :error="loadError" @retry="load" />
-        <el-empty v-else-if="!items.length && !loading" :description="emptyText" :image-size="72" />
+        <ListSkeleton v-if="loading && !loaded" class="list-skeleton" :rows="3" />
+        <LoadError v-else-if="loadError && !items.length && !loading" compact :error="loadError" @retry="load" />
+        <EmptyState v-else-if="!items.length && !loading" :icon="Footprints" :description="emptyText" />
 
         <!-- 桌面端：表格 -->
         <el-table v-else-if="!isMobile" :data="items" row-key="ip" class="v-table" @row-click="(row: Item) => openDetail(row.ip)">
@@ -377,6 +379,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -449,6 +453,8 @@ const sort = ref('last')
 const page = ref(1)
 const pageSize = 50
 const loading = ref(false)
+// loaded 为列表是否已加载过一次：首次加载显示骨架，之后的加载只加遮罩
+const loaded = ref(false)
 const listCard = ref<HTMLElement>()
 
 const items = ref<Item[]>([])
@@ -622,6 +628,7 @@ async function load() {
   } finally {
     if (listSeq.isLatest(seq)) {
       loading.value = false
+      loaded.value = true
     }
   }
 }
@@ -942,8 +949,8 @@ button.tile:focus-visible {
 .list-load-error {
   margin: var(--g-space-3) var(--g-space-5);
 }
-.list-body > .el-empty {
-  padding: 32px 0;
+.list-skeleton {
+  padding: var(--g-space-5);
 }
 .v-table :deep(.el-table__row) {
   cursor: pointer;
