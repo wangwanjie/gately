@@ -71,7 +71,7 @@
   --el-border-color-lighter: #edf0f3;
 
   font-family: var(--g-font);
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
@@ -135,42 +135,42 @@ a {
   min-width: 0;
 }
 .g-card + .g-card {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 /* 卡片后面紧跟分组列表（及其排序工具栏）、分组列表后面紧跟卡片（如托管程序、文件浏览卡片）、标签页后面紧跟卡片时同样留出卡片间距，否则边框贴在一起 */
 .g-card + .grouped-list,
 .g-card + .sort-bar,
 .grouped-list + .g-card,
 .el-tabs + .g-card {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 .g-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 12px 16px;
+  gap: var(--g-space-3) var(--g-space-5);
+  padding: var(--g-space-5) var(--g-space-6);
   border-bottom: 1px solid var(--g-border);
   min-height: 48px;
 }
 .g-card-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .g-card-title svg {
   color: var(--el-text-color-secondary);
 }
 .g-card-desc {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   font-weight: 400;
   color: var(--el-text-color-secondary);
 }
 .g-card-body {
-  padding: 16px;
+  padding: var(--g-space-6);
 }
 
 /* 页内列表工具栏吸顶：吸在页面头部下方，作用范围限于所在卡片或分区，滚出后随之离开。
@@ -197,15 +197,15 @@ a {
 .card-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .card-list.is-compact {
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 
 /* ---------- 文本辅助 ---------- */
@@ -213,12 +213,12 @@ a {
   color: var(--el-text-color-secondary);
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .help {
-  margin-left: 10px;
-  font-size: 12px;
+  margin-left: var(--g-space-4);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
 }
@@ -226,8 +226,8 @@ a {
 .form-help {
   display: block;
   width: 100%;
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-1) 0 0;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
 }
@@ -264,7 +264,7 @@ a {
 .tags {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--g-space-1);
   vertical-align: middle;
 }
 
@@ -278,7 +278,7 @@ a {
   max-width: calc(100vw - 32px);
 }
 .el-dialog__header {
-  padding-bottom: 12px;
+  padding-bottom: var(--g-space-5);
 }
 .el-dialog__title {
   font-weight: 600;
@@ -356,7 +356,7 @@ a {
   overflow: clip;
 }
 .el-divider__text {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
   background: var(--el-bg-color);
 }
@@ -423,27 +423,27 @@ html .el-pagination.is-background .el-pager li.is-active {
     grid-template-columns: 1fr;
   }
   .g-card-head {
-    padding: 10px 12px;
+    padding: var(--g-space-4) var(--g-space-5);
   }
   .g-card-body {
-    padding: 12px;
+    padding: var(--g-space-5);
   }
   /* 表单中的辅助说明换行显示 */
   .help {
     display: block;
     width: 100%;
-    margin: 4px 0 0;
+    margin: var(--g-space-1) 0 0;
   }
   .el-form--label-top .el-form-item {
     margin-bottom: 14px;
   }
   .el-form--label-top .el-form-item__label {
-    margin-bottom: 4px !important;
+    margin-bottom: var(--g-space-1) !important;
     line-height: 1.5 !important;
   }
   .el-radio-group {
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: var(--g-space-2);
   }
   .el-radio-button:first-child .el-radio-button__inner,
   .el-radio-button:last-child .el-radio-button__inner {
@@ -453,8 +453,8 @@ html .el-pagination.is-background .el-pager li.is-active {
     border-left: var(--el-border);
   }
   .el-dialog__body {
-    padding-left: 4px;
-    padding-right: 4px;
+    padding-left: var(--g-space-1);
+    padding-right: var(--g-space-1);
   }
   .el-input-number {
     max-width: 100%;
@@ -529,25 +529,25 @@ html.theme-vt *::after {
     min-height: 40px;
   }
   .el-button:not(.is-link):not(.is-circle).el-button--small {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: var(--g-space-4);
+    padding-right: var(--g-space-4);
   }
   .el-button.is-text:not(.is-link) {
     min-width: 40px;
   }
   .el-button.is-text + .el-button.is-text {
-    margin-left: 4px;
+    margin-left: var(--g-space-1);
   }
 }
 
 /* 配置确认与批量修改的提示框中列出的错误（消息框挂在 body 下，不受组件内样式作用） */
 .rb-errors-title {
-  margin: 10px 0 4px;
+  margin: var(--g-space-4) 0 var(--g-space-1);
   font-weight: 600;
 }
 .rb-errors,
 .hold-problems {
-  margin: 4px 0 0;
+  margin: var(--g-space-1) 0 0;
   padding-left: 18px;
   line-height: 1.6;
   word-break: break-all;
