@@ -18,7 +18,8 @@ export function shortReason(msg: string, max = 120): string {
 
 // shortImage 把过长的镜像引用中间省略：保留仓库地址开头与镜像名、标签，digest 缩短到 12 位
 export function shortImage(image: string, max = 40): string {
-  let s = image.replace(/@sha256:([0-9a-f]{12})[0-9a-f]+/, '@sha256:$1')
+  // 没有标签的本地镜像只有镜像 ID（sha256:<64 位>），与 digest 一样缩短到 12 位
+  let s = image.replace(/@sha256:([0-9a-f]{12})[0-9a-f]+/, '@sha256:$1').replace(/^sha256:([0-9a-f]{12})[0-9a-f]{20,}$/, 'sha256:$1')
   if (s.length <= max) {
     return s
   }
