@@ -29,36 +29,36 @@ const { t } = useI18n()
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 28px 16px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-8) var(--g-space-6);
   text-align: center;
 }
 .load-error .icon {
   color: var(--g-text-danger, var(--el-color-danger));
 }
 .load-error .title {
-  font-size: 15px;
+  font-size: var(--g-fs-lg);
   font-weight: 600;
   color: var(--el-text-color-primary);
 }
 .load-error .reason {
   max-width: 560px;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
 }
 .load-error .el-button {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .load-error-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2) var(--g-space-4);
   border-radius: var(--g-radius-sm, 4px);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-regular);
   background: var(--el-color-warning-light-9);

@@ -1,6 +1,15 @@
 <template>
   <!-- 分组标题行：平时点击收起或展开；命名分组可重命名；排序模式下可勾选整组、整体上移下移，也可作为拖动的放置目标（移到该分组末尾） -->
-  <div class="group-header" :class="{ 'is-sorting': sorting || batching }" @click="!sorting && !batching && emit('toggle')">
+  <!-- 平时可用键盘聚焦，Enter/空格收起或展开（只响应标题行本身，组内按钮不受影响） -->
+  <div
+    class="group-header"
+    :class="{ 'is-sorting': sorting || batching }"
+    :role="sorting || batching ? undefined : 'button'"
+    :tabindex="sorting || batching ? undefined : 0"
+    :aria-expanded="sorting || batching ? undefined : !collapsed"
+    @click="!sorting && !batching && emit('toggle')"
+    @keydown.enter.space="onKey"
+  >
     <el-checkbox v-if="sorting || batching" :model-value="checked" :indeterminate="indeterminate" :aria-label="batching ? t('groupSort.selectGroupItems', { name: name || t('groupSort.ungrouped'), count: batchCount }) : t('groupSort.selectGroup')" @click.stop @change="(v: string | number | boolean) => emit('check', Boolean(v))" />
     <ChevronRight v-else :size="14" class="group-arrow" :class="{ open: !collapsed }" />
     <Folder :size="14" class="group-icon" />
@@ -23,6 +32,15 @@ import { isReadonly } from '../nav'
 import { ChevronDown, ChevronRight, ChevronUp, Folder, Pencil } from 'lucide-vue-next'
 
 // name 为空表示“未分组”；countText 为分组内条目数的说明文字；renamable 为 false 时不显示重命名按钮（只读展示的分组）
+// onKey 处理标题行聚焦时的 Enter/空格：切换收起状态
+function onKey(e: KeyboardEvent) {
+  if (props.sorting || props.batching || e.target !== e.currentTarget) {
+    return
+  }
+  e.preventDefault()
+  emit('toggle')
+}
+
 const props = withDefaults(
   defineProps<{
     name: string
@@ -49,14 +67,23 @@ const { t } = useI18n()
 .group-header {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-height: 30px;
-  padding: 3px 12px;
-  font-size: 12px;
+  padding: var(--g-space-0) var(--g-space-5);
+  font-size: var(--g-fs-sm);
   font-weight: 600;
+  color: var(--el-text-color-regular);
   background: var(--el-fill-color-light);
   cursor: pointer;
   user-select: none;
+  transition: background-color var(--g-dur-fast) var(--g-ease);
+}
+.group-header:not(.is-sorting):hover {
+  background: color-mix(in srgb, var(--el-color-primary) 6%, var(--el-fill-color-light));
+}
+.group-header:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .group-header.is-sorting {
   cursor: default;
@@ -65,7 +92,7 @@ const { t } = useI18n()
   box-shadow: inset 0 0 0 2px var(--el-color-primary);
 }
 .group-arrow {
-  transition: transform 0.15s;
+  transition: transform var(--g-dur) var(--g-ease);
 }
 .group-arrow.open {
   transform: rotate(90deg);
@@ -92,7 +119,7 @@ const { t } = useI18n()
 @media (hover: hover) {
   .group-ops.is-hover {
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--g-dur-fast) var(--g-ease);
   }
   .group-header:hover .group-ops.is-hover,
   .group-ops.is-hover:focus-within {

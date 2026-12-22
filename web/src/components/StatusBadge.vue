@@ -20,12 +20,13 @@ withDefaults(defineProps<{ type?: StatusType; text?: string; title?: string }>()
   --bg: var(--el-fill-color-light);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   max-width: 100%;
   height: 22px;
-  padding: 0 9px;
-  border-radius: 999px;
-  font-size: 12px;
+  padding: 0 var(--g-space-3);
+  border-radius: var(--g-radius-pill);
+  font-size: var(--g-fs-sm);
+  font-weight: 500;
   line-height: 22px;
   color: var(--c);
   background: var(--bg);
