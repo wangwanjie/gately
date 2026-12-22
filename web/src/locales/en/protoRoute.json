@@ -125,5 +125,11 @@
   "targetWebText": "Local web {name}",
   "targetWebDisabled": "(disabled)",
   "targetWebMissing": "(not found)",
-  "targetWebHelp": "Connections are handed to this web listener inside the process, without a loopback socket, an extra port for the web service or PROXY protocol; sites see the visitor's real address. No target address, port or PROXY protocol is needed. If the listener is not running, the connection is closed."
+  "targetWebHelp": "Connections are handed to this web listener inside the process, without a loopback socket, an extra port for the web service or PROXY protocol; sites see the visitor's real address. No target address, port or PROXY protocol is needed. If the listener is not running, the connection is closed.",
+  "protocolRequired": "Select at least one protocol",
+  "listenPortsRequired": "Enter the listen ports, e.g. 443 or 8000-8010",
+  "sectionBehavior": "Behavior",
+  "routeMoveUp": "Move route up",
+  "routeMoveDown": "Move route down",
+  "routeRemove": "Remove route"
 }

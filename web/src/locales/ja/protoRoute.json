@@ -125,5 +125,11 @@
   "targetWebText": "ローカル Web {name}",
   "targetWebDisabled": "（無効）",
   "targetWebMissing": "（存在しません）",
-  "targetWebHelp": "接続はプロセス内でこの Web リスナーに直接渡されます。ループバックソケットも、Web サービス用の追加ポートも、PROXY プロトコルも不要で、サイトには訪問者の実アドレスが見えます。宛先アドレス・ポート・PROXY プロトコルの入力は不要です。リスナーが動作していない場合、接続は切断されます。"
+  "targetWebHelp": "接続はプロセス内でこの Web リスナーに直接渡されます。ループバックソケットも、Web サービス用の追加ポートも、PROXY プロトコルも不要で、サイトには訪問者の実アドレスが見えます。宛先アドレス・ポート・PROXY プロトコルの入力は不要です。リスナーが動作していない場合、接続は切断されます。",
+  "protocolRequired": "プロトコルを 1 つ以上選択してください",
+  "listenPortsRequired": "待ち受けポートを入力してください（例: 443、8000-8010）",
+  "sectionBehavior": "動作",
+  "routeMoveUp": "ルートを上へ移動",
+  "routeMoveDown": "ルートを下へ移動",
+  "routeRemove": "ルートを削除"
 }

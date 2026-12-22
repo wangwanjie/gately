@@ -125,5 +125,11 @@
   "targetWebText": "Lokaler Web {name}",
   "targetWebDisabled": "(deaktiviert)",
   "targetWebMissing": "(nicht vorhanden)",
-  "targetWebHelp": "Verbindungen werden innerhalb des Prozesses direkt an diesen Web-Listener übergeben – ohne Loopback-Socket, zusätzlichen Port für den Webdienst oder PROXY-Protokoll; die Sites sehen die echte Adresse des Besuchers. Zieladresse, Port und PROXY-Protokoll sind nicht nötig. Läuft der Listener nicht, wird die Verbindung getrennt."
+  "targetWebHelp": "Verbindungen werden innerhalb des Prozesses direkt an diesen Web-Listener übergeben – ohne Loopback-Socket, zusätzlichen Port für den Webdienst oder PROXY-Protokoll; die Sites sehen die echte Adresse des Besuchers. Zieladresse, Port und PROXY-Protokoll sind nicht nötig. Läuft der Listener nicht, wird die Verbindung getrennt.",
+  "protocolRequired": "Mindestens ein Protokoll auswählen",
+  "listenPortsRequired": "Lauschports eingeben, z. B. 443 oder 8000-8010",
+  "sectionBehavior": "Verhalten",
+  "routeMoveUp": "Route nach oben",
+  "routeMoveDown": "Route nach unten",
+  "routeRemove": "Route entfernen"
 }

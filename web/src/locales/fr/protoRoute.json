@@ -125,5 +125,11 @@
   "targetWebText": "Web local {name}",
   "targetWebDisabled": "(désactivé)",
   "targetWebMissing": "(introuvable)",
-  "targetWebHelp": "Les connexions sont remises à cette écoute web au sein du processus, sans socket de bouclage, sans port supplémentaire pour le service web ni protocole PROXY ; les sites voient l'adresse réelle du visiteur. Aucune adresse cible, port ou protocole PROXY n'est nécessaire. Si l'écoute n'est pas en cours d'exécution, la connexion est fermée."
+  "targetWebHelp": "Les connexions sont remises à cette écoute web au sein du processus, sans socket de bouclage, sans port supplémentaire pour le service web ni protocole PROXY ; les sites voient l'adresse réelle du visiteur. Aucune adresse cible, port ou protocole PROXY n'est nécessaire. Si l'écoute n'est pas en cours d'exécution, la connexion est fermée.",
+  "protocolRequired": "Sélectionnez au moins un protocole",
+  "listenPortsRequired": "Saisissez les ports d'écoute, par ex. 443 ou 8000-8010",
+  "sectionBehavior": "Comportement",
+  "routeMoveUp": "Monter la route",
+  "routeMoveDown": "Descendre la route",
+  "routeRemove": "Supprimer la route"
 }

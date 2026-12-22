@@ -160,7 +160,6 @@
   "src/views/Ntfy.vue": 5,
   "src/views/Overview.vue": 108,
   "src/views/Perf.vue": 32,
-  "src/views/ProtoRoute.vue": 12,
   "src/views/Rclone.vue": 11,
   "src/views/SMB.vue": 8,
   "src/views/SSL.vue": 25,
