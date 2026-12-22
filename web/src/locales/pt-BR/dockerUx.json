@@ -56,7 +56,16 @@
     "closeTitle": "Desconectar terminal do contêiner",
     "closeConfirm": "Fechar desconecta o terminal do contêiner {name}; programas interativos em execução terminam.",
     "closeOk": "Desconectar e fechar",
-    "keepOpen": "Continuar usando"
+    "keepOpen": "Continuar usando",
+    "find": "Localizar",
+    "findPrev": "Anterior",
+    "findNext": "Próximo",
+    "findNone": "Nenhum resultado",
+    "fontSmaller": "Texto menor",
+    "fontLarger": "Texto maior",
+    "paste": "Colar",
+    "fullscreen": "Tela cheia",
+    "exitFullscreen": "Sair da tela cheia"
   },
   "guard": {
     "discardMessage": "Descartar as alterações em {target}?",

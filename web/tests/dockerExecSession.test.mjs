@@ -85,3 +85,47 @@ test('详情抽屉：标签首次进入才挂载，之后 v-show 保留；终端
   assert.match(readFileSync(fileURLToPath(new URL('../src/components/ProcessLogView.vue', import.meta.url)), 'utf8'), /\(\) => auto\.value && props\.active/)
   assert.match(read('ContainerStats.vue'), /stopPolling\(\)/)
 })
+
+// ---------- B5：两种终端共用输入件 ----------
+import { registerHooks } from 'node:module'
+// termInput.ts 以无扩展名导入 terminalKeys：测试里补上 .ts 后缀解析
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith('.') && !/\.\w+$/.test(specifier) && context.parentURL?.includes('/src/')) {
+      return next(specifier + '.ts', context)
+    }
+    return next(specifier, context)
+  },
+})
+const { applyMods, pasteLines } = await import('../src/views/docker/termInput.ts')
+
+test('修饰键只作用于下一次输入的单个字符，多字符输入原样发送并作废修饰键', () => {
+  assert.deepEqual(applyMods('c', { ctrl: true, alt: false }), { out: '\x03', reset: true })
+  assert.deepEqual(applyMods('x', { ctrl: false, alt: true }), { out: '\x1bx', reset: true })
+  assert.deepEqual(applyMods('c', { ctrl: true, alt: true }), { out: '\x1b\x03', reset: true })
+  assert.deepEqual(applyMods('ls\r', { ctrl: true, alt: false }), { out: 'ls\r', reset: true })
+  assert.deepEqual(applyMods('a', { ctrl: false, alt: false }), { out: 'a', reset: false })
+})
+
+test('粘贴行数：末尾单个换行不算多一行', () => {
+  assert.equal(pasteLines('ls\n'), 1)
+  assert.equal(pasteLines('a\nb\r\nc'), 3)
+  assert.equal(pasteLines(''), 0)
+})
+
+test('容器终端复用 Web 终端的按键栏、粘贴面板、字号偏好与可视视口，并在切页、失焦、断开时复位修饰键', () => {
+  const term = readFileSync(fileURLToPath(new URL('../src/views/docker/ContainerTerm.vue', import.meta.url)), 'utf8')
+  for (const m of ['MobileKeybar.vue', 'PasteSheet.vue', 'prefs', 'terminalKeys', 'useVisualViewport', 'clipboard']) {
+    assert.ok(term.includes(`components/terminal/${m}`), `未复用 ${m}`)
+  }
+  assert.match(term, /:shortcuts="false"/, '容器终端不显示快捷命令键')
+  assert.doesNotMatch(term, /recordClip/, '容器终端不记录粘贴内容')
+  for (const fn of ['function disconnect() {\n  resetMods()', 'function onFocusOut() {\n  termFocused.value = false\n  resetMods()']) {
+    assert.ok(term.includes(fn), `缺少复位：${fn.split('\n')[0]}`)
+  }
+  assert.match(term, /\(\) => props\.active,\n\s+\(v\) => \{\n\s+resetMods\(\)/)
+  // 读剪贴板前后核对连接代次，目标变化则放弃
+  assert.match(term, /const target = gen\.current\(\)[\s\S]*?if \(!gen\.isCurrent\(target\) \|\| status\.value !== 'connected'\) \{/)
+  const kb = readFileSync(fileURLToPath(new URL('../src/components/terminal/MobileKeybar.vue', import.meta.url)), 'utf8')
+  assert.match(kb, /<button v-if="shortcuts !== false" class="kb wide"/)
+})

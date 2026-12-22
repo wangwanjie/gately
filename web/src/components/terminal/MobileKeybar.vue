@@ -13,7 +13,7 @@
         <component :is="k.icon" v-if="k.icon" :size="16" />
         <template v-else>{{ k.label }}</template>
       </button>
-      <button class="kb wide" v-bind="bind({ label: t('terminal.keybar.shortcuts'), action: 'shortcuts' })">
+      <button v-if="shortcuts !== false" class="kb wide" v-bind="bind({ label: t('terminal.keybar.shortcuts'), action: 'shortcuts' })">
         <Zap :size="14" />{{ t('terminal.keybar.shortcuts') }}
       </button>
     </div>
@@ -40,7 +40,8 @@ import type { KeyName } from './terminalKeys'
 
 const { t } = useI18n()
 
-defineProps<{ ctrl: boolean; alt: boolean; keyboardOpen: boolean }>()
+// shortcuts 为 false 时不显示「快捷命令」键（容器终端没有快捷命令），默认显示
+defineProps<{ ctrl: boolean; alt: boolean; keyboardOpen: boolean; shortcuts?: boolean }>()
 const emit = defineEmits<{
   key: [name: KeyName]
   text: [s: string]

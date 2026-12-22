@@ -1,7 +1,7 @@
 <template>
   <el-drawer
     :model-value="modelValue"
-    :size="isMobile ? '100%' : '860px'"
+    :size="isMobile || fullscreen ? '100%' : '860px'"
     direction="rtl"
     destroy-on-close
     append-to-body
@@ -30,7 +30,7 @@
     <div v-if="container" :key="sessionKey" class="pane">
       <ContainerOverview v-if="visited.has('overview')" v-show="tab === 'overview'" :key="container.id + container.state" :container-id="container.id" />
       <ContainerLogs v-if="visited.has('logs')" v-show="tab === 'logs'" :container-id="container.id" :active="modelValue && tab === 'logs'" />
-      <ContainerTerm v-if="visited.has('term')" v-show="tab === 'term'" ref="termRef" :container-id="container.id" :active="modelValue && tab === 'term'" :frozen="frozen" />
+      <ContainerTerm v-if="visited.has('term')" v-show="tab === 'term'" ref="termRef" :container-id="container.id" :name="container.name" :active="modelValue && tab === 'term'" :frozen="frozen" :fullscreen="fullscreen" @fullscreen="(v: boolean) => (fullscreen = v)" />
       <ContainerStats v-if="visited.has('stats')" v-show="tab === 'stats'" :container-id="container.id" :active="modelValue && tab === 'stats' && avail.stats" />
       <ContainerFiles v-if="visited.has('files')" v-show="tab === 'files'" ref="filesRef" :container-id="container.id" />
     </div>
@@ -65,6 +65,8 @@ const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>()
 
 const isMobile = useIsMobile()
 const tab = ref('overview')
+// fullscreen 为桌面上抽屉全屏（终端里切换），每次打开抽屉恢复默认宽度
+const fullscreen = ref(false)
 const avail = computed(() => detailTabs(props.container, readonly.value))
 // visited 记录本次抽屉里已进入过的标签：首次进入才创建，之后切页只隐藏
 const visited = reactive(new Set<string>())
@@ -101,6 +103,7 @@ watch(
       // 请求的标签当前不可用（只读、未运行）时回到概览
       const blocked = (want === 'term' && !a.term) || (want === 'stats' && !a.stats) || (want === 'files' && !a.files)
       openSeq.value++
+      fullscreen.value = false
       visited.clear()
       tab.value = blocked ? 'overview' : want
       visited.add(tab.value)

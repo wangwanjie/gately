@@ -56,7 +56,16 @@
     "closeTitle": "Disconnect container terminal",
     "closeConfirm": "Closing disconnects the container terminal of {name}; any interactive program in it ends.",
     "closeOk": "Disconnect and close",
-    "keepOpen": "Keep using"
+    "keepOpen": "Keep using",
+    "find": "Find",
+    "findPrev": "Previous",
+    "findNext": "Next",
+    "findNone": "No results",
+    "fontSmaller": "Smaller text",
+    "fontLarger": "Larger text",
+    "paste": "Paste",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
   },
   "guard": {
     "discardMessage": "Discard your changes to {target}?",

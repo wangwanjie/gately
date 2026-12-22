@@ -56,7 +56,16 @@
     "closeTitle": "Container-Terminal trennen",
     "closeConfirm": "Beim Schließen wird das Container-Terminal von {name} getrennt; laufende interaktive Programme werden beendet.",
     "closeOk": "Trennen und schließen",
-    "keepOpen": "Weiter verwenden"
+    "keepOpen": "Weiter verwenden",
+    "find": "Suchen",
+    "findPrev": "Vorheriger",
+    "findNext": "Nächster",
+    "findNone": "Keine Treffer",
+    "fontSmaller": "Schrift kleiner",
+    "fontLarger": "Schrift größer",
+    "paste": "Einfügen",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
   },
   "guard": {
     "discardMessage": "Änderungen an {target} verwerfen?",

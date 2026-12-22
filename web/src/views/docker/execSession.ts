@@ -54,6 +54,10 @@ export function createGeneration() {
     isCurrent(g: number): boolean {
       return g === gen
     },
+    // current 返回当前代次：异步操作（如读剪贴板）开始前记下，结束后用 isCurrent 核对目标是否已更换
+    current(): number {
+      return gen
+    },
     // invalidate 让所有已发出的代次失效（卸载、换容器时调用）
     invalidate() {
       gen++

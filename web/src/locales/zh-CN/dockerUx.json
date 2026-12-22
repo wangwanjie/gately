@@ -56,7 +56,16 @@
     "closeTitle": "断开容器终端",
     "closeConfirm": "关闭后将断开 {name} 的容器终端，正在运行的交互程序会结束。",
     "closeOk": "断开并关闭",
-    "keepOpen": "继续使用"
+    "keepOpen": "继续使用",
+    "find": "查找",
+    "findPrev": "上一个",
+    "findNext": "下一个",
+    "findNone": "无结果",
+    "fontSmaller": "减小字号",
+    "fontLarger": "增大字号",
+    "paste": "粘贴",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏"
   },
   "guard": {
     "discardMessage": "放弃对 {target} 的修改？",

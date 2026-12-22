@@ -56,7 +56,16 @@
     "closeTitle": "Déconnecter le terminal du conteneur",
     "closeConfirm": "Fermer déconnecte le terminal du conteneur {name} ; tout programme interactif en cours s’arrête.",
     "closeOk": "Déconnecter et fermer",
-    "keepOpen": "Continuer"
+    "keepOpen": "Continuer",
+    "find": "Rechercher",
+    "findPrev": "Précédent",
+    "findNext": "Suivant",
+    "findNone": "Aucun résultat",
+    "fontSmaller": "Texte plus petit",
+    "fontLarger": "Texte plus grand",
+    "paste": "Coller",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
   },
   "guard": {
     "discardMessage": "Abandonner vos modifications de {target} ?",

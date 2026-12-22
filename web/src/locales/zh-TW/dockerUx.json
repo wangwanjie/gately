@@ -56,7 +56,16 @@
     "closeTitle": "斷開容器終端",
     "closeConfirm": "關閉後將斷開 {name} 的容器終端，正在運行的互動程式會結束。",
     "closeOk": "斷開並關閉",
-    "keepOpen": "繼續使用"
+    "keepOpen": "繼續使用",
+    "find": "尋找",
+    "findPrev": "上一個",
+    "findNext": "下一個",
+    "findNone": "無結果",
+    "fontSmaller": "縮小字號",
+    "fontLarger": "放大字號",
+    "paste": "貼上",
+    "fullscreen": "全螢幕",
+    "exitFullscreen": "結束全螢幕"
   },
   "guard": {
     "discardMessage": "放棄對 {target} 的修改？",

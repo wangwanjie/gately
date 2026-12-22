@@ -56,7 +56,16 @@
     "closeTitle": "コンテナターミナルを切断",
     "closeConfirm": "閉じると {name} のコンテナターミナルを切断し、実行中の対話プログラムは終了します。",
     "closeOk": "切断して閉じる",
-    "keepOpen": "使い続ける"
+    "keepOpen": "使い続ける",
+    "find": "検索",
+    "findPrev": "前へ",
+    "findNext": "次へ",
+    "findNone": "見つかりません",
+    "fontSmaller": "文字を小さく",
+    "fontLarger": "文字を大きく",
+    "paste": "貼り付け",
+    "fullscreen": "全画面",
+    "exitFullscreen": "全画面を終了"
   },
   "guard": {
     "discardMessage": "{target} への変更を破棄しますか？",
