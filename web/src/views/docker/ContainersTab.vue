@@ -2,13 +2,7 @@
   <div>
     <div class="toolbar g-sticky-bar g-sticky-desktop">
       <el-input v-model="keyword" :placeholder="t('docker.container.list.search')" clearable :prefix-icon="Search" class="t-search" />
-      <el-radio-group v-model="stateFilter" class="t-filter">
-        <el-radio-button value="all">{{ t('docker.container.list.all') }}</el-radio-button>
-        <el-radio-button value="running">{{ t('common.running') }}</el-radio-button>
-        <el-radio-button value="stopped">{{ t('common.stopped') }}</el-radio-button>
-        <el-radio-button value="problem">{{ t('docker.container.list.problem') }}</el-radio-button>
-        <el-radio-button value="upgrade">{{ t('dockerUpdate.filterUpgradable') }} {{ upgradable.length }}</el-radio-button>
-      </el-radio-group>
+      <RangeSwitch v-model="stateFilter" class="t-filter" :options="stateOptions" />
       <el-checkbox v-model="grouped">{{ t('docker.container.list.groupByProject') }}</el-checkbox>
       <CompactToggle v-model="compact" />
       <div class="t-ops">
@@ -94,6 +88,7 @@ import CompactToggle from '../../components/CompactToggle.vue'
 import { useCompactView } from '../../composables/useCompactView'
 import RestartOverlay from '../../components/RestartOverlay.vue'
 import ContainerCard from './ContainerCard.vue'
+import RangeSwitch from '../../components/RangeSwitch.vue'
 import ContainerDetail from './ContainerDetail.vue'
 import ContainerForm from './ContainerForm.vue'
 import { isProblem } from './format'
@@ -112,6 +107,14 @@ const containers = ref<ContainerView[]>([])
 const loading = ref(false)
 const keyword = ref('')
 const stateFilter = ref('all')
+// 容器状态筛选：五个选项在手机上会折成两行，由 RangeSwitch 改为下拉
+const stateOptions = computed(() => [
+  { value: 'all', label: t('docker.container.list.all') },
+  { value: 'running', label: t('common.running') },
+  { value: 'stopped', label: t('common.stopped') },
+  { value: 'problem', label: t('docker.container.list.problem') },
+  { value: 'upgrade', label: `${t('dockerUpdate.filterUpgradable')} ${upgradable.value.length}` },
+])
 const grouped = ref(true)
 const compact = useCompactView('docker.containers')
 const collapsed = reactive<Record<string, boolean>>({})

@@ -12,11 +12,7 @@
         <div class="stat"><div class="k">{{ t('uptime.checks24h') }}</div><div class="v">{{ monitor.status.checks24h ?? '-' }}</div></div>
       </div>
       <div class="toolbar">
-        <el-radio-group v-model="range" size="small" @change="load">
-          <el-radio-button value="1h">{{ t('timeline.range1h') }}</el-radio-button>
-          <el-radio-button value="24h">{{ t('timeline.range24h') }}</el-radio-button>
-          <el-radio-button value="7d">{{ t('timeline.range7d') }}</el-radio-button>
-        </el-radio-group>
+        <RangeSwitch v-model="range" size="small" :options="rangeOptions" @change="load" />
         <router-link class="link" :to="timelineLink(monitor.key)" @click="visible = false">{{ t('uptime.viewTimeline') }}</router-link>
       </div>
       <div v-loading="loading" class="chart-box">
@@ -59,6 +55,7 @@ import { api, errorText } from '../api'
 import StatusBadge from './StatusBadge.vue'
 import LoadError from './LoadError.vue'
 import EmptyState from './EmptyState.vue'
+import RangeSwitch from './RangeSwitch.vue'
 import { Activity, ShieldCheck } from 'lucide-vue-next'
 import { useIsMobile } from '../composables/useIsMobile'
 import { formatInZone } from '../timeline'
@@ -73,6 +70,12 @@ const W = 600
 const H = 140
 
 const range = ref<'1h' | '24h' | '7d'>('24h')
+// 时间范围选项：手机上显示为下拉（RangeSwitch）
+const rangeOptions = computed(() => [
+  { value: '1h', label: t('timeline.range1h') },
+  { value: '24h', label: t('timeline.range24h') },
+  { value: '7d', label: t('timeline.range7d') },
+])
 const samples = ref<Sample[]>([])
 const truncated = ref(false)
 const loading = ref(false)

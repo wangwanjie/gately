@@ -1,11 +1,7 @@
 <template>
   <el-dialog v-model="visible" :title="t('siteStats.title', { name: title })" width="720px" :fullscreen="isMobile" append-to-body @closed="stop">
     <div class="range">
-      <el-radio-group v-model="minutes" size="small" @change="load">
-        <el-radio-button :value="60">{{ t('siteStats.hour1') }}</el-radio-button>
-        <el-radio-button :value="360">{{ t('siteStats.hour6') }}</el-radio-button>
-        <el-radio-button :value="1440">{{ t('siteStats.hour24') }}</el-radio-button>
-      </el-radio-group>
+      <RangeSwitch v-model="minutes" size="small" :options="rangeOptions" @change="load" />
       <span class="meta">{{ t('siteStats.rangeHelp') }}</span>
     </div>
     <template v-if="data">
@@ -81,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { api } from '../api'
 import Sparkline from './Sparkline.vue'
+import RangeSwitch from './RangeSwitch.vue'
 import StatusBadge from './StatusBadge.vue'
 import IpGeo from './IpGeo.vue'
 import { countryName } from '../ipGeo'
@@ -104,6 +101,12 @@ const { isMobile } = useFormLayout()
 const visible = ref(false)
 const title = ref('')
 const minutes = ref(60)
+// 时间范围选项：手机上由 RangeSwitch 显示为下拉，避免三段按钮折行
+const rangeOptions = computed(() => [
+  { value: 60, label: t('siteStats.hour1') },
+  { value: 360, label: t('siteStats.hour6') },
+  { value: 1440, label: t('siteStats.hour24') },
+])
 const data = ref<View>()
 let target = { listener: '', site: '' }
 // 定时刷新：标签页在后台时暂停，上一次请求未结束时跳过本轮

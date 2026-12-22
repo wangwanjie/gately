@@ -2,9 +2,7 @@
   <!-- 访客审计：按访客地址汇总全部站点的访问，数据来自 GET /api/webservice/visitors -->
   <div class="visitors-page">
     <PageHeader :title="t('visitors.title')" doc="modules/web#visitor-audit" :desc="t('visitors.desc')" :icon="Footprints">
-      <el-radio-group v-model="days" size="small" class="range" @change="reload">
-        <el-radio-button v-for="r in ranges" :key="r.value" :value="r.value">{{ r.label }}</el-radio-button>
-      </el-radio-group>
+      <RangeSwitch v-model="days" size="small" class="range" :options="ranges" @change="reload" />
       <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       <el-button v-if="!isReadonly" :icon="Settings2" @click="openSettings">{{ t('visitors.settings') }}</el-button>
     </PageHeader>
@@ -380,6 +378,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import EmptyState from '../components/EmptyState.vue'
+import RangeSwitch from '../components/RangeSwitch.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

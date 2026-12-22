@@ -1,11 +1,7 @@
 <template>
   <div>
     <PageHeader :title="t('perf.title')" doc="modules/perf" :desc="t('perf.desc')" :icon="Gauge">
-      <el-radio-group v-model="range" size="small" @change="loadOverview">
-        <el-radio-button value="60s">{{ t('perf.range60s') }}</el-radio-button>
-        <el-radio-button value="1h">{{ t('perf.range1h') }}</el-radio-button>
-        <el-radio-button value="24h">{{ t('perf.range24h') }}</el-radio-button>
-      </el-radio-group>
+      <RangeSwitch v-model="range" size="small" :options="rangeOptions" @change="loadOverview" />
       <el-button type="primary" :icon="Plus" @click="openRule()">{{ t('perf.addRule') }}</el-button>
     </PageHeader>
 
@@ -207,6 +203,7 @@ import PageHeader from '../components/PageHeader.vue'
 import EntityCard from '../components/EntityCard.vue'
 import GroupedList from '../components/GroupedList.vue'
 import LoadError from '../components/LoadError.vue'
+import RangeSwitch from '../components/RangeSwitch.vue'
 import GroupInput from '../components/GroupInput.vue'
 import ListTools from '../components/ListTools.vue'
 import SortCheck from '../components/SortCheck.vue'
@@ -319,6 +316,12 @@ const webEnabled = computed(() => moduleEnabled('webservice'))
 const notifyEnabled = computed(() => moduleEnabled('notify'))
 
 const range = ref<'60s' | '1h' | '24h'>('1h')
+// 时间范围选项：手机上显示为下拉（RangeSwitch）
+const rangeOptions = computed(() => [
+  { value: '60s', label: t('perf.range60s') },
+  { value: '1h', label: t('perf.range1h') },
+  { value: '24h', label: t('perf.range24h') },
+])
 const overview = ref<Overview>()
 const sites = ref<SiteView[]>([])
 const processes = ref<ManagedRow[]>([])
