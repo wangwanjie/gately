@@ -97,5 +97,28 @@
     "copyResult": "결과 복사",
     "copySelection": "선택 영역 복사",
     "gap": "… {count}줄 생략 …"
+  },
+  "link": {
+    "gone": "컨테이너가 더 이상 없습니다(다시 만들어졌을 수 있음). 새로고침 후 다시 시도하세요",
+    "viewLogs": "로그 보기",
+    "openLogs": "이 인스턴스의 로그 열기"
+  },
+  "issue": {
+    "restarting": "컨테이너가 계속 재시작하고 있습니다",
+    "unhealthy": "헬스 체크 실패",
+    "restarts": "{count}회 재시작",
+    "exitCode": "마지막 종료 코드 {code}",
+    "killed": "마지막 종료 코드 137(SIGKILL이나 메모리 한도 등으로 강제 종료)"
+  },
+  "port": {
+    "copy": "매핑 복사",
+    "open": "열기",
+    "target": "접속 주소",
+    "invalid": "http 또는 https 주소만 열 수 있습니다",
+    "copyOnly": "UDP나 게시되지 않은 포트는 브라우저로 열 수 없습니다. 매핑을 복사하세요",
+    "fromEngine": "원격 Docker 엔진의 호스트: {host}",
+    "fromBinding": "포트 바인딩 주소의 호스트: {host}",
+    "fromPage": "현재 관리 주소의 호스트: {host}. 리버스 프록시나 원격 엔진을 거칠 때는 바꾸세요",
+    "loopback": "포트가 루프백에만 바인딩되어 다른 기기에서 접속하지 못할 수 있습니다"
   }
 }

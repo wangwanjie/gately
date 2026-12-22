@@ -29,7 +29,8 @@
         <Field :label="t('docker.volume.driver')">{{ v.driver }}</Field>
         <Field :label="t('docker.volume.mountpoint')" wide mono>{{ v.mountpoint }}</Field>
         <Field :label="t('docker.volume.users')" wide>
-          <el-tag v-for="u in v.usedBy ?? []" :key="u.id" size="small" type="info" class="used">{{ u.name }}</el-tag>
+          <!-- 引用的容器可直接打开详情 -->
+          <button v-for="u in v.usedBy ?? []" :key="u.id" type="button" class="used used-link" @click="host?.openContainer(u.id)">{{ u.name }}</button>
           <span v-if="!(v.usedBy ?? []).length" class="muted">{{ t('common.none') }}</span>
         </Field>
         <template #actions>
@@ -86,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Database, Download, Eraser, PackageOpen, Search, Trash2, Upload } from 'lucide-vue-next'
@@ -99,6 +100,7 @@ import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { download, formatBytes, formatSize, formatTime, uploadFile } from './format'
 import { reportError, dockerError, errors } from './state'
+import { DETAIL_HOST } from './detailHost'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import type { VolumeView } from './types'
@@ -109,6 +111,8 @@ const { t } = useI18n()
 const compact = useCompactView('docker.volumes')
 
 const { isMobile, labelPosition } = useFormLayout()
+// 详情抽屉由 Docker 页面统一承载
+const host = inject(DETAIL_HOST, undefined)
 const volumes = ref<VolumeView[]>([])
 const loading = ref(false)
 const keyword = ref('')
@@ -267,6 +271,20 @@ onMounted(load)
 .name {
   font-family: var(--g-mono);
   font-size: var(--g-fs-base);
+}
+.used-link {
+  border: none;
+  background: var(--el-fill-color-light);
+  border-radius: var(--g-radius-xs);
+  padding: 0 var(--g-space-2);
+  font: inherit;
+  font-size: var(--g-fs-sm);
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
+.used-link:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .used {
   margin: 0 var(--g-space-1) var(--g-space-1) 0;

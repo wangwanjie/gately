@@ -31,9 +31,12 @@
         </template>
         <Field :label="t('docker.compose.tab.containers')" wide>{{ t('docker.compose.tab.runningCount', { running: p.running, total: p.total }) }}</Field>
         <Field :label="t('docker.compose.tab.services')" wide>
-          <div v-for="s in p.services" :key="s.name" class="svc">
+          <!-- 服务名打开对应实例的日志；同名副本附短 ID 区分 -->
+          <div v-for="s in p.services" :key="s.containerId || s.name" class="svc">
             <span class="svc-dot" :class="s.state === 'running' ? 'on' : ''" />
-            <b>{{ s.name }}</b>
+            <button v-if="s.containerId" type="button" class="svc-link" :data-cid="s.containerId" :title="t('dockerUx.link.openLogs')" @click="host?.openContainer(s.containerId, 'logs')">{{ s.name }}</button>
+            <b v-else>{{ s.name }}</b>
+            <span v-if="s.containerId && replicaCount(p, s.name) > 1" class="mono svc-id">{{ s.containerId.slice(0, 12) }}</span>
             <span class="muted mono svc-img">{{ s.image }}</span>
             <span v-for="port in s.ports ?? []" :key="port" class="mono svc-port">{{ port }}</span>
           </div>
@@ -83,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, inject, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowDownToLine, CloudDownload, Ellipsis, FilePen, Layers, Play, Rocket, RotateCw, ScrollText, Search, Square, Trash2 } from 'lucide-vue-next'
@@ -96,7 +99,8 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
 import NameLink from './NameLink.vue'
-import { dockerInfo, reportError, dockerError, errors } from './state'
+import { dockerInfo, reportError, dockerError, errors, composeRequest } from './state'
+import { DETAIL_HOST } from './detailHost'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import { trackTask } from './tasks'
@@ -123,6 +127,31 @@ const downVisible = ref(false)
 const downTarget = ref<ComposeProject>()
 const downVolumes = ref(false)
 const downBusy = ref(false)
+
+// 详情抽屉由 Docker 页面统一承载
+const host = inject(DETAIL_HOST, undefined)
+
+// replicaCount 同一项目里同名服务的实例数（多副本时附短 ID）
+function replicaCount(p: ComposeProject, name: string): number {
+  return (p.services ?? []).filter((s) => s.name === name).length
+}
+
+// 其他标签请求定位项目：筛选到该项目，需要时打开编辑器（只读账号不能打开配置）
+watch(
+  composeRequest,
+  (req) => {
+    if (!req) {
+      return
+    }
+    composeRequest.value = null
+    keyword.value = req.project
+    if (req.edit && !readonly.value && needCli()) {
+      editorProject.value = req.project
+      editorVisible.value = true
+    }
+  },
+  { immediate: true },
+)
 
 // online 为引擎可用：失联时保留列表，写动作置灰
 const online = computed(() => !dockerError.value)
@@ -355,6 +384,26 @@ onMounted(load)
 }
 .svc-dot.on {
   background: var(--el-color-success);
+}
+.svc-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
+.svc-link:hover {
+  text-decoration: underline;
+}
+.svc-link:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
+.svc-id {
+  font-size: var(--g-fs-xs);
+  color: var(--el-text-color-secondary);
 }
 .svc-img,
 .svc-port {

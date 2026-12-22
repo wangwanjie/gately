@@ -97,5 +97,28 @@
     "copyResult": "复制结果",
     "copySelection": "复制所选",
     "gap": "… 省略 {count} 行 …"
+  },
+  "link": {
+    "gone": "容器已不存在（可能已被重建），请刷新后重试",
+    "viewLogs": "查看日志",
+    "openLogs": "打开该实例的日志"
+  },
+  "issue": {
+    "restarting": "容器正在反复重启",
+    "unhealthy": "健康检查失败",
+    "restarts": "已重启 {count} 次",
+    "exitCode": "上次退出码 {code}",
+    "killed": "上次退出码 137（被强制终止，如 SIGKILL 或内存超限）"
+  },
+  "port": {
+    "copy": "复制映射",
+    "open": "打开",
+    "target": "访问地址",
+    "invalid": "只能打开 http 或 https 地址",
+    "copyOnly": "UDP 或未发布的端口不能用浏览器打开，可复制映射",
+    "fromEngine": "主机来自远程 Docker 引擎：{host}",
+    "fromBinding": "主机来自端口绑定地址：{host}",
+    "fromPage": "主机来自当前管理地址：{host}；经反代或远程引擎访问时请修改",
+    "loopback": "端口只绑定在回环地址上，从其他设备可能无法访问"
   }
 }

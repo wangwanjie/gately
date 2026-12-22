@@ -97,5 +97,28 @@
     "copyResult": "複製結果",
     "copySelection": "複製所選",
     "gap": "… 省略 {count} 行 …"
+  },
+  "link": {
+    "gone": "容器已不存在（可能已被重建），請重新整理後再試",
+    "viewLogs": "查看日誌",
+    "openLogs": "開啟該實例的日誌"
+  },
+  "issue": {
+    "restarting": "容器正在反覆重啟",
+    "unhealthy": "健康檢查失敗",
+    "restarts": "已重啟 {count} 次",
+    "exitCode": "上次退出碼 {code}",
+    "killed": "上次退出碼 137（被強制終止，如 SIGKILL 或記憶體超限）"
+  },
+  "port": {
+    "copy": "複製對應",
+    "open": "開啟",
+    "target": "存取位址",
+    "invalid": "只能開啟 http 或 https 位址",
+    "copyOnly": "UDP 或未發布的連接埠不能用瀏覽器開啟，可複製對應",
+    "fromEngine": "主機來自遠端 Docker 引擎：{host}",
+    "fromBinding": "主機來自連接埠綁定位址：{host}",
+    "fromPage": "主機來自目前管理位址：{host}；經反向代理或遠端引擎存取時請修改",
+    "loopback": "連接埠只綁定在迴環位址上，從其他裝置可能無法存取"
   }
 }

@@ -97,5 +97,28 @@
     "copyResult": "Copy result",
     "copySelection": "Copy selection",
     "gap": "… {count} lines hidden …"
+  },
+  "link": {
+    "gone": "The container no longer exists (it may have been rebuilt). Refresh and try again",
+    "viewLogs": "View logs",
+    "openLogs": "Open this instance’s logs"
+  },
+  "issue": {
+    "restarting": "The container keeps restarting",
+    "unhealthy": "Health check failing",
+    "restarts": "Restarted {count} times",
+    "exitCode": "Last exit code {code}",
+    "killed": "Last exit code 137 (killed, e.g. SIGKILL or memory limit)"
+  },
+  "port": {
+    "copy": "Copy mapping",
+    "open": "Open",
+    "target": "Address",
+    "invalid": "Only http or https addresses can be opened",
+    "copyOnly": "UDP or unpublished ports cannot be opened in a browser; copy the mapping instead",
+    "fromEngine": "Host from the remote Docker engine: {host}",
+    "fromBinding": "Host from the port binding: {host}",
+    "fromPage": "Host from the current admin address: {host}; change it when going through a reverse proxy or remote engine",
+    "loopback": "The port is bound to loopback only and may be unreachable from other devices"
   }
 }

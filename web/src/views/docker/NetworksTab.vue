@@ -31,7 +31,7 @@
         <Field :label="t('docker.network.gateway')" mono>{{ n.gateway || '-' }}</Field>
         <Field :label="t('docker.network.connected')" wide>
           <div v-for="c in n.containers ?? []" :key="c.id" class="conn">
-            <span class="c-name">{{ c.name }}</span>
+            <button type="button" class="c-name c-link" @click="host?.openContainer(c.id)">{{ c.name }}</button>
             <span class="mono muted">{{ c.ip }}</span>
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Unplug" class="c-btn" :aria-label="t('docker.network.disconnect')" @click="disconnect(n, c)">{{ t('docker.network.disconnect') }}</el-button>
           </div>
@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Eraser, Network, Plug, Search, Trash2, Unplug } from 'lucide-vue-next'
@@ -105,6 +105,7 @@ import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
 import { reportError, dockerError, errors } from './state'
+import { DETAIL_HOST } from './detailHost'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import type { ContainerView, NetworkView } from './types'
@@ -115,6 +116,8 @@ const { t } = useI18n()
 const compact = useCompactView('docker.networks')
 
 const { isMobile, labelPosition } = useFormLayout()
+// 详情抽屉由 Docker 页面统一承载
+const host = inject(DETAIL_HOST, undefined)
 const networks = ref<NetworkView[]>([])
 const loading = ref(false)
 const keyword = ref('')
@@ -284,6 +287,18 @@ onMounted(load)
   flex-wrap: wrap;
   gap: var(--g-space-0) var(--g-space-4);
   padding: var(--g-space-0) 0;
+}
+.c-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
+.c-link:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .c-name {
   font-weight: 500;

@@ -168,3 +168,27 @@ export function detailTabs(c: { state: string } | undefined, readonly: boolean):
   const running = c?.state === 'running'
   return { term: running && !readonly, stats: running, files: !readonly, showTerm: !readonly, showFiles: !readonly }
 }
+
+// OverviewIssue 为概览顶部的异常摘要项，kind 对应文案键 dockerUx.issue.<kind>
+export interface OverviewIssue {
+  kind: 'unhealthy' | 'restarts' | 'exitCode' | 'killed' | 'restarting'
+  params: Record<string, string | number>
+}
+
+// overviewIssues 从已有的 healthStatus、restartCount、exitCode 提取需要先看的异常；退出码 137 单独说明
+export function overviewIssues(d: { state: string; healthStatus?: string; restartCount?: number; exitCode?: number }): OverviewIssue[] {
+  const out: OverviewIssue[] = []
+  if (d.state === 'restarting') {
+    out.push({ kind: 'restarting', params: {} })
+  }
+  if (d.healthStatus === 'unhealthy') {
+    out.push({ kind: 'unhealthy', params: {} })
+  }
+  if ((d.restartCount ?? 0) > 0) {
+    out.push({ kind: 'restarts', params: { count: d.restartCount ?? 0 } })
+  }
+  if (d.state !== 'running' && d.state !== 'paused' && d.exitCode) {
+    out.push({ kind: d.exitCode === 137 ? 'killed' : 'exitCode', params: { code: d.exitCode } })
+  }
+  return out
+}

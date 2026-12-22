@@ -97,5 +97,28 @@
     "copyResult": "Copier le résultat",
     "copySelection": "Copier la sélection",
     "gap": "… {count} lignes masquées …"
+  },
+  "link": {
+    "gone": "Le conteneur n’existe plus (il a peut-être été recréé). Actualisez et réessayez",
+    "viewLogs": "Voir les journaux",
+    "openLogs": "Ouvrir les journaux de cette instance"
+  },
+  "issue": {
+    "restarting": "Le conteneur redémarre en boucle",
+    "unhealthy": "Le contrôle de santé échoue",
+    "restarts": "Redémarré {count} fois",
+    "exitCode": "Dernier code de sortie {code}",
+    "killed": "Dernier code de sortie 137 (tué, par ex. SIGKILL ou limite mémoire)"
+  },
+  "port": {
+    "copy": "Copier la correspondance",
+    "open": "Ouvrir",
+    "target": "Adresse",
+    "invalid": "Seules les adresses http ou https peuvent être ouvertes",
+    "copyOnly": "Les ports UDP ou non publiés ne s’ouvrent pas dans le navigateur ; copiez la correspondance",
+    "fromEngine": "Hôte du moteur Docker distant : {host}",
+    "fromBinding": "Hôte de l’adresse liée au port : {host}",
+    "fromPage": "Hôte de l’adresse d’administration actuelle : {host} ; modifiez-le via un proxy inverse ou un moteur distant",
+    "loopback": "Le port n’est lié qu’à la boucle locale et peut être injoignable depuis d’autres appareils"
   }
 }

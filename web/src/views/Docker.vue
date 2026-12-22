@@ -17,12 +17,15 @@
       <el-tab-pane :label="t('docker.page.tabSystem')" name="system" lazy><SystemTab :ref="(el: unknown) => setRef('system', el)" @saved="loadInfo" /></el-tab-pane>
     </el-tabs>
 
+    <!-- 容器详情抽屉的宿主：容器、Compose、卷、网络各标签都打开这同一个抽屉，关闭后焦点回到触发处 -->
+    <ContainerDetail ref="detailRef" v-model="detailVisible" :container="detailContainer" :gone="detailGone" :initial-tab="detailTab" />
     <TaskPanel />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, provide, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Container, Plus, RefreshCw } from 'lucide-vue-next'
 import { api } from '../api'
@@ -35,7 +38,10 @@ import SystemTab from './docker/SystemTab.vue'
 import TaskPanel from './docker/TaskPanel.vue'
 import VolumesTab from './docker/VolumesTab.vue'
 import EngineErrorPanel from './docker/EngineErrorPanel.vue'
-import { dockerError, dockerInfo, lastOkAt, reportError } from './docker/state'
+import { composeRequest, containerList, dockerError, dockerInfo, lastOkAt, reportError } from './docker/state'
+import ContainerDetail from './docker/ContainerDetail.vue'
+import { DETAIL_HOST, findContainer } from './docker/detailHost'
+import type { ContainerView } from './docker/types'
 import { isReadonly as readonly } from '../nav'
 import { resumeRunningTasks } from './docker/tasks'
 import type { DockerInfo } from './docker/types'
@@ -75,6 +81,92 @@ const createLabel = computed(() => {
 function create() {
   refs[tab.value]?.create?.()
 }
+
+// ---------- 容器详情抽屉 ----------
+const detailVisible = ref(false)
+const detailId = ref('')
+const detailTab = ref('overview')
+// detailFallback 为打开时的快照：列表刷新前也有名称与状态可显示
+const detailFallback = ref<ContainerView>()
+const detailRef = ref<InstanceType<typeof ContainerDetail> | null>(null)
+// 抽屉展示列表里的最新对象：刷新后状态变化能及时反映，容器消失（多为被重建）时终端冻结输入
+const detailContainer = computed(() => findContainer(containerList.value ?? [], detailId.value) ?? detailFallback.value)
+const detailGone = computed(() => !!detailId.value && !!containerList.value && !findContainer(containerList.value, detailId.value))
+// returnFocus 为打开抽屉前的焦点元素，关闭后回到这里
+let returnFocus: HTMLElement | null = null
+
+// openContainer 按完整容器 ID 打开详情（只做读取）；已打开其他容器时先处理未保存文件与终端
+async function openContainer(id: string, tabName = 'overview') {
+  if (detailVisible.value && detailId.value !== id && detailRef.value && !(await detailRef.value.confirmLeave())) {
+    return
+  }
+  let c = findContainer(containerList.value ?? [], id)
+  if (!c) {
+    try {
+      const list = (await api.get<ContainerView[]>('/api/docker/containers')) ?? []
+      containerList.value = list
+      c = findContainer(list, id)
+    } catch (e) {
+      ElMessage.error((e as Error).message)
+      return
+    }
+  }
+  if (!c) {
+    // 重建后旧 ID 已不存在
+    ElMessage.warning(t('dockerUx.link.gone'))
+    return
+  }
+  if (!detailVisible.value) {
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }
+  detailTab.value = tabName
+  detailFallback.value = c
+  detailId.value = c.id
+  detailVisible.value = true
+}
+
+watch(detailVisible, async (v) => {
+  if (!v && returnFocus) {
+    const el = returnFocus
+    returnFocus = null
+    await nextTick()
+    if (el.isConnected) {
+      el.focus()
+    }
+  }
+})
+
+// leaveDetail 关闭抽屉前处理未保存文件与终端，返回是否已关闭
+async function leaveDetail(): Promise<boolean> {
+  if (!detailVisible.value) {
+    return true
+  }
+  if (detailRef.value && !(await detailRef.value.confirmLeave())) {
+    return false
+  }
+  detailVisible.value = false
+  return true
+}
+
+// gotoProject 从容器概览反向定位 Compose 项目
+async function gotoProject(name: string) {
+  if (!(await leaveDetail())) {
+    return
+  }
+  composeRequest.value = { project: name, edit: false }
+  tab.value = 'compose'
+}
+
+// editProject 打开项目的 Compose 配置编辑器（属于 Compose 的容器优先改项目配置）
+async function editProject(name: string) {
+  if (!(await leaveDetail())) {
+    return
+  }
+  composeRequest.value = { project: name, edit: true }
+  tab.value = 'compose'
+}
+
+provide(DETAIL_HOST, { openContainer, gotoProject, editProject })
 
 async function loadInfo() {
   try {

@@ -28,7 +28,7 @@
     <!-- 各标签首次进入时才挂载，之后切页只隐藏（v-show）：终端连接、日志关键词与阅读位置都保留在本次抽屉内。
          换容器或重新打开抽屉时 sessionKey 变化，全部重建 -->
     <div v-if="container" :key="sessionKey" class="pane">
-      <ContainerOverview v-if="visited.has('overview')" v-show="tab === 'overview'" :key="container.id + container.state" :container-id="container.id" />
+      <ContainerOverview v-if="visited.has('overview')" v-show="tab === 'overview'" :key="container.id + container.state" :container-id="container.id" @tab="(v: string) => (tab = v)" />
       <ContainerLogs v-if="visited.has('logs')" v-show="tab === 'logs'" :container-id="container.id" :active="modelValue && tab === 'logs'" />
       <ContainerTerm v-if="visited.has('term')" v-show="tab === 'term'" ref="termRef" :container-id="container.id" :name="container.name" :active="modelValue && tab === 'term'" :frozen="frozen" :fullscreen="fullscreen" @fullscreen="(v: boolean) => (fullscreen = v)" />
       <ContainerStats v-if="visited.has('stats')" v-show="tab === 'stats'" :container-id="container.id" :active="modelValue && tab === 'stats' && avail.stats" />
@@ -82,13 +82,24 @@ watch(tab, (v) => {
   visited.add(v)
 })
 
-// 换容器时重置已访问标签（面板随 sessionKey 重建）
+// startSession 开始一次新的抽屉会话：回到指定标签（不可用时回到概览），已访问标签清空，面板随 sessionKey 重建
+function startSession() {
+  const want = props.initialTab || 'overview'
+  const a = avail.value
+  // 请求的标签当前不可用（只读、未运行）时回到概览
+  const blocked = (want === 'term' && !a.term) || (want === 'stats' && !a.stats) || (want === 'files' && !a.files)
+  openSeq.value++
+  visited.clear()
+  tab.value = blocked ? 'overview' : want
+  visited.add(tab.value)
+}
+
+// 抽屉打开期间换容器（从卷、网络或项目跳转）：按新的初始标签开始新会话
 watch(
   () => props.container?.id,
   (id, old) => {
-    if (id !== old) {
-      visited.clear()
-      visited.add(tab.value)
+    if (props.modelValue && id && old && id !== old) {
+      startSession()
     }
   },
 )
@@ -98,15 +109,8 @@ watch(
   () => props.modelValue,
   (v) => {
     if (v) {
-      const want = props.initialTab || 'overview'
-      const a = avail.value
-      // 请求的标签当前不可用（只读、未运行）时回到概览
-      const blocked = (want === 'term' && !a.term) || (want === 'stats' && !a.stats) || (want === 'files' && !a.files)
-      openSeq.value++
       fullscreen.value = false
-      visited.clear()
-      tab.value = blocked ? 'overview' : want
-      visited.add(tab.value)
+      startSession()
     }
   },
   { immediate: true },

@@ -97,5 +97,28 @@
     "copyResult": "Copiar resultado",
     "copySelection": "Copiar selección",
     "gap": "… {count} líneas ocultas …"
+  },
+  "link": {
+    "gone": "El contenedor ya no existe (puede haberse recreado). Actualice e inténtelo de nuevo",
+    "viewLogs": "Ver registros",
+    "openLogs": "Abrir los registros de esta instancia"
+  },
+  "issue": {
+    "restarting": "El contenedor se reinicia una y otra vez",
+    "unhealthy": "La comprobación de salud falla",
+    "restarts": "Reiniciado {count} veces",
+    "exitCode": "Último código de salida {code}",
+    "killed": "Último código de salida 137 (terminado, p. ej. SIGKILL o límite de memoria)"
+  },
+  "port": {
+    "copy": "Copiar asignación",
+    "open": "Abrir",
+    "target": "Dirección",
+    "invalid": "Solo se pueden abrir direcciones http o https",
+    "copyOnly": "Los puertos UDP o no publicados no se abren en el navegador; copie la asignación",
+    "fromEngine": "Host del motor Docker remoto: {host}",
+    "fromBinding": "Host de la dirección vinculada al puerto: {host}",
+    "fromPage": "Host de la dirección de administración actual: {host}; cámbielo si pasa por un proxy inverso o motor remoto",
+    "loopback": "El puerto solo está vinculado a loopback y puede no ser accesible desde otros dispositivos"
   }
 }

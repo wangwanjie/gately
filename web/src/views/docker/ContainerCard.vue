@@ -40,8 +40,7 @@
     </Field>
     <Field :label="t('docker.container.card.ports')" mono>
       <div v-for="p in showAllPorts ? c.ports ?? [] : ports.shown" :key="p">
-        <a v-if="isTcpPort(p)" href="javascript:void(0)" class="port" @click.prevent="openPort(p)">{{ p }}</a>
-        <span v-else>{{ p }}</span>
+        <PortLink :text="p" />
       </div>
       <button v-if="ports.more && !showAllPorts" type="button" class="more-ports" @click="showAllPorts = true">{{ t('dockerUx.list.morePorts', { count: ports.more }) }}</button>
       <span v-if="!(c.ports ?? []).length" class="muted">-</span>
@@ -71,7 +70,8 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import NameLink from './NameLink.vue'
 import { containerActions, exitCodeOf, type ActionItem, type ActionKey } from './containerActions'
-import { containerBadge, isTcpPort, isUnhealthy, openPort } from './format'
+import { containerBadge, isUnhealthy } from './format'
+import PortLink from './PortLink.vue'
 import { foldPorts, shortImage } from './engineError'
 import type { ContainerView } from './types'
 import type { FlowItem } from './upgradeFlow'
@@ -168,13 +168,6 @@ function hintText(a: ActionItem): string {
   font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
-}
-.port {
-  color: var(--g-text-primary);
-  text-decoration: none;
-}
-.port:hover {
-  text-decoration: underline;
 }
 .img {
   display: block;

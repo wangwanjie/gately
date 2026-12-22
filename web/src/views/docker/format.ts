@@ -30,24 +30,7 @@ export function formatSize(n: number | undefined): string {
   return formatBytes(n)
 }
 
-// 从 "8080→80/tcp" 形式的端口文本取出宿主机端口，没有映射时返回 0。
-export function publicPort(p: string): number {
-  const m = /^(\d+)→/.exec(p)
-  return m ? Number(m[1]) : 0
-}
-
-// 只有 tcp 端口才适合用浏览器打开。
-export function isTcpPort(p: string): boolean {
-  return p.endsWith('/tcp') && publicPort(p) > 0
-}
-
-// 在新窗口打开 http://当前主机:端口。
-export function openPort(p: string) {
-  const port = publicPort(p)
-  if (port > 0) {
-    window.open(`http://${location.hostname}:${port}`, '_blank', 'noopener')
-  }
-}
+// 端口的访问地址见 portTarget.ts（区分远程引擎、绑定地址与当前管理域名，处理 IPv6）。
 
 // 触发浏览器下载（同源 Cookie 鉴权，直接使用链接即可）。
 export function download(url: string) {

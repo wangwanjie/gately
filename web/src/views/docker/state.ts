@@ -1,7 +1,7 @@
 // 各标签页共享的 Docker 连接状态。错误按来源分开记录：引擎（/info）与各资源列表互不覆盖，
 // 一个并行请求成功不会清掉另一处的错误。
-import { computed, reactive, ref } from 'vue'
-import type { DockerInfo } from './types'
+import { computed, reactive, ref, shallowRef } from 'vue'
+import type { ContainerView, DockerInfo } from './types'
 
 // ErrorScope：engine 为引擎信息；其余为各标签的资源列表
 export type ErrorScope = 'engine' | 'containers' | 'compose' | 'images' | 'networks' | 'volumes' | 'system'
@@ -25,3 +25,9 @@ export function reportError(msg: string, scope: ErrorScope = 'engine') {
     lastOkAt.value = Date.now()
   }
 }
+
+// containerList 为最近一次读取的容器列表（容器标签与详情抽屉共用），null 表示尚未读取
+export const containerList = shallowRef<ContainerView[] | null>(null)
+
+// composeRequest 为其他标签请求 Compose 标签定位（并可打开编辑器）的项目；Compose 标签处理后清空
+export const composeRequest = ref<{ project: string; edit: boolean } | null>(null)

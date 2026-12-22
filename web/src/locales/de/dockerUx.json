@@ -97,5 +97,28 @@
     "copyResult": "Ergebnis kopieren",
     "copySelection": "Auswahl kopieren",
     "gap": "… {count} Zeilen ausgeblendet …"
+  },
+  "link": {
+    "gone": "Der Container existiert nicht mehr (evtl. neu erstellt). Bitte aktualisieren und erneut versuchen",
+    "viewLogs": "Logs anzeigen",
+    "openLogs": "Logs dieser Instanz öffnen"
+  },
+  "issue": {
+    "restarting": "Der Container startet ständig neu",
+    "unhealthy": "Health-Check schlägt fehl",
+    "restarts": "{count}-mal neu gestartet",
+    "exitCode": "Letzter Exit-Code {code}",
+    "killed": "Letzter Exit-Code 137 (beendet, z. B. SIGKILL oder Speicherlimit)"
+  },
+  "port": {
+    "copy": "Zuordnung kopieren",
+    "open": "Öffnen",
+    "target": "Adresse",
+    "invalid": "Nur http- oder https-Adressen können geöffnet werden",
+    "copyOnly": "UDP- oder nicht veröffentlichte Ports lassen sich nicht im Browser öffnen; Zuordnung kopieren",
+    "fromEngine": "Host der entfernten Docker-Engine: {host}",
+    "fromBinding": "Host aus der Port-Bindung: {host}",
+    "fromPage": "Host der aktuellen Verwaltungsadresse: {host}; bei Reverse Proxy oder entfernter Engine anpassen",
+    "loopback": "Der Port ist nur an Loopback gebunden und von anderen Geräten evtl. nicht erreichbar"
   }
 }

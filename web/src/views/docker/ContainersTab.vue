@@ -75,7 +75,6 @@
     </div>
 
     <BatchUpgradeDialog v-model="batchVisible" :plan="batchPlan" :submitting="submitting" :changed="batchChanged" @confirm="confirmBatch" />
-    <ContainerDetail v-model="detailVisible" :container="detailContainer" :gone="detailGone" :initial-tab="detailTab" />
     <ContainerForm v-model="formVisible" :edit-id="formEditId" :edit-name="formEditName" @saved="load" />
 
     <el-dialog v-model="delVisible" :title="t('docker.container.list.deleteTitle')" width="440px" :fullscreen="false" append-to-body>
@@ -106,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, inject, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUpCircle, CheckSquare, ChevronDown, ChevronRight, FolderTree, Plus, Search, SearchCheck, X } from 'lucide-vue-next'
@@ -117,14 +116,14 @@ import { useCompactView } from '../../composables/useCompactView'
 import RestartOverlay from '../../components/RestartOverlay.vue'
 import ContainerCard from './ContainerCard.vue'
 import RangeSwitch from '../../components/RangeSwitch.vue'
-import ContainerDetail from './ContainerDetail.vue'
 import ContainerForm from './ContainerForm.vue'
 import BatchUpgradeDialog from './BatchUpgradeDialog.vue'
 import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, verifyBatch, withRebuilt, type BatchKind, type BatchPlan } from './batchPlan'
 import { isProblem } from './format'
 import { matchesState } from './containerActions'
 import { isReadonly as readonly } from '../../nav'
-import { reportError, dockerError, errors, lastOkAt } from './state'
+import { reportError, dockerError, errors, lastOkAt, containerList } from './state'
+import { DETAIL_HOST } from './detailHost'
 import LoadError from '../../components/LoadError.vue'
 import MoreActions, { type MoreItem } from '../../components/MoreActions.vue'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
@@ -198,12 +197,8 @@ const collapsed = reactive<Record<string, boolean>>({})
 const selectedIds = ref(new Set<string>())
 const checkingAll = ref(false)
 
-const detailVisible = ref(false)
-const detailTarget = ref<ContainerView>()
-const detailTab = ref('overview')
-// 详情抽屉展示列表里的最新对象：刷新后状态变化（停止、暂停）能及时反映，容器消失时终端冻结输入
-const detailContainer = computed(() => containers.value.find((c) => c.id === detailTarget.value?.id) ?? detailTarget.value)
-const detailGone = computed(() => !!detailTarget.value && !containers.value.some((c) => c.id === detailTarget.value?.id))
+// 详情抽屉由 Docker 页面统一承载（与 Compose、卷、网络共用）
+const host = inject(DETAIL_HOST)
 const formVisible = ref(false)
 const formEditId = ref<string>()
 const formEditName = ref('')
@@ -354,6 +349,7 @@ async function load() {
   loading.value = true
   try {
     containers.value = (await api.get<ContainerView[]>('/api/docker/containers')) ?? []
+    containerList.value = containers.value
     reportError('', 'containers')
     // 按 ID 保存选择，刷新时剔除已不存在的容器
     selectedIds.value = pruneSelection(selectedIds.value, containers.value)
@@ -371,9 +367,7 @@ function openForm(c?: ContainerView) {
 }
 
 function openDetail(c: ContainerView, tab: string) {
-  detailTarget.value = c
-  detailTab.value = tab
-  detailVisible.value = true
+  host?.openContainer(c.id, tab)
 }
 
 // simpleAction 发出一次启停类请求：同一行提交中时忽略重复点击，成功后重新读取列表，以服务端状态为准
@@ -634,6 +628,7 @@ async function confirmBatch(picked: Set<string>) {
       return
     }
     containers.value = fresh
+    containerList.value = fresh
     selectedIds.value = pruneSelection(selectedIds.value, fresh)
     const v = verifyBatch(finalPlan.ids, before, fresh)
     if (!v.ok) {
