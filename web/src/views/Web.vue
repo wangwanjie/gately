@@ -3,10 +3,7 @@
     <!-- dialogOnly 时只提供监听与站点的编辑弹窗，供网络拓扑页原地编辑，不渲染页面本身 -->
     <template v-if="!dialogOnly">
     <PageHeader :title="t('web.title')" doc="modules/web" :desc="t('web.desc')" :icon="Server">
-      <!-- 网络拓扑已在上方页签中，页头不再重复放按钮，保证桌面端页头一行放得下 -->
-      <el-button v-if="listeners.length && !selecting && !siteFiltering && !isMobile" :icon="allListenersCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(listeners.map((l) => l.key), !allListenersCollapsed)">
-        {{ allListenersCollapsed ? t('common.expandAll') : t('common.collapseAll') }}
-      </el-button>
+      <!-- 网络拓扑已在上方页签中；全部收起/展开与次要操作都在「更多」里，保证窄桌面与长文案下页头一行放得下 -->
       <el-input
         v-if="hasSites && !sortMode"
         v-model="filterText"
@@ -18,17 +15,10 @@
       <CompactToggle v-if="!isMobile" v-model="compact" />
       <ListModes v-if="!readonly && (canSort || selecting)" :state="sel" :batch="allSiteIds.length > 0" :sort="canSort" :busy="busy" />
       <template v-if="!selecting">
-        <template v-if="!isMobile">
-          <el-button :icon="RouteIcon" data-testid="route-match" @click="routeMatch?.open()">{{ t('explain.route.button') }}</el-button>
-          <template v-if="!readonly">
-            <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
-            <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
-            <el-button :icon="Plus" @click="listenerDialog?.open()">{{ t('web.addListener') }}</el-button>
-          </template>
-        </template>
+        <!-- 页头只留筛选、视图与主操作「快速建站」，试匹配、导入 nginx、全局设置、添加监听收进「更多」，
+             窄桌面与德语、俄语等长文案下操作区也能一行放下；只读时菜单只保留查看类操作 -->
+        <WebToolbarMore :mobile="isMobile" :readonly="readonly" :can-collapse="listeners.length > 0 && !siteFiltering" :all-collapsed="allListenersCollapsed" @command="onToolbarMore" />
         <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
-        <!-- 手机上次要操作收进「更多」，首屏留给站点列表；只读时菜单只保留查看类操作 -->
-        <WebToolbarMore v-if="isMobile" :readonly="readonly" :can-collapse="listeners.length > 0 && !siteFiltering" :all-collapsed="allListenersCollapsed" @command="onToolbarMore" />
       </template>
     </PageHeader>
 
@@ -525,8 +515,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
   ChevronDown,
-  ChevronsDownUp,
-  ChevronsUpDown,
   ChevronUp,
   CopyPlus,
   Eye,
@@ -540,10 +528,8 @@ import {
   Server,
   Shield,
   ShieldBan,
-  SlidersHorizontal,
   Trash2,
   ArrowRightLeft,
-  Route as RouteIcon,
 } from 'lucide-vue-next'
 import { api, errorText, getIfChanged } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
@@ -1783,6 +1769,17 @@ onMounted(async () => {
 }
 .site-filter {
   width: 220px;
+}
+/* 窄桌面上给页头其他按钮留出位置 */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .site-filter {
+    width: 160px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .site-filter {
+    width: 120px;
+  }
 }
 .site.dragging {
   opacity: 0.4;
