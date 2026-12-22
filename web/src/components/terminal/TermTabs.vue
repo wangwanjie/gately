@@ -22,7 +22,8 @@
               <el-dropdown-item command="duplicate" :icon="Copy">{{ t('terminal.tabs.duplicate') }}</el-dropdown-item>
               <el-dropdown-item v-if="!isMobile && !splitIds.includes(tb.id) && splitMode" command="join" :icon="Columns2">{{ t('terminal.tabs.join') }}</el-dropdown-item>
               <el-dropdown-item v-if="!isMobile && splitMode && splitIds.includes(tb.id) && splitIds.length > 1" command="leave" :icon="Columns2">{{ t('terminal.tabs.leave') }}</el-dropdown-item>
-              <el-dropdown-item command="reconnect" :icon="RefreshCw">{{ t('terminal.tabs.reconnect') }}</el-dropdown-item>
+              <!-- 已结束的会话无法重连，这一项实际是新建会话，按实际效果显示 -->
+              <el-dropdown-item command="reconnect" :icon="RefreshCw">{{ tb.status === 'ended' ? t('terminal.tabs.newSession') : t('terminal.tabs.reconnect') }}</el-dropdown-item>
               <el-dropdown-item command="kill" :icon="Power" divided>{{ t('terminal.tabs.kill') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>

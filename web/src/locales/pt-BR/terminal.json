@@ -42,7 +42,12 @@
     "multilineTitle": "Colar várias linhas",
     "multilineConfirm": "O texto tem {count} linhas e o programa atual vai executá-las uma a uma. Colar?",
     "multilinePaste": "Colar",
-    "splitReplaced": "A tela dividida comporta até {max} painéis; \"{title}\" foi substituído"
+    "splitReplaced": "A tela dividida comporta até {max} painéis; \"{title}\" foi substituído",
+    "targetChanged": "A sessão de destino mudou, reconectou ou não está conectada; nada foi enviado",
+    "multilineTarget": "Colar {count} linhas em \"{title}\"? O programa em execução as executará linha a linha.",
+    "shortcutMulti": "O atalho \"{name}\" tem {count} linhas e vai para \"{title}\". As quebras de linha executam cada linha em sequência, mesmo sem Enviar Enter. Enviar?",
+    "shortcutMultiTitle": "Enviar comando de várias linhas",
+    "shortcutSend": "Enviar"
   },
   "toolbar": {
     "sftp": "Gerenciador de arquivos (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "Falha na conexão ou conexão recusada pelo servidor",
     "endedReason": "Sessão encerrada: {reason}",
     "retryGiveUp": "A reconexão falhou repetidamente, a reconexão automática foi interrompida",
-    "sessionGone": "A sessão não existe mais (pode ter expirado ou sido encerrada)"
+    "sessionGone": "A sessão não existe mais (pode ter expirado ou sido encerrada)",
+    "retryNow": "Tentar agora"
   },
   "keybar": {
     "shortcuts": "Atalhos",
@@ -256,5 +262,21 @@
     "resume": "Continuar",
     "create": "Nova sessão",
     "newSession": "Nova sessão"
+  },
+  "close": {
+    "title": "Fechar aba",
+    "endConfirm": "A retenção de sessão é 0: fechar \"{title}\" encerra a sessão imediatamente e interrompe os programas em execução.",
+    "unknownConfirm": "Não foi possível ler a retenção de sessão. Fechar \"{title}\" pode encerrar a sessão imediatamente e interromper os programas em execução.",
+    "confirm": "Fechar",
+    "kept": "\"{title}\" fechado. A sessão é mantida por até {minutes} min após desconectar (tempo ocioso, reinício do serviço ou saída remota a encerram antes).",
+    "recover": "Recuperar",
+    "recoverGone": "A sessão não existe mais (pode ter expirado ou sido encerrada)",
+    "killConfirm": "Encerrar a sessão \"{title}\"? Todos os clientes conectados, inclusive outros navegadores, serão desconectados e os programas em execução interrompidos.",
+    "killButton": "Encerrar sessão"
+  },
+  "sc": {
+    "fill": "Preencher",
+    "enter": "Enviar + Enter",
+    "multi": "{count} linhas, uma a uma"
   }
 }

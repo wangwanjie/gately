@@ -42,7 +42,12 @@
     "multilineTitle": "Coller plusieurs lignes",
     "multilineConfirm": "Le texte compte {count} lignes que le programme actuel exécutera une par une. Le coller ?",
     "multilinePaste": "Coller",
-    "splitReplaced": "L'écran partagé accepte {max} volets au plus ; « {title} » a été remplacé"
+    "splitReplaced": "L'écran partagé accepte {max} volets au plus ; « {title} » a été remplacé",
+    "targetChanged": "La session cible a changé, s'est reconnectée ou n'est pas connectée ; rien n'a été envoyé",
+    "multilineTarget": "Coller {count} lignes dans « {title} » ? Le programme en cours les exécutera ligne par ligne.",
+    "shortcutMulti": "Le raccourci « {name} » compte {count} lignes et sera envoyé à « {title} ». Les sauts de ligne exécutent chaque ligne tour à tour, même sans Envoyer Entrée. Envoyer ?",
+    "shortcutMultiTitle": "Envoyer une commande multiligne",
+    "shortcutSend": "Envoyer"
   },
   "toolbar": {
     "sftp": "Gestionnaire de fichiers (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "Échec de la connexion ou refus par le serveur",
     "endedReason": "Session terminée : {reason}",
     "retryGiveUp": "Échecs répétés de la reconnexion, reconnexion automatique arrêtée",
-    "sessionGone": "La session n'existe plus (elle a peut-être expiré ou été terminée)"
+    "sessionGone": "La session n'existe plus (elle a peut-être expiré ou été terminée)",
+    "retryNow": "Réessayer maintenant"
   },
   "keybar": {
     "shortcuts": "Raccourcis",
@@ -256,5 +262,21 @@
     "resume": "Reprendre",
     "create": "Nouvelle session",
     "newSession": "Nouvelle session"
+  },
+  "close": {
+    "title": "Fermer l'onglet",
+    "endConfirm": "La conservation des sessions vaut 0 : fermer « {title} » termine la session immédiatement et arrête les programmes en cours.",
+    "unknownConfirm": "Le réglage de conservation des sessions est illisible. Fermer « {title} » peut terminer la session immédiatement et arrêter les programmes en cours.",
+    "confirm": "Fermer",
+    "kept": "« {title} » fermé. La session est conservée jusqu'à {minutes} min après la déconnexion (le délai d'inactivité, un redémarrage du service ou la fin côté distant l'arrêtent plus tôt).",
+    "recover": "Récupérer",
+    "recoverGone": "La session n'existe plus (expirée ou terminée)",
+    "killConfirm": "Terminer la session « {title} » ? Tous les clients attachés, y compris d'autres navigateurs, sont déconnectés et les programmes en cours arrêtés.",
+    "killButton": "Terminer la session"
+  },
+  "sc": {
+    "fill": "Insérer",
+    "enter": "Envoyer + Entrée",
+    "multi": "{count} lignes, exécutées une à une"
   }
 }

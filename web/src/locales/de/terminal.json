@@ -42,7 +42,12 @@
     "multilineTitle": "Mehrere Zeilen einfügen",
     "multilineConfirm": "Der Text hat {count} Zeilen, die das aktuelle Programm Zeile für Zeile ausführt. Einfügen?",
     "multilinePaste": "Einfügen",
-    "splitReplaced": "Die geteilte Ansicht fasst höchstens {max} Bereiche; „{title}“ wurde ersetzt"
+    "splitReplaced": "Die geteilte Ansicht fasst höchstens {max} Bereiche; „{title}“ wurde ersetzt",
+    "targetChanged": "Die Zielsitzung hat sich geändert, neu verbunden oder ist nicht verbunden; nichts gesendet",
+    "multilineTarget": "{count} Zeilen in „{title}“ einfügen? Das laufende Programm führt sie zeilenweise aus.",
+    "shortcutMulti": "Der Kurzbefehl „{name}“ hat {count} Zeilen und geht an „{title}“. Zeilenumbrüche führen jede Zeile nacheinander aus, auch ohne „Enter senden“. Senden?",
+    "shortcutMultiTitle": "Mehrzeiligen Befehl senden",
+    "shortcutSend": "Senden"
   },
   "toolbar": {
     "sftp": "Dateimanager (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "Verbindung fehlgeschlagen oder vom Server abgelehnt",
     "endedReason": "Sitzung beendet: {reason}",
     "retryGiveUp": "Wiederholte Neuverbindung fehlgeschlagen, automatische Neuverbindung gestoppt",
-    "sessionGone": "Die Sitzung existiert nicht mehr (möglicherweise abgelaufen oder beendet)"
+    "sessionGone": "Die Sitzung existiert nicht mehr (möglicherweise abgelaufen oder beendet)",
+    "retryNow": "Jetzt erneut versuchen"
   },
   "keybar": {
     "shortcuts": "Kurzbefehle",
@@ -256,5 +262,21 @@
     "resume": "Fortsetzen",
     "create": "Neue Sitzung",
     "newSession": "Neue Sitzung"
+  },
+  "close": {
+    "title": "Tab schließen",
+    "endConfirm": "Die Sitzungsaufbewahrung ist 0: Das Schließen von „{title}“ beendet die Sitzung sofort und stoppt laufende Programme.",
+    "unknownConfirm": "Die Einstellung zur Sitzungsaufbewahrung konnte nicht gelesen werden. Das Schließen von „{title}“ kann die Sitzung sofort beenden und laufende Programme stoppen.",
+    "confirm": "Schließen",
+    "kept": "„{title}“ geschlossen. Die Sitzung bleibt nach dem Trennen bis zu {minutes} Min. erhalten (Leerlauf-Timeout, Dienstneustart oder Beenden auf dem Host beenden sie früher).",
+    "recover": "Wiederherstellen",
+    "recoverGone": "Die Sitzung existiert nicht mehr (Zeitüberschreitung oder beendet)",
+    "killConfirm": "Sitzung „{title}“ beenden? Alle verbundenen Clients, auch andere Browser, werden getrennt und laufende Programme gestoppt.",
+    "killButton": "Sitzung beenden"
+  },
+  "sc": {
+    "fill": "Nur einfügen",
+    "enter": "Senden + Enter",
+    "multi": "{count} Zeilen, nacheinander"
   }
 }

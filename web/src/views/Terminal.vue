@@ -234,11 +234,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { ElButton, ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, SquareTerminal, X, Zap } from 'lucide-vue-next'
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import { useIsMobile } from '../composables/useIsMobile'
@@ -260,7 +260,7 @@ import TermSwitcher from '../components/terminal/TermSwitcher.vue'
 import DistinctName from '../components/terminal/DistinctName.vue'
 import { nextTitle, splitReplaceIndex } from '../components/terminal/termIdentity'
 import ContinueSessions from '../components/terminal/ContinueSessions.vue'
-import { pickContinue, resumeTarget } from '../components/terminal/termSessions'
+import { closeOutcome, pickContinue, resumeTarget, sameTarget, shortcutPlan, type SendTarget } from '../components/terminal/termSessions'
 import { isReadonly } from '../nav'
 import { copyText, readClipboardText, recordClip, sanitizePaste } from '../components/terminal/clipboard'
 import { useTermPrefs } from '../components/terminal/prefs'
@@ -509,6 +509,7 @@ async function loadConns() {
 const liveSessions = ref<SessionInfo[]>([])
 // liveSeq 丢弃迟到的旧响应
 let liveSeq = 0
+let liveTimer: ReturnType<typeof setTimeout> | undefined
 
 async function loadLive() {
   if (readonly.value) {
@@ -568,7 +569,14 @@ watch(
     if (n === 0 && old > 0) {
       // 手机会话列表里关掉最后一个标签后收起列表，回到连接页
       switcherVisible.value = false
-      loadLive()
+      // 稍等本页的连接真正断开，服务端的附着数才不会把自己算进去
+      if (liveTimer) {
+        clearTimeout(liveTimer)
+      }
+      liveTimer = setTimeout(() => {
+        liveTimer = undefined
+        loadLive()
+      }, 800)
     }
   },
 )
@@ -659,7 +667,8 @@ function selectTab(id: string) {
   nextTick(() => panes.get(id)?.focus())
 }
 
-function closeTab(id: string) {
+// removeTab 移除本地标签（不询问）；关闭按钮走 closeTab 先说明后果
+function removeTab(id: string) {
   const i = tabs.value.findIndex((t) => t.id === id)
   if (i < 0) {
     return
@@ -677,6 +686,114 @@ function closeTab(id: string) {
       exitSplit()
     }
   }
+}
+
+// closing 为正在处理关闭的标签，重复点击关闭时不弹出多个确认
+const closing = new Set<string>()
+
+// sessionOthers 查询除本页之外附着在会话上的客户端数；会话已不存在时返回 'gone'，查询失败返回 undefined
+async function sessionOthers(tab: TermTab): Promise<number | 'gone' | undefined> {
+  try {
+    const info = await api.get<SessionInfo>(`/api/webterminal/sessions/${encodeURIComponent(tab.sessionId)}`)
+    const mine = tab.status === 'connected' ? 1 : 0
+    return Math.max(0, (info?.attached ?? 0) - mine)
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) {
+      return 'gone'
+    }
+    return undefined
+  }
+}
+
+// closeTab 关闭标签前说明后果：会话按保留时间保留时关闭后提示可找回；保留时间为 0 且本页是最后一个客户端、
+// 或读不到保留设置时先确认；会话已结束或还有其他客户端附着时直接关闭
+async function closeTab(id: string) {
+  const tab = tabs.value.find((x) => x.id === id)
+  if (!tab || closing.has(id)) {
+    return
+  }
+  closing.add(id)
+  try {
+    const keepAlive = settings.value?.sessionKeepAlive
+    let others: number | undefined
+    let status: string = tab.status
+    if (tab.sessionId && tab.status !== 'ended') {
+      const r = await sessionOthers(tab)
+      if (r === 'gone') {
+        status = 'ended'
+      } else {
+        others = r
+      }
+    }
+    const outcome = closeOutcome({ status, sessionId: tab.sessionId, keepAlive, others })
+    if (outcome === 'end' || outcome === 'unknown') {
+      try {
+        await ElMessageBox.confirm(
+          outcome === 'end' ? t('terminal.close.endConfirm', { title: tab.title }) : t('terminal.close.unknownConfirm', { title: tab.title }),
+          t('terminal.close.title'),
+          { type: 'warning', confirmButtonText: t('terminal.close.confirm'), cancelButtonText: t('common.cancel') },
+        )
+      } catch {
+        return
+      }
+    }
+    // 等待查询或确认期间标签可能已被移除
+    if (!tabs.value.some((x) => x.id === id)) {
+      return
+    }
+    const snap = { ...tab }
+    removeTab(id)
+    if (outcome === 'kept') {
+      notifyKept(snap, keepAlive ?? 0)
+    }
+  } finally {
+    closing.delete(id)
+  }
+}
+
+// notifyKept 关闭后提示会话仍在保留，附「找回」重新附着原会话（受空闲超时、服务重启与远端退出约束）
+function notifyKept(tab: TermTab, minutes: number) {
+  const msg = ElMessage({
+    type: 'info',
+    duration: 10000,
+    showClose: true,
+    message: h('span', { class: 'term-kept-msg' }, [
+      t('terminal.close.kept', { title: tab.title, minutes }),
+      ' ',
+      h(
+        ElButton,
+        {
+          link: true,
+          type: 'primary',
+          size: 'small',
+          onClick: () => {
+            msg.close()
+            recoverTab(tab)
+          },
+        },
+        () => t('terminal.close.recover'),
+      ),
+    ]),
+  })
+}
+
+// recoverTab 找回刚关闭的标签：会话仍在时按原标题附着，已被回收时说明原因
+async function recoverTab(tab: TermTab) {
+  const exist = tabs.value.find((x) => x.sessionId === tab.sessionId)
+  if (exist) {
+    selectTab(exist.id)
+    mobileView.value = 'term'
+    return
+  }
+  try {
+    await api.get(`/api/webterminal/sessions/${encodeURIComponent(tab.sessionId)}`)
+  } catch (e) {
+    ElMessage.warning(e instanceof ApiError && e.status === 404 ? t('terminal.close.recoverGone') : (e as Error).message)
+    loadLive()
+    return
+  }
+  const title = tabs.value.some((x) => x.title === tab.title) ? undefined : tab.title
+  addTab({ connKey: tab.connKey, connName: tab.connName, type: tab.type, sessionId: tab.sessionId, title, remark: tab.remark })
 }
 
 function onSession(t: TermTab, id: string) {
@@ -717,15 +834,38 @@ async function onTabCommand(id: string, cmd: string) {
         p?.reconnect()
       }
     } else if (cmd === 'kill') {
-      await ElMessageBox.confirm(t('terminal.msg.killConfirm', { title: tab.title }), t('terminal.msg.confirmTitle'), { type: 'warning' })
+      // 结束会话影响所有附着的客户端；结束失败时保留标签并显示原因，404 时复查确已结束才收起
+      await ElMessageBox.confirm(t('terminal.close.killConfirm', { title: tab.title }), t('terminal.msg.confirmTitle'), {
+        type: 'warning',
+        confirmButtonText: t('terminal.close.killButton'),
+        cancelButtonText: t('common.cancel'),
+      })
       if (tab.sessionId) {
-        await api.del(`/api/webterminal/sessions/${encodeURIComponent(tab.sessionId)}`).catch(() => undefined)
+        await killSession(tab.sessionId)
       }
-      closeTab(id)
+      removeTab(id)
     }
   } catch (e) {
     if (e !== 'cancel' && e !== 'close') {
       ElMessage.error((e as Error).message)
+    }
+  }
+}
+
+// killSession 结束服务端会话。返回 404 时再查一次：确实已不存在才算成功，否则把原错误抛给调用方
+async function killSession(sessionId: string) {
+  try {
+    await api.del(`/api/webterminal/sessions/${encodeURIComponent(sessionId)}`)
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 404)) {
+      throw e
+    }
+    const gone = await api.get(`/api/webterminal/sessions/${encodeURIComponent(sessionId)}`).then(
+      () => false,
+      (e2) => e2 instanceof ApiError && e2.status === 404,
+    )
+    if (!gone) {
+      throw e
     }
   }
 }
@@ -749,7 +889,7 @@ function onSessionKilled(id: string) {
   liveSessions.value = liveSessions.value.filter((x) => x.id !== id)
   const t = tabs.value.find((x) => x.sessionId === id)
   if (t) {
-    closeTab(t.id)
+    removeTab(t.id)
   }
 }
 
@@ -864,8 +1004,7 @@ async function onAction(name: string) {
       await pasteToTerminal()
       break
     case 'clips':
-      pasteManual.value = false
-      pasteSheet.value = true
+      openClips()
       break
     case 'font-inc':
       incFont()
@@ -904,11 +1043,35 @@ async function onAction(name: string) {
   }
 }
 
+// ---- 发送目标核对：粘贴与快捷命令在确认或异步读取剪贴板之后才发送，发送前核对目标没变 ----
+// pasteTarget 为本次粘贴开始时记录的目标（含打开粘贴面板时）
+let pasteTarget: SendTarget | null = null
+
+// currentTarget 记录当前活动标签与其附着代次
+function currentTarget(): SendTarget | null {
+  const p = activePane()
+  return p && active.value ? { tabId: active.value, gen: p.connGen() } : null
+}
+
+// targetPane 返回仍然有效的目标窗格：活动标签、附着代次都没变且已连接；否则提示并返回 undefined
+function targetPane(target: SendTarget | null): PaneExpose | undefined {
+  const tab = target ? tabs.value.find((x) => x.id === target.tabId) : undefined
+  const p = target ? panes.get(target.tabId) : undefined
+  if (!tab || !p || !sameTarget(target, active.value, { gen: p.connGen(), status: tab.status })) {
+    ElMessage.warning(t('terminal.msg.targetChanged'))
+    return undefined
+  }
+  return p
+}
+
 // pasteToTerminal 读取系统剪贴板粘贴到终端；浏览器不允许读取（非 HTTPS 或被拒绝）或剪贴板为空时打开粘贴面板。
+// 读取前记录目标，读到内容后核对目标，期间切换了标签或会话重连则中止
 async function pasteToTerminal() {
-  if (!activePane()) {
+  const target = currentTarget()
+  if (!target) {
     return
   }
+  pasteTarget = target
   const text = await readClipboardText()
   if (text) {
     // 从系统剪贴板直接读到的内容（可能是密码管理器里复制的密码）不写入复制记录
@@ -919,27 +1082,34 @@ async function pasteToTerminal() {
   pasteSheet.value = true
 }
 
-// sendPaste 把文本粘贴到活动终端。多行内容且远端程序没有开启括号粘贴时，每一行都会被当作命令执行，先确认一次。
-// record 为 false 时不写入复制记录（用于直接从系统剪贴板读到的内容）。
+// sendPaste 把文本粘贴到记录的目标终端。多行内容且远端程序没有开启括号粘贴时，每一行都会被当作命令执行，
+// 先确认一次（说明目标与行数），确认后再核对目标。record 为 false 时不写入复制记录（用于直接从系统剪贴板读到的内容）。
 async function sendPaste(raw: string, record = true) {
-  const p = activePane()
-  if (!p) {
-    return
-  }
+  const target = pasteTarget ?? currentTarget()
+  pasteTarget = null
   const text = sanitizePaste(raw)
   if (!text) {
     return
   }
+  let p = targetPane(target)
+  if (!p) {
+    return
+  }
+  const title = tabs.value.find((x) => x.id === target?.tabId)?.title ?? ''
   // 末尾单个换行只是执行这一条命令，不算多行
   const body = text.replace(/\r?\n$/, '')
   if (/[\r\n]/.test(body) && !p.bracketedPaste()) {
     try {
       await ElMessageBox.confirm(
-        t('terminal.msg.multilineConfirm', { count: body.split(/\r\n|\r|\n/).length }),
+        t('terminal.msg.multilineTarget', { count: body.split(/\r\n|\r|\n/).length, title }),
         t('terminal.msg.multilineTitle'),
         { type: 'warning', confirmButtonText: t('terminal.msg.multilinePaste') },
       )
     } catch {
+      return
+    }
+    p = targetPane(target)
+    if (!p) {
       return
     }
   }
@@ -951,16 +1121,39 @@ async function sendPaste(raw: string, record = true) {
   p.focus()
 }
 
-function sendShortcut(s: Shortcut) {
-  const p = activePane()
-  if (!p) {
+// openClips 打开粘贴面板（复制记录），记录当时的目标
+function openClips() {
+  pasteTarget = currentTarget()
+  pasteManual.value = false
+  pasteSheet.value = true
+}
+
+// sendShortcut 发送快捷命令。多行命令的行间回车会逐行执行，先确认目标与行数；确认后再核对目标，
+// 期间切换了标签或会话重连则中止，断线时不发送（也不会在重连后补发）
+async function sendShortcut(s: Shortcut) {
+  const target = currentTarget()
+  if (!target) {
     ElMessage.warning(t('terminal.msg.openSessionFirst'))
     return
   }
-  // 多行命令按回车分隔发送
-  const cmd = s.command.replace(/\r?\n/g, '\r') + (s.sendEnter ? '\r' : '')
-  p.sendInput(cmd)
+  const plan = shortcutPlan(s.command, s.sendEnter)
   shortcutSheet.value = false
+  if (plan.lines > 1) {
+    const title = tabs.value.find((x) => x.id === target.tabId)?.title ?? ''
+    try {
+      await ElMessageBox.confirm(t('terminal.msg.shortcutMulti', { name: s.name, count: plan.lines, title }), t('terminal.msg.shortcutMultiTitle'), {
+        type: 'warning',
+        confirmButtonText: t('terminal.msg.shortcutSend'),
+      })
+    } catch {
+      return
+    }
+  }
+  const p = targetPane(target)
+  if (!p) {
+    return
+  }
+  p.sendInput(plan.text)
   p.focus()
 }
 
@@ -1006,6 +1199,11 @@ function enterSplit(mode: SplitMode) {
 }
 
 function exitSplit() {
+  // 清掉尚未写出的布局保存，避免退出分屏后旧布局又被写回
+  if (layoutTimer) {
+    clearTimeout(layoutTimer)
+    layoutTimer = undefined
+  }
   splitMode.value = false
   splitIds.value = []
   api.del('/api/webterminal/splitlayout').catch(() => undefined)
@@ -1154,6 +1352,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   window.removeEventListener('resize', measureRoot)
   heightRo?.disconnect()
+  if (liveTimer) {
+    clearTimeout(liveTimer)
+  }
   if (layoutTimer) {
     clearTimeout(layoutTimer)
   }

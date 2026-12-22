@@ -42,7 +42,12 @@
     "multilineTitle": "여러 줄 붙여넣기",
     "multilineConfirm": "붙여넣을 내용이 {count}줄이며 현재 프로그램이 한 줄씩 실행합니다. 붙여넣을까요?",
     "multilinePaste": "붙여넣기",
-    "splitReplaced": "분할 화면은 최대 {max}개입니다. '{title}' 창을 교체했습니다"
+    "splitReplaced": "분할 화면은 최대 {max}개입니다. '{title}' 창을 교체했습니다",
+    "targetChanged": "대상 세션이 바뀌었거나 재연결되었거나 연결되지 않아 보내지 않았습니다",
+    "multilineTarget": "'{title}'에 {count}줄을 붙여 넣습니다. 현재 프로그램이 한 줄씩 실행합니다. 붙여 넣을까요?",
+    "shortcutMulti": "단축 명령 '{name}'은(는) {count}줄이며 '{title}'(으)로 보냅니다. 줄바꿈 때문에 각 줄이 차례로 실행됩니다(Enter 보내기를 끄더라도). 보낼까요?",
+    "shortcutMultiTitle": "여러 줄 명령 보내기",
+    "shortcutSend": "보내기"
   },
   "toolbar": {
     "sftp": "파일 관리 (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "연결에 실패했거나 서버가 거부했습니다",
     "endedReason": "세션이 종료되었습니다: {reason}",
     "retryGiveUp": "재연결에 여러 번 실패하여 자동 재연결을 중단했습니다",
-    "sessionGone": "세션이 더 이상 존재하지 않습니다 (시간이 초과되었거나 종료되었을 수 있습니다)"
+    "sessionGone": "세션이 더 이상 존재하지 않습니다 (시간이 초과되었거나 종료되었을 수 있습니다)",
+    "retryNow": "지금 재시도"
   },
   "keybar": {
     "shortcuts": "단축 명령",
@@ -256,5 +262,21 @@
     "resume": "계속",
     "create": "새 세션",
     "newSession": "새 세션"
+  },
+  "close": {
+    "title": "탭 닫기",
+    "endConfirm": "세션 유지 시간이 0입니다. '{title}'을(를) 닫으면 세션이 즉시 종료되고 실행 중인 프로그램도 중단됩니다.",
+    "unknownConfirm": "세션 유지 설정을 읽을 수 없습니다. '{title}'을(를) 닫으면 세션이 즉시 종료되고 실행 중인 프로그램이 중단될 수 있습니다.",
+    "confirm": "닫기",
+    "kept": "'{title}'을(를) 닫았습니다. 세션은 연결이 끊긴 뒤 최대 {minutes}분 유지됩니다(유휴 시간 초과, 서비스 재시작, 원격 종료 시 더 일찍 끝남).",
+    "recover": "되찾기",
+    "recoverGone": "세션이 더 이상 없습니다(시간 초과되었거나 종료되었을 수 있음)",
+    "killConfirm": "세션 '{title}'을(를) 종료할까요? 연결된 모든 클라이언트(다른 브라우저 포함)가 끊기고 실행 중인 프로그램이 중단됩니다.",
+    "killButton": "세션 종료"
+  },
+  "sc": {
+    "fill": "입력만",
+    "enter": "보내고 Enter",
+    "multi": "{count}줄, 차례로 실행"
   }
 }

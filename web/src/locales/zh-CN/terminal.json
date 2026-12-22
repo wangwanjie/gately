@@ -42,7 +42,12 @@
     "multilineTitle": "粘贴多行内容",
     "multilineConfirm": "要粘贴的内容有 {count} 行，当前程序会逐行执行。确定粘贴？",
     "multilinePaste": "粘贴",
-    "splitReplaced": "分屏最多 {max} 格，已替换窗格「{title}」"
+    "splitReplaced": "分屏最多 {max} 格，已替换窗格「{title}」",
+    "targetChanged": "目标会话已切换、重连或未连接，已取消发送",
+    "multilineTarget": "将向「{title}」粘贴 {count} 行内容，当前程序会逐行执行。确定粘贴？",
+    "shortcutMulti": "快捷命令「{name}」有 {count} 行，将发送到「{title}」。行间换行会让每一行依次执行（即使未勾选发送回车）。确定发送？",
+    "shortcutMultiTitle": "发送多行命令",
+    "shortcutSend": "发送"
   },
   "toolbar": {
     "sftp": "文件管理（SFTP）",
@@ -101,7 +106,8 @@
     "failed": "连接失败或被服务端拒绝",
     "endedReason": "会话已结束：{reason}",
     "retryGiveUp": "多次重连失败，已停止自动重连",
-    "sessionGone": "会话已不存在（可能已超时或被结束）"
+    "sessionGone": "会话已不存在（可能已超时或被结束）",
+    "retryNow": "立即重试"
   },
   "keybar": {
     "shortcuts": "快捷命令",
@@ -256,5 +262,21 @@
     "resume": "继续",
     "create": "新建会话",
     "newSession": "新建会话"
+  },
+  "close": {
+    "title": "关闭标签",
+    "endConfirm": "会话保留时间为 0：关闭「{title}」后会话立即结束，正在运行的程序会被终止。",
+    "unknownConfirm": "读不到会话保留设置。关闭「{title}」后会话可能立即结束，正在运行的程序可能被终止。",
+    "confirm": "关闭",
+    "kept": "已关闭「{title}」，会话在断开后最多保留 {minutes} 分钟（空闲超时、服务重启或远端退出会提前结束）。",
+    "recover": "找回",
+    "recoverGone": "会话已不存在（可能已超时或被结束），无法找回",
+    "killConfirm": "结束会话「{title}」？所有附着的客户端（包括其他浏览器）都会断开，运行中的程序会被终止。",
+    "killButton": "结束会话"
+  },
+  "sc": {
+    "fill": "填入",
+    "enter": "发送并回车",
+    "multi": "{count} 行，逐行执行"
   }
 }

@@ -9,7 +9,8 @@
       <button v-for="(s, i) in shortcuts" :key="i" class="item" @click="$emit('send', s)">
         <span class="name">{{ s.name }}</span>
         <span class="cmd mono">{{ s.command }}</span>
-        <CornerDownLeft v-if="s.sendEnter" :size="14" class="enter" />
+        <!-- 标明发送效果：只填入、发送并回车，或多行逐行执行 -->
+        <span class="effect" :class="{ runs: shortcutPlan(s.command, s.sendEnter).runs }">{{ effectLabel(s) }}</span>
       </button>
       <EmptyState v-if="!shortcuts.length" :description="t('terminal.sheet.empty')" size="sm" />
     </div>
@@ -17,15 +18,21 @@
 </template>
 
 <script setup lang="ts">
-import { CornerDownLeft, Settings2 } from 'lucide-vue-next'
+import { Settings2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import type { Shortcut } from './types'
+import { shortcutEffect, shortcutPlan } from './termSessions'
 import EmptyState from '../EmptyState.vue'
 
 const { t } = useI18n()
 
 defineProps<{ modelValue: boolean; shortcuts: Shortcut[] }>()
 defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: [] }>()
+
+function effectLabel(s: Shortcut): string {
+  const e = shortcutEffect(s.command, s.sendEnter)
+  return t(`terminal.sc.${e.kind}`, { count: e.lines })
+}
 </script>
 
 <style scoped>
@@ -75,8 +82,12 @@ defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: []
   font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
-.enter {
-  color: var(--el-text-color-placeholder);
+.effect {
   flex-shrink: 0;
+  font-size: var(--g-fs-xs);
+  color: var(--el-text-color-secondary);
+}
+.effect.runs {
+  color: var(--el-color-warning);
 }
 </style>

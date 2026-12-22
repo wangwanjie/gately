@@ -38,7 +38,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item v-for="(s, i) in shortcuts" :key="i" :command="s">
-                {{ s.name }}<span class="sc-cmd mono">{{ s.command }}</span>
+                {{ s.name }}<span class="sc-cmd mono">{{ s.command }}</span><span class="sc-effect">{{ effectLabel(s) }}</span>
               </el-dropdown-item>
               <el-dropdown-item v-if="!shortcuts.length" disabled>{{ t('terminal.toolbar.noShortcuts') }}</el-dropdown-item>
               <el-dropdown-item divided :icon="Settings2" @click="$emit('action', 'shortcuts-manage')">{{ t('terminal.toolbar.manageShortcuts') }}</el-dropdown-item>
@@ -91,7 +91,7 @@
                 </template>
                 <template v-else-if="g === 'shortcuts'">
                   <el-dropdown-item v-for="(sc, si) in shortcuts" :key="'sc' + si" :command="'sc:' + si" :icon="Zap" :divided="gi > 0 && si === 0">
-                    {{ sc.name }}<span class="sc-cmd mono">{{ sc.command }}</span>
+                    {{ sc.name }}<span class="sc-cmd mono">{{ sc.command }}</span><span class="sc-effect">{{ effectLabel(sc) }}</span>
                   </el-dropdown-item>
                   <el-dropdown-item command="shortcuts-manage" :icon="Settings2" :divided="gi > 0 && !shortcuts.length">{{ t('terminal.toolbar.manageShortcuts') }}</el-dropdown-item>
                 </template>
@@ -156,6 +156,7 @@ import {
 import { useI18n } from 'vue-i18n'
 import { termThemes, themeLabel } from './themes'
 import { fitToolbar } from './termIdentity'
+import { shortcutEffect } from './termSessions'
 import type { Shortcut } from './types'
 
 const { t, locale } = useI18n()
@@ -257,6 +258,12 @@ onBeforeUnmount(() => {
 watch([locale, () => props.splitMode, () => props.isMobile], remeasureAll)
 watch(() => props.fontSize, schedule)
 
+// effectLabel 标明快捷命令的发送效果：填入、发送并回车，或多行逐行执行
+function effectLabel(s: Shortcut): string {
+  const e = shortcutEffect(s.command, s.sendEnter)
+  return t(`terminal.sc.${e.kind}`, { count: e.lines })
+}
+
 function onMore(cmd: string) {
   if (cmd.startsWith('theme:')) {
     emit('update:themeName', cmd.slice(6))
@@ -332,6 +339,11 @@ function onMore(cmd: string) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--g-fs-sm);
+  color: var(--el-text-color-secondary);
+}
+.sc-effect {
+  margin-left: var(--g-space-4);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .is-current {

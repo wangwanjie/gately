@@ -42,7 +42,12 @@
     "multilineTitle": "貼上多行內容",
     "multilineConfirm": "要貼上的內容有 {count} 行，目前程式會逐行執行。確定貼上？",
     "multilinePaste": "貼上",
-    "splitReplaced": "分割畫面最多 {max} 格，已取代窗格「{title}」"
+    "splitReplaced": "分割畫面最多 {max} 格，已取代窗格「{title}」",
+    "targetChanged": "目標工作階段已切換、重新連線或未連線，已取消傳送",
+    "multilineTarget": "將向「{title}」貼上 {count} 行內容，目前程式會逐行執行。確定貼上？",
+    "shortcutMulti": "快捷指令「{name}」有 {count} 行，將傳送到「{title}」。行間換行會讓每一行依序執行（即使未勾選傳送 Enter）。確定傳送？",
+    "shortcutMultiTitle": "傳送多行指令",
+    "shortcutSend": "傳送"
   },
   "toolbar": {
     "sftp": "檔案管理（SFTP）",
@@ -101,7 +106,8 @@
     "failed": "連線失敗或被服務端拒絕",
     "endedReason": "工作階段已結束：{reason}",
     "retryGiveUp": "多次重新連線失敗，已停止自動重連",
-    "sessionGone": "工作階段已不存在（可能已逾時或被結束）"
+    "sessionGone": "工作階段已不存在（可能已逾時或被結束）",
+    "retryNow": "立即重試"
   },
   "keybar": {
     "shortcuts": "快捷命令",
@@ -256,5 +262,21 @@
     "resume": "繼續",
     "create": "新增工作階段",
     "newSession": "新增工作階段"
+  },
+  "close": {
+    "title": "關閉分頁",
+    "endConfirm": "工作階段保留時間為 0：關閉「{title}」後工作階段立即結束，執行中的程式會被終止。",
+    "unknownConfirm": "讀不到工作階段保留設定。關閉「{title}」後工作階段可能立即結束，執行中的程式可能被終止。",
+    "confirm": "關閉",
+    "kept": "已關閉「{title}」，工作階段在中斷後最多保留 {minutes} 分鐘（閒置逾時、服務重新啟動或遠端結束會提早結束）。",
+    "recover": "找回",
+    "recoverGone": "工作階段已不存在（可能已逾時或被結束），無法找回",
+    "killConfirm": "結束工作階段「{title}」？所有附加的用戶端（包括其他瀏覽器）都會中斷，執行中的程式會被終止。",
+    "killButton": "結束工作階段"
+  },
+  "sc": {
+    "fill": "填入",
+    "enter": "傳送並 Enter",
+    "multi": "{count} 行，逐行執行"
   }
 }

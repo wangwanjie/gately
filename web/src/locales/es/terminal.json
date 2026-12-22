@@ -42,7 +42,12 @@
     "multilineTitle": "Pegar varias líneas",
     "multilineConfirm": "El texto tiene {count} líneas y el programa actual las ejecutará una a una. ¿Pegarlo?",
     "multilinePaste": "Pegar",
-    "splitReplaced": "La vista dividida admite hasta {max} paneles; se reemplazó «{title}»"
+    "splitReplaced": "La vista dividida admite hasta {max} paneles; se reemplazó «{title}»",
+    "targetChanged": "La sesión de destino cambió, se reconectó o no está conectada; no se envió nada",
+    "multilineTarget": "¿Pegar {count} líneas en «{title}»? El programa en ejecución las ejecutará línea a línea.",
+    "shortcutMulti": "El atajo «{name}» tiene {count} líneas y se enviará a «{title}». Los saltos de línea ejecutan cada línea por turno, aunque Enviar Intro esté desactivado. ¿Enviar?",
+    "shortcutMultiTitle": "Enviar comando de varias líneas",
+    "shortcutSend": "Enviar"
   },
   "toolbar": {
     "sftp": "Gestor de archivos (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "La conexión falló o fue rechazada por el servidor",
     "endedReason": "Sesión finalizada: {reason}",
     "retryGiveUp": "La reconexión falló repetidamente, se detuvo la reconexión automática",
-    "sessionGone": "La sesión ya no existe (puede haber caducado o haber sido finalizada)"
+    "sessionGone": "La sesión ya no existe (puede haber caducado o haber sido finalizada)",
+    "retryNow": "Reintentar ahora"
   },
   "keybar": {
     "shortcuts": "Atajos",
@@ -256,5 +262,21 @@
     "resume": "Continuar",
     "create": "Nueva sesión",
     "newSession": "Nueva sesión"
+  },
+  "close": {
+    "title": "Cerrar pestaña",
+    "endConfirm": "La conservación de sesiones es 0: cerrar «{title}» termina la sesión de inmediato y detiene los programas en ejecución.",
+    "unknownConfirm": "No se pudo leer la conservación de sesiones. Cerrar «{title}» puede terminar la sesión de inmediato y detener los programas en ejecución.",
+    "confirm": "Cerrar",
+    "kept": "Se cerró «{title}». La sesión se conserva hasta {minutes} min tras desconectar (el tiempo de inactividad, un reinicio del servicio o la salida remota la terminan antes).",
+    "recover": "Recuperar",
+    "recoverGone": "La sesión ya no existe (puede haber expirado o terminado)",
+    "killConfirm": "¿Terminar la sesión «{title}»? Todos los clientes conectados, incluidos otros navegadores, se desconectan y los programas en ejecución se detienen.",
+    "killButton": "Terminar sesión"
+  },
+  "sc": {
+    "fill": "Rellenar",
+    "enter": "Enviar + Intro",
+    "multi": "{count} líneas, una a una"
   }
 }

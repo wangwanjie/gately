@@ -42,7 +42,12 @@
     "multilineTitle": "Paste multiple lines",
     "multilineConfirm": "The text has {count} lines and the current program will run them line by line. Paste it?",
     "multilinePaste": "Paste",
-    "splitReplaced": "Split view holds up to {max} panes; replaced \"{title}\""
+    "splitReplaced": "Split view holds up to {max} panes; replaced \"{title}\"",
+    "targetChanged": "The target session changed, reconnected or is not connected; nothing was sent",
+    "multilineTarget": "Paste {count} lines into \"{title}\"? The running program will execute them line by line.",
+    "shortcutMulti": "Shortcut \"{name}\" has {count} lines and goes to \"{title}\". Line breaks run each line in turn, even without Send Enter. Send it?",
+    "shortcutMultiTitle": "Send multi-line command",
+    "shortcutSend": "Send"
   },
   "toolbar": {
     "sftp": "File manager (SFTP)",
@@ -101,7 +106,8 @@
     "failed": "Connection failed or was rejected by the server",
     "endedReason": "Session ended: {reason}",
     "retryGiveUp": "Reconnection failed repeatedly, automatic reconnect stopped",
-    "sessionGone": "The session no longer exists (it may have timed out or been ended)"
+    "sessionGone": "The session no longer exists (it may have timed out or been ended)",
+    "retryNow": "Retry now"
   },
   "keybar": {
     "shortcuts": "Shortcuts",
@@ -256,5 +262,21 @@
     "resume": "Continue",
     "create": "New session",
     "newSession": "New session"
+  },
+  "close": {
+    "title": "Close tab",
+    "endConfirm": "Session keep-alive is 0: closing \"{title}\" ends the session immediately and stops running programs.",
+    "unknownConfirm": "The session keep-alive setting could not be read. Closing \"{title}\" may end the session immediately and stop running programs.",
+    "confirm": "Close",
+    "kept": "Closed \"{title}\". The session is kept for up to {minutes} min after disconnecting (idle timeout, a service restart or the remote exiting end it sooner).",
+    "recover": "Restore",
+    "recoverGone": "The session no longer exists (it may have timed out or been ended)",
+    "killConfirm": "End session \"{title}\"? Every attached client, including other browsers, is disconnected and running programs are stopped.",
+    "killButton": "End session"
+  },
+  "sc": {
+    "fill": "Fill in",
+    "enter": "Send + Enter",
+    "multi": "{count} lines, run one by one"
   }
 }

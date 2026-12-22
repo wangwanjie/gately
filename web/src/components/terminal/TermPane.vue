@@ -22,7 +22,11 @@
     </div>
     <div v-if="status === 'reconnecting' || status === 'connecting' || status === 'closed' || status === 'ended'" class="term-badge" :class="status">
       <template v-if="status === 'connecting'">{{ t('terminal.pane.connecting') }}</template>
-      <template v-else-if="status === 'reconnecting'">{{ t('terminal.pane.reconnecting', { count: attempts }) }}</template>
+      <!-- 重连中就地显示次数，并可立即重试，不必等退避计时 -->
+      <template v-else-if="status === 'reconnecting'">
+        <span>{{ t('terminal.pane.reconnecting', { count: attempts }) }}</span>
+        <button class="badge-btn" @click="reconnect">{{ t('terminal.pane.retryNow') }}</button>
+      </template>
       <template v-else>
         <span>{{ status === 'ended' ? t('terminal.pane.ended') : t('terminal.pane.closed') }}</span>
         <button v-if="status === 'closed'" class="badge-btn" @click="reconnect">{{ t('terminal.pane.reconnect') }}</button>
@@ -91,6 +95,8 @@ let search: SearchAddon | undefined
 let ws: WebSocket | undefined
 let observer: ResizeObserver | undefined
 let sid = props.sessionId ?? ''
+// attachGen 为成功附着的次数（每收到一次会话确认加一）：发送前后比对，重连或新建后不把旧目标的输入补发过去
+let attachGen = 0
 let ended = false
 let disposed = false
 let generation = 0
@@ -213,6 +219,7 @@ function onControl(raw: string) {
       needReset = false
     }
     sid = m.d
+    attachGen++
     attempts.value = 0
     emit('session', sid)
     setStatus('connected')
@@ -910,7 +917,12 @@ function clearSearch() {
   term?.clearSelection()
 }
 
-defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste, selectScreen, exitSelect, clear, findNext, findPrev, clearSearch, sendKey, sendText, sendInput, reconnect, restart })
+// connGen 返回当前的附着代次
+function connGen(): number {
+  return attachGen
+}
+
+defineExpose({ connGen, focus, refit, getSelection, getScreenText, paste, bracketedPaste, selectScreen, exitSelect, clear, findNext, findPrev, clearSearch, sendKey, sendText, sendInput, reconnect, restart })
 </script>
 
 <style scoped>

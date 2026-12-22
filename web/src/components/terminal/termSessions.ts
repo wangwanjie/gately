@@ -45,3 +45,77 @@ export function resumeTarget(
   )[0]
   return s ? { kind: 'session', session: s } : null
 }
+
+// CloseOutcome 为关闭标签的后果：
+// - plain：会话已结束或尚未建立，直接关闭；
+// - shared：还有其他客户端附着，关闭只断开本页，会话继续；
+// - kept：断开后服务端按保留时间保留会话，关闭后提示可找回；
+// - end：保留时间为 0，本页是最后一个客户端，关闭即结束会话，先确认；
+// - unknown：读不到保留设置，无法确定会不会结束，先说明可能丢失再确认。
+export type CloseOutcome = 'plain' | 'shared' | 'kept' | 'end' | 'unknown'
+
+export interface CloseInput {
+  status: string
+  sessionId: string
+  // keepAlive 为会话保留分钟数，undefined 表示设置读取失败
+  keepAlive: number | undefined
+  // others 为除本页之外附着的客户端数，undefined 表示没能查询
+  others: number | undefined
+}
+
+// closeOutcome 判断关闭标签的后果，决定直接关闭、关闭后提示找回还是先确认
+export function closeOutcome(c: CloseInput): CloseOutcome {
+  if (!c.sessionId || c.status === 'ended') {
+    return 'plain'
+  }
+  if (c.others !== undefined && c.others > 0) {
+    return 'shared'
+  }
+  if (c.keepAlive === undefined || !Number.isFinite(c.keepAlive)) {
+    return 'unknown'
+  }
+  return c.keepAlive > 0 ? 'kept' : 'end'
+}
+
+// ShortcutPlan 为快捷命令实际发送的内容与执行效果
+export interface ShortcutPlan {
+  // text 为发给终端的字节（换行统一为回车）
+  text: string
+  // lines 为命令行数（末尾的空行不计）
+  lines: number
+  // runs 为发送后会执行命令：多行（行间回车）或勾选了发送回车
+  runs: boolean
+}
+
+// shortcutPlan 计算快捷命令的发送内容（与原有行为一致：换行统一为回车，勾选发送回车时末尾再加一个）。
+// 多行命令即使不勾选发送回车，行间的回车也会让前面的行执行；命令自身以换行结尾时同样会执行
+export function shortcutPlan(command: string, sendEnter: boolean): ShortcutPlan {
+  const body = command.replace(/(\r\n|\r|\n)+$/, '')
+  const lines = body ? body.split(/\r\n|\r|\n/).length : 0
+  const text = command.replace(/\r?\n/g, '\r') + (sendEnter ? '\r' : '')
+  return { text, lines, runs: text.includes('\r') }
+}
+
+// SendTarget 为发送前记录的目标：标签与该标签当时的连接代次（每次成功附着加一）
+export interface SendTarget {
+  tabId: string
+  gen: number
+}
+
+// sameTarget 判断确认或异步读取剪贴板之后目标是否仍然有效：活动标签没变、连接代次没变且仍已连接。
+// 目标变化时中止发送，避免把命令发到另一台主机或重连后的新会话里
+export function sameTarget(before: SendTarget | null, activeId: string, now: { gen: number; status: string } | null): boolean {
+  if (!before || !now) {
+    return false
+  }
+  return before.tabId === activeId && before.gen === now.gen && now.status === 'connected'
+}
+
+// shortcutEffect 返回快捷命令发送效果的文案种类：fill 只填入，enter 发送并回车，multi 多行逐行执行
+export function shortcutEffect(command: string, sendEnter: boolean): { kind: 'fill' | 'enter' | 'multi'; lines: number } {
+  const p = shortcutPlan(command, sendEnter)
+  if (p.lines > 1) {
+    return { kind: 'multi', lines: p.lines }
+  }
+  return { kind: p.runs ? 'enter' : 'fill', lines: p.lines }
+}
