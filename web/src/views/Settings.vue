@@ -47,7 +47,7 @@
     </el-tabs>
 
     <!-- 全页统一的保存栏：一份全局设置，一次保存覆盖所有页签的修改；在不含设置项的页签上只在有未保存修改时出现 -->
-    <SaveBar v-if="form && (formTabs.includes(tab) || dirty)" :dirty="dirty" :saving="saving" @save="save" @reset="reset" />
+    <SaveBar v-if="!readonly && form && (formTabs.includes(tab) || dirty)" :dirty="dirty" :saving="saving" @save="save" @reset="reset" />
 
     <RestartOverlay ref="overlay" />
   </div>
@@ -91,7 +91,7 @@ import SaveBar from '../components/SaveBar.vue'
 import RestartOverlay from '../components/RestartOverlay.vue'
 import { useLeaveGuard } from '../composables/useLeaveGuard'
 import { fixTarget } from '../security'
-import { moduleEnabled } from '../nav'
+import { isReadonly as readonly, moduleEnabled } from '../nav'
 import { confirmState } from '../configConfirm'
 import { createSettingsStore, provideSettingsStore } from './settings/settingsStore'
 import SettingsAnchors, { type AnchorItem } from './settings/SettingsAnchors.vue'
