@@ -22,10 +22,12 @@
         />
         <span class="g-card-desc">{{ t('instances.count', { count: list.length, max: MAX_INSTANCES }) }}</span>
       </div>
-      <div v-loading="loading" class="g-card-body body">
+      <div v-loading="loading && list.length > 0" class="g-card-body body">
         <LoadError v-if="loadError && !list.length" :error="loadError" @retry="load" />
-        <el-empty v-else-if="!loading && !list.length" :description="t('instances.empty')" />
-        <el-empty v-else-if="!filtered.length" :description="t('instances.noMatch')" :image-size="60" />
+        <!-- 首次加载显示骨架，之后刷新沿用加载遮罩 -->
+        <ListSkeleton v-else-if="loading && !list.length" grid :rows="2" />
+        <EmptyState v-else-if="!list.length" :icon="Server" :title="t('instances.empty')" />
+        <EmptyState v-else-if="!filtered.length" size="sm" :icon="SearchX" :title="t('instances.noMatch')" />
         <section v-for="g in groups" :key="g.name" class="group">
           <h3 v-if="groups.length > 1 || g.name" class="group-name">{{ g.name || t('instances.ungrouped') }}<span class="meta">{{ g.items.length }}</span></h3>
           <div class="card-grid">
@@ -81,11 +83,13 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowUp, Copy, ExternalLink, Pencil, Plus, RefreshCw, Search, Star, Trash2 } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, Copy, ExternalLink, Pencil, Plus, RefreshCw, Search, SearchX, Server, Star, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly } from '../nav'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import GroupInput from '../components/GroupInput.vue'
 import { copyText } from '../composables/useClipboard'
 import { useFormLayout } from '../composables/useIsMobile'
@@ -251,7 +255,7 @@ onMounted(async () => {
 
 <style scoped>
 .notice {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-5);
 }
 .search {
   width: 360px;
@@ -261,23 +265,23 @@ onMounted(async () => {
   min-height: 120px;
 }
 .group + .group {
-  margin-top: 18px;
+  margin-top: var(--g-space-6);
 }
 .group-name {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: 13px;
+  gap: var(--g-space-3);
+  margin: 0 0 var(--g-space-3);
+  font-size: var(--g-fs-md);
   font-weight: 600;
   color: var(--el-text-color-regular);
 }
 .inst {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
-  padding: 12px 14px;
+  padding: var(--g-space-5) var(--g-space-5);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   background: var(--el-bg-color);
@@ -286,11 +290,11 @@ onMounted(async () => {
   border-color: var(--el-color-primary);
 }
 .alias {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   word-break: break-all;
 }
 .url {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .url strong {
@@ -298,7 +302,7 @@ onMounted(async () => {
   color: var(--el-text-color-primary);
 }
 .note {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-word;
 }
@@ -306,15 +310,15 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: var(--g-space-1) var(--g-space-2);
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: var(--g-space-2);
 }
 .actions .el-button + .el-button {
   margin-left: 0;
 }
 .save-error {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-5);
 }
 @media (max-width: 767.98px) {
   .search {

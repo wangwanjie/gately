@@ -94,7 +94,7 @@
         <el-button v-if="!isReadonly" size="small" :icon="Plus" @click="openWindow()">{{ t('uptime.addWindow') }}</el-button>
       </div>
       <p class="form-help win-help">{{ t('uptime.windowBehavior') }}</p>
-      <el-empty v-if="!windows.length" :description="t('uptime.noWindows')" :image-size="60" />
+      <EmptyState v-if="!windows.length" size="sm" :icon="Wrench" :title="t('uptime.noWindows')" />
       <div v-else class="card-grid">
         <EntityCard v-for="w in windows" :key="w.key" :off="!w.enable">
           <template #lead>
@@ -128,7 +128,7 @@
         <h3 class="section">{{ t('uptime.incidents') }}</h3>
       </div>
       <div class="g-card">
-        <el-empty v-if="!incidents.length" :description="t('uptime.noIncidents')" :image-size="60" />
+        <EmptyState v-if="!incidents.length" size="sm" :icon="ShieldCheck" :title="t('uptime.noIncidents')" />
         <ul v-else class="incidents">
           <li v-for="(i, n) in incidents" :key="n">
             <el-tag size="small" :type="i.state === 'down' ? 'danger' : 'success'" effect="light">{{ i.state === 'down' ? t('uptime.incDown') : t('uptime.incUp') }}</el-tag>
@@ -178,7 +178,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Activity, GanttChart, HeartPulse, Pencil, Play, Plus, RefreshCw, Settings2, Trash2, Wrench } from 'lucide-vue-next'
+import { Activity, GanttChart, HeartPulse, Pencil, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, Wrench } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly, moduleEnabled } from '../nav'
 import PageHeader from '../components/PageHeader.vue'
@@ -193,6 +193,7 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import UptimeMonitorDialog from '../components/UptimeMonitorDialog.vue'
 import UptimeWindowDialog from '../components/UptimeWindowDialog.vue'
 import UptimeDetailDrawer from '../components/UptimeDetailDrawer.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useGroupedList } from '../composables/useGroupSort'
 import { useCompactView } from '../composables/useCompactView'
 import { useFormLayout } from '../composables/useIsMobile'
@@ -530,42 +531,43 @@ onMounted(async () => {
 
 <style scoped>
 .banner {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .banner-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .sum {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-3) var(--g-space-5);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
   background: var(--el-bg-color);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .sum b {
-  font-size: 18px;
+  font-size: var(--g-fs-xl);
+  font-variant-numeric: tabular-nums;
 }
 .sum .k {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .sum.ok b {
-  color: var(--el-color-success);
+  color: var(--g-text-success, var(--el-color-success));
 }
 .sum.bad b {
-  color: var(--el-color-danger);
+  color: var(--g-text-danger, var(--el-color-danger));
 }
 .sum.wide {
   align-items: center;
@@ -577,17 +579,17 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .section-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .section {
-  margin: 22px 0 10px;
-  font-size: 15px;
+  margin: var(--g-space-7) 0 var(--g-space-4);
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .target {
@@ -595,9 +597,9 @@ onMounted(async () => {
   display: inline-block;
   min-width: 0;
   max-width: calc(100% - 80px);
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -630,43 +632,43 @@ onMounted(async () => {
 }
 .tl-link {
   display: inline-flex;
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 .win-help {
-  margin: 0 0 10px;
+  margin: 0 0 var(--g-space-4);
 }
 .incidents {
   list-style: none;
   margin: 0;
-  padding: 4px 16px;
+  padding: var(--g-space-1) var(--g-space-6);
 }
 .incidents li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  padding: 9px 0;
+  gap: var(--g-space-1) var(--g-space-4);
+  padding: var(--g-space-3) 0;
   border-bottom: 1px solid var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .incidents li:last-child {
   border-bottom: none;
 }
 .inc-reason {
   flex: 1 1 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
 .unit {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 @media (max-width: 767.98px) {
   .sum {
     flex: 1 1 calc(50% - 8px);
   }
   .incidents {
-    padding: 2px 12px;
+    padding: var(--g-space-0) var(--g-space-5);
   }
 }
 </style>

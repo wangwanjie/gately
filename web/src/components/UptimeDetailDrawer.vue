@@ -29,7 +29,7 @@
           </svg>
           <div class="axis"><span>{{ t('uptime.chartMax', { ms: formatMs(chart.max) }) }}</span><span>{{ t('uptime.chartCount', { count: chart.count }) }}</span></div>
         </template>
-        <el-empty v-else-if="!loading" :description="t('uptime.noSamples')" :image-size="60" />
+        <EmptyState v-else-if="!loading" size="sm" :icon="Activity" :title="t('uptime.noSamples')" />
       </div>
       <div class="legend">
         <span><i class="sw line-sw" />{{ t('uptime.legendOk') }}</span>
@@ -39,7 +39,7 @@
       <p v-if="truncated" class="form-help">{{ t('uptime.samplesTruncated') }}</p>
 
       <h4>{{ t('uptime.recentFailures') }}</h4>
-      <el-empty v-if="!failures.length" :description="t('uptime.noFailures')" :image-size="48" />
+      <EmptyState v-if="!failures.length" size="sm" :icon="ShieldCheck" :title="t('uptime.noFailures')" />
       <ul v-else class="fails">
         <li v-for="(s, i) in failures" :key="i">
           <span class="mono when">{{ when(s.t) }}</span>
@@ -58,6 +58,8 @@ import { useI18n } from 'vue-i18n'
 import { api, errorText } from '../api'
 import StatusBadge from './StatusBadge.vue'
 import LoadError from './LoadError.vue'
+import EmptyState from './EmptyState.vue'
+import { Activity, ShieldCheck } from 'lucide-vue-next'
 import { useIsMobile } from '../composables/useIsMobile'
 import { formatInZone } from '../timeline'
 import { formatMs, formatPercent, latencyChart, timelineLink, type MonitorState, type MonitorView, type Sample } from '../uptime'
@@ -163,43 +165,43 @@ watch(
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .target {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
 }
 .stat {
-  padding: 8px 10px;
+  padding: var(--g-space-3) var(--g-space-4);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
 }
 .stat .k {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .stat .v {
-  margin-top: 2px;
-  font-size: 15px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .link {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-color-primary);
 }
 .chart-box {
@@ -227,23 +229,23 @@ watch(
 .axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 6px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-5);
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sw {
   display: inline-block;
   width: 12px;
   height: 3px;
-  margin-right: 5px;
+  margin-right: var(--g-space-1);
   vertical-align: middle;
   border-radius: 2px;
 }
@@ -257,8 +259,8 @@ watch(
   background: var(--el-text-color-placeholder);
 }
 h4 {
-  margin: 18px 0 8px;
-  font-size: 14px;
+  margin: var(--g-space-6) 0 var(--g-space-3);
+  font-size: var(--g-fs-base);
 }
 .fails {
   list-style: none;
@@ -269,13 +271,13 @@ h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  padding: 6px 0;
+  gap: var(--g-space-1) var(--g-space-3);
+  padding: var(--g-space-2) 0;
   border-bottom: 1px solid var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .when {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .err {
