@@ -7,10 +7,15 @@
       <el-button :icon="Mic" @click="openBemfa">
         {{ t('wol.bemfa') }}<span v-if="bemfa.settings.enable" class="dot" :class="bemfaDot" />
       </el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('wol.addDevice') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('wol.addDevice') }}</el-button>
     </PageHeader>
 
-    <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('wol.empty')">
+    <!-- 首次加载完成前显示骨架屏，避免先闪出空状态 -->
+    <ListSkeleton v-if="!loaded" grid />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('wol.empty')">
+      <template v-if="!readonly" #empty>
+        <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('wol.addDevice') }}</el-button>
+      </template>
       <template #item="{ it, item: d, sorting, bind }">
         <EntityCard v-bind="bind" :compact="compact || sorting" class="wol-card">
           <template #lead>
@@ -33,14 +38,9 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(d)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(d, true)">{{ t('common.duplicate') }}</el-button>
-            <el-button v-if="d.shutdownMode === 'agent'" text size="small" :icon="Plug" @click="openAgent(d)">{{ t('wol.agent') }}</el-button>
-            <el-popconfirm :title="t('wol.confirmDelete')" @confirm="remove(d)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <RowActions :items="actionsOf(d)" />
+            <!-- 关机与唤醒会向设备发指令，只读账号不显示 -->
+            <template v-if="!readonly">
             <!-- 客户端方式支持关机、重启、睡眠，收在下拉菜单里，选择后再确认 -->
             <el-dropdown v-if="d.shutdownMode === 'agent'" trigger="click" class="wake" @command="(a: string) => confirmPower(d, a)">
               <el-button size="small" :icon="PowerOff" :loading="stopping[d.key ?? '']">
@@ -60,22 +60,20 @@
               </template>
             </el-popconfirm>
             <el-button type="primary" size="small" :icon="Zap" :loading="waking[d.key ?? '']" class="wake" @click="wake(d)">{{ t('wol.wake') }}</el-button>
+            </template>
           </template>
         </EntityCard>
       </template>
     </GroupedList>
 
-    <LogCard url="/api/wol/logs" clearable />
+    <LogCard url="/api/wol/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('wol.editDevice') : t('wol.addDevice')" width="540px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('wol.editDevice') : t('wol.addDevice')" width="560px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="110px" :label-position="labelPosition">
-        <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="110px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
+        <el-form-item :label="t('common.name')" prop="name"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
-        <el-form-item :label="t('wol.macAddress')"><el-input v-model="macsText" type="textarea" :rows="2" class="mono" :placeholder="t('wol.macPlaceholder')" /></el-form-item>
-        <el-form-item :label="t('wol.broadcastAddress')"><el-input v-model="bcText" :placeholder="t('wol.broadcastPlaceholder')" /></el-form-item>
-        <el-form-item :label="t('wol.port')"><el-input-number v-model="editing.port" :min="1" :max="65535" /></el-form-item>
-        <el-form-item :label="t('wol.repeat')"><el-input-number v-model="editing.repeat" :min="1" :max="20" /></el-form-item>
+        <el-form-item :label="t('wol.macAddress')" prop="macs" required><el-input v-model="macsText" type="textarea" :rows="2" class="mono" :placeholder="t('wol.macPlaceholder')" /></el-form-item>
         <el-form-item :label="t('wol.onlineCheck')">
           <div class="check-row">
             <el-select v-model="editing.checkMode" class="check-mode">
@@ -86,7 +84,10 @@
           </div>
           <div class="form-help">{{ editing.checkMode === 'icmp' ? t('wol.checkHelpIcmp') : t('wol.checkHelp') }}</div>
         </el-form-item>
-        <!-- 远程关机方式：SSH 命令、设备上的客户端、HTTP 请求 -->
+        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+
+        <!-- 远程关机方式：SSH 命令、设备上的客户端、HTTP 请求；未选择方式时不显示下属字段 -->
+        <el-divider content-position="left">{{ t('wol.sectionPower') }}</el-divider>
         <el-form-item :label="t('wol.shutdownMode')">
           <el-select v-model="editing.shutdownMode" class="full" popper-class="wol-mode-popper" :placeholder="t('wol.modeNone')" @change="onModeChange">
             <el-option v-for="o in modeOptions" :key="o.value" :label="o.label" :value="o.value" :disabled="o.disabled">
@@ -100,7 +101,7 @@
         </el-form-item>
         <!-- SSH：经 Web 终端中已记录主机密钥的 SSH 连接执行关机命令 -->
         <template v-if="editing.shutdownMode === 'ssh'">
-          <el-form-item :label="t('wol.shutdownConn')">
+          <el-form-item :label="t('wol.shutdownConn')" prop="shutdownConn" required>
             <el-select v-model="editing.shutdownConn" filterable :placeholder="t('wol.shutdownConnPick')" :no-data-text="t('wol.noConnections')" class="full" @change="onConnChange">
               <el-option v-for="o in sshTargets" :key="o.key" :label="o.name" :value="o.key">
                 <span>{{ o.name }}</span>
@@ -110,7 +111,7 @@
             </el-select>
             <div v-if="editing.shutdownConn && sshTargets.find((o) => o.key === editing.shutdownConn && !o.trusted)" class="form-help warn">{{ t('wol.untrustedHelp') }}</div>
           </el-form-item>
-          <el-form-item :label="t('wol.shutdownCommand')">
+          <el-form-item :label="t('wol.shutdownCommand')" prop="shutdownCommand" required>
             <el-input v-model="editing.shutdownCommand" class="mono" placeholder="shutdown -h now" />
             <div class="presets">
               <span class="form-help">{{ t('wol.shutdownPresets') }}</span>
@@ -124,7 +125,7 @@
         </el-form-item>
         <!-- HTTP：向设备或其他服务（Home Assistant、智能插座等）发送请求 -->
         <template v-else-if="editing.shutdownMode === 'http'">
-          <el-form-item :label="t('wol.httpURL')">
+          <el-form-item :label="t('wol.httpURL')" prop="shutdownHttp.url" required>
             <div class="http-url">
               <el-select v-model="editing.shutdownHttp.method" class="http-method" :placeholder="t('wol.httpAuto')">
                 <el-option :label="t('wol.httpAuto')" value="" />
@@ -149,11 +150,17 @@
           <el-input v-model="editing.bemfaTopic" class="mono" :placeholder="t('wol.bemfaTopicPlaceholder')" />
           <div class="form-help">{{ t('wol.bemfaTopicHelp') }}</div>
         </el-form-item>
-        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+
+        <!-- 广播地址、端口与发送次数很少需要改，默认收起；改动过时打开编辑框自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+        <div v-show="adv.open.value">
+          <el-form-item :label="t('wol.broadcastAddress')"><el-input v-model="bcText" :placeholder="t('wol.broadcastPlaceholder')" /></el-form-item>
+          <el-form-item :label="t('wol.port')"><el-input-number v-model="editing.port" :min="1" :max="65535" /></el-form-item>
+          <el-form-item :label="t('wol.repeat')"><el-input-number v-model="editing.repeat" :min="1" :max="20" /></el-form-item>
+        </div>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
@@ -165,7 +172,7 @@
           <li>{{ t('wol.bemfaStep3') }}</li>
         </ol>
       </el-alert>
-      <el-form :model="bemfaForm" label-width="110px" :label-position="labelPosition">
+      <el-form :model="bemfaForm" label-width="110px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
         <el-form-item :label="t('wol.bemfaStatus')">
           <StatusBadge v-bind="bemfaStatus()" />
           <div v-if="bemfa.status.error" class="form-help warn">{{ bemfa.status.error }}</div>
@@ -177,8 +184,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="bemfaVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="bemfaSaving" @click="saveBemfa">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="bemfaSaving" @cancel="bemfaVisible = false" @save="saveBemfa" />
       </template>
     </el-dialog>
 
@@ -190,9 +196,10 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, CopyPlus, Mic, Monitor, Moon, Pencil, Plug, Plus, Power, PowerOff, RotateCcw, Trash2, Zap } from 'lucide-vue-next'
+import type { FormInstance, FormRules } from 'element-plus'
+import { ChevronDown, CopyPlus, Eye, Mic, Monitor, Moon, Pencil, Plug, Plus, Power, PowerOff, RotateCcw, Trash2, Zap } from 'lucide-vue-next'
 import { api, errorText } from '../api'
-import { moduleBuilt } from '../nav'
+import { moduleBuilt, isReadonly as readonly } from '../nav'
 import SecretInput from '../components/SecretInput.vue'
 import HeaderEditor from '../components/HeaderEditor.vue'
 import WolAgentDialog, { type AgentInfo } from '../components/WolAgentDialog.vue'
@@ -215,6 +222,14 @@ import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitLinesOrCommas } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions, { type RowAction } from '../components/RowActions.vue'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import { validateForm } from '../composables/useFormValidate'
+import { wolAdvancedDiffs } from '../wolForm'
 
 interface Device {
   key?: string
@@ -267,6 +282,8 @@ interface BemfaView {
 const { t } = useI18n()
 // 列表最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
 const loadError = ref('')
+// 首次加载完成前显示骨架屏
+const loaded = ref(false)
 const { isMobile, labelPosition } = useFormLayout()
 const devices = ref<Device[]>([])
 const compact = useCompactView('wol')
@@ -303,6 +320,20 @@ const presets = [
 ]
 const editorVisible = ref(false)
 const editing = ref<Device>(empty())
+const formRef = ref<FormInstance>()
+const saving = ref(false)
+// 编辑框的未保存保护；只读账号只查看，不提示
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
+// 高级设置：广播地址、端口与发送次数与默认值不同时计数并自动展开
+const adv = useAdvancedFields(() => wolAdvancedDiffs(editing.value))
+// 与后端校验一致：名称与 MAC 必填；SSH 方式需选连接并填命令，HTTP 方式需填地址
+const rules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('wol.nameRequired'), trigger: 'blur' }],
+  macs: [{ required: true, trigger: 'blur', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(editing.value.macs.length ? undefined : new Error(t('wol.macRequired'))) }],
+  shutdownConn: [{ required: true, message: t('wol.connRequired'), trigger: 'change' }],
+  shutdownCommand: [{ required: true, whitespace: true, message: t('wol.commandRequired'), trigger: 'blur' }],
+  'shutdownHttp.url': [{ required: true, whitespace: true, message: t('wol.httpURLRequired'), trigger: 'blur' }],
+}))
 // 复制条目时的模板，普通新增与编辑时为 null
 const copyFrom = ref<CopySource | null>(null)
 // 定时刷新，标签页在后台时暂停
@@ -433,7 +464,25 @@ async function load() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  } finally {
+    loaded.value = true
   }
+}
+
+// actionsOf 返回卡片的行内操作（关机与唤醒单独放在后面）；只读账号只保留查看
+function actionsOf(d: Device): RowAction[] {
+  if (readonly.value) {
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(d) }]
+  }
+  const items: RowAction[] = [
+    { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(d) },
+    { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(d, true) },
+  ]
+  if (d.shutdownMode === 'agent') {
+    items.push({ key: 'agent', label: t('wol.agent'), icon: Plug, run: () => openAgent(d) })
+  }
+  items.push({ key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('wol.confirmDelete'), run: () => remove(d) })
+  return items
 }
 
 async function loadTargets() {
@@ -471,10 +520,16 @@ function openEditor(d?: Device, copy = false) {
     editing.value.bemfaTopic = ''
   }
   loadTargets()
+  adv.reset()
   editorVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 async function save() {
+  if (readonly.value || !(await validateForm(formRef.value, adv.reveal))) {
+    return
+  }
+  saving.value = true
   try {
     const { key, ...body } = editing.value
     // 只提交所选方式的设置：旧版后端把只填了连接的设备视为 SSH 方式
@@ -500,6 +555,8 @@ async function save() {
     }
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = false
   }
 }
 
@@ -555,6 +612,9 @@ function openBemfa() {
 }
 
 async function saveBemfa() {
+  if (readonly.value) {
+    return
+  }
   bemfaSaving.value = true
   try {
     bemfa.value = await api.put<BemfaView>('/api/wol/bemfa', bemfaForm.value)
@@ -589,7 +649,7 @@ onMounted(() => {
 .dev-icon {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: var(--g-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -601,7 +661,7 @@ onMounted(() => {
   color: var(--el-color-success);
 }
 .wake {
-  margin-left: 6px !important;
+  margin-left: var(--g-space-2) !important;
 }
 /* 按钮较多时窄屏会换行，换行后的“关机”“唤醒”与其他卡片一样靠右 */
 .wol-card :deep(.entity-actions) {
@@ -619,35 +679,35 @@ onMounted(() => {
   width: 100%;
 }
 .opt-meta {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .opt-warn {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .form-help.warn {
   color: var(--el-color-warning);
 }
 .caret {
-  margin-left: 2px;
+  margin-left: var(--g-space-0);
 }
 .mode-opt {
   display: flex;
   flex-direction: column;
   line-height: 1.4;
-  padding: 4px 0;
+  padding: var(--g-space-1) 0;
 }
 .mode-desc {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   white-space: normal;
 }
 .http-url {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   width: 100%;
 }
 .http-method {
@@ -656,7 +716,7 @@ onMounted(() => {
 }
 .check-row {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   width: 100%;
 }
 .check-mode {
@@ -667,7 +727,7 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 4px;
+  gap: var(--g-space-0) var(--g-space-1);
   width: 100%;
 }
 .presets .el-button {
@@ -677,7 +737,7 @@ onMounted(() => {
   display: inline-block;
   width: 7px;
   height: 7px;
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   border-radius: 50%;
   background: var(--el-color-info);
 }
@@ -688,11 +748,11 @@ onMounted(() => {
   background: var(--el-color-danger);
 }
 .bemfa-steps {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .bemfa-steps ol {
   margin: 0;
-  padding-left: 18px;
+  padding-left: calc(var(--g-space-6) + var(--g-space-0));
   line-height: 1.7;
 }
 </style>

@@ -114,5 +114,11 @@
   "httpBody": "Corpo",
   "httpBodyPlaceholder": "Opcional, ex.: {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Não verificar o certificado",
-  "httpInsecureHelp": "Ative se o destino usar certificado autoassinado; apenas dispositivos da rede local"
+  "httpInsecureHelp": "Ative se o destino usar certificado autoassinado; apenas dispositivos da rede local",
+  "sectionPower": "Desligamento remoto",
+  "nameRequired": "Informe o nome do dispositivo",
+  "macRequired": "Informe pelo menos um endereço MAC",
+  "connRequired": "Escolha a conexão SSH usada para desligar",
+  "commandRequired": "Informe o comando de desligamento",
+  "httpURLRequired": "Informe a URL da requisição de desligamento"
 }

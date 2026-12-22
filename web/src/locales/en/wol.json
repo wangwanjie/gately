@@ -114,5 +114,11 @@
   "httpBody": "Body",
   "httpBodyPlaceholder": "Optional, e.g. {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Skip certificate verification",
-  "httpInsecureHelp": "Enable when the target uses a self-signed certificate; LAN devices only"
+  "httpInsecureHelp": "Enable when the target uses a self-signed certificate; LAN devices only",
+  "sectionPower": "Remote shutdown",
+  "nameRequired": "Enter a device name",
+  "macRequired": "Enter at least one MAC address",
+  "connRequired": "Choose the SSH connection used for shutdown",
+  "commandRequired": "Enter the shutdown command",
+  "httpURLRequired": "Enter the shutdown request URL"
 }
