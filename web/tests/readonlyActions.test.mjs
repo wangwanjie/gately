@@ -91,7 +91,10 @@ test('手机端「更多」菜单只读时只保留下载类，空菜单不渲�
   const ddnsMore = fnBody(read('DDNS'), 'moreItems')
   assert.match(ddnsMore, /^function moreItems\(tk: TaskView\): MoreItem\[\] \{\n\s+if \(readonly\.value\) \{\n\s+return \[\]\n\s+\}/, 'DDNS: 只读时应返回空菜单')
 
-  for (const name of ['SSL', 'DDNS']) {
+  const wafMore = fnBody(read('WAF'), 'moreItems')
+  assert.match(wafMore, /^function moreItems\(w: InstanceView\): MoreItem\[\] \{\n\s+if \(readonly\.value\) \{\n\s+return \[\]\n\s+\}/, 'WAF: 只读时应返回空菜单')
+
+  for (const name of ['SSL', 'DDNS', 'WAF']) {
     const tag = tags(read(name), 'MoreActions')
     assert.equal(tag.length, 1, `${name}: 应只有一个手机端「更多」菜单`)
     assert.match(tag[0], /v-if="moreItems\(\w+\)\.length"/, `${name}: 空菜单仍会渲染`)

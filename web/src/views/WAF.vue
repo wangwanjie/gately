@@ -49,6 +49,11 @@
           <template v-if="sorting" #actions>
             <SortMoves :gl="gl" :it="it" />
           </template>
+          <!-- 手机：只保留编辑（只读为查看），复制、删除收进「更多」 -->
+          <template v-else-if="isMobile" #actions>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(w)">{{ editText }}</el-button>
+            <MoreActions v-if="moreItems(w).length" :items="moreItems(w)" />
+          </template>
           <template v-else #actions>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(w)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(w, true)">{{ t('common.duplicate') }}</el-button>
@@ -210,6 +215,7 @@ import { validateForm } from '../composables/useFormValidate'
 import { isReadonly as readonly } from '../nav'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import { usePolling } from '../composables/usePolling'
 
 interface RuleSet {
@@ -435,6 +441,18 @@ async function toggle(row: InstanceView, enable: boolean) {
   } catch (e) {
     ElMessage.error((e as Error).message)
   }
+}
+
+// moreItems 返回手机端「更多」菜单的操作；只读账号没有写操作，返回空菜单（不渲染）。
+// 删除经 remove 里的影响确认，不在菜单里重复确认
+function moreItems(w: InstanceView): MoreItem[] {
+  if (readonly.value) {
+    return []
+  }
+  return [
+    { key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(w, true) },
+    { key: 'del', label: t('common.delete'), icon: Trash2, danger: true, run: () => remove(w) },
+  ]
 }
 
 async function remove(row: InstanceView) {
