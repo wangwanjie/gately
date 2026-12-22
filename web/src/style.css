@@ -22,6 +22,42 @@
   /* 吸顶区域的底边：页内工具栏吸在这里 */
   --g-sticky-top: calc(var(--g-header-h) + var(--g-page-head-h));
 
+  /* ---------- 设计令牌（组件样式一律引用这些变量，不再写死像素值；规范见 docs/UI-GUIDE.md） ---------- */
+  /* 间距阶梯：4 的倍数为主，2/6/10 用于紧凑控件内部 */
+  --g-space-0: 2px;
+  --g-space-1: 4px;
+  --g-space-2: 6px;
+  --g-space-3: 8px;
+  --g-space-4: 10px;
+  --g-space-5: 12px;
+  --g-space-6: 16px;
+  --g-space-7: 20px;
+  --g-space-8: 24px;
+  /* 字阶：xs 角标/图例，sm 说明与元信息，md 次级正文，base 正文，lg 小标题，xl 页面标题，2xl 数字指标 */
+  --g-fs-xs: 11px;
+  --g-fs-sm: 12px;
+  --g-fs-md: 13px;
+  --g-fs-base: 14px;
+  --g-fs-lg: 16px;
+  --g-fs-xl: 20px;
+  --g-fs-2xl: 26px;
+  --g-lh-tight: 1.3;
+  --g-lh-base: 1.5;
+  /* 小圆角给标签、输入内的小块；胶囊用于状态徽标 */
+  --g-radius-xs: 4px;
+  --g-radius-pill: 999px;
+  /* 阴影按主色和文字色混合，换肤后自动协调；暗色下由边框承担层次，阴影更淡 */
+  --g-shadow-sm: 0 1px 2px color-mix(in srgb, var(--el-text-color-primary) 6%, transparent);
+  --g-shadow-md: 0 4px 16px -4px color-mix(in srgb, var(--el-text-color-primary) 12%, transparent);
+  --g-shadow-lg: 0 12px 32px -8px color-mix(in srgb, var(--el-text-color-primary) 18%, transparent);
+  /* 悬停底色与键盘焦点环 */
+  --g-hover-bg: color-mix(in srgb, var(--el-color-primary) 6%, transparent);
+  --g-focus-ring: 0 0 0 2px color-mix(in srgb, var(--el-color-primary) 45%, transparent);
+  /* 动效：时长短、曲线统一；用户开启「减少动态效果」时全部归零（见文件末尾） */
+  --g-ease: cubic-bezier(0.2, 0, 0, 1);
+  --g-dur-fast: 120ms;
+  --g-dur: 200ms;
+
   --el-color-primary: #0e7c66;
   --el-color-primary-light-3: #56a394;
   --el-color-primary-light-5: #87beb3;
@@ -515,4 +551,29 @@ html.theme-vt *::after {
   padding-left: 18px;
   line-height: 1.6;
   word-break: break-all;
+}
+
+/* ---------- 键盘焦点与减少动态效果 ---------- */
+/* 只在键盘操作时显示焦点环，鼠标点击不出现；Element 控件自带的焦点样式不受影响 */
+.g-focusable:focus-visible,
+button.g-plain:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+  border-radius: var(--g-radius-xs);
+}
+/* 系统开启「减少动态效果」时关闭过渡与动画，令牌时长同步归零，组件里引用令牌的过渡也随之失效 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --g-dur-fast: 0ms;
+    --g-dur: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
