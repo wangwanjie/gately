@@ -566,100 +566,11 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('web.settingsTitle')" width="640px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
-      <el-form v-if="settings" :model="settings" label-width="150px" :label-position="labelPosition">
-        <el-form-item :label="t('web.enableModule')"><el-switch v-model="settings.enable" /></el-form-item>
-        <el-form-item :label="t('web.trustedProxies')">
-          <el-input v-model="trustedText" type="textarea" :rows="4" class="mono" :placeholder="t('web.trustedPlaceholder')" />
-        </el-form-item>
-        <!-- 全局内网网段：导航面板内外网判断与站点准入“局域网地址无需放行”共用 -->
-        <el-form-item :label="t('web.lanCidrs')" data-test="web-lan-cidrs">
-          <el-input v-model="lanCidrsText" type="textarea" :rows="2" class="mono" placeholder="100.64.0.0/10" />
-          <div class="form-help">{{ t('web.lanCidrsHelp') }}</div>
-        </el-form-item>
-        <!-- 站点在 CDN / WAF 之后时，按可信代理的请求头取得访客真实地址 -->
-        <el-divider content-position="left">{{ t('web.realIPDivider') }}</el-divider>
-        <el-form-item :label="t('web.realIPFrom')">
-          <el-input v-model="realIPFromText" type="textarea" :rows="3" class="mono" :placeholder="t('web.realIPFromPlaceholder')" />
-          <div class="form-help">{{ t('web.realIPFromHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('web.realIPHeaders')">
-          <el-select
-            v-model="realIPHeaders"
-            multiple
-            filterable
-            allow-create
-            default-first-option
-            :reserve-keyword="false"
-            :disabled="!settings.realIPFrom?.length"
-            :placeholder="t('web.realIPHeadersPlaceholder')"
-            style="width: 100%"
-          >
-            <el-option v-for="h in realIPHeaderOptions" :key="h" :label="h" :value="h" />
-          </el-select>
-          <div class="form-help">{{ t('web.realIPHeadersHelp') }}</div>
-        </el-form-item>
-        <!-- 可信代理写入访客源端口的请求头（#83）；从请求头取得访客地址时源端口只能来自这里 -->
-        <el-form-item :label="t('web.realPortHeader')">
-          <el-select
-            v-model="realPortHeader"
-            filterable
-            allow-create
-            clearable
-            default-first-option
-            :reserve-keyword="false"
-            :disabled="!settings.realIPFrom?.length"
-            :placeholder="t('web.realPortHeaderPlaceholder')"
-            style="width: 100%"
-          >
-            <el-option v-for="h in realPortHeaderOptions" :key="h" :label="h" :value="h" />
-          </el-select>
-          <div class="form-help">{{ t('web.realPortHeaderHelp') }}</div>
-        </el-form-item>
-        <!-- 双层 Gately（#81）：外层只做 WAF、内层负责登录时，两端填写相同的密钥，内层签发认证标记、外层校验放行 -->
-        <el-divider content-position="left">{{ t('web.authMarkerDivider') }}</el-divider>
-        <el-form-item :label="t('web.authMarkerKey')" data-test="auth-marker-key">
-          <div class="marker-key">
-            <SecretInput v-model="settings.authMarkerKey" class="mono" :placeholder="t('web.authMarkerKeyPlaceholder')" :reveal="secretOf('/api/webservice/settings/secrets/marker', 'authMarkerKey')" />
-            <el-button @click="generateMarkerKey">{{ t('web.authMarkerGenerate') }}</el-button>
-            <el-button :disabled="!settings.authMarkerKey" @click="copyMarkerKey">{{ t('common.copy') }}</el-button>
-          </div>
-          <div class="form-help">{{ t('web.authMarkerKeyHelp') }}</div>
-        </el-form-item>
-        <el-divider content-position="left">{{ t('web.thirdPartyDivider') }}</el-divider>
-        <el-form-item :label="t('web.callbackBase')">
-          <el-input v-if="settings" v-model="settings.oauthCallbackBase" :placeholder="t('web.callbackPlaceholder')" />
-          <div class="form-help">{{ t('web.callbackHelp', { url: (settings?.oauthCallbackBase || 'https://...').replace(/\/$/, '') + '/__gately_auth/oauth/callback' }) }}</div>
-        </el-form-item>
-        <OAuthProviders v-if="settings" v-model="settings.oauthProviders" secrets-url="/api/webservice/settings/secrets/oauth" />
-        <el-divider content-position="left">{{ t('web.sharedUsersDivider') }}</el-divider>
-        <!-- 共享用户与 OIDC 身份提供方在「认证用户」页面集中管理，这里只显示摘要 -->
-        <el-form-item :label="t('web.sharedUsers')">
-          <div class="users-summary">
-            <span>{{ t('web.usersSummary', { users: settings.authUsers.length, clients: settings.oidc.clients.length }) }}</span>
-            <el-tag size="small" :type="settings.oidc.enable ? 'success' : 'info'">{{ settings.oidc.enable ? t('web.oidcOn') : t('web.oidcOff') }}</el-tag>
-            <router-link to="/web/users" class="users-link" @click="settingsVisible = false">{{ t('web.manageUsers') }}</router-link>
-          </div>
-          <div class="form-help">{{ t('web.manageUsersHelp') }}</div>
-        </el-form-item>
-        <AccessSettings v-if="settings" v-model:auto-ban-seconds="settings.autoBanSeconds" />
-        <IPListsManager v-if="settings" @changed="loadIPLists" />
-        <!-- 自定义错误页面库：各站点在「错误页」页签中引用 -->
-        <el-divider content-position="left">{{ t('errorPages.managerTitle') }}</el-divider>
-        <el-form-item :label="t('errorPages.library')">
-          <el-button size="small" :icon="FileCode" data-test="settings-error-pages" @click="errorPagesVisible = true">{{ t('errorPages.manage') }}</el-button>
-          <div class="form-help">{{ t('errorPages.managerHelp') }}</div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <EditFooter @cancel="settingsGuard.close()" @save="saveSettings" />
-      </template>
-    </el-dialog>
+    <WebSettingsDialog ref="settingsDialog" @saved="onSettingsSaved" @iplists-changed="loadIPLists" />
     <WebListenerDialog ref="listenerDialog" :listeners="listeners" :forward-sources="forwardSources" @saved="onDialogSaved" />
     <NginxImport ref="nginxImport" @imported="load" />
     <QuickSite ref="quickSite" @done="load" @diagnose="(lk, sk) => withRow(lk, sk, openDiagnose)" />
     <RouteMatch ref="routeMatch" :listeners="listeners" />
-    <ErrorPagesManager v-model="errorPagesVisible" />
     <LoginPageEditor v-if="loginPageVisible" v-model="loginPageVisible" @closed="loginPageVisible = false" />
   </div>
 </template>
@@ -676,7 +587,6 @@ import {
   ChevronUp,
   CopyPlus,
   Eye,
-  FileCode,
   FileInput,
   Globe,
   GripVertical,
@@ -695,7 +605,7 @@ import {
   ArrowRightLeft,
   Route as RouteIcon,
 } from 'lucide-vue-next'
-import { api, errorText, getIfChanged, type OAuthProvider } from '../api'
+import { api, errorText, getIfChanged } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import ListPager from '../components/ListPager.vue'
 import { useGroupPagers } from '../composables/useGroupPagers'
@@ -723,14 +633,6 @@ import CompactToggle from '../components/CompactToggle.vue'
 import EntityCard from '../components/EntityCard.vue'
 import { useCompactView } from '../composables/useCompactView'
 import { useCollapsed } from '../composables/useCollapsed'
-import OAuthProviders from '../components/OAuthProviders.vue'
-import SecretInput from '../components/SecretInput.vue'
-import { SECRET_MASK, fetchSecret, secretOf } from '../secrets'
-import { copyText } from '../composables/useClipboard'
-import { oidcFromAPI, type OIDCSettings } from '../oidc'
-import { type AuthUser, fromAPI } from '../sharedUsers'
-import AccessSettings from '../components/AccessSettings.vue'
-import IPListsManager from '../components/IPListsManager.vue'
 import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
 import RouteMatch from '../components/RouteMatch.vue'
@@ -746,6 +648,8 @@ import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
 import { uniqueName, type CopySource } from '../copyDraft'
 import WebListenerDialog from '../components/WebListenerDialog.vue'
+import WebSettingsDialog from '../components/WebSettingsDialog.vue'
+import { fetchWebSettings, settingsBody } from '../webSettings'
 import UrlLink from '../components/UrlLink.vue'
 import { accessPort, accessScheme, forwardedEntry, siteLink, type ForwardEntry, type ForwardSource, type SiteLink } from '../siteUrl'
 import { certRequestDomains, siteCertState, type SiteCertState } from '../siteCert'
@@ -760,7 +664,6 @@ import ContentTypeInput from '../components/ContentTypeInput.vue'
 import ProxyOptions from '../components/ProxyOptions.vue'
 import ErrorPagePicker from '../components/ErrorPagePicker.vue'
 import SiteFiles from '../components/SiteFiles.vue'
-import ErrorPagesManager from '../components/ErrorPagesManager.vue'
 import { builtinLoginStyles, LOGIN_STYLE_DEFAULT } from '../loginPage'
 import LoginPageEditor from '../components/LoginPageEditor.vue'
 import { usePolling } from '../composables/usePolling'
@@ -825,8 +728,6 @@ async function loadPanels() {
   }
 }
 
-// errorPagesVisible 为自定义错误页面库对话框（从设置中打开）
-const errorPagesVisible = ref(false)
 // loginPageVisible 为网页认证页面外观对话框（从站点的登录页样式旁打开）
 const loginPageVisible = ref(false)
 const siteTab = ref('basic')
@@ -884,7 +785,8 @@ const siteCacheTarget = computed<CacheTarget | null>(() => {
   }
   return null
 })
-const settingsVisible = ref(false)
+// settingsDialog 为全局设置弹窗
+const settingsDialog = ref<InstanceType<typeof WebSettingsDialog>>()
 const { isMobile, labelPosition } = useFormLayout()
 // moduleEnabled 为模块全局开关，undefined 表示尚未加载
 const moduleEnabled = ref<boolean>()
@@ -892,36 +794,13 @@ const moduleOff = computed(() => moduleEnabled.value === false)
 // WAF 模块是否可用：定制构建可能没有编译 WAF，此时不读取实例，站点中也不显示 WAF 选项
 const wafAvailable = computed(() => navModuleEnabled('waf'))
 const enabling = ref(false)
-interface WebSettings {
-  enable: boolean
-  trustedProxies: string[] | null
-  // lanCidrs 为全局额外视为内网的访客网段（如组网的 100.64.0.0/10）
-  lanCidrs?: string[] | null
-  // realIPFrom 为可信代理（CDN / WAF 回源地址段），为空不启用真实 IP；realIPHeaders 为按顺序查找的真实 IP 头
-  realIPFrom: string[] | null
-  realIPHeaders: string[] | null
-  // realPortHeader 为可信代理写入访客源端口的请求头，为空表示代理不提供端口
-  realPortHeader?: string
-  oauthCallbackBase: string
-  oauthProviders: OAuthProvider[]
-  autoBanSeconds: number
-  authUsers: AuthUser[]
-  ssoDomains: string[] | null
-  oidc: OIDCSettings
-  // selfServicePassword 为是否允许共享用户自助修改密码
-  selfServicePassword: boolean
-  // authMarkerKey 为认证标记密钥（双层 Gately 两端相同），已保存时为脱敏占位符
-  authMarkerKey?: string
-}
-const settings = ref<WebSettings>()
 // ssoDomainSet 表示全局设置中已配置单点登录域，站点的「后台登录免认证」依赖它；打开站点编辑时刷新（读取失败时不提示）
 const ssoDomainSet = ref(true)
 // 定时刷新，标签页在后台时暂停；编辑对话框打开时也暂停，避免列表重新渲染打断编辑。
 // 轮询带上次的 ETag，列表没变化时服务端返回 304，跳过解析与重新渲染
-const polling = usePolling(() => (listenerDialog.value?.visible || siteVisible.value || settingsVisible.value ? undefined : poll()), 5000)
+const polling = usePolling(() => (listenerDialog.value?.visible || siteVisible.value || settingsDialog.value?.visible ? undefined : poll()), 5000)
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
 const siteGuard = useEditGuard({ visible: siteVisible, value: () => [site.value, siteOwnerKey.value, forwardAuthOn.value], disabled: () => readonly.value })
-const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
 // deleteListenerText 删除监听的确认文案带上名称与站点数
 function deleteListenerText(l: ListenerView) {
   return deleteListenerMessage(listenerLabel(l), (l.sites ?? []).length)
@@ -993,53 +872,6 @@ function addIdentityPresets() {
     }
   }
 }
-const trustedText = bind(
-  () => settings.value?.trustedProxies,
-  (v) => {
-    if (settings.value) {
-      settings.value.trustedProxies = v
-    }
-  },
-)
-
-const lanCidrsText = bind(
-  () => settings.value?.lanCidrs,
-  (v) => {
-    if (settings.value) {
-      settings.value.lanCidrs = v
-    }
-  },
-)
-
-const realIPFromText = bind(
-  () => settings.value?.realIPFrom,
-  (v) => {
-    if (settings.value) {
-      settings.value.realIPFrom = v
-    }
-  },
-)
-// 常见代理写入真实地址的请求头，也可输入自定义头名；选择顺序即查找顺序
-const realIPHeaderOptions = ['CF-Connecting-IP', 'X-Forwarded-For', 'X-Real-IP', 'True-Client-IP']
-const realIPHeaders = computed({
-  get: () => settings.value?.realIPHeaders ?? [],
-  set: (v: string[]) => {
-    if (settings.value) {
-      settings.value.realIPHeaders = v
-    }
-  },
-})
-// 常见代理写入访客源端口的请求头（如 nginx 的 proxy_set_header X-Real-Port $remote_port），也可输入自定义头名
-const realPortHeaderOptions = ['X-Real-Port', 'X-Forwarded-For-Port', 'X-Client-Port']
-const realPortHeader = computed({
-  get: () => settings.value?.realPortHeader ?? '',
-  set: (v: string | undefined) => {
-    if (settings.value) {
-      settings.value.realPortHeader = (v ?? '').trim()
-    }
-  },
-})
-
 // forwardSources 为协议分流与端口转发的规则，用来推算只对本机开放、经四层转发进入的监听的对外端口；
 // 模块未开启或读取失败（如令牌无权限）时为空，链接按监听端口生成
 const forwardSources = ref<ForwardSource[]>([])
@@ -1815,49 +1647,21 @@ async function resetDefaultSite(lv: ListenerView) {
   }
 }
 
+// fetchSettings 读取全局设置，同时更新模块开关状态
 async function fetchSettings() {
-  const s = await api.get<
-    Omit<WebSettings, 'oauthProviders' | 'authUsers' | 'oidc'> & { oauthProviders: OAuthProvider[] | null; authUsers: AuthUser[] | null; oidc?: Partial<OIDCSettings> | null }
-  >('/api/webservice/settings')
+  const s = await fetchWebSettings()
   moduleEnabled.value = s.enable
-  return { ...s, oauthProviders: s.oauthProviders ?? [], authUsers: fromAPI(s.authUsers), ssoDomains: s.ssoDomains ?? [], oidc: oidcFromAPI(s.oidc), selfServicePassword: !!s.selfServicePassword }
+  return s
 }
 
-// settingsBody 生成全局设置的请求体：共享用户、单点登录域、自助改密与 OIDC 由认证用户页维护，
-// 这里不提交，后端对省略的字段保留原值，避免对话框里的旧数据覆盖认证用户页刚保存的修改
-function settingsBody(s: WebSettings) {
-  const { authUsers: _u, ssoDomains: _d, selfServicePassword: _p, oidc: _o, ...rest } = s
-  return rest
+// openSettings 打开全局设置弹窗
+function openSettings() {
+  void settingsDialog.value?.open()
 }
 
-// generateMarkerKey 在浏览器中生成 32 个字符的随机认证标记密钥，保存后生效；另一端填写同一个值
-function generateMarkerKey() {
-  if (!settings.value) {
-    return
-  }
-  const b = new Uint8Array(24)
-  crypto.getRandomValues(b)
-  settings.value.authMarkerKey = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_')
-}
-
-// copyMarkerKey 复制认证标记密钥，已保存的密钥先取回明文
-async function copyMarkerKey() {
-  let v = settings.value?.authMarkerKey
-  try {
-    if (v === SECRET_MASK) {
-      v = await fetchSecret('/api/webservice/settings/secrets/marker', 'authMarkerKey')
-    }
-    if (v) {
-      copyText(v)
-    }
-  } catch (e) {
-    ElMessage.error((e as Error).message)
-  }
-}
-
-async function openSettings() {
-  settings.value = await fetchSettings()
-  settingsVisible.value = true
+// onSettingsSaved 全局设置保存后刷新模块开关与列表
+async function onSettingsSaved() {
+  await Promise.all([fetchSettings(), load()])
 }
 
 // enableModule 在横幅中一键启用模块
@@ -1872,21 +1676,6 @@ async function enableModule() {
     ElMessage.error((e as Error).message)
   } finally {
     enabling.value = false
-  }
-}
-
-async function saveSettings() {
-  try {
-    const s = settings.value
-    if (!s) {
-      return
-    }
-    await api.put('/api/webservice/settings', settingsBody(s))
-    settingsVisible.value = false
-    ElMessage.success(t('common.saved'))
-    await Promise.all([fetchSettings(), load()])
-  } catch (e) {
-    ElMessage.error((e as Error).message)
   }
 }
 
@@ -1976,35 +1765,8 @@ onMounted(async () => {
   font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
-/* 认证标记密钥：输入框占满剩余宽度，窄屏时按钮换到下一行 */
-.marker-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--g-space-3);
-  width: 100%;
-}
-.marker-key > .el-input {
-  flex: 1 1 280px;
-  min-width: 0;
-}
-.marker-key > .el-button {
-  margin-left: 0;
-}
-.users-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--g-space-3);
-}
 .login-look-link {
   margin-left: var(--g-space-5);
-}
-.users-link {
-  color: var(--g-text-primary);
-  text-decoration: none;
-}
-.users-link:hover {
-  text-decoration: underline;
 }
 .listener-hint {
   margin-bottom: var(--g-space-6);
