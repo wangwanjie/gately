@@ -7,6 +7,7 @@
     top="4vh"
     destroy-on-close
     class="ct-form-dialog"
+    :before-close="guard.beforeClose"
     @update:model-value="(v: boolean) => emit('update:modelValue', v)"
     @open="onOpen"
   >
@@ -154,21 +155,24 @@
     </div>
     <template #footer>
       <div class="foot">
-        <el-button @click="emit('update:modelValue', false)">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="submit">{{ editId ? t('docker.container.form.saveAndRebuild') : t('docker.container.form.create') }}</el-button>
+        <el-button @click="guard.close()">{{ t('common.cancel') }}</el-button>
+        <!-- 编辑时详情读取完成前不能保存，避免用空表单重建容器 -->
+        <el-button type="primary" :loading="saving" :disabled="loadingDetail" @click="submit">{{ editId ? t('docker.container.form.saveAndRebuild') : t('docker.container.form.create') }}</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ClipboardPaste, Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { parseEnvText } from './format'
+import { useEditGuard } from '../../composables/useEditGuard'
+import { askDiscardEdits } from './discard'
 import type { ContainerDetail, ContainerSpec, NetworkView, PortSpec, VolumeView } from './types'
 
 const { t } = useI18n()
@@ -225,6 +229,20 @@ const loadingDetail = ref(false)
 const saving = ref(false)
 // 编辑模式下保留详情里的原始 id，提交时使用
 let detailState = ''
+// openSeq 每次打开加一：切换编辑对象时，旧请求的迟到结果不会覆盖新对象的表单
+let openSeq = 0
+
+// 未保存保护：详情读取完成、默认值归一后才建立基线，读取期间不算修改
+const visible = computed({
+  get: () => props.modelValue,
+  set: (v: boolean) => emit('update:modelValue', v),
+})
+const guard = useEditGuard({
+  visible,
+  value: () => ({ f, env: envRows.value, labels: labelRows.value }),
+  disabled: () => loadingDetail.value,
+  confirm: () => askDiscardEdits(props.editId ? props.editName || props.editId.slice(0, 12) : t('docker.container.form.newTitle')),
+})
 
 function splitEnv(line: string): { k: string; v: string } {
   const i = line.indexOf('=')
@@ -262,8 +280,11 @@ async function onOpen() {
   opened.value = ['basic']
   pasteVisible.value = false
   detailState = ''
+  const seq = ++openSeq
+  const editId = props.editId
   loadOptions()
-  if (!props.editId) {
+  if (!editId) {
+    guard.rebase()
     return
   }
   loadingDetail.value = true
@@ -273,6 +294,9 @@ async function onOpen() {
       api.get<ContainerDetail & { env: string[]; labels: Record<string, string> }>(`/api/docker/containers/${props.editId}`),
       api.get<{ env: string[]; command: string; entrypoint: string }>(`/api/docker/containers/${props.editId}/secrets`),
     ])
+    if (seq !== openSeq || editId !== props.editId) {
+      return
+    }
     d.env = sec.env ?? []
     d.command = sec.command ?? ''
     d.entrypoint = sec.entrypoint ?? ''
@@ -292,10 +316,17 @@ async function onOpen() {
     envRows.value = (d.env ?? []).map(splitEnv)
     labelRows.value = Object.entries(d.labels ?? {}).map(([k, v]) => ({ k, v }))
   } catch (e) {
+    if (seq !== openSeq) {
+      return
+    }
     ElMessage.error((e as Error).message)
     emit('update:modelValue', false)
   } finally {
-    loadingDetail.value = false
+    if (seq === openSeq) {
+      loadingDetail.value = false
+      // 真实值到齐后以当前表单为基线
+      guard.rebase()
+    }
   }
 }
 

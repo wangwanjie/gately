@@ -47,11 +47,11 @@
     </div>
     <ListPager :pager="filePager" :anchor="listEl" />
 
-    <el-dialog v-model="editVisible" :title="editPath" :width="'860px'" :fullscreen="isMobile" top="4vh" append-to-body>
+    <el-dialog v-model="editVisible" :title="editPath" :width="'860px'" :fullscreen="isMobile" top="4vh" append-to-body :before-close="guard.beforeClose">
       <el-alert v-if="truncated" type="warning" :closable="false" show-icon class="gap" :title="t('docker.container.files.truncated')" />
       <el-input v-model="content" type="textarea" :rows="isMobile ? 18 : 24" class="editor mono" spellcheck="false" :readonly="truncated" />
       <template #footer>
-        <el-button @click="editVisible = false">{{ t('common.close') }}</el-button>
+        <el-button @click="guard.close()">{{ t('common.close') }}</el-button>
         <el-button type="primary" :icon="Save" :disabled="truncated" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
       </template>
     </el-dialog>
@@ -68,6 +68,8 @@ import { useIsMobile } from '../../composables/useIsMobile'
 import { usePager } from '../../composables/usePager'
 import ListPager from '../../components/ListPager.vue'
 import { download, formatBytes, formatTime } from './format'
+import { useEditGuard } from '../../composables/useEditGuard'
+import { askDiscardEdits, baseName } from './discard'
 import type { FileEntry } from './types'
 import EmptyState from '../../components/EmptyState.vue'
 
@@ -87,6 +89,16 @@ const editPath = ref('')
 const content = ref('')
 const truncated = ref(false)
 const saving = ref(false)
+// 未保存保护：截断预览只读，不算修改；关闭、Esc、遮罩、父抽屉关闭与路由离开都会先询问
+const guard = useEditGuard({
+  visible: editVisible,
+  value: () => content.value,
+  disabled: () => truncated.value,
+  confirm: () => askDiscardEdits(baseName(editPath.value)),
+})
+// readSeq 每次打开文件加一：连续点两个文件时，先发出的读取迟到返回不会覆盖后打开的文件
+let readSeq = 0
+
 // 目录列表分页：进入其他目录时回到第 1 页，刷新与增删后保持当前页
 const filePager = usePager(() => entries.value, { storageKey: 'docker.files', resetOn: path })
 const listEl = ref<HTMLElement | null>(null)
@@ -127,14 +139,24 @@ async function open(f: FileEntry) {
     go(f.path)
     return
   }
+  // 编辑框里还有未保存的修改时先确认
+  if (editVisible.value && !(await guard.confirmClose())) {
+    return
+  }
+  const seq = ++readSeq
   try {
     const r = await api.get<{ content: string; size: number; truncated: boolean }>(`${base}/read?path=${encodeURIComponent(f.path)}`)
+    if (seq !== readSeq) {
+      return
+    }
     content.value = r.content
     truncated.value = r.truncated
     editPath.value = f.path
     editVisible.value = true
   } catch (e) {
-    ElMessage.error(t('docker.container.files.binaryHint', { message: (e as Error).message }))
+    if (seq === readSeq) {
+      ElMessage.error(t('docker.container.files.binaryHint', { message: (e as Error).message }))
+    }
   }
 }
 
@@ -143,6 +165,8 @@ async function save() {
   try {
     await api.post(`${base}/write`, { path: editPath.value, content: content.value })
     ElMessage.success(t('common.saved'))
+    // 保存成功：先以当前内容为基线，再关闭，不会触发放弃确认；失败时保持文本、光标与滚动位置
+    guard.rebase()
     editVisible.value = false
     load()
   } catch (e) {
@@ -227,6 +251,9 @@ async function onPick(ev: Event) {
 }
 
 onMounted(load)
+
+// confirmLeave 供详情抽屉关闭、换容器前调用：编辑框有未保存修改时询问，返回 true 表示可以离开
+defineExpose({ confirmLeave: () => guard.confirmClose() })
 </script>
 
 <style scoped>

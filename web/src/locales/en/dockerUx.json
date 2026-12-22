@@ -54,5 +54,11 @@
     "closeConfirm": "Closing disconnects the container terminal of {name}; any interactive program in it ends.",
     "closeOk": "Disconnect and close",
     "keepOpen": "Keep using"
+  },
+  "guard": {
+    "discardMessage": "Discard your changes to {target}?",
+    "keepEditing": "Keep editing",
+    "discard": "Discard changes",
+    "replaceSample": "There is already content. Inserting the sample replaces all of it. Replace?"
   }
 }

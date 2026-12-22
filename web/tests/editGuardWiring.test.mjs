@@ -52,3 +52,31 @@ test('编辑弹窗只读时禁用表单：接入的页面都引用只读判断�
     assert.match(src, /<el-form[^>]*:disabled="(readonly|isReadonly)"/s, `${name} 的编辑表单未在只读时禁用`)
   }
 })
+
+// Docker 的三个编辑器：容器表单、容器文件编辑、Compose 编辑器（组件以 v-model 传入显示状态，用可写 computed 接 guard）
+test('Docker 编辑器：关闭与取消走 guard，异步读取完成后建立基线，旧请求核对目标', () => {
+  const dock = (n) => readFileSync(fileURLToPath(new URL(`../src/views/docker/${n}.vue`, import.meta.url)), 'utf8')
+  for (const name of ['ContainerForm', 'ContainerFiles', 'ComposeEditor']) {
+    const src = dock(name)
+    assert.match(src, /const guard = useEditGuard\(\{/, `${name} 未接入 useEditGuard`)
+    assert.match(src, /:before-close="guard\.beforeClose"/, `${name} 缺少 before-close`)
+    assert.match(src, /@click="guard\.close\(\)"/, `${name} 的取消/关闭按钮未走 guard.close()`)
+    assert.match(src, /confirm: \(\) => askDiscardEdits\(/, `${name} 未写明放弃对象`)
+    assert.doesNotMatch(src, /@click="emit\('update:modelValue', false\)"/, `${name} 仍有直接关闭的按钮`)
+  }
+  for (const name of ['ContainerForm', 'ComposeEditor']) {
+    const src = dock(name)
+    assert.match(src, /disabled: \(\) => loading(Detail)?\.value/, `${name} 读取期间不应算修改`)
+    assert.match(src, /if \(seq !== openSeq/, `${name} 未丢弃旧请求`)
+    assert.match(src, /guard\.rebase\(\)/, `${name} 读取完成后未建立基线`)
+  }
+  assert.match(dock('ContainerFiles'), /if \(seq !== readSeq\) \{/)
+  assert.match(dock('ContainerFiles'), /disabled: \(\) => truncated\.value/)
+  assert.match(dock('ContainerFiles'), /defineExpose\(\{ confirmLeave: \(\) => guard\.confirmClose\(\) \}\)/)
+  // 插入示例：已有正文时先确认替换
+  assert.match(dock('ComposeEditor'), /async function insertSample\(\) \{\n\s+if \(content\.value\.trim\(\) && content\.value !== sample\) \{/)
+  // 放弃确认默认聚焦「继续编辑」：确认按钮是继续编辑，取消才是放弃
+  const disc = readFileSync(fileURLToPath(new URL('../src/views/docker/discard.ts', import.meta.url)), 'utf8')
+  assert.match(disc, /confirmButtonText: t\('dockerUx\.guard\.keepEditing'\)/)
+  assert.match(disc, /return action === 'cancel'/)
+})

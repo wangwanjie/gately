@@ -54,5 +54,11 @@
     "closeConfirm": "關閉後將斷開 {name} 的容器終端，正在運行的互動程式會結束。",
     "closeOk": "斷開並關閉",
     "keepOpen": "繼續使用"
+  },
+  "guard": {
+    "discardMessage": "放棄對 {target} 的修改？",
+    "keepEditing": "繼續編輯",
+    "discard": "放棄修改",
+    "replaceSample": "目前已有內容，插入範例會取代全部正文，確定取代嗎？"
   }
 }

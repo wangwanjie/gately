@@ -54,5 +54,11 @@
     "closeConfirm": "Fechar desconecta o terminal do contêiner {name}; programas interativos em execução terminam.",
     "closeOk": "Desconectar e fechar",
     "keepOpen": "Continuar usando"
+  },
+  "guard": {
+    "discardMessage": "Descartar as alterações em {target}?",
+    "keepEditing": "Continuar editando",
+    "discard": "Descartar alterações",
+    "replaceSample": "Já existe conteúdo. Inserir o exemplo substitui todo o texto. Substituir?"
   }
 }

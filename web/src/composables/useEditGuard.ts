@@ -50,6 +50,8 @@ export interface EditGuardOptions {
   disabled?: () => boolean
   // leaveGuard 为 false 时只接管弹窗自身的关闭，不注册路由离开等页面级保护（用于非页面组件里的测试）
   leaveGuard?: boolean
+  // confirm 可选：替换关闭弹窗时的放弃确认（如写明文件名、默认聚焦「继续编辑」），返回 true 表示放弃修改；不传时沿用通用确认
+  confirm?: () => Promise<boolean>
 }
 
 export function useEditGuard(opts: EditGuardOptions) {
@@ -116,7 +118,7 @@ export function useEditGuard(opts: EditGuardOptions) {
     if (!dirty.value) {
       return true
     }
-    return askDiscard(CLOSE_TEXT)
+    return opts.confirm ? opts.confirm() : askDiscard(CLOSE_TEXT)
   }
 
   // beforeClose 交给 el-dialog / el-drawer 的 before-close：Esc、遮罩与关闭按钮都经过这里

@@ -54,5 +54,11 @@
     "closeConfirm": "关闭后将断开 {name} 的容器终端，正在运行的交互程序会结束。",
     "closeOk": "断开并关闭",
     "keepOpen": "继续使用"
+  },
+  "guard": {
+    "discardMessage": "放弃对 {target} 的修改？",
+    "keepEditing": "继续编辑",
+    "discard": "放弃修改",
+    "replaceSample": "当前已有内容，插入示例会替换全部正文，确定替换吗？"
   }
 }

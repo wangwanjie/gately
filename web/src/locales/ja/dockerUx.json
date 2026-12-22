@@ -54,5 +54,11 @@
     "closeConfirm": "閉じると {name} のコンテナターミナルを切断し、実行中の対話プログラムは終了します。",
     "closeOk": "切断して閉じる",
     "keepOpen": "使い続ける"
+  },
+  "guard": {
+    "discardMessage": "{target} への変更を破棄しますか？",
+    "keepEditing": "編集を続ける",
+    "discard": "変更を破棄",
+    "replaceSample": "すでに内容があります。サンプルを挿入すると全文が置き換わります。置き換えますか？"
   }
 }

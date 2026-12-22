@@ -54,5 +54,11 @@
     "closeConfirm": "Beim Schließen wird das Container-Terminal von {name} getrennt; laufende interaktive Programme werden beendet.",
     "closeOk": "Trennen und schließen",
     "keepOpen": "Weiter verwenden"
+  },
+  "guard": {
+    "discardMessage": "Änderungen an {target} verwerfen?",
+    "keepEditing": "Weiter bearbeiten",
+    "discard": "Änderungen verwerfen",
+    "replaceSample": "Es gibt bereits Inhalt. Das Beispiel ersetzt den gesamten Text. Ersetzen?"
   }
 }

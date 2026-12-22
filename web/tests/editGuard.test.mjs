@@ -214,3 +214,25 @@ test('路由离开：有修改时询问，取消则留在页面；未打开弹�
   assert.equal(await leave(), true)
   scope.stop()
 })
+
+test('confirm 选项替换放弃确认：返回 false 时保持打开与内容，返回 true 才关闭；未修改时不询问', async () => {
+  let asked = 0
+  let answer = false
+  const { scope, visible, editing, guard } = setup({ leaveGuard: false, confirm: async () => { asked++; return answer } })
+  visible.value = true
+  await settle()
+  assert.equal(await guard.close(), true)
+  assert.equal(asked, 0, '未修改不询问')
+  visible.value = true
+  await settle()
+  editing.value = { ...editing.value, name: 'b' }
+  assert.equal(await guard.close(), false)
+  assert.equal(visible.value, true)
+  assert.equal(editing.value.name, 'b')
+  assert.equal(globalThis.confirmCalls.length, 0, '不走通用确认框')
+  answer = true
+  assert.equal(await guard.close(), true)
+  assert.equal(visible.value, false)
+  assert.equal(asked, 2)
+  scope.stop()
+})

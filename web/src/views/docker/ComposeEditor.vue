@@ -7,6 +7,7 @@
     top="4vh"
     append-to-body
     destroy-on-close
+    :before-close="guard.beforeClose"
     @update:model-value="(v: boolean) => emit('update:modelValue', v)"
     @open="onOpen"
   >
@@ -27,7 +28,7 @@
         </el-form-item>
         <el-form-item :label="t('docker.compose.editor.content')" class="grow">
           <div class="full">
-            <div v-if="!project" class="tpl"><el-button size="small" text type="primary" @click="content = sample">{{ t('docker.compose.editor.insertSample') }}</el-button></div>
+            <div v-if="!project" class="tpl"><el-button size="small" text type="primary" @click="insertSample">{{ t('docker.compose.editor.insertSample') }}</el-button></div>
             <el-input v-model="content" type="textarea" :rows="isMobile ? 18 : 22" spellcheck="false" class="mono editor" :readonly="!!project && !writable" placeholder="services:&#10;  app:&#10;    image: nginx" />
           </div>
         </el-form-item>
@@ -35,10 +36,11 @@
     </div>
     <template #footer>
       <div class="foot">
-        <el-button @click="emit('update:modelValue', false)">{{ t('common.cancel') }}</el-button>
+        <el-button @click="guard.close()">{{ t('common.cancel') }}</el-button>
         <template v-if="project">
-          <el-button :icon="Save" :loading="saving" :disabled="!writable" @click="save(false)">{{ t('common.save') }}</el-button>
-          <el-button type="primary" :icon="Rocket" :loading="saving" :disabled="!writable" @click="save(true)">{{ t('docker.compose.editor.saveAndApply') }}</el-button>
+          <!-- 读取完成前不能保存，避免用空内容覆盖文件 -->
+          <el-button :icon="Save" :loading="saving" :disabled="!writable || loading" @click="save(false)">{{ t('common.save') }}</el-button>
+          <el-button type="primary" :icon="Rocket" :loading="saving" :disabled="!writable || loading" @click="save(true)">{{ t('docker.compose.editor.saveAndApply') }}</el-button>
         </template>
         <el-button v-else type="primary" :icon="Rocket" :loading="saving" @click="create">{{ t('docker.compose.editor.createAndStart') }}</el-button>
       </div>
@@ -47,13 +49,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Rocket, Save } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { trackTask } from './tasks'
+import { useEditGuard } from '../../composables/useEditGuard'
+import { askDiscardEdits, baseName } from './discard'
 
 const { t } = useI18n()
 
@@ -81,26 +85,65 @@ const path = ref('')
 const writable = ref(true)
 const loading = ref(false)
 const saving = ref(false)
+// openSeq 每次打开加一：切换项目时，上一个项目迟到的配置不会覆盖当前内容
+let openSeq = 0
+
+// 未保存保护：配置读取完成后建立基线；只读文件不算修改；确认文案写明文件名，默认聚焦「继续编辑」
+const visible = computed({
+  get: () => props.modelValue,
+  set: (v: boolean) => emit('update:modelValue', v),
+})
+const guard = useEditGuard({
+  visible,
+  value: () => ({ name: name.value, dir: dir.value, content: content.value }),
+  disabled: () => loading.value || (!!props.project && !writable.value),
+  confirm: () => askDiscardEdits(path.value ? baseName(path.value) : 'compose.yaml'),
+})
+
+// insertSample 插入示例：已有正文时先确认替换
+async function insertSample() {
+  if (content.value.trim() && content.value !== sample) {
+    try {
+      await ElMessageBox.confirm(t('dockerUx.guard.replaceSample'), t('docker.compose.editor.insertSample'), { type: 'warning' })
+    } catch {
+      return
+    }
+  }
+  content.value = sample
+}
 
 async function onOpen() {
   name.value = ''
   dir.value = ''
   content.value = ''
+  path.value = ''
   writable.value = true
-  if (!props.project) {
+  const seq = ++openSeq
+  const project = props.project
+  if (!project) {
+    guard.rebase()
     return
   }
   loading.value = true
   try {
-    const r = await api.get<{ path: string; content: string; writable: boolean }>(`/api/docker/compose/${encodeURIComponent(props.project)}/config`)
+    const r = await api.get<{ path: string; content: string; writable: boolean }>(`/api/docker/compose/${encodeURIComponent(project)}/config`)
+    if (seq !== openSeq || project !== props.project) {
+      return
+    }
     path.value = r.path
     content.value = r.content
     writable.value = r.writable
   } catch (e) {
+    if (seq !== openSeq) {
+      return
+    }
     ElMessage.error((e as Error).message)
     emit('update:modelValue', false)
   } finally {
-    loading.value = false
+    if (seq === openSeq) {
+      loading.value = false
+      guard.rebase()
+    }
   }
 }
 
