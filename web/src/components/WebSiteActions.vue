@@ -1,40 +1,26 @@
 <template>
-  <!-- 站点行操作：桌面保持原有的图标按钮；手机上只留「编辑」与「更多」，其余操作（含删除）收进下拉，避免小图标挤在一起误触 -->
-  <template v-if="!isMobile">
-    <el-button v-if="running" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="emit('stats')">{{ t('web.stats') }}</el-button>
-    <el-button v-if="running" text size="small" :icon="Cable" :title="t('web.connections')" @click="emit('conns')">{{ t('web.connections') }}</el-button>
-    <!-- 监听未运行时同样可以体检，体检会报告未运行的原因；体检接口需要写权限，只读时隐藏 -->
-    <el-button v-if="!readonly" text size="small" :icon="Stethoscope" :title="t('siteDiag.actionHelp')" :aria-label="t('siteDiag.action')" @click="emit('diagnose')">{{ t('siteDiag.action') }}</el-button>
-    <el-button v-if="!isDefault" text size="small" :icon="FileText" :title="t('web.siteLogs')" @click="emit('logs')">{{ t('web.siteLogs') }}</el-button>
-    <el-button text size="small" :icon="readonly ? Eye : Pencil" :title="editText" @click="emit('edit')">{{ editText }}</el-button>
-    <template v-if="!readonly">
-    <el-button v-if="!isDefault" text size="small" :icon="CopyPlus" :title="t('web.copySite')" :aria-label="t('web.copySite')" @click="emit('copy')">{{ t('common.duplicate') }}</el-button>
-    <el-popconfirm v-if="isDefault" :title="t('web.resetDefaultConfirm')" width="260" @confirm="emit('reset')">
-      <template #reference>
-        <el-button text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('common.reset')" :title="t('common.reset')" />
-      </template>
-    </el-popconfirm>
-    <!-- 删除确认由父组件的影响确认弹窗负责（会列出引用该站点的告警规则），这里不再重复确认 -->
-    <el-button v-else text size="small" type="danger" class="site-del" :icon="Trash2" :aria-label="t('web.deleteSite')" :title="t('web.deleteSite')" @click="emit('remove')" />
-    </template>
-  </template>
-  <template v-else>
-    <el-button class="keep-label" size="small" :icon="readonly ? Eye : Pencil" data-test="site-edit" @click="emit('edit')">{{ editText }}</el-button>
+  <!-- 站点行操作：主操作直接放在行内（桌面为「统计」与「编辑」，手机只留「编辑」），其余操作（连接、体检、日志、复制、删除）收进「更多」，
+       行内按钮少了就能始终显示文字，不再在窄桌面上退化成一排看不懂的小图标 -->
+  <div class="site-acts">
+    <el-button v-if="running && !isMobile" text size="small" :icon="BarChart3" :title="t('web.stats')" @click="emit('stats')">{{ t('web.stats') }}</el-button>
+    <el-button class="keep-label" text size="small" :icon="readonly ? Eye : Pencil" :title="editText" data-test="site-edit" @click="emit('edit')">{{ editText }}</el-button>
     <el-dropdown trigger="click" placement="bottom-end" @command="onCommand">
-      <el-button class="keep-label" size="small" :icon="Ellipsis" :aria-label="t('ux3.moreActions')" data-test="site-more">{{ t('common.more') }}</el-button>
+      <el-button class="keep-label" text size="small" :icon="Ellipsis" :aria-label="t('ux3.moreActions')" data-test="site-more">{{ t('common.more') }}</el-button>
       <template #dropdown>
         <el-dropdown-menu>
-          <el-dropdown-item v-if="running" command="stats" :icon="BarChart3">{{ t('web.stats') }}</el-dropdown-item>
+          <el-dropdown-item v-if="running && isMobile" command="stats" :icon="BarChart3">{{ t('web.stats') }}</el-dropdown-item>
           <el-dropdown-item v-if="running" command="conns" :icon="Cable">{{ t('web.connections') }}</el-dropdown-item>
-          <el-dropdown-item v-if="!readonly" command="diagnose" :icon="Stethoscope">{{ t('siteDiag.action') }}</el-dropdown-item>
+          <!-- 监听未运行时同样可以体检，体检会报告未运行的原因；体检接口需要写权限，只读时隐藏 -->
+          <el-dropdown-item v-if="!readonly" command="diagnose" :icon="Stethoscope" :title="t('siteDiag.actionHelp')">{{ t('siteDiag.action') }}</el-dropdown-item>
           <el-dropdown-item v-if="!isDefault" command="logs" :icon="FileText">{{ t('web.siteLogs') }}</el-dropdown-item>
           <el-dropdown-item v-if="!isDefault && !readonly" command="copy" :icon="CopyPlus">{{ t('common.duplicate') }}</el-dropdown-item>
+          <!-- 默认站点只能重置；删除的确认由父组件的影响确认弹窗负责（会列出引用该站点的告警规则） -->
           <el-dropdown-item v-if="isDefault && !readonly" command="reset" divided class="danger-item" :icon="Trash2">{{ t('common.reset') }}</el-dropdown-item>
           <el-dropdown-item v-else-if="!readonly" command="remove" divided class="danger-item" :icon="Trash2">{{ t('web.deleteSite') }}</el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
-  </template>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -51,7 +37,7 @@ const { t } = useI18n()
 const isMobile = useIsMobile()
 const editText = computed(() => (props.readonly ? t('viewState.view') : t('common.edit')))
 
-// 下拉里的重置没有气泡确认，先弹出确认框再执行；删除的确认由父组件的影响确认负责
+// 重置默认站点先弹出确认框再执行；删除的确认由父组件的影响确认负责
 async function onCommand(cmd: string) {
   if (cmd === 'reset') {
     try {
@@ -87,6 +73,16 @@ async function onCommand(cmd: string) {
 </script>
 
 <style scoped>
+.site-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--g-space-0);
+}
+.site-acts :deep(.el-button + .el-button),
+.site-acts :deep(.el-dropdown) {
+  margin-left: 0;
+}
 :deep(.danger-item),
 .danger-item {
   color: var(--g-text-danger);

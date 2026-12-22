@@ -511,3 +511,9 @@ export function listenErrorText(l: Pick<ListenerView, 'error' | 'port'>, t: Tran
 export function forwardEntryText(e: ForwardEntry, t: Translate): string {
   return t('web.accessAutoVia', { port: e.port, module: t(`nav.items.${e.kind}.title`), rule: e.rule })
 }
+
+// siteTypeText 为站点类型的显示名称，未知类型显示原值
+export function siteTypeText(ty: string, t: Translate): string {
+  const keys: Record<string, string> = { proxy: 'web.typeProxy', redirect: 'web.typeRedirect', static: 'web.typeStatic', panel: 'web.typePanel', text: 'web.typeText', close: 'web.typeClose' }
+  return keys[ty] ? t(keys[ty]) : ty
+}

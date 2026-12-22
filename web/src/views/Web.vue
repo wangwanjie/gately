@@ -58,14 +58,21 @@
     </SortToolbar>
     <WebBatch ref="batchDialog" :selection-current="selectionCurrent" :waf-instances="wafInstances" :listeners="moveListeners" @done="load" />
 
-    <div v-loading="loading" class="card-list">
+    <div class="card-list">
       <LoadError v-if="loadError && listeners.length" bar :error="loadError" @retry="load" />
-      <LoadError v-if="!loading && loadError && !listeners.length" :error="loadError" @retry="load" />
-      <el-empty v-else-if="!loading && !listeners.length" :description="t('web.empty')">
-        <!-- 空状态：一步建好监听与站点 -->
-        <div class="empty-hint">{{ t('quickSite.emptyHint') }}</div>
-        <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site-empty" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
-      </el-empty>
+      <!-- 首次加载显示骨架；之后的轮询刷新不再遮挡列表 -->
+      <ListSkeleton v-if="loading && !listeners.length" :rows="2" />
+      <LoadError v-else-if="loadError && !listeners.length" :error="loadError" @retry="load" />
+      <!-- 空状态：引导用快速建站（含常用应用模板）一步建好监听与站点，也可手动添加监听或导入 nginx 配置 -->
+      <EmptyState v-else-if="!listeners.length" :icon="Server" :title="t('web.noSites')" data-test="web-empty">
+        <div>{{ t('quickSite.emptyHint') }}</div>
+        <div>{{ t('web.empty') }}</div>
+        <template v-if="!readonly" #actions>
+          <el-button type="primary" :icon="WandSparkles" data-testid="quick-site-empty" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
+          <el-button :icon="Plus" @click="listenerDialog?.open()">{{ t('web.addListener') }}</el-button>
+          <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
+        </template>
+      </EmptyState>
       <EntityCard
         v-for="(l, li) in listeners"
         :key="l.key"
@@ -122,103 +129,36 @@
               @dragleave="sel.dragLeave(item.id)"
               @drop.prevent="onDrop(l)"
             />
-            <div
+            <WebSiteRow
               v-else
-              class="site"
-              :class="[{ 'is-off': !item.item.site.enable, 'is-grouped': item.grouped }, item.item.isDefault ? {} : sel.dropClass(item.id)]"
+              :listener="l"
+              :row="item.item"
+              :selecting="selecting"
+              :sort-mode="sortMode"
+              :batch-mode="batchMode"
+              :compact="compact"
+              :is-mobile="isMobile"
+              :readonly="readonly"
+              :selected="sel.isSelected(item.id)"
+              :grouped="item.grouped"
+              :can-up="item.canUp"
+              :can-down="item.canDown"
+              :forward-sources="forwardSources"
+              :panel-options="panelOptions"
+              :waf-instances="wafInstances"
+              :waf-available="wafAvailable"
+              :class="item.item.isDefault ? {} : sel.dropClass(item.id)"
               :draggable="sortMode && !isMobile && !item.item.isDefault"
+              @toggle="(v: boolean) => toggleSite(l, item.item, v)"
+              @select="(v: boolean) => sel.setSelected([item.id], v)"
+              @move="(d: number) => moveSite(l, item.id, d)"
+              @action="(a: SiteRowAction) => onSiteAction(l, item.item, a)"
               @dragstart="onDragStart(l, item.id, $event)"
               @dragover.prevent="!item.item.isDefault && sel.dragOver(item.id, $event)"
               @dragleave="sel.dragLeave(item.id)"
               @drop.prevent="onDrop(l)"
               @dragend="onDragEnd"
-            >
-              <div class="site-switch">
-                <el-checkbox
-                  v-if="selecting && !item.item.isDefault"
-                  :aria-label="t('groupSort.selectItem')"
-                  :model-value="sel.isSelected(item.id)"
-                  @change="(v: string | number | boolean) => sel.setSelected([item.id], Boolean(v))"
-                />
-                <el-switch v-else-if="!selecting" :model-value="item.item.site.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: item.item.site.name || item.item.site.domains?.[0] || '-' })" size="small" @change="(v: string | number | boolean) => toggleSite(l, item.item, Boolean(v))" />
-              </div>
-              <div class="site-main">
-                <div v-if="item.item.isDefault" class="site-domains"><el-tag size="small" type="warning">{{ t('web.defaultSite') }}</el-tag> <span class="meta">{{ t('web.unmatchedDomains') }}</span></div>
-                <!-- 具体域名可点击打开、悬停显示并可复制带协议与端口的完整地址；通配域名与排序模式（需要拖拽）显示纯文本 -->
-                <div v-else class="site-domains domain-list mono">
-                  <template v-for="d in domainLinks(l, item.item.site)" :key="d.domain">
-                    <UrlLink v-if="d.link && !selecting" :href="d.link.href" :text="d.domain" :copy-value="d.link.text" :title="d.link.text" />
-                    <span v-else>{{ d.domain }}</span>
-                  </template>
-                </div>
-                <div v-if="item.item.site.name" class="meta">{{ item.item.site.name }}</div>
-                <!-- HTTPS 站点的证书：匹配到的证书与剩余天数；缺证书、已过期或临近到期时醒目提示，并可带上域名去申请 -->
-                <div v-if="certState(l, item.item)" class="site-cert" :class="`is-${certState(l, item.item)!.kind}`" data-test="site-cert">
-                  <component :is="certState(l, item.item)!.kind === 'ok' ? ShieldCheck : ShieldAlert" :size="14" class="site-cert-icon" aria-hidden="true" />
-                  <span :title="certTitle(l, item.item)">{{ certText(certState(l, item.item)!) }}</span>
-                  <el-button
-                    v-if="certState(l, item.item)!.kind !== 'ok' && !selecting && !readonly"
-                    link
-                    type="primary"
-                    size="small"
-                    class="site-cert-action"
-                    @click="requestCert(certState(l, item.item)!)"
-                  >
-                    {{ certState(l, item.item)!.kind === 'missing' ? t('web.certRequest') : t('web.certView') }}
-                  </el-button>
-                </div>
-              </div>
-              <div class="site-target">
-                <el-tag size="small" effect="plain">{{ typeText(item.item.site.type) }}</el-tag>
-                <span class="mono target">{{ summary(item.item.site) }}</span>
-              </div>
-              <div class="site-opts">
-                <StatusBadge v-if="!item.item.site.enable" type="off" :text="t('web.statusOff')" />
-                <el-tag v-if="item.item.site.webAuth" size="small" type="warning">{{ t('web.webAuthTag') }}</el-tag>
-                <el-tag v-else-if="item.item.site.basicAuth" size="small" type="warning">{{ t('web.basicAuthTag') }}</el-tag>
-                <el-tag v-else-if="item.item.site.forwardAuth?.url" size="small" type="warning">{{ t('web.forwardAuthTag') }}</el-tag>
-                <el-tag v-if="item.item.site.locations?.length" size="small" type="info">{{ t('web.locationsTag', { count: item.item.site.locations.length }) }}</el-tag>
-                <el-tag v-if="item.item.site.userRoutes?.length" size="small" type="info">{{ t('web.userRoutesTag', { count: item.item.site.userRoutes.length }) }}</el-tag>
-                <el-tag v-if="item.item.site.ipMode" size="small" type="info">{{ item.item.site.ipMode === 'whitelist' ? t('web.whitelist') : t('web.blacklist') }}</el-tag>
-                <el-tag v-if="item.item.site.ipDenyList?.length || item.item.site.ipDenySets?.length" size="small" type="info">{{ t('web.ipDenyTag') }}</el-tag>
-                <el-tag v-if="item.item.site.knock" size="small" type="info" data-test="site-knock-tag">{{ t('siteKnock.admissionTag') }}</el-tag>
-                <el-tag v-if="item.item.site.knockGrant?.rule" size="small" type="success" data-test="site-knock-grant-tag">{{ t('siteKnock.grantTag') }}</el-tag>
-                <el-tag v-if="item.item.site.sendProxyProtocol" size="small" type="info">PROXY v2</el-tag>
-                <el-tag v-if="item.item.site.upstreamH2c" size="small" type="info">h2c</el-tag>
-                <el-tag v-if="item.item.site.upstreamProxy" size="small" type="info" data-test="site-proxy-tag">{{ t('web.upstreamProxyTag') }}</el-tag>
-                <el-tag v-if="downCount(l, item.item) > 0" size="small" type="danger" :title="t('ux3.downNowTip')" data-test="site-down-tag">{{ t('ux3.downNow', { count: downCount(l, item.item) }) }}</el-tag>
-                <el-tag v-if="item.item.site.insecureSkipVerify" size="small" type="info">{{ t('web.skipVerifyTag') }}</el-tag>
-                <el-tag v-if="item.item.site.waf && wafAvailable" size="small" :type="wafInstances.some((w) => w.key === item.item.site.waf) ? 'danger' : 'info'">
-                  WAF{{ wafInstances.some((w) => w.key === item.item.site.waf) ? '' : t('web.wafMissingSuffix') }}
-                </el-tag>
-              </div>
-              <div class="site-stats">
-                <WebSiteStats :stat="siteStat(l, item.item)" />
-              </div>
-              <div v-if="sortMode" class="site-actions">
-                <template v-if="!item.item.isDefault">
-                  <GripVertical v-if="!isMobile" :size="16" class="grip" />
-                  <el-button text size="small" :icon="ChevronUp" :disabled="!item.canUp" :aria-label="t('groupSort.moveUp')" :title="t('groupSort.moveUp')" @click="moveSite(l, item.id, -1)" />
-                  <el-button text size="small" :icon="ChevronDown" :disabled="!item.canDown" :aria-label="t('groupSort.moveDown')" :title="t('groupSort.moveDown')" @click="moveSite(l, item.id, 1)" />
-                </template>
-                <span v-else class="meta">{{ t('web.defaultSiteLast') }}</span>
-              </div>
-              <div v-else-if="!batchMode" class="site-actions">
-                <WebSiteActions
-                  :running="l.running"
-                  :is-default="item.item.isDefault"
-                  :readonly="readonly"
-                  @stats="openStats(l, item.item)"
-                  @conns="openConns(l, item.item)"
-                  @diagnose="openDiagnose(l, item.item)"
-                  @logs="openLogs(l, item.item)"
-                  @edit="openSite(l, item.item)"
-                  @copy="openSite(l, item.item, true)"
-                  @remove="removeSite(l, item.item)"
-                  @reset="resetDefaultSite(l)"
-                />
-              </div>
-            </div>
+            />
             </template>
             <!-- 拖动其他监听的站点时，没有普通站点的监听显示放置区，放下即移入该监听 -->
             <div
@@ -232,7 +172,8 @@
               {{ t('web.dropHere') }}
             </div>
             <ListPager v-if="!sortMode && sitePager(l.key).paginated.value" :pager="sitePager(l.key)" class="site-pager" />
-            <div v-if="!siteRows(l).length" class="meta empty-sites">{{ t('web.noSites') }}</div>
+            <!-- 监听下还没有站点：卡片右上角的「添加站点」就是入口，这里不再重复放按钮 -->
+            <EmptyState v-if="!siteRows(l).length" size="sm" :icon="Globe" :description="t('web.noSites')" />
             <div v-else-if="!displayItems(l).length" class="meta empty-sites">{{ t('web.noMatchedSites') }}</div>
           </div>
         </template>
@@ -243,15 +184,10 @@
         <template v-else-if="!batchMode" #actions>
           <el-button v-if="readonly" text size="small" :icon="Eye" @click="listenerDialog?.open(l)">{{ t('viewState.viewListener') }}</el-button>
           <template v-else>
-          <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
-          <!-- 默认站点未配置时不在站点列表中显示，这里提供配置入口 -->
-          <el-button v-if="!hasDefaultRow(l)" text size="small" :icon="Shield" @click="openDefaultSite(l)">{{ t('web.setDefaultSite') }}</el-button>
-          <el-button text size="small" :icon="Pencil" @click="listenerDialog?.open(l)">{{ t('web.editListener') }}</el-button>
-          <el-button text size="small" :icon="CopyPlus" @click="listenerDialog?.open(l, true)">{{ t('web.copyListener') }}</el-button>
-          <!-- 规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建 -->
-          <el-button text size="small" :icon="ShieldBan" :title="t('web.probeRuleHelp')" @click="router.push({ name: 'guard', query: { webProbe: l.key } })">{{ t('web.probeRule') }}</el-button>
-          <!-- 删除确认由 removeListener 的影响确认弹窗负责，文案带上名称与站点数 -->
-          <el-button text size="small" type="danger" :icon="Trash2" @click="removeListener(l)">{{ t('common.delete') }}</el-button>
+            <!-- 主操作直接放在卡片上：添加站点、编辑监听；其余（默认站点、复制、探测规则、删除）收进「更多」 -->
+            <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
+            <el-button text size="small" :icon="Pencil" @click="listenerDialog?.open(l)">{{ t('web.editListener') }}</el-button>
+            <MoreActions :items="listenerMore(l)" />
           </template>
         </template>
       </EntityCard>
@@ -589,7 +525,6 @@ import {
   Eye,
   FileInput,
   Globe,
-  GripVertical,
   ListChecks,
   Pencil,
   Plus,
@@ -597,9 +532,7 @@ import {
   Search,
   Server,
   Shield,
-  ShieldAlert,
   ShieldBan,
-  ShieldCheck,
   SlidersHorizontal,
   Trash2,
   ArrowRightLeft,
@@ -617,8 +550,10 @@ import GroupHeader from '../components/GroupHeader.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
-import WebSiteActions from '../components/WebSiteActions.vue'
-import WebSiteStats from '../components/WebSiteStats.vue'
+import WebSiteRow, { type SiteRowAction } from '../components/WebSiteRow.vue'
+import EmptyState from '../components/EmptyState.vue'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import WebToolbarMore from '../components/WebToolbarMore.vue'
 import { offPageCount } from '../webToolbar'
 import WebBatch from '../components/WebBatch.vue'
@@ -650,9 +585,7 @@ import { uniqueName, type CopySource } from '../copyDraft'
 import WebListenerDialog from '../components/WebListenerDialog.vue'
 import WebSettingsDialog from '../components/WebSettingsDialog.vue'
 import { fetchWebSettings, settingsBody } from '../webSettings'
-import UrlLink from '../components/UrlLink.vue'
-import { accessPort, accessScheme, forwardedEntry, siteLink, type ForwardEntry, type ForwardSource, type SiteLink } from '../siteUrl'
-import { certRequestDomains, siteCertState, type SiteCertState } from '../siteCert'
+import { accessPort, accessScheme, forwardedEntry, type ForwardEntry, type ForwardSource } from '../siteUrl'
 import { loadForwardSources } from '../forwardSources'
 import { useFormLayout } from '../composables/useIsMobile'
 import { validateForm } from '../composables/useFormValidate'
@@ -682,6 +615,7 @@ import {
   siteMatches as matchSite,
   siteRows,
   siteSummary,
+  siteTypeText,
   splitCsv,
   statKey,
   type IdentityField,
@@ -888,15 +822,6 @@ function listenerEntry(l: Listener): ForwardEntry | null {
   return forwardedEntry(l, '', forwardSources.value)
 }
 
-// domainLinks 返回站点各域名及其访问地址，不能拼成具体地址的域名（如 *.example.com）link 为 null。
-// 未手动填写访问端口时，若有协议分流或端口转发把该域名的连接转到这个监听，用转发的入口端口生成链接
-function domainLinks(l: Listener, s: Site): { domain: string; link: SiteLink | null }[] {
-  return (s.domains ?? []).map((domain) => {
-    const entry = l.accessPort ? null : forwardedEntry(l, domain, forwardSources.value)
-    return { domain, link: siteLink(domain, entry ? { ...l, accessPort: entry.port } : l) }
-  })
-}
-
 // httpPortText 为列表中额外 HTTP 端口的标签：开启 HTTPS 且跳转时注明跳转
 function httpPortText(l: Listener) {
   const redirect = l.tls && (l.httpPortMode || 'redirect') === 'redirect'
@@ -939,8 +864,7 @@ function listenerStatus(l: ListenerView): { type: StatusType; text: string; titl
 }
 
 function typeText(ty: string) {
-  const map: Record<string, string> = { proxy: t('web.typeProxy'), redirect: t('web.typeRedirect'), static: t('web.typeStatic'), panel: t('web.typePanel'), text: t('web.typeText'), close: t('web.typeClose') }
-  return map[ty] ?? ty
+  return siteTypeText(ty, t)
 }
 
 // summary 为列表中站点类型后面的目标说明，导航面板站点显示面板名称
@@ -1366,47 +1290,6 @@ async function removeListener(l: ListenerView) {
 
 const statsDialog = ref<InstanceType<typeof SiteStats>>()
 
-// siteStat 返回站点的请求统计，监听未运行或站点未生效时为 undefined
-// certState 返回 HTTPS 站点的证书状态；HTTP 监听、默认站点与没有可检查域名的站点为 null（不显示）
-function certState(l: ListenerView, row: SiteRow): SiteCertState | null {
-  if (!l.tls || row.isDefault || !row.site.key) {
-    return null
-  }
-  return siteCertState(l.siteCerts?.[row.site.key], Date.now())
-}
-
-// certText 为站点行上的证书说明
-function certText(st: SiteCertState): string {
-  switch (st.kind) {
-    case 'missing':
-      return t('web.certMissing', { domains: st.missing.join(', ') })
-    case 'expired':
-      return t('web.certExpired')
-    case 'expiring':
-      return t('web.certExpiring', { days: Math.max(0, st.days ?? 0) })
-  }
-  return st.days === null ? t('web.certOkNoDate') : t('web.certOk', { days: st.days })
-}
-
-// certTitle 为悬停提示：逐个域名列出匹配到的证书
-function certTitle(l: ListenerView, row: SiteRow): string {
-  return (l.siteCerts?.[row.site.key ?? ''] ?? []).map((c) => `${c.domain} → ${c.name || t('web.certNone')}`).join('\n')
-}
-
-// requestCert 缺证书时带上缺少的域名打开证书页的新增表单；过期或临近到期时打开证书页查看
-function requestCert(st: SiteCertState) {
-  if (st.kind === 'missing') {
-    router.push({ name: 'ssl', query: { add: certRequestDomains(st).join(',') } })
-  } else {
-    router.push({ name: 'ssl', query: st.names.length ? { q: st.names[0] } : {} })
-  }
-}
-
-function siteStat(l: ListenerView, row: SiteRow) {
-  const k = statKey(row)
-  return k ? l.stats?.[k] : undefined
-}
-
 function siteTitle(row: SiteRow) {
   return row.site.name || row.site.domains?.[0] || t('web.defaultSite')
 }
@@ -1439,10 +1322,49 @@ function openLogs(l: ListenerView, row: SiteRow) {
   })
 }
 
-// downCount 统计站点中不可用的后端数量
-function downCount(l: ListenerView, row: SiteRow) {
-  const k = row.isDefault ? 'default' : (row.site.key ?? '')
-  return (l.upstreams?.[k] ?? []).filter((u) => !u.healthy).length
+// listenerMore 为监听卡片「更多」菜单：默认站点未配置时不在站点列表中显示，这里提供配置入口；
+// 探测规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建；删除确认由 removeListener 的影响确认弹窗负责
+function listenerMore(l: ListenerView): MoreItem[] {
+  const items: MoreItem[] = []
+  if (!hasDefaultRow(l)) {
+    items.push({ key: 'default', label: t('web.setDefaultSite'), icon: Shield, run: () => openDefaultSite(l) })
+  }
+  items.push(
+    { key: 'copy', label: t('web.copyListener'), icon: CopyPlus, run: () => listenerDialog.value?.open(l, true) },
+    { key: 'probe', label: t('web.probeRule'), icon: ShieldBan, run: () => void router.push({ name: 'guard', query: { webProbe: l.key } }) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, run: () => void removeListener(l) },
+  )
+  return items
+}
+
+// onSiteAction 分发站点行的操作：统计、连接、体检、日志、编辑、复制、删除与重置默认站点
+function onSiteAction(l: ListenerView, row: SiteRow, action: SiteRowAction) {
+  switch (action) {
+    case 'stats':
+      openStats(l, row)
+      break
+    case 'conns':
+      openConns(l, row)
+      break
+    case 'diagnose':
+      openDiagnose(l, row)
+      break
+    case 'logs':
+      openLogs(l, row)
+      break
+    case 'edit':
+      openSite(l, row)
+      break
+    case 'copy':
+      openSite(l, row, true)
+      break
+    case 'remove':
+      void removeSite(l, row)
+      break
+    case 'reset':
+      void resetDefaultSite(l)
+      break
+  }
 }
 
 // openSite 打开站点编辑框：copy 为 true 时以 row 为模板新建站点（默认站点不能复制）
@@ -1760,11 +1682,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.empty-hint {
-  margin-bottom: var(--g-space-5);
-  font-size: var(--g-fs-md);
-  color: var(--el-text-color-secondary);
-}
 .login-look-link {
   margin-left: var(--g-space-5);
 }
@@ -1839,15 +1756,6 @@ onMounted(async () => {
   border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
-.site {
-  display: grid;
-  /* 域名与后端列占主要宽度；统计列按内容宽度（最多 160px），操作列按按钮宽度 */
-  grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) fit-content(160px) auto;
-  gap: var(--g-space-3) 14px;
-  align-items: center;
-  padding: 9px var(--g-space-3) 9px var(--g-space-5);
-  font-size: var(--g-fs-md);
-}
 .site + .site,
 .group-header + .site,
 .site + .group-header {
@@ -1855,16 +1763,6 @@ onMounted(async () => {
 }
 .site-filter {
   width: 220px;
-}
-.text-active {
-  color: var(--g-text-primary);
-}
-.grip {
-  color: var(--el-text-color-secondary);
-  cursor: grab;
-}
-.sites.is-sorting .site[draggable='true'] {
-  cursor: grab;
 }
 .site.dragging {
   opacity: 0.4;
@@ -1893,95 +1791,9 @@ onMounted(async () => {
 .site.drop-after {
   box-shadow: inset 0 -2px 0 var(--el-color-primary);
 }
-.site.is-off .site-main,
-.site.is-off .site-target,
-.site.is-off .site-stats {
-  opacity: 0.55;
-}
-.site-main,
-.site-target {
-  min-width: 0;
-}
-.site-domains {
-  /* 只在一行放不下时才断开长域名，不在任意字符处拆行 */
-  overflow-wrap: anywhere;
-}
-.site-cert {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--g-space-0) var(--g-space-2);
-  margin-top: var(--g-space-0);
-  font-size: var(--g-fs-sm);
-  line-height: 1.5;
-  color: var(--el-text-color-secondary);
-  overflow-wrap: anywhere;
-}
-.site-cert-icon {
-  flex-shrink: 0;
-  color: var(--el-color-success);
-}
-.site-cert.is-missing,
-.site-cert.is-expired {
-  font-weight: 500;
-  color: var(--g-text-danger, var(--el-color-danger));
-}
-.site-cert.is-expiring {
-  color: var(--g-text-warning, var(--el-color-warning));
-}
-.site-cert.is-missing .site-cert-icon,
-.site-cert.is-expired .site-cert-icon {
-  color: var(--g-text-danger, var(--el-color-danger));
-}
-.site-cert.is-expiring .site-cert-icon {
-  color: var(--g-text-warning, var(--el-color-warning));
-}
-.site-cert-action {
-  height: auto;
-  padding: 0;
-  font-size: var(--g-fs-sm);
-}
-.domain-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--g-space-3);
-}
-.target {
-  margin-left: var(--g-space-2);
-  font-size: var(--g-fs-sm);
-  overflow-wrap: anywhere;
-}
-.site-opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--g-space-1);
-}
-.site-stats {
-  min-width: 0;
-  font-size: var(--g-fs-sm);
-  white-space: nowrap;
-  /* 列宽不足时省略，避免与右侧操作按钮重叠 */
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.site-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-.site-actions :deep(.el-button + .el-button) {
-  margin-left: 0;
-}
-/* 删除与其他操作隔开一点，避免误点 */
-.site-actions .site-del {
-  margin-left: var(--g-space-2);
-}
 .site-pager {
   padding: var(--g-space-3) var(--g-space-5);
   border-top: 1px solid var(--g-border);
-}
-.empty-sites {
-  padding: var(--g-space-4) var(--g-space-5);
 }
 .inline {
   margin-left: var(--g-space-6);
@@ -2010,88 +1822,6 @@ onMounted(async () => {
   height: auto;
   min-height: 32px;
 }
-/* 紧凑视图：站点行压成单行，域名与说明同行，超长内容省略（仅桌面宽度） */
-@media (min-width: 768px) {
-  .sites.is-compact .site {
-    gap: var(--g-space-1) var(--g-space-5);
-    padding: 3px var(--g-space-3) 3px var(--g-space-5);
-    font-size: var(--g-fs-sm);
-  }
-  .sites.is-compact .site-main {
-    display: flex;
-    align-items: center;
-    gap: var(--g-space-3);
-  }
-  .sites.is-compact .site-domains,
-  .sites.is-compact .site-main .meta,
-  .sites.is-compact .site-target {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    word-break: normal;
-  }
-  /* 域名优先完整显示，名称说明只占剩余空间 */
-  .sites.is-compact .site {
-    grid-template-columns: 40px minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1fr) fit-content(160px) auto;
-  }
-  .sites.is-compact .site-main .site-domains {
-    flex: 0 1 auto;
-  }
-  .sites.is-compact .domain-list {
-    flex-wrap: nowrap;
-  }
-  .sites.is-compact .site-main .meta {
-    flex: 1 1 0;
-  }
-  .sites.is-compact .site-opts {
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-  .sites.is-compact .site-opts :deep(.el-tag) {
-    flex-shrink: 0;
-  }
-}
-/* 1680px 以下（含常见的 1440 桌面）：操作按钮只显示图标（悬停有标题），给域名与后端列留出空间；
-   带文字的按钮在中文下约 360px、英文下更宽，会把域名挤成一行几个字符 */
-@media (min-width: 768px) and (max-width: 1679.98px) {
-  .site-actions :deep(.el-button:not(.keep-label) > span:not(.el-icon)) {
-    display: none;
-  }
-}
-@media (min-width: 768px) and (max-width: 1439.98px) {
-  .site,
-  .sites.is-compact .site {
-    grid-template-columns: 40px minmax(0, 1.8fr) minmax(0, 1.6fr) minmax(0, 1.2fr) fit-content(130px) auto;
-  }
-}
-/* 更窄时改为上下排列：第一行开关、域名与操作按钮，目标、选项与统计放在下面 */
-@media (min-width: 768px) and (max-width: 1199.98px) {
-  .site,
-  .sites.is-compact .site {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .site-switch {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .site-main {
-    grid-row: 1;
-    grid-column: 2;
-  }
-  .site-actions {
-    grid-row: 1;
-    grid-column: 3;
-  }
-  .site-target,
-  .site-opts,
-  .site-stats {
-    grid-column: 2 / 4;
-  }
-  .site-opts:empty {
-    display: none;
-  }
-}
 @media (max-width: 767.98px) {
   .site-filter {
     width: 160px;
@@ -2102,39 +1832,6 @@ onMounted(async () => {
   /* 手机上给字段留够宽度，德语、俄语等较长的字段名不被截断；请求头名输入框仍有约 140px */
   .identity-field {
     width: 140px;
-  }
-  .site {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: var(--g-space-4);
-  }
-  .site-switch {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .site-main {
-    grid-row: 1;
-    grid-column: 2;
-  }
-  /* 手机上操作按钮单独占最后一行，域名列使用整行宽度 */
-  .site {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .site-actions {
-    grid-row: auto;
-    grid-column: 1 / 3;
-    justify-content: flex-end;
-  }
-  /* 窄屏下操作按钮只显示图标（悬停有标题），避免挤压域名列 */
-  .site-actions :deep(.el-button:not(.keep-label) > span:not(.el-icon)) {
-    display: none;
-  }
-  .site-target,
-  .site-opts,
-  .site-stats {
-    grid-column: 2 / 3;
-  }
-  .site-opts:empty {
-    display: none;
   }
   .w-260 {
     width: 100%;
