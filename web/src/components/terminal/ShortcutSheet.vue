@@ -11,7 +11,7 @@
         <span class="cmd mono">{{ s.command }}</span>
         <CornerDownLeft v-if="s.sendEnter" :size="14" class="enter" />
       </button>
-      <el-empty v-if="!shortcuts.length" :description="t('terminal.sheet.empty')" :image-size="50" />
+      <EmptyState v-if="!shortcuts.length" :description="t('terminal.sheet.empty')" size="sm" />
     </div>
   </el-drawer>
 </template>
@@ -20,6 +20,7 @@
 import { CornerDownLeft, Settings2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import type { Shortcut } from './types'
+import EmptyState from '../EmptyState.vue'
 
 const { t } = useI18n()
 
@@ -33,7 +34,7 @@ defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: []
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
-  padding-bottom: 6px;
+  padding-bottom: var(--g-space-2);
 }
 .list {
   max-height: 55vh;
@@ -45,8 +46,8 @@ defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: []
   min-height: 48px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-3) var(--g-space-1);
   border: none;
   border-bottom: 1px solid var(--g-border);
   background: transparent;
@@ -63,7 +64,7 @@ defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: []
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .cmd {
   flex: 1;
@@ -71,7 +72,7 @@ defineEmits<{ 'update:modelValue': [v: boolean]; send: [s: Shortcut]; manage: []
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .enter {

@@ -132,7 +132,7 @@ onMounted(load)
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .tags .el-tag {
   max-width: 100%;
@@ -141,8 +141,8 @@ onMounted(load)
 }
 .row {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .row .el-input {
   flex: 1;
@@ -151,7 +151,7 @@ onMounted(load)
 @media (max-width: 767.98px) {
   .reg {
     flex-direction: column;
-    padding: 10px;
+    padding: var(--g-space-4);
     border: 1px solid var(--g-border);
     border-radius: var(--g-radius-sm);
   }
@@ -162,7 +162,7 @@ onMounted(load)
     min-height: 40px;
   }
   :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

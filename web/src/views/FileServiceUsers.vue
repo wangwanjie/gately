@@ -1,8 +1,9 @@
 <template>
   <div>
-    <PageHeader :title="t('sharedFileUsers.page.title')" doc="modules/tools#shared-users" :desc="t('sharedFileUsers.page.desc')" :icon="UsersRound">
-      <el-button type="primary" :icon="Save" :loading="saving" :disabled="!shared.loaded.value" @click="save">{{ t('common.save') }}</el-button>
-    </PageHeader>
+    <PageHeader :title="t('sharedFileUsers.page.title')" doc="modules/tools#shared-users" :desc="t('sharedFileUsers.page.desc')" :icon="UsersRound" />
+
+    <ListSkeleton v-if="loading" :rows="2" />
+    <LoadError v-else-if="loadFailed && !shared.loaded.value" :error="loadFailed" @retry="load" />
 
     <el-alert v-if="shared.loadError.value" type="error" :title="t('sharedFileUsers.loadError', { error: shared.loadError.value })" :closable="false" show-icon class="block-gap" />
 
@@ -23,42 +24,69 @@
             <el-tag v-for="is in s.issues ?? []" :key="is.name" size="small" type="warning">{{ issueText(t, is) }}</el-tag>
           </div>
         </div>
-        <el-empty v-if="!shared.services.value.length" :description="t('sharedFileUsers.services.none')" :image-size="60" />
+        <EmptyState v-if="!shared.services.value.length" size="sm" :icon="Server" :description="t('sharedFileUsers.services.none')" />
       </div>
     </div>
 
     <div v-if="shared.loaded.value" class="g-card">
       <div class="g-card-head">
         <div class="g-card-title"><KeyRound :size="16" />{{ t('sharedFileUsers.selfService.title') }}</div>
-        <el-switch v-model="shared.selfService.value" />
+        <el-switch v-model="shared.selfService.value" :disabled="readonly" />
       </div>
       <div class="g-card-body">
         <div class="notice no-gap">{{ t('sharedFileUsers.selfService.help', { path: '/__gately_auth/password' }) }}</div>
       </div>
     </div>
 
-    <FileUsers v-if="shared.loaded.value" v-model="shared.users.value" :title="t('sharedFileUsers.title')" :desc="t('sharedFileUsers.usersDesc')" secrets-url="/api/fileusers/secrets">
+    <FileUsers v-if="shared.loaded.value" :readonly="readonly" v-model="shared.users.value" :title="t('sharedFileUsers.title')" :desc="t('sharedFileUsers.usersDesc')" secrets-url="/api/fileusers/secrets">
       <template #notice>
         <div class="notice">{{ t('sharedFileUsers.help') }}</div>
       </template>
     </FileUsers>
+    <SaveBar v-if="shared.loaded.value && !readonly" :dirty="dirty" :saving="saving" @save="save" @reset="reset" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { KeyRound, Save, Server, UsersRound } from 'lucide-vue-next'
+import { KeyRound, Server, UsersRound } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import FileUsers from '../components/FileUsers.vue'
+import SaveBar from '../components/SaveBar.vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import LoadError from '../components/LoadError.vue'
+import { useLeaveGuard } from '../composables/useLeaveGuard'
 import { issueText, shadowedNames, useSharedFileUsers, type FileService } from '../composables/useSharedFileUsers'
-import { navByModule } from '../nav'
+import { isReadonly as readonly, navByModule } from '../nav'
 
 // 文件共享用户页面：WebDAV、FTP、SMB 共用的用户在这里统一维护，各服务是否允许共享用户登录在各服务页面设置
 const { t } = useI18n()
 const shared = useSharedFileUsers()
 const saving = ref(false)
+const loading = ref(true)
+const loadFailed = ref('')
+// 列表与开关有未保存修改（shared.dirty() 序列化整个列表，会跟踪到每个字段）
+const dirty = computed(() => shared.loaded.value && shared.dirty())
+useLeaveGuard(() => dirty.value)
+
+async function load() {
+  try {
+    await shared.load()
+    loadFailed.value = ''
+  } catch (e) {
+    loadFailed.value = (e as Error).message
+  } finally {
+    loading.value = false
+  }
+}
+
+// reset 撤销未保存的修改：重新读取已保存的列表
+function reset() {
+  void load()
+}
 
 function serviceTitle(id: string): string {
   const nav = navByModule(id)
@@ -85,18 +113,18 @@ async function save() {
   }
 }
 
-onMounted(() => shared.load())
+onMounted(load)
 </script>
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .svc-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 0;
+  gap: var(--g-space-2);
+  padding: var(--g-space-4) 0;
   border-top: 1px solid var(--g-border);
 }
 .svc-row:first-child {
@@ -110,14 +138,14 @@ onMounted(() => shared.load())
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .svc-name {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 500;
   color: var(--g-text-primary);
   text-decoration: none;
-  margin-right: 4px;
+  margin-right: var(--g-space-1);
 }
 .svc-name:hover {
   text-decoration: underline;
@@ -125,20 +153,20 @@ onMounted(() => shared.load())
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .tags .el-tag {
   max-width: 100%;
   height: auto;
   white-space: normal;
   line-height: 1.5;
-  padding: 2px 8px;
+  padding: var(--g-space-0) var(--g-space-3);
 }
 .notice {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .notice.no-gap {
   margin-bottom: 0;

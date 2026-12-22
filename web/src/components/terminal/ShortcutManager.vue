@@ -20,7 +20,7 @@
         <el-button text type="danger" :icon="Trash2" :aria-label="t('common.delete')" @click="rows.splice(i, 1)" />
       </div>
     </div>
-    <el-empty v-if="!rows.length" :description="t('terminal.shortcut.empty')" :image-size="60" />
+    <EmptyState v-if="!rows.length" :description="t('terminal.shortcut.empty')" size="sm" />
     <el-button :icon="Plus" @click="rows.push({ name: '', command: '', sendEnter: true })">{{ t('terminal.shortcut.add') }}</el-button>
     <template #footer>
       <el-button @click="$emit('update:modelValue', false)">{{ t('common.cancel') }}</el-button>
@@ -37,6 +37,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useIsMobile } from '../../composables/useIsMobile'
 import type { Shortcut } from './types'
+import EmptyState from '../EmptyState.vue'
 
 const props = defineProps<{ modelValue: boolean; shortcuts: Shortcut[] }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; saved: [list: Shortcut[]] }>()
@@ -82,23 +83,23 @@ async function save() {
 
 <style scoped>
 .tip {
-  margin-bottom: 12px;
-  font-size: 12px;
+  margin-bottom: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .row {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr) 60px 120px;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: end;
-  padding: 8px 0;
+  padding: var(--g-space-3) 0;
   border-bottom: 1px solid var(--g-border);
 }
 .cell label {
   display: block;
-  margin-bottom: 2px;
-  font-size: 12px;
+  margin-bottom: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .cell.ops {
@@ -108,7 +109,7 @@ async function save() {
 @media (max-width: 767.98px) {
   .row {
     grid-template-columns: 1fr auto;
-    padding: 12px 0;
+    padding: var(--g-space-5) 0;
   }
   .cell.cmd {
     grid-column: 1 / -1;

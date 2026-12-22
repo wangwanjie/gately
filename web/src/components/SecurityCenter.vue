@@ -100,7 +100,7 @@ onMounted(() => {
 <style scoped>
 .sc-main {
   display: flex;
-  gap: 24px;
+  gap: var(--g-space-8);
   align-items: flex-start;
 }
 .sc-score {
@@ -145,7 +145,7 @@ onMounted(() => {
   font-weight: 700;
 }
 .num span {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sc-side {
@@ -156,10 +156,10 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 10px;
-  margin-bottom: 8px;
-  border-radius: 12px;
-  font-size: 12px;
+  padding: var(--g-space-0) var(--g-space-4);
+  margin-bottom: var(--g-space-3);
+  border-radius: var(--g-radius);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   background: var(--el-fill-color-light);
 }
@@ -171,9 +171,9 @@ onMounted(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-bottom: 8px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-2);
+  margin-bottom: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .ack-text {
@@ -188,7 +188,7 @@ onMounted(() => {
 .sc-items li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   padding: 9px 0;
   border-bottom: 1px solid var(--el-border-color-extra-light);
 }
@@ -212,12 +212,12 @@ li.risk .ic {
   min-width: 0;
 }
 .tt {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 500;
 }
 .dd {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
@@ -227,7 +227,7 @@ li.risk .ic {
   .sc-main {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: var(--g-space-5);
   }
   .sc-score {
     align-self: center;

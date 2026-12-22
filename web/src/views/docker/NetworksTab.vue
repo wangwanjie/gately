@@ -10,8 +10,10 @@
       </div>
     </div>
 
-    <div v-loading="loading && !networks.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.network.empty')" />
+    <ListSkeleton v-if="loading && !networks.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.network.empty')" size="md" />
       <EntityCard :compact="compact" v-for="n in filtered" :key="n.id">
         <template #lead>
           <div class="ico"><Network :size="18" /></div>
@@ -102,8 +104,10 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
-import { reportError } from './state'
+import { reportError, dockerError } from './state'
 import type { ContainerView, NetworkView } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.networks')
@@ -243,8 +247,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
@@ -252,7 +256,7 @@ onMounted(load)
 .t-ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .t-ops .el-button + .el-button {
@@ -272,8 +276,8 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 10px;
-  padding: 2px 0;
+  gap: var(--g-space-0) var(--g-space-4);
+  padding: var(--g-space-0) 0;
 }
 .c-name {
   font-weight: 500;
@@ -304,7 +308,7 @@ onMounted(load)
   }
   .toolbar :deep(input),
   :deep(.el-dialog input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

@@ -187,7 +187,7 @@ onBeforeUnmount(stop)
 .keybar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--g-border);
   background: var(--el-bg-color);
@@ -199,7 +199,7 @@ onBeforeUnmount(stop)
   flex: 1;
   min-width: 0;
   display: flex;
-  gap: 4px;
+  gap: var(--g-space-1);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -212,17 +212,17 @@ onBeforeUnmount(stop)
   flex: 0 0 auto;
   min-width: 40px;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 var(--g-space-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
   color: var(--el-text-color-primary);
   font-family: var(--g-mono);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   white-space: nowrap;
   cursor: pointer;
   touch-action: pan-x;

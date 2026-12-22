@@ -132,12 +132,12 @@ onMounted(load)
 
 <style scoped>
 .desc {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
 }
 .gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 </style>

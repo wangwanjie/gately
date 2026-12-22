@@ -157,33 +157,33 @@ function disable() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 .block-title {
   font-weight: 600;
 }
 .block-desc {
-  margin-bottom: 10px;
-  font-size: 12px;
+  margin-bottom: var(--g-space-4);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .agreement {
-  margin: 10px 0 0;
-  padding: 10px;
+  margin: var(--g-space-4) 0 0;
+  padding: var(--g-space-4);
   max-height: 200px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
   font-family: var(--g-font);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.7;
   background: var(--el-fill-color-light);
   border-radius: var(--g-radius-sm);
 }
 .setup .step {
-  margin: 8px 0;
-  font-size: 13px;
+  margin: var(--g-space-3) 0;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
 }
 .qr {
@@ -191,7 +191,7 @@ function disable() {
   width: 200px;
   height: 200px;
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
 }
 .secret {
   word-break: break-all;
@@ -201,7 +201,7 @@ function disable() {
 .code-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .code-row .el-input {
   flex: 1 1 160px;

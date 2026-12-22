@@ -18,7 +18,7 @@
         <Field :label="t('docker.system.images')">{{ info.images }}</Field>
         <Field label="Compose CLI">{{ info.composeCli ? info.composeCliVersion || t('docker.system.composeAvailable') : t('docker.system.composeMissing') }}</Field>
       </div>
-      <el-empty v-else-if="!loading" :description="t('docker.system.infoFailed')" :image-size="50" />
+      <EmptyState v-else-if="!loading" :description="t('docker.system.infoFailed')" size="sm" />
     </div>
 
     <div class="g-card">
@@ -100,6 +100,7 @@ import type { DiskKey } from './diskUsage'
 import { formatBytes } from './format'
 import { dockerInfo, reportError } from './state'
 import type { DiskUsage } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 
@@ -179,32 +180,32 @@ onMounted(load)
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px 20px;
-  padding: 14px 16px;
+  gap: var(--g-space-5) var(--g-space-7);
+  padding: 14px var(--g-space-6);
 }
 .space {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .w-head,
 .headline {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .h-num {
-  font-size: 26px;
+  font-size: var(--g-fs-2xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .h-label,
 .h-total,
 .foot {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .stack {
   display: flex;
@@ -220,15 +221,15 @@ onMounted(load)
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-6);
+  font-size: var(--g-fs-sm);
 }
 .dot {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: var(--g-space-2);
 }
 .images {
   background: var(--el-color-primary);
@@ -249,21 +250,21 @@ onMounted(load)
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: center;
-  padding: 8px 0;
+  padding: var(--g-space-3) 0;
   border-top: 1px solid var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .row-head {
   border-top: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .name {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--g-space-1) var(--g-space-3);
   min-width: 0;
 }
 .name .dot {
@@ -274,20 +275,20 @@ onMounted(load)
   font-variant-numeric: tabular-nums;
 }
 .vol-btn {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .prune {
   border-top: 1px solid var(--g-border);
 }
 .p-title {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .p-btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .p-btns .el-button + .el-button {
   margin-left: 0;
@@ -295,8 +296,8 @@ onMounted(load)
 @media (max-width: 767.98px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px;
-    gap: 10px 12px;
+    padding: var(--g-space-5);
+    gap: var(--g-space-4) var(--g-space-5);
   }
   .row {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
@@ -310,7 +311,7 @@ onMounted(load)
   /* 窄屏下「逐个确认」放到数值下一行并允许换行，俄文等长文案不会伸出卡片 */
   .row .vol-btn {
     display: flex;
-    margin: 2px 0 0 auto;
+    margin: var(--g-space-0) 0 0 auto;
     max-width: 100%;
     white-space: normal;
     text-align: right;

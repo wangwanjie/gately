@@ -12,8 +12,10 @@
       {{ t('docker.compose.tab.noCliDesc') }}
     </el-alert>
 
-    <div v-loading="loading && !projects.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.compose.tab.empty')" />
+    <ListSkeleton v-if="loading && !projects.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.compose.tab.empty')" size="md" />
       <EntityCard :compact="compact" v-for="p in filtered" :key="p.name" :off="p.status === 'stopped'">
         <template #lead>
           <div class="ico" :class="{ on: p.status !== 'stopped' }"><Layers :size="18" /></div>
@@ -95,9 +97,11 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
 import NameLink from './NameLink.vue'
-import { dockerInfo, reportError } from './state'
+import { dockerInfo, reportError, dockerError } from './state'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.compose')
@@ -283,19 +287,19 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
 }
 .t-ops {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .ico {
   width: 34px;
@@ -315,8 +319,8 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 8px;
-  padding: 2px 0;
+  gap: var(--g-space-0) var(--g-space-3);
+  padding: var(--g-space-0) 0;
 }
 .svc-dot {
   width: 7px;
@@ -330,7 +334,7 @@ onMounted(load)
 }
 .svc-img,
 .svc-port {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .svc-port {
   color: var(--el-text-color-secondary);
@@ -341,14 +345,14 @@ onMounted(load)
   overflow: auto;
   background: var(--el-fill-color-lighter);
   border: 1px solid var(--g-border);
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 12px;
+  padding: var(--g-space-4);
+  border-radius: var(--g-radius-sm);
+  font-size: var(--g-fs-sm);
   white-space: pre-wrap;
   word-break: break-all;
 }
 .dlg-text {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -366,13 +370,13 @@ onMounted(load)
   }
   .btn {
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 var(--g-space-3);
   }
   .logs {
     max-height: none;
   }
   .toolbar :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

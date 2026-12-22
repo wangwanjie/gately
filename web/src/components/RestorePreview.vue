@@ -70,43 +70,43 @@ const quiet = computed(() => changePreview.files.filter((f) => f.change === 'unc
 
 <style scoped>
 .lead {
-  margin: 0 0 10px;
+  margin: 0 0 var(--g-space-4);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 .note {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
 }
 .group {
-  margin-bottom: 12px;
-  padding: 8px 10px;
+  margin-bottom: var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-4);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
 }
 .file {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-2);
   font-weight: 600;
 }
 .muted {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .quiet {
-  margin-top: 8px;
-  font-size: 13px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .quiet ul {
-  margin: 6px 0 0;
+  margin: var(--g-space-2) 0 0;
   padding-left: 18px;
 }
 </style>

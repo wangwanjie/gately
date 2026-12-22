@@ -165,13 +165,13 @@ async function onCommand(c: Conn, cmd: string) {
 }
 .head-ops {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .conn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-4) var(--g-space-5);
   border-bottom: 1px solid var(--g-border);
   cursor: default;
 }
@@ -207,20 +207,20 @@ async function onCommand(c: Conn, cmd: string) {
 .conn-name {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 500;
 }
 .conn-addr {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .conn-remark {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-placeholder);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -233,23 +233,23 @@ async function onCommand(c: Conn, cmd: string) {
   border-radius: 9px;
   background: var(--el-color-success);
   color: #fff;
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   line-height: 18px;
   text-align: center;
 }
 .conn-ops {
   display: flex;
-  gap: 2px;
+  gap: var(--g-space-0);
   align-items: center;
 }
 .op {
-  padding: 8px;
+  padding: var(--g-space-3);
 }
 /* 紧凑视图：图标缩小，名称与地址同行，备注收进悬停提示（仅桌面宽度） */
 @media (min-width: 768px) {
   .is-compact .conn {
-    gap: 8px;
-    padding: 4px 10px;
+    gap: var(--g-space-3);
+    padding: var(--g-space-1) var(--g-space-4);
   }
   .is-compact .conn-icon {
     width: 26px;
@@ -263,13 +263,13 @@ async function onCommand(c: Conn, cmd: string) {
   .is-compact .conn-main {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--g-space-4);
   }
   .is-compact .conn-name {
     flex: 0 1 auto;
     min-width: 0;
     max-width: 60%;
-    font-size: 13px;
+    font-size: var(--g-fs-md);
   }
   /* 侧栏较窄：类型由图标颜色区分，标签和按钮文字收起，把空间留给名称与地址 */
   .is-compact .conn-name {
@@ -282,7 +282,7 @@ async function onCommand(c: Conn, cmd: string) {
     display: none;
   }
   .is-compact .conn-ops :deep(.el-button--small) {
-    padding: 5px 8px;
+    padding: 5px var(--g-space-3);
   }
   .is-compact .conn-ops :deep(.el-button--small .el-icon) {
     margin-right: 0;
@@ -299,7 +299,7 @@ async function onCommand(c: Conn, cmd: string) {
 }
 @media (max-width: 767.98px) {
   .conn {
-    padding: 12px;
+    padding: var(--g-space-5);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }

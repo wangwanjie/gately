@@ -433,33 +433,33 @@ defineExpose({ showRelease, upload, resume })
   font-weight: 700;
 }
 .head-ver {
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
   font-size: 15px;
   font-weight: 600;
   color: var(--g-text-primary);
 }
 .head-meta {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .security {
   margin-bottom: 14px;
 }
 .label {
-  margin-bottom: 8px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-3);
+  font-size: var(--g-fs-md);
   font-weight: 600;
   color: var(--el-text-color-regular);
 }
 .notes {
   max-height: min(380px, 50vh);
   overflow: auto;
-  padding: 12px 16px;
+  padding: var(--g-space-5) var(--g-space-6);
   border-radius: var(--g-radius);
   border: 1px solid var(--g-border);
   background: var(--el-fill-color-lighter);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.75;
   color: var(--el-text-color-regular);
   overflow-wrap: anywhere;
@@ -473,7 +473,7 @@ defineExpose({ showRelease, upload, resume })
 .md :deep(h4),
 .md :deep(h5),
 .md :deep(h6) {
-  margin: 14px 0 6px;
+  margin: 14px 0 var(--g-space-2);
   font-weight: 700;
   line-height: 1.4;
   color: var(--el-text-color-primary);
@@ -483,28 +483,28 @@ defineExpose({ showRelease, upload, resume })
 }
 .md :deep(h2) {
   font-size: 15px;
-  padding-bottom: 4px;
+  padding-bottom: var(--g-space-1);
   border-bottom: 1px solid var(--g-border);
 }
 .md :deep(h3),
 .md :deep(h4),
 .md :deep(h5),
 .md :deep(h6) {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .md :deep(> :first-child) {
   margin-top: 0;
 }
 .md :deep(p) {
-  margin: 6px 0;
+  margin: var(--g-space-2) 0;
 }
 .md :deep(ul),
 .md :deep(ol) {
-  margin: 6px 0;
-  padding-left: 20px;
+  margin: var(--g-space-2) 0;
+  padding-left: var(--g-space-7);
 }
 .md :deep(li) {
-  margin: 4px 0;
+  margin: var(--g-space-1) 0;
 }
 .md :deep(li::marker) {
   color: var(--g-text-primary);
@@ -515,14 +515,14 @@ defineExpose({ showRelease, upload, resume })
 }
 .md :deep(code) {
   font-family: var(--el-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
 }
 .md :deep(pre) {
-  margin: 8px 0;
-  padding: 10px 12px;
+  margin: var(--g-space-3) 0;
+  padding: var(--g-space-4) var(--g-space-5);
   overflow-x: auto;
   border-radius: 6px;
   background: var(--el-fill-color);
@@ -532,13 +532,13 @@ defineExpose({ showRelease, upload, resume })
   background: none;
 }
 .md :deep(blockquote) {
-  margin: 8px 0;
-  padding: 2px 12px;
+  margin: var(--g-space-3) 0;
+  padding: var(--g-space-0) var(--g-space-5);
   border-left: 3px solid var(--el-color-primary-light-5);
   color: var(--el-text-color-secondary);
 }
 .md :deep(hr) {
-  margin: 12px 0;
+  margin: var(--g-space-5) 0;
   border: none;
   border-top: 1px solid var(--g-border);
 }
@@ -551,28 +551,28 @@ defineExpose({ showRelease, upload, resume })
   text-decoration: underline;
 }
 .note {
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   line-height: 1.7;
   color: var(--el-text-color-secondary);
 }
 .reason {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 .steps {
-  margin: 6px 0 22px;
+  margin: var(--g-space-2) 0 22px;
 }
 .unsigned {
   margin-bottom: 14px;
 }
 .bar {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .phase {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
+  gap: var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .muted {
@@ -581,13 +581,13 @@ defineExpose({ showRelease, upload, resume })
 .foot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .spacer {
   flex: 1;
 }
 .release-link {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   text-decoration: none;
 }
 .sponsor-link {

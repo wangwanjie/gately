@@ -100,13 +100,13 @@ onBeforeUnmount(() => {
 <style scoped>
 .pw-strength {
   width: 100%;
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 .bars {
   display: flex;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .bar {
   flex: 1;
@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
   transition: background-color 0.2s;
 }
 .msg {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
 }

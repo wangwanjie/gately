@@ -3,12 +3,12 @@
     <PageHeader :title="t('rclone.title')" doc="modules/tools#rclone" :desc="t('rclone.desc')" :icon="HardDriveDownload">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
-      <ResetConfigButton base="/api/rclone" :desc="t('components.resetConfig.rclone')" @done="onReset" />
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('rclone.addMount') }}</el-button>
+      <ResetConfigButton v-if="!readonly" base="/api/rclone" :desc="t('components.resetConfig.rclone')" @done="onReset" />
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('rclone.addMount') }}</el-button>
     </PageHeader>
 
     <el-alert v-if="binError" type="warning" :title="binError" :closable="false" show-icon class="block-gap">
-      <el-button size="small" type="primary" :icon="Download" @click="installer?.install()">{{ t('components.programInstall.install') }}</el-button>
+      <el-button v-if="!readonly" size="small" type="primary" :icon="Download" @click="installer?.install()">{{ t('components.programInstall.install') }}</el-button>
     </el-alert>
 
     <!-- 缺少挂载依赖：按系统给出安装指引 -->
@@ -44,11 +44,11 @@
             <SortMoves :gl="gl" :it="row" />
           </template>
           <template v-else #actions>
-            <el-switch :model-value="it.enable" :aria-label="t('common.toggleItem', { name: it.name || '-' })" size="small" @change="(v: boolean | string | number) => toggle(it, Boolean(v))" />
-            <el-button text size="small" :icon="RefreshCw" :disabled="!it.enable" @click="restart(it)">{{ t('common.restart') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(it)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(it, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('rclone.confirmDelete')" width="280" @confirm="remove(it)">
+            <el-switch :model-value="it.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: it.name || '-' })" size="small" @change="(v: boolean | string | number) => toggle(it, Boolean(v))" />
+            <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!it.enable" @click="restart(it)">{{ t('common.restart') }}</el-button>
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(it)">{{ editText }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(it, true)">{{ t('common.duplicate') }}</el-button>
+            <el-popconfirm v-if="!readonly" :title="t('rclone.confirmDelete')" width="280" @confirm="remove(it)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
               </template>
@@ -61,10 +61,10 @@
     <div class="g-card">
       <div class="g-card-head">
         <div class="g-card-title"><Terminal :size="16" />{{ t('rclone.program') }} <span v-if="version" class="g-card-desc">{{ version }}</span></div>
-        <el-button size="small" :icon="Save" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <el-button v-if="!readonly" size="small" :icon="Save" @click="saveSettings">{{ t('common.save') }}</el-button>
       </div>
       <div class="g-card-body">
-        <el-form label-width="110px" :label-position="labelPosition" class="svc-form">
+        <el-form label-width="110px" :label-position="labelPosition" :disabled="readonly" class="svc-form">
           <el-form-item :label="t('rclone.binary')">
             <el-input v-model="binPath" :placeholder="binary || t('rclone.binaryPlaceholder')" class="mono" />
             <div class="form-help">{{ t('rclone.binaryHelp', { path: installPath }) }}</div>
@@ -77,13 +77,13 @@
       </div>
     </div>
 
-    <ProgramInstall ref="installer" :key="resetCount" base="/api/rclone" :active-paths="[binary]" @changed="onInstalled" />
+    <ProgramInstall v-if="!readonly" ref="installer" :key="resetCount" base="/api/rclone" :active-paths="[binary]" @changed="onInstalled" />
 
-    <LogCard url="/api/rclone/logs" clearable />
+    <LogCard url="/api/rclone/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('rclone.editMount') : t('rclone.addMount')" width="680px" :fullscreen="isMobile" class="rclone-dialog">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('rclone.editMount') : t('rclone.addMount')" :before-close="editorGuard.beforeClose" width="680px" :fullscreen="isMobile" class="rclone-dialog">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="120px" :label-position="labelPosition">
+      <el-form :model="editing" label-width="120px" :label-position="labelPosition" :disabled="readonly">
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('rclone.webdavUrl')">
@@ -187,8 +187,7 @@
         <el-form-item :label="t('common.remark')" class="remark-item"><el-input v-model="editing.remark" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
   </div>
@@ -198,7 +197,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { CopyPlus, Download, HardDriveDownload, Pencil, Plus, RefreshCw, Save, Terminal, Trash2 } from 'lucide-vue-next'
+import { CopyPlus, Eye, Download, HardDriveDownload, Pencil, Plus, RefreshCw, Save, Terminal, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import SecretInput from '../components/SecretInput.vue'
@@ -221,6 +220,9 @@ import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { isReadonly as readonly } from '../nav'
 import { usePolling } from '../composables/usePolling'
 
 // Options 为 rclone mount 的常用参数，留空表示沿用预设
@@ -333,7 +335,11 @@ const deps = ref<Deps>({ os: '', missing: [], fuseInstalled: true, openwrt: fals
 const presets = ref<Record<string, Options>>({})
 const installer = ref<InstanceType<typeof ProgramInstall>>()
 const editorVisible = ref(false)
+const saving = ref(false)
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
 const editing = ref<Mount>(empty())
+// 编辑弹窗的未保存保护；只读查看时不拦截关闭
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
 // 高级参数默认折叠
 const openGroups = ref<string[]>([])
 // 复制条目时的模板，普通新增与编辑时为 null
@@ -484,6 +490,7 @@ function hasAdvanced(m: Mount): boolean {
 }
 
 async function save() {
+  saving.value = true
   try {
     const { key, ...body } = editing.value
     if (key) {
@@ -495,6 +502,8 @@ async function save() {
     await loadMounts()
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = false
   }
 }
 
@@ -534,10 +543,10 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .block-gap :deep(.el-alert__description) {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .hint-list {
   margin: 0;
@@ -546,7 +555,7 @@ onMounted(() => {
 }
 .hint-list code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
   word-break: break-all;
 }
@@ -557,15 +566,15 @@ onMounted(() => {
   margin-bottom: 0;
 }
 .mount-error {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   color: var(--el-color-danger);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .mount-exit {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   color: var(--el-color-warning);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .rclone-collapse {
@@ -573,7 +582,7 @@ onMounted(() => {
   border-top: 1px solid var(--el-border-color-lighter);
 }
 .remark-item {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 @media (max-width: 640px) {
   .rclone-dialog :deep(.el-select) {

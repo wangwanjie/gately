@@ -319,5 +319,9 @@
     "label": "Nach dem Speichern bestätigen",
     "seconds": "s",
     "help": "Nach Änderungen an Portweiterleitung, Protokoll-Routing, Webdienst oder den Einstellungen auf dieser Seite prüft die Oberfläche über eine neue Verbindung, ob Gately noch erreichbar ist. Gelingt das nicht (etwa weil die Änderung Ihren Zugriffsweg unterbrochen hat), stellt Gately nach Ablauf der Frist die vorherige Konfiguration wieder her und startet neu. Einstellungen, die einen Neustart brauchen, werden ab dem Neustart gezählt."
+  },
+  "anchors": {
+    "label": "Abschnitte auf dieser Seite",
+    "dirty": "Ungespeicherte Änderungen"
   }
 }

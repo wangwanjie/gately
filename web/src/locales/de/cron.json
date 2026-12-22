@@ -37,5 +37,7 @@
   "failNotifyHelp": "Benachrichtigt, wenn die Aufgabe nach allen Wiederholungen weiter fehlschlägt. Das Ereignis „Geplante Aufgabe: Ausführung fehlgeschlagen“ muss im Benachrichtigungscenter mit einem Kanal abonniert sein. Ausgeschaltet meldet diese Aufgabe keine Fehler; manuelle Ausführungen benachrichtigen nicht.",
   "goNotify": "Benachrichtigungscenter öffnen",
   "attempts": "{n} Versuche",
-  "testHelp": "Führt den aktuell eingegebenen Befehl einmal aus (ohne vorher zu speichern); kein Verlaufseintrag, keine Wiederholung."
+  "testHelp": "Führt den aktuell eingegebenen Befehl einmal aus (ohne vorher zu speichern); kein Verlaufseintrag, keine Wiederholung.",
+  "nameRequired": "Aufgabennamen eingeben",
+  "specRequired": "Zeitplan eingeben"
 }

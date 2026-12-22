@@ -325,14 +325,14 @@ async function test() {
   margin-bottom: 14px;
 }
 .fp {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   /* 移动端指纹会折行，收紧行高 */
   line-height: 22px;
   word-break: break-all;
   color: var(--el-text-color-secondary);
 }
 .fp-type {
-  margin-right: 6px;
+  margin-right: var(--g-space-2);
   vertical-align: middle;
   /* 未知类型可能是很长的原始类型串，窄屏时允许标签内换行，避免撑出表单 */
   max-width: 100%;
@@ -346,15 +346,15 @@ async function test() {
 }
 .env-row {
   display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-2);
 }
 .env-row .el-input:first-child {
   flex: 0 0 36%;
 }
 .cred {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .cred-select {
@@ -363,14 +363,14 @@ async function test() {
 }
 .opt-meta {
   float: right;
-  margin-left: 12px;
-  font-size: 12px;
+  margin-left: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .foot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .grow {
   flex: 1;

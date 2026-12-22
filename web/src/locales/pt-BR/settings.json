@@ -319,5 +319,9 @@
     "label": "Confirmar após salvar",
     "seconds": "s",
     "help": "Ao alterar o encaminhamento de portas, o roteamento por protocolo, o serviço web ou as configurações desta página, a interface verifica por uma nova conexão se ainda alcança o Gately. Se não alcançar (por exemplo, a alteração cortou o seu acesso), quando o tempo acabar o Gately volta à configuração anterior e reinicia. Configurações que exigem reinício são cronometradas após o reinício."
+  },
+  "anchors": {
+    "label": "Seções desta página",
+    "dirty": "Alterações não salvas"
   }
 }

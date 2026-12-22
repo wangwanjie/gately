@@ -38,7 +38,7 @@
       <span>{{ t('backupSchedule.remoteTargets') }}</span>
       <el-button text size="small" :icon="Plus" @click="openTarget()">{{ t('common.add') }}</el-button>
     </div>
-    <el-empty v-if="!targets.length" :image-size="40" :description="t('backupSchedule.targetsEmpty')" />
+    <EmptyState v-if="!targets.length" :description="t('backupSchedule.targetsEmpty')" size="sm" />
     <div v-for="tg in targets" :key="tg.key" class="target">
       <el-switch :model-value="tg.enable" :aria-label="t('common.toggleItem', { name: tg.name || '-' })" size="small" @change="(v: string | number | boolean) => toggleTarget(tg, Boolean(v))" />
       <div class="t-main">
@@ -129,6 +129,7 @@ import SecretInput from './SecretInput.vue'
 import { secretOf } from '../secrets'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import EmptyState from './EmptyState.vue'
 
 interface Settings {
   enable: boolean
@@ -339,7 +340,7 @@ onMounted(async () => {
 
 <style scoped>
 .bk {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .head {
   display: flex;
@@ -349,20 +350,20 @@ onMounted(async () => {
 .title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .inline-help {
-  margin-left: 10px;
-  font-size: 12px;
+  margin-left: var(--g-space-4);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sub {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 14px 0 6px;
-  font-size: 13px;
+  margin: 14px 0 var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
   color: var(--el-text-color-regular);
 }
@@ -371,8 +372,8 @@ onMounted(async () => {
 .res {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 0;
+  gap: var(--g-space-4);
+  padding: var(--g-space-2) 0;
 }
 .t-main {
   flex: 1;
@@ -382,22 +383,22 @@ onMounted(async () => {
   color: var(--el-color-warning);
 }
 .t-name {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .t-sub,
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .r-err {
   color: var(--el-color-danger);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .f-name {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
 }

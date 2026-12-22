@@ -89,14 +89,14 @@ function send(s: string) {
 .paste-sheet {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .sheet-head {
   font-weight: 600;
 }
 .tip {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .actions {
@@ -108,7 +108,7 @@ function send(s: string) {
   align-items: center;
   justify-content: space-between;
   min-height: 28px;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .list {
@@ -118,7 +118,7 @@ function send(s: string) {
 .item {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   border-bottom: 1px solid var(--g-border);
 }
 .body {
@@ -127,8 +127,8 @@ function send(s: string) {
   min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 4px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-2) var(--g-space-1);
   border: none;
   background: transparent;
   color: var(--el-text-color-primary);
@@ -144,17 +144,17 @@ function send(s: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .lines {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-placeholder);
 }
 .empty {
-  padding: 12px 0;
+  padding: var(--g-space-5) 0;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-placeholder);
 }
 </style>

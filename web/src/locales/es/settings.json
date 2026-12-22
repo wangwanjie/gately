@@ -319,5 +319,9 @@
     "label": "Confirmar tras guardar",
     "seconds": "s",
     "help": "Al cambiar el reenvío de puertos, el enrutamiento por protocolo, el servicio web o los ajustes de esta página, la interfaz comprueba con una conexión nueva que sigue llegando a Gately. Si no puede (por ejemplo, el cambio cortó tu forma de acceso), al agotarse el tiempo Gately vuelve a la configuración anterior y se reinicia. Los ajustes que requieren reinicio se cronometran tras el reinicio."
+  },
+  "anchors": {
+    "label": "Secciones de esta página",
+    "dirty": "Cambios sin guardar"
   }
 }

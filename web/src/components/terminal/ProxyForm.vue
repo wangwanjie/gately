@@ -40,7 +40,7 @@ defineProps<{ proxy: ProxyConf; reveal?: () => Promise<string | undefined> }>()
 <style scoped>
 .row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .row > :first-child {

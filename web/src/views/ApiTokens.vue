@@ -589,26 +589,26 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .exec-warn {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color-light);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 
 /* 移动端卡片 */
 .legacy-tip {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-2) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
   line-height: 1.5;
 }
@@ -616,7 +616,7 @@ onMounted(load)
 /* 表单 */
 .exp-row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
   width: 100%;
 }
@@ -635,25 +635,25 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .perm-presets .el-button + .el-button {
   margin-left: 0;
 }
 .perm-count {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .perm-group {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
 .perm-group-title {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: var(--g-space-2) var(--g-space-5);
+  font-size: var(--g-fs-sm);
   font-weight: 600;
   color: var(--el-text-color-secondary);
   background: var(--el-fill-color-light);
@@ -662,8 +662,8 @@ onMounted(load)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 6px 12px;
+  gap: var(--g-space-5);
+  padding: var(--g-space-2) var(--g-space-5);
   border-top: 1px solid var(--g-border);
   line-height: 1.4;
 }
@@ -671,12 +671,12 @@ onMounted(load)
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--g-space-1) var(--g-space-3);
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .perm-id {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-placeholder);
 }
 .perm-radio {
@@ -685,29 +685,29 @@ onMounted(load)
 
 /* 明文对话框 */
 .sec-label {
-  margin: 12px 0 6px;
-  font-size: 12px;
+  margin: var(--g-space-5) 0 var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sec-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .sec-text {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: var(--g-space-4) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
   border: 1px solid var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   word-break: break-all;
   user-select: all;
 }
 .sec-note {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-2) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sec-curl-box {
@@ -717,11 +717,11 @@ onMounted(load)
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: var(--g-space-4) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
   border: 1px solid var(--g-border);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
@@ -734,7 +734,7 @@ onMounted(load)
   .perm-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: var(--g-space-2);
   }
   .sec-box {
     flex-direction: column;

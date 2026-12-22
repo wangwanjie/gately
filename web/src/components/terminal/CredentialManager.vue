@@ -31,7 +31,7 @@
           <el-button text type="danger" :icon="Trash2" :aria-label="t('common.delete')" @click="remove(c)" />
         </div>
       </div>
-      <el-empty v-if="!loading && !list.length" :description="t('termConn.credential.empty')" :image-size="60" />
+      <EmptyState v-if="!loading && !list.length" :description="t('termConn.credential.empty')" size="sm" />
     </div>
     <el-button :icon="Plus" @click="edit(null)">{{ t('termConn.credential.add') }}</el-button>
     <template #footer>
@@ -101,6 +101,7 @@ import { emptyCredential, type Credential } from './types'
 import CopyHint from '../CopyHint.vue'
 import { createItem, uniqueName, type CopySource } from '../../copyDraft'
 import { isCancel, withAccess } from './security'
+import EmptyState from '../EmptyState.vue'
 
 defineProps<{ modelValue: boolean }>()
 // changed 在预设列表变化后发出，供连接编辑器刷新下拉选项
@@ -202,19 +203,19 @@ async function move(i: number, d: number) {
 
 <style scoped>
 .tip {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .list {
   min-height: 60px;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
+  gap: var(--g-space-3);
+  padding: var(--g-space-3) 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .info {
@@ -224,16 +225,16 @@ async function move(i: number, d: number) {
 .name {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 500;
   word-break: break-all;
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 2px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-5);
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }

@@ -192,45 +192,45 @@ async function execute() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--g-space-1) var(--g-space-5);
 }
 .btn-icon {
-  margin-right: 4px;
+  margin-right: var(--g-space-1);
 }
 .last {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .req-error {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .status {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: var(--g-space-4);
+  margin-bottom: var(--g-space-5);
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   font-weight: normal;
 }
 .block {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .block :deep(.el-alert__title) {
   word-break: break-all;
 }
 .section {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .section-title {
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .vars {
   border: 1px solid var(--el-border-color-lighter);
@@ -240,7 +240,7 @@ async function execute() {
 .var-row {
   display: grid;
   grid-template-columns: minmax(140px, 38%) 1fr;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   border-top: 1px solid var(--el-border-color-lighter);
 }
 .var-row:first-child {
@@ -248,7 +248,7 @@ async function execute() {
 }
 .var-name,
 .var-value {
-  padding: 6px 10px;
+  padding: var(--g-space-2) var(--g-space-4);
   word-break: break-all;
 }
 .var-name {
@@ -256,7 +256,7 @@ async function execute() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .var-value {
   white-space: pre-wrap;
@@ -266,8 +266,8 @@ async function execute() {
 }
 .code {
   margin: 0;
-  padding: 8px 10px;
-  font-size: 12px;
+  padding: var(--g-space-3) var(--g-space-4);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   background: var(--el-fill-color-light);
   border-radius: 6px;
@@ -281,7 +281,7 @@ async function execute() {
     grid-template-columns: 1fr;
   }
   .var-value {
-    padding-top: 2px;
+    padding-top: var(--g-space-0);
   }
   .var-name {
     background: transparent;

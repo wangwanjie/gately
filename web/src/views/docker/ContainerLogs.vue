@@ -102,8 +102,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 10px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-4);
 }
 .b-tail {
   width: 140px;
@@ -114,7 +114,7 @@ onMounted(load)
 .b-ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .b-ops .el-button + .el-button {
@@ -125,8 +125,8 @@ onMounted(load)
   height: 56vh;
   min-height: 240px;
   overflow: auto;
-  padding: 10px;
-  font-size: 12px;
+  padding: var(--g-space-4);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-all;
@@ -149,7 +149,7 @@ onMounted(load)
     min-height: 40px;
   }
   .bar :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
   .box {
     height: calc(100dvh - 340px);

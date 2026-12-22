@@ -81,14 +81,14 @@ function lastLine(task: TrackedTask): string {
   max-width: calc(100vw - 32px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .task {
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
-  padding: 8px 8px 8px 12px;
+  padding: var(--g-space-3) var(--g-space-3) var(--g-space-3) var(--g-space-5);
   min-width: 0;
 }
 .task.is-error {
@@ -97,13 +97,13 @@ function lastLine(task: TrackedTask): string {
 .task-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-height: 28px;
 }
 .task-title {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -123,7 +123,7 @@ function lastLine(task: TrackedTask): string {
 }
 .stopping {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .spin {
@@ -137,8 +137,8 @@ function lastLine(task: TrackedTask): string {
 }
 .task-line,
 .task-lines {
-  margin: 4px 4px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-1) var(--g-space-1) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   white-space: pre-wrap;
   word-break: break-all;
@@ -155,11 +155,11 @@ function lastLine(task: TrackedTask): string {
   overflow: auto;
   background: var(--el-fill-color-lighter);
   border-radius: 6px;
-  padding: 8px;
+  padding: var(--g-space-3);
 }
 .task-err {
-  margin: 4px 4px 0 0;
-  font-size: 12px;
+  margin: var(--g-space-1) var(--g-space-1) 0 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }

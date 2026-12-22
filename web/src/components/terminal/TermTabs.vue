@@ -87,14 +87,14 @@ watch(
 .tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
   flex: 1;
 }
 .tab-scroll {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   overflow-x: auto;
   min-width: 0;
   scrollbar-width: none;
@@ -106,12 +106,12 @@ watch(
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   height: 34px;
   max-width: 200px;
-  padding: 0 4px 0 10px;
+  padding: 0 var(--g-space-1) 0 var(--g-space-4);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-lighter);
   color: var(--el-text-color-regular);
   cursor: pointer;
@@ -131,7 +131,7 @@ watch(
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .dot {
   width: 8px;
@@ -173,7 +173,7 @@ watch(
   width: 34px;
   height: 34px;
   border: 1px dashed var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: transparent;
   color: var(--el-text-color-secondary);
   display: inline-flex;

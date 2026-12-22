@@ -62,8 +62,8 @@ watch(
 <style scoped>
 .hub-tabs {
   display: flex;
-  gap: 4px;
-  margin: -4px 0 14px;
+  gap: var(--g-space-1);
+  margin: calc(-1 * var(--g-space-1)) 0 14px;
   border-bottom: 1px solid var(--g-border);
   /* 标签较多或文字较长时在标签栏内部横向滚动，不撑宽页面 */
   overflow-x: auto;
@@ -77,12 +77,12 @@ watch(
   display: inline-flex;
   align-items: center;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--g-space-5);
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
   color: var(--el-text-color-regular);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   white-space: nowrap;
   transition:
     color 0.15s,

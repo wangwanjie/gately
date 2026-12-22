@@ -14,7 +14,7 @@
         <span class="vol-size">{{ v.size < 0 ? t('common.unknown') : formatSI(v.size) }}</span>
       </el-checkbox>
     </el-checkbox-group>
-    <el-empty v-if="!volumes.length" :description="t('docker.system.volDialog.empty')" :image-size="50" />
+    <EmptyState v-if="!volumes.length" :description="t('docker.system.volDialog.empty')" size="sm" />
     <div v-if="volumes.length >= LIMIT" class="muted note">{{ t('docker.system.volDialog.truncated', { count: LIMIT }) }}</div>
     <template #footer>
       <el-button @click="emit('update:modelValue', false)">{{ t('common.close') }}</el-button>
@@ -32,6 +32,7 @@ import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatSI } from './diskUsage'
 import type { UnusedVolume } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 // 与后端 maxUnusedVolumes 一致：列表被截断时提示用户
 const LIMIT = 200
@@ -92,10 +93,10 @@ async function remove() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  margin: 12px 0 4px;
-  font-size: 12px;
+  margin: var(--g-space-5) 0 var(--g-space-1);
+  font-size: var(--g-fs-sm);
 }
 .list {
   display: flex;
@@ -114,7 +115,7 @@ async function remove() {
 .item :deep(.el-checkbox__label) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex: 1;
   min-width: 0;
 }
@@ -127,11 +128,11 @@ async function remove() {
 }
 .vol-size {
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .note {
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-sm);
 }
 @media (max-width: 767.98px) {
   /* 手机端对话框全屏，列表占满剩余高度 */

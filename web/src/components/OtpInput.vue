@@ -81,7 +81,7 @@ defineExpose({ focus, shake })
   position: relative;
   display: grid;
   grid-template-columns: repeat(v-bind(length), 1fr);
-  gap: 10px;
+  gap: var(--g-space-4);
   cursor: text;
 }
 .otp.disabled {
@@ -97,7 +97,7 @@ defineExpose({ focus, shake })
      文字、背景、光标都设为透明，视觉上仍只显示下面的格子 */
   border: 0;
   padding: 0;
-  font-size: 16px; /* 避免 iOS 聚焦时自动缩放 */
+  font-size: var(--g-fs-lg); /* 避免 iOS 聚焦时自动缩放 */
   color: transparent;
   -webkit-text-fill-color: transparent;
   background: transparent;
@@ -127,7 +127,7 @@ defineExpose({ focus, shake })
 }
 .cell {
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--g-radius);
   border: 1.5px solid var(--el-border-color);
   background: var(--el-fill-color-blank);
   display: flex;
@@ -192,7 +192,7 @@ defineExpose({ focus, shake })
   }
   .cell {
     height: 50px;
-    border-radius: 10px;
+    border-radius: var(--g-radius);
   }
 }
 @media (prefers-reduced-motion: reduce) {

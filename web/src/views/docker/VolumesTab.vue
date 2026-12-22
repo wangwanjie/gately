@@ -11,8 +11,10 @@
       </div>
     </div>
 
-    <div v-loading="loading && !volumes.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.volume.empty')" />
+    <ListSkeleton v-if="loading && !volumes.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.volume.empty')" size="md" />
       <EntityCard :compact="compact" v-for="v in filtered" :key="v.name">
         <template #lead>
           <div class="ico"><Database :size="18" /></div>
@@ -96,8 +98,10 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { download, formatBytes, formatSize, formatTime, uploadFile } from './format'
-import { reportError } from './state'
+import { reportError, dockerError } from './state'
 import type { VolumeView } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.volumes')
@@ -229,8 +233,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
@@ -238,7 +242,7 @@ onMounted(load)
 .t-ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .t-ops .el-button + .el-button {
@@ -256,10 +260,10 @@ onMounted(load)
 }
 .name {
   font-family: var(--g-mono);
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .used {
-  margin: 0 4px 4px 0;
+  margin: 0 var(--g-space-1) var(--g-space-1) 0;
 }
 .hidden {
   display: none;
@@ -268,10 +272,10 @@ onMounted(load)
   width: 100%;
 }
 .gap-t {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .dlg-text {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -292,7 +296,7 @@ onMounted(load)
   }
   .toolbar :deep(input),
   :deep(.el-dialog input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

@@ -28,7 +28,7 @@
           <pre class="t-lines mono">{{ (detail[task.id]?.lines ?? []).join('\n') || t('docker.taskHistory.noOutput') }}</pre>
         </div>
       </div>
-      <el-empty v-if="!tasks.length" :description="t('docker.taskHistory.empty')" :image-size="50" />
+      <EmptyState v-if="!tasks.length" :description="t('docker.taskHistory.empty')" size="sm" />
     </div>
   </div>
 </template>
@@ -43,6 +43,7 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { formatTime } from './format'
 import { cancelTask } from './tasks'
 import type { DockerTask } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 
@@ -112,7 +113,7 @@ onMounted(load)
 <style scoped>
 .ops {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .t + .t {
   border-top: 1px solid var(--g-border);
@@ -121,21 +122,21 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: var(--g-space-1) var(--g-space-4);
   min-height: 44px;
   cursor: pointer;
 }
 .t-title {
   flex: 1;
   min-width: 120px;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   word-break: break-all;
 }
 .t-time {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .stopping {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .chev {
@@ -146,20 +147,20 @@ onMounted(load)
   transform: rotate(90deg);
 }
 .t-body {
-  padding-bottom: 10px;
+  padding-bottom: var(--g-space-4);
 }
 .t-err {
   color: var(--el-color-danger);
-  font-size: 12px;
-  margin-bottom: 6px;
+  font-size: var(--g-fs-sm);
+  margin-bottom: var(--g-space-2);
   word-break: break-all;
 }
 .t-lines {
   margin: 0;
   max-height: 240px;
   overflow: auto;
-  padding: 8px;
-  font-size: 12px;
+  padding: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   white-space: pre-wrap;
   word-break: break-all;
   background: var(--el-fill-color-lighter);

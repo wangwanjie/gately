@@ -859,16 +859,16 @@ onMounted(async () => {
 
 <style scoped>
 .ecb-warn {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .pending-alert {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .pending-alert :deep(.el-alert__title) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: var(--g-space-1) var(--g-space-4);
 }
 .pending-channels {
   color: var(--el-text-color-secondary);
@@ -879,27 +879,27 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 .section-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .tpl-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .section {
-  margin: 22px 0 10px;
+  margin: 22px 0 var(--g-space-4);
   font-size: 15px;
   font-weight: 600;
 }
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 </style>

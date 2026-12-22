@@ -30,6 +30,10 @@ const writeHandlers = {
   DDNS: ['sync', 'remove', 'openRecordSort', 'openSettings'],
   Notify: ['test', 'removeChannel', 'removeRule', 'openSettings', 'clearPending'],
   WAF: ['remove'],
+  Cron: ['runNow', 'remove'],
+  Rclone: ['restart', 'remove', 'saveSettings'],
+  FileBrowser: ['restart', 'remove', 'saveSettings'],
+  Storage: ['remove'],
 }
 
 test('写操作按钮都带只读判断', () => {
@@ -53,7 +57,7 @@ test('写操作按钮都带只读判断', () => {
 })
 
 test('启用开关只读时禁用，编辑按钮只读时显示为查看', () => {
-  for (const name of ['SSL', 'DDNS', 'Notify', 'WAF']) {
+  for (const name of ['SSL', 'DDNS', 'Notify', 'WAF', 'Cron', 'Rclone', 'FileBrowser', 'Storage']) {
     const src = read(name)
     for (const tag of tags(src, 'el-switch').filter((x) => x.includes(':model-value=') && x.includes('@change='))) {
       assert.match(tag, /:disabled="readonly"/, `${name}: 启用开关未在只读时禁用`)
@@ -69,13 +73,16 @@ test('启用开关只读时禁用，编辑按钮只读时显示为查看', () =>
 })
 
 test('Notify/WAF 编辑弹窗只读时禁用表单并使用 EditFooter，日志只读时不可清空', () => {
-  for (const name of ['Notify', 'WAF']) {
+  for (const name of ['Notify', 'WAF', 'Cron', 'Rclone', 'FileBrowser', 'Storage']) {
     const src = read(name)
     assert.match(src, /<EditFooter\b/, `${name} 未使用 EditFooter`)
     for (const tag of tags(src, 'el-form').filter((x) => x.includes(':model='))) {
       assert.match(tag, /:disabled="readonly"/, `${name}: 编辑表单未在只读时禁用`)
     }
-    assert.match(src, /<LogCard [^>]*:clearable="!readonly"/, `${name}: 日志清空未按只读控制`)
+    // 没有日志卡片的页面（如存储挂载）不检查
+    if (src.includes('<LogCard')) {
+      assert.match(src, /<LogCard [^>]*:clearable="!readonly"/, `${name}: 日志清空未按只读控制`)
+    }
   }
 })
 
