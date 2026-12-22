@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const views = ['Web', 'DDNS', 'SSL', 'ProtoRoute', 'EasyTier', 'NetBird', 'Tailscale', 'WireGuard', 'Cron', 'Rclone', 'FileBrowser']
+const views = ['Web', 'DDNS', 'SSL', 'ProtoRoute', 'EasyTier', 'NetBird', 'Tailscale', 'WireGuard', 'Cron', 'Rclone', 'FileBrowser', 'Storage']
 
 function read(name) {
   return readFileSync(fileURLToPath(new URL(`../src/views/${name}.vue`, import.meta.url)), 'utf8')
