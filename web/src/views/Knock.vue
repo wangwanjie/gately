@@ -16,7 +16,7 @@
         <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('knock.rule.add') }}</el-button>
       </template>
       <template #item="{ it, item: r, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!r.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" :off="!r.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(r)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="r.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: r.name || '-' })" @change="(v: string | number | boolean) => toggle(r, Boolean(v))" />

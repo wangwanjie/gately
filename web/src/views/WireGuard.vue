@@ -17,7 +17,7 @@
         <ListSkeleton v-if="!loaded" grid :rows="2" />
         <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('wireguard.noInstances')" :empty-image-size="60">
           <template #item="{ it, item: v, sorting, bind }">
-            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting">
+            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(v)">
               <template v-if="sorting" #lead>
                 <SortCheck :gl="gl" :id="it.id" />
               </template>

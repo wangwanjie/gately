@@ -13,7 +13,7 @@
         <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('waf.addInstance') }}</el-button>
       </template>
       <template #item="{ it, item: w, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!w.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" :off="!w.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(w)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="w.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: w.name || '-' })" @change="(v: string | number | boolean) => toggle(w, Boolean(v))" />

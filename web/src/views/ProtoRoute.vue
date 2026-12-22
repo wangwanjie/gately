@@ -16,7 +16,7 @@
         <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('protoRoute.addRule') }}</el-button>
       </template>
       <template #item="{ it, sorting, bind }">
-        <EntityCard v-bind="bind" :compact="compact || sorting" :off="!it.item.enable || moduleOff">
+        <EntityCard v-bind="bind" :compact="compact || sorting" :off="!it.item.enable || moduleOff" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(it.item)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="it.item.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: it.item.name || '-' })" @change="(v: string | number | boolean) => toggle(it.item, Boolean(v))" />

@@ -23,7 +23,7 @@
         <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ssl.addCert') }}</el-button>
       </template>
       <template #item="{ it, item: c, sorting, bind }">
-        <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(c)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />

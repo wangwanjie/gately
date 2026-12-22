@@ -28,6 +28,9 @@
         dense
         :compact="compact || sorting"
         :off="!it.item.enable || moduleOff"
+        :clickable="!sorting"
+        :click-label="t('common.edit')"
+        @open="openEditor(it.item)"
       >
         <template #lead>
           <SortCheck v-if="sorting" :gl="gl" :id="it.id" />

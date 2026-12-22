@@ -82,7 +82,7 @@
             <el-button type="primary" :icon="Plus" @click="openJail()">{{ t('guard.jail.add') }}</el-button>
           </template>
           <template #item="{ it, item: j, sorting, bind }">
-            <EntityCard v-bind="bind" :off="!j.enable" :compact="compact || sorting">
+            <EntityCard v-bind="bind" :off="!j.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openJail(j)">
               <template #lead>
                 <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
                 <el-switch v-else :model-value="j.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: j.name || '-' })" @change="(v: string | number | boolean) => toggleJail(j, Boolean(v))" />

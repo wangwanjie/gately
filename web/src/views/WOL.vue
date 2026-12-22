@@ -17,7 +17,7 @@
         <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('wol.addDevice') }}</el-button>
       </template>
       <template #item="{ it, item: d, sorting, bind }">
-        <EntityCard v-bind="bind" :compact="compact || sorting" class="wol-card">
+        <EntityCard v-bind="bind" :compact="compact || sorting" class="wol-card" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(d)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <div v-else class="dev-icon" :class="{ online: status[d.key ?? ''] === 'online' }"><Monitor :size="18" /></div>

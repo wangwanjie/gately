@@ -17,7 +17,7 @@
         <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('cloudflared.addTunnel') }}</el-button>
       </template>
       <template #item="{ it, item: tn, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!tn.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" :off="!tn.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(tn)">
           <template v-if="sorting" #lead>
             <SortCheck :gl="gl" :id="it.id" />
           </template>

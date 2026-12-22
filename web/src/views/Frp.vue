@@ -23,7 +23,7 @@
                 <el-button type="primary" size="small" :icon="Plus" @click="openClient()">{{ t('frp.addClient') }}</el-button>
               </template>
               <template #item="{ it, item: c, sorting, bind }">
-                <EntityCard v-bind="bind" :off="!c.enable" :compact="compactClients || sorting">
+                <EntityCard v-bind="bind" :off="!c.enable" :compact="compactClients || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openClient(c)">
                   <template v-if="sorting" #lead>
                     <SortCheck :gl="glClients" :id="it.id" />
                   </template>
@@ -72,7 +72,7 @@
                 <el-button size="small" :icon="Plus" @click="openProxy()">{{ t('frp.addProxy') }}</el-button>
               </template>
               <template #item="{ it, item: p, sorting, bind }">
-                <EntityCard v-bind="bind" :off="!p.enable || !clientOf(p)?.enable" :compact="compactProxies || sorting">
+                <EntityCard v-bind="bind" :off="!p.enable || !clientOf(p)?.enable" :compact="compactProxies || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openProxy(p)">
                   <template v-if="sorting" #lead>
                     <SortCheck :gl="glProxies" :id="it.id" />
                   </template>
@@ -127,7 +127,7 @@
                 <el-button type="primary" size="small" :icon="Plus" @click="openServer()">{{ t('frp.addServer') }}</el-button>
               </template>
               <template #item="{ it, item: s, sorting, bind }">
-                <EntityCard v-bind="bind" :off="!s.enable" :compact="compactServers || sorting">
+                <EntityCard v-bind="bind" :off="!s.enable" :compact="compactServers || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openServer(s)">
                   <template v-if="sorting" #lead>
                     <SortCheck :gl="glServers" :id="it.id" />
                   </template>
