@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Die zu zählenden Fehlertypen auswählen, mindestens einen. Auch Browser-Preconnects und Mobilfunk-Wechsel verursachen „Abbruch mitten im Handshake“, daher die Anzahl großzügig wählen.",
     "withinTls": "Handshake-Fehler innerhalb",
     "testReasons": "Fehlergründe",
-    "testReasonsPlaceholder": "Ein Handshake-Fehlergrund pro Zeile, z. B. EOF oder tls: first record does not look like a TLS handshake; getestet wird nur der Typ"
+    "testReasonsPlaceholder": "Ein Handshake-Fehlergrund pro Zeile, z. B. EOF oder tls: first record does not look like a TLS handshake; getestet wird nur der Typ",
+    "sectionMatch": "Abgleich",
+    "sectionBan": "Sperrbedingungen",
+    "nameRequired": "Namen eingeben",
+    "targetRequired": "{field} eingeben",
+    "filterRequired": "Mindestens eine Filterregel eingeben"
   },
   "trap": {
     "title": "Köderports",

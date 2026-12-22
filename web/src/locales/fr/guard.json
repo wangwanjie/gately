@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Cochez les types d'échec à compter, au moins un. Les préconnexions du navigateur et les changements de réseau mobile provoquent aussi des « coupures en plein handshake » : prévoyez un nombre généreux.",
     "withinTls": "échecs de handshake en",
     "testReasons": "Motifs d'échec",
-    "testReasonsPlaceholder": "Un motif d'échec de handshake par ligne, par ex. EOF ou tls: first record does not look like a TLS handshake ; seul le type est testé"
+    "testReasonsPlaceholder": "Un motif d'échec de handshake par ligne, par ex. EOF ou tls: first record does not look like a TLS handshake ; seul le type est testé",
+    "sectionMatch": "Correspondance",
+    "sectionBan": "Conditions de bannissement",
+    "nameRequired": "Saisissez un nom",
+    "targetRequired": "Renseignez : {field}",
+    "filterRequired": "Saisissez au moins une règle de filtre"
   },
   "trap": {
     "title": "Ports pièges",

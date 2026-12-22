@@ -161,7 +161,12 @@
     "tlsKindsHelp": "カウントする失敗の種類を 1 つ以上選びます。ブラウザの先行接続やモバイル回線の切り替えでも「ハンドシェイク途中の切断」が発生するため、回数は余裕を持たせてください。",
     "withinTls": "以内にハンドシェイク失敗",
     "testReasons": "失敗の理由",
-    "testReasonsPlaceholder": "1 行に 1 つのハンドシェイク失敗理由（例: EOF、tls: first record does not look like a TLS handshake）。種類のみテストします"
+    "testReasonsPlaceholder": "1 行に 1 つのハンドシェイク失敗理由（例: EOF、tls: first record does not look like a TLS handshake）。種類のみテストします",
+    "sectionMatch": "マッチ",
+    "sectionBan": "ブロック条件",
+    "nameRequired": "名前を入力してください",
+    "targetRequired": "{field}を入力してください",
+    "filterRequired": "フィルタールールを 1 つ以上入力してください"
   },
   "trap": {
     "title": "おとりポート",

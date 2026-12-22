@@ -161,7 +161,12 @@
     "tlsKindsHelp": "勾选要统计的失败类型，至少选一种。浏览器预连接、手机网络切换也会产生「握手中途断开」，这类规则的次数宜设得宽松。",
     "withinTls": "内握手失败",
     "testReasons": "失败原因",
-    "testReasonsPlaceholder": "每行一条握手失败原因，例如 EOF、tls: first record does not look like a TLS handshake；只测试类型"
+    "testReasonsPlaceholder": "每行一条握手失败原因，例如 EOF、tls: first record does not look like a TLS handshake；只测试类型",
+    "sectionMatch": "匹配",
+    "sectionBan": "封禁条件",
+    "nameRequired": "请填写名称",
+    "targetRequired": "请填写{field}",
+    "filterRequired": "至少填写一条过滤规则"
   },
   "trap": {
     "title": "诱饵端口",

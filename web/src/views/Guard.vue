@@ -2,43 +2,11 @@
   <div>
     <PageHeader :title="t('guard.title')" doc="modules/guard" :desc="t('guard.desc')" :icon="ShieldBan">
       <el-button :icon="RefreshCw" @click="loadAll">{{ t('common.refresh') }}</el-button>
-      <el-button type="primary" :icon="Ban" @click="openBan">{{ t('guard.ban.add') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Ban" @click="openBan">{{ t('guard.ban.add') }}</el-button>
     </PageHeader>
 
     <!-- 防火墙状态 -->
-    <div v-if="status" class="g-card">
-      <div class="g-card-head">
-        <div class="g-card-title"><Flame :size="16" />{{ t('guard.fw.title') }} <span v-if="status.firewall.version" class="g-card-desc">{{ status.firewall.version }}</span></div>
-        <div class="head-actions">
-          <StatusBadge v-bind="fwBadge" />
-          <el-button v-if="status.firewall.active" size="small" :icon="FileCode" @click="showRules">{{ t('guard.fw.viewRules') }}</el-button>
-        </div>
-      </div>
-      <div class="g-card-body">
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-value">{{ status.bans }}</div>
-            <div class="stat-label">{{ t('guard.fw.activeBans') }}</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value">{{ dropped }}</div>
-            <div class="stat-label">{{ t('guard.fw.dropped') }}</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value">{{ status.firewall.hits?.trap ?? 0 }}</div>
-            <div class="stat-label">{{ t('guard.fw.trapHits') }}</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value">{{ status.firewall.hits?.scan ?? 0 }}</div>
-            <div class="stat-label">{{ t('guard.fw.scanHits') }}</div>
-          </div>
-        </div>
-        <el-alert v-if="fwProblem" :type="fwProblem.type" :title="fwProblem.title" :closable="false" show-icon class="fw-alert">
-          <div>{{ fwProblem.hint }}</div>
-          <div v-if="status.firewall.error" class="mono err-detail">{{ status.firewall.error }}</div>
-        </el-alert>
-      </div>
-    </div>
+    <GuardFirewallCard v-if="status" :status="status" />
 
     <el-tabs v-model="tab" class="guard-tabs">
       <!-- 封禁列表 -->
@@ -48,7 +16,8 @@
         </div>
         <!-- 只渲染当前页：封禁积累到数千条时一次性渲染会让页面卡死（issue #73） -->
         <LoadError v-if="loadError && bans.length" bar :error="loadError" class="table-load-error" @retry="loadAll" />
-        <el-table :data="banPager.rows.value" :empty-text="t('guard.ban.empty')" size="small" class="ban-table" row-key="key">
+        <ListSkeleton v-if="!loaded" :rows="3" />
+        <el-table v-else :data="banPager.rows.value" :empty-text="t('guard.ban.empty')" size="small" class="ban-table" row-key="key">
           <template v-if="loadError" #empty>
             <LoadError compact :error="loadError" @retry="loadAll" />
           </template>
@@ -74,13 +43,14 @@
             </template>
           </el-table-column>
           <!-- 操作列固定在右侧：手机上表格比屏幕宽，不固定时「解封」要横向滑到最右才看得到 -->
-          <el-table-column :label="t('common.actions')" width="90" align="center" fixed="right">
+          <!-- 解封会改写防火墙，只读账号不显示操作列 -->
+          <el-table-column v-if="!readonly" :label="t('common.actions')" width="90" align="center" fixed="right">
             <template #default="{ row }">
               <el-button text size="small" type="primary" @click="unban(row.key)">{{ t('guard.ban.unban') }}</el-button>
             </template>
           </el-table-column>
         </el-table>
-        <ListPager :pager="banPager" :anchor="banBar" />
+        <ListPager v-if="loaded" :pager="banPager" :anchor="banBar" />
       </el-tab-pane>
 
       <!-- 日志规则 -->
@@ -90,7 +60,7 @@
           <div class="toolbar-actions">
             <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
             <CompactToggle v-model="compact" />
-            <el-dropdown trigger="click" @command="addFromPreset">
+            <el-dropdown v-if="!readonly" trigger="click" @command="addFromPreset">
               <el-button :icon="LayoutTemplate">{{ t('guard.jail.fromPreset') }}</el-button>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -103,15 +73,19 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <el-button type="primary" :icon="Plus" @click="openJail()">{{ t('guard.jail.add') }}</el-button>
+            <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openJail()">{{ t('guard.jail.add') }}</el-button>
           </div>
         </div>
-        <GroupedList :gl="gl" :error="loadError" @retry="loadAll" :compact="compact" grid :empty-text="t('guard.jail.empty')">
+        <ListSkeleton v-if="!loaded" grid />
+        <GroupedList v-else :gl="gl" :error="loadError" @retry="loadAll" :compact="compact" grid :empty-text="t('guard.jail.empty')">
+          <template v-if="!readonly" #empty>
+            <el-button type="primary" :icon="Plus" @click="openJail()">{{ t('guard.jail.add') }}</el-button>
+          </template>
           <template #item="{ it, item: j, sorting, bind }">
             <EntityCard v-bind="bind" :off="!j.enable" :compact="compact || sorting">
               <template #lead>
                 <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-                <el-switch v-else :model-value="j.enable" :aria-label="t('common.toggleItem', { name: j.name || '-' })" @change="(v: string | number | boolean) => toggleJail(j, Boolean(v))" />
+                <el-switch v-else :model-value="j.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: j.name || '-' })" @change="(v: string | number | boolean) => toggleJail(j, Boolean(v))" />
               </template>
               <template #title>
                 <span>{{ j.name }}</span>
@@ -140,13 +114,7 @@
                 <SortMoves :gl="gl" :it="it" />
               </template>
               <template v-else #actions>
-                <el-button text size="small" :icon="Pencil" @click="openJail(j)">{{ t('common.edit') }}</el-button>
-                <el-button text size="small" :icon="CopyPlus" @click="openJail(j, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm :title="t('guard.jail.deleteConfirm')" width="240" @confirm="removeJail(j)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-                  </template>
-                </el-popconfirm>
+                <RowActions :items="actionsOf(j)" />
               </template>
             </EntityCard>
           </template>
@@ -161,26 +129,29 @@
           <div class="g-card">
             <div class="g-card-head">
               <div class="g-card-title"><Crosshair :size="16" />{{ t('guard.trap.title') }}</div>
-              <el-button type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
+              <el-button v-if="!readonly" type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
             </div>
             <div class="g-card-body">
               <div class="form-help top-help">{{ t('guard.trap.help') }} {{ t('guard.scan.handshakeHelp') }}</div>
-              <el-form label-width="130px" :label-position="labelPosition">
+              <el-form label-width="130px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
                 <el-form-item :label="t('common.enable')"><el-switch v-model="settings.trap.enable" /></el-form-item>
-                <el-form-item :label="t('guard.trap.ports')">
-                  <el-input v-model="settings.trap.ports" class="mono w-420" :placeholder="defaultTrapPorts" />
-                  <div class="form-help">{{ t('guard.trap.portsHelp') }}</div>
-                </el-form-item>
-                <el-form-item :label="t('guard.banTime')">
-                  <BanTimeInput v-model="settings.trap.banSeconds" />
-                </el-form-item>
-                <el-form-item v-if="settings.trap.enable" :label="t('common.status')">
-                  <div class="rows">
-                    <div v-if="status.firewall.active && status.firewall.redirect">{{ t('guard.trap.effective', { ports: status.firewall.trapPorts || t('common.none') }) }}</div>
-                    <div v-else-if="status.userTrapPorts.length">{{ t('guard.trap.userspace', { ports: status.userTrapPorts.join(', ') }) }}</div>
-                    <div v-if="status.firewall.trapSkipped?.length" class="text-warning">{{ t('guard.trap.skipped', { ports: status.firewall.trapSkipped.join(', ') }) }}</div>
-                  </div>
-                </el-form-item>
+                <!-- 未开启诱饵端口时收起下属设置 -->
+                <template v-if="settings.trap.enable">
+                  <el-form-item :label="t('guard.trap.ports')">
+                    <el-input v-model="settings.trap.ports" class="mono w-420" :placeholder="defaultTrapPorts" />
+                    <div class="form-help">{{ t('guard.trap.portsHelp') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('guard.banTime')">
+                    <BanTimeInput v-model="settings.trap.banSeconds" />
+                  </el-form-item>
+                  <el-form-item :label="t('common.status')">
+                    <div class="rows">
+                      <div v-if="status.firewall.active && status.firewall.redirect">{{ t('guard.trap.effective', { ports: status.firewall.trapPorts || t('common.none') }) }}</div>
+                      <div v-else-if="status.userTrapPorts.length">{{ t('guard.trap.userspace', { ports: status.userTrapPorts.join(', ') }) }}</div>
+                      <div v-if="status.firewall.trapSkipped?.length" class="text-warning">{{ t('guard.trap.skipped', { ports: status.firewall.trapSkipped.join(', ') }) }}</div>
+                    </div>
+                  </el-form-item>
+                </template>
               </el-form>
             </div>
           </div>
@@ -188,28 +159,31 @@
           <div class="g-card">
             <div class="g-card-head">
               <div class="g-card-title"><Radar :size="16" />{{ t('guard.scan.title') }}</div>
-              <el-button type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
+              <el-button v-if="!readonly" type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
             </div>
             <div class="g-card-body">
               <div class="form-help top-help">{{ t('guard.scan.help') }} {{ t('guard.scan.handshakeHelp') }}</div>
-              <el-form label-width="130px" :label-position="labelPosition">
+              <el-form label-width="130px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
                 <el-form-item :label="t('common.enable')"><el-switch v-model="settings.scan.enable" :disabled="!(status.firewall.active && status.firewall.redirect) && !settings.scan.enable" /></el-form-item>
-                <el-form-item :label="t('guard.scan.threshold')">
-                  <el-input-number v-model="settings.scan.threshold" :min="3" :max="1000" />
-                  <span class="unit">{{ t('guard.scan.perMinute') }}</span>
-                  <div class="form-help">{{ t('guard.scan.thresholdHelp') }}</div>
-                </el-form-item>
-                <el-form-item :label="t('guard.scan.exclude')">
-                  <el-input v-model="settings.scan.excludePorts" class="mono w-420" placeholder="8443,10000-10100" />
-                  <div class="form-help">{{ t('guard.scan.excludeHelp', { count: status.firewall.openPorts }) }}</div>
-                </el-form-item>
-                <el-form-item :label="t('guard.scan.ipv6Strict')">
-                  <el-switch v-model="settings.scan.ipv6Strict" :disabled="!settings.scan.enable" />
-                  <div class="form-help">{{ t('guard.scan.ipv6StrictHelp') }}</div>
-                </el-form-item>
-                <el-form-item :label="t('guard.banTime')">
-                  <BanTimeInput v-model="settings.scan.banSeconds" />
-                </el-form-item>
+                <!-- 未开启扫描检测时收起下属设置 -->
+                <template v-if="settings.scan.enable">
+                  <el-form-item :label="t('guard.scan.threshold')">
+                    <el-input-number v-model="settings.scan.threshold" :min="3" :max="1000" />
+                    <span class="unit">{{ t('guard.scan.perMinute') }}</span>
+                    <div class="form-help">{{ t('guard.scan.thresholdHelp') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('guard.scan.exclude')">
+                    <el-input v-model="settings.scan.excludePorts" class="mono w-420" placeholder="8443,10000-10100" />
+                    <div class="form-help">{{ t('guard.scan.excludeHelp', { count: status.firewall.openPorts }) }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('guard.scan.ipv6Strict')">
+                    <el-switch v-model="settings.scan.ipv6Strict" />
+                    <div class="form-help">{{ t('guard.scan.ipv6StrictHelp') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('guard.banTime')">
+                    <BanTimeInput v-model="settings.scan.banSeconds" />
+                  </el-form-item>
+                </template>
               </el-form>
             </div>
           </div>
@@ -221,10 +195,10 @@
         <div v-if="settings && status" class="g-card">
           <div class="g-card-head">
             <div class="g-card-title"><SlidersHorizontal :size="16" />{{ t('guard.tabs.settings') }}</div>
-            <el-button type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
+            <el-button v-if="!readonly" type="primary" size="small" :icon="Save" :loading="saving" @click="saveSettings">{{ t('common.save') }}</el-button>
           </div>
           <div class="g-card-body">
-            <el-form label-width="150px" :label-position="labelPosition">
+            <el-form label-width="150px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
               <el-form-item :label="t('guard.settings.firewall')">
                 <el-switch v-model="settings.firewall" />
                 <div class="form-help">{{ t('guard.settings.firewallHelp') }}</div>
@@ -256,12 +230,12 @@
       </el-tab-pane>
     </el-tabs>
 
-    <LogCard url="/api/guard/logs" clearable />
+    <LogCard url="/api/guard/logs" :clearable="!readonly" />
 
     <!-- 手动封禁 -->
     <el-dialog v-model="banVisible" :title="t('guard.ban.add')" width="480px" :fullscreen="isMobile">
-      <el-form label-width="100px" :label-position="labelPosition">
-        <el-form-item :label="t('guard.ban.address')">
+      <el-form label-width="100px" :label-position="labelPosition" @submit.prevent>
+        <el-form-item :label="t('guard.ban.address')" required>
           <el-input v-model="banForm.key" class="mono" placeholder="203.0.113.7 / 198.51.100.0/24" />
         </el-form-item>
         <el-form-item :label="t('guard.banTime')">
@@ -272,16 +246,15 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="banVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" :disabled="!banForm.key.trim()" @click="addBan">{{ t('guard.ban.submit') }}</el-button>
+        <EditFooter :saving="saving" :save-disabled="!banForm.key.trim()" :save-text="t('guard.ban.submit')" @cancel="banVisible = false" @save="addBan" />
       </template>
     </el-dialog>
 
-    <!-- 规则编辑 -->
-    <el-dialog v-model="jailVisible" :title="editing.key ? t('guard.jail.edit') : t('guard.jail.add')" width="760px" top="5vh" :fullscreen="isMobile">
+    <!-- 规则编辑：名称与来源 → 匹配 → 封禁条件 → 高级（忽略规则）→ 测试 -->
+    <el-dialog v-model="jailVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('guard.jail.edit') : t('guard.jail.add')" width="760px" top="5vh" :fullscreen="isMobile" :before-close="jailGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="120px" :label-position="labelPosition">
-        <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
+      <el-form ref="jailFormRef" :model="editing" :rules="jailRules" label-width="120px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
+        <el-form-item :label="t('common.name')" prop="name"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('guard.jail.source')">
           <el-radio-group :model-value="editing.source" @update:model-value="setSource">
@@ -289,7 +262,7 @@
           </el-radio-group>
           <div class="form-help block">{{ sourceHelp }}</div>
         </el-form-item>
-        <el-form-item :label="sourceLabel(editing.source)">
+        <el-form-item :label="sourceLabel(editing.source)" prop="target" :required="jailNeedsTarget(editing.source)">
           <el-select v-if="editing.source === 'event'" v-model="editing.target" class="w-420">
             <el-option v-for="e in eventTypes" :key="e" :label="t(`guard.event.${eventKey(e)}`)" :value="e" />
           </el-select>
@@ -315,6 +288,10 @@
           </el-select>
           <div v-if="editing.preset" class="form-help block">{{ t(`guard.presets.${editing.preset}.desc`) }}</div>
         </el-form-item>
+        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+        <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+
+        <el-divider content-position="left">{{ t('guard.jail.sectionMatch') }}</el-divider>
         <template v-if="editing.source === 'tls'">
           <el-form-item :label="t('guard.jail.tlsKinds')">
             <el-checkbox-group v-model="tlsKinds" class="tls-kinds">
@@ -329,10 +306,6 @@
             <el-input v-model="editing.filter" type="textarea" :rows="4" class="mono" :placeholder="t('guard.jail.pathsPlaceholder')" />
             <div class="form-help block">{{ t('guard.jail.pathsHelp') }}</div>
           </el-form-item>
-          <el-form-item :label="t('guard.jail.ignorePaths')">
-            <el-input v-model="editing.ignore" type="textarea" :rows="2" class="mono" placeholder="/favicon.ico" />
-            <div class="form-help block">{{ t('guard.jail.ignorePathsHelp') }}</div>
-          </el-form-item>
           <el-form-item :label="t('guard.jail.anyStatus')">
             <el-switch v-model="editing.anyStatus" />
             <div class="form-help block">{{ t('guard.jail.anyStatusHelp') }}</div>
@@ -343,15 +316,13 @@
           </el-form-item>
         </template>
         <template v-else>
-          <el-form-item :label="t('guard.jail.filter')">
+          <el-form-item :label="t('guard.jail.filter')" prop="filter" :required="jailNeedsFilter(editing.source)">
             <el-input v-model="editing.filter" type="textarea" :rows="4" class="mono" :placeholder="editing.source === 'event' ? t('guard.jail.filterEventPlaceholder') : 'Failed password for .* from <HOST>'" />
             <div class="form-help block">{{ t('guard.jail.filterHelp') }}</div>
           </el-form-item>
-          <el-form-item :label="t('guard.jail.ignore')">
-            <el-input v-model="editing.ignore" type="textarea" :rows="2" class="mono" />
-            <div class="form-help block">{{ t('guard.jail.ignoreHelp') }}</div>
-          </el-form-item>
         </template>
+
+        <el-divider content-position="left">{{ t('guard.jail.sectionBan') }}</el-divider>
         <el-form-item :label="t('guard.jail.condition')">
           <div class="cond">
             <DurationInput v-model="editing.findTime" :max="7 * 86400" />
@@ -363,8 +334,21 @@
         <el-form-item :label="t('guard.banTime')">
           <BanTimeInput v-model="editing.banTime" />
         </el-form-item>
-        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
-        <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+
+        <!-- 忽略规则很少需要填写，默认收起；已填写时打开编辑框自动展开。TLS 规则没有忽略规则 -->
+        <template v-if="editing.source !== 'tls'">
+          <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+          <div v-show="adv.open.value">
+            <el-form-item v-if="editing.source === 'web'" :label="t('guard.jail.ignorePaths')">
+              <el-input v-model="editing.ignore" type="textarea" :rows="2" class="mono" placeholder="/favicon.ico" />
+              <div class="form-help block">{{ t('guard.jail.ignorePathsHelp') }}</div>
+            </el-form-item>
+            <el-form-item v-else :label="t('guard.jail.ignore')">
+              <el-input v-model="editing.ignore" type="textarea" :rows="2" class="mono" />
+              <div class="form-help block">{{ t('guard.jail.ignoreHelp') }}</div>
+            </el-form-item>
+          </div>
+        </template>
 
         <el-divider content-position="left">{{ t('guard.jail.testTitle') }}</el-divider>
         <el-form-item :label="testLabel">
@@ -385,15 +369,10 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="jailVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="saveJail">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="jailGuard.close()" @save="saveJail" />
       </template>
     </el-dialog>
 
-    <!-- 防火墙规则 -->
-    <el-dialog v-model="rulesVisible" :title="status?.firewall.backend === 'iptables' ? t('guard.fw.rulesTitleIpt') : t('guard.fw.rulesTitle')" width="820px" :fullscreen="isMobile">
-      <pre class="rules mono">{{ rulesText }}</pre>
-    </el-dialog>
   </div>
 </template>
 
@@ -402,7 +381,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Ban, CopyPlus, Crosshair, FileCode, Flame, FlaskConical, LayoutTemplate, Pencil, Plus, Radar, RefreshCw, Save, Search, ShieldBan, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import type { FormInstance, FormRules } from 'element-plus'
+import { Ban, CopyPlus, Crosshair, Eye, FlaskConical, LayoutTemplate, Pencil, Plus, Radar, RefreshCw, Save, Search, ShieldBan, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import ListPager from '../components/ListPager.vue'
@@ -428,30 +408,17 @@ import DurationInput from '../components/DurationInput.vue'
 import BanTimeInput from '../components/BanTimeInput.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
-
-interface FirewallStatus {
-  enabled: boolean
-  active: boolean
-  reason?: string
-  // backend 为写入规则的防火墙：nftables，或内核没有 nf_tables 时的 iptables（legacy + ipset）
-  backend?: 'nftables' | 'iptables'
-  error?: string
-  version?: string
-  dropped: Record<string, number>
-  hits: Record<string, number>
-  openPorts: number
-  trapPorts: string
-  trapSkipped: number[]
-  // redirect 为诱饵端口与扫描检测的重定向规则（交给 Gately 确认握手）是否已写入
-  redirect?: boolean
-}
-
-interface GuardStatus {
-  firewall: FirewallStatus
-  bans: number
-  userTrapPorts: number[]
-  platform: { os: string; inDocker: boolean; journal: boolean; docker: boolean }
-}
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions, { type RowAction } from '../components/RowActions.vue'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import EditFooter from '../components/EditFooter.vue'
+import GuardFirewallCard from '../components/guard/GuardFirewallCard.vue'
+import type { GuardStatus } from '../components/guard/types'
+import { useEditGuard } from '../composables/useEditGuard'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import { validateForm } from '../composables/useFormValidate'
+import { isReadonly as readonly } from '../nav'
+import { jailAdvancedDiffs, jailNeedsFilter, jailNeedsTarget } from '../guardJail'
 
 interface Settings {
   firewall: boolean
@@ -523,6 +490,8 @@ interface TestResult {
 const { t } = useI18n()
 // 最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
 const loadError = ref('')
+// 首次加载完成前显示骨架屏
+const loaded = ref(false)
 const route = useRoute()
 const router = useRouter()
 const { isMobile, labelPosition } = useFormLayout()
@@ -558,57 +527,26 @@ const jailVisible = ref(false)
 const editing = ref<Jail>(emptyJail())
 // 复制条目时的模板，普通新增与编辑时为 null
 const copyFrom = ref<CopySource | null>(null)
+const jailFormRef = ref<FormInstance>()
+// 规则编辑框的未保存保护；只读账号只查看，不提示
+const jailGuard = useEditGuard({ visible: jailVisible, value: () => editing.value, disabled: () => readonly.value })
+// 高级设置：忽略规则已填写时计数并自动展开
+const adv = useAdvancedFields(() => jailAdvancedDiffs(editing.value), ['ignore'])
+// 与后端校验一致：名称必填；文件、服务单元、命令、容器来源需填目标并至少一条过滤规则
+const jailRules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('guard.jail.nameRequired'), trigger: 'blur' }],
+  target: [{ trigger: 'blur', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(jailNeedsTarget(editing.value.source) && !editing.value.target.trim() ? new Error(t('guard.jail.targetRequired', { field: sourceLabel(editing.value.source) })) : undefined) }],
+  filter: [{ trigger: 'blur', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(jailNeedsFilter(editing.value.source) && !editing.value.filter.trim() ? new Error(t('guard.jail.filterRequired')) : undefined) }],
+}))
 const testLines = ref('')
 const testResults = ref<TestResult[]>()
 const testing = ref(false)
-const rulesVisible = ref(false)
-const rulesText = ref('')
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(refresh, 10000)
 
 function emptyJail(): Jail {
   return { name: '', enable: true, source: 'file', target: '', filter: '', ignore: '', maxRetry: 5, findTime: 600, banTime: 0, remark: '' }
 }
-
-const dropped = computed(() => Object.values(status.value?.firewall.dropped ?? {}).reduce((a, b) => a + b, 0))
-
-const fwBadge = computed((): { type: StatusType; text: string } => {
-  const fw = status.value?.firewall
-  if (!fw?.enabled) {
-    return { type: 'off', text: t('guard.fw.disabled') }
-  }
-  if (fw.active) {
-    return { type: 'running', text: t('guard.fw.active') }
-  }
-  // 非 Linux 与内核不支持 nf_tables 都是平台限制，无法通过配置解决，用提示色
-  const platform = fw.reason === 'os' || fw.reason === 'unsupported'
-  return { type: platform ? 'info' : 'warn', text: platform ? t('guard.fw.unavailable') : t('guard.fw.inactive') }
-})
-
-// fwProblem 解释防火墙未生效的原因与处理办法
-const fwProblem = computed(() => {
-  const st = status.value
-  const fw = st?.firewall
-  if (!st || !fw || fw.active) {
-    return undefined
-  }
-  if (!fw.enabled) {
-    return { type: 'info' as const, title: t('guard.fw.disabledTitle'), hint: t('guard.fw.disabledHint') }
-  }
-  const docker = st.platform.inDocker
-  switch (fw.reason) {
-    case 'os':
-      return { type: 'info' as const, title: t('guard.fw.reasonOS'), hint: t('guard.fw.hintOS') }
-    case 'missing':
-      return { type: 'warning' as const, title: t('guard.fw.reasonMissing'), hint: docker ? t('guard.fw.hintMissingDocker') : t('guard.fw.hintMissing') }
-    case 'unsupported':
-      return { type: 'info' as const, title: t('guard.fw.reasonUnsupported'), hint: t('guard.fw.hintUnsupported') }
-    case 'permission':
-      return { type: 'warning' as const, title: t('guard.fw.reasonPermission'), hint: docker ? t('guard.fw.hintPermissionDocker') : t('guard.fw.hintPermission') }
-    default:
-      return { type: 'error' as const, title: t('guard.fw.reasonError'), hint: t('guard.fw.hintError') }
-  }
-})
 
 const filteredBans = computed(() => {
   const q = filter.value.trim().toLowerCase()
@@ -864,7 +802,21 @@ async function loadAll() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  } finally {
+    loaded.value = true
   }
+}
+
+// actionsOf 返回规则卡片的行内操作；只读账号只保留查看
+function actionsOf(j: JailView): RowAction[] {
+  if (readonly.value) {
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openJail(j) }]
+  }
+  return [
+    { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openJail(j) },
+    { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openJail(j, true) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('guard.jail.deleteConfirm'), run: () => removeJail(j) },
+  ]
 }
 
 // refresh 定时刷新状态、封禁与规则统计，不覆盖正在编辑的设置
@@ -879,7 +831,7 @@ async function refresh() {
 }
 
 async function saveSettings() {
-  if (!settings.value) {
+  if (readonly.value || !settings.value) {
     return
   }
   saving.value = true
@@ -900,6 +852,9 @@ function openBan() {
 }
 
 async function addBan() {
+  if (readonly.value) {
+    return
+  }
   saving.value = true
   try {
     await api.post('/api/guard/bans', banForm.value)
@@ -940,7 +895,14 @@ function openJail(j?: JailView, copy = false) {
     editing.value.key = ''
     editing.value.name = uniqueName(j.name, jails.value.map((x) => x.name))
   }
+  showJailEditor()
+}
+
+// showJailEditor 打开规则编辑框：按是否填写了忽略规则决定高级区展开，清掉上次的校验提示
+function showJailEditor() {
+  adv.reset()
   jailVisible.value = true
+  jailFormRef.value?.clearValidate()
 }
 
 function addFromPreset(id: string) {
@@ -951,10 +913,13 @@ function addFromPreset(id: string) {
   editing.value = { ...emptyJail(), ...JSON.parse(JSON.stringify(p)), name: presetName(p), enable: true, remark: '' }
   testLines.value = ''
   testResults.value = undefined
-  jailVisible.value = true
+  showJailEditor()
 }
 
 async function saveJail() {
+  if (readonly.value || !(await validateForm(jailFormRef.value, adv.reveal))) {
+    return
+  }
   saving.value = true
   try {
     const { key, ...body } = editing.value
@@ -1002,15 +967,6 @@ async function runTest() {
   }
 }
 
-async function showRules() {
-  try {
-    rulesText.value = (await api.get<{ rules: string }>('/api/guard/firewall/rules')).rules
-    rulesVisible.value = true
-  } catch (e) {
-    ElMessage.error((e as Error).message)
-  }
-}
-
 async function loadListeners() {
   try {
     listeners.value = await api.get<WebListener[]>('/api/webservice/listeners')
@@ -1046,57 +1002,25 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.stat {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--el-fill-color-light);
-}
-.stat-value {
-  font-size: 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.stat-label {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-.fw-alert {
-  margin-top: 12px;
-}
-.err-detail {
-  margin-top: 4px;
-  font-size: 12px;
-  word-break: break-all;
-}
 .guard-tabs {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 .table-load-error {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .search {
   width: 280px;
@@ -1108,30 +1032,30 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   line-height: 1.4;
-  padding: 2px 0;
+  padding: var(--g-space-0) 0;
 }
 .preset-desc {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .target-line {
   word-break: break-all;
 }
 .err-line {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .top-help {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .unit {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
   color: var(--el-text-color-secondary);
 }
 .w-420 {
@@ -1141,7 +1065,7 @@ onMounted(async () => {
 .tls-kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .tls-kinds .el-checkbox {
   margin-right: 0;
@@ -1150,29 +1074,29 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .test-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+  gap: var(--g-space-4);
+  margin-top: var(--g-space-3);
 }
 .test-results {
   width: 100%;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   max-height: 240px;
   overflow: auto;
   border: 1px solid var(--g-border);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: var(--g-radius-xs);
+  padding: var(--g-space-2) var(--g-space-3);
 }
 .test-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 2px 0;
-  font-size: 12px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-0) 0;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .test-row.hit {
@@ -1184,13 +1108,6 @@ onMounted(async () => {
   line-height: 22px;
   word-break: break-all;
 }
-.rules {
-  margin: 0;
-  max-height: 65vh;
-  overflow: auto;
-  font-size: 12px;
-  white-space: pre;
-}
 .text-danger {
   color: var(--el-color-danger);
 }
@@ -1198,9 +1115,6 @@ onMounted(async () => {
   color: var(--el-color-warning);
 }
 @media (max-width: 767.98px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .search {
     width: 100%;
   }

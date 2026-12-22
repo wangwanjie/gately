@@ -30,7 +30,7 @@ function setMode(v: string) {
 <style scoped>
 .ban-time {
   display: inline-flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: center;
   flex-wrap: wrap;
 }

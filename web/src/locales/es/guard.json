@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Marca los tipos de fallo que se cuentan, al menos uno. Las preconexiones del navegador y los cambios de red del móvil también causan «corte a mitad del handshake», así que usa un número generoso.",
     "withinTls": "fallos de handshake en",
     "testReasons": "Motivos del fallo",
-    "testReasonsPlaceholder": "Un motivo de fallo de handshake por línea, p. ej. EOF o tls: first record does not look like a TLS handshake; solo se prueba el tipo"
+    "testReasonsPlaceholder": "Un motivo de fallo de handshake por línea, p. ej. EOF o tls: first record does not look like a TLS handshake; solo se prueba el tipo",
+    "sectionMatch": "Coincidencia",
+    "sectionBan": "Condiciones de bloqueo",
+    "nameRequired": "Introduce un nombre",
+    "targetRequired": "Rellena: {field}",
+    "filterRequired": "Introduce al menos una regla de filtro"
   },
   "trap": {
     "title": "Puertos trampa",
