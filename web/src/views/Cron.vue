@@ -3,7 +3,7 @@
     <PageHeader :title="t('cron.title')" doc="modules/tools" :desc="t('cron.desc')" :icon="CalendarClock">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('cron.addTask') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('cron.addTask') }}</el-button>
     </PageHeader>
 
     <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('cron.empty')">
@@ -11,7 +11,7 @@
         <EntityCard v-bind="bind" :off="!tk.enable" :compact="compact || sorting">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="tk.enable" :aria-label="t('common.toggleItem', { name: tk.name || '-' })" @change="(v: string | number | boolean) => toggle(tk, Boolean(v))" />
+            <el-switch v-else :model-value="tk.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: tk.name || '-' })" @change="(v: string | number | boolean) => toggle(tk, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ tk.name }}</span>
@@ -37,11 +37,11 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="Play" :disabled="tk.running" @click="runNow(tk)">{{ t('cron.runNow') }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="Play" :disabled="tk.running" @click="runNow(tk)">{{ t('cron.runNow') }}</el-button>
             <el-button text size="small" :icon="History" @click="showHistory(tk)">{{ t('cron.history') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(tk)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('cron.confirmDelete')" @confirm="remove(tk)">
+            <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(tk)">{{ editText }}</el-button>
+            <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
+            <el-popconfirm v-if="!readonly" :title="t('cron.confirmDelete')" @confirm="remove(tk)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
               </template>
@@ -51,14 +51,14 @@
       </template>
     </GroupedList>
 
-    <LogCard url="/api/cron/logs" clearable />
+    <LogCard url="/api/cron/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('cron.editTask') : t('cron.addTask')" width="680px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('cron.editTask') : t('cron.addTask')" width="680px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="110px" :label-position="labelPosition">
-        <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="110px" :label-position="labelPosition" :disabled="readonly">
+        <el-form-item :label="t('common.name')" prop="name"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
-        <el-form-item :label="t('cron.schedule')">
+        <el-form-item :label="t('cron.schedule')" prop="spec">
           <el-input v-model="editing.spec" class="mono" :placeholder="t('cron.specPlaceholder')" @blur="preview" />
           <div v-if="nextRuns.length" class="form-help">{{ t('cron.nextRuns', { list: nextRuns.map((d) => new Date(d).toLocaleString()).join('；') }) }}</div>
           <div v-if="specError" class="form-help text-danger">{{ specError }}</div>
@@ -96,8 +96,7 @@
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
@@ -121,7 +120,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { CalendarClock, CopyPlus, History, Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
+import { CalendarClock, CopyPlus, Eye, History, Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
+import type { FormInstance, FormRules } from 'element-plus'
 import { api, errorText } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import CompactToggle from '../components/CompactToggle.vue'
@@ -143,6 +143,10 @@ import HookTestButton from '../components/HookTestButton.vue'
 import type { HookTestResult } from '../hookTest'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { validateForm } from '../composables/useFormValidate'
+import { isReadonly as readonly } from '../nav'
 import EmptyState from '../components/EmptyState.vue'
 
 interface Run {
@@ -201,6 +205,15 @@ const nextRuns = ref<string[]>([])
 const specError = ref('')
 const historyVisible = ref(false)
 const history = ref<Run[]>([])
+const formRef = ref<FormInstance>()
+const saving = ref(false)
+// 编辑弹窗的未保存保护；只读查看时不拦截关闭
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
+const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
+const rules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('cron.nameRequired'), trigger: 'blur' }],
+  spec: [{ required: true, whitespace: true, message: t('cron.specRequired'), trigger: 'blur' }],
+}))
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 5000)
 
@@ -298,6 +311,11 @@ function testTask() {
 }
 
 async function save() {
+  // 名称与执行计划必填：未填写时就地提示并滚动到第一个出错的字段
+  if (!(await validateForm(formRef.value))) {
+    return
+  }
+  saving.value = true
   try {
     const { key, ...body } = editing.value
     if (key) {
@@ -309,6 +327,8 @@ async function save() {
     await load()
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = false
   }
 }
 
