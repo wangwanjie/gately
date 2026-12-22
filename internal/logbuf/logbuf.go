@@ -297,15 +297,18 @@ func (b *Buffer) Clear() {
 
 // Logger 是绑定了来源标签的便捷写入器。
 type Logger struct {
-	buf    *Buffer
-	source string
+	buf *Buffer
+	// source 为来源标签，With 派生的写入器共享同一份，SetSource 改名后它们写入的新日志一起使用新标签
+	source *atomic.Pointer[string]
 	// fields 为 With 附加的结构化字段，随每条日志写入
 	fields Fields
 }
 
 // Logger 返回带来源标签的写入器，例如每条转发规则一个。
 func (b *Buffer) Logger(source string) *Logger {
-	return &Logger{buf: b, source: source}
+	p := new(atomic.Pointer[string])
+	p.Store(&source)
+	return &Logger{buf: b, source: p}
 }
 
 // With 返回附带结构化字段的写入器，用于单条日志，例如 log.With(logbuf.Fields{"ip": ip}).Infof(...)。
@@ -333,7 +336,12 @@ func (l *Logger) Field(key string) string {
 
 // Source 返回日志来源标签。
 func (l *Logger) Source() string {
-	return l.source
+	return *l.source.Load()
+}
+
+// SetSource 修改来源标签，例如监听器改名后。此后写入的日志（包括 With 派生的写入器）使用新标签，已写入的日志保持原样。
+func (l *Logger) SetSource(source string) {
+	l.source.Store(&source)
 }
 
 // Enabled 判断 level 级别的日志当前是否会被记录，见 Buffer.Enabled。
@@ -343,7 +351,7 @@ func (l *Logger) Enabled(level string) bool {
 
 // Log 以指定级别写入一条已格式化的日志，供托管外部进程的输出使用。
 func (l *Logger) Log(level, msg string) {
-	l.buf.AddFields(level, l.source, msg, l.fields)
+	l.buf.AddFields(level, l.Source(), msg, l.fields)
 }
 
 // Debugf 写入调试日志。调试级别未开启时（默认）在格式化之前直接返回。
@@ -378,7 +386,7 @@ func (l *Logger) Errorf(format string, args ...any) {
 // logf 格式化并写入一条日志，同时记下格式串与各参数的位置，供按语言翻译时使用。
 func (l *Logger) logf(level, format string, args []any) {
 	msg, lens := render(format, args)
-	l.buf.add(Entry{Time: time.Now(), Level: level, Source: l.source, Message: msg, Fields: l.fields, Format: format, Args: lens})
+	l.buf.add(Entry{Time: time.Now(), Level: level, Source: l.Source(), Message: msg, Fields: l.fields, Format: format, Args: lens})
 }
 
 // Resize 修改缓冲容量，保留最新的日志。

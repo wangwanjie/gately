@@ -62,7 +62,7 @@ func (w *serverLogWriter) Write(p []byte) (int, error) {
 	}
 	if level == LevelDebug && key == "" {
 		// 客户端断开、超时等常见噪声只记调试级别，不做节流
-		w.l.buf.AddFields(level, w.l.source, text, w.l.fields)
+		w.l.buf.AddFields(level, w.l.Source(), text, w.l.fields)
 		return len(p), nil
 	}
 	w.mu.Lock()
@@ -85,7 +85,7 @@ func (w *serverLogWriter) Write(p []byte) (int, error) {
 	}
 	st.last, st.suppressed = now, 0
 	w.mu.Unlock()
-	w.l.buf.AddFields(level, w.l.source, text, w.l.fields)
+	w.l.buf.AddFields(level, w.l.Source(), text, w.l.fields)
 	return len(p), nil
 }
 

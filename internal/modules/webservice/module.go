@@ -380,6 +380,8 @@ func (m *Module) restartLocked(key string) {
 	}) {
 		return
 	}
+	// 先按新名称刷新日志标签，本次热更新的日志就用新名称；改名或删除可能改变同名监听器的区分后缀，全部刷新
+	m.relabelLocked()
 	// 站点表替换后再按新配置检查一次敲门放行：saveLocked 里的检查发生在替换之前，期间旧站点表上登录的
 	// 已删除用户或旧凭据仍可能登记放行，替换后不再有这样的请求
 	defer m.syncKnockLocked()
@@ -407,6 +409,15 @@ func (m *Module) restartLocked(key string) {
 	for _, l := range m.cfg.Listeners {
 		if l.Key == key && l.Enable {
 			m.startLocked(l)
+		}
+	}
+}
+
+// relabelLocked 按当前配置刷新运行中监听的日志来源标签（监听器改名后无需重启监听），已写入的日志保持原名称。
+func (m *Module) relabelLocked() {
+	for _, l := range m.cfg.Listeners {
+		if r, ok := m.runners[l.Key]; ok {
+			r.log.SetSource(listenerLogLabel(l, m.cfg.Listeners))
 		}
 	}
 }
