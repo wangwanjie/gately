@@ -140,8 +140,20 @@ const (
 	maxInterval = 60 * time.Second
 )
 
-// Snapshot 采集一次主机信息。
+// Snapshot 采集一次完整的主机信息（概览、诊断包使用）。
 func (c *Collector) Snapshot() Snapshot {
+	return c.snapshot(true)
+}
+
+// HostSample 采集一次供周期性采样（性能监控每 5 秒一次）使用的主机信息：与 Snapshot 共用计数器基准，
+// 使用率、负载、内存、磁盘、本进程与托管进程的数据相同，但不枚举网卡（Interfaces 为空），
+// 也不读取内核、发行版、CPU 型号与开机时间这些静态信息。空闲时的 CPU 占用大多来自这两项。
+func (c *Collector) HostSample() Snapshot {
+	return c.snapshot(false)
+}
+
+// snapshot 采集一次主机信息，full 为 false 时跳过网卡与静态信息。
+func (c *Collector) snapshot(full bool) Snapshot {
 	// 演示模式不暴露真实主机信息：返回随时间变化的模拟数据
 	if demo.Enabled() {
 		return demoSnapshot(time.Now())
@@ -167,11 +179,16 @@ func (c *Collector) Snapshot() Snapshot {
 	}
 	s.Hostname, _ = os.Hostname()
 	s.CPU.Cores = runtime.NumCPU()
-	fillPlatform(&s)
+	if full {
+		fillStatic(&s)
+	}
+	fillDynamic(&s)
 	if c.dir != "" {
 		s.Disk = diskUsage(c.dir)
 	}
-	s.Interfaces = interfaces(cur, prev)
+	if full {
+		s.Interfaces = interfaces(cur, prev)
+	}
 	fillProcess(&s.Process)
 	kidsPrev := c.kids
 	if kidsPrev.at.IsZero() || cur.at.Sub(kidsPrev.at) > maxInterval {

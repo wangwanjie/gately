@@ -61,25 +61,29 @@ func readRaw() rawSample {
 	return s
 }
 
-// fillPlatform 读取 CPU 型号、内存、负载、内核与发行版信息。
-func fillPlatform(s *Snapshot) {
+// fillStatic 填写内核、发行版、CPU 型号与开机时间。
+func fillStatic(s *Snapshot) {
 	s.Kernel = readTrim("/proc/sys/kernel/osrelease")
 	s.Platform = osRelease()
 	s.CPU.Model = cpuModel()
+	if b, err := os.ReadFile("/proc/uptime"); err == nil {
+		f := strings.Fields(string(b))
+		if len(f) > 0 {
+			if up, err := strconv.ParseFloat(f[0], 64); err == nil {
+				s.BootTime = time.Now().Add(-time.Duration(up * float64(time.Second))).Unix()
+			}
+		}
+	}
+}
+
+// fillDynamic 填写负载与内存。
+func fillDynamic(s *Snapshot) {
 	if b, err := os.ReadFile("/proc/loadavg"); err == nil {
 		f := strings.Fields(string(b))
 		if len(f) >= 3 {
 			for _, x := range f[:3] {
 				v, _ := strconv.ParseFloat(x, 64)
 				s.CPU.Load = append(s.CPU.Load, v)
-			}
-		}
-	}
-	if b, err := os.ReadFile("/proc/uptime"); err == nil {
-		f := strings.Fields(string(b))
-		if len(f) > 0 {
-			if up, err := strconv.ParseFloat(f[0], 64); err == nil {
-				s.BootTime = time.Now().Add(-time.Duration(up * float64(time.Second))).Unix()
 			}
 		}
 	}

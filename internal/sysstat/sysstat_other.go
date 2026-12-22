@@ -11,7 +11,9 @@ func readRaw() rawSample {
 	return rawSample{at: time.Now()}
 }
 
-func fillPlatform(s *Snapshot) {}
+func fillStatic(s *Snapshot) {}
+
+func fillDynamic(s *Snapshot) {}
 
 func fillProcessOS(p *Process) {}
 
