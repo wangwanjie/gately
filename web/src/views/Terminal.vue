@@ -772,6 +772,8 @@ function notifyKept(tab: TermTab, minutes: number) {
     type: 'info',
     duration: 10000,
     showClose: true,
+    // 手机上让出头部（返回、当前会话、文件、更多），提示显示在其下方
+    offset: isMobile.value ? 64 : undefined,
     message: h('span', { class: 'term-kept-msg' }, [
       t('terminal.close.kept', { title: tab.title, minutes }),
       ' ',
