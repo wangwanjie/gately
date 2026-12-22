@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, provide, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, provide, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Container, Plus, RefreshCw } from 'lucide-vue-next'
@@ -40,7 +40,6 @@ import TaskPanel from './docker/TaskPanel.vue'
 import VolumesTab from './docker/VolumesTab.vue'
 import EngineErrorPanel from './docker/EngineErrorPanel.vue'
 import { composeRequest, containerList, dockerError, dockerInfo, lastOkAt, reportError } from './docker/state'
-import ContainerDetail from './docker/ContainerDetail.vue'
 import TaskEntry from './docker/TaskEntry.vue'
 import { DETAIL_HOST, findContainer } from './docker/detailHost'
 import type { ContainerView, DockerTask } from './docker/types'
@@ -86,12 +85,14 @@ function create() {
 }
 
 // ---------- 容器详情抽屉 ----------
+// 详情抽屉（概览、日志、监控、文件等）首次打开时才加载，列表首屏不下载这部分代码
+const ContainerDetail = defineAsyncComponent(() => import('./docker/ContainerDetail.vue'))
 const detailVisible = ref(false)
 const detailId = ref('')
 const detailTab = ref('overview')
 // detailFallback 为打开时的快照：列表刷新前也有名称与状态可显示
 const detailFallback = ref<ContainerView>()
-const detailRef = ref<InstanceType<typeof ContainerDetail> | null>(null)
+const detailRef = ref<{ confirmLeave: () => Promise<boolean> } | null>(null)
 // 抽屉展示列表里的最新对象：刷新后状态变化能及时反映，容器消失（多为被重建）时终端冻结输入
 const detailContainer = computed(() => findContainer(containerList.value ?? [], detailId.value) ?? detailFallback.value)
 const detailGone = computed(() => !!detailId.value && !!containerList.value && !findContainer(containerList.value, detailId.value))

@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUpCircle, CheckSquare, ChevronDown, ChevronRight, FolderTree, Plus, Search, SearchCheck, X } from 'lucide-vue-next'
@@ -116,8 +116,6 @@ import { useCompactView } from '../../composables/useCompactView'
 import RestartOverlay from '../../components/RestartOverlay.vue'
 import ContainerCard from './ContainerCard.vue'
 import RangeSwitch from '../../components/RangeSwitch.vue'
-import ContainerForm from './ContainerForm.vue'
-import BatchUpgradeDialog from './BatchUpgradeDialog.vue'
 import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, verifyBatch, withRebuilt, type BatchKind, type BatchPlan } from './batchPlan'
 import { isProblem } from './format'
 import { matchesState } from './containerActions'
@@ -134,6 +132,9 @@ import EmptyState from '../../components/EmptyState.vue'
 import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
+// 批量升级确认框与容器表单按需加载
+const BatchUpgradeDialog = defineAsyncComponent(() => import('./BatchUpgradeDialog.vue'))
+const ContainerForm = defineAsyncComponent(() => import('./ContainerForm.vue'))
 
 const { isMobile, labelPosition } = useFormLayout()
 const containers = ref<ContainerView[]>([])
