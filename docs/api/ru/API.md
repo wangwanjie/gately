@@ -77,7 +77,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/portforward/logs` | `portforward:read` | Просмотр журнала работы модуля |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Список всех источников журналов модуля |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Экспорт журналов модуля |
-| GET | `/api/portforward/logs/context` | `portforward:read` |  |
+| GET | `/api/portforward/logs/context` | `portforward:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | Обзор аномалий журнала модуля |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Очистить журнал работы модуля |
 | GET | `/api/portforward/rules` | `portforward:read` | Список: Правило проброса портов |
 | POST | `/api/portforward/rules` | `portforward:write` | Добавить: Правило проброса портов |
@@ -99,7 +103,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/protoroute/logs` | `protoroute:read` | Просмотр журнала работы модуля |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Список всех источников журналов модуля |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Экспорт журналов модуля |
-| GET | `/api/protoroute/logs/context` | `protoroute:read` |  |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | Обзор аномалий журнала модуля |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Очистить журнал работы модуля |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Список: правило маршрутизации по протоколу |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Добавить: правило маршрутизации по протоколу |
@@ -121,7 +129,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/logs` | `ddns:read` | Просмотр журнала работы модуля |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Список всех источников журналов модуля |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Экспорт журналов модуля |
-| GET | `/api/ddns/logs/context` | `ddns:read` |  |
+| GET | `/api/ddns/logs/context` | `ddns:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | Обзор аномалий журнала модуля |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Очистить журнал работы модуля |
 | GET | `/api/ddns/tasks` | `ddns:read` | Список: Задача DDNS |
 | POST | `/api/ddns/tasks` | `ddns:write` | Добавить: Задача DDNS |
@@ -154,7 +166,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/logs` | `stun:read` | Просмотр журнала работы модуля |
 | GET | `/api/stun/logs/sources` | `stun:read` | Список всех источников журналов модуля |
 | GET | `/api/stun/logs/export` | `stun:read` | Экспорт журналов модуля |
-| GET | `/api/stun/logs/context` | `stun:read` |  |
+| GET | `/api/stun/logs/context` | `stun:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/stun/logs/stats` | `stun:read` | Обзор аномалий журнала модуля |
+| GET | `/api/stun/logs/debug` | `stun:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/stun/logs/debug` | `stun:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/stun/logs` | `stun:write` | Очистить журнал работы модуля |
 | GET | `/api/stun/rules` | `stun:read` | Список: Правило STUN |
 | POST | `/api/stun/rules` | `stun:write` | Добавить: Правило STUN |
@@ -179,7 +195,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/logs` | `tailscale:read` | Просмотр журнала работы модуля |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Список всех источников журналов модуля |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Экспорт журналов модуля |
-| GET | `/api/tailscale/logs/context` | `tailscale:read` |  |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | Обзор аномалий журнала модуля |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Очистить журнал работы модуля |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Список: экземпляр Tailscale |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Добавить экземпляр Tailscale |
@@ -215,7 +235,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/netbird/logs` | `netbird:read` | Просмотр журнала работы модуля |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Список всех источников журналов модуля |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Экспорт журналов модуля |
-| GET | `/api/netbird/logs/context` | `netbird:read` |  |
+| GET | `/api/netbird/logs/context` | `netbird:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | Обзор аномалий журнала модуля |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Очистить журнал работы модуля |
 | GET | `/api/netbird/instances` | `netbird:read` | Список: Экземпляр NetBird |
 | POST | `/api/netbird/instances` | `netbird:write` | Добавить экземпляр NetBird |
@@ -249,7 +273,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/easytier/logs` | `easytier:read` | Просмотр журнала работы модуля |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Список всех источников журналов модуля |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Экспорт журналов модуля |
-| GET | `/api/easytier/logs/context` | `easytier:read` |  |
+| GET | `/api/easytier/logs/context` | `easytier:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | Обзор аномалий журнала модуля |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Очистить журнал работы модуля |
 | GET | `/api/easytier/instances` | `easytier:read` | Список: Экземпляр EasyTier |
 | POST | `/api/easytier/instances` | `easytier:write` | Добавить экземпляр EasyTier |
@@ -282,7 +310,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/wireguard/logs` | `wireguard:read` | Просмотр журнала работы модуля |
 | GET | `/api/wireguard/logs/sources` | `wireguard:read` | Список всех источников журналов модуля |
 | GET | `/api/wireguard/logs/export` | `wireguard:read` | Экспорт журналов модуля |
-| GET | `/api/wireguard/logs/context` | `wireguard:read` |  |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | Обзор аномалий журнала модуля |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/wireguard/logs` | `wireguard:write` | Очистить журнал работы модуля |
 | GET | `/api/wireguard/instances` | `wireguard:read` | Список: Интерфейсы WireGuard |
 | POST | `/api/wireguard/instances` | `wireguard:write` | Добавление интерфейса WireGuard |
@@ -310,7 +342,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/frp/logs` | `frp:read` | Просмотр журнала работы модуля |
 | GET | `/api/frp/logs/sources` | `frp:read` | Список всех источников журналов модуля |
 | GET | `/api/frp/logs/export` | `frp:read` | Экспорт журналов модуля |
-| GET | `/api/frp/logs/context` | `frp:read` |  |
+| GET | `/api/frp/logs/context` | `frp:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/frp/logs/stats` | `frp:read` | Обзор аномалий журнала модуля |
+| GET | `/api/frp/logs/debug` | `frp:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/frp/logs/debug` | `frp:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/frp/logs` | `frp:write` | Очистить журнал работы модуля |
 | GET | `/api/frp/clients` | `frp:read` | Список: Клиент frp |
 | POST | `/api/frp/clients` | `frp:write` | Добавить: Клиент frp |
@@ -367,7 +403,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Просмотр журнала работы модуля |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Список всех источников журналов модуля |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Экспорт журналов модуля |
-| GET | `/api/cloudflared/logs/context` | `cloudflared:read` |  |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | Обзор аномалий журнала модуля |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Очистить журнал работы модуля |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Список: Туннель Cloudflare |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Добавить: Туннель Cloudflare |
@@ -400,7 +440,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ssl/logs` | `ssl:read` | Просмотр журнала работы модуля |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Список всех источников журналов модуля |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Экспорт журналов модуля |
-| GET | `/api/ssl/logs/context` | `ssl:read` |  |
+| GET | `/api/ssl/logs/context` | `ssl:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | Обзор аномалий журнала модуля |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Очистить журнал работы модуля |
 | GET | `/api/ssl/certs` | `ssl:read` | Список: Сертификат |
 | POST | `/api/ssl/certs` | `ssl:write` | Добавить: Сертификат |
@@ -430,7 +474,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/waf/logs` | `waf:read` | Просмотр журнала работы модуля |
 | GET | `/api/waf/logs/sources` | `waf:read` | Список всех источников журналов модуля |
 | GET | `/api/waf/logs/export` | `waf:read` | Экспорт журналов модуля |
-| GET | `/api/waf/logs/context` | `waf:read` |  |
+| GET | `/api/waf/logs/context` | `waf:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/waf/logs/stats` | `waf:read` | Обзор аномалий журнала модуля |
+| GET | `/api/waf/logs/debug` | `waf:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/waf/logs/debug` | `waf:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/waf/logs` | `waf:write` | Очистить журнал работы модуля |
 | GET | `/api/waf/instances` | `waf:read` | Список: Экземпляр WAF |
 | POST | `/api/waf/instances` | `waf:write` | Добавить: Экземпляр WAF |
@@ -453,7 +501,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/logs` | `webservice:read` | Просмотр журнала работы модуля |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Список всех источников журналов модуля |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Экспорт журналов модуля |
-| GET | `/api/webservice/logs/context` | `webservice:read` |  |
+| GET | `/api/webservice/logs/context` | `webservice:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | Обзор аномалий журнала модуля |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Очистить журнал работы модуля |
 | GET | `/api/webservice/listeners` | `webservice:read` | Список: Прослушивание веб-службы |
 | POST | `/api/webservice/listeners` | `webservice:write` | Добавить: Прослушивание веб-службы |
@@ -545,7 +597,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/guard/logs` | `guard:read` | Просмотр журнала работы модуля |
 | GET | `/api/guard/logs/sources` | `guard:read` | Список всех источников журналов модуля |
 | GET | `/api/guard/logs/export` | `guard:read` | Экспорт журналов модуля |
-| GET | `/api/guard/logs/context` | `guard:read` |  |
+| GET | `/api/guard/logs/context` | `guard:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/guard/logs/stats` | `guard:read` | Обзор аномалий журнала модуля |
+| GET | `/api/guard/logs/debug` | `guard:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/guard/logs/debug` | `guard:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/guard/logs` | `guard:write` | Очистить журнал работы модуля |
 | GET | `/api/guard/jails` | `guard:read` | Список: правило защиты от вторжений |
 | POST | `/api/guard/jails` | `guard:write` | Добавить: правило защиты от вторжений |
@@ -574,7 +630,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/knock/logs` | `knock:read` | Просмотр журнала работы модуля |
 | GET | `/api/knock/logs/sources` | `knock:read` | Список всех источников журналов модуля |
 | GET | `/api/knock/logs/export` | `knock:read` | Экспорт журналов модуля |
-| GET | `/api/knock/logs/context` | `knock:read` |  |
+| GET | `/api/knock/logs/context` | `knock:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/knock/logs/stats` | `knock:read` | Обзор аномалий журнала модуля |
+| GET | `/api/knock/logs/debug` | `knock:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/knock/logs/debug` | `knock:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/knock/logs` | `knock:write` | Очистить журнал работы модуля |
 | GET | `/api/knock/rules` | `knock:read` | Список: Правила стука по портам |
 | POST | `/api/knock/rules` | `knock:write` | Добавить: Правила стука по портам |
@@ -600,7 +660,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/wol/logs` | `wol:read` | Просмотр журнала работы модуля |
 | GET | `/api/wol/logs/sources` | `wol:read` | Список всех источников журналов модуля |
 | GET | `/api/wol/logs/export` | `wol:read` | Экспорт журналов модуля |
-| GET | `/api/wol/logs/context` | `wol:read` |  |
+| GET | `/api/wol/logs/context` | `wol:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/wol/logs/stats` | `wol:read` | Обзор аномалий журнала модуля |
+| GET | `/api/wol/logs/debug` | `wol:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/wol/logs/debug` | `wol:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/wol/logs` | `wol:write` | Очистить журнал работы модуля |
 | GET | `/api/wol/devices` | `wol:read` | Список: Разбудить устройство |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Добавить: Разбудить устройство |
@@ -636,7 +700,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webterminal/logs` | `webterminal:read` | Просмотр журнала работы модуля |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Список всех источников журналов модуля |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Экспорт журналов модуля |
-| GET | `/api/webterminal/logs/context` | `webterminal:read` |  |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | Обзор аномалий журнала модуля |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Очистить журнал работы модуля |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Список: Подключение терминала |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Добавить: Подключение терминала |
@@ -706,7 +774,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cron/logs` | `cron:read` | Просмотр журнала работы модуля |
 | GET | `/api/cron/logs/sources` | `cron:read` | Список всех источников журналов модуля |
 | GET | `/api/cron/logs/export` | `cron:read` | Экспорт журналов модуля |
-| GET | `/api/cron/logs/context` | `cron:read` |  |
+| GET | `/api/cron/logs/context` | `cron:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/cron/logs/stats` | `cron:read` | Обзор аномалий журнала модуля |
+| GET | `/api/cron/logs/debug` | `cron:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/cron/logs/debug` | `cron:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/cron/logs` | `cron:write` | Очистить журнал работы модуля |
 | GET | `/api/cron/tasks` | `cron:read` | Список: Запланированная задача |
 | POST | `/api/cron/tasks` | `cron:write` | Добавить: Запланированная задача |
@@ -729,7 +801,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/docker/logs` | `docker:read` | Просмотр журнала работы модуля |
 | GET | `/api/docker/logs/sources` | `docker:read` | Список всех источников журналов модуля |
 | GET | `/api/docker/logs/export` | `docker:read` | Экспорт журналов модуля |
-| GET | `/api/docker/logs/context` | `docker:read` |  |
+| GET | `/api/docker/logs/context` | `docker:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/docker/logs/stats` | `docker:read` | Обзор аномалий журнала модуля |
+| GET | `/api/docker/logs/debug` | `docker:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/docker/logs/debug` | `docker:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/docker/logs` | `docker:write` | Очистить журнал работы модуля |
 | GET | `/api/docker/tasks` | `docker:read` | Список фоновых задач |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Просмотр хода выполнения и вывода фоновой задачи |
@@ -804,7 +880,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webdav/logs` | `webdav:read` | Просмотр журнала работы модуля |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Список всех источников журналов модуля |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Экспорт журналов модуля |
-| GET | `/api/webdav/logs/context` | `webdav:read` |  |
+| GET | `/api/webdav/logs/context` | `webdav:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | Обзор аномалий журнала модуля |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Очистить журнал работы модуля |
 | GET | `/api/webdav/settings` | `webdav:read` | Чтение настроек WebDAV |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Показать пароли локальных пользователей открытым текстом |
@@ -819,7 +899,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ftp/logs` | `ftp:read` | Просмотр журнала работы модуля |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Список всех источников журналов модуля |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Экспорт журналов модуля |
-| GET | `/api/ftp/logs/context` | `ftp:read` |  |
+| GET | `/api/ftp/logs/context` | `ftp:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | Обзор аномалий журнала модуля |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Очистить журнал работы модуля |
 | GET | `/api/ftp/settings` | `ftp:read` | Чтение настроек FTP |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Показать пароли локальных пользователей открытым текстом |
@@ -834,7 +918,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/smb/logs` | `smb:read` | Просмотр журнала работы модуля |
 | GET | `/api/smb/logs/sources` | `smb:read` | Список всех источников журналов модуля |
 | GET | `/api/smb/logs/export` | `smb:read` | Экспорт журналов модуля |
-| GET | `/api/smb/logs/context` | `smb:read` |  |
+| GET | `/api/smb/logs/context` | `smb:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/smb/logs/stats` | `smb:read` | Обзор аномалий журнала модуля |
+| GET | `/api/smb/logs/debug` | `smb:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/smb/logs/debug` | `smb:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/smb/logs` | `smb:write` | Очистить журнал работы модуля |
 | GET | `/api/smb/settings` | `smb:read` | Получить настройки SMB |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Показать пароли локальных пользователей открытым текстом |
@@ -849,7 +937,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Просмотр журнала работы модуля |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Список всех источников журналов модуля |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Экспорт журналов модуля |
-| GET | `/api/filebrowser/logs/context` | `filebrowser:read` |  |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | Обзор аномалий журнала модуля |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Очистить журнал работы модуля |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | Список: Экземпляр File Browser |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | Добавить: Экземпляр File Browser |
@@ -880,7 +972,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/storage/logs` | `storage:read` | Просмотр журнала работы модуля |
 | GET | `/api/storage/logs/sources` | `storage:read` | Список всех источников журналов модуля |
 | GET | `/api/storage/logs/export` | `storage:read` | Экспорт журналов модуля |
-| GET | `/api/storage/logs/context` | `storage:read` |  |
+| GET | `/api/storage/logs/context` | `storage:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/storage/logs/stats` | `storage:read` | Обзор аномалий журнала модуля |
+| GET | `/api/storage/logs/debug` | `storage:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/storage/logs/debug` | `storage:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/storage/logs` | `storage:write` | Очистить журнал работы модуля |
 | GET | `/api/storage/mounts` | `storage:read` | Список: Монтирование хранилищ |
 | POST | `/api/storage/mounts` | `storage:write` | Добавить: Монтирование хранилищ |
@@ -907,7 +1003,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/rclone/logs` | `rclone:read` | Просмотр журнала работы модуля |
 | GET | `/api/rclone/logs/sources` | `rclone:read` | Список всех источников журналов модуля |
 | GET | `/api/rclone/logs/export` | `rclone:read` | Экспорт журналов модуля |
-| GET | `/api/rclone/logs/context` | `rclone:read` |  |
+| GET | `/api/rclone/logs/context` | `rclone:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/rclone/logs/stats` | `rclone:read` | Обзор аномалий журнала модуля |
+| GET | `/api/rclone/logs/debug` | `rclone:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/rclone/logs/debug` | `rclone:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/rclone/logs/debug` | `rclone:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/rclone/logs` | `rclone:write` | Очистить журнал работы модуля |
 | GET | `/api/rclone/mounts` | `rclone:read` | Список: Элемент |
 | POST | `/api/rclone/mounts` | `rclone:write` | Добавить: Элемент |
@@ -938,7 +1038,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/logs` | `notify:read` | Просмотр журнала работы модуля |
 | GET | `/api/notify/logs/sources` | `notify:read` | Список всех источников журналов модуля |
 | GET | `/api/notify/logs/export` | `notify:read` | Экспорт журналов модуля |
-| GET | `/api/notify/logs/context` | `notify:read` |  |
+| GET | `/api/notify/logs/context` | `notify:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/notify/logs/stats` | `notify:read` | Обзор аномалий журнала модуля |
+| GET | `/api/notify/logs/debug` | `notify:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/notify/logs/debug` | `notify:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/notify/logs` | `notify:write` | Очистить журнал работы модуля |
 | GET | `/api/notify/channels` | `notify:read` | Список: Каналы уведомлений |
 | POST | `/api/notify/channels` | `notify:write` | Добавить: Каналы уведомлений |
@@ -977,7 +1081,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ntfy/logs` | `ntfy:read` | Просмотр журнала работы модуля |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Список всех источников журналов модуля |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Экспорт журналов модуля |
-| GET | `/api/ntfy/logs/context` | `ntfy:read` |  |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | Обзор аномалий журнала модуля |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Очистить журнал работы модуля |
 | GET | `/api/ntfy/server` | `ntfy:read` | Прочитать настройки и состояние сервера ntfy |
 | PUT | `/api/ntfy/server` | `ntfy:write` | Сохранить настройки сервера ntfy и при необходимости запустить или остановить его |
@@ -1000,7 +1108,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/logs` | `perf:read` | Просмотр журнала работы модуля |
 | GET | `/api/perf/logs/sources` | `perf:read` | Список всех источников журналов модуля |
 | GET | `/api/perf/logs/export` | `perf:read` | Экспорт журналов модуля |
-| GET | `/api/perf/logs/context` | `perf:read` |  |
+| GET | `/api/perf/logs/context` | `perf:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/perf/logs/stats` | `perf:read` | Обзор аномалий журнала модуля |
+| GET | `/api/perf/logs/debug` | `perf:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/perf/logs/debug` | `perf:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/perf/logs` | `perf:write` | Очистить журнал работы модуля |
 | GET | `/api/perf/rules` | `perf:read` | Список: Правила оповещений о производительности |
 | POST | `/api/perf/rules` | `perf:write` | Добавить: Правила оповещений о производительности |
@@ -1025,7 +1137,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/uptime/logs` | `uptime:read` | Просмотр журнала работы модуля |
 | GET | `/api/uptime/logs/sources` | `uptime:read` | Список всех источников журналов модуля |
 | GET | `/api/uptime/logs/export` | `uptime:read` | Экспорт журналов модуля |
-| GET | `/api/uptime/logs/context` | `uptime:read` |  |
+| GET | `/api/uptime/logs/context` | `uptime:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | Обзор аномалий журнала модуля |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Очистить журнал работы модуля |
 | GET | `/api/uptime/monitors` | `uptime:read` | Список: Цели мониторинга доступности |
 | POST | `/api/uptime/monitors` | `uptime:write` | Добавить: Цели мониторинга доступности |
@@ -1061,7 +1177,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/nettools/logs` | `nettools:read` | Просмотр журнала работы модуля |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Список всех источников журналов модуля |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Экспорт журналов модуля |
-| GET | `/api/nettools/logs/context` | `nettools:read` |  |
+| GET | `/api/nettools/logs/context` | `nettools:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | Обзор аномалий журнала модуля |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Очистить журнал работы модуля |
 | POST | `/api/nettools/run` | `nettools:write` | Запустить инструмент диагностики, возвращает задачу (tool: ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Последние задачи диагностики |
@@ -1078,7 +1198,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/logs` | `backup:read` | Просмотр журнала работы модуля |
 | GET | `/api/backup/logs/sources` | `backup:read` | Список всех источников журналов модуля |
 | GET | `/api/backup/logs/export` | `backup:read` | Экспорт журналов модуля |
-| GET | `/api/backup/logs/context` | `backup:read` |  |
+| GET | `/api/backup/logs/context` | `backup:read` | Просмотр контекста записи журнала модуля |
+| GET | `/api/backup/logs/stats` | `backup:read` | Обзор аномалий журнала модуля |
+| GET | `/api/backup/logs/debug` | `backup:read` | Просмотр состояния временной отладки журналов модуля |
+| POST | `/api/backup/logs/debug` | `backup:write` | Временно включить уровень отладки журналов модуля |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/backup/logs` | `backup:write` | Очистить журнал работы модуля |
 | GET | `/api/backup/targets` | `backup:read` | Список: Назначение резервных копий |
 | POST | `/api/backup/targets` | `backup:write` | Добавить: Назначение резервных копий |
@@ -1121,6 +1245,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs/sources` | `logs:read` | Список всех источников системных журналов |
 | GET | `/api/logs/export` | `logs:read` | Экспорт системных журналов |
 | GET | `/api/logs/context` | `logs:read` | Просмотр контекста записи системного журнала |
+| GET | `/api/logs/multi` | `logs:read` | Запрос журналов работы по нескольким модулям |
+| GET | `/api/logs/multi/export` | `logs:read` | Экспорт журналов выполнения по нескольким модулям |
+| GET | `/api/logs/stats` | `logs:read` | Обзор аномалий системного журнала |
+| GET | `/api/logs/storage` | `logs:read` | Просмотр состояния хранения журналов выполнения |
+| GET | `/api/logs/debug` | `logs:read` | Просмотр состояния временной отладки системных журналов |
+| POST | `/api/logs/debug` | `logs:write` | Временно включить уровень отладки системных журналов |
+| DELETE | `/api/logs/debug` | `logs:write` | Завершить временную отладку системных журналов |
 | POST | `/api/logs/redact` | `logs:read` | Скрытие данных во фрагментах журнала |
 | GET | `/api/logs/timeline` | `logs:read` | Запрос временной шкалы сбоев |
 | GET | `/api/logs/timeline/objects` | `logs:read` | Список объектов, доступных для выбора на временной шкале сбоев |
@@ -2299,6 +2430,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | Время (RFC 3339) |
 | `title` | string |

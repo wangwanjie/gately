@@ -78,7 +78,7 @@ func (a *App) buildDoc() docModel {
 		}
 		// 导出接口支持同样的过滤参数，另有 format 选择格式
 		if r.Method == http.MethodGet && (r.Path == "/api/logs/export" || (r.Module != "" && r.Path == "/api/"+r.Module+"/logs/export")) {
-			ep.Query = append([]string{"format", "lang"}, logFilterParams...)
+			ep.Query = append([]string{"format", "lang", "raw", "redact"}, logFilterParams...)
 		}
 		d, hasDoc := a.routeDocs[key]
 		if hasDoc {
@@ -119,7 +119,7 @@ func (a *App) buildDoc() docModel {
 }
 
 // genericPaths 是各模块共用的接口（模块日志、托管程序的在线安装与恢复默认配置），路径相对模块前缀。
-var genericPaths = []string{"/logs", "/logs/sources", "/logs/export", "/install", "/install/check", "/install/rollback", "/install/backups/{id}", "/reset"}
+var genericPaths = []string{"/logs", "/logs/sources", "/logs/export", "/logs/context", "/logs/stats", "/logs/debug", "/install", "/install/check", "/install/rollback", "/install/backups/{id}", "/reset"}
 
 // genericKey 把模块日志等通用接口映射到目录中的通用条目。
 func genericKey(r routeInfo) string {

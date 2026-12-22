@@ -99,7 +99,9 @@ type moduleEntry struct {
 
 // App 是一个运行中的 Gately 实例。
 type App struct {
-	opts       Options
+	opts Options
+	// logDebug 为各模块的临时调试日志（到期自动恢复，见 logstorage.go）
+	logDebug   logDebug
 	store      *config.Store
 	settingsMu sync.RWMutex
 	settings   Settings
@@ -450,6 +452,13 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs/sources", a.logSourcesHandler(a.sysLogs, nil), "")
 	rec.add("GET /api/logs/export", a.logExportHandler(a.sysLogs, "system"), "")
 	rec.add("GET /api/logs/context", a.logContextHandler(a.sysLogs), "")
+	rec.add("GET /api/logs/multi", a.handleLogsMulti, "")
+	rec.add("GET /api/logs/multi/export", a.handleLogsMultiExport, "")
+	rec.add("GET /api/logs/stats", a.logStatsHandler(a.sysLogs), "")
+	rec.add("GET /api/logs/storage", a.handleLogStorage, "")
+	rec.add("GET /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
+	rec.add("POST /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
+	rec.add("DELETE /api/logs/debug", a.logDebugHandler("system", a.sysLogs), "")
 	rec.add("POST /api/logs/redact", a.handleLogRedact, "")
 	rec.add("GET /api/logs/timeline", a.handleTimeline, "")
 	rec.add("GET /api/logs/timeline/objects", a.handleTimelineObjects, "")
@@ -513,6 +522,10 @@ func (a *App) Handler() http.Handler {
 		rec.add("GET "+prefix+"/logs/sources", a.logSourcesHandler(e.logs, e.mod), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/export", a.logExportHandler(e.logs, e.mod.ID()), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/context", a.logContextHandler(e.logs), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/stats", a.logStatsHandler(e.logs), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
+		rec.add("POST "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
+		rec.add("DELETE "+prefix+"/logs/debug", a.logDebugHandler(e.mod.ID(), e.logs), e.mod.ID())
 		rec.add("DELETE "+prefix+"/logs", func(w http.ResponseWriter, r *http.Request) {
 			e.logs.Clear()
 			httpx.OK(w, map[string]bool{"ok": true})

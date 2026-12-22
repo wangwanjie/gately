@@ -1,0 +1,58 @@
+package app
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/wangwanjie/gately/internal/logbuf"
+)
+
+func getExport(t *testing.T, c *http.Client, url string) (int, http.Header, string) {
+	t.Helper()
+	resp, err := c.Get(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, resp.Header, string(b)
+}
+
+// 纯文本导出：一行一条完整记录，消息中的换行被转义；脱敏导出不含原值且同一地址同一代号；跨模块导出带模块列。
+func TestLogExportTxtShareMulti(t *testing.T) {
+	a, srv, c := loginApp(t)
+	pf := a.modules[0].logs
+	pf.Clear()
+	pf.Logger("r").With(logbuf.Fields{logbuf.FieldIP: "203.0.113.7", logbuf.FieldStatus: "502"}).Errorf("upstream 203.0.113.7 failed\nforged line")
+	pf.Logger("r").With(logbuf.Fields{logbuf.FieldIP: "203.0.113.7"}).Infof("again from 203.0.113.7 token=s3cr3tvalue")
+	code, h, body := getExport(t, c, srv.URL+"/api/portforward/logs/export?format=txt&lang=zh-CN")
+	if code != 200 || !strings.HasSuffix(strings.Split(h.Get("Content-Disposition"), `"`)[1], ".txt") {
+		t.Fatalf("txt 导出: %d %v", code, h)
+	}
+	lines := strings.Split(strings.TrimSpace(body), "\n")
+	if len(lines) != 2 || !strings.Contains(lines[0], `failed\nforged line`) || !strings.Contains(lines[0], "ERROR [r]") || !strings.Contains(lines[0], "status=502") {
+		t.Fatalf("txt 内容: %q", body)
+	}
+	code, h, body = getExport(t, c, srv.URL+"/api/portforward/logs/export?format=jsonl&redact=share")
+	if code != 200 || !strings.Contains(h.Get("Content-Disposition"), "-redacted.jsonl") {
+		t.Fatalf("脱敏导出: %d %v", code, h)
+	}
+	if strings.Contains(body, "203.0.113.7") || strings.Contains(body, "s3cr3tvalue") || strings.Count(body, "ipv4:public#1") < 2 {
+		t.Fatalf("脱敏导出内容: %s", body)
+	}
+	if code, _, _ := getExport(t, c, srv.URL+"/api/portforward/logs/export?format=xml"); code != 400 {
+		t.Fatalf("无效格式应 400，实际 %d", code)
+	}
+	if code, _, _ := getExport(t, c, srv.URL+"/api/portforward/logs/export?redact=all"); code != 400 {
+		t.Fatalf("无效 redact 应 400，实际 %d", code)
+	}
+	code, h, body = getExport(t, c, srv.URL+"/api/logs/multi/export?format=csv&modules=portforward,system&max=1")
+	if code != 200 || h.Get("X-Log-Truncated") != "1" || !strings.HasPrefix(strings.TrimPrefix(body, "\ufeff"), "module,time,") {
+		t.Fatalf("跨模块导出: %d %v %q", code, h, body[:min(len(body), 200)])
+	}
+	if !strings.Contains(body, "portforward,") || !strings.Contains(body, "system,") {
+		t.Fatalf("跨模块导出应带两个模块: %s", body)
+	}
+}

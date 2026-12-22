@@ -88,7 +88,7 @@ func trFields(lang string, v any, extra map[string]bool) any {
 func fullTranslate(path string) bool {
 	switch {
 	case path == "/api/status", path == "/api/logs", path == "/api/openapi.json",
-		strings.HasSuffix(path, "/logs"), strings.HasSuffix(path, "/logs/sources"), strings.HasSuffix(path, "/logs/context"), strings.HasPrefix(path, "/api/events"),
+		strings.HasSuffix(path, "/logs"), strings.HasSuffix(path, "/logs/sources"), strings.HasSuffix(path, "/logs/context"), strings.HasSuffix(path, "/logs/stats"), path == "/api/logs/multi", strings.HasPrefix(path, "/api/events"),
 		strings.HasPrefix(path, "/api/nettools/tasks"), strings.HasPrefix(path, "/api/docker/tasks"),
 		path == "/api/guard/presets", path == "/api/notify/event-types",
 		strings.HasPrefix(path, "/api/tokens/scopes"), strings.HasSuffix(path, "/providers"):
@@ -100,7 +100,7 @@ func fullTranslate(path string) bool {
 // skipTranslate 返回 true 的接口内容来自用户文件或外部程序，不做翻译。
 func skipTranslate(path string) bool {
 	// 日志导出是流式下载，由接口逐条翻译，这里不能缓存整个响应
-	if strings.HasSuffix(path, "/logs/export") {
+	if strings.HasSuffix(path, "/logs/export") || path == "/api/logs/multi/export" {
 		return true
 	}
 	for _, p := range []string{"/files", "/content", "/download", "/backup", "/terminal", "/sftp", "/stats/", "/containers/"} {

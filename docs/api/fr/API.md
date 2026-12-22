@@ -77,7 +77,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/portforward/logs` | `portforward:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Exporter les journaux du module |
-| GET | `/api/portforward/logs/context` | `portforward:read` |  |
+| GET | `/api/portforward/logs/context` | `portforward:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/portforward/rules` | `portforward:read` | Lister Règle de redirection de ports |
 | POST | `/api/portforward/rules` | `portforward:write` | Ajouter Règle de redirection de ports |
@@ -99,7 +103,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/protoroute/logs` | `protoroute:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Exporter les journaux du module |
-| GET | `/api/protoroute/logs/context` | `protoroute:read` |  |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Lister règle de routage par protocole |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Ajouter règle de routage par protocole |
@@ -121,7 +129,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ddns/logs` | `ddns:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Exporter les journaux du module |
-| GET | `/api/ddns/logs/context` | `ddns:read` |  |
+| GET | `/api/ddns/logs/context` | `ddns:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ddns/tasks` | `ddns:read` | Lister Tâche DDNS |
 | POST | `/api/ddns/tasks` | `ddns:write` | Ajouter Tâche DDNS |
@@ -154,7 +166,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/stun/logs` | `stun:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/stun/logs/sources` | `stun:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/stun/logs/export` | `stun:read` | Exporter les journaux du module |
-| GET | `/api/stun/logs/context` | `stun:read` |  |
+| GET | `/api/stun/logs/context` | `stun:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/stun/logs/stats` | `stun:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/stun/logs/debug` | `stun:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/stun/logs/debug` | `stun:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/stun/logs` | `stun:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/stun/rules` | `stun:read` | Lister Règle STUN |
 | POST | `/api/stun/rules` | `stun:write` | Ajouter Règle STUN |
@@ -179,7 +195,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/tailscale/logs` | `tailscale:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Exporter les journaux du module |
-| GET | `/api/tailscale/logs/context` | `tailscale:read` |  |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Lister instance Tailscale |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Ajouter une instance Tailscale |
@@ -215,7 +235,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/netbird/logs` | `netbird:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Exporter les journaux du module |
-| GET | `/api/netbird/logs/context` | `netbird:read` |  |
+| GET | `/api/netbird/logs/context` | `netbird:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/netbird/instances` | `netbird:read` | Lister Instance NetBird |
 | POST | `/api/netbird/instances` | `netbird:write` | Ajouter une instance NetBird |
@@ -249,7 +273,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/easytier/logs` | `easytier:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Exporter les journaux du module |
-| GET | `/api/easytier/logs/context` | `easytier:read` |  |
+| GET | `/api/easytier/logs/context` | `easytier:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/easytier/instances` | `easytier:read` | Lister Instance EasyTier |
 | POST | `/api/easytier/instances` | `easytier:write` | Ajouter une instance EasyTier |
@@ -282,7 +310,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/wireguard/logs` | `wireguard:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/wireguard/logs/sources` | `wireguard:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/wireguard/logs/export` | `wireguard:read` | Exporter les journaux du module |
-| GET | `/api/wireguard/logs/context` | `wireguard:read` |  |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/wireguard/logs` | `wireguard:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/wireguard/instances` | `wireguard:read` | Lister Interface WireGuard |
 | POST | `/api/wireguard/instances` | `wireguard:write` | Ajouter une interface WireGuard |
@@ -310,7 +342,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/frp/logs` | `frp:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/frp/logs/sources` | `frp:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/frp/logs/export` | `frp:read` | Exporter les journaux du module |
-| GET | `/api/frp/logs/context` | `frp:read` |  |
+| GET | `/api/frp/logs/context` | `frp:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/frp/logs/stats` | `frp:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/frp/logs/debug` | `frp:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/frp/logs/debug` | `frp:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/frp/logs` | `frp:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/frp/clients` | `frp:read` | Lister Client frp |
 | POST | `/api/frp/clients` | `frp:write` | Ajouter Client frp |
@@ -367,7 +403,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Exporter les journaux du module |
-| GET | `/api/cloudflared/logs/context` | `cloudflared:read` |  |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Lister Tunnel Cloudflare |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Ajouter Tunnel Cloudflare |
@@ -400,7 +440,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ssl/logs` | `ssl:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Exporter les journaux du module |
-| GET | `/api/ssl/logs/context` | `ssl:read` |  |
+| GET | `/api/ssl/logs/context` | `ssl:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ssl/certs` | `ssl:read` | Lister Certificat |
 | POST | `/api/ssl/certs` | `ssl:write` | Ajouter Certificat |
@@ -430,7 +474,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/waf/logs` | `waf:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/waf/logs/sources` | `waf:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/waf/logs/export` | `waf:read` | Exporter les journaux du module |
-| GET | `/api/waf/logs/context` | `waf:read` |  |
+| GET | `/api/waf/logs/context` | `waf:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/waf/logs/stats` | `waf:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/waf/logs/debug` | `waf:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/waf/logs/debug` | `waf:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/waf/logs` | `waf:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/waf/instances` | `waf:read` | Lister Instance WAF |
 | POST | `/api/waf/instances` | `waf:write` | Ajouter Instance WAF |
@@ -453,7 +501,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/logs` | `webservice:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Exporter les journaux du module |
-| GET | `/api/webservice/logs/context` | `webservice:read` |  |
+| GET | `/api/webservice/logs/context` | `webservice:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webservice/listeners` | `webservice:read` | Lister Écoute du service Web |
 | POST | `/api/webservice/listeners` | `webservice:write` | Ajouter Écoute du service Web |
@@ -545,7 +597,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/guard/logs` | `guard:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/guard/logs/sources` | `guard:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/guard/logs/export` | `guard:read` | Exporter les journaux du module |
-| GET | `/api/guard/logs/context` | `guard:read` |  |
+| GET | `/api/guard/logs/context` | `guard:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/guard/logs/stats` | `guard:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/guard/logs/debug` | `guard:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/guard/logs/debug` | `guard:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/guard/logs` | `guard:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/guard/jails` | `guard:read` | Lister règle de prévention des intrusions |
 | POST | `/api/guard/jails` | `guard:write` | Ajouter règle de prévention des intrusions |
@@ -574,7 +630,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/knock/logs` | `knock:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/knock/logs/sources` | `knock:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/knock/logs/export` | `knock:read` | Exporter les journaux du module |
-| GET | `/api/knock/logs/context` | `knock:read` |  |
+| GET | `/api/knock/logs/context` | `knock:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/knock/logs/stats` | `knock:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/knock/logs/debug` | `knock:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/knock/logs/debug` | `knock:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/knock/logs` | `knock:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/knock/rules` | `knock:read` | Lister Règles de port knocking |
 | POST | `/api/knock/rules` | `knock:write` | Ajouter Règles de port knocking |
@@ -600,7 +660,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/wol/logs` | `wol:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/wol/logs/sources` | `wol:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/wol/logs/export` | `wol:read` | Exporter les journaux du module |
-| GET | `/api/wol/logs/context` | `wol:read` |  |
+| GET | `/api/wol/logs/context` | `wol:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/wol/logs/stats` | `wol:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/wol/logs/debug` | `wol:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/wol/logs/debug` | `wol:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/wol/logs` | `wol:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/wol/devices` | `wol:read` | Lister Réveiller l'appareil |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Ajouter Réveiller l'appareil |
@@ -636,7 +700,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webterminal/logs` | `webterminal:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Exporter les journaux du module |
-| GET | `/api/webterminal/logs/context` | `webterminal:read` |  |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Lister Connexion de terminal |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Ajouter Connexion de terminal |
@@ -706,7 +774,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/cron/logs` | `cron:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/cron/logs/sources` | `cron:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/cron/logs/export` | `cron:read` | Exporter les journaux du module |
-| GET | `/api/cron/logs/context` | `cron:read` |  |
+| GET | `/api/cron/logs/context` | `cron:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/cron/logs/stats` | `cron:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/cron/logs/debug` | `cron:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/cron/logs/debug` | `cron:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/cron/logs` | `cron:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/cron/tasks` | `cron:read` | Lister Tâche planifiée |
 | POST | `/api/cron/tasks` | `cron:write` | Ajouter Tâche planifiée |
@@ -729,7 +801,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/docker/logs` | `docker:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/docker/logs/sources` | `docker:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/docker/logs/export` | `docker:read` | Exporter les journaux du module |
-| GET | `/api/docker/logs/context` | `docker:read` |  |
+| GET | `/api/docker/logs/context` | `docker:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/docker/logs/stats` | `docker:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/docker/logs/debug` | `docker:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/docker/logs/debug` | `docker:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/docker/logs` | `docker:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/docker/tasks` | `docker:read` | Lister les tâches d'arrière-plan |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Consulter la progression et la sortie d'une tâche d'arrière-plan |
@@ -804,7 +880,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webdav/logs` | `webdav:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Exporter les journaux du module |
-| GET | `/api/webdav/logs/context` | `webdav:read` |  |
+| GET | `/api/webdav/logs/context` | `webdav:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/webdav/settings` | `webdav:read` | Lire les paramètres WebDAV |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -819,7 +899,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ftp/logs` | `ftp:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Exporter les journaux du module |
-| GET | `/api/ftp/logs/context` | `ftp:read` |  |
+| GET | `/api/ftp/logs/context` | `ftp:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ftp/settings` | `ftp:read` | Lire les paramètres FTP |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -834,7 +918,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/smb/logs` | `smb:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/smb/logs/sources` | `smb:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/smb/logs/export` | `smb:read` | Exporter les journaux du module |
-| GET | `/api/smb/logs/context` | `smb:read` |  |
+| GET | `/api/smb/logs/context` | `smb:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/smb/logs/stats` | `smb:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/smb/logs/debug` | `smb:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/smb/logs/debug` | `smb:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/smb/logs` | `smb:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/smb/settings` | `smb:read` | Lire les paramètres SMB |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Afficher en clair les mots de passe des utilisateurs locaux |
@@ -849,7 +937,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Exporter les journaux du module |
-| GET | `/api/filebrowser/logs/context` | `filebrowser:read` |  |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | Lister Instance File Browser |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | Ajouter Instance File Browser |
@@ -880,7 +972,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/storage/logs` | `storage:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/storage/logs/sources` | `storage:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/storage/logs/export` | `storage:read` | Exporter les journaux du module |
-| GET | `/api/storage/logs/context` | `storage:read` |  |
+| GET | `/api/storage/logs/context` | `storage:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/storage/logs/stats` | `storage:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/storage/logs/debug` | `storage:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/storage/logs/debug` | `storage:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/storage/logs` | `storage:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/storage/mounts` | `storage:read` | Lister Montages de stockage |
 | POST | `/api/storage/mounts` | `storage:write` | Ajouter Montages de stockage |
@@ -907,7 +1003,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/rclone/logs` | `rclone:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/rclone/logs/sources` | `rclone:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/rclone/logs/export` | `rclone:read` | Exporter les journaux du module |
-| GET | `/api/rclone/logs/context` | `rclone:read` |  |
+| GET | `/api/rclone/logs/context` | `rclone:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/rclone/logs/stats` | `rclone:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/rclone/logs/debug` | `rclone:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/rclone/logs/debug` | `rclone:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/rclone/logs/debug` | `rclone:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/rclone/logs` | `rclone:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/rclone/mounts` | `rclone:read` | Lister Entrée |
 | POST | `/api/rclone/mounts` | `rclone:write` | Ajouter Entrée |
@@ -938,7 +1038,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/notify/logs` | `notify:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/notify/logs/sources` | `notify:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/notify/logs/export` | `notify:read` | Exporter les journaux du module |
-| GET | `/api/notify/logs/context` | `notify:read` |  |
+| GET | `/api/notify/logs/context` | `notify:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/notify/logs/stats` | `notify:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/notify/logs/debug` | `notify:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/notify/logs/debug` | `notify:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/notify/logs` | `notify:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/notify/channels` | `notify:read` | Lister Canaux de notification |
 | POST | `/api/notify/channels` | `notify:write` | Ajouter Canaux de notification |
@@ -977,7 +1081,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/ntfy/logs` | `ntfy:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Exporter les journaux du module |
-| GET | `/api/ntfy/logs/context` | `ntfy:read` |  |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/ntfy/server` | `ntfy:read` | Lire la configuration et l'état du serveur ntfy |
 | PUT | `/api/ntfy/server` | `ntfy:write` | Enregistrer la configuration du serveur ntfy et le démarrer ou l'arrêter selon le cas |
@@ -1000,7 +1108,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/perf/logs` | `perf:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/perf/logs/sources` | `perf:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/perf/logs/export` | `perf:read` | Exporter les journaux du module |
-| GET | `/api/perf/logs/context` | `perf:read` |  |
+| GET | `/api/perf/logs/context` | `perf:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/perf/logs/stats` | `perf:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/perf/logs/debug` | `perf:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/perf/logs/debug` | `perf:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/perf/logs` | `perf:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/perf/rules` | `perf:read` | Lister Règles d'alerte de performances |
 | POST | `/api/perf/rules` | `perf:write` | Ajouter Règles d'alerte de performances |
@@ -1025,7 +1137,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/uptime/logs` | `uptime:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/uptime/logs/sources` | `uptime:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/uptime/logs/export` | `uptime:read` | Exporter les journaux du module |
-| GET | `/api/uptime/logs/context` | `uptime:read` |  |
+| GET | `/api/uptime/logs/context` | `uptime:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/uptime/monitors` | `uptime:read` | Lister Cibles de la surveillance de disponibilité |
 | POST | `/api/uptime/monitors` | `uptime:write` | Ajouter Cibles de la surveillance de disponibilité |
@@ -1061,7 +1177,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/nettools/logs` | `nettools:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Exporter les journaux du module |
-| GET | `/api/nettools/logs/context` | `nettools:read` |  |
+| GET | `/api/nettools/logs/context` | `nettools:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Vider les journaux d'exécution d'un module |
 | POST | `/api/nettools/run` | `nettools:write` | Exécuter un outil de diagnostic et renvoyer la tâche (tool : ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Dernières tâches de diagnostic |
@@ -1078,7 +1198,11 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/backup/logs` | `backup:read` | Consulter les journaux d'exécution d'un module |
 | GET | `/api/backup/logs/sources` | `backup:read` | Lister toutes les sources des journaux du module |
 | GET | `/api/backup/logs/export` | `backup:read` | Exporter les journaux du module |
-| GET | `/api/backup/logs/context` | `backup:read` |  |
+| GET | `/api/backup/logs/context` | `backup:read` | Consulter le contexte d'une entrée de journal de module |
+| GET | `/api/backup/logs/stats` | `backup:read` | Aperçu des anomalies des journaux du module |
+| GET | `/api/backup/logs/debug` | `backup:read` | Consulter l'état du débogage temporaire des journaux du module |
+| POST | `/api/backup/logs/debug` | `backup:write` | Activer temporairement le niveau de débogage des journaux du module |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/backup/logs` | `backup:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/backup/targets` | `backup:read` | Lister Destination de sauvegarde |
 | POST | `/api/backup/targets` | `backup:write` | Ajouter Destination de sauvegarde |
@@ -1121,6 +1245,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/logs/sources` | `logs:read` | Lister toutes les sources des journaux système |
 | GET | `/api/logs/export` | `logs:read` | Exporter les journaux système |
 | GET | `/api/logs/context` | `logs:read` | Consulter le contexte d'une entrée de journal système |
+| GET | `/api/logs/multi` | `logs:read` | Interroger les journaux d'exécution entre modules |
+| GET | `/api/logs/multi/export` | `logs:read` | Exporter les journaux d'exécution de plusieurs modules |
+| GET | `/api/logs/stats` | `logs:read` | Aperçu des anomalies des journaux système |
+| GET | `/api/logs/storage` | `logs:read` | Consulter l'état de stockage des journaux d'exécution |
+| GET | `/api/logs/debug` | `logs:read` | Consulter l'état du débogage temporaire des journaux système |
+| POST | `/api/logs/debug` | `logs:write` | Activer temporairement le niveau de débogage des journaux système |
+| DELETE | `/api/logs/debug` | `logs:write` | Terminer le débogage temporaire des journaux système |
 | POST | `/api/logs/redact` | `logs:read` | Masquer les données sensibles d'extraits de journal |
 | GET | `/api/logs/timeline` | `logs:read` | Consulter la chronologie des incidents |
 | GET | `/api/logs/timeline/objects` | `logs:read` | Lister les objets sélectionnables pour la chronologie des incidents |
@@ -2299,6 +2430,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | Heure (RFC 3339) |
 | `title` | string |

@@ -77,7 +77,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/portforward/logs` | `portforward:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Modulprotokolle exportieren |
-| GET | `/api/portforward/logs/context` | `portforward:read` |  |
+| GET | `/api/portforward/logs/context` | `portforward:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/portforward/logs/stats` | `portforward:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/portforward/logs/debug` | `portforward:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/portforward/logs/debug` | `portforward:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/portforward/logs/debug` | `portforward:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Modulprotokolle leeren |
 | GET | `/api/portforward/rules` | `portforward:read` | Portweiterleitungsregeln auflisten |
 | POST | `/api/portforward/rules` | `portforward:write` | Portweiterleitungsregeln hinzufügen |
@@ -99,7 +103,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/protoroute/logs` | `protoroute:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Modulprotokolle exportieren |
-| GET | `/api/protoroute/logs/context` | `protoroute:read` |  |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/protoroute/logs/stats` | `protoroute:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/protoroute/logs/debug` | `protoroute:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/protoroute/logs/debug` | `protoroute:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/protoroute/logs/debug` | `protoroute:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Modulprotokolle leeren |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Protokoll-Routing-Regel auflisten |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Protokoll-Routing-Regel hinzufügen |
@@ -121,7 +129,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ddns/logs` | `ddns:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Modulprotokolle exportieren |
-| GET | `/api/ddns/logs/context` | `ddns:read` |  |
+| GET | `/api/ddns/logs/context` | `ddns:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/ddns/logs/stats` | `ddns:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/ddns/logs/debug` | `ddns:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/ddns/logs/debug` | `ddns:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/ddns/logs/debug` | `ddns:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Modulprotokolle leeren |
 | GET | `/api/ddns/tasks` | `ddns:read` | DDNS-Aufgaben auflisten |
 | POST | `/api/ddns/tasks` | `ddns:write` | DDNS-Aufgaben hinzufügen |
@@ -154,7 +166,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/stun/logs` | `stun:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/stun/logs/sources` | `stun:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/stun/logs/export` | `stun:read` | Modulprotokolle exportieren |
-| GET | `/api/stun/logs/context` | `stun:read` |  |
+| GET | `/api/stun/logs/context` | `stun:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/stun/logs/stats` | `stun:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/stun/logs/debug` | `stun:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/stun/logs/debug` | `stun:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/stun/logs/debug` | `stun:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/stun/logs` | `stun:write` | Modulprotokolle leeren |
 | GET | `/api/stun/rules` | `stun:read` | STUN-Regeln auflisten |
 | POST | `/api/stun/rules` | `stun:write` | STUN-Regeln hinzufügen |
@@ -179,7 +195,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/tailscale/logs` | `tailscale:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Modulprotokolle exportieren |
-| GET | `/api/tailscale/logs/context` | `tailscale:read` |  |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/tailscale/logs/stats` | `tailscale:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/tailscale/logs/debug` | `tailscale:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/tailscale/logs/debug` | `tailscale:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/tailscale/logs/debug` | `tailscale:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Modulprotokolle leeren |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Tailscale-Instanz auflisten |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Tailscale-Instanz hinzufügen |
@@ -215,7 +235,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/netbird/logs` | `netbird:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Modulprotokolle exportieren |
-| GET | `/api/netbird/logs/context` | `netbird:read` |  |
+| GET | `/api/netbird/logs/context` | `netbird:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/netbird/logs/stats` | `netbird:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/netbird/logs/debug` | `netbird:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/netbird/logs/debug` | `netbird:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/netbird/logs/debug` | `netbird:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Modulprotokolle leeren |
 | GET | `/api/netbird/instances` | `netbird:read` | NetBird-Instanz auflisten |
 | POST | `/api/netbird/instances` | `netbird:write` | NetBird-Instanz hinzufügen |
@@ -249,7 +273,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/easytier/logs` | `easytier:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Modulprotokolle exportieren |
-| GET | `/api/easytier/logs/context` | `easytier:read` |  |
+| GET | `/api/easytier/logs/context` | `easytier:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/easytier/logs/stats` | `easytier:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/easytier/logs/debug` | `easytier:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/easytier/logs/debug` | `easytier:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/easytier/logs/debug` | `easytier:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Modulprotokolle leeren |
 | GET | `/api/easytier/instances` | `easytier:read` | EasyTier-Instanz auflisten |
 | POST | `/api/easytier/instances` | `easytier:write` | EasyTier-Instanz hinzufügen |
@@ -282,7 +310,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/wireguard/logs` | `wireguard:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/wireguard/logs/sources` | `wireguard:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/wireguard/logs/export` | `wireguard:read` | Modulprotokolle exportieren |
-| GET | `/api/wireguard/logs/context` | `wireguard:read` |  |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/wireguard/logs/stats` | `wireguard:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/wireguard/logs/debug` | `wireguard:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/wireguard/logs/debug` | `wireguard:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/wireguard/logs/debug` | `wireguard:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/wireguard/logs` | `wireguard:write` | Modulprotokolle leeren |
 | GET | `/api/wireguard/instances` | `wireguard:read` | WireGuard-Schnittstellen auflisten |
 | POST | `/api/wireguard/instances` | `wireguard:write` | WireGuard-Schnittstelle hinzufügen |
@@ -310,7 +342,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/frp/logs` | `frp:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/frp/logs/sources` | `frp:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/frp/logs/export` | `frp:read` | Modulprotokolle exportieren |
-| GET | `/api/frp/logs/context` | `frp:read` |  |
+| GET | `/api/frp/logs/context` | `frp:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/frp/logs/stats` | `frp:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/frp/logs/debug` | `frp:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/frp/logs/debug` | `frp:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/frp/logs/debug` | `frp:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/frp/logs` | `frp:write` | Modulprotokolle leeren |
 | GET | `/api/frp/clients` | `frp:read` | frp-Client auflisten |
 | POST | `/api/frp/clients` | `frp:write` | frp-Client hinzufügen |
@@ -367,7 +403,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Modulprotokolle exportieren |
-| GET | `/api/cloudflared/logs/context` | `cloudflared:read` |  |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/cloudflared/logs/stats` | `cloudflared:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/cloudflared/logs/debug` | `cloudflared:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/cloudflared/logs/debug` | `cloudflared:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/cloudflared/logs/debug` | `cloudflared:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Modulprotokolle leeren |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Cloudflare-Tunnel auflisten |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Cloudflare-Tunnel hinzufügen |
@@ -400,7 +440,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ssl/logs` | `ssl:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Modulprotokolle exportieren |
-| GET | `/api/ssl/logs/context` | `ssl:read` |  |
+| GET | `/api/ssl/logs/context` | `ssl:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/ssl/logs/stats` | `ssl:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/ssl/logs/debug` | `ssl:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/ssl/logs/debug` | `ssl:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/ssl/logs/debug` | `ssl:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Modulprotokolle leeren |
 | GET | `/api/ssl/certs` | `ssl:read` | Zertifikate auflisten |
 | POST | `/api/ssl/certs` | `ssl:write` | Zertifikate hinzufügen |
@@ -430,7 +474,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/waf/logs` | `waf:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/waf/logs/sources` | `waf:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/waf/logs/export` | `waf:read` | Modulprotokolle exportieren |
-| GET | `/api/waf/logs/context` | `waf:read` |  |
+| GET | `/api/waf/logs/context` | `waf:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/waf/logs/stats` | `waf:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/waf/logs/debug` | `waf:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/waf/logs/debug` | `waf:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/waf/logs/debug` | `waf:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/waf/logs` | `waf:write` | Modulprotokolle leeren |
 | GET | `/api/waf/instances` | `waf:read` | WAF-Instanzen auflisten |
 | POST | `/api/waf/instances` | `waf:write` | WAF-Instanzen hinzufügen |
@@ -453,7 +501,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/webservice/logs` | `webservice:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Modulprotokolle exportieren |
-| GET | `/api/webservice/logs/context` | `webservice:read` |  |
+| GET | `/api/webservice/logs/context` | `webservice:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/webservice/logs/stats` | `webservice:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/webservice/logs/debug` | `webservice:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/webservice/logs/debug` | `webservice:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/webservice/logs/debug` | `webservice:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Modulprotokolle leeren |
 | GET | `/api/webservice/listeners` | `webservice:read` | Web-Dienst lauscht auflisten |
 | POST | `/api/webservice/listeners` | `webservice:write` | Web-Dienst lauscht hinzufügen |
@@ -545,7 +597,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/guard/logs` | `guard:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/guard/logs/sources` | `guard:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/guard/logs/export` | `guard:read` | Modulprotokolle exportieren |
-| GET | `/api/guard/logs/context` | `guard:read` |  |
+| GET | `/api/guard/logs/context` | `guard:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/guard/logs/stats` | `guard:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/guard/logs/debug` | `guard:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/guard/logs/debug` | `guard:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/guard/logs/debug` | `guard:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/guard/logs` | `guard:write` | Modulprotokolle leeren |
 | GET | `/api/guard/jails` | `guard:read` | Einbruchschutz-Regel auflisten |
 | POST | `/api/guard/jails` | `guard:write` | Einbruchschutz-Regel hinzufügen |
@@ -574,7 +630,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/knock/logs` | `knock:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/knock/logs/sources` | `knock:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/knock/logs/export` | `knock:read` | Modulprotokolle exportieren |
-| GET | `/api/knock/logs/context` | `knock:read` |  |
+| GET | `/api/knock/logs/context` | `knock:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/knock/logs/stats` | `knock:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/knock/logs/debug` | `knock:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/knock/logs/debug` | `knock:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/knock/logs/debug` | `knock:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/knock/logs` | `knock:write` | Modulprotokolle leeren |
 | GET | `/api/knock/rules` | `knock:read` | Port-Knocking-Regeln auflisten |
 | POST | `/api/knock/rules` | `knock:write` | Port-Knocking-Regeln hinzufügen |
@@ -600,7 +660,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/wol/logs` | `wol:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/wol/logs/sources` | `wol:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/wol/logs/export` | `wol:read` | Modulprotokolle exportieren |
-| GET | `/api/wol/logs/context` | `wol:read` |  |
+| GET | `/api/wol/logs/context` | `wol:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/wol/logs/stats` | `wol:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/wol/logs/debug` | `wol:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/wol/logs/debug` | `wol:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/wol/logs/debug` | `wol:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/wol/logs` | `wol:write` | Modulprotokolle leeren |
 | GET | `/api/wol/devices` | `wol:read` | Gerät aufwecken auflisten |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Gerät aufwecken hinzufügen |
@@ -636,7 +700,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/webterminal/logs` | `webterminal:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Modulprotokolle exportieren |
-| GET | `/api/webterminal/logs/context` | `webterminal:read` |  |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/webterminal/logs/stats` | `webterminal:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/webterminal/logs/debug` | `webterminal:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/webterminal/logs/debug` | `webterminal:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/webterminal/logs/debug` | `webterminal:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Modulprotokolle leeren |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Terminalverbindungen auflisten |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Terminalverbindungen hinzufügen |
@@ -706,7 +774,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/cron/logs` | `cron:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/cron/logs/sources` | `cron:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/cron/logs/export` | `cron:read` | Modulprotokolle exportieren |
-| GET | `/api/cron/logs/context` | `cron:read` |  |
+| GET | `/api/cron/logs/context` | `cron:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/cron/logs/stats` | `cron:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/cron/logs/debug` | `cron:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/cron/logs/debug` | `cron:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/cron/logs/debug` | `cron:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/cron/logs` | `cron:write` | Modulprotokolle leeren |
 | GET | `/api/cron/tasks` | `cron:read` | Geplante Aufgaben auflisten |
 | POST | `/api/cron/tasks` | `cron:write` | Geplante Aufgaben hinzufügen |
@@ -729,7 +801,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/docker/logs` | `docker:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/docker/logs/sources` | `docker:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/docker/logs/export` | `docker:read` | Modulprotokolle exportieren |
-| GET | `/api/docker/logs/context` | `docker:read` |  |
+| GET | `/api/docker/logs/context` | `docker:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/docker/logs/stats` | `docker:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/docker/logs/debug` | `docker:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/docker/logs/debug` | `docker:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/docker/logs/debug` | `docker:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/docker/logs` | `docker:write` | Modulprotokolle leeren |
 | GET | `/api/docker/tasks` | `docker:read` | Hintergrundaufgaben auflisten |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Fortschritt und Ausgabe einer Hintergrundaufgabe anzeigen |
@@ -804,7 +880,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/webdav/logs` | `webdav:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Modulprotokolle exportieren |
-| GET | `/api/webdav/logs/context` | `webdav:read` |  |
+| GET | `/api/webdav/logs/context` | `webdav:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/webdav/logs/stats` | `webdav:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/webdav/logs/debug` | `webdav:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/webdav/logs/debug` | `webdav:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/webdav/logs/debug` | `webdav:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Modulprotokolle leeren |
 | GET | `/api/webdav/settings` | `webdav:read` | WebDAV-Einstellungen lesen |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Passwörter der lokalen Benutzer im Klartext anzeigen |
@@ -819,7 +899,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ftp/logs` | `ftp:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Modulprotokolle exportieren |
-| GET | `/api/ftp/logs/context` | `ftp:read` |  |
+| GET | `/api/ftp/logs/context` | `ftp:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/ftp/logs/stats` | `ftp:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/ftp/logs/debug` | `ftp:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/ftp/logs/debug` | `ftp:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/ftp/logs/debug` | `ftp:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Modulprotokolle leeren |
 | GET | `/api/ftp/settings` | `ftp:read` | FTP-Einstellungen lesen |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Passwörter der lokalen Benutzer im Klartext anzeigen |
@@ -834,7 +918,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/smb/logs` | `smb:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/smb/logs/sources` | `smb:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/smb/logs/export` | `smb:read` | Modulprotokolle exportieren |
-| GET | `/api/smb/logs/context` | `smb:read` |  |
+| GET | `/api/smb/logs/context` | `smb:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/smb/logs/stats` | `smb:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/smb/logs/debug` | `smb:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/smb/logs/debug` | `smb:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/smb/logs/debug` | `smb:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/smb/logs` | `smb:write` | Modulprotokolle leeren |
 | GET | `/api/smb/settings` | `smb:read` | SMB-Einstellungen abrufen |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Passwörter der lokalen Benutzer im Klartext anzeigen |
@@ -849,7 +937,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Modulprotokolle exportieren |
-| GET | `/api/filebrowser/logs/context` | `filebrowser:read` |  |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/filebrowser/logs/stats` | `filebrowser:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/filebrowser/logs/debug` | `filebrowser:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/filebrowser/logs/debug` | `filebrowser:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/filebrowser/logs/debug` | `filebrowser:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Modulprotokolle leeren |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | File-Browser-Instanz auflisten |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | File-Browser-Instanz hinzufügen |
@@ -880,7 +972,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/storage/logs` | `storage:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/storage/logs/sources` | `storage:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/storage/logs/export` | `storage:read` | Modulprotokolle exportieren |
-| GET | `/api/storage/logs/context` | `storage:read` |  |
+| GET | `/api/storage/logs/context` | `storage:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/storage/logs/stats` | `storage:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/storage/logs/debug` | `storage:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/storage/logs/debug` | `storage:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/storage/logs/debug` | `storage:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/storage/logs` | `storage:write` | Modulprotokolle leeren |
 | GET | `/api/storage/mounts` | `storage:read` | Speicher-Einbindungen auflisten |
 | POST | `/api/storage/mounts` | `storage:write` | Speicher-Einbindungen hinzufügen |
@@ -907,7 +1003,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/rclone/logs` | `rclone:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/rclone/logs/sources` | `rclone:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/rclone/logs/export` | `rclone:read` | Modulprotokolle exportieren |
-| GET | `/api/rclone/logs/context` | `rclone:read` |  |
+| GET | `/api/rclone/logs/context` | `rclone:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/rclone/logs/stats` | `rclone:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/rclone/logs/debug` | `rclone:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/rclone/logs/debug` | `rclone:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/rclone/logs/debug` | `rclone:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/rclone/logs` | `rclone:write` | Modulprotokolle leeren |
 | GET | `/api/rclone/mounts` | `rclone:read` | Einträge auflisten |
 | POST | `/api/rclone/mounts` | `rclone:write` | Einträge hinzufügen |
@@ -938,7 +1038,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/notify/logs` | `notify:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/notify/logs/sources` | `notify:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/notify/logs/export` | `notify:read` | Modulprotokolle exportieren |
-| GET | `/api/notify/logs/context` | `notify:read` |  |
+| GET | `/api/notify/logs/context` | `notify:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/notify/logs/stats` | `notify:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/notify/logs/debug` | `notify:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/notify/logs/debug` | `notify:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/notify/logs/debug` | `notify:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/notify/logs` | `notify:write` | Modulprotokolle leeren |
 | GET | `/api/notify/channels` | `notify:read` | Benachrichtigungskanäle auflisten |
 | POST | `/api/notify/channels` | `notify:write` | Benachrichtigungskanäle hinzufügen |
@@ -977,7 +1081,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/ntfy/logs` | `ntfy:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Modulprotokolle exportieren |
-| GET | `/api/ntfy/logs/context` | `ntfy:read` |  |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/ntfy/logs/stats` | `ntfy:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/ntfy/logs/debug` | `ntfy:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/ntfy/logs/debug` | `ntfy:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/ntfy/logs/debug` | `ntfy:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Modulprotokolle leeren |
 | GET | `/api/ntfy/server` | `ntfy:read` | ntfy-Serverkonfiguration und Status lesen |
 | PUT | `/api/ntfy/server` | `ntfy:write` | ntfy-Serverkonfiguration speichern und bei Bedarf starten oder stoppen |
@@ -1000,7 +1108,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/perf/logs` | `perf:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/perf/logs/sources` | `perf:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/perf/logs/export` | `perf:read` | Modulprotokolle exportieren |
-| GET | `/api/perf/logs/context` | `perf:read` |  |
+| GET | `/api/perf/logs/context` | `perf:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/perf/logs/stats` | `perf:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/perf/logs/debug` | `perf:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/perf/logs/debug` | `perf:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/perf/logs/debug` | `perf:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/perf/logs` | `perf:write` | Modulprotokolle leeren |
 | GET | `/api/perf/rules` | `perf:read` | Leistungs-Warnregeln auflisten |
 | POST | `/api/perf/rules` | `perf:write` | Leistungs-Warnregeln hinzufügen |
@@ -1025,7 +1137,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/uptime/logs` | `uptime:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/uptime/logs/sources` | `uptime:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/uptime/logs/export` | `uptime:read` | Modulprotokolle exportieren |
-| GET | `/api/uptime/logs/context` | `uptime:read` |  |
+| GET | `/api/uptime/logs/context` | `uptime:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/uptime/logs/stats` | `uptime:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/uptime/logs/debug` | `uptime:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/uptime/logs/debug` | `uptime:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/uptime/logs/debug` | `uptime:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Modulprotokolle leeren |
 | GET | `/api/uptime/monitors` | `uptime:read` | Ziele der Verfügbarkeitsüberwachung auflisten |
 | POST | `/api/uptime/monitors` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung hinzufügen |
@@ -1061,7 +1177,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/nettools/logs` | `nettools:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Modulprotokolle exportieren |
-| GET | `/api/nettools/logs/context` | `nettools:read` |  |
+| GET | `/api/nettools/logs/context` | `nettools:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/nettools/logs/stats` | `nettools:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/nettools/logs/debug` | `nettools:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/nettools/logs/debug` | `nettools:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/nettools/logs/debug` | `nettools:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Modulprotokolle leeren |
 | POST | `/api/nettools/run` | `nettools:write` | Diagnosewerkzeug ausführen und Aufgabe zurückgeben (tool: ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Letzte Diagnoseaufgaben |
@@ -1078,7 +1198,11 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/backup/logs` | `backup:read` | Laufzeitprotokolle eines Moduls anzeigen |
 | GET | `/api/backup/logs/sources` | `backup:read` | Alle Quellen der Modulprotokolle auflisten |
 | GET | `/api/backup/logs/export` | `backup:read` | Modulprotokolle exportieren |
-| GET | `/api/backup/logs/context` | `backup:read` |  |
+| GET | `/api/backup/logs/context` | `backup:read` | Kontext eines Modul-Logeintrags anzeigen |
+| GET | `/api/backup/logs/stats` | `backup:read` | Übersicht der Protokollanomalien des Moduls |
+| GET | `/api/backup/logs/debug` | `backup:read` | Status des temporären Debuggings der Modulprotokolle anzeigen |
+| POST | `/api/backup/logs/debug` | `backup:write` | Debug-Stufe der Modulprotokolle vorübergehend aktivieren |
+| DELETE | `/api/backup/logs/debug` | `backup:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/backup/logs` | `backup:write` | Modulprotokolle leeren |
 | GET | `/api/backup/targets` | `backup:read` | Backup-Ziele auflisten |
 | POST | `/api/backup/targets` | `backup:write` | Backup-Ziele hinzufügen |
@@ -1121,6 +1245,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/logs/sources` | `logs:read` | Alle Quellen der Systemprotokolle auflisten |
 | GET | `/api/logs/export` | `logs:read` | Systemprotokolle exportieren |
 | GET | `/api/logs/context` | `logs:read` | Kontext eines System-Logeintrags anzeigen |
+| GET | `/api/logs/multi` | `logs:read` | Laufzeitprotokolle modulübergreifend abfragen |
+| GET | `/api/logs/multi/export` | `logs:read` | Laufzeitprotokolle modulübergreifend exportieren |
+| GET | `/api/logs/stats` | `logs:read` | Übersicht der Systemprotokollanomalien |
+| GET | `/api/logs/storage` | `logs:read` | Speicherstatus der Laufzeitprotokolle anzeigen |
+| GET | `/api/logs/debug` | `logs:read` | Status des temporären Debuggings der Systemprotokolle anzeigen |
+| POST | `/api/logs/debug` | `logs:write` | Debug-Stufe der Systemprotokolle vorübergehend aktivieren |
+| DELETE | `/api/logs/debug` | `logs:write` | Temporäres Debugging der Systemprotokolle beenden |
 | POST | `/api/logs/redact` | `logs:read` | Log-Ausschnitte anonymisieren |
 | GET | `/api/logs/timeline` | `logs:read` | Störungszeitleiste abfragen |
 | GET | `/api/logs/timeline/objects` | `logs:read` | Für die Störungszeitleiste wählbare Objekte auflisten |
@@ -2299,6 +2430,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `error` | string |
 | `ok` | boolean |
 | `queued` | boolean |
+| `rid` | string |
 | `rule` | string |
 | `time` | Zeit (RFC 3339) |
 | `title` | string |

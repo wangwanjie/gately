@@ -19,6 +19,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/banlist"
+	"github.com/wangwanjie/gately/internal/diag"
 	"github.com/wangwanjie/gately/internal/fsperm"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/i18n"
@@ -179,11 +180,11 @@ func effectiveLogLevel(s Settings) string {
 }
 
 // applyLogLevel 把日志级别应用到系统日志与全部模块日志。
+// 开启了临时调试日志的模块保持调试级别，到期后恢复为这里设置的级别。
 func (a *App) applyLogLevel(s Settings) {
-	level := effectiveLogLevel(s)
-	a.sysLogs.SetMinLevel(level)
+	a.applyLogLevelTo("system", a.sysLogs, s)
 	for _, e := range a.modules {
-		e.logs.SetMinLevel(level)
+		a.applyLogLevelTo(e.mod.ID(), e.logs, s)
 	}
 }
 
@@ -247,7 +248,7 @@ func tightenConfigDir(dir string) int {
 }
 
 // logFilterParams 是日志接口支持的过滤参数，接口文档据此列出查询参数。
-var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", "site", "listener", "status", "hideBanned", "hideAdmin", "from", "to", "after"}
+var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", "site", "listener", "status", "hideBanned", "hideAdmin", "from", "to", "after", "minDur", "rule", "rid", "objKey", "objName", "objText", "field"}
 
 // parseLogFilter 解析日志过滤参数：
 //   - level：最低级别（debug、info、warn、error）
@@ -262,6 +263,12 @@ var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", 
 //   - hideBanned：为 1 时隐藏被封禁来源的访问日志：封禁后被拒绝的请求，以及当前仍在封禁中的来源的全部请求（包括触发封禁的请求）
 //   - hideAdmin：为 1 时隐藏带管理后台登录态的请求（管理员经站点反代访问后台产生的访问日志）
 //   - from、to：时间范围，RFC 3339 格式或毫秒时间戳
+//   - minDur：最小耗时（毫秒），只返回 dur 字段不小于该值的访问日志（慢请求）
+//   - rule：规则 ID，完整匹配（WAF 命中、入侵防护）
+//   - rid：关联 ID，完整匹配：同一个 Web 请求的访问日志、WAF 与入侵防护记录，或同一次任务执行与它触发的通知
+//   - objKey、objName、objText：按对象查看。带 obj 字段的日志按 objKey 精确匹配；没有该字段的旧日志按名称关联
+//     （来源等于 objName 或以「:objName」结尾；objText=1 时消息里出现名称也算）
+//   - field：字段条件，可重复，key:value 表示字段等于该值，只写 key 表示带有该字段（例如 stage:issue）
 //   - after：只返回序号大于该值的日志，日志页「从现在看」建立的查看边界（取自响应头 X-Log-Head）
 //
 // 没有任何过滤条件时返回 nil；参数无效时返回错误信息（完整字面量，便于翻译）。
@@ -304,6 +311,25 @@ func parseLogFilter(q url.Values) (*logbuf.Filter, string) {
 		}
 		f.Status = st
 	}
+	if v := strings.TrimSpace(q.Get("minDur")); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n < 0 {
+			return nil, "minDur 参数无效"
+		}
+		f.MinDur = n
+	}
+	if k, n := strings.TrimSpace(q.Get("objKey")), strings.TrimSpace(q.Get("objName")); k != "" || n != "" {
+		f.Obj = &logbuf.ObjectCond{Key: k, Name: n, Text: boolParam(q.Get("objText"))}
+	}
+	for _, v := range q["field"] {
+		k, val, _ := strings.Cut(strings.TrimSpace(v), ":")
+		if k == "" || len(f.Need) >= 8 {
+			return nil, "field 参数无效"
+		}
+		f.Need = append(f.Need, logbuf.FieldCond{Key: k, Value: val})
+	}
+	f.Rule = strings.TrimSpace(q.Get("rule"))
+	f.RID = strings.TrimSpace(q.Get("rid"))
 	if v := strings.TrimSpace(q.Get("after")); v != "" {
 		n, err := strconv.ParseUint(v, 10, 64)
 		if err != nil {
@@ -384,105 +410,321 @@ const (
 )
 
 // exportFieldKeys 为 CSV 导出的结构化字段列，与日志页可筛选的字段一致
-var exportFieldKeys = []string{logbuf.FieldIP, logbuf.FieldHost, logbuf.FieldSite, logbuf.FieldStatus, logbuf.FieldMethod, logbuf.FieldPath, logbuf.FieldRule, logbuf.FieldUser, logbuf.FieldDeny}
+var exportFieldKeys = []string{logbuf.FieldIP, logbuf.FieldHost, logbuf.FieldSite, logbuf.FieldStatus, logbuf.FieldMethod, logbuf.FieldPath, logbuf.FieldDur, logbuf.FieldUpstream, logbuf.FieldRule, logbuf.FieldUser, logbuf.FieldDeny, logbuf.FieldRID}
+
+// 导出格式之外的另一种：纯文本，每行一条完整记录（时间含时区、级别、来源、消息与字段），与界面「复制完整记录」一致
+const exportTXT = "txt"
+
+// exportOptions 是一次导出的公共设置：格式、语言、是否脱敏与原文
+type exportOptions struct {
+	format string
+	// lang 为导出内容的语言；raw 为 true 时导出服务端记录的原文
+	lang string
+	raw  bool
+	// readonly 为只读身份：与查看时一样做凭据脱敏
+	readonly bool
+	// share 为「脱敏导出」：按诊断包规则脱敏，同一文件里相同的值用同一个代号
+	share *diag.Redactor
+}
+
+// parseExportOptions 解析导出参数：format（jsonl、csv、txt）、lang、raw、redact（share 为脱敏导出）
+func (a *App) parseExportOptions(r *http.Request) (exportOptions, string) {
+	q := r.URL.Query()
+	o := exportOptions{format: strings.ToLower(strings.TrimSpace(q.Get("format")))}
+	if o.format == "" {
+		o.format = exportJSONL
+	}
+	if o.format != exportJSONL && o.format != exportCSV && o.format != exportTXT {
+		return o, "format 参数无效，可选 jsonl、csv 或 txt"
+	}
+	// 下载链接带不上界面语言的 Accept-Language，前端通过 lang 参数指定，关键词匹配与导出内容都按它翻译
+	o.lang = i18n.RequestLang(r)
+	if l := i18n.FromAcceptLanguage(q.Get("lang")); l != "" {
+		o.lang = l
+	}
+	o.raw = boolParam(q.Get("raw"))
+	if o.raw {
+		o.lang = i18n.SourceLang
+	}
+	o.readonly = needsRedaction(r)
+	switch q.Get("redact") {
+	case "":
+	case "share":
+		o.share = diag.NewRedactor(a.opts.ConfigDir).WithAliases()
+	default:
+		return o, "redact 参数无效"
+	}
+	return o, ""
+}
+
+// translateFilter 让过滤条件按导出语言匹配译文
+func (o exportOptions) translateFilter(f *logbuf.Filter) {
+	if f != nil && o.lang != i18n.SourceLang {
+		lang := o.lang
+		f.Translate = func(s string) string { return i18n.Tr(lang, s) }
+		f.TranslateMessage = func(e *logbuf.Entry) string { return translateLogMessage(lang, e) }
+	}
+}
+
+// startExport 写出附件响应头并返回逐条写出的函数与结束时调用的 finish。module 不为空串时每条带模块列（跨模块导出）
+func (o exportOptions) startExport(w http.ResponseWriter, name string, multi bool) (write func(module string, e *logbuf.Entry) error, finish func() error) {
+	ext, ctype := "jsonl", "application/x-ndjson; charset=utf-8"
+	switch o.format {
+	case exportCSV:
+		ext, ctype = "csv", "text/csv; charset=utf-8"
+	case exportTXT:
+		ext, ctype = "txt", "text/plain; charset=utf-8"
+	}
+	suffix := ""
+	if o.share != nil {
+		suffix = "-redacted"
+	}
+	// 文件名只含模块 ID（字母、数字与连字符）与时间，无需转义
+	filename := fmt.Sprintf("gately-%s-logs-%s%s.%s", name, time.Now().Format("20060102-150405"), suffix, ext)
+	h := w.Header()
+	h.Set("Content-Type", ctype)
+	h.Set("Content-Disposition", `attachment; filename="`+filename+`"`)
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	tr := func(s string) string { return s }
+	trMsg := func(e *logbuf.Entry) string { return e.Message }
+	if o.lang != i18n.SourceLang {
+		lang := o.lang
+		tr = func(s string) string { return i18n.Tr(lang, s) }
+		trMsg = func(e *logbuf.Entry) string { return translateLogMessage(lang, e) }
+	}
+	// 只读身份看日志接口时，JSON 响应经 redactReadOnly 脱敏（消息中的地址凭据等）；
+	// 导出不是 JSON、会绕过那一层，这里逐条做同样的脱敏，再按语言翻译；脱敏导出在此之后再按分享规则处理
+	prepare := func(module string, e *logbuf.Entry) logbuf.Entry {
+		out := *e
+		if o.readonly {
+			redactLogEntry(&out)
+		}
+		out.Source = tr(out.Source)
+		// 脱敏改动过内容时格式串与内容对不上，translateLogMessage 会自动改为整句翻译
+		out.Message = trMsg(&out)
+		if o.share != nil {
+			se := redactShareEntry(o.share, shareEntry{Time: out.Time, Level: out.Level, Module: module, Source: out.Source, Message: out.Message, Fields: out.Fields})
+			out.Source, out.Message, out.Fields = se.Source, se.Message, logbuf.Fields(se.Fields)
+		}
+		return out
+	}
+	bw := bufio.NewWriterSize(w, 64<<10)
+	switch o.format {
+	case exportCSV:
+		cw := csv.NewWriter(bw)
+		// UTF-8 BOM：Excel 据此按 UTF-8 打开，中文不乱码
+		_, _ = bw.WriteString("\ufeff")
+		head := append([]string{"time", "level", "source", "message"}, exportFieldKeys...)
+		if multi {
+			head = append([]string{"module"}, head...)
+		}
+		_ = cw.Write(head)
+		row := make([]string, len(head))
+		write = func(module string, e *logbuf.Entry) error {
+			out := prepare(module, e)
+			i := 0
+			if multi {
+				row[0] = csvCell(module)
+				i = 1
+			}
+			row[i] = out.Time.Format(time.RFC3339Nano)
+			row[i+1] = out.Level
+			row[i+2] = csvCell(out.Source)
+			row[i+3] = csvCell(out.Message)
+			for j, k := range exportFieldKeys {
+				row[i+4+j] = csvCell(out.Fields[k])
+			}
+			if err := cw.Write(row); err != nil {
+				return err
+			}
+			// csv.Writer 自带缓冲，写到底层 bufio 后由它攒成大块输出
+			cw.Flush()
+			return cw.Error()
+		}
+	case exportTXT:
+		write = func(module string, e *logbuf.Entry) error {
+			out := prepare(module, e)
+			_, err := bw.WriteString(exportLine(module, &out) + "\n")
+			return err
+		}
+	default:
+		enc := json.NewEncoder(bw)
+		enc.SetEscapeHTML(false)
+		write = func(module string, e *logbuf.Entry) error {
+			out := prepare(module, e)
+			if multi {
+				return enc.Encode(multiEntry{Module: module, Entry: out})
+			}
+			return enc.Encode(out)
+		}
+	}
+	return write, bw.Flush
+}
+
+// exportFieldOrder 为纯文本导出的字段顺序：常用字段在前，其余按名称排序（与界面复制一致）
+var exportFieldOrder = []string{logbuf.FieldIP, logbuf.FieldHost, logbuf.FieldSite, logbuf.FieldStatus, logbuf.FieldMethod, logbuf.FieldPath, logbuf.FieldDur, logbuf.FieldUpstream, logbuf.FieldRule, logbuf.FieldUser, logbuf.FieldDeny, logbuf.FieldRID, logbuf.FieldListener}
+
+// exportLine 返回一条日志的纯文本：时间（含时区）、级别、模块、来源、消息与字段；字段值含空白或引号时加引号，
+// 消息中的换行转义为 \n，一行一条，避免伪造记录行
+func exportLine(module string, e *logbuf.Entry) string {
+	var b strings.Builder
+	b.WriteString(e.Time.Format("2006-01-02 15:04:05.000 -07:00"))
+	b.WriteByte(' ')
+	b.WriteString(strings.ToUpper(e.Level))
+	if module != "" {
+		b.WriteString(" {" + module + "}")
+	}
+	if e.Source != "" {
+		b.WriteString(" [" + e.Source + "]")
+	}
+	b.WriteByte(' ')
+	b.WriteString(strings.NewReplacer("\r", "\\r", "\n", "\\n").Replace(e.Message))
+	keys := make([]string, 0, len(e.Fields))
+	seen := map[string]bool{}
+	for _, k := range exportFieldOrder {
+		if e.Fields[k] != "" {
+			keys = append(keys, k)
+			seen[k] = true
+		}
+	}
+	var rest []string
+	for k, v := range e.Fields {
+		if !seen[k] && v != "" {
+			rest = append(rest, k)
+		}
+	}
+	sort.Strings(rest)
+	for _, k := range append(keys, rest...) {
+		v := e.Fields[k]
+		if strings.ContainsAny(v, " \t\r\n\"=") {
+			v = strconv.Quote(v)
+		}
+		b.WriteString(" " + k + "=" + v)
+	}
+	return b.String()
+}
 
 // logExportHandler 按过滤条件导出全部日志（含落盘的历史文件与归档），以附件形式流式返回。
-// name 用于文件名（模块 ID 或 system）。format 为 jsonl（默认，每行一条 JSON）或 csv。
-// 日志按 lang 参数或请求语言翻译，与日志页看到的一致；过滤参数与日志接口相同。
+// name 用于文件名（模块 ID 或 system）。format 为 jsonl（默认，每行一条 JSON）、csv 或 txt（与界面「复制完整记录」相同的纯文本）。
+// 日志按 lang 参数或请求语言翻译，raw=1 导出原文；redact=share 为脱敏导出（与「脱敏复制」规则相同，同一文件里相同的值用同一个代号）。
+// 过滤参数与日志接口相同（含查看边界 after）。
 func (a *App) logExportHandler(buf *logbuf.Buffer, name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		q := r.URL.Query()
-		format := strings.ToLower(strings.TrimSpace(q.Get("format")))
-		if format == "" {
-			format = exportJSONL
-		}
-		if format != exportJSONL && format != exportCSV {
-			httpx.Error(w, http.StatusBadRequest, "format 参数无效，可选 jsonl 或 csv")
-			return
-		}
-		f, msg := parseLogFilter(q)
+		o, msg := a.parseExportOptions(r)
 		if msg != "" {
 			httpx.Error(w, http.StatusBadRequest, "%s", msg)
 			return
 		}
-		// 下载链接带不上界面语言的 Accept-Language，前端通过 lang 参数指定，关键词匹配与导出内容都按它翻译
-		lang := i18n.RequestLang(r)
-		if l := i18n.FromAcceptLanguage(q.Get("lang")); l != "" {
-			lang = l
+		f, msg := parseLogFilter(r.URL.Query())
+		if msg != "" {
+			httpx.Error(w, http.StatusBadRequest, "%s", msg)
+			return
 		}
-		tr := func(s string) string { return s }
-		trMsg := func(e *logbuf.Entry) string { return e.Message }
-		if lang != i18n.SourceLang {
-			tr = func(s string) string { return i18n.Tr(lang, s) }
-			trMsg = func(e *logbuf.Entry) string { return translateLogMessage(lang, e) }
-			if f != nil {
-				f.Translate = tr
-				f.TranslateMessage = trMsg
-			}
-		}
-		ext, ctype := "jsonl", "application/x-ndjson; charset=utf-8"
-		if format == exportCSV {
-			ext, ctype = "csv", "text/csv; charset=utf-8"
-		}
-		// 文件名只含模块 ID（字母、数字与连字符）与时间，无需转义
-		filename := fmt.Sprintf("gately-%s-logs-%s.%s", name, time.Now().Format("20060102-150405"), ext)
-		h := w.Header()
-		h.Set("Content-Type", ctype)
-		h.Set("Content-Disposition", `attachment; filename="`+filename+`"`)
-		h.Set("Cache-Control", "no-store")
-		h.Set("X-Content-Type-Options", "nosniff")
-		// 只读身份看日志接口时，JSON 响应经 redactReadOnly 脱敏（消息中的地址凭据等）；
-		// 导出不是 JSON、会绕过那一层，这里逐条做同样的脱敏，再按语言翻译
-		redact := needsRedaction(r)
-		prepare := func(e *logbuf.Entry) logbuf.Entry {
-			out := *e
-			if redact {
-				redactLogEntry(&out)
-			}
-			out.Source = tr(out.Source)
-			// 脱敏改动过内容时格式串与内容对不上，translateLogMessage 会自动改为整句翻译
-			out.Message = trMsg(&out)
-			return out
-		}
-		bw := bufio.NewWriterSize(w, 64<<10)
-		var write func(e *logbuf.Entry) error
-		if format == exportCSV {
-			cw := csv.NewWriter(bw)
-			// UTF-8 BOM：Excel 据此按 UTF-8 打开，中文不乱码
-			_, _ = bw.WriteString("\ufeff")
-			_ = cw.Write(append([]string{"time", "level", "source", "message"}, exportFieldKeys...))
-			row := make([]string, 4+len(exportFieldKeys))
-			write = func(e *logbuf.Entry) error {
-				out := prepare(e)
-				row[0] = out.Time.Format(time.RFC3339)
-				row[1] = out.Level
-				row[2] = csvCell(out.Source)
-				row[3] = csvCell(out.Message)
-				for i, k := range exportFieldKeys {
-					row[4+i] = csvCell(out.Fields[k])
-				}
-				if err := cw.Write(row); err != nil {
-					return err
-				}
-				// csv.Writer 自带缓冲，写到底层 bufio 后由它攒成大块输出
-				cw.Flush()
-				return cw.Error()
-			}
-		} else {
-			enc := json.NewEncoder(bw)
-			enc.SetEscapeHTML(false)
-			write = func(e *logbuf.Entry) error {
-				return enc.Encode(prepare(e))
-			}
-		}
-		err := buf.Export(r.Context(), f, write)
-		if ferr := bw.Flush(); err == nil {
+		o.translateFilter(f)
+		write, finish := o.startExport(w, name, false)
+		err := buf.Export(r.Context(), f, func(e *logbuf.Entry) error { return write("", e) })
+		if ferr := finish(); err == nil {
 			err = ferr
 		}
 		// 响应头已经发出，出错只能中断输出；客户端断开（取消下载）属于正常情况，不记录
 		if err != nil && r.Context().Err() == nil {
 			a.logger.Printf("导出日志（%s）中断: %v", name, err)
 		}
+	}
+}
+
+// 跨模块导出的条数上限（默认与最多）：各模块合并后按时间排序再写出，需要先读进内存
+const (
+	multiExportDefault = 50000
+	multiExportMax     = 200000
+)
+
+// handleLogsMultiExport 跨模块导出：modules、过滤参数与跨模块查询相同，格式与单模块导出相同（多一列模块）。
+// 各模块取最新的 max 条（默认 5 万，最多 20 万）合并后按时间排序写出；有模块达到上限时响应头 X-Log-Truncated 为 1。
+func (a *App) handleLogsMultiExport(w http.ResponseWriter, r *http.Request) {
+	o, msg := a.parseExportOptions(r)
+	if msg != "" {
+		httpx.Error(w, http.StatusBadRequest, "%s", msg)
+		return
+	}
+	q := r.URL.Query()
+	max := multiExportDefault
+	if v := q.Get("max"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 {
+			httpx.Error(w, http.StatusBadRequest, "max 参数无效")
+			return
+		}
+		max = min(n, multiExportMax)
+	}
+	f, msg := parseLogFilter(q)
+	if msg != "" {
+		httpx.Error(w, http.StatusBadRequest, "%s", msg)
+		return
+	}
+	var all []multiEntry
+	truncated := false
+	ids := strings.Split(q.Get("modules"), ",")
+	if strings.TrimSpace(q.Get("modules")) == "" {
+		ids = []string{"system"}
+		for _, e := range a.modules {
+			ids = append(ids, e.mod.ID())
+		}
+	}
+	seen := map[string]bool{}
+	for _, id := range ids {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		buf, enabled, ok := a.logBufferOf(id)
+		need := id + ":read"
+		if id == "system" {
+			need = "logs:read"
+		}
+		if !ok || !enabled || !auth.Allowed(r.Context(), need) {
+			continue
+		}
+		var mf *logbuf.Filter
+		if f != nil {
+			c := *f
+			mf = &c
+		}
+		o.translateFilter(mf)
+		list := buf.QueryContext(r.Context(), 0, 0, max, mf)
+		if len(list) >= max {
+			truncated = true
+		}
+		// 没有该模块写权限的身份按只读脱敏
+		ro := !auth.Allowed(r.Context(), strings.TrimSuffix(need, ":read")+":write")
+		for _, e := range list {
+			if ro {
+				redactLogEntry(&e)
+			}
+			all = append(all, multiEntry{Module: id, Entry: e})
+		}
+	}
+	sort.Slice(all, func(i, j int) bool { return keyOf(all[i]).less(keyOf(all[j])) })
+	if truncated {
+		w.Header().Set("X-Log-Truncated", "1")
+	}
+	write, finish := o.startExport(w, "multi", true)
+	var err error
+	for i := range all {
+		if err = r.Context().Err(); err != nil {
+			break
+		}
+		if err = write(all[i].Module, &all[i].Entry); err != nil {
+			break
+		}
+	}
+	if ferr := finish(); err == nil {
+		err = ferr
+	}
+	if err != nil && r.Context().Err() == nil {
+		a.logger.Printf("导出日志（多个模块）中断: %v", err)
 	}
 }
 

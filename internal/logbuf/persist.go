@@ -103,6 +103,26 @@ type fileSink struct {
 	archMu sync.Mutex
 	// bg 跟踪后台的压缩与清理，测试据此等待其完成
 	bg sync.WaitGroup
+
+	// 写盘失败的情况（由 mu 保护）：最近一次失败的原因与时间、失败后丢弃的批次数，以及最近一次成功写盘的时间。
+	// 存储状态据此提示「落盘失败」，避免用户以为日志都保存了
+	writeErr   string
+	writeErrAt time.Time
+	writeFails int
+	writeOK    time.Time
+}
+
+// noteWrite 记录一次写盘结果
+func (s *fileSink) noteWrite(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err != nil {
+		s.writeErr = err.Error()
+		s.writeErrAt = time.Now()
+		s.writeFails++
+		return
+	}
+	s.writeOK = time.Now()
 }
 
 // goMaintain 在后台执行一次 maintain。
@@ -401,6 +421,7 @@ func (s *fileSink) appendLocked(data []byte, first time.Time) bool {
 	f, err := os.OpenFile(s.path, os.O_APPEND|os.O_CREATE|os.O_WRONLY|oNoFollow, 0o600)
 	if err != nil {
 		log.Printf("写入日志文件 %s 失败: %v", s.path, err)
+		s.noteWrite(err)
 		return false
 	}
 	if s.size == 0 {
@@ -413,8 +434,10 @@ func (s *fileSink) appendLocked(data []byte, first time.Time) bool {
 	_ = f.Close()
 	if err != nil {
 		log.Printf("写入日志文件 %s 失败: %v", s.path, err)
+		s.noteWrite(err)
 		return false
 	}
+	s.noteWrite(nil)
 	return true
 }
 
