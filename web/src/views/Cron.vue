@@ -112,7 +112,7 @@
           <pre class="output mono">{{ r.output || t('cron.noOutput') }}</pre>
         </el-timeline-item>
       </el-timeline>
-      <el-empty v-else :description="t('cron.noHistory')" />
+      <EmptyState v-else :description="t('cron.noHistory')" size="md" />
     </el-dialog>
   </div>
 </template>
@@ -143,6 +143,7 @@ import HookTestButton from '../components/HookTestButton.vue'
 import type { HookTestResult } from '../hookTest'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import EmptyState from '../components/EmptyState.vue'
 
 interface Run {
   start: string

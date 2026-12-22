@@ -14,7 +14,7 @@
         <span class="vol-size">{{ v.size < 0 ? t('common.unknown') : formatSI(v.size) }}</span>
       </el-checkbox>
     </el-checkbox-group>
-    <el-empty v-if="!volumes.length" :description="t('docker.system.volDialog.empty')" :image-size="50" />
+    <EmptyState v-if="!volumes.length" :description="t('docker.system.volDialog.empty')" size="sm" />
     <div v-if="volumes.length >= LIMIT" class="muted note">{{ t('docker.system.volDialog.truncated', { count: LIMIT }) }}</div>
     <template #footer>
       <el-button @click="emit('update:modelValue', false)">{{ t('common.close') }}</el-button>
@@ -32,6 +32,7 @@ import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatSI } from './diskUsage'
 import type { UnusedVolume } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 // 与后端 maxUnusedVolumes 一致：列表被截断时提示用户
 const LIMIT = 200

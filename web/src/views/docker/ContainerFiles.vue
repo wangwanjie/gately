@@ -43,7 +43,7 @@
           </el-dropdown>
         </div>
       </div>
-      <el-empty v-if="!loading && !entries.length" :description="t('docker.container.files.emptyDir')" :image-size="60" />
+      <EmptyState v-if="!loading && !entries.length" :description="t('docker.container.files.emptyDir')" size="sm" />
     </div>
     <ListPager :pager="filePager" :anchor="listEl" />
 
@@ -69,6 +69,7 @@ import { usePager } from '../../composables/usePager'
 import ListPager from '../../components/ListPager.vue'
 import { download, formatBytes, formatTime } from './format'
 import type { FileEntry } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 

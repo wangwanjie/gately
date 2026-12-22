@@ -28,7 +28,7 @@
           <pre class="t-lines mono">{{ (detail[task.id]?.lines ?? []).join('\n') || t('docker.taskHistory.noOutput') }}</pre>
         </div>
       </div>
-      <el-empty v-if="!tasks.length" :description="t('docker.taskHistory.empty')" :image-size="50" />
+      <EmptyState v-if="!tasks.length" :description="t('docker.taskHistory.empty')" size="sm" />
     </div>
   </div>
 </template>
@@ -43,6 +43,7 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { formatTime } from './format'
 import { cancelTask } from './tasks'
 import type { DockerTask } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 

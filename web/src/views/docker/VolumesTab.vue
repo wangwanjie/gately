@@ -11,8 +11,9 @@
       </div>
     </div>
 
-    <div v-loading="loading && !volumes.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.volume.empty')" />
+    <ListSkeleton v-if="loading && !volumes.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.volume.empty')" size="md" />
       <EntityCard :compact="compact" v-for="v in filtered" :key="v.name">
         <template #lead>
           <div class="ico"><Database :size="18" /></div>
@@ -98,6 +99,8 @@ import { useFormLayout } from '../../composables/useIsMobile'
 import { download, formatBytes, formatSize, formatTime, uploadFile } from './format'
 import { reportError } from './state'
 import type { VolumeView } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.volumes')

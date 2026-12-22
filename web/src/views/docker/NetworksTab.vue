@@ -10,8 +10,9 @@
       </div>
     </div>
 
-    <div v-loading="loading && !networks.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.network.empty')" />
+    <ListSkeleton v-if="loading && !networks.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.network.empty')" size="md" />
       <EntityCard :compact="compact" v-for="n in filtered" :key="n.id">
         <template #lead>
           <div class="ico"><Network :size="18" /></div>
@@ -104,6 +105,8 @@ import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
 import { reportError } from './state'
 import type { ContainerView, NetworkView } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.networks')

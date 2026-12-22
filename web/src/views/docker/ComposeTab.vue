@@ -12,8 +12,9 @@
       {{ t('docker.compose.tab.noCliDesc') }}
     </el-alert>
 
-    <div v-loading="loading && !projects.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.compose.tab.empty')" />
+    <ListSkeleton v-if="loading && !projects.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.compose.tab.empty')" size="md" />
       <EntityCard :compact="compact" v-for="p in filtered" :key="p.name" :off="p.status === 'stopped'">
         <template #lead>
           <div class="ico" :class="{ on: p.status !== 'stopped' }"><Layers :size="18" /></div>
@@ -98,6 +99,8 @@ import NameLink from './NameLink.vue'
 import { dockerInfo, reportError } from './state'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.compose')

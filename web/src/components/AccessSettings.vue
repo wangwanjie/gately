@@ -12,7 +12,7 @@
         <div><router-link to="/guard" class="link">{{ t('accessSettings.openGuard') }}</router-link></div>
       </div>
       <div v-else ref="banRows" class="rows">
-        <el-empty v-if="!bans.length" :image-size="36" :description="t('accessSettings.noBans')" />
+        <EmptyState v-if="!bans.length" :description="t('accessSettings.noBans')" size="sm" />
         <!-- 只渲染当前页，被扫描时封禁可能积累到数千条 -->
         <div v-for="b in banPager.rows.value" :key="b.key" class="row">
           <span class="mono key">{{ b.key }}</span>
@@ -79,6 +79,7 @@ import ListPager from './ListPager.vue'
 import IpGeo from './IpGeo.vue'
 import { ipGeoEnabled, resetIpGeo } from '../composables/useIpGeo'
 import { usePager } from '../composables/usePager'
+import EmptyState from './EmptyState.vue'
 
 interface Ban {
   key: string

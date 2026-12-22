@@ -63,7 +63,7 @@
             </div>
           </div>
         </div>
-        <el-empty v-if="!procs.processes.length" :description="t('docker.container.stats.noProcesses')" :image-size="50" />
+        <EmptyState v-if="!procs.processes.length" :description="t('docker.container.stats.noProcesses')" size="sm" />
       </div>
     </div>
   </div>
@@ -80,6 +80,7 @@ import { useIsMobile } from '../../composables/useIsMobile'
 import { usePolling } from '../../composables/usePolling'
 import { formatBytes } from './format'
 import type { ContainerStats } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 

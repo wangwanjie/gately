@@ -95,7 +95,7 @@
 
       <!-- 目录条目多时只渲染当前页 -->
       <div ref="listEl" class="list" v-loading="loading">
-        <el-empty v-if="!loading && !sorted.length && !error" :description="t('sftp.emptyDir')" :image-size="50" />
+        <EmptyState v-if="!loading && !sorted.length && !error" :description="t('sftp.emptyDir')" size="sm" />
         <div
           v-for="e in filePager.rows.value"
           :key="e.path"
@@ -241,7 +241,7 @@
           <span class="pv-name mono">{{ it.name }}</span>
           <span class="meta">{{ it.isDir ? '' : formatBytes(it.size) }}</span>
         </div>
-        <el-empty v-if="!previewItems.length" :description="t('sftp.previewDialog.empty')" :image-size="50" />
+        <EmptyState v-if="!previewItems.length" :description="t('sftp.previewDialog.empty')" size="sm" />
       </div>
     </el-dialog>
 
@@ -268,6 +268,7 @@ import {
 } from './sftpApi'
 import { ensureAccess, isCancel } from './security'
 import { fmtTime, type Conn, type SftpEntry } from './types'
+import EmptyState from '../EmptyState.vue'
 
 interface Action {
   cmd: string

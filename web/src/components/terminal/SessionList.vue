@@ -13,7 +13,7 @@
       <span class="meta">{{ t('termConn.sessions.intro', { count: list.length }) }}</span>
       <el-button size="small" :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
     </div>
-    <el-empty v-if="!list.length && !loading" :description="t('termConn.sessions.empty')" :image-size="60" />
+    <EmptyState v-if="!list.length && !loading" :description="t('termConn.sessions.empty')" size="sm" />
     <div v-for="s in list" :key="s.id" class="item">
       <div class="info">
         <div class="line1">
@@ -65,6 +65,7 @@ import { api, formatBytes, formatDuration } from '../../api'
 import { useIsMobile } from '../../composables/useIsMobile'
 import { usePolling } from '../../composables/usePolling'
 import { fmtTime, type SessionInfo, type SessionStats } from './types'
+import EmptyState from '../EmptyState.vue'
 
 defineProps<{ modelValue: boolean; openIds: string[] }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; attach: [s: SessionInfo]; killed: [id: string]; remark: [id: string, remark: string] }>()

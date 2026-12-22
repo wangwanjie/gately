@@ -38,7 +38,7 @@
       <span>{{ t('backupSchedule.remoteTargets') }}</span>
       <el-button text size="small" :icon="Plus" @click="openTarget()">{{ t('common.add') }}</el-button>
     </div>
-    <el-empty v-if="!targets.length" :image-size="40" :description="t('backupSchedule.targetsEmpty')" />
+    <EmptyState v-if="!targets.length" :description="t('backupSchedule.targetsEmpty')" size="sm" />
     <div v-for="tg in targets" :key="tg.key" class="target">
       <el-switch :model-value="tg.enable" :aria-label="t('common.toggleItem', { name: tg.name || '-' })" size="small" @change="(v: string | number | boolean) => toggleTarget(tg, Boolean(v))" />
       <div class="t-main">
@@ -129,6 +129,7 @@ import SecretInput from './SecretInput.vue'
 import { secretOf } from '../secrets'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import EmptyState from './EmptyState.vue'
 
 interface Settings {
   enable: boolean

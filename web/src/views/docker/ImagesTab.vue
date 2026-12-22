@@ -14,8 +14,9 @@
     </div>
     <el-progress v-if="importing" :percentage="importPercent" :stroke-width="10" class="gap" />
 
-    <div v-loading="loading && !images.length" class="card-list" :class="{ 'is-compact': compact }">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.image.list.empty')" />
+    <ListSkeleton v-if="loading && !images.length" />
+    <div class="card-list" :class="{ 'is-compact': compact }">
+      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.image.list.empty')" size="md" />
       <EntityCard :compact="compact" v-for="img in filtered" :key="img.id" :off="img.containers === 0 && img.dangling">
         <template #lead>
           <div class="ico"><Disc3 :size="18" /></div>
@@ -116,6 +117,8 @@ import { download, formatBytes, formatTime, shortId, uploadFile } from './format
 import { reportError } from './state'
 import { trackTask } from './tasks'
 import type { ImageView } from './types'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 const compact = useCompactView('docker.images')

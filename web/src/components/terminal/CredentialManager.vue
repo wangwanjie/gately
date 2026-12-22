@@ -31,7 +31,7 @@
           <el-button text type="danger" :icon="Trash2" :aria-label="t('common.delete')" @click="remove(c)" />
         </div>
       </div>
-      <el-empty v-if="!loading && !list.length" :description="t('termConn.credential.empty')" :image-size="60" />
+      <EmptyState v-if="!loading && !list.length" :description="t('termConn.credential.empty')" size="sm" />
     </div>
     <el-button :icon="Plus" @click="edit(null)">{{ t('termConn.credential.add') }}</el-button>
     <template #footer>
@@ -101,6 +101,7 @@ import { emptyCredential, type Credential } from './types'
 import CopyHint from '../CopyHint.vue'
 import { createItem, uniqueName, type CopySource } from '../../copyDraft'
 import { isCancel, withAccess } from './security'
+import EmptyState from '../EmptyState.vue'
 
 defineProps<{ modelValue: boolean }>()
 // changed 在预设列表变化后发出，供连接编辑器刷新下拉选项

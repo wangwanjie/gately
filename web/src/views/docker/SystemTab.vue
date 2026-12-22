@@ -18,7 +18,7 @@
         <Field :label="t('docker.system.images')">{{ info.images }}</Field>
         <Field label="Compose CLI">{{ info.composeCli ? info.composeCliVersion || t('docker.system.composeAvailable') : t('docker.system.composeMissing') }}</Field>
       </div>
-      <el-empty v-else-if="!loading" :description="t('docker.system.infoFailed')" :image-size="50" />
+      <EmptyState v-else-if="!loading" :description="t('docker.system.infoFailed')" size="sm" />
     </div>
 
     <div class="g-card">
@@ -100,6 +100,7 @@ import type { DiskKey } from './diskUsage'
 import { formatBytes } from './format'
 import { dockerInfo, reportError } from './state'
 import type { DiskUsage } from './types'
+import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 

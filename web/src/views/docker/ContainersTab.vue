@@ -36,8 +36,9 @@
       @close="closeFlow"
     />
 
-    <div v-loading="loading && !containers.length" class="groups">
-      <el-empty v-if="!loading && !filtered.length" :description="t('docker.container.list.empty')" />
+    <ListSkeleton v-if="loading && !containers.length" />
+    <div class="groups">
+      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.container.list.empty')" size="md" />
       <div v-for="g in groups" :key="g.key" class="group">
         <button v-if="grouped" type="button" class="g-head" @click="toggle(g.key)">
           <ChevronRight :size="16" class="chev" :class="{ open: !collapsed[g.key] }" />
@@ -100,6 +101,8 @@ import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
 import { checkProgress, dockerFlow, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary } from './upgradeFlow'
+import EmptyState from '../../components/EmptyState.vue'
+import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
 

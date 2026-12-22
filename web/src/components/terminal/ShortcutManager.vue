@@ -20,7 +20,7 @@
         <el-button text type="danger" :icon="Trash2" :aria-label="t('common.delete')" @click="rows.splice(i, 1)" />
       </div>
     </div>
-    <el-empty v-if="!rows.length" :description="t('terminal.shortcut.empty')" :image-size="60" />
+    <EmptyState v-if="!rows.length" :description="t('terminal.shortcut.empty')" size="sm" />
     <el-button :icon="Plus" @click="rows.push({ name: '', command: '', sendEnter: true })">{{ t('terminal.shortcut.add') }}</el-button>
     <template #footer>
       <el-button @click="$emit('update:modelValue', false)">{{ t('common.cancel') }}</el-button>
@@ -37,6 +37,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useIsMobile } from '../../composables/useIsMobile'
 import type { Shortcut } from './types'
+import EmptyState from '../EmptyState.vue'
 
 const props = defineProps<{ modelValue: boolean; shortcuts: Shortcut[] }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; saved: [list: Shortcut[]] }>()

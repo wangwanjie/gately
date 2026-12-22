@@ -11,7 +11,7 @@
         <span class="cmd mono">{{ s.command }}</span>
         <CornerDownLeft v-if="s.sendEnter" :size="14" class="enter" />
       </button>
-      <el-empty v-if="!shortcuts.length" :description="t('terminal.sheet.empty')" :image-size="50" />
+      <EmptyState v-if="!shortcuts.length" :description="t('terminal.sheet.empty')" size="sm" />
     </div>
   </el-drawer>
 </template>
@@ -20,6 +20,7 @@
 import { CornerDownLeft, Settings2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import type { Shortcut } from './types'
+import EmptyState from '../EmptyState.vue'
 
 const { t } = useI18n()
 

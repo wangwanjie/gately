@@ -57,7 +57,7 @@
 
           <!-- 接口列表 -->
           <div class="docs-main">
-            <el-empty v-if="!visibleGroups.length" :description="t('apiDocs.noMatchEmpty')" :image-size="60" />
+            <EmptyState v-if="!visibleGroups.length" :description="t('apiDocs.noMatchEmpty')" size="sm" />
             <section v-for="g in visibleGroups" :id="anchorId(g.tag)" :key="g.tag" class="tag-section">
               <h3 class="tag-title">{{ g.tag }}<span class="tag-count">{{ g.ops.length }}</span></h3>
               <div v-for="op in g.ops" :key="op.key" class="op" :class="{ open: isOpen(op) }">
@@ -141,6 +141,7 @@ import { apiOrigin } from '../basePath'
 import PageHeader from '../components/PageHeader.vue'
 import { useIsMobile } from '../composables/useIsMobile'
 import { copyText, selectNode } from '../composables/useClipboard'
+import EmptyState from '../components/EmptyState.vue'
 
 // ---------- OpenAPI 文档的最小类型 ----------
 interface Schema {
