@@ -172,7 +172,10 @@
           <el-button text size="small" :icon="ChevronDown" :disabled="li === listeners.length - 1" @click="moveListener(li, 1)">{{ t('groupSort.moveDown') }}</el-button>
         </template>
         <template v-else-if="!batchMode" #actions>
-          <el-button v-if="readonly" text size="small" :icon="Eye" @click="listenerDialog?.open(l)">{{ t('viewState.viewListener') }}</el-button>
+          <template v-if="readonly">
+            <el-button text size="small" :icon="Eye" @click="listenerDialog?.open(l)">{{ t('viewState.viewListener') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(listenerLogTarget(l))">{{ t('logx.object.menu') }}</el-button>
+          </template>
           <template v-else>
             <!-- 主操作直接放在卡片上：添加站点、编辑监听；其余（默认站点、复制、探测规则、删除）收进「更多」 -->
             <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
@@ -528,6 +531,7 @@ import {
   Server,
   Shield,
   ShieldBan,
+  ScrollText,
   Trash2,
   ArrowRightLeft,
 } from 'lucide-vue-next'
@@ -547,6 +551,7 @@ import WebSiteRow, { type SiteRowAction } from '../components/WebSiteRow.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EmptyState from '../components/EmptyState.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import { logAction, openObjectLogs, type ObjectLogTarget } from '../objectLogs'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import WebToolbarMore from '../components/WebToolbarMore.vue'
 import { offPageCount } from '../webToolbar'
@@ -1326,6 +1331,16 @@ function openLogs(l: ListenerView, row: SiteRow) {
   })
 }
 
+// listenerLogTarget 返回监听器的对象日志目标：按监听器 key 限定访问日志，标签与站点日志里的监听器标签一致
+function listenerLogTarget(l: ListenerView): ObjectLogTarget {
+  return {
+    module: 'webservice',
+    title: l.name || t('web.unnamedListener'),
+    scope: { listener: l.key, listenerLabel: [l.name || t('web.unnamedListener'), hostPort(l), listenerNetworkText(l)].filter(Boolean).join(' · ') },
+    nameMatched: false,
+  }
+}
+
 // listenerMore 为监听卡片「更多」菜单：默认站点未配置时不在站点列表中显示，这里提供配置入口；
 // 探测规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建；删除确认由 removeListener 的影响确认弹窗负责
 function listenerMore(l: ListenerView): MoreItem[] {
@@ -1336,6 +1351,7 @@ function listenerMore(l: ListenerView): MoreItem[] {
   items.push(
     { key: 'copy', label: t('web.copyListener'), icon: CopyPlus, run: () => listenerDialog.value?.open(l, true) },
     { key: 'probe', label: t('web.probeRule'), title: t('web.probeRuleHelp'), icon: ShieldBan, run: () => void router.push({ name: 'guard', query: { webProbe: l.key } }) },
+    logAction(() => listenerLogTarget(l)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, run: () => void removeListener(l) },
   )
   return items

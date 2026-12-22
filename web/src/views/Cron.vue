@@ -41,6 +41,7 @@
             <el-button text size="small" :icon="History" @click="showHistory(tk)">{{ t('cron.history') }}</el-button>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(tk)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('cron', tk))">{{ t('logx.object.menu') }}</el-button>
             <el-popconfirm v-if="!readonly" :title="t('cron.confirmDelete')" @confirm="remove(tk)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
@@ -109,6 +110,7 @@
           :timestamp="new Date(r.start).toLocaleString() + ` · ${r.durationMs}ms` + (r.manual ? ' · ' + t('cron.manual') : '') + ((r.attempts ?? 1) > 1 ? ' · ' + t('cron.attempts', { n: r.attempts }) : '')"
         >
           <pre class="output mono">{{ r.output || t('cron.noOutput') }}</pre>
+          <el-button v-if="r.rid && historyTask" size="small" link type="primary" :icon="ScrollText" data-test="cron-run-logs" @click="openRunLogs(r)">{{ t('logx.cron.runLogs') }}</el-button>
         </el-timeline-item>
       </el-timeline>
       <EmptyState v-else :description="t('cron.noHistory')" size="md" />
@@ -120,7 +122,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { CalendarClock, CopyPlus, Eye, History, Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
+import { CalendarClock, CopyPlus, Eye, History, Pencil, Play, Plus, ScrollText, Trash2 } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import type { FormInstance, FormRules } from 'element-plus'
 import { api, errorText } from '../api'
 import PageHeader from '../components/PageHeader.vue'
@@ -156,6 +159,7 @@ interface Run {
   output: string
   manual: boolean
   attempts?: number
+  rid?: string
 }
 
 interface Task {
@@ -204,6 +208,17 @@ const copyFrom = ref<CopySource | null>(null)
 const nextRuns = ref<string[]>([])
 const specError = ref('')
 const historyVisible = ref(false)
+// 当前查看执行历史的任务，用于打开某次运行的日志
+const historyTask = ref<{ key: string; name: string } | null>(null)
+// openRunLogs 本次运行：各次尝试、最终结果与失败通知的日志带同一个执行 ID
+function openRunLogs(r: { rid?: string; start: string }) {
+  const tk = historyTask.value
+  if (!tk || !r.rid) {
+    return
+  }
+  historyVisible.value = false
+  openObjectLogs({ ...objectTarget('cron', tk), title: t('logx.cron.runTitle', { name: tk.name, time: new Date(r.start).toLocaleString() }), scope: { objKey: tk.key, objName: tk.name, rid: r.rid }, nameMatched: false })
+}
 const history = ref<Run[]>([])
 const formRef = ref<FormInstance>()
 const saving = ref(false)
@@ -359,6 +374,7 @@ async function runNow(tk: TaskView) {
 
 function showHistory(tk: TaskView) {
   history.value = [...(tk.history ?? [])].reverse()
+  historyTask.value = tk
   historyVisible.value = true
 }
 

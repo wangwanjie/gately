@@ -48,6 +48,7 @@
             <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!it.enable" @click="restart(it)">{{ t('common.restart') }}</el-button>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(it)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(it, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('rclone', it))">{{ t('logx.object.menu') }}</el-button>
             <!-- 删除前列出目录与挂载点重叠的对象（文件服务用户、File Browser、静态站点等），确认后才删除 -->
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(it)">{{ t('common.delete') }}</el-button>
           </template>
@@ -194,7 +195,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { CopyPlus, Eye, Download, HardDriveDownload, Pencil, Plus, RefreshCw, Save, Terminal, Trash2 } from 'lucide-vue-next'
+import { CopyPlus, Download, Eye, HardDriveDownload, Pencil, Plus, RefreshCw, Save, ScrollText, Terminal, Trash2 } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import { api, errorText } from '../api'
 import ConfigDirHint from '../components/ConfigDirHint.vue'
 import SecretInput from '../components/SecretInput.vue'

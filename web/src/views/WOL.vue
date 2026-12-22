@@ -224,6 +224,7 @@ import { useListText, splitLinesOrCommas } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
+import { logAction, objectTarget } from '../objectLogs'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
@@ -472,7 +473,7 @@ async function load() {
 // actionsOf 返回卡片的行内操作（关机与唤醒单独放在后面）；只读账号只保留查看
 function actionsOf(d: Device): RowAction[] {
   if (readonly.value) {
-    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(d) }]
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(d) }, logAction(() => objectTarget('wol', d))]
   }
   const items: RowAction[] = [
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(d) },
@@ -481,6 +482,7 @@ function actionsOf(d: Device): RowAction[] {
   if (d.shutdownMode === 'agent') {
     items.push({ key: 'agent', label: t('wol.agent'), icon: Plug, run: () => openAgent(d) })
   }
+  items.push(logAction(() => objectTarget('wol', d)))
   items.push({ key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('wol.confirmDelete'), run: () => remove(d) })
   return items
 }

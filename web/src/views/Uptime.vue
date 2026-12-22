@@ -74,6 +74,7 @@
               <router-link class="tl-link" :to="timelineLink(m.key)">
                 <el-button text size="small" :icon="GanttChart">{{ t('uptime.viewTimeline') }}</el-button>
               </router-link>
+              <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('uptime', m, { text: true }))">{{ t('logx.object.menu') }}</el-button>
               <template v-if="!isReadonly">
                 <el-button text size="small" :icon="Pencil" @click="openMonitor(m)">{{ t('common.edit') }}</el-button>
                 <el-popconfirm :title="t('uptime.confirmDeleteMonitor')" @confirm="removeMonitor(m)">
@@ -178,7 +179,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Activity, GanttChart, HeartPulse, Pencil, Play, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, Wrench } from 'lucide-vue-next'
+import { Activity, GanttChart, HeartPulse, Pencil, Play, Plus, RefreshCw, ScrollText, Settings2, ShieldCheck, Trash2, Wrench } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import { api, errorText } from '../api'
 import { isReadonly, moduleEnabled } from '../nav'
 import PageHeader from '../components/PageHeader.vue'

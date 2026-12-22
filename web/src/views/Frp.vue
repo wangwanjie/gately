@@ -223,6 +223,7 @@ import ProgramInstall from '../components/ProgramInstall.vue'
 import ProgramPathCard from '../components/ProgramPathCard.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
+import { logAction, objectTarget } from '../objectLogs'
 import FrpsStatus from '../components/FrpsStatus.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import type FrpClientDialog from '../components/frp/FrpClientDialog.vue'
@@ -387,24 +388,32 @@ function viewAction(run: () => void): RowAction[] {
 // clientActions 返回 frpc 实例卡片的行内操作；删除实例会一并删除其下的代理，确认文案写明数量
 function clientActions(c: ClientView): RowAction[] {
   if (readonly.value) {
-    return viewAction(() => openClient(c))
+    return [...viewAction(() => openClient(c)), logAction(() => objectTarget('frp', c))]
   }
   const n = proxiesOf(c.key).length
   return [
     { key: 'restart', label: t('common.restart'), icon: RefreshCw, disabled: !c.enable, run: () => restart('clients', c.key) },
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openClient(c) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openClient(c, true) },
+    logAction(() => objectTarget('frp', c)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: n ? t('frp.confirmDeleteClientProxies', { count: n }) : t('frp.confirmDeleteClient'), run: () => removeInstance('clients', c.key) },
   ]
 }
 
+// proxyLogTarget 代理没有独立的日志来源：打开所属 frpc 实例的日志，并以代理名称作为关键词筛选
+function proxyLogTarget(p: Proxy) {
+  const c = clientOf(p)
+  return objectTarget('frp', { key: c?.key, name: c?.name ?? '' }, { filters: { q: p.name } })
+}
+
 function proxyActions(p: Proxy): RowAction[] {
   if (readonly.value) {
-    return viewAction(() => openProxy(p))
+    return [...viewAction(() => openProxy(p)), logAction(() => proxyLogTarget(p))]
   }
   return [
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openProxy(p) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openProxy(p, true) },
+    logAction(() => proxyLogTarget(p)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('frp.confirmDeleteProxy'), run: () => removeProxy(p) },
   ]
 }
@@ -413,13 +422,14 @@ function proxyActions(p: Proxy): RowAction[] {
 function serverActions(s: ServerView): RowAction[] {
   const status: RowAction = { key: 'status', label: t('frp.runtimeStatus'), icon: Activity, disabled: !s.enable, primary: true, run: () => statusDialog.value?.open(s.key, s.name) }
   if (readonly.value) {
-    return [status, ...viewAction(() => openServer(s))]
+    return [status, ...viewAction(() => openServer(s)), logAction(() => objectTarget('frp', s))]
   }
   return [
     status,
     { key: 'restart', label: t('common.restart'), icon: RefreshCw, disabled: !s.enable, run: () => restart('servers', s.key) },
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openServer(s) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openServer(s, true) },
+    logAction(() => objectTarget('frp', s)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('frp.confirmDeleteServer'), run: () => removeInstance('servers', s.key) },
   ]
 }

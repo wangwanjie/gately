@@ -450,7 +450,7 @@ const adv = useAdvancedFields(() => {
   return [e.driver && e.driver !== 'auto', e.mtu && e.mtu !== 1420]
 })
 // 卡片操作：重启、编辑、复制、删除；只读账号只能查看
-const { actionsOf } = useInstanceActions<InstanceView>({ restart, edit: openEditor, remove, confirmDelete: t('wireguard.confirmDelete') })
+const { actionsOf } = useInstanceActions<InstanceView>({ module: 'wireguard', restart, edit: openEditor, remove, confirmDelete: t('wireguard.confirmDelete') })
 const editorGuard = useEditGuard({
   visible: editorVisible,
   value: () => ({ ...editing.value, peers: editing.value.peers.map(({ $open: _open, $gen: _gen, ...q }) => q) }),

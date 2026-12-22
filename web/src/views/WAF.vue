@@ -57,6 +57,7 @@
           <template v-else #actions>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(w)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(w, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(logTarget(w))">{{ t('logx.object.menu') }}</el-button>
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(w)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
@@ -189,7 +190,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ChevronDown, ChevronUp, CopyPlus, Eye, Pencil, Plus, ShieldHalf, Trash2 } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, CopyPlus, Eye, Pencil, Plus, ScrollText, ShieldHalf, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import PageHeader from '../components/PageHeader.vue'
@@ -216,6 +217,7 @@ import { isReadonly as readonly } from '../nav'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import { logAction, objectTarget, openObjectLogs } from '../objectLogs'
 import { usePolling } from '../composables/usePolling'
 
 interface RuleSet {
@@ -443,13 +445,20 @@ async function toggle(row: InstanceView, enable: boolean) {
   }
 }
 
+// logTarget 返回实例的对象日志目标
+function logTarget(w: InstanceView) {
+  return objectTarget('waf', w)
+}
+
 // moreItems 返回手机端「更多」菜单的操作；只读账号没有写操作，返回空菜单（不渲染）。
 // 删除经 remove 里的影响确认，不在菜单里重复确认
 function moreItems(w: InstanceView): MoreItem[] {
+  const logs = logAction(() => logTarget(w))
   if (readonly.value) {
-    return []
+    return [logs]
   }
   return [
+    logs,
     { key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(w, true) },
     { key: 'del', label: t('common.delete'), icon: Trash2, danger: true, run: () => remove(w) },
   ]

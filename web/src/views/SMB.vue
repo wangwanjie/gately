@@ -28,6 +28,7 @@
       </FileServiceCard>
 
       <FileUsers
+        log-module="smb"
         v-model="settings.users"
         :readonly="readonly"
         :desc="t('smb.usersDesc')"

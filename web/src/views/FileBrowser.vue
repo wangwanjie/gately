@@ -39,6 +39,7 @@
             <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!it.enable" @click="restart(it)">{{ t('common.restart') }}</el-button>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(it)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(it, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('filebrowser', it))">{{ t('logx.object.menu') }}</el-button>
             <el-popconfirm v-if="!readonly" :title="t('filebrowser.confirmDelete')" width="260" @confirm="remove(it)">
               <template #reference>
                 <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
@@ -167,7 +168,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { CopyPlus, Eye, Download, FolderOpen, FolderPlus, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, X } from 'lucide-vue-next'
+import { CopyPlus, Download, Eye, FolderOpen, FolderPlus, Pencil, Plus, RefreshCw, Save, ScrollText, Terminal, Trash2, X } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import { api, errorText } from '../api'
 import UrlLink from '../components/UrlLink.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'

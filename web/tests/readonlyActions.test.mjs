@@ -86,7 +86,7 @@ test('Notify/WAF 编辑弹窗只读时禁用表单并使用 EditFooter，日志�
   }
 })
 
-test('手机端「更多」菜单只读时只保留下载类，空菜单不渲染', () => {
+test('手机端「更多」菜单只读时只保留下载类与日志，空菜单不渲染', () => {
   const ssl = read('SSL')
   const sslMore = fnBody(ssl, 'moreItems')
   assert.match(sslMore, /if \(!readonly\.value && c\.info && enabledDeploys\(c\)\.length\)/, 'SSL: 立即部署未按只读隐藏')
@@ -96,10 +96,11 @@ test('手机端「更多」菜单只读时只保留下载类，空菜单不渲�
   assert.ok(ro < sslMore.indexOf("key: 'dup'") && ro < sslMore.indexOf("key: 'del'"), 'SSL: 复制、删除应位于只读返回之后')
 
   const ddnsMore = fnBody(read('DDNS'), 'moreItems')
-  assert.match(ddnsMore, /^function moreItems\(tk: TaskView\): MoreItem\[\] \{\n\s+if \(readonly\.value\) \{\n\s+return \[\]\n\s+\}/, 'DDNS: 只读时应返回空菜单')
+  // 只读账号可以查看日志：只读时菜单只保留「日志」一项，其余写操作不进入菜单
+  assert.match(ddnsMore, /^function moreItems\(tk: TaskView\): MoreItem\[\] \{\n\s+const logs = logAction\([^\n]*\)\n\s+if \(readonly\.value\) \{\n\s+return \[logs\]\n\s+\}/, 'DDNS: 只读时应只保留日志')
 
   const wafMore = fnBody(read('WAF'), 'moreItems')
-  assert.match(wafMore, /^function moreItems\(w: InstanceView\): MoreItem\[\] \{\n\s+if \(readonly\.value\) \{\n\s+return \[\]\n\s+\}/, 'WAF: 只读时应返回空菜单')
+  assert.match(wafMore, /^function moreItems\(w: InstanceView\): MoreItem\[\] \{\n\s+const logs = logAction\([^\n]*\)\n\s+if \(readonly\.value\) \{\n\s+return \[logs\]\n\s+\}/, 'WAF: 只读时应只保留日志')
 
   // 页头的「更多」菜单（带 header 属性）收纳页头次要操作，不算卡片菜单；其中的写操作同样要按只读隐藏
   const ddnsSrc = read('DDNS')
@@ -138,5 +139,5 @@ test('RowActions 页面：操作函数只读时只返回查看，启用开关与
   }
   // 托管实例共用的操作：只读时只返回查看
   const inst = readFileSync(fileURLToPath(new URL('../src/composables/useInstanceActions.ts', import.meta.url)), 'utf8')
-  assert.match(inst, /if \(isReadonly\.value\) \{\n\s+return \[\{ key: 'view'/, 'useInstanceActions 只读时应只返回查看')
+  assert.match(inst, /if \(isReadonly\.value\) \{\n\s+return \[\{ key: 'view'/, 'useInstanceActions 只读时应只返回查看与日志')
 })

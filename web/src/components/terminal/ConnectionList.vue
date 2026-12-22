@@ -36,6 +36,7 @@
                     <el-dropdown-item v-if="c.type !== 'telnet'" command="quick" :icon="Star">{{ t('termConn.list.quick') }}</el-dropdown-item>
                     <el-dropdown-item v-if="c.type !== 'local'" command="test" :icon="Plug">{{ t('termConn.list.test') }}</el-dropdown-item>
                     <el-dropdown-item v-if="c.type === 'ssh'" command="resetkey" :icon="KeyRound">{{ t('termConn.list.resetKey') }}</el-dropdown-item>
+                    <el-dropdown-item command="logs" :icon="ScrollText">{{ t('logx.object.menu') }}</el-dropdown-item>
                     <el-dropdown-item command="delete" :icon="Trash2" divided>{{ t('common.delete') }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -52,8 +53,9 @@
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Cable, Copy, Ellipsis, FolderOpen, KeyRound, Network, Pencil, Play, Plug, Server, Star, Terminal as TerminalIcon, Trash2,
+  Cable, Copy, Ellipsis, FolderOpen, KeyRound, Network, Pencil, Play, Plug, ScrollText, Server, Star, Terminal as TerminalIcon, Trash2,
 } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../../objectLogs'
 import { api } from '../../api'
 import CompactToggle from '../CompactToggle.vue'
 import GroupedList from '../GroupedList.vue'
@@ -132,6 +134,9 @@ async function onCommand(c: Conn, cmd: string) {
       emit('sftp', c)
     } else if (cmd === 'quick') {
       emit('quick', c)
+    } else if (cmd === 'logs') {
+      // 打开这个连接的对象日志（按连接 key 精确匹配，旧日志按名称关联）
+      openObjectLogs(objectTarget('webterminal', c))
     } else if (cmd === 'test') {
       const loading = ElMessage({ message: t('termConn.list.testing'), duration: 0, type: 'info' })
       try {

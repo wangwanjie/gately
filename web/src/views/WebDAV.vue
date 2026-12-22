@@ -19,7 +19,7 @@
         </el-form>
       </FileServiceCard>
 
-      <FileUsers v-model="settings.users" :readonly="readonly" secrets-url="/api/webdav/settings/secrets" />
+      <FileUsers v-model="settings.users" :readonly="readonly" secrets-url="/api/webdav/settings/secrets" log-module="webdav" />
       <SharedFileUsers
         v-if="shared.loaded.value"
         v-model:enabled="settings.sharedUsers"

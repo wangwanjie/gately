@@ -42,7 +42,7 @@
         </el-form>
       </FileServiceCard>
 
-      <FileUsers v-model="settings.users" :readonly="readonly" secrets-url="/api/ftp/settings/secrets" />
+      <FileUsers v-model="settings.users" :readonly="readonly" secrets-url="/api/ftp/settings/secrets" log-module="ftp" />
       <SharedFileUsers
         v-if="shared.loaded.value"
         v-model:enabled="settings.sharedUsers"

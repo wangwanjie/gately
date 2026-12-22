@@ -79,6 +79,8 @@
             </el-dropdown>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(c)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(c, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(logTarget(c))">{{ t('logx.object.menu') }}</el-button>
+            <el-button v-if="c.source === 'acme'" text size="small" :icon="ListChecks" data-test="ssl-last-run" @click="openRun(c)">{{ t('logx.ssl.lastRun') }}</el-button>
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(c)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
@@ -358,7 +360,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { CopyPlus, Download, Eye, Pencil, Plus, RotateCw, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
+import { CopyPlus, Download, Eye, ListChecks, Pencil, Plus, RotateCw, ScrollText, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly as readonly, moduleBuilt } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
@@ -390,6 +392,7 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import ClampText from '../components/ClampText.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import { logAction, objectTarget, openObjectLogs } from '../objectLogs'
 import { useFormLayout } from '../composables/useIsMobile'
 import { useListText, splitLinesOrCommas } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
@@ -479,7 +482,7 @@ interface DeployState {
 interface CertView extends Cert {
   key: string
   info?: { domains: string[]; issuer: string; notBefore: string; notAfter: string }
-  state: { obtaining: boolean; lastError?: string; nextRetry?: string; mappingNote?: string; deploys?: DeployState[] }
+  state: { obtaining: boolean; lastError?: string; nextRetry?: string; mappingNote?: string; deploys?: DeployState[]; lastRun?: string }
 }
 
 // DeployTargets 对应 GET /api/ssl/deploy-targets
@@ -913,7 +916,36 @@ async function toggle(row: CertView, enable: boolean) {
   }
 }
 
-// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致；只读账号只保留下载类
+// logTarget 返回证书的对象日志目标；日志来源名称与后端一致：备注 > 首个 ACME 域名 > key
+function logTarget(c: CertView) {
+  return objectTarget('ssl', { key: c.key, name: c.remark || c.acme?.domains?.[0] || c.key || '' })
+}
+
+// openRun 本轮签发：签发、保存与随后各部署目标的日志带同一个执行 ID，按阶段与结果标注，区分签发成功与部署失败。
+// 执行 ID 优先取运行状态；服务重启后状态里没有，就从日志里找这张证书最近一次签发的记录
+async function openRun(c: CertView) {
+  const base = logTarget(c)
+  let rid = c.state.lastRun ?? ''
+  if (!rid) {
+    try {
+      const q = new URLSearchParams({ limit: '1', objKey: base.scope.objKey ?? '', objName: base.scope.objName ?? '' })
+      q.append('field', 'stage:issue')
+      q.append('field', 'rid')
+      const list = await api.get<{ fields?: Record<string, string> }[] | null>(`/api/ssl/logs?${q.toString()}`)
+      rid = list?.[0]?.fields?.rid ?? ''
+    } catch (e) {
+      ElMessage.error(errorText(e))
+      return
+    }
+  }
+  if (!rid) {
+    ElMessage.info(t('logx.ssl.noRun'))
+    return
+  }
+  openObjectLogs({ ...base, title: t('logx.ssl.runTitle', { name: base.title }), scope: { ...base.scope, rid }, nameMatched: false, note: t('logx.ssl.runNote') })
+}
+
+// 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致；只读账号保留下载类与日志
 function moreItems(c: CertView): MoreItem[] {
   const items: MoreItem[] = []
   if (!readonly.value && c.info && enabledDeploys(c).length) {
@@ -923,6 +955,10 @@ function moreItems(c: CertView): MoreItem[] {
     items.push({ key: 'dl-crt', label: t('ssl.dlCrt'), icon: Download, run: () => download(c, 'crt') })
     items.push({ key: 'dl-key', label: t('ssl.dlKey'), icon: Download, run: () => download(c, 'key') })
     items.push({ key: 'dl-issuer', label: t('ssl.dlIssuer'), icon: Download, disabled: !c.issuerPem, run: () => download(c, 'issuer') })
+  }
+  items.push(logAction(() => logTarget(c)))
+  if (c.source === 'acme') {
+    items.push({ key: 'lastRun', label: t('logx.ssl.lastRun'), icon: ListChecks, run: () => void openRun(c) })
   }
   if (readonly.value) {
     return items

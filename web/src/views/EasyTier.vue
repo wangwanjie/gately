@@ -445,7 +445,7 @@ const adv = useAdvancedFields(() => {
   return [e.latencyFirst, e.kcpProxy, e.quicProxy, e.extraArgs?.trim(), e.env?.trim()]
 })
 // 卡片操作：重启、编辑、复制、删除；只读账号只能查看
-const { actionsOf } = useInstanceActions<InstanceView>({ restart, edit: openEditor, remove, confirmDelete: t('easytier.confirmDelete') })
+const { actionsOf } = useInstanceActions<InstanceView>({ module: 'easytier', restart, edit: openEditor, remove, confirmDelete: t('easytier.confirmDelete') })
 const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => isReadonly.value })
 // 复制实例时的模板，普通新增与编辑时为 null；查看密钥明文时复制取自模板
 const copyFrom = ref<CopySource | null>(null)

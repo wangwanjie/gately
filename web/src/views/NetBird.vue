@@ -466,7 +466,7 @@ const adv = useAdvancedFields(() => {
   return [e.extraUpArgs?.trim(), e.manageDaemon && e.stateDir?.trim(), e.daemonAddr?.trim(), e.manageDaemon && e.daemonExtraArgs?.trim(), e.manageDaemon && e.daemonEnv?.trim()]
 })
 // 卡片操作：重启、编辑、复制、删除；只读账号只能查看
-const { actionsOf } = useInstanceActions<InstanceView>({ restart, edit: openEditor, remove, confirmDelete: t('netbird.confirmDelete') })
+const { actionsOf } = useInstanceActions<InstanceView>({ module: 'netbird', restart, edit: openEditor, remove, confirmDelete: t('netbird.confirmDelete') })
 const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => isReadonly.value })
 // editingDefaultStateDir 为正在编辑的实例留空状态目录时使用的目录，新增时为空（key 由服务端分配）
 const editingDefaultStateDir = ref('')

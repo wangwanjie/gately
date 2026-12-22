@@ -262,6 +262,7 @@ import { usePolling } from '../composables/usePolling'
 import { copyText } from '../composables/useClipboard'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
+import { logAction, objectTarget } from '../objectLogs'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
 import { validateForm } from '../composables/useFormValidate'
@@ -460,12 +461,13 @@ function emptyRule(): Rule {
 // actionsOf 返回卡片的行内操作；只读账号只保留查看
 function actionsOf(r: RuleView): RowAction[] {
   if (readonly.value) {
-    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(r) }]
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(r) }, logAction(() => objectTarget('stun', r))]
   }
   return [
     { key: 'reconnect', label: t('stun.reconnect'), icon: RotateCw, disabled: !r.enable || moduleOff.value, run: () => restart(r) },
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(r) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(r, true) },
+    logAction(() => objectTarget('stun', r)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('stun.confirmDelete'), run: () => remove(r) },
   ]
 }

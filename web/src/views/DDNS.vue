@@ -127,6 +127,7 @@
             <el-button v-if="!readonly && tk.records.length > 1" text size="small" :icon="ArrowUpDown" @click="openRecordSort(tk)">{{ t('ddns.sortRecords') }}</el-button>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(tk)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(tk, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(logTarget(tk))">{{ t('logx.object.menu') }}</el-button>
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(tk)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
@@ -248,7 +249,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Eye, Globe, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
+import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Eye, Globe, Pencil, Plus, RefreshCw, ScrollText, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import GroupHeader from '../components/GroupHeader.vue'
 import GroupedList from '../components/GroupedList.vue'
@@ -273,6 +274,7 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import ClampText from '../components/ClampText.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import { logAction, objectTarget, openObjectLogs } from '../objectLogs'
 import CopyHint from '../components/CopyHint.vue'
 import DDNSBatchRecords, { type BatchNewRecord } from '../components/DDNSBatchRecords.vue'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
@@ -816,17 +818,24 @@ function remove(tk: TaskView) {
   })
 }
 
+// logTarget 返回任务的对象日志目标；日志来源与后端一致：名称为空时用服务商
+function logTarget(tk: TaskView) {
+  return objectTarget('ddns', { key: tk.key, name: tk.name || tk.provider })
+}
+
 // 手机端卡片「更多」菜单里的次要操作，行为与桌面端按钮一致（删除沿用自带的确认对话框）；
 // 这些都是写操作，只读账号返回空列表，菜单整个不渲染
 function moreItems(tk: TaskView): MoreItem[] {
+  const logs = logAction(() => logTarget(tk))
   if (readonly.value) {
-    return []
+    return [logs]
   }
   const items: MoreItem[] = [{ key: 'force', label: t('ddns.forceSync'), icon: Zap, disabled: !taskActive(tk) || !tk.state.running, run: () => sync(tk, true) }]
   if (tk.records.length > 1) {
     items.push({ key: 'sort', label: t('ddns.sortRecords'), icon: ArrowUpDown, run: () => openRecordSort(tk) })
   }
   items.push({ key: 'dup', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(tk, true) })
+  items.push(logs)
   items.push({ key: 'del', label: t('common.delete'), icon: Trash2, danger: true, run: () => remove(tk) })
   return items
 }

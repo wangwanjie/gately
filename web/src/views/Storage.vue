@@ -28,6 +28,7 @@
             <el-switch :model-value="m.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: m.name || '-' })" size="small" @change="(v: boolean) => toggle(m, v)" />
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(m)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(m, true)">{{ t('common.duplicate') }}</el-button>
+            <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('storage', m, { text: true }))">{{ t('logx.object.menu') }}</el-button>
             <!-- 删除前列出引用这个挂载的对象（定时备份、证书部署、使用同一目录的文件服务等），确认后才删除 -->
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(m)">{{ t('storage.remove') }}</el-button>
             <!-- 当前正在浏览的挂载点显示「收起」，再点一次关闭目录面板 -->
@@ -138,7 +139,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cloud, CopyPlus, Download, Eye, File, Folder, FolderClosed, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, Server, Trash2, Upload, X } from 'lucide-vue-next'
+import { Cloud, CopyPlus, Download, Eye, File, Folder, FolderClosed, FolderOpen, FolderPlus, HardDrive, Pencil, Plus, RefreshCw, ScrollText, Server, Trash2, Upload, X } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import { api, errorText } from '../api'
 import SecretInput from '../components/SecretInput.vue'
 import ConfigDirHint from '../components/ConfigDirHint.vue'

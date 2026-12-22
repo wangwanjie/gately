@@ -149,6 +149,7 @@ import CloudflaredIngress from '../components/CloudflaredIngress.vue'
 import { useFormLayout } from '../composables/useIsMobile'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
+import { logAction, objectTarget } from '../objectLogs'
 import ProgramPathCard from '../components/ProgramPathCard.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EditFooter from '../components/EditFooter.vue'
@@ -265,7 +266,7 @@ async function loadTunnels() {
 // actionsOf 返回卡片的行内操作；只读账号只保留查看
 function actionsOf(tn: TunnelView): RowAction[] {
   if (readonly.value) {
-    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(tn) }]
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(tn) }, logAction(() => objectTarget('cloudflared', tn))]
   }
   const items: RowAction[] = [{ key: 'restart', label: t('common.restart'), icon: RefreshCw, disabled: !tn.enable, run: () => restart(tn) }]
   if (tn.mode === 'token') {
@@ -274,6 +275,7 @@ function actionsOf(tn: TunnelView): RowAction[] {
   items.push(
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(tn) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(tn, true) },
+    logAction(() => objectTarget('cloudflared', tn)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('cloudflared.confirmDelete'), run: () => remove(tn) },
   )
   return items

@@ -34,6 +34,7 @@
               <el-button v-if="!readonly" text size="small" :icon="Send" :loading="testing[c.key ?? '']" @click="test(c)">{{ t('common.test') }}</el-button>
               <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openChannel(c)">{{ editText }}</el-button>
               <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openChannel(c, true)">{{ t('common.duplicate') }}</el-button>
+              <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('notify', c, { text: true }))">{{ t('logx.object.menu') }}</el-button>
               <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="removeChannel(c)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
@@ -70,6 +71,7 @@
             <template v-else #actions>
               <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openRule(r)">{{ editText }}</el-button>
               <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openRule(r, true)">{{ t('common.duplicate') }}</el-button>
+              <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('notify', r, { text: true }))">{{ t('logx.object.menu') }}</el-button>
               <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="removeRule(r)">{{ t('common.delete') }}</el-button>
             </template>
           </EntityCard>
@@ -101,6 +103,12 @@
       <el-table-column :label="t('notify.rule')" width="140" prop="rule" show-overflow-tooltip />
       <el-table-column :label="t('notify.channel')" width="140" prop="channel" show-overflow-tooltip />
       <!-- 结果列固定在右侧，手机上不用横向滑动就能看到是否发送成功 -->
+      <el-table-column :label="t('logx.object.menu')" width="80" align="center">
+        <template #default="{ row }">
+          <el-button v-if="row.rid" text size="small" :icon="Link2" :title="t('logx.notify.relatedTip')" :aria-label="t('logx.notify.relatedTip')" data-test="notify-related" @click="openObjectLogs(relatedTarget(row.rid))" />
+          <span v-else class="muted" :title="t('logx.notify.noRid')">-</span>
+        </template>
+      </el-table-column>
       <el-table-column :label="t('notify.result')" width="110" fixed="right">
         <template #default="{ row }">
           <StatusBadge v-if="row.ok" type="running" :text="row.backfill ? t('notify.backfilled') : t('notify.success')" :title="attemptsTitle(row)" />
@@ -321,7 +329,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Bell, CopyPlus, Eye, Pencil, Plus, Send, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { Bell, CopyPlus, Eye, Link2, Pencil, Plus, ScrollText, Send, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs, relatedTarget } from '../objectLogs'
 import { api, errorText } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import { SECRET_MASK, secretOf } from '../secrets'
@@ -422,6 +431,8 @@ interface DeliveryRecord {
   attempts?: number
   queued?: boolean
   backfill?: boolean
+  // 触发通知的那次执行或请求的关联 ID
+  rid?: string
 }
 
 interface PendingItem {

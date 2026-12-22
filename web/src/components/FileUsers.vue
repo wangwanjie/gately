@@ -1,5 +1,5 @@
 <template>
-  <div class="g-card">
+  <div :class="['g-card', { 'with-logs': !!logModule }]">
     <div class="g-card-head">
       <div class="g-card-title"><Users :size="16" />{{ title || t('fileUsers.title') }} <span class="g-card-desc">{{ desc || t('fileUsers.desc') }}</span></div>
       <div class="u-actions">
@@ -38,7 +38,11 @@
             <el-switch v-if="!u.mounts?.length" v-model="u.readOnly" />
             <span v-else class="u-summary">{{ t('fileUsers.perDirectory') }}</span>
           </div>
-          <div class="u-cell u-del"><el-button v-if="!readonly" text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteUser')" @click="users.splice(i, 1)" /></div>
+          <div class="u-cell u-del">
+            <!-- 该用户的访问记录：文件服务的日志不按用户区分来源，按消息中的用户名关联 -->
+            <el-button v-if="logModule && u.name" text :icon="ScrollText" :aria-label="t('logx.object.menu')" :title="t('logx.object.menu')" data-test="file-user-logs" @click="openObjectLogs(objectTarget(logModule, { name: u.name }, { text: true }))" />
+            <el-button v-if="!readonly" text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteUser')" @click="users.splice(i, 1)" />
+          </div>
         </div>
         <div v-if="u.mounts?.length" class="m-list">
           <div v-for="(mt, j) in u.mounts" :key="j" class="m-row">
@@ -65,7 +69,8 @@
 <script setup lang="ts">
 import { toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FolderPlus, Trash2, UserPlus, Users } from 'lucide-vue-next'
+import { FolderPlus, ScrollText, Trash2, UserPlus, Users } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import SecretInput from './SecretInput.vue'
 import EmptyState from './EmptyState.vue'
 import ConfigDirHint from './ConfigDirHint.vue'
@@ -95,7 +100,8 @@ const users = defineModel<FileUser[]>({ required: true })
 // 以下文案可由使用方覆盖：SMB 中每个目录是一个共享，说明与占位提示不同于 FTP / WebDAV
 // title 与插槽供共享用户卡片使用：head 放在标题栏右侧，notice 放在用户列表上方
 // secretsUrl 为查看已保存密码明文的接口（返回按用户名索引的密码表），不提供时密码框只切换显示
-const props = defineProps<{ readonly?: boolean; title?: string; desc?: string; mountSummaryKey?: string; mountNamePlaceholder?: string; secretsUrl?: string }>()
+// logModule 为所属文件服务的模块 ID（webdav、ftp、smb），有值时每个用户显示「日志」入口
+const props = defineProps<{ readonly?: boolean; title?: string; desc?: string; mountSummaryKey?: string; mountNamePlaceholder?: string; secretsUrl?: string; logModule?: string }>()
 
 // savedNames 记录每个用户载入时的用户名：明文表按已保存的用户名索引，用户在界面上改名后仍按原名取回密码
 const savedNames = new WeakMap<FileUser, string>()
@@ -170,6 +176,18 @@ function removeMount(u: FileUser, j: number) {
   grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 60px 44px;
   gap: var(--g-space-4);
   align-items: center;
+}
+/* 带「日志」入口时最后一列放两个图标按钮 */
+.with-logs .u-head,
+.with-logs .u-row {
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 60px 84px;
+}
+.u-del {
+  display: flex;
+  justify-content: flex-end;
+}
+.u-del .el-button + .el-button {
+  margin-left: 0;
 }
 .u-head {
   font-size: var(--g-fs-sm);

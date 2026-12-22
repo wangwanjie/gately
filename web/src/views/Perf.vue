@@ -115,6 +115,7 @@
             <template v-else #actions>
               <el-button text size="small" :icon="Pencil" @click="openRule(r)">{{ t('common.edit') }}</el-button>
               <el-button text size="small" :icon="CopyPlus" @click="openRule(r, true)">{{ t('common.duplicate') }}</el-button>
+              <el-button text size="small" :icon="ScrollText" @click="openObjectLogs(objectTarget('perf', r, { text: true }))">{{ t('logx.object.menu') }}</el-button>
               <el-popconfirm :title="t('perf.confirmDeleteRule')" @confirm="removeRule(r)">
                 <template #reference>
                   <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
@@ -196,7 +197,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { CopyPlus, Gauge, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { CopyPlus, Gauge, Pencil, Plus, ScrollText, Trash2 } from 'lucide-vue-next'
+import { objectTarget, openObjectLogs } from '../objectLogs'
 import { api, errorText } from '../api'
 import { moduleEnabled } from '../nav'
 import PageHeader from '../components/PageHeader.vue'

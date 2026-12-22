@@ -44,9 +44,11 @@
           </el-table-column>
           <!-- 操作列固定在右侧：手机上表格比屏幕宽，不固定时「解封」要横向滑到最右才看得到 -->
           <!-- 解封会改写防火墙，只读账号不显示操作列 -->
-          <el-table-column v-if="!readonly" :label="t('common.actions')" width="90" align="center" fixed="right">
+          <el-table-column :label="t('common.actions')" :width="readonly ? 90 : 150" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button text size="small" type="primary" @click="unban(row.key)">{{ t('guard.ban.unban') }}</el-button>
+              <!-- 为什么被封禁：入侵防护日志里该地址的触发与封禁记录 -->
+              <el-button text size="small" data-test="guard-ban-why" @click="openObjectLogs(banTarget(row))">{{ t('logx.guard.why') }}</el-button>
+              <el-button v-if="!readonly" text size="small" type="primary" @click="unban(row.key)">{{ t('guard.ban.unban') }}</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -410,6 +412,7 @@ import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
+import { logAction, objectTarget, openObjectLogs } from '../objectLogs'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EditFooter from '../components/EditFooter.vue'
 import GuardFirewallCard from '../components/guard/GuardFirewallCard.vue'
@@ -810,11 +813,12 @@ async function loadAll() {
 // actionsOf 返回规则卡片的行内操作；只读账号只保留查看
 function actionsOf(j: JailView): RowAction[] {
   if (readonly.value) {
-    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openJail(j) }]
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openJail(j) }, logAction(() => objectTarget('guard', j))]
   }
   return [
     { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openJail(j) },
     { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openJail(j, true) },
+    logAction(() => objectTarget('guard', j)),
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('guard.jail.deleteConfirm'), run: () => removeJail(j) },
   ]
 }
@@ -866,6 +870,11 @@ async function addBan() {
   } finally {
     saving.value = false
   }
+}
+
+// banTarget 为什么被封禁：入侵防护日志按该地址筛选（封禁记录带 IP 字段，旧记录按消息中的地址识别）
+function banTarget(b: BanEntry) {
+  return { module: 'guard', title: b.key, scope: { ip: b.key }, note: t('logx.guard.whyNote') }
 }
 
 async function unban(key: string) {
