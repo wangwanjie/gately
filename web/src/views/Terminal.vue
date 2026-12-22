@@ -228,7 +228,9 @@
       @add="onSwitcherAdd"
       @manage="onSwitcherManage"
     />
+    <!-- 文件管理首次打开时才加载（组件较大），之后保持挂载 -->
     <SftpPanel
+      v-if="sftpUsed"
       v-model="sftpVisible"
       :conn="sftpConn"
       :queue="uploadQueue"
@@ -246,7 +248,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElButton, ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, SquareTerminal, Upload, X, Zap } from 'lucide-vue-next'
@@ -263,7 +265,8 @@ import QuickAccessDialog from '../components/terminal/QuickAccessDialog.vue'
 import SecurityGate from '../components/terminal/SecurityGate.vue'
 import SessionList from '../components/terminal/SessionList.vue'
 import SettingsDialog from '../components/terminal/SettingsDialog.vue'
-import SftpPanel from '../components/terminal/SftpPanel.vue'
+// 文件管理面板体积较大，首次打开时再加载
+const SftpPanel = defineAsyncComponent(() => import('../components/terminal/SftpPanel.vue'))
 import ShortcutManager from '../components/terminal/ShortcutManager.vue'
 import ShortcutSheet from '../components/terminal/ShortcutSheet.vue'
 import TermPane from '../components/terminal/TermPane.vue'
@@ -341,6 +344,8 @@ const pasteSheet = ref(false)
 const pasteManual = ref(false)
 const sessionsVisible = ref(false)
 const sftpVisible = ref(false)
+// sftpUsed 为文件管理是否打开过：打开过才挂载面板，关闭后保持挂载以保留目录与选择
+const sftpUsed = ref(false)
 const sftpConn = ref<Conn | null>(null)
 
 const switcherVisible = ref(false)
@@ -971,6 +976,7 @@ function openSftp(c: Conn) {
     return
   }
   sftpConn.value = c
+  sftpUsed.value = true
   sftpVisible.value = true
 }
 
