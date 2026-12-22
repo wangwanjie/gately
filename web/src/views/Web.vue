@@ -239,42 +239,6 @@
             </el-form-item>
             <!-- 反向代理站点的后端连接选项紧跟后端地址；其他类型站点的放在安全页的按用户分流下面（#79） -->
             <ProxyOptions v-if="site.type === 'proxy'" v-model:site="site" :auth-on="localAuthOn" />
-            <template v-if="site.type === 'proxy'">
-              <el-form-item :label="t('web.locations')">
-                <div class="locations">
-                  <div v-for="(loc, i) in site.locations" :key="locKey(loc)" class="location">
-                    <div class="location-row">
-                      <el-input v-model="loc.prefix" class="mono location-prefix" placeholder="/api/" />
-                      <ListInput
-                        v-model="loc.targets"
-                        :split="splitCsv"
-                        separator=", "
-                        class="mono location-targets"
-                        :placeholder="t('web.locationTargetsPlaceholder')"
-                      />
-                      <el-button text type="danger" :icon="Trash2" @click="site.locations.splice(i, 1)" />
-                    </div>
-                    <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
-                    <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
-                    <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
-                    <div class="location-h2c">
-                      <span class="location-h2c-label">{{ t('web.locationH2c') }}</span>
-                      <el-select :model-value="h2cMode(loc)" size="small" class="location-h2c-select" data-test="loc-h2c" @update:model-value="setH2cMode(loc, $event as string)">
-                        <el-option value="inherit" :label="t('web.locationH2cInherit')" />
-                        <el-option value="on" :label="t('web.locationH2cOn')" />
-                        <el-option value="off" :label="t('web.locationH2cOff')" />
-                      </el-select>
-                    </div>
-                    <!-- 该路径追加的请求头，与站点请求头共用预设和校验 -->
-                    <HeaderEditor v-model="loc.requestHeaders" direction="request" :placeholder="t('web.locationHeadersPlaceholder')" :show-help="false" />
-                  </div>
-                  <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
-                  <div class="form-help">{{ t('web.locationsHelp') }}</div>
-                  <div class="form-help">{{ t('web.locationStripHelp') }}</div>
-                  <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
-                </div>
-              </el-form-item>
-            </template>
             <template v-if="site.type === 'redirect'">
               <el-form-item :label="t('web.redirectTo')" prop="redirectTo" required>
                 <el-input v-model="site.redirectTo" placeholder="https://example.com" />
@@ -320,6 +284,44 @@
             </template>
             <el-form-item :label="t('web.accessLog')"><el-switch v-model="site.accessLog" /></el-form-item>
             <el-form-item :label="t('common.enable')"><el-switch v-model="site.enable" /></el-form-item>
+            <!-- 分路径后端是少数站点才用的设置，收在「高级设置」里；已配置时打开编辑框自动展开 -->
+            <template v-if="site.type === 'proxy'">
+              <AdvancedToggle v-model="siteBasicAdv" :count="siteBasicAdvCount(site)" />
+              <el-form-item v-show="siteBasicAdv" :label="t('web.locations')">
+                <div class="locations">
+                  <div v-for="(loc, i) in site.locations" :key="locKey(loc)" class="location">
+                    <div class="location-row">
+                      <el-input v-model="loc.prefix" class="mono location-prefix" placeholder="/api/" />
+                      <ListInput
+                        v-model="loc.targets"
+                        :split="splitCsv"
+                        separator=", "
+                        class="mono location-targets"
+                        :placeholder="t('web.locationTargetsPlaceholder')"
+                      />
+                      <el-button text type="danger" :icon="Trash2" @click="site.locations.splice(i, 1)" />
+                    </div>
+                    <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
+                    <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
+                    <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
+                    <div class="location-h2c">
+                      <span class="location-h2c-label">{{ t('web.locationH2c') }}</span>
+                      <el-select :model-value="h2cMode(loc)" size="small" class="location-h2c-select" data-test="loc-h2c" @update:model-value="setH2cMode(loc, $event as string)">
+                        <el-option value="inherit" :label="t('web.locationH2cInherit')" />
+                        <el-option value="on" :label="t('web.locationH2cOn')" />
+                        <el-option value="off" :label="t('web.locationH2cOff')" />
+                      </el-select>
+                    </div>
+                    <!-- 该路径追加的请求头，与站点请求头共用预设和校验 -->
+                    <HeaderEditor v-model="loc.requestHeaders" direction="request" :placeholder="t('web.locationHeadersPlaceholder')" :show-help="false" />
+                  </div>
+                  <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
+                  <div class="form-help">{{ t('web.locationsHelp') }}</div>
+                  <div class="form-help">{{ t('web.locationStripHelp') }}</div>
+                  <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
+                </div>
+              </el-form-item>
+            </template>
           </el-tab-pane>
           <!-- 断开连接的站点不经过认证、访问控制、流量与请求头处理，只保留基本设置 -->
           <el-tab-pane v-if="site.type !== 'close'" :label="t('web.tabSecurity')" name="security">
@@ -429,52 +431,57 @@
               </el-select>
               <div class="form-help">{{ site.ipMode === 'whitelist' ? t('web.ipSetsWhitelistHelp') : t('web.ipSetsHelp') }}</div>
             </el-form-item>
-            <!-- 优先拒绝名单（#95）：先于白名单、黑名单判断，与访问控制模式无关，实现“先黑后白” -->
-            <el-form-item :label="t('web.ipDeny')" data-test="ip-deny">
-              <el-input v-model="ipDenyText" type="textarea" :rows="2" class="mono" :placeholder="t('web.ipRangePlaceholder')" />
-              <div class="form-help">{{ t('web.ipDenyHelp') }}</div>
-            </el-form-item>
-            <el-form-item :label="t('web.ipDenySets')" data-test="ip-deny-sets">
-              <el-select v-model="site.ipDenySets" multiple filterable :placeholder="t('web.ipSetsPlaceholder')" :no-data-text="t('web.ipSetsEmpty')" class="w-full">
-                <el-option v-for="o in ipLists" :key="o.key" :label="o.name" :value="o.key">
-                  <span>{{ o.name }}</span>
-                  <span v-if="!o.loaded" class="opt-warn">{{ t('web.ipSetNotLoaded') }}</span>
-                </el-option>
-              </el-select>
-            </el-form-item>
+与登录后放行：敲门模块未启用且站点没有设置时不显示 -->
             <!-- 敲门准入与登录后放行：敲门模块未启用且站点没有设置时不显示 -->
             <SiteKnock v-if="knockAvailable || site.knock || site.knockGrant.rule" v-model:site="site" :listener="siteAccessListener" :is-default="siteIsDefault" />
             <SiteAccess v-model:site="site" :tls="siteTls" :port="sitePort" :ip-lists="ipLists" />
-            <el-form-item :label="t('web.denyAction')">
-              <el-radio-group v-model="site.denyClose">
-                <el-radio-button :value="false">{{ t('web.deny403') }}</el-radio-button>
-                <el-radio-button :value="true">{{ t('web.denyClose') }}</el-radio-button>
-              </el-radio-group>
-              <div class="form-help">{{ t('web.denyActionHelp') }}</div>
-            </el-form-item>
             <el-form-item v-if="wafAvailable" :label="t('web.wafInstance')">
               <el-select v-model="site.waf" clearable value-on-clear="" :placeholder="t('web.wafNone')" class="w-260">
                 <el-option v-for="w in wafInstances" :key="w.key" :label="w.name" :value="w.key" />
                 <el-option v-if="site.waf && !wafInstances.some((w) => w.key === site.waf)" :label="site.waf + t('web.wafMissingSuffix')" :value="site.waf" />
               </el-select>
             </el-form-item>
-            <!-- 后台登录免认证：已登录 Gately 后台的管理员访问本站点不再认证，需要单点登录域（在认证用户页设置） -->
-            <el-form-item v-if="site.webAuth || site.basicAuth" :label="t('web.adminPass')" data-test="admin-pass">
-              <el-checkbox v-model="site.adminPass">{{ t('web.adminPassLabel') }}</el-checkbox>
-              <div class="form-help">{{ t('web.adminPassHelp') }}</div>
-              <el-alert v-if="site.adminPass && !ssoDomainSet" type="warning" :closable="false" show-icon style="margin-top: 8px" data-test="admin-pass-sso-warn" :title="t('web.adminPassNoSSO')" />
-            </el-form-item>
-            <!-- 信任已认证用户（#81）：只认 Gately 自己的基本认证与网页认证，转发认证由外部服务判断身份，不显示 -->
-            <el-form-item v-if="site.webAuth || site.basicAuth" :label="t('web.trustAuthUsers')" data-test="trust-auth-users">
-              <el-checkbox v-model="site.trustAuthUsers">{{ t('web.trustAuthUsersLabel') }}</el-checkbox>
-              <div class="form-help">{{ t('web.trustAuthUsersHelp') }}</div>
-            </el-form-item>
-            <!-- 双层 Gately（#81）：本站点只做反向代理与 WAF、由后端 Gately 负责登录时，按后端签发的认证标记放行已登录用户 -->
-            <el-form-item v-if="site.type === 'proxy' && !localAuthOn" :label="t('web.trustBackendAuth')" data-test="trust-backend-auth">
-              <el-checkbox v-model="site.trustBackendAuth">{{ t('web.trustBackendAuthLabel') }}</el-checkbox>
-              <div class="form-help">{{ t('web.trustBackendAuthHelp') }}</div>
-            </el-form-item>
-            <el-form-item :label="t('web.cors')"><el-switch v-model="site.cors" /></el-form-item>
+            <!-- 不常用的访问控制与认证细节收在「高级设置」里；有改动时打开编辑框自动展开 -->
+            <AdvancedToggle v-model="siteSecAdv" :count="siteSecurityAdvCount(site, forwardAuthOn)" />
+            <div v-show="siteSecAdv">
+              <!-- 优先拒绝名单（#95）：先于白名单、黑名单判断，与访问控制模式无关，实现“先黑后白” -->
+              <el-form-item :label="t('web.ipDeny')" data-test="ip-deny">
+                <el-input v-model="ipDenyText" type="textarea" :rows="2" class="mono" :placeholder="t('web.ipRangePlaceholder')" />
+                <div class="form-help">{{ t('web.ipDenyHelp') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('web.ipDenySets')" data-test="ip-deny-sets">
+                <el-select v-model="site.ipDenySets" multiple filterable :placeholder="t('web.ipSetsPlaceholder')" :no-data-text="t('web.ipSetsEmpty')" class="w-full">
+                  <el-option v-for="o in ipLists" :key="o.key" :label="o.name" :value="o.key">
+                    <span>{{ o.name }}</span>
+                    <span v-if="!o.loaded" class="opt-warn">{{ t('web.ipSetNotLoaded') }}</span>
+                  </el-option>
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('web.denyAction')">
+                <el-radio-group v-model="site.denyClose">
+                  <el-radio-button :value="false">{{ t('web.deny403') }}</el-radio-button>
+                  <el-radio-button :value="true">{{ t('web.denyClose') }}</el-radio-button>
+                </el-radio-group>
+                <div class="form-help">{{ t('web.denyActionHelp') }}</div>
+              </el-form-item>
+              <!-- 后台登录免认证：已登录 Gately 后台的管理员访问本站点不再认证，需要单点登录域（在认证用户页设置） -->
+              <el-form-item v-if="site.webAuth || site.basicAuth" :label="t('web.adminPass')" data-test="admin-pass">
+                <el-checkbox v-model="site.adminPass">{{ t('web.adminPassLabel') }}</el-checkbox>
+                <div class="form-help">{{ t('web.adminPassHelp') }}</div>
+                <el-alert v-if="site.adminPass && !ssoDomainSet" type="warning" :closable="false" show-icon class="sso-warn" data-test="admin-pass-sso-warn" :title="t('web.adminPassNoSSO')" />
+              </el-form-item>
+              <!-- 信任已认证用户（#81）：只认 Gately 自己的基本认证与网页认证，转发认证由外部服务判断身份，不显示 -->
+              <el-form-item v-if="site.webAuth || site.basicAuth" :label="t('web.trustAuthUsers')" data-test="trust-auth-users">
+                <el-checkbox v-model="site.trustAuthUsers">{{ t('web.trustAuthUsersLabel') }}</el-checkbox>
+                <div class="form-help">{{ t('web.trustAuthUsersHelp') }}</div>
+              </el-form-item>
+              <!-- 双层 Gately（#81）：本站点只做反向代理与 WAF、由后端 Gately 负责登录时，按后端签发的认证标记放行已登录用户 -->
+              <el-form-item v-if="site.type === 'proxy' && !localAuthOn" :label="t('web.trustBackendAuth')" data-test="trust-backend-auth">
+                <el-checkbox v-model="site.trustBackendAuth">{{ t('web.trustBackendAuthLabel') }}</el-checkbox>
+                <div class="form-help">{{ t('web.trustBackendAuthHelp') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('web.cors')"><el-switch v-model="site.cors" /></el-form-item>
+            </div>
           </el-tab-pane>
           <el-tab-pane v-if="site.type !== 'close'" :label="t('web.tabTraffic')" name="traffic">
             <SiteTraffic v-model:site="site" :cache-target="siteCacheTarget" :has-backends="hasBackends" />
@@ -551,6 +558,7 @@ import ConfigDirHint from '../components/ConfigDirHint.vue'
 import ListModes from '../components/ListModes.vue'
 import SortToolbar from '../components/SortToolbar.vue'
 import WebSiteRow, { type SiteRowAction } from '../components/WebSiteRow.vue'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EmptyState from '../components/EmptyState.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
@@ -614,6 +622,8 @@ import {
   siteHasAuth,
   siteMatches as matchSite,
   siteRows,
+  siteBasicAdvCount,
+  siteSecurityAdvCount,
   siteSummary,
   siteTypeText,
   splitCsv,
@@ -665,6 +675,9 @@ async function loadPanels() {
 // loginPageVisible 为网页认证页面外观对话框（从站点的登录页样式旁打开）
 const loginPageVisible = ref(false)
 const siteTab = ref('basic')
+// siteBasicAdv、siteSecAdv 为「基本」「认证与安全」页的高级设置是否展开；打开站点时有改动的高级项自动展开
+const siteBasicAdv = ref(false)
+const siteSecAdv = ref(false)
 // 监听与站点表单的引用与前端校验规则：必填项未填时标红并聚焦，不必等后端返回 toast
 const siteForm = ref<FormInstance>()
 // listRule 校验列表字段至少有一项（域名、后端地址为数组）
@@ -1395,6 +1408,8 @@ function openSite(l: ListenerView, row?: SiteRow, copy = false) {
   }
   site.value = draft
   siteTab.value = 'basic'
+  siteBasicAdv.value = siteBasicAdvCount(draft) > 0
+  siteSecAdv.value = siteSecurityAdvCount(draft, forwardAuthOn.value) > 0
   siteVisible.value = true
   // 上次打开时的校验标红不带到这次
   void nextTick(() => siteForm.value?.clearValidate())
@@ -1797,6 +1812,9 @@ onMounted(async () => {
 }
 .inline {
   margin-left: var(--g-space-6);
+}
+.sso-warn {
+  margin-top: var(--g-space-3);
 }
 .w-120 {
   width: 120px;
