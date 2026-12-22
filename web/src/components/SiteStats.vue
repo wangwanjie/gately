@@ -35,7 +35,8 @@
         :capacity="data.series.length"
         :height="50"
       />
-      <div class="meta">{{ t('siteStats.latencyHelp') }}</div>
+      <!-- 图下说明与图线的距离和图表之间一致（同 .chart-title 的上边距） -->
+      <div class="meta chart-help">{{ t('siteStats.latencyHelp') }}</div>
       <div v-if="data.upstreams?.length" class="chart-title">{{ t('siteStats.upstreams') }}</div>
       <!-- 同一地址可能同时出现在站点后端与分路径、按用户分流的后端中，按位置区分 -->
       <div v-for="(u, i) in data.upstreams ?? []" :key="i" class="up">
@@ -205,6 +206,9 @@ defineExpose({ open })
 .kpi .l {
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+.chart-help {
+  margin-top: var(--g-space-5);
 }
 .chart-title {
   margin: 12px 0 4px;
