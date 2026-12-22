@@ -3580,6 +3580,7 @@
   "节点": "Knoten",
   "节点地址": "Knotenadresse",
   "获取 %s 失败: %v": "Abrufen von %s fehlgeschlagen: %v",
+  "获取 IP 失败": "IP-Abfrage fehlgeschlagen",
   "获取%s": "%s abrufen",
   "获取%s列表": "%s auflisten",
   "获取令牌失败: %d %s": "Abrufen des Tokens fehlgeschlagen: %d %s",

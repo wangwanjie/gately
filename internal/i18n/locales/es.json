@@ -3580,6 +3580,7 @@
   "节点": "Nodo",
   "节点地址": "Dirección del nodo",
   "获取 %s 失败: %v": "Error al obtener %s: %v",
+  "获取 IP 失败": "Error al obtener la IP",
   "获取%s": "Obtener %s",
   "获取%s列表": "Listar %s",
   "获取令牌失败: %d %s": "Error al obtener el token: %d %s",

@@ -3580,6 +3580,7 @@
   "节点": "Nó",
   "节点地址": "Endereço do nó",
   "获取 %s 失败: %v": "Falha ao obter %s: %v",
+  "获取 IP 失败": "Falha ao obter o IP",
   "获取%s": "Obter %s",
   "获取%s列表": "Listar %s",
   "获取令牌失败: %d %s": "Falha ao obter o token: %d %s",

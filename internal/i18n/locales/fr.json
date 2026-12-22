@@ -3580,6 +3580,7 @@
   "节点": "Nœud",
   "节点地址": "Adresse du nœud",
   "获取 %s 失败: %v": "Échec de l'obtention de %s : %v",
+  "获取 IP 失败": "Échec de l'obtention de l'IP",
   "获取%s": "Obtenir %s",
   "获取%s列表": "Lister %s",
   "获取令牌失败: %d %s": "Échec de l'obtention du jeton : %d %s",

@@ -3580,6 +3580,7 @@
   "节点": "Node",
   "节点地址": "Peer address",
   "获取 %s 失败: %v": "Failed to get %s: %v",
+  "获取 IP 失败": "IP lookup failed",
   "获取%s": "Get %s",
   "获取%s列表": "List %s",
   "获取令牌失败: %d %s": "Failed to get token: %d %s",
