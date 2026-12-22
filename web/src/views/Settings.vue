@@ -12,7 +12,7 @@
     </div>
 
     <el-tabs v-model="tab" class="settings-tabs">
-      <el-tab-pane v-for="p in panes" :key="p.name" :name="p.name">
+      <el-tab-pane v-for="p in panes" :key="p.name" :name="p.name" lazy>
         <template #label>
           <span class="tab-label">
             <component :is="p.icon" :size="15" />{{ t(`settings.tabs.${p.name}`) }}
@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -96,11 +96,14 @@ import { confirmState } from '../configConfirm'
 import { createSettingsStore, provideSettingsStore } from './settings/settingsStore'
 import SettingsAnchors, { type AnchorItem } from './settings/SettingsAnchors.vue'
 import AccountTab from './settings/AccountTab.vue'
-import AccessTab from './settings/AccessTab.vue'
-import RuntimeTab from './settings/RuntimeTab.vue'
-import ModulesTab from './settings/ModulesTab.vue'
-import BackupTab from './settings/BackupTab.vue'
+import type ModulesTabType from './settings/ModulesTab.vue'
 import './settings/settings.css'
+
+// 默认页签随页面加载，其余页签首次切换时才加载（el-tab-pane 设了 lazy），首屏 chunk 更小
+const AccessTab = defineAsyncComponent(() => import('./settings/AccessTab.vue'))
+const RuntimeTab = defineAsyncComponent(() => import('./settings/RuntimeTab.vue'))
+const ModulesTab = defineAsyncComponent(() => import('./settings/ModulesTab.vue'))
+const BackupTab = defineAsyncComponent(() => import('./settings/BackupTab.vue'))
 
 const { t } = useI18n()
 const route = useRoute()
@@ -126,7 +129,7 @@ const tabs: string[] = panes.map((p) => p.name)
 const formTabs = ['account', 'access', 'runtime', 'modules']
 const tab = ref(typeof route.query.tab === 'string' && tabs.includes(route.query.tab) ? route.query.tab : 'account')
 const overlay = ref<InstanceType<typeof RestartOverlay>>()
-const modulesTab = ref<InstanceType<typeof ModulesTab>[] | InstanceType<typeof ModulesTab>>()
+const modulesTab = ref<InstanceType<typeof ModulesTabType>[] | InstanceType<typeof ModulesTabType>>()
 const hasPath = ref(false)
 
 // 每个页签的锚点导航项；卡片随数据加载才渲染时，对应项也只在加载后列出
