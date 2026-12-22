@@ -93,7 +93,12 @@
     "knockStats": "{ok} aceitas, {bad} recusadas",
     "lastKnock": "Última: {addr}, {time}",
     "usedBy": "Usada por",
-    "webOnly": "Nenhuma (liberado apenas por login web)"
+    "webOnly": "Nenhuma (liberado apenas por login web)",
+    "sectionKeys": "Chaves e identidades",
+    "sectionGrant": "Liberação de acesso",
+    "nameRequired": "Informe um nome",
+    "portsRequired": "Com o bloqueio do firewall ativado, informe pelo menos uma porta, ex.: tcp/22",
+    "maxTimeoutTooSmall": "A duração máxima que o cliente pode pedir não pode ser menor que a de liberação (0 não permite estender)"
   },
   "identity": {
     "title": "Identidades",

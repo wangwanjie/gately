@@ -93,7 +93,12 @@
     "knockStats": "成功 {ok} 次，拒絕 {bad} 次",
     "lastKnock": "最近：{addr}，{time}",
     "usedBy": "被引用",
-    "webOnly": "未填寫（只經網頁登入放行）"
+    "webOnly": "未填寫（只經網頁登入放行）",
+    "sectionKeys": "金鑰與身分",
+    "sectionGrant": "放行方式",
+    "nameRequired": "請填寫名稱",
+    "portsRequired": "開啟防火牆攔截時請至少填寫一個連接埠，如 tcp/22",
+    "maxTimeoutTooSmall": "用戶端可請求的最長時長不能小於放行時長（0 表示不允許延長）"
   },
   "identity": {
     "title": "身分",

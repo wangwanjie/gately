@@ -93,7 +93,12 @@
     "knockStats": "成功 {ok} 回、拒否 {bad} 回",
     "lastKnock": "直近: {addr}、{time}",
     "usedBy": "参照元",
-    "webOnly": "未指定（Web ログインでのみ許可）"
+    "webOnly": "未指定（Web ログインでのみ許可）",
+    "sectionKeys": "鍵と ID",
+    "sectionGrant": "許可の方法",
+    "nameRequired": "名前を入力してください",
+    "portsRequired": "ファイアウォール遮断を有効にする場合はポートを 1 つ以上入力してください（例: tcp/22）",
+    "maxTimeoutTooSmall": "クライアントが要求できる最長時間は許可時間より短くできません（0 は延長不可）"
   },
   "identity": {
     "title": "ID",

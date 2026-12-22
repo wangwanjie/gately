@@ -93,7 +93,12 @@
     "knockStats": "{ok} accepted, {bad} rejected",
     "lastKnock": "Latest: {addr}, {time}",
     "usedBy": "Used by",
-    "webOnly": "None (released by web login only)"
+    "webOnly": "None (released by web login only)",
+    "sectionKeys": "Keys and identities",
+    "sectionGrant": "Access grant",
+    "nameRequired": "Enter a name",
+    "portsRequired": "Enter at least one port, e.g. tcp/22, when firewall blocking is on",
+    "maxTimeoutTooSmall": "The longest duration a client may request can't be shorter than the access duration (0 disables longer requests)"
   },
   "identity": {
     "title": "Identities",

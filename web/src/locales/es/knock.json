@@ -93,7 +93,12 @@
     "knockStats": "{ok} aceptadas, {bad} rechazadas",
     "lastKnock": "Última: {addr}, {time}",
     "usedBy": "Usada por",
-    "webOnly": "Ninguno (solo se permite por inicio de sesión web)"
+    "webOnly": "Ninguno (solo se permite por inicio de sesión web)",
+    "sectionKeys": "Claves e identidades",
+    "sectionGrant": "Concesión de acceso",
+    "nameRequired": "Introduce un nombre",
+    "portsRequired": "Con el bloqueo del cortafuegos activado, introduce al menos un puerto, p. ej. tcp/22",
+    "maxTimeoutTooSmall": "La duración máxima que puede pedir el cliente no puede ser menor que la de acceso (0 no permite ampliarla)"
   },
   "identity": {
     "title": "Identidades",
