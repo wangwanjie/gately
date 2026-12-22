@@ -120,5 +120,52 @@
     "fromBinding": "Host do endereço vinculado à porta: {host}",
     "fromPage": "Host do endereço de administração atual: {host}; altere ao passar por proxy reverso ou mecanismo remoto",
     "loopback": "A porta está vinculada só ao loopback e pode não ser acessível de outros dispositivos"
+  },
+  "rebuild": {
+    "composeOwned": "Este contêiner pertence ao projeto Compose {project}. Uma alteração feita aqui pode ser sobrescrita no próximo deploy do projeto; recomenda-se editar a configuração do projeto.",
+    "editProject": "Editar configuração do projeto",
+    "noChanges": "Nenhuma alteração detectada; o contêiner ainda será recriado com a configuração atual.",
+    "hidden": "Conteúdo oculto",
+    "area": {
+      "image": "Imagem",
+      "ports": "Portas",
+      "mounts": "Montagens",
+      "network": "Rede",
+      "permission": "Permissões",
+      "resources": "Limites de recursos",
+      "env": "Ambiente (só chaves)",
+      "command": "Comando e entrypoint",
+      "labels": "Rótulos",
+      "restart": "Política de reinício",
+      "other": "Outros"
+    },
+    "kind": {
+      "added": "Adicionado",
+      "removed": "Removido",
+      "changed": "Alterado"
+    }
+  },
+  "compose": {
+    "modified": "Alterações não salvas",
+    "cursor": "Linha {line}, coluna {col}",
+    "lintNote": "Só verificação básica; não validado pelo docker compose",
+    "atLine": "Linha {line}: {message}",
+    "lint": {
+      "empty": "A configuração não pode ficar vazia",
+      "tab": "A indentação não pode usar tabulação; use espaços",
+      "noServices": "Nenhuma seção services no nível superior"
+    },
+    "reapply": "Reaplicar a versão salva",
+    "backupNote": "Ao salvar, o arquivo anterior fica como backup .bak; uma falha ao aplicar não restaura o arquivo nem reverte dados dos contêineres.",
+    "applyFailedAsk": "A configuração do projeto {project} foi salva, mas a aplicação falhou: {error}. Reaplicar a versão salva?",
+    "phase": {
+      "saved": "Salvo",
+      "applying": "Salvo, aplicando",
+      "checkFailed": "Salvo, mas não aplicado: {error}",
+      "applyFailed": "Salvo, mas a aplicação falhou: {error}",
+      "notSaved": "Não salvo: {error}",
+      "unknown": "Resultado desconhecido e não foi possível conferir; atualize mais tarde",
+      "applyFailedTitle": "Falha ao aplicar"
+    }
   }
 }

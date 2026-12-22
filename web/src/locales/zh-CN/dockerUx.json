@@ -120,5 +120,52 @@
     "fromBinding": "主机来自端口绑定地址：{host}",
     "fromPage": "主机来自当前管理地址：{host}；经反代或远程引擎访问时请修改",
     "loopback": "端口只绑定在回环地址上，从其他设备可能无法访问"
+  },
+  "rebuild": {
+    "composeOwned": "该容器属于 Compose 项目 {project}。单独修改后，项目下次部署时可能被项目配置覆盖，建议改项目配置。",
+    "editProject": "编辑项目配置",
+    "noChanges": "未检测到配置变化，仍会按当前配置重建容器。",
+    "hidden": "内容已隐藏",
+    "area": {
+      "image": "镜像",
+      "ports": "端口",
+      "mounts": "挂载",
+      "network": "网络",
+      "permission": "权限",
+      "resources": "资源限制",
+      "env": "环境变量（仅键名）",
+      "command": "命令与入口点",
+      "labels": "标签",
+      "restart": "重启策略",
+      "other": "其他"
+    },
+    "kind": {
+      "added": "新增",
+      "removed": "删除",
+      "changed": "修改"
+    }
+  },
+  "compose": {
+    "modified": "有未保存的修改",
+    "cursor": "第 {line} 行，第 {col} 列",
+    "lintNote": "基础检查，尚未经 docker compose 校验",
+    "atLine": "第 {line} 行：{message}",
+    "lint": {
+      "empty": "配置内容不能为空",
+      "tab": "缩进不能使用 Tab，请改用空格",
+      "noServices": "没有找到顶层的 services 段"
+    },
+    "reapply": "重新应用已保存的版本",
+    "backupNote": "保存时会把原文件留作 .bak 备份；应用失败不会自动恢复文件，也不会回滚容器数据。",
+    "applyFailedAsk": "项目 {project} 的配置已保存，但应用失败：{error}。要重新应用已保存的版本吗？",
+    "phase": {
+      "saved": "已保存",
+      "applying": "已保存，正在应用",
+      "checkFailed": "已保存，但未应用：{error}",
+      "applyFailed": "已保存，但应用失败：{error}",
+      "notSaved": "未保存：{error}",
+      "unknown": "保存结果未知，且无法重新读取核对，请稍后刷新查看",
+      "applyFailedTitle": "应用失败"
+    }
   }
 }

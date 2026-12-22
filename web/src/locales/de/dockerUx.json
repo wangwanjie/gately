@@ -120,5 +120,52 @@
     "fromBinding": "Host aus der Port-Bindung: {host}",
     "fromPage": "Host der aktuellen Verwaltungsadresse: {host}; bei Reverse Proxy oder entfernter Engine anpassen",
     "loopback": "Der Port ist nur an Loopback gebunden und von anderen Geräten evtl. nicht erreichbar"
+  },
+  "rebuild": {
+    "composeOwned": "Dieser Container gehört zum Compose-Projekt {project}. Änderungen hier können beim nächsten Deployment des Projekts überschrieben werden; besser die Projektkonfiguration ändern.",
+    "editProject": "Projektkonfiguration bearbeiten",
+    "noChanges": "Keine Konfigurationsänderungen erkannt; der Container wird trotzdem mit den aktuellen Einstellungen neu erstellt.",
+    "hidden": "Inhalt ausgeblendet",
+    "area": {
+      "image": "Image",
+      "ports": "Ports",
+      "mounts": "Mounts",
+      "network": "Netzwerk",
+      "permission": "Berechtigungen",
+      "resources": "Ressourcenlimits",
+      "env": "Umgebung (nur Schlüssel)",
+      "command": "Befehl und Entrypoint",
+      "labels": "Labels",
+      "restart": "Neustartrichtlinie",
+      "other": "Sonstiges"
+    },
+    "kind": {
+      "added": "Neu",
+      "removed": "Entfernt",
+      "changed": "Geändert"
+    }
+  },
+  "compose": {
+    "modified": "Ungespeicherte Änderungen",
+    "cursor": "Zeile {line}, Spalte {col}",
+    "lintNote": "Nur Grundprüfung; nicht von docker compose validiert",
+    "atLine": "Zeile {line}: {message}",
+    "lint": {
+      "empty": "Die Konfiguration darf nicht leer sein",
+      "tab": "Einrückung darf keine Tabs enthalten; Leerzeichen verwenden",
+      "noServices": "Kein services-Abschnitt auf oberster Ebene gefunden"
+    },
+    "reapply": "Gespeicherte Version erneut anwenden",
+    "backupNote": "Beim Speichern bleibt die vorherige Datei als .bak-Sicherung erhalten; ein fehlgeschlagenes Anwenden stellt die Datei nicht wieder her und setzt keine Containerdaten zurück.",
+    "applyFailedAsk": "Die Konfiguration von Projekt {project} wurde gespeichert, das Anwenden ist fehlgeschlagen: {error}. Gespeicherte Version erneut anwenden?",
+    "phase": {
+      "saved": "Gespeichert",
+      "applying": "Gespeichert, wird angewendet",
+      "checkFailed": "Gespeichert, aber nicht angewendet: {error}",
+      "applyFailed": "Gespeichert, aber Anwenden fehlgeschlagen: {error}",
+      "notSaved": "Nicht gespeichert: {error}",
+      "unknown": "Das Speicherergebnis ist unbekannt und konnte nicht nachgeprüft werden; später aktualisieren",
+      "applyFailedTitle": "Anwenden fehlgeschlagen"
+    }
   }
 }

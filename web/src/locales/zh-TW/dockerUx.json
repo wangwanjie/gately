@@ -120,5 +120,52 @@
     "fromBinding": "主機來自連接埠綁定位址：{host}",
     "fromPage": "主機來自目前管理位址：{host}；經反向代理或遠端引擎存取時請修改",
     "loopback": "連接埠只綁定在迴環位址上，從其他裝置可能無法存取"
+  },
+  "rebuild": {
+    "composeOwned": "此容器屬於 Compose 專案 {project}。單獨修改後，專案下次部署時可能被專案設定覆蓋，建議改專案設定。",
+    "editProject": "編輯專案設定",
+    "noChanges": "未偵測到設定變化，仍會按目前設定重建容器。",
+    "hidden": "內容已隱藏",
+    "area": {
+      "image": "映像",
+      "ports": "連接埠",
+      "mounts": "掛載",
+      "network": "網路",
+      "permission": "權限",
+      "resources": "資源限制",
+      "env": "環境變數（僅鍵名）",
+      "command": "命令與進入點",
+      "labels": "標籤",
+      "restart": "重啟策略",
+      "other": "其他"
+    },
+    "kind": {
+      "added": "新增",
+      "removed": "刪除",
+      "changed": "修改"
+    }
+  },
+  "compose": {
+    "modified": "有未儲存的修改",
+    "cursor": "第 {line} 行，第 {col} 列",
+    "lintNote": "基礎檢查，尚未經 docker compose 驗證",
+    "atLine": "第 {line} 行：{message}",
+    "lint": {
+      "empty": "設定內容不能為空",
+      "tab": "縮排不能使用 Tab，請改用空格",
+      "noServices": "沒有找到頂層的 services 段"
+    },
+    "reapply": "重新套用已儲存的版本",
+    "backupNote": "儲存時會把原檔案留作 .bak 備份；套用失敗不會自動恢復檔案，也不會回滾容器資料。",
+    "applyFailedAsk": "專案 {project} 的設定已儲存，但套用失敗：{error}。要重新套用已儲存的版本嗎？",
+    "phase": {
+      "saved": "已儲存",
+      "applying": "已儲存，正在套用",
+      "checkFailed": "已儲存，但未套用：{error}",
+      "applyFailed": "已儲存，但套用失敗：{error}",
+      "notSaved": "未儲存：{error}",
+      "unknown": "儲存結果未知，且無法重新讀取核對，請稍後重新整理查看",
+      "applyFailedTitle": "套用失敗"
+    }
   }
 }

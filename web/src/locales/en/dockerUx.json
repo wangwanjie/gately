@@ -120,5 +120,52 @@
     "fromBinding": "Host from the port binding: {host}",
     "fromPage": "Host from the current admin address: {host}; change it when going through a reverse proxy or remote engine",
     "loopback": "The port is bound to loopback only and may be unreachable from other devices"
+  },
+  "rebuild": {
+    "composeOwned": "This container belongs to Compose project {project}. A change made here may be overwritten the next time the project is deployed; editing the project configuration is recommended.",
+    "editProject": "Edit project configuration",
+    "noChanges": "No configuration changes detected; the container will still be rebuilt with the current settings.",
+    "hidden": "Content hidden",
+    "area": {
+      "image": "Image",
+      "ports": "Ports",
+      "mounts": "Mounts",
+      "network": "Network",
+      "permission": "Permissions",
+      "resources": "Resource limits",
+      "env": "Environment (keys only)",
+      "command": "Command and entrypoint",
+      "labels": "Labels",
+      "restart": "Restart policy",
+      "other": "Other"
+    },
+    "kind": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    }
+  },
+  "compose": {
+    "modified": "Unsaved changes",
+    "cursor": "Line {line}, column {col}",
+    "lintNote": "Basic check only; not validated by docker compose",
+    "atLine": "Line {line}: {message}",
+    "lint": {
+      "empty": "The configuration cannot be empty",
+      "tab": "Indentation cannot use tabs; use spaces",
+      "noServices": "No top-level services section found"
+    },
+    "reapply": "Re-apply the saved version",
+    "backupNote": "Saving keeps the previous file as a .bak backup; a failed apply does not restore the file or roll back container data.",
+    "applyFailedAsk": "The configuration of project {project} was saved but applying it failed: {error}. Re-apply the saved version?",
+    "phase": {
+      "saved": "Saved",
+      "applying": "Saved, applying",
+      "checkFailed": "Saved but not applied: {error}",
+      "applyFailed": "Saved but applying failed: {error}",
+      "notSaved": "Not saved: {error}",
+      "unknown": "The save result is unknown and could not be re-checked; refresh later to see the file",
+      "applyFailedTitle": "Apply failed"
+    }
   }
 }

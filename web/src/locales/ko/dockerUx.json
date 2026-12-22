@@ -120,5 +120,52 @@
     "fromBinding": "포트 바인딩 주소의 호스트: {host}",
     "fromPage": "현재 관리 주소의 호스트: {host}. 리버스 프록시나 원격 엔진을 거칠 때는 바꾸세요",
     "loopback": "포트가 루프백에만 바인딩되어 다른 기기에서 접속하지 못할 수 있습니다"
+  },
+  "rebuild": {
+    "composeOwned": "이 컨테이너는 Compose 프로젝트 {project}에 속합니다. 여기서 바꿔도 다음 배포 때 프로젝트 설정으로 덮어쓰일 수 있으니 프로젝트 설정을 고치는 것이 좋습니다.",
+    "editProject": "프로젝트 설정 편집",
+    "noChanges": "설정 변경이 없습니다. 현재 설정으로 컨테이너를 다시 만듭니다.",
+    "hidden": "내용 숨김",
+    "area": {
+      "image": "이미지",
+      "ports": "포트",
+      "mounts": "마운트",
+      "network": "네트워크",
+      "permission": "권한",
+      "resources": "리소스 제한",
+      "env": "환경 변수(키만)",
+      "command": "명령과 엔트리포인트",
+      "labels": "라벨",
+      "restart": "재시작 정책",
+      "other": "기타"
+    },
+    "kind": {
+      "added": "추가",
+      "removed": "삭제",
+      "changed": "변경"
+    }
+  },
+  "compose": {
+    "modified": "저장하지 않은 변경 있음",
+    "cursor": "{line}행 {col}열",
+    "lintNote": "기본 검사만 했으며 docker compose 검증은 하지 않았습니다",
+    "atLine": "{line}행: {message}",
+    "lint": {
+      "empty": "설정 내용은 비울 수 없습니다",
+      "tab": "들여쓰기에 Tab을 쓸 수 없습니다. 공백을 쓰세요",
+      "noServices": "최상위 services 섹션이 없습니다"
+    },
+    "reapply": "저장된 버전 다시 적용",
+    "backupNote": "저장할 때 원본 파일을 .bak 백업으로 남깁니다. 적용에 실패해도 파일이 자동 복구되거나 컨테이너 데이터가 롤백되지는 않습니다.",
+    "applyFailedAsk": "프로젝트 {project}의 설정은 저장했지만 적용에 실패했습니다: {error}. 저장된 버전을 다시 적용할까요?",
+    "phase": {
+      "saved": "저장됨",
+      "applying": "저장됨, 적용 중",
+      "checkFailed": "저장됨, 적용 안 됨: {error}",
+      "applyFailed": "저장됨, 적용 실패: {error}",
+      "notSaved": "저장 안 됨: {error}",
+      "unknown": "저장 결과를 알 수 없고 다시 읽어 확인하지 못했습니다. 나중에 새로고침해 확인하세요",
+      "applyFailedTitle": "적용 실패"
+    }
   }
 }

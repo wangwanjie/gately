@@ -826,20 +826,60 @@ func (m *Module) handleComposeConfigPut(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
-	if err := writeWithBackup(path, []byte(req.Content)); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "写入配置失败: %v", err)
+	res := saveComposeConfig(path, []byte(req.Content), apply, func() error { return checkProjectFiles(p) })
+	if res.Saved {
+		m.logInfo("更新 Compose 项目 %s 的配置 %s", p.Name, path)
+	}
+	if res.Err != nil {
+		// 错误响应同样带 saved 与 phase：文件已写入但检查失败时，前端据此显示「已保存、未应用」，不再重复覆盖备份
+		httpx.WriteJSON(w, http.StatusBadRequest, composeSaveError{Error: res.Err.Error(), Saved: res.Saved, Phase: res.Phase})
 		return
 	}
-	m.logInfo("更新 Compose 项目 %s 的配置 %s", p.Name, path)
 	if !apply {
-		httpx.OK(w, map[string]bool{"ok": true})
+		httpx.OK(w, map[string]any{"ok": true, "saved": true, "phase": res.Phase})
 		return
 	}
-	if err := checkProjectFiles(p); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "%v", err)
-		return
+	httpx.OK(w, map[string]any{"task": m.startComposeTask("Compose up "+p.Name, cli, p, "up", "-d"), "saved": true, "phase": res.Phase})
+}
+
+// Compose 配置保存的阶段：写入失败、已保存、已保存但应用前检查失败、已保存并开始应用。
+// 旧前端只看 ok/task 与 error，新增字段不影响它们。
+const (
+	composePhaseWriteFailed = "write-failed"
+	composePhaseSaved       = "saved"
+	composePhaseCheckFailed = "check-failed"
+	composePhaseApplying    = "applying"
+)
+
+// composeSaveError 为保存失败时的响应体，Error 与 httpx.Error 的字段一致
+type composeSaveError struct {
+	Error string `json:"error"`
+	Saved bool   `json:"saved"`
+	Phase string `json:"phase"`
+}
+
+// composeSaveResult 为一次保存的准确结果：Saved 表示文件已经写入（含 .bak 备份），Err 非空时 Phase 说明失败发生在哪一步
+type composeSaveResult struct {
+	Saved bool
+	Phase string
+	Err   error
+}
+
+// saveComposeConfig 写入配置（保留 .bak）；需要应用时再做项目文件检查。
+// 写入后检查失败时文件已经变更，结果里 Saved 为 true，调用方不能把它报告成「未保存」。
+func saveComposeConfig(path string, content []byte, apply bool, check func() error) composeSaveResult {
+	if err := writeWithBackup(path, content); err != nil {
+		return composeSaveResult{Phase: composePhaseWriteFailed, Err: fmt.Errorf("写入配置失败: %v", err)}
 	}
-	httpx.OK(w, map[string]string{"task": m.startComposeTask("Compose up "+p.Name, cli, p, "up", "-d")})
+	if !apply {
+		return composeSaveResult{Saved: true, Phase: composePhaseSaved}
+	}
+	if check != nil {
+		if err := check(); err != nil {
+			return composeSaveResult{Saved: true, Phase: composePhaseCheckFailed, Err: err}
+		}
+	}
+	return composeSaveResult{Saved: true, Phase: composePhaseApplying}
 }
 
 // writeWithBackup 写入文件；目标已存在时先保留 .bak 副本。

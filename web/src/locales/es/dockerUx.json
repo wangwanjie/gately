@@ -120,5 +120,52 @@
     "fromBinding": "Host de la dirección vinculada al puerto: {host}",
     "fromPage": "Host de la dirección de administración actual: {host}; cámbielo si pasa por un proxy inverso o motor remoto",
     "loopback": "El puerto solo está vinculado a loopback y puede no ser accesible desde otros dispositivos"
+  },
+  "rebuild": {
+    "composeOwned": "Este contenedor pertenece al proyecto Compose {project}. Un cambio aquí puede sobrescribirse en el próximo despliegue del proyecto; se recomienda editar la configuración del proyecto.",
+    "editProject": "Editar configuración del proyecto",
+    "noChanges": "No se detectaron cambios; el contenedor se recreará igualmente con la configuración actual.",
+    "hidden": "Contenido oculto",
+    "area": {
+      "image": "Imagen",
+      "ports": "Puertos",
+      "mounts": "Montajes",
+      "network": "Red",
+      "permission": "Permisos",
+      "resources": "Límites de recursos",
+      "env": "Entorno (solo claves)",
+      "command": "Comando y punto de entrada",
+      "labels": "Etiquetas",
+      "restart": "Política de reinicio",
+      "other": "Otros"
+    },
+    "kind": {
+      "added": "Añadido",
+      "removed": "Eliminado",
+      "changed": "Modificado"
+    }
+  },
+  "compose": {
+    "modified": "Cambios sin guardar",
+    "cursor": "Línea {line}, columna {col}",
+    "lintNote": "Solo comprobación básica; no validado por docker compose",
+    "atLine": "Línea {line}: {message}",
+    "lint": {
+      "empty": "La configuración no puede estar vacía",
+      "tab": "La sangría no puede usar tabuladores; use espacios",
+      "noServices": "No se encontró la sección services de primer nivel"
+    },
+    "reapply": "Volver a aplicar la versión guardada",
+    "backupNote": "Al guardar se conserva el archivo anterior como copia .bak; si falla la aplicación no se restaura el archivo ni se revierten los datos de los contenedores.",
+    "applyFailedAsk": "La configuración del proyecto {project} se guardó pero falló al aplicarse: {error}. ¿Volver a aplicar la versión guardada?",
+    "phase": {
+      "saved": "Guardado",
+      "applying": "Guardado, aplicando",
+      "checkFailed": "Guardado pero no aplicado: {error}",
+      "applyFailed": "Guardado pero falló al aplicar: {error}",
+      "notSaved": "No guardado: {error}",
+      "unknown": "El resultado es desconocido y no se pudo volver a comprobar; actualice más tarde",
+      "applyFailedTitle": "Error al aplicar"
+    }
   }
 }

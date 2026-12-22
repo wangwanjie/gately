@@ -11,6 +11,10 @@
     @update:model-value="(v: boolean) => emit('update:modelValue', v)"
     @open="onOpen"
   >
+    <!-- 属于 Compose 的容器优先改项目配置：单容器修改在项目下次部署时可能被覆盖 -->
+    <el-alert v-if="editId && project" type="info" :closable="false" show-icon class="gap" :title="t('dockerUx.rebuild.composeOwned', { project })">
+      <el-button size="small" type="primary" class="gap-t" data-testid="edit-project" @click="editProjectInstead">{{ t('dockerUx.rebuild.editProject') }}</el-button>
+    </el-alert>
     <el-alert v-if="editId" type="warning" :closable="false" show-icon class="gap" :title="t('docker.container.form.rebuildAlert')" :description="t('docker.container.form.rebuildAlertDesc')" />
     <div v-loading="loadingDetail">
       <el-form :model="f" :label-position="labelPosition" label-width="96px" class="ct-form">
@@ -160,19 +164,39 @@
         <el-button type="primary" :loading="saving" :disabled="loadingDetail" @click="submit">{{ editId ? t('docker.container.form.saveAndRebuild') : t('docker.container.form.create') }}</el-button>
       </div>
     </template>
+    <!-- 重建前的变更摘要：环境变量只显示键名，命令、标签等敏感项只说明已修改 -->
+    <el-dialog v-model="summaryVisible" :title="t('docker.container.form.rebuildTitle')" width="520px" :fullscreen="isMobile" append-to-body data-testid="rebuild-summary">
+      <p class="sum-lead">{{ t('docker.container.form.rebuildConfirm') }}</p>
+      <div v-if="!changeGroups.length" class="sum-none">{{ t('dockerUx.rebuild.noChanges') }}</div>
+      <div v-for="g in changeGroups" :key="g.area" class="sum-group">
+        <div class="sum-area">{{ t(`dockerUx.rebuild.area.${g.area}`) }}</div>
+        <div v-for="(c, i) in g.items" :key="i" class="sum-item">
+          <el-tag size="small" :type="c.kind === 'added' ? 'success' : c.kind === 'removed' ? 'danger' : 'warning'">{{ t(`dockerUx.rebuild.kind.${c.kind}`) }}</el-tag>
+          <span class="mono sum-text">{{ c.item || t('dockerUx.rebuild.hidden') }}</span>
+        </div>
+      </div>
+      <template #footer>
+        <div class="foot">
+          <el-button @click="summaryVisible = false">{{ t('common.cancel') }}</el-button>
+          <el-button type="primary" :loading="saving" data-testid="rebuild-confirm" @click="doSubmit">{{ t('docker.container.form.saveAndRebuild') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, inject, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { ClipboardPaste, Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { parseEnvText } from './format'
 import { useEditGuard } from '../../composables/useEditGuard'
 import { askDiscardEdits } from './discard'
+import { composeProjectOf, groupChanges, specDiff, type SpecLike } from './specDiff'
+import { DETAIL_HOST } from './detailHost'
 import type { ContainerDetail, ContainerSpec, NetworkView, PortSpec, VolumeView } from './types'
 
 const { t } = useI18n()
@@ -229,6 +253,21 @@ const loadingDetail = ref(false)
 const saving = ref(false)
 // 编辑模式下保留详情里的原始 id，提交时使用
 let detailState = ''
+// original 为编辑前（读取完成时）的配置，重建前与提交内容比较生成变更摘要；project 为容器所属的 Compose 项目
+const original = ref<SpecLike | null>(null)
+const project = ref('')
+const summaryVisible = ref(false)
+const changeGroups = ref<ReturnType<typeof groupChanges>>([])
+const host = inject(DETAIL_HOST, undefined)
+
+// editProjectInstead 改为编辑项目配置：先关闭本表单（有修改时询问），再打开 Compose 编辑器
+async function editProjectInstead() {
+  const name = project.value
+  if (name && (await guard.close())) {
+    host?.editProject(name)
+  }
+}
+
 // openSeq 每次打开加一：切换编辑对象时，旧请求的迟到结果不会覆盖新对象的表单
 let openSeq = 0
 
@@ -280,6 +319,8 @@ async function onOpen() {
   opened.value = ['basic']
   pasteVisible.value = false
   detailState = ''
+  original.value = null
+  project.value = ''
   const seq = ++openSeq
   const editId = props.editId
   loadOptions()
@@ -315,6 +356,8 @@ async function onOpen() {
     detailState = d.state
     envRows.value = (d.env ?? []).map(splitEnv)
     labelRows.value = Object.entries(d.labels ?? {}).map(([k, v]) => ({ k, v }))
+    project.value = composeProjectOf(d.labels)
+    original.value = JSON.parse(JSON.stringify(buildSpec()))
   } catch (e) {
     if (seq !== openSeq) {
       return
@@ -356,11 +399,18 @@ async function submit() {
     return
   }
   if (props.editId) {
-    try {
-      await ElMessageBox.confirm(t('docker.container.form.rebuildConfirm'), t('docker.container.form.rebuildTitle'), { type: 'warning' })
-    } catch {
-      return
-    }
+    // 重建前先看变更摘要，确认后才提交
+    changeGroups.value = groupChanges(specDiff(original.value ?? {}, buildSpec()))
+    summaryVisible.value = true
+    return
+  }
+  await doSubmit()
+}
+
+// doSubmit 提交新建或重建；失败时保留表单内容
+async function doSubmit() {
+  if (saving.value) {
+    return
   }
   saving.value = true
   try {
@@ -370,6 +420,7 @@ async function submit() {
     }
     const r = await api.post<{ id: string }>(props.editId ? `/api/docker/containers/${props.editId}/edit` : '/api/docker/containers', body)
     ElMessage.success(props.editId ? t('docker.container.form.rebuilt') : t('docker.container.form.created'))
+    summaryVisible.value = false
     emit('update:modelValue', false)
     emit('saved', r?.id ?? '')
   } catch (e) {
@@ -386,6 +437,30 @@ async function submit() {
 }
 .gap-l {
   margin-left: var(--g-space-3);
+}
+.sum-lead {
+  margin: 0 0 var(--g-space-4);
+  line-height: var(--g-lh-base);
+}
+.sum-none {
+  color: var(--el-text-color-secondary);
+}
+.sum-group + .sum-group {
+  margin-top: var(--g-space-4);
+}
+.sum-area {
+  margin-bottom: var(--g-space-2);
+  font-weight: 600;
+}
+.sum-item {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-3);
+  padding: var(--g-space-1) 0;
+}
+.sum-text {
+  font-size: var(--g-fs-sm);
+  word-break: break-all;
 }
 .gap-t {
   margin-top: var(--g-space-3);

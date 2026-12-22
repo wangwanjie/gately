@@ -120,5 +120,52 @@
     "fromBinding": "Hôte de l’adresse liée au port : {host}",
     "fromPage": "Hôte de l’adresse d’administration actuelle : {host} ; modifiez-le via un proxy inverse ou un moteur distant",
     "loopback": "Le port n’est lié qu’à la boucle locale et peut être injoignable depuis d’autres appareils"
+  },
+  "rebuild": {
+    "composeOwned": "Ce conteneur appartient au projet Compose {project}. Une modification faite ici peut être écrasée au prochain déploiement du projet ; mieux vaut modifier la configuration du projet.",
+    "editProject": "Modifier la configuration du projet",
+    "noChanges": "Aucun changement détecté ; le conteneur sera tout de même recréé avec les réglages actuels.",
+    "hidden": "Contenu masqué",
+    "area": {
+      "image": "Image",
+      "ports": "Ports",
+      "mounts": "Montages",
+      "network": "Réseau",
+      "permission": "Permissions",
+      "resources": "Limites de ressources",
+      "env": "Environnement (clés seulement)",
+      "command": "Commande et point d’entrée",
+      "labels": "Étiquettes",
+      "restart": "Politique de redémarrage",
+      "other": "Autres"
+    },
+    "kind": {
+      "added": "Ajouté",
+      "removed": "Supprimé",
+      "changed": "Modifié"
+    }
+  },
+  "compose": {
+    "modified": "Modifications non enregistrées",
+    "cursor": "Ligne {line}, colonne {col}",
+    "lintNote": "Vérification de base uniquement ; non validé par docker compose",
+    "atLine": "Ligne {line} : {message}",
+    "lint": {
+      "empty": "La configuration ne peut pas être vide",
+      "tab": "L’indentation ne peut pas utiliser de tabulations ; utilisez des espaces",
+      "noServices": "Aucune section services de premier niveau"
+    },
+    "reapply": "Réappliquer la version enregistrée",
+    "backupNote": "L’enregistrement conserve l’ancien fichier en sauvegarde .bak ; un échec d’application ne restaure pas le fichier et n’annule pas les données des conteneurs.",
+    "applyFailedAsk": "La configuration du projet {project} est enregistrée mais son application a échoué : {error}. Réappliquer la version enregistrée ?",
+    "phase": {
+      "saved": "Enregistré",
+      "applying": "Enregistré, application en cours",
+      "checkFailed": "Enregistré mais non appliqué : {error}",
+      "applyFailed": "Enregistré mais l’application a échoué : {error}",
+      "notSaved": "Non enregistré : {error}",
+      "unknown": "Résultat de l’enregistrement inconnu et non vérifiable ; actualisez plus tard",
+      "applyFailedTitle": "Échec de l’application"
+    }
   }
 }

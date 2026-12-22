@@ -120,5 +120,52 @@
     "fromBinding": "ホストはポートのバインドアドレス：{host}",
     "fromPage": "ホストは現在の管理アドレス：{host}。リバースプロキシやリモートエンジン経由の場合は変更してください",
     "loopback": "ポートはループバックにのみバインドされており、他の端末からはアクセスできない場合があります"
+  },
+  "rebuild": {
+    "composeOwned": "このコンテナは Compose プロジェクト {project} に属しています。ここで変更しても次回のデプロイで上書きされる可能性があるため、プロジェクト設定の編集をおすすめします。",
+    "editProject": "プロジェクト設定を編集",
+    "noChanges": "設定の変更はありません。現在の設定でコンテナを再作成します。",
+    "hidden": "内容は非表示",
+    "area": {
+      "image": "イメージ",
+      "ports": "ポート",
+      "mounts": "マウント",
+      "network": "ネットワーク",
+      "permission": "権限",
+      "resources": "リソース制限",
+      "env": "環境変数（キーのみ）",
+      "command": "コマンドとエントリポイント",
+      "labels": "ラベル",
+      "restart": "再起動ポリシー",
+      "other": "その他"
+    },
+    "kind": {
+      "added": "追加",
+      "removed": "削除",
+      "changed": "変更"
+    }
+  },
+  "compose": {
+    "modified": "未保存の変更あり",
+    "cursor": "{line} 行 {col} 列",
+    "lintNote": "基本チェックのみ。docker compose による検証は未実施",
+    "atLine": "{line} 行目：{message}",
+    "lint": {
+      "empty": "設定内容は空にできません",
+      "tab": "インデントに Tab は使えません。スペースを使ってください",
+      "noServices": "トップレベルの services セクションがありません"
+    },
+    "reapply": "保存済みの版を再適用",
+    "backupNote": "保存時に元のファイルを .bak として残します。適用に失敗してもファイルは自動で戻らず、コンテナのデータもロールバックされません。",
+    "applyFailedAsk": "プロジェクト {project} の設定は保存されましたが、適用に失敗しました：{error}。保存済みの版を再適用しますか？",
+    "phase": {
+      "saved": "保存しました",
+      "applying": "保存済み、適用中",
+      "checkFailed": "保存済み、未適用：{error}",
+      "applyFailed": "保存済み、適用に失敗：{error}",
+      "notSaved": "未保存：{error}",
+      "unknown": "保存結果が不明で、再読み込みでも確認できませんでした。後で更新して確認してください",
+      "applyFailedTitle": "適用に失敗"
+    }
   }
 }
