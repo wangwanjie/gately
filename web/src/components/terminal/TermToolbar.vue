@@ -122,23 +122,23 @@ function onMore(cmd: string) {
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--g-space-0);
   flex-shrink: 0;
 }
 .toolbar :deep(.el-button + .el-button) {
   margin-left: 0;
 }
 .tb {
-  padding: 8px;
+  padding: var(--g-space-3);
   min-width: 32px;
 }
 .tb.wide {
-  padding: 8px 10px;
+  padding: var(--g-space-3) var(--g-space-4);
 }
 .sep {
   width: 1px;
   height: 18px;
-  margin: 0 4px;
+  margin: 0 var(--g-space-1);
   background: var(--g-border);
 }
 .grow {
@@ -147,25 +147,25 @@ function onMore(cmd: string) {
 .font-size {
   min-width: 22px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .swatch {
   display: inline-block;
   width: 14px;
   height: 14px;
-  margin-right: 8px;
+  margin-right: var(--g-space-3);
   border: 1px solid;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   vertical-align: -2px;
 }
 .sc-cmd {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .is-current {

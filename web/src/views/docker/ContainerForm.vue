@@ -351,13 +351,13 @@ async function submit() {
 
 <style scoped>
 .gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .gap-l {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 .gap-t {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .w-select {
   width: 100%;
@@ -370,8 +370,8 @@ async function submit() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .c-grow {
   flex: 1 1 160px;
@@ -399,18 +399,18 @@ async function submit() {
 .btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .btns .el-button + .el-button {
   margin-left: 0;
 }
 .paste {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .foot {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding-bottom: env(safe-area-inset-bottom);
 }
 :deep(.el-collapse-item__header) {
@@ -421,7 +421,7 @@ async function submit() {
   .row {
     flex-direction: column;
     align-items: stretch;
-    padding: 10px;
+    padding: var(--g-space-4);
     border: 1px solid var(--g-border);
     border-radius: var(--g-radius-sm);
     position: relative;
@@ -450,7 +450,7 @@ async function submit() {
   }
   .ct-form :deep(input),
   .ct-form :deep(textarea) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

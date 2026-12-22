@@ -93,10 +93,10 @@ async function remove() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  margin: 12px 0 4px;
-  font-size: 12px;
+  margin: var(--g-space-5) 0 var(--g-space-1);
+  font-size: var(--g-fs-sm);
 }
 .list {
   display: flex;
@@ -115,7 +115,7 @@ async function remove() {
 .item :deep(.el-checkbox__label) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex: 1;
   min-width: 0;
 }
@@ -128,11 +128,11 @@ async function remove() {
 }
 .vol-size {
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .note {
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-sm);
 }
 @media (max-width: 767.98px) {
   /* 手机端对话框全屏，列表占满剩余高度 */

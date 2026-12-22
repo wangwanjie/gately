@@ -909,7 +909,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .terminal-page {
   display: flex;
-  gap: 12px;
+  gap: var(--g-space-5);
   align-items: flex-start;
 }
 .side {
@@ -920,22 +920,22 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  padding: 8px;
+  padding: var(--g-space-3);
   background: var(--el-bg-color);
 }
 .back-banner {
   width: 100%;
   min-height: 44px;
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding: 0 14px;
   border: 1px solid var(--el-color-primary-light-5);
   border-radius: var(--g-radius);
   background: var(--el-color-primary-light-9);
   color: var(--g-text-primary);
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   cursor: pointer;
 }
 .back-banner svg:last-child {
@@ -944,17 +944,17 @@ onBeforeUnmount(() => {
 .ws-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
 }
 .ws-tools {
-  padding: 6px 0;
+  padding: var(--g-space-2) 0;
 }
 .panes {
   position: relative;
   flex: 1;
   min-height: 0;
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .panes.single .cell {
   position: absolute;
@@ -962,7 +962,7 @@ onBeforeUnmount(() => {
 }
 .panes.split {
   display: grid;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .panes.split-h {
   grid-auto-flow: column;
@@ -981,7 +981,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
 .split .cell {
@@ -993,10 +993,10 @@ onBeforeUnmount(() => {
 .cell-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   height: 28px;
-  padding: 0 4px 0 10px;
-  font-size: 12px;
+  padding: 0 var(--g-space-1) 0 var(--g-space-4);
+  font-size: var(--g-fs-sm);
   background: var(--el-fill-color-light);
   flex-shrink: 0;
 }
@@ -1032,10 +1032,10 @@ onBeforeUnmount(() => {
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 6px;
+  gap: var(--g-space-0);
+  padding: var(--g-space-1) var(--g-space-2);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color-overlay);
   box-shadow: var(--el-box-shadow-light);
 }
@@ -1043,7 +1043,7 @@ onBeforeUnmount(() => {
   width: 180px;
 }
 .sb {
-  padding: 6px;
+  padding: var(--g-space-2);
   min-width: 28px;
 }
 .placeholder {
@@ -1052,8 +1052,8 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 24px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-8);
   text-align: center;
   color: var(--el-text-color-secondary);
 }
@@ -1064,7 +1064,7 @@ onBeforeUnmount(() => {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: 12px;
+    column-gap: var(--g-space-5);
     height: calc(100dvh - 130px);
     min-height: 420px;
   }
@@ -1109,10 +1109,10 @@ onBeforeUnmount(() => {
     display: none;
   }
   .ws-head {
-    padding: 4px 4px 0;
+    padding: var(--g-space-1) var(--g-space-1) 0;
   }
   .panes {
-    margin-top: 4px;
+    margin-top: var(--g-space-1);
   }
   .search-bar {
     right: 8px;

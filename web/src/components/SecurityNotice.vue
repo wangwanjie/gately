@@ -49,18 +49,18 @@ function fixedIn(a: SecurityAdvisory) {
 
 <style scoped>
 .security-notice {
-  padding: 12px 14px;
+  padding: var(--g-space-5) 14px;
   border-radius: var(--g-radius);
   border: 1px solid var(--el-color-danger-light-5);
   background: var(--el-color-danger-light-9);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   text-align: left;
 }
 .sn-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
   color: var(--el-color-danger);
 }
@@ -68,21 +68,21 @@ function fixedIn(a: SecurityAdvisory) {
   flex-shrink: 0;
 }
 .sn-list {
-  margin: 6px 0;
-  padding-left: 20px;
+  margin: var(--g-space-2) 0;
+  padding-left: var(--g-space-7);
 }
 .sn-list li {
-  margin: 4px 0;
+  margin: var(--g-space-1) 0;
   overflow-wrap: anywhere;
 }
 .sn-sev {
-  margin: 0 6px;
+  margin: 0 var(--g-space-2);
 }
 .sn-summary {
   color: var(--el-text-color-primary);
 }
 .sn-meta {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   color: var(--el-text-color-secondary);
 }
 .sn-advice {

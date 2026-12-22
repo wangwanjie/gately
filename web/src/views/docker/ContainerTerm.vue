@@ -204,13 +204,13 @@ onBeforeUnmount(() => {
 .ct-term {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 .opts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .opts .el-button + .el-button {
   margin-left: 0;
@@ -230,22 +230,22 @@ onBeforeUnmount(() => {
 .term-pane {
   height: 100%;
   width: 100%;
-  padding: 6px;
+  padding: var(--g-space-2);
   box-sizing: border-box;
 }
 .keys {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--g-space-2);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .key {
   min-height: 40px;
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-family: var(--g-mono);
   padding: 0;
   touch-action: manipulation;
@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
     width: auto;
   }
   .opts :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

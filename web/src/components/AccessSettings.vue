@@ -188,12 +188,12 @@ onMounted(() => {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: center;
 }
 .key {
@@ -211,14 +211,14 @@ onMounted(() => {
 }
 .link {
   color: var(--g-text-primary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .meta,
 .inline-help {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .inline-help {
-  margin-left: 10px;
+  margin-left: var(--g-space-4);
 }
 </style>

@@ -916,15 +916,15 @@ async function onDrop(e: DragEvent) {
 .s-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-bottom: 8px;
+  gap: var(--g-space-2);
+  padding-bottom: var(--g-space-3);
 }
 .s-title {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .s-tools {
@@ -937,14 +937,14 @@ async function onDrop(e: DragEvent) {
   margin-left: 0;
 }
 .icon {
-  padding: 8px;
+  padding: var(--g-space-3);
   min-width: 32px;
 }
 .crumbs {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 0 8px;
+  gap: var(--g-space-1);
+  padding: var(--g-space-1) 0 var(--g-space-3);
   border-bottom: 1px solid var(--g-border);
 }
 .crumb-scroll {
@@ -961,12 +961,12 @@ async function onDrop(e: DragEvent) {
 }
 .crumb {
   flex: 0 0 auto;
-  padding: 4px 6px;
+  padding: var(--g-space-1) var(--g-space-2);
   border: none;
   border-radius: 6px;
   background: transparent;
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   cursor: pointer;
 }
 .crumb:hover {
@@ -982,20 +982,20 @@ async function onDrop(e: DragEvent) {
 }
 .s-pager {
   flex-shrink: 0;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .s-err {
-  margin: 8px 0;
+  margin: var(--g-space-3) 0;
 }
 .list-head,
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .list-head {
-  padding: 6px 8px;
-  font-size: 12px;
+  padding: var(--g-space-2) var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   border-bottom: 1px solid var(--g-border);
 }
@@ -1007,19 +1007,19 @@ async function onDrop(e: DragEvent) {
   width: 80px;
   text-align: right;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .c-time {
   width: 140px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .c-mode {
   width: 76px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .c-op {
@@ -1036,7 +1036,7 @@ async function onDrop(e: DragEvent) {
 }
 .row {
   min-height: 40px;
-  padding: 4px 8px;
+  padding: var(--g-space-1) var(--g-space-3);
   border-bottom: 1px solid var(--el-border-color-lighter);
   user-select: none;
   -webkit-user-select: none;
@@ -1073,8 +1073,8 @@ async function onDrop(e: DragEvent) {
 .r-name {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 14px;
+  gap: var(--g-space-1);
+  font-size: var(--g-fs-base);
   cursor: default;
 }
 .lnk {
@@ -1082,16 +1082,16 @@ async function onDrop(e: DragEvent) {
 }
 .r-meta {
   display: flex;
-  gap: 10px;
+  gap: var(--g-space-4);
   margin-top: 1px;
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .uploads {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
-  padding: 6px 10px;
+  padding: var(--g-space-2) var(--g-space-4);
   max-height: 150px;
   display: flex;
   flex-direction: column;
@@ -1100,7 +1100,7 @@ async function onDrop(e: DragEvent) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .up-list {
@@ -1110,9 +1110,9 @@ async function onDrop(e: DragEvent) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding: 3px 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .up-name {
   width: 36%;
@@ -1129,13 +1129,13 @@ async function onDrop(e: DragEvent) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--g-space-3);
+  margin-top: var(--g-space-3);
   padding: 8px 4px calc(4px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--g-border);
 }
 .bar-count {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .bar-ops {
@@ -1143,7 +1143,7 @@ async function onDrop(e: DragEvent) {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .bar-ops .el-button + .el-button {
   margin-left: 0;
@@ -1156,7 +1156,7 @@ async function onDrop(e: DragEvent) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   border: 2px dashed var(--el-color-primary);
   border-radius: var(--g-radius);
   background: color-mix(in srgb, var(--el-bg-color) 88%, var(--el-color-primary));
@@ -1164,7 +1164,7 @@ async function onDrop(e: DragEvent) {
   pointer-events: none;
 }
 .sheet-title {
-  padding: 4px 4px 10px;
+  padding: var(--g-space-1) var(--g-space-1) var(--g-space-4);
   font-weight: 600;
   border-bottom: 1px solid var(--g-border);
 }
@@ -1173,8 +1173,8 @@ async function onDrop(e: DragEvent) {
   min-height: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 6px;
+  gap: var(--g-space-5);
+  padding: 0 var(--g-space-2);
   border: none;
   border-bottom: 1px solid var(--el-border-color-lighter);
   background: transparent;
@@ -1191,16 +1191,16 @@ async function onDrop(e: DragEvent) {
 }
 .perm-grid {
   width: 100%;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .perm-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .perm-name {
   width: 56px;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .pv-list {
@@ -1210,14 +1210,14 @@ async function onDrop(e: DragEvent) {
 .pv-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: var(--g-space-3);
+  padding: var(--g-space-1) 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .pv-name {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .is-current {
@@ -1226,7 +1226,7 @@ async function onDrop(e: DragEvent) {
 @media (max-width: 767.98px) {
   .row {
     min-height: 56px;
-    padding: 6px 4px;
+    padding: var(--g-space-2) var(--g-space-1);
   }
   .icon {
     min-width: 40px;
@@ -1244,7 +1244,7 @@ async function onDrop(e: DragEvent) {
 
 <style>
 .sftp-drawer .el-drawer__body {
-  padding: 10px 12px;
+  padding: var(--g-space-4) var(--g-space-5);
   display: flex;
   flex-direction: column;
   overflow: hidden;

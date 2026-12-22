@@ -117,23 +117,23 @@ onMounted(async () => {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px 20px;
-  padding: 14px 16px;
+  gap: var(--g-space-5) var(--g-space-7);
+  padding: 14px var(--g-space-6);
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .net {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .net-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .net-info {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
@@ -141,18 +141,18 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 4px 0;
+  gap: var(--g-space-2) var(--g-space-3);
+  padding: var(--g-space-1) 0;
 }
 .path {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
   min-width: 0;
 }
 .kv {
   display: flex;
-  gap: 8px;
-  font-size: 12px;
+  gap: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   line-height: 1.7;
   word-break: break-all;
 }
@@ -168,8 +168,8 @@ onMounted(async () => {
 @media (max-width: 767.98px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px;
-    gap: 10px 12px;
+    padding: var(--g-space-5);
+    gap: var(--g-space-4) var(--g-space-5);
   }
   .kv {
     flex-direction: column;

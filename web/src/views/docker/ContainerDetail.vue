@@ -68,16 +68,16 @@ watch(
 .dh {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   min-width: 0;
 }
 .dh-name {
-  font-size: 16px;
+  font-size: var(--g-fs-lg);
   font-weight: 600;
   word-break: break-all;
 }
 .tabs :deep(.el-tabs__header) {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .tabs :deep(.el-tabs__nav-wrap) {
   overflow-x: auto;
@@ -93,8 +93,8 @@ watch(
 }
 @media (max-width: 767.98px) {
   .ct-drawer .el-drawer__body {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: var(--g-space-5);
+    padding-right: var(--g-space-5);
   }
 }
 </style>

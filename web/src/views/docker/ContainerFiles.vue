@@ -234,8 +234,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 10px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-4);
 }
 .crumbs {
   flex: 1 1 240px;
@@ -243,18 +243,18 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--g-space-0);
   font-family: var(--g-mono);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .crumb {
   border: none;
   background: transparent;
   color: var(--g-text-primary);
-  padding: 4px 4px;
+  padding: var(--g-space-1) var(--g-space-1);
   font: inherit;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
 }
 .crumb:hover {
   background: var(--el-fill-color-light);
@@ -265,7 +265,7 @@ onMounted(load)
 .ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .ops .el-button + .el-button {
   margin-left: 0;
@@ -283,8 +283,8 @@ onMounted(load)
 .item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 14px;
+  gap: var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-3) var(--g-space-3) 14px;
   border-bottom: 1px solid var(--g-border);
   cursor: pointer;
   min-height: 48px;
@@ -307,15 +307,15 @@ onMounted(load)
   min-width: 0;
 }
 .name {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   word-break: break-all;
 }
 .link {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .sub {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   margin-top: 1px;
 }
@@ -324,11 +324,11 @@ onMounted(load)
   display: flex;
 }
 .gap {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .editor :deep(textarea) {
   font-family: var(--g-mono);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   white-space: pre;
   overflow-x: auto;
@@ -352,7 +352,7 @@ onMounted(load)
     min-height: 40px;
   }
   .editor :deep(textarea) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

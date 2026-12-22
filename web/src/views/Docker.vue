@@ -83,16 +83,16 @@ onMounted(() => {
 
 <style scoped>
 .err {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .err-detail {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
-  margin: 2px 0 4px;
+  margin: var(--g-space-0) 0 var(--g-space-1);
   opacity: 0.85;
 }
 .err-btn {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .docker-tabs :deep(.el-tabs__header) {
   margin-bottom: 14px;

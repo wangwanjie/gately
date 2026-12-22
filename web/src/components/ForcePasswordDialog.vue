@@ -119,7 +119,7 @@ async function logout() {
 .head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .head-icon {
   display: grid;
@@ -127,7 +127,7 @@ async function logout() {
   flex-shrink: 0;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   color: var(--el-color-danger);
   background: var(--el-color-danger-light-9);
 }
@@ -136,8 +136,8 @@ async function logout() {
   font-weight: 600;
 }
 .sub {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
 }
@@ -148,16 +148,16 @@ async function logout() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: 12px;
+  gap: var(--g-space-1);
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 </style>
 

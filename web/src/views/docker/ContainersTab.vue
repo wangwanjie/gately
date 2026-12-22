@@ -533,8 +533,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
@@ -542,23 +542,23 @@ onMounted(load)
 .t-ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .t-ops .el-button + .el-button {
   margin-left: 0;
 }
 .group + .group {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 .g-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
   min-height: 40px;
-  padding: 4px 4px;
-  margin-bottom: 8px;
+  padding: var(--g-space-1) var(--g-space-1);
+  margin-bottom: var(--g-space-3);
   border: none;
   background: transparent;
   color: var(--el-text-color-primary);
@@ -578,19 +578,19 @@ onMounted(load)
   word-break: break-all;
 }
 .g-count {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .g-upd {
-  padding: 0 6px;
+  padding: 0 var(--g-space-2);
   border: 1px solid var(--el-text-color-primary);
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-sm);
   font-weight: 600;
   line-height: 18px;
 }
 .dlg-text {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -618,7 +618,7 @@ onMounted(load)
     min-height: 40px;
   }
   .toolbar :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

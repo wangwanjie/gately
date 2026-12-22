@@ -91,15 +91,15 @@ const proxy = computed({
 
 <style scoped>
 .skip {
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
 }
 .vars {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
 }
 .vars-tip {
-  margin-bottom: 4px;
+  margin-bottom: var(--g-space-1);
 }
 @media (max-width: 767.98px) {
   .skip {
@@ -108,6 +108,6 @@ const proxy = computed({
   }
 }
 .var {
-  margin: 2px 4px 2px 0;
+  margin: var(--g-space-0) var(--g-space-1) var(--g-space-0) 0;
 }
 </style>

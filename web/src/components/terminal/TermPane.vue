@@ -918,7 +918,7 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
   position: relative;
   height: 100%;
   width: 100%;
-  padding: 6px 0 6px 8px;
+  padding: var(--g-space-2) 0 var(--g-space-2) var(--g-space-3);
   box-sizing: border-box;
   overflow: hidden;
   /* 单指拖动由脚本接管为回滚，避免浏览器自带的页面滚动 */
@@ -964,9 +964,9 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 12px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2);
+  border-radius: var(--g-radius);
   background: var(--el-bg-color-overlay);
   box-shadow: var(--el-box-shadow-light);
   user-select: none;
@@ -975,15 +975,15 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
 .sel-btn {
   flex: 0 0 auto;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--g-space-4);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -993,7 +993,7 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
   color: #fff;
 }
 .sel-btn.icon {
-  padding: 0 8px;
+  padding: 0 var(--g-space-3);
 }
 .sel-btn :deep(svg) {
   pointer-events: none;
@@ -1005,10 +1005,10 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-1) var(--g-space-4);
   border-radius: 14px;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: #fff;
   background: rgba(0, 0, 0, 0.7);
 }
@@ -1018,12 +1018,12 @@ defineExpose({ focus, refit, getSelection, getScreenText, paste, bracketedPaste,
 }
 .badge-btn {
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--g-space-4);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 12px;
+  border-radius: var(--g-radius);
   background: transparent;
   color: #fff;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   cursor: pointer;
 }
 </style>

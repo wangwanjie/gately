@@ -155,27 +155,27 @@ async function create() {
   max-width: 320px;
 }
 .path {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .hint {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
 }
 .gap-l {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 .full {
   width: 100%;
 }
 .tpl {
-  margin-bottom: 4px;
+  margin-bottom: var(--g-space-1);
 }
 .editor :deep(textarea) {
   font-family: var(--g-mono);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   white-space: pre;
   overflow-x: auto;
@@ -184,7 +184,7 @@ async function create() {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .foot .el-button + .el-button {
@@ -200,7 +200,7 @@ async function create() {
   }
   .editor :deep(textarea),
   .name :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

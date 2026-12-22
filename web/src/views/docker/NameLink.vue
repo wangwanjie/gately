@@ -15,7 +15,7 @@ const emit = defineEmits<{ open: [] }>()
 <style scoped>
 .name-link {
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   outline: none;
 }
 .name-link:hover {

@@ -473,10 +473,10 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .block-gap :deep(.el-alert__description) {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .svc-form {
   max-width: 640px;
@@ -490,16 +490,16 @@ onMounted(() => {
 .url-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--g-space-0);
   min-width: 0;
 }
 .src-tag {
   display: inline-block;
-  margin-right: 10px;
+  margin-right: var(--g-space-4);
 }
 .listen-row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .listen-row .el-input {
@@ -508,13 +508,13 @@ onMounted(() => {
 .src-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .src-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .src-path {
   flex: 3;
@@ -523,7 +523,7 @@ onMounted(() => {
   flex: 2;
 }
 .auth-alert {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 @media (max-width: 640px) {
   .src-row {

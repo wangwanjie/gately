@@ -109,8 +109,8 @@ async function build() {
 }
 .row {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .row .el-input {
   flex: 1;
@@ -118,13 +118,13 @@ async function build() {
 }
 .editor :deep(textarea) {
   font-family: var(--g-mono);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   white-space: pre;
 }
 @media (max-width: 767.98px) {
   .row {
     flex-direction: column;
-    padding: 10px;
+    padding: var(--g-space-4);
     border: 1px solid var(--g-border);
     border-radius: var(--g-radius-sm);
   }
@@ -134,7 +134,7 @@ async function build() {
   }
   :deep(input),
   .editor :deep(textarea) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

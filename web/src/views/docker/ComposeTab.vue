@@ -286,19 +286,19 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
 }
 .t-ops {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .ico {
   width: 34px;
@@ -318,8 +318,8 @@ onMounted(load)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 8px;
-  padding: 2px 0;
+  gap: var(--g-space-0) var(--g-space-3);
+  padding: var(--g-space-0) 0;
 }
 .svc-dot {
   width: 7px;
@@ -333,7 +333,7 @@ onMounted(load)
 }
 .svc-img,
 .svc-port {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .svc-port {
   color: var(--el-text-color-secondary);
@@ -344,14 +344,14 @@ onMounted(load)
   overflow: auto;
   background: var(--el-fill-color-lighter);
   border: 1px solid var(--g-border);
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 12px;
+  padding: var(--g-space-4);
+  border-radius: var(--g-radius-sm);
+  font-size: var(--g-fs-sm);
   white-space: pre-wrap;
   word-break: break-all;
 }
 .dlg-text {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -369,13 +369,13 @@ onMounted(load)
   }
   .btn {
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 var(--g-space-3);
   }
   .logs {
     max-height: none;
   }
   .toolbar :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

@@ -102,15 +102,15 @@ async function pull() {
   width: 100%;
 }
 .results {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   max-height: 260px;
   overflow-y: auto;
 }
 .res {
-  padding: 8px 10px;
+  padding: var(--g-space-3) var(--g-space-4);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
   cursor: pointer;
   min-height: 44px;
 }
@@ -122,19 +122,19 @@ async function pull() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: var(--g-space-2) var(--g-space-3);
 }
 .stars {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .res-desc {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.5;
   word-break: break-all;
@@ -144,7 +144,7 @@ async function pull() {
     max-height: none;
   }
   :deep(input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>

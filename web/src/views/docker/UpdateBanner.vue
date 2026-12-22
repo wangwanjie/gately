@@ -80,11 +80,11 @@ const title = computed(() => {
 
 <style scoped>
 .banner {
-  margin-bottom: 12px;
-  padding: 10px 14px;
+  margin-bottom: var(--g-space-5);
+  padding: var(--g-space-4) 14px;
   border: 1px solid var(--el-border-color-lighter);
   border-left: 3px solid var(--el-text-color-primary);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color);
 }
 .banner.is-error {
@@ -95,12 +95,12 @@ const title = computed(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 .b-text {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 .b-title {
@@ -111,20 +111,20 @@ const title = computed(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: var(--g-space-1) var(--g-space-3);
   margin-left: auto;
 }
 .b-ops .el-button + .el-button {
   margin-left: 0;
 }
 .b-sub {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .bar {
   height: 4px;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   border-radius: 2px;
   background: var(--el-fill-color);
   overflow: hidden;
@@ -136,10 +136,10 @@ const title = computed(() => {
 }
 .b-lines {
   max-height: 200px;
-  margin: 8px 0 0;
-  padding: 8px;
+  margin: var(--g-space-3) 0 0;
+  padding: var(--g-space-3);
   overflow: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-all;

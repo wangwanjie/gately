@@ -141,15 +141,15 @@ function close() {
 .e-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   min-width: 0;
-  padding-right: 24px;
-  font-size: 14px;
+  padding-right: var(--g-space-8);
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .dirty {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   font-weight: 400;
   color: var(--el-color-warning);
 }
@@ -157,12 +157,12 @@ function close() {
   display: block;
   width: 100%;
   height: 60vh;
-  padding: 10px;
+  padding: var(--g-space-4);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-blank);
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.55;
   resize: none;
   tab-size: 4;
@@ -176,7 +176,7 @@ function close() {
 @media (max-width: 767.98px) {
   .area {
     height: calc(100dvh - 190px);
-    font-size: 14px;
+    font-size: var(--g-fs-base);
   }
 }
 </style>

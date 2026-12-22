@@ -534,10 +534,10 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .block-gap :deep(.el-alert__description) {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .hint-list {
   margin: 0;
@@ -546,7 +546,7 @@ onMounted(() => {
 }
 .hint-list code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
   word-break: break-all;
 }
@@ -557,15 +557,15 @@ onMounted(() => {
   margin-bottom: 0;
 }
 .mount-error {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   color: var(--el-color-danger);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .mount-exit {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   color: var(--el-color-warning);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .rclone-collapse {
@@ -573,7 +573,7 @@ onMounted(() => {
   border-top: 1px solid var(--el-border-color-lighter);
 }
 .remark-item {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 @media (max-width: 640px) {
   .rclone-dialog :deep(.el-select) {

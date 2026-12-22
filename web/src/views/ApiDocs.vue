@@ -517,7 +517,7 @@ onMounted(load)
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .docs-wrap {
   min-height: 120px;
@@ -525,14 +525,14 @@ onMounted(load)
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .intro-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--g-space-3);
+  font-size: var(--g-fs-md);
 }
 .intro-label {
   width: 64px;
@@ -545,18 +545,18 @@ onMounted(load)
 }
 .code-pill,
 .rich :deep(code) {
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 1px var(--g-space-2);
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color-light);
   font-family: var(--g-mono);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
 }
 .code-pill {
   cursor: pointer;
 }
 .rich {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.8;
   color: var(--el-text-color-regular);
   word-break: break-word;
@@ -565,14 +565,14 @@ onMounted(load)
 .m-nav {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--g-space-3);
+  margin-top: var(--g-space-6);
 }
 .docs-body {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--g-space-6);
+  margin-top: var(--g-space-6);
 }
 .docs-nav {
   /* 吸在顶栏与页面头部下方，原先 top: 0 会被顶栏挡住 */
@@ -582,15 +582,15 @@ onMounted(load)
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   max-height: calc(100vh - var(--g-sticky-top) - 24px);
 }
 .nav-list {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px;
+  gap: var(--g-space-0);
+  padding: var(--g-space-2);
   background: var(--el-bg-color);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
@@ -599,15 +599,15 @@ onMounted(load)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
-  padding: 7px 10px;
+  padding: 7px var(--g-space-4);
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--el-text-color-regular);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   text-align: left;
   cursor: pointer;
 }
@@ -626,12 +626,12 @@ onMounted(load)
   white-space: nowrap;
 }
 .nav-count {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .nav-empty {
-  padding: 12px;
-  font-size: 12px;
+  padding: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   text-align: center;
 }
@@ -643,21 +643,21 @@ onMounted(load)
   scroll-margin-top: 12px;
 }
 .tag-section + .tag-section {
-  margin-top: 20px;
+  margin-top: var(--g-space-7);
 }
 .tag-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: var(--g-space-3);
+  margin: 0 0 var(--g-space-3);
   font-size: 15px;
   font-weight: 600;
 }
 .tag-count {
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: var(--g-radius-pill);
   background: var(--el-fill-color);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 400;
   color: var(--el-text-color-secondary);
   line-height: 18px;
@@ -671,13 +671,13 @@ onMounted(load)
   overflow: hidden;
 }
 .op + .op {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .op-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
+  gap: var(--g-space-4);
+  padding: 9px var(--g-space-5);
   cursor: pointer;
   user-select: none;
 }
@@ -692,10 +692,10 @@ onMounted(load)
   --c: var(--el-color-info);
   flex-shrink: 0;
   min-width: 56px;
-  padding: 2px 0;
-  border-radius: 4px;
+  padding: var(--g-space-0) 0;
+  border-radius: var(--g-radius-xs);
   text-align: center;
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 700;
   letter-spacing: 0.3px;
   color: var(--c);
@@ -715,7 +715,7 @@ onMounted(load)
 }
 .op-path {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   word-break: break-all;
 }
 .p-param {
@@ -728,7 +728,7 @@ onMounted(load)
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .op-scope {
@@ -743,11 +743,11 @@ onMounted(load)
   transform: rotate(180deg);
 }
 .op-detail {
-  padding: 4px 14px 14px;
+  padding: var(--g-space-1) 14px 14px;
   border-top: 1px solid var(--g-border);
 }
 .op-desc {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .sub {
   margin-top: 14px;
@@ -755,17 +755,17 @@ onMounted(load)
 .sub-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 13px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .sub-title .muted {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   font-weight: 400;
 }
 .note {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .tbl-wrap {
   overflow-x: auto;
@@ -775,11 +775,11 @@ onMounted(load)
 .doc-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .doc-table th,
 .doc-table td {
-  padding: 6px 10px;
+  padding: var(--g-space-2) var(--g-space-4);
   text-align: left;
   vertical-align: top;
   border-top: 1px solid var(--g-border);
@@ -797,11 +797,11 @@ onMounted(load)
 }
 .curl {
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--g-space-4) var(--g-space-5);
   border-radius: 6px;
   background: var(--el-fill-color-light);
   border: 1px solid var(--g-border);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   overflow-x: auto;
   white-space: pre;
@@ -809,11 +809,11 @@ onMounted(load)
 
 @media (max-width: 767.98px) {
   .docs-body {
-    margin-top: 12px;
+    margin-top: var(--g-space-5);
   }
   .op-head {
     flex-wrap: wrap;
-    gap: 6px 8px;
+    gap: var(--g-space-2) var(--g-space-3);
   }
   .op-path {
     flex: 1;

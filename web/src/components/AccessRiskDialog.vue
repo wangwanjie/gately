@@ -44,25 +44,25 @@ const check = computed(() => riskPrompt.check)
 <style scoped>
 .risks {
   margin: 0 0 14px;
-  padding-left: 20px;
+  padding-left: var(--g-space-7);
   line-height: 1.8;
   color: var(--el-color-danger);
   font-weight: 500;
 }
 .path-title {
-  margin-bottom: 8px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-3);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .hold-note {
-  padding: 8px 10px;
+  padding: var(--g-space-3) var(--g-space-4);
   border-radius: 6px;
   background: var(--el-color-primary-light-9);
   color: var(--el-text-color-regular);
 }
 .note {
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.7;
   color: var(--el-text-color-secondary);
 }

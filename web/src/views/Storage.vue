@@ -437,11 +437,11 @@ onMounted(load)
 /* 空状态占满整行网格，才能在页面中水平居中 */
 .toolbar {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .crumbs {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .crumb,
 .name {
@@ -450,7 +450,7 @@ onMounted(load)
 .name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .name:hover,
 .crumb:hover {
@@ -465,7 +465,7 @@ onMounted(load)
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   background: var(--el-fill-color);
   color: var(--g-text-primary);
 }

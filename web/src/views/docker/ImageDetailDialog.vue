@@ -73,23 +73,23 @@ async function load() {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px 20px;
+  gap: var(--g-space-5) var(--g-space-7);
 }
 .line {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.7;
   word-break: break-all;
 }
 .layer {
-  padding: 6px 0;
+  padding: var(--g-space-2) 0;
   border-bottom: 1px dashed var(--g-border);
 }
 .l-meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .l-cmd {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   word-break: break-all;
   line-height: 1.5;
 }

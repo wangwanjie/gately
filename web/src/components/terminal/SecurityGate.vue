@@ -117,14 +117,14 @@ async function verify() {
 
 <style scoped>
 .agreement {
-  margin: 0 0 12px;
-  padding: 12px;
+  margin: 0 0 var(--g-space-5);
+  padding: var(--g-space-5);
   max-height: 46vh;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
   font-family: var(--g-font);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.7;
   background: var(--el-fill-color-light);
   border-radius: var(--g-radius-sm);
@@ -133,14 +133,14 @@ async function verify() {
   height: 40px;
 }
 .tip {
-  margin-bottom: 12px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-5);
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .err {
-  margin-top: 8px;
-  font-size: 13px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-md);
   color: var(--el-color-danger);
 }
 </style>

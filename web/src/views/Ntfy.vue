@@ -304,10 +304,10 @@ onMounted(async () => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .block-gap :deep(.el-alert__description) {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .svc-form {
   max-width: 640px;
@@ -317,16 +317,16 @@ onMounted(async () => {
 }
 .listen-row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .listen-row .el-input {
   flex: 1;
 }
 .access {
-  margin-top: 16px;
+  margin-top: var(--g-space-6);
 }
 .inline {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 </style>

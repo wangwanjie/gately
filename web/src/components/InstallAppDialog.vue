@@ -64,12 +64,12 @@ const { t } = useI18n()
 }
 .steps {
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--g-space-7);
   line-height: 1.9;
 }
 .inline-icon {
   vertical-align: -2px;
-  margin: 0 2px;
+  margin: 0 var(--g-space-0);
 }
 .warn {
   color: var(--el-color-warning);

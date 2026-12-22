@@ -95,18 +95,18 @@ const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id
   height: auto;
 }
 .upd {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .stat {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .upd-err {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
@@ -126,7 +126,7 @@ const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id
 @media (max-width: 767.98px) {
   .btn {
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 var(--g-space-3);
   }
   .sel {
     min-width: 28px;

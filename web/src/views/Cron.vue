@@ -359,19 +359,19 @@ onMounted(() => {
   overflow: hidden;
 }
 .unit {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
   color: var(--el-text-color-secondary);
 }
 .output {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-all;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   max-height: 200px;
   overflow: auto;
   background: var(--el-fill-color-lighter);
   border: 1px solid var(--g-border);
   border-radius: 6px;
-  padding: 8px 10px;
+  padding: var(--g-space-3) var(--g-space-4);
 }
 </style>

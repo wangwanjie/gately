@@ -148,14 +148,14 @@ onBeforeUnmount(stopTimer)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: var(--g-space-5);
+  padding: var(--g-space-4) 0;
   border-top: 1px solid var(--g-border);
 }
 .info {
@@ -165,7 +165,7 @@ onBeforeUnmount(stopTimer)
 .line1 {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex-wrap: wrap;
 }
 .name {
@@ -173,19 +173,19 @@ onBeforeUnmount(stopTimer)
   font-weight: 500;
 }
 .remark {
-  margin-top: 2px;
-  font-size: 13px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .stats {
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
   color: var(--g-text-primary);
 }
 .ops {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--g-space-2);
   max-width: 250px;
 }
 .ops .el-button + .el-button {

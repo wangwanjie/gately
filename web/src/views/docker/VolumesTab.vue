@@ -232,8 +232,8 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-5);
 }
 .t-search {
   width: 240px;
@@ -241,7 +241,7 @@ onMounted(load)
 .t-ops {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   margin-left: auto;
 }
 .t-ops .el-button + .el-button {
@@ -259,10 +259,10 @@ onMounted(load)
 }
 .name {
   font-family: var(--g-mono);
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .used {
-  margin: 0 4px 4px 0;
+  margin: 0 var(--g-space-1) var(--g-space-1) 0;
 }
 .hidden {
   display: none;
@@ -271,10 +271,10 @@ onMounted(load)
   width: 100%;
 }
 .gap-t {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .dlg-text {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -295,7 +295,7 @@ onMounted(load)
   }
   .toolbar :deep(input),
   :deep(.el-dialog input) {
-    font-size: 16px;
+    font-size: var(--g-fs-lg);
   }
 }
 </style>
