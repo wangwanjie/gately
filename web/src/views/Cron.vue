@@ -277,6 +277,12 @@ async function load() {
 }
 
 async function preview() {
+  // 解析接口是 POST，只读账号无权调用：查看时不预览后续执行时间，避免控制台报 403
+  if (readonly.value) {
+    nextRuns.value = []
+    specError.value = ''
+    return
+  }
   try {
     const r = await api.post<{ next: string[] }>('/api/cron/parse', { spec: editing.value.spec })
     nextRuns.value = r.next
