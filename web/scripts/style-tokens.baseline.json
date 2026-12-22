@@ -155,7 +155,7 @@
   "src/views/WAF.vue": 15,
   "src/views/WOL.vue": 16,
   "src/views/WebDAV.vue": 1,
-  "src/views/WebPanels.vue": 2,
+  "src/views/WebPanels.vue": 1,
   "src/views/WebVisitors.vue": 1,
   "src/views/WireGuard.vue": 20,
   "src/views/docker/ComposeEditor.vue": 8,

@@ -18,14 +18,15 @@
     <div v-else-if="!loading && loadError && !panels.length" class="g-card empty-card">
       <LoadError :error="loadError" @retry="load" />
     </div>
-    <div v-else-if="!loading && !panels.length" class="g-card empty-card">
-      <el-empty :description="t('panels.empty')">
-        <div class="form-help empty-help">{{ t('panels.emptyHelp') }}</div>
-        <div class="empty-actions">
-          <el-button v-if="!isReadonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('panels.add') }}</el-button>
-          <el-button v-if="!isReadonly" :icon="Import" data-test="sp-open-empty" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>
-        </div>
-      </el-empty>
+    <!-- 首次加载显示卡片骨架，刷新时保留已有列表 -->
+    <ListSkeleton v-else-if="loading && !panels.length" grid :rows="2" />
+    <div v-else-if="!panels.length" class="g-card empty-card">
+      <EmptyState :icon="LayoutGrid" :title="t('panels.empty')" :description="t('panels.emptyHelp')">
+        <template v-if="!isReadonly" #actions>
+          <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('panels.add') }}</el-button>
+          <el-button :icon="Import" data-test="sp-open-empty" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>
+        </template>
+      </EmptyState>
     </div>
 
     <!-- 面板列表：可分组、搜索；「排序与批量」中可拖动排序、批量移到分组、批量启停与删除（被站点引用的面板不能删除） -->
@@ -568,6 +569,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown, ArrowUp, CopyPlus, RotateCcw, Eye, FileInput, FolderClosed, FolderInput, GripVertical, Import, LayoutGrid, ListChecks, Lock, LockOpen, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-vue-next'
@@ -1366,20 +1369,6 @@ onMounted(async () => {
 .empty-card {
   padding: var(--g-space-5) 0;
 }
-.empty-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--g-space-3);
-}
-.empty-actions .el-button + .el-button {
-  margin-left: 0;
-}
-.empty-help {
-  max-width: 460px;
-  margin: -8px auto var(--g-space-6);
-  text-align: center;
-}
 /* 卡片空白处可点击进入编辑 */
 .card-open {
   cursor: pointer;
@@ -1421,7 +1410,7 @@ onMounted(async () => {
   font-size: var(--g-fs-sm);
 }
 .links-empty {
-  padding: 36px 0;
+  padding: var(--g-space-8) 0;
   text-align: center;
   color: var(--el-text-color-secondary);
 }
