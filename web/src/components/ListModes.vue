@@ -5,8 +5,8 @@
   </el-button>
   <!-- 批量与排序都是写操作，只读账号不显示入口 -->
   <div v-else-if="!isReadonly" class="list-modes">
-    <el-button v-if="batch" :size="size" :disabled="busy" :icon="ListChecks" @click="state.setMode('batch')">{{ t('groupSort.batch') }}</el-button>
-    <el-button v-if="sort" :size="size" :disabled="busy" :icon="ArrowUpDown" @click="state.setMode('sort')">{{ t('groupSort.sort') }}</el-button>
+    <el-button v-if="batch" :size="size" :disabled="busy" :icon="ListChecks" :title="t('groupSort.batch')" :aria-label="t('groupSort.batch')" @click="state.setMode('batch')"><span class="mode-label">{{ t('groupSort.batch') }}</span></el-button>
+    <el-button v-if="sort" :size="size" :disabled="busy" :icon="ArrowUpDown" :title="t('groupSort.sort')" :aria-label="t('groupSort.sort')" @click="state.setMode('sort')"><span class="mode-label">{{ t('groupSort.sort') }}</span></el-button>
   </div>
 </template>
 
@@ -35,5 +35,14 @@ const { t } = useI18n()
 }
 .list-modes .el-button + .el-button {
   margin-left: 0;
+}
+/* 平板与笔记本宽度（768～1365px）只显示图标，名称在悬停提示与读屏名称里，长文案语言下页头也保持一行 */
+@media (min-width: 768px) and (max-width: 1365.98px) {
+  .list-modes .mode-label {
+    display: none;
+  }
+  .list-modes :deep(.el-icon + span) {
+    margin-left: 0;
+  }
 }
 </style>

@@ -30,6 +30,17 @@ defineProps<{ gl: GroupedListState<T>; placeholder?: string; size?: 'default' | 
 .list-filter.is-small {
   width: 180px;
 }
+/* 笔记本宽度下收窄页头搜索框，给操作按钮让出空间，长文案语言（德、俄、法）下页头也保持一行 */
+@media (min-width: 768px) and (max-width: 1365.98px) {
+  .list-filter:not(.is-small) {
+    width: 140px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .list-filter:not(.is-small) {
+    width: 104px;
+  }
+}
 @media (max-width: 767.98px) {
   .list-filter {
     width: 160px;
