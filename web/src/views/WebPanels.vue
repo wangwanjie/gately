@@ -32,8 +32,16 @@
     <!-- 面板列表：可分组、搜索；「排序与批量」中可拖动排序、批量移到分组、批量启停与删除（被站点引用的面板不能删除） -->
     <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('panels.empty')">
       <template #item="{ it, item: p, sorting, bind }">
-        <!-- 点卡片空白处直接打开编辑（#202），开关、链接与按钮保持各自的作用 -->
-        <EntityCard v-bind="bind" :off="!p.enable" :compact="compact || sorting" :class="{ 'card-open': !sorting }" data-test="panel-card" @click="(e: MouseEvent) => onCardClick(e, p, sorting)">
+        <!-- 点卡片空白处或聚焦后按 Enter/空格直接打开编辑（#202，只读账号为查看）；开关、链接与按钮保持各自的作用，排序模式下不打开 -->
+        <EntityCard
+          v-bind="bind"
+          :off="!p.enable"
+          :compact="compact || sorting"
+          :clickable="!sorting"
+          :click-label="`${isReadonly ? t('viewState.view') : t('common.edit')} ${p.name}`"
+          data-test="panel-card"
+          @open="openEditor(p)"
+        >
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <PanelIcon v-else-if="p.icon" :icon="p.icon" :name="p.title || p.name" :size="36" />
@@ -805,21 +813,6 @@ function rowKey(i: number) {
 const linkGroups = computed(() => groupLinks(editing.value.links))
 const groupNames = computed(() => linkGroups.value.map((g) => g.name).filter(Boolean))
 
-// onCardClick 在卡片空白处点击时打开编辑（只读账号为查看）；排序模式、点在开关/链接/按钮上或正在选中文字时不处理
-function onCardClick(e: MouseEvent, p: PanelView, sorting: boolean) {
-  if (sorting) {
-    return
-  }
-  const target = e.target as HTMLElement | null
-  if (target?.closest('a, button, input, label, .el-switch')) {
-    return
-  }
-  if (window.getSelection()?.toString()) {
-    return
-  }
-  openEditor(p)
-}
-
 function openEditor(p?: PanelView, copy = false) {
   editing.value = p ? toPanel(JSON.parse(JSON.stringify(p))) : emptyPanel()
   editingKey.value = p && !copy ? (p.key ?? '') : ''
@@ -1370,9 +1363,6 @@ onMounted(async () => {
   padding: var(--g-space-5) 0;
 }
 /* 卡片空白处可点击进入编辑 */
-.card-open {
-  cursor: pointer;
-}
 .grid-icon {
   width: 36px;
   height: 36px;
