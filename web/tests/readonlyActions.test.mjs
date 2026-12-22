@@ -101,8 +101,14 @@ test('手机端「更多」菜单只读时只保留下载类，空菜单不渲�
   const wafMore = fnBody(read('WAF'), 'moreItems')
   assert.match(wafMore, /^function moreItems\(w: InstanceView\): MoreItem\[\] \{\n\s+if \(readonly\.value\) \{\n\s+return \[\]\n\s+\}/, 'WAF: 只读时应返回空菜单')
 
+  // 页头的「更多」菜单（带 header 属性）收纳页头次要操作，不算卡片菜单；其中的写操作同样要按只读隐藏
+  const ddnsSrc = read('DDNS')
+  const headStart = ddnsSrc.indexOf('const headerMore = computed')
+  assert.ok(headStart >= 0, 'DDNS: 缺少页头菜单 headerMore')
+  const ddnsHead = ddnsSrc.slice(headStart, ddnsSrc.indexOf('\n})\n', headStart))
+  assert.match(ddnsHead, /if \(!readonly\.value\) \{\n\s+items\.push\(\{ key: 'settings'/, 'DDNS: 页头菜单的全局设置未按只读隐藏')
   for (const name of ['SSL', 'DDNS', 'WAF']) {
-    const tag = tags(read(name), 'MoreActions')
+    const tag = tags(read(name), 'MoreActions').filter((x) => !/\sheader[\s>]/.test(x))
     assert.equal(tag.length, 1, `${name}: 应只有一个手机端「更多」菜单`)
     assert.match(tag[0], /v-if="moreItems\(\w+\)\.length"/, `${name}: 空菜单仍会渲染`)
   }

@@ -1,12 +1,10 @@
 <template>
   <div>
     <PageHeader :title="t('ddns.title')" doc="modules/ddns" :desc="t('ddns.desc')" :icon="Globe">
-      <el-button v-if="tasks.length" :icon="allTasksCollapsed ? ChevronsUpDown : ChevronsDownUp" @click="setAll(tasks.map((tk) => tk.key), !allTasksCollapsed)">
-        {{ allTasksCollapsed ? t('common.expandAll') : t('common.collapseAll') }}
-      </el-button>
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('ddns.filterPlaceholder')" />
-      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('ddns.globalSettings') }}</el-button>
+      <!-- 全部收起/展开与全局设置收进「更多」，1280 宽度下有分组、批量与排序时页头仍保持一行 -->
+      <MoreActions v-if="headerMore.length" header :items="headerMore" />
       <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ddns.addTask') }}</el-button>
     </PageHeader>
 
@@ -322,6 +320,24 @@ const tasks = ref<TaskView[]>([])
 // 每个任务的解析记录列表可单独收起，状态按任务 key 持久化
 const { isCollapsed, setCollapsed, setAll, allCollapsed } = useCollapsed('ddns')
 const allTasksCollapsed = allCollapsed(() => tasks.value.map((tk) => tk.key))
+
+// 页头「更多」菜单：全部收起/展开（有任务时）与全局设置（非只读）
+const headerMore = computed<MoreItem[]>(() => {
+  const items: MoreItem[] = []
+  if (tasks.value.length) {
+    const collapsed = allTasksCollapsed.value
+    items.push({
+      key: 'toggleAll',
+      label: collapsed ? t('common.expandAll') : t('common.collapseAll'),
+      icon: collapsed ? ChevronsUpDown : ChevronsDownUp,
+      run: () => setAll(tasks.value.map((tk) => tk.key), !collapsed),
+    })
+  }
+  if (!readonly.value) {
+    items.push({ key: 'settings', label: t('ddns.globalSettings'), icon: SlidersHorizontal, run: openSettings })
+  }
+  return items
+})
 const providers = ref<ProviderMeta[]>([])
 const interfaces = ref<NetInterface[]>([])
 const defaults = reactive({ ipv4URLs: [] as string[], ipv6URLs: [] as string[] })
