@@ -9565,6 +9565,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9608,6 +9616,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Backup de configuração"
+        ],
+        "x-required-scope": "backup:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/backup/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `backup:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Backup de configuração"
         ],
@@ -9735,6 +9794,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -11355,6 +11422,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11398,6 +11473,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Túnel Cloudflare"
+        ],
+        "x-required-scope": "cloudflared:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/cloudflared/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `cloudflared:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Túnel Cloudflare"
         ],
@@ -11525,6 +11651,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -12879,6 +13013,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -12922,6 +13064,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Tarefa agendada"
+        ],
+        "x-required-scope": "cron:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/cron/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `cron:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Tarefa agendada"
         ],
@@ -13049,6 +13242,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -14337,6 +14538,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -14380,6 +14589,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "DNS dinâmico"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `ddns:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "DNS dinâmico"
         ],
@@ -14507,6 +14767,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -18931,6 +19199,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18974,6 +19250,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Gerenciamento do Docker"
+        ],
+        "x-required-scope": "docker:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/docker/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `docker:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Gerenciamento do Docker"
         ],
@@ -19101,6 +19428,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -21618,6 +21953,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -21661,6 +22004,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Rede EasyTier"
+        ],
+        "x-required-scope": "easytier:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/easytier/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `easytier:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Rede EasyTier"
         ],
@@ -21788,6 +22182,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -23406,6 +23808,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -23449,6 +23859,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "File Browser"
+        ],
+        "x-required-scope": "filebrowser:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/filebrowser/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `filebrowser:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "File Browser"
         ],
@@ -23576,6 +24037,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -25368,6 +25837,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -25411,6 +25888,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Travessia de rede interna frp"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `frp:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Travessia de rede interna frp"
         ],
@@ -25538,6 +26066,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -27616,6 +28152,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -27659,6 +28203,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Serviço FTP"
+        ],
+        "x-required-scope": "ftp:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ftp/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `ftp:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Serviço FTP"
         ],
@@ -27786,6 +28381,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -29344,6 +29947,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -29387,6 +29998,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Prevenção de intrusão"
+        ],
+        "x-required-scope": "guard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/guard/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `guard:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Prevenção de intrusão"
         ],
@@ -29514,6 +30176,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -30592,6 +31262,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -30635,6 +31313,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Port knocking"
+        ],
+        "x-required-scope": "knock:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/knock/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `knock:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Port knocking"
         ],
@@ -30762,6 +31491,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -31898,6 +32635,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31941,6 +32686,57 @@
           }
         ],
         "summary": "Ver logs do sistema",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/context": {
+      "get": {
+        "description": "Os parâmetros são os mesmos da visualização do contexto de logs de módulo.\n\nPermissão necessária: `logs:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver o contexto de um log do sistema",
         "tags": [
           "Sistema"
         ],
@@ -32071,6 +32867,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -32114,6 +32918,57 @@
           }
         ],
         "summary": "Exportar logs do sistema",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/redact": {
+      "post": {
+        "description": "O corpo da requisição `entries` contém os logs selecionados na interface (time, level, module, source, message, fields), até 2000. IPs, domínios, e-mails, URLs, credenciais, Cookie, Authorization, parâmetros secretos de linha de comando, campos secretos em JSON aninhado e diretórios de usuário são ocultados com as mesmas regras do pacote de diagnóstico; sites, usuários e caminhos de requisição são substituídos por aliases, e as query strings mantêm apenas os nomes dos parâmetros. Valores iguais dentro da mesma requisição usam o mesmo alias (como `\u003cipv4:public#1\u003e`), o que permite compará-los sem expor o valor original. Apenas o texto enviado na requisição é processado; basta a permissão de leitura de logs para chamá-la.\n\nPermissão necessária: `logs:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ocultar dados sensíveis de trechos de log",
         "tags": [
           "Sistema"
         ],
@@ -33745,6 +34600,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -33788,6 +34651,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Rede NetBird"
+        ],
+        "x-required-scope": "netbird:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/netbird/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `netbird:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Rede NetBird"
         ],
@@ -33915,6 +34829,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -34422,6 +35344,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -34465,6 +35395,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Diagnóstico de rede"
+        ],
+        "x-required-scope": "nettools:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/nettools/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `nettools:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Diagnóstico de rede"
         ],
@@ -34592,6 +35573,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -36280,6 +37269,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -36323,6 +37320,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Central de notificações"
+        ],
+        "x-required-scope": "notify:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/notify/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `notify:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Central de notificações"
         ],
@@ -36450,6 +37498,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -37946,6 +39002,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -37989,6 +39053,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `ntfy:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ntfy"
         ],
@@ -38116,6 +39231,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -38883,6 +40006,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -38926,6 +40057,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Desempenho"
+        ],
+        "x-required-scope": "perf:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/perf/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `perf:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Desempenho"
         ],
@@ -39053,6 +40235,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -40227,6 +41417,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -40270,6 +41468,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Encaminhamento de portas"
+        ],
+        "x-required-scope": "portforward:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/portforward/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `portforward:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Encaminhamento de portas"
         ],
@@ -40397,6 +41646,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -41439,6 +42696,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -41482,6 +42747,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Roteamento por protocolo"
+        ],
+        "x-required-scope": "protoroute:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/protoroute/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `protoroute:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Roteamento por protocolo"
         ],
@@ -41609,6 +42925,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -42981,6 +44305,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -43024,6 +44356,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Montagem rclone"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `rclone:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Montagem rclone"
         ],
@@ -43151,6 +44534,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -44417,6 +45808,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -44460,6 +45859,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Serviço SMB"
+        ],
+        "x-required-scope": "smb:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/smb/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `smb:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Serviço SMB"
         ],
@@ -44587,6 +46037,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -46155,6 +47613,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -46198,6 +47664,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Certificado SSL"
+        ],
+        "x-required-scope": "ssl:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ssl/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `ssl:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Certificado SSL"
         ],
@@ -46325,6 +47842,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -47271,6 +48796,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -47314,6 +48847,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Montagens de armazenamento"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `storage:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Montagens de armazenamento"
         ],
@@ -47441,6 +49025,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -48445,6 +50037,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -48488,6 +50088,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Travessia STUN"
+        ],
+        "x-required-scope": "stun:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/stun/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `stun:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Travessia STUN"
         ],
@@ -48615,6 +50266,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -53118,6 +54777,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -53161,6 +54828,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Rede Tailscale"
+        ],
+        "x-required-scope": "tailscale:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `tailscale:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Rede Tailscale"
         ],
@@ -53288,6 +55006,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -54286,6 +56012,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -54329,6 +56063,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Monitoramento de disponibilidade"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `uptime:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Monitoramento de disponibilidade"
         ],
@@ -54456,6 +56241,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -57123,6 +58916,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -57166,6 +58967,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Firewall WAF"
+        ],
+        "x-required-scope": "waf:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/waf/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `waf:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Firewall WAF"
         ],
@@ -57293,6 +59145,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -57637,6 +59497,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -57680,6 +59548,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Serviço WebDAV"
+        ],
+        "x-required-scope": "webdav:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webdav/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `webdav:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Serviço WebDAV"
         ],
@@ -57807,6 +59726,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -61231,6 +63158,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -61274,6 +63209,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Serviço web"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `webservice:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Serviço web"
         ],
@@ -61401,6 +63387,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -65768,6 +67762,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -65811,6 +67813,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Terminal web"
+        ],
+        "x-required-scope": "webterminal:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webterminal/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `webterminal:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Terminal web"
         ],
@@ -65938,6 +67991,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -69109,6 +71170,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -69152,6 +71221,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Rede WireGuard"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `wireguard:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Rede WireGuard"
         ],
@@ -69279,6 +71399,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -71022,6 +73150,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -71065,6 +73201,57 @@
           }
         ],
         "summary": "Ver logs de execução do módulo",
+        "tags": [
+          "Wake-on-LAN"
+        ],
+        "x-required-scope": "wol:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wol/logs/context": {
+      "get": {
+        "description": "Permissão necessária: `wol:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Wake-on-LAN"
         ],
@@ -71192,6 +73379,14 @@
             "description": "Hora de término, RFC 3339 ou carimbo de data/hora em milissegundos",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }

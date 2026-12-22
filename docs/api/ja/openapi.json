@@ -9565,6 +9565,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9608,6 +9616,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "設定バックアップ"
+        ],
+        "x-required-scope": "backup:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/backup/logs/context": {
+      "get": {
+        "description": "必要な権限: `backup:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "設定バックアップ"
         ],
@@ -9735,6 +9794,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -11355,6 +11422,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11398,6 +11473,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Cloudflare トンネル"
+        ],
+        "x-required-scope": "cloudflared:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/cloudflared/logs/context": {
+      "get": {
+        "description": "必要な権限: `cloudflared:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Cloudflare トンネル"
         ],
@@ -11525,6 +11651,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -12879,6 +13013,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -12922,6 +13064,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "スケジュールタスク"
+        ],
+        "x-required-scope": "cron:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/cron/logs/context": {
+      "get": {
+        "description": "必要な権限: `cron:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "スケジュールタスク"
         ],
@@ -13049,6 +13242,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -14337,6 +14538,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -14380,6 +14589,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ダイナミック DNS"
+        ],
+        "x-required-scope": "ddns:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ddns/logs/context": {
+      "get": {
+        "description": "必要な権限: `ddns:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ダイナミック DNS"
         ],
@@ -14507,6 +14767,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -18931,6 +19199,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18974,6 +19250,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Docker 管理"
+        ],
+        "x-required-scope": "docker:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/docker/logs/context": {
+      "get": {
+        "description": "必要な権限: `docker:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Docker 管理"
         ],
@@ -19101,6 +19428,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -21618,6 +21953,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -21661,6 +22004,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "EasyTier ネットワーク"
+        ],
+        "x-required-scope": "easytier:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/easytier/logs/context": {
+      "get": {
+        "description": "必要な権限: `easytier:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "EasyTier ネットワーク"
         ],
@@ -21788,6 +22182,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -23406,6 +23808,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -23449,6 +23859,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "File Browser"
+        ],
+        "x-required-scope": "filebrowser:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/filebrowser/logs/context": {
+      "get": {
+        "description": "必要な権限: `filebrowser:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "File Browser"
         ],
@@ -23576,6 +24037,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -25368,6 +25837,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -25411,6 +25888,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "frp イントラネット穿透"
+        ],
+        "x-required-scope": "frp:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/frp/logs/context": {
+      "get": {
+        "description": "必要な権限: `frp:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "frp イントラネット穿透"
         ],
@@ -25538,6 +26066,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -27616,6 +28152,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -27659,6 +28203,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "FTP サービス"
+        ],
+        "x-required-scope": "ftp:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ftp/logs/context": {
+      "get": {
+        "description": "必要な権限: `ftp:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "FTP サービス"
         ],
@@ -27786,6 +28381,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -29344,6 +29947,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -29387,6 +29998,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "侵入防御"
+        ],
+        "x-required-scope": "guard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/guard/logs/context": {
+      "get": {
+        "description": "必要な権限: `guard:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "侵入防御"
         ],
@@ -29514,6 +30176,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -30592,6 +31262,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -30635,6 +31313,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ポートノッキング"
+        ],
+        "x-required-scope": "knock:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/knock/logs/context": {
+      "get": {
+        "description": "必要な権限: `knock:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ポートノッキング"
         ],
@@ -30762,6 +31491,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -31898,6 +32635,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31941,6 +32686,57 @@
           }
         ],
         "summary": "システムログを表示",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/context": {
+      "get": {
+        "description": "パラメーターはモジュールログの前後表示と同じです。\n\n必要な権限: `logs:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "システムログの前後を表示",
         "tags": [
           "システム"
         ],
@@ -32071,6 +32867,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -32114,6 +32918,57 @@
           }
         ],
         "summary": "システムログをエクスポート",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "logs:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/logs/redact": {
+      "post": {
+        "description": "リクエストボディの `entries` は画面で選択したログ（time、level、module、source、message、fields）で、最大 2000 件です。IP、ドメイン、メールアドレス、URL、認証情報、Cookie、Authorization、コマンドラインの秘密パラメーター、ネストした JSON 内の秘密フィールド、ユーザーディレクトリを、診断パッケージと同じ規則でマスキングします。サイト、ユーザー、リクエストパスは識別名に置き換え、クエリ文字列はパラメーター名だけを残します。同じリクエスト内の同一の値には同じ識別名（例：`\u003cipv4:public#1\u003e`）を使うため、元の値を明かさずに照合できます。処理するのはリクエストに含まれるテキストのみで、ログの読み取り権限があれば呼び出せます。\n\n必要な権限: `logs:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ログの断片をマスキング",
         "tags": [
           "システム"
         ],
@@ -33745,6 +34600,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -33788,6 +34651,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "NetBird ネットワーク"
+        ],
+        "x-required-scope": "netbird:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/netbird/logs/context": {
+      "get": {
+        "description": "必要な権限: `netbird:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "NetBird ネットワーク"
         ],
@@ -33915,6 +34829,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -34422,6 +35344,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -34465,6 +35395,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ネットワーク診断"
+        ],
+        "x-required-scope": "nettools:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/nettools/logs/context": {
+      "get": {
+        "description": "必要な権限: `nettools:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ネットワーク診断"
         ],
@@ -34592,6 +35573,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -36280,6 +37269,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -36323,6 +37320,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "通知センター"
+        ],
+        "x-required-scope": "notify:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/notify/logs/context": {
+      "get": {
+        "description": "必要な権限: `notify:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "通知センター"
         ],
@@ -36450,6 +37498,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -37946,6 +39002,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -37989,6 +39053,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ntfy"
+        ],
+        "x-required-scope": "ntfy:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ntfy/logs/context": {
+      "get": {
+        "description": "必要な権限: `ntfy:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ntfy"
         ],
@@ -38116,6 +39231,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -38883,6 +40006,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -38926,6 +40057,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "パフォーマンス監視"
+        ],
+        "x-required-scope": "perf:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/perf/logs/context": {
+      "get": {
+        "description": "必要な権限: `perf:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "パフォーマンス監視"
         ],
@@ -39053,6 +40235,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -40227,6 +41417,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -40270,6 +41468,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ポートフォワード"
+        ],
+        "x-required-scope": "portforward:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/portforward/logs/context": {
+      "get": {
+        "description": "必要な権限: `portforward:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ポートフォワード"
         ],
@@ -40397,6 +41646,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -41439,6 +42696,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -41482,6 +42747,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "プロトコル振り分け"
+        ],
+        "x-required-scope": "protoroute:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/protoroute/logs/context": {
+      "get": {
+        "description": "必要な権限: `protoroute:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "プロトコル振り分け"
         ],
@@ -41609,6 +42925,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -42981,6 +44305,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -43024,6 +44356,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "rclone マウント"
+        ],
+        "x-required-scope": "rclone:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/rclone/logs/context": {
+      "get": {
+        "description": "必要な権限: `rclone:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "rclone マウント"
         ],
@@ -43151,6 +44534,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -44417,6 +45808,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -44460,6 +45859,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "SMB サービス"
+        ],
+        "x-required-scope": "smb:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/smb/logs/context": {
+      "get": {
+        "description": "必要な権限: `smb:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "SMB サービス"
         ],
@@ -44587,6 +46037,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -46155,6 +47613,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -46198,6 +47664,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "SSL 証明書"
+        ],
+        "x-required-scope": "ssl:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/ssl/logs/context": {
+      "get": {
+        "description": "必要な権限: `ssl:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "SSL 証明書"
         ],
@@ -46325,6 +47842,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -47271,6 +48796,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -47314,6 +48847,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "ストレージマウント"
+        ],
+        "x-required-scope": "storage:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/storage/logs/context": {
+      "get": {
+        "description": "必要な権限: `storage:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "ストレージマウント"
         ],
@@ -47441,6 +49025,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -48445,6 +50037,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -48488,6 +50088,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "STUN 穿透"
+        ],
+        "x-required-scope": "stun:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/stun/logs/context": {
+      "get": {
+        "description": "必要な権限: `stun:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "STUN 穿透"
         ],
@@ -48615,6 +50266,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -53118,6 +54777,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -53161,6 +54828,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Tailscale ネットワーク"
+        ],
+        "x-required-scope": "tailscale:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/logs/context": {
+      "get": {
+        "description": "必要な権限: `tailscale:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Tailscale ネットワーク"
         ],
@@ -53288,6 +55006,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -54286,6 +56012,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -54329,6 +56063,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "稼働監視"
+        ],
+        "x-required-scope": "uptime:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/uptime/logs/context": {
+      "get": {
+        "description": "必要な権限: `uptime:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "稼働監視"
         ],
@@ -54456,6 +56241,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -57123,6 +58916,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -57166,6 +58967,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "WAF ファイアウォール"
+        ],
+        "x-required-scope": "waf:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/waf/logs/context": {
+      "get": {
+        "description": "必要な権限: `waf:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "WAF ファイアウォール"
         ],
@@ -57293,6 +59145,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -57637,6 +59497,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -57680,6 +59548,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "WebDAV サービス"
+        ],
+        "x-required-scope": "webdav:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webdav/logs/context": {
+      "get": {
+        "description": "必要な権限: `webdav:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "WebDAV サービス"
         ],
@@ -57807,6 +59726,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -61231,6 +63158,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -61274,6 +63209,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Web サービス"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/logs/context": {
+      "get": {
+        "description": "必要な権限: `webservice:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Web サービス"
         ],
@@ -61401,6 +63387,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -65768,6 +67762,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -65811,6 +67813,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Web ターミナル"
+        ],
+        "x-required-scope": "webterminal:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webterminal/logs/context": {
+      "get": {
+        "description": "必要な権限: `webterminal:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Web ターミナル"
         ],
@@ -65938,6 +67991,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -69109,6 +71170,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -69152,6 +71221,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "WireGuard ネットワーク"
+        ],
+        "x-required-scope": "wireguard:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wireguard/logs/context": {
+      "get": {
+        "description": "必要な権限: `wireguard:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "WireGuard ネットワーク"
         ],
@@ -69279,6 +71399,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }
@@ -71022,6 +73150,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -71065,6 +73201,57 @@
           }
         ],
         "summary": "モジュールの実行ログを表示",
+        "tags": [
+          "Wake-on-LAN"
+        ],
+        "x-required-scope": "wol:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/wol/logs/context": {
+      "get": {
+        "description": "必要な権限: `wol:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "",
         "tags": [
           "Wake-on-LAN"
         ],
@@ -71192,6 +73379,14 @@
             "description": "終了時刻（RFC 3339 またはミリ秒タイムスタンプ）",
             "in": "query",
             "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "",
+            "in": "query",
+            "name": "after",
             "schema": {
               "type": "string"
             }

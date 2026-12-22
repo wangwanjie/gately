@@ -449,6 +449,8 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs", a.logsHandler(a.sysLogs), "")
 	rec.add("GET /api/logs/sources", a.logSourcesHandler(a.sysLogs, nil), "")
 	rec.add("GET /api/logs/export", a.logExportHandler(a.sysLogs, "system"), "")
+	rec.add("GET /api/logs/context", a.logContextHandler(a.sysLogs), "")
+	rec.add("POST /api/logs/redact", a.handleLogRedact, "")
 	rec.add("GET /api/logs/timeline", a.handleTimeline, "")
 	rec.add("GET /api/logs/timeline/objects", a.handleTimelineObjects, "")
 	rec.add("GET /api/instances", a.handleInstancesGet, "")
@@ -510,6 +512,7 @@ func (a *App) Handler() http.Handler {
 		rec.add("GET "+prefix+"/logs", a.logsHandler(e.logs), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/sources", a.logSourcesHandler(e.logs, e.mod), e.mod.ID())
 		rec.add("GET "+prefix+"/logs/export", a.logExportHandler(e.logs, e.mod.ID()), e.mod.ID())
+		rec.add("GET "+prefix+"/logs/context", a.logContextHandler(e.logs), e.mod.ID())
 		rec.add("DELETE "+prefix+"/logs", func(w http.ResponseWriter, r *http.Request) {
 			e.logs.Clear()
 			httpx.OK(w, map[string]bool{"ok": true})

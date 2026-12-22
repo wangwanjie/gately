@@ -77,6 +77,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/portforward/logs` | `portforward:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/portforward/logs/export` | `portforward:read` | Exportar registros del módulo |
+| GET | `/api/portforward/logs/context` | `portforward:read` |  |
 | DELETE | `/api/portforward/logs` | `portforward:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/portforward/rules` | `portforward:read` | Listar Regla de reenvío de puertos |
 | POST | `/api/portforward/rules` | `portforward:write` | Añadir Regla de reenvío de puertos |
@@ -98,6 +99,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/protoroute/logs` | `protoroute:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | Exportar registros del módulo |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` |  |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/protoroute/rules` | `protoroute:read` | Listar regla de enrutamiento por protocolo |
 | POST | `/api/protoroute/rules` | `protoroute:write` | Añadir regla de enrutamiento por protocolo |
@@ -119,6 +121,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ddns/logs` | `ddns:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ddns/logs/export` | `ddns:read` | Exportar registros del módulo |
+| GET | `/api/ddns/logs/context` | `ddns:read` |  |
 | DELETE | `/api/ddns/logs` | `ddns:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ddns/tasks` | `ddns:read` | Listar Tarea DDNS |
 | POST | `/api/ddns/tasks` | `ddns:write` | Añadir Tarea DDNS |
@@ -151,6 +154,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/stun/logs` | `stun:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/stun/logs/sources` | `stun:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/stun/logs/export` | `stun:read` | Exportar registros del módulo |
+| GET | `/api/stun/logs/context` | `stun:read` |  |
 | DELETE | `/api/stun/logs` | `stun:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/stun/rules` | `stun:read` | Listar Regla STUN |
 | POST | `/api/stun/rules` | `stun:write` | Añadir Regla STUN |
@@ -175,6 +179,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/tailscale/logs` | `tailscale:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | Exportar registros del módulo |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` |  |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/tailscale/instances` | `tailscale:read` | Listar instancia de Tailscale |
 | POST | `/api/tailscale/instances` | `tailscale:write` | Añadir una instancia de Tailscale |
@@ -210,6 +215,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/netbird/logs` | `netbird:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/netbird/logs/export` | `netbird:read` | Exportar registros del módulo |
+| GET | `/api/netbird/logs/context` | `netbird:read` |  |
 | DELETE | `/api/netbird/logs` | `netbird:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/netbird/instances` | `netbird:read` | Listar Instancia de NetBird |
 | POST | `/api/netbird/instances` | `netbird:write` | Añadir una instancia de NetBird |
@@ -243,6 +249,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/easytier/logs` | `easytier:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/easytier/logs/export` | `easytier:read` | Exportar registros del módulo |
+| GET | `/api/easytier/logs/context` | `easytier:read` |  |
 | DELETE | `/api/easytier/logs` | `easytier:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/easytier/instances` | `easytier:read` | Listar Instancia de EasyTier |
 | POST | `/api/easytier/instances` | `easytier:write` | Añadir una instancia de EasyTier |
@@ -275,6 +282,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/wireguard/logs` | `wireguard:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/wireguard/logs/sources` | `wireguard:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/wireguard/logs/export` | `wireguard:read` | Exportar registros del módulo |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` |  |
 | DELETE | `/api/wireguard/logs` | `wireguard:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/wireguard/instances` | `wireguard:read` | Listar Interfaz WireGuard |
 | POST | `/api/wireguard/instances` | `wireguard:write` | Añadir interfaz WireGuard |
@@ -302,6 +310,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/frp/logs` | `frp:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/frp/logs/sources` | `frp:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/frp/logs/export` | `frp:read` | Exportar registros del módulo |
+| GET | `/api/frp/logs/context` | `frp:read` |  |
 | DELETE | `/api/frp/logs` | `frp:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/frp/clients` | `frp:read` | Listar Cliente frp |
 | POST | `/api/frp/clients` | `frp:write` | Añadir Cliente frp |
@@ -358,6 +367,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | Exportar registros del módulo |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` |  |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | Listar Túnel de Cloudflare |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | Añadir Túnel de Cloudflare |
@@ -390,6 +400,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ssl/logs` | `ssl:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ssl/logs/export` | `ssl:read` | Exportar registros del módulo |
+| GET | `/api/ssl/logs/context` | `ssl:read` |  |
 | DELETE | `/api/ssl/logs` | `ssl:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ssl/certs` | `ssl:read` | Listar Certificado |
 | POST | `/api/ssl/certs` | `ssl:write` | Añadir Certificado |
@@ -419,6 +430,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/waf/logs` | `waf:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/waf/logs/sources` | `waf:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/waf/logs/export` | `waf:read` | Exportar registros del módulo |
+| GET | `/api/waf/logs/context` | `waf:read` |  |
 | DELETE | `/api/waf/logs` | `waf:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/waf/instances` | `waf:read` | Listar Instancia WAF |
 | POST | `/api/waf/instances` | `waf:write` | Añadir Instancia WAF |
@@ -441,6 +453,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/logs` | `webservice:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webservice/logs/export` | `webservice:read` | Exportar registros del módulo |
+| GET | `/api/webservice/logs/context` | `webservice:read` |  |
 | DELETE | `/api/webservice/logs` | `webservice:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webservice/listeners` | `webservice:read` | Listar Escucha del servicio web |
 | POST | `/api/webservice/listeners` | `webservice:write` | Añadir Escucha del servicio web |
@@ -532,6 +545,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/guard/logs` | `guard:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/guard/logs/sources` | `guard:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/guard/logs/export` | `guard:read` | Exportar registros del módulo |
+| GET | `/api/guard/logs/context` | `guard:read` |  |
 | DELETE | `/api/guard/logs` | `guard:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/guard/jails` | `guard:read` | Listar regla de prevención de intrusiones |
 | POST | `/api/guard/jails` | `guard:write` | Añadir regla de prevención de intrusiones |
@@ -560,6 +574,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/knock/logs` | `knock:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/knock/logs/sources` | `knock:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/knock/logs/export` | `knock:read` | Exportar registros del módulo |
+| GET | `/api/knock/logs/context` | `knock:read` |  |
 | DELETE | `/api/knock/logs` | `knock:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/knock/rules` | `knock:read` | Listar Reglas de port knocking |
 | POST | `/api/knock/rules` | `knock:write` | Añadir Reglas de port knocking |
@@ -585,6 +600,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/wol/logs` | `wol:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/wol/logs/sources` | `wol:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/wol/logs/export` | `wol:read` | Exportar registros del módulo |
+| GET | `/api/wol/logs/context` | `wol:read` |  |
 | DELETE | `/api/wol/logs` | `wol:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/wol/devices` | `wol:read` | Listar Activar un dispositivo |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | Añadir Activar un dispositivo |
@@ -620,6 +636,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webterminal/logs` | `webterminal:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | Exportar registros del módulo |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` |  |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webterminal/connections` | `webterminal:read` | Listar Conexión de terminal |
 | POST | `/api/webterminal/connections` | `webterminal:write` | Añadir Conexión de terminal |
@@ -689,6 +706,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/cron/logs` | `cron:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/cron/logs/sources` | `cron:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/cron/logs/export` | `cron:read` | Exportar registros del módulo |
+| GET | `/api/cron/logs/context` | `cron:read` |  |
 | DELETE | `/api/cron/logs` | `cron:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/cron/tasks` | `cron:read` | Listar Tarea programada |
 | POST | `/api/cron/tasks` | `cron:write` | Añadir Tarea programada |
@@ -711,6 +729,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/docker/logs` | `docker:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/docker/logs/sources` | `docker:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/docker/logs/export` | `docker:read` | Exportar registros del módulo |
+| GET | `/api/docker/logs/context` | `docker:read` |  |
 | DELETE | `/api/docker/logs` | `docker:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/docker/tasks` | `docker:read` | Listar tareas en segundo plano |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | Ver el progreso y la salida de una tarea en segundo plano |
@@ -785,6 +804,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webdav/logs` | `webdav:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/webdav/logs/export` | `webdav:read` | Exportar registros del módulo |
+| GET | `/api/webdav/logs/context` | `webdav:read` |  |
 | DELETE | `/api/webdav/logs` | `webdav:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/webdav/settings` | `webdav:read` | Leer los ajustes de WebDAV |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -799,6 +819,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ftp/logs` | `ftp:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ftp/logs/export` | `ftp:read` | Exportar registros del módulo |
+| GET | `/api/ftp/logs/context` | `ftp:read` |  |
 | DELETE | `/api/ftp/logs` | `ftp:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ftp/settings` | `ftp:read` | Leer los ajustes de FTP |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -813,6 +834,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/smb/logs` | `smb:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/smb/logs/sources` | `smb:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/smb/logs/export` | `smb:read` | Exportar registros del módulo |
+| GET | `/api/smb/logs/context` | `smb:read` |  |
 | DELETE | `/api/smb/logs` | `smb:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/smb/settings` | `smb:read` | Obtener la configuración de SMB |
 | GET | `/api/smb/settings/secrets` | `smb:write` | Ver en texto plano las contraseñas de los usuarios locales |
@@ -827,6 +849,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | Exportar registros del módulo |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` |  |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | Listar Instancia de File Browser |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | Añadir Instancia de File Browser |
@@ -857,6 +880,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/storage/logs` | `storage:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/storage/logs/sources` | `storage:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/storage/logs/export` | `storage:read` | Exportar registros del módulo |
+| GET | `/api/storage/logs/context` | `storage:read` |  |
 | DELETE | `/api/storage/logs` | `storage:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/storage/mounts` | `storage:read` | Listar Montajes de almacenamiento |
 | POST | `/api/storage/mounts` | `storage:write` | Añadir Montajes de almacenamiento |
@@ -883,6 +907,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/rclone/logs` | `rclone:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/rclone/logs/sources` | `rclone:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/rclone/logs/export` | `rclone:read` | Exportar registros del módulo |
+| GET | `/api/rclone/logs/context` | `rclone:read` |  |
 | DELETE | `/api/rclone/logs` | `rclone:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/rclone/mounts` | `rclone:read` | Listar Entrada |
 | POST | `/api/rclone/mounts` | `rclone:write` | Añadir Entrada |
@@ -913,6 +938,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/notify/logs` | `notify:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/notify/logs/sources` | `notify:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/notify/logs/export` | `notify:read` | Exportar registros del módulo |
+| GET | `/api/notify/logs/context` | `notify:read` |  |
 | DELETE | `/api/notify/logs` | `notify:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/notify/channels` | `notify:read` | Listar Canal de notificaciones |
 | POST | `/api/notify/channels` | `notify:write` | Añadir Canal de notificaciones |
@@ -951,6 +977,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/ntfy/logs` | `ntfy:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | Exportar registros del módulo |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` |  |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/ntfy/server` | `ntfy:read` | Leer la configuración y el estado del servidor ntfy |
 | PUT | `/api/ntfy/server` | `ntfy:write` | Guardar la configuración del servidor ntfy e iniciarlo o detenerlo según corresponda |
@@ -973,6 +1000,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/perf/logs` | `perf:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/perf/logs/sources` | `perf:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/perf/logs/export` | `perf:read` | Exportar registros del módulo |
+| GET | `/api/perf/logs/context` | `perf:read` |  |
 | DELETE | `/api/perf/logs` | `perf:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/perf/rules` | `perf:read` | Listar Reglas de alerta de rendimiento |
 | POST | `/api/perf/rules` | `perf:write` | Añadir Reglas de alerta de rendimiento |
@@ -997,6 +1025,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/uptime/logs` | `uptime:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/uptime/logs/sources` | `uptime:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/uptime/logs/export` | `uptime:read` | Exportar registros del módulo |
+| GET | `/api/uptime/logs/context` | `uptime:read` |  |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/uptime/monitors` | `uptime:read` | Listar Destinos de la monitorización de disponibilidad |
 | POST | `/api/uptime/monitors` | `uptime:write` | Añadir Destinos de la monitorización de disponibilidad |
@@ -1032,6 +1061,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/nettools/logs` | `nettools:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/nettools/logs/export` | `nettools:read` | Exportar registros del módulo |
+| GET | `/api/nettools/logs/context` | `nettools:read` |  |
 | DELETE | `/api/nettools/logs` | `nettools:write` | Vaciar los registros de ejecución del módulo |
 | POST | `/api/nettools/run` | `nettools:write` | Ejecutar una herramienta de diagnóstico y devolver la tarea (tool: ping / traceroute / tcp / dns / speed / scan) |
 | GET | `/api/nettools/tasks` | `nettools:read` | Tareas de diagnóstico recientes |
@@ -1048,6 +1078,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/backup/logs` | `backup:read` | Ver los registros de ejecución del módulo |
 | GET | `/api/backup/logs/sources` | `backup:read` | Listar todos los orígenes de los registros del módulo |
 | GET | `/api/backup/logs/export` | `backup:read` | Exportar registros del módulo |
+| GET | `/api/backup/logs/context` | `backup:read` |  |
 | DELETE | `/api/backup/logs` | `backup:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/backup/targets` | `backup:read` | Listar Destino de copia de seguridad |
 | POST | `/api/backup/targets` | `backup:write` | Añadir Destino de copia de seguridad |
@@ -1089,6 +1120,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/logs` | `logs:read` | Ver los registros del sistema |
 | GET | `/api/logs/sources` | `logs:read` | Listar todos los orígenes de los registros del sistema |
 | GET | `/api/logs/export` | `logs:read` | Exportar registros del sistema |
+| GET | `/api/logs/context` | `logs:read` | Ver el contexto de un registro del sistema |
+| POST | `/api/logs/redact` | `logs:read` | Ocultar datos sensibles de fragmentos de registro |
 | GET | `/api/logs/timeline` | `logs:read` | Consultar la línea de tiempo de incidencias |
 | GET | `/api/logs/timeline/objects` | `logs:read` | Listar los objetos que se pueden elegir en la línea de tiempo de incidencias |
 | GET | `/api/instances` | `instances:read` | Leer los favoritos de instancias |

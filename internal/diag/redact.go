@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/backup"
@@ -25,6 +26,36 @@ const Redacted = "<redacted>"
 type Redactor struct {
 	// literals 是需要原样替换的本机敏感字面量（配置目录、用户目录、主机名），按长度从长到短排列
 	literals []literal
+	// aliases 不为 nil 时同一个原值在本批次里用同一个代号（<ipv4:public#1>、<domain#2>），
+	// 复制给别人的日志片段仍能看出哪几行是同一个访客或站点；见 WithAliases
+	aliases map[string]map[string]int
+}
+
+// WithAliases 返回带代号表的脱敏器副本：同一个地址、域名、邮箱等在这个副本处理的全部文本里用同一个编号，
+// 不同的值编号不同。代号只在本批次内有意义，不能反推出原值。
+func (r *Redactor) WithAliases() *Redactor {
+	return &Redactor{literals: r.literals, aliases: map[string]map[string]int{}}
+}
+
+// Alias 给占位符加上本批次内的编号，例如 <domain> 与原值 a.example.com 得到 <domain#1>；
+// 没有代号表时原样返回占位符。kind 相同、原值相同的得到同一个编号。
+func (r *Redactor) Alias(placeholder, orig string) string {
+	if r.aliases == nil || !strings.HasSuffix(placeholder, ">") {
+		return placeholder
+	}
+	kind := placeholder
+	m := r.aliases[kind]
+	if m == nil {
+		m = map[string]int{}
+		r.aliases[kind] = m
+	}
+	key := strings.ToLower(orig)
+	n, ok := m[key]
+	if !ok {
+		n = len(m) + 1
+		m[key] = n
+	}
+	return placeholder[:len(placeholder)-1] + "#" + strconv.Itoa(n) + ">"
 }
 
 type literal struct {
@@ -182,7 +213,7 @@ func (r *Redactor) Text(s string) string {
 		}
 		return strings.ToLower(scheme) + "://<url>"
 	})
-	s = reEmail.ReplaceAllString(s, "<email>")
+	s = reEmail.ReplaceAllStringFunc(s, func(m string) string { return r.Alias("<email>", m) })
 	s = reHeaderLine.ReplaceAllString(s, "${1}${2}"+Redacted)
 	s = reBearer.ReplaceAllString(s, "Bearer "+Redacted)
 	s = reBasic.ReplaceAllStringFunc(s, func(m string) string {
@@ -200,7 +231,7 @@ func (r *Redactor) Text(s string) string {
 		}
 		return sub[1] + sub[2] + sub[3] + Redacted
 	})
-	s = reMAC.ReplaceAllString(s, "<mac>")
+	s = reMAC.ReplaceAllStringFunc(s, func(m string) string { return r.Alias("<mac>", m) })
 	s = reIPv6.ReplaceAllStringFunc(s, func(m string) string {
 		cand := m
 		if i := strings.IndexByte(cand, '%'); i >= 0 {
@@ -210,21 +241,21 @@ func (r *Redactor) Text(s string) string {
 		if err != nil || !ip.Is6() {
 			return m
 		}
-		return ipPlaceholder(ip)
+		return r.Alias(ipPlaceholder(ip), ip.String())
 	})
 	s = reIPv4.ReplaceAllStringFunc(s, func(m string) string {
 		ip, err := netip.ParseAddr(m)
 		if err != nil {
 			return m
 		}
-		return ipPlaceholder(ip)
+		return r.Alias(ipPlaceholder(ip), ip.String())
 	})
 	s = reDomain.ReplaceAllStringFunc(s, func(m string) string {
 		dot := strings.LastIndexByte(m, '.')
 		if fileExts[strings.ToLower(m[dot+1:])] || isPublicDomain(m) {
 			return m
 		}
-		return "<domain>"
+		return r.Alias("<domain>", m)
 	})
 	s = reLongTok.ReplaceAllString(s, "<secret>")
 	return s

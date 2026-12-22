@@ -127,8 +127,13 @@ func Required(method, path string) string {
 		return Any
 	case "/api/status", "/api/system/info", "/api/system/update", "/api/system/update/state", "/api/system/public-ip", "/api/system/nettraffic":
 		return DomainStatus + ":" + LevelRead
-	case "/api/logs", "/api/logs/sources", "/api/logs/export":
+	case "/api/logs", "/api/logs/sources", "/api/logs/export", "/api/logs/context":
 		return DomainLogs + ":" + LevelRead
+	case "/api/logs/redact":
+		// 脱敏复制只处理请求里带来的文本、不读写任何数据，与查看日志同样只需读权限（只读账号也能用）
+		if method == http.MethodPost {
+			return DomainLogs + ":" + LevelRead
+		}
 	case "/api/import/lucky":
 		return DomainImport + ":" + LevelWrite
 	}
@@ -150,7 +155,7 @@ func Required(method, path string) string {
 	}
 	// 模块日志属于只读信息，清空日志属于写操作。导出日志与查看日志是同样的数据，
 	// 虽然路径含 export 片段（其他模块的 export 是镜像、数据卷导出），仍只需读权限
-	if level == LevelRead && (tail == "logs/export" || tail == "logs/sources") {
+	if level == LevelRead && (tail == "logs/export" || tail == "logs/sources" || tail == "logs/context") {
 		return mod + ":" + LevelRead
 	}
 	if level == LevelRead {

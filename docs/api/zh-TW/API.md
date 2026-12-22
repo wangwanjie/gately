@@ -77,6 +77,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/portforward/logs` | `portforward:read` | 檢視模組執行日誌 |
 | GET | `/api/portforward/logs/sources` | `portforward:read` | 列出模組日誌的全部來源 |
 | GET | `/api/portforward/logs/export` | `portforward:read` | 匯出模組執行日誌 |
+| GET | `/api/portforward/logs/context` | `portforward:read` |  |
 | DELETE | `/api/portforward/logs` | `portforward:write` | 清空模組執行日誌 |
 | GET | `/api/portforward/rules` | `portforward:read` | 取得連接埠轉發規則清單 |
 | POST | `/api/portforward/rules` | `portforward:write` | 新增連接埠轉發規則 |
@@ -98,6 +99,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/protoroute/logs` | `protoroute:read` | 檢視模組執行日誌 |
 | GET | `/api/protoroute/logs/sources` | `protoroute:read` | 列出模組日誌的全部來源 |
 | GET | `/api/protoroute/logs/export` | `protoroute:read` | 匯出模組執行日誌 |
+| GET | `/api/protoroute/logs/context` | `protoroute:read` |  |
 | DELETE | `/api/protoroute/logs` | `protoroute:write` | 清空模組執行日誌 |
 | GET | `/api/protoroute/rules` | `protoroute:read` | 取得協定分流規則清單 |
 | POST | `/api/protoroute/rules` | `protoroute:write` | 新增協定分流規則 |
@@ -119,6 +121,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ddns/logs` | `ddns:read` | 檢視模組執行日誌 |
 | GET | `/api/ddns/logs/sources` | `ddns:read` | 列出模組日誌的全部來源 |
 | GET | `/api/ddns/logs/export` | `ddns:read` | 匯出模組執行日誌 |
+| GET | `/api/ddns/logs/context` | `ddns:read` |  |
 | DELETE | `/api/ddns/logs` | `ddns:write` | 清空模組執行日誌 |
 | GET | `/api/ddns/tasks` | `ddns:read` | 取得DDNS 任務清單 |
 | POST | `/api/ddns/tasks` | `ddns:write` | 新增DDNS 任務 |
@@ -151,6 +154,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/stun/logs` | `stun:read` | 檢視模組執行日誌 |
 | GET | `/api/stun/logs/sources` | `stun:read` | 列出模組日誌的全部來源 |
 | GET | `/api/stun/logs/export` | `stun:read` | 匯出模組執行日誌 |
+| GET | `/api/stun/logs/context` | `stun:read` |  |
 | DELETE | `/api/stun/logs` | `stun:write` | 清空模組執行日誌 |
 | GET | `/api/stun/rules` | `stun:read` | 取得STUN 規則清單 |
 | POST | `/api/stun/rules` | `stun:write` | 新增STUN 規則 |
@@ -175,6 +179,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/tailscale/logs` | `tailscale:read` | 檢視模組執行日誌 |
 | GET | `/api/tailscale/logs/sources` | `tailscale:read` | 列出模組日誌的全部來源 |
 | GET | `/api/tailscale/logs/export` | `tailscale:read` | 匯出模組執行日誌 |
+| GET | `/api/tailscale/logs/context` | `tailscale:read` |  |
 | DELETE | `/api/tailscale/logs` | `tailscale:write` | 清空模組執行日誌 |
 | GET | `/api/tailscale/instances` | `tailscale:read` | 取得Tailscale 實例清單 |
 | POST | `/api/tailscale/instances` | `tailscale:write` | 新增 Tailscale 實例 |
@@ -210,6 +215,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/netbird/logs` | `netbird:read` | 檢視模組執行日誌 |
 | GET | `/api/netbird/logs/sources` | `netbird:read` | 列出模組日誌的全部來源 |
 | GET | `/api/netbird/logs/export` | `netbird:read` | 匯出模組執行日誌 |
+| GET | `/api/netbird/logs/context` | `netbird:read` |  |
 | DELETE | `/api/netbird/logs` | `netbird:write` | 清空模組執行日誌 |
 | GET | `/api/netbird/instances` | `netbird:read` | 取得NetBird 執行個體清單 |
 | POST | `/api/netbird/instances` | `netbird:write` | 新增 NetBird 執行個體 |
@@ -243,6 +249,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/easytier/logs` | `easytier:read` | 檢視模組執行日誌 |
 | GET | `/api/easytier/logs/sources` | `easytier:read` | 列出模組日誌的全部來源 |
 | GET | `/api/easytier/logs/export` | `easytier:read` | 匯出模組執行日誌 |
+| GET | `/api/easytier/logs/context` | `easytier:read` |  |
 | DELETE | `/api/easytier/logs` | `easytier:write` | 清空模組執行日誌 |
 | GET | `/api/easytier/instances` | `easytier:read` | 取得EasyTier 執行個體清單 |
 | POST | `/api/easytier/instances` | `easytier:write` | 新增 EasyTier 執行個體 |
@@ -275,6 +282,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/wireguard/logs` | `wireguard:read` | 檢視模組執行日誌 |
 | GET | `/api/wireguard/logs/sources` | `wireguard:read` | 列出模組日誌的全部來源 |
 | GET | `/api/wireguard/logs/export` | `wireguard:read` | 匯出模組執行日誌 |
+| GET | `/api/wireguard/logs/context` | `wireguard:read` |  |
 | DELETE | `/api/wireguard/logs` | `wireguard:write` | 清空模組執行日誌 |
 | GET | `/api/wireguard/instances` | `wireguard:read` | 取得WireGuard 網卡清單 |
 | POST | `/api/wireguard/instances` | `wireguard:write` | 新增 WireGuard 網卡 |
@@ -302,6 +310,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/frp/logs` | `frp:read` | 檢視模組執行日誌 |
 | GET | `/api/frp/logs/sources` | `frp:read` | 列出模組日誌的全部來源 |
 | GET | `/api/frp/logs/export` | `frp:read` | 匯出模組執行日誌 |
+| GET | `/api/frp/logs/context` | `frp:read` |  |
 | DELETE | `/api/frp/logs` | `frp:write` | 清空模組執行日誌 |
 | GET | `/api/frp/clients` | `frp:read` | 取得frp 用戶端清單 |
 | POST | `/api/frp/clients` | `frp:write` | 新增frp 用戶端 |
@@ -358,6 +367,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cloudflared/logs` | `cloudflared:read` | 檢視模組執行日誌 |
 | GET | `/api/cloudflared/logs/sources` | `cloudflared:read` | 列出模組日誌的全部來源 |
 | GET | `/api/cloudflared/logs/export` | `cloudflared:read` | 匯出模組執行日誌 |
+| GET | `/api/cloudflared/logs/context` | `cloudflared:read` |  |
 | DELETE | `/api/cloudflared/logs` | `cloudflared:write` | 清空模組執行日誌 |
 | GET | `/api/cloudflared/tunnels` | `cloudflared:read` | 取得Cloudflare 通道清單 |
 | POST | `/api/cloudflared/tunnels` | `cloudflared:write` | 新增Cloudflare 通道 |
@@ -390,6 +400,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ssl/logs` | `ssl:read` | 檢視模組執行日誌 |
 | GET | `/api/ssl/logs/sources` | `ssl:read` | 列出模組日誌的全部來源 |
 | GET | `/api/ssl/logs/export` | `ssl:read` | 匯出模組執行日誌 |
+| GET | `/api/ssl/logs/context` | `ssl:read` |  |
 | DELETE | `/api/ssl/logs` | `ssl:write` | 清空模組執行日誌 |
 | GET | `/api/ssl/certs` | `ssl:read` | 取得憑證清單 |
 | POST | `/api/ssl/certs` | `ssl:write` | 新增憑證 |
@@ -419,6 +430,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/waf/logs` | `waf:read` | 檢視模組執行日誌 |
 | GET | `/api/waf/logs/sources` | `waf:read` | 列出模組日誌的全部來源 |
 | GET | `/api/waf/logs/export` | `waf:read` | 匯出模組執行日誌 |
+| GET | `/api/waf/logs/context` | `waf:read` |  |
 | DELETE | `/api/waf/logs` | `waf:write` | 清空模組執行日誌 |
 | GET | `/api/waf/instances` | `waf:read` | 取得WAF 執行個體清單 |
 | POST | `/api/waf/instances` | `waf:write` | 新增WAF 執行個體 |
@@ -441,6 +453,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/logs` | `webservice:read` | 檢視模組執行日誌 |
 | GET | `/api/webservice/logs/sources` | `webservice:read` | 列出模組日誌的全部來源 |
 | GET | `/api/webservice/logs/export` | `webservice:read` | 匯出模組執行日誌 |
+| GET | `/api/webservice/logs/context` | `webservice:read` |  |
 | DELETE | `/api/webservice/logs` | `webservice:write` | 清空模組執行日誌 |
 | GET | `/api/webservice/listeners` | `webservice:read` | 取得Web 服務監聽清單 |
 | POST | `/api/webservice/listeners` | `webservice:write` | 新增Web 服務監聽 |
@@ -532,6 +545,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/guard/logs` | `guard:read` | 檢視模組執行日誌 |
 | GET | `/api/guard/logs/sources` | `guard:read` | 列出模組日誌的全部來源 |
 | GET | `/api/guard/logs/export` | `guard:read` | 匯出模組執行日誌 |
+| GET | `/api/guard/logs/context` | `guard:read` |  |
 | DELETE | `/api/guard/logs` | `guard:write` | 清空模組執行日誌 |
 | GET | `/api/guard/jails` | `guard:read` | 取得入侵防護規則清單 |
 | POST | `/api/guard/jails` | `guard:write` | 新增入侵防護規則 |
@@ -560,6 +574,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/knock/logs` | `knock:read` | 檢視模組執行日誌 |
 | GET | `/api/knock/logs/sources` | `knock:read` | 列出模組日誌的全部來源 |
 | GET | `/api/knock/logs/export` | `knock:read` | 匯出模組執行日誌 |
+| GET | `/api/knock/logs/context` | `knock:read` |  |
 | DELETE | `/api/knock/logs` | `knock:write` | 清空模組執行日誌 |
 | GET | `/api/knock/rules` | `knock:read` | 取得連接埠敲門規則清單 |
 | POST | `/api/knock/rules` | `knock:write` | 新增連接埠敲門規則 |
@@ -585,6 +600,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/wol/logs` | `wol:read` | 檢視模組執行日誌 |
 | GET | `/api/wol/logs/sources` | `wol:read` | 列出模組日誌的全部來源 |
 | GET | `/api/wol/logs/export` | `wol:read` | 匯出模組執行日誌 |
+| GET | `/api/wol/logs/context` | `wol:read` |  |
 | DELETE | `/api/wol/logs` | `wol:write` | 清空模組執行日誌 |
 | GET | `/api/wol/devices` | `wol:read` | 取得喚醒裝置清單 |
 | POST | `/api/wol/devices` | `wol:write,webterminal:write` | 新增喚醒裝置 |
@@ -620,6 +636,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webterminal/logs` | `webterminal:read` | 檢視模組執行日誌 |
 | GET | `/api/webterminal/logs/sources` | `webterminal:read` | 列出模組日誌的全部來源 |
 | GET | `/api/webterminal/logs/export` | `webterminal:read` | 匯出模組執行日誌 |
+| GET | `/api/webterminal/logs/context` | `webterminal:read` |  |
 | DELETE | `/api/webterminal/logs` | `webterminal:write` | 清空模組執行日誌 |
 | GET | `/api/webterminal/connections` | `webterminal:read` | 取得終端機連線清單 |
 | POST | `/api/webterminal/connections` | `webterminal:write` | 新增終端機連線 |
@@ -689,6 +706,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/cron/logs` | `cron:read` | 檢視模組執行日誌 |
 | GET | `/api/cron/logs/sources` | `cron:read` | 列出模組日誌的全部來源 |
 | GET | `/api/cron/logs/export` | `cron:read` | 匯出模組執行日誌 |
+| GET | `/api/cron/logs/context` | `cron:read` |  |
 | DELETE | `/api/cron/logs` | `cron:write` | 清空模組執行日誌 |
 | GET | `/api/cron/tasks` | `cron:read` | 取得排程任務清單 |
 | POST | `/api/cron/tasks` | `cron:write` | 新增排程任務 |
@@ -711,6 +729,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/docker/logs` | `docker:read` | 檢視模組執行日誌 |
 | GET | `/api/docker/logs/sources` | `docker:read` | 列出模組日誌的全部來源 |
 | GET | `/api/docker/logs/export` | `docker:read` | 匯出模組執行日誌 |
+| GET | `/api/docker/logs/context` | `docker:read` |  |
 | DELETE | `/api/docker/logs` | `docker:write` | 清空模組執行日誌 |
 | GET | `/api/docker/tasks` | `docker:read` | 列出背景任務 |
 | GET | `/api/docker/tasks/{id}` | `docker:read` | 檢視背景任務進度與輸出 |
@@ -785,6 +804,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webdav/logs` | `webdav:read` | 檢視模組執行日誌 |
 | GET | `/api/webdav/logs/sources` | `webdav:read` | 列出模組日誌的全部來源 |
 | GET | `/api/webdav/logs/export` | `webdav:read` | 匯出模組執行日誌 |
+| GET | `/api/webdav/logs/context` | `webdav:read` |  |
 | DELETE | `/api/webdav/logs` | `webdav:write` | 清空模組執行日誌 |
 | GET | `/api/webdav/settings` | `webdav:read` | 讀取 WebDAV 設定 |
 | GET | `/api/webdav/settings/secrets` | `webdav:write` | 查看本機使用者密碼明文 |
@@ -799,6 +819,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ftp/logs` | `ftp:read` | 檢視模組執行日誌 |
 | GET | `/api/ftp/logs/sources` | `ftp:read` | 列出模組日誌的全部來源 |
 | GET | `/api/ftp/logs/export` | `ftp:read` | 匯出模組執行日誌 |
+| GET | `/api/ftp/logs/context` | `ftp:read` |  |
 | DELETE | `/api/ftp/logs` | `ftp:write` | 清空模組執行日誌 |
 | GET | `/api/ftp/settings` | `ftp:read` | 讀取 FTP 設定 |
 | GET | `/api/ftp/settings/secrets` | `ftp:write` | 查看本機使用者密碼明文 |
@@ -813,6 +834,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/smb/logs` | `smb:read` | 檢視模組執行日誌 |
 | GET | `/api/smb/logs/sources` | `smb:read` | 列出模組日誌的全部來源 |
 | GET | `/api/smb/logs/export` | `smb:read` | 匯出模組執行日誌 |
+| GET | `/api/smb/logs/context` | `smb:read` |  |
 | DELETE | `/api/smb/logs` | `smb:write` | 清空模組執行日誌 |
 | GET | `/api/smb/settings` | `smb:read` | 讀取 SMB 設定 |
 | GET | `/api/smb/settings/secrets` | `smb:write` | 查看本機使用者密碼明文 |
@@ -827,6 +849,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/filebrowser/logs` | `filebrowser:read` | 檢視模組執行日誌 |
 | GET | `/api/filebrowser/logs/sources` | `filebrowser:read` | 列出模組日誌的全部來源 |
 | GET | `/api/filebrowser/logs/export` | `filebrowser:read` | 匯出模組執行日誌 |
+| GET | `/api/filebrowser/logs/context` | `filebrowser:read` |  |
 | DELETE | `/api/filebrowser/logs` | `filebrowser:write` | 清空模組執行日誌 |
 | GET | `/api/filebrowser/instances` | `filebrowser:read` | 取得File Browser 實例清單 |
 | POST | `/api/filebrowser/instances` | `filebrowser:write` | 新增File Browser 實例 |
@@ -857,6 +880,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/storage/logs` | `storage:read` | 檢視模組執行日誌 |
 | GET | `/api/storage/logs/sources` | `storage:read` | 列出模組日誌的全部來源 |
 | GET | `/api/storage/logs/export` | `storage:read` | 匯出模組執行日誌 |
+| GET | `/api/storage/logs/context` | `storage:read` |  |
 | DELETE | `/api/storage/logs` | `storage:write` | 清空模組執行日誌 |
 | GET | `/api/storage/mounts` | `storage:read` | 取得儲存掛載清單 |
 | POST | `/api/storage/mounts` | `storage:write` | 新增儲存掛載 |
@@ -883,6 +907,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/rclone/logs` | `rclone:read` | 檢視模組執行日誌 |
 | GET | `/api/rclone/logs/sources` | `rclone:read` | 列出模組日誌的全部來源 |
 | GET | `/api/rclone/logs/export` | `rclone:read` | 匯出模組執行日誌 |
+| GET | `/api/rclone/logs/context` | `rclone:read` |  |
 | DELETE | `/api/rclone/logs` | `rclone:write` | 清空模組執行日誌 |
 | GET | `/api/rclone/mounts` | `rclone:read` | 取得項目清單 |
 | POST | `/api/rclone/mounts` | `rclone:write` | 新增項目 |
@@ -913,6 +938,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/notify/logs` | `notify:read` | 檢視模組執行日誌 |
 | GET | `/api/notify/logs/sources` | `notify:read` | 列出模組日誌的全部來源 |
 | GET | `/api/notify/logs/export` | `notify:read` | 匯出模組執行日誌 |
+| GET | `/api/notify/logs/context` | `notify:read` |  |
 | DELETE | `/api/notify/logs` | `notify:write` | 清空模組執行日誌 |
 | GET | `/api/notify/channels` | `notify:read` | 取得通知管道清單 |
 | POST | `/api/notify/channels` | `notify:write` | 新增通知管道 |
@@ -951,6 +977,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/ntfy/logs` | `ntfy:read` | 檢視模組執行日誌 |
 | GET | `/api/ntfy/logs/sources` | `ntfy:read` | 列出模組日誌的全部來源 |
 | GET | `/api/ntfy/logs/export` | `ntfy:read` | 匯出模組執行日誌 |
+| GET | `/api/ntfy/logs/context` | `ntfy:read` |  |
 | DELETE | `/api/ntfy/logs` | `ntfy:write` | 清空模組執行日誌 |
 | GET | `/api/ntfy/server` | `ntfy:read` | 讀取 ntfy 服務設定與執行狀態 |
 | PUT | `/api/ntfy/server` | `ntfy:write` | 儲存 ntfy 服務設定並按需啟停 |
@@ -973,6 +1000,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/perf/logs` | `perf:read` | 檢視模組執行日誌 |
 | GET | `/api/perf/logs/sources` | `perf:read` | 列出模組日誌的全部來源 |
 | GET | `/api/perf/logs/export` | `perf:read` | 匯出模組執行日誌 |
+| GET | `/api/perf/logs/context` | `perf:read` |  |
 | DELETE | `/api/perf/logs` | `perf:write` | 清空模組執行日誌 |
 | GET | `/api/perf/rules` | `perf:read` | 取得效能告警規則清單 |
 | POST | `/api/perf/rules` | `perf:write` | 新增效能告警規則 |
@@ -997,6 +1025,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/uptime/logs` | `uptime:read` | 檢視模組執行日誌 |
 | GET | `/api/uptime/logs/sources` | `uptime:read` | 列出模組日誌的全部來源 |
 | GET | `/api/uptime/logs/export` | `uptime:read` | 匯出模組執行日誌 |
+| GET | `/api/uptime/logs/context` | `uptime:read` |  |
 | DELETE | `/api/uptime/logs` | `uptime:write` | 清空模組執行日誌 |
 | GET | `/api/uptime/monitors` | `uptime:read` | 取得可用性監控目標清單 |
 | POST | `/api/uptime/monitors` | `uptime:write` | 新增可用性監控目標 |
@@ -1032,6 +1061,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/nettools/logs` | `nettools:read` | 檢視模組執行日誌 |
 | GET | `/api/nettools/logs/sources` | `nettools:read` | 列出模組日誌的全部來源 |
 | GET | `/api/nettools/logs/export` | `nettools:read` | 匯出模組執行日誌 |
+| GET | `/api/nettools/logs/context` | `nettools:read` |  |
 | DELETE | `/api/nettools/logs` | `nettools:write` | 清空模組執行日誌 |
 | POST | `/api/nettools/run` | `nettools:write` | 執行診斷工具，回傳任務（tool: ping / traceroute / tcp / dns / speed / scan） |
 | GET | `/api/nettools/tasks` | `nettools:read` | 最近的診斷任務 |
@@ -1048,6 +1078,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/logs` | `backup:read` | 檢視模組執行日誌 |
 | GET | `/api/backup/logs/sources` | `backup:read` | 列出模組日誌的全部來源 |
 | GET | `/api/backup/logs/export` | `backup:read` | 匯出模組執行日誌 |
+| GET | `/api/backup/logs/context` | `backup:read` |  |
 | DELETE | `/api/backup/logs` | `backup:write` | 清空模組執行日誌 |
 | GET | `/api/backup/targets` | `backup:read` | 取得備份目的地清單 |
 | POST | `/api/backup/targets` | `backup:write` | 新增備份目的地 |
@@ -1089,6 +1120,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs` | `logs:read` | 檢視系統日誌 |
 | GET | `/api/logs/sources` | `logs:read` | 列出系統日誌的全部來源 |
 | GET | `/api/logs/export` | `logs:read` | 匯出系統日誌 |
+| GET | `/api/logs/context` | `logs:read` | 查看系統日誌的前後文 |
+| POST | `/api/logs/redact` | `logs:read` | 遮蔽日誌片段 |
 | GET | `/api/logs/timeline` | `logs:read` | 查詢故障時間軸 |
 | GET | `/api/logs/timeline/objects` | `logs:read` | 列出故障時間軸可選的物件 |
 | GET | `/api/instances` | `instances:read` | 讀取執行個體收藏 |
