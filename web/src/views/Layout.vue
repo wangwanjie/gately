@@ -90,19 +90,19 @@
       </main>
     </div>
     <!-- 全局搜索（命令面板） -->
-    <CommandPalette v-model="paletteOpen" />
+    <CommandPalette v-if="used.palette" v-model="paletteOpen" />
     <!-- 首次使用引导的接口只对管理员开放，读取到角色后才挂载 -->
     <Onboarding v-if="sessionRole === 'admin' && !passwordIssue" />
     <!-- 默认密码或强度不足的密码：必须先修改，对话框无法关闭 -->
-    <InstallAppDialog v-model="installOpen" :guide="installGuideMode" />
+    <InstallAppDialog v-if="used.install" v-model="installOpen" :guide="installGuideMode" />
     <ForcePasswordDialog v-if="role === 'admin' && passwordIssue" :issue="passwordIssue" :username="username" @done="afterPasswordFixed" />
     <!-- 保存可能切断访问路径的配置后，确认不了时倒计时提示，超时服务端自动回滚 -->
     <ConfigConfirmDialog v-if="role === 'admin'" />
     <!-- 保存前提醒：修改会影响当前访问管理界面经过的转发 -->
-    <AccessRiskDialog v-if="role === 'admin'" />
+    <AccessRiskDialog v-if="role === 'admin' && used.risk" />
     <!-- 删除或停用前的影响确认、恢复备份与回滚历史版本前的变更说明 -->
-    <ImpactDialog v-if="role === 'admin'" />
-    <RestorePreview v-if="role === 'admin'" />
+    <ImpactDialog v-if="role === 'admin' && used.impact" />
+    <RestorePreview v-if="role === 'admin' && used.restore" />
   </div>
 </template>
 
@@ -112,14 +112,13 @@ import DemoBanner from '../components/DemoBanner.vue'
 import UpdateBanner from '../components/UpdateBanner.vue'
 import SponsorBanner from '../components/SponsorBanner.vue'
 import SecurityBanner from '../components/SecurityBanner.vue'
-import ForcePasswordDialog from '../components/ForcePasswordDialog.vue'
 import ConfigConfirmDialog from '../components/ConfigConfirmDialog.vue'
-import AccessRiskDialog from '../components/AccessRiskDialog.vue'
-import ImpactDialog from '../components/ImpactDialog.vue'
-import RestorePreview from '../components/RestorePreview.vue'
+import { riskPrompt } from '../accessPath'
+import { impactState } from '../composables/useImpactConfirm'
+import { changePreview } from '../changePreview'
 import HoldBanner from '../components/HoldBanner.vue'
 import { loadConfirmStatus } from '../configConfirm'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -129,12 +128,10 @@ import { api } from '../api'
 import { bannerLevel, fixTarget, SEC_SNOOZE_KEY, SEC_SNOOZE_MS, snoozeKey } from '../security'
 import { confirmSecurityAck, loadSecurity, securityStatus as secStatus } from '../composables/useSecurity'
 import SideNav from '../components/SideNav.vue'
-import CommandPalette from '../components/CommandPalette.vue'
 import { isPaletteShortcut, pageKey, paletteOpen } from '../composables/usePalette'
 import AppLogo from '../components/AppLogo.vue'
 import ThemePicker from '../components/ThemePicker.vue'
 import LocaleSwitcher from '../components/LocaleSwitcher.vue'
-import InstallAppDialog from '../components/InstallAppDialog.vue'
 import { currentGuide, promptInstall, pwaState, type InstallGuide } from '../pwa'
 import ReadonlyBanner from '../components/ReadonlyBanner.vue'
 import { instanceName } from '../instanceName'
@@ -142,6 +139,32 @@ import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled,
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
 import { syncThemeFromServer } from '../composables/useTheme'
+
+// 只在需要时才出现的对话框按需加载：代码不进外壳 chunk，第一次打开时才下载并挂载，之后保持挂载（保留关闭动画与内部状态）。
+// 强制改密只在密码有问题时出现；其余由全局状态触发
+const CommandPalette = defineAsyncComponent(() => import('../components/CommandPalette.vue'))
+const InstallAppDialog = defineAsyncComponent(() => import('../components/InstallAppDialog.vue'))
+const ForcePasswordDialog = defineAsyncComponent(() => import('../components/ForcePasswordDialog.vue'))
+const AccessRiskDialog = defineAsyncComponent(() => import('../components/AccessRiskDialog.vue'))
+const ImpactDialog = defineAsyncComponent(() => import('../components/ImpactDialog.vue'))
+const RestorePreview = defineAsyncComponent(() => import('../components/RestorePreview.vue'))
+const used = reactive({ palette: false, install: false, risk: false, impact: false, restore: false })
+// markUsed 在状态第一次变为打开时记下，对应对话框从此挂载
+function markUsed(key: keyof typeof used, open: () => boolean) {
+  watch(
+    open,
+    (v) => {
+      if (v) {
+        used[key] = true
+      }
+    },
+    { immediate: true },
+  )
+}
+markUsed('palette', () => paletteOpen.value)
+markUsed('risk', () => riskPrompt.visible)
+markUsed('impact', () => impactState.visible)
+markUsed('restore', () => changePreview.visible)
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -214,6 +237,7 @@ function onPageAnimEnd(e: AnimationEvent) {
 
 // 安装为应用：浏览器能直接弹出安装确认时直接弹出，否则打开按平台说明的引导
 const installOpen = ref(false)
+markUsed('install', () => installOpen.value)
 const installGuideMode = ref<InstallGuide>('menu')
 async function installApp() {
   const guide = currentGuide()
