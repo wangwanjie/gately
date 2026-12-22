@@ -54,7 +54,7 @@
           <template v-else #actions>
             <RowActions :items="actionsOf(r)" />
             <!-- 没有端口的规则只经网页登录放行，不接受敲门报文，没有客户端命令；客户端配置含密钥明文，只读账号不显示 -->
-            <el-button v-if="!readonly && r.ports.length" type="primary" size="small" :icon="Terminal" class="client-btn" @click="clientDialog?.open(r)">{{ t('knock.client.button') }}</el-button>
+            <el-button v-if="!readonly && r.ports.length" type="primary" size="small" :icon="Terminal" class="client-btn" @click="clientDialog.open(r)">{{ t('knock.client.button') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -198,7 +198,8 @@
     </el-dialog>
 
     <!-- 客户端配置：生成 fwknop 命令与 .fwknoprc 配置段 -->
-    <KnockClientDialog ref="clientDialog" :knock-port="settings?.port" />
+    <!-- 客户端配置弹窗按需加载，第一次打开时才下载 -->
+    <component :is="clientDialog.component" v-if="clientDialog.mounted.value" :ref="clientDialog.bind" :knock-port="settings?.port" />
   </div>
 </template>
 
@@ -232,7 +233,8 @@ import RowActions, { type RowAction } from '../components/RowActions.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EditFooter from '../components/EditFooter.vue'
 import KnockStatusPanel from '../components/knock/KnockStatusPanel.vue'
-import KnockClientDialog from '../components/knock/KnockClientDialog.vue'
+import type KnockClientDialog from '../components/knock/KnockClientDialog.vue'
+import { useLazyDialog } from '../composables/useLazyDialog'
 import type { KnockGrant, KnockStatus } from '../components/knock/types'
 import { useEditGuard } from '../composables/useEditGuard'
 import { useAdvancedFields } from '../composables/useAdvancedFields'
@@ -332,7 +334,7 @@ const formRules = computed<FormRules>(() => ({
   ports: [{ trigger: 'blur', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(editing.value.firewall && !editing.value.ports.length ? new Error(t('knock.rule.portsRequired')) : undefined) }],
   maxTimeout: [{ trigger: 'change', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(knockMaxTimeoutOk(editing.value) ? undefined : new Error(t('knock.rule.maxTimeoutTooSmall'))) }],
 }))
-const clientDialog = ref<InstanceType<typeof KnockClientDialog>>()
+const clientDialog = useLazyDialog<InstanceType<typeof KnockClientDialog>>(() => import('../components/knock/KnockClientDialog.vue'))
 const portsText = useListText(
   () => editing.value.ports,
   (v) => (editing.value.ports = v),

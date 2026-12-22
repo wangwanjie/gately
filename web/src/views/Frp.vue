@@ -191,10 +191,11 @@
 
     <FrpsStatus ref="statusDialog" />
 
-    <FrpClientDialog ref="clientDialog" :servers="servers" :groups="glClients.groupNames.value" :names="clients.map((x) => x.name)" @saved="load" />
-    <FrpServerDialog ref="serverDialog" :groups="glServers.groupNames.value" :names="servers.map((x) => x.name)" @saved="load" />
-    <FrpProxyDialog ref="proxyDialog" :clients="clients" :proxies="proxies" :groups="glProxies.groupNames.value" :default-client="proxyFilter || clients[0]?.key || ''" @saved="load" />
-    <FrpImportDialog ref="importDialog" :targets="tab === 'client' ? clients : servers" @imported="onImported" />
+    <!-- 编辑与导入弹窗按需加载，第一次打开时才下载 -->
+    <component :is="clientDialog.component" v-if="clientDialog.mounted.value" :ref="clientDialog.bind" :servers="servers" :groups="glClients.groupNames.value" :names="clients.map((x) => x.name)" @saved="load" />
+    <component :is="serverDialog.component" v-if="serverDialog.mounted.value" :ref="serverDialog.bind" :groups="glServers.groupNames.value" :names="servers.map((x) => x.name)" @saved="load" />
+    <component :is="proxyDialog.component" v-if="proxyDialog.mounted.value" :ref="proxyDialog.bind" :clients="clients" :proxies="proxies" :groups="glProxies.groupNames.value" :default-client="proxyFilter || clients[0]?.key || ''" @saved="load" />
+    <component :is="importDialog.component" v-if="importDialog.mounted.value" :ref="importDialog.bind" :targets="tab === 'client' ? clients : servers" @imported="onImported" />
   </div>
 </template>
 
@@ -224,10 +225,11 @@ import ListSkeleton from '../components/ListSkeleton.vue'
 import RowActions, { type RowAction } from '../components/RowActions.vue'
 import FrpsStatus from '../components/FrpsStatus.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
-import FrpClientDialog from '../components/frp/FrpClientDialog.vue'
-import FrpServerDialog from '../components/frp/FrpServerDialog.vue'
-import FrpProxyDialog from '../components/frp/FrpProxyDialog.vue'
-import FrpImportDialog from '../components/frp/FrpImportDialog.vue'
+import type FrpClientDialog from '../components/frp/FrpClientDialog.vue'
+import type FrpServerDialog from '../components/frp/FrpServerDialog.vue'
+import type FrpProxyDialog from '../components/frp/FrpProxyDialog.vue'
+import type FrpImportDialog from '../components/frp/FrpImportDialog.vue'
+import { useLazyDialog } from '../composables/useLazyDialog'
 import { usePolling } from '../composables/usePolling'
 import { isReadonly as readonly } from '../nav'
 import {
@@ -267,10 +269,10 @@ const proxyFilter = ref('')
 const polling = usePolling(refresh, 5000)
 
 // 编辑与导入对话框（各自管理表单、校验与保存）
-const clientDialog = ref<InstanceType<typeof FrpClientDialog>>()
-const serverDialog = ref<InstanceType<typeof FrpServerDialog>>()
-const proxyDialog = ref<InstanceType<typeof FrpProxyDialog>>()
-const importDialog = ref<InstanceType<typeof FrpImportDialog>>()
+const clientDialog = useLazyDialog<InstanceType<typeof FrpClientDialog>>(() => import('../components/frp/FrpClientDialog.vue'))
+const serverDialog = useLazyDialog<InstanceType<typeof FrpServerDialog>>(() => import('../components/frp/FrpServerDialog.vue'))
+const proxyDialog = useLazyDialog<InstanceType<typeof FrpProxyDialog>>(() => import('../components/frp/FrpProxyDialog.vue'))
+const importDialog = useLazyDialog<InstanceType<typeof FrpImportDialog>>(() => import('../components/frp/FrpImportDialog.vue'))
 
 // 三个列表各自的视图、搜索、分组与排序；顺序与分组的修改不会重启实例
 const compactClients = useCompactView('frp.clients')
@@ -487,12 +489,12 @@ async function saveSettings() {
 
 // openClient 打开客户端实例编辑框：copy 为 true 时以 c 为模板新建副本（不复制其下的代理）
 function openClient(c?: ClientView, copy = false) {
-  clientDialog.value?.open(c, copy)
+  clientDialog.open(c, copy)
 }
 
 // openServer 打开服务端实例编辑框：copy 为 true 时以 s 为模板新建副本
 function openServer(s?: ServerView, copy = false) {
-  serverDialog.value?.open(s, copy)
+  serverDialog.open(s, copy)
 }
 
 async function toggleInstance(kind: 'clients' | 'servers', key: string, enable: boolean) {
@@ -526,7 +528,7 @@ async function removeInstance(kind: 'clients' | 'servers', key: string) {
 
 // openProxy 打开代理编辑框：copy 为 true 时以 p 为模板新建副本
 function openProxy(p?: Proxy, copy = false) {
-  proxyDialog.value?.open(p, copy)
+  proxyDialog.open(p, copy)
 }
 
 async function toggleProxy(p: Proxy, enable: boolean) {
@@ -550,7 +552,7 @@ async function removeProxy(p: Proxy) {
 // ---- 导入 ----
 
 function openImport() {
-  importDialog.value?.open(tab.value === 'client' ? 'client' : 'server')
+  importDialog.open(tab.value === 'client' ? 'client' : 'server')
 }
 
 // onImported 在导入后刷新数据；导入 frpc 配置时筛选到该实例，便于查看导入的代理

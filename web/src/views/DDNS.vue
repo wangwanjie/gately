@@ -241,7 +241,8 @@
 
     <DDNSSettingsDialog v-model="settingsVisible" :settings="settings" @saved="onSettingsSaved" />
 
-    <DDNSDeleteDialog ref="delDlg" :providers="providers" :default-remote="settings.deleteRemote" />
+    <!-- 删除确认框按需加载，第一次删除时才下载 -->
+    <component :is="delDlg.component" v-if="delDlg.mounted.value" :ref="delDlg.bind" :providers="providers" :default-remote="settings.deleteRemote" />
   </div>
 </template>
 
@@ -291,7 +292,9 @@ import AdvancedToggle from '../components/AdvancedToggle.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import DDNSRecordEditor from '../components/ddns/DDNSRecordEditor.vue'
 import DDNSSettingsDialog, { type DDNSSettings } from '../components/ddns/DDNSSettingsDialog.vue'
-import DDNSDeleteDialog, { type DeleteAsk } from '../components/ddns/DDNSDeleteDialog.vue'
+import type DDNSDeleteDialog from '../components/ddns/DDNSDeleteDialog.vue'
+import type { DeleteAsk } from '../components/ddns/DDNSDeleteDialog.vue'
+import { useLazyDialog } from '../composables/useLazyDialog'
 import {
   TASK_DEFAULTS,
   advancedDiffs,
@@ -774,10 +777,10 @@ async function sync(tk: TaskView, force: boolean) {
 }
 
 // 删除确认框（记录或任务），可勾选同时删除服务商处的解析
-const delDlg = ref<InstanceType<typeof DDNSDeleteDialog>>()
+const delDlg = useLazyDialog<InstanceType<typeof DDNSDeleteDialog>>(() => import('../components/ddns/DDNSDeleteDialog.vue'))
 
 function askDelete(o: DeleteAsk) {
-  delDlg.value?.ask(o)
+  delDlg.ready().then((d) => d.ask(o))
 }
 
 function remove(tk: TaskView) {
