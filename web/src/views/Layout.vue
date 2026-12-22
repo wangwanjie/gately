@@ -81,9 +81,12 @@
           <SponsorBanner v-if="role === 'admin' && route.name === 'overview'" />
         </div>
         <!-- pageKey 只在命令面板跳到当前页面并带新参数时变化，让只在挂载时读取参数的页面重新挂载 -->
-        <router-view v-slot="{ Component }">
-          <component :is="Component" :key="pageKey" />
-        </router-view>
+        <!-- 页面切换时新页面轻量淡入（只动 opacity/transform，不等待旧页面离开，见 onRouteEnter） -->
+        <div ref="pageEl" class="page-view" @animationend="onPageAnimEnd">
+          <router-view v-slot="{ Component }">
+            <component :is="Component" :key="pageKey" />
+          </router-view>
+        </div>
       </main>
     </div>
     <!-- 全局搜索（命令面板） -->
@@ -182,13 +185,32 @@ function toggleCollapse() {
   localStorage.setItem('gately-collapsed', collapsed.value ? '1' : '0')
 }
 
-// 切换页面时关闭移动端抽屉
+// 切换页面时关闭移动端抽屉，并让新页面淡入
+const pageEl = ref<HTMLElement>()
 watch(
   () => route.path,
   () => {
     drawer.value = false
+    replayPageEnter()
   },
 )
+
+// replayPageEnter 重新播放页面进入动画：去掉类名、强制一次重排再加回，动画结束后移除类名，
+// 不留下 transform（否则页面里 position: fixed 的元素会以容器为参照）；系统要求减少动态效果时动画时长为 0
+function replayPageEnter() {
+  const el = pageEl.value
+  if (!el) {
+    return
+  }
+  el.classList.remove('is-entering')
+  void el.offsetWidth
+  el.classList.add('is-entering')
+}
+function onPageAnimEnd(e: AnimationEvent) {
+  if (e.target === pageEl.value) {
+    pageEl.value?.classList.remove('is-entering')
+  }
+}
 
 // 安装为应用：浏览器能直接弹出安装确认时直接弹出，否则打开按平台说明的引导
 const installOpen = ref(false)
@@ -334,7 +356,7 @@ onMounted(async () => {
   width: var(--aside-w);
   border-right: 1px solid var(--g-border);
   background: var(--g-sidebar-bg);
-  transition: width 0.2s ease;
+  transition: width var(--g-dur) var(--g-ease);
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -356,12 +378,19 @@ onMounted(async () => {
 }
 .collapse-btn:hover {
   color: var(--g-text-primary);
+  background: var(--g-hover-bg);
+}
+.collapse-btn:focus-visible,
+.icon-btn:focus-visible,
+.user-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .main {
   flex: 1;
   min-width: 0;
   margin-left: var(--aside-w);
-  transition: margin-left 0.2s ease;
+  transition: margin-left var(--g-dur) var(--g-ease);
   display: flex;
   flex-direction: column;
 }
@@ -373,8 +402,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 20px;
+  gap: var(--g-space-5);
+  padding: 0 var(--g-space-7);
   border-bottom: 1px solid var(--g-border);
   background: var(--g-header-bg);
   backdrop-filter: saturate(180%) blur(10px);
@@ -384,7 +413,7 @@ onMounted(async () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 /* 右侧按钮不压缩，空间不足时由左侧页面名省略显示 */
@@ -392,7 +421,7 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 .crumb {
-  font-size: 14px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
   white-space: nowrap;
 }
@@ -402,7 +431,7 @@ onMounted(async () => {
 }
 .header-title {
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--g-fs-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -410,7 +439,7 @@ onMounted(async () => {
 .icon-btn {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   border: none;
   background: transparent;
   color: var(--el-text-color-regular);
@@ -418,6 +447,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background-color var(--g-dur-fast) var(--g-ease), color var(--g-dur-fast) var(--g-ease);
 }
 .icon-btn:hover {
   background: var(--el-fill-color-light);
@@ -426,18 +456,20 @@ onMounted(async () => {
 .user-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   height: 40px;
-  padding: 0 8px 0 4px;
-  border-radius: 18px;
+  padding: 0 var(--g-space-3) 0 var(--g-space-1);
+  border-radius: var(--g-radius-pill);
   border: 1px solid var(--g-border);
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
+  transition: border-color var(--g-dur-fast) var(--g-ease), background-color var(--g-dur-fast) var(--g-ease);
 }
 .user-btn:hover {
   border-color: var(--el-border-color);
+  background: var(--g-hover-bg);
 }
 .avatar {
   width: 28px;
@@ -449,7 +481,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .user-name {
   max-width: 120px;
@@ -462,9 +494,9 @@ onMounted(async () => {
   top: 8px;
   left: 8px;
   z-index: 3000;
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-size: 14px;
+  padding: var(--g-space-3) var(--g-space-5);
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-base);
   color: var(--g-on-primary);
   background: var(--el-color-primary);
   text-decoration: none;
@@ -489,12 +521,26 @@ onMounted(async () => {
 .top-banners {
   display: flow-root;
 }
+/* 页面进入动画：短距离上移淡入，结束后移除类名；减少动态效果时由全局规则把时长压到接近 0 */
+.page-view.is-entering {
+  animation: g-page-in var(--g-dur) var(--g-ease);
+}
+@keyframes g-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--g-space-1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (max-width: 767.98px) {
   .main {
     margin-left: 0;
   }
   .header {
-    padding: 0 8px 0 4px;
+    padding: 0 var(--g-space-3) 0 var(--g-space-1);
   }
 }
 </style>
