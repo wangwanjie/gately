@@ -78,13 +78,13 @@ watch(code, refresh)
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
 }
 .stage {
   margin: 0 auto;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
 .stage.mobile {

@@ -400,16 +400,16 @@ onBeforeUnmount(() => clearTimeout(timer))
 .lp {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--g-space-8);
   align-items: start;
 }
 .lp-side {
   max-height: 70vh;
   overflow: auto;
-  padding-right: 6px;
+  padding-right: var(--g-space-2);
 }
 .lp-section {
-  margin: 18px 0 10px;
+  margin: 18px 0 var(--g-space-4);
   font-weight: 600;
 }
 .lp-section:first-child {
@@ -418,12 +418,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 .lp-styles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .lp-style {
   padding: 0;
   border: 2px solid var(--el-border-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   background: var(--el-bg-color);
   overflow: hidden;
   cursor: pointer;
@@ -444,37 +444,37 @@ onBeforeUnmount(() => clearTimeout(timer))
 .lp-style-name {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  padding: 5px var(--g-space-3) var(--g-space-2);
+  font-size: var(--g-fs-md);
 }
 .lp-tag {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .lp-form :deep(.el-form-item) {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-5);
 }
 .lp-clear {
-  margin-left: 10px;
+  margin-left: var(--g-space-4);
 }
 .lp-slider {
   width: 100%;
   max-width: 280px;
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .lp-logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .lp-logo-thumb {
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   border: 1px solid var(--el-border-color);
   display: grid;
   place-items: center;
@@ -491,11 +491,11 @@ onBeforeUnmount(() => clearTimeout(timer))
   background: none;
 }
 .lp-css :deep(textarea) {
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
 }
 .lp-classes {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
   word-spacing: 4px;
 }
 .lp-main {
@@ -505,12 +505,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 .lp-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-4);
 }
 .lp-stage {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   overflow: hidden;
 }
 .lp-stage.mobile {

@@ -48,9 +48,9 @@ function pick(i: BuiltinIcon) {
 .picker-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .picker-search {
   flex: 1 1 100%;
@@ -61,7 +61,7 @@ function pick(i: BuiltinIcon) {
 .picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 6px;
+  gap: var(--g-space-2);
   max-height: 60vh;
   overflow: auto;
 }
@@ -69,11 +69,11 @@ function pick(i: BuiltinIcon) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
-  padding: 10px 4px 8px;
+  padding: var(--g-space-4) var(--g-space-1) var(--g-space-3);
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   background: none;
   color: var(--el-text-color-regular);
   cursor: pointer;
@@ -87,7 +87,7 @@ function pick(i: BuiltinIcon) {
 }
 .picker-name {
   max-width: 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

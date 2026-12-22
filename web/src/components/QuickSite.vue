@@ -566,35 +566,35 @@ defineExpose({ open })
 
 <style scoped>
 .qs-steps {
-  margin-bottom: 18px;
+  margin-bottom: var(--g-space-6);
 }
 .qs-body {
   min-height: 220px;
 }
 .qs-label {
   display: block;
-  margin: 14px 0 6px;
-  font-size: 13px;
+  margin: 14px 0 var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .qs-label:first-child {
   margin-top: 0;
 }
 .qs-help {
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .qs-error {
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
 }
 .qs-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .qs-row .el-input {
   flex: 1;
@@ -603,41 +603,41 @@ defineExpose({ open })
   width: 100%;
 }
 .qs-port {
-  margin-top: 10px;
-  font-size: 13px;
+  margin-top: var(--g-space-4);
+  font-size: var(--g-fs-md);
 }
 .qs-note {
-  margin: 10px 0 0;
+  margin: var(--g-space-4) 0 0;
 }
 .qs-check {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .qs-cert-hint {
-  margin: 0 0 8px;
+  margin: 0 0 var(--g-space-3);
 }
 .qs-email {
-  margin-top: 12px;
-  font-size: 13px;
+  margin-top: var(--g-space-5);
+  font-size: var(--g-fs-md);
 }
 .qs-email > span {
   flex-shrink: 0;
   min-width: 70px;
 }
 .qs-form {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 .qs-provider {
   width: 240px;
 }
 .cred-link {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 .qs-probe {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-md);
 }
 .qs-probe.ok {
   color: var(--el-color-success);
@@ -648,21 +648,21 @@ defineExpose({ open })
 .tpl-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .tpl {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-height: 42px;
-  padding: 6px 10px;
+  padding: var(--g-space-2) var(--g-space-4);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: inherit;
   text-align: left;
   cursor: pointer;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color);
 }
 .tpl:hover {
@@ -688,44 +688,44 @@ defineExpose({ open })
   color: var(--el-color-success);
 }
 .done-title {
-  margin-top: 8px;
-  font-size: 17px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-lg);
   font-weight: 600;
 }
 .done-url {
-  margin: 10px 0 14px;
-  font-size: 15px;
+  margin: var(--g-space-4) 0 14px;
+  font-size: var(--g-fs-base);
   word-break: break-all;
 }
 .dns-tip {
-  margin-top: 14px;
-  padding: 12px 14px;
+  margin-top: var(--g-space-5);
+  padding: var(--g-space-5) 14px;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.7;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
 }
 .dns-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .dns-tip ul {
-  margin: 6px 0 8px;
-  padding-left: 20px;
+  margin: var(--g-space-2) 0 var(--g-space-3);
+  padding-left: var(--g-space-7);
 }
 @media (max-width: 640px) {
   /* 窄屏：步骤条只显示标题，不换行 */
   .qs-steps {
-    padding: 10px 8px;
+    padding: var(--g-space-4) var(--g-space-3);
   }
   .qs-steps :deep(.el-step__head) {
     display: none;
   }
   .qs-steps :deep(.el-step__title) {
-    font-size: 13px;
+    font-size: var(--g-fs-md);
     white-space: nowrap;
     word-break: keep-all;
   }
@@ -737,7 +737,7 @@ defineExpose({ open })
   }
   .cred-link {
     margin-left: 0;
-    margin-top: 6px;
+    margin-top: var(--g-space-2);
   }
   .qs-row {
     flex-wrap: wrap;

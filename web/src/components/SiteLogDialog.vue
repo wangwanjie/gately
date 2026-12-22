@@ -68,6 +68,6 @@ defineExpose({ open })
 
 <style scoped>
 .tip {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 </style>

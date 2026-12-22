@@ -111,12 +111,12 @@ const durationText = computed(() => {
   width: 100%;
 }
 .tip {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .inline {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .w-num {
@@ -124,18 +124,18 @@ const durationText = computed(() => {
 }
 .muted {
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .probes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .entry {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
   max-width: 100%;
 }

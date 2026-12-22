@@ -84,11 +84,11 @@ const items = [
   color: var(--g-text-primary);
 }
 .opts-help {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
 }
 .opts-title {
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
   font-weight: 600;
 }
 .opts-list {
@@ -101,7 +101,7 @@ const items = [
   overscroll-behavior: contain;
 }
 dt {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   font-weight: 600;
   color: var(--el-text-color-primary);
 }
@@ -109,14 +109,14 @@ dt:first-child {
   margin-top: 0;
 }
 dd {
-  margin: 2px 0 0;
+  margin: var(--g-space-0) 0 0;
   color: var(--el-text-color-regular);
 }
 .opts-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 10px;
+  gap: var(--g-space-1);
+  margin-top: var(--g-space-4);
 }
 </style>
 

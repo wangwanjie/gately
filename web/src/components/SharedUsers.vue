@@ -304,23 +304,23 @@ async function setupTOTP() {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .empty {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .item {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-2) var(--g-space-4);
 }
 .item-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .name {
@@ -335,7 +335,7 @@ async function setupTOTP() {
   margin-left: auto;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -343,22 +343,22 @@ async function setupTOTP() {
 .totp {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex-wrap: wrap;
 }
 .passkeys {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .pk-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 4px 8px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-1) var(--g-space-3);
 }
 .pk-main {
   flex: 1;
@@ -371,7 +371,7 @@ async function setupTOTP() {
   overflow-wrap: anywhere;
 }
 .pk-meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.5;
 }
@@ -382,7 +382,7 @@ async function setupTOTP() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .qr {
   width: 200px;

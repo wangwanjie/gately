@@ -84,8 +84,8 @@
             </div>
             </template>
           </div>
-          <el-empty v-if="!sites.length" :description="t('webUsers.sites.none')" :image-size="60" />
-          <el-empty v-else-if="!groups.length" :description="t('webUsers.sites.noMatch')" :image-size="60" />
+          <EmptyState v-if="!sites.length" size="sm" :icon="Globe" :description="t('webUsers.sites.none')" />
+          <EmptyState v-else-if="!groups.length" size="sm" :icon="SearchX" :description="t('webUsers.sites.noMatch')" />
         </div>
       </div>
 
@@ -120,9 +120,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, UserCog, UsersRound } from 'lucide-vue-next'
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, SearchX, UserCog, UsersRound } from 'lucide-vue-next'
 import { api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import GroupHeader from '../components/GroupHeader.vue'
@@ -387,13 +388,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .look-row b {
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
 }
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .w-260 {
   width: 260px;
@@ -404,33 +405,33 @@ onMounted(() => {
   max-width: 100%;
 }
 .notice {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .sub-form {
-  margin-top: 18px;
+  margin-top: var(--g-space-6);
 }
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
 }
 .toolbar .el-button + .el-button {
   margin-left: 0;
 }
 .lst + .lst {
-  margin-top: 14px;
+  margin-top: var(--g-space-5);
 }
 .lst-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 6px;
+  gap: var(--g-space-3);
+  padding-bottom: var(--g-space-2);
   border-bottom: 1px solid var(--g-border);
   cursor: pointer;
   user-select: none;
@@ -444,26 +445,26 @@ onMounted(() => {
 }
 .lst-count {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .site-group {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   border-radius: var(--g-radius);
 }
 .site-row.is-grouped {
-  padding-left: 22px;
+  padding-left: var(--g-space-7);
 }
 .lst-name {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .site-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 10px;
-  padding: 6px 0 6px 4px;
+  column-gap: var(--g-space-4);
+  padding: var(--g-space-2) 0 var(--g-space-2) var(--g-space-1);
   border-bottom: 1px dashed var(--g-border);
 }
 .site-row:last-child {
@@ -473,18 +474,18 @@ onMounted(() => {
   font-weight: 500;
 }
 .site-domains {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
 .tags {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .lock {
   flex-basis: 100%;
   margin-top: 0;
-  padding-left: 24px;
+  padding-left: var(--g-space-8);
 }
 </style>

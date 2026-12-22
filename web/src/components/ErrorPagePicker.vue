@@ -228,37 +228,37 @@ function openPreview(o: StyleOption) {
   min-width: 0;
 }
 .top {
-  margin: 0 0 8px;
+  margin: 0 0 var(--g-space-3);
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .gap {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .sub-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 14px 0 6px;
-  font-size: 13px;
+  gap: var(--g-space-3);
+  margin: 14px 0 var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .form-help.inline {
   margin: 0;
 }
 .codes {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   max-width: 360px;
 }
 .quick {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--g-space-0);
 }
 .quick .el-button + .el-button {
   margin-left: 0;

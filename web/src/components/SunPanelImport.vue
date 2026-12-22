@@ -305,29 +305,29 @@ function confirm() {
 
 <style scoped>
 .sp-intro {
-  margin: 0 0 8px;
+  margin: 0 0 var(--g-space-3);
 }
 .sp-steps {
-  margin: 0 0 14px;
+  margin: 0 0 var(--g-space-5);
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-md);
 }
 .sp-steps li {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: baseline;
 }
 .sp-steps b {
   flex: none;
   min-width: 30px;
-  padding: 1px 6px;
-  border-radius: 6px;
+  padding: 1px var(--g-space-2);
+  border-radius: var(--g-radius-sm);
   background: var(--el-color-primary-light-9);
   color: var(--g-text-primary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   text-align: center;
 }
 .sp-drop {
@@ -335,11 +335,11 @@ function confirm() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-height: 150px;
-  padding: 18px;
+  padding: var(--g-space-6);
   border: 1.5px dashed var(--g-border, var(--el-border-color));
-  border-radius: 12px;
+  border-radius: var(--g-radius);
   background: var(--el-fill-color-lighter);
   cursor: pointer;
   text-align: center;
@@ -360,74 +360,74 @@ function confirm() {
   font-weight: 600;
 }
 .sp-drop-hint {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .sp-file {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--g-space-0);
   max-width: 100%;
   font-weight: 600;
 }
 .sp-file .muted {
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .sp-base {
-  margin-top: 14px;
+  margin-top: var(--g-space-5);
 }
 .sp-label {
-  margin-bottom: 6px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .sp-summary {
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .sp-stat {
   display: flex;
   flex-direction: column;
   min-width: 84px;
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: var(--g-space-3) var(--g-space-5);
+  border-radius: var(--g-radius);
   background: var(--el-fill-color-light);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .sp-stat.warn .sp-num {
   color: var(--el-color-warning);
 }
 .sp-num {
-  font-size: 20px;
+  font-size: var(--g-fs-xl);
   font-weight: 700;
   line-height: 1.2;
 }
 .sp-source {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .sp-icons {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 10px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-5);
+  margin-bottom: var(--g-space-4);
+  font-size: var(--g-fs-sm);
 }
 .sp-icons-label {
   font-weight: 600;
 }
 .sp-alert {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .sp-notes {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
   border-top: none;
 }
 .sp-notes :deep(.el-collapse-item__header) {
@@ -436,15 +436,15 @@ function confirm() {
 .sp-notes-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .sp-note {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: baseline;
-  padding: 3px 0;
-  font-size: 12px;
+  padding: var(--g-space-1) 0;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
 }
 .sp-note-dot {
@@ -466,53 +466,53 @@ function confirm() {
   overflow-wrap: anywhere;
 }
 .sp-note-msg {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 .sp-note-msg.lead {
   margin-left: 0;
 }
 .sp-note-value {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .sp-dup {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .sp-list {
   max-height: min(46vh, 420px);
   overflow: auto;
-  padding-right: 2px;
+  padding-right: var(--g-space-0);
 }
 .sp-group + .sp-group {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .sp-group-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  font-size: 12px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   font-weight: 600;
   color: var(--el-text-color-secondary);
 }
 .sp-count {
-  padding: 0 6px;
-  border-radius: 8px;
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color);
   font-weight: 500;
 }
 .sp-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .sp-card {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
-  padding: 6px 8px;
+  padding: var(--g-space-2) var(--g-space-3);
   border: 1px solid var(--g-border, var(--el-border-color-lighter));
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
 }
 .sp-card.dup {
   opacity: 0.5;
@@ -525,17 +525,17 @@ function confirm() {
 .sp-card-name {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 13px;
+  gap: var(--g-space-1);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .sp-card-url {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
 }
 .sp-footer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .flex1 {
   flex: 1;
@@ -546,7 +546,7 @@ function confirm() {
   white-space: nowrap;
 }
 .links-empty {
-  padding: 18px 0;
+  padding: var(--g-space-6) 0;
   text-align: center;
   color: var(--el-text-color-secondary);
 }
@@ -569,7 +569,7 @@ function confirm() {
     flex-wrap: wrap;
     /* 按钮放不下一行时，换到下一行的主按钮靠右，与对话框其他按钮对齐 */
     justify-content: flex-end;
-    row-gap: 10px;
+    row-gap: var(--g-space-4);
   }
 }
 </style>

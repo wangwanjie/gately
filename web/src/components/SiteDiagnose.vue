@@ -265,11 +265,11 @@ defineExpose({ open })
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-right: 24px;
+  gap: var(--g-space-3);
+  padding-right: var(--g-space-8);
 }
 .diag-title {
-  font-size: 16px;
+  font-size: var(--g-fs-lg);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -278,21 +278,21 @@ defineExpose({ open })
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-bottom: 10px;
+  gap: var(--g-space-3) var(--g-space-5);
+  margin-bottom: var(--g-space-4);
 }
 .diag-meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .diag-ops {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .diag-label {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .diag-domain {
@@ -300,14 +300,14 @@ defineExpose({ open })
   max-width: 100%;
 }
 .diag-block {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .diag-domain-line {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-3);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .diag-wrap {
@@ -318,9 +318,9 @@ defineExpose({ open })
 .diag-summary {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 10px 0;
-  font-size: 14px;
+  gap: var(--g-space-2);
+  margin: var(--g-space-4) 0;
+  font-size: var(--g-fs-base);
   font-weight: 600;
 }
 .diag-summary.is-ok {
@@ -334,9 +334,9 @@ defineExpose({ open })
 }
 .diag-check {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4) var(--g-space-5);
+  margin-bottom: var(--g-space-3);
 }
 .diag-check.is-error {
   border-color: var(--el-color-danger-light-5);
@@ -348,7 +348,7 @@ defineExpose({ open })
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--g-space-1) var(--g-space-3);
 }
 .diag-icon {
   flex: none;
@@ -357,24 +357,24 @@ defineExpose({ open })
   font-weight: 600;
 }
 .diag-status {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .diag-time {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .diag-evidence {
   list-style: none;
-  margin: 8px 0 0;
+  margin: var(--g-space-3) 0 0;
   padding: 0;
 }
 .diag-ev {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 2px 0;
-  font-size: 13px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-0) 0;
+  font-size: var(--g-fs-md);
   line-height: 1.5;
 }
 .diag-dot {
@@ -390,8 +390,8 @@ defineExpose({ open })
 .diag-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 6px;
+  gap: var(--g-space-1) var(--g-space-3);
+  margin-top: var(--g-space-2);
 }
 .diag-links :deep(.el-button + .el-button) {
   margin-left: 0;
@@ -406,14 +406,14 @@ defineExpose({ open })
 .diag-external {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  margin-top: var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .diag-note {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
 }
 .diag-loading {
   min-height: 120px;

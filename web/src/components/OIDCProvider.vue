@@ -144,41 +144,41 @@ function applyEditor() {
 .ep {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
 }
 .ep code {
   overflow-wrap: anywhere;
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
 }
 .ep.main code {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .ep-name {
   flex: none;
   width: 92px;
   color: var(--el-text-color-secondary);
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
 }
 .more {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
   border: none;
 }
 .empty {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .item {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  margin-bottom: 8px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-2) var(--g-space-4);
+  margin-bottom: var(--g-space-3);
 }
 .item-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .name {
@@ -193,25 +193,25 @@ function applyEditor() {
   margin-left: auto;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .meta .copy {
   height: 18px;
-  padding: 0 4px;
+  padding: 0 var(--g-space-1);
 }
 .apply-help {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .doc-link {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--g-text-primary);
 }
 </style>

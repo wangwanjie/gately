@@ -319,11 +319,11 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .row {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -346,7 +346,7 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
 /* 缓存规则一行：路径占满剩余宽度，窄屏时路径独占一行，其余控件换到下一行 */
 .cache-rule {
   display: flex;
-  gap: 6px 8px;
+  gap: var(--g-space-2) var(--g-space-3);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -357,12 +357,12 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
 .cache-opts {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .cache-ttl {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   white-space: nowrap;
 }
 .cache-ttl.is-placeholder {
@@ -376,7 +376,7 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
 /* 规则下方的提示独占一行 */
 .cache-note {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 .cache-note.is-error {
@@ -389,7 +389,7 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
   box-shadow: 0 0 0 1px var(--el-color-danger) inset;
 }
 .cache-usage {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 /* 窄屏：第一行为路径与操作按钮，第二行为缓存方式与时长 */
@@ -397,9 +397,9 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
   .cache-rule {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    padding: 8px;
+    padding: var(--g-space-3);
     border: 1px solid var(--el-border-color-lighter);
-    border-radius: 6px;
+    border-radius: var(--g-radius-sm);
   }
   .cache-path {
     min-width: 0;
@@ -423,28 +423,28 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
   width: 80px;
 }
 .gap {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 /* 三项超时在窄屏上逐项换行，每项的标签、输入框与单位保持在同一行 */
 .timeouts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: var(--g-space-3) var(--g-space-6);
 }
 .timeout-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   white-space: nowrap;
 }
 .timeout-label,
 .timeout-unit {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .inline-help {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 </style>

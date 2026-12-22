@@ -216,7 +216,7 @@ defineExpose({ open })
 <style scoped>
 .form .row {
   display: flex;
-  gap: 12px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
 }
 .col-method {
@@ -233,20 +233,20 @@ defineExpose({ open })
   width: 100%;
 }
 .help {
-  margin: -6px 0 10px;
-  font-size: 12px;
+  margin: -6px 0 var(--g-space-4);
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
 }
 .msg {
-  margin: 10px 0;
+  margin: var(--g-space-4) 0;
 }
 .card {
-  margin-top: 12px;
-  padding: 12px 14px;
+  margin-top: var(--g-space-5);
+  padding: var(--g-space-5) 14px;
   border: 1px solid var(--el-border-color-lighter);
   border-left-width: 4px;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   min-width: 0;
 }
 .card.ok {
@@ -265,37 +265,37 @@ defineExpose({ open })
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-2);
 }
 .lname {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .conclusion {
-  font-size: 15px;
+  font-size: var(--g-fs-base);
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .cert {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .steps {
-  margin: 10px 0 0;
-  padding-left: 22px;
+  margin: var(--g-space-4) 0 0;
+  padding-left: var(--g-space-7);
 }
 .step {
-  margin: 4px 0;
-  font-size: 13px;
+  margin: var(--g-space-1) 0;
+  font-size: var(--g-fs-md);
   line-height: 1.7;
 }
 .step .text {
   overflow-wrap: anywhere;
 }
 .tag {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 </style>

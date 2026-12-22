@@ -61,12 +61,12 @@ const allowText = useListText(() => model.value.allow, (v) => (model.value.allow
 .client {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex-wrap: wrap;
 }
 .grow {
@@ -79,15 +79,15 @@ const allowText = useListText(() => model.value.allow, (v) => (model.value.allow
   }
 }
 .label {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .form-help.inline {
   margin: 0;
 }
 .once {
-  padding: 4px 10px;
+  padding: var(--g-space-1) var(--g-space-4);
 }
 .label.first {
   margin-top: 0;

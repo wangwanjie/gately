@@ -18,21 +18,30 @@
     <div v-else-if="!loading && loadError && !panels.length" class="g-card empty-card">
       <LoadError :error="loadError" @retry="load" />
     </div>
-    <div v-else-if="!loading && !panels.length" class="g-card empty-card">
-      <el-empty :description="t('panels.empty')">
-        <div class="form-help empty-help">{{ t('panels.emptyHelp') }}</div>
-        <div class="empty-actions">
-          <el-button v-if="!isReadonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('panels.add') }}</el-button>
-          <el-button v-if="!isReadonly" :icon="Import" data-test="sp-open-empty" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>
-        </div>
-      </el-empty>
+    <!-- 首次加载显示卡片骨架，刷新时保留已有列表 -->
+    <ListSkeleton v-else-if="loading && !panels.length" grid :rows="2" />
+    <div v-else-if="!panels.length" class="g-card empty-card">
+      <EmptyState :icon="LayoutGrid" :title="t('panels.empty')" :description="t('panels.emptyHelp')">
+        <template v-if="!isReadonly" #actions>
+          <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('panels.add') }}</el-button>
+          <el-button :icon="Import" data-test="sp-open-empty" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>
+        </template>
+      </EmptyState>
     </div>
 
     <!-- 面板列表：可分组、搜索；「排序与批量」中可拖动排序、批量移到分组、批量启停与删除（被站点引用的面板不能删除） -->
     <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('panels.empty')">
       <template #item="{ it, item: p, sorting, bind }">
-        <!-- 点卡片空白处直接打开编辑（#202），开关、链接与按钮保持各自的作用 -->
-        <EntityCard v-bind="bind" :off="!p.enable" :compact="compact || sorting" :class="{ 'card-open': !sorting }" data-test="panel-card" @click="(e: MouseEvent) => onCardClick(e, p, sorting)">
+        <!-- 点卡片空白处或聚焦后按 Enter/空格直接打开编辑（#202，只读账号为查看）；开关、链接与按钮保持各自的作用，排序模式下不打开 -->
+        <EntityCard
+          v-bind="bind"
+          :off="!p.enable"
+          :compact="compact || sorting"
+          :clickable="!sorting"
+          :click-label="`${isReadonly ? t('viewState.view') : t('common.edit')} ${p.name}`"
+          data-test="panel-card"
+          @open="openEditor(p)"
+        >
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <PanelIcon v-else-if="p.icon" :icon="p.icon" :name="p.title || p.name" :size="36" />
@@ -568,6 +577,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown, ArrowUp, CopyPlus, RotateCcw, Eye, FileInput, FolderClosed, FolderInput, GripVertical, Import, LayoutGrid, ListChecks, Lock, LockOpen, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-vue-next'
@@ -801,21 +812,6 @@ function rowKey(i: number) {
 
 const linkGroups = computed(() => groupLinks(editing.value.links))
 const groupNames = computed(() => linkGroups.value.map((g) => g.name).filter(Boolean))
-
-// onCardClick 在卡片空白处点击时打开编辑（只读账号为查看）；排序模式、点在开关/链接/按钮上或正在选中文字时不处理
-function onCardClick(e: MouseEvent, p: PanelView, sorting: boolean) {
-  if (sorting) {
-    return
-  }
-  const target = e.target as HTMLElement | null
-  if (target?.closest('a, button, input, label, .el-switch')) {
-    return
-  }
-  if (window.getSelection()?.toString()) {
-    return
-  }
-  openEditor(p)
-}
 
 function openEditor(p?: PanelView, copy = false) {
   editing.value = p ? toPanel(JSON.parse(JSON.stringify(p))) : emptyPanel()
@@ -1320,7 +1316,7 @@ onMounted(async () => {
 .panel-header-opts {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 20px;
+  column-gap: var(--g-space-7);
   width: 100%;
 }
 .panel-header-opts .el-checkbox {
@@ -1333,7 +1329,7 @@ onMounted(async () => {
 .skin-opt {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 .skin-sw {
@@ -1342,52 +1338,35 @@ onMounted(async () => {
   flex: none;
   width: 22px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--sw-bg);
   border: 1px solid var(--sw-line);
 }
 .skin-sw i {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--g-radius-xs);
   background: var(--sw-fg);
 }
 .skin-desc {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .panel-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 14px;
+  gap: var(--g-space-5);
 }
 .empty-card {
-  padding: 12px 0;
-}
-.empty-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.empty-actions .el-button + .el-button {
-  margin-left: 0;
-}
-.empty-help {
-  max-width: 460px;
-  margin: -8px auto 16px;
-  text-align: center;
+  padding: var(--g-space-5) 0;
 }
 /* 卡片空白处可点击进入编辑 */
-.card-open {
-  cursor: pointer;
-}
 .grid-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--g-radius);
   display: grid;
   place-items: center;
   background: var(--el-color-primary-light-9);
@@ -1399,55 +1378,55 @@ onMounted(async () => {
 .usage {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
   min-width: 0;
 }
 .usage-label {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .links-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .links-toolbar .el-button + .el-button {
   margin-left: 0;
 }
 .count {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .links-empty {
-  padding: 36px 0;
+  padding: var(--g-space-8) 0;
   text-align: center;
   color: var(--el-text-color-secondary);
 }
 .link-group {
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
   overflow: hidden;
 }
 .group-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px 6px 12px;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2) var(--g-space-3) var(--g-space-2) var(--g-space-5);
   background: var(--el-fill-color-light);
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .group-count {
   min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-pill);
   background: var(--el-bg-color);
   color: var(--el-text-color-secondary);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 500;
   text-align: center;
 }
@@ -1469,8 +1448,8 @@ onMounted(async () => {
     display: none;
   }
   .group-head .el-button {
-    padding-left: 6px;
-    padding-right: 6px;
+    padding-left: var(--g-space-2);
+    padding-right: var(--g-space-2);
   }
 }
 .group-head .el-button + .el-button,
@@ -1480,8 +1459,8 @@ onMounted(async () => {
 .link-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 12px;
+  gap: var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-3) var(--g-space-3) var(--g-space-5);
   border-top: 1px solid var(--g-border);
   min-width: 0;
 }
@@ -1534,13 +1513,13 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 12px;
-  padding: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-6);
+  margin-bottom: var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-5);
   border: 1px dashed var(--el-color-primary-light-5);
   border-radius: var(--g-radius);
   background: var(--el-color-primary-light-9);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .select-hint {
   color: var(--el-text-color-regular);
@@ -1550,7 +1529,7 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .select-ops .el-button + .el-button,
 .select-group .el-button + .el-button {
@@ -1571,12 +1550,12 @@ onMounted(async () => {
 .link-name {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
   min-width: 0;
 }
 .link-url {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .link-url.lan {
@@ -1584,12 +1563,12 @@ onMounted(async () => {
 }
 .lan-tag {
   display: inline-block;
-  margin-right: 6px;
-  padding: 0 4px;
-  border-radius: 4px;
+  margin-right: var(--g-space-2);
+  padding: 0 var(--g-space-1);
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
   font-family: var(--el-font-family);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
 }
 .link-actions {
   display: flex;
@@ -1603,9 +1582,9 @@ onMounted(async () => {
 .preview-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .preview-help {
   margin: 0;
@@ -1626,15 +1605,15 @@ onMounted(async () => {
 .style-pick {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 220px));
-  gap: 12px;
+  gap: var(--g-space-5);
   width: 100%;
 }
 .style-opt {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 10px;
+  gap: var(--g-space-1);
+  padding: var(--g-space-4);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   background: var(--g-card, transparent);
@@ -1660,7 +1639,7 @@ onMounted(async () => {
 }
 .style-desc {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 /* 样式示意图：卡片为左图标右文字的两列，图标为 4 列小方块加名称 */
@@ -1668,53 +1647,53 @@ onMounted(async () => {
   display: grid;
   width: 100%;
   height: 74px;
-  margin-bottom: 4px;
-  padding: 8px;
-  border-radius: 6px;
+  margin-bottom: var(--g-space-1);
+  padding: var(--g-space-3);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .style-sketch.card {
   grid-template-columns: 1fr 1fr;
 }
 .style-sketch.app {
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px 6px;
+  gap: var(--g-space-1) var(--g-space-2);
 }
 .style-sketch i {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
 }
 .style-sketch.card i {
-  padding: 4px;
-  border-radius: 4px;
+  padding: var(--g-space-1);
+  border-radius: var(--g-radius-xs);
   background: var(--el-bg-color);
 }
 .style-sketch.app i {
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
+  gap: var(--g-space-1);
 }
 .style-sketch b {
   flex: none;
   width: 14px;
   height: 14px;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-color-primary);
   opacity: 0.85;
 }
 .style-sketch.app b {
   width: 16px;
   height: 16px;
-  border-radius: 5px;
+  border-radius: var(--g-radius-xs);
 }
 .style-sketch em {
   display: block;
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-text-color-placeholder);
 }
 .style-sketch.app em {
@@ -1725,21 +1704,21 @@ onMounted(async () => {
 .layout-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .layout-num {
   width: 160px;
 }
 .panels-load-error {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .unsupported {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-5);
 }
 .alts {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
   width: 100%;
 }
 .alts > .el-button {
@@ -1748,7 +1727,7 @@ onMounted(async () => {
 .alt-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .alt-name {
   width: 120px;
@@ -1759,20 +1738,20 @@ onMounted(async () => {
   min-width: 0;
 }
 .inline-help {
-  margin: 0 0 0 10px;
+  margin: 0 0 0 var(--g-space-4);
 }
 .engines-help {
-  margin: 0 0 12px;
+  margin: 0 0 var(--g-space-5);
 }
 .engine-default {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: var(--g-space-4);
+  margin-bottom: var(--g-space-5);
 }
 .engine-default-label {
   flex: none;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .engine-default-select {
   width: 220px;
@@ -1781,8 +1760,8 @@ onMounted(async () => {
 .engine-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-3);
 }
 .engine-name {
   width: 150px;
@@ -1803,13 +1782,13 @@ onMounted(async () => {
 .engine-add {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--g-space-3);
+  margin-top: var(--g-space-1);
 }
 .bg-dim {
   width: 100%;
   max-width: 420px;
-  padding: 0 8px;
+  padding: 0 var(--g-space-3);
 }
 .auth-help {
   width: 100%;
@@ -1817,7 +1796,7 @@ onMounted(async () => {
 .footer-input {
   display: block;
   width: 100%;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .size-help {
   width: 100%;
@@ -1825,18 +1804,18 @@ onMounted(async () => {
 .size-opts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 var(--g-space-6);
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .import-search {
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 .import-opts {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .import-opts-help {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 .import-list {
@@ -1846,8 +1825,8 @@ onMounted(async () => {
 .import-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-3) var(--g-space-1);
   border-bottom: 1px solid var(--g-border);
   cursor: pointer;
   min-width: 0;
@@ -1858,10 +1837,10 @@ onMounted(async () => {
 }
 .import-tag {
   display: inline-block;
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-size: 11px;
+  margin-left: var(--g-space-2);
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-xs);
   line-height: 18px;
   vertical-align: 1px;
   color: var(--g-text-primary);
@@ -1874,11 +1853,11 @@ onMounted(async () => {
 .import-main {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .import-listener {
   flex: none;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 @media (max-width: 768px) {
   /* 移动端多选工具栏：分组输入框占满一行，按钮在下一行 */
@@ -1898,8 +1877,8 @@ onMounted(async () => {
     grid-template-columns: 1fr;
   }
   .link-row {
-    gap: 10px;
-    padding: 8px 4px 8px 10px;
+    gap: var(--g-space-4);
+    padding: var(--g-space-3) var(--g-space-1) var(--g-space-3) var(--g-space-4);
   }
   /* 移动端只保留上下移动与删除按钮，点链接本身进入编辑 */
   .link-actions [data-test='link-edit'] {
@@ -1909,8 +1888,8 @@ onMounted(async () => {
   .alt-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-    padding-bottom: 8px;
+    gap: var(--g-space-2);
+    padding-bottom: var(--g-space-3);
     border-bottom: 1px dashed var(--g-border);
   }
   .alt-name {
@@ -1919,8 +1898,8 @@ onMounted(async () => {
   .engine-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-    padding-bottom: 8px;
+    gap: var(--g-space-2);
+    padding-bottom: var(--g-space-3);
     border-bottom: 1px dashed var(--g-border);
   }
   .engine-name {
@@ -1951,7 +1930,7 @@ onMounted(async () => {
     word-break: break-all;
   }
   .import-row.sub {
-    padding-left: 20px;
+    padding-left: var(--g-space-7);
   }
   .import-listener {
     max-width: 30%;
@@ -1968,8 +1947,8 @@ onMounted(async () => {
   position: fixed;
   z-index: 10000;
   max-width: 240px;
-  padding: 4px 10px;
-  border-radius: 12px;
+  padding: var(--g-space-1) var(--g-space-4);
+  border-radius: var(--g-radius);
   background: var(--el-color-primary);
   color: var(--g-on-primary);
   font: 600 13px/1.4 var(--el-font-family, sans-serif);

@@ -344,10 +344,10 @@ defineExpose({ open, enable, remove, move })
 <style scoped>
 .scope,
 .actions {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .intro {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .choice {
   width: 220px;
@@ -356,6 +356,6 @@ defineExpose({ open, enable, remove, move })
   width: 100%;
 }
 .warn {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 </style>
