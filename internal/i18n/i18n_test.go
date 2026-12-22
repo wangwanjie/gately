@@ -151,7 +151,8 @@ var regexpIndex = regexp.MustCompile(`\[\d+\]`)
 
 func sortStrings(v []string) { sort.Strings(v) }
 
-// TestEmbeddedLocalesUpToDate 保证内嵌的 .json.gz 与 locales/<语言>.json 内容一致，避免改了 JSON 忘记重新生成。
+// TestEmbeddedLocalesUpToDate 保证内嵌的 keys.zst 与 <语言>.zst 与 locales/<语言>.json 内容一致，避免改了 JSON 忘记重新生成。
+// 内嵌数据不保存空译文（等同于没有这条译文），比较时同样略去。
 func TestEmbeddedLocalesUpToDate(t *testing.T) {
 	for _, lang := range Langs {
 		if lang == SourceLang {
@@ -164,6 +165,11 @@ func TestEmbeddedLocalesUpToDate(t *testing.T) {
 		var want map[string]string
 		if err := json.Unmarshal(raw, &want); err != nil {
 			t.Fatal(err)
+		}
+		for k, v := range want {
+			if v == "" {
+				delete(want, k)
+			}
 		}
 		got, err := readLocale(lang)
 		if err != nil {

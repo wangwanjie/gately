@@ -6,7 +6,7 @@ import "embed"
 
 // 默认构建包含全部语言的译文。
 //
-//go:embed locales/*.json.gz
+//go:embed locales/*.zst
 var localeFS embed.FS
 
 var builtLangs = AllLangs

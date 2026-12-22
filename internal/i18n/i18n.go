@@ -1,15 +1,12 @@
 // Package i18n 为后端运行时文案提供多语言：源码中的中文字面量即键，译文放在 locales/<语言>.json。
-// 二进制只嵌入由 i18nsync 生成的 locales/<语言>.json.gz（体积约为 JSON 的三成），首次用到某种语言时才解压并建表。
+// 二进制只嵌入由 i18nsync 生成的共享键表 locales/keys.zst 与各语言译文 locales/<语言>.zst（格式见 pack.go），
+// 首次用到某种语言时才解压并建表。
 //
 // 翻译发生在输出边界（HTTP 错误与数据、日志、通知、API 文档），业务代码仍然产生中文原文，
 // 因此不需要改动调用点；带 %s / %d 的格式串按模板匹配，译文可用 %[n]s 调整参数顺序。
 package i18n
 
 import (
-	"bytes"
-	"compress/gzip"
-	"encoding/json"
-	"io"
 	"os"
 	"regexp"
 	"slices"
@@ -229,34 +226,17 @@ func catalogFor(lang string) *catalog {
 	return c
 }
 
-// readLocale 读取并解压内嵌的 locales/<语言>.json.gz。
+// readLocale 读取并解压内嵌的键表与该语言的译文。
 func readLocale(lang string) (map[string]string, error) {
-	raw, err := localeFS.ReadFile("locales/" + lang + ".json.gz")
+	keys, err := localeFS.ReadFile(keysFile)
 	if err != nil {
 		return nil, err
 	}
-	zr, err := gzip.NewReader(bytes.NewReader(raw))
+	vals, err := localeFS.ReadFile(localeFile(lang))
 	if err != nil {
 		return nil, err
 	}
-	data, err := io.ReadAll(zr)
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]string
-	if err := json.Unmarshal(data, &m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-// CompressLocale 把译文 JSON 压缩为内嵌用的 .json.gz；输出只取决于输入，便于提交与校验。
-func CompressLocale(data []byte) []byte {
-	var buf bytes.Buffer
-	zw, _ := gzip.NewWriterLevel(&buf, gzip.BestCompression)
-	_, _ = zw.Write(data)
-	_ = zw.Close()
-	return buf.Bytes()
+	return UnpackLocale(keys, vals)
 }
 
 // 动词的捕获方式

@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -20,6 +21,9 @@ func compiledCount(c *catalog) int {
 
 // 建表时不编译任何模板正则，翻译一句话只编译固定片段出现在句中的少数模板。
 func TestTemplateRegexpCompiledLazily(t *testing.T) {
+	if !slices.Contains(Langs, "en") {
+		t.Skip("本次编译不含英语译文")
+	}
 	m, err := readLocale("en")
 	if err != nil {
 		t.Fatal(err)
