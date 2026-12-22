@@ -350,7 +350,7 @@
         </template>
       </div>
       <!-- 拖动调整画布高度（触屏可用），双击恢复自动高度；全屏时不显示 -->
-      <div v-if="!full" class="grip" :class="{ active: gripping, custom: !!userH }" @pointerdown="onGripDown" @pointermove="onGripMove" @pointerup="onGripUp" @pointercancel="onGripUp" @dblclick="resetHeight">
+      <div v-if="!full" class="grip" :class="{ active: gripping, custom: !!userH }" :title="t('webTopology.heightHint')" @pointerdown="onGripDown" @pointermove="onGripMove" @pointerup="onGripUp" @pointercancel="onGripUp" @dblclick="resetHeight">
         <span class="grip-bar" />
         <span class="grip-text">{{ userH ? t('webTopology.heightCustom', { h: viewH }) : t('webTopology.heightHint') }}</span>
         <button v-if="userH" type="button" class="grip-reset" @pointerdown.stop @click.stop="resetHeight">{{ t('webTopology.heightAuto') }}</button>
@@ -2429,6 +2429,10 @@ defineExpose({ reload })
 .grip-text {
   position: absolute;
   left: calc(50% + 44px);
+  /* 限制在拖动条右半边内，长文案语言（法、俄）超出时省略，避免透明的提示撑出页面横向滚动 */
+  max-width: calc(50% - 52px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s;
