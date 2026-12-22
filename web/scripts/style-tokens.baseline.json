@@ -162,7 +162,6 @@
   "src/views/Perf.vue": 32,
   "src/views/Rclone.vue": 11,
   "src/views/SMB.vue": 8,
-  "src/views/SSL.vue": 25,
   "src/views/Settings.vue": 96,
   "src/views/Storage.vue": 4,
   "src/views/Terminal.vue": 26,
