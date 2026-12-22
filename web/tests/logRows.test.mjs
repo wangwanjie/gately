@@ -80,3 +80,18 @@ test('复制格式：完整记录、JSON、字段与整组', () => {
   // 日志内容按文本处理，不做任何 HTML 转义或解释
   assert.match(entryLine(e(8, '<script>alert(1)</script>')), /<script>alert\(1\)<\/script>/)
 })
+
+import { csvCell, entriesCSV, exportFileName } from '../src/logCopy.ts'
+
+test('CSV 导出：公式注入防护、引号转义、BOM 与模块列；文件名含模块与时间', () => {
+  assert.equal(csvCell('=1+1'), "'=1+1")
+  assert.equal(csvCell('-cmd'), "'-cmd")
+  assert.equal(csvCell('a,b'), '"a,b"')
+  assert.equal(csvCell('say "hi"'), '"say ""hi"""')
+  assert.equal(csvCell('line\nnext'), '"line\nnext"')
+  const csv = entriesCSV([{ seq: 1, time: 'T', level: 'info', source: 's', message: '@evil', fields: { ip: '1.2.3.4', status: '502' } }], { module: 'Web' })
+  assert.ok(csv.startsWith('\ufeffmodule,time,level,source,message,ip'))
+  assert.match(csv, /\r\nWeb,T,info,s,'@evil,1\.2\.3\.4,,,502,/)
+  assert.equal(exportFileName('webservice', 'txt', true, new Date(2026, 11, 22, 9, 5, 7)), 'gately-webservice-logs-20261222-090507-redacted.txt')
+  assert.equal(exportFileName('../x', 'csv', false, new Date(2026, 0, 1, 0, 0, 0)), 'gately-x-logs-20260101-000000.csv')
+})

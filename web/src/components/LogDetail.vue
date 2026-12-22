@@ -20,6 +20,8 @@
         <el-button size="small" :icon="Copy" data-test="log-copy-message" @click="copy(entry.message)">{{ t('logx.detail.copyMessage') }}</el-button>
         <el-button size="small" :icon="Copy" data-test="log-copy-line" @click="copy(entryLine(entry, { module: moduleLabel }))">{{ t('logx.detail.copyLine') }}</el-button>
         <el-button size="small" :icon="Braces" data-test="log-copy-json" @click="copy(entryJSON(entry, { module: moduleLabel }))">{{ t('logx.detail.copyJson') }}</el-button>
+        <!-- 关联 ID：同一个 Web 请求在访问日志、WAF 与入侵防护中的记录，或同一次执行与它触发的通知 -->
+        <el-button v-if="entry.fields?.rid" size="small" type="primary" plain :icon="Link2" data-test="log-related" @click="openRelated(entry.fields.rid)">{{ t('logx.detail.related') }}</el-button>
       </div>
       <div class="sec">
         <div class="sec-head">
@@ -101,7 +103,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Braces, Copy, Filter } from 'lucide-vue-next'
+import { Braces, Copy, Filter, Link2 } from 'lucide-vue-next'
+import { openObjectLogs, relatedTarget } from '../objectLogs'
 import { api, errorText, type LogEntry } from '../api'
 import { copyText } from '../composables/useClipboard'
 import { FIELD_KEYS, extractJSON, formatTime, fullTime } from '../logRows'
@@ -203,6 +206,12 @@ function fieldLabel(key: string) {
 function filterable(key: string) {
   return key !== 'deny' && key !== 'admin'
 }
+// openRelated 跨模块查看同一个关联 ID 的全部记录（在全局对象日志对话框里打开，关闭后回到这里）
+function openRelated(rid: string) {
+  emit('close')
+  openObjectLogs(relatedTarget(rid))
+}
+
 function copy(text: string) {
   void copyText(text, { el: msgRef.value })
 }

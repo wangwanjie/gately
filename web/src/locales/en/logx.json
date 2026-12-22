@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "Comfortable",
     "compact": "Compact",
-    "raw": "Raw text"
+    "raw": "Raw text",
+    "requests": "Request table"
   },
   "view": {
     "wrap": "Wrap lines",
@@ -106,8 +107,11 @@
     "admin": "Admin user",
     "dur": "Duration",
     "upstream": "Backend",
-    "rid": "Request ID",
-    "listener": "Listener"
+    "rid": "Correlation ID",
+    "listener": "Listener",
+    "obj": "Object ID",
+    "stage": "Stage",
+    "result": "Result"
   },
   "deny": {
     "ban": "Banned",
@@ -125,7 +129,8 @@
     "text": "Text",
     "time": "Time",
     "module": "Module",
-    "source": "Source"
+    "source": "Source",
+    "related": "View related records"
   },
   "listSep": ", ",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "Show results"
+  },
+  "object": {
+    "menu": "Logs",
+    "title": "Logs of {name}",
+    "nameMatched": "Some older logs have no object ID and are matched by the name \"{name}\": entries of objects with the same name may be mixed in, and entries from before a rename or deletion may be missing",
+    "openPage": "Open in Runtime logs",
+    "chip": "Object: {name}",
+    "ridChip": "Correlation ID: {rid}",
+    "relatedTitle": "Related records {rid}"
+  },
+  "web": {
+    "quick": "Filter by request result",
+    "slow": "Slow ≥ 1 s",
+    "slowChip": "Duration ≥ {ms} ms"
+  },
+  "multi": {
+    "all": "All modules you can access",
+    "modules": "Modules to merge",
+    "toggle": "Multi-module",
+    "toggleTip": "Merge runtime logs of several modules on one timeline",
+    "missing": "Some modules returned no results: {list}",
+    "reason": {
+      "disabled": "disabled",
+      "forbidden": "no permission",
+      "timeout": "timed out",
+      "unknown": "not found"
+    },
+    "exportTip": "Export logs of all selected modules matching the current filters (up to 200,000)"
+  },
+  "stage": {
+    "issue": "Issue",
+    "save": "Save",
+    "deploy": "Deploy"
+  },
+  "result": {
+    "ok": "OK",
+    "fail": "Failed"
+  },
+  "ssl": {
+    "lastRun": "Latest issuance",
+    "runTitle": "{name} · latest issuance",
+    "runNote": "Issuance, saving and every deploy target of this run share one run ID and are labeled by stage and result, so a successful issuance with a failed deploy shows up separately",
+    "noRun": "No issuance has been recorded for this certificate yet"
+  },
+  "cron": {
+    "runLogs": "Logs of this run",
+    "runTitle": "{name} · run at {time}"
+  },
+  "notify": {
+    "relatedTip": "Show the task or request that triggered this notification and its delivery, retry and backfill records",
+    "noRid": "Older records and events without a run ID have no related records"
+  },
+  "guard": {
+    "why": "Why",
+    "whyNote": "Guard logs filtered by this address: the counted hits and the ban itself; for path probing bans, the detail view links to the request that triggered it"
+  },
+  "audit": {
+    "module": "Module",
+    "actor": "Operator",
+    "result": "Result",
+    "ok": "Succeeded",
+    "fail": "Failed",
+    "verb": {
+      "login": "Signed in",
+      "loginFailed": "Sign-in failed",
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Deleted",
+      "run": "Ran {action}",
+      "enable": "Enabled or disabled",
+      "view": "Viewed",
+      "other": "Operated on"
+    }
+  },
+  "history": {
+    "logs": "Logs around",
+    "logsTitle": "Logs of {name} within 5 minutes of {time}"
+  },
+  "timeline": {
+    "logLevel": "Runtime log level",
+    "logLevels": {
+      "warn": "Logs: warnings and above",
+      "info": "Logs: info and above",
+      "debug": "Logs: debug and above"
+    },
+    "scope": "Runtime logs: {modules} modules searched, {level}, at most {n} per module, {found} found",
+    "capped": "; some modules hit the limit and older logs are not listed",
+    "includeInfo": "Include info level",
+    "raw": "Raw records",
+    "version": "Matching config version"
+  },
+  "stats": {
+    "title": "Overview",
+    "tip": "Summarize recent logs matching the current filters: levels, time distribution, top sources and frequent errors",
+    "scope": "Scope: the latest {n} logs matching the current filters ({from} – {to})",
+    "none": "No logs match the current filters",
+    "truncated": "Only the latest {max} logs are counted; older logs are not included",
+    "levels": "Levels (click to filter)",
+    "timeline": "Over time (gray: other, orange: warnings, red: errors)",
+    "sources": "Top sources (click to filter)",
+    "top": "Frequent warnings and errors (click to filter by this kind)"
+  },
+  "export": {
+    "menu": "Export…",
+    "title": "Export logs",
+    "scope": "Scope",
+    "scopeAll": "All history matching the current filters (including saved files and archives)",
+    "scopeView": "The {n} entries on screen",
+    "scopeSelected": "The {n} selected entries",
+    "withContext": "Include 5 lines of context",
+    "format": "Format",
+    "redacted": "Redacted export",
+    "redactedTip": "Same rules as Copy redacted: addresses, domains, users, paths, URL parameters and credentials become aliases, and equal values share one alias within the file",
+    "download": "Download",
+    "empty": "Nothing to export",
+    "help": {
+      "all": "Streamed by the server, including history in log files and compressed archives, honoring the current filters and view boundary; large ranges may take a while",
+      "view": "Only the entries loaded and shown on the page",
+      "selected": "The selected original entries, optionally with context"
+    }
+  },
+  "debug": {
+    "start": "Enable debug logs temporarily ({n} min)",
+    "stop": "End temporary debug (until {time})",
+    "active": "Debug logs are on until {time}, then the level returns to {level}",
+    "end": "End now",
+    "started": "Debug logs enabled until {time}"
+  },
+  "storage": {
+    "settingsTab": "Settings",
+    "tab": "Storage",
+    "memoryOnly": "Saving to disk is off: logs live only in memory and are lost on restart",
+    "lowDisk": "Low free space on the log partition ({free} left); logs may stop being written",
+    "writeError": "Writing {module} logs to disk failed ({time}): {error}",
+    "dir": "Log directory",
+    "disk": "{free} free of {total}",
+    "total": "Log files total {size}",
+    "policy": "{lines} entries in memory per module · {file} MB per file · access logs kept {days} days, up to {access}",
+    "debugUntil": "Debug until {time}",
+    "writeFailed": "Write failed",
+    "notPersisted": "Not saved",
+    "memory": "Memory {n}/{cap}",
+    "range": "Oldest {from}, newest {to}",
+    "noRecords": "No records",
+    "files": "{n} files",
+    "archived": "daily archives kept {days} days",
+    "whyTitle": "Why some logs cannot be found:",
+    "why": {
+      "notCollected": "Not collected: the level is below the effective level, or the feature does not write such logs (enable debug logs temporarily)",
+      "expired": "Expired: rotated out after the memory or file size limit, or removed after the access log retention period",
+      "filtered": "Filtered: excluded by current filters, the view boundary or hide switches; reset filters or show history",
+      "failed": "Query failed: network error, missing permission or a disk write failure; the page shows the reason"
+    }
   }
 }

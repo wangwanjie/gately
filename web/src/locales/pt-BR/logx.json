@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "Confortável",
     "compact": "Compacto",
-    "raw": "Texto bruto"
+    "raw": "Texto bruto",
+    "requests": "Tabela de requisições"
   },
   "view": {
     "wrap": "Quebra de linha",
@@ -106,8 +107,11 @@
     "admin": "Usuário admin",
     "dur": "Duração",
     "upstream": "Backend",
-    "rid": "ID da requisição",
-    "listener": "Listener"
+    "rid": "ID de correlação",
+    "listener": "Listener",
+    "obj": "ID do objeto",
+    "stage": "Etapa",
+    "result": "Resultado"
   },
   "deny": {
     "ban": "Banido",
@@ -125,7 +129,8 @@
     "text": "Texto original",
     "time": "Hora",
     "module": "Módulo",
-    "source": "Origem"
+    "source": "Origem",
+    "related": "Ver registros relacionados"
   },
   "listSep": ", ",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "Ver resultados"
+  },
+  "object": {
+    "menu": "Logs",
+    "title": "Logs de {name}",
+    "nameMatched": "Alguns logs mais antigos não têm ID de objeto e são associados pelo nome \"{name}\": entradas de objetos com o mesmo nome podem se misturar, e entradas anteriores a uma renomeação ou exclusão podem estar ausentes",
+    "openPage": "Abrir nos logs de execução",
+    "chip": "Objeto: {name}",
+    "ridChip": "ID de correlação: {rid}",
+    "relatedTitle": "Registros relacionados {rid}"
+  },
+  "web": {
+    "quick": "Filtrar por resultado da requisição",
+    "slow": "Lenta ≥ 1 s",
+    "slowChip": "Duração ≥ {ms} ms"
+  },
+  "multi": {
+    "all": "Todos os módulos com acesso",
+    "modules": "Módulos para combinar",
+    "toggle": "Multimódulo",
+    "toggleTip": "Combina os logs de execução de vários módulos em uma única linha do tempo",
+    "missing": "Alguns módulos não retornaram resultados: {list}",
+    "reason": {
+      "disabled": "desabilitado",
+      "forbidden": "sem permissão",
+      "timeout": "tempo esgotado",
+      "unknown": "não encontrado"
+    },
+    "exportTip": "Exporta os logs de todos os módulos selecionados que correspondem aos filtros atuais (até 200.000)"
+  },
+  "stage": {
+    "issue": "Emissão",
+    "save": "Salvamento",
+    "deploy": "Implantação"
+  },
+  "result": {
+    "ok": "Sucesso",
+    "fail": "Falha"
+  },
+  "ssl": {
+    "lastRun": "Última emissão",
+    "runTitle": "{name} · última emissão",
+    "runNote": "A emissão, o salvamento e cada destino de implantação desta execução compartilham o mesmo ID de execução e são rotulados por estágio e resultado, de modo que uma emissão bem-sucedida com uma implantação com falha aparece separadamente",
+    "noRun": "Ainda não há registro de emissão para este certificado"
+  },
+  "cron": {
+    "runLogs": "Logs desta execução",
+    "runTitle": "{name} · execução de {time}"
+  },
+  "notify": {
+    "relatedTip": "Mostra a tarefa ou requisição que disparou esta notificação e seus registros de entrega, nova tentativa e reenvio",
+    "noRid": "Registros mais antigos ou eventos sem ID de execução não têm registros relacionados"
+  },
+  "guard": {
+    "why": "Motivo",
+    "whyNote": "Logs de prevenção de intrusão filtrados por este endereço: os registros com contagem de ocorrências e o próprio bloqueio; para bloqueios por sondagem de caminhos, o detalhe mostra a requisição que o desencadeou"
+  },
+  "audit": {
+    "module": "Módulo",
+    "actor": "Operador",
+    "result": "Resultado",
+    "ok": "Sucesso",
+    "fail": "Falha",
+    "verb": {
+      "login": "Login realizado",
+      "loginFailed": "Falha no login",
+      "create": "Criado",
+      "update": "Alterado",
+      "delete": "Excluído",
+      "run": "Executou {action}",
+      "enable": "Habilitado ou desabilitado",
+      "view": "Visualizado",
+      "other": "Ação"
+    }
+  },
+  "history": {
+    "logs": "Logs ao redor",
+    "logsTitle": "Logs de {name} em um intervalo de 5 minutos ao redor de {time}"
+  },
+  "timeline": {
+    "logLevel": "Nível dos logs de execução",
+    "logLevels": {
+      "warn": "Logs: avisos e acima",
+      "info": "Logs: informação e acima",
+      "debug": "Logs: depuração e acima"
+    },
+    "scope": "Logs de execução: {modules} módulos consultados, {level}, no máximo {n} por módulo, {found} encontrados",
+    "capped": "; alguns módulos atingiram o limite e logs mais antigos não são listados",
+    "includeInfo": "Incluir nível de informação",
+    "raw": "Registros brutos",
+    "version": "Versão de configuração correspondente"
+  },
+  "stats": {
+    "title": "Visão geral de anomalias",
+    "tip": "Resume os logs recentes que correspondem aos filtros atuais: níveis, distribuição ao longo do tempo, ranking de origens e erros frequentes",
+    "scope": "Escopo: os últimos {n} logs que correspondem aos filtros atuais ({from} – {to})",
+    "none": "Nenhum log corresponde aos filtros atuais",
+    "truncated": "Somente os últimos {max} logs são contados; logs mais antigos não são incluídos",
+    "levels": "Níveis (clique para filtrar)",
+    "timeline": "Distribuição ao longo do tempo (cinza: outros, laranja: avisos, vermelho: erros)",
+    "sources": "Ranking de origens (clique para filtrar)",
+    "top": "Avisos e erros frequentes (clique para filtrar por este tipo)"
+  },
+  "export": {
+    "menu": "Exportar…",
+    "title": "Exportar logs",
+    "scope": "Escopo",
+    "scopeAll": "Todo o histórico que corresponde aos filtros atuais (incluindo arquivos salvos e compactados)",
+    "scopeView": "As {n} entradas na tela",
+    "scopeSelected": "As {n} entradas selecionadas",
+    "withContext": "Incluir 5 linhas de contexto",
+    "format": "Formato",
+    "redacted": "Exportação ocultando dados",
+    "redactedTip": "Mesmas regras de \"Copiar ocultando dados\": endereços, domínios, usuários, caminhos, parâmetros de URL e credenciais são substituídos por códigos, e valores iguais compartilham o mesmo código dentro do arquivo",
+    "download": "Baixar",
+    "empty": "Nada para exportar",
+    "help": {
+      "all": "Gerado em streaming pelo servidor, incluindo o histórico em arquivos de log e arquivos compactados, respeitando os filtros e o limite de visualização atuais; intervalos grandes podem levar algum tempo",
+      "view": "Somente as entradas carregadas e exibidas na página",
+      "selected": "As entradas originais selecionadas, opcionalmente com contexto"
+    }
+  },
+  "debug": {
+    "start": "Ativar logs de depuração temporariamente ({n} min)",
+    "stop": "Encerrar depuração temporária (até {time})",
+    "active": "Os logs de depuração estão ativos até {time}; depois voltam automaticamente ao nível {level}",
+    "end": "Encerrar agora",
+    "started": "Logs de depuração ativados; retornam automaticamente às {time}"
+  },
+  "storage": {
+    "settingsTab": "Configurações",
+    "tab": "Armazenamento",
+    "memoryOnly": "O salvamento em disco está desativado: os logs ficam somente na memória e são perdidos ao reiniciar",
+    "lowDisk": "Pouco espaço livre na partição dos logs (restam {free}); os logs podem parar de ser gravados",
+    "writeError": "Falha ao gravar em disco os logs de {module} ({time}): {error}",
+    "dir": "Diretório de logs",
+    "disk": "{free} livres de {total}",
+    "total": "Arquivos de log, total {size}",
+    "policy": "{lines} entradas na memória por módulo · {file} MB por arquivo · logs de acesso mantidos por {days} dias, até {access}",
+    "debugUntil": "Depuração até {time}",
+    "writeFailed": "Falha ao gravar em disco",
+    "notPersisted": "Não salvo em disco",
+    "memory": "Memória {n}/{cap}",
+    "range": "Mais antigo {from}, mais recente {to}",
+    "noRecords": "Nenhum registro no momento",
+    "files": "{n} arquivos",
+    "archived": "arquivamento diário, mantido por {days} dias",
+    "whyTitle": "Possíveis motivos pelos quais alguns logs não são encontrados:",
+    "why": {
+      "notCollected": "Não coletado: o nível está abaixo do nível efetivo atual, ou o recurso não grava esse tipo de log (é possível ativar os logs de depuração temporariamente)",
+      "expired": "Expirado: rotacionado após exceder o limite de memória ou de tamanho do arquivo, ou removido após o período de retenção dos logs de acesso",
+      "filtered": "Filtrado: excluído pelos filtros atuais, pelo limite de visualização ou pelos interruptores de ocultação; redefina os filtros ou mostre o histórico",
+      "failed": "Falha na consulta: interrupção de rede, permissão insuficiente ou falha ao gravar em disco; a página mostra o motivo específico"
+    }
   }
 }

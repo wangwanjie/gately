@@ -88,7 +88,7 @@ export function keyHeight(key: string, cur: number, viewport: number): number | 
 }
 
 // ---- 显示偏好：舒适/紧凑/原始文本、换行、毫秒、合并相邻重复；只保存显示方式，不含任何日志内容或搜索词 ----
-export type LogDensity = 'comfortable' | 'compact' | 'raw'
+export type LogDensity = 'comfortable' | 'compact' | 'raw' | 'requests'
 export interface LogViewPrefs {
   density: LogDensity
   wrap: boolean
@@ -111,7 +111,7 @@ export function loadView(store: Storage | undefined, mobile: boolean): LogViewPr
   try {
     const v = JSON.parse(store?.getItem(viewKey(mobile)) ?? '{}')
     if (v && typeof v === 'object') {
-      if (v.density === 'comfortable' || v.density === 'compact' || v.density === 'raw') {
+      if (v.density === 'comfortable' || v.density === 'compact' || v.density === 'raw' || v.density === 'requests') {
         out.density = v.density
       }
       for (const k of ['wrap', 'ms', 'merge'] as const) {

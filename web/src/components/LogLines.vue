@@ -34,6 +34,30 @@
           </span>
         </template>
       </div>
+      <!-- 请求表格（Web 访问日志）：时间、状态码、方法、域名与路径、耗时、后端、访客、拦截原因分列；
+           没有状态码字段的运行记录（如后端错误）整行显示消息 -->
+      <div
+        v-else-if="density === 'requests' && it.row.fields?.status"
+        :class="['line', 'req', it.row.level, statusClass(it.row.fields.status), { sel: selected?.has(it.row.seq) }]"
+        :data-seq="it.row.seq"
+        tabindex="0"
+        @click="onRowClick(it.row, $event)"
+        @keydown.enter.self="emit('open', it.row)"
+      >
+        <span class="time" :title="fullTime(it.row.time)">{{ it.row.timeText }}</span>
+        <span class="st">{{ it.row.fields.status }}</span>
+        <span class="mth">{{ it.row.fields.method }}</span>
+        <span class="url" :title="(it.row.fields.host ?? '') + (it.row.fields.path ?? '')">{{ it.row.fields.host }}{{ it.row.fields.path }}</span>
+        <span :class="['dur', { slow: Number(it.row.fields.dur) >= 1000 }]">{{ it.row.fields.dur ? `${it.row.fields.dur}ms` : '-' }}</span>
+        <span class="up" :title="it.row.fields.upstream">{{ it.row.fields.upstream || '-' }}</span>
+        <span class="who">
+          <span class="field" role="button" @click.stop="emit('field', 'ip', it.row.fields.ip ?? '')">{{ it.row.fields.ip }}</span>
+          <span v-if="it.row.fields.deny" class="field static deny">{{ fieldValue('deny', it.row.fields.deny) }}</span>
+        </span>
+        <span v-if="!mobile" class="acts">
+          <button type="button" class="mini" :title="t('logx.row.detail')" :aria-label="t('logx.row.detail')" @click.stop="emit('open', it.row)"><PanelRightOpen :size="13" /></button>
+        </span>
+      </div>
       <!-- 原始文本：一行一条完整记录（时间含时区、级别、来源、消息与全部字段），可直接复制 -->
       <div v-else-if="density === 'raw'" :class="['line', 'raw', it.row.level, { sel: selected?.has(it.row.seq) }]" :data-seq="it.row.seq" @click="onRowClick(it.row, $event)">{{ rawLine(it.row) }}</div>
       <div
@@ -50,6 +74,7 @@
       >
         <span class="meta">
           <span class="time" :title="fullTime(it.row.time)">{{ it.row.timeText }}</span>
+          <span v-if="it.row.module && moduleLabel" class="mod" role="button" :title="t('components.logViewer.filterBy')" @click.stop="emit('field', 'module', it.row.module)">{{ moduleLabel(it.row.module) }}</span>
           <span :class="['lvl', it.row.level]"><component :is="levelIcon(it.row.level)" :size="12" aria-hidden="true" />{{ levelText(it.row.level) }}</span>
           <span v-if="it.row.source" class="src" role="button" :title="t('components.logViewer.filterBy')" @click.stop="emit('field', 'source', it.row.source)">[{{ it.row.source }}]</span>
         </span>
@@ -64,7 +89,7 @@
           <span
             v-for="f in it.row.extra"
             :key="f.key"
-            :class="['field', { static: !clickableField(f.key) }]"
+            :class="['field', { static: !clickableField(f.key), bad: f.key === 'result' && f.value === 'fail' }]"
             :title="clickableField(f.key) ? t('components.logViewer.filterBy') : undefined"
             @click.stop="clickableField(f.key) && emit('field', f.key, f.value)"
           >
@@ -95,7 +120,7 @@ import { entryLine } from '../logCopy'
 
 const props = defineProps<{
   items: DisplayItem[]
-  density: 'comfortable' | 'compact' | 'raw'
+  density: 'comfortable' | 'compact' | 'raw' | 'requests'
   wrap: boolean
   mobile?: boolean
   // 已展开的合并组（以组内第一条的序号为键）
@@ -106,6 +131,8 @@ const props = defineProps<{
   selected?: Set<number>
   // 需要突出显示的行（详情前后文定位的目标）
   target?: number
+  // 跨模块查看时显示模块名称
+  moduleLabel?: (id: string) => string
 }>()
 const emit = defineEmits<{
   field: [key: string, value: string]
@@ -148,16 +175,45 @@ function fieldLabel(key: string) {
 }
 // 拦截原因与后台用户只作提示：没有对应的过滤项，作为关键词也会误命中其他日志
 function clickableField(key: string) {
-  return key !== 'deny' && key !== 'admin'
+  return key !== 'deny' && key !== 'admin' && key !== 'dur'
 }
 const denyReasons = ['ban', 'ip', 'country', 'rateLimit', 'waf']
+// 阶段与结果（证书签发、部署等）有界面文案，其余字段原样显示
+const stages = ['issue', 'save', 'deploy']
 function fieldValue(key: string, value: string) {
-  return key === 'deny' && denyReasons.includes(value) ? t(`logx.deny.${value}`) : value
+  if (key === 'deny' && denyReasons.includes(value)) {
+    return t(`logx.deny.${value}`)
+  }
+  if (key === 'stage' && stages.includes(value)) {
+    return t(`logx.stage.${value}`)
+  }
+  if (key === 'result' && (value === 'ok' || value === 'fail')) {
+    return t(`logx.result.${value}`)
+  }
+  if (key === 'dur') {
+    return `${value}ms`
+  }
+  return value
 }
 
 // hasTail 行尾是否有字段标签、地理位置、展开按钮或标记，没有时不渲染，舒适模式不留空行
 function hasTail(r: Row): boolean {
   return r.extra.length > 0 || !!r.fields?.ip || r.long || r.json || r.stack
+}
+
+// statusClass 按状态码分类着色（文字同时显示状态码，不只靠颜色）
+function statusClass(st: string): string {
+  const n = Number(st)
+  if (n >= 500) {
+    return 's5'
+  }
+  if (n >= 400) {
+    return 's4'
+  }
+  if (n >= 300) {
+    return 's3'
+  }
+  return 's2'
 }
 
 function rawLine(r: Row): string {
@@ -299,6 +355,63 @@ function onContext(_r: Row, e: MouseEvent) {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* 请求表格：固定列宽，地址列占剩余宽度并省略，悬停看全文 */
+.requests .line.req {
+  display: grid;
+  grid-template-columns: auto 3em 4.5em minmax(0, 1fr) 5.5em minmax(0, 10em) auto;
+  column-gap: var(--g-space-3);
+  align-items: baseline;
+  white-space: nowrap;
+}
+.req .url,
+.req .up {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.req .st {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.req.s5 .st {
+  color: var(--g-text-danger);
+}
+.req.s4 .st {
+  color: var(--g-text-warning);
+}
+.req.s3 .st {
+  color: var(--el-text-color-secondary);
+}
+.req.s2 .st {
+  color: var(--g-text-success);
+}
+.req .dur {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+.req .dur.slow {
+  color: var(--g-text-warning);
+  font-weight: 600;
+}
+.req .up {
+  color: var(--el-text-color-secondary);
+}
+.req .who {
+  display: inline-flex;
+  gap: var(--g-space-1);
+}
+.req .who .field {
+  margin-left: 0;
+}
+.req .deny {
+  color: var(--g-text-danger);
+}
+.requests .acts {
+  position: absolute;
+  top: 0;
+  right: var(--g-space-1);
+  background: var(--el-fill-color-lighter);
+}
 .raw .line,
 .line.raw {
   display: block;
@@ -350,6 +463,15 @@ function onContext(_r: Row, e: MouseEvent) {
 .line.debug {
   opacity: 0.75;
 }
+.mod {
+  padding: 0 var(--g-space-1);
+  border-radius: var(--g-radius-xs);
+  background: var(--el-color-primary-light-9);
+  color: var(--g-text-primary);
+  font-size: var(--g-fs-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
 .src {
   color: var(--gately-accent);
   font-weight: 500;
@@ -377,6 +499,10 @@ function onContext(_r: Row, e: MouseEvent) {
 }
 .field.static {
   cursor: default;
+}
+.field.bad {
+  color: var(--g-text-danger);
+  background: var(--el-color-danger-light-9);
 }
 .geo {
   margin-left: var(--g-space-2);
@@ -510,6 +636,24 @@ mark {
   flex-wrap: wrap;
 }
 @media (max-width: 767.98px) {
+  /* 手机：请求表格折成两行，第一行时间、状态码、方法与耗时，第二行地址与访客 */
+  .requests .line.req {
+    grid-template-columns: auto auto auto 1fr;
+    row-gap: var(--g-space-0);
+    padding: var(--g-space-1) 0;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+  .req .url {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .req .up {
+    display: none;
+  }
+  .req .who {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
   .compact .line {
     display: block;
   }

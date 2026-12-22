@@ -235,6 +235,8 @@ export interface LogEntry {
   message: string
   // 可选的结构化字段：ip、host、site、status、method、path、rule 等，可按字段过滤
   fields?: Record<string, string>
+  // 跨模块查询时日志所属的模块 ID
+  module?: string
 }
 
 export interface ImportReport {

@@ -53,6 +53,14 @@
       <el-tag v-if="kinds.access && filters.listener" closable size="small" class="f-site" :title="filters.listenerLabel" @close="clearListener">
         {{ t('components.logViewer.listenerChip', { listener: filters.listenerLabel || filters.listener }) }}
       </el-tag>
+      <!-- 对象条件：从对象卡片「更多 → 日志」带入，按稳定 ID（旧日志按名称）只看这个对象；可明确移除以扩大范围 -->
+      <el-tag v-if="filters.objKey || filters.objName" closable size="small" class="f-site" data-test="log-object-chip" @close="clearChip(filters, 'objKey')">
+        {{ t('logx.object.chip', { name: filters.objName || filters.objKey }) }}
+      </el-tag>
+      <!-- 关联 ID：同一个请求或同一次执行的记录 -->
+      <el-tag v-if="filters.rid" closable size="small" class="f-site" data-test="log-rid-chip" @close="filters.rid = ''">
+        {{ t('logx.object.ridChip', { rid: filters.rid }) }}
+      </el-tag>
       <el-button v-if="active" size="small" text :icon="RotateCcw" data-test="log-reset" @click="doReset">{{ t('components.logViewer.reset') }}</el-button>
       <!-- 访问日志的显示开关：只影响页面显示，日志照常保存；选择记在浏览器里 -->
       <template v-if="kinds.access && !isMobile">
@@ -73,15 +81,14 @@
           <span class="btn-label">{{ t('logx.boundary.start') }}</span>
         </el-button>
         <!-- 更多：导出、显示方式、分隔线与复制；永久删除放在最底部的危险操作区 -->
-        <el-dropdown trigger="click" placement="bottom-end" :hide-on-click="true" @command="onMore">
+        <el-dropdown trigger="click" placement="bottom-end" :hide-on-click="true" @command="onMore" @visible-change="(open: boolean) => open && canDebug && loadDebug()">
           <el-button size="small" text :icon="Ellipsis" :aria-label="t('common.more')" :title="t('common.more')" data-test="log-more"><span class="btn-label">{{ t('common.more') }}</span></el-button>
           <template #dropdown>
             <el-dropdown-menu class="log-more-menu">
-              <el-dropdown-item command="export:csv" :icon="Download" :disabled="!!error" :title="t('components.logViewer.exportTip')">{{ t('logx.more.exportCsv') }}</el-dropdown-item>
-              <el-dropdown-item command="export:jsonl" :icon="Download" :disabled="!!error">{{ t('logx.more.exportJsonl') }}</el-dropdown-item>
+              <el-dropdown-item command="export" :icon="Download" :disabled="!!error" :title="t('components.logViewer.exportTip')" data-test="log-export">{{ t('logx.export.menu') }}</el-dropdown-item>
               <el-dropdown-item command="copy:view" :icon="Copy" :disabled="!entries.length" divided>{{ t('logx.more.copyView') }}</el-dropdown-item>
               <el-dropdown-item command="marker" :icon="SeparatorHorizontal">{{ t('logx.marker.add') }}</el-dropdown-item>
-              <el-dropdown-item v-for="d in densities" :key="d" :command="`density:${d}`" :icon="view.density === d ? Check : undefined" :divided="d === 'comfortable'" :class="{ 'no-icon': view.density !== d }">
+              <el-dropdown-item v-for="d in densities" :key="d" :command="`density:${d}`" :icon="density === d ? Check : undefined" :divided="d === 'comfortable'" :class="{ 'no-icon': density !== d }">
                 {{ t(`logx.density.${d}`) }}
               </el-dropdown-item>
               <el-dropdown-item command="toggle:wrap" :icon="view.wrap ? Check : undefined" :class="{ 'no-icon': !view.wrap }" divided>{{ t('logx.view.wrap') }}</el-dropdown-item>
@@ -91,6 +98,10 @@
                 <el-dropdown-item command="toggle:hideBanned" :icon="hide.banned ? Check : undefined" :class="{ 'no-icon': !hide.banned }" divided>{{ t('components.logViewer.hideBanned') }}</el-dropdown-item>
                 <el-dropdown-item command="toggle:hideAdmin" :icon="hide.admin ? Check : undefined" :class="{ 'no-icon': !hide.admin }">{{ t('components.logViewer.hideAdmin') }}</el-dropdown-item>
               </template>
+              <!-- 临时调试：只给有写权限的身份；到期由服务端自动恢复 -->
+              <el-dropdown-item v-if="canDebug" :command="debugUntil ? 'debug:stop' : 'debug:start'" :icon="Bug" divided data-test="log-debug">
+                {{ debugUntil ? t('logx.debug.stop', { time: formatTime(debugUntil) }) : t('logx.debug.start', { n: 30 }) }}
+              </el-dropdown-item>
               <el-dropdown-item v-for="(it, i) in extraMore ?? []" :key="it.key" :command="`extra:${it.key}`" :icon="it.icon as Component" :divided="i === 0">{{ it.label }}</el-dropdown-item>
               <el-dropdown-item v-if="canClear" command="clear" :icon="Trash2" divided class="more-danger" data-test="log-clear">{{ t('logx.clear.menu', { module: moduleTitle }) }}</el-dropdown-item>
             </el-dropdown-menu>
@@ -108,6 +119,10 @@
           @click="toggleFull"
         />
       </span>
+    </div>
+    <!-- 访问日志按 HTTP 结果快速筛选：状态码与日志级别相互独立，502 也可能是 INFO 级别的访问记录 -->
+    <div v-if="kinds.status" class="quick-status" role="group" :aria-label="t('logx.web.quick')" data-test="log-quick-status">
+      <button v-for="q in quickStatus" :key="q.key" type="button" :class="['qs', { active: q.active }]" :aria-pressed="q.active" @click="q.toggle()">{{ q.label }}</button>
     </div>
     <div v-if="!isMobile" v-show="showAdvanced" class="toolbar advanced">
       <el-input v-model="filters.ip" size="small" class="f-ip" clearable :placeholder="t('components.logViewer.ip')" :aria-label="t('logx.field.ip')" />
@@ -184,6 +199,12 @@
       <el-button size="small" link type="primary" data-test="log-show-history" @click="clearBoundary">{{ t('logx.boundary.showHistory') }}</el-button>
       <el-button size="small" link @click="addMarker">{{ t('logx.marker.add') }}</el-button>
     </div>
+    <!-- 临时调试开启中：到期时间与恢复后的级别 -->
+    <div v-if="debugUntil" class="bar boundary" role="status" data-test="log-debug-bar">
+      <Bug :size="14" aria-hidden="true" />
+      <span>{{ t('logx.debug.active', { time: formatTime(debugUntil), level: debugRestore }) }}</span>
+      <el-button v-if="canDebug" size="small" link type="primary" @click="stopDebug">{{ t('logx.debug.end') }}</el-button>
+    </div>
     <!-- 更新失败：保留上次成功的数据，显示最后成功时间与重试 -->
     <div v-if="failing && loaded" class="bar failing" role="status" data-test="log-failing">
       <TriangleAlert :size="14" aria-hidden="true" />
@@ -217,7 +238,7 @@
           <LogLines
             v-if="entries.length"
             :items="items"
-            :density="view.density"
+            :density="density"
             :wrap="view.wrap"
             :mobile="isMobile"
             :expanded-groups="expandedGroups"
@@ -273,12 +294,22 @@
       :url="url"
       :scope="detailScope"
       :filter="detailFilter"
-      :raw="view.density === 'raw'"
+      :raw="density === 'raw'"
       @close="detail = null"
       @field="onDetailField"
       @navigate="(e: LogEntry) => (detail = e)"
     />
     <LogShareDialog v-model="shareOpen" :entries="shareEntries" :module="moduleTitle" />
+    <LogExportDialog
+      v-model="exportOpen"
+      :url="url"
+      :module="moduleId || 'system'"
+      :module-label="moduleTitle"
+      :query="currentQuery()"
+      :view-entries="entries"
+      :selected-count="selected.size"
+      :load-selected="selectedWithContext"
+    />
     <LogClearDialog v-if="canClear" v-model="clearOpen" :url="url" :module-title="moduleTitle" @cleared="onCleared" />
   </div>
 </template>
@@ -289,6 +320,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox, useZIndex } from 'element-plus'
 import {
   ArrowDownToLine,
+  Bug,
   Check,
   CircleHelp,
   Copy,
@@ -312,6 +344,7 @@ import LogLines from './LogLines.vue'
 import LogDetail from './LogDetail.vue'
 import LogClearDialog from './LogClearDialog.vue'
 import LogShareDialog from './LogShareDialog.vue'
+import LogExportDialog from './LogExportDialog.vue'
 import { api, ApiError, errorText, type LogEntry } from '../api'
 import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
@@ -343,7 +376,7 @@ import { displayItems, formatTime, highlightTerms, termsRegExp, toRow, toRows, t
 import { entriesText, entryLine, groupText } from '../logCopy'
 import { isReadonly, navByModule } from '../nav'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 // height 可覆盖默认高度；fill 时组件撑满父容器，日志区占据工具栏以外的全部高度（独立日志页用）；
 // initial 为打开时的过滤条件（入口约束），例如拓扑页按站点与访客 IP 查看访问日志（site 为站点名称，完整匹配）；
@@ -355,7 +388,7 @@ const props = defineProps<{
   clearable?: boolean
   height?: string
   fill?: boolean
-  initial?: Partial<Pick<LogFilters, 'ip' | 'site' | 'host' | 'listener' | 'listenerLabel' | 'source' | 'q' | 'level' | 'exclude' | 'range' | 'custom' | 'status'>>
+  initial?: Partial<LogFilters>
   title?: string
   // 从外部套用的筛选条件（切换模块带上的公共条件、常用查询、查询链接），token 变化时生效
   apply?: LogApply
@@ -428,8 +461,10 @@ watch(hide, (v) => {
 
 const isMobile = useIsMobile()
 // 显示偏好：舒适/紧凑/原始文本、换行、毫秒、合并重复；手机与桌面分开记，手机默认两行摘要（舒适）
-const densities = ['comfortable', 'compact', 'raw'] as const
+// 请求表格只对 Web 访问日志可用；其他模块选过它时按紧凑显示
+const densities = computed(() => (kindsOf(moduleIdOf(props.url)).access ? (['comfortable', 'compact', 'requests', 'raw'] as const) : (['comfortable', 'compact', 'raw'] as const)))
 const view = reactive<LogViewPrefs>(loadView(storage(), isMobile.value))
+const density = computed(() => (view.density === 'requests' && !kindsOf(moduleIdOf(props.url)).access ? 'compact' : view.density))
 watch(view, (v) => saveView(storage(), isMobile.value, v))
 
 const entries = shallowRef<Row[]>([])
@@ -496,7 +531,57 @@ const detailScope = computed(() => scopeQuery(filters, kinds.value))
 const detailFilter = computed(() => buildQuery(filters, { kinds: kinds.value, hide }))
 // 已生效条件的摘要
 const chips = computed(() => filterChips(filters, kinds.value, props.initial ?? {}))
+// 访问日志快速筛选：4xx、5xx、慢请求（≥ 1 秒）；与手工填写的状态码条件共用同一个字段
+const SLOW_MS = '1000'
+const quickStatus = computed(() => [
+  { key: '4xx', label: '4xx', active: filters.status === '4xx', toggle: () => (filters.status = filters.status === '4xx' ? '' : '4xx') },
+  { key: '5xx', label: '5xx', active: filters.status === '5xx', toggle: () => (filters.status = filters.status === '5xx' ? '' : '5xx') },
+  { key: 'slow', label: t('logx.web.slow'), active: filters.minDur === SLOW_MS, toggle: () => (filters.minDur = filters.minDur === SLOW_MS ? '' : SLOW_MS) },
+])
 const clearOpen = ref(false)
+const exportOpen = ref(false)
+
+// ---- 临时调试日志：有写权限的身份可以临时把该模块的级别调到调试，到期由服务端恢复 ----
+const canDebug = computed(() => !isReadonly.value)
+const debugUntil = ref('')
+const debugRestore = ref('')
+let debugTimer = 0
+async function loadDebug() {
+  try {
+    const v = await api.get<{ until?: string; restore: string }>(`${props.url}/debug`)
+    setDebug(v)
+  } catch {
+    // 旧版本后端没有该接口，不显示
+  }
+}
+// setDebug 记下到期时间，并在到期后清除提示（服务端已自动恢复级别）
+function setDebug(v: { until?: string; restore: string }) {
+  debugUntil.value = v.until ?? ''
+  debugRestore.value = v.restore
+  window.clearTimeout(debugTimer)
+  if (debugUntil.value) {
+    const ms = Date.parse(debugUntil.value) - Date.now()
+    debugTimer = window.setTimeout(() => void loadDebug(), Math.max(1000, Math.min(ms + 1000, 2 ** 31 - 1)))
+  }
+}
+onBeforeUnmount(() => window.clearTimeout(debugTimer))
+async function startDebug() {
+  try {
+    const v = await api.post<{ until?: string; restore: string }>(`${props.url}/debug`, { minutes: 30 })
+    setDebug(v)
+    ElMessage.success(t('logx.debug.started', { time: formatTime(debugUntil.value) }))
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  }
+}
+async function stopDebug() {
+  try {
+    const v = await api.del<{ until?: string; restore: string }>(`${props.url}/debug`)
+    setDebug(v)
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  }
+}
 
 const sourceOptions = computed(() => {
   const list = [...new Set([...apiSources.value, ...seenSources.value])].sort((a, b) => a.localeCompare(b))
@@ -549,11 +634,11 @@ const emptyText = computed(() => {
 
 const items = computed(() =>
   displayItems(entries.value, {
-    merge: view.merge && view.density !== 'raw',
+    merge: view.merge && density.value !== 'raw' && density.value !== 'requests',
     expanded: expandedGroups,
     markers: markers.value,
     gaps: gaps.value,
-    days: view.density !== 'raw',
+    days: density.value !== 'raw',
   }),
 )
 
@@ -585,29 +670,7 @@ async function loadSources() {
 
 // currentQuery 当前视图的查询参数（筛选条件 + 边界 + 原始文本），查询、翻页与导出共用
 function currentQuery(): string {
-  return buildQuery(filters, { kinds: kinds.value, hide, ...boundaryParams(boundary.value) }) + (view.density === 'raw' ? '&raw=1' : '')
-}
-
-// exportLogs 按当前视图导出日志（含落盘的历史与归档、遵守查看边界）：用下载链接让浏览器直接把响应流式写入文件，导出大量日志时不占页面内存。
-// 链接带不上界面语言的请求头，用 lang 参数让导出内容与关键词匹配都按界面语言
-async function exportLogs(format: string) {
-  // 先用轻量的来源接口确认会话仍有效：会话过期时 api 会跳转登录页，避免浏览器把 401 的错误 JSON 当作导出文件保存
-  try {
-    await api.get(`${props.url}/sources`)
-  } catch (e) {
-    if (e instanceof ApiError && e.status !== 401) {
-      ElMessage.error(e.message)
-    }
-    return
-  }
-  const q = new URLSearchParams({ format, lang: String(locale.value) })
-  const a = document.createElement('a')
-  a.href = `${props.url}/export?${q.toString()}${currentQuery()}`
-  a.rel = 'noopener'
-  a.download = ''
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
+  return buildQuery(filters, { kinds: kinds.value, hide, ...boundaryParams(boundary.value) }) + (density.value === 'raw' ? '&raw=1' : '')
 }
 
 // arr 把接口返回值规范为数组：旧版本后端没有命中时返回 null
@@ -642,6 +705,8 @@ function chipText(c: FilterChip): string {
       return `${t('components.logViewer.exclude')}：${c.value}`
     case 'source':
       return `${t('logx.detail.source')}：${c.value}`
+    case 'minDur':
+      return t('logx.web.slowChip', { ms: c.value })
     default:
       return `${t(`logx.field.${c.key}`)}：${c.value}`
   }
@@ -687,6 +752,13 @@ function applyField(key: string, value: string) {
     filters.host = value
   } else if (key === 'status' && kinds.value.status) {
     filters.status = value
+  } else if (key === 'rule') {
+    // 规则 ID 精确匹配，不会混入 ID 相近的规则
+    filters.rule = value
+    return
+  } else if (key === 'rid') {
+    filters.rid = value
+    return
   } else {
     const word = /\s/.test(value) ? `"${value}"` : value
     filters.q = filters.q.trim() ? `${filters.q.trim()} ${word}` : word
@@ -1165,7 +1237,7 @@ async function selectedWithContext(context: boolean): Promise<LogEntry[]> {
   }
   const first = list[0].seq
   const last = list[list.length - 1].seq
-  const raw = view.density === 'raw' ? '&raw=1' : ''
+  const raw = density.value === 'raw' ? '&raw=1' : ''
   type Ctx = { entries: LogEntry[] }
   const [a, b] = await Promise.all([
     api.get<Ctx>(`${props.url}/context?seq=${first}&before=5&after=0${detailScope.value}${raw}`),
@@ -1208,8 +1280,12 @@ function clearSelection() {
 
 function onMore(cmd: string | number | object) {
   const c = String(cmd)
-  if (c.startsWith('export:')) {
-    void exportLogs(c.slice(7))
+  if (c === 'export') {
+    exportOpen.value = true
+  } else if (c === 'debug:start') {
+    void startDebug()
+  } else if (c === 'debug:stop') {
+    void stopDebug()
   } else if (c === 'copy:view') {
     void copyText(entriesText(entries.value))
   } else if (c === 'marker') {
@@ -1516,6 +1592,9 @@ onActivated(async () => {
 
 onMounted(async () => {
   void loadSources()
+  if (canDebug.value) {
+    void loadDebug()
+  }
   lastLoadedQuery = currentQuery()
   // 首次拉取完成后再开始轮询，避免首屏请求较慢时重复拉取
   await poll()
@@ -1629,6 +1708,28 @@ defineExpose({ reload, filters })
 .live:focus-visible {
   border-color: var(--el-color-primary-light-5);
   outline: none;
+}
+.quick-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-3);
+}
+.qs {
+  height: 24px;
+  padding: 0 var(--g-space-3);
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--g-radius-pill);
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: var(--g-fs-xs);
+  cursor: pointer;
+}
+.qs.active {
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  color: var(--g-text-primary);
+  font-weight: 600;
 }
 .chips {
   display: flex;
@@ -1831,6 +1932,10 @@ defineExpose({ reload, filters })
   }
   .actions {
     margin-left: 0;
+  }
+  .qs {
+    height: 32px;
+    padding: 0 var(--g-space-4);
   }
   .live {
     height: 40px;

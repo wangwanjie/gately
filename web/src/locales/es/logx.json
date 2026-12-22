@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "Cómodo",
     "compact": "Compacto",
-    "raw": "Texto sin formato"
+    "raw": "Texto sin formato",
+    "requests": "Tabla de solicitudes"
   },
   "view": {
     "wrap": "Ajuste de línea",
@@ -106,8 +107,11 @@
     "admin": "Usuario admin",
     "dur": "Duración",
     "upstream": "Backend",
-    "rid": "ID de solicitud",
-    "listener": "Listener"
+    "rid": "ID de correlación",
+    "listener": "Listener",
+    "obj": "ID de objeto",
+    "stage": "Etapa",
+    "result": "Resultado"
   },
   "deny": {
     "ban": "Bloqueado",
@@ -125,7 +129,8 @@
     "text": "Texto original",
     "time": "Hora",
     "module": "Módulo",
-    "source": "Origen"
+    "source": "Origen",
+    "related": "Ver registros relacionados"
   },
   "listSep": ", ",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "Ver resultados"
+  },
+  "object": {
+    "menu": "Registros",
+    "title": "Registros de {name}",
+    "nameMatched": "Algunos registros antiguos no tienen ID de objeto y se asocian por el nombre «{name}»: las entradas de objetos con el mismo nombre pueden mezclarse, y las anteriores a un cambio de nombre o eliminación pueden faltar",
+    "openPage": "Abrir en Registros de ejecución",
+    "chip": "Objeto: {name}",
+    "ridChip": "ID de correlación: {rid}",
+    "relatedTitle": "Registros relacionados {rid}"
+  },
+  "web": {
+    "quick": "Filtrar por resultado de la solicitud",
+    "slow": "Lenta ≥ 1 s",
+    "slowChip": "Duración ≥ {ms} ms"
+  },
+  "multi": {
+    "all": "Todos los módulos a los que tienes acceso",
+    "modules": "Módulos a combinar",
+    "toggle": "Multimódulo",
+    "toggleTip": "Combina los registros de ejecución de varios módulos en una sola línea de tiempo",
+    "missing": "Algunos módulos no devolvieron resultados: {list}",
+    "reason": {
+      "disabled": "deshabilitado",
+      "forbidden": "sin permiso",
+      "timeout": "tiempo de espera agotado",
+      "unknown": "no encontrado"
+    },
+    "exportTip": "Exporta los registros de todos los módulos seleccionados que coinciden con los filtros actuales (hasta 200 000)"
+  },
+  "stage": {
+    "issue": "Emisión",
+    "save": "Guardado",
+    "deploy": "Implementación"
+  },
+  "result": {
+    "ok": "Correcto",
+    "fail": "Fallido"
+  },
+  "ssl": {
+    "lastRun": "Última emisión",
+    "runTitle": "{name} · última emisión",
+    "runNote": "La emisión, el guardado y cada destino de implementación de esta ejecución comparten el mismo ID de ejecución y se etiquetan por etapa y resultado, de modo que una emisión correcta con una implementación fallida se muestra por separado",
+    "noRun": "Todavía no se ha registrado ninguna emisión para este certificado"
+  },
+  "cron": {
+    "runLogs": "Registros de esta ejecución",
+    "runTitle": "{name} · ejecución de {time}"
+  },
+  "notify": {
+    "relatedTip": "Muestra la tarea o solicitud que originó esta notificación y sus registros de entrega, reintento y reenvío",
+    "noRid": "Los registros anteriores o los eventos sin ID de ejecución no tienen registros relacionados"
+  },
+  "guard": {
+    "why": "Motivo",
+    "whyNote": "Registros de prevención de intrusiones filtrados por esta dirección: los aciertos contados y el propio bloqueo; para bloqueos por sondeo de rutas, el detalle enlaza con la solicitud que lo provocó"
+  },
+  "audit": {
+    "module": "Módulo",
+    "actor": "Operador",
+    "result": "Resultado",
+    "ok": "Correcto",
+    "fail": "Fallido",
+    "verb": {
+      "login": "Inicio de sesión",
+      "loginFailed": "Error de inicio de sesión",
+      "create": "Creado",
+      "update": "Modificado",
+      "delete": "Eliminado",
+      "run": "Ejecutó {action}",
+      "enable": "Habilitado o deshabilitado",
+      "view": "Visto",
+      "other": "Acción"
+    }
+  },
+  "history": {
+    "logs": "Registros alrededor",
+    "logsTitle": "Registros de {name} en los 5 minutos alrededor de {time}"
+  },
+  "timeline": {
+    "logLevel": "Nivel de registros de ejecución",
+    "logLevels": {
+      "warn": "Registros: avisos y superiores",
+      "info": "Registros: información y superiores",
+      "debug": "Registros: depuración y superiores"
+    },
+    "scope": "Registros de ejecución: {modules} módulos consultados, {level}, máximo {n} por módulo, {found} encontrados",
+    "capped": "; algunos módulos alcanzaron el límite y los registros anteriores no se muestran",
+    "includeInfo": "Incluir nivel de información",
+    "raw": "Registros sin procesar",
+    "version": "Versión de configuración correspondiente"
+  },
+  "stats": {
+    "title": "Resumen de anomalías",
+    "tip": "Resume los registros recientes que coinciden con los filtros actuales: niveles, distribución en el tiempo, principales orígenes y errores frecuentes",
+    "scope": "Alcance: los últimos {n} registros que coinciden con los filtros actuales ({from} – {to})",
+    "none": "No hay registros que coincidan con los filtros actuales",
+    "truncated": "Solo se cuentan los últimos {max} registros; los registros anteriores no se incluyen",
+    "levels": "Niveles (haz clic para filtrar)",
+    "timeline": "Distribución en el tiempo (gris: otros, naranja: avisos, rojo: errores)",
+    "sources": "Principales orígenes (haz clic para filtrar)",
+    "top": "Avisos y errores frecuentes (haz clic para filtrar por este tipo)"
+  },
+  "export": {
+    "menu": "Exportar…",
+    "title": "Exportar registros",
+    "scope": "Alcance",
+    "scopeAll": "Todo el historial que coincide con los filtros actuales (incluidos los archivos guardados y los comprimidos)",
+    "scopeView": "Las {n} entradas en pantalla",
+    "scopeSelected": "Las {n} entradas seleccionadas",
+    "withContext": "Incluir 5 líneas de contexto",
+    "format": "Formato",
+    "redacted": "Exportación con datos ocultos",
+    "redactedTip": "Mismas reglas que «Copiar ocultando datos»: direcciones, dominios, usuarios, rutas, parámetros de URL y credenciales se sustituyen por alias, y los valores iguales comparten un mismo alias dentro del archivo",
+    "download": "Descargar",
+    "empty": "No hay nada que exportar",
+    "help": {
+      "all": "Generado en streaming por el servidor, incluido el historial en archivos de log y archivos comprimidos, respetando los filtros y el límite de vista actuales; los rangos amplios pueden tardar un poco",
+      "view": "Solo las entradas cargadas y mostradas en la página",
+      "selected": "Las entradas originales seleccionadas, opcionalmente con contexto"
+    }
+  },
+  "debug": {
+    "start": "Activar registros de depuración temporalmente ({n} min)",
+    "stop": "Finalizar depuración temporal (hasta {time})",
+    "active": "Los registros de depuración están activos hasta {time}; después vuelven automáticamente al nivel {level}",
+    "end": "Finalizar ahora",
+    "started": "Registros de depuración activados; se restablecerán automáticamente a las {time}"
+  },
+  "storage": {
+    "settingsTab": "Configuración",
+    "tab": "Almacenamiento",
+    "memoryOnly": "El guardado en disco está desactivado: los registros solo viven en memoria y se pierden al reiniciar",
+    "lowDisk": "Poco espacio libre en la partición de los registros ({free} restantes); es posible que dejen de escribirse",
+    "writeError": "Error al escribir en disco los registros de {module} ({time}): {error}",
+    "dir": "Directorio de registros",
+    "disk": "{free} libres de {total}",
+    "total": "Archivos de log, total {size}",
+    "policy": "{lines} entradas en memoria por módulo · {file} MB por archivo · los registros de acceso se conservan {days} días, hasta {access}",
+    "debugUntil": "Depuración hasta {time}",
+    "writeFailed": "Error al escribir en disco",
+    "notPersisted": "No guardado en disco",
+    "memory": "Memoria {n}/{cap}",
+    "range": "Más antiguo {from}, más reciente {to}",
+    "noRecords": "Sin registros por ahora",
+    "files": "{n} archivos",
+    "archived": "archivado diario, se conserva {days} días",
+    "whyTitle": "Posibles motivos por los que no se encuentran algunos registros:",
+    "why": {
+      "notCollected": "No recopilado: el nivel está por debajo del nivel efectivo actual, o la función no escribe este tipo de registros (puedes activar los registros de depuración temporalmente)",
+      "expired": "Caducado: rotado tras superar el límite de memoria o de tamaño de archivo, o eliminado tras superar el periodo de retención de los registros de acceso",
+      "filtered": "Filtrado: excluido por los filtros actuales, el límite de vista o los interruptores de ocultar; restablece los filtros o muestra el historial",
+      "failed": "Error en la consulta: interrupción de red, permisos insuficientes o fallo al escribir en disco; la página muestra el motivo concreto"
+    }
   }
 }

@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "Komfortabel",
     "compact": "Kompakt",
-    "raw": "Rohtext"
+    "raw": "Rohtext",
+    "requests": "Anfragetabelle"
   },
   "view": {
     "wrap": "Zeilenumbruch",
@@ -106,8 +107,11 @@
     "admin": "Admin-Benutzer",
     "dur": "Dauer",
     "upstream": "Backend",
-    "rid": "Anfrage-ID",
-    "listener": "Listener"
+    "rid": "Korrelations-ID",
+    "listener": "Listener",
+    "obj": "Objekt-ID",
+    "stage": "Phase",
+    "result": "Ergebnis"
   },
   "deny": {
     "ban": "Gesperrt",
@@ -125,7 +129,8 @@
     "text": "Originaltext",
     "time": "Zeit",
     "module": "Modul",
-    "source": "Quelle"
+    "source": "Quelle",
+    "related": "Zugehörige Einträge anzeigen"
   },
   "listSep": ", ",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "Ergebnisse anzeigen"
+  },
+  "object": {
+    "menu": "Protokolle",
+    "title": "Protokolle von {name}",
+    "nameMatched": "Einige ältere Protokolle haben keine Objekt-ID und werden über den Namen „{name}\" zugeordnet: Einträge gleichnamiger Objekte können sich vermischen, und Einträge von vor einer Umbenennung oder Löschung können fehlen",
+    "openPage": "In Laufzeitprotokollen öffnen",
+    "chip": "Objekt: {name}",
+    "ridChip": "Korrelations-ID: {rid}",
+    "relatedTitle": "Zugehörige Einträge {rid}"
+  },
+  "web": {
+    "quick": "Nach Anfrageergebnis filtern",
+    "slow": "Langsam ≥ 1 s",
+    "slowChip": "Dauer ≥ {ms} ms"
+  },
+  "multi": {
+    "all": "Alle Module mit Zugriff",
+    "modules": "Zu kombinierende Module",
+    "toggle": "Modulübergreifend",
+    "toggleTip": "Führt Laufzeitprotokolle mehrerer Module auf einer Zeitleiste zusammen",
+    "missing": "Einige Module haben keine Ergebnisse geliefert: {list}",
+    "reason": {
+      "disabled": "deaktiviert",
+      "forbidden": "keine Berechtigung",
+      "timeout": "Zeitüberschreitung",
+      "unknown": "nicht gefunden"
+    },
+    "exportTip": "Exportiert Protokolle aller ausgewählten Module, die den aktuellen Filtern entsprechen (bis zu 200.000)"
+  },
+  "stage": {
+    "issue": "Ausstellung",
+    "save": "Speichern",
+    "deploy": "Bereitstellung"
+  },
+  "result": {
+    "ok": "Erfolgreich",
+    "fail": "Fehlgeschlagen"
+  },
+  "ssl": {
+    "lastRun": "Letzte Ausstellung",
+    "runTitle": "{name} · letzte Ausstellung",
+    "runNote": "Ausstellung, Speicherung und jedes Deploy-Ziel dieses Laufs teilen sich dieselbe Lauf-ID und werden nach Phase und Ergebnis gekennzeichnet, sodass eine erfolgreiche Ausstellung mit fehlgeschlagenem Deploy separat angezeigt wird",
+    "noRun": "Für dieses Zertifikat wurde noch keine Ausstellung aufgezeichnet"
+  },
+  "cron": {
+    "runLogs": "Protokolle dieses Laufs",
+    "runTitle": "{name} · Lauf um {time}"
+  },
+  "notify": {
+    "relatedTip": "Zeigt die Aufgabe oder Anfrage, die diese Benachrichtigung ausgelöst hat, sowie deren Zustellungs-, Wiederholungs- und Nachsende-Einträge",
+    "noRid": "Ältere Einträge oder Ereignisse ohne Lauf-ID haben keine zugehörigen Einträge"
+  },
+  "guard": {
+    "why": "Warum",
+    "whyNote": "Protokolle des Einbruchschutzes nach dieser Adresse gefiltert: die gezählten Treffer und die Sperre selbst; bei Sperren wegen Pfad-Scans verweist die Detailansicht auf die auslösende Anfrage"
+  },
+  "audit": {
+    "module": "Modul",
+    "actor": "Bediener",
+    "result": "Ergebnis",
+    "ok": "Erfolgreich",
+    "fail": "Fehlgeschlagen",
+    "verb": {
+      "login": "Angemeldet",
+      "loginFailed": "Anmeldung fehlgeschlagen",
+      "create": "Erstellt",
+      "update": "Geändert",
+      "delete": "Gelöscht",
+      "run": "{action} ausgeführt",
+      "enable": "Aktiviert oder deaktiviert",
+      "view": "Angesehen",
+      "other": "Aktion"
+    }
+  },
+  "history": {
+    "logs": "Umliegende Protokolle",
+    "logsTitle": "Protokolle von {name} innerhalb von 5 Minuten um {time}"
+  },
+  "timeline": {
+    "logLevel": "Laufzeitprotokoll-Stufe",
+    "logLevels": {
+      "warn": "Protokolle: Warnungen und höher",
+      "info": "Protokolle: Info und höher",
+      "debug": "Protokolle: Debug und höher"
+    },
+    "scope": "Laufzeitprotokolle: {modules} Module durchsucht, {level}, höchstens {n} je Modul, {found} gefunden",
+    "capped": "; einige Module haben das Limit erreicht, ältere Protokolle werden nicht aufgeführt",
+    "includeInfo": "Info-Stufe einbeziehen",
+    "raw": "Rohdaten-Einträge",
+    "version": "Entsprechende Konfigurationsversion"
+  },
+  "stats": {
+    "title": "Anomalieübersicht",
+    "tip": "Fasst aktuelle Protokolle zusammen, die den aktuellen Filtern entsprechen: Stufen, Zeitverlauf, Rangliste der Quellen und häufige Fehler",
+    "scope": "Umfang: die neuesten {n} Protokolle, die den aktuellen Filtern entsprechen ({from} – {to})",
+    "none": "Keine Protokolle entsprechen den aktuellen Filtern",
+    "truncated": "Es werden nur die neuesten {max} Protokolle gezählt; ältere Protokolle sind nicht enthalten",
+    "levels": "Stufen (zum Filtern klicken)",
+    "timeline": "Zeitverlauf (grau: sonstige, orange: Warnungen, rot: Fehler)",
+    "sources": "Rangliste der Quellen (zum Filtern klicken)",
+    "top": "Häufige Warnungen und Fehler (zum Filtern nach dieser Art klicken)"
+  },
+  "export": {
+    "menu": "Exportieren…",
+    "title": "Protokolle exportieren",
+    "scope": "Bereich",
+    "scopeAll": "Der gesamte Verlauf, der den aktuellen Filtern entspricht (einschließlich gespeicherter Dateien und Archive)",
+    "scopeView": "Die {n} angezeigten Einträge",
+    "scopeSelected": "Die ausgewählten {n} Einträge",
+    "withContext": "5 Zeilen Kontext einschließen",
+    "format": "Format",
+    "redacted": "Anonymisierter Export",
+    "redactedTip": "Dieselben Regeln wie bei „Anonymisiert kopieren\": Adressen, Domains, Benutzer, Pfade, URL-Parameter und Zugangsdaten werden durch Platzhalter ersetzt, und gleiche Werte teilen sich innerhalb der Datei denselben Platzhalter",
+    "download": "Herunterladen",
+    "empty": "Nichts zu exportieren",
+    "help": {
+      "all": "Wird vom Server im Stream erzeugt, einschließlich des Verlaufs in Protokolldateien und komprimierten Archiven, unter Beachtung der aktuellen Filter und der Anzeigegrenze; große Bereiche können etwas dauern",
+      "view": "Nur die auf der Seite geladenen und angezeigten Einträge",
+      "selected": "Die ausgewählten Originaleinträge, optional mit Kontext"
+    }
+  },
+  "debug": {
+    "start": "Debug-Protokolle vorübergehend aktivieren ({n} Min.)",
+    "stop": "Temporäres Debugging beenden (bis {time})",
+    "active": "Debug-Protokolle sind bis {time} aktiv und kehren danach automatisch zur Stufe {level} zurück",
+    "end": "Jetzt beenden",
+    "started": "Debug-Protokolle aktiviert; automatische Rückkehr um {time}"
+  },
+  "storage": {
+    "settingsTab": "Einstellungen",
+    "tab": "Speicher",
+    "memoryOnly": "Speichern auf der Festplatte ist aus: Protokolle liegen nur im Speicher und gehen beim Neustart verloren",
+    "lowDisk": "Wenig freier Speicher auf der Protokollpartition (noch {free}); Protokolle werden möglicherweise nicht mehr geschrieben",
+    "writeError": "Schreiben der {module}-Protokolle auf die Festplatte fehlgeschlagen ({time}): {error}",
+    "dir": "Protokollverzeichnis",
+    "disk": "{free} frei von {total}",
+    "total": "Protokolldateien insgesamt {size}",
+    "policy": "{lines} Einträge im Speicher je Modul · {file} MB je Datei · Zugriffsprotokolle {days} Tage aufbewahrt, bis zu {access}",
+    "debugUntil": "Debug bis {time}",
+    "writeFailed": "Schreiben auf die Festplatte fehlgeschlagen",
+    "notPersisted": "Nicht auf der Festplatte gespeichert",
+    "memory": "Speicher {n}/{cap}",
+    "range": "Ältester {from}, neuester {to}",
+    "noRecords": "Noch keine Einträge",
+    "files": "{n} Dateien",
+    "archived": "tägliche Archivierung, {days} Tage aufbewahrt",
+    "whyTitle": "Mögliche Gründe, warum manche Protokolle nicht gefunden werden:",
+    "why": {
+      "notCollected": "Nicht erfasst: Die Stufe liegt unter der aktuell geltenden Stufe, oder die Funktion schreibt diese Art von Protokollen gar nicht (Debug-Protokolle lassen sich vorübergehend aktivieren)",
+      "expired": "Abgelaufen: nach Überschreiten des Speicher- oder Dateigrößenlimits rotiert, oder nach Ablauf der Aufbewahrungsfrist der Zugriffsprotokolle entfernt",
+      "filtered": "Herausgefiltert: durch aktuelle Filter, die Anzeigegrenze oder Ausblenden-Schalter ausgeschlossen; Filter zurücksetzen oder Verlauf anzeigen",
+      "failed": "Abfrage fehlgeschlagen: Netzwerkunterbrechung, fehlende Berechtigung oder Schreibfehler auf der Festplatte; die Seite zeigt den genauen Grund"
+    }
   }
 }

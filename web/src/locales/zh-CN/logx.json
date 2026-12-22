@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "舒适",
     "compact": "紧凑",
-    "raw": "原始文本"
+    "raw": "原始文本",
+    "requests": "请求表格"
   },
   "view": {
     "wrap": "自动换行",
@@ -106,8 +107,11 @@
     "admin": "后台用户",
     "dur": "耗时",
     "upstream": "后端",
-    "rid": "请求 ID",
-    "listener": "监听器"
+    "rid": "关联 ID",
+    "listener": "监听器",
+    "obj": "对象 ID",
+    "stage": "阶段",
+    "result": "结果"
   },
   "deny": {
     "ban": "已封禁",
@@ -125,7 +129,8 @@
     "text": "原文",
     "time": "时间",
     "module": "模块",
-    "source": "来源"
+    "source": "来源",
+    "related": "查看关联记录"
   },
   "listSep": "、",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "查看结果"
+  },
+  "object": {
+    "menu": "日志",
+    "title": "{name} 的日志",
+    "nameMatched": "部分较早的日志没有对象 ID，按名称「{name}」关联：同名对象的记录可能混在一起，改名或删除前的记录可能查不到",
+    "openPage": "在运行日志中查看",
+    "chip": "对象：{name}",
+    "ridChip": "关联 ID：{rid}",
+    "relatedTitle": "关联记录 {rid}"
+  },
+  "web": {
+    "quick": "按请求结果筛选",
+    "slow": "慢请求 ≥ 1 秒",
+    "slowChip": "耗时 ≥ {ms} 毫秒"
+  },
+  "multi": {
+    "all": "全部有权限的模块",
+    "modules": "要合并查看的模块",
+    "toggle": "跨模块",
+    "toggleTip": "在同一时间轴上合并多个模块的运行日志",
+    "missing": "部分模块没有返回结果：{list}",
+    "reason": {
+      "disabled": "未开启",
+      "forbidden": "没有权限",
+      "timeout": "查询超时",
+      "unknown": "不存在"
+    },
+    "exportTip": "跨模块导出当前条件下的日志（最多 20 万条）"
+  },
+  "stage": {
+    "issue": "签发",
+    "save": "保存",
+    "deploy": "部署"
+  },
+  "result": {
+    "ok": "成功",
+    "fail": "失败"
+  },
+  "ssl": {
+    "lastRun": "本轮签发",
+    "runTitle": "{name} · 本轮签发",
+    "runNote": "本轮签发、保存与各部署目标的记录带同一个执行 ID，按阶段与结果标注：签发成功但部署失败时可以分别看到",
+    "noRun": "这张证书还没有签发记录"
+  },
+  "cron": {
+    "runLogs": "本次运行日志",
+    "runTitle": "{name} · {time} 的运行"
+  },
+  "notify": {
+    "relatedTip": "查看触发这条通知的任务或请求，以及投递、重试与补推记录",
+    "noRid": "较早的记录或未带执行 ID 的事件没有关联记录"
+  },
+  "guard": {
+    "why": "为什么",
+    "whyNote": "按地址筛选入侵防护日志：包含触发计数的记录与封禁记录；路径探测类封禁可在详情里查看触发它的那次请求"
+  },
+  "audit": {
+    "module": "模块",
+    "actor": "操作者",
+    "result": "结果",
+    "ok": "成功",
+    "fail": "失败",
+    "verb": {
+      "login": "登录成功",
+      "loginFailed": "登录失败",
+      "create": "新建",
+      "update": "修改",
+      "delete": "删除",
+      "run": "执行 {action}",
+      "enable": "启用或停用",
+      "view": "查看",
+      "other": "操作"
+    }
+  },
+  "history": {
+    "logs": "前后日志",
+    "logsTitle": "{name} 在 {time} 前后 5 分钟的日志"
+  },
+  "timeline": {
+    "logLevel": "运行日志级别",
+    "logLevels": {
+      "warn": "日志：警告及以上",
+      "info": "日志：信息及以上",
+      "debug": "日志：调试及以上"
+    },
+    "scope": "运行日志：查询了 {modules} 个模块，{level}，每个模块最多 {n} 条，找到 {found} 条",
+    "capped": "；有模块达到上限，更早的日志没有列出",
+    "includeInfo": "包含信息级别",
+    "raw": "原始记录",
+    "version": "对应的配置版本"
+  },
+  "stats": {
+    "title": "异常概览",
+    "tip": "统计符合当前条件的最近日志：级别分布、时间分布、来源排行与高频错误",
+    "scope": "统计范围：符合当前条件的最近 {n} 条日志（{from} – {to}）",
+    "none": "没有符合当前条件的日志",
+    "truncated": "只统计了最近 {max} 条，更早的日志未计入",
+    "levels": "级别分布（点击筛选）",
+    "timeline": "时间分布（灰：其他，橙：警告，红：错误）",
+    "sources": "来源排行（点击筛选）",
+    "top": "高频警告与错误（点击按这类错误筛选）"
+  },
+  "export": {
+    "menu": "导出…",
+    "title": "导出日志",
+    "scope": "范围",
+    "scopeAll": "当前条件的全部历史（含落盘与归档）",
+    "scopeView": "当前显示的 {n} 条",
+    "scopeSelected": "已选的 {n} 条",
+    "withContext": "包含上下各 5 条",
+    "format": "格式",
+    "redacted": "脱敏导出",
+    "redactedTip": "与「脱敏复制」规则相同：地址、域名、用户、路径、URL 参数与凭据替换为代号，同一文件中相同的值使用同一个代号",
+    "download": "下载",
+    "empty": "没有可导出的日志",
+    "help": {
+      "all": "由服务器流式生成，包含日志文件与压缩归档中的历史，遵守当前筛选与查看边界；大范围导出可能需要一些时间",
+      "view": "只导出页面上已加载并显示的日志（不含被合并折叠前未加载的部分）",
+      "selected": "导出选中的原始记录，可附带上下文"
+    }
+  },
+  "debug": {
+    "start": "临时开启调试日志（{n} 分钟）",
+    "stop": "结束临时调试（至 {time}）",
+    "active": "调试日志开启至 {time}，到期后自动恢复为 {level} 级别",
+    "end": "立即结束",
+    "started": "已开启调试日志，至 {time} 自动恢复"
+  },
+  "storage": {
+    "settingsTab": "设置",
+    "tab": "存储状态",
+    "memoryOnly": "未开启落盘：日志只保存在内存里，重启后丢失",
+    "lowDisk": "日志所在分区剩余空间不足（剩余 {free}），可能无法继续写入",
+    "writeError": "{module} 的日志写盘失败（{time}）：{error}",
+    "dir": "日志目录",
+    "disk": "分区剩余 {free} / 共 {total}",
+    "total": "日志文件合计 {size}",
+    "policy": "每模块内存 {lines} 条 · 单个文件 {file} MB · 访问日志保留 {days} 天、最多 {access}",
+    "debugUntil": "调试至 {time}",
+    "writeFailed": "写盘失败",
+    "notPersisted": "未落盘",
+    "memory": "内存 {n}/{cap} 条",
+    "range": "最早 {from}，最新 {to}",
+    "noRecords": "暂无记录",
+    "files": "{n} 个文件",
+    "archived": "按天归档，保留 {days} 天",
+    "whyTitle": "查不到某段日志时，可能的原因：",
+    "why": {
+      "notCollected": "未采集：该级别低于当前生效级别，或功能本身不写这类日志（可临时开启调试日志）",
+      "expired": "已过期：超出内存条数或文件大小上限后被轮转，或超过访问日志的保留天数后被清理",
+      "filtered": "已过滤：被当前筛选、查看边界或隐藏开关排除，重置筛选或显示历史即可看到",
+      "failed": "查询失败：网络中断、权限不足或写盘失败，页面会显示具体原因"
+    }
   }
 }

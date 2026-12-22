@@ -26,7 +26,8 @@
   "density": {
     "comfortable": "Confortable",
     "compact": "Compact",
-    "raw": "Texte brut"
+    "raw": "Texte brut",
+    "requests": "Tableau des requêtes"
   },
   "view": {
     "wrap": "Retour à la ligne",
@@ -106,8 +107,11 @@
     "admin": "Utilisateur admin",
     "dur": "Durée",
     "upstream": "Backend",
-    "rid": "ID de requête",
-    "listener": "Écouteur"
+    "rid": "ID de corrélation",
+    "listener": "Écouteur",
+    "obj": "ID de l'objet",
+    "stage": "Étape",
+    "result": "Résultat"
   },
   "deny": {
     "ban": "Banni",
@@ -125,7 +129,8 @@
     "text": "Texte d'origine",
     "time": "Heure",
     "module": "Module",
-    "source": "Source"
+    "source": "Source",
+    "related": "Voir les enregistrements liés"
   },
   "listSep": ", ",
   "source": {
@@ -165,5 +170,158 @@
   },
   "filter": {
     "apply": "Afficher les résultats"
+  },
+  "object": {
+    "menu": "Journaux",
+    "title": "Journaux de {name}",
+    "nameMatched": "Certains anciens journaux n'ont pas d'ID d'objet et sont associés par le nom « {name} » : les entrées d'objets homonymes peuvent se mélanger, et celles antérieures à un renommage ou à une suppression peuvent manquer",
+    "openPage": "Ouvrir dans les journaux d'exécution",
+    "chip": "Objet : {name}",
+    "ridChip": "ID de corrélation : {rid}",
+    "relatedTitle": "Enregistrements liés {rid}"
+  },
+  "web": {
+    "quick": "Filtrer par résultat de requête",
+    "slow": "Lente ≥ 1 s",
+    "slowChip": "Durée ≥ {ms} ms"
+  },
+  "multi": {
+    "all": "Tous les modules auxquels vous avez accès",
+    "modules": "Modules à fusionner",
+    "toggle": "Multi-module",
+    "toggleTip": "Fusionne les journaux d'exécution de plusieurs modules sur une seule frise chronologique",
+    "missing": "Certains modules n'ont renvoyé aucun résultat : {list}",
+    "reason": {
+      "disabled": "désactivé",
+      "forbidden": "sans autorisation",
+      "timeout": "délai dépassé",
+      "unknown": "introuvable"
+    },
+    "exportTip": "Exporte les journaux de tous les modules sélectionnés correspondant aux filtres actuels (jusqu'à 200 000)"
+  },
+  "stage": {
+    "issue": "Émission",
+    "save": "Enregistrement",
+    "deploy": "Déploiement"
+  },
+  "result": {
+    "ok": "Réussi",
+    "fail": "Échoué"
+  },
+  "ssl": {
+    "lastRun": "Dernière émission",
+    "runTitle": "{name} · dernière émission",
+    "runNote": "L'émission, l'enregistrement et chaque cible de déploiement de cette exécution partagent le même ID d'exécution et sont étiquetés par étape et par résultat, de sorte qu'une émission réussie avec un déploiement échoué s'affiche séparément",
+    "noRun": "Aucune émission n'a encore été enregistrée pour ce certificat"
+  },
+  "cron": {
+    "runLogs": "Journaux de cette exécution",
+    "runTitle": "{name} · exécution du {time}"
+  },
+  "notify": {
+    "relatedTip": "Affiche la tâche ou la requête à l'origine de cette notification, ainsi que ses enregistrements de remise, de nouvelle tentative et de renvoi",
+    "noRid": "Les enregistrements plus anciens ou les événements sans ID d'exécution n'ont pas d'enregistrements liés"
+  },
+  "guard": {
+    "why": "Pourquoi",
+    "whyNote": "Journaux de prévention d'intrusion filtrés par cette adresse : les occurrences comptabilisées et le blocage lui-même ; pour les blocages liés au sondage de chemins, le détail renvoie à la requête à l'origine du blocage"
+  },
+  "audit": {
+    "module": "Module",
+    "actor": "Opérateur",
+    "result": "Résultat",
+    "ok": "Réussi",
+    "fail": "Échoué",
+    "verb": {
+      "login": "Connexion réussie",
+      "loginFailed": "Échec de connexion",
+      "create": "Créé",
+      "update": "Modifié",
+      "delete": "Supprimé",
+      "run": "A exécuté {action}",
+      "enable": "Activé ou désactivé",
+      "view": "Consulté",
+      "other": "Action"
+    }
+  },
+  "history": {
+    "logs": "Journaux autour",
+    "logsTitle": "Journaux de {name} dans les 5 minutes autour de {time}"
+  },
+  "timeline": {
+    "logLevel": "Niveau des journaux d'exécution",
+    "logLevels": {
+      "warn": "Journaux : avertissements et supérieur",
+      "info": "Journaux : info et supérieur",
+      "debug": "Journaux : débogage et supérieur"
+    },
+    "scope": "Journaux d'exécution : {modules} modules interrogés, {level}, au plus {n} par module, {found} trouvés",
+    "capped": " ; certains modules ont atteint la limite et les journaux plus anciens ne sont pas listés",
+    "includeInfo": "Inclure le niveau info",
+    "raw": "Enregistrements bruts",
+    "version": "Version de configuration correspondante"
+  },
+  "stats": {
+    "title": "Aperçu des anomalies",
+    "tip": "Résume les journaux récents correspondant aux filtres actuels : niveaux, répartition dans le temps, classement des sources et erreurs fréquentes",
+    "scope": "Portée : les {n} derniers journaux correspondant aux filtres actuels ({from} – {to})",
+    "none": "Aucun journal ne correspond aux filtres actuels",
+    "truncated": "Seuls les {max} derniers journaux sont comptabilisés ; les journaux plus anciens ne sont pas inclus",
+    "levels": "Niveaux (cliquer pour filtrer)",
+    "timeline": "Répartition dans le temps (gris : autres, orange : avertissements, rouge : erreurs)",
+    "sources": "Classement des sources (cliquer pour filtrer)",
+    "top": "Avertissements et erreurs fréquents (cliquer pour filtrer par ce type)"
+  },
+  "export": {
+    "menu": "Exporter…",
+    "title": "Exporter les journaux",
+    "scope": "Portée",
+    "scopeAll": "Tout l'historique correspondant aux filtres actuels (y compris les fichiers enregistrés et les archives)",
+    "scopeView": "Les {n} entrées affichées",
+    "scopeSelected": "Les {n} entrées sélectionnées",
+    "withContext": "Inclure 5 lignes de contexte",
+    "format": "Format",
+    "redacted": "Export en masquant",
+    "redactedTip": "Mêmes règles que « Copier en masquant » : adresses, domaines, utilisateurs, chemins, paramètres d'URL et identifiants sont remplacés par des alias, et les valeurs identiques partagent un même alias au sein du fichier",
+    "download": "Télécharger",
+    "empty": "Rien à exporter",
+    "help": {
+      "all": "Généré en flux par le serveur, incluant l'historique des fichiers journaux et des archives compressées, en respectant les filtres et la limite d'affichage actuels ; les grandes plages peuvent prendre du temps",
+      "view": "Seulement les entrées chargées et affichées sur la page",
+      "selected": "Les entrées d'origine sélectionnées, avec contexte en option"
+    }
+  },
+  "debug": {
+    "start": "Activer temporairement les journaux de débogage ({n} min)",
+    "stop": "Mettre fin au débogage temporaire (jusqu'à {time})",
+    "active": "Les journaux de débogage sont activés jusqu'à {time}, puis reviennent automatiquement au niveau {level}",
+    "end": "Terminer maintenant",
+    "started": "Journaux de débogage activés ; retour automatique à {time}"
+  },
+  "storage": {
+    "settingsTab": "Paramètres",
+    "tab": "Stockage",
+    "memoryOnly": "L'enregistrement sur disque est désactivé : les journaux ne vivent qu'en mémoire et sont perdus au redémarrage",
+    "lowDisk": "Espace libre insuffisant sur la partition des journaux ({free} restants) ; l'écriture pourrait s'arrêter",
+    "writeError": "Échec de l'écriture sur disque des journaux de {module} ({time}) : {error}",
+    "dir": "Répertoire des journaux",
+    "disk": "{free} libres sur {total}",
+    "total": "Fichiers journaux, total {size}",
+    "policy": "{lines} entrées en mémoire par module · {file} Mo par fichier · journaux d'accès conservés {days} jours, jusqu'à {access}",
+    "debugUntil": "Débogage jusqu'à {time}",
+    "writeFailed": "Échec de l'écriture sur disque",
+    "notPersisted": "Non enregistré sur disque",
+    "memory": "Mémoire {n}/{cap}",
+    "range": "Le plus ancien {from}, le plus récent {to}",
+    "noRecords": "Aucun enregistrement pour le moment",
+    "files": "{n} fichiers",
+    "archived": "archivage quotidien, conservé {days} jours",
+    "whyTitle": "Raisons possibles si certains journaux sont introuvables :",
+    "why": {
+      "notCollected": "Non collecté : ce niveau est inférieur au niveau actuellement effectif, ou la fonctionnalité n'écrit pas ce type de journaux (vous pouvez activer temporairement les journaux de débogage)",
+      "expired": "Expiré : fait l'objet d'une rotation après dépassement de la limite de mémoire ou de taille de fichier, ou supprimé après la période de conservation des journaux d'accès",
+      "filtered": "Filtré : exclu par les filtres actuels, la limite d'affichage ou les interrupteurs de masquage ; réinitialisez les filtres ou affichez l'historique",
+      "failed": "Échec de la requête : coupure réseau, permissions insuffisantes ou échec d'écriture sur disque ; la page affiche la raison précise"
+    }
   }
 }

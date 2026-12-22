@@ -98,3 +98,41 @@ export function prettyJSON(v: unknown): string {
     return String(v)
   }
 }
+
+// csvCell 防止 CSV 公式注入：以 = + - @ 或制表符、回车开头的单元格在表格软件里会被当作公式执行，前面加单引号按文本显示；
+// 含逗号、引号或换行时按 RFC 4180 加引号
+export function csvCell(s: string): string {
+  let v = s ?? ''
+  if (v && '=+-@\t\r'.includes(v[0])) {
+    v = `'${v}`
+  }
+  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+// CSV 导出的字段列，与服务端导出一致
+export const CSV_FIELDS = ['ip', 'host', 'site', 'status', 'method', 'path', 'dur', 'upstream', 'rule', 'user', 'deny', 'rid']
+
+// entriesCSV 生成 CSV（UTF-8 带 BOM，Excel 按 UTF-8 打开不乱码），module 不为空时第一列为模块
+export function entriesCSV(list: LogEntry[], opt: { module?: string } = {}): string {
+  const head = ['time', 'level', 'source', 'message', ...CSV_FIELDS]
+  if (opt.module !== undefined) {
+    head.unshift('module')
+  }
+  const rows = [head.join(',')]
+  for (const e of list) {
+    const cells = [e.time, e.level, e.source ?? '', e.message, ...CSV_FIELDS.map((k) => e.fields?.[k] ?? '')].map(csvCell)
+    if (opt.module !== undefined) {
+      cells.unshift(csvCell(e.module ?? opt.module))
+    }
+    rows.push(cells.join(','))
+  }
+  return '\ufeff' + rows.join('\r\n') + '\r\n'
+}
+
+// exportFileName 生成导出文件名：模块与时间，脱敏导出带 -redacted
+export function exportFileName(module: string, ext: string, redacted: boolean, now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  const ts = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`
+  const safe = module.replace(/[^A-Za-z0-9_-]/g, '') || 'logs'
+  return `gately-${safe}-logs-${ts}${redacted ? '-redacted' : ''}.${ext}`
+}

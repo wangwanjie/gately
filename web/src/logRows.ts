@@ -24,9 +24,9 @@ export const LONG_CHARS = 400
 export const LONG_LINES = 4
 
 // 可显示为标签、可点击筛选的字段；deny 为访问被拦截的原因，admin 为后台用户
-export const TAG_KEYS = ['ip', 'host', 'site', 'status', 'rule', 'user', 'deny', 'admin']
+export const TAG_KEYS = ['ip', 'host', 'site', 'status', 'rule', 'user', 'deny', 'admin', 'dur', 'rid', 'stage', 'result']
 // 有界面文案的字段名
-export const FIELD_KEYS = ['ip', 'host', 'site', 'status', 'method', 'path', 'rule', 'user', 'deny', 'admin', 'dur', 'upstream', 'rid', 'listener']
+export const FIELD_KEYS = ['ip', 'host', 'site', 'status', 'method', 'path', 'rule', 'user', 'deny', 'admin', 'dur', 'upstream', 'rid', 'listener', 'obj', 'stage', 'result']
 
 // highlightTerms 拆分关键词，逐字符照搬后端 logbuf.ParseKeywords，保证高亮的词与实际过滤的词一致：
 // 空格、制表符与全角空格分隔；双引号开始短语（可以出现在词中间），再遇到双引号时结束当前词，未闭合时到末尾为止；

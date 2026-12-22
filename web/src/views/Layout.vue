@@ -103,11 +103,14 @@
     <!-- 删除或停用前的影响确认、恢复备份与回滚历史版本前的变更说明 -->
     <ImpactDialog v-if="role === 'admin' && used.impact" />
     <RestorePreview v-if="role === 'admin' && used.restore" />
+    <!-- 对象日志：各模块对象的「更多 → 日志」共用，第一次打开时才加载 -->
+    <ObjectLogDialog v-if="used.objectLogs" />
   </div>
 </template>
 
 <script setup lang="ts">
 import Onboarding from '../components/Onboarding.vue'
+import { objectLogs } from '../objectLogs'
 import DemoBanner from '../components/DemoBanner.vue'
 import UpdateBanner from '../components/UpdateBanner.vue'
 import SponsorBanner from '../components/SponsorBanner.vue'
@@ -148,7 +151,8 @@ const ForcePasswordDialog = defineAsyncComponent(() => import('../components/For
 const AccessRiskDialog = defineAsyncComponent(() => import('../components/AccessRiskDialog.vue'))
 const ImpactDialog = defineAsyncComponent(() => import('../components/ImpactDialog.vue'))
 const RestorePreview = defineAsyncComponent(() => import('../components/RestorePreview.vue'))
-const used = reactive({ palette: false, install: false, risk: false, impact: false, restore: false })
+const ObjectLogDialog = defineAsyncComponent(() => import('../components/ObjectLogDialog.vue'))
+const used = reactive({ palette: false, install: false, risk: false, impact: false, restore: false, objectLogs: false })
 // markUsed 在状态第一次变为打开时记下，对应对话框从此挂载
 function markUsed(key: keyof typeof used, open: () => boolean) {
   watch(
@@ -165,6 +169,7 @@ markUsed('palette', () => paletteOpen.value)
 markUsed('risk', () => riskPrompt.visible)
 markUsed('impact', () => impactState.visible)
 markUsed('restore', () => changePreview.visible)
+markUsed('objectLogs', () => objectLogs.visible)
 
 const route = useRoute()
 const { t, locale } = useI18n()

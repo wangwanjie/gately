@@ -25,6 +25,15 @@ export interface LogFilters {
   status: string
   range: Range
   custom: [Date, Date] | null
+  // 对象条件（入口约束）：objKey 为对象的稳定 ID，objName 为名称（旧日志按名称关联），objText 为 '1' 时消息中出现名称也算
+  objKey: string
+  objName: string
+  objText: string
+  // 关联 ID（同一请求或同一次执行）与规则 ID，精确匹配
+  rid: string
+  rule: string
+  // 最小耗时（毫秒），筛选慢请求
+  minDur: string
 }
 
 // ModuleKinds 描述模块日志带有哪些结构化字段：host 域名、status 状态码、access 访问日志（显示隐藏开关）
@@ -63,6 +72,12 @@ export function emptyFilters(): LogFilters {
     status: '',
     range: 'all',
     custom: null,
+    objKey: '',
+    objName: '',
+    objText: '',
+    rid: '',
+    rule: '',
+    minDur: '',
   }
 }
 
@@ -102,7 +117,15 @@ export function filterQuery(f: LogFilters, opt: QueryOptions): string {
   }
   if (opt.kinds.status) {
     add('status', f.status)
+    add('minDur', f.minDur)
   }
+  add('objKey', f.objKey)
+  add('objName', f.objName)
+  if (f.objText && (f.objKey || f.objName)) {
+    q.set('objText', '1')
+  }
+  add('rid', f.rid)
+  add('rule', f.rule)
   if (opt.kinds.access) {
     add('site', f.site)
     add('listener', f.listener)
@@ -160,6 +183,11 @@ export function filtersActive(f: LogFilters, kinds: ModuleKinds): boolean {
     (!!kinds.host && !!f.host.trim()) ||
     (!!kinds.status && !!f.status.trim()) ||
     (!!kinds.access && (!!f.site || !!f.listener)) ||
+    !!f.objKey ||
+    !!f.objName ||
+    !!f.rid ||
+    !!f.rule ||
+    (!!kinds.status && !!f.minDur) ||
     rangeActive(f)
   )
 }
@@ -170,7 +198,7 @@ export type ScopeKey = 'site' | 'listener' | 'source' | 'host' | 'ip'
 // resetFilters 清除用户筛选，保留入口约束（scope 中列出的条件保持入口带入的值）
 export function resetFilters(scope: Partial<LogFilters>): LogFilters {
   const out = emptyFilters()
-  for (const k of ['site', 'listener', 'listenerLabel', 'source', 'host', 'ip'] as const) {
+  for (const k of SCOPE_KEYS) {
     const v = scope[k]
     if (typeof v === 'string' && v) {
       out[k] = v
@@ -178,6 +206,9 @@ export function resetFilters(scope: Partial<LogFilters>): LogFilters {
   }
   return out
 }
+
+// 入口约束可能包含的条件
+export const SCOPE_KEYS = ['site', 'listener', 'listenerLabel', 'source', 'host', 'ip', 'objKey', 'objName', 'objText', 'rid', 'rule', 'status'] as const
 
 // 切换模块时可以带过去的公共条件；其余条件只适用于特定模块
 export const COMMON_KEYS = ['level', 'q', 'exclude', 'ip', 'range', 'custom'] as const
@@ -259,8 +290,14 @@ export function filterChips(f: LogFilters, kinds: ModuleKinds, scope: Partial<Lo
   if (kinds.host && f.host.trim() && f.host !== scope.host) {
     out.push({ key: 'host', value: f.host.trim() })
   }
-  if (kinds.status && f.status.trim()) {
+  if (kinds.status && f.status.trim() && f.status !== scope.status) {
     out.push({ key: 'status', value: f.status.trim() })
+  }
+  if (kinds.status && f.minDur.trim()) {
+    out.push({ key: 'minDur', value: f.minDur.trim() })
+  }
+  if (f.rule.trim() && f.rule !== scope.rule) {
+    out.push({ key: 'rule', value: f.rule.trim() })
   }
   if (rangeActive(f)) {
     out.push({ key: 'range', value: f.range })
@@ -278,6 +315,10 @@ export function clearChip(f: LogFilters, key: FilterChip['key']): void {
   } else if (key === 'listener') {
     f.listener = ''
     f.listenerLabel = ''
+  } else if (key === 'objKey' || key === 'objName') {
+    f.objKey = ''
+    f.objName = ''
+    f.objText = ''
   } else if (key !== 'custom') {
     ;(f as unknown as Record<string, string>)[key] = ''
   }
@@ -321,9 +362,9 @@ export function applyFilters(cur: LogFilters, a: LogApply, scope: Partial<LogFil
 
 function pickScope(scope: Partial<LogFilters>): Partial<LogFilters> {
   const out: Partial<LogFilters> = {}
-  for (const k of ['site', 'listener', 'listenerLabel', 'source', 'host', 'ip'] as const) {
+  for (const k of SCOPE_KEYS) {
     if (scope[k]) {
-      out[k] = scope[k]
+      out[k] = scope[k] as string
     }
   }
   return out
