@@ -174,10 +174,15 @@ type catalog struct {
 }
 
 type tmpl struct {
-	key  string
-	re   *regexp.Regexp
-	out  string
-	nlit int
+	key string
+	// kinds 为各动词对应的捕获方式（verbDigits、verbTail、verbLazy），与 lits 一起在首次需要时拼出正则，见 regexp
+	kinds []byte
+	// reOnce、re 为按需编译的匹配正则：一种语言有上千个模板，启动时全部编译要占约 3 MB 常驻内存，
+	// 而实际出现过的文案只用到其中很少一部分；编译失败时 re 为 nil，按不匹配处理
+	reOnce sync.Once
+	re     *regexp.Regexp
+	out    string
+	nlit   int
 	// lead 为模板以动词开头（如“%s失败: %v”）：整句匹配时前缀会落进第一个参数
 	lead bool
 	// must 是模板中最长的固定片段，用于在跑正则前快速排除不相关的句子
@@ -254,6 +259,45 @@ func CompressLocale(data []byte) []byte {
 	return buf.Bytes()
 }
 
+// 动词的捕获方式
+const (
+	// verbDigits 为 %d：只匹配整数
+	verbDigits byte = iota
+	// verbTail 为以动词结尾的格式串的最后一个动词：取到句末，常见于“失败: %w”这类包装错误
+	verbTail
+	// verbLazy 为其余动词：非贪婪匹配
+	verbLazy
+)
+
+// pattern 按固定片段与动词捕获方式拼出整条模板的正则。
+func (t *tmpl) pattern() string {
+	var sb strings.Builder
+	sb.WriteString("(?s)")
+	for i, kind := range t.kinds {
+		sb.WriteString(regexp.QuoteMeta(t.lits[i]))
+		switch kind {
+		case verbDigits:
+			sb.WriteString(`(-?\d+)`)
+		case verbTail:
+			sb.WriteString(`(.+)`)
+		default:
+			sb.WriteString(`(.+?)`)
+		}
+	}
+	sb.WriteString(regexp.QuoteMeta(t.lits[len(t.lits)-1]))
+	return sb.String()
+}
+
+// regexp 返回模板的匹配正则，首次调用时才编译；并发调用安全。编译失败时返回 nil。
+func (t *tmpl) regexp() *regexp.Regexp {
+	t.reOnce.Do(func() {
+		if re, err := regexp.Compile(t.pattern()); err == nil {
+			t.re = re
+		}
+	})
+	return t.re
+}
+
 func buildCatalog(m map[string]string) *catalog {
 	c := &catalog{exact: map[string]string{}, byKey: map[string]*tmpl{}}
 	for k, v := range m {
@@ -265,11 +309,10 @@ func buildCatalog(m map[string]string) *catalog {
 			c.exact[k] = v
 			continue
 		}
-		var sb strings.Builder
 		nlit := 0
 		must := ""
 		prev := 0
-		t := &tmpl{key: k, out: v}
+		t := &tmpl{key: k, out: v, kinds: make([]byte, 0, len(locs)), lits: make([]string, 0, len(locs)+1)}
 		for _, loc := range locs {
 			lit := strings.ReplaceAll(k[prev:loc[0]], "%%", "%")
 			nlit += len([]rune(lit))
@@ -277,16 +320,14 @@ func buildCatalog(m map[string]string) *catalog {
 				must = lit
 			}
 			t.lits = append(t.lits, lit)
-			sb.WriteString(regexp.QuoteMeta(lit))
 			verb := k[loc[1]-1]
 			switch {
 			case verb == 'd':
-				sb.WriteString(`(-?\d+)`)
+				t.kinds = append(t.kinds, verbDigits)
 			case loc[1] == len(k):
-				// 以动词结尾时取到句末，常见于“失败: %w”这类包装错误
-				sb.WriteString(`(.+)`)
+				t.kinds = append(t.kinds, verbTail)
 			default:
-				sb.WriteString(`(.+?)`)
+				t.kinds = append(t.kinds, verbLazy)
 			}
 			prev = loc[1]
 		}
@@ -296,12 +337,7 @@ func buildCatalog(m map[string]string) *catalog {
 			must = tail
 		}
 		t.lits = append(t.lits, tail)
-		sb.WriteString(regexp.QuoteMeta(tail))
-		re, err := regexp.Compile("(?s)" + sb.String())
-		if err != nil {
-			continue
-		}
-		t.re, t.nlit, t.must, t.lead = re, nlit, must, locs[0][0] == 0
+		t.nlit, t.must, t.lead = nlit, must, locs[0][0] == 0
 		t.parts = parseFill(v)
 		c.tmpls = append(c.tmpls, t)
 		c.byKey[k] = t
@@ -561,7 +597,11 @@ func (c *catalog) translateSlow(lang, s string, depth int) string {
 		if t.must != "" && !strings.Contains(s, t.must) {
 			continue
 		}
-		if m := t.re.FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
+		re := t.regexp()
+		if re == nil {
+			continue
+		}
+		if m := re.FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
 			// 句中还出现了更具体的模板时改走逐段替换：带前缀的日志行（“[warn] [auth] 来自 x 的登录失败: ...”）
 			// 会被“%s失败: %v”这类通用模板整句匹配，前缀连同具体句子落进参数里而无法翻译。
 			// 只有以动词开头的模板会把前缀吞进参数；以字面量开头的模板已锚定句首，整句匹配更准确
@@ -616,7 +656,7 @@ func (c *catalog) longerInside(s string, before []int32, nlit int) bool {
 		if t.must != "" && !strings.Contains(s, t.must) {
 			continue
 		}
-		if t.re.MatchString(s) {
+		if re := t.regexp(); re != nil && re.MatchString(s) {
 			return true
 		}
 	}
@@ -633,9 +673,13 @@ func (c *catalog) capture(lang, s string, m []int, depth int) []string {
 }
 
 func replaceAllIndex(t *tmpl, s string, repl func(m []int) string) string {
+	re := t.regexp()
+	if re == nil {
+		return s
+	}
 	var sb strings.Builder
 	last := 0
-	for _, m := range t.re.FindAllStringSubmatchIndex(s, -1) {
+	for _, m := range re.FindAllStringSubmatchIndex(s, -1) {
 		sb.WriteString(s[last:m[0]])
 		sb.WriteString(repl(m))
 		last = m[1]

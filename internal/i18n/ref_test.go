@@ -20,7 +20,7 @@ func (c *catalog) refTranslate(s string, depth int) string {
 		if t.must != "" && !strings.Contains(s, t.must) {
 			continue
 		}
-		if m := t.re.FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
+		if m := t.regexp().FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
 			if t.lead && c.refLongerInside(s, i) {
 				break
 			}
@@ -59,7 +59,7 @@ func (c *catalog) refLongerInside(s string, i int) bool {
 		if t.must != "" && !strings.Contains(s, t.must) {
 			continue
 		}
-		if t.re.MatchString(s) {
+		if t.regexp().MatchString(s) {
 			return true
 		}
 	}
