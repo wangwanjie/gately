@@ -94,5 +94,6 @@
   "serveConfirmDelete": "Delete this rule?",
   "serveForeign": "{count} Serve entries on the node are not in the rule list and will be cleared the next time rules are applied",
   "serveProto": "Protocol",
-  "serveProtoHelp": "HTTPS needs the control server to issue certificates; with Headscale or other control servers without certificates choose HTTP, which works inside the tailnet only"
+  "serveProtoHelp": "HTTPS needs the control server to issue certificates; with Headscale or other control servers without certificates choose HTTP, which works inside the tailnet only",
+  "networkSection": "Network options"
 }
