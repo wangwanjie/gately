@@ -126,6 +126,11 @@ func (r *runner) canUpdate(rule Rule, settings Settings) bool {
 
 // update 热替换目标地址等配置，监听器与已建立的连接保持不断。调用前需用 canUpdate 确认。
 func (r *runner) update(rule Rule, settings Settings, log *logbuf.Logger) {
+	// 沿用同一个日志写入器只更新来源名称：已建立的连接与 UDP 会话沿用旧配置，规则改名后它们的日志同样使用新名称
+	if prev := r.current(); prev != nil && prev.log != nil {
+		prev.log.SetSource(log.Source())
+		log = prev.log
+	}
 	r.routes.Store(newRoute(rule, settings, log))
 	log.Infof("配置已更新，监听未中断")
 }
