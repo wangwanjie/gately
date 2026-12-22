@@ -84,8 +84,8 @@
             </div>
             </template>
           </div>
-          <el-empty v-if="!sites.length" :description="t('webUsers.sites.none')" :image-size="60" />
-          <el-empty v-else-if="!groups.length" :description="t('webUsers.sites.noMatch')" :image-size="60" />
+          <EmptyState v-if="!sites.length" size="sm" :icon="Globe" :description="t('webUsers.sites.none')" />
+          <EmptyState v-else-if="!groups.length" size="sm" :icon="SearchX" :description="t('webUsers.sites.noMatch')" />
         </div>
       </div>
 
@@ -120,9 +120,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, UserCog, UsersRound } from 'lucide-vue-next'
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, SearchX, UserCog, UsersRound } from 'lucide-vue-next'
 import { api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import GroupHeader from '../components/GroupHeader.vue'
