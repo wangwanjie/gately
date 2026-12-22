@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Marque os tipos de falha a contar, pelo menos um. Pré-conexões do navegador e trocas de rede do celular também causam «corte no meio do handshake»; use um número folgado.",
     "withinTls": "falhas de handshake em",
     "testReasons": "Motivos da falha",
-    "testReasonsPlaceholder": "Um motivo de falha de handshake por linha, p. ex. EOF ou tls: first record does not look like a TLS handshake; apenas o tipo é testado"
+    "testReasonsPlaceholder": "Um motivo de falha de handshake por linha, p. ex. EOF ou tls: first record does not look like a TLS handshake; apenas o tipo é testado",
+    "sectionMatch": "Correspondência",
+    "sectionBan": "Condições de bloqueio",
+    "nameRequired": "Informe um nome",
+    "targetRequired": "Preencha: {field}",
+    "filterRequired": "Informe pelo menos uma regra de filtro"
   },
   "trap": {
     "title": "Portas armadilha",

@@ -114,5 +114,11 @@
   "httpBody": "Cuerpo",
   "httpBodyPlaceholder": "Opcional, p. ej. {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "No verificar el certificado",
-  "httpInsecureHelp": "Actívalo si el destino usa un certificado autofirmado; solo dispositivos de la red local"
+  "httpInsecureHelp": "Actívalo si el destino usa un certificado autofirmado; solo dispositivos de la red local",
+  "sectionPower": "Apagado remoto",
+  "nameRequired": "Introduce un nombre de dispositivo",
+  "macRequired": "Introduce al menos una dirección MAC",
+  "connRequired": "Elige la conexión SSH para el apagado",
+  "commandRequired": "Introduce el comando de apagado",
+  "httpURLRequired": "Introduce la URL de la solicitud de apagado"
 }

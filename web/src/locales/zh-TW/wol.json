@@ -114,5 +114,11 @@
   "httpBody": "請求本文",
   "httpBodyPlaceholder": "選填，如 {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "不驗證憑證",
-  "httpInsecureHelp": "目標使用自簽憑證時開啟，僅限區域網路裝置"
+  "httpInsecureHelp": "目標使用自簽憑證時開啟，僅限區域網路裝置",
+  "sectionPower": "遠端關機",
+  "nameRequired": "請填寫裝置名稱",
+  "macRequired": "至少填寫一個 MAC 位址",
+  "connRequired": "請選擇關機使用的 SSH 連線",
+  "commandRequired": "請填寫關機命令",
+  "httpURLRequired": "請填寫關機請求的位址"
 }

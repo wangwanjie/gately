@@ -3,22 +3,27 @@
     <PageHeader :title="t('stun.title')" doc="modules/stun" :desc="t('stun.desc')" :icon="Radar">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('stun.globalSettings') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('stun.addRule') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('stun.globalSettings') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('stun.addRule') }}</el-button>
     </PageHeader>
 
-    <ModuleBanner v-if="moduleOff" :title="t('stun.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
+    <ModuleBanner v-if="moduleOff && !readonly" :title="t('stun.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
 
     <el-alert type="info" :closable="false" class="intro" show-icon>
       {{ t('stun.intro') }}
     </el-alert>
 
-    <GroupedList :gl="gl" :error="loadError" @retry="load" :loading="loading" :compact="compact" :empty-text="t('stun.empty')">
+    <!-- 首次加载完成前显示骨架屏，避免先闪出空状态 -->
+    <ListSkeleton v-if="loading" />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('stun.empty')">
+      <template #empty>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('stun.addRule') }}</el-button>
+      </template>
       <template #item="{ it, item: r, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!r.enable || moduleOff" :compact="compact || sorting">
+        <EntityCard v-bind="bind" :off="!r.enable || moduleOff" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(r)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="r.enable" :aria-label="t('common.toggleItem', { name: r.name || '-' })" @change="(v: string | number | boolean) => toggle(r, Boolean(v))" />
+            <el-switch v-else :model-value="r.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: r.name || '-' })" @change="(v: string | number | boolean) => toggle(r, Boolean(v))" />
           </template>
           <template #title>
             <span>{{ r.name }}</span>
@@ -59,27 +64,20 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-button text size="small" :icon="RotateCw" :disabled="!r.enable || moduleOff" @click="restart(r)">{{ t('stun.reconnect') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(r)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(r, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('stun.confirmDelete')" @confirm="remove(r)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <RowActions :items="actionsOf(r)" />
           </template>
         </EntityCard>
       </template>
     </GroupedList>
 
-    <LogCard url="/api/stun/logs" clearable />
+    <LogCard url="/api/stun/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('stun.editRule') : t('stun.addRule')" width="780px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('stun.editRule') : t('stun.addRule')" width="780px" top="5vh" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="140px" :label-position="labelPosition">
+      <el-form ref="formRef" :model="editing" :rules="formRules" label-width="140px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
         <el-tabs v-model="tab">
           <el-tab-pane :label="t('stun.tabBasic')" name="basic">
-            <el-form-item :label="t('stun.ruleName')" required><el-input v-model="editing.name" :placeholder="t('stun.ruleNamePlaceholder')" /></el-form-item>
+            <el-form-item :label="t('stun.ruleName')" prop="name"><el-input v-model="editing.name" :placeholder="t('stun.ruleNamePlaceholder')" /></el-form-item>
             <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
             <el-form-item :label="t('stun.protocolType')">
               <el-radio-group v-model="editing.protocol">
@@ -100,7 +98,7 @@
               <span class="help">{{ t('stun.disableForwardHelp') }}</span>
             </el-form-item>
             <template v-if="!editing.disableForward">
-              <el-form-item :label="t('stun.targetAddr')" required>
+              <el-form-item :label="t('stun.targetAddr')" prop="targetAddresses" required>
                 <el-input v-model="targetsText" :placeholder="t('stun.targetAddrPlaceholder')" />
                 <TargetHint
                   :lines="editing.targetAddresses ?? []"
@@ -205,13 +203,12 @@
         </el-tabs>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('stun.settingsTitle')" width="700px" :fullscreen="isMobile">
-      <el-form v-if="settings" :model="settings" label-width="140px" :label-position="labelPosition">
+    <el-dialog v-model="settingsVisible" :title="t('stun.settingsTitle')" width="700px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
+      <el-form v-if="settings" :model="settings" label-width="140px" :label-position="labelPosition" @submit.prevent>
         <el-form-item :label="t('stun.enableModule')"><el-switch v-model="settings.enable" /></el-form-item>
         <el-form-item :label="t('stun.stunServers')">
           <el-input v-model="settingsServers" type="textarea" :rows="6" class="mono" :placeholder="t('stun.settingsServersPlaceholder')" />
@@ -224,8 +221,7 @@
         <WebhookEditor v-model="settings.webhook" :variables="vars" :test="testGlobalWebhook" />
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="savingSettings" @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
   </div>
@@ -234,8 +230,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage } from 'element-plus'
-import { CopyPlus, Pencil, Plus, Radar, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { CopyPlus, Eye, Pencil, Plus, Radar, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { api, errorText, formatBytes } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import ModuleBanner from '../components/ModuleBanner.vue'
@@ -264,6 +260,12 @@ import TargetHint from '../components/TargetHint.vue'
 import type { NetInterface } from '../components/IPSourceEditor.vue'
 import { usePolling } from '../composables/usePolling'
 import { copyText } from '../composables/useClipboard'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions, { type RowAction } from '../components/RowActions.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { validateForm } from '../composables/useFormValidate'
+import { isReadonly as readonly } from '../nav'
 
 interface Rule {
   key?: string
@@ -371,6 +373,22 @@ const settingsVisible = ref(false)
 const settings = ref<Settings>()
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 3000)
+const savingSettings = ref(false)
+const formRef = ref<FormInstance>()
+// 编辑框与全局设置的未保存保护；只读账号只查看，不提示
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value })
+// 与后端校验一致：名称必填；使用内置转发时目标地址必填（端口可写在地址里，由后端拆分）
+const formRules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('stun.nameRequired'), trigger: 'blur' }],
+  targetAddresses: [
+    {
+      required: true,
+      trigger: 'blur',
+      validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(editing.value.disableForward || (editing.value.targetAddresses ?? []).length ? undefined : new Error(t('stun.targetRequired'))),
+    },
+  ],
+}))
 
 // 输入框保留原始文本，回车、逗号可正常输入（见 useListText）
 const lines = { split: splitLinesOrCommas }
@@ -439,6 +457,19 @@ function emptyRule(): Rule {
   }
 }
 
+// actionsOf 返回卡片的行内操作；只读账号只保留查看
+function actionsOf(r: RuleView): RowAction[] {
+  if (readonly.value) {
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(r) }]
+  }
+  return [
+    { key: 'reconnect', label: t('stun.reconnect'), icon: RotateCw, disabled: !r.enable || moduleOff.value, run: () => restart(r) },
+    { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(r) },
+    { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(r, true) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('stun.confirmDelete'), run: () => remove(r) },
+  ]
+}
+
 // ruleStatus 计算规则展示状态：停用的规则只显示“已停用”
 function ruleStatus(r: RuleView): { type: StatusType; text: string; title?: string } {
   if (moduleOff.value) {
@@ -505,6 +536,7 @@ function openEditor(row?: RuleView, copy = false) {
   }
   tab.value = 'basic'
   editorVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 // testHook 用规则对话框中尚未保存的 Webhook 或脚本测试一次；规则已有公网地址时变量取真实地址，否则为示例值
@@ -512,7 +544,15 @@ function testHook(body: { target: 'webhook' | 'script'; webhook?: WebhookConfig;
   return api.post<HookTestResult>('/api/stun/test-hook', { key: editing.value.key, name: editing.value.name, ...body })
 }
 
+function showBasicTab() {
+  tab.value = 'basic'
+}
+
 async function save() {
+  // 必填项都在「基本」标签页，出错时先切回该页再滚动聚焦
+  if (readonly.value || !(await validateForm(formRef.value, showBasicTab))) {
+    return
+  }
   saving.value = true
   try {
     const { key, ...body } = editing.value
@@ -591,6 +631,7 @@ function testGlobalWebhook(cfg: WebhookConfig) {
 }
 
 async function saveSettings() {
+  savingSettings.value = true
   try {
     await api.put('/api/stun/settings', settings.value)
     settingsVisible.value = false
@@ -598,6 +639,8 @@ async function saveSettings() {
     await Promise.all([loadModule(), load()])
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    savingSettings.value = false
   }
 }
 
@@ -615,17 +658,17 @@ onMounted(async () => {
 
 <style scoped>
 .intro {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .err-line {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .iface {
   float: right;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
 }
 </style>

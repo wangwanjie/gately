@@ -58,5 +58,8 @@
     "reload": "Recharger",
     "confirmLocalTitle": "Écrire la configuration distante",
     "confirmLocal": "Ce tunnel est actuellement géré par un fichier de configuration local. L'enregistrement écrit les routes dans la configuration distante Cloudflare et passe le tunnel en gestion distante ; les routes du fichier local ne s'appliqueront plus. Enregistrer quand même ?"
-  }
+  },
+  "nameRequired": "Saisissez un nom de tunnel",
+  "tokenRequired": "Saisissez le jeton du tunnel",
+  "serviceRequired": "Saisissez l'adresse du service local, par ex. http://localhost:8080"
 }

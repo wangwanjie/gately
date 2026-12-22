@@ -207,31 +207,31 @@ watch([server, insecure], remember)
 .agent-status {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--g-space-4);
+  margin-bottom: var(--g-space-2);
 }
 .agent-host {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .agent-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-6);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   margin-bottom: 14px;
 }
 .agent-meta b {
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
   font-weight: 500;
   color: var(--el-text-color-regular);
 }
 .agent-form {
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
 }
 .token-row {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   width: 100%;
 }
 .token-row .el-button {
@@ -242,23 +242,23 @@ watch([server, insecure], remember)
   min-width: 0;
 }
 .agent-tabs :deep(.el-tabs__header) {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .cmd-title {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 500;
-  margin: 10px 0 6px;
+  margin: var(--g-space-4) 0 var(--g-space-2);
 }
 .cmd-box {
   position: relative;
   background: var(--el-fill-color-light);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
-  padding: 10px 12px;
+  padding: var(--g-space-4) var(--g-space-5);
 }
 .cmd-box pre {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
@@ -278,10 +278,10 @@ watch([server, insecure], remember)
   right: 6px;
 }
 .form-help {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.5;
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .form-help.warn {
   color: var(--el-color-warning);
@@ -290,7 +290,7 @@ watch([server, insecure], remember)
   margin-top: 14px;
 }
 .agent-download {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   color: var(--g-text-primary);
 }
 </style>

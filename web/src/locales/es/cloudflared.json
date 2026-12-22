@@ -58,5 +58,8 @@
     "reload": "Recargar",
     "confirmLocalTitle": "Escribir configuración remota",
     "confirmLocal": "Este túnel se gestiona actualmente con un archivo de configuración local. Al guardar, las rutas se escriben en la configuración remota de Cloudflare y el túnel pasa a gestión remota; las rutas del archivo local dejarán de aplicarse. ¿Guardar de todos modos?"
-  }
+  },
+  "nameRequired": "Introduce un nombre de túnel",
+  "tokenRequired": "Introduce el token del túnel",
+  "serviceRequired": "Introduce la dirección del servicio local, p. ej. http://localhost:8080"
 }

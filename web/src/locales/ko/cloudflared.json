@@ -58,5 +58,8 @@
     "reload": "다시 불러오기",
     "confirmLocalTitle": "원격 구성에 쓰기",
     "confirmLocal": "이 터널은 현재 로컬 구성 파일로 관리됩니다. 저장하면 라우팅 규칙이 Cloudflare 원격 구성에 기록되고 터널이 원격 관리로 전환되며, 로컬 구성 파일의 라우팅 규칙은 더 이상 적용되지 않습니다. 저장하시겠습니까?"
-  }
+  },
+  "nameRequired": "터널 이름을 입력하세요",
+  "tokenRequired": "터널 토큰을 입력하세요",
+  "serviceRequired": "로컬 서비스 주소를 입력하세요(예: http://localhost:8080)"
 }

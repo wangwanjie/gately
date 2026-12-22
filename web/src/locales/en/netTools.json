@@ -39,5 +39,6 @@
   "failed": "Failed",
   "canceled": "Canceled",
   "wolRemark": "Added from LAN scan ({ip})",
-  "wolAdded": "Added to Wake-on-LAN devices"
+  "wolAdded": "Added to Wake-on-LAN devices",
+  "readonlyHint": "Read-only accounts can view past tasks; running diagnostics needs an administrator"
 }

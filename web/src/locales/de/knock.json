@@ -93,7 +93,12 @@
     "knockStats": "{ok} akzeptiert, {bad} abgelehnt",
     "lastKnock": "Zuletzt: {addr}, {time}",
     "usedBy": "Verwendet von",
-    "webOnly": "Keine (nur per Web-Anmeldung freigegeben)"
+    "webOnly": "Keine (nur per Web-Anmeldung freigegeben)",
+    "sectionKeys": "Schlüssel und Identitäten",
+    "sectionGrant": "Freigabe",
+    "nameRequired": "Namen eingeben",
+    "portsRequired": "Bei aktivierter Firewall-Sperre mindestens einen Port angeben, z. B. tcp/22",
+    "maxTimeoutTooSmall": "Die maximal anforderbare Dauer darf nicht kürzer als die Freigabedauer sein (0 erlaubt keine Verlängerung)"
   },
   "identity": {
     "title": "Identitäten",

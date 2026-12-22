@@ -58,5 +58,8 @@
     "reload": "Reload",
     "confirmLocalTitle": "Write remote config",
     "confirmLocal": "This tunnel is currently managed by a local config file. Saving writes the routes to the Cloudflare remote config and switches the tunnel to remote management; routes in the local config file will no longer apply. Save anyway?"
-  }
+  },
+  "nameRequired": "Enter a tunnel name",
+  "tokenRequired": "Enter the tunnel token",
+  "serviceRequired": "Enter the local service address, e.g. http://localhost:8080"
 }

@@ -400,10 +400,10 @@ defineExpose({ open })
 
 <style scoped>
 .err {
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-4);
+  padding: var(--g-space-3) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
+  font-size: var(--g-fs-md);
   color: var(--el-color-danger);
   background: var(--el-color-danger-light-9);
 }
@@ -411,21 +411,21 @@ defineExpose({ open })
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px 24px;
-  margin-bottom: 12px;
+  gap: var(--g-space-4) var(--g-space-8);
+  margin-bottom: var(--g-space-5);
 }
 .stat-label {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .stat-value {
-  font-size: 20px;
+  font-size: var(--g-fs-xl);
   font-weight: 600;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .stat-value.small {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   font-weight: 500;
   line-height: 28px;
 }
@@ -433,29 +433,29 @@ defineExpose({ open })
   margin-left: auto;
 }
 .chart {
-  margin-bottom: 4px;
+  margin-bottom: var(--g-space-1);
 }
 .chart-title {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  margin-bottom: 4px;
+  margin-bottom: var(--g-space-1);
 }
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: var(--g-space-5);
+  margin-bottom: var(--g-space-3);
 }
 .search {
   width: 240px;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .note {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   line-height: 1.5;
 }
 .pname {
@@ -463,7 +463,7 @@ defineExpose({ open })
   word-break: break-all;
 }
 .ver {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .ellipsis {
   overflow: hidden;
@@ -471,28 +471,28 @@ defineExpose({ open })
   white-space: nowrap;
 }
 .geo {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .cards {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .empty {
   text-align: center;
-  padding: 24px 0;
+  padding: var(--g-space-8) 0;
 }
 .pcard {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4) var(--g-space-5);
 }
 .pcard-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-3);
 }
 .pcard-head .pname {
   flex: 1 1 auto;
@@ -501,7 +501,7 @@ defineExpose({ open })
 .pcard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 @media (max-width: 767px) {
   .search {

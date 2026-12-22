@@ -16,9 +16,14 @@
       @enable="enableRenew"
     />
 
-    <GroupedList :gl="gl" :error="loadError" @retry="load" :loading="loading" :compact="compact" :empty-text="t('ssl.empty')">
+    <!-- 首次加载完成前显示骨架屏，避免先闪出空状态 -->
+    <ListSkeleton v-if="loading" />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('ssl.empty')">
+      <template #empty>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ssl.addCert') }}</el-button>
+      </template>
       <template #item="{ it, item: c, sorting, bind }">
-        <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(c)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
             <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
@@ -86,7 +91,7 @@
       <CopyHint :from="copyFrom" secrets />
       <el-alert v-if="copyFrom && editing.source !== 'upload'" type="warning" :closable="false" show-icon :title="t('ssl.copyReissue')" class="copy-reissue" />
       <el-alert v-if="copyFrom && editing.deploys.length" type="warning" :closable="false" show-icon :title="t('ssl.copyDeploysOff')" class="copy-reissue" />
-      <el-form ref="formRef" :model="editing" :rules="rules" label-width="130px" :label-position="labelPosition" :disabled="readonly">
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="130px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
         <el-form-item :label="t('ssl.source')">
           <el-radio-group v-model="editing.source" :disabled="!!editing.key">
             <el-radio-button value="acme">{{ t('ssl.sourceAcme') }}</el-radio-button>
@@ -147,8 +152,8 @@
             </el-form-item>
           </template>
           <!-- 邮箱、CA、密钥类型与 DNS 检查参数多数情况用默认值，收在「高级设置」里；有改动时打开编辑框会自动展开 -->
-          <AdvancedToggle v-model="advOpen" :count="advCount" />
-          <div v-show="advOpen">
+          <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+          <div v-show="adv.open.value">
             <el-form-item :label="t('ssl.email')"><el-input v-model="editing.acme.email" :placeholder="t('ssl.emailPlaceholder')" /></el-form-item>
             <el-form-item :label="t('ssl.ca')">
               <el-select v-model="editing.acme.ca" class="w-260">
@@ -251,6 +256,7 @@
           <div class="form-help">{{ t('ssl.fileNameHelp') }}</div>
         </el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
+        <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
         <el-divider content-position="left">{{ t('ssl.mapping') }}</el-divider>
         <el-form-item :label="t('ssl.writeDir')"><el-switch v-model="editing.mapping.enable" /></el-form-item>
         <template v-if="editing.mapping.enable">
@@ -327,7 +333,6 @@
           </el-form-item>
         </div>
         <el-button size="small" :icon="Plus" @click="addDeploy">{{ t('ssl.addDeploy') }}</el-button>
-        <el-form-item :label="t('common.enable')" class="enable-row"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
       <template #footer>
         <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
@@ -366,6 +371,8 @@ import { secretOf } from '../secrets'
 import type { HookTestResult } from '../hookTest'
 import CopyHint from '../components/CopyHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
 import { asciiCopyName, createItem, uniqueName, type CopySource } from '../copyDraft'
 import PageHeader from '../components/PageHeader.vue'
 import ModuleBanner from '../components/ModuleBanner.vue'
@@ -627,9 +634,8 @@ const rules = computed<FormRules>(() => ({
   keyUrl: [{ required: true, whitespace: true, message: t('ssl.urlRequired'), trigger: 'blur' }],
 }))
 
-// advOpen 为编辑框是否展开 ACME 的「高级设置」；advCount 为与默认值不同的高级字段数
-const advOpen = ref(false)
-const advCount = computed(() => {
+// 高级设置：ACME 的邮箱、CA、密钥类型与 DNS 检查参数与默认值不同时计数，打开编辑框时有改动则自动展开
+const adv = useAdvancedFields(() => {
   const a = editing.value.acme
   const dns = a.challenge !== 'http'
   return [
@@ -643,7 +649,7 @@ const advCount = computed(() => {
     dns && !!a.resolvers?.length,
     dns && a.propagationTimeout && a.propagationTimeout !== 300,
     dns && (a.skipPropagationCheck || a.disableAuthoritativeCheck),
-  ].filter(Boolean).length
+  ]
 })
 
 function addDeploy() {
@@ -854,7 +860,7 @@ function openEditor(row?: CertView, copy = false) {
   loadTargets()
   loadFnOS()
   extra.value = { ...(editing.value.acme.credentials.extra ?? {}) }
-  advOpen.value = advCount.value > 0
+  adv.reset()
   editorVisible.value = true
   void nextTick(() => formRef.value?.clearValidate())
 }
@@ -873,7 +879,7 @@ function testScript() {
 
 async function save() {
   // 必填项先在前端检查，未填时标红并聚焦
-  if (!(await validateForm(formRef.value))) {
+  if (!(await validateForm(formRef.value, adv.reveal))) {
     return
   }
   editing.value.acme.credentials.extra = { ...extra.value }
@@ -1051,18 +1057,18 @@ watch(
   }
 }
 .cred-link {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 .http-tip {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-5);
 }
 .err-line {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .copy-reissue {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .w-260 {
   width: 260px;
@@ -1072,16 +1078,16 @@ watch(
 }
 .fnos-opt-note {
   float: right;
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .file-pick {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 6px;
-  font-size: 12px;
+  gap: var(--g-space-1);
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--g-text-primary);
   cursor: pointer;
 }
@@ -1089,24 +1095,24 @@ watch(
   display: none;
 }
 .deploy-help {
-  margin: -6px 0 12px;
+  margin: calc(-1 * var(--g-space-2)) 0 var(--g-space-5);
 }
 .deploy-box {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 10px 10px 0;
-  margin-bottom: 10px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4) var(--g-space-4) 0;
+  margin-bottom: var(--g-space-4);
 }
 .deploy-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: var(--g-space-3) var(--g-space-4);
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .deploy-names {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .deploy-remark {
@@ -1116,27 +1122,25 @@ watch(
   width: 100%;
 }
 .opt-meta {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .opt-warn {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .form-help.warn {
   color: var(--el-color-warning);
 }
-.enable-row {
-  margin-top: 16px;
-}
+
 .deploy-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .deploy-line .dot {
   width: 6px;

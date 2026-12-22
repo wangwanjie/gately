@@ -94,5 +94,6 @@
   "serveConfirmDelete": "刪除這條規則？",
   "serveForeign": "節點上有 {count} 條不在規則清單裡的 Serve 設定，下次套用規則時會被清除",
   "serveProto": "協定",
-  "serveProtoHelp": "HTTPS 需要控制伺服器簽發憑證；Headscale 等不支援憑證的控制伺服器請選 HTTP，只在 tailnet 內可用"
+  "serveProtoHelp": "HTTPS 需要控制伺服器簽發憑證；Headscale 等不支援憑證的控制伺服器請選 HTTP，只在 tailnet 內可用",
+  "networkSection": "網路選項"
 }

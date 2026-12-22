@@ -3,19 +3,23 @@
     <PageHeader :title="t('portForward.title')" doc="modules/portforward" :desc="t('portForward.desc')" :icon="ArrowLeftRight">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('portForward.filterPlaceholder')" />
-      <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('portForward.globalSettings') }}</el-button>
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('portForward.addRule') }}</el-button>
+      <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('portForward.globalSettings') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('portForward.addRule') }}</el-button>
     </PageHeader>
 
-    <ModuleBanner v-if="settings && !settings.enable" :title="t('portForward.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
+    <ModuleBanner v-if="settings && !settings.enable && !readonly" :title="t('portForward.moduleOffTitle')" :loading="enabling" @enable="enableModule" />
 
-    <GroupedList :gl="gl" :error="loadError" @retry="load" :loading="loading" :compact="compact" :empty-text="t('portForward.empty')" :count-text="(n: number) => t('portForward.groupCount', { count: n })">
-      <template #empty>
+    <!-- 首次加载完成前显示骨架屏，避免先闪出空状态 -->
+    <ListSkeleton v-if="loading" />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('portForward.empty')" :count-text="(n: number) => t('portForward.groupCount', { count: n })">
+      <!-- 空状态的场景模板与新建按钮；只读账号不显示 -->
+      <template v-if="!readonly" #empty>
         <div class="tpl-empty">
           <div class="tpl-empty-title">{{ t('portForward.templates.title') }}</div>
           <div class="tpl-empty-list">
             <el-button v-for="tp in PORTFORWARD_TEMPLATES" :key="tp.id" :data-tpl="tp.id" @click="openTemplate(tp)">{{ t(`portForward.templates.${tp.id}`) }}</el-button>
           </div>
+          <el-button type="primary" :icon="Plus" class="tpl-empty-add" @click="openEditor()">{{ t('portForward.addRule') }}</el-button>
         </div>
       </template>
       <template #item="{ it, sorting, bind }">
@@ -24,10 +28,13 @@
         dense
         :compact="compact || sorting"
         :off="!it.item.enable || moduleOff"
+        :clickable="!sorting"
+        :click-label="t('common.edit')"
+        @open="openEditor(it.item)"
       >
         <template #lead>
           <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-          <el-switch v-else :model-value="it.item.enable" :aria-label="t('common.toggleItem', { name: it.item.name || '-' })" @change="(v: string | number | boolean) => toggle(it.item, Boolean(v))" />
+          <el-switch v-else :model-value="it.item.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: it.item.name || '-' })" @change="(v: string | number | boolean) => toggle(it.item, Boolean(v))" />
         </template>
         <template #title>
           <span>{{ it.item.name || t('portForward.unnamed') }}</span>
@@ -64,23 +71,17 @@
           <SortMoves :gl="gl" :it="it" />
         </template>
         <template v-else #actions>
-          <el-button text size="small" :icon="Pencil" @click="openEditor(it.item)">{{ t('common.edit') }}</el-button>
-          <el-button text size="small" :icon="CopyPlus" @click="openEditor(it.item, true)">{{ t('common.duplicate') }}</el-button>
-          <el-popconfirm :title="t('portForward.deleteConfirm')" @confirm="remove(it.item)">
-            <template #reference>
-              <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-            </template>
-          </el-popconfirm>
+          <RowActions :items="actionsOf(it.item)" />
         </template>
       </EntityCard>
       </template>
     </GroupedList>
 
-    <LogCard url="/api/portforward/logs" clearable />
+    <LogCard url="/api/portforward/logs" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('portForward.editRule') : t('portForward.addRule')" width="600px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('portForward.editRule') : t('portForward.addRule')" width="600px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form ref="formRef" :model="editing" :rules="formRules" label-width="110px" :label-position="labelPosition">
+      <el-form ref="formRef" :model="editing" :rules="formRules" label-width="110px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
         <el-form-item :label="t('common.name')">
           <el-input v-model="editing.name" :placeholder="t('portForward.namePlaceholder')" />
         </el-form-item>
@@ -104,16 +105,22 @@
         <el-form-item :label="t('portForward.targetPorts')">
           <el-input v-model="editing.targetPorts" :placeholder="t('portForward.targetPortsPlaceholder')" />
         </el-form-item>
+        <el-form-item :label="t('common.remark')">
+          <el-input v-model="editing.remark" />
+        </el-form-item>
+
+        <el-divider content-position="left">{{ t('portForward.sectionBehavior') }}</el-divider>
         <el-form-item :label="t('common.enable')">
           <el-switch v-model="editing.enable" />
         </el-form-item>
-        <!-- 常用的是协议、监听与目标，其余收在「高级设置」里；打开已有规则时有改动的高级项会自动展开 -->
-        <AdvancedToggle v-model="advOpen" :count="advCount" />
-        <div v-show="advOpen">
-          <el-form-item :label="t('common.autoFirewall')">
-            <el-switch v-model="editing.autoFirewall" />
-            <div class="form-help">{{ t('portForward.autoFirewallHelp') }}</div>
-          </el-form-item>
+        <el-form-item :label="t('common.autoFirewall')">
+          <el-switch v-model="editing.autoFirewall" />
+          <div class="form-help">{{ t('portForward.autoFirewallHelp') }}</div>
+        </el-form-item>
+
+        <!-- 常用的是协议、监听与目标，连接限制、PROXY 协议、出站代理与来源访问控制收在「高级设置」里；打开已有规则时有改动的高级项会自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+        <div v-show="adv.open.value">
           <el-form-item :label="t('portForward.maxConnections')">
             <el-input-number v-model="editing.maxConnections" :min="0" :max="100000" />
             <span class="help">{{ t('portForward.useGlobalDefault') }}</span>
@@ -139,19 +146,15 @@
             <div class="help">{{ t('portForward.upstreamProxyHelp') }}</div>
           </el-form-item>
           <IPAccessEditor v-model:mode="editing.ipMode" v-model:list="editing.ipList" v-model:sets="editing.ipSets" v-model:deny-list="editing.ipDenyList" v-model:deny-sets="editing.ipDenySets" v-model:knock="editing.knock" :note="t('portForward.ipAccessNote')" />
-          <el-form-item :label="t('common.remark')">
-            <el-input v-model="editing.remark" />
-          </el-form-item>
         </div>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
 
-    <el-dialog v-model="settingsVisible" :title="t('portForward.settingsTitle')" width="560px" :fullscreen="isMobile">
-      <el-form v-if="settingsForm" :model="settingsForm" label-width="170px" :label-position="labelPosition">
+    <el-dialog v-model="settingsVisible" :title="t('portForward.settingsTitle')" width="560px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
+      <el-form v-if="settingsForm" :model="settingsForm" label-width="170px" :label-position="labelPosition" @submit.prevent>
         <el-form-item :label="t('portForward.enableModule')"><el-switch v-model="settingsForm.enable" /></el-form-item>
         <el-form-item :label="t('portForward.defaultMaxConnections')"><el-input-number v-model="settingsForm.defaultMaxConnections" :min="1" /></el-form-item>
         <el-form-item :label="t('portForward.defaultMaxConnsPerSource')">
@@ -171,8 +174,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="savingSettings" @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
   </div>
@@ -182,7 +184,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ArrowLeftRight, CopyPlus, Pencil, Plus, SlidersHorizontal, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeftRight, CopyPlus, Eye, Pencil, Plus, SlidersHorizontal, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { api, errorText, formatBytes } from '../api'
 import GroupedList from '../components/GroupedList.vue'
 import { PORTFORWARD_TEMPLATES, type PortForwardTemplate } from '../emptyTemplates'
@@ -209,6 +211,12 @@ import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
 import { validateForm } from '../composables/useFormValidate'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions, { type RowAction } from '../components/RowActions.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import { isReadonly as readonly } from '../nav'
 
 interface Rule {
   key?: string
@@ -302,6 +310,10 @@ const settings = ref<Settings>()
 const settingsForm = ref<Settings>()
 const settingsVisible = ref(false)
 const enabling = ref(false)
+const savingSettings = ref(false)
+// 编辑框与全局设置的未保存保护；只读账号只查看，不提示
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => ({ rule: editing.value, targets: targetsText.value }), disabled: () => readonly.value })
+const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settingsForm.value })
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 3000)
 
@@ -393,21 +405,30 @@ const formRules = computed<FormRules>(() => ({
   targetAddresses: [{ required: true, trigger: 'blur', validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(targetLines.value.length ? undefined : new Error(t('portForward.targetRequired'))) }],
 }))
 
-// advOpen 为编辑框是否展开「高级设置」；advCount 为与默认值不同的高级字段数
-const advOpen = ref(false)
-const advCount = computed(() => {
+// 高级设置：与默认值不同的字段计数，打开编辑框时有改动则自动展开
+const adv = useAdvancedFields(() => {
   const r = editing.value
   return [
-    r.autoFirewall,
     r.maxConnections > 0,
     (r.maxConnsPerSource ?? 0) > 0,
     r.udpSessionTimeout > 0,
     !!r.proxyProtocol,
     !!r.upstreamProxy,
     !!r.ipMode || !!r.ipDenyList?.length || !!r.ipDenySets?.length || !!r.knock,
-    !!r.remark?.trim(),
-  ].filter(Boolean).length
+  ]
 })
+
+// actionsOf 返回卡片的行内操作；只读账号只保留查看
+function actionsOf(r: RuleView): RowAction[] {
+  if (readonly.value) {
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(r) }]
+  }
+  return [
+    { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(r) },
+    { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(r, true) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('portForward.deleteConfirm'), run: () => remove(r) },
+  ]
+}
 
 // openEditor 打开编辑框：copy 为 true 时以 row 为模板新建副本
 // openTemplate 按场景模板打开新建表单：预填名称、协议与端口，目标地址由用户填写
@@ -440,7 +461,7 @@ function openEditor(row?: RuleView, copy = false) {
     editing.value = emptyRule()
   }
   targetsText.value = (editing.value.targetAddresses ?? []).join('\n')
-  advOpen.value = advCount.value > 0
+  adv.reset()
   editorVisible.value = true
   void nextTick(() => formRef.value?.clearValidate())
 }
@@ -462,7 +483,7 @@ function splitTargets(v: { hosts: string[]; port: number }) {
 async function save() {
   editing.value.targetAddresses = targetLines.value
   // 必填项先在前端检查，未填时标红并聚焦
-  if (!(await validateForm(formRef.value))) {
+  if (readonly.value || !(await validateForm(formRef.value, adv.reveal))) {
     return
   }
   saving.value = true
@@ -512,6 +533,7 @@ async function openSettings() {
 }
 
 async function saveSettings() {
+  savingSettings.value = true
   try {
     await api.put('/api/portforward/settings', settingsForm.value)
     settingsVisible.value = false
@@ -519,6 +541,8 @@ async function saveSettings() {
     await Promise.all([loadSettings(), load()])
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    savingSettings.value = false
   }
 }
 
@@ -550,15 +574,18 @@ onMounted(() => {
 <style scoped>
 /* 空状态的场景模板按钮 */
 .tpl-empty-title {
-  margin-bottom: 10px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-4);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .tpl-empty-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--g-space-3);
+}
+.tpl-empty-add {
+  margin-top: var(--g-space-6);
 }
 .tpl-empty-list .el-button {
   margin-left: 0;
@@ -568,14 +595,6 @@ onMounted(() => {
 }
 .fw-status.is-failed {
   color: var(--el-color-warning);
-}
-.w-260 {
-  width: 260px;
-}
-@media (max-width: 767.98px) {
-  .w-260 {
-    width: 100%;
-  }
 }
 .detail {
   color: var(--el-color-warning);

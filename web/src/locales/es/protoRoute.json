@@ -125,5 +125,11 @@
   "targetWebText": "Web local {name}",
   "targetWebDisabled": "(desactivado)",
   "targetWebMissing": "(no existe)",
-  "targetWebHelp": "Las conexiones se entregan a esta escucha web dentro del proceso, sin socket de loopback, sin puerto adicional para el servicio web y sin protocolo PROXY; los sitios ven la dirección real del visitante. No hace falta dirección de destino, puerto ni protocolo PROXY. Si la escucha no está en marcha, la conexión se cierra."
+  "targetWebHelp": "Las conexiones se entregan a esta escucha web dentro del proceso, sin socket de loopback, sin puerto adicional para el servicio web y sin protocolo PROXY; los sitios ven la dirección real del visitante. No hace falta dirección de destino, puerto ni protocolo PROXY. Si la escucha no está en marcha, la conexión se cierra.",
+  "protocolRequired": "Selecciona al menos un protocolo",
+  "listenPortsRequired": "Introduce los puertos de escucha, p. ej. 443 o 8000-8010",
+  "sectionBehavior": "Comportamiento",
+  "routeMoveUp": "Subir ruta",
+  "routeMoveDown": "Bajar ruta",
+  "routeRemove": "Eliminar ruta"
 }

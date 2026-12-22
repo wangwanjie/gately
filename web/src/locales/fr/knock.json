@@ -93,7 +93,12 @@
     "knockStats": "{ok} acceptées, {bad} rejetées",
     "lastKnock": "Dernière : {addr}, {time}",
     "usedBy": "Utilisée par",
-    "webOnly": "Aucun (autorisé uniquement par connexion web)"
+    "webOnly": "Aucun (autorisé uniquement par connexion web)",
+    "sectionKeys": "Clés et identités",
+    "sectionGrant": "Autorisation d'accès",
+    "nameRequired": "Saisissez un nom",
+    "portsRequired": "Avec le blocage pare-feu activé, saisissez au moins un port, par ex. tcp/22",
+    "maxTimeoutTooSmall": "La durée maximale demandable ne peut pas être inférieure à la durée d'accès (0 interdit les prolongations)"
   },
   "identity": {
     "title": "Identités",

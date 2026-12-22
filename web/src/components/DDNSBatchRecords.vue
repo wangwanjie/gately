@@ -162,7 +162,7 @@ function submit() {
   font-family: var(--el-font-family-mono, ui-monospace, monospace);
 }
 .batch-form {
-  margin-top: 14px;
+  margin-top: var(--g-space-5);
 }
 .w-260 {
   width: 260px;
@@ -171,21 +171,22 @@ function submit() {
   width: 120px;
 }
 .help {
-  margin-left: 10px;
+  margin-left: var(--g-space-4);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
+/* 弹窗内的预览区用底色块区分，不再套边框 */
 .batch-result {
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 13px;
+  background: var(--el-fill-color-light);
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4) var(--g-space-5);
+  font-size: var(--g-fs-md);
 }
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: var(--g-space-2) var(--g-space-6);
 }
 .summary .ok {
   color: var(--el-color-success);
@@ -199,7 +200,7 @@ function submit() {
 .errors,
 .preview {
   list-style: none;
-  margin: 8px 0 0;
+  margin: var(--g-space-3) 0 0;
   padding: 0;
   max-height: 180px;
   overflow: auto;
@@ -207,7 +208,7 @@ function submit() {
 .errors li {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: var(--g-space-1) var(--g-space-4);
   color: var(--el-color-danger);
   line-height: 1.8;
 }
@@ -220,9 +221,9 @@ function submit() {
 .preview li {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--g-space-4);
   line-height: 1.8;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .preview .dn,
 .preview .val {

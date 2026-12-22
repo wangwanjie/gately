@@ -84,5 +84,6 @@
   "confirmLogout": "退出该实例的登录？本机的这个节点会从组网中删除，再次加入需要重新登录或使用设置密钥。",
   "loggedOut": "已退出登录",
   "cloud": "NetBird 官方云",
-  "systemDefault": "系统默认"
+  "systemDefault": "系统默认",
+  "networkSection": "网络选项"
 }

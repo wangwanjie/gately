@@ -94,5 +94,6 @@
   "serveConfirmDelete": "이 규칙을 삭제할까요?",
   "serveForeign": "규칙 목록에 없는 Serve 설정이 노드에 {count}개 있으며 다음에 규칙을 적용할 때 지워집니다",
   "serveProto": "프로토콜",
-  "serveProtoHelp": "HTTPS는 제어 서버가 인증서를 발급해야 합니다. Headscale처럼 인증서를 지원하지 않는 제어 서버에서는 HTTP를 선택하세요(tailnet 안에서만 사용 가능)"
+  "serveProtoHelp": "HTTPS는 제어 서버가 인증서를 발급해야 합니다. Headscale처럼 인증서를 지원하지 않는 제어 서버에서는 HTTP를 선택하세요(tailnet 안에서만 사용 가능)",
+  "networkSection": "네트워크 옵션"
 }

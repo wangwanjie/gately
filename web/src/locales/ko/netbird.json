@@ -84,5 +84,6 @@
   "confirmLogout": "이 인스턴스를 로그아웃할까요? 이 기기의 피어가 네트워크에서 삭제되며 다시 참여하려면 다시 로그인하거나 설정 키를 사용해야 합니다.",
   "loggedOut": "로그아웃했습니다",
   "cloud": "NetBird 클라우드",
-  "systemDefault": "시스템 기본값"
+  "systemDefault": "시스템 기본값",
+  "networkSection": "네트워크 옵션"
 }

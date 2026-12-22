@@ -161,7 +161,12 @@
     "tlsKindsHelp": "집계할 실패 유형을 하나 이상 선택하세요. 브라우저 사전 연결이나 휴대폰 네트워크 전환에서도 \"핸드셰이크 중 끊김\"이 발생하므로 횟수는 넉넉하게 설정하세요.",
     "withinTls": "이내 핸드셰이크 실패",
     "testReasons": "실패 원인",
-    "testReasonsPlaceholder": "한 줄에 핸드셰이크 실패 원인 하나 (예: EOF, tls: first record does not look like a TLS handshake). 유형만 테스트합니다"
+    "testReasonsPlaceholder": "한 줄에 핸드셰이크 실패 원인 하나 (예: EOF, tls: first record does not look like a TLS handshake). 유형만 테스트합니다",
+    "sectionMatch": "일치",
+    "sectionBan": "차단 조건",
+    "nameRequired": "이름을 입력하세요",
+    "targetRequired": "{field}을(를) 입력하세요",
+    "filterRequired": "필터 규칙을 하나 이상 입력하세요"
   },
   "trap": {
     "title": "미끼 포트",

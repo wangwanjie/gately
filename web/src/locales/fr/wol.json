@@ -114,5 +114,11 @@
   "httpBody": "Corps",
   "httpBodyPlaceholder": "Facultatif, p. ex. {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Ne pas vérifier le certificat",
-  "httpInsecureHelp": "À activer si la cible utilise un certificat auto-signé ; appareils du réseau local uniquement"
+  "httpInsecureHelp": "À activer si la cible utilise un certificat auto-signé ; appareils du réseau local uniquement",
+  "sectionPower": "Arrêt à distance",
+  "nameRequired": "Saisissez un nom d'appareil",
+  "macRequired": "Saisissez au moins une adresse MAC",
+  "connRequired": "Choisissez la connexion SSH utilisée pour l'arrêt",
+  "commandRequired": "Saisissez la commande d'arrêt",
+  "httpURLRequired": "Saisissez l'URL de la requête d'arrêt"
 }

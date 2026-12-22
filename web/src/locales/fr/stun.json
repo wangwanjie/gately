@@ -91,5 +91,7 @@
   "moduleEnabled": "Module de traversée STUN activé",
   "settingsSaved": "Enregistré ; règles redémarrées",
   "scriptPlaceholder": "p. ex. /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "S'applique uniquement au relais intégré ; les requêtes STUN et la vérification du canal ne sont pas affectées. Modifier la liste ne refait pas la traversée, le port public reste le même ; UDP est vérifié par paquet."
+  "ipAccessNote": "S'applique uniquement au relais intégré ; les requêtes STUN et la vérification du canal ne sont pas affectées. Modifier la liste ne refait pas la traversée, le port public reste le même ; UDP est vérifié par paquet.",
+  "nameRequired": "Saisissez un nom de règle",
+  "targetRequired": "Saisissez l'adresse cible du transfert"
 }

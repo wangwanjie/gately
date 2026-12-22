@@ -84,5 +84,6 @@
   "confirmLogout": "登出該實例？本機的這個節點會從組網中刪除，再次加入需要重新登入或使用設定金鑰。",
   "loggedOut": "已登出",
   "cloud": "NetBird 官方雲",
-  "systemDefault": "系統預設"
+  "systemDefault": "系統預設",
+  "networkSection": "網路選項"
 }

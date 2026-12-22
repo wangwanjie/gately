@@ -146,5 +146,14 @@
   "proxyStartError": "Start failed",
   "proxyCheckFailed": "Health check failed",
   "proxyWaitStart": "Waiting",
-  "proxyClosed": "Closed"
+  "proxyClosed": "Closed",
+  "sectionVhost": "HTTP / HTTPS virtual hosts",
+  "sectionSecurity": "Access control and firewall",
+  "nameRequired": "Enter a name",
+  "serverAddrRequired": "An enabled instance needs a server address",
+  "proxyNameRequired": "Enter a proxy name",
+  "domainRequired": "http / https proxies need a custom domain or a subdomain",
+  "secretRequired": "stcp / xtcp proxies need a secret key",
+  "dashboardAuthRequired": "The dashboard needs a username and password when enabled",
+  "whitelistRequired": "Allowlist mode needs IPs / CIDRs or a subscribed list"
 }

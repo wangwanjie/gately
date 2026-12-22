@@ -3,17 +3,21 @@
     <PageHeader :title="t('cloudflared.title')" doc="modules/tunnels" :desc="t('cloudflared.desc')" :icon="Cloud">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('groupSort.search')" />
-      <ResetConfigButton base="/api/cloudflared" :desc="t('components.resetConfig.cloudflared')" @done="onReset" />
-      <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('cloudflared.addTunnel') }}</el-button>
+      <ResetConfigButton v-if="!readonly" base="/api/cloudflared" :desc="t('components.resetConfig.cloudflared')" @done="onReset" />
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('cloudflared.addTunnel') }}</el-button>
     </PageHeader>
 
     <el-alert v-if="binError" type="warning" :title="binError" :closable="false" show-icon class="block-gap">
-      <el-button size="small" type="primary" :icon="Download" @click="installer?.install()">{{ t('components.programInstall.install') }}</el-button>
+      <el-button v-if="!readonly" size="small" type="primary" :icon="Download" @click="installer?.install()">{{ t('components.programInstall.install') }}</el-button>
     </el-alert>
 
-    <GroupedList :gl="gl" :error="loadError" @retry="loadTunnels" :compact="compact" grid :empty-text="t('cloudflared.empty')">
+    <ListSkeleton v-if="!loaded" grid />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="loadTunnels" :compact="compact" grid :empty-text="t('cloudflared.empty')">
+      <template v-if="!readonly" #empty>
+        <el-button type="primary" :icon="Plus" @click="openEditor()">{{ t('cloudflared.addTunnel') }}</el-button>
+      </template>
       <template #item="{ it, item: tn, sorting, bind }">
-        <EntityCard v-bind="bind" :off="!tn.enable" :compact="compact || sorting">
+        <EntityCard v-bind="bind" :off="!tn.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(tn)">
           <template v-if="sorting" #lead>
             <SortCheck :gl="gl" :id="it.id" />
           </template>
@@ -32,45 +36,30 @@
             <SortMoves :gl="gl" :it="it" />
           </template>
           <template v-else #actions>
-            <el-switch :model-value="tn.enable" :aria-label="t('common.toggleItem', { name: tn.name || '-' })" size="small" @change="(v: boolean | string | number) => toggle(tn, Boolean(v))" />
-            <el-button text size="small" :icon="RefreshCw" :disabled="!tn.enable" @click="restart(tn)">{{ t('common.restart') }}</el-button>
-            <el-button v-if="tn.mode === 'token'" text size="small" :icon="Route" :title="tn.apiToken ? '' : t('cloudflared.ingressNeedsApi')" @click="ingress?.open(tn.key!, tn.name)">{{ t('cloudflared.ingressButton') }}</el-button>
-            <el-button text size="small" :icon="Pencil" @click="openEditor(tn)">{{ t('common.edit') }}</el-button>
-            <el-button text size="small" :icon="CopyPlus" @click="openEditor(tn, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm :title="t('cloudflared.confirmDelete')" @confirm="remove(tn)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <el-switch :model-value="tn.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: tn.name || '-' })" size="small" @change="(v: boolean | string | number) => toggle(tn, Boolean(v))" />
+            <RowActions :items="actionsOf(tn)" />
           </template>
         </EntityCard>
       </template>
     </GroupedList>
 
-    <div class="g-card">
-      <div class="g-card-head">
-        <div class="g-card-title"><Terminal :size="16" />{{ t('cloudflared.program') }} <span v-if="version" class="g-card-desc">{{ version }}</span></div>
-        <el-button size="small" :icon="Save" @click="saveSettings">{{ t('common.save') }}</el-button>
-      </div>
-      <div class="g-card-body">
-        <el-form label-width="110px" :label-position="labelPosition" class="svc-form">
-          <el-form-item :label="t('cloudflared.binary')">
-            <el-input v-model="binPath" :placeholder="binary || t('cloudflared.binaryPlaceholder')" class="mono" />
-          </el-form-item>
-        </el-form>
-      </div>
-    </div>
+    <ProgramPathCard :title="t('cloudflared.program')" :version="version" :readonly="readonly" :saving="savingSettings" label-width="110px" @save="saveSettings">
+      <el-form-item :label="t('cloudflared.binary')">
+        <el-input v-model="binPath" :placeholder="binary || t('cloudflared.binaryPlaceholder')" class="mono" />
+      </el-form-item>
+    </ProgramPathCard>
 
-    <ProgramInstall ref="installer" :key="resetCount" base="/api/cloudflared" :active-paths="[binary]" @changed="onInstalled" />
+    <!-- 在线安装、更新与卸载都会修改程序，只读账号不显示 -->
+    <ProgramInstall v-if="!readonly" ref="installer" :key="resetCount" base="/api/cloudflared" :active-paths="[binary]" @changed="onInstalled" />
 
-    <LogCard url="/api/cloudflared/logs" clearable />
+    <LogCard url="/api/cloudflared/logs" :clearable="!readonly" />
 
     <CloudflaredIngress ref="ingress" />
 
-    <el-dialog v-model="editorVisible" :title="editing.key ? t('cloudflared.editTunnel') : t('cloudflared.addTunnel')" width="540px" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('cloudflared.editTunnel') : t('cloudflared.addTunnel')" width="560px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="100px" :label-position="labelPosition">
-        <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
+      <el-form ref="formRef" :model="editing" :rules="rules" label-width="110px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
+        <el-form-item :label="t('common.name')" prop="name"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('cloudflared.mode')">
           <el-radio-group v-model="editing.mode">
@@ -78,45 +67,51 @@
             <el-radio-button value="quick">{{ t('cloudflared.modeQuick') }}</el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="editing.mode === 'token'" :label="t('cloudflared.token')">
-          <SecretInput v-model="editing.token" placeholder="eyJh…" :reveal="secretOf(secretKey && `/api/cloudflared/tunnels/${secretKey}/secrets`, 'token')" />
-          <div class="form-help">{{ t('cloudflared.tokenHelp') }}</div>
-        </el-form-item>
-        <el-form-item v-if="editing.mode === 'token'" :label="t('cloudflared.apiToken')">
-          <SecretInput v-model="editing.apiToken" :placeholder="t('cloudflared.apiTokenPh')" :reveal="secretOf(secretKey && `/api/cloudflared/tunnels/${secretKey}/secrets`, 'apiToken')" />
-          <div class="form-help">{{ t('cloudflared.apiTokenHelp') }} <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">dash.cloudflare.com</a></div>
-        </el-form-item>
-        <el-form-item v-else :label="t('cloudflared.localService')">
+        <template v-if="editing.mode === 'token'">
+          <el-form-item :label="t('cloudflared.token')" prop="token">
+            <SecretInput v-model="editing.token" placeholder="eyJh…" :reveal="secretOf(secretKey && `/api/cloudflared/tunnels/${secretKey}/secrets`, 'token')" />
+            <div class="form-help">{{ t('cloudflared.tokenHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('cloudflared.apiToken')">
+            <SecretInput v-model="editing.apiToken" :placeholder="t('cloudflared.apiTokenPh')" :reveal="secretOf(secretKey && `/api/cloudflared/tunnels/${secretKey}/secrets`, 'apiToken')" />
+            <div class="form-help">{{ t('cloudflared.apiTokenHelp') }} <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">dash.cloudflare.com</a></div>
+          </el-form-item>
+        </template>
+        <el-form-item v-else :label="t('cloudflared.localService')" prop="service">
           <el-input v-model="editing.service" placeholder="http://localhost:8080" class="mono" />
           <div class="form-help">{{ t('cloudflared.serviceHelp') }}</div>
         </el-form-item>
-        <el-form-item :label="t('cloudflared.protocol')">
-          <el-select v-model="editing.protocol">
-            <el-option label="auto" value="auto" />
-            <el-option label="quic" value="quic" />
-            <el-option label="http2" value="http2" />
-          </el-select>
-          <div class="form-help">{{ t('cloudflared.protocolHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('cloudflared.edgeIp')">
-          <el-select v-model="editing.edgeIpVersion">
-            <el-option label="auto" value="auto" />
-            <el-option label="IPv4" value="4" />
-            <el-option label="IPv6" value="6" />
-          </el-select>
-        </el-form-item>
-        <ExtraConfigField
-          v-model="editing.extraArgs"
-          format="args"
-          program="cloudflared tunnel"
-          placeholder="--retries 10 --grace-period 60s"
-          docs="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/"
-        />
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+
+        <!-- 连接协议、IP 版本与附加参数很少需要改，默认收起；改动过时打开编辑框自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+        <div v-show="adv.open.value">
+          <el-form-item :label="t('cloudflared.protocol')">
+            <el-select v-model="editing.protocol">
+              <el-option label="auto" value="auto" />
+              <el-option label="quic" value="quic" />
+              <el-option label="http2" value="http2" />
+            </el-select>
+            <div class="form-help">{{ t('cloudflared.protocolHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('cloudflared.edgeIp')">
+            <el-select v-model="editing.edgeIpVersion">
+              <el-option label="auto" value="auto" />
+              <el-option label="IPv4" value="4" />
+              <el-option label="IPv6" value="6" />
+            </el-select>
+          </el-form-item>
+          <ExtraConfigField
+            v-model="editing.extraArgs"
+            format="args"
+            program="cloudflared tunnel"
+            placeholder="--retries 10 --grace-period 60s"
+            docs="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/"
+          />
+        </div>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="save">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
   </div>
@@ -126,7 +121,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Cloud, CopyPlus, Download, Pencil, Plus, RefreshCw, Route, Save, Terminal, Trash2 } from 'lucide-vue-next'
+import type { FormInstance, FormRules } from 'element-plus'
+import { Cloud, CopyPlus, Download, Eye, Pencil, Plus, RefreshCw, Route, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import SecretInput from '../components/SecretInput.vue'
 import ExtraConfigField from '../components/ExtraConfigField.vue'
@@ -151,6 +147,15 @@ import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import CloudflaredIngress from '../components/CloudflaredIngress.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions, { type RowAction } from '../components/RowActions.vue'
+import ProgramPathCard from '../components/ProgramPathCard.vue'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import EditFooter from '../components/EditFooter.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import { validateForm } from '../composables/useFormValidate'
+import { isReadonly as readonly } from '../nav'
 import { usePolling } from '../composables/usePolling'
 
 interface Tunnel {
@@ -181,6 +186,8 @@ interface TunnelView extends Tunnel {
 const { t } = useI18n()
 // 列表最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
 const loadError = ref('')
+// 首次加载完成前显示骨架屏，避免先闪出空状态
+const loaded = ref(false)
 const { isMobile, labelPosition } = useFormLayout()
 const tunnels = ref<TunnelView[]>([])
 const compact = useCompactView('cloudflared')
@@ -200,6 +207,22 @@ const installer = ref<InstanceType<typeof ProgramInstall>>()
 const ingress = ref<InstanceType<typeof CloudflaredIngress>>()
 const editorVisible = ref(false)
 const editing = ref<Tunnel>(empty())
+const formRef = ref<FormInstance>()
+const saving = ref(false)
+const savingSettings = ref(false)
+// 编辑框的未保存保护；只读账号只查看，不提示
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
+// 高级设置：连接协议、边缘 IP 版本、附加参数与默认值不同时计数并自动展开
+const adv = useAdvancedFields(() => {
+  const e = editing.value
+  return [e.protocol && e.protocol !== 'auto', e.edgeIpVersion && e.edgeIpVersion !== 'auto', e.extraArgs?.trim()]
+}, ['extraArgs'])
+// 与后端校验一致：名称必填，令牌模式需填令牌，快速隧道需填本地服务地址
+const rules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('cloudflared.nameRequired'), trigger: 'blur' }],
+  token: [{ required: true, whitespace: true, message: t('cloudflared.tokenRequired'), trigger: 'blur' }],
+  service: [{ required: true, whitespace: true, message: t('cloudflared.serviceRequired'), trigger: 'blur' }],
+}))
 // 复制条目时的模板，普通新增与编辑时为 null
 const copyFrom = ref<CopySource | null>(null)
 // 查看密钥明文时取自哪个条目：复制时为模板，提交占位符即沿用模板的密钥
@@ -234,7 +257,26 @@ async function loadTunnels() {
   } catch (e) {
     loadError.value = errorText(e)
     // 轮询失败时保留上一次的状态
+  } finally {
+    loaded.value = true
   }
+}
+
+// actionsOf 返回卡片的行内操作；只读账号只保留查看
+function actionsOf(tn: TunnelView): RowAction[] {
+  if (readonly.value) {
+    return [{ key: 'view', label: t('viewState.view'), icon: Eye, primary: true, run: () => openEditor(tn) }]
+  }
+  const items: RowAction[] = [{ key: 'restart', label: t('common.restart'), icon: RefreshCw, disabled: !tn.enable, run: () => restart(tn) }]
+  if (tn.mode === 'token') {
+    items.push({ key: 'ingress', label: t('cloudflared.ingressButton'), icon: Route, title: tn.apiToken ? '' : t('cloudflared.ingressNeedsApi'), run: () => ingress.value?.open(tn.key!, tn.name) })
+  }
+  items.push(
+    { key: 'edit', label: t('common.edit'), icon: Pencil, primary: true, run: () => openEditor(tn) },
+    { key: 'copy', label: t('common.duplicate'), icon: CopyPlus, run: () => openEditor(tn, true) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, confirm: t('cloudflared.confirmDelete'), run: () => remove(tn) },
+  )
+  return items
 }
 
 async function loadSettings() {
@@ -259,12 +301,15 @@ async function onInstalled() {
 }
 
 async function saveSettings() {
+  savingSettings.value = true
   try {
     await api.put('/api/cloudflared/settings', { binPath: binPath.value })
     ElMessage.success(t('common.saved'))
     await Promise.all([loadSettings(), loadTunnels()])
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    savingSettings.value = false
   }
 }
 
@@ -285,10 +330,16 @@ function openEditor(tn?: TunnelView, copy = false) {
   } else {
     editing.value = empty()
   }
+  adv.reset()
   editorVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 async function save() {
+  if (readonly.value || !(await validateForm(formRef.value, adv.reveal))) {
+    return
+  }
+  saving.value = true
   try {
     const { key, ...body } = editing.value
     if (key) {
@@ -300,6 +351,8 @@ async function save() {
     await loadTunnels()
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = false
   }
 }
 
@@ -339,16 +392,10 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .block-gap :deep(.el-alert__description) {
-  margin-top: 6px;
-}
-.svc-form {
-  max-width: 640px;
-}
-.svc-form .el-form-item:last-child {
-  margin-bottom: 0;
+  margin-top: var(--g-space-2);
 }
 .muted {
   color: var(--el-text-color-secondary);

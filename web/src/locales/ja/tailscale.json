@@ -94,5 +94,6 @@
   "serveConfirmDelete": "このルールを削除しますか？",
   "serveForeign": "ルール一覧にない Serve 設定がノードに {count} 件あり、次回ルールを適用するときに消去されます",
   "serveProto": "プロトコル",
-  "serveProtoHelp": "HTTPS には制御サーバーによる証明書の発行が必要です。Headscale など証明書に対応していない制御サーバーでは HTTP を選んでください（tailnet 内のみ）"
+  "serveProtoHelp": "HTTPS には制御サーバーによる証明書の発行が必要です。Headscale など証明書に対応していない制御サーバーでは HTTP を選んでください（tailnet 内のみ）",
+  "networkSection": "ネットワーク設定"
 }

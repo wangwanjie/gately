@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Tick the failure types to count, at least one. Browser preconnects and phone network switches also cause \"dropped mid-handshake\", so set a generous count for those.",
     "withinTls": "handshake failures within",
     "testReasons": "Failure reasons",
-    "testReasonsPlaceholder": "One handshake failure reason per line, e.g. EOF or tls: first record does not look like a TLS handshake; only the type is tested"
+    "testReasonsPlaceholder": "One handshake failure reason per line, e.g. EOF or tls: first record does not look like a TLS handshake; only the type is tested",
+    "sectionMatch": "Matching",
+    "sectionBan": "Ban conditions",
+    "nameRequired": "Enter a name",
+    "targetRequired": "Enter {field}",
+    "filterRequired": "Enter at least one filter rule"
   },
   "trap": {
     "title": "Trap ports",

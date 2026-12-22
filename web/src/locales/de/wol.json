@@ -114,5 +114,11 @@
   "httpBody": "Body",
   "httpBodyPlaceholder": "Optional, z. B. {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "Zertifikat nicht prüfen",
-  "httpInsecureHelp": "Aktivieren, wenn das Ziel ein selbstsigniertes Zertifikat verwendet; nur Geräte im lokalen Netzwerk"
+  "httpInsecureHelp": "Aktivieren, wenn das Ziel ein selbstsigniertes Zertifikat verwendet; nur Geräte im lokalen Netzwerk",
+  "sectionPower": "Fernabschaltung",
+  "nameRequired": "Gerätenamen eingeben",
+  "macRequired": "Mindestens eine MAC-Adresse eingeben",
+  "connRequired": "SSH-Verbindung für das Herunterfahren wählen",
+  "commandRequired": "Befehl zum Herunterfahren eingeben",
+  "httpURLRequired": "URL der Abschaltanfrage eingeben"
 }

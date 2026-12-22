@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "連線失敗或逾時的請求回傳 503，防護不留空檔，但雷池故障時站點無法存取",
   "ruleSetsWithSafeline": "接入雷池後規則組可以留空；同時保留規則組時，請求先經雷池偵測，再經規則組檢查",
   "safelineTestOk": "連線正常（{ms} ms），範例攻擊已被識別，事件 ID {id}",
-  "safelineTestNotBlocked": "連線正常（{ms} ms），但範例攻擊沒有被識別，請檢查雷池的防護設定"
+  "safelineTestNotBlocked": "連線正常（{ms} ms），但範例攻擊沒有被識別，請檢查雷池的防護設定",
+  "nameRequired": "請填寫實例名稱",
+  "safelineAddrRequired": "請填寫雷池檢測引擎位址",
+  "sectionDetection": "檢測強度"
 }

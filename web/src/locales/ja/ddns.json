@@ -116,5 +116,7 @@
   "proxiedOn": "プロキシ",
   "proxiedOff": "DNS のみ",
   "proxiedHelp": "プロキシ：レコードごとにプロキシ（オレンジの雲。Cloudflare 経由でオリジン IP を隠す。一般的な HTTP/HTTPS ポートのみ有効）または DNS のみ（グレーの雲。このホストの IP を直接返す）を設定できます。「タスク設定」は「基本」タブのプロキシ状態に従います。プロキシにできるのは A・AAAA・CNAME レコードのみです。",
-  "proxiedTaskHelp": "レコードタブで「タスク設定」を選んだレコードに適用されます。「変更しない」では Cloudflare 上の既存レコードのプロキシ状態を保ち、新規レコードは DNS のみになります"
+  "proxiedTaskHelp": "レコードタブで「タスク設定」を選んだレコードに適用されます。「変更しない」では Cloudflare 上の既存レコードのプロキシ状態を保ち、新規レコードは DNS のみになります",
+  "sectionProvider": "DNS プロバイダー",
+  "sectionSchedule": "チェックと同期"
 }

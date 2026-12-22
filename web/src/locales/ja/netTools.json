@@ -39,5 +39,6 @@
   "failed": "失敗",
   "canceled": "キャンセル済み",
   "wolRemark": "LAN スキャンで追加（{ip}）",
-  "wolAdded": "Wake-on-LAN デバイスに追加しました"
+  "wolAdded": "Wake-on-LAN デバイスに追加しました",
+  "readonlyHint": "読み取り専用アカウントは履歴を表示できます。診断の実行には管理者アカウントが必要です"
 }

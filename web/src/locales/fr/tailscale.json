@@ -94,5 +94,6 @@
   "serveConfirmDelete": "Supprimer cette règle ?",
   "serveForeign": "Le nœud contient {count} entrées Serve absentes de la liste de règles ; elles seront effacées à la prochaine application des règles",
   "serveProto": "Protocole",
-  "serveProtoHelp": "HTTPS exige que le serveur de contrôle délivre des certificats ; avec Headscale ou un autre serveur sans certificats, choisissez HTTP, utilisable uniquement dans le tailnet"
+  "serveProtoHelp": "HTTPS exige que le serveur de contrôle délivre des certificats ; avec Headscale ou un autre serveur sans certificats, choisissez HTTP, utilisable uniquement dans le tailnet",
+  "networkSection": "Options réseau"
 }

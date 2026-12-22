@@ -64,5 +64,6 @@
   "filterPlaceholder": "搜索名称、分组、端口或目标",
   "groupCount": "{count} 条规则",
   "ipAccessNote": "UDP 按数据包判断，名单变化后已有会话的数据包也立即按新名单处理。修改名单不会中断监听。",
-  "autoFirewallHelp": "在本机防火墙（nftables / iptables / ip6tables、飞牛 fnOS 系统防火墙）只放行本规则监听成功的端口，连续端口合并为一条规则，填写了监听地址时只放行该地址；规则停用或删除时撤销。适用于 Gately 运行在 OpenWrt 等路由器或开启了防火墙的 Linux 主机上"
+  "autoFirewallHelp": "在本机防火墙（nftables / iptables / ip6tables、飞牛 fnOS 系统防火墙）只放行本规则监听成功的端口，连续端口合并为一条规则，填写了监听地址时只放行该地址；规则停用或删除时撤销。适用于 Gately 运行在 OpenWrt 等路由器或开启了防火墙的 Linux 主机上",
+  "sectionBehavior": "行为选项"
 }

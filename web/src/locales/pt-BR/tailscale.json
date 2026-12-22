@@ -94,5 +94,6 @@
   "serveConfirmDelete": "Excluir esta regra?",
   "serveForeign": "O nó tem {count} entradas de Serve que não estão na lista de regras e serão apagadas na próxima aplicação das regras",
   "serveProto": "Protocolo",
-  "serveProtoHelp": "HTTPS exige que o servidor de controle emita certificados; com o Headscale ou outros servidores sem certificados escolha HTTP, que só funciona dentro do tailnet"
+  "serveProtoHelp": "HTTPS exige que o servidor de controle emita certificados; com o Headscale ou outros servidores sem certificados escolha HTTP, que só funciona dentro do tailnet",
+  "networkSection": "Opções de rede"
 }

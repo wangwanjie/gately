@@ -93,7 +93,12 @@
     "knockStats": "成功 {ok} 次，拒绝 {bad} 次",
     "lastKnock": "最近：{addr}，{time}",
     "usedBy": "被引用",
-    "webOnly": "未填写（只经网页登录放行）"
+    "webOnly": "未填写（只经网页登录放行）",
+    "sectionKeys": "密钥与身份",
+    "sectionGrant": "放行方式",
+    "nameRequired": "请填写名称",
+    "portsRequired": "开启防火墙拦截时请至少填写一个端口，如 tcp/22",
+    "maxTimeoutTooSmall": "客户端可请求的最长时长不能小于放行时长（0 表示不允许延长）"
   },
   "identity": {
     "title": "身份",

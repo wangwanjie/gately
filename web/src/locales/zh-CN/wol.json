@@ -114,5 +114,11 @@
   "httpBody": "请求体",
   "httpBodyPlaceholder": "可选，如 {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "不校验证书",
-  "httpInsecureHelp": "目标使用自签名证书时开启，仅限局域网设备"
+  "httpInsecureHelp": "目标使用自签名证书时开启，仅限局域网设备",
+  "sectionPower": "远程关机",
+  "nameRequired": "请填写设备名称",
+  "macRequired": "至少填写一个 MAC 地址",
+  "connRequired": "请选择关机使用的 SSH 连接",
+  "commandRequired": "请填写关机命令",
+  "httpURLRequired": "请填写关机请求的地址"
 }

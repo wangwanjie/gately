@@ -84,5 +84,6 @@
   "confirmLogout": "Log this instance out? This machine's peer is removed from the network, and joining again requires logging in again or a setup key.",
   "loggedOut": "Logged out",
   "cloud": "NetBird Cloud",
-  "systemDefault": "System default"
+  "systemDefault": "System default",
+  "networkSection": "Network options"
 }

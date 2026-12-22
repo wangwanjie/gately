@@ -236,25 +236,25 @@ onMounted(() => {
 
 <style scoped>
 .ts-serve {
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: var(--g-space-6);
+  padding-top: var(--g-space-5);
   border-top: 1px solid var(--g-border);
 }
 .serve-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .serve-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   font-weight: 600;
 }
 .gap {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
 }
 .error-text {
   white-space: pre-wrap;
@@ -263,13 +263,13 @@ onMounted(() => {
 .rules {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .rule {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: var(--g-space-5);
+  padding: var(--g-space-4) 0;
   border-bottom: 1px solid var(--g-border);
 }
 .rule:last-child {
@@ -285,42 +285,42 @@ onMounted(() => {
 .rule-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .rule-addr {
   overflow-wrap: anywhere;
 }
 .rule-sub {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
 }
 .rule-error {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
 }
 .rule-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   flex-shrink: 0;
 }
 .empty {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .prereq {
-  margin: 0 0 4px;
+  margin: 0 0 var(--g-space-1);
 }
 @media (max-width: 640px) {
   .rule {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: var(--g-space-2);
   }
   .rule-actions {
     justify-content: flex-end;

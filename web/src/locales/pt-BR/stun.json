@@ -91,5 +91,7 @@
   "moduleEnabled": "Módulo de travessia STUN ativado",
   "settingsSaved": "Salvo; regras reiniciadas",
   "scriptPlaceholder": "ex.: /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "Vale só para o encaminhamento integrado; consultas STUN e a verificação do canal não são afetadas. Editar a lista não refaz a travessia, então a porta pública continua a mesma; o UDP é verificado por pacote."
+  "ipAccessNote": "Vale só para o encaminhamento integrado; consultas STUN e a verificação do canal não são afetadas. Editar a lista não refaz a travessia, então a porta pública continua a mesma; o UDP é verificado por pacote.",
+  "nameRequired": "Informe um nome para a regra",
+  "targetRequired": "Informe o endereço de destino do encaminhamento"
 }

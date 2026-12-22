@@ -146,5 +146,14 @@
   "proxyStartError": "啟動失敗",
   "proxyCheckFailed": "健康檢查失敗",
   "proxyWaitStart": "等待啟動",
-  "proxyClosed": "已關閉"
+  "proxyClosed": "已關閉",
+  "sectionVhost": "HTTP / HTTPS 虛擬主機",
+  "sectionSecurity": "存取控制與防火牆",
+  "nameRequired": "請填寫名稱",
+  "serverAddrRequired": "啟用的執行個體需要填寫伺服器位址",
+  "proxyNameRequired": "請填寫代理名稱",
+  "domainRequired": "http / https 代理需要填寫自訂網域或子網域",
+  "secretRequired": "stcp / xtcp 代理需要填寫金鑰",
+  "dashboardAuthRequired": "啟用控制台時需要填寫使用者名稱和密碼",
+  "whitelistRequired": "白名單模式需要填寫 IP / 網段或選擇訂閱清單"
 }

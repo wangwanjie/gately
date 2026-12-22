@@ -15,9 +15,10 @@
         </div>
       </div>
       <div class="g-card-body">
-        <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('easytier.noInstances')" :empty-image-size="60">
+        <ListSkeleton v-if="!loaded" grid :rows="2" />
+        <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('easytier.noInstances')" :empty-image-size="60">
           <template #item="{ it, item: v, sorting, bind }">
-            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting">
+            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(v)">
               <template v-if="sorting" #lead>
                 <SortCheck :gl="gl" :id="it.id" />
               </template>
@@ -38,14 +39,7 @@
               </template>
               <template v-else #actions>
                 <el-switch :model-value="v.enable" :disabled="isReadonly" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
-                <el-button v-if="!isReadonly" text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
-                <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(v)">{{ editText }}</el-button>
-                <el-button v-if="!isReadonly" text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm v-if="!isReadonly" :title="t('easytier.confirmDelete')" width="300" @confirm="remove(v.key)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-                  </template>
-                </el-popconfirm>
+                <RowActions :items="actionsOf(v)" />
               </template>
             </EntityCard>
           </template>
@@ -76,39 +70,27 @@
         </div>
         <div v-else class="help block">{{ st.status === 'starting' ? t('easytier.starting') : t('easytier.notRunning') }}</div>
         <div v-if="st.status === 'running' && !st.peers.length" class="help block">{{ t('easytier.noPeers') }}</div>
-        <div v-if="st.peers.length" class="peers">
-          <div v-for="p in st.peers" :key="p.ip || p.name" class="peer">
-            <StatusBadge v-bind="peerBadge(p)" />
-            <div class="peer-main">
-              <div class="peer-name">
-                {{ p.name }}
-                <el-tag v-if="p.tunnel" size="small" type="info">{{ p.tunnel }}</el-tag>
-              </div>
-              <div class="peer-sub mono">{{ p.ip }}<template v-if="p.nat"> · NAT {{ p.nat }}</template><template v-if="p.loss"> · {{ t('easytier.loss') }} {{ p.loss }}</template></div>
-            </div>
-            <div class="peer-os mono">
+        <PeerList v-if="st.peers.length">
+          <PeerRow v-for="p in st.peers" :key="p.ip || p.name">
+            <template #status><StatusBadge v-bind="peerBadge(p)" /></template>
+            {{ p.name }}
+            <template #tags><el-tag v-if="p.tunnel" size="small" type="info">{{ p.tunnel }}</el-tag></template>
+            <template #sub>{{ p.ip }}<template v-if="p.nat"> · NAT {{ p.nat }}</template><template v-if="p.loss"> · {{ t('easytier.loss') }} {{ p.loss }}</template></template>
+            <template v-if="p.latencyMs || p.rx || p.tx" #aside>
               <div v-if="p.latencyMs">{{ p.latencyMs.toFixed(1) }} ms</div>
               <div v-if="p.rx || p.tx">↓ {{ p.rx || '0' }} ↑ {{ p.tx || '0' }}</div>
-            </div>
-          </div>
-        </div>
+            </template>
+          </PeerRow>
+        </PeerList>
       </div>
     </div>
 
-    <div class="g-card">
-      <div class="g-card-head">
-        <div class="g-card-title"><Terminal :size="16" />{{ t('easytier.program') }}</div>
-        <el-button v-if="!isReadonly" size="small" :icon="Save" :loading="savingSettings" @click="saveSettings">{{ t('common.save') }}</el-button>
-      </div>
-      <div class="g-card-body">
-        <el-form label-width="130px" :label-position="labelPosition" class="svc-form">
-          <el-form-item :label="t('easytier.corePath')">
-            <el-input v-model="program.corePath" :placeholder="corePath || t('easytier.autoFind')" :disabled="isReadonly" class="mono" />
-            <div class="form-help">{{ t('easytier.programHelp') }}</div>
-          </el-form-item>
-        </el-form>
-      </div>
-    </div>
+    <ProgramPathCard :title="t('easytier.program')" :readonly="isReadonly" :saving="savingSettings" @save="saveSettings">
+      <el-form-item :label="t('easytier.corePath')">
+        <el-input v-model="program.corePath" :placeholder="corePath || t('easytier.autoFind')" class="mono" />
+        <div class="form-help">{{ t('easytier.programHelp') }}</div>
+      </el-form-item>
+    </ProgramPathCard>
 
     <!-- 在线安装、更新与卸载都会修改程序，只读账号不显示 -->
     <ProgramInstall v-if="!isReadonly" :key="resetCount" base="/api/easytier" :active-paths="[corePath]" @changed="load" />
@@ -118,7 +100,7 @@
     <!-- 实例编辑 -->
     <el-dialog v-model="editorVisible" :title="isReadonly ? t('viewState.viewItem') : editing.key ? t('easytier.editInstance') : t('easytier.addInstance')" width="640px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="130px" :label-position="labelPosition" :disabled="isReadonly">
+      <el-form :model="editing" label-width="130px" :label-position="labelPosition" :disabled="isReadonly" @submit.prevent>
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" :placeholder="t('easytier.namePlaceholder')" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
@@ -142,6 +124,7 @@
           <div class="form-help">{{ t('easytier.ipv4Help') }}</div>
         </el-form-item>
         <el-form-item :label="t('easytier.hostname')"><el-input v-model="editing.hostname" :placeholder="t('easytier.hostnamePlaceholder')" /></el-form-item>
+        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <el-form-item :label="t('easytier.listeners')">
           <el-input v-model="editing.listeners" type="textarea" :rows="3" :placeholder="t('easytier.listenersPlaceholder')" class="mono" />
           <div class="form-help">{{ t('easytier.listenersHelp') }}</div>
@@ -178,26 +161,30 @@
           <el-input v-model="editing.exitNodes" type="textarea" :rows="2" :placeholder="t('easytier.exitNodesPlaceholder')" class="mono" />
           <div class="form-help">{{ t('easytier.exitNodesHelp') }}</div>
         </el-form-item>
-        <el-form-item :label="t('easytier.latencyFirst')">
-          <el-switch v-model="editing.latencyFirst" />
-          <span class="help">{{ t('easytier.latencyFirstHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('easytier.kcpProxy')">
-          <el-switch v-model="editing.kcpProxy" />
-          <span class="help">{{ t('easytier.kcpProxyHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('easytier.quicProxy')">
-          <el-switch v-model="editing.quicProxy" />
-          <span class="help">{{ t('easytier.quicProxyHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('easytier.extraArgs')">
-          <el-input v-model="editing.extraArgs" :placeholder="t('easytier.extraArgsPlaceholder')" class="mono" />
-        </el-form-item>
-        <el-form-item :label="t('easytier.env')">
-          <el-input v-model="editing.env" type="textarea" :rows="3" :placeholder="t('easytier.envPlaceholder')" class="mono" />
-          <div class="form-help">{{ t('easytier.envHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+
+        <!-- 延迟优先、KCP/QUIC 代理、附加参数与环境变量很少需要改，默认收起；改动过时打开编辑框自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+        <div v-show="adv.open.value">
+          <el-form-item :label="t('easytier.latencyFirst')">
+            <el-switch v-model="editing.latencyFirst" />
+            <span class="help">{{ t('easytier.latencyFirstHelp') }}</span>
+          </el-form-item>
+          <el-form-item :label="t('easytier.kcpProxy')">
+            <el-switch v-model="editing.kcpProxy" />
+            <span class="help">{{ t('easytier.kcpProxyHelp') }}</span>
+          </el-form-item>
+          <el-form-item :label="t('easytier.quicProxy')">
+            <el-switch v-model="editing.quicProxy" />
+            <span class="help">{{ t('easytier.quicProxyHelp') }}</span>
+          </el-form-item>
+          <el-form-item :label="t('easytier.extraArgs')">
+            <el-input v-model="editing.extraArgs" :placeholder="t('easytier.extraArgsPlaceholder')" class="mono" />
+          </el-form-item>
+          <el-form-item :label="t('easytier.env')">
+            <el-input v-model="editing.env" type="textarea" :rows="3" :placeholder="t('easytier.envPlaceholder')" class="mono" />
+            <div class="form-help">{{ t('easytier.envHelp') }}</div>
+          </el-form-item>
+        </div>
       </el-form>
       <template #footer>
         <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
@@ -210,7 +197,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Cable, CopyPlus, Eye, Pencil, Plus, RefreshCw, Save, Terminal, Trash2, Waypoints } from 'lucide-vue-next'
+import { Cable, Plus, Waypoints } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
@@ -236,6 +223,14 @@ import LogCard from '../components/LogCard.vue'
 import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions from '../components/RowActions.vue'
+import { useInstanceActions } from '../composables/useInstanceActions'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import PeerList from '../components/PeerList.vue'
+import PeerRow from '../components/PeerRow.vue'
+import ProgramPathCard from '../components/ProgramPathCard.vue'
 import { usePolling } from '../composables/usePolling'
 
 // Instance 与后端实例字段一致；保存时只提交这些字段（后端拒绝未知字段）
@@ -312,6 +307,8 @@ interface SettingsView {
 const { t } = useI18n()
 // 列表最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
 const loadError = ref('')
+// 首次加载完成前显示骨架屏，避免先闪出空状态
+const loaded = ref(false)
 const { isMobile, labelPosition } = useFormLayout()
 
 const instances = ref<InstanceView[]>([])
@@ -405,6 +402,8 @@ async function load() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  } finally {
+    loaded.value = true
   }
 }
 
@@ -440,9 +439,14 @@ const editorVisible = ref(false)
 const editing = ref<Instance>(emptyInstance())
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
 // 保存的内容都在 editing 中
+// 高级设置：延迟优先、KCP/QUIC 代理、附加参数与环境变量，与默认值不同时计数并自动展开
+const adv = useAdvancedFields(() => {
+  const e = editing.value
+  return [e.latencyFirst, e.kcpProxy, e.quicProxy, e.extraArgs?.trim(), e.env?.trim()]
+})
+// 卡片操作：重启、编辑、复制、删除；只读账号只能查看
+const { actionsOf } = useInstanceActions<InstanceView>({ restart, edit: openEditor, remove, confirmDelete: t('easytier.confirmDelete') })
 const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => isReadonly.value })
-// 只读查看时编辑入口显示为「查看」
-const editText = computed(() => (isReadonly.value ? t('viewState.view') : t('common.edit')))
 // 复制实例时的模板，普通新增与编辑时为 null；查看密钥明文时复制取自模板
 const copyFrom = ref<CopySource | null>(null)
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
@@ -496,6 +500,7 @@ function openEditor(v?: InstanceView, copy = false) {
     editing.value.name = uniqueName(v.name, instances.value.map((x) => x.name))
     editing.value.enable = false
   }
+  adv.reset()
   editorVisible.value = true
 }
 
@@ -564,61 +569,18 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 16px;
-}
-.svc-form {
-  max-width: 640px;
-}
-.svc-form .el-form-item:last-child {
-  margin-bottom: 0;
+  margin-bottom: var(--g-space-6);
 }
 .head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
-}
-.peers {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 12px;
-}
-.peer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--g-border);
-}
-.peer:last-child {
-  border-bottom: none;
-}
-.peer-main {
-  flex: 1;
-  min-width: 0;
-}
-.peer-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-}
-.peer-sub {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  overflow-wrap: anywhere;
-}
-.peer-os {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  text-align: right;
-  white-space: nowrap;
+  gap: var(--g-space-5);
 }
 .fw-status {
   overflow-wrap: anywhere;
@@ -627,23 +589,6 @@ onMounted(() => {
   color: var(--el-color-warning);
 }
 .socks-warn {
-  margin-top: 6px;
-}
-/* 窄屏时延迟与流量单独占一行，避免挤压节点地址 */
-@media (max-width: 640px) {
-  .peer {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  .peer-main {
-    flex: 1 1 0;
-  }
-  .peer-os {
-    flex-basis: 100%;
-    display: flex;
-    gap: 14px;
-    text-align: left;
-    padding-left: 2px;
-  }
+  margin-top: var(--g-space-2);
 }
 </style>

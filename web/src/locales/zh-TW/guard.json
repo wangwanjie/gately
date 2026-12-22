@@ -161,7 +161,12 @@
     "tlsKindsHelp": "勾選要統計的失敗類型，至少選一種。瀏覽器預連線、手機網路切換也會產生「握手中途中斷」，此類規則的次數宜設得寬鬆。",
     "withinTls": "內握手失敗",
     "testReasons": "失敗原因",
-    "testReasonsPlaceholder": "每行一條握手失敗原因，例如 EOF、tls: first record does not look like a TLS handshake；只測試類型"
+    "testReasonsPlaceholder": "每行一條握手失敗原因，例如 EOF、tls: first record does not look like a TLS handshake；只測試類型",
+    "sectionMatch": "比對",
+    "sectionBan": "封鎖條件",
+    "nameRequired": "請填寫名稱",
+    "targetRequired": "請填寫{field}",
+    "filterRequired": "至少填寫一條過濾規則"
   },
   "trap": {
     "title": "誘餌連接埠",

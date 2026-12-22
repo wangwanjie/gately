@@ -39,5 +39,6 @@
   "failed": "Échec",
   "canceled": "Annulé",
   "wolRemark": "Ajouté depuis l'analyse du réseau local ({ip})",
-  "wolAdded": "Ajouté aux appareils Wake-on-LAN"
+  "wolAdded": "Ajouté aux appareils Wake-on-LAN",
+  "readonlyHint": "Les comptes en lecture seule peuvent consulter les tâches passées ; lancer un diagnostic nécessite un administrateur"
 }

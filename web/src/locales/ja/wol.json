@@ -114,5 +114,11 @@
   "httpBody": "ボディ",
   "httpBodyPlaceholder": "任意。例：{'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "証明書を検証しない",
-  "httpInsecureHelp": "対象が自己署名証明書を使う場合に有効にします。LAN 内のデバイスのみ"
+  "httpInsecureHelp": "対象が自己署名証明書を使う場合に有効にします。LAN 内のデバイスのみ",
+  "sectionPower": "リモートシャットダウン",
+  "nameRequired": "デバイス名を入力してください",
+  "macRequired": "MAC アドレスを 1 つ以上入力してください",
+  "connRequired": "シャットダウンに使う SSH 接続を選択してください",
+  "commandRequired": "シャットダウンコマンドを入力してください",
+  "httpURLRequired": "シャットダウンリクエストの URL を入力してください"
 }

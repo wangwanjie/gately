@@ -94,5 +94,6 @@
   "serveConfirmDelete": "删除这条规则？",
   "serveForeign": "节点上有 {count} 条不在规则列表里的 Serve 配置，下次应用规则时会被清除",
   "serveProto": "协议",
-  "serveProtoHelp": "HTTPS 需要控制服务器签发证书；Headscale 等不支持证书的控制服务器请选 HTTP，只在 tailnet 内可用"
+  "serveProtoHelp": "HTTPS 需要控制服务器签发证书；Headscale 等不支持证书的控制服务器请选 HTTP，只在 tailnet 内可用",
+  "networkSection": "网络选项"
 }

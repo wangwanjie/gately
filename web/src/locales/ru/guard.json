@@ -161,7 +161,12 @@
     "tlsKindsHelp": "Отметьте типы ошибок для подсчёта, минимум один. Предварительные подключения браузера и смена мобильной сети тоже вызывают «обрыв посреди рукопожатия», поэтому задавайте щедрое число.",
     "withinTls": "ошибок рукопожатия за",
     "testReasons": "Причины ошибок",
-    "testReasonsPlaceholder": "По одной причине ошибки рукопожатия в строке, например EOF или tls: first record does not look like a TLS handshake; проверяется только тип"
+    "testReasonsPlaceholder": "По одной причине ошибки рукопожатия в строке, например EOF или tls: first record does not look like a TLS handshake; проверяется только тип",
+    "sectionMatch": "Сопоставление",
+    "sectionBan": "Условия блокировки",
+    "nameRequired": "Введите имя",
+    "targetRequired": "Заполните поле «{field}»",
+    "filterRequired": "Укажите хотя бы одно правило фильтра"
   },
   "trap": {
     "title": "Порты-ловушки",

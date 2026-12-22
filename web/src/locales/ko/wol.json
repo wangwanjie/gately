@@ -114,5 +114,11 @@
   "httpBody": "본문",
   "httpBodyPlaceholder": "선택 사항, 예: {'{'}\"entity_id\": \"button.pc_shutdown\"{'}'}",
   "httpInsecure": "인증서 검증 안 함",
-  "httpInsecureHelp": "대상이 자체 서명 인증서를 쓸 때 켜세요. LAN 기기 전용"
+  "httpInsecureHelp": "대상이 자체 서명 인증서를 쓸 때 켜세요. LAN 기기 전용",
+  "sectionPower": "원격 종료",
+  "nameRequired": "장치 이름을 입력하세요",
+  "macRequired": "MAC 주소를 하나 이상 입력하세요",
+  "connRequired": "종료에 사용할 SSH 연결을 선택하세요",
+  "commandRequired": "종료 명령을 입력하세요",
+  "httpURLRequired": "종료 요청 URL을 입력하세요"
 }

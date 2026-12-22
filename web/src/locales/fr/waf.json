@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "Les requêtes reçoivent 503 en cas d’échec de connexion ou de délai dépassé ; la protection ne présente aucune faille, mais le site est inaccessible pendant une panne de SafeLine",
   "ruleSetsWithSafeline": "Avec SafeLine connecté, les groupes de règles peuvent rester vides ; si vous les conservez, les requêtes passent d’abord par SafeLine puis par les groupes de règles",
   "safelineTestOk": "Connecté ({ms} ms), l’attaque d’exemple a été détectée, ID d’événement {id}",
-  "safelineTestNotBlocked": "Connecté ({ms} ms), mais l’attaque d’exemple n’a pas été détectée ; vérifiez les réglages de protection de SafeLine"
+  "safelineTestNotBlocked": "Connecté ({ms} ms), mais l’attaque d’exemple n’a pas été détectée ; vérifiez les réglages de protection de SafeLine",
+  "nameRequired": "Saisissez un nom d'instance",
+  "safelineAddrRequired": "Saisissez l'adresse du moteur de détection SafeLine",
+  "sectionDetection": "Sensibilité de détection"
 }

@@ -146,5 +146,14 @@
   "proxyStartError": "Échec du démarrage",
   "proxyCheckFailed": "Échec du contrôle de santé",
   "proxyWaitStart": "En attente",
-  "proxyClosed": "Fermé"
+  "proxyClosed": "Fermé",
+  "sectionVhost": "Hôtes virtuels HTTP / HTTPS",
+  "sectionSecurity": "Contrôle d'accès et pare-feu",
+  "nameRequired": "Saisissez un nom",
+  "serverAddrRequired": "Une instance activée nécessite une adresse de serveur",
+  "proxyNameRequired": "Saisissez un nom de proxy",
+  "domainRequired": "Les proxys http / https nécessitent un domaine personnalisé ou un sous-domaine",
+  "secretRequired": "Les proxys stcp / xtcp nécessitent une clé secrète",
+  "dashboardAuthRequired": "Le tableau de bord nécessite un nom d'utilisateur et un mot de passe",
+  "whitelistRequired": "Le mode liste blanche nécessite des IP / CIDR ou une liste abonnée"
 }

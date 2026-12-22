@@ -146,5 +146,14 @@
   "proxyStartError": "起動失敗",
   "proxyCheckFailed": "ヘルスチェック失敗",
   "proxyWaitStart": "起動待ち",
-  "proxyClosed": "停止済み"
+  "proxyClosed": "停止済み",
+  "sectionVhost": "HTTP / HTTPS バーチャルホスト",
+  "sectionSecurity": "アクセス制御とファイアウォール",
+  "nameRequired": "名前を入力してください",
+  "serverAddrRequired": "有効なインスタンスにはサーバーアドレスが必要です",
+  "proxyNameRequired": "プロキシ名を入力してください",
+  "domainRequired": "http / https プロキシにはカスタムドメインまたはサブドメインが必要です",
+  "secretRequired": "stcp / xtcp プロキシにはシークレットキーが必要です",
+  "dashboardAuthRequired": "ダッシュボードを有効にするにはユーザー名とパスワードが必要です",
+  "whitelistRequired": "許可リストモードでは IP / CIDR または購読リストが必要です"
 }

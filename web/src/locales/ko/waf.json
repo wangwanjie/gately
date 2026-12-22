@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "연결 실패나 시간 초과인 요청에 503을 반환합니다. 방어 공백은 없지만 SafeLine 장애 중에는 사이트에 접속할 수 없습니다",
   "ruleSetsWithSafeline": "SafeLine을 연결하면 규칙 그룹을 비워 둘 수 있습니다. 규칙 그룹도 유지하면 요청은 먼저 SafeLine에서 탐지된 뒤 규칙 그룹으로 검사됩니다",
   "safelineTestOk": "연결 정상({ms} ms), 샘플 공격이 탐지되었습니다. 이벤트 ID {id}",
-  "safelineTestNotBlocked": "연결 정상({ms} ms)이지만 샘플 공격이 탐지되지 않았습니다. SafeLine 방어 설정을 확인하세요"
+  "safelineTestNotBlocked": "연결 정상({ms} ms)이지만 샘플 공격이 탐지되지 않았습니다. SafeLine 방어 설정을 확인하세요",
+  "nameRequired": "인스턴스 이름을 입력하세요",
+  "safelineAddrRequired": "SafeLine 탐지 엔진 주소를 입력하세요",
+  "sectionDetection": "탐지 강도"
 }

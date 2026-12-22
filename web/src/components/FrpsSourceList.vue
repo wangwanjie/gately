@@ -42,27 +42,27 @@ function timeText(s: string) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .src {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   max-width: 100%;
-  padding: 1px 8px;
-  border-radius: 10px;
-  font-size: 12px;
+  padding: 1px var(--g-space-3);
+  border-radius: var(--g-radius-pill);
+  font-size: var(--g-fs-sm);
   background: var(--el-fill-color-light);
 }
 .count {
   color: var(--el-color-success);
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .more {
-  padding: 0 4px;
+  padding: 0 var(--g-space-1);
   height: 20px;
 }
 </style>

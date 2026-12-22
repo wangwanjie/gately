@@ -58,5 +58,8 @@
     "reload": "Neu laden",
     "confirmLocalTitle": "Remote-Konfiguration schreiben",
     "confirmLocal": "Dieser Tunnel wird derzeit über eine lokale Konfigurationsdatei verwaltet. Beim Speichern werden die Routen in die Cloudflare-Remote-Konfiguration geschrieben und der Tunnel auf Remote-Verwaltung umgestellt; Routen in der lokalen Konfigurationsdatei gelten dann nicht mehr. Trotzdem speichern?"
-  }
+  },
+  "nameRequired": "Tunnelnamen eingeben",
+  "tokenRequired": "Tunnel-Token eingeben",
+  "serviceRequired": "Adresse des lokalen Dienstes eingeben, z. B. http://localhost:8080"
 }

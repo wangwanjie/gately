@@ -14,9 +14,10 @@
         </div>
       </div>
       <div class="g-card-body">
-        <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('wireguard.noInstances')" :empty-image-size="60">
+        <ListSkeleton v-if="!loaded" grid :rows="2" />
+        <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" grid :empty-text="t('wireguard.noInstances')" :empty-image-size="60">
           <template #item="{ it, item: v, sorting, bind }">
-            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting">
+            <EntityCard v-bind="bind" :off="!v.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(v)">
               <template v-if="sorting" #lead>
                 <SortCheck :gl="gl" :id="it.id" />
               </template>
@@ -38,14 +39,7 @@
               </template>
               <template v-else #actions>
                 <el-switch :model-value="v.enable" :disabled="isReadonly" :aria-label="t('common.toggleItem', { name: v.name || '-' })" size="small" @change="(x: boolean | string | number) => toggle(v.key, Boolean(x))" />
-                <el-button v-if="!isReadonly" text size="small" :icon="RefreshCw" :disabled="!v.enable" @click="restart(v.key)">{{ t('common.restart') }}</el-button>
-                <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(v)">{{ editText }}</el-button>
-                <el-button v-if="!isReadonly" text size="small" :icon="CopyPlus" @click="openEditor(v, true)">{{ t('common.duplicate') }}</el-button>
-                <el-popconfirm v-if="!isReadonly" :title="t('wireguard.confirmDelete')" width="300" @confirm="remove(v.key)">
-                  <template #reference>
-                    <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-                  </template>
-                </el-popconfirm>
+                <RowActions :items="actionsOf(v)" />
               </template>
             </EntityCard>
           </template>
@@ -65,21 +59,17 @@
         <el-alert v-if="st.error" type="error" :title="st.error" :closable="false" show-icon class="block-gap" />
         <el-alert v-for="n in st.notes" :key="n" type="warning" :title="n" :closable="false" show-icon class="block-gap" />
         <div v-if="st.status === 'running' && !st.peers.length" class="help block">{{ t('wireguard.noPeers') }}</div>
-        <div v-if="st.peers.length" class="peers">
-          <div v-for="p in st.peers" :key="p.publicKey" class="peer">
-            <StatusBadge v-bind="peerBadge(p)" />
-            <div class="peer-main">
-              <div class="peer-name">{{ p.name || p.publicKey.slice(0, 8) }}</div>
-              <div class="peer-sub mono">
-                {{ p.endpoint || t('wireguard.noEndpoint') }} · {{ handshakeText(p.lastHandshake) }}
-              </div>
-            </div>
-            <div class="peer-os mono">
-              <div>↓ {{ formatBytes(p.rx) }} ↑ {{ formatBytes(p.tx) }}</div>
-            </div>
-            <el-button v-if="!isReadonly && exportable(st.key, p.name)" text size="small" :icon="QrCode" @click="openExport(st.key, p.name)">{{ t('wireguard.peerConfig') }}</el-button>
-          </div>
-        </div>
+        <PeerList v-if="st.peers.length">
+          <PeerRow v-for="p in st.peers" :key="p.publicKey">
+            <template #status><StatusBadge v-bind="peerBadge(p)" /></template>
+            {{ p.name || p.publicKey.slice(0, 8) }}
+            <template #sub>{{ p.endpoint || t('wireguard.noEndpoint') }} · {{ handshakeText(p.lastHandshake) }}</template>
+            <template #aside>↓ {{ formatBytes(p.rx) }} ↑ {{ formatBytes(p.tx) }}</template>
+            <template v-if="!isReadonly && exportable(st.key, p.name)" #actions>
+              <el-button text size="small" :icon="QrCode" @click="openExport(st.key, p.name)">{{ t('wireguard.peerConfig') }}</el-button>
+            </template>
+          </PeerRow>
+        </PeerList>
       </div>
     </div>
 
@@ -88,10 +78,11 @@
     <!-- 实例编辑 -->
     <el-dialog v-model="editorVisible" :title="isReadonly ? t('viewState.viewItem') : editing.key ? t('wireguard.editInstance') : t('wireguard.addInstance')" width="720px" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" secrets />
-      <el-form :model="editing" label-width="140px" :label-position="labelPosition" :disabled="isReadonly">
+      <el-form :model="editing" label-width="140px" :label-position="labelPosition" :disabled="isReadonly" @submit.prevent>
         <el-form-item :label="t('common.name')"><el-input v-model="editing.name" :placeholder="t('wireguard.namePlaceholder')" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <el-form-item :label="t('wireguard.addresses')">
           <el-input v-model="editing.addresses" :placeholder="t('wireguard.addressesPlaceholder')" class="mono" />
           <div class="form-help">{{ t('wireguard.addressesHelp') }}</div>
@@ -114,8 +105,9 @@
           <el-switch v-model="editing.forward" @change="onForwardChange" />
           <div class="form-help">{{ t('wireguard.forwardHelp') }}</div>
         </el-form-item>
-        <el-form-item :label="t('wireguard.masquerade')">
-          <el-switch v-model="editing.masquerade" :disabled="!editing.forward" />
+        <!-- 地址伪装依赖转发，关闭转发时收起 -->
+        <el-form-item v-if="editing.forward" :label="t('wireguard.masquerade')">
+          <el-switch v-model="editing.masquerade" />
           <div class="form-help">{{ t('wireguard.masqueradeHelp') }}</div>
         </el-form-item>
         <el-form-item :label="t('common.autoFirewall')">
@@ -175,24 +167,27 @@
         </div>
         <el-button class="add-peer" :icon="Plus" @click="addPeer">{{ t('wireguard.addPeer') }}</el-button>
 
-        <el-divider content-position="left">{{ t('wireguard.advanced') }}</el-divider>
-        <el-form-item :label="t('wireguard.ifName')">
-          <el-input v-model="editing.ifName" placeholder="wg0" class="mono" />
-          <div class="form-help">{{ t('wireguard.ifNameHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('wireguard.driver')">
-          <el-select v-model="editing.driver">
-            <el-option value="auto" :label="t('wireguard.driverAuto')" />
-            <el-option value="kernel" :label="t('wireguard.driverKernel')" />
-            <el-option value="userspace" :label="t('wireguard.driverUserspace')" />
-          </el-select>
-          <div class="form-help">{{ t('wireguard.driverHelp') }}</div>
-        </el-form-item>
-        <el-form-item label="MTU">
-          <el-input-number v-model="editing.mtu" :min="0" :max="9000" :controls="false" class="port-input" />
-          <div class="form-help">{{ t('wireguard.mtuHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
+
+        <!-- 网卡名、驱动与 MTU 很少需要改，默认收起；与默认值不同时打开编辑框自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+        <div v-show="adv.open.value">
+          <el-form-item :label="t('wireguard.ifName')">
+            <el-input v-model="editing.ifName" placeholder="wg0" class="mono" />
+            <div class="form-help">{{ t('wireguard.ifNameHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('wireguard.driver')">
+            <el-select v-model="editing.driver">
+              <el-option value="auto" :label="t('wireguard.driverAuto')" />
+              <el-option value="kernel" :label="t('wireguard.driverKernel')" />
+              <el-option value="userspace" :label="t('wireguard.driverUserspace')" />
+            </el-select>
+            <div class="form-help">{{ t('wireguard.driverHelp') }}</div>
+          </el-form-item>
+          <el-form-item label="MTU">
+            <el-input-number v-model="editing.mtu" :min="0" :max="9000" :controls="false" class="port-input" />
+            <div class="form-help">{{ t('wireguard.mtuHelp') }}</div>
+          </el-form-item>
+        </div>
       </el-form>
       <template #footer>
         <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
@@ -219,7 +214,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
-import { Copy, CopyPlus, Download, Eye, KeyRound, Lock, Pencil, Plus, QrCode, RefreshCw, Settings2, Trash2, Waypoints } from 'lucide-vue-next'
+import { Copy, Download, KeyRound, Lock, Plus, QrCode, Settings2, Trash2, Waypoints } from 'lucide-vue-next'
 import { api, errorText, formatBytes } from '../api'
 import { isReadonly } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
@@ -243,6 +238,13 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import RowActions from '../components/RowActions.vue'
+import { useInstanceActions } from '../composables/useInstanceActions'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import PeerList from '../components/PeerList.vue'
+import PeerRow from '../components/PeerRow.vue'
 import { usePolling } from '../composables/usePolling'
 import { nextPeerAddress } from '../wireguard'
 
@@ -318,6 +320,8 @@ interface Status {
 
 const { t } = useI18n()
 const loadError = ref('')
+// 首次加载完成前显示骨架屏，避免先闪出空状态
+const loaded = ref(false)
 const { isMobile, labelPosition } = useFormLayout()
 
 const instances = ref<InstanceView[]>([])
@@ -425,6 +429,8 @@ async function load() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  } finally {
+    loaded.value = true
   }
 }
 
@@ -438,13 +444,18 @@ const editorVisible = ref(false)
 const editing = ref<Instance>(emptyInstance())
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
 // 对端的 $open 与 $gen 只是界面状态（展开、生成密钥中），比较时去掉，展开收起不算修改
+// 高级设置：驱动与 MTU 与默认值（auto、1420）不同时计数并自动展开；网卡名默认按序分配，不计入
+const adv = useAdvancedFields(() => {
+  const e = editing.value
+  return [e.driver && e.driver !== 'auto', e.mtu && e.mtu !== 1420]
+})
+// 卡片操作：重启、编辑、复制、删除；只读账号只能查看
+const { actionsOf } = useInstanceActions<InstanceView>({ restart, edit: openEditor, remove, confirmDelete: t('wireguard.confirmDelete') })
 const editorGuard = useEditGuard({
   visible: editorVisible,
   value: () => ({ ...editing.value, peers: editing.value.peers.map(({ $open: _open, $gen: _gen, ...q }) => q) }),
   disabled: () => isReadonly.value,
 })
-// 只读查看时编辑入口显示为「查看」
-const editText = computed(() => (isReadonly.value ? t('viewState.view') : t('common.edit')))
 const copyFrom = ref<CopySource | null>(null)
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 // savedPeers 是打开编辑框时已保存的对端名称：新增或改名后未保存的对端还不能导出
@@ -522,6 +533,7 @@ function openEditor(v?: InstanceView, copy = false) {
     editing.value.privateKey = ''
     editing.value.enable = false
   }
+  adv.reset()
   editorVisible.value = true
 }
 
@@ -663,52 +675,19 @@ onMounted(() => {
 
 <style scoped>
 .block-gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .key-line {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   overflow-wrap: anywhere;
-}
-.peers {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.peer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--g-border);
-}
-.peer:last-child {
-  border-bottom: none;
-}
-.peer-main {
-  flex: 1;
-  min-width: 0;
-}
-.peer-name {
-  font-weight: 500;
-}
-.peer-sub {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  overflow-wrap: anywhere;
-}
-.peer-os {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  text-align: right;
-  white-space: nowrap;
 }
 .fw-status {
   overflow-wrap: anywhere;
@@ -720,29 +699,30 @@ onMounted(() => {
   width: 140px;
 }
 .peer-empty {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
+/* 编辑框里的对端用底色块区分，不再套边框 */
 .peer-edit {
-  border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
+  background: var(--el-fill-color-light);
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-3) var(--g-space-4);
+  margin-bottom: var(--g-space-4);
 }
 .peer-edit-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .peer-name-input {
   flex: 1;
   min-width: 0;
 }
 .peer-edit-body {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 .key-row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .key-row > :first-child {
@@ -750,13 +730,13 @@ onMounted(() => {
   min-width: 0;
 }
 .add-peer {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .export {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
 }
 .export-qr {
   width: 240px;
@@ -764,18 +744,6 @@ onMounted(() => {
   image-rendering: pixelated;
 }
 @media (max-width: 640px) {
-  .peer {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  .peer-main {
-    flex: 1 1 0;
-  }
-  .peer-os {
-    flex-basis: 100%;
-    text-align: left;
-    padding-left: 2px;
-  }
   .key-row {
     flex-wrap: wrap;
   }

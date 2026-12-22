@@ -93,7 +93,12 @@
     "knockStats": "성공 {ok}회, 거부 {bad}회",
     "lastKnock": "최근: {addr}, {time}",
     "usedBy": "참조됨",
-    "webOnly": "없음(웹 로그인으로만 허용)"
+    "webOnly": "없음(웹 로그인으로만 허용)",
+    "sectionKeys": "키와 신원",
+    "sectionGrant": "허용 방식",
+    "nameRequired": "이름을 입력하세요",
+    "portsRequired": "방화벽 차단을 켜면 포트를 하나 이상 입력하세요(예: tcp/22)",
+    "maxTimeoutTooSmall": "클라이언트가 요청할 수 있는 최장 시간은 허용 시간보다 짧을 수 없습니다(0은 연장 불가)"
   },
   "identity": {
     "title": "신원",
