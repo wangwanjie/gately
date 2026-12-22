@@ -7,7 +7,8 @@
         <ListTools :gl="gl" :placeholder="t('panels.searchPlaceholder')" />
       </template>
       <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
-      <el-button v-if="!isReadonly && !notFound" :icon="Import" data-test="sp-open" @click="openSunPanel('new')">{{ t('sunpanelImport.button') }}</el-button>
+      <!-- 不常用的 Sun-Panel 导入收进页头「更多」，窄屏下页头保持一行 -->
+      <MoreActions v-if="!isReadonly && !notFound" header :items="headerMore" />
       <el-button v-if="!isReadonly && !notFound" type="primary" :icon="Plus" data-test="panel-add" @click="openEditor()">{{ t('panels.add') }}</el-button>
     </PageHeader>
 
@@ -581,6 +582,7 @@ import EmptyState from '../components/EmptyState.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import { ArrowDown, ArrowUp, CopyPlus, RotateCcw, Eye, FileInput, FolderClosed, FolderInput, GripVertical, Import, LayoutGrid, ListChecks, Lock, LockOpen, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
@@ -664,6 +666,9 @@ interface ListenerLite extends ImportListener {
 }
 
 const { t } = useI18n()
+
+// 页头「更多」菜单：从 Sun-Panel 导入为新面板（只读账号整个菜单不显示）
+const headerMore = computed<MoreItem[]>(() => [{ key: 'sunpanel', label: t('sunpanelImport.button'), icon: Import, run: () => openSunPanel('new') }])
 // 列表最近一次加载失败的原因，空为成功；接口出错时显示错误而不是空状态
 const loadError = ref('')
 
