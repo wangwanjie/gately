@@ -2,7 +2,7 @@
   <el-dialog :model-value="modelValue" :title="t('errorPages.managerTitle')" width="720px" append-to-body :fullscreen="isMobile" @update:model-value="emit('update:modelValue', $event)">
     <div class="form-help top-help">{{ t('errorPages.managerHelp') }}</div>
     <div v-loading="loading" class="rows" data-test="error-pages">
-      <el-empty v-if="!pages.length && !loading" :image-size="48" :description="t('errorPages.empty')" />
+      <EmptyState v-if="!pages.length && !loading" size="sm" :icon="FileCode" :description="t('errorPages.empty')" />
       <div v-for="p in pages" :key="p.key" class="item">
         <div class="item-head">
           <span class="name">{{ p.name }}</span>
@@ -113,9 +113,10 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import EmptyState from './EmptyState.vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Eye, Maximize2, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next'
+import { Eye, FileCode, Maximize2, Pencil, Plus, Trash2, Upload } from 'lucide-vue-next'
 import ErrorPageThumb from './ErrorPageThumb.vue'
 import ErrorPagePreview from './ErrorPagePreview.vue'
 import { useFormLayout } from '../composables/useIsMobile'
