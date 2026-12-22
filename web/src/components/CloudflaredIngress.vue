@@ -282,20 +282,20 @@ defineExpose({ open })
   min-height: 120px;
 }
 .ing-gap {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .ing-rule {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   align-items: flex-start;
-  padding: 10px;
-  margin-bottom: 8px;
+  padding: var(--g-space-4);
+  margin-bottom: var(--g-space-3);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
 }
 .ing-index {
   width: 20px;
-  padding-top: 6px;
+  padding-top: var(--g-space-2);
   color: var(--el-text-color-secondary);
   text-align: right;
 }
@@ -305,7 +305,7 @@ defineExpose({ open })
 }
 .ing-line {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 /* 三个输入框按比例分配宽度 */
 .ing-line > .ing-host {
@@ -325,7 +325,7 @@ defineExpose({ open })
 }
 .ing-opts {
   align-items: center;
-  margin-top: 6px;
+  margin-top: var(--g-space-2);
   flex-wrap: wrap;
 }
 .ing-hh {
@@ -333,7 +333,7 @@ defineExpose({ open })
 }
 .ing-extra {
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -345,17 +345,17 @@ defineExpose({ open })
   margin-left: 0;
 }
 .ing-form {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .ing-dns {
-  padding: 8px 12px;
-  font-size: 13px;
-  border-radius: 8px;
+  padding: var(--g-space-3) var(--g-space-5);
+  font-size: var(--g-fs-md);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
 }
 .ing-dns-row {
   display: flex;
-  gap: 12px;
+  gap: var(--g-space-5);
   line-height: 1.8;
 }
 .ing-dns-row.is-conflict,

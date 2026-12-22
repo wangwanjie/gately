@@ -7,7 +7,6 @@
   "src/components/BackupSchedule.vue": 13,
   "src/components/BanTimeInput.vue": 1,
   "src/components/ClampText.vue": 1,
-  "src/components/CloudflaredIngress.vue": 15,
   "src/components/CommandPalette.vue": 48,
   "src/components/CompactToggle.vue": 4,
   "src/components/ConfigConfirmDialog.vue": 15,
