@@ -1,9 +1,13 @@
 <template>
   <div class="terminal-root" :class="{ mobile: isMobile }">
     <PageHeader v-if="!inWorkspace" :title="t('terminal.page.title')" doc="modules/terminal" :desc="t('terminal.page.desc')" :icon="SquareTerminal">
-      <el-button :icon="ListTree" @click="sessionsVisible = true">{{ t('terminal.page.sessions') }}</el-button>
-      <el-button :icon="Zap" @click="shortcutVisible = true">{{ t('terminal.page.shortcuts') }}</el-button>
-      <el-button :icon="SlidersHorizontal" @click="settingsVisible = true">{{ t('terminal.page.settings') }}</el-button>
+      <!-- 手机上次要操作收进「更多」，页头只留「添加连接」，避免按钮折成两行 -->
+      <MoreActions v-if="isMobile" :items="headMore" />
+      <template v-else>
+        <el-button :icon="ListTree" @click="sessionsVisible = true">{{ t('terminal.page.sessions') }}</el-button>
+        <el-button :icon="Zap" @click="shortcutVisible = true">{{ t('terminal.page.shortcuts') }}</el-button>
+        <el-button :icon="SlidersHorizontal" @click="settingsVisible = true">{{ t('terminal.page.settings') }}</el-button>
+      </template>
       <el-button type="primary" :icon="Plus" @click="openEditor(null)">{{ t('terminal.page.addConn') }}</el-button>
     </PageHeader>
 
@@ -178,6 +182,7 @@ import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, Plus, SlidersHorizontal, SquareTerminal, X, Zap } from 'lucide-vue-next'
 import { api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
 import { useIsMobile } from '../composables/useIsMobile'
 import ConnectionEditor from '../components/terminal/ConnectionEditor.vue'
 import ConnectionList from '../components/terminal/ConnectionList.vue'
@@ -209,6 +214,12 @@ const MAX_SPLIT = 4
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+// 手机页头「更多」菜单：会话列表、快捷命令、终端设置
+const headMore = computed<MoreItem[]>(() => [
+  { key: 'sessions', label: t('terminal.page.sessions'), icon: ListTree, run: () => (sessionsVisible.value = true) },
+  { key: 'shortcuts', label: t('terminal.page.shortcuts'), icon: Zap, run: () => (shortcutVisible.value = true) },
+  { key: 'settings', label: t('terminal.page.settings'), icon: SlidersHorizontal, run: () => (settingsVisible.value = true) },
+])
 const vv = useVisualViewport()
 const { fontSize, themeName, keybarPinned, setFont, incFont, decFont } = useTermPrefs()
 
