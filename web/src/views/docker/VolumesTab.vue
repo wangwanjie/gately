@@ -4,9 +4,9 @@
       <el-input v-model="keyword" :placeholder="t('docker.volume.search')" clearable :prefix-icon="Search" class="t-search" />
       <CompactToggle v-model="compact" />
       <div class="t-ops">
-        <el-button type="primary" :icon="Plus" @click="openCreate">{{ t('docker.volume.create') }}</el-button>
-        <el-button :icon="PackageOpen" @click="openImport()">{{ t('common.import') }}</el-button>
-        <el-button :icon="Eraser" @click="prune">{{ t('docker.volume.pruneUnused') }}</el-button>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openCreate">{{ t('docker.volume.create') }}</el-button>
+        <el-button v-if="!readonly" :icon="PackageOpen" @click="openImport()">{{ t('common.import') }}</el-button>
+        <el-button v-if="!readonly" :icon="Eraser" @click="prune">{{ t('docker.volume.pruneUnused') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
@@ -33,9 +33,9 @@
           <span v-if="!(v.usedBy ?? []).length" class="muted">{{ t('common.none') }}</span>
         </Field>
         <template #actions>
-          <el-button text :icon="Download" class="btn" @click="download(`/api/docker/volumes/${encodeURIComponent(v.name)}/export`)">{{ t('docker.volume.export') }}</el-button>
-          <el-button text :icon="Upload" class="btn" @click="openImport(v.name)">{{ t('common.import') }}</el-button>
-          <el-button text type="danger" :icon="Trash2" class="btn" @click="openDelete(v)">{{ t('common.delete') }}</el-button>
+          <el-button v-if="!readonly" text :icon="Download" class="btn" @click="download(`/api/docker/volumes/${encodeURIComponent(v.name)}/export`)">{{ t('docker.volume.export') }}</el-button>
+          <el-button v-if="!readonly" text :icon="Upload" class="btn" @click="openImport(v.name)">{{ t('common.import') }}</el-button>
+          <el-button v-if="!readonly" text type="danger" :icon="Trash2" class="btn" @click="openDelete(v)">{{ t('common.delete') }}</el-button>
         </template>
       </EntityCard>
     </div>
@@ -99,6 +99,7 @@ import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { download, formatBytes, formatSize, formatTime, uploadFile } from './format'
 import { reportError, dockerError } from './state'
+import { isReadonly as readonly } from '../../nav'
 import type { VolumeView } from './types'
 import EmptyState from '../../components/EmptyState.vue'
 import ListSkeleton from '../../components/ListSkeleton.vue'

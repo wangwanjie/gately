@@ -4,7 +4,7 @@
       <el-input v-model="keyword" :placeholder="t('docker.compose.tab.search')" clearable :prefix-icon="Search" class="t-search" />
       <CompactToggle v-model="compact" />
       <div class="t-ops">
-        <el-button type="primary" :icon="Plus" @click="newProject">{{ t('docker.compose.tab.newProject') }}</el-button>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" :disabled="!online" @click="newProject">{{ t('docker.compose.tab.newProject') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
@@ -22,7 +22,9 @@
         </template>
         <template #title>
           <!-- 点击项目名称直接打开 Compose 文件编辑器（只打开，保存/部署仍由编辑器里的按钮触发） -->
-          <NameLink :text="p.name" :hint="t('docker.compose.tab.editFile')" @open="onCommand(p, 'edit')" />
+          <!-- Compose 配置可能含密钥，只读账号不能打开，名称只显示文字 -->
+          <NameLink v-if="!readonly" :text="p.name" :hint="t('docker.compose.tab.editFile')" @open="onCommand(p, 'edit')" />
+          <span v-else class="p-name">{{ p.name }}</span>
           <el-tag v-if="p.managed" size="small" type="success">{{ t('docker.compose.tab.managed') }}</el-tag>
         </template>
         <template #sub>{{ p.workingDir || '-' }}</template>
@@ -40,10 +42,11 @@
           <span v-if="!p.services?.length" class="muted">-</span>
         </Field>
         <template #actions>
-          <el-button v-if="p.status !== 'running'" text type="primary" :icon="Play" class="btn" :loading="busy[p.name]" @click="simple(p, 'start')">{{ t('common.start') }}</el-button>
-          <el-button text :icon="RotateCw" class="btn" :loading="busy[p.name]" @click="simple(p, 'restart')">{{ t('common.restart') }}</el-button>
+          <el-button v-if="!readonly && p.status !== 'running'" text type="primary" :icon="Play" class="btn" :loading="busy[p.name]" :disabled="!online" @click="simple(p, 'start')">{{ t('common.start') }}</el-button>
+          <!-- 项目重启先列出受影响的服务再执行 -->
+          <el-button v-if="!readonly" text :icon="RotateCw" class="btn" :loading="busy[p.name]" :disabled="!online" @click="restartProject(p)">{{ t('common.restart') }}</el-button>
           <el-button text :icon="ScrollText" class="btn" @click="showLogs(p)">{{ t('docker.compose.tab.logs') }}</el-button>
-          <el-dropdown trigger="click" @command="(c: string) => onCommand(p, c)">
+          <el-dropdown v-if="!readonly" trigger="click" :disabled="!online" @command="(c: string) => onCommand(p, c)">
             <el-button text :icon="Ellipsis" class="btn">{{ t('common.more') }}</el-button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -96,6 +99,7 @@ import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
 import NameLink from './NameLink.vue'
 import { dockerInfo, reportError, dockerError } from './state'
+import { isReadonly as readonly } from '../../nav'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
 import EmptyState from '../../components/EmptyState.vue'
@@ -120,6 +124,9 @@ const downVisible = ref(false)
 const downTarget = ref<ComposeProject>()
 const downVolumes = ref(false)
 const downBusy = ref(false)
+
+// online 为引擎可用：失联时保留列表，写动作置灰
+const online = computed(() => !dockerError.value)
 
 const filtered = computed(() => {
   const k = keyword.value.trim().toLowerCase()
@@ -178,6 +185,20 @@ async function simple(p: ComposeProject, action: string) {
   } finally {
     busy[p.name] = false
   }
+}
+
+// restartProject 重启项目前列出受影响的服务（同名副本按次数计）
+async function restartProject(p: ComposeProject) {
+  if (busy[p.name]) {
+    return
+  }
+  const names = Array.from(new Set((p.services ?? []).map((s) => s.name)))
+  try {
+    await ElMessageBox.confirm(t('dockerUx.action.projectRestartConfirm', { name: p.name, count: p.total, services: names.join(', ') || '-' }), t('dockerUx.action.restartTitle'), { type: 'warning' })
+  } catch {
+    return
+  }
+  await simple(p, 'restart')
 }
 
 async function stop(p: ComposeProject) {
@@ -293,6 +314,10 @@ onMounted(load)
   display: flex;
   gap: var(--g-space-3);
   margin-left: auto;
+}
+.p-name {
+  font-weight: 600;
+  word-break: break-all;
 }
 .gap {
   margin-bottom: var(--g-space-5);

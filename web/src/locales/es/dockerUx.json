@@ -22,5 +22,19 @@
     "confirm": "Actualizar {count}",
     "nothing": "No hay contenedores para actualizar",
     "changed": "La lista cambió durante la confirmación ({missing} desaparecidos, {busy} ocupados, {self} con marca propia cambiada). Se ha actualizado; confirme de nuevo"
+  },
+  "filter": {
+    "moreStates": "Más estados"
+  },
+  "action": {
+    "exitCode": "Código de salida {code}",
+    "unhealthyHint": "La comprobación de salud falla; vea el motivo en los registros y el resumen",
+    "hintBusy": "El contenedor se está actualizando o recreando; inténtelo más tarde",
+    "hintOffline": "El motor de Docker no está disponible; podrá actuar cuando se reconecte",
+    "hintPending": "La acción anterior aún se está enviando",
+    "restartTitle": "Confirmar reinicio",
+    "restartConfirm": "Se reiniciará el contenedor {name}; su servicio se interrumpe brevemente.",
+    "projectRestartConfirm": "Se reiniciarán los {count} contenedores del proyecto Compose {name} (servicios: {services}); los servicios se interrumpen brevemente.",
+    "pausedTermHint": "El contenedor está en pausa: reanúdelo para usar la terminal y las estadísticas"
   }
 }

@@ -22,5 +22,19 @@
     "confirm": "{count} aktualisieren",
     "nothing": "Keine Container zum Aktualisieren",
     "changed": "Die Liste hat sich während der Bestätigung geändert ({missing} entfernt, {busy} beschäftigt, {self} mit geänderter Selbst-Markierung). Sie wurde aktualisiert, bitte erneut bestätigen"
+  },
+  "filter": {
+    "moreStates": "Weitere Zustände"
+  },
+  "action": {
+    "exitCode": "Exit-Code {code}",
+    "unhealthyHint": "Health-Check schlägt fehl; Grund in Logs und Übersicht",
+    "hintBusy": "Der Container wird gerade aktualisiert oder neu erstellt; später erneut versuchen",
+    "hintOffline": "Die Docker-Engine ist nicht erreichbar; Aktionen sind nach der Wiederverbindung möglich",
+    "hintPending": "Die vorherige Aktion wird noch gesendet",
+    "restartTitle": "Neustart bestätigen",
+    "restartConfirm": "Container {name} wird neu gestartet; der Dienst ist kurz unterbrochen.",
+    "projectRestartConfirm": "Die {count} Container des Compose-Projekts {name} (Dienste: {services}) werden neu gestartet; Dienste sind kurz unterbrochen.",
+    "pausedTermHint": "Der Container ist pausiert: Terminal und Statistik sind erst nach dem Fortsetzen verfügbar"
   }
 }

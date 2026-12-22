@@ -4,10 +4,10 @@
       <el-input v-model="keyword" :placeholder="t('docker.image.list.search')" clearable :prefix-icon="Search" class="t-search" />
       <CompactToggle v-model="compact" />
       <div class="t-ops">
-        <el-button type="primary" :icon="CloudDownload" @click="pullVisible = true">{{ t('docker.image.list.pull') }}</el-button>
-        <el-button :icon="Hammer" @click="buildVisible = true">{{ t('docker.image.list.build') }}</el-button>
-        <el-button :icon="PackageOpen" :loading="importing" @click="picker?.click()">{{ t('common.import') }}</el-button>
-        <el-button :icon="Eraser" @click="pruneDangling">{{ t('docker.image.list.pruneDangling') }}</el-button>
+        <el-button v-if="!readonly" type="primary" :icon="CloudDownload" @click="pullVisible = true">{{ t('docker.image.list.pull') }}</el-button>
+        <el-button v-if="!readonly" :icon="Hammer" @click="buildVisible = true">{{ t('docker.image.list.build') }}</el-button>
+        <el-button v-if="!readonly" :icon="PackageOpen" :loading="importing" @click="picker?.click()">{{ t('common.import') }}</el-button>
+        <el-button v-if="!readonly" :icon="Eraser" @click="pruneDangling">{{ t('docker.image.list.pruneDangling') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
         <input ref="picker" type="file" accept=".tar,application/x-tar" class="hidden" @change="onImport" />
       </div>
@@ -40,8 +40,8 @@
         </Field>
         <template #actions>
           <el-button text :icon="Info" class="btn" @click="showDetail(img)">{{ t('common.details') }}</el-button>
-          <el-button text :icon="Tag" class="btn" @click="openTag(img)">{{ t('docker.image.list.tags') }}</el-button>
-          <el-dropdown trigger="click" @command="(c: string) => onCommand(img, c)">
+          <el-button v-if="!readonly" text :icon="Tag" class="btn" @click="openTag(img)">{{ t('docker.image.list.tags') }}</el-button>
+          <el-dropdown v-if="!readonly" trigger="click" @command="(c: string) => onCommand(img, c)">
             <el-button text :icon="Ellipsis" class="btn">{{ t('common.more') }}</el-button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -116,6 +116,7 @@ import ImageDetailDialog from './ImageDetailDialog.vue'
 import ImagePullDialog from './ImagePullDialog.vue'
 import { download, formatBytes, formatTime, shortId, uploadFile } from './format'
 import { reportError, dockerError } from './state'
+import { isReadonly as readonly } from '../../nav'
 import { trackTask } from './tasks'
 import type { ImageView } from './types'
 import EmptyState from '../../components/EmptyState.vue'

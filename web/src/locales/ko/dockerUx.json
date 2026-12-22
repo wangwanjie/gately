@@ -22,5 +22,19 @@
     "confirm": "{count}개 업그레이드",
     "nothing": "업그레이드할 컨테이너가 없습니다",
     "changed": "확인하는 동안 목록이 바뀌었습니다(사라짐 {missing}, 처리 중 {busy}, 자신 표시 변경 {self}). 최신 상태로 갱신했으니 다시 확인하세요"
+  },
+  "filter": {
+    "moreStates": "기타 상태"
+  },
+  "action": {
+    "exitCode": "종료 코드 {code}",
+    "unhealthyHint": "헬스 체크 실패. 원인은 로그와 개요에서 확인하세요",
+    "hintBusy": "컨테이너를 업그레이드하거나 다시 만드는 중입니다. 잠시 후 다시 시도하세요",
+    "hintOffline": "Docker 엔진을 사용할 수 없습니다. 다시 연결되면 작업할 수 있습니다",
+    "hintPending": "이전 작업을 아직 제출하는 중입니다",
+    "restartTitle": "재시작 확인",
+    "restartConfirm": "컨테이너 {name}을(를) 재시작합니다. 서비스가 잠시 중단됩니다.",
+    "projectRestartConfirm": "Compose 프로젝트 {name}의 컨테이너 {count}개(서비스: {services})를 재시작합니다. 서비스가 잠시 중단됩니다.",
+    "pausedTermHint": "컨테이너가 일시 중지되었습니다. 다시 실행해야 터미널과 모니터를 쓸 수 있습니다"
   }
 }

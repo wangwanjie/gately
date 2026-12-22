@@ -22,5 +22,19 @@
     "confirm": "Mettre à jour {count}",
     "nothing": "Aucun conteneur à mettre à jour",
     "changed": "La liste a changé pendant la confirmation ({missing} disparus, {busy} occupés, {self} avec un indicateur Gately modifié). Elle a été actualisée, veuillez confirmer de nouveau"
+  },
+  "filter": {
+    "moreStates": "Autres états"
+  },
+  "action": {
+    "exitCode": "Code de sortie {code}",
+    "unhealthyHint": "Le contrôle de santé échoue ; voir les journaux et l’aperçu pour la cause",
+    "hintBusy": "Le conteneur est en cours de mise à jour ou de recréation ; réessayez plus tard",
+    "hintOffline": "Le moteur Docker est indisponible ; les actions reprendront après la reconnexion",
+    "hintPending": "L’action précédente est encore en cours d’envoi",
+    "restartTitle": "Confirmer le redémarrage",
+    "restartConfirm": "Le conteneur {name} va redémarrer ; son service est brièvement interrompu.",
+    "projectRestartConfirm": "Les {count} conteneurs du projet Compose {name} (services : {services}) vont redémarrer ; les services sont brièvement interrompus.",
+    "pausedTermHint": "Le conteneur est en pause : reprenez-le pour utiliser le terminal et les statistiques"
   }
 }

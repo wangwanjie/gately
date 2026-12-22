@@ -22,5 +22,19 @@
     "confirm": "Upgrade {count}",
     "nothing": "No containers to upgrade",
     "changed": "The list changed while confirming ({missing} gone, {busy} busy, {self} with a changed self flag). It has been refreshed; please confirm again"
+  },
+  "filter": {
+    "moreStates": "More states"
+  },
+  "action": {
+    "exitCode": "Exit code {code}",
+    "unhealthyHint": "Health check failing; see the logs and overview for the reason",
+    "hintBusy": "The container is being upgraded or rebuilt; try again later",
+    "hintOffline": "The Docker engine is unavailable; actions resume once it reconnects",
+    "hintPending": "The previous action is still being submitted",
+    "restartTitle": "Confirm restart",
+    "restartConfirm": "Container {name} will be restarted; its service is briefly interrupted.",
+    "projectRestartConfirm": "The {count} containers of Compose project {name} (services: {services}) will be restarted; services are briefly interrupted.",
+    "pausedTermHint": "The container is paused: resume it to use the terminal and stats"
   }
 }

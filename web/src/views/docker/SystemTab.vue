@@ -63,7 +63,7 @@
             <span class="num">{{ Math.round(r.reclaimPct) }}%</span>
             <span class="num">
               {{ formatSI(r.item.reclaimable) }}
-              <el-button v-if="r.needConfirm && r.item.reclaimable > 0" class="vol-btn" size="small" link type="warning" @click="volumesVisible = true">{{ t('docker.system.reviewVolumes') }}</el-button>
+              <el-button v-if="!readonly && r.needConfirm && r.item.reclaimable > 0" class="vol-btn" size="small" link type="warning" @click="volumesVisible = true">{{ t('docker.system.reviewVolumes') }}</el-button>
             </span>
           </div>
         </div>
@@ -72,7 +72,7 @@
       <div class="g-card-body prune">
         <div class="p-title">{{ t('docker.system.prune') }}</div>
         <div class="p-btns">
-          <el-button v-for="p in prunes" :key="p.key" :icon="Eraser" :loading="pruning === p.key" @click="prune(p)">{{ p.label }}</el-button>
+          <el-button v-for="p in readonly ? [] : prunes" :key="p.key" :icon="Eraser" :loading="pruning === p.key" @click="prune(p)">{{ p.label }}</el-button>
         </div>
       </div>
     </div>
@@ -99,6 +99,7 @@ import { diskLevel, formatSI, summarize } from './diskUsage'
 import type { DiskKey } from './diskUsage'
 import { formatBytes } from './format'
 import { dockerInfo, reportError } from './state'
+import { isReadonly as readonly } from '../../nav'
 import type { DiskUsage } from './types'
 import EmptyState from '../../components/EmptyState.vue'
 

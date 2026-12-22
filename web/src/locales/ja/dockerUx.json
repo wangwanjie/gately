@@ -22,5 +22,19 @@
     "confirm": "{count} 個をアップグレード",
     "nothing": "アップグレードできるコンテナはありません",
     "changed": "確認中に一覧が変わりました（消失 {missing}、処理中 {busy}、自身フラグ変更 {self}）。最新の状態に更新したので、もう一度確認してください"
+  },
+  "filter": {
+    "moreStates": "その他の状態"
+  },
+  "action": {
+    "exitCode": "終了コード {code}",
+    "unhealthyHint": "ヘルスチェックに失敗しています。原因はログと概要で確認できます",
+    "hintBusy": "コンテナはアップグレードまたは再作成中です。しばらくしてから再試行してください",
+    "hintOffline": "Docker エンジンに接続できません。再接続後に操作できます",
+    "hintPending": "前回の操作をまだ送信中です",
+    "restartTitle": "再起動の確認",
+    "restartConfirm": "コンテナ {name} を再起動します。サービスは一時的に中断します。",
+    "projectRestartConfirm": "Compose プロジェクト {name} の {count} 個のコンテナ（サービス：{services}）を再起動します。サービスは一時的に中断します。",
+    "pausedTermHint": "コンテナは一時停止中です。ターミナルとモニターは再開後に使えます"
   }
 }

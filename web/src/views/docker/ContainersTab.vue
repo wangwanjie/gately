@@ -2,15 +2,24 @@
   <div>
     <div class="toolbar g-sticky-bar g-sticky-desktop">
       <el-input v-model="keyword" :placeholder="t('docker.container.list.search')" clearable :prefix-icon="Search" class="t-search" />
-      <RangeSwitch v-model="stateFilter" class="t-filter" :options="stateOptions" />
+      <RangeSwitch v-model="stateFilter" class="t-filter" :options="stateOptions" :label="t('common.status')" />
+      <!-- 已暂停、已创建、重启中经「更多状态」定位（手机上并入状态下拉） -->
+      <el-dropdown v-if="!isMobile" trigger="click" @command="(v: string) => (stateFilter = v)">
+        <el-button :type="extraActive ? 'primary' : undefined" :plain="extraActive" data-testid="more-states">{{ extraActive ? extraLabel : t('dockerUx.filter.moreStates') }}<ChevronDown :size="14" class="dd-icon" /></el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item v-for="o in extraOptions" :key="o.value" :command="o.value">{{ o.label }}</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-checkbox v-model="grouped">{{ t('docker.container.list.groupByProject') }}</el-checkbox>
       <CompactToggle v-model="compact" />
       <div class="t-ops">
-        <el-button type="primary" :icon="Plus" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button>
-        <el-button :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
-        <el-button :icon="ArrowUpCircle" data-testid="upgrade-selected" :disabled="!selected.length || flowBusy" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" :disabled="!online" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button>
+        <el-button v-if="!readonly" :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy || !online" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
+        <el-button v-if="!readonly" :icon="ArrowUpCircle" data-testid="upgrade-selected" :disabled="!selected.length || flowBusy || !online" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
         <!-- 有勾选时始终显示清空入口：折叠的组里也可能有勾选项 -->
-        <el-button v-if="selected.length" :icon="X" data-testid="clear-selection" @click="clearSelection">{{ t('dockerUx.selection.clear') }}</el-button>
+        <el-button v-if="!readonly && selected.length" :icon="X" data-testid="clear-selection" @click="clearSelection">{{ t('dockerUx.selection.clear') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
@@ -45,7 +54,7 @@
           <span v-if="countSelected(g.items, selectedIds)" class="g-sel" data-testid="group-selected">{{ t('dockerUx.selection.groupSelected', { count: countSelected(g.items, selectedIds) }) }}</span>
         </button>
         <div v-show="!grouped || !collapsed[g.key]" class="card-list" :class="{ 'is-compact': compact }">
-          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" @command="onCommand" @select="onSelect" />
+          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" :readonly="readonly" :online="online" :pending="!!pending[c.id]" @command="onCommand" @select="onSelect" />
         </div>
       </div>
     </div>
@@ -85,7 +94,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowUpCircle, ChevronRight, Plus, RefreshCw, Search, SearchCheck, X } from 'lucide-vue-next'
+import { ArrowUpCircle, ChevronDown, ChevronRight, Plus, RefreshCw, Search, SearchCheck, X } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import CompactToggle from '../../components/CompactToggle.vue'
@@ -98,6 +107,8 @@ import ContainerForm from './ContainerForm.vue'
 import BatchUpgradeDialog from './BatchUpgradeDialog.vue'
 import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, verifyBatch, withRebuilt, type BatchKind, type BatchPlan } from './batchPlan'
 import { isProblem } from './format'
+import { matchesState } from './containerActions'
+import { isReadonly as readonly } from '../../nav'
 import { reportError, dockerError } from './state'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
@@ -120,7 +131,20 @@ const stateOptions = computed(() => [
   { value: 'stopped', label: t('common.stopped') },
   { value: 'problem', label: t('docker.container.list.problem') },
   { value: 'upgrade', label: `${t('dockerUpdate.filterUpgradable')} ${upgradable.value.length}` },
+  ...(isMobile.value ? extraOptions.value : []),
 ])
+// 更多状态：桌面在下拉按钮里，手机并入状态下拉
+const extraOptions = computed(() => [
+  { value: 'paused', label: t('docker.state.paused') },
+  { value: 'created', label: t('docker.state.created') },
+  { value: 'restarting', label: t('docker.state.restarting') },
+])
+const extraActive = computed(() => extraOptions.value.some((o) => o.value === stateFilter.value))
+const extraLabel = computed(() => extraOptions.value.find((o) => o.value === stateFilter.value)?.label ?? '')
+// online 为引擎可用：失联时保留列表与查看入口，写动作置灰
+const online = computed(() => !dockerError.value)
+// pending 记录每行提交中的请求（容器 ID -> true），成功后以服务端回读为准
+const pending = reactive<Record<string, boolean>>({})
 const grouped = ref(true)
 const compact = useCompactView('docker.containers')
 const collapsed = reactive<Record<string, boolean>>({})
@@ -208,13 +232,8 @@ function cancelFlow() {
 const filtered = computed(() => {
   const k = keyword.value.trim().toLowerCase()
   return containers.value.filter((c) => {
-    if (stateFilter.value === 'running' && c.state !== 'running') {
-      return false
-    }
-    if (stateFilter.value === 'stopped' && c.state === 'running') {
-      return false
-    }
-    if (stateFilter.value === 'problem' && !isProblem(c)) {
+    // 「已停止」精确匹配 exited；暂停、重启中等不再混入（矩阵见 containerActions.ts）
+    if (!matchesState(c, stateFilter.value, isProblem)) {
       return false
     }
     // 可升级：升级过程中与结束后仍显示本轮处理过的容器，便于看到每个的结果
@@ -304,13 +323,20 @@ function openDetail(c: ContainerView, tab: string) {
   detailVisible.value = true
 }
 
+// simpleAction 发出一次启停类请求：同一行提交中时忽略重复点击，成功后重新读取列表，以服务端状态为准
 async function simpleAction(c: ContainerView, action: string) {
+  if (pending[c.id]) {
+    return
+  }
+  pending[c.id] = true
   try {
     await api.post(`/api/docker/containers/${c.id}/${action}`)
     ElMessage.success(t('docker.container.list.executed'))
     await load()
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    delete pending[c.id]
   }
 }
 
@@ -326,10 +352,13 @@ async function confirmThen(msg: string, title: string, fn: () => Promise<void>) 
 async function onCommand(c: ContainerView, cmd: string) {
   switch (cmd) {
     case 'start':
-    case 'restart':
     case 'pause':
     case 'unpause':
       await simpleAction(c, cmd)
+      break
+    case 'restart':
+      // 重启会短暂中断服务：写明目标后再执行
+      await confirmThen(t('dockerUx.action.restartConfirm', { name: c.name }), t('dockerUx.action.restartTitle'), () => simpleAction(c, 'restart'))
       break
     case 'stop':
       await confirmThen(t('docker.container.list.stopConfirm', { name: c.name }), t('docker.container.list.stopTitle'), () => simpleAction(c, 'stop'))
@@ -678,6 +707,9 @@ onMounted(load)
   font-size: var(--g-fs-sm);
   background: var(--el-color-primary-light-9);
   color: var(--g-text-primary);
+}
+.dd-icon {
+  margin-left: var(--g-space-1);
 }
 .dlg-text {
   margin: 0 0 var(--g-space-5);

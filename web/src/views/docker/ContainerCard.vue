@@ -1,7 +1,7 @@
 <template>
   <EntityCard :off="c.state !== 'running'" :compact="compact">
     <template #lead>
-      <el-checkbox :model-value="selected" class="sel" @update:model-value="(v: unknown) => emit('select', c.id, !!v)" />
+      <el-checkbox v-if="!readonly" :model-value="selected" class="sel" :aria-label="c.name" @update:model-value="(v: unknown) => emit('select', c.id, !!v)" />
     </template>
     <template #title>
       <!-- 点击名称打开详情，替代原来操作栏里的「详情」按钮 -->
@@ -25,7 +25,9 @@
           <StatusBadge v-else-if="c.update.hasUpdate" type="warn" :text="t('docker.container.card.hasUpdate')" />
           <StatusBadge v-else type="ok" :text="t('docker.container.card.upToDate')" />
         </template>
-        <StatusBadge v-bind="containerBadge(c.state, c.status)" />
+        <!-- 非零退出码单独强调，便于从列表直接去查上次日志 -->
+        <StatusBadge v-if="exitCode !== undefined && exitCode !== 0" type="error" :text="t('dockerUx.action.exitCode', { code: exitCode })" />
+        <StatusBadge v-bind="containerBadge(c.state, c.status)" :title="unhealthy ? t('dockerUx.action.unhealthyHint') : undefined" />
       </span>
     </template>
     <!-- 紧凑视图（桌面宽度）隐藏镜像一栏，把一行的空间留给端口映射；镜像在卡片视图与详情里仍可查看 -->
@@ -44,28 +46,14 @@
       <span v-if="!(c.ports ?? []).length" class="muted">-</span>
     </Field>
     <template #actions>
-      <!-- 行内放常用操作：启动/重启与日志；停止移入「更多」，避免误点 -->
-      <el-button v-if="c.state !== 'running'" text type="primary" :icon="Play" class="btn" :loading="c.busy" @click="emit('command', c, 'start')">{{ t('common.start') }}</el-button>
-      <el-button v-if="c.state === 'running'" text :icon="RotateCw" class="btn" @click="emit('command', c, 'restart')">{{ t('common.restart') }}</el-button>
-      <el-button text :icon="ScrollText" class="btn" @click="emit('command', c, 'logs')">{{ t('docker.container.card.logs') }}</el-button>
-      <el-dropdown trigger="click" @command="(cmd: string) => emit('command', c, cmd)">
-        <el-button text :icon="Ellipsis" class="btn">{{ t('common.more') }}</el-button>
+      <!-- 行内动作与「更多」菜单都由状态矩阵（containerActions.ts）决定：运行中给日志、终端，已暂停给日志、恢复，
+           已停止给启动、日志；重启、停止等变更动作在「更多」里，单击日志或名称不会触发任何写请求 -->
+      <el-button v-for="a in actions.inline" :key="a.key" text :type="a.key === 'start' || a.key === 'unpause' ? 'primary' : undefined" :icon="ICONS[a.key]" class="btn" :data-action="a.key" :disabled="a.disabled" :title="hintText(a)" :loading="pending && (a.key === 'start' || a.key === 'unpause')" @click="emit('command', c, a.key)">{{ labelOf(a.key) }}</el-button>
+      <el-dropdown v-if="actions.menu.length" trigger="click" @command="(cmd: string) => emit('command', c, cmd)">
+        <el-button text :icon="Ellipsis" class="btn" data-action="more">{{ t('common.more') }}</el-button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item v-if="c.state === 'running'" command="term" :icon="SquareTerminal">{{ t('docker.container.card.terminal') }}</el-dropdown-item>
-            <el-dropdown-item command="files" :icon="FolderOpen">{{ t('docker.container.card.files') }}</el-dropdown-item>
-            <!-- 停止、暂停、强制停止是三个独立操作；自身容器的停止置灰并提示原因 -->
-            <el-dropdown-item v-if="c.state === 'running'" command="stop" :icon="Square" divided :disabled="c.self" :title="c.self ? t('docker.container.card.selfHint') : ''">{{ t('common.stop') }}</el-dropdown-item>
-            <el-dropdown-item v-if="c.state === 'running' && !c.self" command="pause" :icon="Pause">{{ t('docker.container.card.pause') }}</el-dropdown-item>
-            <el-dropdown-item v-if="c.state === 'paused'" command="unpause" :icon="Play" divided>{{ t('docker.container.card.unpause') }}</el-dropdown-item>
-            <el-dropdown-item v-if="(c.state === 'running' || c.state === 'paused') && !c.self" command="kill" :icon="Zap">{{ t('docker.container.card.kill') }}</el-dropdown-item>
-            <el-dropdown-item command="edit" :icon="Pencil" divided :disabled="c.self" :title="c.self ? t('docker.container.card.selfRebuildHint') : ''">{{ t('common.edit') }}</el-dropdown-item>
-            <el-dropdown-item command="rename" :icon="TextCursorInput">{{ t('docker.container.card.rename') }}</el-dropdown-item>
-            <el-dropdown-item command="commit" :icon="GitCommitHorizontal">{{ t('docker.container.card.commit') }}</el-dropdown-item>
-            <el-dropdown-item command="check" :icon="SearchCheck" divided>{{ t('docker.container.card.checkUpdate') }}</el-dropdown-item>
-            <!-- 升级、编辑都会先停止旧容器，自身所在的容器只能在宿主机上更新 -->
-            <el-dropdown-item v-if="c.update?.hasUpdate" command="upgrade" :icon="ArrowUpCircle">{{ t('docker.container.card.upgrade') }}</el-dropdown-item>
-            <el-dropdown-item v-if="!c.self" command="delete" :icon="Trash2" divided>{{ t('common.delete') }}</el-dropdown-item>
+            <el-dropdown-item v-for="a in actions.menu" :key="a.key" :command="a.key" :icon="ICONS[a.key]" :divided="a.divided" :disabled="a.disabled" :title="hintText(a)">{{ labelOf(a.key) }}</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -74,20 +62,87 @@
 </template>
 
 <script setup lang="ts">
+import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowUpCircle, Ellipsis, FolderOpen, GitCommitHorizontal, Pause, Pencil, Play, RotateCw, ScrollText, SearchCheck, Square, SquareTerminal, TextCursorInput, Trash2, Zap } from 'lucide-vue-next'
+import { ArrowUpCircle, Ellipsis, FolderOpen, GitCommitHorizontal, Info, Pause, Pencil, Play, RotateCw, ScrollText, SearchCheck, Square, SquareTerminal, TextCursorInput, Trash2, Zap } from 'lucide-vue-next'
 import EntityCard from '../../components/EntityCard.vue'
 import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import NameLink from './NameLink.vue'
-import { containerBadge, isTcpPort, openPort } from './format'
+import { containerActions, exitCodeOf, type ActionItem, type ActionKey } from './containerActions'
+import { containerBadge, isTcpPort, isUnhealthy, openPort } from './format'
 import type { ContainerView } from './types'
 import type { FlowItem } from './upgradeFlow'
 
 const { t } = useI18n()
 
-defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean; flow?: FlowItem }>()
+// readonly 为只读账号；online 为引擎可用；pending 为本行有提交中的请求
+const props = defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean; flow?: FlowItem; readonly?: boolean; online?: boolean; pending?: boolean }>()
 const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id: string, v: boolean] }>()
+
+const actions = computed(() => containerActions(props.c, { readonly: !!props.readonly, online: props.online !== false, pending: !!props.pending }))
+const exitCode = computed(() => (props.c.state === 'exited' ? exitCodeOf(props.c.status) : undefined))
+const unhealthy = computed(() => props.c.state === 'running' && isUnhealthy(props.c.status))
+
+const ICONS: Record<ActionKey, Component> = {
+  logs: ScrollText,
+  term: SquareTerminal,
+  detail: Info,
+  start: Play,
+  unpause: Play,
+  restart: RotateCw,
+  stop: Square,
+  pause: Pause,
+  kill: Zap,
+  files: FolderOpen,
+  edit: Pencil,
+  rename: TextCursorInput,
+  commit: GitCommitHorizontal,
+  check: SearchCheck,
+  upgrade: ArrowUpCircle,
+  delete: Trash2,
+}
+
+const LABELS: Record<ActionKey, string> = {
+  logs: 'docker.container.card.logs',
+  term: 'docker.container.card.terminal',
+  detail: 'common.details',
+  start: 'common.start',
+  unpause: 'docker.container.card.unpause',
+  restart: 'common.restart',
+  stop: 'common.stop',
+  pause: 'docker.container.card.pause',
+  kill: 'docker.container.card.kill',
+  files: 'docker.container.card.files',
+  edit: 'common.edit',
+  rename: 'docker.container.card.rename',
+  commit: 'docker.container.card.commit',
+  check: 'docker.container.card.checkUpdate',
+  upgrade: 'docker.container.card.upgrade',
+  delete: 'common.delete',
+}
+
+function labelOf(key: ActionKey): string {
+  return t(LABELS[key])
+}
+
+// hintText 返回动作不可用的原因，作为悬停提示
+function hintText(a: ActionItem): string {
+  switch (a.hint) {
+    case 'self':
+      return t('docker.container.card.selfHint')
+    case 'selfRebuild':
+      return t('docker.container.card.selfRebuildHint')
+    case 'busy':
+      return t('dockerUx.action.hintBusy')
+    case 'offline':
+      return t('dockerUx.action.hintOffline')
+    case 'pending':
+      return t('dockerUx.action.hintPending')
+    default:
+      return ''
+  }
+}
 </script>
 
 <style scoped>

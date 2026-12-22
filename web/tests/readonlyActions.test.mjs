@@ -141,3 +141,36 @@ test('RowActions 页面：操作函数只读时只返回查看，启用开关与
   const inst = readFileSync(fileURLToPath(new URL('../src/composables/useInstanceActions.ts', import.meta.url)), 'utf8')
   assert.match(inst, /if \(isReadonly\.value\) \{\n\s+return \[\{ key: 'view'/, 'useInstanceActions 只读时应只返回查看与日志')
 })
+
+// Docker 页：只读账号可看列表、概览与容器日志；exec、容器文件、Compose 配置与所有写动作隐藏
+test('Docker：各标签页的写操作按只读隐藏，详情不显示终端与文件', () => {
+  const dock = (name) => readFileSync(fileURLToPath(new URL(`../src/views/docker/${name}.vue`, import.meta.url)), 'utf8')
+  const guarded = {
+    ContainersTab: ['openForm()', 'checkAll', 'upgradeSelected', 'clearSelection'],
+    ComposeTab: ['newProject', 'restartProject(p)', "simple(p, 'start')"],
+    ImagesTab: ['pullVisible = true', 'buildVisible = true', 'pruneDangling', 'openTag(img)'],
+    NetworksTab: ['openCreate', 'prune', 'openConnect(n)', 'remove(n)', 'disconnect(n, c)'],
+    VolumesTab: ['openCreate', 'openImport()', 'prune', 'openImport(v.name)', 'openDelete(v)'],
+  }
+  for (const [name, handlers] of Object.entries(guarded)) {
+    const src = dock(name)
+    assert.match(src, /import \{ isReadonly as readonly \} from '\.\.\/\.\.\/nav'/, `${name} 未引用只读判断`)
+    for (const h of handlers) {
+      const tag = tags(src, 'el-button').find((x) => x.includes(`@click="${h}`))
+      assert.ok(tag, `${name}: 找不到 ${h} 按钮`)
+      assert.match(tag, /v-if="!readonly\b/, `${name}: ${h} 缺少只读判断`)
+    }
+  }
+  // 「更多」菜单整体按只读隐藏
+  for (const name of ['ComposeTab', 'ImagesTab']) {
+    for (const tag of tags(dock(name), 'el-dropdown').filter((x) => x.startsWith('<el-dropdown '))) {
+      assert.match(tag, /v-if="!readonly\b/, `${name}: 更多菜单缺少只读判断`)
+    }
+  }
+  assert.match(dock('ComposeTab'), /<NameLink v-if="!readonly"/, 'Compose 名称在只读时不应打开配置')
+  const detail = dock('ContainerDetail')
+  assert.match(detail, /<el-tab-pane v-if="avail\.showTerm"/)
+  assert.match(detail, /<el-tab-pane v-if="avail\.showFiles"/)
+  assert.match(dock('ContainerCard'), /<el-checkbox v-if="!readonly"/)
+  assert.match(dock('SettingsPanel'), /<el-form [^>]*:disabled="readonly"/)
+})

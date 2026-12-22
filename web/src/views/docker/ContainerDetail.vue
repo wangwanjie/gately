@@ -17,10 +17,13 @@
     <el-tabs v-model="tab" class="tabs">
       <el-tab-pane :label="t('docker.container.detail.overview')" name="overview" />
       <el-tab-pane :label="t('docker.container.detail.logs')" name="logs" />
-      <el-tab-pane :label="t('docker.container.detail.terminal')" name="term" :disabled="!running" />
-      <el-tab-pane :label="t('docker.container.detail.stats')" name="stats" :disabled="!running" />
-      <el-tab-pane :label="t('docker.container.detail.files')" name="files" />
+      <!-- 终端与文件需要写权限，只读账号不显示；终端、监控需要容器运行中 -->
+      <el-tab-pane v-if="avail.showTerm" :label="t('docker.container.detail.terminal')" name="term" :disabled="!avail.term" />
+      <el-tab-pane :label="t('docker.container.detail.stats')" name="stats" :disabled="!avail.stats" />
+      <el-tab-pane v-if="avail.showFiles" :label="t('docker.container.detail.files')" name="files" />
     </el-tabs>
+    <!-- 已暂停的容器：说明终端与监控需要恢复运行 -->
+    <div v-if="container?.state === 'paused' && !readonly" class="paused-tip">{{ t('dockerUx.action.pausedTermHint') }}</div>
     <div v-if="container" class="pane">
       <ContainerOverview v-if="tab === 'overview'" :key="container.id + container.state" :container-id="container.id" />
       <ContainerLogs v-else-if="tab === 'logs'" :key="container.id" :container-id="container.id" />
@@ -43,6 +46,8 @@ import ContainerTerm from './ContainerTerm.vue'
 import ContainerStats from './ContainerStats.vue'
 import ContainerFiles from './ContainerFiles.vue'
 import type { ContainerView } from './types'
+import { detailTabs } from './containerActions'
+import { isReadonly as readonly } from '../../nav'
 
 const { t } = useI18n()
 
@@ -51,14 +56,18 @@ const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>()
 
 const isMobile = useIsMobile()
 const tab = ref('overview')
-const running = computed(() => props.container?.state === 'running')
+const avail = computed(() => detailTabs(props.container, readonly.value))
 
 // 每次打开时回到指定标签
 watch(
   () => props.modelValue,
   (v) => {
     if (v) {
-      tab.value = props.initialTab || 'overview'
+      const want = props.initialTab || 'overview'
+      const a = avail.value
+      // 请求的标签当前不可用（只读、未运行）时回到概览
+      const blocked = (want === 'term' && !a.term) || (want === 'stats' && !a.stats) || (want === 'files' && !a.files)
+      tab.value = blocked ? 'overview' : want
     }
   },
 )
@@ -84,6 +93,11 @@ watch(
 }
 .pane {
   min-width: 0;
+}
+.paused-tip {
+  margin: calc(-1 * var(--g-space-3)) 0 var(--g-space-4);
+  font-size: var(--g-fs-sm);
+  color: var(--el-text-color-secondary);
 }
 </style>
 <style>

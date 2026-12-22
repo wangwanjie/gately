@@ -22,5 +22,19 @@
     "confirm": "升级 {count} 个",
     "nothing": "没有可升级的容器",
     "changed": "确认期间名单有变化（消失 {missing} 个、正忙 {busy} 个、自身标记变化 {self} 个），已按最新状态更新，请重新确认"
+  },
+  "filter": {
+    "moreStates": "更多状态"
+  },
+  "action": {
+    "exitCode": "退出码 {code}",
+    "unhealthyHint": "健康检查失败，可在日志与概览里查看原因",
+    "hintBusy": "容器正在升级或重建，请稍后再试",
+    "hintOffline": "Docker 引擎当前不可用，恢复连接后才能操作",
+    "hintPending": "上一次操作仍在提交中",
+    "restartTitle": "重启确认",
+    "restartConfirm": "将重启容器 {name}，期间服务会短暂中断。",
+    "projectRestartConfirm": "将重启 Compose 项目 {name} 的 {count} 个容器（服务：{services}），期间服务会短暂中断。",
+    "pausedTermHint": "容器已暂停：恢复运行后才能使用终端与监控"
   }
 }
