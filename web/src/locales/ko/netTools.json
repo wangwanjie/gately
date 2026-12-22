@@ -39,5 +39,6 @@
   "failed": "실패",
   "canceled": "취소됨",
   "wolRemark": "LAN 스캔으로 추가됨 ({ip})",
-  "wolAdded": "Wake-on-LAN 기기에 추가했습니다"
+  "wolAdded": "Wake-on-LAN 기기에 추가했습니다",
+  "readonlyHint": "읽기 전용 계정은 지난 작업을 볼 수 있으며, 진단 실행은 관리자 계정이 필요합니다"
 }

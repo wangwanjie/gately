@@ -39,5 +39,6 @@
   "failed": "Fehlgeschlagen",
   "canceled": "Abgebrochen",
   "wolRemark": "Aus LAN-Scan hinzugefügt ({ip})",
-  "wolAdded": "Zu den Wake-on-LAN-Geräten hinzugefügt"
+  "wolAdded": "Zu den Wake-on-LAN-Geräten hinzugefügt",
+  "readonlyHint": "Nur-Lese-Konten können frühere Aufgaben ansehen; Diagnosen ausführen kann nur ein Administrator"
 }

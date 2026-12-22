@@ -39,5 +39,6 @@
   "failed": "失败",
   "canceled": "已取消",
   "wolRemark": "局域网扫描添加（{ip}）",
-  "wolAdded": "已加入网络唤醒设备"
+  "wolAdded": "已加入网络唤醒设备",
+  "readonlyHint": "只读账号可以查看历史任务，运行诊断需要管理员账号"
 }

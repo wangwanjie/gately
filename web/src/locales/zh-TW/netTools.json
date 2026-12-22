@@ -39,5 +39,6 @@
   "failed": "失敗",
   "canceled": "已取消",
   "wolRemark": "區域網路掃描新增（{ip}）",
-  "wolAdded": "已加入網路喚醒裝置"
+  "wolAdded": "已加入網路喚醒裝置",
+  "readonlyHint": "唯讀帳號可以查看歷史任務，執行診斷需要管理員帳號"
 }

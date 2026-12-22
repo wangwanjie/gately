@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHeader :title="t('netTools.title')" doc="modules/nettools" :desc="t('netTools.desc')" :icon="Activity">
-      <el-button :icon="ShieldBan" @click="openSettings">{{ t('netTools.denyList') }}</el-button>
+      <el-button v-if="!readonly" :icon="ShieldBan" @click="openSettings">{{ t('netTools.denyList') }}</el-button>
     </PageHeader>
 
     <el-card shadow="never" class="card">
@@ -51,10 +51,12 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" native-type="submit" :icon="Play" :loading="starting" :disabled="running">{{ t('netTools.start') }}</el-button>
-          <el-button v-if="running" :icon="Square" @click="cancel">{{ t('common.stop') }}</el-button>
+          <el-button type="primary" native-type="submit" :icon="Play" :loading="starting" :disabled="running || readonly">{{ t('netTools.start') }}</el-button>
+          <el-button v-if="running && !readonly" :icon="Square" @click="cancel">{{ t('common.stop') }}</el-button>
         </el-form-item>
       </el-form>
+      <!-- 运行诊断会在服务器上发起探测，后端只允许管理员执行 -->
+      <div v-if="readonly" class="form-help">{{ t('netTools.readonlyHint') }}</div>
       <div v-if="tool === 'scan'" class="form-help">{{ t('netTools.scanHelp') }}</div>
     </el-card>
 
@@ -75,7 +77,7 @@
         <el-table-column :label="t('netTools.openPorts')" min-width="140"><template #default="{ row }">{{ (row.ports ?? []).join(', ') || '-' }}</template></el-table-column>
         <el-table-column label="" width="120">
           <template #default="{ row }">
-            <el-button v-if="row.mac && moduleEnabled('wol')" text size="small" :icon="Power" @click="addWol(row)">{{ t('netTools.addWol') }}</el-button>
+            <el-button v-if="row.mac && moduleEnabled('wol') && !readonly" text size="small" :icon="Power" @click="addWol(row)">{{ t('netTools.addWol') }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -94,20 +96,21 @@
       <p class="form-help">{{ t('netTools.denyHelp') }}</p>
       <el-input v-model="denyText" type="textarea" :rows="5" class="mono" placeholder="10.0.0.0/8" />
       <template #footer>
-        <el-button @click="settingsVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="saveSettings">{{ t('common.save') }}</el-button>
+        <EditFooter :saving="savingSettings" @cancel="settingsVisible = false" @save="saveSettings" />
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Activity, Play, Power, ShieldBan, Square } from 'lucide-vue-next'
 import { api } from '../api'
-import { moduleEnabled } from '../nav'
+import { moduleEnabled, isReadonly as readonly } from '../nav'
+import EditFooter from '../components/EditFooter.vue'
+import { usePolling } from '../composables/usePolling'
 import PageHeader from '../components/PageHeader.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import { useFormLayout } from '../composables/useIsMobile'
@@ -162,7 +165,10 @@ const history = ref<Task[]>([])
 const outEl = ref<HTMLElement>()
 const settingsVisible = ref(false)
 const denyText = ref('')
-let timer: number | undefined
+const savingSettings = ref(false)
+// pollId 为正在跟踪进度的任务；任务结束或出错后停止轮询，标签页在后台时暂停，卸载时自动停止
+const pollId = ref('')
+const taskPolling = usePolling(pollTask, 700)
 
 const running = computed(() => current.value?.status === 'running')
 const hosts = computed(() => (current.value?.tool === 'scan' ? ((current.value.result as Host[] | undefined) ?? []) : []))
@@ -180,6 +186,9 @@ function onToolChange() {
 }
 
 async function run() {
+  if (readonly.value) {
+    return
+  }
   starting.value = true
   try {
     const task = await api.post<Task>('/api/nettools/run', { tool: tool.value, ...form })
@@ -192,21 +201,34 @@ async function run() {
   }
 }
 
+// poll 开始跟踪任务进度（替换之前跟踪的任务）
 function poll(id: string) {
-  window.clearInterval(timer)
-  const tick = async () => {
-    try {
-      const task = await api.get<Task>(`/api/nettools/tasks/${id}`)
-      current.value = task
-      if (task.status !== 'running') {
-        window.clearInterval(timer)
-        loadHistory()
-      }
-    } catch {
-      window.clearInterval(timer)
-    }
+  pollId.value = id
+  taskPolling.start()
+}
+
+async function pollTask() {
+  const id = pollId.value
+  if (!id) {
+    taskPolling.stop()
+    return
   }
-  timer = window.setInterval(tick, 700)
+  try {
+    const task = await api.get<Task>(`/api/nettools/tasks/${id}`)
+    // 等待期间切换到了别的任务时丢弃旧结果
+    if (pollId.value !== id) {
+      return
+    }
+    current.value = task
+    if (task.status !== 'running') {
+      pollId.value = ''
+      taskPolling.stop()
+      loadHistory()
+    }
+  } catch {
+    pollId.value = ''
+    taskPolling.stop()
+  }
 }
 
 async function cancel() {
@@ -225,6 +247,10 @@ async function select(id: string) {
   current.value = task
   if (task.status === 'running') {
     poll(id)
+  } else {
+    // 查看已结束的任务时停止跟踪之前的任务，避免轮询结果把当前显示的任务换掉
+    pollId.value = ''
+    taskPolling.stop()
   }
 }
 
@@ -244,12 +270,15 @@ async function openSettings() {
 }
 
 async function saveSettings() {
+  savingSettings.value = true
   try {
     await api.put('/api/nettools/settings', { deny: denyText.value.split('\n').map((s) => s.trim()).filter(Boolean) })
     settingsVisible.value = false
     ElMessage.success(t('common.saved'))
   } catch (e) {
     ElMessage.error((e as Error).message)
+  } finally {
+    savingSettings.value = false
   }
 }
 
@@ -268,15 +297,14 @@ onMounted(async () => {
   networks.value = await api.get<string[]>('/api/nettools/networks')
   await loadHistory()
 })
-onBeforeUnmount(() => window.clearInterval(timer))
 </script>
 
 <style scoped>
 .card {
-  margin-bottom: 14px;
+  margin-bottom: var(--g-space-6);
 }
 .form {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .w-260 {
   width: 260px;
@@ -287,8 +315,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
 }
 .opt-host {
   float: right;
-  margin-left: 16px;
-  font-size: 12px;
+  margin-left: var(--g-space-6);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .w-110 {
@@ -303,34 +331,34 @@ onBeforeUnmount(() => window.clearInterval(timer))
   margin: 0;
   max-height: 340px;
   overflow: auto;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: var(--g-space-4) var(--g-space-5);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
-  font-size: 12.5px;
+  font-size: var(--g-fs-sm);
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-all;
 }
 .err {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   color: var(--el-color-danger);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .tbl {
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 .hist {
   display: flex;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
-  padding: 5px 0;
+  padding: var(--g-space-1) 0;
   cursor: pointer;
 }
 .t-title {
   flex: 1;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 </style>

@@ -39,5 +39,6 @@
   "failed": "Falhou",
   "canceled": "Cancelada",
   "wolRemark": "Adicionado pela varredura da rede local ({ip})",
-  "wolAdded": "Adicionado aos dispositivos Wake-on-LAN"
+  "wolAdded": "Adicionado aos dispositivos Wake-on-LAN",
+  "readonlyHint": "Contas somente leitura podem ver tarefas anteriores; executar diagnósticos exige um administrador"
 }
