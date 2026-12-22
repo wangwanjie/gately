@@ -30,22 +30,24 @@ defineEmits<{ save: []; reset: [] }>()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 10px 12px 10px 16px;
+  gap: var(--g-space-5);
+  margin-top: var(--g-space-6);
+  padding: var(--g-space-4) var(--g-space-5) var(--g-space-4) var(--g-space-6);
   border-radius: var(--g-radius);
   border: 1px solid var(--g-border);
   background: var(--el-bg-color);
+  box-shadow: var(--g-shadow-sm);
+  transition: border-color var(--g-dur) var(--g-ease), box-shadow var(--g-dur) var(--g-ease);
 }
 .save-bar.dirty {
   border-color: var(--el-color-primary-light-5);
-  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--el-color-primary) 45%, transparent);
+  box-shadow: var(--g-shadow-md), 0 8px 24px -12px color-mix(in srgb, var(--el-color-primary) 45%, transparent);
 }
 .sb-text {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .dirty .sb-text {
@@ -54,7 +56,7 @@ defineEmits<{ save: []; reset: [] }>()
 }
 .sb-ops {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .sb-ops .el-button + .el-button {
   margin-left: 0;

@@ -25,15 +25,15 @@ const ro = computed(() => props.readonly ?? isReadonly.value)
 
 <style scoped>
 .edit-footer-ro {
-  margin-right: 12px;
+  margin-right: var(--g-space-5);
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 /* 窄屏上说明文字较长（如德语）时单独占一行放在按钮上方，避免与按钮挤在一起折行 */
 @media (max-width: 600px) {
   .edit-footer-ro {
     display: block;
-    margin: 0 0 8px;
+    margin: 0 0 var(--g-space-3);
     line-height: 1.4;
   }
 }
