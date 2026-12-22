@@ -66,6 +66,15 @@ defineEmits<{ save: []; reset: [] }>()
     flex-wrap: wrap;
     bottom: 8px;
   }
+  /* 手机上没有修改时收成一行细条：不吸底、不显示（本来就不可用的）按钮，不遮住表单最后几项；有修改时再吸底展开 */
+  .save-bar:not(.dirty) {
+    position: static;
+    padding: var(--g-space-2) var(--g-space-5);
+    box-shadow: none;
+  }
+  .save-bar:not(.dirty) .sb-ops {
+    display: none;
+  }
   .sb-ops {
     width: 100%;
   }
