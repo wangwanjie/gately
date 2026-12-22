@@ -31,7 +31,7 @@ const { t } = useI18n()
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .list-modes .el-button + .el-button {
   margin-left: 0;

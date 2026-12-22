@@ -19,13 +19,13 @@ defineProps<{ label: string; mono?: boolean; wide?: boolean }>()
   grid-column: 1 / -1;
 }
 .field-label {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  margin-bottom: 3px;
+  margin-bottom: var(--g-space-0);
   line-height: 1.4;
 }
 .field-value {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   color: var(--el-text-color-primary);
   word-break: break-all;

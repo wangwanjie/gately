@@ -71,12 +71,12 @@ async function onPageChange() {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
-  margin-top: 12px;
+  gap: var(--g-space-2);
+  margin-top: var(--g-space-5);
 }
 .list-pager :deep(.el-pagination) {
   flex-wrap: wrap;
-  row-gap: 8px;
+  row-gap: var(--g-space-3);
   justify-content: flex-end;
 }
 .list-pager.mobile {
@@ -86,7 +86,7 @@ async function onPageChange() {
   justify-content: center;
 }
 .mobile-total {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 </style>

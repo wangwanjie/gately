@@ -1,6 +1,14 @@
 <template>
   <!-- 列表项卡片：桌面与移动端共用一套模板，字段区按宽度自动换列 -->
-  <div class="entity" :class="{ 'is-off': off, 'is-compact': compact, 'is-dense': dense }">
+  <!-- clickable 时整张卡片可点击（空白处点击或键盘 Enter/空格触发 open 事件），悬停有底色与阴影反馈 -->
+  <div
+    class="entity"
+    :class="{ 'is-off': off, 'is-compact': compact, 'is-dense': dense, 'is-clickable': clickable }"
+    :tabindex="clickable ? 0 : undefined"
+    :aria-label="clickable ? clickLabel : undefined"
+    @click="onRootClick"
+    @keydown.enter.space="onRootKey"
+  >
     <div class="entity-head">
       <button
         v-if="collapsible"
@@ -41,9 +49,49 @@ import { ChevronDown } from 'lucide-vue-next'
 // off 为 true 时整体置灰，表示该项已停用；compact 为 true 时压缩成单行（仅桌面宽度生效）
 // collapsible 为 true 时标题左侧显示展开/收起按钮，收起后隐藏 extra 区（组内列表），collapsedHint 为收起后底部的提示文字
 // dense 为 true 时收紧卡片的内边距与字段间距，备注只占一行，同屏能看到更多条目（用于 DDNS、证书、端口转发等高频列表）
-defineProps<{ off?: boolean; compact?: boolean; collapsible?: boolean; collapsed?: boolean; collapsedHint?: string; dense?: boolean }>()
-const emit = defineEmits<{ 'update:collapsed': [value: boolean] }>()
+// clickable 为 true 时整张卡片可点击：点在空白处（非按钮、链接、输入、开关，且没有正在选中文字）或键盘聚焦后按 Enter/空格时触发 open；
+// clickLabel 为可点击卡片的无障碍名称（如「编辑 xxx」）。原生 click 仍透传到根元素，旧用法不受影响
+const props = defineProps<{
+  off?: boolean
+  compact?: boolean
+  collapsible?: boolean
+  collapsed?: boolean
+  collapsedHint?: string
+  dense?: boolean
+  clickable?: boolean
+  clickLabel?: string
+}>()
+const emit = defineEmits<{ 'update:collapsed': [value: boolean]; open: [e: MouseEvent | KeyboardEvent] }>()
 const { t } = useI18n()
+
+// isInteractive 判断点击是否落在卡片里的交互控件上，这些控件各自处理点击，不当作打开卡片
+function isInteractive(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  return !!el?.closest?.('a, button, input, textarea, select, label, [role="button"], [role="switch"], [role="checkbox"], .el-switch, .el-checkbox, .el-dropdown, .el-select')
+}
+
+function onRootClick(e: MouseEvent) {
+  if (!props.clickable) {
+    return
+  }
+  if (isInteractive(e.target)) {
+    return
+  }
+  // 拖选文字时不打开，方便复制卡片里的地址
+  if (window.getSelection()?.toString()) {
+    return
+  }
+  emit('open', e)
+}
+
+function onRootKey(e: KeyboardEvent) {
+  // 只响应卡片本身获得焦点时的按键，卡片里的按钮、输入框按 Enter 不受影响
+  if (!props.clickable || e.target !== e.currentTarget) {
+    return
+  }
+  e.preventDefault()
+  emit('open', e)
+}
 </script>
 
 <style scoped>
@@ -51,7 +99,7 @@ const { t } = useI18n()
   background: var(--el-bg-color);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
-  transition: border-color 0.2s;
+  transition: border-color var(--g-dur-fast) var(--g-ease), box-shadow var(--g-dur-fast) var(--g-ease), background-color var(--g-dur-fast) var(--g-ease);
   min-width: 0;
   /* 网格中同一行的卡片等高：纵向排列，操作栏贴底，各卡片的按钮才能上下对齐 */
   display: flex;
@@ -60,11 +108,23 @@ const { t } = useI18n()
 .entity:hover {
   border-color: var(--el-border-color);
 }
+/* 可点击的卡片：手形指针、悬停浮起阴影与浅底色，键盘聚焦显示焦点环 */
+.entity.is-clickable {
+  cursor: pointer;
+}
+.entity.is-clickable:hover {
+  box-shadow: var(--g-shadow-sm);
+  background-image: linear-gradient(var(--g-hover-bg), var(--g-hover-bg));
+}
+.entity.is-clickable:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
 .entity-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px 0;
+  gap: var(--g-space-5);
+  padding: var(--g-space-5) var(--g-space-6) 0;
 }
 .entity-toggle {
   display: inline-flex;
@@ -73,21 +133,25 @@ const { t } = useI18n()
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  margin-right: -4px;
+  margin-right: calc(-1 * var(--g-space-1));
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-secondary);
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color var(--g-dur-fast) var(--g-ease), color var(--g-dur-fast) var(--g-ease);
 }
 .entity-toggle:hover {
   background: var(--el-fill-color-light);
   color: var(--el-text-color-primary);
 }
+.entity-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
 .entity-toggle svg {
-  transition: transform 0.2s;
+  transition: transform var(--g-dur) var(--g-ease);
 }
 .entity-toggle.is-collapsed svg {
   transform: rotate(-90deg);
@@ -111,15 +175,15 @@ const { t } = useI18n()
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: var(--g-space-2) var(--g-space-3);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--g-fs-base);
   line-height: 1.4;
   word-break: break-all;
 }
 .entity-sub {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
@@ -127,29 +191,29 @@ const { t } = useI18n()
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   max-width: 45%;
 }
 .entity-body {
   display: grid;
   /* 卡片只有 400px 左右宽时也排成两列，一行放得下的字段不换行 */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: 12px 16px;
-  padding: 14px 16px;
+  gap: var(--g-space-5) var(--g-space-6);
+  padding: var(--g-space-5) var(--g-space-6);
 }
 .entity-extra {
-  padding: 0 16px 14px;
+  padding: 0 var(--g-space-6) var(--g-space-5);
 }
 .entity-head + .entity-extra {
-  padding-top: 14px;
+  padding-top: var(--g-space-5);
 }
 .entity-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 12px;
-  padding: 4px 8px 4px 16px;
+  gap: var(--g-space-2) var(--g-space-5);
+  padding: var(--g-space-1) var(--g-space-3) var(--g-space-1) var(--g-space-6);
   border-top: 1px solid var(--g-border);
   min-height: 36px;
 }
@@ -158,21 +222,21 @@ const { t } = useI18n()
 }
 /* 没有字段区与扩展区时，标题与操作栏之间保留间距 */
 .entity-head:has(+ .entity-foot) {
-  padding-bottom: 14px;
+  padding-bottom: var(--g-space-5);
 }
 .entity-meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--g-space-1) var(--g-space-5);
   min-width: 0;
 }
 .entity-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--g-space-0);
   margin-left: auto;
 }
 .entity-actions :deep(.el-button + .el-button) {
@@ -188,25 +252,25 @@ const { t } = useI18n()
 }
 /* 密集模式：收紧内边距与间距，备注单行省略（完整内容在 title 中） */
 .is-dense .entity-head {
-  padding-top: 10px;
+  padding-top: var(--g-space-4);
 }
 .is-dense .entity-head:has(+ .entity-foot) {
-  padding-bottom: 10px;
+  padding-bottom: var(--g-space-4);
 }
 .is-dense .entity-body {
-  gap: 8px 16px;
-  padding: 10px 16px;
+  gap: var(--g-space-3) var(--g-space-6);
+  padding: var(--g-space-4) var(--g-space-6);
 }
 .is-dense .entity-head + .entity-extra {
-  padding-top: 10px;
+  padding-top: var(--g-space-4);
 }
 .is-dense .entity-extra {
-  padding-bottom: 10px;
+  padding-bottom: var(--g-space-4);
 }
 .is-dense .entity-foot {
   min-height: 32px;
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding-top: var(--g-space-0);
+  padding-bottom: var(--g-space-0);
 }
 .is-dense :deep(.field-label) {
   margin-bottom: 1px;
@@ -219,26 +283,26 @@ const { t } = useI18n()
 }
 @media (max-width: 767.98px) {
   .is-dense .entity-head {
-    padding: 8px 12px 0;
+    padding: var(--g-space-3) var(--g-space-5) 0;
   }
   .is-dense .entity-head:has(+ .entity-foot) {
-    padding-bottom: 8px;
+    padding-bottom: var(--g-space-3);
   }
   .is-dense .entity-title {
-    font-size: 14px;
+    font-size: var(--g-fs-base);
   }
   .is-dense .entity-body {
-    padding: 8px 12px;
-    gap: 6px 12px;
+    padding: var(--g-space-3) var(--g-space-5);
+    gap: var(--g-space-2) var(--g-space-5);
   }
   .is-dense .entity-head + .entity-extra {
-    padding-top: 8px;
+    padding-top: var(--g-space-3);
   }
   .is-dense .entity-extra {
-    padding: 0 12px 8px;
+    padding: 0 var(--g-space-5) var(--g-space-3);
   }
   .is-dense .entity-foot {
-    padding: 0 4px 0 12px;
+    padding: 0 var(--g-space-1) 0 var(--g-space-5);
   }
 }
 /* 紧凑视图：标题、状态、字段、操作排成一行，字段不显示标签，超长内容省略 */
@@ -248,8 +312,8 @@ const { t } = useI18n()
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
-    column-gap: 14px;
-    padding: 0 8px 0 14px;
+    column-gap: var(--g-space-5);
+    padding: 0 var(--g-space-3) 0 var(--g-space-5);
     min-height: 40px;
   }
   .is-compact .entity-head {
@@ -257,11 +321,11 @@ const { t } = useI18n()
     flex: 0 0 clamp(340px, 40%, 480px);
     min-width: 0;
     padding: 0;
-    gap: 10px;
+    gap: var(--g-space-4);
   }
   .is-compact .entity-title {
     flex-wrap: nowrap;
-    font-size: 14px;
+    font-size: var(--g-fs-base);
   }
   .is-compact .entity-title :deep(> span:first-child) {
     min-width: 8em;
@@ -281,7 +345,7 @@ const { t } = useI18n()
     flex: 1 1 0;
     min-width: 0;
     display: flex;
-    gap: 14px;
+    gap: var(--g-space-5);
     padding: 0;
   }
   .is-compact .entity-body :deep(.field) {
@@ -295,7 +359,7 @@ const { t } = useI18n()
     display: none;
   }
   .is-compact .entity-body :deep(.field-value) {
-    font-size: 12px;
+    font-size: var(--g-fs-sm);
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -304,7 +368,7 @@ const { t } = useI18n()
   /* 字段内的多行内容（端口、更新状态、次要说明）并入同一行 */
   .is-compact .entity-body :deep(.field-value > div) {
     display: inline;
-    margin: 0 0 0 6px;
+    margin: 0 0 0 var(--g-space-2);
   }
   .is-compact .entity-body :deep(.field-value > div:first-child) {
     margin-left: 0;
@@ -312,7 +376,7 @@ const { t } = useI18n()
   .is-compact .entity-extra {
     flex: 1 0 100%;
     order: 9;
-    padding: 0 0 6px;
+    padding: 0 0 var(--g-space-2);
   }
   .is-compact .entity-head + .entity-extra {
     padding-top: 0;
@@ -335,23 +399,23 @@ const { t } = useI18n()
 }
 @media (max-width: 767.98px) {
   .entity-head {
-    padding: 12px 12px 0;
-    gap: 10px;
+    padding: var(--g-space-5) var(--g-space-5) 0;
+    gap: var(--g-space-4);
     align-items: flex-start;
   }
   .entity-lead {
-    padding-top: 2px;
+    padding-top: var(--g-space-0);
   }
   .entity-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px;
-    gap: 10px 12px;
+    padding: var(--g-space-5);
+    gap: var(--g-space-4) var(--g-space-5);
   }
   .entity-extra {
-    padding: 0 12px 12px;
+    padding: 0 var(--g-space-5) var(--g-space-5);
   }
   .entity-foot {
-    padding: 6px 8px 6px 12px;
+    padding: var(--g-space-2) var(--g-space-3) var(--g-space-2) var(--g-space-5);
   }
 }
 /* 手机上点击区域至少 40px（视觉大小不变，用内边距与负外边距扩大可点范围） */
@@ -359,7 +423,7 @@ const { t } = useI18n()
   .entity-toggle {
     width: 40px;
     height: 40px;
-    margin: -8px -8px -8px -10px;
+    margin: calc(-1 * var(--g-space-3)) calc(-1 * var(--g-space-3)) calc(-1 * var(--g-space-3)) calc(-1 * var(--g-space-4));
   }
 }
 </style>
@@ -369,7 +433,8 @@ const { t } = useI18n()
 /* 操作栏以开关开头时，开关固定在左侧，按钮换行后与第一个按钮的左边对齐，而不是退回到开关下面 */
 .entity-actions:has(> .el-switch:first-child) {
   position: relative;
-  padding-left: 52px;
+  /* 开关宽度（约 40px）加左右留白 */
+  padding-left: calc(40px + var(--g-space-5));
 }
 .entity-actions > .el-switch:first-child {
   position: absolute;
