@@ -2,7 +2,8 @@
   <!-- full 为全屏查看：盖住整个页面（含导航与弹窗），z-index 取 Element Plus 的下一层，之后打开的下拉框仍在其上 -->
   <div class="log-viewer" :class="{ fill, full }" :style="full ? { zIndex: fullZ } : undefined">
     <div class="toolbar">
-      <el-select v-model="filters.level" size="small" class="f-level">
+      <!-- 手机上级别、来源与「不包含」收进「更多筛选」，关键词始终可见，日志区域不被工具栏挤到屏幕下方 -->
+      <el-select v-show="!isMobile || showAdvanced" v-model="filters.level" size="small" class="f-level">
         <el-option :label="t('components.logViewer.levelAll')" value="all" />
         <el-option :label="t('components.logViewer.levelInfo')" value="info" />
         <el-option :label="t('components.logViewer.levelWarn')" value="warn" />
@@ -11,6 +12,7 @@
       <!-- 来源列表由后端给出（配置中的全部来源与日志中出现过的来源，包括已落盘的），展开时刷新，并合并已加载日志中的来源；
            也可以直接输入。清除时置为空串（默认是 undefined，拼查询参数时会出错） -->
       <el-select
+        v-show="!isMobile || showAdvanced"
         v-model="filters.source"
         size="small"
         class="f-source"
@@ -32,7 +34,7 @@
         </template>
       </el-input>
       <!-- 不包含的关键词：包含其中任意一个即排除，与上面的关键词同时生效 -->
-      <el-input v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')">
+      <el-input v-show="!isMobile || showAdvanced" v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')">
         <template #suffix>
           <el-tooltip :content="t('components.logViewer.excludeTip')" placement="top">
             <CircleHelp :size="13" class="tip" />
@@ -183,6 +185,7 @@ import { ArrowDownToLine, CircleHelp, Download, Filter, Maximize2, Minimize2, Ro
 import IpGeo from './IpGeo.vue'
 import { api, ApiError, type LogEntry } from '../api'
 import { usePolling } from '../composables/usePolling'
+import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
 import { MIN_HEIGHT, atBottom, clampHeight, keyHeight, loadHeight, maxHeight, saveHeight } from '../logView'
 
@@ -345,7 +348,20 @@ async function exportLogs(format: string) {
 
 // 高级过滤项中已填写的数量，显示在按钮上；自定义时间范围清空了日期时不会发出时间条件，不计入
 const rangeActive = computed(() => (filters.range === 'custom' ? !!filters.custom?.[0] : filters.range !== 'all'))
-const advancedCount = computed(() => [filters.ip, kinds.value.host && filters.host, kinds.value.status && filters.status, rangeActive.value].filter(Boolean).length)
+const isMobile = useIsMobile()
+// 手机上级别、来源与「不包含」也收在「更多筛选」里，一并计入按钮上的数字
+const advancedCount = computed(
+  () =>
+    [
+      filters.ip,
+      kinds.value.host && filters.host,
+      kinds.value.status && filters.status,
+      rangeActive.value,
+      isMobile.value && filters.level !== 'all',
+      isMobile.value && filters.source,
+      isMobile.value && filters.exclude.trim(),
+    ].filter(Boolean).length,
+)
 const active = computed(
   () =>
     filters.level !== 'all' ||
