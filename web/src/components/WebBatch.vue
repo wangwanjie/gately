@@ -59,6 +59,22 @@
             <el-option v-for="w in wafInstances" :key="w.key" :value="w.key" :label="w.name || w.key" />
           </el-select>
         </el-form-item>
+        <!-- 国家过滤：关闭时保留各站点原有代码，仅允许/拒绝时用填写的代码替换 -->
+        <el-form-item :label="t('siteAccess.countryFilter')">
+          <el-select v-model="countryMode" class="choice" :empty-values="[null, undefined]" data-test="batch-country-mode">
+            <el-option value="__keep" :label="t('webBatch.keep')" />
+            <el-option value="" :label="t('siteAccess.countryOff')" />
+            <el-option value="allow" :label="t('siteAccess.countryAllow')" />
+            <el-option value="deny" :label="t('siteAccess.countryDeny')" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="countryMode === 'allow' || countryMode === 'deny'" :label="t('siteAccess.countryCodes')">
+          <ListInput v-model="countries" :split="splitCommasOrSpaces" separator=", " class="mono choice-wide" :placeholder="t('siteAccess.countryCodesPlaceholder')" data-test="batch-countries" />
+          <div class="form-help">
+            {{ t('webBatch.countryHelp') }}
+            <span v-if="!geoLoaded" class="warn-text">{{ t('siteAccess.geoMissing') }}</span>
+          </div>
+        </el-form-item>
         <!-- 错误页样式：只改样式与自定义页面，各站点的拦截后端错误设置保持不变 -->
         <el-form-item :label="t('errorPages.batchLabel')">
           <el-select v-model="errorStyle" class="choice" :empty-values="[null, undefined]" data-test="batch-error-style" @visible-change="(v: boolean) => v && loadCustomPages()">
@@ -90,6 +106,8 @@ import { builtinStyles, errorPagesApi, type ErrorPageView } from '../errorPages'
 import { movePlainRisk, type MoveListener, type MoveTarget, type SiteRef } from '../siteMove'
 import { confirmImpact } from '../composables/useImpactConfirm'
 import { siteRefsKey } from '../impact'
+import { splitCommasOrSpaces } from '../composables/useListText'
+import ListInput from './ListInput.vue'
 
 
 const props = defineProps<{ selectionCurrent: (refs: SiteRef[]) => boolean; wafInstances: { key: string; name: string }[]; listeners?: MoveListener[] }>()
@@ -127,6 +145,18 @@ async function loadCustomPages() {
     customPages.value = []
   }
 }
+// countryMode 为 __keep 时不修改国家过滤
+const countryMode = ref('__keep')
+const countries = ref<string[]>([])
+const geoLoaded = ref(true)
+async function loadGeo() {
+  try {
+    geoLoaded.value = (await api.get<{ loaded: boolean }>('/api/webservice/geoip')).loaded
+  } catch {
+    geoLoaded.value = true
+  }
+}
+const countryReady = computed(() => countryMode.value === '' || countries.value.some((c) => c.trim()))
 const moveListener = ref('')
 // moveGroup 为 __keep 时保留各站点原有分组
 const moveGroup = ref('__keep')
@@ -160,7 +190,10 @@ const canSubmit = computed(() => {
     return false
   }
   if (mode.value === 'options') {
-    return waf.value !== '__keep' || errorStyle.value !== '__keep' || Object.values(choice).some((c) => c !== 'keep')
+    if (countryMode.value !== '__keep' && !countryReady.value) {
+      return false
+    }
+    return waf.value !== '__keep' || errorStyle.value !== '__keep' || countryMode.value !== '__keep' || Object.values(choice).some((c) => c !== 'keep')
   }
   if (mode.value === 'move') {
     return !!moveListener.value
@@ -178,6 +211,8 @@ function reset() {
   action.value = 'addDomains'
   waf.value = '__keep'
   errorStyle.value = '__keep'
+  countryMode.value = '__keep'
+  countries.value = []
   moveListener.value = ''
   moveGroup.value = '__keep'
   for (const k of Object.keys(choice)) {
@@ -192,6 +227,7 @@ function open(m: 'domains' | 'options' | 'move', r: SiteRef[]) {
   visible.value = true
   if (m === 'options') {
     loadCustomPages()
+    loadGeo()
   }
 }
 
@@ -238,6 +274,9 @@ async function submit() {
     if (errorStyle.value !== '__keep') {
       const custom = errorStyle.value.startsWith('custom:')
       options.errorPage = { style: custom ? 'custom' : errorStyle.value, page: custom ? errorStyle.value.slice(7) : '' }
+    }
+    if (countryMode.value !== '__keep') {
+      options.country = { mode: countryMode.value, countries: countryMode.value ? countries.value : [] }
     }
     body.action = 'set'
     body.options = options
@@ -357,5 +396,8 @@ defineExpose({ open, enable, remove, move })
 }
 .warn {
   margin-top: var(--g-space-5);
+}
+.warn-text {
+  color: var(--el-color-warning);
 }
 </style>

@@ -350,3 +350,51 @@ func TestSiteBatchOversizedInput(t *testing.T) {
 		t.Fatalf("拒绝超大输入耗时过长: %v", d)
 	}
 }
+
+// 批量设置国家过滤：代码规范化后替换原有代码，已一致计入 Unchanged，关闭时保留原有代码，非法参数整体拒绝。
+func TestSiteBatchCountry(t *testing.T) {
+	m := batchModule(t)
+	set := func(mode string, codes ...string) (int, SiteBatchResult, string) {
+		return m.batch(t, SiteBatchRequest{Sites: refs("l1", "a", "l2", "x"), Action: BatchSet, Options: &SiteBatchOptions{Country: &SiteBatchCountry{Mode: mode, Countries: codes}}})
+	}
+	code, res, body := set(CountryAllow, " cn", "HK", "cn", "")
+	if code != 200 || res.Changed != 2 {
+		t.Fatalf("批量设置国家过滤失败: %d %s", code, body)
+	}
+	for _, p := range [][2]string{{"l1", "a"}, {"l2", "x"}} {
+		s := m.siteOf(t, p[0], p[1])
+		if s.CountryMode != CountryAllow || !slices.Equal(s.Countries, []string{"CN", "HK"}) {
+			t.Fatalf("%s/%s 国家过滤不对: %q %v", p[0], p[1], s.CountryMode, s.Countries)
+		}
+	}
+	if b := m.siteOf(t, "l1", "c"); b.CountryMode != CountryOff {
+		t.Fatalf("未选中的站点不应修改: %q", b.CountryMode)
+	}
+	if code, res, _ = set(CountryAllow, "CN", "hk"); code != 200 || res.Changed != 0 || res.Unchanged != 2 {
+		t.Fatalf("已一致时不应有变化: %d %+v", code, res)
+	}
+	if code, res, _ = set(CountryOff); code != 200 || res.Changed != 2 {
+		t.Fatalf("关闭国家过滤失败: %d %+v", code, res)
+	}
+	if a := m.siteOf(t, "l1", "a"); a.CountryMode != CountryOff || !slices.Equal(a.Countries, []string{"CN", "HK"}) {
+		t.Fatalf("关闭后应保留原有代码: %q %v", a.CountryMode, a.Countries)
+	}
+	if code, _, _ = set(CountryDeny, "US"); code != 200 {
+		t.Fatalf("切换到拒绝模式失败: %d", code)
+	}
+	if a := m.siteOf(t, "l1", "a"); a.CountryMode != CountryDeny || !slices.Equal(a.Countries, []string{"US"}) {
+		t.Fatalf("拒绝模式应替换代码: %q %v", a.CountryMode, a.Countries)
+	}
+	many := make([]string, maxBatchCountries+1)
+	for i := range many {
+		many[i] = "CN"
+	}
+	for _, c := range []SiteBatchCountry{{Mode: CountryAllow}, {Mode: CountryDeny, Countries: []string{"CHN"}}, {Mode: "block", Countries: []string{"CN"}}, {Mode: CountryAllow, Countries: many}} {
+		if code, _, body := set(c.Mode, c.Countries...); code != 400 {
+			t.Fatalf("参数 %q %d 个代码应 400，实际 %d %s", c.Mode, len(c.Countries), code, body)
+		}
+	}
+	if a := m.siteOf(t, "l1", "a"); a.CountryMode != CountryDeny || !slices.Equal(a.Countries, []string{"US"}) {
+		t.Fatalf("拒绝的请求不应修改站点: %q %v", a.CountryMode, a.Countries)
+	}
+}

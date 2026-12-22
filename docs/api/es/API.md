@@ -3934,6 +3934,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Campo | Tipo |
+| --- | --- |
+| `countries` | Lista de string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Campo | Tipo |
@@ -3941,6 +3948,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |

@@ -745,6 +745,7 @@
   "一个面板最多 %d 个链接": "A panel can have at most %d links",
   "一次性窗口的开始与结束时间须为完整的日期时间": "The start and end of a one-time window must be complete date-times",
   "一次最多升级 %d 个容器": "At most %d containers can be upgraded at once",
+  "一次最多填写 %d 个国家代码": "At most %d country codes can be entered at once",
   "一次最多处理 %d 个域名": "At most %d domains can be processed at once",
   "一次最多导入 64 个文件": "A maximum of 64 files can be imported at a time",
   "一次最多探测 1024 个端口": "A maximum of 1024 ports can be probed at a time",

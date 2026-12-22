@@ -96,30 +96,39 @@ func randomToken() string {
 	return hex.EncodeToString(b)
 }
 
-// validateAccess 校验并规范化站点的国家过滤、路径规则与分享链接。
-func (s *Site) validateAccess() error {
-	switch s.CountryMode {
+// normalizeCountryFilter 校验国家过滤模式，返回转为大写并去重后的国家代码；启用过滤时至少要有一个代码。
+func normalizeCountryFilter(mode string, countries []string) ([]string, error) {
+	switch mode {
 	case CountryOff, CountryAllow, CountryDeny:
 	default:
-		return fmt.Errorf("未知的国家过滤模式 %q", s.CountryMode)
+		return nil, fmt.Errorf("未知的国家过滤模式 %q", mode)
 	}
 	var codes []string
 	seen := map[string]bool{}
-	for _, c := range s.Countries {
+	for _, c := range countries {
 		c = strings.ToUpper(strings.TrimSpace(c))
 		if c == "" || seen[c] {
 			continue
 		}
 		if len(c) != 2 || c[0] < 'A' || c[0] > 'Z' || c[1] < 'A' || c[1] > 'Z' {
-			return fmt.Errorf("国家代码 %q 无效，需为两位 ISO 代码（如 CN、US）", c)
+			return nil, fmt.Errorf("国家代码 %q 无效，需为两位 ISO 代码（如 CN、US）", c)
 		}
 		seen[c] = true
 		codes = append(codes, c)
 	}
-	s.Countries = codes
-	if s.CountryMode != CountryOff && len(codes) == 0 {
-		return errors.New("启用国家过滤时至少填写一个国家代码")
+	if mode != CountryOff && len(codes) == 0 {
+		return nil, errors.New("启用国家过滤时至少填写一个国家代码")
 	}
+	return codes, nil
+}
+
+// validateAccess 校验并规范化站点的国家过滤、路径规则与分享链接。
+func (s *Site) validateAccess() error {
+	codes, err := normalizeCountryFilter(s.CountryMode, s.Countries)
+	if err != nil {
+		return err
+	}
+	s.Countries = codes
 
 	rules := map[string]bool{}
 	for i := range s.Rules {

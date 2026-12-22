@@ -3934,6 +3934,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Field | Type |
+| --- | --- |
+| `countries` | Array of string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Field | Type |
@@ -3941,6 +3948,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |

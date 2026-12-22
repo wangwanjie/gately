@@ -745,6 +745,7 @@
   "一个面板最多 %d 个链接": "Un panel admite como máximo %d enlaces",
   "一次性窗口的开始与结束时间须为完整的日期时间": "El inicio y el fin de una ventana puntual deben ser fechas y horas completas",
   "一次最多升级 %d 个容器": "Se pueden actualizar como máximo %d contenedores a la vez",
+  "一次最多填写 %d 个国家代码": "Se pueden indicar como máximo %d códigos de país a la vez",
   "一次最多处理 %d 个域名": "Se pueden procesar como máximo %d dominios a la vez",
   "一次最多导入 64 个文件": "Se pueden importar como máximo 64 archivos a la vez",
   "一次最多探测 1024 个端口": "Se pueden sondear como máximo 1024 puertos a la vez",

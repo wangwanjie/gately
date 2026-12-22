@@ -3934,6 +3934,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Champ | Type |
+| --- | --- |
+| `countries` | Tableau de string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Champ | Type |
@@ -3941,6 +3948,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |

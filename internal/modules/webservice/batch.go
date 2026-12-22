@@ -38,7 +38,7 @@ type SiteRef struct {
 }
 
 // SiteBatchOptions 是批量修改选项时允许改动的设置，只改提供了的字段。
-// 仅开放不改变访问权限、不涉及后端地址与凭据的开关；认证、访问控制、后端地址等需在站点中逐个修改。
+// 开放不涉及后端地址与凭据的开关和国家过滤；认证、IP 访问控制、后端地址等需在站点中逐个修改。
 type SiteBatchOptions struct {
 	Compress         *bool `json:"compress,omitempty"`
 	AccessLog        *bool `json:"accessLog,omitempty"`
@@ -49,10 +49,21 @@ type SiteBatchOptions struct {
 	WAF *string `json:"waf,omitempty"`
 	// ErrorPage 为错误页样式（style 与 page），站点各自的拦截后端错误设置保持不变
 	ErrorPage *ErrorPageStyle `json:"errorPage,omitempty"`
+	// Country 为国家过滤：mode 为空时关闭过滤并保留站点原有的国家代码，allow/deny 时用 countries 替换站点原有代码
+	Country *SiteBatchCountry `json:"country,omitempty"`
 }
 
+// SiteBatchCountry 为批量设置的国家过滤，取值同站点的 countryMode 与 countries。
+type SiteBatchCountry struct {
+	Mode      string   `json:"mode"`
+	Countries []string `json:"countries"`
+}
+
+// maxBatchCountries 为批量设置国家过滤时最多提交的国家代码数（ISO 3166-1 共约 250 个）。
+const maxBatchCountries = 300
+
 func (o *SiteBatchOptions) empty() bool {
-	return o == nil || (o.Compress == nil && o.AccessLog == nil && o.CORS == nil && o.ForwardedHeaders == nil && o.DenyClose == nil && o.WAF == nil && o.ErrorPage == nil)
+	return o == nil || (o.Compress == nil && o.AccessLog == nil && o.CORS == nil && o.ForwardedHeaders == nil && o.DenyClose == nil && o.WAF == nil && o.ErrorPage == nil && o.Country == nil)
 }
 
 // SiteBatchRequest 为 POST /sites/batch 的请求体。
@@ -183,6 +194,16 @@ func applyBatchOptions(s *Site, o *SiteBatchOptions) bool {
 		s.ErrorPage.Style, s.ErrorPage.Page = o.ErrorPage.Style, o.ErrorPage.Page
 		changed = true
 	}
+	if c := o.Country; c != nil {
+		if s.CountryMode != c.Mode {
+			s.CountryMode = c.Mode
+			changed = true
+		}
+		if c.Mode != CountryOff && !slices.Equal(s.Countries, c.Countries) {
+			s.Countries = slices.Clone(c.Countries)
+			changed = true
+		}
+	}
 	return changed
 }
 
@@ -259,6 +280,19 @@ func (m *Module) handleSiteBatch(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			e.Style, e.Page = o.Style, o.Page
+		}
+		// 国家代码先规范化（大写、去重），与站点现有设置比较时才能识别“无需修改”
+		if c := req.Options.Country; c != nil {
+			if len(c.Countries) > maxBatchCountries {
+				httpx.Error(w, http.StatusBadRequest, "一次最多填写 %d 个国家代码", maxBatchCountries)
+				return
+			}
+			codes, err := normalizeCountryFilter(c.Mode, c.Countries)
+			if err != nil {
+				httpx.Error(w, http.StatusBadRequest, "%v", err)
+				return
+			}
+			c.Countries = codes
 		}
 	case BatchMove:
 		if req.Move == nil || req.Move.Listener == "" {

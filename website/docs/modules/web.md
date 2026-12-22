@@ -75,7 +75,7 @@
   - 替换主域名：把域名后缀换成新的后缀，原域名本身及其子域名（含 `*.原域名` 通配）都会替换，例如 `old.com` 换成 `new.com` 后 `www.old.com` 变为 `www.new.com`；替换后重复的域名会合并，不匹配的站点保持不变。
 
   新加入的域名如果同时出现在同一监听的多个站点中会被拒绝，因为同一监听内只有第一个站点能匹配到它；不同监听可以使用相同域名。
-- **批量选项**：可以批量开启或关闭压缩、访问日志、CORS、转发头、拒绝时断开连接，以及设置或取消 WAF；选「不修改」的项保持各站点原有设置。认证、访问控制、后端地址等影响访问的设置需要在站点中逐个修改。
+- **批量选项**：可以批量开启或关闭压缩、访问日志、CORS、转发头、拒绝时断开连接，设置或取消 WAF，以及批量设置国家过滤（仅允许、拒绝或关闭，填写的国家代码替换各站点原有代码；关闭时保留原有代码）；选「不修改」的项保持各站点原有设置。认证、IP 访问控制、后端地址等需要在站点中逐个修改。
 - **移到监听**：把选中的站点移到其他监听，见 [移动站点](#move-sites)。
 
 对应接口为 `POST /api/webservice/sites/batch`，请求体 `{"sites": [{"listener": "监听 key", "site": "站点 key"}], "action": "...", ...}`，`action` 取 `enable`、`disable`、`delete`、`addDomains`、`removeDomains`（配合 `domains`）、`replaceDomain`（配合 `from`、`to`）或 `set`（配合 `options`，只接受上述选项字段），返回实际修改与无需修改的站点数。一次最多 500 个站点、100 个域名。监听本身也支持通用的 `PUT /api/webservice/listeners-enable` 与 `POST /api/webservice/listeners-delete`。`action` 为 `move` 时用 `move` 指定目标，例如 `{"listener": "目标监听 key"}`，可加 `group`（放入的分组，空字符串为未分组，不填保留原分组）或 `before` / `after`（目标监听中的站点 key，插到它前后并加入它的分组），返回中的 `moved` 列出每个站点移动前后的标识。

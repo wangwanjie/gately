@@ -3934,6 +3934,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `waf` | string |
 | `webAuth` | boolean |
 
+### webservice.SiteBatchCountry
+
+| Campo | Tipo |
+| --- | --- |
+| `countries` | Array de string |
+| `mode` | string |
+
 ### webservice.SiteBatchOptions
 
 | Campo | Tipo |
@@ -3941,6 +3948,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `accessLog` | boolean |
 | `compress` | boolean |
 | `cors` | boolean |
+| `country` | `webservice.SiteBatchCountry` |
 | `denyClose` | boolean |
 | `errorPage` | `webservice.ErrorPageStyle` |
 | `forwardedHeaders` | boolean |
