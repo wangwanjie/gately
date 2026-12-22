@@ -20,6 +20,7 @@ import (
 	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/modules/registry"
 	"github.com/wangwanjie/gately/internal/service"
+	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/systz"
 	"github.com/wangwanjie/gately/internal/version"
 	"github.com/wangwanjie/gately/web"
@@ -101,6 +102,9 @@ func serve(ctx context.Context) {
 
 	// OpenWrt 没有 /etc/localtime，procd 也不传 TZ，按系统配置的时区计时；设置中指定的时区随后会覆盖它
 	systz.Init()
+
+	// 容器限制了内存且没有设置 GOMEMLIMIT 时，按限制的 90% 设置软内存上限，接近上限时 GC 提前加紧回收
+	app.ApplyDefaultMemoryLimit(os.Getenv("GOMEMLIMIT"), sysstat.CgroupMemoryLimit())
 
 	// Web 服务使用证书模块按 SNI 提供 HTTPS 证书，并按站点引用 WAF 实例
 	mods, certs := registry.New()
