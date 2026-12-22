@@ -97,3 +97,30 @@ test('手机端「更多」菜单只读时只保留下载类，空菜单不渲�
     assert.match(tag[0], /v-if="moreItems\(\w+\)\.length"/, `${name}: 空菜单仍会渲染`)
   }
 })
+
+// RowActions 页面的行内操作由脚本里的函数生成，模板扫描覆盖不到，这里检查生成函数与开关、表单
+test('RowActions 页面：操作函数只读时只返回查看，启用开关与编辑表单只读时禁用', async () => {
+  const { readdirSync } = await import('node:fs')
+  const dir = new URL('../src/views/', import.meta.url)
+  const pages = readdirSync(dir).filter((f) => f.endsWith('.vue')).map((f) => f.slice(0, -4)).filter((n) => /<RowActions\b/.test(read(n)))
+  assert.ok(pages.length >= 5, '应扫描到使用 RowActions 的页面')
+  for (const name of pages) {
+    const src = read(name)
+    const ro = /useInstanceActions/.test(src) ? 'isReadonly' : 'readonly'
+    // 每个返回 RowAction[] 的函数（只构造「查看」项的辅助函数除外）都要先判断只读
+    const fns = [...src.matchAll(/function (\w+)\([^)]*\): RowAction\[\] \{/g)].map((m) => m[1]).filter((n) => n !== 'viewAction')
+    for (const fn of fns) {
+      assert.match(fnBody(src, fn), new RegExp(`if \\(${ro}\\.value\\) \\{\\n\\s+return `), `${name}: ${fn}() 缺少只读判断`)
+    }
+    assert.ok(fns.length || /useInstanceActions/.test(src), `${name}: 未找到生成行内操作的函数`)
+    for (const tag of tags(src, 'el-switch').filter((x) => x.includes(':model-value=') && x.includes('@change='))) {
+      assert.match(tag, new RegExp(`:disabled="${ro}\\b`), `${name}: 启用开关未在只读时禁用`)
+    }
+    for (const tag of tags(src, 'el-form').filter((x) => /:model="editing\w*"/.test(x))) {
+      assert.match(tag, new RegExp(`:disabled="${ro}"`), `${name}: 编辑表单未在只读时禁用`)
+    }
+  }
+  // 托管实例共用的操作：只读时只返回查看
+  const inst = readFileSync(fileURLToPath(new URL('../src/composables/useInstanceActions.ts', import.meta.url)), 'utf8')
+  assert.match(inst, /if \(isReadonly\.value\) \{\n\s+return \[\{ key: 'view'/, 'useInstanceActions 只读时应只返回查看')
+})
