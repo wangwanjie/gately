@@ -767,7 +767,11 @@ async function closeTab(id: string) {
 }
 
 // notifyKept 关闭后提示会话仍在保留，附「找回」重新附着原会话（受空闲超时、服务重启与远端退出约束）
+// keptMsg 为当前显示的保留提示；连续关闭多个标签时只保留最新一条，避免提示叠满屏幕
+let keptMsg: { close: () => void } | undefined
+
 function notifyKept(tab: TermTab, minutes: number) {
+  keptMsg?.close()
   const msg = ElMessage({
     type: 'info',
     duration: 10000,
@@ -791,7 +795,13 @@ function notifyKept(tab: TermTab, minutes: number) {
         () => t('terminal.close.recover'),
       ),
     ]),
+    onClose: () => {
+      if (keptMsg === msg) {
+        keptMsg = undefined
+      }
+    },
   })
+  keptMsg = msg
 }
 
 // recoverTab 找回刚关闭的标签：会话仍在时按原标题附着，已被回收时说明原因
