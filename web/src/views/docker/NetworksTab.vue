@@ -12,7 +12,8 @@
 
     <ListSkeleton v-if="loading && !networks.length" />
     <div class="card-list" :class="{ 'is-compact': compact }">
-      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.network.empty')" size="md" />
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.network.empty')" size="md" />
       <EntityCard :compact="compact" v-for="n in filtered" :key="n.id">
         <template #lead>
           <div class="ico"><Network :size="18" /></div>
@@ -103,7 +104,7 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
-import { reportError } from './state'
+import { reportError, dockerError } from './state'
 import type { ContainerView, NetworkView } from './types'
 import EmptyState from '../../components/EmptyState.vue'
 import ListSkeleton from '../../components/ListSkeleton.vue'

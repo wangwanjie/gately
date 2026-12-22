@@ -16,7 +16,8 @@
 
     <ListSkeleton v-if="loading && !images.length" />
     <div class="card-list" :class="{ 'is-compact': compact }">
-      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.image.list.empty')" size="md" />
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.image.list.empty')" size="md" />
       <EntityCard :compact="compact" v-for="img in filtered" :key="img.id" :off="img.containers === 0 && img.dangling">
         <template #lead>
           <div class="ico"><Disc3 :size="18" /></div>
@@ -114,7 +115,7 @@ import ImageBuildDialog from './ImageBuildDialog.vue'
 import ImageDetailDialog from './ImageDetailDialog.vue'
 import ImagePullDialog from './ImagePullDialog.vue'
 import { download, formatBytes, formatTime, shortId, uploadFile } from './format'
-import { reportError } from './state'
+import { reportError, dockerError } from './state'
 import { trackTask } from './tasks'
 import type { ImageView } from './types'
 import EmptyState from '../../components/EmptyState.vue'

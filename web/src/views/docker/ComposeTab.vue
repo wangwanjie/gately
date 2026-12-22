@@ -14,7 +14,8 @@
 
     <ListSkeleton v-if="loading && !projects.length" />
     <div class="card-list" :class="{ 'is-compact': compact }">
-      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.compose.tab.empty')" size="md" />
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.compose.tab.empty')" size="md" />
       <EntityCard :compact="compact" v-for="p in filtered" :key="p.name" :off="p.status === 'stopped'">
         <template #lead>
           <div class="ico" :class="{ on: p.status !== 'stopped' }"><Layers :size="18" /></div>
@@ -96,7 +97,7 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
 import NameLink from './NameLink.vue'
-import { dockerInfo, reportError } from './state'
+import { dockerInfo, reportError, dockerError } from './state'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
 import EmptyState from '../../components/EmptyState.vue'

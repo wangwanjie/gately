@@ -38,7 +38,8 @@
 
     <ListSkeleton v-if="loading && !containers.length" />
     <div class="groups">
-      <EmptyState v-if="!loading && !filtered.length" :description="t('docker.container.list.empty')" size="md" />
+      <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
+      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.container.list.empty')" size="md" />
       <div v-for="g in groups" :key="g.key" class="group">
         <button v-if="grouped" type="button" class="g-head" @click="toggle(g.key)">
           <ChevronRight :size="16" class="chev" :class="{ open: !collapsed[g.key] }" />
@@ -96,7 +97,7 @@ import ContainerCard from './ContainerCard.vue'
 import ContainerDetail from './ContainerDetail.vue'
 import ContainerForm from './ContainerForm.vue'
 import { isProblem } from './format'
-import { reportError } from './state'
+import { reportError, dockerError } from './state'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
