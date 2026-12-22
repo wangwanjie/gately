@@ -182,7 +182,6 @@
   "src/views/WebPanels.vue": 109,
   "src/views/WebUsers.vue": 22,
   "src/views/WebVisitors.vue": 89,
-  "src/views/WireGuard.vue": 20,
   "src/views/docker/ComposeEditor.vue": 8,
   "src/views/docker/ComposeTab.vue": 16,
   "src/views/docker/ContainerCard.vue": 5,
