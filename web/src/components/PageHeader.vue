@@ -239,8 +239,10 @@ p {
   .page-head {
     flex-wrap: nowrap;
   }
+  /* 标题区至少保留约 14 个字宽，其余空间都给操作区，按钮多时在操作区内换行 */
   .page-head-main {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: min(14em, 40%);
   }
   .page-head-text {
     flex: 1 1 auto;
@@ -259,7 +261,6 @@ p {
   .page-head-actions {
     flex: 0 1 auto;
     justify-content: flex-end;
-    max-width: 62%;
   }
 }
 @media (max-width: 767.98px) {
