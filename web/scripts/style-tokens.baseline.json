@@ -147,7 +147,6 @@
   "src/views/Cron.vue": 5,
   "src/views/DDNS.vue": 48,
   "src/views/Docker.vue": 7,
-  "src/views/EasyTier.vue": 14,
   "src/views/FTP.vue": 2,
   "src/views/FileBrowser.vue": 8,
   "src/views/FileServiceUsers.vue": 11,
