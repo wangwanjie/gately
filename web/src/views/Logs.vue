@@ -44,7 +44,21 @@ const source = ref(resolveLogSource(route.query.source, sources.value))
 const url = computed(() => (source.value === 'system' ? '/api/logs' : `/api/${source.value}/logs`))
 
 // 来源写入地址栏，刷新或分享链接时保持选择
-watch(source, (v) => router.replace({ query: v === 'system' ? {} : { source: v } }))
+watch(source, (v) => {
+  if (String(route.query.source ?? 'system') !== v) {
+    router.replace({ query: v === 'system' ? {} : { source: v } })
+  }
+})
+// 地址栏的来源变了（浏览器前进后退、站内链接跳到另一个模块）时跟着切换
+watch(
+  () => route.query.source,
+  (v) => {
+    const next = resolveLogSource(v, sources.value)
+    if (next !== source.value) {
+      source.value = next
+    }
+  },
+)
 
 // 日志设置对话框；全局搜索带 ?settings=1 跳来时直接打开，打开后移除参数，刷新不会重复弹出
 const settingsVisible = ref(route.query.settings === '1' && !isReadonly.value)
