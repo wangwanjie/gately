@@ -5,13 +5,18 @@
     </PageHeader>
 
     <div class="g-card">
-      <div class="g-card-head filters g-sticky-bar g-sticky-desktop">
+      <!-- 手机上类别筛选收进「筛选」按钮，关键词搜索始终可见 -->
+      <FilterBar class="g-card-head filters g-sticky-bar g-sticky-desktop" :active="category ? 1 : 0">
+        <template #always>
+          <el-input v-model="keyword" clearable :placeholder="t('audit.search')" :prefix-icon="Search" class="f-kw" @keyup.enter="reload" @clear="reload" />
+        </template>
         <el-select v-model="category" clearable value-on-clear="" :placeholder="t('audit.category')" class="f-cat" @change="reload">
           <el-option v-for="c in categories" :key="c" :label="catLabel(c)" :value="c" />
         </el-select>
-        <el-input v-model="keyword" clearable :placeholder="t('audit.search')" :prefix-icon="Search" class="f-kw" @keyup.enter="reload" @clear="reload" />
-        <span class="g-card-desc">{{ t('audit.total', { count: total }) }}</span>
-      </div>
+        <template #extra>
+          <span class="g-card-desc">{{ t('audit.total', { count: total }) }}</span>
+        </template>
+      </FilterBar>
       <div class="g-card-body table-body">
         <el-table v-loading="loading" :data="entries" :empty-text="t('audit.empty')">
           <template v-if="loadError" #empty>
@@ -59,6 +64,7 @@ import { useI18n } from 'vue-i18n'
 import { ClipboardList, RefreshCw, Search } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
+import FilterBar from '../components/FilterBar.vue'
 import IpGeo from '../components/IpGeo.vue'
 import { api, errorText } from '../api'
 
@@ -136,7 +142,7 @@ onMounted(load)
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
 }
 .f-cat {
@@ -147,12 +153,12 @@ onMounted(load)
   max-width: 100%;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .pager {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: var(--g-space-5);
 }
 </style>

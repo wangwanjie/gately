@@ -5,7 +5,11 @@
     </PageHeader>
 
     <div class="g-card">
-      <div class="g-card-head filters g-sticky-bar g-sticky-desktop">
+      <!-- 手机上筛选项收进「筛选」按钮，关键词搜索始终可见 -->
+      <FilterBar class="g-card-head filters g-sticky-bar g-sticky-desktop" :active="activeFilters">
+        <template #always>
+          <el-input v-model="keyword" clearable :placeholder="t('timeline.keyword')" :prefix-icon="Search" class="f-kw" @keyup.enter="applyKeyword" @clear="applyKeyword" />
+        </template>
         <el-select v-model="filters.module" clearable filterable :placeholder="t('timeline.module')" class="f-module" @change="onModuleChange">
           <el-option v-for="m in moduleOptions" :key="m.id" :label="m.label" :value="m.id" />
         </el-select>
@@ -40,8 +44,7 @@
         <el-select v-model="filters.level" class="f-level" :aria-label="t('timeline.level')">
           <el-option v-for="l in levelOptions" :key="l.value" :label="l.label" :value="l.value" />
         </el-select>
-        <el-input v-model="keyword" clearable :placeholder="t('timeline.keyword')" :prefix-icon="Search" class="f-kw" @keyup.enter="applyKeyword" @clear="applyKeyword" />
-      </div>
+      </FilterBar>
       <div class="g-card-body">
         <div class="tz-note">
           <Clock :size="13" aria-hidden="true" />
@@ -51,8 +54,10 @@
         <el-alert v-if="truncated" type="warning" :closable="false" show-icon class="trunc" :title="t('timeline.truncated', { count: entries.length })" />
 
         <LoadError v-if="loadError && !entries.length" :error="loadError" @retry="load" />
+        <!-- 首次加载显示骨架，已有结果时刷新沿用加载遮罩 -->
+        <ListSkeleton v-else-if="loading && !entries.length" :rows="4" />
         <div v-else v-loading="loading" class="body">
-          <el-empty v-if="!loading && !entries.length" :description="t('timeline.empty')" />
+          <EmptyState v-if="!entries.length" :icon="GanttChart" :title="t('timeline.empty')" />
           <section v-for="g in groups" :key="g.day" class="day">
             <h3 class="day-head">{{ formatDayHeader(g.day, locale) }}</h3>
             <ol class="rail">
@@ -98,6 +103,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Bell, ClipboardList, Clock, GanttChart, HeartPulse, Pencil, RefreshCw, ScrollText, Search } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
+import FilterBar from '../components/FilterBar.vue'
+import EmptyState from '../components/EmptyState.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
 import LoadError from '../components/LoadError.vue'
 import { api, errorText } from '../api'
 import { moduleEnabled, navByModule, navItems } from '../nav'
@@ -127,6 +135,11 @@ const router = useRouter()
 const filters = ref<TimelineFilters>(filtersFromRoute(route.query))
 // 关键词输入框单独保存，回车或清空时才写入筛选条件
 const keyword = ref(filters.value.q)
+// 已生效的筛选条件数（关键词单独显示，不计入），手机上显示在「筛选」按钮上
+const activeFilters = computed(() => {
+  const f = filters.value
+  return [f.module, f.object, f.range !== '24h', f.kinds.length > 0, f.level !== 'info'].filter(Boolean).length
+})
 const entries = ref<TimelineEntry[]>([])
 const timezone = ref('')
 const offset = ref('')
@@ -416,7 +429,7 @@ watch(
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
   justify-content: flex-start;
 }
@@ -443,32 +456,32 @@ watch(
   width: 220px;
 }
 .opt-tag {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 .tz-note {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: 12px;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .tz-note .count {
   margin-left: auto;
 }
 .trunc {
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .body {
   min-height: 120px;
 }
 .day + .day {
-  margin-top: 20px;
+  margin-top: var(--g-space-7);
 }
 .day-head {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 var(--g-space-3);
+  font-size: var(--g-fs-md);
   font-weight: 600;
   color: var(--el-text-color-regular);
 }
@@ -493,8 +506,8 @@ watch(
   position: relative;
   display: grid;
   grid-template-columns: 72px 28px minmax(0, 1fr);
-  column-gap: 8px;
-  padding: 6px 0;
+  column-gap: var(--g-space-3);
+  padding: var(--g-space-2) 0;
 }
 .tone-error {
   --c: var(--el-color-danger);
@@ -509,8 +522,8 @@ watch(
   --c: var(--el-color-success);
 }
 .time {
-  padding-top: 3px;
-  font-size: 12px;
+  padding-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   text-align: right;
 }
@@ -522,7 +535,7 @@ watch(
   justify-content: center;
   width: 24px;
   height: 24px;
-  margin-left: 2px;
+  margin-left: var(--g-space-0);
   border-radius: 50%;
   background: var(--el-bg-color);
   border: 2px solid var(--c);
@@ -536,8 +549,8 @@ watch(
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  font-size: 13px;
+  gap: var(--g-space-2) var(--g-space-3);
+  font-size: var(--g-fs-md);
 }
 .obj {
   padding: 0;
@@ -557,19 +570,19 @@ watch(
   font-weight: 600;
 }
 .mod {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-top: 4px;
+  gap: var(--g-space-1) var(--g-space-2);
+  margin-top: var(--g-space-1);
 }
 .field {
-  padding: 0 6px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-sm);
   line-height: 20px;
   background: var(--el-fill-color-light);
   color: var(--el-text-color-regular);
@@ -578,31 +591,25 @@ watch(
   color: var(--el-text-color-secondary);
 }
 .detail {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-md);
   line-height: 1.5;
   color: var(--el-text-color-regular);
   word-break: break-word;
   white-space: pre-wrap;
 }
 .detail.mono {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
-  margin-top: 4px;
-  font-size: 12px;
+  gap: var(--g-space-0) var(--g-space-5);
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 @media (max-width: 767.98px) {
-  .filters > * {
-    width: 100%;
-  }
-  .f-custom {
-    width: 100%;
-  }
   .tz-note .count {
     margin-left: 0;
   }
@@ -615,7 +622,7 @@ watch(
     grid-template-areas:
       'dot time'
       'dot content';
-    row-gap: 2px;
+    row-gap: var(--g-space-0);
   }
   .time {
     grid-area: time;
