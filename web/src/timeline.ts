@@ -31,6 +31,15 @@ export interface TimelineEntry {
   nameMatched?: boolean
 }
 
+// TimelineLogScope 说明时间线里运行日志部分的取数范围：查询了哪些模块、最低级别、每个模块的上限与是否达到上限
+export interface TimelineLogScope {
+  modules: string[]
+  minLevel: string
+  perModule: number
+  capped: boolean
+  found: number
+}
+
 export interface TimelineResult {
   entries: TimelineEntry[]
   timezone: string
@@ -38,7 +47,11 @@ export interface TimelineResult {
   truncated: boolean
   from?: string
   to?: string
+  logs?: TimelineLogScope
 }
+
+// 运行日志的最低级别：默认只取警告及以上，信息、调试需显式选择
+export const LOG_LEVELS = ['warn', 'info', 'debug'] as const
 
 export const KINDS = ['change', 'event', 'audit', 'log', 'uptime'] as const
 export const LEVELS = ['info', 'warn', 'error'] as const
@@ -216,11 +229,13 @@ export interface TimelineFilters {
   customTo: number
   kinds: string[]
   level: string
+  // 运行日志的最低级别，默认 warn
+  logLevel: string
   q: string
 }
 
 export function defaultFilters(): TimelineFilters {
-  return { module: '', object: '', range: '24h', customFrom: 0, customTo: 0, kinds: [], level: 'info', q: '' }
+  return { module: '', object: '', range: '24h', customFrom: 0, customTo: 0, kinds: [], level: 'info', logLevel: 'warn', q: '' }
 }
 
 const RANGE_MS: Record<string, number> = { '1h': 3600e3, '24h': 24 * 3600e3, '7d': 7 * 24 * 3600e3, '30d': 30 * 24 * 3600e3 }
@@ -250,6 +265,9 @@ export function buildApiQuery(f: TimelineFilters, now: number, limit = 200): str
   }
   if (f.level && f.level !== 'info') {
     qs.set('level', f.level)
+  }
+  if (f.logLevel && f.logLevel !== 'warn' && wantsLogs(f)) {
+    qs.set('logLevel', f.logLevel)
   }
   if (f.q.trim()) {
     qs.set('q', f.q.trim())
@@ -283,10 +301,18 @@ export function filtersToRoute(f: TimelineFilters): Record<string, string> {
   if (f.level && f.level !== 'info') {
     out.level = f.level
   }
+  if (f.logLevel && f.logLevel !== 'warn') {
+    out.logLevel = f.logLevel
+  }
   if (f.q.trim()) {
     out.q = f.q.trim()
   }
   return out
+}
+
+// wantsLogs 判断当前类别是否包含运行日志（未选类别表示全部）
+export function wantsLogs(f: Pick<TimelineFilters, 'kinds'>): boolean {
+  return f.kinds.length === 0 || f.kinds.includes('log')
 }
 
 function first(v: unknown): string {
@@ -319,6 +345,10 @@ export function filtersFromRoute(query: Record<string, unknown>): TimelineFilter
   const level = first(query.level)
   if ((LEVELS as readonly string[]).includes(level)) {
     f.level = level
+  }
+  const logLevel = first(query.logLevel)
+  if ((LOG_LEVELS as readonly string[]).includes(logLevel)) {
+    f.logLevel = logLevel
   }
   f.q = first(query.q)
   return f

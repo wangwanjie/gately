@@ -12,7 +12,7 @@
         <span class="g-card-desc">{{ t('history.keepHint') }}</span>
       </div>
       <div class="g-card-body table-body">
-        <el-table v-loading="loading" :data="versions" :empty-text="t('history.empty')">
+        <el-table v-loading="loading" :data="versions" :empty-text="t('history.empty')" :row-class-name="rowClass">
           <template v-if="loadError" #empty>
             <LoadError compact :error="loadError" @retry="load" />
           </template>
@@ -23,8 +23,10 @@
             <template #default="{ row }">{{ formatSize(row.size) }}</template>
           </el-table-column>
           <!-- 操作列固定在右侧，手机上不用横向滑动就能看到「回滚」 -->
-          <el-table-column :label="t('common.actions')" width="220" align="right" fixed="right">
+          <el-table-column :label="t('common.actions')" :width="isMobile ? 220 : 340" align="right" fixed="right">
             <template #default="{ row }">
+              <!-- 这次保存前后各 5 分钟的运行日志：对照改配置前后的变化 -->
+              <el-button text :icon="ScrollText" data-test="history-logs" @click="openLogsAround(row)">{{ t('logx.history.logs') }}</el-button>
               <el-button text :icon="FileDiff" @click="showDiff(row)">{{ t('history.diff') }}</el-button>
               <el-button text type="warning" :icon="Undo2" @click="restore(row)">{{ t('history.restore') }}</el-button>
             </template>
@@ -52,12 +54,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FileDiff, History, RefreshCw, Undo2 } from 'lucide-vue-next'
+import { FileDiff, History, RefreshCw, ScrollText, Undo2 } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
 import { api, errorText } from '../api'
 import { confirmHistoryChanges } from '../changePreview'
+import { useRoute } from 'vue-router'
+import { openObjectLogs } from '../objectLogs'
+import { navByModule } from '../nav'
+import { useIsMobile } from '../composables/useIsMobile'
 
 interface Version {
   id: string
@@ -86,6 +92,37 @@ const diffLines = ref<DiffLine[]>([])
 const selected = ref<Version | null>(null)
 
 const versions = computed(() => files.value.find((f) => f.name === current.value)?.versions ?? [])
+const isMobile = useIsMobile()
+const route = useRoute()
+// 从故障时间线跳来时带着配置名与时间：选中该配置并突出离这个时间最近的版本
+const focusAt = ref(Number(route.query.at) || 0)
+const focusId = computed(() => {
+  if (!focusAt.value || !versions.value.length) {
+    return ''
+  }
+  let best = versions.value[0]
+  for (const v of versions.value) {
+    if (Math.abs(Date.parse(v.time) - focusAt.value) < Math.abs(Date.parse(best.time) - focusAt.value)) {
+      best = v
+    }
+  }
+  return best.id
+})
+function rowClass({ row }: { row: Version }): string {
+  return row.id === focusId.value ? 'focus-row' : ''
+}
+
+// openLogsAround 打开该配置所属模块在这次保存前后各 5 分钟的运行日志（全局设置对应系统日志）
+function openLogsAround(v: Version) {
+  const at = Date.parse(v.time)
+  const mod = current.value === 'settings' || !navByModule(current.value) ? '' : current.value
+  openObjectLogs({
+    module: mod,
+    title: t('logx.history.logsTitle', { name: current.value, time: new Date(v.time).toLocaleString() }),
+    scope: {},
+    filters: { range: 'custom', custom: [new Date(at - 300e3), new Date(at + 300e3)] },
+  })
+}
 
 function formatSize(n: number): string {
   return n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`
@@ -95,6 +132,10 @@ async function load() {
   loading.value = true
   try {
     files.value = await api.get<HistoryFile[]>('/api/history')
+    const wanted = typeof route.query.name === 'string' ? route.query.name : ''
+    if (wanted && files.value.some((f) => f.name === wanted) && !current.value) {
+      current.value = wanted
+    }
     if (!files.value.some((f) => f.name === current.value)) {
       current.value = files.value[0]?.name ?? ''
     }
@@ -206,5 +247,12 @@ onMounted(load)
   color: var(--el-text-color-secondary);
   background: var(--el-fill-color-light);
   text-align: center;
+}
+</style>
+
+<style>
+/* 从故障时间线跳来时突出对应的版本 */
+.el-table .focus-row > td.el-table__cell {
+  background: var(--el-color-warning-light-9);
 }
 </style>

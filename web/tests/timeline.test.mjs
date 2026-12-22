@@ -135,3 +135,19 @@ test('自定义范围未选完时不写入地址', () => {
   assert.deepEqual(filtersToRoute({ ...defaultFilters(), range: 'custom', customFrom: 1, customTo: 2 }), { range: 'custom', from: '1', to: '2' })
   assert.deepEqual(filtersToRoute({ ...defaultFilters(), range: '7d' }), { range: '7d' })
 })
+
+import { wantsLogs } from '../src/timeline.ts'
+
+test('运行日志级别：默认警告以上不写进请求，显式选择时才带 logLevel；只在包含运行日志类别时生效', async () => {
+  const { buildApiQuery, defaultFilters, filtersFromRoute, filtersToRoute } = await import('../src/timeline.ts')
+  const f = defaultFilters()
+  assert.equal(new URLSearchParams(buildApiQuery(f, 1e12)).get('logLevel'), null)
+  f.logLevel = 'info'
+  assert.equal(new URLSearchParams(buildApiQuery(f, 1e12)).get('logLevel'), 'info')
+  assert.equal(filtersToRoute(f).logLevel, 'info')
+  assert.equal(filtersFromRoute({ logLevel: 'debug' }).logLevel, 'debug')
+  assert.equal(filtersFromRoute({ logLevel: 'bogus' }).logLevel, 'warn')
+  f.kinds = ['change']
+  assert.equal(wantsLogs(f), false)
+  assert.equal(new URLSearchParams(buildApiQuery(f, 1e12)).get('logLevel'), null)
+})

@@ -44,6 +44,10 @@
         <el-select v-model="filters.level" class="f-level" :aria-label="t('timeline.level')">
           <el-option v-for="l in levelOptions" :key="l.value" :label="l.label" :value="l.value" />
         </el-select>
+        <!-- 运行日志默认只取警告及以上，信息与调试级别需要显式选择 -->
+        <el-select v-if="wantsLogs(filters)" v-model="filters.logLevel" class="f-level" :aria-label="t('logx.timeline.logLevel')" data-test="timeline-log-level">
+          <el-option v-for="l in LOG_LEVELS" :key="l" :label="t(`logx.timeline.logLevels.${l}`)" :value="l" />
+        </el-select>
       </FilterBar>
       <div class="g-card-body">
         <div class="tz-note">
@@ -52,6 +56,12 @@
           <span v-if="entries.length" class="count">{{ t('timeline.count', { count: entries.length }) }}</span>
         </div>
         <el-alert v-if="truncated" type="warning" :closable="false" show-icon class="trunc" :title="t('timeline.truncated', { count: entries.length })" />
+        <!-- 运行日志部分的取数范围：避免把「只取了警告以上」「某模块达到上限」的空结果误认为没有问题 -->
+        <div v-if="logScope" class="log-scope" data-test="timeline-log-scope">
+          <ScrollText :size="13" aria-hidden="true" />
+          <span>{{ logScopeText }}</span>
+          <el-button v-if="logScope.minLevel === 'warn'" size="small" link type="primary" @click="filters.logLevel = 'info'">{{ t('logx.timeline.includeInfo') }}</el-button>
+        </div>
 
         <LoadError v-if="loadError && !entries.length" :error="loadError" @retry="load" />
         <!-- 首次加载显示骨架，已有结果时刷新沿用加载遮罩 -->
@@ -81,6 +91,9 @@
                     <span v-if="e.more" class="field more">{{ t('timeline.moreFields', { count: e.more }) }}</span>
                   </div>
                   <div v-if="detail(e)" class="detail" :class="{ mono: e.kind === 'log' || e.kind === 'audit' }">{{ detail(e) }}</div>
+                  <!-- 按绝对时间打开原始记录：该模块在这条记录前后 2 分钟的运行日志 -->
+                  <el-button v-if="hasLogs(e.module) && (e.kind === 'log' || e.kind === 'change' || e.kind === 'event')" size="small" link type="primary" class="raw-link" data-test="timeline-raw" @click="openRaw(e)">{{ t('logx.timeline.raw') }}</el-button>
+                  <el-button v-if="e.kind === 'change' && !isReadonly" size="small" link type="primary" class="raw-link" data-test="timeline-version" @click="openVersion(e)">{{ t('logx.timeline.version') }}</el-button>
                   <div v-if="e.source || e.actor || e.ip || e.dropped" class="meta">
                     <span v-if="e.source">{{ t('timeline.source', { source: e.source }) }}</span>
                     <span v-if="e.actor">{{ t('timeline.actor', { actor: e.actor }) }}</span>
@@ -108,9 +121,11 @@ import EmptyState from '../components/EmptyState.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
 import LoadError from '../components/LoadError.vue'
 import { api, errorText } from '../api'
-import { moduleEnabled, navByModule, navItems } from '../nav'
+import { openObjectLogs } from '../objectLogs'
+import { isReadonly, moduleEnabled, navByModule, navItems } from '../nav'
 import {
   KINDS,
+  LOG_LEVELS,
   actionKey,
   buildApiQuery,
   entryTone,
@@ -120,10 +135,12 @@ import {
   groupByDay,
   isValidZone,
   objectDisplayName,
+  wantsLogs,
   zoneParts,
   type RangeKey,
   type TimelineEntry,
   type TimelineFilters,
+  type TimelineLogScope,
   type TimelineObject,
   type TimelineResult,
 } from '../timeline'
@@ -144,6 +161,41 @@ const entries = ref<TimelineEntry[]>([])
 const timezone = ref('')
 const offset = ref('')
 const truncated = ref(false)
+const logScope = ref<TimelineLogScope | null>(null)
+// logScopeText 运行日志的取数范围说明
+const logScopeText = computed(() => {
+  const sc = logScope.value
+  if (!sc) {
+    return ''
+  }
+  const level = t(`logx.timeline.logLevels.${sc.minLevel === 'error' ? 'warn' : sc.minLevel}`)
+  const base = t('logx.timeline.scope', { modules: sc.modules.length, level, n: sc.perModule, found: sc.found })
+  return sc.capped ? `${base}${t('logx.timeline.capped')}` : base
+})
+
+// openVersion 到配置历史查看这次变更对应的版本（按时间定位最近的版本）
+function openVersion(e: TimelineEntry) {
+  const name = e.module === 'system' ? 'settings' : e.module
+  void router.push({ name: 'history', query: { name, at: String(Date.parse(e.time)) } })
+}
+
+// hasLogs 判断时间线记录所属的模块有没有运行日志：系统、管理后台认证事件（记在系统日志里）与有导航入口的模块；
+// 共享用户、备份等不是独立日志来源
+function hasLogs(module: string): boolean {
+  return module === 'system' || module === 'auth' || !!navByModule(module)?.moduleId
+}
+
+// openRaw 打开这条记录所属模块在其前后 2 分钟的原始运行日志（绝对时间，时区与本页一致）
+function openRaw(e: TimelineEntry) {
+  const at = Date.parse(e.time)
+  const mod = e.module === 'system' || e.module === 'auth' ? '' : e.module
+  openObjectLogs({
+    module: mod,
+    title: `${moduleLabel(e.module)} · ${partsOf(e).time}`,
+    scope: {},
+    filters: { range: 'custom', custom: [new Date(at - 120e3), new Date(at + 120e3)] },
+  })
+}
 const loading = ref(false)
 const loadError = ref('')
 const objects = ref<TimelineObject[]>([])
@@ -372,6 +424,7 @@ async function load() {
     timezone.value = res.timezone
     offset.value = res.offset
     truncated.value = !!res.truncated
+    logScope.value = res.logs ?? null
     loadError.value = ''
   } catch (e) {
     if (seq === loadSeq) {
@@ -448,6 +501,18 @@ watch(
 }
 .f-kinds {
   width: 200px;
+}
+.log-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-4);
+  color: var(--el-text-color-secondary);
+  font-size: var(--g-fs-sm);
+}
+.raw-link {
+  margin-top: var(--g-space-1);
 }
 .f-level {
   width: 120px;

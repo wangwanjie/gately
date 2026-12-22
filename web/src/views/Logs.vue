@@ -7,14 +7,38 @@
     </PageHeader>
     <!-- 模块选择：桌面为最近查看的快捷切换 + 可搜索的分组选择器，手机为可搜索的分组下拉；右侧是常用查询 -->
     <div class="sources-row">
-      <LogSourcePicker v-model="source" :options="sources" :recent="recent" class="picker" />
-      <LogQueryMenu :module="source" :module-label="labelOf" :filters="current" @apply="applyQuery" />
+      <LogSourcePicker v-if="!multi" v-model="source" :options="sources" :recent="recent" class="picker" />
+      <!-- 跨模块：在同一时间轴上合并多个模块，留空表示全部有权限的模块 -->
+      <el-select
+        v-else
+        v-model="multiModules"
+        multiple
+        collapse-tags
+        collapse-tags-tooltip
+        filterable
+        clearable
+        class="picker multi-select"
+        :placeholder="t('logx.multi.all')"
+        :aria-label="t('logx.multi.modules')"
+        data-test="log-multi-modules"
+      >
+        <el-option v-for="o in sources" :key="o.value" :label="o.label" :value="o.value" />
+      </el-select>
+      <el-button :type="multi ? 'primary' : 'default'" :plain="multi" :icon="Layers" :aria-pressed="multi" :title="t('logx.multi.toggleTip')" data-test="log-multi-toggle" @click="multi = !multi">
+        <span class="btn-label">{{ t('logx.multi.toggle') }}</span>
+      </el-button>
+      <el-button v-if="!multi" :type="showStats ? 'primary' : 'default'" :plain="showStats" :icon="ChartColumn" :aria-pressed="showStats" :title="t('logx.stats.tip')" data-test="log-stats-toggle" @click="showStats = !showStats">
+        <span class="btn-label">{{ t('logx.stats.title') }}</span>
+      </el-button>
+      <LogQueryMenu v-if="!multi" :module="source" :module-label="labelOf" :filters="current" @apply="applyQuery" />
     </div>
     <el-alert v-if="notice" type="info" show-icon :closable="true" :title="notice" class="notice" data-test="log-carry-notice" @close="notice = ''" />
+    <LogStatsPanel v-if="showStats && !multi" :url="url" :query="statsQuery" @apply="applyStats" />
     <div class="g-card logs-card">
       <div class="g-card-body">
         <!-- 每个模块一个查看器，最近查看的几个保留在内存里：切回来时保留原来的结果、展开项与滚动位置 -->
-        <KeepAlive :max="4">
+        <LogMultiViewer v-if="multi" :key="multiModules.join(',')" :modules="multiModules" :module-label="labelOf" @module="openModule" />
+        <KeepAlive v-else :max="4">
           <LogViewer :key="url" :url="url" :clearable="source !== 'system'" :apply="apply" :extra-more="extraMore" fill @filters="(f: LogFilters) => (current = f)" />
         </KeepAlive>
       </div>
@@ -27,15 +51,19 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ScrollText, Settings2 } from 'lucide-vue-next'
+import { ChartColumn, Layers, ScrollText, Settings2 } from 'lucide-vue-next'
+import { defineAsyncComponent } from 'vue'
 import PageHeader from '../components/PageHeader.vue'
 import LogViewer from '../components/LogViewer.vue'
 import LogSourcePicker from '../components/LogSourcePicker.vue'
 import LogQueryMenu from '../components/LogQueryMenu.vue'
 import { loadRecent, pushRecent, resolveLogSource } from '../logSources'
-import { carryFilters, kindsOf, type LogApply, type LogFilters, type LogMoreItem } from '../logFilters'
+import { carryFilters, filterQuery, kindsOf, type LogApply, type LogFilters, type LogMoreItem } from '../logFilters'
 import { parseShared } from '../logQueries'
 import LogSettingsDialog from '../components/LogSettingsDialog.vue'
+// 异常概览与跨模块查看按需加载
+const LogStatsPanel = defineAsyncComponent(() => import('../components/LogStatsPanel.vue'))
+const LogMultiViewer = defineAsyncComponent(() => import('../components/LogMultiViewer.vue'))
 import { isReadonly, moduleEnabled, navGroups } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 
@@ -149,6 +177,25 @@ if (route.query.settings !== undefined) {
   const { settings: _s, ...rest } = route.query
   router.replace({ query: rest })
 }
+// 异常概览：统计当前模块符合当前条件的最近日志，点击来源、级别或高频错误回填筛选
+const showStats = ref(false)
+const statsQuery = computed(() => (current.value ? filterQuery(current.value, { kinds: kindsOf(source.value === 'system' ? '' : source.value), hide: { banned: false, admin: true } }) : ''))
+function applyStats(f: Partial<LogFilters>) {
+  if (!current.value) {
+    return
+  }
+  apply.value = { token: ++applyToken, filters: { ...current.value, ...f }, all: true }
+}
+
+// 跨模块查看：选中的模块（空表示全部有权限的模块）
+const multi = ref(false)
+const multiModules = ref<string[]>([])
+// openModule 点击跨模块结果里的模块标签：回到单模块查看该模块的完整记录
+function openModule(id: string) {
+  multi.value = false
+  source.value = resolveLogSource(id, sources.value)
+}
+
 // 手机上日志设置放进日志区的「更多」
 const extraMore = computed<LogMoreItem[]>(() => (isMobile.value && !isReadonly.value ? [{ key: 'settings', label: t('logs.settings.button'), icon: Settings2, run: () => (settingsVisible.value = true) }] : []))
 </script>
@@ -185,6 +232,9 @@ const extraMore = computed<LogMoreItem[]>(() => (isMobile.value && !isReadonly.v
   flex: 1 1 auto;
   min-width: 0;
 }
+.multi-select {
+  max-width: 520px;
+}
 .notice {
   flex-shrink: 0;
   margin-bottom: var(--g-space-4);
@@ -201,6 +251,9 @@ const extraMore = computed<LogMoreItem[]>(() => (isMobile.value && !isReadonly.v
     margin-bottom: var(--g-space-3);
   }
   .mobile :deep(.page-head-icon) {
+    display: none;
+  }
+  .btn-label {
     display: none;
   }
 }

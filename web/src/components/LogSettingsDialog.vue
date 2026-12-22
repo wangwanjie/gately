@@ -1,7 +1,13 @@
 <template>
   <!-- 日志设置：日志级别、内存保留行数、日志落盘与访问日志归档；原在设置页「网络与运行」，移到日志页就近修改 -->
   <el-dialog v-model="visible" :title="t('logs.settings.title')" width="640px" :fullscreen="isMobile" append-to-body>
-    <el-form v-if="form" v-loading="loading" :model="form" label-width="140px" :label-position="labelPosition">
+    <el-tabs v-model="tab" class="log-settings-tabs">
+      <el-tab-pane :label="t('logx.storage.settingsTab')" name="settings" />
+      <el-tab-pane :label="t('logx.storage.tab')" name="storage" />
+    </el-tabs>
+    <!-- 存储状态：实际落盘、生效级别、每模块占用、最早与最新记录、清理策略与写盘失败 -->
+    <LogStoragePanel v-if="tab === 'storage'" />
+    <el-form v-else-if="form" v-loading="loading" :model="form" label-width="140px" :label-position="labelPosition">
       <!-- 日志级别：空值为默认（环境变量 GATELY_LOG_LEVEL，未设置为 info），保存后立即生效 -->
       <el-form-item :label="t('settings.runtime.logLevel')">
         <el-select v-model="form.logLevel" class="w-280" :empty-values="[null, undefined]" data-testid="log-level">
@@ -44,8 +50,8 @@
     </el-form>
     <div v-else v-loading="loading" class="placeholder" />
     <template #footer>
-      <el-button @click="visible = false">{{ t('common.cancel') }}</el-button>
-      <el-button type="primary" :loading="saving" :disabled="!form" @click="save">{{ t('common.save') }}</el-button>
+      <el-button @click="visible = false">{{ tab === 'storage' ? t('common.close') : t('common.cancel') }}</el-button>
+      <el-button v-if="tab === 'settings'" type="primary" :loading="saving" :disabled="!form" @click="save">{{ t('common.save') }}</el-button>
     </template>
   </el-dialog>
 </template>
@@ -56,7 +62,11 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { api, type SystemSettings } from '../api'
 import { useFormLayout } from '../composables/useIsMobile'
+import LogStoragePanel from './LogStoragePanel.vue'
 import { patchSystemSettings } from '../systemSettings'
+
+// 设置 / 存储状态 两个页签
+const tab = ref<'settings' | 'storage'>('settings')
 
 // LogForm 为对话框里编辑的日志相关字段；logLevel 由后端设置接口返回，SystemSettings 类型里没有单独声明
 interface LogForm {
