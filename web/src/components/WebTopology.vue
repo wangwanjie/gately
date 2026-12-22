@@ -457,7 +457,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import {
@@ -511,7 +511,8 @@ import {
 } from 'lucide-vue-next'
 import { api, formatBytes, formatRate } from '../api'
 import Sparkline from './Sparkline.vue'
-import TopologyReplay from './TopologyReplay.vue'
+// 回放只在用户进入回放模式时才加载，不计入拓扑页首屏体积
+const TopologyReplay = defineAsyncComponent(() => import('./TopologyReplay.vue'))
 import IpGeo from './IpGeo.vue'
 import type { SiteLogTarget } from './SiteLogDialog.vue'
 import { useCollapsed } from '../composables/useCollapsed'
