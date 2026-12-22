@@ -20,11 +20,15 @@
     <!-- 加载失败：没有数据时显示错误块代替空状态；已有数据（轮询偶发失败）时保留数据，顶部显示一行提示 -->
     <LoadError v-if="error && gl.total.value" bar :error="error" @retry="emit('retry')" />
     <LoadError v-if="!loading && error && !gl.total.value" :error="error" :compact="!!emptyImageSize && emptyImageSize < 80" @retry="emit('retry')" />
-    <el-empty v-else-if="!loading && !gl.total.value" :description="emptyText" :image-size="emptyImageSize">
-      <!-- empty 插槽：空状态下的操作按钮（如场景模板） -->
-      <template v-if="$slots.empty" #default><slot name="empty" /></template>
-    </el-empty>
-    <el-empty v-else-if="!loading && !gl.items.value.length" :description="t('groupSort.noMatched')" :image-size="60" />
+    <!-- 空列表用统一的 EmptyState：emptyImageSize 为兼容旧写法的属性，小于 80（卡片内的小列表）时用小号 -->
+    <EmptyState v-else-if="!loading && !gl.total.value" :size="emptySize" :icon="emptyIcon" :title="emptyText">
+      <!-- empty / empty-actions 插槽：空状态下的操作按钮（如「新建」、场景模板） -->
+      <template v-if="$slots.empty || $slots['empty-actions']" #actions>
+        <slot name="empty" />
+        <slot name="empty-actions" />
+      </template>
+    </EmptyState>
+    <EmptyState v-else-if="!loading && !gl.items.value.length" size="sm" :icon="SearchX" :title="t('groupSort.noMatched')" />
     <div v-for="b in blocks" :key="b.id" class="gl-block">
       <GroupHeader
         v-if="b.header"
@@ -62,6 +66,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GroupHeader from './GroupHeader.vue'
 import LoadError from './LoadError.vue'
+import EmptyState from './EmptyState.vue'
+import { SearchX } from 'lucide-vue-next'
+import type { Component } from 'vue'
 import SortToolbar from './SortToolbar.vue'
 import { useIsMobile } from '../composables/useIsMobile'
 import type { GroupedListState } from '../composables/useGroupSort'
@@ -77,6 +84,8 @@ const props = withDefaults(
     loading?: boolean
     emptyText?: string
     emptyImageSize?: number
+    // 空列表的图标（lucide 组件），不传时为默认的收件箱图标
+    emptyIcon?: Component
     compact?: boolean
     grid?: boolean
     flush?: boolean
@@ -88,11 +97,15 @@ const props = withDefaults(
   { toolbar: true, error: '' },
 )
 const emit = defineEmits<{ retry: [] }>()
+// 旧的插图尺寸映射为空状态大小：放在卡片内的小列表（小于 80）用 sm
+const emptySize = computed(() => (props.emptyImageSize && props.emptyImageSize < 80 ? 'sm' : 'md'))
 
 defineSlots<{
   item(props: { it: Extract<GroupItem<T>, { kind: 'item' }>; item: T; sorting: boolean; bind: Record<string, unknown> }): unknown
   // empty 为空状态下显示在说明文字下方的内容（可选）
   empty?(): unknown
+  // empty-actions 与 empty 相同，放空状态下的引导操作
+  'empty-actions'?(): unknown
 }>()
 
 const { t } = useI18n()
