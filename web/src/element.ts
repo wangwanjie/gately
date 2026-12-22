@@ -57,6 +57,7 @@ import {
   ElMessage,
   ElMessageBox,
 } from "element-plus"
+import { applyViewportPadding } from "./popperPadding"
 
 // 样式按组件引入：每个 style/css 已包含其依赖组件（如 select 带上 tag、option、popper）的样式
 import "element-plus/es/components/alert/style/css"
@@ -173,6 +174,8 @@ export const elementComponents: Component[] = [
 export const elementPlugins = [ElLoading, ElMessage, ElMessageBox]
 
 export function installElement(app: App) {
+  // 下拉菜单、气泡、选择器等弹出层与屏幕边缘保持留白，手机上不再贴边（见 popperPadding.ts）
+  applyViewportPadding(elementComponents)
   for (const c of elementComponents) {
     app.use(c as any)
     // withNoopInstall 的子组件（如 ElDropdownItem）安装函数为空，需要显式按名称登记
