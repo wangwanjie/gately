@@ -19,7 +19,8 @@ func readRaw() rawSample {
 	return rawSample{at: time.Now()}
 }
 
-func fillPlatform(s *Snapshot) {
+// fillStatic 填写内核、系统版本、CPU 型号与开机时间。
+func fillStatic(s *Snapshot) {
 	s.Kernel, _ = unix.Sysctl("kern.osrelease")
 	if v, err := unix.Sysctl("kern.osproductversion"); err == nil {
 		s.Platform = "macOS " + v
@@ -28,6 +29,10 @@ func fillPlatform(s *Snapshot) {
 	if tv, err := unix.SysctlTimeval("kern.boottime"); err == nil {
 		s.BootTime = tv.Sec
 	}
+}
+
+// fillDynamic 填写负载与内存。
+func fillDynamic(s *Snapshot) {
 	// vm.loadavg 对应 struct loadavg { fixpt_t ldavg[3]; long fscale; }
 	if raw, err := unix.SysctlRaw("vm.loadavg"); err == nil && len(raw) >= 24 {
 		scale := float64(binary.LittleEndian.Uint64(raw[16:24]))

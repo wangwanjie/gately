@@ -6,3 +6,8 @@ package sysstat
 func MemoryLimit() uint64 {
 	return 0
 }
+
+// CgroupMemoryLimit 在非 Linux 平台返回 0（没有 cgroup）。
+func CgroupMemoryLimit() uint64 {
+	return 0
+}

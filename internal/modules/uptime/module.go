@@ -241,6 +241,8 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	sampleOpt, incOpt := m.sampleOptions(), m.incidentOptions()
 	m.mu.Unlock()
+	// 开启监控后唤醒停表等待中的调度循环
+	m.eng.kick()
 	m.eng.setConcurrency(s.Concurrency)
 	if m.eng.samples != nil {
 		m.eng.samples.SetOptions(sampleOpt)

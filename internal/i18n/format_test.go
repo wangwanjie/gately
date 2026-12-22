@@ -35,7 +35,7 @@ func (c *catalog) refWinner(s string) *tmpl {
 		if t.must != "" && !strings.Contains(s, t.must) {
 			continue
 		}
-		if m := t.re.FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
+		if m := t.regexp().FindStringSubmatchIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
 			if t.lead && c.refLongerInside(s, i) {
 				return nil
 			}

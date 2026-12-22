@@ -13,8 +13,8 @@ import (
 // 这些展示字段不属于条目，严格解析会以未知字段拒绝，新版本加了展示字段而客户端（未刷新的旧页面、脚本）没跟着剥离时，
 // 保存就会失败。这里只忽略「视图有而条目没有」的顶层键，其余未知字段照旧拒绝，以便及早暴露前后端不一致。
 // sample 为用于确定视图类型的已有条目，可为 nil（此时不忽略任何键）。调用方需持有 Mu。
-func (c *Collection[T]) decodeLocked(data []byte, it *T, sample *T) error {
-	if keys := c.viewOnlyLocked(sample); len(keys) > 0 {
+func (e *engine) decodeLocked(data []byte, it any, sample any) error {
+	if keys := e.o.opViewOnly(sample); len(keys) > 0 {
 		var obj map[string]json.RawMessage
 		// 不是 JSON 对象时交给下面的严格解析报告错误
 		if json.Unmarshal(data, &obj) == nil && obj != nil {
@@ -33,16 +33,6 @@ func (c *Collection[T]) decodeLocked(data []byte, it *T, sample *T) error {
 		}
 	}
 	return httpx.DecodeJSON(data, it)
-}
-
-// viewOnlyLocked 返回视图独有的顶层 JSON 键，按 View 对 sample 的输出类型计算一次后缓存。
-func (c *Collection[T]) viewOnlyLocked(sample *T) map[string]bool {
-	if c.viewOnlyDone || c.View == nil || sample == nil {
-		return c.viewOnly
-	}
-	c.viewOnlyDone = true
-	c.viewOnly = ViewOnlyKeys(reflect.TypeOf(c.View(sample)), reflect.TypeFor[T]())
-	return c.viewOnly
 }
 
 // ViewOnlyKeys 返回结构 view 比 item 多出的 JSON 键（都按 encoding/json 的规则展开内嵌结构）。

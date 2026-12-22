@@ -149,10 +149,13 @@ type engine struct {
 	// samples 保存采样，incidents 保存状态变化；均可为 nil（测试或初始化失败）
 	samples   *jsonlstore.Store
 	incidents *jsonlstore.Store
+	// wake 在配置变化时收到信号：没有需要调度的监控时调度循环停表等待它，空闲时不再每秒唤醒一次
+	wake chan struct{}
 }
 
 func newEngine(config func() snapshot) *engine {
 	return &engine{
+		wake:    make(chan struct{}, 1),
 		states:  map[string]*monState{},
 		sem:     make(chan struct{}, defaultConcurrency),
 		check:   defaultCheck,
@@ -196,8 +199,18 @@ func (e *engine) stateLocked(key string, interval time.Duration, now time.Time) 
 	return st
 }
 
-// reset 在监控配置变化后调用：清零连续计数并尽快重新检查，丢弃进行中的旧结果；保留历史采样与已通知状态。
+// kick 通知调度循环配置已变化；不阻塞，已有未处理的信号时合并为一个。
+func (e *engine) kick() {
+	select {
+	case e.wake <- struct{}{}:
+	default:
+	}
+}
+
+// reset 在监控配置变化后调用（新增、修改、启停）：清零连续计数并尽快重新检查，丢弃进行中的旧结果；
+// 保留历史采样与已通知状态。同时唤醒停表等待中的调度循环。
 func (e *engine) reset(key string) {
+	defer e.kick()
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	st := e.states[key]
@@ -218,11 +231,13 @@ func (e *engine) remove(key string) {
 }
 
 // tick 执行一个调度节拍：派发到期的检查，并处理维护窗口结束后的补发通知。
-func (e *engine) tick(ctx context.Context) {
+// 返回 false 表示没有需要调度的监控（未开启监控，或没有启用的监控），调度循环可以停表等待配置变化。
+func (e *engine) tick(ctx context.Context) bool {
 	snap := e.config()
 	if !snap.settings.Enable {
-		return
+		return false
 	}
+	active := false
 	now := e.now()
 	loc := e.loc()
 	var late []func()
@@ -233,6 +248,7 @@ func (e *engine) tick(ctx context.Context) {
 		if !m.Enable {
 			continue
 		}
+		active = true
 		st := e.stateLocked(m.Key, m.interval(), now)
 		maint := inMaintenance(snap.windows, m.Key, now, loc)
 		if st.maint && !maint {
@@ -260,6 +276,7 @@ func (e *engine) tick(ctx context.Context) {
 	for _, f := range late {
 		f()
 	}
+	return active
 }
 
 // run 执行一次检查并处理结果。
@@ -413,17 +430,29 @@ func (e *engine) eventFor(m Monitor, state, reason string, after bool) *events.E
 }
 
 // loop 是调度循环，ctx 取消后等待进行中的检查结束再返回。
+// 没有需要调度的监控时停表，等配置变化（kick）再恢复，空闲实例不必每秒唤醒一次。
 func (e *engine) loop(ctx context.Context, done chan struct{}) {
 	defer close(done)
 	t := time.NewTicker(tickInterval)
 	defer t.Stop()
 	for {
-		e.tick(ctx)
+		if !e.tick(ctx) {
+			t.Stop()
+			select {
+			case <-ctx.Done():
+				e.wg.Wait()
+				return
+			case <-e.wake:
+			}
+			t.Reset(tickInterval)
+			continue
+		}
 		select {
 		case <-ctx.Done():
 			e.wg.Wait()
 			return
 		case <-t.C:
+		case <-e.wake:
 		}
 	}
 }

@@ -114,8 +114,8 @@ func readIfBytes(out map[string][2]uint64) {
 	}
 }
 
-// fillPlatform 读取系统版本、CPU 型号、开机时间与内存。Windows 没有负载均值，Load 留空。
-func fillPlatform(s *Snapshot) {
+// fillStatic 填写系统版本、CPU 型号与开机时间。
+func fillStatic(s *Snapshot) {
 	s.Platform, s.Kernel = windowsVersion()
 	if k, err := registry.OpenKey(registry.LOCAL_MACHINE, `HARDWARE\DESCRIPTION\System\CentralProcessor\0`, registry.QUERY_VALUE); err == nil {
 		if v, _, err := k.GetStringValue("ProcessorNameString"); err == nil {
@@ -126,6 +126,10 @@ func fillPlatform(s *Snapshot) {
 	if r, _, _ := procGetTickCount64.Call(); r != 0 {
 		s.BootTime = time.Now().Add(-time.Duration(r) * time.Millisecond).Unix()
 	}
+}
+
+// fillDynamic 填写内存。Windows 没有负载均值，Load 留空。
+func fillDynamic(s *Snapshot) {
 	s.Memory = memoryStatus()
 }
 

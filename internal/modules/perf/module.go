@@ -114,7 +114,8 @@ func (m *Module) Init(env module.Env) error {
 	m.log = m.logs.Logger("性能监控")
 	if m.src.Host == nil {
 		c := sysstat.New(env.Store.Dir())
-		m.src.Host = c.Snapshot
+		// 周期采样用轻量版本：不枚举网卡、不读静态信息，性能监控用不到这些字段
+		m.src.Host = c.HostSample
 	}
 	if _, err := m.store.Load(ID, &m.cfg); err != nil {
 		return err
