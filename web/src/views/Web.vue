@@ -1349,7 +1349,7 @@ function listenerMore(l: ListenerView): MoreItem[] {
   }
   items.push(
     { key: 'copy', label: t('web.copyListener'), icon: CopyPlus, run: () => listenerDialog.value?.open(l, true) },
-    { key: 'probe', label: t('web.probeRule'), icon: ShieldBan, run: () => void router.push({ name: 'guard', query: { webProbe: l.key } }) },
+    { key: 'probe', label: t('web.probeRule'), title: t('web.probeRuleHelp'), icon: ShieldBan, run: () => void router.push({ name: 'guard', query: { webProbe: l.key } }) },
     { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, run: () => void removeListener(l) },
   )
   return items
