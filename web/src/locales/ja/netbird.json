@@ -84,5 +84,6 @@
   "confirmLogout": "このインスタンスをログアウトしますか？このマシンのピアはネットワークから削除され、再参加には再ログインまたはセットアップキーが必要です。",
   "loggedOut": "ログアウトしました",
   "cloud": "NetBird クラウド",
-  "systemDefault": "システム既定"
+  "systemDefault": "システム既定",
+  "networkSection": "ネットワーク設定"
 }

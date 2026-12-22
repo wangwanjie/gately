@@ -84,5 +84,6 @@
   "confirmLogout": "¿Cerrar la sesión de esta instancia? El par de esta máquina se elimina de la red y para volver a unirse hay que iniciar sesión de nuevo o usar una clave de configuración.",
   "loggedOut": "Sesión cerrada",
   "cloud": "NetBird Cloud",
-  "systemDefault": "Predeterminado del sistema"
+  "systemDefault": "Predeterminado del sistema",
+  "networkSection": "Opciones de red"
 }

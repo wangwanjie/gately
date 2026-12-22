@@ -84,5 +84,6 @@
   "confirmLogout": "Déconnecter cette instance ? Le pair de cette machine est retiré du réseau, et pour le rejoindre il faut se reconnecter ou utiliser une clé de configuration.",
   "loggedOut": "Déconnecté",
   "cloud": "NetBird Cloud",
-  "systemDefault": "Valeur par défaut du système"
+  "systemDefault": "Valeur par défaut du système",
+  "networkSection": "Options réseau"
 }

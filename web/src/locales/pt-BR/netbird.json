@@ -84,5 +84,6 @@
   "confirmLogout": "Fazer logout desta instância? O peer desta máquina é removido da rede, e para entrar de novo é preciso fazer login novamente ou usar uma chave de configuração.",
   "loggedOut": "Logout concluído",
   "cloud": "NetBird Cloud",
-  "systemDefault": "Padrão do sistema"
+  "systemDefault": "Padrão do sistema",
+  "networkSection": "Opções de rede"
 }

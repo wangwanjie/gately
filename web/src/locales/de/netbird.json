@@ -84,5 +84,6 @@
   "confirmLogout": "Diese Instanz abmelden? Der Peer dieses Rechners wird aus dem Netzwerk entfernt; zum erneuten Beitritt ist eine neue Anmeldung oder ein Setup-Key nötig.",
   "loggedOut": "Abgemeldet",
   "cloud": "NetBird Cloud",
-  "systemDefault": "Systemstandard"
+  "systemDefault": "Systemstandard",
+  "networkSection": "Netzwerkoptionen"
 }
