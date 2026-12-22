@@ -193,11 +193,12 @@ func (m *Module) refreshIPList(ctx context.Context, l IPList) error {
 	defer m.mu.Unlock()
 	st := m.ipListStateLocked(l.Key)
 	st.refreshing = false
-	log := m.logs.Logger(l.Name)
 	cur := m.findIPListLocked(l.Key)
 	if cur == nil {
 		return errors.New("IP 列表已被删除")
 	}
+	// 下载期间列表可能被改名，按当前名称写日志
+	log := m.logs.Logger(cur.Name)
 	if err != nil {
 		st.lastError = err.Error()
 		st.nextRetry = time.Now().Add(ipListBackoff)

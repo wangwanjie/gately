@@ -1,8 +1,18 @@
 package webservice
 
 import (
+	"context"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/wangwanjie/gately/internal/config"
+	"github.com/wangwanjie/gately/internal/iplist"
+	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/module"
 )
 
 // lastSource 返回最近一条包含 msg 的日志的来源标签。
@@ -55,5 +65,40 @@ func TestListenerRenameRelabelsLogs(t *testing.T) {
 	}
 	if got := lastSource(m, "after b renamed"); got != "Same" {
 		t.Fatalf("c label after b renamed = %q", got)
+	}
+}
+
+// 刷新 IP 列表期间列表被改名：刷新结果的日志使用当前名称。
+func TestIPListRefreshLogsCurrentName(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-release
+		_, _ = io.WriteString(w, "127.0.0.0/8\n")
+	}))
+	defer srv.Close()
+	st, _ := config.Open(t.TempDir())
+	m := New(nil, nil)
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(50, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	const key = "test-rename"
+	t.Cleanup(func() { iplist.Default.Store(key, nil) })
+	l := IPList{Key: key, Name: "old-list", Enable: true, URL: srv.URL}
+	if err := l.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	m.cfg.IPLists = []IPList{l}
+	m.ipListStateLocked(key).refreshing = true
+	done := make(chan error, 1)
+	go func() { done <- m.refreshIPList(context.Background(), l) }()
+	m.mu.Lock()
+	m.cfg.IPLists[0].Name = "new-list"
+	m.mu.Unlock()
+	close(release)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if got := lastSource(m, "IP 列表已更新"); got != "new-list" {
+		t.Fatalf("刷新日志来源 = %q", got)
 	}
 }
