@@ -144,18 +144,30 @@
 
       <ListPager :pager="filePager" :anchor="listEl" compact class="s-pager" />
 
-      <!-- 上传进度 -->
-      <div v-if="uploads.length" class="uploads">
-        <div class="up-head">
-          <span>{{ t('sftp.uploadProgress', { done: uploads.filter((u) => u.status === 'done').length, total: uploads.length }) }}</span>
-          <el-button v-if="!uploading" size="small" text @click="uploads = []">{{ t('common.clear') }}</el-button>
-        </div>
-        <div class="up-list">
-          <div v-for="u in uploads" :key="u.id" class="up-item">
-            <span class="up-name ellipsis">{{ u.name }}</span>
-            <el-progress :percentage="u.percent" :status="u.status === 'error' ? 'exception' : u.status === 'done' ? 'success' : undefined" :stroke-width="6" class="up-bar" />
-            <span v-if="u.msg" class="up-err">{{ u.msg }}</span>
+      <!-- 上传队列：每批在建立时固定主机与目录，收起面板、切换主机后仍按原目标继续；
+           单个文件可看失败原因并重试，整批可停止等待项、中止当前文件或只重试失败项 -->
+      <div v-if="queue.state.batches.length" class="uploads">
+        <div v-for="b in queue.state.batches" :key="b.id" class="up-batch">
+          <div class="up-head">
+            <span class="up-target ellipsis" :title="`${b.connName} · ${b.dir}`">{{ t('sftp.queue.batch', { name: b.connName, dir: b.dir, done: sum(b).done, total: sum(b).total }) }}</span>
+            <span v-if="sum(b).failed" class="up-failed">{{ t('sftp.queue.failed', { count: sum(b).failed }) }}</span>
+            <span class="up-ops">
+              <el-button v-if="sum(b).waiting" size="small" text @click="queue.stopWaiting(b.id)">{{ t('sftp.queue.stopWaiting') }}</el-button>
+              <el-button v-if="sum(b).running" size="small" text type="danger" @click="queue.abortCurrent(b.id)">{{ t('sftp.queue.abort') }}</el-button>
+              <el-button v-if="sum(b).failed && !sum(b).running" size="small" text type="primary" @click="queue.retry(b.id)">{{ t('sftp.queue.retryFailed') }}</el-button>
+            </span>
           </div>
+          <div class="up-list">
+            <div v-for="u in b.items" :key="u.id" class="up-item">
+              <span class="up-name ellipsis" :title="u.name">{{ u.name }}</span>
+              <el-progress :percentage="u.percent" :status="u.status === 'error' || u.status === 'stopped' ? 'exception' : u.status === 'done' ? 'success' : undefined" :stroke-width="6" class="up-bar" />
+              <el-button v-if="u.status === 'error' || u.status === 'stopped'" size="small" text type="primary" @click="queue.retry(b.id, u.id)">{{ t('sftp.retry') }}</el-button>
+              <span v-if="u.msg" class="up-err">{{ u.msg }}</span>
+            </div>
+          </div>
+        </div>
+        <div v-if="queue.state.batches.some((b) => sum(b).finished)" class="up-foot">
+          <el-button size="small" text @click="queue.clearFinished()">{{ t('sftp.queue.clearFinished') }}</el-button>
         </div>
       </div>
 
@@ -251,13 +263,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Archive, ArrowLeft, ArrowUpDown, ChevronRight, ClipboardPaste, Copy, CornerLeftUp, Download, Ellipsis, FilePlus, FileText, Folder, FolderOpen, FolderPlus, FolderUp, KeyRound,
-  Link2, ListChecks, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X, FileArchive, FileEdit,
+  Link2, ListChecks, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X, FileArchive, FileEdit, ClipboardCopy, TerminalSquare,
 } from 'lucide-vue-next'
 import { api, formatBytes } from '../../api'
 import { useIsMobile } from '../../composables/useIsMobile'
@@ -265,10 +277,12 @@ import { usePager } from '../../composables/usePager'
 import ListPager from '../ListPager.vue'
 import SftpEditor from './SftpEditor.vue'
 import {
-  baseName, breadcrumbs, dirName, downloadUrl, isArchive, joinPath, listDir, modeOctal, modeText, post, remove, sortEntries, uploadForm,
+  baseName, breadcrumbs, dirName, downloadUrl, isArchive, joinPath, listDir, modeOctal, modeText, post, remove, sortEntries,
 } from './sftpApi'
 import { ensureAccess, isCancel } from './security'
 import { fmtTime, type Conn, type SftpEntry } from './types'
+import { shellQuote, summarize, type UpBatch, type UpFile, type UploadQueue } from './uploadQueue'
+import { copyText } from './clipboard'
 import EmptyState from '../EmptyState.vue'
 
 interface Action {
@@ -277,16 +291,10 @@ interface Action {
   icon: Component
   danger?: boolean
 }
-interface UpItem {
-  id: number
-  name: string
-  percent: number
-  status: 'wait' | 'run' | 'done' | 'error'
-  msg?: string
-}
 
-const props = defineProps<{ modelValue: boolean; conn: Conn | null }>()
-const emit = defineEmits<{ 'update:modelValue': [v: boolean]; quick: []; 'quick-saved': [] }>()
+// queue 为终端页的上传队列；fillKey 为当前活动终端（已连接）所属的连接，只有同一主机才允许「填入当前终端」
+const props = defineProps<{ modelValue: boolean; conn: Conn | null; queue: UploadQueue; fillKey?: string }>()
+const emit = defineEmits<{ 'update:modelValue': [v: boolean]; quick: []; 'quick-saved': []; fill: [connKey: string, text: string] }>()
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
@@ -352,9 +360,9 @@ async function load(p: string) {
   }
 }
 
+// 打开面板时不清空上传队列：收起期间仍在进行的上传重新打开后继续显示
 function onOpen() {
   selectMode.value = false
-  uploads.value = []
   path.value = ''
   entries.value = []
   load(sessionStorage.getItem(lastPathKey()) ?? '')
@@ -490,6 +498,11 @@ function actionsFor(e: SftpEntry): Action[] {
   } else {
     a.push({ cmd: 'edit', label: t('common.edit'), icon: FileEdit }, { cmd: 'download', label: t('common.download'), icon: Download })
   }
+  a.push({ cmd: 'copyPath', label: t('sftp.action.copyPath'), icon: ClipboardCopy })
+  // 填入当前终端：仅当活动终端连的是同一台主机，且路径不含换行等控制字符
+  if (props.fillKey && props.fillKey === key.value && shellQuote(e.path) !== null) {
+    a.push({ cmd: 'fill', label: t('sftp.action.fillTerminal'), icon: TerminalSquare })
+  }
   a.push(
     { cmd: 'rename', label: t('sftp.action.rename'), icon: Pencil },
     { cmd: 'copy', label: t('common.copy'), icon: Copy },
@@ -532,6 +545,12 @@ function runAction(cmd: string, e: SftpEntry) {
     case 'rename':
       rename(e)
       break
+    case 'copyPath':
+      copyPath(e)
+      break
+    case 'fill':
+      fillPath(e)
+      break
     case 'copy':
       clipboard.value = [e.path]
       ElMessage.success(t('sftp.msg.copied', { name: e.name }))
@@ -552,6 +571,33 @@ function runAction(cmd: string, e: SftpEntry) {
       removeEntries([e])
       break
   }
+}
+
+// ---- 路径复制与填入终端 ----
+async function copyPath(e: SftpEntry) {
+  if (await copyText(e.path)) {
+    ElMessage.success(t('sftp.msg.pathCopied'))
+  } else {
+    ElMessage.error(t('sftp.msg.copyFailed'))
+  }
+}
+
+// fillPath 预览转义后的路径，确认后填入当前终端（不加回车，由用户自己决定执行）
+async function fillPath(e: SftpEntry) {
+  const text = shellQuote(e.path)
+  const connKey = key.value
+  if (text === null || !connKey) {
+    return
+  }
+  try {
+    await ElMessageBox.confirm(t('sftp.msg.fillPreview', { text }), t('sftp.action.fillTerminal'), {
+      confirmButtonText: t('sftp.msg.fillConfirm'),
+      cancelButtonText: t('common.cancel'),
+    })
+  } catch {
+    return
+  }
+  emit('fill', connKey, text)
 }
 
 // ---- 新建 / 重命名 / 删除 / 复制 ----
@@ -794,14 +840,6 @@ function onSort(k: string) {
 }
 
 // ---- 上传 ----
-interface UpFile {
-  file: File
-  rel: string
-}
-const uploads = ref<UpItem[]>([])
-const uploading = computed(() => uploads.value.some((u) => u.status === 'wait' || u.status === 'run'))
-let upSeq = 0
-
 function onUploadPick(cmd: string) {
   if (cmd === 'dir') {
     dirInput.value?.click()
@@ -817,44 +855,31 @@ function onPicked(ev: Event) {
   uploadFiles(list)
 }
 
-async function uploadFiles(list: UpFile[]) {
-  if (!list.length) {
+// uploadFiles 把文件加入页面级上传队列：这一批的连接、目录与文件列表在此刻固定
+function uploadFiles(list: UpFile[]) {
+  if (!list.length || !props.conn) {
     return
   }
-  const target = path.value
-  const items = list.map((f) => {
-    const it: UpItem = { id: ++upSeq, name: f.rel, percent: 0, status: 'wait' }
-    uploads.value.push(it)
-    return it
-  })
-  // 顺序上传，每个文件独立显示进度
-  for (let i = 0; i < list.length; i++) {
-    const it = uploads.value.find((u) => u.id === items[i].id)
-    if (!it) {
-      continue
-    }
-    it.status = 'run'
-    try {
-      const fd = new FormData()
-      fd.append('path', target)
-      fd.append('files', list[i].file, list[i].file.name)
-      if (list[i].rel !== list[i].file.name) {
-        fd.append('relativePaths', list[i].rel)
-      }
-      await uploadForm(key.value, fd, (p) => {
-        it.percent = p
-      })
-      it.percent = 100
-      it.status = 'done'
-    } catch (e) {
-      it.status = 'error'
-      it.msg = (e as Error).message
-    }
-  }
-  if (path.value === target) {
-    await load(target)
-  }
+  props.queue.add(props.conn.key, props.conn.name, path.value, list)
 }
+
+function sum(b: UpBatch) {
+  return summarize(b)
+}
+
+// 正在查看的目录里有一批上传全部结束（含中止）时刷新一次，核对远端实际写入的文件
+watch(
+  () =>
+    props.queue.state.batches
+      .filter((b) => b.connKey === key.value && b.dir === path.value)
+      .map((b) => `${b.id}:${summarize(b).finished}:${summarize(b).done}:${summarize(b).failed}`)
+      .join(','),
+  (now, before) => {
+    if (props.modelValue && now !== before && path.value) {
+      load(path.value)
+    }
+  },
+)
 
 function onDragEnter(e: DragEvent) {
   if (e.dataTransfer?.types.includes('Files')) {
@@ -1107,14 +1132,37 @@ async function onDrop(e: DragEvent) {
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius-sm);
   padding: var(--g-space-2) var(--g-space-4);
-  max-height: 150px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.up-batch + .up-batch {
+  margin-top: var(--g-space-2);
+  padding-top: var(--g-space-2);
+  border-top: 1px dashed var(--g-border);
+}
+.up-target {
+  flex: 1;
+  min-width: 0;
+}
+.up-failed {
+  flex-shrink: 0;
+  color: var(--el-color-danger);
+}
+.up-ops {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.up-ops .el-button + .el-button {
+  margin-left: 0;
+}
+.up-foot {
   display: flex;
-  flex-direction: column;
+  justify-content: flex-end;
 }
 .up-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--g-space-2);
   font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }

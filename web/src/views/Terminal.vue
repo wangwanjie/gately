@@ -228,7 +228,19 @@
       @add="onSwitcherAdd"
       @manage="onSwitcherManage"
     />
-    <SftpPanel v-model="sftpVisible" :conn="sftpConn" @quick="openQuick(sftpConn)" @quick-saved="loadConns" />
+    <SftpPanel
+      v-model="sftpVisible"
+      :conn="sftpConn"
+      :queue="uploadQueue"
+      :fill-key="activeTab?.status === 'connected' ? activeTab.connKey : ''"
+      @quick="openQuick(sftpConn)"
+      @quick-saved="loadConns"
+      @fill="fillTerminal"
+    />
+    <!-- 文件管理收起后，进行中的上传在这里显示目标与进度，点开回到对应主机的文件管理 -->
+    <button v-if="uploadChip && !sftpVisible" class="up-chip" :aria-label="uploadChip" :title="uploadChip" @click="reopenUpload">
+      <Upload :size="16" /><span class="ellipsis">{{ uploadChip }}</span>
+    </button>
     <SecurityGate />
   </div>
 </template>
@@ -237,7 +249,8 @@
 import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElButton, ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, SquareTerminal, X, Zap } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, SquareTerminal, Upload, X, Zap } from 'lucide-vue-next'
+import { onBeforeRouteLeave } from 'vue-router'
 import { ApiError, api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
@@ -262,6 +275,8 @@ import { nextTitle, splitReplaceIndex } from '../components/terminal/termIdentit
 import ContinueSessions from '../components/terminal/ContinueSessions.vue'
 import { closeOutcome, pickContinue, resumeTarget, sameTarget, shortcutPlan, type SendTarget } from '../components/terminal/termSessions'
 import { isReadonly } from '../nav'
+import { createUploadQueue, summarize } from '../components/terminal/uploadQueue'
+import { uploadForm } from '../components/terminal/sftpApi'
 import { copyText, readClipboardText, recordClip, sanitizePaste } from '../components/terminal/clipboard'
 import { useTermPrefs } from '../components/terminal/prefs'
 import type { KeyName } from '../components/terminal/terminalKeys'
@@ -947,6 +962,78 @@ function openSftp(c: Conn) {
   sftpVisible.value = true
 }
 
+// ---- SFTP 上传队列（终端页内存）：收起文件管理、切换主机后仍按建批时的主机与目录继续 ----
+const uploadQueue = createUploadQueue({
+  wrap: (o) => reactive(o) as typeof o,
+  upload: ({ connKey, dir, file }, onProgress, signal) => {
+    const fd = new FormData()
+    fd.append('path', dir)
+    fd.append('files', file.file, file.file.name)
+    if (file.rel !== file.file.name) {
+      fd.append('relativePaths', file.rel)
+    }
+    return uploadForm(connKey, fd, onProgress, signal)
+  },
+  abortedMsg: () => t('sftp.queue.aborted'),
+  stoppedMsg: () => t('sftp.queue.stopped'),
+})
+
+// uploadChip 为进行中的上传摘要，例如「上传到 网关-02 · 3/8」；没有进行中的上传时为空
+const uploadChip = computed(() => {
+  const b = uploadQueue.state.batches.find((x) => !summarize(x).finished)
+  if (!b) {
+    return ''
+  }
+  const sm = summarize(b)
+  return t('sftp.queue.chip', { name: b.connName, done: sm.done, total: sm.total })
+})
+
+function reopenUpload() {
+  const b = uploadQueue.state.batches.find((x) => !summarize(x).finished)
+  const c = b && conns.value.find((x) => x.key === b.connKey)
+  if (c) {
+    openSftp(c)
+  }
+}
+
+// fillTerminal 文件管理里「填入当前终端」：只填入同一主机的活动终端，不加回车
+function fillTerminal(connKey: string, text: string) {
+  const tab = activeTab.value
+  const p = activePane()
+  if (!tab || !p || tab.connKey !== connKey || tab.status !== 'connected') {
+    ElMessage.warning(t('terminal.msg.targetChanged'))
+    return
+  }
+  p.sendInput(text)
+  sftpVisible.value = false
+  nextTick(() => p.focus())
+}
+
+// 上传进行中离开页面会中断：先确认，确认后停止等待项并中止当前上传；刷新或关闭标签页时浏览器询问
+onBeforeRouteLeave(async () => {
+  if (!uploadQueue.active()) {
+    return true
+  }
+  try {
+    await ElMessageBox.confirm(t('sftp.queue.leaveConfirm'), t('sftp.queue.leaveTitle'), {
+      type: 'warning',
+      confirmButtonText: t('sftp.queue.leave'),
+      cancelButtonText: t('common.cancel'),
+      closeOnHashChange: false,
+    })
+  } catch {
+    return false
+  }
+  uploadQueue.abortAll()
+  return true
+})
+
+function onBeforeUnloadUpload(e: BeforeUnloadEvent) {
+  if (uploadQueue.active()) {
+    e.preventDefault()
+  }
+}
+
 // 目录列表刷新后，同步面板使用的连接对象（快速访问目录可能已变更）
 watch(conns, (list) => {
   if (sftpConn.value) {
@@ -1336,6 +1423,7 @@ function onResize() {
 onMounted(async () => {
   window.addEventListener('resize', onResize)
   window.addEventListener('resize', measureRoot)
+  window.addEventListener('beforeunload', onBeforeUnloadUpload)
   // 页面上方的提醒出现或消失、页头折行都会改变文档高度，借此重新计算终端区高度
   heightRo = new ResizeObserver(() => measureRoot())
   heightRo.observe(document.body)
@@ -1351,6 +1439,8 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   window.removeEventListener('resize', measureRoot)
+  window.removeEventListener('beforeunload', onBeforeUnloadUpload)
+  uploadQueue.abortAll()
   heightRo?.disconnect()
   if (liveTimer) {
     clearTimeout(liveTimer)
@@ -1539,6 +1629,25 @@ onBeforeUnmount(() => {
   padding: var(--g-space-2);
   min-width: 28px;
 }
+.up-chip {
+  position: fixed;
+  right: var(--g-space-6);
+  bottom: calc(var(--g-space-6) + env(safe-area-inset-bottom));
+  z-index: 1550;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g-space-2);
+  max-width: min(360px, calc(100vw - 32px));
+  min-height: 40px;
+  padding: 0 var(--g-space-5);
+  border: 1px solid var(--el-color-primary-light-5);
+  border-radius: var(--g-radius-pill);
+  background: var(--el-bg-color-overlay);
+  color: var(--g-text-primary);
+  font-size: var(--g-fs-md);
+  box-shadow: var(--g-shadow-md);
+  cursor: pointer;
+}
 .welcome {
   align-self: start;
   display: flex;
@@ -1677,6 +1786,12 @@ onBeforeUnmount(() => {
   }
   .search-bar .el-input {
     width: 140px;
+  }
+  /* 手机上放在顶部，避开右下角的键盘按钮与底部按键栏 */
+  .up-chip {
+    top: calc(env(safe-area-inset-top) + 60px);
+    right: var(--g-space-3);
+    bottom: auto;
   }
   .sb {
     min-width: 40px;

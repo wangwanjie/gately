@@ -46,12 +46,18 @@ export function readText(key: string, path: string): Promise<string> {
   })
 }
 
-// uploadForm 使用 XMLHttpRequest 上传，以便获得进度。
-export function uploadForm(key: string, fd: FormData, onProgress: (percent: number) => void): Promise<void> {
+// uploadForm 使用 XMLHttpRequest 上传，以便获得进度；signal 中止时取消请求（远端可能已写入部分内容）。
+export function uploadForm(key: string, fd: FormData, onProgress: (percent: number) => void, signal?: AbortSignal): Promise<void> {
   return withAccess(
     () =>
       new Promise<void>((resolve, reject) => {
+        if (signal?.aborted) {
+          reject(new ApiError(t('sftp.api.aborted'), 0))
+          return
+        }
         const xhr = new XMLHttpRequest()
+        signal?.addEventListener('abort', () => xhr.abort(), { once: true })
+        xhr.onabort = () => reject(new ApiError(t('sftp.api.aborted'), 0))
         xhr.open('POST', `${sftpBase(key)}/upload`)
         xhr.withCredentials = true
         xhr.upload.onprogress = (e) => {
