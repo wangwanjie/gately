@@ -97,7 +97,7 @@ function onPick(m: LocalMount) {
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-secondary);
   cursor: pointer;
@@ -118,8 +118,8 @@ function onPick(m: LocalMount) {
   overflow-y: auto;
 }
 .smp-menu .smp-title {
-  padding: 4px 16px 6px;
-  font-size: 12px;
+  padding: var(--g-space-1) var(--g-space-6) var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .smp-menu .smp-item {
@@ -127,22 +127,22 @@ function onPick(m: LocalMount) {
   flex-direction: column;
   min-width: 0;
   line-height: 1.4;
-  padding: 2px 0;
+  padding: var(--g-space-0) 0;
 }
 .smp-menu .el-dropdown-menu__item {
   max-width: 100%;
 }
 .smp-menu .smp-name {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-primary);
 }
 .smp-menu .smp-ro {
-  margin-left: 6px;
-  font-size: 11px;
+  margin-left: var(--g-space-2);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .smp-menu .smp-path {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,12 +150,12 @@ function onPick(m: LocalMount) {
   max-width: 360px;
 }
 .smp-menu .smp-empty {
-  padding: 6px 16px 8px;
-  font-size: 12px;
+  padding: var(--g-space-2) var(--g-space-6) var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .smp-menu .smp-empty a {
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
   color: var(--g-text-primary);
 }
 </style>

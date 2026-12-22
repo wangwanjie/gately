@@ -4,10 +4,11 @@
       <div class="g-card-title"><Users :size="16" />{{ title || t('fileUsers.title') }} <span class="g-card-desc">{{ desc || t('fileUsers.desc') }}</span></div>
       <div class="u-actions">
         <slot name="head" />
-        <el-button size="small" :icon="UserPlus" @click="users.push({ name: '', password: '', root: '', readOnly: false, remark: '' })">{{ t('fileUsers.addUser') }}</el-button>
+        <el-button v-if="!readonly" size="small" :icon="UserPlus" @click="users.push({ name: '', password: '', root: '', readOnly: false, remark: '' })">{{ t('fileUsers.addUser') }}</el-button>
       </div>
     </div>
-    <div class="g-card-body">
+    <!-- 只读账号：表单整体禁用（el-form 的 disabled 会传给其中全部输入控件），不显示增删按钮 -->
+    <el-form :disabled="readonly" class="g-card-body" @submit.prevent>
       <slot name="notice" />
       <div v-if="users.length" class="u-head">
         <span :title="t('common.enable')">{{ t('common.enable') }}</span><span>{{ t('fileUsers.username') }}</span><span>{{ t('fileUsers.password') }}</span><span>{{ t('common.remark') }}</span><span>{{ t('fileUsers.directory') }}</span><span :title="t('fileUsers.readOnly')">{{ t('fileUsers.readOnly') }}</span><span />
@@ -37,7 +38,7 @@
             <el-switch v-if="!u.mounts?.length" v-model="u.readOnly" />
             <span v-else class="u-summary">{{ t('fileUsers.perDirectory') }}</span>
           </div>
-          <div class="u-cell u-del"><el-button text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteUser')" @click="users.splice(i, 1)" /></div>
+          <div class="u-cell u-del"><el-button v-if="!readonly" text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteUser')" @click="users.splice(i, 1)" /></div>
         </div>
         <div v-if="u.mounts?.length" class="m-list">
           <div v-for="(mt, j) in u.mounts" :key="j" class="m-row">
@@ -46,14 +47,18 @@
                 <template #suffix><StorageMountPicker @pick="(m) => pickMount(mt, m)" /></template>
               </el-input></div>
             <div class="u-cell u-ro"><label class="u-label">{{ t('fileUsers.readOnly') }}</label><el-switch v-model="mt.readOnly" /></div>
-            <div class="u-cell u-del"><el-button text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteDirectory')" @click="removeMount(u, j)" /></div>
+            <div class="u-cell u-del"><el-button v-if="!readonly" text type="danger" :icon="Trash2" :aria-label="t('fileUsers.deleteDirectory')" @click="removeMount(u, j)" /></div>
           </div>
           <el-button link type="primary" size="small" :icon="FolderPlus" @click="u.mounts.push({ name: '', path: '', readOnly: false })">{{ t('fileUsers.addDirectory') }}</el-button>
         </div>
         <ConfigDirHint :paths="u.mounts?.length ? u.mounts.map((mt) => mt.path) : [u.root]" />
       </div>
-      <el-empty v-if="!users.length" :description="t('fileUsers.empty')" :image-size="60" />
-    </div>
+      <EmptyState v-if="!users.length" size="sm" :icon="Users" :description="t('fileUsers.empty')">
+        <template #actions>
+          <el-button v-if="!readonly" size="small" type="primary" plain :icon="UserPlus" @click="users.push({ name: '', password: '', root: '', readOnly: false, remark: '' })">{{ t('fileUsers.addUser') }}</el-button>
+        </template>
+      </EmptyState>
+    </el-form>
   </div>
 </template>
 
@@ -62,6 +67,7 @@ import { toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FolderPlus, Trash2, UserPlus, Users } from 'lucide-vue-next'
 import SecretInput from './SecretInput.vue'
+import EmptyState from './EmptyState.vue'
 import ConfigDirHint from './ConfigDirHint.vue'
 import StorageMountPicker, { type LocalMount } from './StorageMountPicker.vue'
 import { fetchSecret } from '../secrets'
@@ -89,7 +95,7 @@ const users = defineModel<FileUser[]>({ required: true })
 // 以下文案可由使用方覆盖：SMB 中每个目录是一个共享，说明与占位提示不同于 FTP / WebDAV
 // title 与插槽供共享用户卡片使用：head 放在标题栏右侧，notice 放在用户列表上方
 // secretsUrl 为查看已保存密码明文的接口（返回按用户名索引的密码表），不提供时密码框只切换显示
-const props = defineProps<{ title?: string; desc?: string; mountSummaryKey?: string; mountNamePlaceholder?: string; secretsUrl?: string }>()
+const props = defineProps<{ readonly?: boolean; title?: string; desc?: string; mountSummaryKey?: string; mountNamePlaceholder?: string; secretsUrl?: string }>()
 
 // savedNames 记录每个用户载入时的用户名：明文表按已保存的用户名索引，用户在界面上改名后仍按原名取回密码
 const savedNames = new WeakMap<FileUser, string>()
@@ -156,19 +162,19 @@ function removeMount(u: FileUser, j: number) {
 .u-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .u-head,
 .u-row {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 60px 44px;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
 }
 .u-head {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  padding-bottom: 6px;
+  padding-bottom: var(--g-space-2);
 }
 /* 列宽固定，较长的译文（如德语）截断显示，完整文字见悬停提示 */
 .u-head > span {
@@ -177,7 +183,7 @@ function removeMount(u: FileUser, j: number) {
   text-overflow: ellipsis;
 }
 .u-item {
-  padding: 8px 0;
+  padding: var(--g-space-3) 0;
   border-top: 1px solid var(--g-border);
 }
 /* 停用的用户除开关外整体淡化 */
@@ -191,36 +197,38 @@ function removeMount(u: FileUser, j: number) {
 .u-root {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .u-multi {
   flex-shrink: 0;
 }
 .u-summary {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .m-list {
-  margin: 8px 0 0 24px;
-  padding-left: 12px;
+  margin: var(--g-space-3) 0 0 var(--g-space-8);
+  padding-left: var(--g-space-5);
   border-left: 2px solid var(--g-border);
 }
 .m-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) 60px 44px;
-  gap: 10px;
+  gap: var(--g-space-4);
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 @media (max-width: 767.98px) {
   .u-head {
     display: none;
   }
   .u-item {
-    padding: 12px;
-    margin-bottom: 10px;
-    border: 1px solid var(--g-border);
-    border-radius: 8px;
+    padding: var(--g-space-5);
+    margin-bottom: var(--g-space-4);
+    border-top: 0;
+    border-radius: var(--g-radius-sm);
+    /* 卡片里不再套带边框的卡片，用浅底色块区分每个用户 */
+    background: var(--el-fill-color-light);
   }
   .m-row {
     grid-template-columns: 1fr 1fr;
@@ -253,16 +261,16 @@ function removeMount(u: FileUser, j: number) {
   }
   .u-label {
     display: block;
-    font-size: 12px;
+    font-size: var(--g-fs-sm);
     color: var(--el-text-color-secondary);
     /* 标签与输入框留出足够间距，避免文字贴着输入框 */
-    margin-bottom: 6px;
+    margin-bottom: var(--g-space-2);
   }
   .u-remark,
   .u-root {
     grid-column: 1 / -1;
     flex-wrap: wrap;
-    gap: 6px 8px;
+    gap: var(--g-space-2) var(--g-space-3);
   }
   .u-root .u-label {
     width: 100%;
@@ -275,7 +283,7 @@ function removeMount(u: FileUser, j: number) {
   .u-on {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--g-space-3);
   }
   .u-ro .u-label,
   .u-on .u-label {

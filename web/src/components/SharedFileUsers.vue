@@ -4,7 +4,7 @@
       <div class="g-card-title"><Users :size="16" />{{ t('sharedFileUsers.title') }} <span class="g-card-desc">{{ t('sharedFileUsers.cardDesc') }}</span></div>
       <div class="s-actions">
         <span class="switch-label">{{ t('sharedFileUsers.enable') }}</span>
-        <el-switch v-model="enabled" :aria-label="t('sharedFileUsers.enable')" />
+        <el-switch v-model="enabled" :disabled="readonly" :aria-label="t('sharedFileUsers.enable')" />
       </div>
     </div>
     <div class="g-card-body">
@@ -57,6 +57,8 @@ import { issueText as formatIssue, shadowedNames, type SMBIssue } from '../compo
 
 // 服务页面上的共享用户摘要：共享用户在「文件共享用户」页面统一维护，这里只显示已保存的列表并提供本服务的开关
 const props = defineProps<{
+  // readonly 为只读账号：开关禁用
+  readonly?: boolean
   // users 为已保存的共享用户
   users: FileUser[]
   // localNames 为本服务表单中的本地用户名，同名的共享用户只按本地用户校验
@@ -100,26 +102,26 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
 .s-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .switch-label {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .notice {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-md);
   line-height: 1.6;
   color: var(--el-text-color-secondary);
-  margin-bottom: 12px;
+  margin-bottom: var(--g-space-5);
 }
 .summary {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
   align-self: stretch;
 }
 .s-list {
@@ -129,8 +131,8 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
 .s-row {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 4px 16px;
-  padding: 6px 0;
+  gap: var(--g-space-1) var(--g-space-6);
+  padding: var(--g-space-2) 0;
   border-top: 1px solid var(--g-border);
 }
 .s-row:first-child {
@@ -143,7 +145,7 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
 }
 .s-remark {
@@ -157,13 +159,13 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
 .s-dirs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
 }
 .s-dir {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   min-width: 0;
 }
 .s-dir-name {
@@ -179,7 +181,7 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-regular);
 }
 .s-perm {
@@ -193,14 +195,14 @@ function tagType(name: string): 'warning' | 'info' | 'primary' {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .tags .el-tag {
   max-width: 100%;
   height: auto;
   white-space: normal;
   line-height: 1.5;
-  padding: 2px 8px;
+  padding: var(--g-space-0) var(--g-space-3);
 }
 .manage {
   text-decoration: none;
