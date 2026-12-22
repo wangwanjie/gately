@@ -617,8 +617,8 @@ defineExpose({ togglePlay, step })
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 14px;
-  padding: 8px 12px;
+  gap: var(--g-space-4) 14px;
+  padding: var(--g-space-3) var(--g-space-5);
   border: 1px solid var(--el-color-primary-light-7);
   border-radius: var(--g-radius);
   background: color-mix(in srgb, var(--el-color-primary) 5%, var(--el-bg-color));
@@ -631,7 +631,7 @@ defineExpose({ togglePlay, step })
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
 }
 .rp-off-icon {
@@ -644,16 +644,16 @@ defineExpose({ togglePlay, step })
 }
 .rp-off-title {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .rp-off-desc {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .rp-off-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .rec-dot {
   width: 10px;
@@ -671,7 +671,7 @@ defineExpose({ togglePlay, step })
 .rp-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .rp-btn {
   display: inline-flex;
@@ -681,7 +681,7 @@ defineExpose({ togglePlay, step })
   height: 30px;
   padding: 0;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color);
   color: var(--el-text-color-regular);
   cursor: pointer;
@@ -709,29 +709,29 @@ defineExpose({ togglePlay, step })
 .rp-time {
   display: flex;
   flex-direction: column;
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   line-height: 1.2;
   min-width: 92px;
 }
 .rp-clock {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .rp-ago {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
   white-space: nowrap;
 }
 .rp-track {
   position: relative;
   /* 下方 14px 放范围两端的时刻 */
-  padding-bottom: 14px;
+  padding-bottom: var(--g-space-5);
   cursor: pointer;
   touch-action: none;
   user-select: none;
   outline: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
 }
 .rp-track:focus-visible {
   box-shadow: 0 0 0 2px var(--el-color-primary-light-5);
@@ -739,7 +739,7 @@ defineExpose({ togglePlay, step })
 .rp-svg {
   display: block;
   width: 100%;
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
 }
 .rp-area {
@@ -783,11 +783,11 @@ defineExpose({ togglePlay, step })
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: var(--g-space-1) var(--g-space-3);
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color-overlay);
   box-shadow: var(--el-box-shadow-light);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   white-space: nowrap;
   pointer-events: none;
   z-index: 2;
@@ -807,7 +807,7 @@ defineExpose({ togglePlay, step })
 .rp-options {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .rp-speed {
   width: 72px;
@@ -819,15 +819,15 @@ defineExpose({ togglePlay, step })
   margin-right: 0;
 }
 .rp-live .btn-ic {
-  margin-right: 4px;
+  margin-right: var(--g-space-1);
 }
 .rp-error {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
 }
 .rp-muted {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .mono {
@@ -835,25 +835,25 @@ defineExpose({ togglePlay, step })
 }
 .rp-hint {
   width: 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
 }
 .rp-unit {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
   color: var(--el-text-color-secondary);
 }
 .rp-usage {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-md);
 }
 /* 窄屏：时间轴占满一行，控制按钮与选项分在上下两行 */
 @container (max-width: 900px) {
   .replay {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--g-space-3);
   }
   .rp-controls {
     order: 1;

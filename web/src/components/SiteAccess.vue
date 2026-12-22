@@ -133,11 +133,11 @@ function copyLink(l: ShareLink) {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .row {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   align-items: center;
   flex-wrap: wrap;
 }

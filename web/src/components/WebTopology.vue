@@ -2202,7 +2202,7 @@ defineExpose({ reload })
   --topo-shadow: 0 1px 2px color-mix(in srgb, var(--el-text-color-primary) 8%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--g-space-5);
   /* 按自身宽度决定详情面板放在右侧还是画布下方 */
   container-type: inline-size;
 }
@@ -2230,15 +2230,15 @@ defineExpose({ reload })
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
 }
 .ip-filter {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  padding: 6px 10px;
+  padding: var(--g-space-2) var(--g-space-4);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   background: var(--el-bg-color);
@@ -2255,32 +2255,32 @@ defineExpose({ reload })
   width: 230px;
 }
 .filter-state {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--g-text-primary);
 }
 .opt-meta {
   float: right;
-  margin-left: 16px;
-  font-size: 12px;
+  margin-left: var(--g-space-6);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .bar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .kpis {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-right: 4px;
+  gap: var(--g-space-2);
+  margin-right: var(--g-space-1);
 }
 .kpi {
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: var(--g-space-1) var(--g-space-4);
+  border-radius: var(--g-radius-pill);
   background: var(--el-fill-color-light);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   white-space: nowrap;
 }
@@ -2289,12 +2289,12 @@ defineExpose({ reload })
   font-variant-numeric: tabular-nums;
 }
 .kpi-sep {
-  margin-left: 8px;
+  margin-left: var(--g-space-3);
 }
 .topo-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 12px;
+  gap: var(--g-space-5);
   align-items: start;
 }
 @container (max-width: 1100px) {
@@ -2343,9 +2343,9 @@ defineExpose({ reload })
   bottom: 10px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
+  gap: var(--g-space-0);
+  padding: var(--g-space-1);
+  border-radius: var(--g-radius);
   background: color-mix(in srgb, var(--topo-card) 88%, transparent);
   box-shadow: inset 0 0 0 1px var(--topo-card-stroke), 0 4px 14px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(6px);
@@ -2357,13 +2357,13 @@ defineExpose({ reload })
   justify-content: center;
   min-width: 28px;
   height: 28px;
-  padding: 0 6px;
+  padding: 0 var(--g-space-2);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--g-radius-sm);
   background: none;
   color: var(--topo-sub);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -2378,16 +2378,16 @@ defineExpose({ reload })
   cursor: help;
 }
 .btn-ic {
-  margin-right: 5px;
+  margin-right: var(--g-space-1);
 }
 .btn-caret {
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
   opacity: 0.6;
 }
 .zsep {
   width: 1px;
   height: 18px;
-  margin: 0 2px;
+  margin: 0 var(--g-space-0);
   background: var(--topo-card-stroke);
 }
 .zbtn.on {
@@ -2403,20 +2403,20 @@ defineExpose({ reload })
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   height: 18px;
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
   cursor: ns-resize;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   color: var(--el-text-color-placeholder);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
 }
 .grip-bar {
   width: 44px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--g-radius-xs);
   background: var(--el-border-color);
   transition: background 0.2s, width 0.2s;
 }
@@ -2440,7 +2440,7 @@ defineExpose({ reload })
 .grip-reset {
   position: absolute;
   right: 0;
-  padding: 0 6px;
+  padding: 0 var(--g-space-2);
   border: 0;
   background: none;
   color: var(--g-text-primary);
@@ -2463,7 +2463,7 @@ defineExpose({ reload })
   position: fixed;
   inset: 0;
   z-index: 2000;
-  padding: 14px 16px 10px;
+  padding: 14px var(--g-space-6) var(--g-space-4);
   overflow: auto;
   background: var(--el-bg-color-page);
 }
@@ -2575,14 +2575,14 @@ defineExpose({ reload })
 }
 .tm-head,
 .pk-head {
-  font-size: 11.5px;
+  font-size: var(--g-fs-sm);
   font-weight: 600;
   fill: var(--topo-text);
   pointer-events: none;
 }
 .tm-title,
 .pk-title {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 600;
   fill: var(--topo-text);
   pointer-events: none;
@@ -2592,7 +2592,7 @@ defineExpose({ reload })
   stroke-linejoin: round;
 }
 .tm-sub {
-  font-size: 10.5px;
+  font-size: var(--g-fs-xs);
   fill: var(--topo-text);
   opacity: 0.75;
   pointer-events: none;
@@ -2629,7 +2629,7 @@ defineExpose({ reload })
   stroke-width: 2.5;
 }
 .slabel {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   fill: var(--topo-text);
   pointer-events: none;
   paint-order: stroke;
@@ -2649,31 +2649,31 @@ defineExpose({ reload })
   align-items: center;
   justify-content: center;
   color: var(--topo-sub);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .canvas-hint {
   position: absolute;
   inset: 40% 0 auto;
   /* 聚焦活动没有结果时文字下方还有“显示全部”按钮，上下排列 */
   flex-direction: column;
-  padding: 0 16px;
+  padding: 0 var(--g-space-6);
   text-align: center;
   pointer-events: none;
 }
 .hint-btn {
-  margin-top: 10px;
+  margin-top: var(--g-space-4);
   pointer-events: auto;
 }
 /* 聚焦活动按钮右侧的活动站点数：有活动时用主色，没有时灰色 */
 .active-count {
   min-width: 18px;
   height: 18px;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 9px;
+  margin-left: var(--g-space-2);
+  padding: 0 var(--g-space-1);
+  border-radius: var(--g-radius-pill);
   background: var(--el-color-primary-light-8);
   color: var(--g-text-primary);
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 600;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -2687,7 +2687,7 @@ defineExpose({ reload })
   color: #fff;
 }
 .cols text {
-  font-size: 10.5px;
+  font-size: var(--g-fs-xs);
   letter-spacing: 0.08em;
   fill: var(--topo-sub);
   opacity: 0.8;
@@ -2740,7 +2740,7 @@ defineExpose({ reload })
   }
 }
 .edge-label {
-  font-size: 10.5px;
+  font-size: var(--g-fs-xs);
   fill: var(--topo-sub);
   paint-order: stroke;
   stroke: var(--topo-bg);
@@ -2814,12 +2814,12 @@ defineExpose({ reload })
   color: var(--topo-down);
 }
 .title {
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
   fill: var(--topo-text);
 }
 .sub {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   fill: var(--topo-sub);
   font-variant-numeric: tabular-nums;
 }
@@ -2935,7 +2935,7 @@ defineExpose({ reload })
   fill: var(--topo-accent);
 }
 .rlabel {
-  font-size: 11.5px;
+  font-size: var(--g-fs-sm);
   fill: var(--topo-text);
   paint-order: stroke;
   stroke: var(--topo-bg);
@@ -2959,12 +2959,12 @@ defineExpose({ reload })
   color: var(--topo-sub);
 }
 .hub-title {
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
   font-weight: 600;
   fill: var(--topo-text);
 }
 .hub-sub {
-  font-size: 10.5px;
+  font-size: var(--g-fs-xs);
   fill: var(--topo-sub);
 }
 
@@ -2975,42 +2975,42 @@ defineExpose({ reload })
   top: calc(var(--g-sticky-top) + 16px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--g-space-4);
   max-height: calc(100vh - var(--g-sticky-top) - 32px);
   overflow: auto;
-  padding: 14px;
+  padding: var(--g-space-5);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
   background: var(--el-bg-color);
 }
 .panel-title {
-  font-size: 15px;
+  font-size: var(--g-fs-base);
   font-weight: 600;
   word-break: break-all;
 }
 .panel-sub {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 8px;
+  gap: var(--g-space-1);
+  margin-top: var(--g-space-3);
 }
 .panel-error {
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .rate-win {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .rw-select {
@@ -3020,18 +3020,18 @@ defineExpose({ reload })
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .metric {
-  padding: 8px;
-  border-radius: 8px;
+  padding: var(--g-space-3);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
 }
 .m-label {
   display: flex;
   align-items: center;
-  gap: 3px;
-  font-size: 11px;
+  gap: var(--g-space-1);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .m-help {
@@ -3039,8 +3039,8 @@ defineExpose({ reload })
   cursor: help;
 }
 .m-value {
-  margin-top: 2px;
-  font-size: 15px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-base);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   /* 「175.8 KB/s」这类数值只在空格处断行，单个词过长时才拆开 */
@@ -3056,8 +3056,8 @@ defineExpose({ reload })
 .chart-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   font-weight: 600;
   color: var(--el-text-color-regular);
 }
@@ -3068,7 +3068,7 @@ defineExpose({ reload })
 .chart-meta.legend {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   margin-left: auto;
 }
 .lg-dot {
@@ -3080,7 +3080,7 @@ defineExpose({ reload })
   background: var(--g-chart-2);
 }
 .lg-dot.recv {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
   background: var(--el-color-warning);
 }
 .rows {
@@ -3090,10 +3090,10 @@ defineExpose({ reload })
 .row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
+  gap: var(--g-space-5);
+  padding: var(--g-space-1) 0;
   border-bottom: 1px dashed var(--g-border);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .r-label {
   flex-shrink: 0;
@@ -3108,16 +3108,16 @@ defineExpose({ reload })
 .panel-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .panel-actions .el-button + .el-button {
   margin-left: 0;
 }
 .ips-title {
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .ip-warn {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .ip-list {
@@ -3126,25 +3126,25 @@ defineExpose({ reload })
   max-height: 280px;
   overflow: auto;
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
 }
 .ip-empty {
-  padding: 14px;
+  padding: var(--g-space-5);
   text-align: center;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .ip-row {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-2) var(--g-space-4);
   border: 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -3168,14 +3168,14 @@ defineExpose({ reload })
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   color: var(--el-text-color-secondary);
 }
 .ip-log {
   display: inline-flex;
-  padding: 2px;
+  padding: var(--g-space-0);
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: none;
   color: var(--el-text-color-secondary);
   cursor: pointer;
@@ -3193,9 +3193,9 @@ defineExpose({ reload })
 .topo-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .foot-note {
@@ -3235,9 +3235,9 @@ defineExpose({ reload })
 /* 下拉菜单渲染在 body 下，不能用 scoped 样式 */
 .topo-layout-menu .el-dropdown-menu__item,
 .topo-mask-menu .el-dropdown-menu__item {
-  gap: 10px;
+  gap: var(--g-space-4);
   min-width: 250px;
-  padding: 8px 14px;
+  padding: var(--g-space-3) 14px;
   line-height: 1.35;
 }
 .topo-layout-menu .el-dropdown-menu__item.on {
@@ -3259,7 +3259,7 @@ defineExpose({ reload })
 .topo-layout-menu .lm-desc,
 .topo-mask-menu .lm-desc {
   max-width: 260px;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   white-space: normal;
   color: var(--el-text-color-secondary);
 }
@@ -3268,11 +3268,11 @@ defineExpose({ reload })
 }
 .topo-mask-menu .mm-head {
   max-width: 290px;
-  padding: 6px 14px 8px;
-  font-size: 12px;
+  padding: var(--g-space-2) 14px var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   border-bottom: 1px solid var(--el-border-color-lighter);
-  margin-bottom: 4px;
+  margin-bottom: var(--g-space-1);
 }
 .topo-mask-menu .mm-box {
   display: inline-flex;
@@ -3282,15 +3282,15 @@ defineExpose({ reload })
   width: 16px;
   height: 16px;
   border: 1px solid var(--el-border-color);
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   color: #fff;
 }
 .topo-mask-menu .mm-sec {
-  padding: 8px 14px 4px;
-  font-size: 12px;
+  padding: var(--g-space-3) 14px var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   border-top: 1px solid var(--el-border-color-lighter);
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
 }
 .topo-mask-menu .mm-radio {
   flex-shrink: 0;

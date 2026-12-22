@@ -319,7 +319,7 @@ defineExpose({ open })
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--g-space-5);
 }
 .search {
   width: 220px;
@@ -328,20 +328,20 @@ defineExpose({ open })
   margin-left: auto;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .note {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
   line-height: 1.5;
 }
 .ws {
-  margin-left: 4px;
+  margin-left: var(--g-space-1);
 }
 .ban-hours {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 </style>

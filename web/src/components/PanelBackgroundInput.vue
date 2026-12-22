@@ -111,14 +111,14 @@ async function onFile(e: Event) {
 .bg-input {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .bg-thumb {
   width: 56px;
   height: 36px;
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
   border: 1px solid var(--el-border-color);
   overflow: hidden;
   display: grid;

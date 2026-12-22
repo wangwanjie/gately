@@ -125,40 +125,40 @@ async function onFile(e: Event) {
 .robots-bytes {
   width: 100%;
   text-align: right;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
 }
 .robots-bytes.over {
   color: var(--el-color-danger);
 }
 .robots-mode {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .robots-text {
   width: 100%;
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
 }
 .robots-preview {
   width: 100%;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: var(--g-space-2) var(--g-space-4);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
   line-height: 1.6;
 }
 .favicon-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .favicon-thumb {
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   border: 1px solid var(--el-border-color);
   display: grid;
   place-items: center;

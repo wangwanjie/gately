@@ -79,9 +79,9 @@ onBeforeUnmount(() => ro?.disconnect())
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 8px;
+  padding: var(--g-space-3);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   text-align: center;
 }
 .state.err {

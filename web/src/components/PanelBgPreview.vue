@@ -123,7 +123,7 @@ const sample = computed(() => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--g-space-6);
   margin-bottom: 36px;
   font-size: 28px;
 }
@@ -137,13 +137,13 @@ const sample = computed(() => {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: var(--g-space-6);
 }
 .bg-live-card {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 18px;
+  padding: var(--g-space-6) 18px;
   border-radius: 14px;
   font-size: 18px;
   font-weight: 600;
@@ -152,11 +152,11 @@ const sample = computed(() => {
 }
 .bg-live-grid.app {
   grid-template-columns: repeat(8, 1fr);
-  gap: 26px 12px;
+  gap: 26px var(--g-space-5);
 }
 .bg-live-grid.app .bg-live-card {
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   padding: 0;
   font-size: 15px;
   font-weight: 500;

@@ -83,7 +83,7 @@ function tip(d: DayPoint): string {
 .bars {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--g-space-0);
   height: 120px;
 }
 .compact .bars {
@@ -98,7 +98,7 @@ function tip(d: DayPoint): string {
   align-items: flex-end;
   background: none;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--g-radius-xs);
   cursor: pointer;
 }
 .bar:hover,
@@ -114,7 +114,7 @@ function tip(d: DayPoint): string {
   flex-direction: column;
   justify-content: flex-start;
   width: 100%;
-  border-radius: 3px 3px 0 0;
+  border-radius: var(--g-radius-xs) var(--g-radius-xs) 0 0;
   background: var(--el-color-primary-light-5);
   overflow: hidden;
 }
@@ -141,8 +141,8 @@ function tip(d: DayPoint): string {
 .axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
-  font-size: 11px;
+  margin-top: var(--g-space-2);
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
   font-variant-numeric: tabular-nums;
 }

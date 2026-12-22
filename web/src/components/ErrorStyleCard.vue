@@ -51,7 +51,7 @@ const { t } = useI18n()
 .card {
   position: relative;
   border: 1.5px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
   cursor: pointer;
   background: var(--el-bg-color);
@@ -76,10 +76,10 @@ const { t } = useI18n()
 .label {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 3px 3px 8px;
+  gap: var(--g-space-1);
+  padding: 3px 3px 3px var(--g-space-3);
   border-top: 1px solid var(--el-border-color-lighter);
-  font-size: 12.5px;
+  font-size: var(--g-fs-md);
   line-height: 20px;
 }
 .name {
@@ -100,7 +100,7 @@ const { t } = useI18n()
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   background: none;
   color: var(--el-text-color-secondary);
   cursor: pointer;

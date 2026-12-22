@@ -151,13 +151,13 @@ function reset() {
 .home-input {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--g-space-5);
   flex-wrap: wrap;
 }
 .home-tile {
   width: 64px;
   height: 64px;
-  border-radius: 14px;
+  border-radius: var(--g-radius);
   overflow: hidden;
   flex: none;
   border: 1px solid var(--el-border-color);
@@ -172,20 +172,20 @@ function reset() {
 .home-main {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .home-btns,
 .home-opts {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
 }
 .home-bg {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 </style>

@@ -2659,15 +2659,15 @@ onMounted(async () => {
 
 <style scoped>
 .empty-hint {
-  margin-bottom: 12px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 /* 认证标记密钥：输入框占满剩余宽度，窄屏时按钮换到下一行 */
 .marker-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .marker-key > .el-input {
@@ -2681,10 +2681,10 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .login-look-link {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
 }
 .users-link {
   color: var(--g-text-primary);
@@ -2694,25 +2694,25 @@ onMounted(async () => {
   text-decoration: underline;
 }
 .listener-hint {
-  margin-bottom: 16px;
+  margin-bottom: var(--g-space-6);
 }
 .locations {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .location {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  gap: var(--g-space-3);
+  padding: var(--g-space-4);
   border: 1px solid var(--g-border);
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
 }
 .location-row {
   display: flex;
-  gap: 6px;
+  gap: var(--g-space-2);
   align-items: flex-start;
 }
 .location-prefix {
@@ -2723,10 +2723,10 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .location-h2c-label {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .location-h2c-select {
@@ -2747,13 +2747,13 @@ onMounted(async () => {
 .identity-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .identity-actions .el-button + .el-button {
   margin-left: 0;
 }
 .fw-status {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
   overflow-wrap: anywhere;
 }
 .fw-status.is-failed {
@@ -2761,17 +2761,17 @@ onMounted(async () => {
 }
 .sites {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
 .site {
   display: grid;
   /* 域名与后端列占主要宽度；统计列按内容宽度（最多 160px），操作列按按钮宽度 */
   grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1.7fr) minmax(0, 1.2fr) fit-content(160px) auto;
-  gap: 8px 14px;
+  gap: var(--g-space-3) 14px;
   align-items: center;
-  padding: 9px 8px 9px 12px;
-  font-size: 13px;
+  padding: 9px var(--g-space-3) 9px var(--g-space-5);
+  font-size: var(--g-fs-md);
 }
 .site + .site,
 .group-header + .site,
@@ -2802,13 +2802,13 @@ onMounted(async () => {
   color: var(--el-color-warning);
 }
 .drop-zone {
-  margin: 6px 0;
-  padding: 14px;
+  margin: var(--g-space-2) 0;
+  padding: var(--g-space-5);
   border: 1px dashed var(--el-border-color);
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
   text-align: center;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .drop-zone.is-over {
   border-color: var(--el-color-primary);
@@ -2835,9 +2835,9 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 6px;
-  margin-top: 2px;
-  font-size: 12px;
+  gap: var(--g-space-0) var(--g-space-2);
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
@@ -2864,26 +2864,26 @@ onMounted(async () => {
 .site-cert-action {
   height: auto;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .domain-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 8px;
+  gap: 0 var(--g-space-3);
 }
 .target {
-  margin-left: 6px;
-  font-size: 12px;
+  margin-left: var(--g-space-2);
+  font-size: var(--g-fs-sm);
   overflow-wrap: anywhere;
 }
 .site-opts {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--g-space-1);
 }
 .site-stats {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   white-space: nowrap;
   /* 列宽不足时省略，避免与右侧操作按钮重叠 */
   overflow: hidden;
@@ -2899,17 +2899,17 @@ onMounted(async () => {
 }
 /* 删除与其他操作隔开一点，避免误点 */
 .site-actions .site-del {
-  margin-left: 6px;
+  margin-left: var(--g-space-2);
 }
 .site-pager {
-  padding: 8px 12px;
+  padding: var(--g-space-3) var(--g-space-5);
   border-top: 1px solid var(--g-border);
 }
 .empty-sites {
-  padding: 10px 12px;
+  padding: var(--g-space-4) var(--g-space-5);
 }
 .inline {
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
 }
 .w-120 {
   width: 120px;
@@ -2918,16 +2918,16 @@ onMounted(async () => {
   width: 100%;
 }
 .opt-warn {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
 }
 .w-260 {
   width: 260px;
 }
 .panel-manage {
-  margin-left: 12px;
-  font-size: 13px;
+  margin-left: var(--g-space-5);
+  font-size: var(--g-fs-md);
   color: var(--g-text-primary);
 }
 .w-160 {
@@ -2940,18 +2940,18 @@ onMounted(async () => {
 .ech-config {
   width: 100%;
   font-family: var(--el-font-family-mono, monospace);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .ech-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--g-space-3);
+  margin-top: var(--g-space-3);
 }
 .access-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .el-checkbox {
   white-space: normal;
@@ -2961,14 +2961,14 @@ onMounted(async () => {
 /* 紧凑视图：站点行压成单行，域名与说明同行，超长内容省略（仅桌面宽度） */
 @media (min-width: 768px) {
   .sites.is-compact .site {
-    gap: 4px 12px;
-    padding: 3px 8px 3px 12px;
-    font-size: 12px;
+    gap: var(--g-space-1) var(--g-space-5);
+    padding: 3px var(--g-space-3) 3px var(--g-space-5);
+    font-size: var(--g-fs-sm);
   }
   .sites.is-compact .site-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--g-space-3);
   }
   .sites.is-compact .site-domains,
   .sites.is-compact .site-main .meta,
@@ -3053,7 +3053,7 @@ onMounted(async () => {
   }
   .site {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 10px;
+    padding: var(--g-space-4);
   }
   .site-switch {
     grid-row: 1;

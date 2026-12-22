@@ -161,23 +161,23 @@ defineExpose({ open })
 
 <style scoped>
 .intro {
-  margin: 0 0 8px;
+  margin: 0 0 var(--g-space-3);
 }
 .cmd {
-  margin: 0 0 10px;
-  padding: 6px 10px;
-  border-radius: 6px;
+  margin: 0 0 var(--g-space-4);
+  padding: var(--g-space-2) var(--g-space-4);
+  border-radius: var(--g-radius-sm);
   background: var(--el-fill-color-light);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .row {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 .file-pick {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--g-text-primary);
   cursor: pointer;
 }
@@ -187,27 +187,27 @@ defineExpose({ open })
 .summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
 }
 .global-warn {
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .listener {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 12px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4);
+  margin-bottom: var(--g-space-5);
 }
 .listener-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
 }
 .site {
-  padding: 6px 0;
+  padding: var(--g-space-2) 0;
   border-top: 1px dashed var(--g-border);
 }
 .site.skipped {
@@ -216,7 +216,7 @@ defineExpose({ open })
 .site-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .name {
@@ -229,19 +229,19 @@ defineExpose({ open })
   margin-left: auto;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .warn {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-warning);
   word-break: break-all;
 }
 .skip {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .enable-row {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 </style>

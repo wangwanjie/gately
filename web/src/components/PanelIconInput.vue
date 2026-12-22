@@ -297,7 +297,7 @@ async function onFile(e: Event) {
 .icon-input {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .icon-text {
@@ -311,31 +311,31 @@ async function onFile(e: Event) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   width: 100%;
-  margin-top: 2px;
+  margin-top: var(--g-space-0);
 }
 .icon-tools .el-button + .el-button {
   margin-left: 0;
 }
 .caret {
-  margin-left: 2px;
+  margin-left: var(--g-space-0);
 }
 .site-item {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--g-space-6);
   width: 100%;
 }
 .site-host {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .site-help {
   max-width: 260px;
-  padding: 6px 16px 4px;
+  padding: var(--g-space-2) var(--g-space-6) var(--g-space-1);
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 @media (max-width: 768px) {

@@ -54,23 +54,23 @@ onMounted(async () => {
 
 <style scoped>
 .site-template-picker {
-  margin-top: 14px;
+  margin-top: var(--g-space-5);
 }
 .label {
-  margin-bottom: 6px;
-  font-size: 13px;
+  margin-bottom: var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
 }
 .full {
   width: 100%;
 }
 .help {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
 }
 .omitted {
-  margin-top: 8px;
+  margin-top: var(--g-space-3);
 }
 </style>

@@ -322,23 +322,23 @@ async function remove(p: ErrorPageView) {
 
 <style scoped>
 .top-help {
-  margin: 0 0 10px;
+  margin: 0 0 var(--g-space-4);
 }
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-height: 60px;
 }
 .item {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-3) var(--g-space-4);
 }
 .item-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   flex-wrap: wrap;
 }
 .name {
@@ -349,7 +349,7 @@ async function remove(p: ErrorPageView) {
   margin-left: auto;
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   line-height: 1.6;
 }
@@ -357,7 +357,7 @@ async function remove(p: ErrorPageView) {
   word-break: break-all;
 }
 .err {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
@@ -365,7 +365,7 @@ async function remove(p: ErrorPageView) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--g-space-3) var(--g-space-5);
 }
 .hidden-input {
   display: none;
@@ -374,7 +374,7 @@ async function remove(p: ErrorPageView) {
   margin: 0;
 }
 .code :deep(textarea) {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
 }
 .size-line.over {
@@ -383,41 +383,41 @@ async function remove(p: ErrorPageView) {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .chip {
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 1px var(--g-space-2);
+  border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   cursor: default;
 }
 .check {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .state {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 .list {
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .list-title {
   font-weight: 600;
 }
 .list ul {
-  margin: 2px 0 0;
-  padding-left: 20px;
+  margin: var(--g-space-0) 0 0;
+  padding-left: var(--g-space-7);
   word-break: break-all;
 }
 .mini {
   position: relative;
   max-width: 360px;
   border: 1px solid var(--el-border-color);
-  border-radius: 6px;
+  border-radius: var(--g-radius-sm);
   overflow: hidden;
 }
 .mini-btn {
