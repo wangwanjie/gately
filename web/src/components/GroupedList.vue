@@ -151,26 +151,26 @@ function bindOf(it: Row) {
 .grouped-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--g-space-5);
   min-height: 40px;
 }
 .grouped-list.is-compact {
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .gl-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
 }
 .grouped-list.is-compact .gl-block {
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .gl-block :deep(.group-header) {
   border-radius: var(--g-radius);
 }
 .gl-rows.is-grouped {
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
 }
 .grouped-list.is-sorting .gl-rows :deep(.gl-item[draggable='true']) {
   cursor: grab;
@@ -185,7 +185,7 @@ function bindOf(it: Row) {
   box-shadow: 0 3px 0 var(--el-color-primary);
 }
 .sort-bar.is-flush {
-  margin: 8px;
+  margin: var(--g-space-3);
 }
 .grouped-list.is-flush,
 .grouped-list.is-flush .gl-block {
@@ -205,7 +205,7 @@ function bindOf(it: Row) {
 }
 @media (max-width: 767.98px) {
   .gl-rows.is-grouped {
-    margin-left: 8px;
+    margin-left: var(--g-space-3);
   }
 }
 </style>
