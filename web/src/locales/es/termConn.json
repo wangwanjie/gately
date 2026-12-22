@@ -90,7 +90,8 @@
     "resetTitle": "Restablecer huella del host de {name}",
     "resetDone": "Restablecida",
     "deleteConfirm": "¿Eliminar la conexión \"{name}\"?",
-    "confirmTitle": "Confirmar"
+    "confirmTitle": "Confirmar",
+    "openTabs": "Pestañas abiertas en esta página: {count}"
   },
   "sessions": {
     "title": "Sesiones",

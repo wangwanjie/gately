@@ -90,7 +90,8 @@
     "resetTitle": "{name}의 호스트 지문 초기화",
     "resetDone": "초기화되었습니다",
     "deleteConfirm": "연결 「{name}」을(를) 삭제하시겠습니까?",
-    "confirmTitle": "확인"
+    "confirmTitle": "확인",
+    "openTabs": "이 페이지에서 연 탭: {count}"
   },
   "sessions": {
     "title": "세션 목록",

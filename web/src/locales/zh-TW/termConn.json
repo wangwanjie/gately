@@ -90,7 +90,8 @@
     "resetTitle": "重設 {name} 的主機指紋",
     "resetDone": "已重設",
     "deleteConfirm": "刪除連線「{name}」？",
-    "confirmTitle": "確認"
+    "confirmTitle": "確認",
+    "openTabs": "本頁開啟的分頁：{count}"
   },
   "sessions": {
     "title": "工作階段清單",

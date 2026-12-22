@@ -90,7 +90,8 @@
     "resetTitle": "Reset host fingerprint of {name}",
     "resetDone": "Reset done",
     "deleteConfirm": "Delete connection \"{name}\"?",
-    "confirmTitle": "Confirm"
+    "confirmTitle": "Confirm",
+    "openTabs": "Tabs open on this page: {count}"
   },
   "sessions": {
     "title": "Sessions",

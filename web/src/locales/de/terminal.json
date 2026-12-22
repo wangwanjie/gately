@@ -14,7 +14,9 @@
     "next": "Weiter",
     "closeSearch": "Suche schließen",
     "emptyTitle": "Verbindung auswählen, um eine Sitzung zu starten",
-    "emptyHint": "Klicken Sie auf „Verbinden“ oder doppelklicken Sie auf eine Verbindung. Auf dem Server gehaltene Sitzungen lassen sich unter „Sitzungen“ wiederherstellen."
+    "emptyHint": "Klicken Sie auf „Verbinden“ oder doppelklicken Sie auf eine Verbindung. Auf dem Server gehaltene Sitzungen lassen sich unter „Sitzungen“ wiederherstellen.",
+    "showConns": "Verbindungen einblenden",
+    "hideConns": "Verbindungen ausblenden"
   },
   "msg": {
     "connDisabled": "Diese Verbindung ist deaktiviert",
@@ -39,7 +41,8 @@
     "splitMax": "Die geteilte Ansicht fasst höchstens {max} Bereiche. Der aktuelle Bereich wurde ersetzt.",
     "multilineTitle": "Mehrere Zeilen einfügen",
     "multilineConfirm": "Der Text hat {count} Zeilen, die das aktuelle Programm Zeile für Zeile ausführt. Einfügen?",
-    "multilinePaste": "Einfügen"
+    "multilinePaste": "Einfügen",
+    "splitReplaced": "Die geteilte Ansicht fasst höchstens {max} Bereiche; „{title}“ wurde ersetzt"
   },
   "toolbar": {
     "sftp": "Dateimanager (SFTP)",
@@ -68,7 +71,9 @@
     "copyMobile": "Auswählen und kopieren",
     "fontIncWithSize": "Schrift vergrößern ({size})",
     "themeItem": "Farbschema: {name}",
-    "clips": "Zwischenablage-Verlauf"
+    "clips": "Zwischenablage-Verlauf",
+    "moreTools": "Weitere Werkzeuge",
+    "searchContent": "Terminalinhalt durchsuchen"
   },
   "tabs": {
     "menu": "Tab-Menü",
@@ -82,7 +87,8 @@
     "close": "Tab schließen",
     "newSession": "Neue Sitzung",
     "noConns": "Noch keine Verbindungen",
-    "remarkTip": "Notiz: {remark}"
+    "remarkTip": "Notiz: {remark}",
+    "index": "Alle Tabs ({count})"
   },
   "pane": {
     "connecting": "Verbindung wird aufgebaut…",
@@ -218,5 +224,21 @@
     "lines": "{count} Zeilen",
     "remove": "Entfernen",
     "empty": "Im Terminal kopierter oder eingefügter Text erscheint hier und wird nur in diesem Tab gespeichert"
+  },
+  "switcher": {
+    "title": "Sitzungen ({count})",
+    "manage": "Sitzungen verwalten",
+    "search": "Name, Adresse oder Notiz suchen",
+    "noMatch": "Keine passenden Sitzungen",
+    "add": "Neue Sitzung",
+    "close": "{title} schließen",
+    "openLabel": "Aktuelle Sitzung {title}, {index} von {count}. Zum Wechseln tippen",
+    "status": {
+      "connecting": "Verbinde",
+      "connected": "Verbunden",
+      "reconnecting": "Neu verbinden",
+      "closed": "Getrennt",
+      "ended": "Beendet"
+    }
   }
 }

@@ -90,7 +90,8 @@
     "resetTitle": "{name} のホストフィンガープリントをリセット",
     "resetDone": "リセットしました",
     "deleteConfirm": "接続「{name}」を削除しますか？",
-    "confirmTitle": "確認"
+    "confirmTitle": "確認",
+    "openTabs": "このページで開いているタブ：{count}"
   },
   "sessions": {
     "title": "セッション一覧",

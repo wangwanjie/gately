@@ -90,7 +90,8 @@
     "resetTitle": "Réinitialiser l'empreinte de l'hôte de {name}",
     "resetDone": "Réinitialisation effectuée",
     "deleteConfirm": "Supprimer la connexion « {name} » ?",
-    "confirmTitle": "Confirmer"
+    "confirmTitle": "Confirmer",
+    "openTabs": "Onglets ouverts sur cette page : {count}"
   },
   "sessions": {
     "title": "Sessions",

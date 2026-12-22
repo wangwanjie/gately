@@ -14,7 +14,9 @@
     "next": "次へ",
     "closeSearch": "検索を閉じる",
     "emptyTitle": "接続を選択してセッションを開始",
-    "emptyHint": "「接続」をクリックするか、接続項目をダブルクリックします。セッションがサーバー側に残っている場合は「セッション一覧」から復帰できます"
+    "emptyHint": "「接続」をクリックするか、接続項目をダブルクリックします。セッションがサーバー側に残っている場合は「セッション一覧」から復帰できます",
+    "showConns": "接続一覧を表示",
+    "hideConns": "接続一覧を隠す"
   },
   "msg": {
     "connDisabled": "この接続は無効です",
@@ -39,7 +41,8 @@
     "splitMax": "分割は最大 {max} ペインです。現在のペインを置き換えました",
     "multilineTitle": "複数行の貼り付け",
     "multilineConfirm": "貼り付ける内容は {count} 行あり、現在のプログラムが 1 行ずつ実行します。貼り付けますか？",
-    "multilinePaste": "貼り付け"
+    "multilinePaste": "貼り付け",
+    "splitReplaced": "分割は最大 {max} 枠です。「{title}」を置き換えました"
   },
   "toolbar": {
     "sftp": "ファイル管理（SFTP）",
@@ -68,7 +71,9 @@
     "copyMobile": "選択してコピー",
     "fontIncWithSize": "文字を大きく（{size}）",
     "themeItem": "配色: {name}",
-    "clips": "クリップボード履歴"
+    "clips": "クリップボード履歴",
+    "moreTools": "その他のツール",
+    "searchContent": "ターミナル内を検索"
   },
   "tabs": {
     "menu": "タブメニュー",
@@ -82,7 +87,8 @@
     "close": "タブを閉じる",
     "newSession": "新規セッション",
     "noConns": "接続がありません",
-    "remarkTip": "メモ: {remark}"
+    "remarkTip": "メモ: {remark}",
+    "index": "すべてのタブ（{count}）"
   },
   "pane": {
     "connecting": "接続中…",
@@ -218,5 +224,21 @@
     "lines": "{count} 行",
     "remove": "削除",
     "empty": "ターミナルでコピー・貼り付けした内容がここに表示されます（このタブ内のみ保存）"
+  },
+  "switcher": {
+    "title": "セッション（{count}）",
+    "manage": "セッション管理",
+    "search": "名前・アドレス・メモで検索",
+    "noMatch": "一致するセッションはありません",
+    "add": "新しいセッション",
+    "close": "{title} を閉じる",
+    "openLabel": "現在のセッション {title}（{count} 件中 {index} 件目）。タップで切り替え",
+    "status": {
+      "connecting": "接続中",
+      "connected": "接続済み",
+      "reconnecting": "再接続中",
+      "closed": "切断",
+      "ended": "終了"
+    }
   }
 }

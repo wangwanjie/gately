@@ -90,7 +90,8 @@
     "resetTitle": "Host-Fingerabdruck von {name} zurücksetzen",
     "resetDone": "Zurückgesetzt",
     "deleteConfirm": "Verbindung „{name}“ löschen?",
-    "confirmTitle": "Bestätigen"
+    "confirmTitle": "Bestätigen",
+    "openTabs": "Auf dieser Seite geöffnete Tabs: {count}"
   },
   "sessions": {
     "title": "Sitzungen",

@@ -14,7 +14,9 @@
     "next": "Siguiente",
     "closeSearch": "Cerrar búsqueda",
     "emptyTitle": "Selecciona una conexión para iniciar una sesión",
-    "emptyHint": "Haz clic en \"Conectar\" o doble clic en una conexión. Las sesiones conservadas en el servidor se pueden recuperar desde \"Sesiones\"."
+    "emptyHint": "Haz clic en \"Conectar\" o doble clic en una conexión. Las sesiones conservadas en el servidor se pueden recuperar desde \"Sesiones\".",
+    "showConns": "Mostrar conexiones",
+    "hideConns": "Ocultar conexiones"
   },
   "msg": {
     "connDisabled": "Esta conexión está desactivada",
@@ -39,7 +41,8 @@
     "splitMax": "La vista dividida admite como máximo {max} paneles. Se reemplazó el panel actual.",
     "multilineTitle": "Pegar varias líneas",
     "multilineConfirm": "El texto tiene {count} líneas y el programa actual las ejecutará una a una. ¿Pegarlo?",
-    "multilinePaste": "Pegar"
+    "multilinePaste": "Pegar",
+    "splitReplaced": "La vista dividida admite hasta {max} paneles; se reemplazó «{title}»"
   },
   "toolbar": {
     "sftp": "Gestor de archivos (SFTP)",
@@ -68,7 +71,9 @@
     "copyMobile": "Seleccionar y copiar",
     "fontIncWithSize": "Aumentar tamaño de fuente ({size})",
     "themeItem": "Esquema de colores: {name}",
-    "clips": "Historial del portapapeles"
+    "clips": "Historial del portapapeles",
+    "moreTools": "Más herramientas",
+    "searchContent": "Buscar en el terminal"
   },
   "tabs": {
     "menu": "Menú de la pestaña",
@@ -82,7 +87,8 @@
     "close": "Cerrar pestaña",
     "newSession": "Nueva sesión",
     "noConns": "Aún no hay conexiones",
-    "remarkTip": "Nota: {remark}"
+    "remarkTip": "Nota: {remark}",
+    "index": "Todas las pestañas ({count})"
   },
   "pane": {
     "connecting": "Conectando…",
@@ -218,5 +224,21 @@
     "lines": "{count} líneas",
     "remove": "Quitar",
     "empty": "Aquí aparece el texto copiado o pegado en la terminal; solo se guarda en esta pestaña"
+  },
+  "switcher": {
+    "title": "Sesiones ({count})",
+    "manage": "Gestionar sesiones",
+    "search": "Buscar nombre, dirección o nota",
+    "noMatch": "No hay sesiones coincidentes",
+    "add": "Nueva sesión",
+    "close": "Cerrar {title}",
+    "openLabel": "Sesión actual {title}, {index} de {count}. Toca para cambiar",
+    "status": {
+      "connecting": "Conectando",
+      "connected": "Conectado",
+      "reconnecting": "Reconectando",
+      "closed": "Desconectado",
+      "ended": "Finalizada"
+    }
   }
 }

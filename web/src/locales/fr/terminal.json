@@ -14,7 +14,9 @@
     "next": "Suivant",
     "closeSearch": "Fermer la recherche",
     "emptyTitle": "Sélectionnez une connexion pour démarrer une session",
-    "emptyHint": "Cliquez sur « Se connecter » ou double-cliquez sur une connexion. Les sessions conservées sur le serveur peuvent être récupérées depuis « Sessions »."
+    "emptyHint": "Cliquez sur « Se connecter » ou double-cliquez sur une connexion. Les sessions conservées sur le serveur peuvent être récupérées depuis « Sessions ».",
+    "showConns": "Afficher les connexions",
+    "hideConns": "Masquer les connexions"
   },
   "msg": {
     "connDisabled": "Cette connexion est désactivée",
@@ -39,7 +41,8 @@
     "splitMax": "La vue fractionnée contient au maximum {max} volets. Le volet actuel a été remplacé.",
     "multilineTitle": "Coller plusieurs lignes",
     "multilineConfirm": "Le texte compte {count} lignes que le programme actuel exécutera une par une. Le coller ?",
-    "multilinePaste": "Coller"
+    "multilinePaste": "Coller",
+    "splitReplaced": "L'écran partagé accepte {max} volets au plus ; « {title} » a été remplacé"
   },
   "toolbar": {
     "sftp": "Gestionnaire de fichiers (SFTP)",
@@ -68,7 +71,9 @@
     "copyMobile": "Sélectionner et copier",
     "fontIncWithSize": "Augmenter la taille de police ({size})",
     "themeItem": "Jeu de couleurs : {name}",
-    "clips": "Historique du presse-papiers"
+    "clips": "Historique du presse-papiers",
+    "moreTools": "Plus d'outils",
+    "searchContent": "Rechercher dans le terminal"
   },
   "tabs": {
     "menu": "Menu de l'onglet",
@@ -82,7 +87,8 @@
     "close": "Fermer l'onglet",
     "newSession": "Nouvelle session",
     "noConns": "Aucune connexion",
-    "remarkTip": "Remarque : {remark}"
+    "remarkTip": "Remarque : {remark}",
+    "index": "Tous les onglets ({count})"
   },
   "pane": {
     "connecting": "Connexion en cours…",
@@ -218,5 +224,21 @@
     "lines": "{count} lignes",
     "remove": "Supprimer",
     "empty": "Le texte copié ou collé dans le terminal apparaît ici, conservé uniquement dans cet onglet"
+  },
+  "switcher": {
+    "title": "Sessions ({count})",
+    "manage": "Gérer les sessions",
+    "search": "Rechercher un nom, une adresse ou une note",
+    "noMatch": "Aucune session correspondante",
+    "add": "Nouvelle session",
+    "close": "Fermer {title}",
+    "openLabel": "Session actuelle {title}, {index} sur {count}. Touchez pour changer",
+    "status": {
+      "connecting": "Connexion",
+      "connected": "Connecté",
+      "reconnecting": "Reconnexion",
+      "closed": "Déconnecté",
+      "ended": "Terminée"
+    }
   }
 }

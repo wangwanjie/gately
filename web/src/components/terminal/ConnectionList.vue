@@ -9,17 +9,26 @@
     </div>
     <GroupedList :gl="gl" flush :compact="compact" :empty-text="t('termConn.list.empty')" :empty-image-size="60" class="list">
       <template #item="{ it, item: c, sorting, bind }">
-        <div v-bind="bind" class="conn" :class="{ disabled: !c.enable }" :title="compact ? c.remark : undefined" @click="onTap(c)" @dblclick="onDblClick(c)">
+        <div
+          v-bind="bind"
+          class="conn"
+          :class="{ disabled: !c.enable, open: openCount(c.key) > 0, current: c.key === activeKey }"
+          :aria-current="c.key === activeKey ? 'true' : undefined"
+          :title="fullTip(c)"
+          @click="onTap(c)"
+          @dblclick="onDblClick(c)"
+        >
           <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
           <div class="conn-icon" :class="c.type"><component :is="iconOf(c)" :size="18" /></div>
           <div class="conn-main">
+            <!-- 第一行：名称（同前缀时保留可区分的尾段）与本页打开的标签数 -->
             <div class="conn-name">
-              <span class="ellipsis">{{ c.name }}</span>
-              <el-tag class="tag-type" size="small" effect="plain">{{ t(`termConn.type.${c.type}`) }}</el-tag>
+              <DistinctName class="name" :name="c.name" :others="names" />
+              <span v-if="openCount(c.key)" class="open-dot" :title="t('termConn.list.openTabs', { count: openCount(c.key) })" :aria-label="t('termConn.list.openTabs', { count: openCount(c.key) })">{{ openCount(c.key) }}</span>
               <el-tag v-if="!c.enable" class="tag-off" size="small" type="info">{{ t('termConn.list.disabledTag') }}</el-tag>
-              <span v-if="openCount(c.key)" class="open-dot" :title="t('termConn.list.openSessions', { count: openCount(c.key) })">{{ openCount(c.key) }}</span>
             </div>
-            <div class="conn-addr mono">{{ connAddr(c) }}</div>
+            <!-- 第二行：协议、用户与地址；第三行：备注 -->
+            <div class="conn-addr"><span class="proto">{{ protoText(c) }}</span><span class="mono addr">{{ connAddr(c) }}</span></div>
             <div v-if="c.remark" class="conn-remark">{{ c.remark }}</div>
           </div>
           <div class="conn-ops" @click.stop>
@@ -50,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -64,11 +74,12 @@ import SortCheck from '../SortCheck.vue'
 import SortMoves from '../SortMoves.vue'
 import { useGroupedList } from '../../composables/useGroupSort'
 import { useCompactView } from '../../composables/useCompactView'
-import { connAddr, type Conn } from './types'
+import { connAddr, typeLabel, type Conn } from './types'
+import DistinctName from './DistinctName.vue'
 import { isCancel, withAccess } from './security'
 
-// loadingKey 为正在准备打开编辑框的连接，该连接的更多操作按钮显示加载中
-const props = defineProps<{ conns: Conn[]; isMobile: boolean; openCounts: Record<string, number>; loadingKey?: string }>()
+// loadingKey 为正在准备打开编辑框的连接，该连接的更多操作按钮显示加载中；activeKey 为当前活动标签所属的连接
+const props = defineProps<{ conns: Conn[]; isMobile: boolean; openCounts: Record<string, number>; loadingKey?: string; activeKey?: string }>()
 const emit = defineEmits<{
   connect: [c: Conn]
   edit: [c: Conn | null]
@@ -95,6 +106,19 @@ function iconOf(c: Conn) {
     return TerminalIcon
   }
   return c.type === 'telnet' ? Network : Server
+}
+
+// names 为全部连接名称，用来判断同前缀名称需要保留的尾段
+const names = computed(() => props.conns.map((c) => c.name))
+
+// protoText 为协议的紧凑文字（SSH、Telnet、本机）
+function protoText(c: Conn): string {
+  return typeLabel[c.type] ?? c.type
+}
+
+// fullTip 为悬停提示：完整名称、地址与备注，名称被截断时也能看到全貌
+function fullTip(c: Conn): string {
+  return [c.name, `${protoText(c)} · ${connAddr(c)}`, c.remark].filter(Boolean).join('\n')
 }
 
 function openCount(key: string): number {
@@ -186,6 +210,13 @@ async function onCommand(c: Conn, cmd: string) {
 .conn.disabled {
   opacity: 0.55;
 }
+/* 本页有打开标签的连接用浅色底，当前活动标签所属的连接再加左侧选中条 */
+.conn.open {
+  background: var(--el-color-primary-light-9);
+}
+.conn.current {
+  box-shadow: inset 3px 0 0 var(--el-color-primary);
+}
 .conn-icon {
   width: 36px;
   height: 36px;
@@ -213,7 +244,15 @@ async function onCommand(c: Conn, cmd: string) {
   display: flex;
   align-items: center;
   gap: var(--g-space-2);
+  min-width: 0;
   font-weight: 500;
+}
+.conn-name .name {
+  flex: 0 1 auto;
+}
+.proto {
+  margin-right: var(--g-space-2);
+  color: var(--el-text-color-regular);
 }
 .conn-addr {
   margin-top: var(--g-space-0);
@@ -232,6 +271,7 @@ async function onCommand(c: Conn, cmd: string) {
   white-space: nowrap;
 }
 .open-dot {
+  flex-shrink: 0;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -281,7 +321,7 @@ async function onCommand(c: Conn, cmd: string) {
     flex: 1 1 0;
     max-width: none;
   }
-  .is-compact .tag-type,
+  .is-compact .proto,
   .is-compact .tag-off,
   .is-compact .btn-text {
     display: none;

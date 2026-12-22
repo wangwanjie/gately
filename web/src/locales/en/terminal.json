@@ -14,7 +14,9 @@
     "next": "Next",
     "closeSearch": "Close search",
     "emptyTitle": "Select a connection to start a session",
-    "emptyHint": "Click \"Connect\" or double-click a connection. Sessions kept on the server can be recovered from \"Sessions\"."
+    "emptyHint": "Click \"Connect\" or double-click a connection. Sessions kept on the server can be recovered from \"Sessions\".",
+    "showConns": "Show connections",
+    "hideConns": "Hide connections"
   },
   "msg": {
     "connDisabled": "This connection is disabled",
@@ -39,7 +41,8 @@
     "splitMax": "Split view holds at most {max} panes. The current pane was replaced.",
     "multilineTitle": "Paste multiple lines",
     "multilineConfirm": "The text has {count} lines and the current program will run them line by line. Paste it?",
-    "multilinePaste": "Paste"
+    "multilinePaste": "Paste",
+    "splitReplaced": "Split view holds up to {max} panes; replaced \"{title}\""
   },
   "toolbar": {
     "sftp": "File manager (SFTP)",
@@ -68,7 +71,9 @@
     "copyMobile": "Select and copy",
     "fontIncWithSize": "Increase font size ({size})",
     "themeItem": "Color scheme: {name}",
-    "clips": "Clipboard history"
+    "clips": "Clipboard history",
+    "moreTools": "More tools",
+    "searchContent": "Search terminal output"
   },
   "tabs": {
     "menu": "Tab menu",
@@ -82,7 +87,8 @@
     "close": "Close tab",
     "newSession": "New session",
     "noConns": "No connections yet",
-    "remarkTip": "Note: {remark}"
+    "remarkTip": "Note: {remark}",
+    "index": "All tabs ({count})"
   },
   "pane": {
     "connecting": "Connecting…",
@@ -218,5 +224,21 @@
     "lines": "{count} lines",
     "remove": "Remove",
     "empty": "Text copied or pasted in the terminal shows up here, kept in this browser tab only"
+  },
+  "switcher": {
+    "title": "Sessions ({count})",
+    "manage": "Manage sessions",
+    "search": "Search name, address or note",
+    "noMatch": "No matching sessions",
+    "add": "New session",
+    "close": "Close {title}",
+    "openLabel": "Current session {title}, {index} of {count}. Tap to switch",
+    "status": {
+      "connecting": "Connecting",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting",
+      "closed": "Disconnected",
+      "ended": "Ended"
+    }
   }
 }

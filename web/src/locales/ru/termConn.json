@@ -90,7 +90,8 @@
     "resetTitle": "Сброс отпечатка хоста {name}",
     "resetDone": "Сброс выполнен",
     "deleteConfirm": "Удалить подключение «{name}»?",
-    "confirmTitle": "Подтверждение"
+    "confirmTitle": "Подтверждение",
+    "openTabs": "Вкладок открыто на этой странице: {count}"
   },
   "sessions": {
     "title": "Сеансы",

@@ -90,7 +90,8 @@
     "resetTitle": "重置 {name} 的主机指纹",
     "resetDone": "已重置",
     "deleteConfirm": "删除连接「{name}」？",
-    "confirmTitle": "确认"
+    "confirmTitle": "确认",
+    "openTabs": "本页打开的标签：{count}"
   },
   "sessions": {
     "title": "会话列表",

@@ -1,5 +1,5 @@
 <template>
-  <div class="terminal-root" :class="{ mobile: isMobile }">
+  <div ref="rootEl" class="terminal-root" :class="{ mobile: isMobile, 'side-collapsed': sideHidden }" :style="rootStyle">
     <PageHeader v-if="!inWorkspace" :title="t('terminal.page.title')" doc="modules/terminal" :desc="t('terminal.page.desc')" :icon="SquareTerminal">
       <!-- 手机上次要操作收进「更多」，页头只留「添加连接」，避免按钮折成两行 -->
       <MoreActions v-if="isMobile" :items="headMore" />
@@ -11,7 +11,7 @@
       <el-button type="primary" :icon="Plus" @click="openEditor(null)">{{ t('terminal.page.addConn') }}</el-button>
     </PageHeader>
 
-    <div class="terminal-page" v-show="!inWorkspace || !isMobile">
+    <div class="terminal-page" v-show="(!inWorkspace || !isMobile) && !sideHidden">
       <div class="side">
         <button v-if="isMobile && tabs.length" class="back-banner" @click="mobileView = 'term'">
           <SquareTerminal :size="18" />{{ t('terminal.page.backToTerminal', { count: tabs.length }) }}<ChevronRight :size="16" />
@@ -21,6 +21,7 @@
           :is-mobile="isMobile"
           :open-counts="openCounts"
           :loading-key="editorLoading"
+          :active-key="activeTab?.connKey"
           @connect="connect"
           @edit="openEditor"
           @copy="openCopy"
@@ -42,7 +43,19 @@
       <template v-if="tabs.length">
         <div class="ws-head">
           <el-button v-if="isMobile" class="back" text :icon="ArrowLeft" :aria-label="t('terminal.page.backToList')" @click="mobileView = 'list'" />
+          <!-- 桌面：连接栏可收起，收起后这里是明显的展开入口 -->
+          <el-tooltip v-else :content="sideCollapsed ? t('terminal.page.showConns') : t('terminal.page.hideConns')" placement="bottom">
+            <el-button class="side-toggle" text :icon="sideCollapsed ? PanelLeftOpen : PanelLeftClose" :aria-label="sideCollapsed ? t('terminal.page.showConns') : t('terminal.page.hideConns')" :aria-expanded="!sideCollapsed" @click="toggleSide" />
+          </el-tooltip>
+          <!-- 手机：当前会话名与序号，点开可搜索的会话列表 -->
+          <button v-if="isMobile && activeTab" class="cur-btn" :aria-label="t('terminal.switcher.openLabel', { title: activeTab.title, index: activeIndex, count: tabs.length })" @click="switcherVisible = true">
+            <span class="dot" :class="activeTab.status" />
+            <DistinctName class="cur-name" :name="activeTab.title" :others="tabTitles" />
+            <span class="cur-idx">{{ activeIndex }}/{{ tabs.length }}</span>
+            <ChevronDown :size="16" class="cur-caret" />
+          </button>
           <TermTabs
+            v-if="!isMobile"
             :tabs="tabs"
             :active="active"
             :conns="conns"
@@ -91,10 +104,11 @@
             class="cell"
             :class="{ focus: splitMode && !isMobile && pt.id === active }"
             @pointerdown="active = pt.id"
+            @focusin="onCellFocus(pt.id)"
           >
             <div v-if="splitMode && !isMobile" class="cell-head">
               <span class="dot" :class="pt.status" />
-              <span class="ellipsis">{{ pt.title }}</span>
+              <DistinctName class="ellipsis" :name="pt.title" :others="tabTitles" />
               <el-button v-if="splitIds.length > 1" text size="small" :icon="X" :aria-label="t('terminal.page.leaveSplit')" @click.stop="leaveSplit(pt.id)" />
             </div>
             <div class="cell-body">
@@ -170,6 +184,16 @@
       @killed="onSessionKilled"
       @remark="onRemarkChanged"
     />
+    <TermSwitcher
+      v-model="switcherVisible"
+      :tabs="tabs"
+      :active="active"
+      :conns="conns"
+      @select="onSwitch"
+      @close="closeTab"
+      @add="onSwitcherAdd"
+      @manage="onSwitcherManage"
+    />
     <SftpPanel v-model="sftpVisible" :conn="sftpConn" @quick="openQuick(sftpConn)" @quick-saved="loadConns" />
     <SecurityGate />
   </div>
@@ -179,7 +203,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, Plus, SlidersHorizontal, SquareTerminal, X, Zap } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, Keyboard, ListTree, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, SquareTerminal, X, Zap } from 'lucide-vue-next'
 import { api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
@@ -198,6 +222,9 @@ import ShortcutSheet from '../components/terminal/ShortcutSheet.vue'
 import TermPane from '../components/terminal/TermPane.vue'
 import TermTabs from '../components/terminal/TermTabs.vue'
 import TermToolbar from '../components/terminal/TermToolbar.vue'
+import TermSwitcher from '../components/terminal/TermSwitcher.vue'
+import DistinctName from '../components/terminal/DistinctName.vue'
+import { nextTitle, splitReplaceIndex } from '../components/terminal/termIdentity'
 import { copyText, readClipboardText, recordClip, sanitizePaste } from '../components/terminal/clipboard'
 import { useTermPrefs } from '../components/terminal/prefs'
 import type { KeyName } from '../components/terminal/terminalKeys'
@@ -209,6 +236,8 @@ import '../components/terminal/terminal.css'
 type PaneExpose = InstanceType<typeof TermPane>
 
 const TABS_KEY = 'gately-term-tabs'
+// 桌面连接栏是否收起（只是布局偏好）
+const SIDE_KEY = 'gately-term-side-collapsed'
 // 桌面端分屏最多同时显示的窗格数
 const MAX_SPLIT = 4
 
@@ -256,6 +285,7 @@ const sessionsVisible = ref(false)
 const sftpVisible = ref(false)
 const sftpConn = ref<Conn | null>(null)
 
+const switcherVisible = ref(false)
 const searchVisible = ref(false)
 const searchText = ref('')
 const searchInput = ref<{ focus: () => void }>()
@@ -264,6 +294,69 @@ const panes = new Map<string, PaneExpose>()
 
 const inWorkspace = computed(() => isMobile.value && mobileView.value === 'term' && tabs.value.length > 0)
 const activeTab = computed(() => tabs.value.find((t) => t.id === active.value))
+// activeIndex 为当前标签的序号（从 1 开始），手机头部显示「序号/总数」
+const activeIndex = computed(() => tabs.value.findIndex((t) => t.id === active.value) + 1)
+// tabTitles 为全部标签标题，同前缀标题截断时保留可区分的尾段
+const tabTitles = computed(() => tabs.value.map((t) => t.title))
+
+// ---- 桌面连接栏收起 ----
+const sideCollapsed = ref(localStorage.getItem(SIDE_KEY) === '1')
+// 只在桌面且有打开的标签时收起；没有标签时始终显示连接栏，避免找不到连接
+const sideHidden = computed(() => sideCollapsed.value && !isMobile.value && tabs.value.length > 0)
+
+function toggleSide() {
+  sideCollapsed.value = !sideCollapsed.value
+  try {
+    localStorage.setItem(SIDE_KEY, sideCollapsed.value ? '1' : '0')
+  } catch {
+    // 存储不可用时只在本次生效
+  }
+  nextTick(() => activePane()?.refit())
+}
+
+// ---- 工作区高度：按页面实际剩余高度布局 ----
+// 安全提醒、页头换行都会推低终端区，按根元素在文档中的实际位置计算，代替固定减去 130px
+const rootEl = ref<HTMLElement>()
+const rootHeight = ref(0)
+let heightRo: ResizeObserver | undefined
+
+function measureRoot() {
+  const el = rootEl.value
+  if (!el || isMobile.value) {
+    return
+  }
+  const top = el.getBoundingClientRect().top + window.scrollY
+  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g-content-pb')) || 0
+  const h = Math.floor(window.innerHeight - top - pb)
+  if (h !== rootHeight.value) {
+    rootHeight.value = h
+  }
+}
+
+const rootStyle = computed(() => (rootHeight.value > 0 && !isMobile.value ? { height: rootHeight.value + 'px' } : {}))
+
+// 分屏聚焦跟随真实键盘焦点：用 Tab 或点击把焦点移到另一窗格时，高亮与工具栏动作都跟过去
+function onCellFocus(id: string) {
+  if (active.value !== id) {
+    active.value = id
+  }
+}
+
+// ---- 手机会话列表 ----
+function onSwitch(id: string) {
+  switcherVisible.value = false
+  selectTab(id)
+}
+
+function onSwitcherAdd() {
+  switcherVisible.value = false
+  mobileView.value = 'list'
+}
+
+function onSwitcherManage() {
+  switcherVisible.value = false
+  sessionsVisible.value = true
+}
 const sftpEnabled = computed(() => !!activeTab.value && activeTab.value.type !== 'telnet')
 const openCounts = computed(() => {
   const m: Record<string, number> = {}
@@ -374,9 +467,9 @@ function onSettingsSaved(s: TermSettings) {
 }
 
 // ---- 标签 ----
+// uniqueTitle 按现存标题找可用序号：关掉中间的标签再开时补回空出的序号
 function uniqueTitle(base: string): string {
-  const same = tabs.value.filter((t) => t.connName === base).length
-  return same > 0 ? `${base} (${same + 1})` : base
+  return nextTitle(base, tabs.value.map((t) => t.title))
 }
 
 function addTab(info: { connKey: string; connName: string; type: string; sessionId?: string; title?: string; remark?: string }): TermTab {
@@ -398,8 +491,11 @@ function addTab(info: { connKey: string; connName: string; type: string; session
     if (splitIds.value.length < MAX_SPLIT) {
       splitIds.value.push(tab.id)
     } else {
-      // 窗格已满时替换原先聚焦的窗格
-      splitIds.value.splice(Math.max(0, splitIds.value.indexOf(prevActive)), 1, tab.id)
+      // 窗格已满时替换原先聚焦的窗格，并说明替换了哪个
+      const i = splitReplaceIndex(splitIds.value, prevActive)
+      const old = tabs.value.find((x) => x.id === splitIds.value[i])
+      splitIds.value.splice(i, 1, tab.id)
+      ElMessage.info(t('terminal.msg.splitReplaced', { max: MAX_SPLIT, title: old?.title ?? '' }))
     }
   }
   return tab
@@ -787,9 +883,10 @@ function joinSplit(id: string) {
   if (splitIds.value.length < MAX_SPLIT) {
     splitIds.value.push(id)
   } else {
-    ElMessage.info(t('terminal.msg.splitMax', { max: MAX_SPLIT }))
-    const i = splitIds.value.indexOf(active.value)
-    splitIds.value.splice(i < 0 ? splitIds.value.length - 1 : i, 1, id)
+    const i = splitReplaceIndex(splitIds.value, active.value)
+    const old = tabs.value.find((x) => x.id === splitIds.value[i])
+    ElMessage.info(t('terminal.msg.splitReplaced', { max: MAX_SPLIT, title: old?.title ?? '' }))
+    splitIds.value.splice(i, 1, id)
   }
 }
 
@@ -901,6 +998,11 @@ function onResize() {
 
 onMounted(async () => {
   window.addEventListener('resize', onResize)
+  window.addEventListener('resize', measureRoot)
+  // 页面上方的提醒出现或消失、页头折行都会改变文档高度，借此重新计算终端区高度
+  heightRo = new ResizeObserver(() => measureRoot())
+  heightRo.observe(document.body)
+  measureRoot()
   await Promise.all([loadConns(), loadSettings(), loadShortcuts()])
   await restoreTabs()
   restoring = false
@@ -908,6 +1010,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  window.removeEventListener('resize', measureRoot)
+  heightRo?.disconnect()
   if (layoutTimer) {
     clearTimeout(layoutTimer)
   }
@@ -960,6 +1064,41 @@ onBeforeUnmount(() => {
 }
 .ws-tools {
   padding: var(--g-space-2) 0;
+  min-width: 0;
+}
+.side-toggle {
+  flex-shrink: 0;
+  min-width: 32px;
+  padding: var(--g-space-3);
+}
+/* 手机头部的当前会话按钮：名称占满剩余宽度，尾段与序号始终可见 */
+.cur-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g-space-2);
+  padding: 0 var(--g-space-3);
+  border: 1px solid var(--el-color-primary-light-5);
+  border-radius: var(--g-radius-sm);
+  background: var(--el-color-primary-light-9);
+  color: var(--g-text-primary);
+  font-size: var(--g-fs-md);
+  cursor: pointer;
+}
+.cur-name {
+  flex: 0 1 auto;
+}
+.cur-idx {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: var(--g-fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+.cur-caret {
+  flex-shrink: 0;
 }
 .panes {
   position: relative;
@@ -1076,8 +1215,15 @@ onBeforeUnmount(() => {
     grid-template-columns: 300px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     column-gap: var(--g-space-5);
+    /* 实际高度由脚本按页面剩余空间计算；脚本生效前的兜底值 */
     height: calc(100dvh - 130px);
     min-height: 420px;
+  }
+  .terminal-root.side-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .terminal-root.side-collapsed .workspace {
+    grid-column: 1 / -1;
   }
   .terminal-root > :first-child {
     grid-column: 1 / -1;

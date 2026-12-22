@@ -14,7 +14,9 @@
     "next": "다음",
     "closeSearch": "검색 닫기",
     "emptyTitle": "연결을 선택하여 세션을 시작하세요",
-    "emptyHint": "「연결」을 누르거나 연결 항목을 더블클릭하세요. 서버에 세션이 남아 있으면 「세션 목록」에서 다시 찾을 수 있습니다"
+    "emptyHint": "「연결」을 누르거나 연결 항목을 더블클릭하세요. 서버에 세션이 남아 있으면 「세션 목록」에서 다시 찾을 수 있습니다",
+    "showConns": "연결 목록 펼치기",
+    "hideConns": "연결 목록 접기"
   },
   "msg": {
     "connDisabled": "이 연결은 사용 안 함 상태입니다",
@@ -39,7 +41,8 @@
     "splitMax": "분할 화면은 최대 {max}개 창까지 지원하여 현재 창을 교체했습니다",
     "multilineTitle": "여러 줄 붙여넣기",
     "multilineConfirm": "붙여넣을 내용이 {count}줄이며 현재 프로그램이 한 줄씩 실행합니다. 붙여넣을까요?",
-    "multilinePaste": "붙여넣기"
+    "multilinePaste": "붙여넣기",
+    "splitReplaced": "분할 화면은 최대 {max}개입니다. '{title}' 창을 교체했습니다"
   },
   "toolbar": {
     "sftp": "파일 관리 (SFTP)",
@@ -68,7 +71,9 @@
     "copyMobile": "선택 후 복사",
     "fontIncWithSize": "글꼴 크기 늘리기 ({size})",
     "themeItem": "색상: {name}",
-    "clips": "클립보드 기록"
+    "clips": "클립보드 기록",
+    "moreTools": "도구 더 보기",
+    "searchContent": "터미널 내용 검색"
   },
   "tabs": {
     "menu": "탭 메뉴",
@@ -82,7 +87,8 @@
     "close": "탭 닫기",
     "newSession": "새 세션",
     "noConns": "연결이 없습니다",
-    "remarkTip": "메모: {remark}"
+    "remarkTip": "메모: {remark}",
+    "index": "전체 탭 ({count})"
   },
   "pane": {
     "connecting": "연결 중…",
@@ -218,5 +224,21 @@
     "lines": "{count}줄",
     "remove": "삭제",
     "empty": "터미널에서 복사하거나 붙여넣은 내용이 여기에 표시되며 현재 탭에만 저장됩니다"
+  },
+  "switcher": {
+    "title": "세션 ({count})",
+    "manage": "세션 관리",
+    "search": "이름, 주소, 메모 검색",
+    "noMatch": "일치하는 세션이 없습니다",
+    "add": "새 세션",
+    "close": "{title} 닫기",
+    "openLabel": "현재 세션 {title}, {count}개 중 {index}번째. 눌러서 전환",
+    "status": {
+      "connecting": "연결 중",
+      "connected": "연결됨",
+      "reconnecting": "재연결 중",
+      "closed": "연결 끊김",
+      "ended": "종료됨"
+    }
   }
 }

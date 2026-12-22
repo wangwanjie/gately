@@ -14,7 +14,9 @@
     "next": "下一個",
     "closeSearch": "關閉搜尋",
     "emptyTitle": "選擇一個連線開始工作階段",
-    "emptyHint": "點擊「連線」或按兩下連線項目；工作階段在服務端保留時，可從「工作階段清單」找回"
+    "emptyHint": "點擊「連線」或按兩下連線項目；工作階段在服務端保留時，可從「工作階段清單」找回",
+    "showConns": "展開連線欄",
+    "hideConns": "收合連線欄"
   },
   "msg": {
     "connDisabled": "該連線已停用",
@@ -39,7 +41,8 @@
     "splitMax": "分割畫面最多 {max} 個窗格，已取代目前窗格",
     "multilineTitle": "貼上多行內容",
     "multilineConfirm": "要貼上的內容有 {count} 行，目前程式會逐行執行。確定貼上？",
-    "multilinePaste": "貼上"
+    "multilinePaste": "貼上",
+    "splitReplaced": "分割畫面最多 {max} 格，已取代窗格「{title}」"
   },
   "toolbar": {
     "sftp": "檔案管理（SFTP）",
@@ -68,7 +71,9 @@
     "copyMobile": "選取並複製",
     "fontIncWithSize": "放大字型（{size}）",
     "themeItem": "配色：{name}",
-    "clips": "剪貼簿記錄"
+    "clips": "剪貼簿記錄",
+    "moreTools": "更多工具",
+    "searchContent": "搜尋終端內容"
   },
   "tabs": {
     "menu": "標籤選單",
@@ -82,7 +87,8 @@
     "close": "關閉標籤",
     "newSession": "新增工作階段",
     "noConns": "暫無連線",
-    "remarkTip": "備註：{remark}"
+    "remarkTip": "備註：{remark}",
+    "index": "全部分頁（{count}）"
   },
   "pane": {
     "connecting": "連線中…",
@@ -218,5 +224,21 @@
     "lines": "{count} 行",
     "remove": "刪除",
     "empty": "在終端機中複製或貼上過的內容會顯示在這裡，僅保存在目前分頁"
+  },
+  "switcher": {
+    "title": "工作階段（{count}）",
+    "manage": "管理工作階段",
+    "search": "搜尋名稱、位址或備註",
+    "noMatch": "沒有符合的工作階段",
+    "add": "新增工作階段",
+    "close": "關閉 {title}",
+    "openLabel": "目前工作階段 {title}，第 {index} 個，共 {count} 個，點擊切換",
+    "status": {
+      "connecting": "連線中",
+      "connected": "已連線",
+      "reconnecting": "重新連線中",
+      "closed": "已中斷",
+      "ended": "已結束"
+    }
   }
 }
