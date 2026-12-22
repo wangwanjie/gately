@@ -91,7 +91,10 @@
     "resetDone": "Reset done",
     "deleteConfirm": "Delete connection \"{name}\"?",
     "confirmTitle": "Confirm",
-    "openTabs": "Tabs open on this page: {count}"
+    "openTabs": "Tabs open on this page: {count}",
+    "searchPlaceholder": "Search name, group, note or address",
+    "clearSearch": "Clear search",
+    "resume": "Return to open session"
   },
   "sessions": {
     "title": "Sessions",

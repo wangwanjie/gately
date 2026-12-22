@@ -240,5 +240,21 @@
       "closed": "Déconnecté",
       "ended": "Terminée"
     }
+  },
+  "welcome": {
+    "title": "Aucune connexion de terminal pour l'instant",
+    "desc": "Ajoutez un hôte SSH pour vous connecter depuis le navigateur. Telnet et le shell local sont aussi pris en charge.",
+    "readonly": "Les comptes en lecture seule peuvent voir les connexions et les sessions, sans ouvrir de terminal.",
+    "addSsh": "Ajouter une connexion SSH",
+    "other": "Autres types de connexion"
+  },
+  "cont": {
+    "title": "Reprendre une session",
+    "hint": "Sessions conservées par le serveur après la déconnexion du navigateur",
+    "lastActive": "Dernière activité {time}",
+    "attached": "{count} autre(s) client(s) attaché(s)",
+    "resume": "Reprendre",
+    "create": "Nouvelle session",
+    "newSession": "Nouvelle session"
   }
 }

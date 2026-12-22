@@ -91,7 +91,10 @@
     "resetDone": "Réinitialisation effectuée",
     "deleteConfirm": "Supprimer la connexion « {name} » ?",
     "confirmTitle": "Confirmer",
-    "openTabs": "Onglets ouverts sur cette page : {count}"
+    "openTabs": "Onglets ouverts sur cette page : {count}",
+    "searchPlaceholder": "Rechercher nom, groupe, note ou adresse",
+    "clearSearch": "Effacer la recherche",
+    "resume": "Revenir à la session ouverte"
   },
   "sessions": {
     "title": "Sessions",

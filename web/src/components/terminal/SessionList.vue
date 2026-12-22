@@ -47,10 +47,11 @@
         </div>
       </div>
       <div class="ops">
-        <el-button size="small" type="primary" plain :icon="Link2" @click="$emit('attach', s)">{{ openIds.includes(s.id) ? t('termConn.sessions.switch') : t('termConn.sessions.attach') }}</el-button>
-        <el-button size="small" :icon="StickyNote" @click="editRemark(s)">{{ t('termConn.sessions.remarkBtn') }}</el-button>
+        <!-- 附着、改备注与结束都是写操作，只读账号只能查看统计 -->
+        <el-button v-if="!readonly" size="small" type="primary" plain :icon="Link2" @click="$emit('attach', s)">{{ openIds.includes(s.id) ? t('termConn.sessions.switch') : t('termConn.sessions.attach') }}</el-button>
+        <el-button v-if="!readonly" size="small" :icon="StickyNote" @click="editRemark(s)">{{ t('termConn.sessions.remarkBtn') }}</el-button>
         <el-button size="small" :icon="BarChart3" @click="showStats(s)">{{ t('termConn.sessions.statsBtn') }}</el-button>
-        <el-button size="small" type="danger" plain :icon="Power" @click="kill(s)">{{ t('termConn.sessions.kill') }}</el-button>
+        <el-button v-if="!readonly" size="small" type="danger" plain :icon="Power" @click="kill(s)">{{ t('termConn.sessions.kill') }}</el-button>
       </div>
     </div>
   </el-dialog>
@@ -67,7 +68,7 @@ import { usePolling } from '../../composables/usePolling'
 import { fmtTime, type SessionInfo, type SessionStats } from './types'
 import EmptyState from '../EmptyState.vue'
 
-defineProps<{ modelValue: boolean; openIds: string[] }>()
+defineProps<{ modelValue: boolean; openIds: string[]; readonly?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; attach: [s: SessionInfo]; killed: [id: string]; remark: [id: string, remark: string] }>()
 
 const { t } = useI18n()

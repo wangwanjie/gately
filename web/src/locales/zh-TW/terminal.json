@@ -240,5 +240,21 @@
       "closed": "已中斷",
       "ended": "已結束"
     }
+  },
+  "welcome": {
+    "title": "還沒有終端連線",
+    "desc": "新增一台 SSH 主機即可在瀏覽器中登入，也支援 Telnet 與本機 Shell。",
+    "readonly": "唯讀帳號可以檢視連線與工作階段，無法開啟終端。",
+    "addSsh": "新增 SSH 連線",
+    "other": "其他連線方式"
+  },
+  "cont": {
+    "title": "繼續工作階段",
+    "hint": "瀏覽器中斷後仍保留在伺服器上的工作階段",
+    "lastActive": "最近活動 {time}",
+    "attached": "另有 {count} 個用戶端附加中",
+    "resume": "繼續",
+    "create": "新增工作階段",
+    "newSession": "新增工作階段"
   }
 }

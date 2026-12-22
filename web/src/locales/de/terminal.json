@@ -240,5 +240,21 @@
       "closed": "Getrennt",
       "ended": "Beendet"
     }
+  },
+  "welcome": {
+    "title": "Noch keine Terminalverbindungen",
+    "desc": "Fügen Sie einen SSH-Host hinzu, um sich im Browser anzumelden. Telnet und die lokale Shell werden ebenfalls unterstützt.",
+    "readonly": "Nur-Lese-Konten können Verbindungen und Sitzungen ansehen, aber kein Terminal öffnen.",
+    "addSsh": "SSH-Verbindung hinzufügen",
+    "other": "Andere Verbindungsarten"
+  },
+  "cont": {
+    "title": "Sitzung fortsetzen",
+    "hint": "Sitzungen, die der Server nach dem Trennen des Browsers behalten hat",
+    "lastActive": "Zuletzt aktiv {time}",
+    "attached": "{count} weitere(r) Client(s) verbunden",
+    "resume": "Fortsetzen",
+    "create": "Neue Sitzung",
+    "newSession": "Neue Sitzung"
   }
 }

@@ -91,7 +91,10 @@
     "resetDone": "已重置",
     "deleteConfirm": "删除连接「{name}」？",
     "confirmTitle": "确认",
-    "openTabs": "本页打开的标签：{count}"
+    "openTabs": "本页打开的标签：{count}",
+    "searchPlaceholder": "搜索名称、分组、备注或地址",
+    "clearSearch": "清空搜索",
+    "resume": "回到已开会话"
   },
   "sessions": {
     "title": "会话列表",

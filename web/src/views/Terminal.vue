@@ -5,24 +5,52 @@
       <MoreActions v-if="isMobile" :items="headMore" />
       <template v-else>
         <el-button :icon="ListTree" @click="sessionsVisible = true">{{ t('terminal.page.sessions') }}</el-button>
-        <el-button :icon="Zap" @click="shortcutVisible = true">{{ t('terminal.page.shortcuts') }}</el-button>
-        <el-button :icon="SlidersHorizontal" @click="settingsVisible = true">{{ t('terminal.page.settings') }}</el-button>
+        <!-- 快捷命令与终端设置的修改是写操作，只读账号不显示入口 -->
+        <el-button v-if="!readonly" :icon="Zap" @click="shortcutVisible = true">{{ t('terminal.page.shortcuts') }}</el-button>
+        <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="settingsVisible = true">{{ t('terminal.page.settings') }}</el-button>
       </template>
-      <el-button type="primary" :icon="Plus" @click="openEditor(null)">{{ t('terminal.page.addConn') }}</el-button>
+      <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor(null)">{{ t('terminal.page.addConn') }}</el-button>
     </PageHeader>
 
-    <div class="terminal-page" v-show="(!inWorkspace || !isMobile) && !sideHidden">
+    <!-- 零连接：单一欢迎区，主操作添加 SSH 连接，次入口为其他连接方式 -->
+    <div v-if="zeroConns" class="welcome g-card">
+      <SquareTerminal :size="40" :stroke-width="1.5" class="welcome-icon" />
+      <div class="welcome-title">{{ t('terminal.welcome.title') }}</div>
+      <div class="meta">{{ readonly ? t('terminal.welcome.readonly') : t('terminal.welcome.desc') }}</div>
+      <div v-if="!readonly" class="welcome-ops">
+        <el-button type="primary" :icon="Plus" @click="openNew('ssh')">{{ t('terminal.welcome.addSsh') }}</el-button>
+        <el-dropdown trigger="click" @command="(type: ConnType) => openNew(type)">
+          <el-button :icon="ChevronDown">{{ t('terminal.welcome.other') }}</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="telnet">Telnet</el-dropdown-item>
+              <el-dropdown-item command="local">{{ t('termConn.editor.localShell') }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </div>
+
+    <div class="terminal-page" v-show="!zeroConns && (!inWorkspace || !isMobile) && !sideHidden">
       <div class="side">
+        <!-- 手机列表页：没有打开的标签时把可继续的会话放在列表上方 -->
+        <ContinueSessions v-if="isMobile && !tabs.length && continueList.length" class="m-cont" :sessions="continueList" :conns="conns" @resume="attachSession" @create="connect" />
         <button v-if="isMobile && tabs.length" class="back-banner" @click="mobileView = 'term'">
           <SquareTerminal :size="18" />{{ t('terminal.page.backToTerminal', { count: tabs.length }) }}<ChevronRight :size="16" />
         </button>
         <ConnectionList
+          ref="connList"
           :conns="conns"
+          :loading="connsLoading"
+          :error="connsError"
+          :live-keys="liveKeys"
+          :readonly="readonly"
           :is-mobile="isMobile"
           :open-counts="openCounts"
           :loading-key="editorLoading"
           :active-key="activeTab?.connKey"
           @connect="connect"
+          @resume="resumeConn"
           @edit="openEditor"
           @copy="openCopy"
           @sftp="openSftp"
@@ -33,7 +61,7 @@
     </div>
 
     <div
-      v-show="!isMobile || inWorkspace"
+      v-show="!zeroConns && (!isMobile || inWorkspace)"
       class="workspace g-card"
       :class="{ full: fullscreen && !isMobile, 'm-full': isMobile, empty: !tabs.length, 'no-keybar': !keybarShown }"
       :style="wsStyle"
@@ -165,9 +193,14 @@
         />
       </template>
       <div v-else class="placeholder">
-        <SquareTerminal :size="40" :stroke-width="1.5" />
-        <div>{{ t('terminal.page.emptyTitle') }}</div>
-        <div class="meta">{{ t('terminal.page.emptyHint') }}</div>
+        <!-- 有存活会话时优先展示「继续会话」，「新建会话」始终可选 -->
+        <ContinueSessions v-if="continueList.length" :sessions="continueList" :conns="conns" @resume="attachSession" @create="connect" />
+        <template v-else>
+          <SquareTerminal :size="40" :stroke-width="1.5" />
+          <div v-if="!readonly">{{ t('terminal.page.emptyTitle') }}</div>
+          <div class="meta">{{ readonly ? t('terminal.welcome.readonly') : t('terminal.page.emptyHint') }}</div>
+        </template>
+        <el-button v-if="!readonly && conns.length" :icon="Plus" @click="focusConnSearch">{{ t('terminal.cont.newSession') }}</el-button>
       </div>
     </div>
 
@@ -179,6 +212,7 @@
     <ShortcutSheet v-model="shortcutSheet" :shortcuts="shortcuts" @send="sendShortcut" @manage="manageFromSheet" />
     <SessionList
       v-model="sessionsVisible"
+      :readonly="readonly"
       :open-ids="tabs.map((t) => t.sessionId).filter((s) => s)"
       @attach="attachSession"
       @killed="onSessionKilled"
@@ -225,10 +259,13 @@ import TermToolbar from '../components/terminal/TermToolbar.vue'
 import TermSwitcher from '../components/terminal/TermSwitcher.vue'
 import DistinctName from '../components/terminal/DistinctName.vue'
 import { nextTitle, splitReplaceIndex } from '../components/terminal/termIdentity'
+import ContinueSessions from '../components/terminal/ContinueSessions.vue'
+import { pickContinue, resumeTarget } from '../components/terminal/termSessions'
+import { isReadonly } from '../nav'
 import { copyText, readClipboardText, recordClip, sanitizePaste } from '../components/terminal/clipboard'
 import { useTermPrefs } from '../components/terminal/prefs'
 import type { KeyName } from '../components/terminal/terminalKeys'
-import { normalizeConn, type Conn, type PaneStatus, type SessionInfo, type Shortcut, type SplitLayout, type SplitMode, type TermSettings, type TermTab } from '../components/terminal/types'
+import { emptyConn, normalizeConn, type Conn, type ConnType, type PaneStatus, type SessionInfo, type Shortcut, type SplitLayout, type SplitMode, type TermSettings, type TermTab } from '../components/terminal/types'
 import { useVisualViewport } from '../components/terminal/useVisualViewport'
 import { uniqueName, type CopySource } from '../copyDraft'
 import '../components/terminal/terminal.css'
@@ -244,10 +281,16 @@ const MAX_SPLIT = 4
 const { t } = useI18n()
 const isMobile = useIsMobile()
 // 手机页头「更多」菜单：会话列表、快捷命令、终端设置
+// 只读账号只能查看连接与会话列表：连接、附着、SFTP 与各项修改都是写操作，入口全部隐藏
+const readonly = isReadonly
 const headMore = computed<MoreItem[]>(() => [
   { key: 'sessions', label: t('terminal.page.sessions'), icon: ListTree, run: () => (sessionsVisible.value = true) },
-  { key: 'shortcuts', label: t('terminal.page.shortcuts'), icon: Zap, run: () => (shortcutVisible.value = true) },
-  { key: 'settings', label: t('terminal.page.settings'), icon: SlidersHorizontal, run: () => (settingsVisible.value = true) },
+  ...(readonly.value
+    ? []
+    : [
+        { key: 'shortcuts', label: t('terminal.page.shortcuts'), icon: Zap, run: () => (shortcutVisible.value = true) },
+        { key: 'settings', label: t('terminal.page.settings'), icon: SlidersHorizontal, run: () => (settingsVisible.value = true) },
+      ]),
 ])
 const vv = useVisualViewport()
 const { fontSize, themeName, keybarPinned, setFont, incFont, decFont } = useTermPrefs()
@@ -436,14 +479,99 @@ function isShown(t: TermTab): boolean {
 }
 
 // ---- 数据加载 ----
+// connsLoading 为加载中，connsError 为最近一次加载失败的原因，connsLoaded 为至少成功加载过一次
+const connsLoading = ref(false)
+const connsError = ref('')
+const connsLoaded = ref(false)
+// 零连接：成功加载且列表为空时显示单一欢迎区（加载失败时由列表显示错误与重试）
+const zeroConns = computed(() => connsLoaded.value && !connsError.value && !conns.value.length && !tabs.value.length)
+const connList = ref<{ focusSearch: () => void }>()
+
 async function loadConns() {
+  connsLoading.value = true
   try {
     const list = await api.get<Partial<Conn>[] | null>('/api/webterminal/connections')
     conns.value = (list ?? []).map((c) => normalizeConn(c))
+    connsError.value = ''
+    connsLoaded.value = true
   } catch (e) {
-    ElMessage.error((e as Error).message)
+    connsError.value = (e as Error).message
+    // 已有列表时保留旧数据，只提示一次
+    if (conns.value.length) {
+      ElMessage.error(connsError.value)
+    }
+  } finally {
+    connsLoading.value = false
   }
 }
+
+// ---- 存活会话：空工作区的「继续会话」与连接菜单的「回到已开」 ----
+const liveSessions = ref<SessionInfo[]>([])
+// liveSeq 丢弃迟到的旧响应
+let liveSeq = 0
+
+async function loadLive() {
+  if (readonly.value) {
+    return
+  }
+  const seq = ++liveSeq
+  try {
+    const list = (await api.get<SessionInfo[] | null>('/api/webterminal/sessions')) ?? []
+    if (seq === liveSeq) {
+      liveSessions.value = list
+    }
+  } catch {
+    // 读取失败时不显示继续入口，不影响新建
+  }
+}
+
+const openSessionIds = computed(() => tabs.value.map((x) => x.sessionId).filter(Boolean))
+const continueList = computed(() => (readonly.value ? [] : pickContinue(liveSessions.value, openSessionIds.value, 3)))
+const liveKeys = computed(() => [...new Set(liveSessions.value.filter((s) => !openSessionIds.value.includes(s.id)).map((s) => s.connKey))])
+
+// resumeConn 回到连接已打开的标签，没有时继续该连接最近活动的存活会话；都没有时按原习惯新建
+async function resumeConn(c: Conn) {
+  await loadLive()
+  const target = resumeTarget(c.key, tabs.value, liveSessions.value, active.value)
+  if (!target) {
+    connect(c)
+    return
+  }
+  if (target.kind === 'tab') {
+    selectTab(target.id)
+    mobileView.value = 'term'
+  } else {
+    attachSession(target.session)
+  }
+}
+
+// focusConnSearch 空工作区的「新建会话」：把焦点移到连接搜索框，手机回到列表
+function focusConnSearch() {
+  mobileView.value = 'list'
+  if (sideCollapsed.value) {
+    toggleSide()
+  }
+  nextTick(() => connList.value?.focusSearch())
+}
+
+// openNew 欢迎区按连接类型新建连接
+function openNew(type: ConnType) {
+  copyConnFrom.value = null
+  editingConn.value = { ...emptyConn(), type }
+  editorVisible.value = true
+}
+
+// 标签全部关闭后刷新一次存活会话，空工作区才能列出刚断开但仍保留的会话
+watch(
+  () => tabs.value.length,
+  (n, old) => {
+    if (n === 0 && old > 0) {
+      // 手机会话列表里关掉最后一个标签后收起列表，回到连接页
+      switcherVisible.value = false
+      loadLive()
+    }
+  },
+)
 
 async function loadSettings() {
   try {
@@ -502,6 +630,9 @@ function addTab(info: { connKey: string; connName: string; type: string; session
 }
 
 function connect(c: Conn) {
+  if (readonly.value) {
+    return
+  }
   if (!c.enable) {
     ElMessage.warning(t('terminal.msg.connDisabled'))
     return
@@ -601,6 +732,9 @@ async function onTabCommand(id: string, cmd: string) {
 
 // ---- 会话列表 ----
 function attachSession(s: SessionInfo) {
+  if (readonly.value) {
+    return
+  }
   const exist = tabs.value.find((t) => t.sessionId === s.id)
   if (exist) {
     selectTab(exist.id)
@@ -612,6 +746,7 @@ function attachSession(s: SessionInfo) {
 }
 
 function onSessionKilled(id: string) {
+  liveSessions.value = liveSessions.value.filter((x) => x.id !== id)
   const t = tabs.value.find((x) => x.sessionId === id)
   if (t) {
     closeTab(t.id)
@@ -951,6 +1086,10 @@ watch(
 
 // restoreTabs 页面刷新后，把仍存活的会话重新附着为标签，并恢复分屏布局。
 async function restoreTabs() {
+  // 只读账号不能附着会话
+  if (readonly.value) {
+    return
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(TABS_KEY) ?? '[]') as Pick<TermTab, 'connKey' | 'connName' | 'type' | 'sessionId' | 'title' | 'remark'>[]
     if (!saved.length) {
@@ -1006,6 +1145,9 @@ onMounted(async () => {
   await Promise.all([loadConns(), loadSettings(), loadShortcuts()])
   await restoreTabs()
   restoring = false
+  if (!tabs.value.length) {
+    loadLive()
+  }
 })
 
 onBeforeUnmount(() => {
@@ -1196,6 +1338,37 @@ onBeforeUnmount(() => {
   padding: var(--g-space-2);
   min-width: 28px;
 }
+.welcome {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g-space-3);
+  padding: var(--g-space-8) var(--g-space-6);
+  text-align: center;
+  color: var(--el-text-color-secondary);
+}
+.welcome-icon {
+  color: var(--g-text-primary);
+}
+.welcome-title {
+  font-size: var(--g-fs-lg);
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+.welcome-ops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g-space-3);
+  margin-top: var(--g-space-3);
+}
+.welcome-ops .el-button + .el-button {
+  margin-left: 0;
+}
+.m-cont {
+  margin-bottom: var(--g-space-4);
+}
 .placeholder {
   flex: 1;
   display: flex;
@@ -1225,7 +1398,8 @@ onBeforeUnmount(() => {
   .terminal-root.side-collapsed .workspace {
     grid-column: 1 / -1;
   }
-  .terminal-root > :first-child {
+  .terminal-root > :first-child,
+  .terminal-root > .welcome {
     grid-column: 1 / -1;
   }
   .terminal-page {

@@ -240,5 +240,21 @@
       "closed": "已断开",
       "ended": "已结束"
     }
+  },
+  "welcome": {
+    "title": "还没有终端连接",
+    "desc": "添加一台 SSH 主机即可在浏览器里登录，也支持 Telnet 与本机 Shell。",
+    "readonly": "只读账号可以查看连接与会话，不能打开终端。",
+    "addSsh": "添加 SSH 连接",
+    "other": "其他连接方式"
+  },
+  "cont": {
+    "title": "继续会话",
+    "hint": "浏览器断开后仍在服务器上保留的会话",
+    "lastActive": "最近活动 {time}",
+    "attached": "另有 {count} 个客户端附着",
+    "resume": "继续",
+    "create": "新建会话",
+    "newSession": "新建会话"
   }
 }

@@ -91,7 +91,10 @@
     "resetDone": "초기화되었습니다",
     "deleteConfirm": "연결 「{name}」을(를) 삭제하시겠습니까?",
     "confirmTitle": "확인",
-    "openTabs": "이 페이지에서 연 탭: {count}"
+    "openTabs": "이 페이지에서 연 탭: {count}",
+    "searchPlaceholder": "이름, 그룹, 메모, 주소 검색",
+    "clearSearch": "검색 지우기",
+    "resume": "열린 세션으로 돌아가기"
   },
   "sessions": {
     "title": "세션 목록",

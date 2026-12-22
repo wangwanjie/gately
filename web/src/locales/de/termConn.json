@@ -91,7 +91,10 @@
     "resetDone": "Zurückgesetzt",
     "deleteConfirm": "Verbindung „{name}“ löschen?",
     "confirmTitle": "Bestätigen",
-    "openTabs": "Auf dieser Seite geöffnete Tabs: {count}"
+    "openTabs": "Auf dieser Seite geöffnete Tabs: {count}",
+    "searchPlaceholder": "Name, Gruppe, Notiz oder Adresse suchen",
+    "clearSearch": "Suche leeren",
+    "resume": "Zur offenen Sitzung zurück"
   },
   "sessions": {
     "title": "Sitzungen",

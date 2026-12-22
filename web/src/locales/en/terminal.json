@@ -240,5 +240,21 @@
       "closed": "Disconnected",
       "ended": "Ended"
     }
+  },
+  "welcome": {
+    "title": "No terminal connections yet",
+    "desc": "Add an SSH host to log in from the browser. Telnet and the local shell are also supported.",
+    "readonly": "Read-only accounts can view connections and sessions but cannot open a terminal.",
+    "addSsh": "Add SSH connection",
+    "other": "Other connection types"
+  },
+  "cont": {
+    "title": "Continue a session",
+    "hint": "Sessions the server kept after the browser disconnected",
+    "lastActive": "Last active {time}",
+    "attached": "{count} other client(s) attached",
+    "resume": "Continue",
+    "create": "New session",
+    "newSession": "New session"
   }
 }

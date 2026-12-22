@@ -91,7 +91,10 @@
     "resetDone": "リセットしました",
     "deleteConfirm": "接続「{name}」を削除しますか？",
     "confirmTitle": "確認",
-    "openTabs": "このページで開いているタブ：{count}"
+    "openTabs": "このページで開いているタブ：{count}",
+    "searchPlaceholder": "名前・グループ・メモ・アドレスで検索",
+    "clearSearch": "検索をクリア",
+    "resume": "開いているセッションに戻る"
   },
   "sessions": {
     "title": "セッション一覧",

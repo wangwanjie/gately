@@ -91,7 +91,10 @@
     "resetDone": "已重設",
     "deleteConfirm": "刪除連線「{name}」？",
     "confirmTitle": "確認",
-    "openTabs": "本頁開啟的分頁：{count}"
+    "openTabs": "本頁開啟的分頁：{count}",
+    "searchPlaceholder": "搜尋名稱、群組、備註或位址",
+    "clearSearch": "清除搜尋",
+    "resume": "回到已開啟的工作階段"
   },
   "sessions": {
     "title": "工作階段清單",

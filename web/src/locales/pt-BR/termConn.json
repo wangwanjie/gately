@@ -91,7 +91,10 @@
     "resetDone": "Redefinição concluída",
     "deleteConfirm": "Excluir a conexão \"{name}\"?",
     "confirmTitle": "Confirmar",
-    "openTabs": "Abas abertas nesta página: {count}"
+    "openTabs": "Abas abertas nesta página: {count}",
+    "searchPlaceholder": "Pesquisar nome, grupo, nota ou endereço",
+    "clearSearch": "Limpar pesquisa",
+    "resume": "Voltar à sessão aberta"
   },
   "sessions": {
     "title": "Sessões",

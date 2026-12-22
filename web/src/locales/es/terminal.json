@@ -240,5 +240,21 @@
       "closed": "Desconectado",
       "ended": "Finalizada"
     }
+  },
+  "welcome": {
+    "title": "Aún no hay conexiones de terminal",
+    "desc": "Añade un host SSH para iniciar sesión desde el navegador. También se admiten Telnet y el shell local.",
+    "readonly": "Las cuentas de solo lectura pueden ver conexiones y sesiones, pero no abrir un terminal.",
+    "addSsh": "Añadir conexión SSH",
+    "other": "Otros tipos de conexión"
+  },
+  "cont": {
+    "title": "Continuar una sesión",
+    "hint": "Sesiones que el servidor conservó tras desconectarse el navegador",
+    "lastActive": "Última actividad {time}",
+    "attached": "{count} cliente(s) más conectado(s)",
+    "resume": "Continuar",
+    "create": "Nueva sesión",
+    "newSession": "Nueva sesión"
   }
 }

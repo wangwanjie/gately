@@ -7,12 +7,29 @@
         <ListTools :gl="gl" size="small" />
       </div>
     </div>
-    <GroupedList :gl="gl" flush :compact="compact" :empty-text="t('termConn.list.empty')" :empty-image-size="60" class="list">
+    <!-- 搜索常驻：匹配名称、分组、备注与地址；上下键移动、回车打开、Esc 清空，输入法组词期间不处理 -->
+    <div v-if="conns.length" class="search-row">
+      <el-input
+        ref="searchEl"
+        v-model="gl.filterText.value"
+        size="small"
+        clearable
+        :disabled="gl.sortMode.value"
+        :prefix-icon="Search"
+        :placeholder="t('termConn.list.searchPlaceholder')"
+        :aria-label="t('termConn.list.searchPlaceholder')"
+        @keydown="onSearchKey"
+      />
+      <el-button v-if="noMatch" link type="primary" size="small" @click="clearSearch">{{ t('termConn.list.clearSearch') }}</el-button>
+    </div>
+    <ListSkeleton v-if="loading && !conns.length" :rows="4" />
+    <GroupedList v-else :gl="gl" flush :compact="compact" :error="error" :empty-text="t('termConn.list.empty')" :empty-image-size="60" class="list" @retry="$emit('reload')">
       <template #item="{ it, item: c, sorting, bind }">
         <div
           v-bind="bind"
           class="conn"
-          :class="{ disabled: !c.enable, open: openCount(c.key) > 0, current: c.key === activeKey }"
+          :class="{ disabled: !c.enable, open: openCount(c.key) > 0, current: c.key === activeKey, kbd: c.key === kbdKey, ro: readonly }"
+          :data-key="c.key"
           :aria-current="c.key === activeKey ? 'true' : undefined"
           :title="fullTip(c)"
           @click="onTap(c)"
@@ -31,7 +48,8 @@
             <div class="conn-addr"><span class="proto">{{ protoText(c) }}</span><span class="mono addr">{{ connAddr(c) }}</span></div>
             <div v-if="c.remark" class="conn-remark">{{ c.remark }}</div>
           </div>
-          <div class="conn-ops" @click.stop>
+          <!-- 只读账号不能连接或修改连接：不显示连接按钮与操作菜单 -->
+          <div v-if="!readonly" class="conn-ops" @click.stop>
             <SortMoves v-if="sorting" :gl="gl" :it="it" />
             <template v-else>
               <el-button v-if="!isMobile" size="small" type="primary" plain :icon="Play" :disabled="!c.enable" @click="$emit('connect', c)"><span class="btn-text">{{ t('termConn.list.connect') }}</span></el-button>
@@ -39,7 +57,9 @@
                 <el-button class="op" text :icon="Ellipsis" :loading="!!loadingKey && loadingKey === c.key" :aria-label="t('termConn.list.more')" />
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item command="edit" :icon="Pencil">{{ t('termConn.list.edit') }}</el-dropdown-item>
+                    <!-- 回到已开：本页已有该连接的标签时切过去，否则继续服务端仍保留的会话；原连接按钮继续新建 -->
+                    <el-dropdown-item v-if="resumable(c.key)" command="resume" :icon="Undo2">{{ t('termConn.list.resume') }}</el-dropdown-item>
+                    <el-dropdown-item command="edit" :icon="Pencil" :divided="resumable(c.key)">{{ t('termConn.list.edit') }}</el-dropdown-item>
                     <el-dropdown-item command="duplicate" :icon="Copy">{{ t('termConn.list.duplicate') }}</el-dropdown-item>
                     <el-dropdown-item v-if="c.type !== 'telnet'" command="sftp" :icon="FolderOpen">{{ t('termConn.list.sftp') }}</el-dropdown-item>
                     <el-dropdown-item v-if="c.type !== 'telnet'" command="quick" :icon="Star">{{ t('termConn.list.quick') }}</el-dropdown-item>
@@ -59,29 +79,44 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Cable, Copy, Ellipsis, FolderOpen, KeyRound, Network, Pencil, Play, Plug, ScrollText, Server, Star, Terminal as TerminalIcon, Trash2,
+  Cable, Copy, Ellipsis, FolderOpen, KeyRound, Network, Pencil, Play, Plug, ScrollText, Search, Server, Star, Terminal as TerminalIcon, Trash2, Undo2,
 } from 'lucide-vue-next'
 import { objectTarget, openObjectLogs } from '../../objectLogs'
 import { api } from '../../api'
 import CompactToggle from '../CompactToggle.vue'
 import GroupedList from '../GroupedList.vue'
 import ListTools from '../ListTools.vue'
+import ListSkeleton from '../ListSkeleton.vue'
 import SortCheck from '../SortCheck.vue'
 import SortMoves from '../SortMoves.vue'
 import { useGroupedList } from '../../composables/useGroupSort'
 import { useCompactView } from '../../composables/useCompactView'
 import { connAddr, typeLabel, type Conn } from './types'
 import DistinctName from './DistinctName.vue'
+import { matchTab } from './termIdentity'
 import { isCancel, withAccess } from './security'
 
-// loadingKey 为正在准备打开编辑框的连接，该连接的更多操作按钮显示加载中；activeKey 为当前活动标签所属的连接
-const props = defineProps<{ conns: Conn[]; isMobile: boolean; openCounts: Record<string, number>; loadingKey?: string; activeKey?: string }>()
+// loadingKey 为正在准备打开编辑框的连接，该连接的更多操作按钮显示加载中；activeKey 为当前活动标签所属的连接；
+// loading / error 为列表加载中与加载失败原因；liveKeys 为服务端仍有存活会话的连接；readonly 为只读账号（不能连接与修改）
+const props = defineProps<{
+  conns: Conn[]
+  isMobile: boolean
+  openCounts: Record<string, number>
+  loadingKey?: string
+  activeKey?: string
+  loading?: boolean
+  error?: string
+  liveKeys?: string[]
+  readonly?: boolean
+}>()
 const emit = defineEmits<{
   connect: [c: Conn]
+  // resume 回到该连接已打开的标签或存活会话
+  resume: [c: Conn]
   edit: [c: Conn | null]
   // copy 以该连接为模板新建连接
   copy: [c: Conn]
@@ -98,7 +133,8 @@ const gl = useGroupedList<Conn>({
   items: () => props.conns,
   base: '/api/webterminal/connections',
   reload: async () => emit('reload'),
-  matches: (c, q) => [c.name, c.group ?? '', c.remark, connAddr(c)].join('\n').toLowerCase().includes(q),
+  // 按空白分词，每个词都要命中名称、分组、备注或地址之一（如「广州 03」）
+  matches: (c, q) => matchTab(q, [c.name, c.group ?? '', c.remark, connAddr(c)]),
 })
 
 function iconOf(c: Conn) {
@@ -125,9 +161,73 @@ function openCount(key: string): number {
   return props.openCounts[key] ?? 0
 }
 
-// 点击卡片即连接（选择条目时不触发）
+// resumable 判断连接是否有可回到的标签或会话
+function resumable(key: string): boolean {
+  return openCount(key) > 0 || !!props.liveKeys?.includes(key)
+}
+
+// ---- 搜索与键盘操作 ----
+const searchEl = ref<{ focus: () => void }>()
+// kbdKey 为键盘上下选中的连接，回车打开
+const kbdKey = ref('')
+// visibleConns 为当前筛选后显示的连接（折叠分组里的不算）
+const visibleConns = computed(() => gl.items.value.filter((x) => x.kind === 'item').map((x) => (x as { item: Conn }).item))
+const noMatch = computed(() => !!gl.filterText.value.trim() && props.conns.length > 0 && visibleConns.value.length === 0)
+
+// 关键词变化后高亮第一个匹配项，清空后取消高亮
+watch(
+  () => gl.filterText.value,
+  (q) => {
+    kbdKey.value = q.trim() ? (visibleConns.value[0]?.key ?? '') : ''
+  },
+)
+
+function clearSearch() {
+  gl.filterText.value = ''
+  kbdKey.value = ''
+}
+
+function onSearchKey(e: Event) {
+  const ev = e as KeyboardEvent
+  // 输入法组词期间的方向键、回车和 Esc 属于输入法
+  if (ev.isComposing || ev.keyCode === 229) {
+    return
+  }
+  const list = visibleConns.value
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault()
+    if (!list.length) {
+      return
+    }
+    const i = list.findIndex((c) => c.key === kbdKey.value)
+    const step = ev.key === 'ArrowDown' ? 1 : -1
+    const next = i < 0 ? (step > 0 ? 0 : list.length - 1) : (i + step + list.length) % list.length
+    kbdKey.value = list[next].key
+    nextTick(() => document.querySelector(`.conn[data-key="${CSS.escape(kbdKey.value)}"]`)?.scrollIntoView({ block: 'nearest' }))
+  } else if (ev.key === 'Enter') {
+    const c = list.find((x) => x.key === kbdKey.value) ?? (list.length === 1 ? list[0] : undefined)
+    if (c && c.enable && !props.readonly) {
+      ev.preventDefault()
+      emit('connect', c)
+    }
+  } else if (ev.key === 'Escape') {
+    if (gl.filterText.value) {
+      ev.preventDefault()
+      ev.stopPropagation()
+      clearSearch()
+    }
+  }
+}
+
+// focusSearch 供页面在空工作区点「新建会话」时把焦点移到搜索框
+function focusSearch() {
+  searchEl.value?.focus()
+}
+defineExpose({ focusSearch })
+
+// 点击卡片即连接（选择条目时与只读账号不触发）
 function onTap(c: Conn) {
-  if (gl.selecting.value || !c.enable) {
+  if (gl.selecting.value || !c.enable || props.readonly) {
     return
   }
   if (props.isMobile) {
@@ -137,7 +237,7 @@ function onTap(c: Conn) {
 
 // 桌面端双击卡片连接
 function onDblClick(c: Conn) {
-  if (gl.selecting.value || !c.enable || props.isMobile) {
+  if (gl.selecting.value || !c.enable || props.isMobile || props.readonly) {
     return
   }
   emit('connect', c)
@@ -150,7 +250,9 @@ function duplicate(c: Conn) {
 
 async function onCommand(c: Conn, cmd: string) {
   try {
-    if (cmd === 'edit') {
+    if (cmd === 'resume') {
+      emit('resume', c)
+    } else if (cmd === 'edit') {
       emit('edit', c)
     } else if (cmd === 'duplicate') {
       duplicate(c)
@@ -213,6 +315,24 @@ async function onCommand(c: Conn, cmd: string) {
 /* 本页有打开标签的连接用浅色底，当前活动标签所属的连接再加左侧选中条 */
 .conn.open {
   background: var(--el-color-primary-light-9);
+}
+/* 键盘上下选中的连接 */
+.conn.kbd {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
+}
+.conn.ro {
+  cursor: default;
+}
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-2);
+  padding: 0 var(--g-space-5) var(--g-space-3);
+}
+.search-row .el-input {
+  flex: 1;
+  min-width: 0;
 }
 .conn.current {
   box-shadow: inset 3px 0 0 var(--el-color-primary);
