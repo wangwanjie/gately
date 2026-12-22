@@ -25,6 +25,10 @@ func (b *Buffer) Query(after, before uint64, limit int, f *Filter) []Entry {
 // QueryContext 与 Query 相同，但查找日志文件时会定期检查 ctx：请求被取消（例如前端已换了过滤条件）后
 // 立即停止扫描，返回已找到的部分结果。
 func (b *Buffer) QueryContext(ctx context.Context, after, before uint64, limit int, f *Filter) []Entry {
+	// 带查看边界时边界以前的日志一律不要，扫描到边界即可停止
+	if f != nil && f.After > after {
+		after = f.After
+	}
 	b.mu.Lock()
 	// 从新到旧扫描缓冲，倒序收集候选日志。每次写日志都要拿 b.mu，
 	// 有过滤条件时只在锁内复制序号范围内的日志，匹配放到锁外做，避免拖慢写入

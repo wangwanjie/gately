@@ -247,7 +247,7 @@ func tightenConfigDir(dir string) int {
 }
 
 // logFilterParams 是日志接口支持的过滤参数，接口文档据此列出查询参数。
-var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", "site", "listener", "status", "hideBanned", "hideAdmin", "from", "to"}
+var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", "site", "listener", "status", "hideBanned", "hideAdmin", "from", "to", "after"}
 
 // parseLogFilter 解析日志过滤参数：
 //   - level：最低级别（debug、info、warn、error）
@@ -262,6 +262,7 @@ var logFilterParams = []string{"level", "source", "q", "exclude", "ip", "host", 
 //   - hideBanned：为 1 时隐藏被封禁来源的访问日志：封禁后被拒绝的请求，以及当前仍在封禁中的来源的全部请求（包括触发封禁的请求）
 //   - hideAdmin：为 1 时隐藏带管理后台登录态的请求（管理员经站点反代访问后台产生的访问日志）
 //   - from、to：时间范围，RFC 3339 格式或毫秒时间戳
+//   - after：只返回序号大于该值的日志，日志页「从现在看」建立的查看边界（取自响应头 X-Log-Head）
 //
 // 没有任何过滤条件时返回 nil；参数无效时返回错误信息（完整字面量，便于翻译）。
 func parseLogFilter(q url.Values) (*logbuf.Filter, string) {
@@ -302,6 +303,13 @@ func parseLogFilter(q url.Values) (*logbuf.Filter, string) {
 			return nil, "状态码格式无效，可填写 404、4xx 或 500-599"
 		}
 		f.Status = st
+	}
+	if v := strings.TrimSpace(q.Get("after")); v != "" {
+		n, err := strconv.ParseUint(v, 10, 64)
+		if err != nil {
+			return nil, "after 参数无效"
+		}
+		f.After = n
 	}
 	var ok bool
 	if f.From, ok = parseLogTime(q.Get("from")); !ok {

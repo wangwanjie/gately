@@ -1179,15 +1179,42 @@ func (a *App) logsHandler(buf *logbuf.Buffer) http.HandlerFunc {
 			f.Translate = func(s string) string { return i18n.Tr(lang, s) }
 			f.TranslateMessage = func(e *logbuf.Entry) string { return translateLogMessage(lang, e) }
 		}
+		// raw=1 为原始文本模式：返回服务端记录的原文，不按请求语言翻译（只读身份仍由中间件脱敏）
+		raw := boolParam(q.Get("raw"))
+		if raw && f != nil {
+			f.Translate, f.TranslateMessage = nil, nil
+		}
+		// 水位在查询之前取：查询期间新写入的日志序号更大，下一轮增量拉取仍会取到，不会被边界漏掉
+		setLogHeaders(w, buf)
 		entries := buf.QueryContext(r.Context(), since, before, limit, f)
+		if entries == nil {
+			// 没有命中时返回空数组而不是 null，前端可以直接按数组处理
+			entries = []logbuf.Entry{}
+		}
 		// 这里直接按请求语言翻译好再返回：内存里的日志带着格式串，一次查表就能得到译文，
 		// 交给翻译中间件则只能拿到渲染后的文字、逐句整句匹配。只读身份的响应还要先脱敏再翻译，仍由中间件处理
-		if lang != i18n.SourceLang && !needsRedaction(r) {
+		switch {
+		case raw:
+			i18n.SkipTranslation(r)
+		case lang != i18n.SourceLang && !needsRedaction(r):
 			translateLogEntries(lang, entries)
 			i18n.SkipTranslation(r)
 		}
 		httpx.OK(w, entries)
 	}
+}
+
+// setLogHeaders 在日志接口的响应头里给出查看边界与增量拉取需要的元数据，日志数组协议保持不变：
+//   - X-Log-Head：该模块最新一条日志的序号（不套过滤条件），「从现在看」以它为边界
+//   - X-Log-Oldest：内存缓冲中最早一条的序号，增量拉取的起点比它更早时说明中间有日志已挤出内存
+//   - X-Log-Epoch：本次进程运行的标识，变化说明服务重启过，序号边界需要重新建立
+//   - X-Log-Time：服务端当前时间（RFC 3339，毫秒），边界无法按序号恢复时改按这个时间
+func setLogHeaders(w http.ResponseWriter, buf *logbuf.Buffer) {
+	h := w.Header()
+	h.Set("X-Log-Head", strconv.FormatUint(buf.Head(), 10))
+	h.Set("X-Log-Oldest", strconv.FormatUint(buf.Oldest(), 10))
+	h.Set("X-Log-Epoch", logbuf.BootID())
+	h.Set("X-Log-Time", time.Now().UTC().Format("2006-01-02T15:04:05.000Z07:00"))
 }
 
 // parseSeq 解析日志序号参数，空串视为 0。

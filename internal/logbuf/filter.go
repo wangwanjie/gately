@@ -71,6 +71,9 @@ type Filter struct {
 	HideIP func(ip string) bool
 	// From、To 为时间范围（含两端），零值表示不限
 	From, To time.Time
+	// After 大于 0 时只保留序号大于它的日志：日志页「从现在看」建立的查看边界，
+	// 查询、加载更早的日志与导出共用同一个严格大于的语义
+	After uint64
 	// Translate 不为 nil 时，关键词与来源也和译文比较：接口按请求语言翻译日志后返回，
 	// 用户输入的是界面上看到的译文，日志里保存的则是服务端语言的原文
 	Translate func(string) string
@@ -82,7 +85,7 @@ type Filter struct {
 // Empty 判断是否没有任何过滤条件。
 func (f *Filter) Empty() bool {
 	return f == nil || (f.MinLevel == "" && f.Source == "" && len(f.Terms) == 0 && len(f.Excludes) == 0 &&
-		f.IP == nil && f.Host == "" && f.Site == "" && f.Listener == "" && len(f.Status) == 0 && len(f.Hide) == 0 && f.HideIP == nil && f.From.IsZero() && f.To.IsZero())
+		f.IP == nil && f.Host == "" && f.Site == "" && f.Listener == "" && len(f.Status) == 0 && len(f.Hide) == 0 && f.HideIP == nil && f.From.IsZero() && f.To.IsZero() && f.After == 0)
 }
 
 var levelOrder = map[string]int{LevelDebug: 0, LevelInfo: 1, LevelWarn: 2, LevelError: 3}
@@ -97,6 +100,9 @@ func ValidLevel(level string) bool {
 func (f *Filter) Match(e *Entry) bool {
 	if f.Empty() {
 		return true
+	}
+	if f.After > 0 && e.Seq <= f.After {
+		return false
 	}
 	if f.MinLevel != "" && levelOrder[e.Level] < levelOrder[f.MinLevel] {
 		return false

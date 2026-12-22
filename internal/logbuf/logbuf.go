@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"log"
 	"sort"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -252,6 +253,35 @@ func (b *Buffer) Range(after, before uint64, limit int) []Entry {
 		out = append(out, b.at(i))
 	}
 	return out
+}
+
+// Head 返回最新一条日志的序号（未套任何过滤条件），没有写过日志时为 0。
+// 日志页「从现在看」以它为查看边界：当前最后一条命中记录可能很早，空列表也可能对应大量历史。
+// 清空日志后序号继续递增，Head 不会回退；进程重启且未开启落盘时序号从 1 重新开始，见 BootID。
+func (b *Buffer) Head() uint64 {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.nextSeq - 1
+}
+
+// Oldest 返回内存缓冲中最早一条日志的序号；缓冲为空时返回下一条将要分配的序号。
+// 增量拉取（不带 limit）只查内存缓冲，前端据此判断离线期间是否有日志已被挤出内存、需要提示缺口。
+func (b *Buffer) Oldest() uint64 {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.count > 0 {
+		return b.at(0).Seq
+	}
+	return b.nextSeq
+}
+
+// bootID 标识本次进程运行，进程启动时生成。前端在日志接口的响应头里看到它变化，说明服务重启过，
+// 序号可能已经回退（未开启落盘时从 1 重新开始），之前建立的序号边界不再可靠
+var bootID = strconv.FormatInt(time.Now().UnixNano(), 36)
+
+// BootID 返回本次进程运行的标识，见 bootID。
+func BootID() string {
+	return bootID
 }
 
 // Cap 返回缓冲的容量上限（条数）。
