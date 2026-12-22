@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "清空選擇",
+    "groupSelected": "已選 {count}",
+    "cleared": "篩選已改變，已清除 {count} 項選擇"
+  },
+  "batch": {
+    "titleSelected": "升級選中的容器",
+    "titleAll": "升級全部可更新項",
+    "titleRetry": "重試失敗與跳過項",
+    "scopeSelected": "將依次升級選中的 {count} 個容器，期間相關服務會短暫中斷；新容器啟動失敗時自動恢復舊容器。",
+    "scopeAll": "將依次升級全部 {count} 個可更新容器，期間相關服務會短暫中斷；新容器啟動失敗時自動恢復舊容器。",
+    "scopeAllOutside": "將依次升級全部 {count} 個可更新容器，含目前篩選外 {outside} 個；期間相關服務會短暫中斷。",
+    "scopeRetry": "將重新升級上一輪失敗或跳過的 {count} 個容器，已按原 ID 重新核對。",
+    "busyNote": "{count} 個容器正在升級或重建，提交後會被後端跳過",
+    "selfTag": "Gately 自身",
+    "busyTag": "處理中",
+    "outsideTag": "篩選外",
+    "lastReason": "上輪原因：{reason}",
+    "rebuiltTitle": "以下容器已被重建為新 ID，需要重新勾選才會升級：",
+    "missing": "{count} 個容器已不存在，將跳過",
+    "confirm": "升級 {count} 個",
+    "nothing": "沒有可升級的容器",
+    "changed": "確認期間名單有變化（消失 {missing} 個、忙碌 {busy} 個、自身標記變化 {self} 個），已按最新狀態更新，請重新確認"
+  }
+}

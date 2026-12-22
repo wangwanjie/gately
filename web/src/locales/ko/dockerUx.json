@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "선택 해제",
+    "groupSelected": "{count}개 선택",
+    "cleared": "필터가 바뀌어 선택 {count}개를 해제했습니다"
+  },
+  "batch": {
+    "titleSelected": "선택한 컨테이너 업그레이드",
+    "titleAll": "업데이트 가능한 항목 모두 업그레이드",
+    "titleRetry": "실패·건너뛴 항목 재시도",
+    "scopeSelected": "선택한 컨테이너 {count}개를 차례로 업그레이드합니다. 관련 서비스가 잠시 중단되며, 새 컨테이너 시작에 실패하면 이전 컨테이너를 복원합니다.",
+    "scopeAll": "업데이트 가능한 컨테이너 {count}개를 모두 차례로 업그레이드합니다. 관련 서비스가 잠시 중단되며, 새 컨테이너 시작에 실패하면 이전 컨테이너를 복원합니다.",
+    "scopeAllOutside": "업데이트 가능한 컨테이너 {count}개를 모두 차례로 업그레이드합니다(현재 필터 밖 {outside}개 포함). 관련 서비스가 잠시 중단됩니다.",
+    "scopeRetry": "지난번 실패하거나 건너뛴 컨테이너 {count}개를 다시 업그레이드합니다. 원래 ID로 다시 확인했습니다.",
+    "busyNote": "컨테이너 {count}개가 업그레이드 또는 재생성 중이라 서버에서 건너뜁니다",
+    "selfTag": "Gately 자신",
+    "busyTag": "처리 중",
+    "outsideTag": "필터 밖",
+    "lastReason": "지난 사유: {reason}",
+    "rebuiltTitle": "다음 컨테이너는 새 ID로 다시 만들어졌습니다. 업그레이드하려면 다시 선택하세요:",
+    "missing": "컨테이너 {count}개가 더 이상 없어 건너뜁니다",
+    "confirm": "{count}개 업그레이드",
+    "nothing": "업그레이드할 컨테이너가 없습니다",
+    "changed": "확인하는 동안 목록이 바뀌었습니다(사라짐 {missing}, 처리 중 {busy}, 자신 표시 변경 {self}). 최신 상태로 갱신했으니 다시 확인하세요"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "Auswahl aufheben",
+    "groupSelected": "{count} ausgewählt",
+    "cleared": "Filter geändert, {count} Auswahl(en) aufgehoben"
+  },
+  "batch": {
+    "titleSelected": "Ausgewählte Container aktualisieren",
+    "titleAll": "Alle aktualisierbaren Container aktualisieren",
+    "titleRetry": "Fehlgeschlagene und übersprungene wiederholen",
+    "scopeSelected": "Die {count} ausgewählten Container werden nacheinander aktualisiert. Zugehörige Dienste sind kurz unterbrochen; startet der neue Container nicht, wird der alte wiederhergestellt.",
+    "scopeAll": "Alle {count} aktualisierbaren Container werden nacheinander aktualisiert. Zugehörige Dienste sind kurz unterbrochen; startet der neue Container nicht, wird der alte wiederhergestellt.",
+    "scopeAllOutside": "Alle {count} aktualisierbaren Container werden nacheinander aktualisiert, davon {outside} außerhalb des aktuellen Filters. Zugehörige Dienste sind kurz unterbrochen.",
+    "scopeRetry": "Die {count} Container, die zuletzt fehlschlugen oder übersprungen wurden, werden erneut aktualisiert; ihre ursprünglichen IDs wurden geprüft.",
+    "busyNote": "{count} Container werden gerade aktualisiert oder neu erstellt und vom Server übersprungen",
+    "selfTag": "Gately selbst",
+    "busyTag": "Beschäftigt",
+    "outsideTag": "Außerhalb des Filters",
+    "lastReason": "Letzter Grund: {reason}",
+    "rebuiltTitle": "Diese Container wurden mit neuen IDs neu erstellt. Zum Aktualisieren erneut auswählen:",
+    "missing": "{count} Container existieren nicht mehr und werden übersprungen",
+    "confirm": "{count} aktualisieren",
+    "nothing": "Keine Container zum Aktualisieren",
+    "changed": "Die Liste hat sich während der Bestätigung geändert ({missing} entfernt, {busy} beschäftigt, {self} mit geänderter Selbst-Markierung). Sie wurde aktualisiert, bitte erneut bestätigen"
+  }
+}

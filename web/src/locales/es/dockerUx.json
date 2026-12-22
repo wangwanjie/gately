@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "Borrar selección",
+    "groupSelected": "{count} seleccionados",
+    "cleared": "El filtro cambió; se borraron {count} selecciones"
+  },
+  "batch": {
+    "titleSelected": "Actualizar contenedores seleccionados",
+    "titleAll": "Actualizar todos los actualizables",
+    "titleRetry": "Reintentar fallidos y omitidos",
+    "scopeSelected": "Los {count} contenedores seleccionados se actualizarán uno a uno. Los servicios relacionados se interrumpen brevemente; si el nuevo contenedor no arranca, se restaura el anterior.",
+    "scopeAll": "Los {count} contenedores actualizables se actualizarán uno a uno. Los servicios relacionados se interrumpen brevemente; si el nuevo contenedor no arranca, se restaura el anterior.",
+    "scopeAllOutside": "Los {count} contenedores actualizables se actualizarán uno a uno, incluidos {outside} fuera del filtro actual. Los servicios relacionados se interrumpen brevemente.",
+    "scopeRetry": "Se volverán a actualizar los {count} contenedores que fallaron o se omitieron la última vez; se comprobaron sus ID originales.",
+    "busyNote": "{count} contenedores se están actualizando o recreando y el servidor los omitirá",
+    "selfTag": "El propio Gately",
+    "busyTag": "Ocupado",
+    "outsideTag": "Fuera del filtro",
+    "lastReason": "Último motivo: {reason}",
+    "rebuiltTitle": "Estos contenedores se recrearon con un ID nuevo. Márquelos de nuevo para actualizarlos:",
+    "missing": "{count} contenedores ya no existen y se omitirán",
+    "confirm": "Actualizar {count}",
+    "nothing": "No hay contenedores para actualizar",
+    "changed": "La lista cambió durante la confirmación ({missing} desaparecidos, {busy} ocupados, {self} con marca propia cambiada). Se ha actualizado; confirme de nuevo"
+  }
+}

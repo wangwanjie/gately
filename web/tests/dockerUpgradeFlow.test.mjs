@@ -65,3 +65,81 @@ test('百分比取整并限制在 0 到 100', () => {
   assert.equal(percent(5, 3), 100)
   assert.equal(percent(0, 0), 0)
 })
+
+// ---------- A1：批量升级的名单（勾选范围、冻结清单、提交前复核） ----------
+import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, verifyBatch, withRebuilt } from '../src/views/docker/batchPlan.ts'
+
+const ct = (id, over = {}) => ({ id, name: `n-${id}`, project: '', ...over })
+
+test('筛选键只随实际条件变化：首尾空格与大小写不算变化', () => {
+  assert.equal(scopeKey(' Media ', 'all'), scopeKey('media', 'all'))
+  assert.notEqual(scopeKey('media', 'all'), scopeKey('media-db', 'all'))
+  assert.notEqual(scopeKey('media', 'all'), scopeKey('media', 'running'))
+})
+
+test('刷新后剔除已消失的勾选项，未变化时返回原集合', () => {
+  const sel = new Set(['a', 'b'])
+  assert.equal(pruneSelection(sel, [ct('a'), ct('b'), ct('c')]), sel)
+  assert.deepEqual([...pruneSelection(sel, [ct('b')])], ['b'])
+  assert.equal(pruneSelection(new Set(), []).size, 0)
+})
+
+test('组头已选数量只统计组内', () => {
+  assert.equal(countSelected([ct('a'), ct('b')], new Set(['b', 'z'])), 1)
+})
+
+test('升级选中：名单就是勾选的 ID，按项目分组，独立容器在最后', () => {
+  const list = [ct('a', { project: 'media' }), ct('b'), ct('c', { project: 'app' }), ct('d', { project: 'media' })]
+  const plan = buildBatchPlan('selected', ['b', 'a', 'd', 'a'], list)
+  assert.deepEqual(plan.ids, ['b', 'a', 'd'])
+  assert.deepEqual(plan.groups.map((g) => g.project), ['media', ''])
+  assert.equal(plan.outside, 0)
+  assert.equal(plan.tooMany, false)
+})
+
+test('升级全部：统计当前筛选外数量，自身与正忙标记进入名单并展开提示', () => {
+  const list = [ct('a', { self: true, project: 'gately' }), ct('b', { busy: true }), ct('c'), ct('d')]
+  const plan = buildBatchPlan('all', ['a', 'b', 'c', 'd'], list, { visible: new Set(['c']) })
+  assert.equal(plan.outside, 3)
+  assert.equal(plan.selfIncluded, true)
+  assert.equal(plan.busyCount, 1)
+  assert.equal(plan.groups.find((g) => g.project === 'gately').attention, true)
+  assert.equal(plan.rows.find((r) => r.id === 'c').outside, false)
+})
+
+test('200 项可以提交，201 项超过上限', () => {
+  const list = Array.from({ length: 201 }, (_, i) => ct(`c${i}`))
+  assert.equal(MAX_BATCH, 200)
+  assert.equal(buildBatchPlan('all', list.slice(0, 200).map((c) => c.id), list).tooMany, false)
+  assert.equal(buildBatchPlan('all', list.map((c) => c.id), list).tooMany, true)
+})
+
+test('重试：按原 ID 校验并带上轮原因；同名新 ID 不自动纳入，用户勾选后按新 ID 并入', () => {
+  const list = [ct('b2', { name: 'web' }), ct('c')]
+  const plan = buildBatchPlan('retry', ['b', 'c', 'gone'], list, { reasons: { b: '拉取超时', c: '健康检查失败' }, names: { b: 'web', c: 'n-c', gone: 'old' } })
+  assert.deepEqual(plan.ids, ['c'])
+  assert.equal(plan.rows[0].reason, '健康检查失败')
+  assert.deepEqual(plan.rebuilt, [{ name: 'web', oldId: 'b', newId: 'b2', reason: '拉取超时' }])
+  assert.deepEqual(plan.missing, ['gone'])
+  assert.equal(withRebuilt(plan, new Set(), list), plan)
+  const next = withRebuilt(plan, new Set(['b2']), list)
+  assert.deepEqual(next.ids, ['c', 'b2'])
+  assert.equal(next.rows.find((r) => r.id === 'b2').reason, '拉取超时')
+  assert.equal(next.rebuilt.length, 0)
+})
+
+test('升级选中时消失的 ID 记为缺失，不按同名找新容器', () => {
+  const plan = buildBatchPlan('selected', ['x'], [ct('y', { name: 'n-x' })], { names: { x: 'n-x' } })
+  assert.deepEqual(plan.ids, [])
+  assert.deepEqual(plan.missing, ['x'])
+})
+
+test('提交前复核：确认期间重建、变忙或自身标记变化都中止提交，单纯排序变化放行', () => {
+  const before = [ct('a'), ct('b'), ct('c')]
+  assert.equal(verifyBatch(['a', 'b'], before, [ct('c'), ct('b'), ct('a')]).ok, true)
+  const v = verifyBatch(['a', 'b', 'c'], before, [ct('a2', { name: 'n-a' }), ct('b', { busy: true }), ct('c', { self: true })])
+  assert.equal(v.ok, false)
+  assert.deepEqual(v.missing, ['a'])
+  assert.deepEqual(v.busy, ['b'])
+  assert.deepEqual(v.selfChanged, ['c'])
+})

@@ -8,7 +8,9 @@
       <div class="t-ops">
         <el-button type="primary" :icon="Plus" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button>
         <el-button :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
-        <el-button :icon="ArrowUpCircle" :disabled="!selected.length || flowBusy" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
+        <el-button :icon="ArrowUpCircle" data-testid="upgrade-selected" :disabled="!selected.length || flowBusy" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
+        <!-- 有勾选时始终显示清空入口：折叠的组里也可能有勾选项 -->
+        <el-button v-if="selected.length" :icon="X" data-testid="clear-selection" @click="clearSelection">{{ t('dockerUx.selection.clear') }}</el-button>
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
@@ -40,6 +42,7 @@
           <span class="g-name">{{ g.name }}</span>
           <span class="g-count">{{ t('docker.container.list.groupCount', { total: g.items.length, running: g.items.filter((c) => c.state === 'running').length }) }}</span>
           <span v-if="groupUpgradable(g.items)" class="g-upd">{{ t('dockerUpdate.groupUpgradable', { count: groupUpgradable(g.items) }) }}</span>
+          <span v-if="countSelected(g.items, selectedIds)" class="g-sel" data-testid="group-selected">{{ t('dockerUx.selection.groupSelected', { count: countSelected(g.items, selectedIds) }) }}</span>
         </button>
         <div v-show="!grouped || !collapsed[g.key]" class="card-list" :class="{ 'is-compact': compact }">
           <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" @command="onCommand" @select="onSelect" />
@@ -47,6 +50,7 @@
       </div>
     </div>
 
+    <BatchUpgradeDialog v-model="batchVisible" :plan="batchPlan" :submitting="submitting" :changed="batchChanged" @confirm="confirmBatch" />
     <ContainerDetail v-model="detailVisible" :container="detailTarget" :initial-tab="detailTab" />
     <ContainerForm v-model="formVisible" :edit-id="formEditId" :edit-name="formEditName" @saved="load" />
 
@@ -81,7 +85,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowUpCircle, ChevronRight, Plus, RefreshCw, Search, SearchCheck } from 'lucide-vue-next'
+import { ArrowUpCircle, ChevronRight, Plus, RefreshCw, Search, SearchCheck, X } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import CompactToggle from '../../components/CompactToggle.vue'
@@ -91,6 +95,8 @@ import ContainerCard from './ContainerCard.vue'
 import RangeSwitch from '../../components/RangeSwitch.vue'
 import ContainerDetail from './ContainerDetail.vue'
 import ContainerForm from './ContainerForm.vue'
+import BatchUpgradeDialog from './BatchUpgradeDialog.vue'
+import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, verifyBatch, withRebuilt, type BatchKind, type BatchPlan } from './batchPlan'
 import { isProblem } from './format'
 import { reportError, dockerError } from './state'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
@@ -255,13 +261,30 @@ function onSelect(id: string, v: boolean) {
   selectedIds.value = s
 }
 
+function clearSelection() {
+  selectedIds.value = new Set()
+}
+
+// 关键词或状态筛选变化时清空勾选：屏幕上看不到的勾选项不应继续留在「升级选中」里；
+// 折叠分组只改变展示，不清空
+watch(
+  () => scopeKey(keyword.value, stateFilter.value),
+  () => {
+    const n = selectedIds.value.size
+    if (n) {
+      clearSelection()
+      ElMessage.info(t('dockerUx.selection.cleared', { count: n }))
+    }
+  },
+)
+
 async function load() {
   loading.value = true
   try {
     containers.value = (await api.get<ContainerView[]>('/api/docker/containers')) ?? []
     reportError('')
-    const alive = new Set(containers.value.map((c) => c.id))
-    selectedIds.value = new Set(Array.from(selectedIds.value).filter((id) => alive.has(id)))
+    // 按 ID 保存选择，刷新时剔除已不存在的容器
+    selectedIds.value = pruneSelection(selectedIds.value, containers.value)
   } catch (e) {
     reportError((e as Error).message)
   } finally {
@@ -457,52 +480,111 @@ async function checkAll() {
   }
 }
 
-function upgradeSelected() {
-  return batchUpgrade(selected.value, t('docker.container.list.batchConfirm', { count: selected.value.length }), t('docker.container.list.batchTitle'))
-}
+// ---------- 批量升级：勾选、确认和提交用同一份名单 ----------
 
-// 全部升级：升级所有有新版本的容器
-function upgradeAll() {
-  return batchUpgrade(upgradable.value, t('dockerUpdate.upgradeAllConfirm', { count: upgradable.value.length }), t('docker.container.list.batchTitle'))
-}
+const batchVisible = ref(false)
+const batchPlan = ref<BatchPlan | null>(null)
+// batchChanged 为提交前复核发现名单变化时的说明，展示在确认框里
+const batchChanged = ref('')
+// batchRequest 记录本次确认的范围与原始请求，复核失败时据此重新生成预览
+let batchRequest: { kind: BatchKind; ids: string[]; reasons: Record<string, string>; names: Record<string, string> } | null = null
 
-// 重试上一轮升级失败或被跳过的容器（它们仍是原容器，ID 不变），上一轮已经确认过，不再询问
-function retryFailed() {
-  const ids = retryIds(flowItems.value).filter((id) => containers.value.some((c) => c.id === id))
-  if (ids.length) {
-    return batchUpgrade(ids)
-  }
-}
-
-// batchUpgrade 提交批量升级任务；传入 confirmMsg 时先让用户确认
-async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) {
-  if (!ids.length || flowBusy.value) {
+// openBatch 冻结名单并打开确认框；不发任何写请求，取消即零请求
+function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, string> = {}, names: Record<string, string> = {}) {
+  if (flowBusy.value || batchVisible.value) {
     return
   }
-  if (ids.length > MAX_BATCH) {
+  const visible = new Set(filtered.value.map((c) => c.id))
+  const plan = buildBatchPlan(kind, ids, containers.value, { visible, reasons, names })
+  if (plan.tooMany) {
     ElMessage.warning(t('dockerUpdate.tooMany', { max: MAX_BATCH }))
     return
   }
-  const withSelf = containers.value.some((c) => c.self && ids.includes(c.id))
-  if (confirmMsg) {
-    let msg = confirmMsg
-    if (withSelf) {
-      msg += ' ' + t('docker.container.list.batchSelfNote')
-    }
-    try {
-      await ElMessageBox.confirm(msg, title ?? t('docker.container.list.batchTitle'), { type: 'warning' })
-    } catch {
-      return
+  if (!plan.ids.length && !plan.rebuilt.length) {
+    ElMessage.info(t('dockerUx.batch.nothing'))
+    return
+  }
+  batchRequest = { kind, ids, reasons, names }
+  batchChanged.value = ''
+  batchPlan.value = plan
+  batchVisible.value = true
+}
+
+function upgradeSelected() {
+  openBatch('selected', selected.value)
+}
+
+// 升级全部可更新项：范围是所有有新版本的容器（含当前筛选外的），确认框里写明筛选外的数量
+function upgradeAll() {
+  openBatch('all', upgradable.value)
+}
+
+// 重试上一轮失败或被跳过的容器：按原 ID 重新校验，显示上轮原因；同名新 ID 交给用户重新选择
+function retryFailed() {
+  const f = flow.value
+  if (!f) {
+    return
+  }
+  const reasons: Record<string, string> = {}
+  for (const it of flowItems.value) {
+    if (it.error) {
+      reasons[it.id] = it.error
     }
   }
-  if (flowBusy.value) {
+  openBatch('retry', retryIds(flowItems.value), reasons, f.names)
+}
+
+// confirmBatch 提交前重新读取列表，复核冻结名单的目标、忙碌状态与自身标记；有变化时回到预览让用户重新确认
+async function confirmBatch(picked: Set<string>) {
+  const plan = batchPlan.value
+  if (!plan || submitting.value || flowBusy.value) {
     return
   }
   submitting.value = true
   try {
+    const before = containers.value
+    const finalPlan = withRebuilt(plan, picked, before)
+    let fresh: ContainerView[]
+    try {
+      fresh = (await api.get<ContainerView[]>('/api/docker/containers')) ?? []
+    } catch (e) {
+      ElMessage.error((e as Error).message)
+      return
+    }
+    containers.value = fresh
+    selectedIds.value = pruneSelection(selectedIds.value, fresh)
+    const v = verifyBatch(finalPlan.ids, before, fresh)
+    if (!v.ok) {
+      // 名单有变化：用同样的请求范围按最新列表重新生成预览，不提交
+      const req = batchRequest
+      const ids = req ? Array.from(new Set([...req.ids, ...picked])) : finalPlan.ids
+      const visible = new Set(filtered.value.map((c) => c.id))
+      batchPlan.value = buildBatchPlan(finalPlan.kind, ids, fresh, { visible, reasons: req?.reasons, names: req?.names })
+      batchChanged.value = t('dockerUx.batch.changed', { missing: v.missing.length, busy: v.busy.length, self: v.selfChanged.length })
+      return
+    }
+    const ok = await submitBatch(finalPlan.ids, fresh)
+    if (ok) {
+      batchVisible.value = false
+      if (finalPlan.kind === 'selected') {
+        clearSelection()
+      }
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+
+// submitBatch 按确认过的 ID 清单提交批量升级任务，返回是否已提交
+async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolean> {
+  if (!ids.length || ids.length > MAX_BATCH) {
+    return false
+  }
+  const withSelf = list.some((c) => c.self && ids.includes(c.id))
+  try {
     const r = await api.post<{ task: string }>('/api/docker/containers/upgrade-batch', { ids })
     const names: Record<string, string> = {}
-    for (const c of containers.value) {
+    for (const c of list) {
       names[c.id] = c.name
     }
     flow.value = { kind: 'upgrade', taskId: r.task, names, runningTotal: 0, status: 'running', error: '', lines: [], items: ids.map((id) => ({ id, state: 'pending' as const })) }
@@ -518,15 +600,12 @@ async function batchUpgrade(ids: string[], confirmMsg?: string, title?: string) 
       // 没轮询到 done 时 Gately 已重启（标签页在后台被节流或网络慢），新进程里查不到旧任务，同样显示等待层
       overlay.value?.start(t('docker.container.list.selfUpgradeRestarting'))
     } : undefined, true)
+    return true
   } catch (e) {
     ElMessage.error((e as Error).message)
-  } finally {
-    submitting.value = false
+    return false
   }
 }
-
-// 与后端一次批量升级的数量上限一致
-const MAX_BATCH = 200
 
 defineExpose({ reload: load })
 onMounted(load)
@@ -592,6 +671,13 @@ onMounted(load)
   font-size: var(--g-fs-sm);
   font-weight: 600;
   line-height: 18px;
+}
+.g-sel {
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-sm);
+  background: var(--el-color-primary-light-9);
+  color: var(--g-text-primary);
 }
 .dlg-text {
   margin: 0 0 var(--g-space-5);

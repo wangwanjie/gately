@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "Effacer la sélection",
+    "groupSelected": "{count} sélectionné(s)",
+    "cleared": "Filtre modifié, {count} sélection(s) effacée(s)"
+  },
+  "batch": {
+    "titleSelected": "Mettre à jour les conteneurs sélectionnés",
+    "titleAll": "Mettre à jour tous les conteneurs concernés",
+    "titleRetry": "Relancer les échecs et les ignorés",
+    "scopeSelected": "Les {count} conteneurs sélectionnés seront mis à jour un par un. Les services concernés sont brièvement interrompus ; l’ancien conteneur est restauré si le nouveau ne démarre pas.",
+    "scopeAll": "Les {count} conteneurs pouvant être mis à jour le seront un par un. Les services concernés sont brièvement interrompus ; l’ancien conteneur est restauré si le nouveau ne démarre pas.",
+    "scopeAllOutside": "Les {count} conteneurs pouvant être mis à jour le seront un par un, dont {outside} hors du filtre actuel. Les services concernés sont brièvement interrompus.",
+    "scopeRetry": "Les {count} conteneurs en échec ou ignorés la dernière fois seront de nouveau mis à jour ; leurs ID d’origine ont été vérifiés.",
+    "busyNote": "{count} conteneur(s) sont en cours de mise à jour ou de recréation et seront ignorés par le serveur",
+    "selfTag": "Gately lui-même",
+    "busyTag": "Occupé",
+    "outsideTag": "Hors filtre",
+    "lastReason": "Dernière raison : {reason}",
+    "rebuiltTitle": "Ces conteneurs ont été recréés avec un nouvel ID. Cochez-les de nouveau pour les mettre à jour :",
+    "missing": "{count} conteneur(s) n’existent plus et seront ignorés",
+    "confirm": "Mettre à jour {count}",
+    "nothing": "Aucun conteneur à mettre à jour",
+    "changed": "La liste a changé pendant la confirmation ({missing} disparus, {busy} occupés, {self} avec un indicateur Gately modifié). Elle a été actualisée, veuillez confirmer de nouveau"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "Clear selection",
+    "groupSelected": "{count} selected",
+    "cleared": "Filter changed, cleared {count} selected item(s)"
+  },
+  "batch": {
+    "titleSelected": "Upgrade selected containers",
+    "titleAll": "Upgrade all updatable containers",
+    "titleRetry": "Retry failed and skipped",
+    "scopeSelected": "The {count} selected containers will be upgraded one by one. Related services are briefly interrupted; the old container is restored if the new one fails to start.",
+    "scopeAll": "All {count} updatable containers will be upgraded one by one. Related services are briefly interrupted; the old container is restored if the new one fails to start.",
+    "scopeAllOutside": "All {count} updatable containers will be upgraded one by one, including {outside} outside the current filter. Related services are briefly interrupted.",
+    "scopeRetry": "The {count} containers that failed or were skipped last time will be upgraded again; their original IDs were checked.",
+    "busyNote": "{count} container(s) are being upgraded or rebuilt and will be skipped by the server",
+    "selfTag": "Gately itself",
+    "busyTag": "Busy",
+    "outsideTag": "Outside filter",
+    "lastReason": "Last reason: {reason}",
+    "rebuiltTitle": "These containers were rebuilt with new IDs. Tick them again to upgrade:",
+    "missing": "{count} container(s) no longer exist and will be skipped",
+    "confirm": "Upgrade {count}",
+    "nothing": "No containers to upgrade",
+    "changed": "The list changed while confirming ({missing} gone, {busy} busy, {self} with a changed self flag). It has been refreshed; please confirm again"
+  }
+}

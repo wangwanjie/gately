@@ -1,0 +1,26 @@
+{
+  "selection": {
+    "clear": "Limpar seleção",
+    "groupSelected": "{count} selecionados",
+    "cleared": "O filtro mudou; {count} seleções foram limpas"
+  },
+  "batch": {
+    "titleSelected": "Atualizar contêineres selecionados",
+    "titleAll": "Atualizar todos os atualizáveis",
+    "titleRetry": "Repetir falhas e ignorados",
+    "scopeSelected": "Os {count} contêineres selecionados serão atualizados um a um. Os serviços relacionados ficam brevemente interrompidos; se o novo contêiner não iniciar, o antigo é restaurado.",
+    "scopeAll": "Todos os {count} contêineres atualizáveis serão atualizados um a um. Os serviços relacionados ficam brevemente interrompidos; se o novo contêiner não iniciar, o antigo é restaurado.",
+    "scopeAllOutside": "Todos os {count} contêineres atualizáveis serão atualizados um a um, incluindo {outside} fora do filtro atual. Os serviços relacionados ficam brevemente interrompidos.",
+    "scopeRetry": "Os {count} contêineres que falharam ou foram ignorados da última vez serão atualizados de novo; os IDs originais foram verificados.",
+    "busyNote": "{count} contêineres estão sendo atualizados ou recriados e serão ignorados pelo servidor",
+    "selfTag": "O próprio Gately",
+    "busyTag": "Ocupado",
+    "outsideTag": "Fora do filtro",
+    "lastReason": "Último motivo: {reason}",
+    "rebuiltTitle": "Estes contêineres foram recriados com novo ID. Marque-os novamente para atualizar:",
+    "missing": "{count} contêineres não existem mais e serão ignorados",
+    "confirm": "Atualizar {count}",
+    "nothing": "Nenhum contêiner para atualizar",
+    "changed": "A lista mudou durante a confirmação ({missing} sumiram, {busy} ocupados, {self} com marca própria alterada). Ela foi atualizada; confirme novamente"
+  }
+}
