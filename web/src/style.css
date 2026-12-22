@@ -569,6 +569,11 @@ html.theme-vt *::after {
     justify-content: center;
     min-height: 40px;
   }
+  /* 卡片标题栏、工具栏里含搜索框（ListTools）的操作区撑满整行，搜索框才能吃掉剩余宽度、按钮贴右 */
+  .g-card-head > :has(> .list-filter),
+  .g-sticky-bar > :has(> .list-filter) {
+    flex: 1 1 100%;
+  }
   /* 标签在左侧的表单项，标签行高跟随 40px 的控件，文字与输入框居中对齐 */
   html .el-form-item:not(.el-form-item--label-top) > .el-form-item__label {
     height: 40px;

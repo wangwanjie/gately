@@ -41,9 +41,11 @@ defineProps<{ gl: GroupedListState<T>; placeholder?: string; size?: 'default' | 
     width: 104px;
   }
 }
+/* 手机上搜索框占满所在行的剩余宽度，后面的排序等按钮贴到最右；所在的卡片标题栏、工具栏操作区由全局样式撑满整行 */
 @media (max-width: 767.98px) {
   .list-filter {
-    width: 160px;
+    flex: 1 1 9em;
+    min-width: 0;
   }
 }
 </style>

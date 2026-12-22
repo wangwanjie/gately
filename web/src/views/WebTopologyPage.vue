@@ -52,9 +52,4 @@ const editor = ref<InstanceType<typeof Web>>()
 .site-filter {
   width: 220px;
 }
-@media (max-width: 767.98px) {
-  .site-filter {
-    width: 160px;
-  }
-}
 </style>

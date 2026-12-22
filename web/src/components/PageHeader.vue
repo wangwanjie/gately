@@ -275,6 +275,13 @@ p {
   .page-head-actions {
     width: 100%;
   }
+  /* 操作区里的搜索框占满同一行剩余宽度：紧跟其后的按钮被推到最右，最右按钮与页面右边缘对齐；
+     按钮多到一行放不下时，搜索框至少保留约 9 个字宽，其余按钮换到下一行。
+     flex-basis 优先于各页给搜索框写的桌面宽度，手机上不用再单独覆盖 */
+  .page-head-actions > :deep(.el-input) {
+    flex: 1 1 9em;
+    min-width: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-head.is-sticky {

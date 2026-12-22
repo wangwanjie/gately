@@ -66,3 +66,14 @@ test('组件样式不把输入框、下拉框、单选按钮的高度写死成�
   }
   assert.deepEqual(bad, [])
 })
+
+test('手机上搜索框占满所在行剩余宽度，按钮贴右', () => {
+  const read = (p) => readFileSync(join(root, p), 'utf8')
+  assert.match(mobileBlocks(read('components/PageHeader.vue')), /\.page-head-actions > :deep\(\.el-input\)\s*\{[^}]*flex:\s*1 1 9em/)
+  assert.match(mobileBlocks(read('components/ListTools.vue')), /\.list-filter\s*\{[^}]*flex:\s*1 1 9em/)
+  assert.match(mobileBlocks(css), /\.g-card-head > :has\(> \.list-filter\)[\s\S]*?\{[^}]*flex:\s*1 1 100%/)
+  // 手机断点下不再给页头搜索框写死宽度，否则会与占满剩余宽度的规则打架
+  for (const f of ['components/ListTools.vue', 'views/Web.vue', 'views/WebTopologyPage.vue']) {
+    assert.doesNotMatch(mobileBlocks(read(f)), /\.(list|site)-filter\s*\{[^}]*(?<![-\w])width:/, f)
+  }
+})

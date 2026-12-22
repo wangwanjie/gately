@@ -1843,9 +1843,6 @@ onMounted(async () => {
   min-height: 32px;
 }
 @media (max-width: 767.98px) {
-  .site-filter {
-    width: 160px;
-  }
   .user-route-users {
     width: 120px;
   }
