@@ -182,9 +182,7 @@ function bindOf(it: Row) {
 .gl-block :deep(.group-header) {
   border-radius: var(--g-radius);
 }
-.gl-rows.is-grouped {
-  margin-left: var(--g-space-6);
-}
+/* 分组内的卡片与分组标题左右边缘对齐，归属关系由标题在上、卡片紧随表达，不再额外缩进 */
 .grouped-list.is-sorting .gl-rows :deep(.gl-item[draggable='true']) {
   cursor: grab;
 }
@@ -207,18 +205,10 @@ function bindOf(it: Row) {
 .grouped-list.is-flush .gl-block :deep(.group-header) {
   border-radius: 0;
 }
-.gl-rows.is-flush.is-grouped {
-  margin-left: 0;
-}
 .gl-rows.is-flush :deep(.gl-item.drop-before) {
   box-shadow: inset 0 3px 0 var(--el-color-primary);
 }
 .gl-rows.is-flush :deep(.gl-item.drop-after) {
   box-shadow: inset 0 -3px 0 var(--el-color-primary);
-}
-@media (max-width: 767.98px) {
-  .gl-rows.is-grouped {
-    margin-left: var(--g-space-3);
-  }
 }
 </style>
