@@ -112,6 +112,9 @@ body,
 
 body {
   overflow-x: hidden;
+  /* 关闭 iOS / Android 的系统点击高亮：带点击监听的整卡在点到卡片里的按钮时会被整块染色；
+     按钮、卡片等各自有按下与悬停反馈 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* 锚点跳转、scrollIntoView 与键盘聚焦滚动时，目标停在吸顶区域下方，不被顶栏和页面头部挡住 */

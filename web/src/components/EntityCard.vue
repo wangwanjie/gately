@@ -105,15 +105,22 @@ function onRootKey(e: KeyboardEvent) {
   display: flex;
   flex-direction: column;
 }
-.entity:hover {
-  border-color: var(--el-border-color);
+/* 悬停效果只给有鼠标的设备：触屏上 :hover 会在点击后一直保留，点卡片里的按钮时整张卡片像在闪 */
+@media (hover: hover) {
+  .entity:hover {
+    border-color: var(--el-border-color);
+  }
+  .entity.is-clickable:hover {
+    box-shadow: var(--g-shadow-sm);
+    background-image: linear-gradient(var(--g-hover-bg), var(--g-hover-bg));
+  }
 }
 /* 可点击的卡片：手形指针、悬停浮起阴影与浅底色，键盘聚焦显示焦点环 */
 .entity.is-clickable {
   cursor: pointer;
 }
-.entity.is-clickable:hover {
-  box-shadow: var(--g-shadow-sm);
+/* 按下反馈：只在按到卡片空白处时出现（按在卡片里的按钮、开关上时由 :has 排除），代替系统的整块点击高亮 */
+.entity.is-clickable:active:not(:has(button:active, a:active, input:active, .el-switch:active, [role='button']:active)) {
   background-image: linear-gradient(var(--g-hover-bg), var(--g-hover-bg));
 }
 .entity.is-clickable:focus-visible {
