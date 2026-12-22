@@ -34,6 +34,10 @@ type Query struct {
 	// Text 在标题、消息、对象名称、字段名中做不区分大小写的子串匹配
 	Text  string
 	Limit int
+	// LogLevel 为运行日志的最低级别：默认只取警告及以上（概览与时间线的开销边界），显式选择 info 或 debug 时按所选
+	LogLevel string
+	// Access 判断能否读取某个模块的内容，由接口按请求身份设置；跨模块取运行日志时据此跳过没有权限的模块
+	Access func(module string) bool `json:"-"`
 }
 
 // 查询上限
@@ -46,7 +50,7 @@ const (
 
 // ParseQuery 从查询参数解析条件：module、object、from、to（RFC 3339 或毫秒时间戳）、kinds（逗号分隔）、level、q、limit。
 func ParseQuery(v url.Values, now time.Time) Query {
-	q := Query{Module: strings.TrimSpace(v.Get("module")), Object: strings.Trim(strings.TrimSpace(v.Get("object")), "/"), Level: v.Get("level"), Text: strings.TrimSpace(v.Get("q"))}
+	q := Query{Module: strings.TrimSpace(v.Get("module")), Object: strings.Trim(strings.TrimSpace(v.Get("object")), "/"), Level: v.Get("level"), LogLevel: v.Get("logLevel"), Text: strings.TrimSpace(v.Get("q"))}
 	q.From = parseTime(v.Get("from"))
 	q.To = parseTime(v.Get("to"))
 	if q.To.IsZero() {
@@ -168,8 +172,8 @@ type Engine struct {
 	Rec *Recorder
 	// Audit 返回时间范围内属于 module（为空表示全部）的审计记录，可为 nil
 	Audit func(q Query) []Entry
-	// Logs 返回对象相关的运行日志（警告及以上），可为 nil
-	Logs func(q Query) []Entry
+	// Logs 返回对象相关的运行日志与本次取日志的范围说明，可为 nil
+	Logs func(q Query) ([]Entry, *LogScope)
 	// Sources 返回当前可用的额外来源（模块可能被关闭），可为 nil
 	Sources func() []Source
 	// Location 为实例时区，nil 时使用 time.Local
@@ -187,6 +191,23 @@ type Result struct {
 	// From、To 为实际查询的时间范围
 	From time.Time `json:"from"`
 	To   time.Time `json:"to"`
+	// Logs 说明运行日志部分的范围（是否包含、哪些模块、最低级别、每个模块的上限与是否截断），
+	// 没有勾选运行日志类别时为 nil；界面据此解释空结果
+	Logs *LogScope `json:"logs,omitempty"`
+}
+
+// LogScope 是时间线里运行日志部分的取数范围。
+type LogScope struct {
+	// Modules 为实际查询了运行日志的模块（已按读权限过滤）
+	Modules []string `json:"modules"`
+	// MinLevel 为最低级别：默认只取警告及以上，显式选择信息或调试级别时按所选
+	MinLevel string `json:"minLevel"`
+	// PerModule 为每个模块最多取的条数
+	PerModule int `json:"perModule"`
+	// Capped 为某个模块达到了上限，更早的日志没有取到
+	Capped bool `json:"capped"`
+	// Found 为取到的运行日志条数（合并其他来源与截断前）
+	Found int `json:"found"`
 }
 
 // maxScanRecords 为单次查询最多扫描的记录行数（默认存储上限约 32 MiB，每行数百字节，足以覆盖常见范围）。
@@ -244,8 +265,11 @@ func (e *Engine) Query(q Query, acc Access) Result {
 			add(en)
 		}
 	}
-	if e.Logs != nil && q.Want(KindLog) && q.Module != "" {
-		for _, en := range e.Logs(q) {
+	var logScope *LogScope
+	if e.Logs != nil && q.Want(KindLog) {
+		entries, scope := e.Logs(q)
+		logScope = scope
+		for _, en := range entries {
 			add(en)
 		}
 	}
@@ -259,7 +283,7 @@ func (e *Engine) Query(q Query, acc Access) Result {
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Time.After(out[j].Time) })
-	res := Result{Entries: out, From: q.From.In(loc), To: q.To.In(loc)}
+	res := Result{Entries: out, From: q.From.In(loc), To: q.To.In(loc), Logs: logScope}
 	if len(res.Entries) > q.Limit {
 		res.Entries = res.Entries[:q.Limit]
 		res.Truncated = true

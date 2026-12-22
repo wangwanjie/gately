@@ -15,6 +15,17 @@ func (a *App) handleAudit(w http.ResponseWriter, r *http.Request) {
 	qs := r.URL.Query()
 	limit, _ := strconv.Atoi(qs.Get("limit"))
 	offset, _ := strconv.Atoi(qs.Get("offset"))
+	from, ok1 := parseLogTime(qs.Get("from"))
+	to, ok2 := parseLogTime(qs.Get("to"))
+	if !ok1 || !ok2 {
+		httpx.Error(w, http.StatusBadRequest, "from 或 to 参数无效")
+		return
+	}
+	result := qs.Get("result")
+	if result != "" && result != "ok" && result != "fail" {
+		httpx.Error(w, http.StatusBadRequest, "result 参数无效，可选 ok 或 fail")
+		return
+	}
 	httpx.OK(w, a.audit.Search(audit.Query{
 		Category: qs.Get("category"),
 		Module:   qs.Get("module"),
@@ -22,6 +33,9 @@ func (a *App) handleAudit(w http.ResponseWriter, r *http.Request) {
 		Text:     qs.Get("q"),
 		Limit:    limit,
 		Offset:   offset,
+		From:     from,
+		To:       to,
+		Result:   result,
 	}))
 }
 

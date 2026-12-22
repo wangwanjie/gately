@@ -148,6 +148,7 @@ func (a *App) handleTimeline(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusForbidden, "没有查看模块 %s 的权限", q.Module)
 		return
 	}
+	q.Access = acc.Module
 	httpx.OK(w, a.timelineEngine().Query(q, acc))
 }
 
@@ -220,48 +221,80 @@ func (a *App) timelineAudit(q timeline.Query) []timeline.Entry {
 	return out
 }
 
-// timelineLogs 返回对象所属模块的警告与错误日志。Web 服务的监听及其站点按监听器 key 精确匹配；
-// 其他对象只能按来源名称匹配，同名对象的日志会混在一起，条目标记 nameMatched。
-func (a *App) timelineLogs(q timeline.Query) []timeline.Entry {
-	var buf *logbuf.Buffer
+// 时间线运行日志的取数上限：指定模块时每个模块最多 200 条；未指定模块时跨全部有读权限的模块，每个模块最多 50 条
+const (
+	timelineLogsOne = 200
+	timelineLogsAll = 50
+)
+
+// timelineLogs 返回对象所属模块的运行日志，默认只取警告及以上，时间线级别选了信息或调试时按所选级别。
+// 未指定模块时跨全部已开启且有读权限的模块取（每个模块最多 50 条），指定模块时最多 200 条。
+// Web 服务的监听及其站点按监听器 key 精确匹配；其他对象按稳定 ID（obj 字段）匹配，旧日志按来源名称关联（nameMatched）。
+// 同时返回取数范围，界面据此说明“只取了警告以上”“某模块达到上限”等，避免把空结果误认为没有问题。
+func (a *App) timelineLogs(q timeline.Query) ([]timeline.Entry, *timeline.LogScope) {
+	scope := &timeline.LogScope{Modules: []string{}, MinLevel: logbuf.LevelWarn, PerModule: timelineLogsOne}
+	// 运行日志默认只取警告及以上；显式选择信息或调试级别时按所选。时间线本身的最低级别更严格（错误）时以它为准
+	if q.LogLevel == logbuf.LevelInfo || q.LogLevel == logbuf.LevelDebug {
+		scope.MinLevel = q.LogLevel
+	}
+	if q.Level == logbuf.LevelError {
+		scope.MinLevel = logbuf.LevelError
+	}
+	type src struct {
+		id  string
+		buf *logbuf.Buffer
+	}
+	var list []src
 	if q.Module == systemModule {
-		buf = a.sysLogs
+		list = append(list, src{systemModule, a.sysLogs})
 	} else {
 		for _, e := range a.modules {
-			if e.mod.ID() == q.Module && e.enabled {
-				buf = e.logs
+			if e.enabled && (q.Module == "" || e.mod.ID() == q.Module) {
+				list = append(list, src{e.mod.ID(), e.logs})
 			}
 		}
-	}
-	if buf == nil {
-		return nil
-	}
-	f := &logbuf.Filter{MinLevel: logbuf.LevelWarn, From: q.From, To: q.To}
-	nameMatched := false
-	if q.Object != "" {
-		parts := strings.Split(q.Object, "/")
-		switch {
-		case q.Module == "webservice" && len(parts) >= 2 && parts[0] == "listeners":
-			f.Listener = parts[1]
-		default:
-			name := a.timelineObjectName(q.Module, q.Object)
-			if name == "" {
-				return nil
-			}
-			f.Source = name
-			nameMatched = true
+		if q.Module == "" {
+			list = append([]src{{systemModule, a.sysLogs}}, list...)
+			scope.PerModule = timelineLogsAll
 		}
 	}
-	entries := buf.Query(0, 0, 200, f)
-	out := make([]timeline.Entry, 0, len(entries))
-	for _, e := range entries {
-		out = append(out, timeline.Entry{
-			Record:      timeline.Record{Time: e.Time, Kind: timeline.KindLog, Level: e.Level, Module: q.Module, Message: e.Message},
-			Source:      e.Source,
-			NameMatched: nameMatched,
-		})
+	var out []timeline.Entry
+	for _, s := range list {
+		if q.Access != nil && !q.Access(s.id) {
+			continue
+		}
+		f := &logbuf.Filter{MinLevel: scope.MinLevel, From: q.From, To: q.To}
+		nameMatched := false
+		if q.Object != "" && s.id == q.Module {
+			parts := strings.Split(q.Object, "/")
+			switch {
+			case s.id == "webservice" && len(parts) >= 2 && parts[0] == "listeners":
+				f.Listener = parts[1]
+			default:
+				name := a.timelineObjectName(s.id, q.Object)
+				key := parts[len(parts)-1]
+				if name == "" && key == "" {
+					continue
+				}
+				f.Obj = &logbuf.ObjectCond{Key: key, Name: name}
+				nameMatched = true
+			}
+		}
+		scope.Modules = append(scope.Modules, s.id)
+		entries := s.buf.Query(0, 0, scope.PerModule, f)
+		if len(entries) >= scope.PerModule {
+			scope.Capped = true
+		}
+		for _, e := range entries {
+			out = append(out, timeline.Entry{
+				Record:      timeline.Record{Time: e.Time, Kind: timeline.KindLog, Level: e.Level, Module: s.id, Message: e.Message},
+				Source:      e.Source,
+				NameMatched: nameMatched && e.Fields[logbuf.FieldObj] == "",
+			})
+		}
 	}
-	return out
+	scope.Found = len(out)
+	return out, scope
 }
 
 // timelineObjectName 从当前配置中查出对象的名称。

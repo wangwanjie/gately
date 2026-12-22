@@ -132,6 +132,10 @@ type Query struct {
 	Limit int
 	// Offset 跳过最新的若干条匹配记录，用于翻页
 	Offset int
+	// From、To 为时间范围（含两端），零值表示不限
+	From, To time.Time
+	// Result 为结果：ok 成功（状态码小于 400 或非请求类记录），fail 失败（状态码 400 及以上）；为空不限
+	Result string
 }
 
 // Result 是一页查询结果。
@@ -188,6 +192,22 @@ func (q Query) match(e Entry, text string) bool {
 	}
 	if q.Actor != "" && e.Actor != q.Actor {
 		return false
+	}
+	if !q.From.IsZero() && e.Time.Before(q.From) {
+		return false
+	}
+	if !q.To.IsZero() && e.Time.After(q.To) {
+		return false
+	}
+	switch q.Result {
+	case "ok":
+		if e.Status >= 400 {
+			return false
+		}
+	case "fail":
+		if e.Status < 400 {
+			return false
+		}
 	}
 	if text != "" {
 		hay := strings.ToLower(e.Path + " " + e.Actor + " " + e.IP + " " + e.Via + " " + e.Detail + " " + e.Method)
