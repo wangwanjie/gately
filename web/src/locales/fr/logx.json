@@ -113,7 +113,8 @@
     "stage": "Étape",
     "result": "Résultat",
     "target": "Destination",
-    "reason": "Motif"
+    "reason": "Motif",
+    "tool": "Outil"
   },
   "deny": {
     "ban": "Banni",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "Réussi",
-    "fail": "Échoué"
+    "fail": "Échoué",
+    "canceled": "Annulé"
   },
   "ssl": {
     "lastRun": "Dernière émission",
@@ -339,5 +341,20 @@
     "oom": "arrêté par manque de mémoire",
     "restarts": "redémarré automatiquement {n} fois",
     "lastLines": "voici les {n} dernières lignes avant l'arrêt"
+  },
+  "nettools": {
+    "copyReport": "Copier le rapport",
+    "related": "Enregistrements liés",
+    "relatedNote": "Les journaux d'exécution n'enregistrent que le début et le résultat de chaque diagnostic ; la sortie ligne par ligne et les résultats de l'analyse figurent dans le résultat de la page de diagnostic",
+    "scopeNote": "Ce qui précède est le résultat interactif de ce diagnostic, conservé uniquement en mémoire (les exécutions les plus récentes) ; les journaux d'exécution n'enregistrent que son début et son résultat, voir « Enregistrements liés »",
+    "reportHeading": "Rapport de diagnostic réseau Gately",
+    "reportTask": "Diagnostic",
+    "reportStatus": "État",
+    "reportStarted": "Démarré",
+    "reportFinished": "Terminé",
+    "reportDuration": "Durée",
+    "reportError": "Erreur",
+    "reportOutput": "Sortie",
+    "reportHosts": "Résultats de l'analyse"
   }
 }

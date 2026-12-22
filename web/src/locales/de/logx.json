@@ -113,7 +113,8 @@
     "stage": "Phase",
     "result": "Ergebnis",
     "target": "Verbindungsziel",
-    "reason": "Grund"
+    "reason": "Grund",
+    "tool": "Werkzeug"
   },
   "deny": {
     "ban": "Gesperrt",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "Erfolgreich",
-    "fail": "Fehlgeschlagen"
+    "fail": "Fehlgeschlagen",
+    "canceled": "Abgebrochen"
   },
   "ssl": {
     "lastRun": "Letzte Ausstellung",
@@ -339,5 +341,20 @@
     "oom": "wegen Speichermangel beendet",
     "restarts": "automatisch {n}-mal neu gestartet",
     "lastLines": "Nachfolgend die letzten {n} Zeilen vor dem Beenden"
+  },
+  "nettools": {
+    "copyReport": "Bericht kopieren",
+    "related": "Zugehörige Einträge",
+    "relatedNote": "Laufzeitprotokolle erfassen nur Start und Ergebnis jeder Diagnose; die zeilenweise Ausgabe und die Scan-Ergebnisse stehen im Ergebnis der Diagnoseseite",
+    "scopeNote": "Das Obige ist das interaktive Ergebnis dieser Diagnose, nur im Speicher abgelegt (die letzten mehreren Durchläufe); Laufzeitprotokolle erfassen nur deren Start und Ergebnis, siehe „Zugehörige Einträge“",
+    "reportHeading": "Gately Netzwerkdiagnosebericht",
+    "reportTask": "Diagnose",
+    "reportStatus": "Status",
+    "reportStarted": "Gestartet",
+    "reportFinished": "Beendet",
+    "reportDuration": "Dauer",
+    "reportError": "Fehler",
+    "reportOutput": "Ausgabe",
+    "reportHosts": "Scan-Ergebnisse"
   }
 }

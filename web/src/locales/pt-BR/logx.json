@@ -113,7 +113,8 @@
     "stage": "Etapa",
     "result": "Resultado",
     "target": "Destino da conexão",
-    "reason": "Motivo"
+    "reason": "Motivo",
+    "tool": "Ferramenta"
   },
   "deny": {
     "ban": "Banido",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "Sucesso",
-    "fail": "Falha"
+    "fail": "Falha",
+    "canceled": "Cancelado"
   },
   "ssl": {
     "lastRun": "Última emissão",
@@ -339,5 +341,20 @@
     "oom": "encerrado por falta de memória",
     "restarts": "reiniciado automaticamente {n} vezes",
     "lastLines": "abaixo estão as últimas {n} linhas antes de sair"
+  },
+  "nettools": {
+    "copyReport": "Copiar relatório",
+    "related": "Registros relacionados",
+    "relatedNote": "Os logs de execução registram apenas o início e o resultado de cada diagnóstico; a saída linha a linha e os resultados da varredura ficam no resultado da página de diagnóstico",
+    "scopeNote": "O acima é o resultado interativo deste diagnóstico, mantido apenas na memória (as execuções mais recentes); os logs de execução registram apenas seu início e resultado, veja \"Registros relacionados\"",
+    "reportHeading": "Relatório de diagnóstico de rede do Gately",
+    "reportTask": "Diagnóstico",
+    "reportStatus": "Status",
+    "reportStarted": "Iniciado",
+    "reportFinished": "Concluído",
+    "reportDuration": "Duração",
+    "reportError": "Erro",
+    "reportOutput": "Saída",
+    "reportHosts": "Resultados da varredura"
   }
 }

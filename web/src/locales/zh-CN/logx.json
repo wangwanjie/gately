@@ -113,7 +113,8 @@
     "stage": "阶段",
     "result": "结果",
     "target": "连接目标",
-    "reason": "原因"
+    "reason": "原因",
+    "tool": "工具"
   },
   "deny": {
     "ban": "已封禁",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "成功",
-    "fail": "失败"
+    "fail": "失败",
+    "canceled": "已取消"
   },
   "ssl": {
     "lastRun": "本轮签发",
@@ -339,5 +341,20 @@
     "oom": "因内存不足被终止",
     "restarts": "已自动重启 {n} 次",
     "lastLines": "下面是退出前的最后 {n} 行"
+  },
+  "nettools": {
+    "copyReport": "复制报告",
+    "related": "相关记录",
+    "relatedNote": "运行日志只记录每次诊断的开始与结果；逐行输出与扫描结果在诊断页面的结果里",
+    "scopeNote": "以上是本次诊断的交互结果，只保存在内存中（最近的若干次）；运行日志只记录诊断的开始与结果，可点「相关记录」查看",
+    "reportHeading": "Gately 网络诊断报告",
+    "reportTask": "诊断",
+    "reportStatus": "状态",
+    "reportStarted": "开始",
+    "reportFinished": "结束",
+    "reportDuration": "用时",
+    "reportError": "错误",
+    "reportOutput": "输出",
+    "reportHosts": "扫描结果"
   }
 }

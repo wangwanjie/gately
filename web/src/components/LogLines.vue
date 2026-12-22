@@ -187,7 +187,7 @@ function fieldValue(key: string, value: string) {
   if (key === 'stage' && stages.includes(value)) {
     return t(`logx.stage.${value}`)
   }
-  if (key === 'result' && (value === 'ok' || value === 'fail')) {
+  if (key === 'result' && (value === 'ok' || value === 'fail' || value === 'canceled')) {
     return t(`logx.result.${value}`)
   }
   if (key === 'dur') {

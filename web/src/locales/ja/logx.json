@@ -113,7 +113,8 @@
     "stage": "段階",
     "result": "結果",
     "target": "接続先",
-    "reason": "理由"
+    "reason": "理由",
+    "tool": "ツール"
   },
   "deny": {
     "ban": "BAN 済み",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "成功",
-    "fail": "失敗"
+    "fail": "失敗",
+    "canceled": "キャンセル済み"
   },
   "ssl": {
     "lastRun": "今回の発行",
@@ -339,5 +341,20 @@
     "oom": "メモリ不足で強制終了されました",
     "restarts": "{n} 回自動的に再起動されました",
     "lastLines": "以下は終了前の最後の {n} 行です"
+  },
+  "nettools": {
+    "copyReport": "レポートをコピー",
+    "related": "関連記録",
+    "relatedNote": "実行ログには各診断の開始と結果のみが記録されます。行単位の出力とスキャン結果は診断ページの結果に表示されます",
+    "scopeNote": "以上は今回の診断のインタラクティブな結果で、メモリ内（直近の数回分）にのみ保存されます。実行ログには診断の開始と結果のみが記録され、「関連記録」から確認できます",
+    "reportHeading": "Gately ネットワーク診断レポート",
+    "reportTask": "診断",
+    "reportStatus": "状態",
+    "reportStarted": "開始",
+    "reportFinished": "終了",
+    "reportDuration": "所要時間",
+    "reportError": "エラー",
+    "reportOutput": "出力",
+    "reportHosts": "スキャン結果"
   }
 }

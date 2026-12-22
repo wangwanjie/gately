@@ -113,7 +113,8 @@
     "stage": "Etapa",
     "result": "Resultado",
     "target": "Destino de conexión",
-    "reason": "Motivo"
+    "reason": "Motivo",
+    "tool": "Herramienta"
   },
   "deny": {
     "ban": "Bloqueado",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "Correcto",
-    "fail": "Fallido"
+    "fail": "Fallido",
+    "canceled": "Cancelado"
   },
   "ssl": {
     "lastRun": "Última emisión",
@@ -339,5 +341,20 @@
     "oom": "terminado por falta de memoria",
     "restarts": "reiniciado automáticamente {n} veces",
     "lastLines": "a continuación, las últimas {n} líneas antes de salir"
+  },
+  "nettools": {
+    "copyReport": "Copiar informe",
+    "related": "Registros relacionados",
+    "relatedNote": "Los registros de ejecución solo guardan el inicio y el resultado de cada diagnóstico; la salida línea por línea y los resultados del escaneo están en el resultado de la página de diagnóstico",
+    "scopeNote": "Lo anterior es el resultado interactivo de este diagnóstico, guardado solo en memoria (las ejecuciones más recientes); los registros de ejecución solo guardan su inicio y resultado, consulta \"Registros relacionados\"",
+    "reportHeading": "Informe de diagnóstico de red de Gately",
+    "reportTask": "Diagnóstico",
+    "reportStatus": "Estado",
+    "reportStarted": "Iniciado",
+    "reportFinished": "Finalizado",
+    "reportDuration": "Duración",
+    "reportError": "Error",
+    "reportOutput": "Salida",
+    "reportHosts": "Resultados del escaneo"
   }
 }

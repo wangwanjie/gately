@@ -113,7 +113,8 @@
     "stage": "階段",
     "result": "結果",
     "target": "連線目標",
-    "reason": "原因"
+    "reason": "原因",
+    "tool": "工具"
   },
   "deny": {
     "ban": "已封鎖",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "成功",
-    "fail": "失敗"
+    "fail": "失敗",
+    "canceled": "已取消"
   },
   "ssl": {
     "lastRun": "本輪簽發",
@@ -339,5 +341,20 @@
     "oom": "因記憶體不足被終止",
     "restarts": "已自動重新啟動 {n} 次",
     "lastLines": "下面是退出前的最後 {n} 行"
+  },
+  "nettools": {
+    "copyReport": "複製報告",
+    "related": "相關記錄",
+    "relatedNote": "運行日誌只記錄每次診斷的開始與結果；逐行輸出與掃描結果在診斷頁面的結果裡",
+    "scopeNote": "以上是本次診斷的互動結果，只保存在記憶體中（最近的若干次）；運行日誌只記錄診斷的開始與結果，可點「相關記錄」查看",
+    "reportHeading": "Gately 網路診斷報告",
+    "reportTask": "診斷",
+    "reportStatus": "狀態",
+    "reportStarted": "開始",
+    "reportFinished": "結束",
+    "reportDuration": "耗時",
+    "reportError": "錯誤",
+    "reportOutput": "輸出",
+    "reportHosts": "掃描結果"
   }
 }

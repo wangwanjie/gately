@@ -269,11 +269,16 @@ func (m *Module) start(req Request) (*Task, error) {
 	m.pruneLocked()
 	m.mu.Unlock()
 
+	// 运行日志只记每次诊断的开始与结果（任务 ID 作为关联 ID）；逐行输出与结构化结果是交互结果，只保存在任务里
+	log := m.log
+	if log != nil {
+		log = log.With(logbuf.Fields{logbuf.FieldRID: t.ID, "tool": req.Tool})
+		log.Infof("开始诊断：%s", t.Title)
+	}
 	go func() {
 		defer cancel()
 		err := fn(ctx, m, req, output{m: m, t: t})
 		m.mu.Lock()
-		defer m.mu.Unlock()
 		t.Finished = time.Now()
 		switch {
 		case errors.Is(ctx.Err(), context.Canceled):
@@ -282,6 +287,20 @@ func (m *Module) start(req Request) (*Task, error) {
 			t.Status, t.Error = "error", err.Error()
 		default:
 			t.Status = "done"
+		}
+		status, title, d := t.Status, t.Title, t.Finished.Sub(t.Started)
+		m.mu.Unlock()
+		if log == nil {
+			return
+		}
+		fl := log.With(logbuf.Fields{logbuf.FieldDur: strconv.FormatInt(d.Milliseconds(), 10)})
+		switch status {
+		case "canceled":
+			fl.With(logbuf.Fields{"result": "canceled"}).Infof("诊断已取消：%s", title)
+		case "error":
+			fl.With(logbuf.Fields{"result": "fail"}).Warnf("诊断失败：%s：%v", title, err)
+		default:
+			fl.With(logbuf.Fields{"result": "ok"}).Infof("诊断完成：%s，用时 %s", title, d.Round(time.Millisecond))
 		}
 	}()
 	return t, nil

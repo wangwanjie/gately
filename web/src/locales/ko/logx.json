@@ -113,7 +113,8 @@
     "stage": "단계",
     "result": "결과",
     "target": "연결 대상",
-    "reason": "사유"
+    "reason": "사유",
+    "tool": "도구"
   },
   "deny": {
     "ban": "차단됨",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "성공",
-    "fail": "실패"
+    "fail": "실패",
+    "canceled": "취소됨"
   },
   "ssl": {
     "lastRun": "이번 발급",
@@ -339,5 +341,20 @@
     "oom": "메모리 부족으로 종료됨",
     "restarts": "자동으로 {n}회 재시작됨",
     "lastLines": "아래는 종료 전 마지막 {n}줄입니다"
+  },
+  "nettools": {
+    "copyReport": "보고서 복사",
+    "related": "관련 기록",
+    "relatedNote": "실행 로그에는 각 진단의 시작과 결과만 기록됩니다. 줄 단위 출력과 스캔 결과는 진단 페이지의 결과에 있습니다",
+    "scopeNote": "위 내용은 이번 진단의 상호작용 결과로, 메모리에만 저장됩니다(최근 몇 회). 실행 로그에는 진단의 시작과 결과만 기록되며 '관련 기록'에서 확인할 수 있습니다",
+    "reportHeading": "Gately 네트워크 진단 보고서",
+    "reportTask": "진단",
+    "reportStatus": "상태",
+    "reportStarted": "시작",
+    "reportFinished": "종료",
+    "reportDuration": "소요 시간",
+    "reportError": "오류",
+    "reportOutput": "출력",
+    "reportHosts": "스캔 결과"
   }
 }

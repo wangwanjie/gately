@@ -113,7 +113,8 @@
     "stage": "Stage",
     "result": "Result",
     "target": "Target",
-    "reason": "Reason"
+    "reason": "Reason",
+    "tool": "Tool"
   },
   "deny": {
     "ban": "Banned",
@@ -208,7 +209,8 @@
   },
   "result": {
     "ok": "OK",
-    "fail": "Failed"
+    "fail": "Failed",
+    "canceled": "Canceled"
   },
   "ssl": {
     "lastRun": "Latest issuance",
@@ -339,5 +341,20 @@
     "oom": "killed for running out of memory",
     "restarts": "restarted automatically {n} times",
     "lastLines": "below are the last {n} lines before it exited"
+  },
+  "nettools": {
+    "copyReport": "Copy report",
+    "related": "Related records",
+    "relatedNote": "Runtime logs only record when each diagnosis started and how it ended; line output and scan results stay in the result on the diagnostics page",
+    "scopeNote": "This is the interactive result of this diagnosis, kept only in memory for the most recent runs; runtime logs only record its start and result, see Related records",
+    "reportHeading": "Gately network diagnostics report",
+    "reportTask": "Diagnosis",
+    "reportStatus": "Status",
+    "reportStarted": "Started",
+    "reportFinished": "Finished",
+    "reportDuration": "Duration",
+    "reportError": "Error",
+    "reportOutput": "Output",
+    "reportHosts": "Scan results"
   }
 }
