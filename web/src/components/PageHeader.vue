@@ -35,6 +35,7 @@ import { BookOpen } from 'lucide-vue-next'
 import { useIsMobile } from '../composables/useIsMobile'
 import { docsUrl } from '../docsUrl'
 import { headLayout, headOwner, isStuck, type HeadLayout } from '../stickyHead'
+import { applyCompact } from '../headCompact'
 
 // doc 为官网文档路径（/docs/ 之后的部分，可带锚点，如 modules/web#proxy-options），为空时不显示文档链接
 const props = defineProps<{ title: string; desc?: string; icon?: Component; doc?: string }>()
@@ -59,6 +60,11 @@ let frame = 0
 // 窗口尺寸变化后需要在下一帧重新量取
 let dirty = false
 let ro: ResizeObserver | undefined
+// 紧凑模式（见 headCompact.ts）：头部宽度或操作区内容变化时重新判断，每帧最多一次
+let compactRo: ResizeObserver | undefined
+let compactMo: MutationObserver | undefined
+let compactFrame = 0
+let lastHeadWidth = -1
 // me 标识写入者，卸载时只清理自己写的 --g-page-head-h
 const me = Symbol('page-head')
 
@@ -112,8 +118,36 @@ function onResize() {
   schedule()
 }
 
+// checkCompact 在下一帧判断操作区是否放得下一行；手机布局不使用紧凑模式
+function checkCompact() {
+  if (compactFrame) {
+    return
+  }
+  compactFrame = requestAnimationFrame(() => {
+    compactFrame = 0
+    if (actions.value) {
+      applyCompact(actions.value, !isMobile.value)
+    }
+  })
+}
+
 onMounted(() => {
   measure()
+  if (actions.value && head.value) {
+    // 只在头部宽度变化时重判：紧凑模式切换只改变操作区高度，不会反过来触发，避免来回切换
+    compactRo = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0]?.contentRect.width ?? 0)
+      if (w !== lastHeadWidth) {
+        lastHeadWidth = w
+        checkCompact()
+      }
+    })
+    compactRo.observe(head.value)
+    // 按钮增减、文字变化（切换语言、数据加载后出现批量与排序）时重判；不监听属性，补悬停提示不会触发自身
+    compactMo = new MutationObserver(checkCompact)
+    compactMo.observe(actions.value, { childList: true, subtree: true, characterData: true })
+    checkCompact()
+  }
   ro = new ResizeObserver(() => measure())
   if (head.value) {
     ro.observe(head.value)
@@ -126,10 +160,18 @@ onMounted(() => {
 })
 
 // 断点切换时 --g-header-h 随之变化，需要重新量取
-watch(isMobile, () => nextTick(measure))
+watch(isMobile, () => nextTick(() => {
+  measure()
+  checkCompact()
+}))
 
 onBeforeUnmount(() => {
   ro?.disconnect()
+  compactRo?.disconnect()
+  compactMo?.disconnect()
+  if (compactFrame) {
+    cancelAnimationFrame(compactFrame)
+  }
   window.removeEventListener('scroll', schedule)
   window.removeEventListener('resize', onResize)
   if (frame) {
@@ -232,6 +274,23 @@ p {
 }
 .page-head-actions :deep(.el-button + .el-button) {
   margin-left: 0;
+}
+/* 紧凑模式（headCompact.ts，操作区放不下一行时才启用）：次要按钮只留图标，文字视觉隐藏但读屏仍能读到，
+   悬停提示由脚本补上；主按钮保留文字 */
+.page-head-actions.is-compact :deep(.el-button:not(.el-button--primary):has(> .el-icon)) {
+  padding-left: var(--g-space-3);
+  padding-right: var(--g-space-3);
+}
+.page-head-actions.is-compact :deep(.el-button:not(.el-button--primary):has(> .el-icon) > span:not(.el-icon)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 /* 桌面端标题区与操作区始终同一行（1366 以下宽度、德语/俄语/法语等长文案也不折成两行）：
    标题区可收缩，标题与说明各占一行并省略；操作按钮多时在操作区内部换行，靠右对齐 */
