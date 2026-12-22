@@ -1,7 +1,7 @@
 <template>
   <EntityCard :off="c.state !== 'running'" :compact="compact">
     <template #lead>
-      <el-checkbox v-if="!readonly" :model-value="selected" class="sel" :aria-label="c.name" @update:model-value="(v: unknown) => emit('select', c.id, !!v)" />
+      <el-checkbox v-if="!readonly && selectable !== false" :model-value="selected" class="sel" :aria-label="c.name" @update:model-value="(v: unknown) => emit('select', c.id, !!v)" />
     </template>
     <template #title>
       <!-- 点击名称打开详情，替代原来操作栏里的「详情」按钮 -->
@@ -32,17 +32,18 @@
     </template>
     <!-- 紧凑视图（桌面宽度）隐藏镜像一栏，把一行的空间留给端口映射；镜像在卡片视图与详情里仍可查看 -->
     <Field :label="t('docker.container.card.image')" mono class="f-image">
-      {{ c.image }}
+      <span class="img" :title="c.image">{{ shortImage(c.image) }}</span>
       <!-- 检查更新的结果徽标在标题右侧，不放在这里：紧凑视图下镜像一栏会被截断 -->
       <div v-if="flow && !!flow.error && (flow.state === 'failed' || flow.state === 'skipped')" class="upd">
         <div class="upd-err">{{ flow.error }}</div>
       </div>
     </Field>
     <Field :label="t('docker.container.card.ports')" mono>
-      <div v-for="p in c.ports ?? []" :key="p">
+      <div v-for="p in showAllPorts ? c.ports ?? [] : ports.shown" :key="p">
         <a v-if="isTcpPort(p)" href="javascript:void(0)" class="port" @click.prevent="openPort(p)">{{ p }}</a>
         <span v-else>{{ p }}</span>
       </div>
+      <button v-if="ports.more && !showAllPorts" type="button" class="more-ports" @click="showAllPorts = true">{{ t('dockerUx.list.morePorts', { count: ports.more }) }}</button>
       <span v-if="!(c.ports ?? []).length" class="muted">-</span>
     </Field>
     <template #actions>
@@ -62,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowUpCircle, Ellipsis, FolderOpen, GitCommitHorizontal, Info, Pause, Pencil, Play, RotateCw, ScrollText, SearchCheck, Square, SquareTerminal, TextCursorInput, Trash2, Zap } from 'lucide-vue-next'
 import EntityCard from '../../components/EntityCard.vue'
@@ -71,17 +72,20 @@ import StatusBadge from '../../components/StatusBadge.vue'
 import NameLink from './NameLink.vue'
 import { containerActions, exitCodeOf, type ActionItem, type ActionKey } from './containerActions'
 import { containerBadge, isTcpPort, isUnhealthy, openPort } from './format'
+import { foldPorts, shortImage } from './engineError'
 import type { ContainerView } from './types'
 import type { FlowItem } from './upgradeFlow'
 
 const { t } = useI18n()
 
-// readonly 为只读账号；online 为引擎可用；pending 为本行有提交中的请求
-const props = defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean; flow?: FlowItem; readonly?: boolean; online?: boolean; pending?: boolean }>()
+// readonly 为只读账号；online 为引擎可用；pending 为本行有提交中的请求；selectable 为 false 时不显示勾选框（手机未进入批量选择）
+const props = defineProps<{ c: ContainerView; selected: boolean; hideProject?: boolean; compact?: boolean; flow?: FlowItem; readonly?: boolean; online?: boolean; pending?: boolean; selectable?: boolean }>()
 const emit = defineEmits<{ command: [c: ContainerView, cmd: string]; select: [id: string, v: boolean] }>()
 
 const actions = computed(() => containerActions(props.c, { readonly: !!props.readonly, online: props.online !== false, pending: !!props.pending }))
 const exitCode = computed(() => (props.c.state === 'exited' ? exitCodeOf(props.c.status) : undefined))
+const ports = computed(() => foldPorts(props.c.ports, 2))
+const showAllPorts = ref(false)
 const unhealthy = computed(() => props.c.state === 'running' && isUnhealthy(props.c.status))
 
 const ICONS: Record<ActionKey, Component> = {
@@ -172,13 +176,46 @@ function hintText(a: ActionItem): string {
 .port:hover {
   text-decoration: underline;
 }
+.img {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.more-ports {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--g-fs-sm);
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
+.more-ports:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
 @media (min-width: 768px) {
   /* .is-compact 在 EntityCard 根节点上，Field 根节点同样带本组件的 scoped 标记 */
   .is-compact .f-image {
     display: none;
   }
+  /* 卡片视图：镜像一栏占两列（宽屏三列），用足右侧空间 */
+  .f-image {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .f-image {
+    grid-column: span 3;
+  }
 }
 @media (max-width: 767.98px) {
+  /* 手机上镜像列窄：省略后的引用允许折行，镜像名与标签始终可见 */
+  .img {
+    white-space: normal;
+    word-break: break-all;
+  }
   .btn {
     min-height: 40px;
     padding: 0 var(--g-space-3);

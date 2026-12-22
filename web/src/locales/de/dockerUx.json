@@ -2,7 +2,10 @@
   "selection": {
     "clear": "Auswahl aufheben",
     "groupSelected": "{count} ausgewählt",
-    "cleared": "Filter geändert, {count} Auswahl(en) aufgehoben"
+    "cleared": "Filter geändert, {count} Auswahl(en) aufgehoben",
+    "count": "{count} ausgewählt",
+    "done": "Fertig",
+    "batch": "Mehrfachauswahl"
   },
   "batch": {
     "titleSelected": "Ausgewählte Container aktualisieren",
@@ -60,5 +63,19 @@
     "keepEditing": "Weiter bearbeiten",
     "discard": "Änderungen verwerfen",
     "replaceSample": "Es gibt bereits Inhalt. Das Beispiel ersetzt den gesamten Text. Ersetzen?"
+  },
+  "list": {
+    "noMatch": "Keine Container passen zum Filter",
+    "clearFilters": "Filter zurücksetzen",
+    "groupRunning": "Läuft {running}/{total}",
+    "groupProblems": "Probleme {count}",
+    "ungroup": "Nicht nach Projekt gruppieren",
+    "morePorts": "{count} weitere"
+  },
+  "engine": {
+    "stale": "Angezeigt wird der letzte erfolgreiche Stand von {time}; Änderungen sind pausiert",
+    "showDetail": "Technische Details",
+    "hideDetail": "Details ausblenden",
+    "copyDetail": "Details kopieren"
   }
 }

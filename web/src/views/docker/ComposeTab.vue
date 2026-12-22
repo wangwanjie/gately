@@ -3,10 +3,6 @@
     <div class="toolbar g-sticky-bar g-sticky-desktop">
       <el-input v-model="keyword" :placeholder="t('docker.compose.tab.search')" clearable :prefix-icon="Search" class="t-search" />
       <CompactToggle v-model="compact" />
-      <div class="t-ops">
-        <el-button v-if="!readonly" type="primary" :icon="Plus" :disabled="!online" @click="newProject">{{ t('docker.compose.tab.newProject') }}</el-button>
-        <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
-      </div>
     </div>
     <el-alert v-if="info && !info.composeCli" type="warning" :closable="false" show-icon class="gap" :title="t('docker.compose.tab.noCli')">
       {{ t('docker.compose.tab.noCliDesc') }}
@@ -15,7 +11,9 @@
     <ListSkeleton v-if="loading && !projects.length" />
     <div class="card-list" :class="{ 'is-compact': compact }">
       <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
-      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.compose.tab.empty')" size="md" />
+      <LoadError v-if="loadErr && !projects.length" :error="loadErr" @retry="load" />
+      <LoadError v-else-if="loadErr" bar :error="loadErr" @retry="load" />
+      <EmptyState v-else-if="!loading && !filtered.length && !dockerError" :description="t('docker.compose.tab.empty')" size="md" />
       <EntityCard :compact="compact" v-for="p in filtered" :key="p.name" :off="p.status === 'stopped'">
         <template #lead>
           <div class="ico" :class="{ on: p.status !== 'stopped' }"><Layers :size="18" /></div>
@@ -88,7 +86,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDownToLine, CloudDownload, Ellipsis, FilePen, Layers, Play, Plus, RefreshCw, Rocket, RotateCw, ScrollText, Search, Square, Trash2 } from 'lucide-vue-next'
+import { ArrowDownToLine, CloudDownload, Ellipsis, FilePen, Layers, Play, RefreshCw, Rocket, RotateCw, ScrollText, Search, Square, Trash2 } from 'lucide-vue-next'
 import { api, ApiError } from '../../api'
 import CompactToggle from '../../components/CompactToggle.vue'
 import EntityCard from '../../components/EntityCard.vue'
@@ -98,7 +96,8 @@ import StatusBadge, { type StatusType } from '../../components/StatusBadge.vue'
 import { useIsMobile } from '../../composables/useIsMobile'
 import ComposeEditor from './ComposeEditor.vue'
 import NameLink from './NameLink.vue'
-import { dockerInfo, reportError, dockerError } from './state'
+import { dockerInfo, reportError, dockerError, errors } from './state'
+import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
@@ -164,9 +163,9 @@ async function load() {
   loading.value = true
   try {
     projects.value = (await api.get<ComposeProject[]>('/api/docker/compose/projects')) ?? []
-    reportError('')
+    reportError('', 'compose')
   } catch (e) {
-    reportError((e as Error).message)
+    reportError((e as Error).message, 'compose')
   } finally {
     loading.value = false
   }
@@ -295,7 +294,11 @@ function fetchComposeLogs(tail: number, service: string): Promise<ProcResult> {
   return api.get<ProcResult>(url(logsProject.value!, `/logs?${q.toString()}`))
 }
 
-defineExpose({ reload: load })
+// 本标签的列表读取失败（引擎失联时由页面顶部统一提示，这里不再重复）
+const loadErr = computed(() => (dockerError.value ? '' : errors.compose ?? ''))
+
+// reload 供页头「刷新」调用；create 供页头「新建」按当前标签执行
+defineExpose({ reload: load, create: () => newProject() })
 onMounted(load)
 </script>
 

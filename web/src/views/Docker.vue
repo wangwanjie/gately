@@ -1,16 +1,12 @@
 <template>
   <div>
+    <!-- 页头只保留一个刷新（统一刷新引擎信息与当前标签）；「新建」按当前资源类型切换 -->
     <PageHeader title="Docker" doc="modules/docker" :desc="t('docker.page.desc')" :icon="Container">
-      <el-button :icon="RefreshCw" :loading="refreshing" @click="refresh">{{ t('common.refresh') }}</el-button>
+      <el-button v-if="createLabel" type="primary" :icon="Plus" data-testid="docker-create" :disabled="!!dockerError" @click="create">{{ createLabel }}</el-button>
+      <el-button :icon="RefreshCw" :loading="refreshing" data-testid="docker-refresh" @click="refresh">{{ t('common.refresh') }}</el-button>
     </PageHeader>
 
-    <el-alert v-if="dockerError" type="error" :title="t('docker.page.connectFailed')" :closable="false" show-icon class="err">
-      <template #default>
-        <div class="err-detail mono">{{ dockerError }}</div>
-        <div>{{ t('docker.page.connectHint') }}</div>
-        <el-button v-if="tab !== 'system'" size="small" class="err-btn" :icon="SlidersHorizontal" @click="tab = 'system'">{{ t('docker.page.openSettings') }}</el-button>
-      </template>
-    </el-alert>
+    <EngineErrorPanel v-if="dockerError" :error="dockerError" :last-ok="lastOkAt" :retrying="refreshing" :show-settings="tab !== 'system'" @retry="refresh" @settings="tab = 'system'" />
 
     <el-tabs v-model="tab" class="docker-tabs">
       <el-tab-pane :label="t('docker.page.tabContainers')" name="containers" lazy><ContainersTab :ref="(el: unknown) => setRef('containers', el)" /></el-tab-pane>
@@ -26,9 +22,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Container, RefreshCw, SlidersHorizontal } from 'lucide-vue-next'
+import { Container, Plus, RefreshCw } from 'lucide-vue-next'
 import { api } from '../api'
 import PageHeader from '../components/PageHeader.vue'
 import ComposeTab from './docker/ComposeTab.vue'
@@ -38,12 +34,15 @@ import NetworksTab from './docker/NetworksTab.vue'
 import SystemTab from './docker/SystemTab.vue'
 import TaskPanel from './docker/TaskPanel.vue'
 import VolumesTab from './docker/VolumesTab.vue'
-import { dockerError, dockerInfo, reportError } from './docker/state'
+import EngineErrorPanel from './docker/EngineErrorPanel.vue'
+import { dockerError, dockerInfo, lastOkAt, reportError } from './docker/state'
+import { isReadonly as readonly } from '../nav'
 import { resumeRunningTasks } from './docker/tasks'
 import type { DockerInfo } from './docker/types'
 
 interface Reloadable {
   reload?: () => unknown
+  create?: () => unknown
 }
 
 const { t } = useI18n()
@@ -54,6 +53,27 @@ const refs: Record<string, Reloadable | null> = {}
 
 function setRef(name: string, el: unknown) {
   refs[name] = el as Reloadable | null
+}
+
+// CREATE_LABELS：各标签页「新建」按钮的文案；系统页没有新建
+const CREATE_LABELS: Record<string, string> = {
+  containers: 'docker.container.list.newContainer',
+  compose: 'docker.compose.tab.newProject',
+  images: 'docker.image.list.pull',
+  networks: 'docker.network.create',
+  volumes: 'docker.volume.create',
+}
+// 只读账号与首次连不上引擎（从未成功读取）时不显示新建
+const createLabel = computed(() => {
+  const key = CREATE_LABELS[tab.value]
+  if (!key || readonly.value || (dockerError.value && !lastOkAt.value)) {
+    return ''
+  }
+  return t(key)
+})
+
+function create() {
+  refs[tab.value]?.create?.()
 }
 
 async function loadInfo() {
@@ -82,18 +102,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.err {
-  margin-bottom: var(--g-space-6);
-}
-.err-detail {
-  font-size: var(--g-fs-sm);
-  word-break: break-all;
-  margin: var(--g-space-0) 0 var(--g-space-1);
-  opacity: 0.85;
-}
-.err-btn {
-  margin-top: var(--g-space-3);
-}
 .docker-tabs :deep(.el-tabs__header) {
   margin-bottom: 14px;
 }

@@ -2,7 +2,10 @@
   "selection": {
     "clear": "選択を解除",
     "groupSelected": "{count} 件選択",
-    "cleared": "絞り込みが変わったため、{count} 件の選択を解除しました"
+    "cleared": "絞り込みが変わったため、{count} 件の選択を解除しました",
+    "count": "{count} 件選択",
+    "done": "完了",
+    "batch": "複数選択"
   },
   "batch": {
     "titleSelected": "選択したコンテナをアップグレード",
@@ -60,5 +63,19 @@
     "keepEditing": "編集を続ける",
     "discard": "変更を破棄",
     "replaceSample": "すでに内容があります。サンプルを挿入すると全文が置き換わります。置き換えますか？"
+  },
+  "list": {
+    "noMatch": "条件に一致するコンテナはありません",
+    "clearFilters": "絞り込みを解除",
+    "groupRunning": "実行 {running}/{total}",
+    "groupProblems": "異常 {count}",
+    "ungroup": "プロジェクトでまとめない",
+    "morePorts": "ほか {count} 件"
+  },
+  "engine": {
+    "stale": "{time} に最後に読み込んだ結果を表示しています。変更操作は一時停止中です",
+    "showDetail": "技術的な詳細",
+    "hideDetail": "詳細を閉じる",
+    "copyDetail": "詳細をコピー"
   }
 }

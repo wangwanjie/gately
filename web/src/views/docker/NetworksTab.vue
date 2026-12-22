@@ -4,16 +4,16 @@
       <el-input v-model="keyword" :placeholder="t('docker.network.search')" clearable :prefix-icon="Search" class="t-search" />
       <CompactToggle v-model="compact" />
       <div class="t-ops">
-        <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openCreate">{{ t('docker.network.create') }}</el-button>
         <el-button v-if="!readonly" :icon="Eraser" @click="prune">{{ t('docker.network.pruneUnused') }}</el-button>
-        <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
 
     <ListSkeleton v-if="loading && !networks.length" />
     <div class="card-list" :class="{ 'is-compact': compact }">
       <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
-      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.network.empty')" size="md" />
+      <LoadError v-if="loadErr && !networks.length" :error="loadErr" @retry="load" />
+      <LoadError v-else-if="loadErr" bar :error="loadErr" @retry="load" />
+      <EmptyState v-else-if="!loading && !filtered.length && !dockerError" :description="t('docker.network.empty')" size="md" />
       <EntityCard :compact="compact" v-for="n in filtered" :key="n.id">
         <template #lead>
           <div class="ico"><Network :size="18" /></div>
@@ -95,7 +95,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Eraser, Network, Plug, Plus, RefreshCw, Search, Trash2, Unplug } from 'lucide-vue-next'
+import { Eraser, Network, Plug, Search, Trash2, Unplug } from 'lucide-vue-next'
 import { api } from '../../api'
 import CompactToggle from '../../components/CompactToggle.vue'
 import EntityCard from '../../components/EntityCard.vue'
@@ -104,7 +104,8 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
-import { reportError, dockerError } from './state'
+import { reportError, dockerError, errors } from './state'
+import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import type { ContainerView, NetworkView } from './types'
 import EmptyState from '../../components/EmptyState.vue'
@@ -134,9 +135,9 @@ async function load() {
   loading.value = true
   try {
     networks.value = (await api.get<NetworkView[]>('/api/docker/networks')) ?? []
-    reportError('')
+    reportError('', 'networks')
   } catch (e) {
-    reportError((e as Error).message)
+    reportError((e as Error).message, 'networks')
   } finally {
     loading.value = false
   }
@@ -239,7 +240,11 @@ async function prune() {
   }
 }
 
-defineExpose({ reload: load })
+// 本标签的列表读取失败（引擎失联时由页面顶部统一提示，这里不再重复）
+const loadErr = computed(() => (dockerError.value ? '' : errors.networks ?? ''))
+
+// reload 供页头「刷新」调用；create 供页头「新建」按当前标签执行
+defineExpose({ reload: load, create: () => openCreate() })
 onMounted(load)
 </script>
 

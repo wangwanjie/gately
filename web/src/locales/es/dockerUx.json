@@ -2,7 +2,10 @@
   "selection": {
     "clear": "Borrar selección",
     "groupSelected": "{count} seleccionados",
-    "cleared": "El filtro cambió; se borraron {count} selecciones"
+    "cleared": "El filtro cambió; se borraron {count} selecciones",
+    "count": "{count} seleccionados",
+    "done": "Listo",
+    "batch": "Selección múltiple"
   },
   "batch": {
     "titleSelected": "Actualizar contenedores seleccionados",
@@ -60,5 +63,19 @@
     "keepEditing": "Seguir editando",
     "discard": "Descartar cambios",
     "replaceSample": "Ya hay contenido. Insertar el ejemplo reemplaza todo el texto. ¿Reemplazar?"
+  },
+  "list": {
+    "noMatch": "Ningún contenedor coincide con el filtro",
+    "clearFilters": "Borrar filtros",
+    "groupRunning": "En ejecución {running}/{total}",
+    "groupProblems": "Problemas {count}",
+    "ungroup": "No agrupar por proyecto",
+    "morePorts": "{count} más"
+  },
+  "engine": {
+    "stale": "Se muestra la última lectura correcta de {time}; los cambios están en pausa",
+    "showDetail": "Detalles técnicos",
+    "hideDetail": "Ocultar detalles",
+    "copyDetail": "Copiar detalles"
   }
 }

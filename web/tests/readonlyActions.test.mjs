@@ -146,11 +146,11 @@ test('RowActions 页面：操作函数只读时只返回查看，启用开关与
 test('Docker：各标签页的写操作按只读隐藏，详情不显示终端与文件', () => {
   const dock = (name) => readFileSync(fileURLToPath(new URL(`../src/views/docker/${name}.vue`, import.meta.url)), 'utf8')
   const guarded = {
-    ContainersTab: ['openForm()', 'checkAll', 'upgradeSelected', 'clearSelection'],
-    ComposeTab: ['newProject', 'restartProject(p)', "simple(p, 'start')"],
-    ImagesTab: ['pullVisible = true', 'buildVisible = true', 'pruneDangling', 'openTag(img)'],
-    NetworksTab: ['openCreate', 'prune', 'openConnect(n)', 'remove(n)', 'disconnect(n, c)'],
-    VolumesTab: ['openCreate', 'openImport()', 'prune', 'openImport(v.name)', 'openDelete(v)'],
+    ContainersTab: ['checkAll'],
+    ComposeTab: ['restartProject(p)', "simple(p, 'start')"],
+    ImagesTab: ['buildVisible = true', 'pruneDangling', 'openTag(img)'],
+    NetworksTab: ['prune', 'openConnect(n)', 'remove(n)', 'disconnect(n, c)'],
+    VolumesTab: ['openImport()', 'prune', 'openImport(v.name)', 'openDelete(v)'],
   }
   for (const [name, handlers] of Object.entries(guarded)) {
     const src = dock(name)
@@ -171,6 +171,14 @@ test('Docker：各标签页的写操作按只读隐藏，详情不显示终端�
   const detail = dock('ContainerDetail')
   assert.match(detail, /<el-tab-pane v-if="avail\.showTerm"/)
   assert.match(detail, /<el-tab-pane v-if="avail\.showFiles"/)
-  assert.match(dock('ContainerCard'), /<el-checkbox v-if="!readonly"/)
+  assert.match(dock('ContainerCard'), /<el-checkbox v-if="!readonly && selectable !== false"/)
+  // 批量操作条与手机「更多」里的写入口按只读隐藏；页头「新建」只读时不显示
+  const ct = dock('ContainersTab')
+  assert.match(ct, /<template v-if="!readonly" #actions><el-button type="primary" :icon="Plus" @click="openForm\(\)">/, '空列表的新建入口缺少只读判断')
+  assert.match(ct, /<div v-if="!readonly && \(selected\.length \|\| batchMode\)" class="sel-bar"/)
+  assert.match(ct, /if \(!readonly\.value && !engineFirstDown\.value\) \{\n\s+items\.push\(\{ key: 'check'/)
+  assert.match(ct, /if \(!readonly\.value\) \{\n\s+items\.push\(\{ key: 'batch'/)
+  const page = readFileSync(fileURLToPath(new URL('../src/views/Docker.vue', import.meta.url)), 'utf8')
+  assert.match(page, /if \(!key \|\| readonly\.value \|\|/)
   assert.match(dock('SettingsPanel'), /<el-form [^>]*:disabled="readonly"/)
 })

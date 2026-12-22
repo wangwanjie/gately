@@ -3,7 +3,6 @@
     <div class="g-card">
       <div class="g-card-head">
         <div class="g-card-title"><Server :size="16" />{{ t('docker.system.infoTitle') }}</div>
-        <el-button size="small" :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
       <div v-if="info" class="grid">
         <Field :label="t('docker.system.version')">{{ info.version }}</Field>
@@ -88,7 +87,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Eraser, HardDrive, RefreshCw, Server } from 'lucide-vue-next'
+import { Eraser, HardDrive, Server } from 'lucide-vue-next'
 import { api } from '../../api'
 import Field from '../../components/Field.vue'
 import LogCard from '../../components/LogCard.vue'
@@ -141,10 +140,18 @@ async function load() {
   loading.value = true
   try {
     dockerInfo.value = await api.get('/api/docker/info')
-    reportError('')
-    disk.value = await api.get<DiskUsage>('/api/docker/disk-usage')
+    reportError('', 'engine')
   } catch (e) {
-    reportError((e as Error).message)
+    // 引擎信息读不到即引擎失联，由页面顶部的提示区说明
+    reportError((e as Error).message, 'engine')
+    loading.value = false
+    return
+  }
+  try {
+    disk.value = await api.get<DiskUsage>('/api/docker/disk-usage')
+    reportError('', 'system')
+  } catch (e) {
+    reportError((e as Error).message, 'system')
   } finally {
     loading.value = false
   }

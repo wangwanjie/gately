@@ -2,7 +2,10 @@
   "selection": {
     "clear": "Clear selection",
     "groupSelected": "{count} selected",
-    "cleared": "Filter changed, cleared {count} selected item(s)"
+    "cleared": "Filter changed, cleared {count} selected item(s)",
+    "count": "{count} selected",
+    "done": "Done",
+    "batch": "Select multiple"
   },
   "batch": {
     "titleSelected": "Upgrade selected containers",
@@ -60,5 +63,19 @@
     "keepEditing": "Keep editing",
     "discard": "Discard changes",
     "replaceSample": "There is already content. Inserting the sample replaces all of it. Replace?"
+  },
+  "list": {
+    "noMatch": "No containers match the filter",
+    "clearFilters": "Clear filters",
+    "groupRunning": "Running {running}/{total}",
+    "groupProblems": "Problems {count}",
+    "ungroup": "Don’t group by project",
+    "morePorts": "{count} more"
+  },
+  "engine": {
+    "stale": "Showing the last successful read from {time}; changes are paused",
+    "showDetail": "Technical details",
+    "hideDetail": "Hide details",
+    "copyDetail": "Copy details"
   }
 }

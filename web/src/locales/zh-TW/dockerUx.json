@@ -2,7 +2,10 @@
   "selection": {
     "clear": "清空選擇",
     "groupSelected": "已選 {count}",
-    "cleared": "篩選已改變，已清除 {count} 項選擇"
+    "cleared": "篩選已改變，已清除 {count} 項選擇",
+    "count": "已選 {count} 項",
+    "done": "完成",
+    "batch": "批次選擇"
   },
   "batch": {
     "titleSelected": "升級選中的容器",
@@ -60,5 +63,19 @@
     "keepEditing": "繼續編輯",
     "discard": "放棄修改",
     "replaceSample": "目前已有內容，插入範例會取代全部正文，確定取代嗎？"
+  },
+  "list": {
+    "noMatch": "沒有符合篩選條件的容器",
+    "clearFilters": "清除篩選",
+    "groupRunning": "運行 {running}/{total}",
+    "groupProblems": "異常 {count}",
+    "ungroup": "取消按專案分組",
+    "morePorts": "另 {count} 個"
+  },
+  "engine": {
+    "stale": "下方為 {time} 最後一次成功讀取的結果，寫入操作已暫停",
+    "showDetail": "技術詳情",
+    "hideDetail": "收起詳情",
+    "copyDetail": "複製詳情"
   }
 }

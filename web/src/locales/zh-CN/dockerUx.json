@@ -2,7 +2,10 @@
   "selection": {
     "clear": "清空选择",
     "groupSelected": "已选 {count}",
-    "cleared": "筛选已改变，已清除 {count} 项选择"
+    "cleared": "筛选已改变，已清除 {count} 项选择",
+    "count": "已选 {count} 项",
+    "done": "完成",
+    "batch": "批量选择"
   },
   "batch": {
     "titleSelected": "升级选中的容器",
@@ -60,5 +63,19 @@
     "keepEditing": "继续编辑",
     "discard": "放弃修改",
     "replaceSample": "当前已有内容，插入示例会替换全部正文，确定替换吗？"
+  },
+  "list": {
+    "noMatch": "没有符合筛选条件的容器",
+    "clearFilters": "清除筛选",
+    "groupRunning": "运行 {running}/{total}",
+    "groupProblems": "异常 {count}",
+    "ungroup": "取消按项目分组",
+    "morePorts": "另 {count} 个"
+  },
+  "engine": {
+    "stale": "下方为 {time} 最后一次成功读取的结果，写操作已暂停",
+    "showDetail": "技术详情",
+    "hideDetail": "收起详情",
+    "copyDetail": "复制详情"
   }
 }

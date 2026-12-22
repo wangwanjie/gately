@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- 工具区：手机上搜索与状态下拉共用一行，检查更新、项目分组与批量选择收进「更多」 -->
     <div class="toolbar g-sticky-bar g-sticky-desktop">
       <el-input v-model="keyword" :placeholder="t('docker.container.list.search')" clearable :prefix-icon="Search" class="t-search" />
       <RangeSwitch v-model="stateFilter" class="t-filter" :options="stateOptions" :label="t('common.status')" />
@@ -12,16 +13,22 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-checkbox v-model="grouped">{{ t('docker.container.list.groupByProject') }}</el-checkbox>
-      <CompactToggle v-model="compact" />
-      <div class="t-ops">
-        <el-button v-if="!readonly" type="primary" :icon="Plus" :disabled="!online" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button>
-        <el-button v-if="!readonly" :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy || !online" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
-        <el-button v-if="!readonly" :icon="ArrowUpCircle" data-testid="upgrade-selected" :disabled="!selected.length || flowBusy || !online" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
-        <!-- 有勾选时始终显示清空入口：折叠的组里也可能有勾选项 -->
-        <el-button v-if="!readonly && selected.length" :icon="X" data-testid="clear-selection" @click="clearSelection">{{ t('dockerUx.selection.clear') }}</el-button>
-        <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
-      </div>
+      <template v-if="!isMobile">
+        <el-checkbox v-model="grouped">{{ t('docker.container.list.groupByProject') }}</el-checkbox>
+        <CompactToggle v-model="compact" />
+        <div v-if="!readonly && !engineFirstDown" class="t-ops">
+          <el-button v-if="!readonly && !engineFirstDown" :icon="SearchCheck" :loading="checkingAll" :disabled="flowBusy || !online" @click="checkAll">{{ t('docker.container.list.checkAll') }}</el-button>
+        </div>
+      </template>
+      <MoreActions v-else-if="mobileMore.length" header :items="mobileMore" class="t-more" />
+    </div>
+
+    <!-- 批量操作条：有勾选（手机上进入批量选择）后才出现；清空入口始终在条上，折叠的组里也可能有勾选项 -->
+    <div v-if="!readonly && (selected.length || batchMode)" class="sel-bar" data-testid="selection-bar">
+      <span class="sel-count">{{ t('dockerUx.selection.count', { count: selected.length }) }}</span>
+      <el-button type="primary" :icon="ArrowUpCircle" data-testid="upgrade-selected" :disabled="!selected.length || flowBusy || !online" @click="upgradeSelected">{{ selected.length ? t('docker.container.list.upgradeSelectedCount', { count: selected.length }) : t('docker.container.list.upgradeSelected') }}</el-button>
+      <el-button v-if="selected.length" :icon="X" data-testid="clear-selection" @click="clearSelection">{{ t('dockerUx.selection.clear') }}</el-button>
+      <el-button v-if="batchMode" text data-testid="batch-done" @click="exitBatch">{{ t('dockerUx.selection.done') }}</el-button>
     </div>
 
     <UpdateBanner
@@ -44,17 +51,25 @@
     <ListSkeleton v-if="loading && !containers.length" />
     <div class="groups">
       <!-- 连不上 Docker 时页面顶部已有错误说明，列表不再显示空状态，以免误以为条目都没了 -->
-      <EmptyState v-if="!loading && !filtered.length && !dockerError" :description="t('docker.container.list.empty')" size="md" />
+      <LoadError v-if="loadErr && !containers.length" :error="loadErr" @retry="load" />
+      <LoadError v-else-if="loadErr" bar :error="loadErr" @retry="load" />
+      <EmptyState v-else-if="!loading && !filtered.length && containers.length" :description="t('dockerUx.list.noMatch')" size="md" data-testid="no-match">
+        <template #actions><el-button @click="clearFilters">{{ t('dockerUx.list.clearFilters') }}</el-button></template>
+      </EmptyState>
+      <EmptyState v-else-if="!loading && !containers.length && !dockerError" :description="t('docker.container.list.empty')" size="md">
+        <template v-if="!readonly" #actions><el-button type="primary" :icon="Plus" @click="openForm()">{{ t('docker.container.list.newContainer') }}</el-button></template>
+      </EmptyState>
       <div v-for="g in groups" :key="g.key" class="group">
         <button v-if="grouped" type="button" class="g-head" @click="toggle(g.key)">
           <ChevronRight :size="16" class="chev" :class="{ open: !collapsed[g.key] }" />
           <span class="g-name">{{ g.name }}</span>
-          <span class="g-count">{{ t('docker.container.list.groupCount', { total: g.items.length, running: g.items.filter((c) => c.state === 'running').length }) }}</span>
+          <span class="g-count">{{ t('dockerUx.list.groupRunning', { running: g.running, total: g.items.length }) }}</span>
+          <span v-if="g.problems" class="g-prob" role="button" tabindex="0" data-testid="group-problems" @click.stop="stateFilter = 'problem'" @keydown.enter.stop.prevent="stateFilter = 'problem'">{{ t('dockerUx.list.groupProblems', { count: g.problems }) }}</span>
           <span v-if="groupUpgradable(g.items)" class="g-upd">{{ t('dockerUpdate.groupUpgradable', { count: groupUpgradable(g.items) }) }}</span>
           <span v-if="countSelected(g.items, selectedIds)" class="g-sel" data-testid="group-selected">{{ t('dockerUx.selection.groupSelected', { count: countSelected(g.items, selectedIds) }) }}</span>
         </button>
         <div v-show="!grouped || !collapsed[g.key]" class="card-list" :class="{ 'is-compact': compact }">
-          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" :readonly="readonly" :online="online" :pending="!!pending[c.id]" @command="onCommand" @select="onSelect" />
+          <ContainerCard v-for="c in g.items" :key="c.id" :c="c" :selected="selectedIds.has(c.id)" :hide-project="grouped" :compact="compact" :flow="flowByName.get(c.name)" :readonly="readonly" :selectable="!readonly && (!isMobile || batchMode)" :online="online" :pending="!!pending[c.id]" @command="onCommand" @select="onSelect" />
         </div>
       </div>
     </div>
@@ -94,7 +109,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowUpCircle, ChevronDown, ChevronRight, Plus, RefreshCw, Search, SearchCheck, X } from 'lucide-vue-next'
+import { ArrowUpCircle, CheckSquare, ChevronDown, ChevronRight, FolderTree, Plus, Search, SearchCheck, X } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
 import CompactToggle from '../../components/CompactToggle.vue'
@@ -109,7 +124,9 @@ import { MAX_BATCH, buildBatchPlan, countSelected, pruneSelection, scopeKey, ver
 import { isProblem } from './format'
 import { matchesState } from './containerActions'
 import { isReadonly as readonly } from '../../nav'
-import { reportError, dockerError } from './state'
+import { reportError, dockerError, errors, lastOkAt } from './state'
+import LoadError from '../../components/LoadError.vue'
+import MoreActions, { type MoreItem } from '../../components/MoreActions.vue'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
@@ -143,6 +160,36 @@ const extraActive = computed(() => extraOptions.value.some((o) => o.value === st
 const extraLabel = computed(() => extraOptions.value.find((o) => o.value === stateFilter.value)?.label ?? '')
 // online 为引擎可用：失联时保留列表与查看入口，写动作置灰
 const online = computed(() => !dockerError.value)
+// engineFirstDown 为首次进入就连不上引擎（从未成功读取过）：收起依赖引擎的动作
+const engineFirstDown = computed(() => !!dockerError.value && !lastOkAt.value)
+// loadErr 为容器列表读取失败（引擎失联时由页面顶部统一提示，这里不重复）
+const loadErr = computed(() => (dockerError.value ? '' : errors.containers ?? ''))
+// batchMode 为手机上的批量选择模式：进入后卡片才显示勾选框
+const batchMode = ref(false)
+
+function exitBatch() {
+  batchMode.value = false
+  clearSelection()
+}
+
+function clearFilters() {
+  keyword.value = ''
+  stateFilter.value = 'all'
+}
+
+// 手机「更多」：检查全部更新、项目分组开关、批量选择
+const mobileMore = computed<MoreItem[]>(() => {
+  const items: MoreItem[] = []
+  if (!readonly.value && !engineFirstDown.value) {
+    items.push({ key: 'check', label: t('docker.container.list.checkAll'), icon: SearchCheck, disabled: flowBusy.value || !online.value, run: checkAll })
+  }
+  items.push({ key: 'group', label: grouped.value ? t('dockerUx.list.ungroup') : t('docker.container.list.groupByProject'), icon: FolderTree, run: () => (grouped.value = !grouped.value) })
+  if (!readonly.value) {
+    items.push({ key: 'batch', label: batchMode.value ? t('dockerUx.selection.done') : t('dockerUx.selection.batch'), icon: CheckSquare, run: () => (batchMode.value ? exitBatch() : (batchMode.value = true)) })
+  }
+  return items
+})
+
 // pending 记录每行提交中的请求（容器 ID -> true），成功后以服务端回读为准
 const pending = reactive<Record<string, boolean>>({})
 const grouped = ref(true)
@@ -249,7 +296,7 @@ const filtered = computed(() => {
 
 const groups = computed(() => {
   if (!grouped.value) {
-    return filtered.value.length ? [{ key: '*', name: '', items: filtered.value }] : []
+    return filtered.value.length ? [{ key: '*', name: '', items: filtered.value, running: 0, problems: 0 }] : []
   }
   const map = new Map<string, ContainerView[]>()
   for (const c of filtered.value) {
@@ -266,7 +313,10 @@ const groups = computed(() => {
     }
     return a.localeCompare(b)
   })
-  return keys.map((key) => ({ key: key || '__none', name: key || t('docker.container.list.standalone'), items: map.get(key)! }))
+  return keys.map((key) => {
+    const items = map.get(key)!
+    return { key: key || '__none', name: key || t('docker.container.list.standalone'), items, running: items.filter((c) => c.state === 'running').length, problems: items.filter((c) => isProblem(c)).length }
+  })
 })
 
 function toggle(key: string) {
@@ -304,11 +354,11 @@ async function load() {
   loading.value = true
   try {
     containers.value = (await api.get<ContainerView[]>('/api/docker/containers')) ?? []
-    reportError('')
+    reportError('', 'containers')
     // 按 ID 保存选择，刷新时剔除已不存在的容器
     selectedIds.value = pruneSelection(selectedIds.value, containers.value)
   } catch (e) {
-    reportError((e as Error).message)
+    reportError((e as Error).message, 'containers')
   } finally {
     loading.value = false
   }
@@ -639,7 +689,8 @@ async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolea
   }
 }
 
-defineExpose({ reload: load })
+// reload 供页头「刷新」调用；create 供页头「新建」
+defineExpose({ reload: load, create: () => openForm() })
 onMounted(load)
 </script>
 
@@ -653,6 +704,35 @@ onMounted(load)
 }
 .t-search {
   width: 240px;
+}
+.sel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-5);
+  padding: var(--g-space-3) var(--g-space-4);
+  border-radius: var(--g-radius-sm);
+  background: var(--el-fill-color-light);
+}
+.sel-bar .el-button + .el-button {
+  margin-left: 0;
+}
+.sel-count {
+  margin-right: auto;
+  font-weight: 600;
+}
+.g-prob {
+  padding: 0 var(--g-space-2);
+  border-radius: var(--g-radius-xs);
+  font-size: var(--g-fs-sm);
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+  cursor: pointer;
+}
+.g-prob:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .t-ops {
   display: flex;
@@ -720,26 +800,24 @@ onMounted(load)
   word-break: break-all;
 }
 @media (max-width: 767.98px) {
+  /* 搜索框占满剩余宽度，状态下拉与「更多」紧随其后，三者同一行 */
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: var(--g-space-3);
+  }
   .t-search {
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
   }
   .t-filter {
-    width: 100%;
+    flex: 0 1 auto;
+    max-width: 40%;
   }
-  .t-filter :deep(.el-radio-button) {
-    flex: 1;
+  .t-more {
+    flex: 0 0 auto;
   }
-  .t-filter :deep(.el-radio-button__inner) {
-    width: 100%;
-    min-height: 40px;
-    line-height: 26px;
-  }
-  .t-ops {
-    width: 100%;
-    margin-left: 0;
-  }
-  .t-ops .el-button {
-    flex: 1 1 40%;
+  .sel-bar .el-button {
     min-height: 40px;
   }
   .toolbar :deep(input) {
