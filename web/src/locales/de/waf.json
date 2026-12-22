@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "Bei Verbindungsfehlern oder Timeouts erhalten Anfragen 503; der Schutz hat keine Lücke, aber die Website ist während eines SafeLine-Ausfalls nicht erreichbar",
   "ruleSetsWithSafeline": "Mit verbundenem SafeLine können die Regelgruppen leer bleiben; behalten Sie sie, prüft zuerst SafeLine und danach die Regelgruppen",
   "safelineTestOk": "Verbunden ({ms} ms), der Beispielangriff wurde erkannt, Ereignis-ID {id}",
-  "safelineTestNotBlocked": "Verbunden ({ms} ms), aber der Beispielangriff wurde nicht erkannt; prüfen Sie die Schutzeinstellungen von SafeLine"
+  "safelineTestNotBlocked": "Verbunden ({ms} ms), aber der Beispielangriff wurde nicht erkannt; prüfen Sie die Schutzeinstellungen von SafeLine",
+  "nameRequired": "Instanznamen eingeben",
+  "safelineAddrRequired": "Adresse der SafeLine-Erkennungs-Engine eingeben",
+  "sectionDetection": "Erkennungsstärke"
 }

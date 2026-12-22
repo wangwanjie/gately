@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "Las solicitudes reciben 503 cuando la conexión falla o se agota el tiempo; la protección no tiene huecos, pero el sitio no está accesible mientras SafeLine esté caído",
   "ruleSetsWithSafeline": "Con SafeLine conectado, los grupos de reglas pueden quedar vacíos; si los mantienes, las solicitudes pasan primero por SafeLine y después por los grupos de reglas",
   "safelineTestOk": "Conectado ({ms} ms), se detectó el ataque de ejemplo, ID de evento {id}",
-  "safelineTestNotBlocked": "Conectado ({ms} ms), pero no se detectó el ataque de ejemplo; revisa la configuración de protección de SafeLine"
+  "safelineTestNotBlocked": "Conectado ({ms} ms), pero no se detectó el ataque de ejemplo; revisa la configuración de protección de SafeLine",
+  "nameRequired": "Introduce un nombre de instancia",
+  "safelineAddrRequired": "Introduce la dirección del motor de detección de SafeLine",
+  "sectionDetection": "Sensibilidad de detección"
 }

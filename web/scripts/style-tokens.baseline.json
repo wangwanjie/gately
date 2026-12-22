@@ -168,7 +168,6 @@
   "src/views/Terminal.vue": 26,
   "src/views/Timeline.vue": 32,
   "src/views/Uptime.vue": 30,
-  "src/views/WAF.vue": 15,
   "src/views/WOL.vue": 16,
   "src/views/Web.vue": 60,
   "src/views/WebDAV.vue": 1,

@@ -6,7 +6,12 @@
       <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('waf.addInstance') }}</el-button>
     </PageHeader>
 
-    <GroupedList :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('waf.empty')">
+    <!-- 首次加载完成前显示骨架屏，避免先闪出空状态 -->
+    <ListSkeleton v-if="!loaded" />
+    <GroupedList v-else :gl="gl" :error="loadError" @retry="load" :compact="compact" :empty-text="t('waf.empty')">
+      <template #empty>
+        <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('waf.addInstance') }}</el-button>
+      </template>
       <template #item="{ it, item: w, sorting, bind }">
         <EntityCard v-bind="bind" :off="!w.enable" :compact="compact || sorting">
           <template #lead>
@@ -55,10 +60,10 @@
 
     <LogCard url="/api/waf/logs" :title="t('waf.logTitle')" :clearable="!readonly" />
 
-    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('waf.editInstance') : t('waf.addInstance')" width="760px" top="5vh" :fullscreen="isMobile">
+    <el-dialog v-model="editorVisible" :title="readonly ? t('viewState.viewItem') : editing.key ? t('waf.editInstance') : t('waf.addInstance')" width="760px" top="5vh" :fullscreen="isMobile" :before-close="editorGuard.beforeClose">
       <CopyHint :from="copyFrom" />
-      <el-form :model="editing" label-width="120px" :label-position="labelPosition" :disabled="readonly">
-        <el-form-item :label="t('common.name')"><el-input v-model="editing.name" /></el-form-item>
+      <el-form ref="formRef" :model="editing" :rules="formRules" label-width="120px" :label-position="labelPosition" :disabled="readonly" @submit.prevent>
+        <el-form-item :label="t('common.name')" prop="name"><el-input v-model="editing.name" /></el-form-item>
         <GroupInput v-model="editing.group" :groups="gl.groupNames.value" />
         <el-form-item :label="t('waf.mode')">
           <el-radio-group v-model="editing.mode">
@@ -66,67 +71,8 @@
             <el-radio-button value="detect">{{ t('waf.modeDetect') }}</el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item :label="t('waf.paranoia')">
-          <el-slider v-model="editing.paranoia" :min="1" :max="4" show-stops class="slider" />
-          <span class="help">{{ t('waf.paranoiaHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('waf.regexPrefilter')">
-          <el-switch v-model="editing.regexPrefilter" />
-          <div class="help block">{{ t('waf.regexPrefilterHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('waf.inbound')"><el-input-number v-model="editing.inboundThreshold" :min="1" :max="100" /></el-form-item>
-        <el-form-item :label="t('waf.outbound')"><el-input-number v-model="editing.outboundThreshold" :min="1" :max="100" /></el-form-item>
-        <el-divider content-position="left">{{ t('waf.bodyCheck') }}</el-divider>
-        <el-form-item :label="t('waf.bodyLimit')">
-          <el-input-number v-model="editing.bodyLimitMB" :min="0" :max="1024" />
-          <span class="unit">MB</span>
-          <span class="help">{{ t('waf.bodyLimitHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('waf.bodyLimitAction')">
-          <el-radio-group v-model="editing.bodyLimitAction">
-            <el-radio-button value="reject">{{ t('waf.bodyLimitReject') }}</el-radio-button>
-            <el-radio-button value="partial">{{ t('waf.bodyLimitPartial') }}</el-radio-button>
-          </el-radio-group>
-          <div class="help block">{{ editing.bodyLimitAction === 'partial' ? t('waf.bodyLimitPartialHelp') : t('waf.bodyLimitRejectHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('waf.webdav')">
-          <el-switch v-model="editing.webdav" />
-          <div class="help block">{{ t('waf.webdavHelp') }}</div>
-        </el-form-item>
-        <el-form-item :label="t('waf.skipBodyPaths')">
-          <el-input v-model="editing.skipBodyPaths" type="textarea" :rows="3" class="mono" :placeholder="'/api/upload\n/remote.php/dav/'" />
-          <div class="help block">{{ t('waf.skipBodyPathsHelp') }}</div>
-        </el-form-item>
-        <el-divider content-position="left">{{ t('waf.safelineSection') }}</el-divider>
-        <el-form-item :label="t('waf.safelineEnable')">
-          <el-switch v-model="editing.safeline.enable" />
-          <div class="help block">{{ t('waf.safelineHelp') }}</div>
-        </el-form-item>
-        <template v-if="editing.safeline.enable">
-          <el-form-item :label="t('waf.safelineAddr')">
-            <div class="sl-addr">
-              <el-input v-model="editing.safeline.addr" class="mono" placeholder="172.22.222.5:8000" />
-              <el-button :loading="testing" @click="testSafeLine">{{ t('waf.safelineTest') }}</el-button>
-            </div>
-            <div class="help block">{{ t('waf.safelineAddrHelp') }}</div>
-          </el-form-item>
-          <el-form-item :label="t('waf.safelineTimeout')">
-            <el-input-number v-model="editing.safeline.timeoutMs" :min="10" :max="30000" :step="100" />
-            <span class="unit">ms</span>
-          </el-form-item>
-          <el-form-item :label="t('waf.safelineBodyLimit')">
-            <el-input-number v-model="editing.safeline.bodyLimitKB" :min="0" :max="65536" :step="256" />
-            <span class="unit">KB</span>
-            <span class="help">{{ t('waf.safelineBodyLimitHelp') }}</span>
-          </el-form-item>
-          <el-form-item :label="t('waf.safelineOnError')">
-            <el-radio-group v-model="editing.safeline.failClosed">
-              <el-radio-button :value="false">{{ t('waf.safelineFailOpen') }}</el-radio-button>
-              <el-radio-button :value="true">{{ t('waf.safelineFailClosed') }}</el-radio-button>
-            </el-radio-group>
-            <div class="help block">{{ editing.safeline.failClosed ? t('waf.safelineFailClosedHelp') : t('waf.safelineFailOpenHelp') }}</div>
-          </el-form-item>
-        </template>
+        <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+        <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <el-divider content-position="left">{{ t('waf.ruleSets') }}</el-divider>
         <div v-if="editing.safeline.enable" class="help block rs-note">{{ t('waf.ruleSetsWithSafeline') }}</div>
         <div v-for="(r, i) in editing.ruleSets" :key="i" class="ruleset">
@@ -160,11 +106,75 @@
           <div v-if="r.type === 'custom'" class="help block">{{ t('waf.customHelp') }}</div>
         </div>
         <el-button size="small" :icon="Plus" @click="editing.ruleSets.push({ enable: true, remark: '', type: 'crs', param: '' })">{{ t('waf.addRuleSet') }}</el-button>
-        <el-form-item :label="t('common.remark')" class="remark"><el-input v-model="editing.remark" /></el-form-item>
-        <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
+        <el-divider content-position="left">{{ t('waf.sectionDetection') }}</el-divider>
+        <el-form-item :label="t('waf.paranoia')">
+          <el-slider v-model="editing.paranoia" :min="1" :max="4" show-stops class="slider" />
+          <span class="help">{{ t('waf.paranoiaHelp') }}</span>
+        </el-form-item>
+        <el-form-item :label="t('waf.inbound')"><el-input-number v-model="editing.inboundThreshold" :min="1" :max="100" /></el-form-item>
+        <el-form-item :label="t('waf.outbound')"><el-input-number v-model="editing.outboundThreshold" :min="1" :max="100" /></el-form-item>
+        <el-divider content-position="left">{{ t('waf.safelineSection') }}</el-divider>
+        <el-form-item :label="t('waf.safelineEnable')">
+          <el-switch v-model="editing.safeline.enable" />
+          <div class="help block">{{ t('waf.safelineHelp') }}</div>
+        </el-form-item>
+        <template v-if="editing.safeline.enable">
+          <el-form-item :label="t('waf.safelineAddr')" prop="safeline.addr">
+            <div class="sl-addr">
+              <el-input v-model="editing.safeline.addr" class="mono" placeholder="172.22.222.5:8000" />
+              <el-button :loading="testing" @click="testSafeLine">{{ t('waf.safelineTest') }}</el-button>
+            </div>
+            <div class="help block">{{ t('waf.safelineAddrHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('waf.safelineTimeout')">
+            <el-input-number v-model="editing.safeline.timeoutMs" :min="10" :max="30000" :step="100" />
+            <span class="unit">ms</span>
+          </el-form-item>
+          <el-form-item :label="t('waf.safelineBodyLimit')">
+            <el-input-number v-model="editing.safeline.bodyLimitKB" :min="0" :max="65536" :step="256" />
+            <span class="unit">KB</span>
+            <span class="help">{{ t('waf.safelineBodyLimitHelp') }}</span>
+          </el-form-item>
+          <el-form-item :label="t('waf.safelineOnError')">
+            <el-radio-group v-model="editing.safeline.failClosed">
+              <el-radio-button :value="false">{{ t('waf.safelineFailOpen') }}</el-radio-button>
+              <el-radio-button :value="true">{{ t('waf.safelineFailClosed') }}</el-radio-button>
+            </el-radio-group>
+            <div class="help block">{{ editing.safeline.failClosed ? t('waf.safelineFailClosedHelp') : t('waf.safelineFailOpenHelp') }}</div>
+          </el-form-item>
+        </template>
+        <!-- 正则预过滤与请求体检查很少需要改，默认收起；改动过时打开编辑框自动展开 -->
+        <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" class="adv" />
+        <div v-show="adv.open.value">
+          <el-form-item :label="t('waf.regexPrefilter')">
+            <el-switch v-model="editing.regexPrefilter" />
+            <div class="help block">{{ t('waf.regexPrefilterHelp') }}</div>
+          </el-form-item>
+          <el-divider content-position="left">{{ t('waf.bodyCheck') }}</el-divider>
+          <el-form-item :label="t('waf.bodyLimit')">
+            <el-input-number v-model="editing.bodyLimitMB" :min="0" :max="1024" />
+            <span class="unit">MB</span>
+            <span class="help">{{ t('waf.bodyLimitHelp') }}</span>
+          </el-form-item>
+          <el-form-item :label="t('waf.bodyLimitAction')">
+            <el-radio-group v-model="editing.bodyLimitAction">
+              <el-radio-button value="reject">{{ t('waf.bodyLimitReject') }}</el-radio-button>
+              <el-radio-button value="partial">{{ t('waf.bodyLimitPartial') }}</el-radio-button>
+            </el-radio-group>
+            <div class="help block">{{ editing.bodyLimitAction === 'partial' ? t('waf.bodyLimitPartialHelp') : t('waf.bodyLimitRejectHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('waf.webdav')">
+            <el-switch v-model="editing.webdav" />
+            <div class="help block">{{ t('waf.webdavHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('waf.skipBodyPaths')">
+            <el-input v-model="editing.skipBodyPaths" type="textarea" :rows="3" class="mono" :placeholder="'/api/upload\n/remote.php/dav/'" />
+            <div class="help block">{{ t('waf.skipBodyPathsHelp') }}</div>
+          </el-form-item>
+        </div>
       </el-form>
       <template #footer>
-        <EditFooter :saving="saving" @cancel="editorVisible = false" @save="save" />
+        <EditFooter :saving="saving" @cancel="editorGuard.close()" @save="save" />
       </template>
     </el-dialog>
   </div>
@@ -173,7 +183,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage } from 'element-plus'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { ChevronDown, ChevronUp, CopyPlus, Eye, Pencil, Plus, ShieldHalf, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { confirmImpact } from '../composables/useImpactConfirm'
@@ -192,6 +202,11 @@ import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
 import EditFooter from '../components/EditFooter.vue'
+import ListSkeleton from '../components/ListSkeleton.vue'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
+import { useEditGuard } from '../composables/useEditGuard'
+import { useAdvancedFields } from '../composables/useAdvancedFields'
+import { validateForm } from '../composables/useFormValidate'
 import { isReadonly as readonly } from '../nav'
 import { createItem, uniqueName, type CopySource } from '../copyDraft'
 import { useFormLayout } from '../composables/useIsMobile'
@@ -247,6 +262,8 @@ interface InstanceView extends Instance {
 const { t } = useI18n()
 // 列表最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
 const loadError = ref('')
+// 首次加载完成前显示骨架屏，避免先闪出空状态
+const loaded = ref(false)
 const compact = useCompactView('waf')
 const { isMobile, labelPosition } = useFormLayout()
 const instances = ref<InstanceView[]>([])
@@ -269,6 +286,25 @@ const copyFrom = ref<CopySource | null>(null)
 const polling = usePolling(load, 5000)
 // 只读账号：编辑按钮改为「查看」，弹窗表单整体禁用、底部只留关闭（后端对写操作返回 403）
 const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
+const formRef = ref<FormInstance>()
+// 编辑框的未保存保护；只读账号只查看，不提示
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => editing.value, disabled: () => readonly.value })
+// 与后端校验一致：名称必填；启用雷池时检测引擎地址必填（格式由后端检查）
+const formRules = computed<FormRules>(() => ({
+  name: [{ required: true, whitespace: true, message: t('waf.nameRequired'), trigger: 'blur' }],
+  'safeline.addr': [
+    {
+      required: true,
+      trigger: 'blur',
+      validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(!editing.value.safeline.enable || editing.value.safeline.addr.trim() ? undefined : new Error(t('waf.safelineAddrRequired'))),
+    },
+  ],
+}))
+// 高级设置：正则预过滤关闭或请求体检查与默认值不同时计数并自动展开
+const adv = useAdvancedFields(() => {
+  const e = editing.value
+  return [e.regexPrefilter === false, e.bodyLimitMB > 0, e.bodyLimitAction === 'partial', e.webdav, e.skipBodyPaths?.trim()]
+})
 
 function empty(): Instance {
   return { name: '', enable: true, mode: 'block', paranoia: 1, inboundThreshold: 5, outboundThreshold: 4, ruleSets: [{ enable: true, remark: t('waf.defaultRuleSetRemark'), type: 'crs', param: '' }], bodyLimitMB: 0, bodyLimitAction: 'reject', skipBodyPaths: '', webdav: false, regexPrefilter: true, safeline: emptySafeLine(), remark: '' }
@@ -320,6 +356,8 @@ async function load() {
     loadError.value = ''
   } catch (e) {
     loadError.value = errorText(e)
+  } finally {
+    loaded.value = true
   }
 }
 
@@ -343,10 +381,15 @@ function openEditor(row?: InstanceView, copy = false) {
     editing.value.key = ''
     editing.value.name = uniqueName(row.name, instances.value.map((x) => x.name))
   }
+  adv.reset()
   editorVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 async function save() {
+  if (readonly.value || !(await validateForm(formRef.value, adv.reveal))) {
+    return
+  }
   saving.value = true
   try {
     const { key, ...body } = editing.value
@@ -421,7 +464,7 @@ onMounted(async () => {
 .ruleset-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   flex-wrap: wrap;
 }
 .ruleset-line .dot {
@@ -437,26 +480,26 @@ onMounted(async () => {
   background: var(--el-text-color-placeholder);
 }
 .err-line {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-color-danger);
   word-break: break-all;
 }
 .slider {
   width: 240px;
-  margin-right: 8px;
+  margin-right: var(--g-space-3);
 }
 .ruleset {
   border: 1px solid var(--g-border);
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 10px;
+  border-radius: var(--g-radius-sm);
+  padding: var(--g-space-4);
+  margin-bottom: var(--g-space-4);
 }
 .ruleset-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: var(--g-space-3) var(--g-space-4);
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--g-space-3);
 }
 .rs-remark {
   width: 200px;
@@ -468,28 +511,28 @@ onMounted(async () => {
 .rs-ops .el-button + .el-button {
   margin-left: 0;
 }
-.remark {
-  margin-top: 16px;
+.adv {
+  margin-top: var(--g-space-6);
 }
 .sl-addr {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .sl-addr .el-input {
   flex: 1;
 }
 .rs-note {
-  margin-bottom: 10px;
+  margin-bottom: var(--g-space-4);
 }
 .unit {
-  margin: 0 10px 0 6px;
+  margin: 0 var(--g-space-4) 0 var(--g-space-2);
   color: var(--el-text-color-secondary);
 }
 @media (max-width: 767.98px) {
   .slider {
     width: 100%;
-    margin: 0 8px;
+    margin: 0 var(--g-space-3);
   }
   .rs-remark {
     width: auto;

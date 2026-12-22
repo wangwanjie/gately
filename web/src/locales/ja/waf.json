@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "接続失敗やタイムアウトのリクエストには 503 を返します。防御に隙間はできませんが、SafeLine の障害中はサイトにアクセスできません",
   "ruleSetsWithSafeline": "SafeLine 接続時はルールグループを空にできます。ルールグループも残す場合、リクエストはまず SafeLine で検知され、その後ルールグループで検査されます",
   "safelineTestOk": "接続 OK（{ms} ms）。サンプル攻撃が検知されました。イベント ID {id}",
-  "safelineTestNotBlocked": "接続 OK（{ms} ms）ですが、サンプル攻撃が検知されませんでした。SafeLine の防御設定を確認してください"
+  "safelineTestNotBlocked": "接続 OK（{ms} ms）ですが、サンプル攻撃が検知されませんでした。SafeLine の防御設定を確認してください",
+  "nameRequired": "インスタンス名を入力してください",
+  "safelineAddrRequired": "SafeLine 検出エンジンのアドレスを入力してください",
+  "sectionDetection": "検出の強度"
 }

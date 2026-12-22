@@ -75,5 +75,8 @@
   "safelineFailClosedHelp": "Requests get 503 when the connection fails or times out, leaving no gap in protection, but the site is unreachable while SafeLine is down",
   "ruleSetsWithSafeline": "With SafeLine connected, rule sets can be left empty; if you keep them, requests are checked by SafeLine first and then by the rule sets",
   "safelineTestOk": "Connected ({ms} ms), the sample attack was detected, event ID {id}",
-  "safelineTestNotBlocked": "Connected ({ms} ms), but the sample attack was not detected; check the SafeLine protection settings"
+  "safelineTestNotBlocked": "Connected ({ms} ms), but the sample attack was not detected; check the SafeLine protection settings",
+  "nameRequired": "Enter an instance name",
+  "safelineAddrRequired": "Enter the SafeLine detector address",
+  "sectionDetection": "Detection sensitivity"
 }
