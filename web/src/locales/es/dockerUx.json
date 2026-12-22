@@ -167,5 +167,25 @@
       "unknown": "El resultado es desconocido y no se pudo volver a comprobar; actualice más tarde",
       "applyFailedTitle": "Error al aplicar"
     }
+  },
+  "task": {
+    "entry": "Tareas",
+    "entryLabel": "Tareas en segundo plano: {running} en curso, {failed} con error",
+    "retry": "Reintentar {count}",
+    "stopping": "Detención solicitada",
+    "partial": "Completado en parte"
+  },
+  "cleanup": {
+    "noRefs": "Ningún contenedor hace referencia a estos volúmenes ahora mismo.",
+    "resultDeleted": "{count} eliminados, unos {size} liberados",
+    "estimated": " (estimado con los tamaños previos a la limpieza)",
+    "skip": {
+      "inUse": "{name}: un contenedor empezó a usarlo durante la confirmación; omitido",
+      "gone": "{name}: ya no existe; omitido"
+    },
+    "failedItem": "{name}: no se pudo eliminar ({error})",
+    "globalImages": "Es una limpieza de todo el motor: elimina todas las imágenes colgantes, no solo las de la lista o el filtro actuales (unas {count}, {size} según la lista).",
+    "globalNetworks": "Es una limpieza de todo el motor: elimina todas las redes personalizadas sin contenedores; las redes integradas se conservan (unas {count} según la lista).",
+    "globalScope": "Es una limpieza de todo el motor y no se limita a los objetos que se ven en esta página."
   }
 }

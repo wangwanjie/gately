@@ -167,5 +167,25 @@
       "unknown": "The save result is unknown and could not be re-checked; refresh later to see the file",
       "applyFailedTitle": "Apply failed"
     }
+  },
+  "task": {
+    "entry": "Tasks",
+    "entryLabel": "Background tasks: {running} running, {failed} failed",
+    "retry": "Retry {count}",
+    "stopping": "Stop requested",
+    "partial": "Partly done"
+  },
+  "cleanup": {
+    "noRefs": "No container currently references these volumes.",
+    "resultDeleted": "Deleted {count}, freed about {size}",
+    "estimated": " (estimated from sizes before cleanup)",
+    "skip": {
+      "inUse": "{name}: started being used by a container while confirming; skipped",
+      "gone": "{name}: no longer exists; skipped"
+    },
+    "failedItem": "{name}: delete failed ({error})",
+    "globalImages": "This is an engine-wide cleanup: it deletes every dangling image on the engine, not only those in the current list or filter (about {count} images, {size} by the current list).",
+    "globalNetworks": "This is an engine-wide cleanup: it deletes every custom network no container uses; built-in networks are kept (about {count} by the current list).",
+    "globalScope": "This is an engine-wide cleanup and is not limited to the objects shown on this page."
   }
 }

@@ -167,5 +167,25 @@
       "unknown": "Das Speicherergebnis ist unbekannt und konnte nicht nachgeprüft werden; später aktualisieren",
       "applyFailedTitle": "Anwenden fehlgeschlagen"
     }
+  },
+  "task": {
+    "entry": "Aufgaben",
+    "entryLabel": "Hintergrundaufgaben: {running} laufend, {failed} fehlgeschlagen",
+    "retry": "{count} wiederholen",
+    "stopping": "Stopp angefordert",
+    "partial": "Teilweise erledigt"
+  },
+  "cleanup": {
+    "noRefs": "Kein Container verweist derzeit auf diese Volumes.",
+    "resultDeleted": "{count} gelöscht, etwa {size} frei",
+    "estimated": " (geschätzt anhand der Größen vor dem Aufräumen)",
+    "skip": {
+      "inUse": "{name}: wurde während der Bestätigung von einem Container verwendet; übersprungen",
+      "gone": "{name}: existiert nicht mehr; übersprungen"
+    },
+    "failedItem": "{name}: Löschen fehlgeschlagen ({error})",
+    "globalImages": "Dies ist ein Aufräumen für die gesamte Engine: Es löscht alle dangling Images, nicht nur die der aktuellen Liste oder des Filters (laut aktueller Liste etwa {count}, {size}).",
+    "globalNetworks": "Dies ist ein Aufräumen für die gesamte Engine: Es löscht alle benutzerdefinierten Netzwerke ohne Container; eingebaute Netzwerke bleiben (laut aktueller Liste etwa {count}).",
+    "globalScope": "Dies ist ein Aufräumen für die gesamte Engine und nicht auf die hier angezeigten Objekte beschränkt."
   }
 }

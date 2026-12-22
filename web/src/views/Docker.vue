@@ -3,6 +3,7 @@
     <!-- 页头只保留一个刷新（统一刷新引擎信息与当前标签）；「新建」按当前资源类型切换 -->
     <PageHeader title="Docker" doc="modules/docker" :desc="t('docker.page.desc')" :icon="Container">
       <el-button v-if="createLabel" type="primary" :icon="Plus" data-testid="docker-create" :disabled="!!dockerError" @click="create">{{ createLabel }}</el-button>
+      <TaskEntry ref="taskEntry" @retry="retryTask" />
       <el-button :icon="RefreshCw" :loading="refreshing" data-testid="docker-refresh" @click="refresh">{{ t('common.refresh') }}</el-button>
     </PageHeader>
 
@@ -40,8 +41,9 @@ import VolumesTab from './docker/VolumesTab.vue'
 import EngineErrorPanel from './docker/EngineErrorPanel.vue'
 import { composeRequest, containerList, dockerError, dockerInfo, lastOkAt, reportError } from './docker/state'
 import ContainerDetail from './docker/ContainerDetail.vue'
+import TaskEntry from './docker/TaskEntry.vue'
 import { DETAIL_HOST, findContainer } from './docker/detailHost'
-import type { ContainerView } from './docker/types'
+import type { ContainerView, DockerTask } from './docker/types'
 import { isReadonly as readonly } from '../nav'
 import { resumeRunningTasks } from './docker/tasks'
 import type { DockerInfo } from './docker/types'
@@ -49,6 +51,7 @@ import type { DockerInfo } from './docker/types'
 interface Reloadable {
   reload?: () => unknown
   create?: () => unknown
+  retryTask?: (task: DockerTask) => unknown
 }
 
 const { t } = useI18n()
@@ -168,6 +171,18 @@ async function editProject(name: string) {
 
 provide(DETAIL_HOST, { openContainer, gotoProject, editProject })
 
+const taskEntry = ref<InstanceType<typeof TaskEntry> | null>(null)
+
+// retryTask 从任务记录重试批量升级的失败与跳过项：切到容器标签，按原 ID 复核名单后再确认
+async function retryTask(task: DockerTask) {
+  tab.value = 'containers'
+  for (let i = 0; i < 20 && !refs.containers?.retryTask; i++) {
+    await nextTick()
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  await refs.containers?.retryTask?.(task)
+}
+
 async function loadInfo() {
   try {
     dockerInfo.value = await api.get<DockerInfo>('/api/docker/info')
@@ -181,6 +196,7 @@ async function refresh() {
   refreshing.value = true
   try {
     await loadInfo()
+    taskEntry.value?.reload()
     await refs[tab.value]?.reload?.()
   } finally {
     refreshing.value = false

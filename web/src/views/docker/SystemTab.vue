@@ -159,7 +159,8 @@ async function load() {
 
 async function prune(p: PruneDef) {
   try {
-    await ElMessageBox.confirm(t('docker.system.confirmContinue', { tip: p.tip }), p.label, { type: 'warning' })
+    // 这些都是引擎级的全局清理，不限于当前页面看到的对象
+    await ElMessageBox.confirm(`${t('dockerUx.cleanup.globalScope')} ${t('docker.system.confirmContinue', { tip: p.tip })}`, p.label, { type: 'warning' })
   } catch {
     return
   }

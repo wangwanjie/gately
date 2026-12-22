@@ -116,6 +116,7 @@ import ImageDetailDialog from './ImageDetailDialog.vue'
 import ImagePullDialog from './ImagePullDialog.vue'
 import { download, formatBytes, formatTime, shortId, uploadFile } from './format'
 import { reportError, dockerError, errors } from './state'
+import { danglingEstimate } from './cleanupPlan'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import { trackTask } from './tasks'
@@ -238,7 +239,9 @@ function onCommand(img: ImageView, cmd: string) {
 
 async function pruneDangling() {
   try {
-    await ElMessageBox.confirm(t('docker.image.list.pruneConfirm'), t('docker.image.list.pruneTitle'), { type: 'warning' })
+    // 这是引擎级的全局清理：写明范围与按当前列表的估算，结果以引擎返回为准
+    const est = danglingEstimate(images.value)
+    await ElMessageBox.confirm(`${t('dockerUx.cleanup.globalImages', { count: est.count, size: formatBytes(est.size) })} ${t('docker.image.list.pruneConfirm')}`, t('docker.image.list.pruneTitle'), { type: 'warning' })
     const r = await api.post<{ deleted: number; spaceReclaimed: number }>('/api/docker/prune', { target: 'images' })
     ElMessage.success(t('docker.image.list.pruned', { deleted: r.deleted, size: formatBytes(r.spaceReclaimed) }))
     await load()

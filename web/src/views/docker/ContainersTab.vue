@@ -127,9 +127,9 @@ import { DETAIL_HOST } from './detailHost'
 import LoadError from '../../components/LoadError.vue'
 import MoreActions, { type MoreItem } from '../../components/MoreActions.vue'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
-import type { ContainerView } from './types'
+import type { ContainerView, DockerTask } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
-import { checkProgress, dockerFlow, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary } from './upgradeFlow'
+import { checkProgress, dockerFlow, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary, type TaskItem } from './upgradeFlow'
 import EmptyState from '../../components/EmptyState.vue'
 import ListSkeleton from '../../components/ListSkeleton.vue'
 
@@ -610,6 +610,25 @@ function retryFailed() {
   openBatch('retry', retryIds(flowItems.value), reasons, f.names)
 }
 
+// retryTask 从任务记录重试：先读取最新列表，再按原 ID 生成名单（带上轮原因），同名新 ID 交给用户重新选择
+async function retryTask(task: DockerTask & { items?: TaskItem[] }) {
+  await load()
+  const items = task.items ?? []
+  const ids = items.filter((it) => it.state === 'failed' || it.state === 'skipped').map((it) => it.id)
+  const reasons: Record<string, string> = {}
+  for (const it of items) {
+    if (it.error) {
+      reasons[it.id] = it.error
+    }
+  }
+  // 名称取本页这一轮的记录；不是本页发起的任务时用当前列表里还在的容器名
+  const names: Record<string, string> = flow.value?.taskId === task.id ? { ...flow.value.names } : {}
+  for (const c of containers.value) {
+    names[c.id] = names[c.id] ?? c.name
+  }
+  openBatch('retry', ids, reasons, names)
+}
+
 // confirmBatch 提交前重新读取列表，复核冻结名单的目标、忙碌状态与自身标记；有变化时回到预览让用户重新确认
 async function confirmBatch(picked: Set<string>) {
   const plan = batchPlan.value
@@ -685,7 +704,7 @@ async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolea
 }
 
 // reload 供页头「刷新」调用；create 供页头「新建」
-defineExpose({ reload: load, create: () => openForm() })
+defineExpose({ reload: load, create: () => openForm(), retryTask })
 onMounted(load)
 </script>
 

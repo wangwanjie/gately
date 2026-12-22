@@ -30,7 +30,7 @@
         <Field :label="t('docker.volume.mountpoint')" wide mono>{{ v.mountpoint }}</Field>
         <Field :label="t('docker.volume.users')" wide>
           <!-- 引用的容器可直接打开详情 -->
-          <button v-for="u in v.usedBy ?? []" :key="u.id" type="button" class="used used-link" @click="host?.openContainer(u.id)">{{ u.name }}</button>
+          <button v-for="u in v.usedBy ?? []" :key="u.id" type="button" class="used used-link" @click="host?.openContainer(u.id)">{{ u.name }}<span v-if="projectOf(u.id)" class="proj"> · {{ projectOf(u.id) }}</span></button>
           <span v-if="!(v.usedBy ?? []).length" class="muted">{{ t('common.none') }}</span>
         </Field>
         <template #actions>
@@ -83,13 +83,14 @@
         <el-button type="danger" :loading="busy" @click="doDelete">{{ t('common.delete') }}</el-button>
       </template>
     </el-dialog>
+    <UnusedVolumesDialog v-model="unusedVisible" :volumes="unused" @deleted="load" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { Database, Download, Eraser, PackageOpen, Search, Trash2, Upload } from 'lucide-vue-next'
 import { api } from '../../api'
 import CompactToggle from '../../components/CompactToggle.vue'
@@ -98,9 +99,11 @@ import { useCompactView } from '../../composables/useCompactView'
 import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
-import { download, formatBytes, formatSize, formatTime, uploadFile } from './format'
-import { reportError, dockerError, errors } from './state'
+import { download, formatSize, formatTime, uploadFile } from './format'
+import { reportError, dockerError, errors, containerList } from './state'
 import { DETAIL_HOST } from './detailHost'
+import UnusedVolumesDialog from './UnusedVolumesDialog.vue'
+import { unusedFromVolumes } from './cleanupPlan'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import type { VolumeView } from './types'
@@ -114,6 +117,12 @@ const { isMobile, labelPosition } = useFormLayout()
 // 详情抽屉由 Docker 页面统一承载
 const host = inject(DETAIL_HOST, undefined)
 const volumes = ref<VolumeView[]>([])
+const unusedVisible = ref(false)
+// projectOf 引用容器所属的 Compose 项目（取自容器列表，未读取过时为空）
+function projectOf(id: string): string {
+  return containerList.value?.find((c) => c.id === id)?.project ?? ''
+}
+const unused = computed(() => unusedFromVolumes(volumes.value))
 const loading = ref(false)
 const keyword = ref('')
 const busy = ref(false)
@@ -217,17 +226,10 @@ async function doDelete() {
   }
 }
 
+// prune 清理未使用的卷：不再走全局 prune，改为列出当前无引用的卷逐项勾选，只删除确认过的
 async function prune() {
-  try {
-    await ElMessageBox.confirm(t('docker.volume.pruneConfirm'), t('docker.volume.pruneTitle'), { type: 'warning' })
-    const r = await api.post<{ deleted: number; spaceReclaimed: number }>('/api/docker/prune', { target: 'volumes' })
-    ElMessage.success(t('docker.volume.pruned', { count: r.deleted, size: formatBytes(r.spaceReclaimed) }))
-    await load()
-  } catch (e) {
-    if (e !== 'cancel' && e !== 'close') {
-      ElMessage.error((e as Error).message)
-    }
-  }
+  await load()
+  unusedVisible.value = true
 }
 
 // 本标签的列表读取失败（引擎失联时由页面顶部统一提示，这里不再重复）
@@ -239,6 +241,9 @@ onMounted(load)
 </script>
 
 <style scoped>
+.proj {
+  color: var(--el-text-color-secondary);
+}
 .toolbar {
   display: flex;
   flex-wrap: wrap;

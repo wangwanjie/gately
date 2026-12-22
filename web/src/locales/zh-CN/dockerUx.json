@@ -167,5 +167,25 @@
       "unknown": "保存结果未知，且无法重新读取核对，请稍后刷新查看",
       "applyFailedTitle": "应用失败"
     }
+  },
+  "task": {
+    "entry": "任务",
+    "entryLabel": "后台任务：进行中 {running}，失败 {failed}",
+    "retry": "重试 {count} 项",
+    "stopping": "停止请求已发出",
+    "partial": "部分完成"
+  },
+  "cleanup": {
+    "noRefs": "以下卷当前没有任何容器引用。",
+    "resultDeleted": "已删除 {count} 个，释放约 {size}",
+    "estimated": "（按清理前的大小估算）",
+    "skip": {
+      "inUse": "{name}：确认期间已被容器使用，已跳过",
+      "gone": "{name}：已不存在，已跳过"
+    },
+    "failedItem": "{name}：删除失败（{error}）",
+    "globalImages": "这是引擎级的全局清理：会删除引擎上所有悬空镜像，不限于当前列表与筛选（按当前列表估计 {count} 个，约 {size}）。",
+    "globalNetworks": "这是引擎级的全局清理：会删除所有未被容器使用的自定义网络，内置网络不受影响（按当前列表估计 {count} 个）。",
+    "globalScope": "这是引擎级的全局清理，范围不限于当前页面看到的对象。"
   }
 }

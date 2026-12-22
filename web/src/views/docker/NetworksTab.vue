@@ -31,7 +31,7 @@
         <Field :label="t('docker.network.gateway')" mono>{{ n.gateway || '-' }}</Field>
         <Field :label="t('docker.network.connected')" wide>
           <div v-for="c in n.containers ?? []" :key="c.id" class="conn">
-            <button type="button" class="c-name c-link" @click="host?.openContainer(c.id)">{{ c.name }}</button>
+            <button type="button" class="c-name c-link" @click="host?.openContainer(c.id)">{{ c.name }}<span v-if="projectOf(c.id)" class="proj"> · {{ projectOf(c.id) }}</span></button>
             <span class="mono muted">{{ c.ip }}</span>
             <el-button v-if="!readonly" text size="small" type="danger" :icon="Unplug" class="c-btn" :aria-label="t('docker.network.disconnect')" @click="disconnect(n, c)">{{ t('docker.network.disconnect') }}</el-button>
           </div>
@@ -104,8 +104,9 @@ import Field from '../../components/Field.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import { useFormLayout } from '../../composables/useIsMobile'
 import { formatBytes } from './format'
-import { reportError, dockerError, errors } from './state'
+import { reportError, dockerError, errors, containerList } from './state'
 import { DETAIL_HOST } from './detailHost'
+import { unusedNetworkEstimate } from './cleanupPlan'
 import LoadError from '../../components/LoadError.vue'
 import { isReadonly as readonly } from '../../nav'
 import type { ContainerView, NetworkView } from './types'
@@ -119,6 +120,10 @@ const { isMobile, labelPosition } = useFormLayout()
 // 详情抽屉由 Docker 页面统一承载
 const host = inject(DETAIL_HOST, undefined)
 const networks = ref<NetworkView[]>([])
+// projectOf 引用容器所属的 Compose 项目（取自容器列表，未读取过时为空）
+function projectOf(id: string): string {
+  return containerList.value?.find((c) => c.id === id)?.project ?? ''
+}
 const loading = ref(false)
 const keyword = ref('')
 const busy = ref(false)
@@ -232,7 +237,8 @@ async function disconnect(n: NetworkView, c: { id: string; name: string }) {
 
 async function prune() {
   try {
-    await ElMessageBox.confirm(t('docker.network.pruneConfirm'), t('docker.network.pruneTitle'), { type: 'warning' })
+    // 全局清理：内置网络受保护；按当前列表估算会删除的数量
+    await ElMessageBox.confirm(`${t('dockerUx.cleanup.globalNetworks', { count: unusedNetworkEstimate(networks.value) })} ${t('docker.network.pruneConfirm')}`, t('docker.network.pruneTitle'), { type: 'warning' })
     const r = await api.post<{ deleted: number; spaceReclaimed: number }>('/api/docker/prune', { target: 'networks' })
     ElMessage.success(r.spaceReclaimed ? t('docker.network.prunedReclaimed', { count: r.deleted, size: formatBytes(r.spaceReclaimed) }) : t('docker.network.pruned', { count: r.deleted }))
     await load()
@@ -252,6 +258,9 @@ onMounted(load)
 </script>
 
 <style scoped>
+.proj {
+  color: var(--el-text-color-secondary);
+}
 .toolbar {
   display: flex;
   flex-wrap: wrap;

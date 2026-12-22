@@ -167,5 +167,25 @@
       "unknown": "저장 결과를 알 수 없고 다시 읽어 확인하지 못했습니다. 나중에 새로고침해 확인하세요",
       "applyFailedTitle": "적용 실패"
     }
+  },
+  "task": {
+    "entry": "작업",
+    "entryLabel": "백그라운드 작업: 진행 중 {running}, 실패 {failed}",
+    "retry": "{count}개 재시도",
+    "stopping": "중지 요청됨",
+    "partial": "일부 완료"
+  },
+  "cleanup": {
+    "noRefs": "다음 볼륨은 현재 어떤 컨테이너도 참조하지 않습니다.",
+    "resultDeleted": "{count}개 삭제, 약 {size} 확보",
+    "estimated": "(정리 전 크기로 추정)",
+    "skip": {
+      "inUse": "{name}: 확인하는 동안 컨테이너가 사용하기 시작해 건너뜀",
+      "gone": "{name}: 더 이상 없어 건너뜀"
+    },
+    "failedItem": "{name}: 삭제 실패({error})",
+    "globalImages": "엔진 전체 정리입니다. 현재 목록이나 필터와 관계없이 엔진의 모든 dangling 이미지를 삭제합니다(현재 목록 기준 약 {count}개, {size}).",
+    "globalNetworks": "엔진 전체 정리입니다. 컨테이너가 쓰지 않는 사용자 정의 네트워크를 모두 삭제하며 기본 네트워크는 유지됩니다(현재 목록 기준 약 {count}개).",
+    "globalScope": "엔진 전체 정리이며 이 페이지에 보이는 대상에 한정되지 않습니다."
   }
 }

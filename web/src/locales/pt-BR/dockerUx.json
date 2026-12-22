@@ -167,5 +167,25 @@
       "unknown": "Resultado desconhecido e não foi possível conferir; atualize mais tarde",
       "applyFailedTitle": "Falha ao aplicar"
     }
+  },
+  "task": {
+    "entry": "Tarefas",
+    "entryLabel": "Tarefas em segundo plano: {running} em andamento, {failed} com falha",
+    "retry": "Repetir {count}",
+    "stopping": "Parada solicitada",
+    "partial": "Concluído em parte"
+  },
+  "cleanup": {
+    "noRefs": "Nenhum contêiner referencia estes volumes no momento.",
+    "resultDeleted": "{count} excluídos, cerca de {size} liberados",
+    "estimated": " (estimado pelos tamanhos antes da limpeza)",
+    "skip": {
+      "inUse": "{name}: passou a ser usado por um contêiner durante a confirmação; ignorado",
+      "gone": "{name}: não existe mais; ignorado"
+    },
+    "failedItem": "{name}: falha ao excluir ({error})",
+    "globalImages": "É uma limpeza de todo o mecanismo: exclui todas as imagens órfãs, não só as da lista ou do filtro atuais (cerca de {count}, {size} pela lista).",
+    "globalNetworks": "É uma limpeza de todo o mecanismo: exclui todas as redes personalizadas sem contêineres; redes internas são mantidas (cerca de {count} pela lista).",
+    "globalScope": "É uma limpeza de todo o mecanismo e não se limita aos objetos mostrados nesta página."
   }
 }

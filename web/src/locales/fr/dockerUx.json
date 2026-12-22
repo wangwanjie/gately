@@ -167,5 +167,25 @@
       "unknown": "Résultat de l’enregistrement inconnu et non vérifiable ; actualisez plus tard",
       "applyFailedTitle": "Échec de l’application"
     }
+  },
+  "task": {
+    "entry": "Tâches",
+    "entryLabel": "Tâches en arrière-plan : {running} en cours, {failed} en échec",
+    "retry": "Relancer {count}",
+    "stopping": "Arrêt demandé",
+    "partial": "Partiellement terminé"
+  },
+  "cleanup": {
+    "noRefs": "Aucun conteneur ne référence actuellement ces volumes.",
+    "resultDeleted": "{count} supprimés, environ {size} libérés",
+    "estimated": " (estimé d’après les tailles avant nettoyage)",
+    "skip": {
+      "inUse": "{name} : utilisé par un conteneur pendant la confirmation ; ignoré",
+      "gone": "{name} : n’existe plus ; ignoré"
+    },
+    "failedItem": "{name} : échec de la suppression ({error})",
+    "globalImages": "Il s’agit d’un nettoyage de tout le moteur : il supprime toutes les images orphelines, pas seulement celles de la liste ou du filtre actuels (environ {count}, {size} d’après la liste).",
+    "globalNetworks": "Il s’agit d’un nettoyage de tout le moteur : il supprime tous les réseaux personnalisés sans conteneur ; les réseaux intégrés sont conservés (environ {count} d’après la liste).",
+    "globalScope": "Il s’agit d’un nettoyage de tout le moteur, qui ne se limite pas aux objets affichés sur cette page."
   }
 }
