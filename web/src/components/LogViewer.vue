@@ -3,7 +3,7 @@
   <div class="log-viewer" :class="{ fill, full, mobile: isMobile }" :style="full ? { zIndex: fullZ } : undefined" data-test="log-viewer">
     <div class="toolbar">
       <!-- 手机上级别、来源与「不包含」收进「更多筛选」，关键词始终可见，日志区域不被工具栏挤到屏幕下方 -->
-      <el-select v-show="!isMobile || showAdvanced" v-model="filters.level" size="small" class="f-level" :aria-label="t('logx.levelLabel')">
+      <el-select v-if="!isMobile" v-model="filters.level" size="small" class="f-level" :aria-label="t('logx.levelLabel')">
         <el-option :label="t('components.logViewer.levelAll')" value="all" />
         <el-option :label="t('components.logViewer.levelInfo')" value="info" />
         <el-option :label="t('components.logViewer.levelWarn')" value="warn" />
@@ -12,7 +12,7 @@
       <!-- 来源列表由后端给出（配置中的全部来源与日志中出现过的来源，包括已落盘的），展开时刷新，并合并已加载日志中的来源；
            也可以直接输入。清除时置为空串（默认是 undefined，拼查询参数时会出错） -->
       <el-select
-        v-show="!isMobile || showAdvanced"
+        v-if="!isMobile"
         v-model="filters.source"
         size="small"
         class="f-source"
@@ -35,14 +35,14 @@
         </template>
       </el-input>
       <!-- 不包含的关键词：包含其中任意一个即排除，与上面的关键词同时生效 -->
-      <el-input v-show="!isMobile || showAdvanced" v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')" :aria-label="t('components.logViewer.exclude')">
+      <el-input v-if="!isMobile" v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')" :aria-label="t('components.logViewer.exclude')">
         <template #suffix>
           <el-tooltip :content="t('components.logViewer.excludeTip')" placement="top">
             <CircleHelp :size="13" class="tip" />
           </el-tooltip>
         </template>
       </el-input>
-      <el-button size="small" :type="advCount ? 'primary' : 'default'" :plain="!!advCount" :icon="Filter" data-test="log-more-filters" @click="showAdvanced = !showAdvanced">
+      <el-button size="small" :type="advCount ? 'primary' : 'default'" :plain="!!advCount" :icon="Filter" :aria-label="t('components.logViewer.moreFilters')" data-test="log-more-filters" @click="toggleAdvanced">
         <span class="btn-label">{{ t('components.logViewer.moreFilters') }}</span><span v-if="advCount" class="count">{{ advCount }}</span>
       </el-button>
       <!-- 站点条件按名称完整匹配，由拓扑页等入口带入或点击日志中的站点标签设置 -->
@@ -91,6 +91,7 @@
                 <el-dropdown-item command="toggle:hideBanned" :icon="hide.banned ? Check : undefined" :class="{ 'no-icon': !hide.banned }" divided>{{ t('components.logViewer.hideBanned') }}</el-dropdown-item>
                 <el-dropdown-item command="toggle:hideAdmin" :icon="hide.admin ? Check : undefined" :class="{ 'no-icon': !hide.admin }">{{ t('components.logViewer.hideAdmin') }}</el-dropdown-item>
               </template>
+              <el-dropdown-item v-for="(it, i) in extraMore ?? []" :key="it.key" :command="`extra:${it.key}`" :icon="it.icon as Component" :divided="i === 0">{{ it.label }}</el-dropdown-item>
               <el-dropdown-item v-if="canClear" command="clear" :icon="Trash2" divided class="more-danger" data-test="log-clear">{{ t('logx.clear.menu', { module: moduleTitle }) }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -108,7 +109,7 @@
         />
       </span>
     </div>
-    <div v-show="showAdvanced" class="toolbar advanced">
+    <div v-if="!isMobile" v-show="showAdvanced" class="toolbar advanced">
       <el-input v-model="filters.ip" size="small" class="f-ip" clearable :placeholder="t('components.logViewer.ip')" :aria-label="t('logx.field.ip')" />
       <el-input v-if="kinds.host" v-model="filters.host" size="small" class="f-host" clearable :placeholder="t('components.logViewer.host')" :aria-label="t('logx.field.host')" />
       <el-input v-if="kinds.status" v-model="filters.status" size="small" class="f-status" clearable :placeholder="t('components.logViewer.status')" :aria-label="t('logx.field.status')" />
@@ -125,6 +126,55 @@
         :end-placeholder="t('components.logViewer.to')"
       />
       <span class="hint">{{ t('components.logViewer.fieldTip') }}</span>
+    </div>
+    <!-- 手机：高级筛选用底部抽屉，底部固定「查看结果」，避开软键盘与安全区；应用后回到结果 -->
+    <el-drawer v-if="isMobile" v-model="showAdvanced" direction="btt" size="auto" :with-header="true" :title="t('components.logViewer.moreFilters')" append-to-body class="log-filter-drawer" data-test="log-filter-drawer">
+      <div class="drawer-fields">
+        <el-select v-model="filters.level" class="d-field" :aria-label="t('logx.levelLabel')">
+          <el-option :label="t('components.logViewer.levelAll')" value="all" />
+          <el-option :label="t('components.logViewer.levelInfo')" value="info" />
+          <el-option :label="t('components.logViewer.levelWarn')" value="warn" />
+          <el-option :label="t('components.logViewer.levelError')" value="error" />
+        </el-select>
+        <el-select
+          v-model="filters.source"
+          class="d-field"
+          clearable
+          value-on-clear=""
+          filterable
+          allow-create
+          default-first-option
+          :placeholder="t('components.logViewer.source')"
+          :aria-label="t('components.logViewer.source')"
+          @visible-change="(open: boolean) => open && loadSources()"
+        >
+          <el-option v-for="src in sourceOptions" :key="src" :label="src" :value="src" />
+        </el-select>
+        <el-input v-model="filters.exclude" class="d-field" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')" :aria-label="t('components.logViewer.exclude')" />
+        <el-input v-model="filters.ip" class="d-field" clearable :placeholder="t('components.logViewer.ip')" :aria-label="t('logx.field.ip')" />
+        <el-input v-if="kinds.host" v-model="filters.host" class="d-field" clearable :placeholder="t('components.logViewer.host')" :aria-label="t('logx.field.host')" />
+        <el-input v-if="kinds.status" v-model="filters.status" class="d-field" clearable :placeholder="t('components.logViewer.status')" :aria-label="t('logx.field.status')" />
+        <el-select v-model="filters.range" class="d-field" :aria-label="t('logx.rangeLabel')">
+          <el-option v-for="r in RANGES" :key="r" :label="t(`components.logViewer.range.${r}`)" :value="r" />
+        </el-select>
+        <el-date-picker v-if="filters.range === 'custom'" v-model="filters.custom" type="datetimerange" class="d-field" :start-placeholder="t('components.logViewer.from')" :end-placeholder="t('components.logViewer.to')" />
+        <template v-if="kinds.access">
+          <el-checkbox v-model="hide.banned">{{ t('components.logViewer.hideBanned') }}</el-checkbox>
+          <el-checkbox v-model="hide.admin">{{ t('components.logViewer.hideAdmin') }}</el-checkbox>
+        </template>
+      </div>
+      <template #footer>
+        <div class="drawer-foot">
+          <el-button v-if="active" :icon="RotateCcw" @click="doReset">{{ t('components.logViewer.reset') }}</el-button>
+          <el-button type="primary" data-test="log-filter-apply" @click="applyDrawer">{{ t('logx.filter.apply') }}</el-button>
+        </div>
+      </template>
+    </el-drawer>
+    <!-- 已生效条件的摘要：可逐项移除；Web 访问日志的隐藏项也列出，便于检查为什么看不到某些请求 -->
+    <div v-if="(chips.length && (!showAdvanced || isMobile)) || (isMobile && kinds.access && (hide.admin || hide.banned))" class="chips" data-test="log-chips">
+      <el-tag v-for="c in chips" :key="c.key" size="small" closable :disable-transitions="true" @close="removeChip(c.key)">{{ chipText(c) }}</el-tag>
+      <el-tag v-if="kinds.access && hide.admin" size="small" type="info" closable :disable-transitions="true" @close="hide.admin = false">{{ t('components.logViewer.hideAdmin') }}</el-tag>
+      <el-tag v-if="kinds.access && hide.banned" size="small" type="info" closable :disable-transitions="true" @close="hide.banned = false">{{ t('components.logViewer.hideBanned') }}</el-tag>
     </div>
     <!-- 查看边界：只看边界之后的日志，可随时恢复历史；边界失效（服务重启）时改按时间并提示 -->
     <div v-if="boundary" class="bar boundary" role="status" data-test="log-boundary">
@@ -143,8 +193,10 @@
     <div v-if="error" class="error-tip">{{ error }}</div>
     <div v-if="selected.size" class="bar selection" role="status" data-test="log-selection">
       <span>{{ t('logx.select.count', { n: selected.size }) }}</span>
-      <el-button size="small" link type="primary" @click="copySelected(false)">{{ t('logx.select.copy') }}</el-button>
-      <el-button size="small" link @click="selected.clear()">{{ t('logx.select.clear') }}</el-button>
+      <el-button size="small" link type="primary" data-test="log-copy-selected" @click="copySelected(false)">{{ t('logx.select.copy') }}</el-button>
+      <el-button size="small" link type="primary" :loading="ctxCopying" data-test="log-copy-context" @click="copySelected(true)">{{ t('logx.select.copyContext') }}</el-button>
+      <el-button size="small" link type="primary" data-test="log-share" @click="openShare">{{ t('logx.select.redacted') }}</el-button>
+      <el-button size="small" link @click="clearSelection">{{ t('logx.select.clear') }}</el-button>
     </div>
     <div class="box-wrap">
       <div
@@ -214,13 +266,25 @@
     >
       <span class="grip" />
     </div>
-    <LogDetail :entry="detail" :mobile="isMobile" :module-label="moduleTitle" @close="detail = null" @field="onDetailField" />
+    <LogDetail
+      :entry="detail"
+      :mobile="isMobile"
+      :module-label="moduleTitle"
+      :url="url"
+      :scope="detailScope"
+      :filter="detailFilter"
+      :raw="view.density === 'raw'"
+      @close="detail = null"
+      @field="onDetailField"
+      @navigate="(e: LogEntry) => (detail = e)"
+    />
+    <LogShareDialog v-model="shareOpen" :entries="shareEntries" :module="moduleTitle" />
     <LogClearDialog v-if="canClear" v-model="clearOpen" :url="url" :module-title="moduleTitle" @cleared="onCleared" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, shallowRef, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox, useZIndex } from 'element-plus'
 import {
@@ -247,13 +311,33 @@ import {
 import LogLines from './LogLines.vue'
 import LogDetail from './LogDetail.vue'
 import LogClearDialog from './LogClearDialog.vue'
+import LogShareDialog from './LogShareDialog.vue'
 import { api, ApiError, errorText, type LogEntry } from '../api'
 import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
 import { copyText } from '../composables/useClipboard'
 import { MIN_HEIGHT, atBottom, clampHeight, keyHeight, loadHeight, loadView, maxHeight, saveHeight, saveView, type LogViewPrefs } from '../logView'
-import { RANGES, advancedCount, clearChip, emptyFilters, filterQuery as buildQuery, filtersActive, isPastFixedRange, kindsOf, moduleIdOf, rangeStart, resetFilters, type LogFilters } from '../logFilters'
+import {
+  RANGES,
+  advancedCount,
+  applyFilters,
+  clearChip,
+  emptyFilters,
+  filterChips,
+  filterQuery as buildQuery,
+  filtersActive,
+  isPastFixedRange,
+  kindsOf,
+  moduleIdOf,
+  rangeStart,
+  resetFilters,
+  scopeQuery,
+  type FilterChip,
+  type LogApply,
+  type LogFilters,
+  type LogMoreItem,
+} from '../logFilters'
 import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, parseLogMeta, pruneBefore, pushPending, type Boundary, type LogMeta, type PendingState } from '../logLive'
 import { displayItems, formatTime, highlightTerms, termsRegExp, toRow, toRows, type Gap, type Marker, type Row } from '../logRows'
 import { entriesText, entryLine, groupText } from '../logCopy'
@@ -273,6 +357,10 @@ const props = defineProps<{
   fill?: boolean
   initial?: Partial<Pick<LogFilters, 'ip' | 'site' | 'host' | 'listener' | 'listenerLabel' | 'source' | 'q' | 'level' | 'exclude' | 'range' | 'custom' | 'status'>>
   title?: string
+  // 从外部套用的筛选条件（切换模块带上的公共条件、常用查询、查询链接），token 变化时生效
+  apply?: LogApply
+  // 追加到「更多」菜单里的页面操作
+  extraMore?: LogMoreItem[]
 }>()
 const emit = defineEmits<{ filters: [f: LogFilters] }>()
 
@@ -293,10 +381,23 @@ const moduleTitle = computed(() => {
 // 清空入口：系统日志、只读账号与未声明可清空的入口（如仅查看的站点弹窗）都不显示；后端仍独立鉴权
 const canClear = computed(() => !!props.clearable && !!moduleId.value && !isReadonly.value)
 
-const filters = reactive<LogFilters>({ ...emptyFilters(), ...(props.initial ?? {}) })
+const filters = reactive<LogFilters>({ ...emptyFilters(), ...(props.apply?.filters ?? {}), ...(props.initial ?? {}) })
+let appliedToken = props.apply?.token ?? 0
+// 外部条件变化（切回已缓存的查看器、套用常用查询）：与当前条件不同才修改，修改后由查询条件的监听统一触发一次查询
+watch(
+  () => props.apply,
+  (a) => {
+    if (!a || a.token === appliedToken) {
+      return
+    }
+    appliedToken = a.token
+    applyFilters(filters, a, props.initial ?? {})
+  },
+)
 // 带入了 IP、域名、状态码或时间条件时展开高级过滤，让用户看到当前生效的条件
-const showAdvanced = ref(!!(props.initial?.ip || props.initial?.host || props.initial?.status || (props.initial?.range && props.initial.range !== 'all')))
-watch(filters, (f) => emit('filters', { ...f }), { deep: true })
+const showAdvanced = ref(false)
+// 立即发出一次：页面（常用查询、切换模块带条件）在用户改动之前也能拿到当前条件
+watch(filters, (f) => emit('filters', { ...f }), { deep: true, immediate: true })
 
 // 访问日志的显示开关，保存在 localStorage，不随“重置”清除。
 // 管理员自己的请求（尤其是日志页每 2 秒的轮询）默认隐藏，避免“看日志产生日志”；被封禁来源的请求默认显示，便于审计
@@ -385,7 +486,16 @@ const expandedGroups = reactive(new Set<number>())
 const selected = reactive(new Set<number>())
 let anchorSeq = 0
 // 详情
-const detail = shallowRef<Row | null>(null)
+const detail = shallowRef<LogEntry | null>(null)
+// 脱敏分享
+const shareOpen = ref(false)
+const shareEntries = shallowRef<LogEntry[]>([])
+const ctxCopying = ref(false)
+// 详情前后文：默认只保留对象范围，勾选后按当前完整条件
+const detailScope = computed(() => scopeQuery(filters, kinds.value))
+const detailFilter = computed(() => buildQuery(filters, { kinds: kinds.value, hide }))
+// 已生效条件的摘要
+const chips = computed(() => filterChips(filters, kinds.value, props.initial ?? {}))
 const clearOpen = ref(false)
 
 const sourceOptions = computed(() => {
@@ -520,6 +630,39 @@ function rowsOf(list: LogEntry[]): Row[] {
   return rows
 }
 
+function chipText(c: FilterChip): string {
+  switch (c.key) {
+    case 'level':
+      return t(`components.logViewer.level${c.value === 'warn' ? 'Warn' : c.value === 'error' ? 'Error' : 'Info'}`)
+    case 'range':
+      return t(`components.logViewer.range.${c.value}`)
+    case 'q':
+      return `${t('components.logViewer.keyword')}：${c.value}`
+    case 'exclude':
+      return `${t('components.logViewer.exclude')}：${c.value}`
+    case 'source':
+      return `${t('logx.detail.source')}：${c.value}`
+    default:
+      return `${t(`logx.field.${c.key}`)}：${c.value}`
+  }
+}
+
+function removeChip(key: FilterChip['key']) {
+  clearChip(filters, key)
+}
+
+// 桌面展开或收起高级筛选；手机打开底部抽屉
+function toggleAdvanced() {
+  showAdvanced.value = !showAdvanced.value
+}
+
+// applyDrawer 手机筛选抽屉点「查看结果」：关闭抽屉，回到最新结果
+function applyDrawer() {
+  showAdvanced.value = false
+  away.value = false
+  void scrollToEnd(true)
+}
+
 // applyField 点击来源或字段标签时按该值过滤；没有专门过滤项的字段作为关键词追加
 function applyField(key: string, value: string) {
   if (key === 'source') {
@@ -549,7 +692,9 @@ function applyField(key: string, value: string) {
     filters.q = filters.q.trim() ? `${filters.q.trim()} ${word}` : word
     return
   }
-  showAdvanced.value = true
+  if (!isMobile.value) {
+    showAdvanced.value = true
+  }
 }
 
 function onDetailField(key: string, value: string) {
@@ -619,7 +764,8 @@ function onUserScroll() {
 // onScroll 记录用户是否离开了底部；回到底部时清零新日志计数，恢复跟随
 function onScroll() {
   const el = box.value
-  if (autoScrolling || !el) {
+  // 被 KeepAlive 移出页面时浏览器会把滚动位置归零，不能据此判断用户回到了底部
+  if (autoScrolling || !el || inactive) {
     return
   }
   away.value = !atBottom(el)
@@ -694,6 +840,9 @@ function append(rows: Row[]) {
   }
   entries.value = r.list
 }
+
+// 被 KeepAlive 缓存、当前不在页面上
+let inactive = false
 
 // 首次拉取最近一页，之后按序号增量拉取，只追加新日志
 async function poll() {
@@ -905,6 +1054,7 @@ function reload() {
   gaps.value = []
   expandedGroups.clear()
   selected.clear()
+  anchorSeq = 0
   void poll()
 }
 
@@ -1007,10 +1157,53 @@ function onSelect(r: Row, mode: 'toggle' | 'range' | 'long') {
   anchorSeq = r.seq
 }
 
-// copySelected 复制选中的记录（按时间顺序）
-function copySelected(_context: boolean) {
-  const list = entries.value.filter((e) => selected.has(e.seq))
-  void copyText(entriesText(list))
+// selectedWithContext 选中的记录，context 时再加上第一条之前、最后一条之后各 5 条（只保留对象范围，放宽关键词与级别）
+async function selectedWithContext(context: boolean): Promise<LogEntry[]> {
+  const list: LogEntry[] = entries.value.filter((e) => selected.has(e.seq))
+  if (!context || !list.length) {
+    return list
+  }
+  const first = list[0].seq
+  const last = list[list.length - 1].seq
+  const raw = view.density === 'raw' ? '&raw=1' : ''
+  type Ctx = { entries: LogEntry[] }
+  const [a, b] = await Promise.all([
+    api.get<Ctx>(`${props.url}/context?seq=${first}&before=5&after=0${detailScope.value}${raw}`),
+    api.get<Ctx>(`${props.url}/context?seq=${last}&before=0&after=5${detailScope.value}${raw}`),
+  ])
+  const all = new Map<number, LogEntry>()
+  for (const e of [...a.entries, ...list, ...b.entries]) {
+    all.set(e.seq, e)
+  }
+  return [...all.values()].sort((x, y) => x.seq - y.seq)
+}
+
+// copySelected 复制选中的记录（按时间顺序）；context 时带上下各 5 条。失败时保留选择并提示
+async function copySelected(context: boolean) {
+  ctxCopying.value = context
+  try {
+    const list = await selectedWithContext(context)
+    void copyText(entriesText(list, { module: moduleTitle.value }))
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  } finally {
+    ctxCopying.value = false
+  }
+}
+
+// openShare 脱敏复制：选中项加上下文，交给服务端脱敏后预览
+async function openShare() {
+  try {
+    shareEntries.value = await selectedWithContext(true)
+    shareOpen.value = true
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  }
+}
+
+function clearSelection() {
+  selected.clear()
+  anchorSeq = 0
 }
 
 function onMore(cmd: string | number | object) {
@@ -1035,6 +1228,8 @@ function onMore(cmd: string | number | object) {
     hide.admin = !hide.admin
   } else if (c === 'clear') {
     clearOpen.value = true
+  } else if (c.startsWith('extra:')) {
+    props.extraMore?.find((x) => x.key === c.slice(6))?.run()
   }
 }
 
@@ -1182,6 +1377,9 @@ function observeBox() {
     return
   }
   boxObserver = new ResizeObserver(() => {
+    if (inactive) {
+      return
+    }
     boxHeightNow.value = Math.round(el.getBoundingClientRect().height)
     if (!paused.value && !away.value && !autoScrolling) {
       el.scrollTop = el.scrollHeight
@@ -1278,12 +1476,51 @@ onBeforeUnmount(() => window.clearTimeout(debounce))
 // 每 2 秒增量拉取，标签页在后台时暂停
 const polling = usePolling(poll, 2000)
 
+// 放在 KeepAlive 里（日志页切换模块）时：离开时停止轮询并记下滚动位置，回来时恢复位置、立即补拉一次再继续轮询
+let savedScroll: { top: number; atBottom: boolean; away: boolean } | null = null
+let mountedOnce = false
+onDeactivated(() => {
+  polling.stop()
+  const el = box.value
+  savedScroll = el ? { top: el.scrollTop, atBottom: atBottom(el), away: away.value } : null
+  inactive = true
+  // 详情、分享与清空确认挂在 body 上，离开时一并关闭，不会盖在另一个模块的日志上
+  detail.value = null
+  shareOpen.value = false
+  clearOpen.value = false
+  if (full.value) {
+    setFull(false)
+  }
+})
+onActivated(async () => {
+  if (!mountedOnce) {
+    return
+  }
+  emit('filters', { ...filters })
+  await nextTick()
+  const el = box.value
+  if (el && savedScroll) {
+    away.value = savedScroll.away
+    if (savedScroll.atBottom && !savedScroll.away) {
+      el.scrollTop = el.scrollHeight
+    } else {
+      el.scrollTop = savedScroll.top
+    }
+  }
+  // 等布局稳定后再恢复对滚动与尺寸变化的处理
+  await new Promise((r) => requestAnimationFrame(() => r(null)))
+  inactive = false
+  void poll()
+  polling.start()
+})
+
 onMounted(async () => {
   void loadSources()
   lastLoadedQuery = currentQuery()
   // 首次拉取完成后再开始轮询，避免首屏请求较慢时重复拉取
   await poll()
   polling.start()
+  mountedOnce = true
 })
 
 defineExpose({ reload, filters })
@@ -1392,6 +1629,26 @@ defineExpose({ reload, filters })
 .live:focus-visible {
   border-color: var(--el-color-primary-light-5);
   outline: none;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-2);
+  margin-bottom: var(--g-space-3);
+}
+.drawer-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-space-4);
+}
+.d-field {
+  width: 100%;
+}
+.drawer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--g-space-3);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .bar {
   display: flex;
@@ -1576,8 +1833,13 @@ defineExpose({ reload, filters })
     margin-left: 0;
   }
   .live {
-    height: 32px;
+    height: 40px;
     padding: 0 var(--g-space-3);
+  }
+  /* 手机工具栏的输入框与按钮至少 40px 高，便于手指点按 */
+  .toolbar :deep(.el-input__wrapper),
+  .toolbar :deep(.el-button) {
+    min-height: 40px;
   }
 }
 </style>

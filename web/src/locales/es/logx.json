@@ -60,7 +60,9 @@
   "select": {
     "count": "{n} seleccionados",
     "copy": "Copiar selección",
-    "clear": "Deseleccionar"
+    "clear": "Deseleccionar",
+    "copyContext": "Copiar con 5 líneas de contexto",
+    "redacted": "Copiar ocultando datos…"
   },
   "empty": {
     "loading": "Cargando…",
@@ -124,5 +126,44 @@
     "time": "Hora",
     "module": "Módulo",
     "source": "Origen"
+  },
+  "listSep": ", ",
+  "source": {
+    "recent": "Vistos recientemente",
+    "general": "General",
+    "unavailable": "El módulo «{module}» del enlace no está disponible (sin compilar, desactivado o sin permiso); se cambió a Sistema",
+    "dropped": "Se quitaron las condiciones que no se aplican a este módulo: {fields}"
+  },
+  "query": {
+    "title": "Consultas guardadas",
+    "none": "Aún no hay consultas guardadas",
+    "save": "Guardar la consulta actual",
+    "link": "Copiar enlace de la consulta",
+    "manage": "Gestionar consultas guardadas",
+    "name": "Nombre",
+    "full": "Guardar todas las condiciones (incluidos palabra clave, IP, dominio, sitio y origen)",
+    "fullTip": "Por defecto solo se guardan el módulo, el nivel, el intervalo de tiempo y el código de estado. Todas las condiciones pueden contener datos personales; se guardan solo en este navegador y por cuenta",
+    "willSave": "Se guardará",
+    "linkTip": "El enlace solo contiene módulo, nivel, intervalo de tiempo y código de estado, sin palabras clave, IP ni otras condiciones que puedan ser privadas. Quien abra el enlace debe iniciar sesión y tener permiso para ver este módulo",
+    "included": "El enlace incluye",
+    "fullShort": "todas las condiciones",
+    "saveFailed": "El almacenamiento del navegador no está disponible; no se guardó",
+    "saved": "Guardado"
+  },
+  "share": {
+    "title": "Copiar ocultando datos",
+    "tip": "{n} entradas (selección y contexto). Se sustituyen IP, dominios, usuarios, rutas, parámetros de URL, credenciales, Cookie y Authorization; los valores iguales de este lote comparten un mismo alias. Revísalo una vez más antes de copiar.",
+    "failed": "Error al ocultar los datos: {error}. La selección se conserva; puedes reintentar.",
+    "copy": "Copiar texto con datos ocultos"
+  },
+  "context": {
+    "title": "Contexto",
+    "strict": "Solo entradas que cumplen los filtros actuales",
+    "gone": "Esta entrada se ha vaciado o rotado; se muestran entradas cercanas",
+    "earlier": "20 anteriores",
+    "later": "20 posteriores"
+  },
+  "filter": {
+    "apply": "Ver resultados"
   }
 }

@@ -60,7 +60,9 @@
   "select": {
     "count": "{n} sélectionnés",
     "copy": "Copier la sélection",
-    "clear": "Désélectionner"
+    "clear": "Désélectionner",
+    "copyContext": "Copier avec 5 lignes de contexte",
+    "redacted": "Copier en masquant…"
   },
   "empty": {
     "loading": "Chargement…",
@@ -124,5 +126,44 @@
     "time": "Heure",
     "module": "Module",
     "source": "Source"
+  },
+  "listSep": ", ",
+  "source": {
+    "recent": "Consultés récemment",
+    "general": "Général",
+    "unavailable": "Le module « {module} » du lien est indisponible (non compilé, désactivé ou sans autorisation) ; bascule vers Système",
+    "dropped": "Conditions inapplicables à ce module supprimées : {fields}"
+  },
+  "query": {
+    "title": "Requêtes enregistrées",
+    "none": "Aucune requête enregistrée",
+    "save": "Enregistrer la requête actuelle",
+    "link": "Copier le lien de la requête",
+    "manage": "Gérer les requêtes enregistrées",
+    "name": "Nom",
+    "full": "Enregistrer toutes les conditions (mot-clé, IP, domaine, site et source inclus)",
+    "fullTip": "Par défaut, seuls le module, le niveau, la période et le code de statut sont enregistrés. L'ensemble des conditions peut contenir des données personnelles ; il reste dans ce navigateur, par compte",
+    "willSave": "Sera enregistré",
+    "linkTip": "Le lien contient uniquement le module, le niveau, la période et le code de statut, jamais de mots-clés, d'IP ni d'autres conditions privées. La personne qui ouvre le lien doit se connecter et avoir l'autorisation de voir ce module",
+    "included": "Le lien contient",
+    "fullShort": "toutes les conditions",
+    "saveFailed": "Stockage du navigateur indisponible ; non enregistré",
+    "saved": "Enregistré"
+  },
+  "share": {
+    "title": "Copier en masquant",
+    "tip": "{n} entrées (sélection et contexte). Les IP, domaines, utilisateurs, chemins, paramètres d'URL, identifiants, Cookie et Authorization sont remplacés ; les valeurs identiques d'un même lot partagent un alias. Vérifiez une dernière fois avant de partager.",
+    "failed": "Échec du masquage : {error}. La sélection est conservée ; vous pouvez réessayer.",
+    "copy": "Copier le texte masqué"
+  },
+  "context": {
+    "title": "Contexte",
+    "strict": "Uniquement les entrées correspondant aux filtres actuels",
+    "gone": "Cette entrée a été effacée ou archivée ; voici les entrées voisines",
+    "earlier": "20 précédentes",
+    "later": "20 suivantes"
+  },
+  "filter": {
+    "apply": "Afficher les résultats"
   }
 }

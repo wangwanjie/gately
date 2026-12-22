@@ -19,3 +19,57 @@ export function resolveLogSource(initial: unknown, options: LogSourceOption[]): 
   const v = String(initial ?? 'system')
   return options.some((o) => o.value === v) ? v : 'system'
 }
+
+// LogSourceGroup 为按导航分组的来源，供桌面与手机的可搜索选择器分组显示
+export interface LogSourceGroup {
+  label: string
+  options: LogSourceOption[]
+}
+
+// groupLogSources 按 group 字段分组，保持首次出现的顺序；关键词过滤后空分组不显示
+export function groupLogSources(options: (LogSourceOption & { group?: string })[], keyword = ''): LogSourceGroup[] {
+  const out: LogSourceGroup[] = []
+  for (const o of filterLogSources(options, keyword)) {
+    const label = (o as { group?: string }).group ?? ''
+    let g = out.find((x) => x.label === label)
+    if (!g) {
+      g = { label, options: [] }
+      out.push(g)
+    }
+    g.options.push(o)
+  }
+  return out
+}
+
+// 最近查看的模块：只保存模块 ID（不含任何日志内容或搜索词），按实例来源（浏览器存储本身按站点隔离）
+export const RECENT_KEY = 'gately.logs.recent'
+export const RECENT_MAX = 5
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>
+
+// loadRecent 读取最近查看的模块，过滤掉当前不可用的（被裁剪、停用或无权限）
+export function loadRecent(store: Store | undefined, valid: string[]): string[] {
+  try {
+    const v = JSON.parse(store?.getItem(RECENT_KEY) ?? '[]')
+    if (!Array.isArray(v)) {
+      return []
+    }
+    return v.filter((x): x is string => typeof x === 'string' && valid.includes(x)).slice(0, RECENT_MAX)
+  } catch {
+    return []
+  }
+}
+
+// pushRecent 把模块放到最近列表最前面并保存；system 不计入（始终单独显示）
+export function pushRecent(store: Store | undefined, list: string[], id: string): string[] {
+  if (!id || id === 'system') {
+    return list
+  }
+  const next = [id, ...list.filter((x) => x !== id)].slice(0, RECENT_MAX)
+  try {
+    store?.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch {
+    // 存储不可用时只在本页生效
+  }
+  return next
+}

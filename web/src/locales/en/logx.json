@@ -60,7 +60,9 @@
   "select": {
     "count": "{n} selected",
     "copy": "Copy selected",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "copyContext": "Copy with 5 lines of context",
+    "redacted": "Copy redacted…"
   },
   "empty": {
     "loading": "Loading…",
@@ -124,5 +126,44 @@
     "time": "Time",
     "module": "Module",
     "source": "Source"
+  },
+  "listSep": ", ",
+  "source": {
+    "recent": "Recently viewed",
+    "general": "General",
+    "unavailable": "The module \"{module}\" in the link is not available (not built, disabled or no permission); switched to System",
+    "dropped": "Removed conditions that do not apply to this module: {fields}"
+  },
+  "query": {
+    "title": "Saved queries",
+    "none": "No saved queries yet",
+    "save": "Save current query",
+    "link": "Copy query link",
+    "manage": "Manage saved queries",
+    "name": "Name",
+    "full": "Save all conditions (including keyword, IP, domain, site and source)",
+    "fullTip": "By default only the module, level, time range and status are saved. All conditions may contain personal data; they stay in this browser, per account",
+    "willSave": "Will save",
+    "linkTip": "The link only contains the module, level, time range and status, never keywords, IPs or other private conditions. Whoever opens it still needs to sign in with permission to view this module",
+    "included": "Link contains",
+    "fullShort": "all conditions",
+    "saveFailed": "Browser storage is unavailable; not saved",
+    "saved": "Saved"
+  },
+  "share": {
+    "title": "Copy redacted",
+    "tip": "{n} entries (selection and context). IPs, domains, users, paths, URL parameters, credentials, cookies and Authorization are replaced; equal values in this batch share one alias. Check once more before sharing.",
+    "failed": "Redaction failed: {error}. Your selection is kept; you can retry.",
+    "copy": "Copy redacted text"
+  },
+  "context": {
+    "title": "Context",
+    "strict": "Only entries matching current filters",
+    "gone": "This entry has been cleared or rotated; showing nearby entries",
+    "earlier": "20 earlier",
+    "later": "20 later"
+  },
+  "filter": {
+    "apply": "Show results"
   }
 }

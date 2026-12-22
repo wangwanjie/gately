@@ -96,3 +96,31 @@ test('isPastFixedRange 与 rangeStart', () => {
   assert.equal(rangeStart({ range: '15m' }, now), now - 15 * 60e3)
   assert.equal(rangeStart({ range: 'all' }, now), 0)
 })
+
+import { applyFilters, scopeQuery } from '../src/logFilters.ts'
+
+test('applyFilters：公共条件只替换公共字段，整体替换保留入口约束', () => {
+  const cur = { ...emptyFilters(), q: 'old', status: '5xx', site: 'nas' }
+  assert.equal(applyFilters(cur, { token: 1, filters: { q: 'new', level: 'warn' }, all: false }, {}), true)
+  assert.equal(cur.q, 'new')
+  assert.equal(cur.level, 'warn')
+  assert.equal(cur.status, '5xx', '非公共条件不动')
+  assert.equal(applyFilters(cur, { token: 2, filters: { q: 'new', level: 'warn' }, all: false }, {}), false, '没有变化')
+  const scoped = { ...emptyFilters(), q: 'x', site: 'nas', listener: 'k1' }
+  applyFilters(scoped, { token: 3, filters: { level: 'error' }, all: true }, { site: 'nas', listener: 'k1' })
+  assert.equal(scoped.q, '')
+  assert.equal(scoped.level, 'error')
+  assert.equal(scoped.site, 'nas')
+  assert.equal(scoped.listener, 'k1')
+  // 日期相同不算变化
+  const d = [new Date(1), new Date(2)]
+  const c2 = { ...emptyFilters(), range: 'custom', custom: d }
+  assert.equal(applyFilters(c2, { token: 4, filters: { range: 'custom', custom: [new Date(1), new Date(2)] }, all: false }, {}), false)
+})
+
+test('scopeQuery 只带对象范围', () => {
+  const f = { ...emptyFilters(), q: 'x', level: 'error', source: 'r1', site: 's', listener: 'k' }
+  assert.equal(scopeQuery(f, web), '&source=r1&site=s&listener=k')
+  assert.equal(scopeQuery(f, plain), '&source=r1')
+  assert.equal(scopeQuery(emptyFilters(), web), '')
+})

@@ -1,7 +1,7 @@
 import { watch } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { i18n, t } from './i18n'
-import { absentModules, disabledModules, fallbackPath, pathEnabled, sessionRole } from './nav'
+import { absentModules, disabledModules, fallbackPath, pathEnabled, sessionRole, sessionUser } from './nav'
 import { firstTab, legacyRoutes } from './navRoutes'
 // 汇总页外壳按需加载，与其他页面一致
 const Hub = () => import('./views/Hub.vue')
@@ -152,9 +152,10 @@ async function hasSession(): Promise<boolean> {
     if (resp.ok) {
       // 先记下角色与已关闭模块再放行：只读账号直接打开管理员页面（如刷新 #/settings）时，
       // 路由守卫即可跳回总览，避免页面先挂载、请求管理员接口得到 403
-      const s = (await resp.json().catch(() => null)) as { role?: string; disabledModules?: string[]; absentModules?: string[]; serverName?: string } | null
+      const s = (await resp.json().catch(() => null)) as { role?: string; username?: string; disabledModules?: string[]; absentModules?: string[]; serverName?: string } | null
       if (s) {
         sessionRole.value = s.role === 'readonly' ? 'readonly' : 'admin'
+        sessionUser.value = s.username ?? ''
         instanceName.value = s.serverName ?? ''
         disabledModules.value = s.disabledModules ?? []
         absentModules.value = s.absentModules ?? []
@@ -171,6 +172,7 @@ router.beforeEach(async (to) => {
     sessionChecked = false
     // 退出登录后可能换另一身份登录，角色由 Layout 重新读取
     sessionRole.value = ''
+    sessionUser.value = ''
     instanceName.value = ''
     // 退出登录或会话失效：清掉 Web 终端的复制记录，避免同一标签页里下一位登录的用户看到
     clearClips()

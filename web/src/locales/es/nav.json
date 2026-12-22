@@ -171,7 +171,7 @@
       "title": "Registros"
     },
     "logs": {
-      "title": "Registros del sistema"
+      "title": "Registros de ejecución"
     },
     "audit": {
       "title": "Registro de auditoría"

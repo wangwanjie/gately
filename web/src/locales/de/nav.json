@@ -171,7 +171,7 @@
       "title": "Protokolle"
     },
     "logs": {
-      "title": "Systemprotokolle"
+      "title": "Laufzeitprotokolle"
     },
     "audit": {
       "title": "Audit-Protokoll"

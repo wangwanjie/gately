@@ -203,6 +203,8 @@ export const sessionRole = ref('')
 
 // isReadonly 为当前身份是否为只读账号；角色未读取时按管理员处理，避免误隐藏页面
 export const isReadonly = computed(() => sessionRole.value === 'readonly')
+// 当前登录的用户名，按账户隔离浏览器里保存的个人偏好（如日志常用查询）；未登录时为空
+export const sessionUser = ref('')
 
 // moduleBuilt 判断模块是否编译进来（不论是否开启）。
 export function moduleBuilt(id: string): boolean {

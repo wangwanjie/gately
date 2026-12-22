@@ -60,7 +60,9 @@
   "select": {
     "count": "{n} selecionados",
     "copy": "Copiar seleção",
-    "clear": "Limpar seleção"
+    "clear": "Limpar seleção",
+    "copyContext": "Copiar com 5 linhas de contexto",
+    "redacted": "Copiar ocultando dados…"
   },
   "empty": {
     "loading": "Carregando…",
@@ -124,5 +126,44 @@
     "time": "Hora",
     "module": "Módulo",
     "source": "Origem"
+  },
+  "listSep": ", ",
+  "source": {
+    "recent": "Vistos recentemente",
+    "general": "Geral",
+    "unavailable": "O módulo “{module}” do link não está disponível (não compilado, desativado ou sem permissão); alternado para Sistema",
+    "dropped": "Condições que não se aplicam a este módulo foram removidas: {fields}"
+  },
+  "query": {
+    "title": "Consultas salvas",
+    "none": "Nenhuma consulta salva ainda",
+    "save": "Salvar a consulta atual",
+    "link": "Copiar link da consulta",
+    "manage": "Gerenciar consultas salvas",
+    "name": "Nome",
+    "full": "Salvar todas as condições (incluindo palavra-chave, IP, domínio, site e origem)",
+    "fullTip": "Por padrão, apenas módulo, nível, intervalo de tempo e código de status são salvos. Todas as condições podem conter dados pessoais; ficam somente neste navegador, separadas por conta",
+    "willSave": "Será salvo",
+    "linkTip": "O link contém apenas módulo, nível, intervalo de tempo e código de status, sem palavras-chave, IPs ou outras condições que possam ser privadas. Quem abrir o link precisa entrar na conta e ter permissão para ver este módulo",
+    "included": "O link contém",
+    "fullShort": "todas as condições",
+    "saveFailed": "Armazenamento do navegador indisponível; não foi salvo",
+    "saved": "Salvo"
+  },
+  "share": {
+    "title": "Copiar ocultando dados",
+    "tip": "{n} entradas (seleção e contexto). IPs, domínios, usuários, caminhos, parâmetros de URL, credenciais, Cookie e Authorization foram substituídos; valores iguais neste lote compartilham o mesmo alias. Revise mais uma vez antes de compartilhar.",
+    "failed": "Falha ao ocultar os dados: {error}. A seleção foi mantida; você pode tentar novamente.",
+    "copy": "Copiar texto com dados ocultos"
+  },
+  "context": {
+    "title": "Contexto",
+    "strict": "Somente entradas que correspondem aos filtros atuais",
+    "gone": "Esta entrada foi limpa ou rotacionada; mostrando entradas próximas",
+    "earlier": "20 anteriores",
+    "later": "20 posteriores"
+  },
+  "filter": {
+    "apply": "Ver resultados"
   }
 }

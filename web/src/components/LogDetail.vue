@@ -64,22 +64,52 @@
           </span>
         </div>
       </dl>
+      <!-- 前后文：默认前后各 20 条，只保留对象范围（站点、监听器、来源），放宽关键词与级别以看到相关的 INFO；
+           可切换为只看符合当前条件的记录，继续翻页；目标已被清理或轮转时提示 -->
+      <div v-if="url" class="sec ctx" data-test="log-context">
+        <div class="sec-head">
+          <span>{{ t('logx.context.title') }}</span>
+          <el-checkbox v-model="strict" size="small" data-test="log-context-strict">{{ t('logx.context.strict') }}</el-checkbox>
+        </div>
+        <el-alert v-if="ctx && !ctx.found" type="warning" :closable="false" show-icon :title="t('logx.context.gone')" class="ctx-alert" />
+        <div v-if="ctxError" class="ctx-err">{{ ctxError }} <el-button size="small" link type="primary" @click="loadContext()">{{ t('common.retry') }}</el-button></div>
+        <div v-if="ctx?.hasBefore" class="ctx-more">
+          <el-button size="small" link type="primary" :loading="ctxLoading === 'before'" @click="loadContext('before')">{{ t('logx.context.earlier') }}</el-button>
+        </div>
+        <div v-if="ctxLoading === 'all'" class="ctx-state">{{ t('logx.empty.loading') }}</div>
+        <button
+          v-for="c in ctx?.entries ?? []"
+          :key="c.seq"
+          type="button"
+          :class="['ctx-row', c.level, { target: c.seq === entry.seq }]"
+          :title="fullTime(c.time)"
+          @click="c.seq !== entry.seq && emit('navigate', c)"
+        >
+          <span class="ctx-time">{{ formatTime(c.time, { ms: true }) }}</span>
+          <span class="ctx-lvl">{{ levelText(c.level) }}</span>
+          <span class="ctx-msg">{{ c.source ? `[${c.source}] ` : '' }}{{ c.message }}</span>
+        </button>
+        <div v-if="ctx?.hasAfter" class="ctx-more">
+          <el-button size="small" link type="primary" :loading="ctxLoading === 'after'" @click="loadContext('after')">{{ t('logx.context.later') }}</el-button>
+        </div>
+      </div>
       <slot name="extra" :entry="entry" />
     </template>
   </el-drawer>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Braces, Copy, Filter } from 'lucide-vue-next'
-import type { LogEntry } from '../api'
+import { api, errorText, type LogEntry } from '../api'
 import { copyText } from '../composables/useClipboard'
-import { FIELD_KEYS, extractJSON, fullTime } from '../logRows'
+import { FIELD_KEYS, extractJSON, formatTime, fullTime } from '../logRows'
 import { entryJSON, entryLine, orderedFields, prettyJSON } from '../logCopy'
 
-const props = defineProps<{ entry: LogEntry | null; mobile?: boolean; moduleLabel?: string }>()
-const emit = defineEmits<{ close: []; field: [key: string, value: string] }>()
+// url 为日志接口地址（有值时显示前后文）；scope 为对象范围的查询参数，filter 为当前完整筛选条件的查询参数；raw 为原文模式
+const props = defineProps<{ entry: LogEntry | null; mobile?: boolean; moduleLabel?: string; url?: string; scope?: string; filter?: string; raw?: boolean }>()
+const emit = defineEmits<{ close: []; field: [key: string, value: string]; navigate: [entry: LogEntry] }>()
 const { t } = useI18n()
 
 const msgRef = ref<HTMLElement>()
@@ -92,6 +122,76 @@ watch(
   },
 )
 const fields = computed(() => orderedFields(props.entry?.fields))
+
+// ---- 前后文 ----
+interface ContextResult {
+  entries: LogEntry[]
+  found: boolean
+  hasBefore: boolean
+  hasAfter: boolean
+}
+const CTX_LINES = 20
+const strict = ref(false)
+const ctx = shallowRef<ContextResult | null>(null)
+const ctxLoading = ref<'' | 'all' | 'before' | 'after'>('')
+const ctxError = ref('')
+let ctxGen = 0
+
+// loadContext 无参数时重新加载目标前后各 20 条；before/after 在当前结果的一端继续翻页
+async function loadContext(dir?: 'before' | 'after') {
+  const e = props.entry
+  if (!props.url || !e) {
+    return
+  }
+  const my = ++ctxGen
+  const cur = ctx.value
+  let seq = e.seq
+  let nb = CTX_LINES
+  let na = CTX_LINES
+  if (dir && cur?.entries.length) {
+    seq = dir === 'before' ? cur.entries[0].seq : cur.entries[cur.entries.length - 1].seq
+    nb = dir === 'before' ? CTX_LINES : 0
+    na = dir === 'after' ? CTX_LINES : 0
+  }
+  ctxLoading.value = dir ?? 'all'
+  ctxError.value = ''
+  try {
+    const q = `${props.url}/context?seq=${seq}&before=${nb}&after=${na}${strict.value ? (props.filter ?? '') : (props.scope ?? '')}${props.raw ? '&raw=1' : ''}`
+    const res = await api.get<ContextResult>(q)
+    if (my !== ctxGen) {
+      return
+    }
+    if (!dir || !cur) {
+      ctx.value = res
+    } else if (dir === 'before') {
+      const more = res.entries.filter((x) => x.seq < cur.entries[0].seq)
+      ctx.value = { ...cur, entries: more.concat(cur.entries), hasBefore: res.hasBefore }
+    } else {
+      const last = cur.entries[cur.entries.length - 1].seq
+      const more = res.entries.filter((x) => x.seq > last)
+      ctx.value = { ...cur, entries: cur.entries.concat(more), hasAfter: res.hasAfter }
+    }
+  } catch (err) {
+    if (my === ctxGen) {
+      ctxError.value = errorText(err)
+    }
+  } finally {
+    if (my === ctxGen) {
+      ctxLoading.value = ''
+    }
+  }
+}
+watch(
+  () => [props.entry?.seq, strict.value],
+  () => {
+    ctx.value = null
+    if (props.entry) {
+      void loadContext()
+    } else {
+      ctxGen++
+    }
+  },
+)
 const utc = computed(() => (props.entry ? new Date(props.entry.time).toISOString() : ''))
 
 function levelText(level: string) {
@@ -208,7 +308,73 @@ function copy(text: string) {
   background: var(--el-fill-color);
   color: var(--g-text-primary);
 }
+.ctx {
+  margin-top: var(--g-space-6);
+}
+.ctx-alert {
+  margin-bottom: var(--g-space-3);
+}
+.ctx-err,
+.ctx-state {
+  color: var(--el-text-color-secondary);
+  font-size: var(--g-fs-sm);
+}
+.ctx-more {
+  text-align: center;
+  margin: var(--g-space-1) 0;
+}
+.ctx-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--g-space-3);
+  width: 100%;
+  padding: var(--g-space-1) var(--g-space-2);
+  border: 0;
+  border-radius: var(--g-radius-xs);
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font: inherit;
+  font-family: var(--el-font-family-mono, monospace);
+  font-size: var(--g-fs-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.ctx-row:hover,
+.ctx-row:focus-visible {
+  background: var(--g-hover-bg);
+  outline: none;
+}
+.ctx-row.target {
+  background: color-mix(in srgb, var(--el-color-warning) 18%, transparent);
+  font-weight: 600;
+  cursor: default;
+}
+.ctx-row.warn .ctx-lvl {
+  color: var(--g-text-warning);
+}
+.ctx-row.error .ctx-lvl,
+.ctx-row.error .ctx-msg {
+  color: var(--g-text-danger);
+}
+.ctx-time {
+  color: var(--el-text-color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ctx-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 @media (max-width: 767.98px) {
+  .ctx-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    min-height: 40px;
+    padding: var(--g-space-2);
+  }
+  .ctx-lvl {
+    display: none;
+  }
   .mini {
     width: 40px;
     height: 40px;

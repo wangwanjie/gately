@@ -171,7 +171,7 @@
       "title": "日志"
     },
     "logs": {
-      "title": "系统日志"
+      "title": "运行日志"
     },
     "audit": {
       "title": "操作审计"

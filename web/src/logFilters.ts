@@ -292,3 +292,72 @@ export function isPastFixedRange(f: Pick<LogFilters, 'range' | 'custom'>, now = 
 export function rangeStart(f: Pick<LogFilters, 'range'>, now = Date.now()): number {
   return f.range !== 'all' && f.range !== 'custom' ? now - RANGE_MS[f.range] : 0
 }
+
+// LogApply 为从外部（切换模块、常用查询、查询链接）套用到查看器的筛选条件；token 变化时生效。
+// all 为 true 时整体替换用户筛选（入口约束保留），否则只替换公共条件
+export interface LogApply {
+  token: number
+  filters: Partial<LogFilters>
+  all: boolean
+}
+
+// applyFilters 把外部条件套用到当前筛选条件上，返回是否有变化
+export function applyFilters(cur: LogFilters, a: LogApply, scope: Partial<LogFilters>): boolean {
+  const next: LogFilters = a.all ? { ...resetFilters(scope), ...a.filters, ...pickScope(scope) } : { ...cur }
+  if (!a.all) {
+    for (const k of COMMON_KEYS) {
+      ;(next as unknown as Record<string, unknown>)[k] = a.filters[k] ?? emptyFilters()[k]
+    }
+  }
+  let changed = false
+  for (const k of Object.keys(next) as (keyof LogFilters)[]) {
+    if (!sameValue(cur[k], next[k])) {
+      ;(cur as unknown as Record<string, unknown>)[k] = next[k]
+      changed = true
+    }
+  }
+  return changed
+}
+
+function pickScope(scope: Partial<LogFilters>): Partial<LogFilters> {
+  const out: Partial<LogFilters> = {}
+  for (const k of ['site', 'listener', 'listenerLabel', 'source', 'host', 'ip'] as const) {
+    if (scope[k]) {
+      out[k] = scope[k]
+    }
+  }
+  return out
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((x, i) => (x instanceof Date && b[i] instanceof Date ? x.getTime() === b[i].getTime() : x === b[i]))
+  }
+  return a === b
+}
+
+// scopeQuery 只含对象范围（站点、监听器、来源）的查询参数：详情前后文默认放宽关键词与级别，但保留对象范围
+export function scopeQuery(f: LogFilters, kinds: ModuleKinds): string {
+  const q = new URLSearchParams()
+  if (f.source.trim()) {
+    q.set('source', f.source.trim())
+  }
+  if (kinds.access) {
+    if (f.site) {
+      q.set('site', f.site)
+    }
+    if (f.listener) {
+      q.set('listener', f.listener)
+    }
+  }
+  const s = q.toString()
+  return s ? `&${s}` : ''
+}
+
+// LogMoreItem 为页面追加到查看器「更多」菜单里的操作（例如手机上的日志设置）
+export interface LogMoreItem {
+  key: string
+  label: string
+  icon?: unknown
+  run: () => void
+}

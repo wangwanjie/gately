@@ -60,7 +60,9 @@
   "select": {
     "count": "{n} ausgewählt",
     "copy": "Auswahl kopieren",
-    "clear": "Auswahl aufheben"
+    "clear": "Auswahl aufheben",
+    "copyContext": "Mit je 5 Zeilen Kontext kopieren",
+    "redacted": "Anonymisiert kopieren…"
   },
   "empty": {
     "loading": "Wird geladen…",
@@ -124,5 +126,44 @@
     "time": "Zeit",
     "module": "Modul",
     "source": "Quelle"
+  },
+  "listSep": ", ",
+  "source": {
+    "recent": "Zuletzt angesehen",
+    "general": "Allgemein",
+    "unavailable": "Das Modul „{module}“ aus dem Link ist nicht verfügbar (nicht gebaut, deaktiviert oder keine Berechtigung); zu System gewechselt",
+    "dropped": "Bedingungen entfernt, die für dieses Modul nicht gelten: {fields}"
+  },
+  "query": {
+    "title": "Gespeicherte Abfragen",
+    "none": "Noch keine gespeicherten Abfragen",
+    "save": "Aktuelle Abfrage speichern",
+    "link": "Abfragelink kopieren",
+    "manage": "Gespeicherte Abfragen verwalten",
+    "name": "Name",
+    "full": "Alle Bedingungen speichern (inklusive Stichwort, IP, Domain, Site und Quelle)",
+    "fullTip": "Standardmäßig werden nur Modul, Stufe, Zeitraum und Statuscode gespeichert. Alle Bedingungen können personenbezogene Daten enthalten; sie bleiben in diesem Browser, getrennt nach Konto",
+    "willSave": "Wird gespeichert",
+    "linkTip": "Der Link enthält nur Modul, Stufe, Zeitraum und Statuscode, niemals Stichwörter, IPs oder andere private Bedingungen. Wer den Link öffnet, muss sich anmelden und die Berechtigung zum Ansehen dieses Moduls haben",
+    "included": "Link enthält",
+    "fullShort": "alle Bedingungen",
+    "saveFailed": "Browser-Speicher nicht verfügbar; nicht gespeichert",
+    "saved": "Gespeichert"
+  },
+  "share": {
+    "title": "Anonymisiert kopieren",
+    "tip": "{n} Einträge (Auswahl und Kontext). IPs, Domains, Benutzer, Pfade, URL-Parameter, Zugangsdaten, Cookie und Authorization sind ersetzt; gleiche Werte in diesem Stapel teilen sich einen Alias. Vor dem Weitergeben bitte noch einmal prüfen.",
+    "failed": "Anonymisierung fehlgeschlagen: {error}. Die Auswahl bleibt erhalten; Sie können es erneut versuchen.",
+    "copy": "Anonymisierten Text kopieren"
+  },
+  "context": {
+    "title": "Kontext",
+    "strict": "Nur Einträge, die den aktuellen Filtern entsprechen",
+    "gone": "Dieser Eintrag wurde geleert oder rotiert; angezeigt werden benachbarte Einträge",
+    "earlier": "20 frühere",
+    "later": "20 spätere"
+  },
+  "filter": {
+    "apply": "Ergebnisse anzeigen"
   }
 }

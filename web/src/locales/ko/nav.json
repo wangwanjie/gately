@@ -171,7 +171,7 @@
       "title": "로그"
     },
     "logs": {
-      "title": "시스템 로그"
+      "title": "실행 로그"
     },
     "audit": {
       "title": "감사 로그"

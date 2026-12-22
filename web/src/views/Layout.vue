@@ -135,7 +135,7 @@ import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 import { currentGuide, promptInstall, pwaState, type InstallGuide } from '../pwa'
 import ReadonlyBanner from '../components/ReadonlyBanner.vue'
 import { instanceName } from '../instanceName'
-import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled, sessionRole } from '../nav'
+import { absentModules, disabledModules, fallbackPath, groupByPath, pathEnabled, sessionRole, sessionUser } from '../nav'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
 import { syncThemeFromServer } from '../composables/useTheme'
@@ -334,6 +334,7 @@ async function loadSession() {
   username.value = s.username
   role.value = s.role ?? 'admin'
   sessionRole.value = role.value
+  sessionUser.value = s.username
   instanceName.value = s.serverName ?? ''
   passwordIssue.value = s.passwordIssue ?? ''
   disabledModules.value = s.disabledModules ?? []
