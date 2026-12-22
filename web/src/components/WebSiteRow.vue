@@ -73,6 +73,7 @@
     <div v-else-if="!batchMode" class="site-actions">
       <WebSiteActions
         :running="listener.running"
+        :site-enabled="row.site.enable"
         :is-default="row.isDefault"
         :readonly="readonly"
         @stats="emit('action', 'stats')"
