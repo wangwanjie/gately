@@ -174,7 +174,6 @@
   "src/views/SMB.vue": 8,
   "src/views/SSL.vue": 25,
   "src/views/STUN.vue": 4,
-  "src/views/Settings.vue": 96,
   "src/views/Storage.vue": 4,
   "src/views/Tailscale.vue": 13,
   "src/views/Terminal.vue": 26,

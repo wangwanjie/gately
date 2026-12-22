@@ -1,0 +1,174 @@
+/* 设置页各页签共用的样式。页签拆成独立组件后 scoped 样式不能跨组件，
+   这里统一挂在 .settings-page 下，只随设置页 chunk 加载，不影响其他页面。 */
+
+.settings-page .restart-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-5);
+  padding: var(--g-space-5) var(--g-space-6);
+  margin-bottom: var(--g-space-5);
+  border-radius: var(--g-radius);
+  border: 1px solid var(--el-color-warning-light-5);
+  background: var(--el-color-warning-light-9);
+}
+.settings-page .rb-icon {
+  color: var(--el-color-warning);
+  flex-shrink: 0;
+}
+.settings-page .rb-text {
+  flex: 1;
+  min-width: 0;
+}
+.settings-page .rb-title {
+  font-weight: 600;
+}
+.settings-page .rb-desc {
+  font-size: var(--g-fs-sm);
+  color: var(--el-text-color-regular);
+}
+
+.settings-tabs > .el-tabs__header {
+  margin-bottom: var(--g-space-6);
+}
+.settings-page .tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g-space-2);
+}
+/* 页签上的未保存标记：同时有 aria-label，不只靠颜色 */
+.settings-page .tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--g-radius-pill);
+  background: var(--el-color-warning);
+}
+
+/* 页内锚点导航 + 内容：宽屏左侧导航吸顶，窄屏导航在顶部横滑并吸顶 */
+.settings-layout.has-anchors {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: var(--g-space-7);
+  align-items: start;
+}
+.settings-anchors {
+  position: sticky;
+  top: calc(var(--g-sticky-top) + var(--g-space-6));
+  z-index: 4;
+}
+.settings-main {
+  min-width: 0;
+}
+/* 内容区里的卡片（含页签组件、公共卡片组件的外层）统一用 gap 留白 */
+.settings-main > div:not(.g-card) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-space-6);
+}
+.settings-main .g-card + .g-card {
+  margin-top: 0;
+}
+/* 锚点跳转时卡片标题不被吸顶的头部与锚点条遮住 */
+.settings-main [id^='sec-'] {
+  scroll-margin-top: calc(var(--g-sticky-top) + 64px);
+}
+@media (max-width: 1199.98px) {
+  .settings-layout.has-anchors {
+    display: block;
+  }
+  .settings-anchors {
+    top: var(--g-sticky-top);
+    margin: 0 0 var(--g-space-5);
+    padding: var(--g-space-2) 0;
+    background: var(--el-bg-color-page);
+  }
+}
+
+.settings-page .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-space-6);
+  align-items: start;
+}
+.settings-page .stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-space-6);
+  min-width: 0;
+}
+.settings-page .grid-2 .g-card + .g-card {
+  margin-top: 0;
+}
+.settings-page .desc {
+  margin: 0 0 var(--g-space-5);
+  font-size: var(--g-fs-md);
+  line-height: 1.7;
+  color: var(--el-text-color-regular);
+}
+.settings-page .code {
+  padding: 1px var(--g-space-1);
+  border-radius: var(--g-radius-xs);
+  background: var(--el-fill-color-light);
+  font-size: var(--g-fs-sm);
+  word-break: break-all;
+}
+.settings-page .token-moved {
+  margin-bottom: var(--g-space-5);
+}
+.settings-page .token-links {
+  display: flex;
+  gap: var(--g-space-3);
+  flex-wrap: wrap;
+}
+.settings-page .w-280 {
+  width: 280px;
+}
+.settings-page .w-480 {
+  width: 480px;
+}
+/* 右对齐标签在德语、俄语等长文案下会换成多行：去掉固定的 32px 行高让标签随内容增高，避免压到下一项；
+   单行标签 6px 上边距 + 20px 行高，文字中线仍与 32px 高的输入框对齐 */
+.settings-tabs .el-form--label-right .el-form-item__label {
+  height: auto;
+  min-height: 32px;
+  padding-top: var(--g-space-2);
+  padding-bottom: var(--g-space-2);
+  line-height: 20px;
+}
+
+@media (max-width: 1000px) {
+  .settings-page .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767.98px) {
+  .settings-page .restart-banner {
+    flex-wrap: wrap;
+  }
+  .settings-page .restart-banner .el-button {
+    width: 100%;
+  }
+  .settings-page .w-280,
+  .settings-page .w-480 {
+    width: 100%;
+  }
+  .settings-tabs .el-tabs__item {
+    padding: 0 var(--g-space-5);
+  }
+}
+
+/* 从安全评分跳转过来时短暂高亮目标设置 */
+.settings-page .sec-flash {
+  animation: sec-flash 1.8s ease;
+  border-radius: var(--g-radius);
+}
+@keyframes sec-flash {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--el-color-primary-light-5);
+    background-color: var(--el-color-primary-light-9);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+    background-color: transparent;
+  }
+}
