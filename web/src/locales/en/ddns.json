@@ -116,5 +116,7 @@
   "proxiedOn": "Proxied",
   "proxiedOff": "DNS only",
   "proxiedHelp": "Proxy: each record can be proxied (orange cloud: traffic goes through Cloudflare and the origin IP is hidden; only works for common HTTP/HTTPS ports) or DNS only (grey cloud: resolves straight to this host's IP). \"Task default\" uses the Proxy status on the Basic tab. Only A, AAAA and CNAME records can be proxied.",
-  "proxiedTaskHelp": "Applies to records set to \"Task default\" on the Records tab. \"Don't change\" keeps the proxy status of existing records on Cloudflare; new records are DNS only"
+  "proxiedTaskHelp": "Applies to records set to \"Task default\" on the Records tab. \"Don't change\" keeps the proxy status of existing records on Cloudflare; new records are DNS only",
+  "sectionProvider": "DNS provider",
+  "sectionSchedule": "Checks and sync"
 }

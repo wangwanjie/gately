@@ -116,5 +116,7 @@
   "proxiedOn": "Com proxy",
   "proxiedOff": "Só DNS",
   "proxiedHelp": "Proxy: cada registro pode usar proxy (nuvem laranja: o tráfego passa pela Cloudflare e o IP de origem fica oculto; só funciona nas portas HTTP/HTTPS comuns) ou ser somente DNS (nuvem cinza: resolve direto para o IP desta máquina). \"Da tarefa\" usa o status de proxy da aba Básico. Só registros A, AAAA e CNAME podem usar proxy.",
-  "proxiedTaskHelp": "Vale para os registros com \"Da tarefa\" na aba Registros. \"Não alterar\" mantém o status de proxy dos registros existentes na Cloudflare; os novos são somente DNS"
+  "proxiedTaskHelp": "Vale para os registros com \"Da tarefa\" na aba Registros. \"Não alterar\" mantém o status de proxy dos registros existentes na Cloudflare; os novos são somente DNS",
+  "sectionProvider": "Provedor de DNS",
+  "sectionSchedule": "Verificação e sincronização"
 }

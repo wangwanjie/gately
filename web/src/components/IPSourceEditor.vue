@@ -167,13 +167,13 @@ async function test() {
 <style scoped>
 .iface-addrs {
   float: right;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
-  margin-left: 16px;
+  margin-left: var(--g-space-6);
 }
 .lease-row {
   display: flex;
-  gap: 8px;
+  gap: var(--g-space-3);
   width: 100%;
 }
 .lease-select {
@@ -182,9 +182,9 @@ async function test() {
 }
 .lease-hint {
   width: 100%;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   line-height: 1.5;
-  margin-top: 4px;
+  margin-top: var(--g-space-1);
   color: var(--el-text-color-secondary);
 }
 .lease-hint.err {
@@ -192,9 +192,9 @@ async function test() {
   word-break: break-all;
 }
 .result {
-  margin-left: 12px;
+  margin-left: var(--g-space-5);
   word-break: break-all;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-color-success);
 }
 .result.err {
@@ -207,13 +207,13 @@ async function test() {
 .dhcp-lease-popper .el-select-dropdown__item {
   height: auto;
   line-height: 1.4;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: var(--g-space-2);
+  padding-bottom: var(--g-space-2);
 }
 .dhcp-lease-popper .lease-line {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--g-space-6);
 }
 .dhcp-lease-popper .lease-host {
   overflow: hidden;
@@ -225,7 +225,7 @@ async function test() {
 }
 .dhcp-lease-popper .lease-addr,
 .dhcp-lease-popper .lease-duid {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   word-break: break-all;
 }

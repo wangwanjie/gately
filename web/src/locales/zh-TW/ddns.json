@@ -116,5 +116,7 @@
   "proxiedOn": "代理",
   "proxiedOff": "僅 DNS",
   "proxiedHelp": "代理：每筆記錄可單獨設為代理（橘色雲朵，經 Cloudflare 轉發，隱藏來源站 IP，只適用於 HTTP/HTTPS 常用連接埠）或僅 DNS（灰色雲朵，直接解析到本機 IP）；選「跟隨任務」時按「基本」頁的「代理狀態」處理。只有 A、AAAA、CNAME 記錄能開啟代理。",
-  "proxiedTaskHelp": "作用於記錄頁選「跟隨任務」的記錄；「不修改」時保留 Cloudflare 上已有記錄的代理狀態，新建的記錄為僅 DNS"
+  "proxiedTaskHelp": "作用於記錄頁選「跟隨任務」的記錄；「不修改」時保留 Cloudflare 上已有記錄的代理狀態，新建的記錄為僅 DNS",
+  "sectionProvider": "DNS 服務商",
+  "sectionSchedule": "檢查與同步"
 }
