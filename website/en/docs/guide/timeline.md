@@ -9,7 +9,7 @@ When something breaks, the first question is what happened to that object before
 | Config changes | The object, the action (created, modified, deleted, enabled, disabled) and the names of the changed fields |
 | Alert events | Events published by modules, such as performance alerts, certificate and DDNS failures, intrusion-protection bans |
 | Audit | Sign-ins, changes and sensitive access, see [Audit Log & Config History](/en/docs/guide/audit) |
-| Runtime logs | The runtime log of the selected module |
+| Runtime logs | The runtime log of the selected module when one is chosen; merged across every module you have permission for when none is chosen |
 | Uptime monitoring | Down and recovery of monitors, see [Uptime Monitoring](/en/docs/modules/uptime) |
 
 ### Object identifiers
@@ -26,7 +26,7 @@ Times are shown in the instance time zone, which the page displays.
 
 ### How runtime logs are merged
 
-Runtime logs are merged only when a module is selected. Web service listeners and sites are matched exactly by listener; other objects are matched by source name, so logs of objects with the same name can be mixed, and the UI points this out. Audit and runtime logs are merged at query time and not stored twice.
+Runtime logs default to warning and above; the filter can explicitly change this to "info and above" or "debug and above". When a module is selected, at most 200 entries are taken for it; when none is selected, at most 50 are taken from each module you have read permission for. A banner above the timeline reports how many modules were actually searched, the minimum level, the per-module cap, and whether it was reached, so an empty result isn't mistaken for nothing being wrong. Web service listeners and sites are matched exactly by listener; other objects are matched by the stable ID carried in the logs, with older logs that lack an ID associated by source name instead, and the UI points this out. Every runtime log, change and event entry can open "Raw records" for that module's original logs from 2 minutes before to 2 minutes after (absolute time, in the same time zone as this page); a config change can also open "Matching config version" to jump to Config History at the nearest version. Audit and runtime logs are merged at query time and not stored twice.
 
 ### Permissions
 

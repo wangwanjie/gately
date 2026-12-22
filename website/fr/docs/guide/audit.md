@@ -4,7 +4,7 @@ Gately détient des clés DNS et des clés privées de certificats : il doit don
 
 ## Journal d'audit
 
-L'onglet « Journal d'audit » de la page « Supervision et diagnostic → Journaux système », dans la barre latérale, liste les opérations suivantes de la plus récente à la plus ancienne. Vous pouvez filtrer par catégorie ou rechercher par chemin, utilisateur ou IP :
+L'onglet « Journal d'audit » de la page « Supervision et diagnostic → Journaux système », dans la barre latérale, liste les opérations suivantes de la plus récente à la plus ancienne ; chaque entrée est résumée par « opérateur + action + objet + résultat » (la méthode HTTP et le chemin apparaissent en dessous comme détails techniques, sous forme de carte résumée sur mobile). Vous pouvez filtrer par catégorie, module, opérateur, résultat (réussi ou échoué) et période, ou rechercher par chemin, utilisateur ou IP :
 
 | Catégorie | Contenu enregistré |
 | --- | --- |
@@ -26,7 +26,7 @@ Avant chaque écrasement d'un fichier de configuration, Gately enregistre l'anci
 Dans l'onglet « Historique de configuration » de la page « Supervision et diagnostic → Journaux système » :
 
 1. Choisissez un fichier de configuration pour voir la date d'enregistrement et la taille de chaque version ;
-2. Cliquez sur « Comparer » pour afficher les différences ligne par ligne entre cette version et la configuration actuelle ;
+2. Cliquez sur « Comparer » pour afficher les différences ligne par ligne entre cette version et la configuration actuelle ; cliquez sur « Journaux autour » pour voir les journaux d'exécution de ce module dans les 5 minutes avant et après cet enregistrement (pour les paramètres globaux, il s'agit du journal système), afin de comparer les changements avant et après la modification ;
 3. Cliquez sur « Restaurer » : le « Résumé des changements » liste d'abord les objets que le retour arrière ajoutera, modifiera ou supprimera (uniquement les noms et les types de changement) ; après confirmation, cette version est rétablie et Gately redémarre automatiquement pour l'appliquer.
 
 Le contenu actuel est lui aussi enregistré comme nouvelle version avant la restauration : la restauration elle-même peut donc être annulée.

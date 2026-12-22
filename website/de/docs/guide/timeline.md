@@ -9,7 +9,7 @@ Wenn etwas ausfällt, lautet die erste Frage, was zuvor mit diesem Objekt gesche
 | Konfigurationsänderungen | Das Objekt, die Aktion (erstellt, geändert, gelöscht, aktiviert, deaktiviert) und die Namen der geänderten Felder |
 | Alarmereignisse | Von Modulen veröffentlichte Ereignisse, etwa Leistungsalarme, Zertifikats- und DDNS-Fehler, Sperren des Einbruchsschutzes |
 | Audit | Anmeldungen, Änderungen und sensible Zugriffe, siehe [Audit und Konfigurationsverlauf](/de/docs/guide/audit) |
-| Laufzeitprotokolle | Das Laufzeitprotokoll des gewählten Moduls |
+| Laufzeitprotokolle | Bei gewähltem Modul dessen Laufzeitprotokoll; ohne gewähltes Modul modulübergreifend über alle berechtigten Module zusammengeführt |
 | Verfügbarkeitsüberwachung | Ausfälle und Wiederherstellungen von Monitoren, siehe [Verfügbarkeitsüberwachung](/de/docs/modules/uptime) |
 
 ### Objektkennungen
@@ -26,7 +26,7 @@ Zeiten erscheinen in der Zeitzone der Instanz, die die Seite anzeigt.
 
 ### Zusammenführung der Laufzeitprotokolle
 
-Laufzeitprotokolle werden nur bei gewähltem Modul zusammengeführt. Listener und Websites des Webdienstes werden exakt über den Listener zugeordnet; andere Objekte über den Quellnamen, sodass sich Protokolle gleichnamiger Objekte vermischen können, worauf die Oberfläche hinweist. Audit- und Laufzeitprotokolle werden bei der Abfrage zusammengeführt und nicht doppelt gespeichert.
+Laufzeitprotokolle werden standardmäßig nur ab der Stufe Warnung einbezogen und lassen sich im Filter ausdrücklich auf „Info und höher" oder „Debug und höher" umstellen. Bei gewähltem Modul werden höchstens 200 Einträge je Modul abgerufen, ohne gewähltes Modul höchstens 50 je berechtigtem Modul; oberhalb der Zeitachse steht, wie viele Module tatsächlich abgefragt wurden, die niedrigste Stufe, das Limit je Modul und ob es erreicht wurde, damit ein leeres Ergebnis nicht fälschlich als Fehlanzeige gilt. Die Listener und Sites des Web-Dienstes werden exakt über den Listener zugeordnet; andere Objekte über die stabile ID im Protokoll, ältere Protokolle ohne ID werden über den Quellnamen zugeordnet, worauf die Oberfläche hinweist. Jedes Laufzeitprotokoll, jede Änderung und jedes Ereignis lässt sich über „Rohdaten-Einträge" öffnen und zeigt die Rohprotokolle dieses Moduls aus den 2 Minuten davor und danach (absolute Zeit, in derselben Zeitzone wie diese Seite); bei Konfigurationsänderungen führt „Entsprechende Konfigurationsversion" zum Konfigurationsverlauf und springt zur nächstgelegenen Version. Audit- und Laufzeitprotokolle werden bei der Abfrage zusammengeführt und nicht doppelt gespeichert.
 
 ### Berechtigungen
 

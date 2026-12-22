@@ -9,7 +9,7 @@ Quando algo falha, a primeira pergunta é o que aconteceu antes com aquele objet
 | Alterações de configuração | O objeto, a ação (criado, modificado, excluído, ativado, desativado) e os nomes dos campos alterados |
 | Eventos de alerta | Eventos publicados pelos módulos, como alertas de desempenho, falhas de certificado e DDNS, bloqueios da proteção contra intrusões |
 | Auditoria | Logins, alterações e acessos sensíveis, veja [Auditoria e histórico de configuração](/pt-BR/docs/guide/audit) |
-| Logs de execução | O log de execução do módulo selecionado |
+| Logs de execução | Com um módulo selecionado, o log de execução daquele módulo; sem módulo selecionado, combinado entre todos os módulos acessíveis |
 | Monitoramento de disponibilidade | Quedas e recuperações de monitores, veja [Monitoramento de disponibilidade](/pt-BR/docs/modules/uptime) |
 
 ### Identificação dos objetos
@@ -26,7 +26,7 @@ Os horários aparecem no fuso horário da instância, que a página informa.
 
 ### Como os logs de execução são combinados
 
-Os logs de execução só são combinados quando um módulo é selecionado. Listeners e sites do serviço web são associados exatamente pelo listener; os demais objetos são associados pelo nome de origem, de modo que logs de objetos com o mesmo nome podem se misturar, e a interface avisa isso. Os logs de auditoria e de execução são combinados no momento da consulta e não são armazenados duas vezes.
+Por padrão, os logs de execução trazem só avisos e acima; é possível mudar explicitamente nos filtros para "informação e acima" ou "depuração e acima". Com um módulo selecionado, cada um traz no máximo 200 entradas; sem módulo selecionado, cada módulo com permissão de leitura traz no máximo 50 entradas; acima da linha do tempo aparece quantos módulos foram consultados, o nível mínimo, o limite por módulo e se o limite foi atingido, para não confundir um resultado vazio com ausência de problemas. Listeners e sites do serviço web são associados exatamente pelo listener; os demais objetos são associados por um ID estável presente no log, e logs mais antigos sem esse ID são associados pelo nome de origem, com aviso na interface. Cada log de execução, alteração e evento tem um botão "Logs ao redor" que abre o log original daquele módulo nos 2 minutos antes e depois (horário absoluto, no mesmo fuso desta página); alterações de configuração também têm "Versão de configuração correspondente", que leva ao histórico de configuração já na versão mais próxima. Os logs de auditoria e de execução são combinados no momento da consulta e não são armazenados duas vezes.
 
 ### Permissões
 

@@ -4,7 +4,7 @@ O Gately guarda chaves de DNS e chaves privadas de certificados, então deve ser
 
 ## Log de auditoria
 
-Na aba "Log de auditoria" da página "Monitoramento e diagnóstico → Logs do sistema", na barra lateral, as operações abaixo aparecem em ordem cronológica inversa, com filtro por categoria e busca por caminho, usuário ou IP:
+Na aba "Log de auditoria" da página "Monitoramento e diagnóstico → Logs", na barra lateral, as operações abaixo aparecem em ordem cronológica inversa, cada uma resumida como "operador + ação + objeto + resultado" (o método HTTP e o caminho aparecem como detalhe técnico abaixo; no celular, em um cartão-resumo); é possível filtrar por categoria, módulo, operador, resultado (sucesso ou falha) e intervalo de tempo, ou buscar por caminho, usuário ou IP:
 
 | Categoria | O que é registrado |
 | --- | --- |
@@ -23,10 +23,10 @@ Cada registro contém horário, autor (nome de usuário ou `api-token:<nome do t
 
 Antes de sobrescrever um arquivo de configuração, o Gately salva o conteúdo antigo como uma versão em `history/<nome>/` dentro do diretório de configuração, mantendo as 30 versões mais recentes de cada configuração. `account.json` (credenciais da conta) e `tokens.json` (tokens) não têm histórico.
 
-Na aba "Histórico de configuração" da página "Monitoramento e diagnóstico → Logs do sistema":
+Na aba "Histórico de configuração" da página "Monitoramento e diagnóstico → Logs":
 
 1. Escolha o arquivo de configuração e veja o horário e o tamanho de cada versão salva;
-2. Clique em "Comparar" para ver as diferenças linha a linha entre essa versão e a configuração atual;
+2. Clique em "Comparar" para ver as diferenças linha a linha entre essa versão e a configuração atual; clique em "Logs ao redor" para ver os logs de execução do módulo nos 5 minutos antes e depois deste salvamento (as configurações globais correspondem ao log do sistema), comparando o antes e o depois dessa alteração;
 3. Clique em "Reverter": primeiro o "Resumo das alterações" lista os objetos que a reversão vai adicionar, modificar ou remover (apenas nomes e tipos de alteração); após a confirmação, essa versão é restaurada e o Gately reinicia automaticamente para aplicá-la.
 
 O conteúdo atual antes da reversão também é salvo como uma nova versão, então a própria reversão pode ser desfeita.

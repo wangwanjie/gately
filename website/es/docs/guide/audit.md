@@ -4,7 +4,7 @@ Gately maneja claves DNS y claves privadas de certificados, así que debe poder 
 
 ## Registro de auditoría
 
-La pestaña «Registro de auditoría» de la página «Monitorización y diagnóstico → Registros del sistema» de la barra lateral muestra las siguientes operaciones de la más reciente a la más antigua. Puedes filtrar por categoría o buscar por ruta, usuario o IP:
+La pestaña «Registro de auditoría» de la página «Monitorización y diagnóstico → Registros de ejecución» de la barra lateral muestra las siguientes operaciones de la más reciente a la más antigua; cada entrada se resume como «operador + acción + objeto + resultado» (el método HTTP y la ruta aparecen debajo como detalle técnico, y en el móvil como tarjeta resumen), y se puede filtrar por categoría, módulo, operador y resultado (correcto o fallido), además del intervalo de tiempo, o buscar por ruta, usuario o IP:
 
 | Categoría | Qué se registra |
 | --- | --- |
@@ -26,7 +26,7 @@ Antes de sobrescribir un archivo de configuración, Gately guarda el contenido a
 En la pestaña «Historial de configuración» de la página «Monitorización y diagnóstico → Registros del sistema»:
 
 1. Elige un archivo de configuración para ver la fecha de guardado y el tamaño de cada versión;
-2. Pulsa «Comparar» para ver las diferencias línea a línea entre esa versión y la configuración actual;
+2. Pulsa «Comparar» para ver las diferencias línea a línea entre esa versión y la configuración actual; pulsa «Registros alrededor» para ver los registros de ejecución del módulo en los 5 minutos antes y después de ese guardado (los ajustes globales corresponden a los registros del sistema), y comparar los cambios justo antes y después de modificar la configuración;
 3. Pulsa «Revertir»: primero el «Resumen de cambios» enumera los objetos que la reversión añadirá, modificará o eliminará (solo nombres y tipos de cambio); tras confirmar, se restaura esa versión y Gately se reinicia automáticamente para aplicarla.
 
 El contenido vigente antes de revertir también se guarda como una nueva versión, así que la propia reversión se puede deshacer.

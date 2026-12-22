@@ -4,7 +4,7 @@ Gately verwaltet DNS-Schlüssel und private Zertifikatsschlüssel. Wer wann was 
 
 ## Audit-Protokoll
 
-Im Tab „Audit-Protokoll“ der Seite „Überwachung & Diagnose → Protokolle“ in der Seitenleiste werden die folgenden Aktionen in umgekehrt chronologischer Reihenfolge aufgeführt. Sie lassen sich nach Kategorie filtern oder nach Pfad, Benutzer und IP durchsuchen:
+Im Tab „Audit-Protokoll” der Seite „Überwachung & Diagnose → Protokolle” in der Seitenleiste werden die folgenden Aktionen in umgekehrt chronologischer Reihenfolge aufgeführt, wobei jeder Eintrag als „Bediener + Aktion + Objekt + Ergebnis” zusammengefasst wird (HTTP-Methode und Pfad erscheinen darunter als technische Details, auf dem Smartphone als Übersichtskarte). Sie lassen sich nach Kategorie, Modul, Bediener, Ergebnis (Erfolgreich oder Fehlgeschlagen) und Zeitraum filtern oder nach Pfad, Benutzer und IP durchsuchen:
 
 | Kategorie | Erfasste Inhalte |
 | --- | --- |
@@ -26,7 +26,7 @@ Bevor Gately eine Konfigurationsdatei überschreibt, speichert es den alten Inha
 Im Tab „Konfigurationsverlauf“ der Seite „Überwachung & Diagnose → Protokolle“:
 
 1. Konfigurationsdatei wählen und Speicherzeitpunkt sowie Größe der einzelnen Versionen ansehen;
-2. Auf „Vergleichen“ klicken, um die zeilenweisen Unterschiede zwischen dieser Version und der aktuellen Konfiguration zu sehen;
+2. Auf „Vergleichen” klicken, um die zeilenweisen Unterschiede zwischen dieser Version und der aktuellen Konfiguration zu sehen; auf „Umliegende Protokolle” klicken, um die Laufzeitprotokolle dieses Moduls aus den 5 Minuten vor und nach diesem Speichervorgang anzusehen (bei globalen Einstellungen die Systemprotokolle) und die Änderung im Protokoll nachzuvollziehen;
 3. Auf „Zurücksetzen“ klicken: Zuerst listet die „Änderungsübersicht“ die Objekte auf, die das Zurücksetzen hinzufügt, ändert oder entfernt (nur Namen und Änderungsart); nach der Bestätigung wird diese Version wiederhergestellt und Gately startet automatisch neu, damit sie wirksam wird.
 
 Auch der aktuelle Inhalt vor dem Zurücksetzen wird als neue Version gespeichert, sodass sich das Zurücksetzen selbst wieder rückgängig machen lässt.

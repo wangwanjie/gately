@@ -4,7 +4,7 @@ Gately holds DNS keys and certificate private keys, so who did what and when, an
 
 ## Audit log
 
-The "Audit Log" tab of the sidebar page "Monitoring & Diagnostics → Logs" lists the following actions in reverse chronological order. You can filter by category or search by path, user or IP:
+The "Audit Log" tab of the sidebar page "Monitoring & Diagnostics → Logs" lists the following actions in reverse chronological order, each summarized as "operator + action + object + result" (the HTTP method and path appear below as technical detail; on phones this is a summary card). You can filter by category, module, operator or result (succeeded or failed) and time range, or search by path, user or IP:
 
 | Category | What is recorded |
 | --- | --- |
@@ -26,7 +26,7 @@ Before overwriting a configuration file, Gately saves the old content as a histo
 In the "Config History" tab of "Monitoring & Diagnostics → Logs":
 
 1. Choose a configuration file to see the save time and size of each version;
-2. Click "Compare" to see a line-by-line diff between that version and the current configuration;
+2. Click "Compare" to see a line-by-line diff between that version and the current configuration; click "Logs around" to see that module's runtime logs from 5 minutes before and after this save (system logs for global settings), to compare the change against what happened around it;
 3. Click "Roll back": the "Change summary" first lists the objects the rollback will add, modify or remove (names and change types only); after you confirm, that version is restored and Gately restarts automatically to apply it.
 
 The current content before a rollback is also saved as a new history version, so a rollback can itself be undone.

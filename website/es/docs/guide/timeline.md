@@ -9,7 +9,7 @@ Cuando algo falla, la primera pregunta es qué le ocurrió antes a ese objeto. L
 | Cambios de configuración | El objeto, la acción (creado, modificado, eliminado, activado, desactivado) y los nombres de los campos modificados |
 | Eventos de alerta | Eventos publicados por los módulos, como alertas de rendimiento, fallos de certificados y DDNS, bloqueos de protección contra intrusiones |
 | Auditoría | Inicios de sesión, cambios y accesos sensibles, véase [Auditoría e historial de configuración](/es/docs/guide/audit) |
-| Registros de ejecución | El registro de ejecución del módulo seleccionado |
+| Registros de ejecución | Al seleccionar un módulo, el registro de ejecución de ese módulo; sin seleccionar módulo, se combinan los de todos los módulos a los que tienes acceso |
 | Monitorización de disponibilidad | Caídas y recuperaciones de monitores, véase [Monitorización de disponibilidad](/es/docs/modules/uptime) |
 
 ### Identificación de objetos
@@ -26,7 +26,7 @@ Las horas se muestran en la zona horaria de la instancia, que la página indica.
 
 ### Cómo se combinan los registros de ejecución
 
-Los registros de ejecución solo se combinan al seleccionar un módulo. Los listeners y sitios del servicio web se asocian exactamente por listener; los demás objetos se asocian por nombre de origen, así que los registros de objetos con el mismo nombre pueden mezclarse y la interfaz lo advierte. Los registros de auditoría y de ejecución se combinan al consultar y no se guardan dos veces.
+Por defecto, los registros de ejecución solo incluyen avisos y niveles superiores; en los filtros se puede cambiar explícitamente a «información y superiores» o «depuración y superiores». Al seleccionar un módulo se toman hasta 200 entradas de ese módulo; sin seleccionar módulo se toman hasta 50 de cada módulo con permiso de lectura. Encima de la cronología se indica cuántos módulos se consultaron realmente, el nivel mínimo, el límite por módulo y si se alcanzó ese límite, para no confundir un resultado vacío con la ausencia de problemas. Los listeners y sitios del servicio web se asocian exactamente por listener; los demás objetos se asocian por el ID estable que llevan los registros, y los registros antiguos sin ID se asocian por nombre de origen, con el aviso correspondiente en la interfaz. Cada registro de ejecución, cambio o evento tiene un enlace «Registros sin procesar» que abre los registros originales del módulo en los 2 minutos antes y después (hora absoluta, en la misma zona horaria que esta página); los cambios de configuración tienen además «Versión de configuración correspondiente», que lleva al historial de configuración y señala la versión más cercana. Los registros de auditoría y de ejecución se combinan al consultar y no se guardan dos veces.
 
 ### Permisos
 

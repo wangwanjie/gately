@@ -9,7 +9,7 @@ Quand quelque chose tombe en panne, la première question est ce qui est arrivé
 | Modifications de configuration | L'objet, l'action (créé, modifié, supprimé, activé, désactivé) et les noms des champs modifiés |
 | Événements d'alerte | Événements publiés par les modules : alertes de performance, échecs de certificats et de DDNS, blocages de la protection contre les intrusions |
 | Audit | Connexions, modifications et accès sensibles, voir [Audit et historique de configuration](/fr/docs/guide/audit) |
-| Journaux d'exécution | Le journal d'exécution du module sélectionné |
+| Journaux d'exécution | Fusionne le journal du module sélectionné ; sans module sélectionné, fusionne tous les modules accessibles |
 | Surveillance de disponibilité | Pannes et rétablissements des moniteurs, voir [Surveillance de disponibilité](/fr/docs/modules/uptime) |
 
 ### Identification des objets
@@ -26,7 +26,7 @@ Les heures s'affichent dans le fuseau horaire de l'instance, que la page indique
 
 ### Fusion des journaux d'exécution
 
-Les journaux d'exécution ne sont fusionnés que lorsqu'un module est sélectionné. Les listeners et sites du service web sont associés précisément par listener ; les autres objets le sont par nom de source, si bien que les journaux d'objets de même nom peuvent se mélanger, ce que l'interface signale. Les journaux d'audit et d'exécution sont fusionnés au moment de la requête et ne sont pas stockés deux fois.
+Par défaut, les journaux d'exécution ne reprennent que le niveau avertissement et supérieur ; vous pouvez passer explicitement à « Info et supérieur » ou « Débogage et supérieur » dans les filtres. Lorsqu'un module est sélectionné, au plus 200 entrées sont prises par module ; sans module sélectionné, au plus 50 entrées sont prises pour chacun des modules en lecture autorisée. Un bandeau en haut de la chronologie indique combien de modules ont été interrogés, le niveau minimal, la limite par module et si cette limite a été atteinte, pour éviter de confondre un résultat vide avec l'absence de problème. Les écouteurs et sites du Service Web sont associés précisément par écouteur ; les autres objets sont associés par ID stable présent dans le journal, les journaux plus anciens sans ID étant rattachés par nom de source, ce que l'interface signale. Chaque journal d'exécution, modification ou événement propose « Enregistrements bruts » pour ouvrir le journal brut de ce module dans les 2 minutes avant et après (heure absolue, dans le même fuseau horaire que cette page) ; une modification de configuration propose « Version de configuration correspondante » pour aller à l'historique de configuration et se positionner sur la version la plus proche. Les journaux d'audit et d'exécution sont fusionnés au moment de la requête et ne sont pas stockés deux fois.
 
 ### Autorisations
 
