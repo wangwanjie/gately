@@ -495,6 +495,10 @@ html[data-theme='punk'] .el-button--primary {
 html[data-theme='punk'] .nav-item.active {
   box-shadow: inset 2px 0 0 var(--el-color-primary);
 }
+/* 朋克的内描边已标出当前项，隐藏侧栏通用的指示条 */
+html[data-theme='punk'] .nav-item.active::before {
+  display: none;
+}
 html[data-theme='punk'] ::selection {
   background: var(--el-color-primary);
   color: #fff;

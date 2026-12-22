@@ -120,8 +120,8 @@ function toggleGroup(key: string) {
   height: 60px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 18px;
+  gap: var(--g-space-4);
+  padding: 0 var(--g-space-6);
   flex-shrink: 0;
 }
 .collapsed .brand {
@@ -130,16 +130,16 @@ function toggleGroup(key: string) {
 }
 .brand-name {
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--g-fs-lg);
   letter-spacing: 0.2px;
   line-height: 1.2;
 }
 .brand-sub {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   color: var(--el-text-color-secondary);
 }
 .search-row {
-  padding: 2px 10px 6px;
+  padding: var(--g-space-0) var(--g-space-4) var(--g-space-2);
   flex-shrink: 0;
 }
 .search-btn {
@@ -147,23 +147,23 @@ function toggleGroup(key: string) {
   height: 36px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 10px;
+  gap: var(--g-space-3);
+  padding: 0 var(--g-space-3) 0 var(--g-space-4);
   border: 1px solid var(--g-border);
-  border-radius: 8px;
+  border-radius: var(--g-radius-sm);
   background: var(--el-bg-color);
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color var(--g-dur-fast) var(--g-ease), color var(--g-dur-fast) var(--g-ease);
 }
 .search-btn:hover {
   border-color: var(--el-color-primary-light-5);
   color: var(--el-text-color-regular);
 }
 .search-btn:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .collapsed .search-btn {
   justify-content: center;
@@ -179,25 +179,25 @@ function toggleGroup(key: string) {
 }
 .search-kbd {
   flex-shrink: 0;
-  padding: 1px 5px;
+  padding: 1px var(--g-space-1);
   border: 1px solid var(--g-border);
-  border-radius: 4px;
+  border-radius: var(--g-radius-xs);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   background: var(--el-fill-color-light);
 }
 .groups {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 10px 16px;
+  padding: var(--g-space-1) var(--g-space-4) var(--g-space-6);
 }
 .group-title {
-  font-size: 11px;
+  font-size: var(--g-fs-xs);
   font-weight: 600;
   /* 11px 的分组标题用次要文字色，占位符色在侧栏底色上只有约 2.3:1 */
   color: var(--el-text-color-secondary);
   letter-spacing: 0.5px;
-  padding: 14px 10px 6px;
+  padding: var(--g-space-5) var(--g-space-4) var(--g-space-2);
 }
 .group-toggle {
   width: 100%;
@@ -211,40 +211,44 @@ function toggleGroup(key: string) {
   cursor: pointer;
   /* 手指点击区域不小于 40px */
   min-height: 40px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  margin-top: 4px;
-  border-radius: 8px;
+  padding-top: var(--g-space-3);
+  padding-bottom: var(--g-space-3);
+  margin-top: var(--g-space-1);
+  border-radius: var(--g-radius-sm);
+}
+.group-toggle:hover {
+  color: var(--el-text-color-regular);
 }
 .group-toggle:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: var(--g-focus-ring);
 }
 .group-chevron {
-  transition: transform 0.15s;
+  transition: transform var(--g-dur) var(--g-ease);
 }
 .group-chevron.open {
   transform: rotate(90deg);
 }
 .group-sep {
   height: 1px;
-  margin: 10px 8px;
+  margin: var(--g-space-4) var(--g-space-3);
   background: var(--g-border);
 }
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   height: 38px;
-  padding: 0 10px;
-  margin: 2px 0;
-  border-radius: 8px;
+  padding: 0 var(--g-space-4);
+  margin: var(--g-space-0) 0;
+  border-radius: var(--g-radius-sm);
   color: var(--el-text-color-regular);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   transition:
-    background 0.15s,
-    color 0.15s;
+    background-color var(--g-dur-fast) var(--g-ease),
+    color var(--g-dur-fast) var(--g-ease);
 }
 .collapsed .nav-item {
   justify-content: center;
@@ -254,15 +258,35 @@ function toggleGroup(key: string) {
   background: var(--el-fill-color-light);
   color: var(--el-text-color-primary);
 }
+.nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
 .nav-item.active {
   background: var(--el-color-primary-light-9);
   color: var(--g-text-primary);
   font-weight: 600;
 }
+/* 当前项左侧的主色指示条：底色之外再给一个不依赖颜色深浅的位置提示；折叠态同样显示。
+   朋克主题有自己的内描边，那里隐藏指示条（见 style.css） */
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: var(--g-radius-pill);
+  background: var(--el-color-primary);
+}
 .nav-icon {
   flex-shrink: 0;
 }
+/* 长文案语言（de/ru/fr）下名称超出侧栏宽度时省略，完整名称在悬停提示与页面标题里 */
 .nav-text {
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
