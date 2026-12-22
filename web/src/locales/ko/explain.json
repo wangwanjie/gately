@@ -118,7 +118,16 @@
       "protoroute": "프로토콜 라우팅",
       "portforward": "포트 포워딩",
       "notify": "알림",
-      "perf": "성능 모니터링"
+      "perf": "성능 모니터링",
+      "storage": "스토리지",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "파일 공유 사용자",
+      "filebrowser": "File Browser",
+      "ssl": "SSL 인증서",
+      "backup": "예약 백업"
     },
     "effect": {
       "wafBypass": "이 사이트는 더 이상 WAF 검사를 받지 않습니다",
@@ -126,7 +135,11 @@
       "channelDropped": "이 규칙의 알림 채널이 하나 줄지만 다른 채널은 계속 사용할 수 있습니다",
       "ruleSilent": "이 규칙에는 사용 가능한 알림 채널이 없어 일치하는 이벤트가 알림으로 전송되지 않습니다",
       "siteUnwatched": "성능 알림 규칙이 이 사이트를 더 이상 모니터링하지 않으며, 목록의 다른 사이트는 계속 모니터링합니다",
-      "perfRuleIdle": "성능 알림 규칙에 지정된 사이트가 모두 삭제되어 규칙이 더 이상 어떤 사이트에도 적용되지 않습니다"
+      "perfRuleIdle": "성능 알림 규칙에 지정된 사이트가 모두 삭제되어 규칙이 더 이상 어떤 사이트에도 적용되지 않습니다",
+      "backupTargetLost": "예약 백업을 이 대상에 쓸 수 없게 됩니다",
+      "deployLost": "인증서 배포가 이 마운트에 쓸 수 없게 됩니다",
+      "dirShared": "같은 디렉터리를 사용합니다. 마운트 항목을 삭제하거나 사용 중지해도 파일은 지워지지 않아 계속 사용할 수 있습니다",
+      "mountGone": "마운트가 해제되면 이 디렉터리 아래의 원격 파일에 접근할 수 없습니다"
     },
     "effectDisable": {
       "siteUnwatched": "비활성화된 동안 성능 알림 규칙은 이 사이트를 모니터링하지 않으며, 목록의 다른 사이트는 계속 모니터링합니다",
@@ -139,6 +152,7 @@
     "parent": "소속: {name}",
     "disabled": "비활성화됨",
     "inferred": "대상 주소로 추정: {detail}",
+    "inferredPath": "디렉터리로 추정: {detail}",
     "certTitle": "이 인증서를 사용하는 사이트 도메인: {count}개",
     "certAlt": "작업 후 사용할 인증서: {name}",
     "certNone": "작업 후 이 도메인에 사용할 수 있는 인증서가 없어 HTTPS 핸드셰이크가 실패합니다",

@@ -2,7 +2,8 @@
 
 // site 的 key 为「监听key/站点key」，批量删除时多个站点用逗号连接（见 siteRefsKey）；
 // notifyRule 没有引用方，影响为删除或停用后不再有任何规则推送的事件类型（ImpactInfo.uncovered）
-export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert' | 'site' | 'notifyRule'
+// storage / rclone 为存储挂载与 rclone 挂载点：按 key 直接引用之外，还按目录推断（ImpactRef.field 为目录字段）
+export type ImpactKind = 'waf' | 'listener' | 'channel' | 'cert' | 'site' | 'notifyRule' | 'storage' | 'rclone'
 export type ImpactAction = 'delete' | 'disable'
 
 export interface ImpactRef {
@@ -84,7 +85,9 @@ export function hasImpact(i: ImpactInfo): boolean {
 
 // moduleLabelKey 返回模块名的文案键，未登记的模块用原始标识
 export function moduleLabelKey(module: string): string | null {
-  return ['waf', 'webservice', 'protoroute', 'portforward', 'notify', 'perf'].includes(module) ? `explain.impact.module.${module}` : null
+  return ['waf', 'webservice', 'protoroute', 'portforward', 'notify', 'perf', 'storage', 'rclone', 'webdav', 'ftp', 'smb', 'fileusers', 'filebrowser', 'ssl', 'backup'].includes(module)
+    ? `explain.impact.module.${module}`
+    : null
 }
 
 // effectKey 返回影响说明的文案键，未知影响返回 null
@@ -93,7 +96,17 @@ export function effectKey(effect: string, action: ImpactAction = 'delete'): stri
   if (action === 'disable' && ['siteUnwatched', 'perfRuleIdle'].includes(effect)) {
     return `explain.impact.effectDisable.${effect}`
   }
-  return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent', 'siteUnwatched', 'perfRuleIdle'].includes(effect) ? `explain.impact.effect.${effect}` : null
+  return ['wafBypass', 'targetLost', 'channelDropped', 'ruleSilent', 'siteUnwatched', 'perfRuleIdle', 'backupTargetLost', 'deployLost', 'dirShared', 'mountGone'].includes(effect)
+    ? `explain.impact.effect.${effect}`
+    : null
+}
+
+// 按目录推断的引用所在字段（文件服务用户目录、File Browser 来源、静态站点根目录、证书部署目录、存储挂载目录）
+const PATH_FIELDS = ['root', 'mounts', 'sources', 'path', 'deploys']
+
+// inferredKey 返回推断依据的文案键：目录推断显示「按目录推断」，其余为按目标地址推断
+export function inferredKey(ref: Pick<ImpactRef, 'field' | 'inferred'>): string {
+  return ref.inferred && PATH_FIELDS.includes(ref.field) ? 'explain.impact.inferredPath' : 'explain.impact.inferred'
 }
 
 // certLosesAll 统计删除或停用证书后没有备选证书的站点数（HTTPS 握手会失败）

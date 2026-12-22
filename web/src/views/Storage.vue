@@ -28,11 +28,8 @@
             <el-switch :model-value="m.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: m.name || '-' })" size="small" @change="(v: boolean) => toggle(m, v)" />
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(m)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(m, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm v-if="!readonly" :title="t('storage.confirmRemove')" @confirm="remove(m)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('storage.remove') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <!-- 删除前列出引用这个挂载的对象（定时备份、证书部署、使用同一目录的文件服务等），确认后才删除 -->
+            <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(m)">{{ t('storage.remove') }}</el-button>
             <!-- 当前正在浏览的挂载点显示「收起」，再点一次关闭目录面板 -->
             <el-button v-if="current?.key === m.key" size="small" :icon="FolderClosed" @click="closeBrowser">{{ t('common.collapse') }}</el-button>
             <el-button v-else type="primary" size="small" :icon="FolderOpen" :disabled="!m.enable" @click="browse(m)">{{ t('storage.browse') }}</el-button>
@@ -166,6 +163,7 @@ import { useFormLayout } from '../composables/useIsMobile'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
 import { isReadonly as readonly } from '../nav'
+import { confirmImpact } from '../composables/useImpactConfirm'
 
 interface Mount {
   key?: string
@@ -307,6 +305,10 @@ async function save() {
 }
 
 async function toggle(m: Mount, enable: boolean) {
+  // 停用前列出受影响的引用；没有引用时直接停用
+  if (!enable && !(await confirmImpact({ kind: 'storage', key: m.key ?? '', name: m.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/storage/mounts/${m.key}/enable`, { enable })
     if (!enable && current.value?.key === m.key) {
@@ -319,6 +321,9 @@ async function toggle(m: Mount, enable: boolean) {
 }
 
 async function remove(m: Mount) {
+  if (!(await confirmImpact({ kind: 'storage', key: m.key ?? '', name: m.name, action: 'delete', message: t('storage.confirmRemove') }))) {
+    return
+  }
   try {
     await api.del(`/api/storage/mounts/${m.key}`)
     if (current.value?.key === m.key) {

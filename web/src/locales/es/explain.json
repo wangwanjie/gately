@@ -118,7 +118,16 @@
       "protoroute": "Enrutamiento por protocolo",
       "portforward": "Reenvío de puertos",
       "notify": "Notificaciones",
-      "perf": "Rendimiento"
+      "perf": "Rendimiento",
+      "storage": "Almacenamiento",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "Usuarios de archivos compartidos",
+      "filebrowser": "File Browser",
+      "ssl": "Certificados SSL",
+      "backup": "Copia programada"
     },
     "effect": {
       "wafBypass": "Este sitio dejará de ser revisado por el WAF",
@@ -126,7 +135,11 @@
       "channelDropped": "Esta regla pierde un canal de notificación; aún quedan otros canales disponibles",
       "ruleSilent": "Esta regla se quedará sin canales de notificación utilizables; los eventos coincidentes no se notificarán",
       "siteUnwatched": "La regla de alerta de rendimiento dejará de vigilar este sitio y seguirá vigilando los demás sitios de su lista",
-      "perfRuleIdle": "Se eliminarán todos los sitios de la regla de alerta de rendimiento, que dejará de aplicarse a cualquier sitio"
+      "perfRuleIdle": "Se eliminarán todos los sitios de la regla de alerta de rendimiento, que dejará de aplicarse a cualquier sitio",
+      "backupTargetLost": "Las copias programadas ya no podrán escribirse en este destino",
+      "deployLost": "El despliegue del certificado ya no podrá escribir en este montaje",
+      "dirShared": "Usa el mismo directorio; eliminar o desactivar el montaje no borra sus archivos, así que sigue funcionando",
+      "mountGone": "Al desmontar, los archivos remotos de este directorio dejan de estar accesibles"
     },
     "effectDisable": {
       "siteUnwatched": "Mientras esté desactivado, la regla de alerta de rendimiento no vigilará este sitio y seguirá vigilando los demás sitios de su lista",
@@ -139,6 +152,7 @@
     "parent": "En: {name}",
     "disabled": "Desactivado",
     "inferred": "Inferido de la dirección de destino: {detail}",
+    "inferredPath": "Relacionado por directorio: {detail}",
     "certTitle": "Dominios de sitios que usan este certificado: {count}",
     "certAlt": "Tras la operación se usará el certificado: {name}",
     "certNone": "Tras la operación, este dominio no tendrá ningún certificado utilizable; el handshake HTTPS fallará",

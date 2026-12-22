@@ -48,11 +48,8 @@
             <el-button v-if="!readonly" text size="small" :icon="RefreshCw" :disabled="!it.enable" @click="restart(it)">{{ t('common.restart') }}</el-button>
             <el-button text size="small" :icon="readonly ? Eye : Pencil" @click="openEditor(it)">{{ editText }}</el-button>
             <el-button v-if="!readonly" text size="small" :icon="CopyPlus" @click="openEditor(it, true)">{{ t('common.duplicate') }}</el-button>
-            <el-popconfirm v-if="!readonly" :title="t('rclone.confirmDelete')" width="280" @confirm="remove(it)">
-              <template #reference>
-                <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
-              </template>
-            </el-popconfirm>
+            <!-- 删除前列出目录与挂载点重叠的对象（文件服务用户、File Browser、静态站点等），确认后才删除 -->
+            <el-button v-if="!readonly" text size="small" type="danger" :icon="Trash2" @click="remove(it)">{{ t('common.delete') }}</el-button>
           </template>
         </EntityCard>
       </template>
@@ -223,6 +220,7 @@ import { useFormLayout } from '../composables/useIsMobile'
 import EditFooter from '../components/EditFooter.vue'
 import { useEditGuard } from '../composables/useEditGuard'
 import { isReadonly as readonly } from '../nav'
+import { confirmImpact } from '../composables/useImpactConfirm'
 import { usePolling } from '../composables/usePolling'
 
 // Options 为 rclone mount 的常用参数，留空表示沿用预设
@@ -508,6 +506,10 @@ async function save() {
 }
 
 async function toggle(it: Mount, enable: boolean) {
+  // 停用会卸载挂载点：先列出受影响的引用，没有引用时直接停用
+  if (!enable && !(await confirmImpact({ kind: 'rclone', key: it.key ?? '', name: it.name, action: 'disable' }))) {
+    return
+  }
   try {
     await api.put(`/api/rclone/mounts/${it.key}/enable`, { enable })
     await loadMounts()
@@ -526,6 +528,9 @@ async function restart(it: Mount) {
 }
 
 async function remove(it: Mount) {
+  if (!(await confirmImpact({ kind: 'rclone', key: it.key ?? '', name: it.name, action: 'delete', message: t('rclone.confirmDelete') }))) {
+    return
+  }
   try {
     await api.del(`/api/rclone/mounts/${it.key}`)
     await loadMounts()

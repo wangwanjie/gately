@@ -14,7 +14,7 @@
             <span class="name">{{ r.name || r.key }}</span>
             <span v-if="r.parentName || r.parent" class="parent">{{ t('explain.impact.parent', { name: r.parentName || r.parent }) }}</span>
             <el-tag v-if="!r.enabled" size="small" type="info">{{ t('explain.impact.disabled') }}</el-tag>
-            <el-tag v-if="r.inferred" size="small" type="warning" effect="plain">{{ t('explain.impact.inferred', { detail: r.detail ?? '' }) }}</el-tag>
+            <el-tag v-if="r.inferred" size="small" type="warning" effect="plain" class="inferred">{{ t(inferredKey(r), { detail: r.detail ?? '' }) }}</el-tag>
           </div>
           <div v-if="effectText(r.effect)" class="effect">{{ effectText(r.effect) }}</div>
         </li>
@@ -56,7 +56,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { eventTypeNames } from '../composables/useImpactConfirm'
-import { effectKey, moduleLabelKey, type ImpactAction, type ImpactInfo, type ImpactKind } from '../impact'
+import { effectKey, inferredKey, moduleLabelKey, type ImpactAction, type ImpactInfo, type ImpactKind } from '../impact'
 
 const props = defineProps<{ info: ImpactInfo; kind: ImpactKind; action?: ImpactAction }>()
 
@@ -88,6 +88,14 @@ function effectText(effect: string): string {
 </script>
 
 <style scoped>
+/* 推断依据可能是较长的目录：允许换行，手机上不撑出横向滚动 */
+.inferred {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  word-break: break-all;
+  line-height: var(--g-lh-base);
+}
 .note {
   margin-bottom: 10px;
 }

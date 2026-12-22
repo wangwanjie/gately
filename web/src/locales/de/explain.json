@@ -118,7 +118,16 @@
       "protoroute": "Protokoll-Routing",
       "portforward": "Portweiterleitung",
       "notify": "Benachrichtigungen",
-      "perf": "Leistung"
+      "perf": "Leistung",
+      "storage": "Speicher",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "Gemeinsame Dateibenutzer",
+      "filebrowser": "File Browser",
+      "ssl": "SSL-Zertifikate",
+      "backup": "Geplante Sicherung"
     },
     "effect": {
       "wafBypass": "Diese Website wird nicht mehr vom WAF geprüft",
@@ -126,7 +135,11 @@
       "channelDropped": "Diese Regel verliert einen Benachrichtigungskanal; andere Kanäle sind weiterhin verfügbar",
       "ruleSilent": "Diese Regel hat keinen nutzbaren Benachrichtigungskanal mehr; passende Ereignisse werden nicht gemeldet",
       "siteUnwatched": "Die Leistungs-Warnregel überwacht diese Website nicht mehr, die übrigen Websites in ihrer Liste weiterhin",
-      "perfRuleIdle": "Alle in der Leistungs-Warnregel aufgeführten Websites werden gelöscht; die Regel gilt dann für keine Website mehr"
+      "perfRuleIdle": "Alle in der Leistungs-Warnregel aufgeführten Websites werden gelöscht; die Regel gilt dann für keine Website mehr",
+      "backupTargetLost": "Geplante Sicherungen können nicht mehr in dieses Ziel geschrieben werden",
+      "deployLost": "Die Zertifikatsbereitstellung kann nicht mehr in diesen Mount schreiben",
+      "dirShared": "Nutzt dasselbe Verzeichnis; Entfernen oder Deaktivieren des Mount-Eintrags löscht keine Dateien, es funktioniert weiter",
+      "mountGone": "Nach dem Aushängen sind die entfernten Dateien in diesem Verzeichnis nicht mehr erreichbar"
     },
     "effectDisable": {
       "siteUnwatched": "Solange die Website deaktiviert ist, überwacht die Leistungs-Warnregel sie nicht, die übrigen Websites in ihrer Liste weiterhin",
@@ -139,6 +152,7 @@
     "parent": "In: {name}",
     "disabled": "Deaktiviert",
     "inferred": "Aus der Zieladresse abgeleitet: {detail}",
+    "inferredPath": "Über Verzeichnis zugeordnet: {detail}",
     "certTitle": "Website-Domains, die dieses Zertifikat verwenden: {count}",
     "certAlt": "Nach dem Vorgang wird dieses Zertifikat verwendet: {name}",
     "certNone": "Nach dem Vorgang hat diese Domain kein nutzbares Zertifikat; der HTTPS-Handshake scheitert",

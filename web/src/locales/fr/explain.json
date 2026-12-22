@@ -118,7 +118,16 @@
       "protoroute": "Routage par protocole",
       "portforward": "Redirection de ports",
       "notify": "Notifications",
-      "perf": "Performances"
+      "perf": "Performances",
+      "storage": "Stockage",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "Utilisateurs de fichiers partagés",
+      "filebrowser": "File Browser",
+      "ssl": "Certificats SSL",
+      "backup": "Sauvegarde planifiée"
     },
     "effect": {
       "wafBypass": "Ce site ne sera plus contrôlé par le WAF",
@@ -126,7 +135,11 @@
       "channelDropped": "Cette règle perdra un canal de notification ; d'autres canaux restent disponibles",
       "ruleSilent": "Cette règle n'aura plus aucun canal utilisable : les événements correspondants ne seront pas notifiés",
       "siteUnwatched": "La règle d'alerte de performances ne surveillera plus ce site, mais continuera de surveiller les autres sites de sa liste",
-      "perfRuleIdle": "Tous les sites listés dans la règle d'alerte de performances seront supprimés : la règle ne s'appliquera plus à aucun site"
+      "perfRuleIdle": "Tous les sites listés dans la règle d'alerte de performances seront supprimés : la règle ne s'appliquera plus à aucun site",
+      "backupTargetLost": "Les sauvegardes planifiées ne pourront plus être écrites dans cette cible",
+      "deployLost": "Le déploiement du certificat ne pourra plus écrire sur ce montage",
+      "dirShared": "Utilise le même répertoire ; supprimer ou désactiver l’entrée de montage n’efface pas ses fichiers, cela continue de fonctionner",
+      "mountGone": "Une fois démonté, les fichiers distants de ce répertoire deviennent inaccessibles"
     },
     "effectDisable": {
       "siteUnwatched": "Tant que ce site est désactivé, la règle d'alerte de performances ne le surveille plus, mais continue de surveiller les autres sites de sa liste",
@@ -139,6 +152,7 @@
     "parent": "Dans : {name}",
     "disabled": "Désactivé",
     "inferred": "Déduit de l'adresse cible : {detail}",
+    "inferredPath": "Rapproché par répertoire : {detail}",
     "certTitle": "{count} domaines de sites utilisent ce certificat",
     "certAlt": "Après l'opération, ce certificat sera utilisé : {name}",
     "certNone": "Après l'opération, ce domaine n'aura plus de certificat utilisable et le handshake HTTPS échouera",

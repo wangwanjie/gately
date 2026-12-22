@@ -118,7 +118,16 @@
       "protoroute": "协议分流",
       "portforward": "端口转发",
       "notify": "通知",
-      "perf": "性能监控"
+      "perf": "性能监控",
+      "storage": "存储挂载",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "文件共享用户",
+      "filebrowser": "File Browser",
+      "ssl": "SSL 证书",
+      "backup": "定时备份"
     },
     "effect": {
       "wafBypass": "该站点将不再经过 WAF 检查",
@@ -126,7 +135,11 @@
       "channelDropped": "该规则将少一个通知渠道，仍有其他渠道可用",
       "ruleSilent": "该规则将没有可用渠道，命中的事件不会发出通知",
       "siteUnwatched": "性能告警规则将不再监控该站点，仍监控列表中的其他站点",
-      "perfRuleIdle": "性能告警规则列出的站点将全部被删除，规则不再对任何站点生效"
+      "perfRuleIdle": "性能告警规则列出的站点将全部被删除，规则不再对任何站点生效",
+      "backupTargetLost": "定时备份将无法写入这个目标",
+      "deployLost": "证书部署将无法写入这个挂载点",
+      "dirShared": "使用同一目录；删除或停用挂载记录不会删除目录中的文件，它仍可正常使用",
+      "mountGone": "挂载点卸载后，这个目录下的远端文件将无法访问"
     },
     "effectDisable": {
       "siteUnwatched": "停用期间性能告警规则不再监控该站点，仍监控列表中的其他站点",
@@ -139,6 +152,7 @@
     "parent": "所在：{name}",
     "disabled": "已停用",
     "inferred": "按目标地址推断：{detail}",
+    "inferredPath": "按目录推断：{detail}",
     "certTitle": "以下 {count} 个站点域名使用了这张证书",
     "certAlt": "操作后将改用证书：{name}",
     "certNone": "操作后该域名没有可用证书，HTTPS 握手会失败",

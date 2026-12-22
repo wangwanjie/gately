@@ -118,7 +118,16 @@
       "protoroute": "Protocol routing",
       "portforward": "Port forwarding",
       "notify": "Notifications",
-      "perf": "Performance"
+      "perf": "Performance",
+      "storage": "Storage",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "Shared file users",
+      "filebrowser": "File Browser",
+      "ssl": "SSL certificates",
+      "backup": "Scheduled backup"
     },
     "effect": {
       "wafBypass": "This site will no longer be checked by the WAF",
@@ -126,7 +135,11 @@
       "channelDropped": "This rule loses one channel; other channels are still available",
       "ruleSilent": "This rule will have no usable channel; matching events will not be notified",
       "siteUnwatched": "The performance alert rule will stop watching this site and keep watching the other sites in its list",
-      "perfRuleIdle": "All sites listed in the performance alert rule will be deleted, so the rule will no longer apply to any site"
+      "perfRuleIdle": "All sites listed in the performance alert rule will be deleted, so the rule will no longer apply to any site",
+      "backupTargetLost": "Scheduled backups can no longer be written to this target",
+      "deployLost": "Certificate deployment can no longer write to this mount",
+      "dirShared": "Uses the same directory; removing or disabling the mount entry does not delete its files, so this keeps working",
+      "mountGone": "Once unmounted, the remote files under this directory become unavailable"
     },
     "effectDisable": {
       "siteUnwatched": "While disabled, the performance alert rule stops watching this site and keeps watching the other sites in its list",
@@ -139,6 +152,7 @@
     "parent": "In: {name}",
     "disabled": "Disabled",
     "inferred": "Inferred from target address: {detail}",
+    "inferredPath": "Matched by directory: {detail}",
     "certTitle": "Site domains using this certificate: {count}",
     "certAlt": "After this change it will use certificate: {name}",
     "certNone": "After this change the domain has no usable certificate; the HTTPS handshake will fail",

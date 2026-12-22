@@ -118,7 +118,16 @@
       "protoroute": "Roteamento por protocolo",
       "portforward": "Redirecionamento de portas",
       "notify": "Notificações",
-      "perf": "Desempenho"
+      "perf": "Desempenho",
+      "storage": "Armazenamento",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "Usuários de arquivos compartilhados",
+      "filebrowser": "File Browser",
+      "ssl": "Certificados SSL",
+      "backup": "Backup agendado"
     },
     "effect": {
       "wafBypass": "Este site deixará de ser verificado pelo WAF",
@@ -126,7 +135,11 @@
       "channelDropped": "Esta regra perde um canal de notificação; ainda há outros canais disponíveis",
       "ruleSilent": "Esta regra ficará sem canal de notificação utilizável; os eventos correspondentes não serão notificados",
       "siteUnwatched": "A regra de alerta de desempenho deixará de monitorar este site e continuará monitorando os outros sites da lista",
-      "perfRuleIdle": "Todos os sites da regra de alerta de desempenho serão excluídos, e a regra deixará de se aplicar a qualquer site"
+      "perfRuleIdle": "Todos os sites da regra de alerta de desempenho serão excluídos, e a regra deixará de se aplicar a qualquer site",
+      "backupTargetLost": "Os backups agendados não poderão mais ser gravados neste destino",
+      "deployLost": "A implantação do certificado não poderá mais gravar nesta montagem",
+      "dirShared": "Usa o mesmo diretório; remover ou desativar a montagem não apaga os arquivos, então continua funcionando",
+      "mountGone": "Após desmontar, os arquivos remotos deste diretório ficam inacessíveis"
     },
     "effectDisable": {
       "siteUnwatched": "Enquanto estiver desativado, a regra de alerta de desempenho não monitora este site e continua monitorando os outros sites da lista",
@@ -139,6 +152,7 @@
     "parent": "Em: {name}",
     "disabled": "Desativado",
     "inferred": "Inferido do endereço de destino: {detail}",
+    "inferredPath": "Relacionado pelo diretório: {detail}",
     "certTitle": "Domínios de sites que usam este certificado: {count}",
     "certAlt": "Após a operação, será usado o certificado: {name}",
     "certNone": "Após a operação, este domínio ficará sem certificado utilizável; o handshake HTTPS falhará",

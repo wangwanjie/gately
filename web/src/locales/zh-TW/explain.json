@@ -118,7 +118,16 @@
       "protoroute": "協定分流",
       "portforward": "連接埠轉發",
       "notify": "通知",
-      "perf": "效能監控"
+      "perf": "效能監控",
+      "storage": "儲存掛載",
+      "rclone": "rclone",
+      "webdav": "WebDAV",
+      "ftp": "FTP",
+      "smb": "SMB",
+      "fileusers": "檔案共用使用者",
+      "filebrowser": "File Browser",
+      "ssl": "SSL 憑證",
+      "backup": "定時備份"
     },
     "effect": {
       "wafBypass": "此站點將不再經過 WAF 檢查",
@@ -126,7 +135,11 @@
       "channelDropped": "此規則將少一個通知管道，仍有其他管道可用",
       "ruleSilent": "此規則將沒有可用的通知管道，符合的事件不會發出通知",
       "siteUnwatched": "效能告警規則將不再監控該站點，仍監控清單中的其他站點",
-      "perfRuleIdle": "效能告警規則列出的站點將全部被刪除，規則不再對任何站點生效"
+      "perfRuleIdle": "效能告警規則列出的站點將全部被刪除，規則不再對任何站點生效",
+      "backupTargetLost": "定時備份將無法寫入這個目標",
+      "deployLost": "憑證部署將無法寫入這個掛載點",
+      "dirShared": "使用同一目錄；刪除或停用掛載記錄不會刪除目錄中的檔案，它仍可正常使用",
+      "mountGone": "掛載點卸載後，這個目錄下的遠端檔案將無法存取"
     },
     "effectDisable": {
       "siteUnwatched": "停用期間效能告警規則不再監控該站點，仍監控清單中的其他站點",
@@ -139,6 +152,7 @@
     "parent": "所屬：{name}",
     "disabled": "已停用",
     "inferred": "由目標位址推斷：{detail}",
+    "inferredPath": "按目錄推斷：{detail}",
     "certTitle": "以下 {count} 個站點網域使用此憑證",
     "certAlt": "操作後將改用憑證：{name}",
     "certNone": "操作後此網域沒有可用的憑證，HTTPS 握手將失敗",
