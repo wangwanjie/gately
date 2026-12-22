@@ -36,5 +36,23 @@
     "restartConfirm": "將重啟容器 {name}，期間服務會短暫中斷。",
     "projectRestartConfirm": "將重啟 Compose 專案 {name} 的 {count} 個容器（服務：{services}），期間服務會短暫中斷。",
     "pausedTermHint": "容器已暫停：恢復運行後才能使用終端與監控"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "未連線",
+    "connecting": "連線中",
+    "connected": "已連線",
+    "closed": "已斷開",
+    "failed": "連線失敗",
+    "frozen": "已凍結",
+    "newSession": "新建終端",
+    "reconnect": "重新連線",
+    "frozenStopped": "容器已不在運行，終端輸入已凍結。",
+    "frozenGone": "容器已不存在（可能已被重建），終端輸入已凍結。",
+    "newSessionLine": "— 新的終端會話：重新整理頁面或斷開後不會恢復原來的 Shell —",
+    "closeTitle": "斷開容器終端",
+    "closeConfirm": "關閉後將斷開 {name} 的容器終端，正在運行的互動程式會結束。",
+    "closeOk": "斷開並關閉",
+    "keepOpen": "繼續使用"
   }
 }

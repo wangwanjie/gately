@@ -36,5 +36,23 @@
     "restartConfirm": "Container {name} wird neu gestartet; der Dienst ist kurz unterbrochen.",
     "projectRestartConfirm": "Die {count} Container des Compose-Projekts {name} (Dienste: {services}) werden neu gestartet; Dienste sind kurz unterbrochen.",
     "pausedTermHint": "Der Container ist pausiert: Terminal und Statistik sind erst nach dem Fortsetzen verfügbar"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "Nicht verbunden",
+    "connecting": "Verbinde",
+    "connected": "Verbunden",
+    "closed": "Getrennt",
+    "failed": "Verbindung fehlgeschlagen",
+    "frozen": "Eingefroren",
+    "newSession": "Neues Terminal",
+    "reconnect": "Neu verbinden",
+    "frozenStopped": "Der Container läuft nicht mehr; die Terminaleingabe ist eingefroren.",
+    "frozenGone": "Der Container existiert nicht mehr (evtl. neu erstellt); die Terminaleingabe ist eingefroren.",
+    "newSessionLine": "— Neue Terminalsitzung: Nach Neuladen oder Trennen wird die vorherige Shell nicht wiederhergestellt —",
+    "closeTitle": "Container-Terminal trennen",
+    "closeConfirm": "Beim Schließen wird das Container-Terminal von {name} getrennt; laufende interaktive Programme werden beendet.",
+    "closeOk": "Trennen und schließen",
+    "keepOpen": "Weiter verwenden"
   }
 }

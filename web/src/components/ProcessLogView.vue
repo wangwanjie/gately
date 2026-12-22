@@ -57,7 +57,8 @@ import { prettyJSON, exportFileName } from '../logCopy'
 import type { ProcLine, ProcResult, ProcState } from '../procLog'
 
 // fetch 按最近行数（与服务）读取日志；name 用于下载文件名
-const props = defineProps<{ fetch: (tail: number, service: string) => Promise<ProcResult>; name: string }>()
+// active 为查看器当前可见（如抽屉里的日志标签），隐藏时暂停自动刷新，默认可见
+const props = withDefaults(defineProps<{ fetch: (tail: number, service: string) => Promise<ProcResult>; name: string; active?: boolean }>(), { active: true })
 const { t } = useI18n()
 
 const tail = ref(300)
@@ -171,12 +172,19 @@ function download() {
   window.setTimeout(() => URL.revokeObjectURL(a.href), 10000)
 }
 
-watch(auto, (v) => {
-  stopPolling()
-  if (v) {
-    startPolling()
-  }
-})
+// 只在开启自动刷新且可见时轮询；回到前台立即刷新一次
+watch(
+  () => auto.value && props.active,
+  (on, was) => {
+    stopPolling()
+    if (on) {
+      if (was === false) {
+        void load()
+      }
+      startPolling()
+    }
+  },
+)
 
 onMounted(load)
 defineExpose({ load })

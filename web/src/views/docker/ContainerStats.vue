@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Cpu, RefreshCw } from 'lucide-vue-next'
@@ -84,7 +84,8 @@ import EmptyState from '../../components/EmptyState.vue'
 
 const { t } = useI18n()
 
-const props = defineProps<{ containerId: string }>()
+// active 为监控标签当前可见（且容器运行中）：隐藏时停止采样
+const props = withDefaults(defineProps<{ containerId: string; active?: boolean }>(), { active: true })
 const isMobile = useIsMobile()
 const CAP = 60
 
@@ -102,7 +103,7 @@ const bwRate = ref<number>()
 const procs = ref<{ titles: string[]; processes: string[][] }>({ titles: [], processes: [] })
 let prev: { at: number; s: ContainerStats } | undefined
 // docker stats 单次采样本身要 1~2 秒：用统一轮询，上一次未返回时跳过本轮，标签页在后台时暂停
-const { start: startPolling } = usePolling(() => sample(), 2000)
+const { start: startPolling, stop: stopPolling } = usePolling(() => sample(), 2000)
 let warned = false
 
 // 多核 CPU 占用可能超过 100%，纵轴上限随数据放大
@@ -157,10 +158,29 @@ async function loadProcs() {
 }
 
 onMounted(() => {
-  sample()
-  loadProcs()
-  startPolling()
+  if (props.active) {
+    sample()
+    loadProcs()
+    startPolling()
+  }
 })
+
+// 切到其他标签时停止采样，回来时立即采一次再继续；两次采样间隔变长时速率按实际间隔计算
+watch(
+  () => props.active,
+  (v) => {
+    if (v) {
+      sample()
+      if (!procs.value.titles.length) {
+        loadProcs()
+      }
+      startPolling()
+    } else {
+      stopPolling()
+      prev = undefined
+    }
+  },
+)
 </script>
 
 <style scoped>

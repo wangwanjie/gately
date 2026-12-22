@@ -36,5 +36,23 @@
     "restartConfirm": "O contêiner {name} será reiniciado; o serviço fica brevemente interrompido.",
     "projectRestartConfirm": "Os {count} contêineres do projeto Compose {name} (serviços: {services}) serão reiniciados; os serviços ficam brevemente interrompidos.",
     "pausedTermHint": "O contêiner está pausado: retome-o para usar o terminal e as estatísticas"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "Desconectado",
+    "connecting": "Conectando",
+    "connected": "Conectado",
+    "closed": "Desconectado",
+    "failed": "Falha na conexão",
+    "frozen": "Congelado",
+    "newSession": "Novo terminal",
+    "reconnect": "Reconectar",
+    "frozenStopped": "O contêiner não está mais em execução; a entrada do terminal foi congelada.",
+    "frozenGone": "O contêiner não existe mais (pode ter sido recriado); a entrada do terminal foi congelada.",
+    "newSessionLine": "— Nova sessão de terminal: o shell anterior não é restaurado após recarregar ou desconectar —",
+    "closeTitle": "Desconectar terminal do contêiner",
+    "closeConfirm": "Fechar desconecta o terminal do contêiner {name}; programas interativos em execução terminam.",
+    "closeOk": "Desconectar e fechar",
+    "keepOpen": "Continuar usando"
   }
 }

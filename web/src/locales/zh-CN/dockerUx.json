@@ -36,5 +36,23 @@
     "restartConfirm": "将重启容器 {name}，期间服务会短暂中断。",
     "projectRestartConfirm": "将重启 Compose 项目 {name} 的 {count} 个容器（服务：{services}），期间服务会短暂中断。",
     "pausedTermHint": "容器已暂停：恢复运行后才能使用终端与监控"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "未连接",
+    "connecting": "连接中",
+    "connected": "已连接",
+    "closed": "已断开",
+    "failed": "连接失败",
+    "frozen": "已冻结",
+    "newSession": "新建终端",
+    "reconnect": "重新连接",
+    "frozenStopped": "容器已不在运行，终端输入已冻结。",
+    "frozenGone": "容器已不存在（可能已被重建），终端输入已冻结。",
+    "newSessionLine": "— 新的终端会话：刷新页面或断开后不会恢复原来的 Shell —",
+    "closeTitle": "断开容器终端",
+    "closeConfirm": "关闭后将断开 {name} 的容器终端，正在运行的交互程序会结束。",
+    "closeOk": "断开并关闭",
+    "keepOpen": "继续使用"
   }
 }

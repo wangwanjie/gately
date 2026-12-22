@@ -36,5 +36,23 @@
     "restartConfirm": "Le conteneur {name} va redémarrer ; son service est brièvement interrompu.",
     "projectRestartConfirm": "Les {count} conteneurs du projet Compose {name} (services : {services}) vont redémarrer ; les services sont brièvement interrompus.",
     "pausedTermHint": "Le conteneur est en pause : reprenez-le pour utiliser le terminal et les statistiques"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "Non connecté",
+    "connecting": "Connexion",
+    "connected": "Connecté",
+    "closed": "Déconnecté",
+    "failed": "Échec de connexion",
+    "frozen": "Figé",
+    "newSession": "Nouveau terminal",
+    "reconnect": "Reconnecter",
+    "frozenStopped": "Le conteneur ne tourne plus ; la saisie du terminal est figée.",
+    "frozenGone": "Le conteneur n’existe plus (il a peut-être été recréé) ; la saisie du terminal est figée.",
+    "newSessionLine": "— Nouvelle session de terminal : l’ancien shell n’est pas restauré après un rechargement ou une déconnexion —",
+    "closeTitle": "Déconnecter le terminal du conteneur",
+    "closeConfirm": "Fermer déconnecte le terminal du conteneur {name} ; tout programme interactif en cours s’arrête.",
+    "closeOk": "Déconnecter et fermer",
+    "keepOpen": "Continuer"
   }
 }

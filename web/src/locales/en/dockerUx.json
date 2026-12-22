@@ -36,5 +36,23 @@
     "restartConfirm": "Container {name} will be restarted; its service is briefly interrupted.",
     "projectRestartConfirm": "The {count} containers of Compose project {name} (services: {services}) will be restarted; services are briefly interrupted.",
     "pausedTermHint": "The container is paused: resume it to use the terminal and stats"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "connected": "Connected",
+    "closed": "Disconnected",
+    "failed": "Connection failed",
+    "frozen": "Frozen",
+    "newSession": "New terminal",
+    "reconnect": "Reconnect",
+    "frozenStopped": "The container is no longer running; terminal input is frozen.",
+    "frozenGone": "The container no longer exists (it may have been rebuilt); terminal input is frozen.",
+    "newSessionLine": "— New terminal session: the previous shell is not restored after a reload or disconnect —",
+    "closeTitle": "Disconnect container terminal",
+    "closeConfirm": "Closing disconnects the container terminal of {name}; any interactive program in it ends.",
+    "closeOk": "Disconnect and close",
+    "keepOpen": "Keep using"
   }
 }

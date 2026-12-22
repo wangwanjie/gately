@@ -60,7 +60,7 @@
     </div>
 
     <BatchUpgradeDialog v-model="batchVisible" :plan="batchPlan" :submitting="submitting" :changed="batchChanged" @confirm="confirmBatch" />
-    <ContainerDetail v-model="detailVisible" :container="detailTarget" :initial-tab="detailTab" />
+    <ContainerDetail v-model="detailVisible" :container="detailContainer" :gone="detailGone" :initial-tab="detailTab" />
     <ContainerForm v-model="formVisible" :edit-id="formEditId" :edit-name="formEditName" @saved="load" />
 
     <el-dialog v-model="delVisible" :title="t('docker.container.list.deleteTitle')" width="440px" :fullscreen="false" append-to-body>
@@ -154,6 +154,9 @@ const checkingAll = ref(false)
 const detailVisible = ref(false)
 const detailTarget = ref<ContainerView>()
 const detailTab = ref('overview')
+// 详情抽屉展示列表里的最新对象：刷新后状态变化（停止、暂停）能及时反映，容器消失时终端冻结输入
+const detailContainer = computed(() => containers.value.find((c) => c.id === detailTarget.value?.id) ?? detailTarget.value)
+const detailGone = computed(() => !!detailTarget.value && !containers.value.some((c) => c.id === detailTarget.value?.id))
 const formVisible = ref(false)
 const formEditId = ref<string>()
 const formEditName = ref('')

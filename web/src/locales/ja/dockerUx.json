@@ -36,5 +36,23 @@
     "restartConfirm": "コンテナ {name} を再起動します。サービスは一時的に中断します。",
     "projectRestartConfirm": "Compose プロジェクト {name} の {count} 個のコンテナ（サービス：{services}）を再起動します。サービスは一時的に中断します。",
     "pausedTermHint": "コンテナは一時停止中です。ターミナルとモニターは再開後に使えます"
+  },
+  "term": {
+    "shell": "Shell",
+    "idle": "未接続",
+    "connecting": "接続中",
+    "connected": "接続済み",
+    "closed": "切断済み",
+    "failed": "接続失敗",
+    "frozen": "凍結",
+    "newSession": "新しいターミナル",
+    "reconnect": "再接続",
+    "frozenStopped": "コンテナは実行されていません。ターミナル入力を凍結しました。",
+    "frozenGone": "コンテナが存在しません（再作成された可能性があります）。ターミナル入力を凍結しました。",
+    "newSessionLine": "— 新しいターミナルセッション：再読み込みや切断の後は元の Shell に戻りません —",
+    "closeTitle": "コンテナターミナルを切断",
+    "closeConfirm": "閉じると {name} のコンテナターミナルを切断し、実行中の対話プログラムは終了します。",
+    "closeOk": "切断して閉じる",
+    "keepOpen": "使い続ける"
   }
 }
