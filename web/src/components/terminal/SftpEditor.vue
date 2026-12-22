@@ -32,19 +32,21 @@
     />
     <template #footer>
       <el-button @click="close">{{ t('common.close') }}</el-button>
-      <el-button type="primary" :icon="Save" :loading="saving" :disabled="!!error || loading || !dirty" @click="save">{{ t('common.save') }}</el-button>
+      <el-button type="primary" :icon="Save" :loading="saving" :disabled="!dirty" @click="save">{{ t('common.save') }}</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { Save } from 'lucide-vue-next'
 import { ApiError } from '../../api'
 import { useIsMobile } from '../../composables/useIsMobile'
-import { post, readText } from './sftpApi'
+import { useLeaveGuard } from '../../composables/useLeaveGuard'
+import { askKeepEditing } from './confirmKeep'
+import { baseName, post, readText } from './sftpApi'
 
 const props = defineProps<{ modelValue: boolean; connKey: string; path: string }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; saved: [] }>()
@@ -56,15 +58,30 @@ const original = ref('')
 const loading = ref(false)
 const saving = ref(false)
 const error = ref('')
-const dirty = computed(() => !error.value && text.value !== original.value)
+const area = ref<HTMLTextAreaElement>()
+// 修改判断以读取完成的原文为基线：读取期间与读取失败（过大、二进制）都不算修改
+const dirty = computed(() => props.modelValue && !loading.value && !error.value && text.value !== original.value)
+// loadGen 区分每次打开：先打开 A 再快速换成 B 时，A 迟到的读取结果不覆盖 B
+let loadGen = 0
 
 async function load() {
+  const gen = ++loadGen
+  const target = { key: props.connKey, path: props.path }
   loading.value = true
   error.value = ''
+  text.value = ''
+  original.value = ''
   try {
-    original.value = await readText(props.connKey, props.path)
-    text.value = original.value
+    const content = await readText(target.key, target.path)
+    if (gen !== loadGen) {
+      return
+    }
+    original.value = content
+    text.value = content
   } catch (e) {
+    if (gen !== loadGen) {
+      return
+    }
     if (e instanceof ApiError && e.status === 413) {
       error.value = t('sftp.editor.tooLarge')
     } else if (e instanceof ApiError && e.status === 415) {
@@ -73,19 +90,50 @@ async function load() {
       error.value = (e as Error).message
     }
   } finally {
-    loading.value = false
+    if (gen === loadGen) {
+      loading.value = false
+    }
   }
 }
 
+// 关闭后作废进行中的读取，下次打开重新读取
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (!v) {
+      loadGen++
+    }
+  },
+)
+
+// save 写回远端文件。保存失败时保持正文、光标与滚动位置，焦点回到编辑区；
+// 保存期间切换到了其他文件时，迟到的成功结果不更新当前文件的基线
 async function save() {
+  const gen = loadGen
+  const target = { key: props.connKey, path: props.path }
+  const content = text.value
+  const ta = area.value
+  const caret = ta ? { start: ta.selectionStart, end: ta.selectionEnd, top: ta.scrollTop, left: ta.scrollLeft } : null
   saving.value = true
   try {
-    await post(props.connKey, 'write', { path: props.path, content: text.value })
-    original.value = text.value
+    await post(target.key, 'write', { path: target.path, content })
+    if (gen === loadGen) {
+      original.value = content
+    }
     ElMessage.success(t('common.saved'))
     emit('saved')
   } catch (e) {
     ElMessage.error((e as Error).message)
+    if (gen === loadGen && caret) {
+      await nextTick()
+      const el = area.value
+      if (el) {
+        el.focus({ preventScroll: true })
+        el.setSelectionRange(caret.start, caret.end)
+        el.scrollTop = caret.top
+        el.scrollLeft = caret.left
+      }
+    }
   } finally {
     saving.value = false
   }
@@ -95,7 +143,7 @@ function onKey(e: KeyboardEvent) {
   // Ctrl/Cmd + S 保存
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault()
-    if (dirty.value) {
+    if (dirty.value && !saving.value) {
       save()
     }
     return
@@ -112,29 +160,36 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
+// confirmClose 有未保存修改时询问是否放弃，返回 true 表示可以关闭；父级抽屉关闭前也经过这里
+async function confirmClose(): Promise<boolean> {
+  if (!dirty.value) {
+    return true
+  }
+  return askKeepEditing({
+    message: t('sftp.editor.discardFile', { name: baseName(props.path) || props.path }),
+    title: t('sftp.editor.discardTitle'),
+    discard: t('sftp.editor.discard'),
+    keep: t('sftp.editor.keepEditing'),
+  })
+}
+
 // beforeClose 拦截右上角关闭、Esc 与底部「关闭」按钮：有未保存修改时先确认。
 // 对话框自己关闭（右上角 X、Esc）后会发出 update:model-value，上面已转发给父组件，
 // 否则父组件的可见状态仍为 true，下次打开文件时赋值不变，对话框就不会再出现。
 async function beforeClose(done: () => void) {
-  if (!dirty.value) {
+  if (await confirmClose()) {
     done()
-    return
-  }
-  try {
-    await ElMessageBox.confirm(t('sftp.editor.discardConfirm'), t('sftp.editor.discardTitle'), {
-      type: 'warning',
-      confirmButtonText: t('sftp.editor.discard'),
-      cancelButtonText: t('sftp.editor.keepEditing'),
-    })
-    done()
-  } catch {
-    // 用户选择继续编辑
   }
 }
 
 function close() {
   beforeClose(() => emit('update:modelValue', false))
 }
+
+// 路由离开、刷新或关闭浏览器标签页时，有未保存的修改先询问
+useLeaveGuard(() => dirty.value)
+
+defineExpose({ confirmClose, dirty })
 </script>
 
 <style scoped>

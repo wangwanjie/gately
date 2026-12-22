@@ -1,19 +1,19 @@
 <template>
+  <!-- 连接编辑：常用字段在前，工作目录、超时、保活、代理与快速访问目录收进「高级设置」；
+       关闭（取消、右上角、Esc、路由离开、刷新）都经过未保存保护，草稿只在组件内存中 -->
   <el-dialog
-    :model-value="modelValue"
+    v-model="visible"
     :title="form.key ? t('termConn.editor.titleEdit') : t('termConn.editor.titleAdd')"
     width="640px"
     :fullscreen="isMobile"
     class="term-dialog"
     :close-on-click-modal="false"
+    :before-close="guard.beforeClose"
     destroy-on-close
-    @update:model-value="(v: boolean) => $emit('update:modelValue', v)"
-    @open="onOpen"
   >
     <CopyHint :from="copyFrom" secrets />
     <el-form :model="form" label-width="100px" :label-position="labelPosition">
       <el-form-item :label="t('termConn.editor.name')" required><el-input v-model="form.name" :placeholder="t('termConn.editor.namePlaceholder')" /></el-form-item>
-      <GroupInput v-model="form.group" :groups="groups ?? []" />
       <el-form-item :label="t('termConn.editor.type')">
         <el-radio-group v-model="form.type" :disabled="!!form.key">
           <el-radio-button value="ssh">SSH</el-radio-button>
@@ -21,11 +21,9 @@
           <el-radio-button value="local">{{ t('termConn.editor.localShell') }}</el-radio-button>
         </el-radio-group>
       </el-form-item>
-      <el-form-item :label="t('termConn.editor.enable')"><el-switch v-model="form.enable" /></el-form-item>
 
-      <!-- SSH -->
+      <!-- SSH：地址、账号与认证 -->
       <template v-if="form.type === 'ssh'">
-        <el-divider content-position="left">{{ t('termConn.editor.sshSection') }}</el-divider>
         <el-form-item :label="t('termConn.editor.host')" required><el-input v-model="form.ssh.host" :placeholder="t('termConn.editor.hostPlaceholder')" /></el-form-item>
         <el-form-item :label="t('termConn.editor.port')"><el-input-number v-model="form.ssh.port" :min="1" :max="65535" /></el-form-item>
         <el-form-item :label="t('termConn.editor.username')">
@@ -65,67 +63,77 @@
           </el-form-item>
           <el-form-item :label="t('termConn.editor.passphrase')"><SecretInput v-model="form.ssh.passphrase" :placeholder="t('termConn.editor.passphrasePlaceholder')" :reveal="revealOf('ssh.passphrase')" /></el-form-item>
         </template>
-        <el-form-item :label="t('termConn.editor.workDir')">
-          <el-input v-model="form.ssh.workDir" class="mono" :placeholder="t('termConn.editor.sshWorkDirPlaceholder')" />
-        </el-form-item>
-        <el-form-item :label="t('termConn.editor.timeout')"><el-input-number v-model="form.ssh.timeout" :min="1" :max="300" /></el-form-item>
-        <el-form-item :label="t('termConn.editor.keepAlive')">
-          <el-input-number v-model="form.ssh.keepAlive" :min="0" :max="600" />
-          <span class="help">{{ t('termConn.editor.keepAliveHelp') }}</span>
-        </el-form-item>
         <el-form-item v-if="form.ssh.hostKey" :label="t('termConn.editor.hostKey')">
           <span class="fp mono"><el-tag v-if="hostKeyTypeLabel" size="small" type="info" class="fp-type">{{ hostKeyTypeLabel }}</el-tag>{{ form.ssh.hostKey }}</span>
         </el-form-item>
-        <ProxyForm :proxy="form.ssh.proxy" :reveal="revealOf('ssh.proxy.password')" />
       </template>
 
-      <!-- Telnet -->
+      <!-- Telnet：地址与账号 -->
       <template v-else-if="form.type === 'telnet'">
-        <el-divider content-position="left">{{ t('termConn.editor.telnetSection') }}</el-divider>
         <el-form-item :label="t('termConn.editor.host')" required><el-input v-model="form.telnet.host" :placeholder="t('termConn.editor.hostPlaceholder')" /></el-form-item>
         <el-form-item :label="t('termConn.editor.port')"><el-input-number v-model="form.telnet.port" :min="1" :max="65535" /></el-form-item>
         <el-form-item :label="t('termConn.editor.username')">
           <el-input v-model="form.telnet.username" :placeholder="t('termConn.editor.telnetUsernamePlaceholder')" />
         </el-form-item>
         <el-form-item :label="t('termConn.editor.password')"><SecretInput v-model="form.telnet.password" :placeholder="t('termConn.editor.telnetPasswordPlaceholder')" :reveal="revealOf('telnet.password')" /></el-form-item>
-        <el-form-item :label="t('termConn.editor.timeout')"><el-input-number v-model="form.telnet.timeout" :min="1" :max="300" /></el-form-item>
-        <ProxyForm :proxy="form.telnet.proxy" :reveal="revealOf('telnet.proxy.password')" />
       </template>
 
-      <!-- 本机 -->
+      <!-- 本机：Shell -->
       <template v-else>
-        <el-divider content-position="left">{{ t('termConn.editor.localShell') }}</el-divider>
         <el-alert v-if="!allowLocalShell" type="warning" :closable="false" class="gap" :title="t('termConn.editor.localShellDisabled')" />
         <el-form-item :label="t('termConn.editor.shell')">
           <el-select v-model="form.local.shell" filterable allow-create default-first-option clearable value-on-clear="" :placeholder="t('termConn.editor.shellPlaceholder')" class="full">
             <el-option v-for="s in shells" :key="s" :label="s" :value="s" />
           </el-select>
         </el-form-item>
-        <el-form-item :label="t('termConn.editor.workDir')"><el-input v-model="form.local.workDir" class="mono" :placeholder="t('termConn.editor.localWorkDirPlaceholder')" /></el-form-item>
-        <el-form-item :label="t('termConn.editor.env')">
-          <div class="env">
-            <div v-for="(r, i) in envRows" :key="i" class="env-row">
-              <el-input v-model="r.k" :placeholder="t('termConn.editor.envName')" class="mono" />
-              <el-input v-model="r.v" :placeholder="t('termConn.editor.envValue')" class="mono" />
-              <el-button text type="danger" :icon="Trash2" :aria-label="t('termConn.editor.envRemove')" @click="envRows.splice(i, 1)" />
-            </div>
-            <el-button size="small" :icon="Plus" @click="envRows.push({ k: '', v: '' })">{{ t('termConn.editor.envAdd') }}</el-button>
-          </div>
-        </el-form-item>
       </template>
 
-      <el-divider content-position="left">{{ t('termConn.editor.other') }}</el-divider>
-      <el-form-item v-if="form.type !== 'telnet'" :label="t('termConn.editor.quickDirs')">
-        <el-input v-model="quickText" type="textarea" :rows="3" class="mono" :placeholder="t('termConn.editor.quickDirsPlaceholder')" />
-        <span class="form-help">{{ t('termConn.editor.quickDirsHelp') }}</span>
-      </el-form-item>
+      <GroupInput v-model="form.group" :groups="groups ?? []" />
       <el-form-item :label="t('termConn.editor.remark')"><el-input v-model="form.remark" /></el-form-item>
+      <el-form-item :label="t('termConn.editor.enable')"><el-switch v-model="form.enable" /></el-form-item>
+
+      <!-- 高级设置：已改动过的字段数显示在开关上，打开已有连接时有改动则默认展开 -->
+      <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
+      <div v-show="adv.open.value">
+        <template v-if="form.type === 'ssh'">
+          <el-form-item :label="t('termConn.editor.workDir')">
+            <el-input v-model="form.ssh.workDir" class="mono" :placeholder="t('termConn.editor.sshWorkDirPlaceholder')" />
+          </el-form-item>
+          <el-form-item :label="t('termConn.editor.timeout')"><el-input-number v-model="form.ssh.timeout" :min="1" :max="300" /></el-form-item>
+          <el-form-item :label="t('termConn.editor.keepAlive')">
+            <el-input-number v-model="form.ssh.keepAlive" :min="0" :max="600" />
+            <span class="help">{{ t('termConn.editor.keepAliveHelp') }}</span>
+          </el-form-item>
+          <ProxyForm :proxy="form.ssh.proxy" :reveal="revealOf('ssh.proxy.password')" />
+        </template>
+        <template v-else-if="form.type === 'telnet'">
+          <el-form-item :label="t('termConn.editor.timeout')"><el-input-number v-model="form.telnet.timeout" :min="1" :max="300" /></el-form-item>
+          <ProxyForm :proxy="form.telnet.proxy" :reveal="revealOf('telnet.proxy.password')" />
+        </template>
+        <template v-else>
+          <el-form-item :label="t('termConn.editor.workDir')"><el-input v-model="form.local.workDir" class="mono" :placeholder="t('termConn.editor.localWorkDirPlaceholder')" /></el-form-item>
+          <el-form-item :label="t('termConn.editor.env')">
+            <div class="env">
+              <div v-for="(r, i) in envRows" :key="i" class="env-row">
+                <el-input v-model="r.k" :placeholder="t('termConn.editor.envName')" class="mono" />
+                <el-input v-model="r.v" :placeholder="t('termConn.editor.envValue')" class="mono" />
+                <el-button text type="danger" :icon="Trash2" :aria-label="t('termConn.editor.envRemove')" @click="envRows.splice(i, 1)" />
+              </div>
+              <el-button size="small" :icon="Plus" @click="envRows.push({ k: '', v: '' })">{{ t('termConn.editor.envAdd') }}</el-button>
+            </div>
+          </el-form-item>
+        </template>
+        <el-form-item v-if="form.type !== 'telnet'" :label="t('termConn.editor.quickDirs')">
+          <el-input v-model="quickText" type="textarea" :rows="3" class="mono" :placeholder="t('termConn.editor.quickDirsPlaceholder')" />
+          <span class="form-help">{{ t('termConn.editor.quickDirsHelp') }}</span>
+        </el-form-item>
+      </div>
     </el-form>
     <template #footer>
       <div class="foot">
         <el-button v-if="form.type !== 'local'" :loading="testing" :icon="Plug" @click="test">{{ t('termConn.editor.testConnection') }}</el-button>
         <span class="grow" />
-        <el-button @click="$emit('update:modelValue', false)">{{ t('common.cancel') }}</el-button>
+        <el-button @click="guard.close()">{{ t('common.cancel') }}</el-button>
         <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
       </div>
     </template>
@@ -140,6 +148,9 @@ import { ElMessage } from 'element-plus'
 import { KeyRound, Plug, Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '../../api'
 import { useFormLayout } from '../../composables/useIsMobile'
+import { useEditGuard } from '../../composables/useEditGuard'
+import { useAdvancedFields } from '../../composables/useAdvancedFields'
+import AdvancedToggle from '../AdvancedToggle.vue'
 import CredentialManager from './CredentialManager.vue'
 import ProxyForm from './ProxyForm.vue'
 import SecretInput from '../SecretInput.vue'
@@ -150,6 +161,7 @@ import CopyHint from '../CopyHint.vue'
 import { createItem, type CopySource } from '../../copyDraft'
 import { isCancel, withAccess } from './security'
 import { hostKeyTypeLabel as hostKeyLabel } from './hostKey'
+import { connAdvancedDiffs } from './connForm'
 
 // groups 为已有的连接分组，用于分组输入提示；copyFrom 不为空时以该连接为模板新建（保存时调用复制接口）
 const props = defineProps<{ modelValue: boolean; conn: Conn | null; allowLocalShell: boolean; groups?: string[]; copyFrom?: CopySource | null }>()
@@ -158,6 +170,11 @@ const emit = defineEmits<{ 'update:modelValue': [v: boolean]; saved: [] }>()
 const { t } = useI18n()
 const { isMobile, labelPosition } = useFormLayout()
 const form = reactive<Conn>(emptyConn())
+// visible 把父组件的 v-model 包成可写引用，交给未保存保护统一关闭
+const visible = computed({
+  get: () => props.modelValue,
+  set: (v: boolean) => emit('update:modelValue', v),
+})
 
 // revealOf 返回取回已保存连接中密码明文的函数，field 为后端明文表的键（例如 ssh.proxy.password）
 // 复制时取模板的明文，提交占位符即沿用模板的密钥
@@ -195,13 +212,33 @@ async function loadCredentials() {
   }
 }
 
-function onOpen() {
+// adv 管理「高级设置」折叠区：有改动过的高级字段时打开即展开
+const adv = useAdvancedFields(() => connAdvancedDiffs({ ...form, envRows: envRows.value, quickText: quickText.value }))
+
+// init 用父组件传入的连接填充表单。快照在表单组件完成数字框等默认值归一后才生成，打开本身不算修改
+function init() {
   Object.assign(form, normalizeConn(props.conn ?? emptyConn()))
   envRows.value = Object.entries(form.local.env).map(([k, v]) => ({ k, v }))
   quickText.value = form.quickAccessDirs.join('\n')
+  adv.reset()
   loadShells()
   loadCredentials()
 }
+
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v) {
+      init()
+    }
+  },
+  // 按默认时机（渲染前）触发，此时父组件同一轮传入的 conn 与 copyFrom 都已更新；
+  // 未保存保护在两次 nextTick 之后才记录快照，晚于这里的填充
+  { immediate: true },
+)
+
+// 保护范围：连接本身、环境变量行与快速访问目录原文（后两者保存时才并入连接）；显示密钥取回的明文按占位符计
+const guard = useEditGuard({ visible, value: () => ({ form, env: envRows.value, quick: quickText.value }) })
 
 async function loadShells() {
   try {

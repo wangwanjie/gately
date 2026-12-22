@@ -7,6 +7,7 @@
     append-to-body
     class="sftp-drawer"
     destroy-on-close
+    :before-close="beforeClose"
     @update:model-value="(v: boolean) => $emit('update:modelValue', v)"
     @open="onOpen"
   >
@@ -19,7 +20,7 @@
     >
       <!-- 顶部：标题与工具 -->
       <div class="s-head">
-        <el-button class="icon" text :icon="isMobile ? ArrowLeft : X" :aria-label="t('common.close')" @click="$emit('update:modelValue', false)" />
+        <el-button class="icon" text :icon="isMobile ? ArrowLeft : X" :aria-label="t('common.close')" @click="requestClose" />
         <div class="s-title"><FolderOpen :size="16" /><span class="ellipsis">{{ t('sftp.title', { name: conn?.name ?? '' }) }}</span></div>
         <div class="s-tools">
           <el-button class="icon" text :icon="RefreshCw" :loading="loading" :aria-label="t('common.refresh')" @click="load(path)" />
@@ -245,7 +246,7 @@
       </div>
     </el-dialog>
 
-    <SftpEditor v-model="editorVisible" :conn-key="conn?.key ?? ''" :path="editorPath" @saved="load(path)" />
+    <SftpEditor ref="editorRef" v-model="editorVisible" :conn-key="conn?.key ?? ''" :path="editorPath" @saved="load(path)" />
   </el-drawer>
 </template>
 
@@ -637,6 +638,20 @@ async function download(e: SftpEntry) {
 
 const editorVisible = ref(false)
 const editorPath = ref('')
+const editorRef = ref<InstanceType<typeof SftpEditor>>()
+
+// beforeClose 关闭文件管理抽屉（Esc、返回、关闭按钮）前，先让打开中的文件编辑器处理未保存的修改
+async function beforeClose(done: () => void) {
+  if (editorVisible.value && editorRef.value && !(await editorRef.value.confirmClose())) {
+    return
+  }
+  editorVisible.value = false
+  done()
+}
+
+function requestClose() {
+  beforeClose(() => emit('update:modelValue', false))
+}
 
 function openEditor(e: SftpEntry) {
   editorPath.value = e.path
