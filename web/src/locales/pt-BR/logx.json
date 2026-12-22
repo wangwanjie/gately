@@ -323,5 +323,19 @@
       "filtered": "Filtrado: excluído pelos filtros atuais, pelo limite de visualização ou pelos interruptores de ocultação; redefina os filtros ou mostre o histórico",
       "failed": "Falha na consulta: interrupção de rede, permissão insuficiente ou falha ao gravar em disco; a página mostra o motivo específico"
     }
+  },
+  "proc": {
+    "tail": "Linhas recentes",
+    "service": "Serviço",
+    "allServices": "Todos os serviços",
+    "stream": "Saída",
+    "streamAll": "Toda a saída",
+    "stdout": "Saída padrão",
+    "stderr": "Erro padrão",
+    "stderrShort": "Saída de erro",
+    "exited": "O contêiner saiu às {time} com o código {code}",
+    "oom": "encerrado por falta de memória",
+    "restarts": "reiniciado automaticamente {n} vezes",
+    "lastLines": "abaixo estão as últimas {n} linhas antes de sair"
   }
 }

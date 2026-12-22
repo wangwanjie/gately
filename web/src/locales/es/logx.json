@@ -323,5 +323,19 @@
       "filtered": "Filtrado: excluido por los filtros actuales, el límite de vista o los interruptores de ocultar; restablece los filtros o muestra el historial",
       "failed": "Error en la consulta: interrupción de red, permisos insuficientes o fallo al escribir en disco; la página muestra el motivo concreto"
     }
+  },
+  "proc": {
+    "tail": "Líneas recientes",
+    "service": "Servicio",
+    "allServices": "Todos los servicios",
+    "stream": "Salida",
+    "streamAll": "Toda la salida",
+    "stdout": "Salida estándar",
+    "stderr": "Error estándar",
+    "stderrShort": "Salida de error",
+    "exited": "El contenedor salió a las {time} con el código {code}",
+    "oom": "terminado por falta de memoria",
+    "restarts": "reiniciado automáticamente {n} veces",
+    "lastLines": "a continuación, las últimas {n} líneas antes de salir"
   }
 }

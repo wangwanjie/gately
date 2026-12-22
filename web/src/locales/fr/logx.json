@@ -323,5 +323,19 @@
       "filtered": "Filtré : exclu par les filtres actuels, la limite d'affichage ou les interrupteurs de masquage ; réinitialisez les filtres ou affichez l'historique",
       "failed": "Échec de la requête : coupure réseau, permissions insuffisantes ou échec d'écriture sur disque ; la page affiche la raison précise"
     }
+  },
+  "proc": {
+    "tail": "Lignes récentes",
+    "service": "Service",
+    "allServices": "Tous les services",
+    "stream": "Sortie",
+    "streamAll": "Toute la sortie",
+    "stdout": "Sortie standard",
+    "stderr": "Erreur standard",
+    "stderrShort": "Sortie d'erreur",
+    "exited": "Le conteneur s'est arrêté à {time} avec le code {code}",
+    "oom": "arrêté par manque de mémoire",
+    "restarts": "redémarré automatiquement {n} fois",
+    "lastLines": "voici les {n} dernières lignes avant l'arrêt"
   }
 }

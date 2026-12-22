@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "Требуемое разрешение: `docker:read`.",
+        "description": "`tail` — число последних объединённых строк (по умолчанию 300, максимум 5000). При `format=lines` построчно возвращаются `lines` (с полями `service`, `stream`, `time`, `text`, объединённые по времени) и все имена служб `services`; `service` ограничивает вывод одной службой. Без него возвращается полный текст `logs`, где каждая строка начинается с «служба | ».\n\nТребуемое разрешение: `docker:read`.",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "Требуемое разрешение: `docker:read`.",
+        "description": "`tail` — число последних строк (по умолчанию 300, максимум 5000); `timestamps=0` отключает метки времени. При `format=lines` построчно возвращаются `lines` (`stream` — stdout или stderr, пусто для TTY-контейнеров; `time` — метка времени; `text` — исходный текст, может содержать управляющие последовательности ANSI) и состояние контейнера `state` (`running`, `exitCode`, `oomKilled`, `startedAt`, `finishedAt`, `restartCount`) для различения стандартных ошибок и описания контекста перед завершением. Без него возвращается полный текст `logs`.\n\nТребуемое разрешение: `docker:read`.",
         "parameters": [
           {
             "in": "path",

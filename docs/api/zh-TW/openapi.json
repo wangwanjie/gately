@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "所需權限：`docker:read`。",
+        "description": "`tail` 為合併後的最近行數（預設 300，最多 5000）。`format=lines` 時按行回傳 `lines`（含 `service`、`stream`、`time`、`text`，依時間合併）與全部服務名稱 `services`，`service` 只看其中一個服務；不帶時回傳每行前綴「服務 | 」的整段文字 `logs`。\n\n所需權限：`docker:read`。",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "所需權限：`docker:read`。",
+        "description": "`tail` 為最近行數（預設 300，最多 5000），`timestamps=0` 不帶時間戳記。`format=lines` 時按行回傳 `lines`（`stream` 為 stdout 或 stderr，TTY 容器為空；`time` 為時間戳記；`text` 為原樣文字，可能含 ANSI 控制序列）與容器狀態 `state`（`running`、`exitCode`、`oomKilled`、`startedAt`、`finishedAt`、`restartCount`），用於區分標準錯誤與說明結束前的脈絡；不帶時回傳整段文字 `logs`。\n\n所需權限：`docker:read`。",
         "parameters": [
           {
             "in": "path",

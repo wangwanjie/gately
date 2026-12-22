@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "必要な権限: `docker:read`。",
+        "description": "`tail` はマージ後の最近の行数です（デフォルト 300、最大 5000）。`format=lines` の場合、行単位で `lines`（`service`、`stream`、`time`、`text` を含み、時刻順にマージ）と全サービス名 `services` を返します。`service` を指定すると 1 つのサービスのみを表示します。指定がない場合は各行の先頭に「サービス名 | 」を付けた全体テキスト `logs` を返します。\n\n必要な権限: `docker:read`。",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "必要な権限: `docker:read`。",
+        "description": "`tail` は最近の行数です（デフォルト 300、最大 5000）。`timestamps=0` でタイムスタンプを付けません。`format=lines` の場合、行単位で `lines`（`stream` は stdout または stderr、TTY コンテナでは空。`time` はタイムスタンプ。`text` は ANSI 制御シーケンスを含む可能性のある元のテキスト）とコンテナ状態 `state`（`running`、`exitCode`、`oomKilled`、`startedAt`、`finishedAt`、`restartCount`）を返し、標準エラーの判別や終了前の経緯の説明に使います。指定がない場合は全体テキスト `logs` を返します。\n\n必要な権限: `docker:read`。",
         "parameters": [
           {
             "in": "path",

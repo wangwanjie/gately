@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "Permiso necesario: `docker:read`.",
+        "description": "`tail` es el número de líneas recientes fusionadas (300 por defecto, máximo 5000). Con `format=lines`, devuelve `lines` por línea (con `service`, `stream`, `time`, `text`, fusionadas por tiempo) y todos los nombres de servicio `services`; `service` restringe a un solo servicio. Sin él, devuelve el texto completo `logs` con cada línea precedida de \"servicio | \".\n\nPermiso necesario: `docker:read`.",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "Permiso necesario: `docker:read`.",
+        "description": "`tail` es el número de líneas recientes (300 por defecto, máximo 5000); `timestamps=0` omite las marcas de tiempo. Con `format=lines`, devuelve `lines` por línea (`stream` es stdout o stderr, vacío en contenedores TTY; `time` es la marca de tiempo; `text` es el texto original, que puede contener secuencias de control ANSI) y el estado del contenedor `state` (`running`, `exitCode`, `oomKilled`, `startedAt`, `finishedAt`, `restartCount`), usado para distinguir errores estándar y explicar el contexto previo a la salida. Sin él, devuelve el texto completo `logs`.\n\nPermiso necesario: `docker:read`.",
         "parameters": [
           {
             "in": "path",

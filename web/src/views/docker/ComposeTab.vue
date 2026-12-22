@@ -63,11 +63,9 @@
 
     <ComposeEditor v-model="editorVisible" :project="editorProject" @done="load" />
 
-    <el-dialog v-model="logsVisible" :title="t('docker.compose.tab.logsTitle', { name: logsName })" width="900px" :fullscreen="isMobile" top="5vh" append-to-body>
-      <pre class="logs mono">{{ logs }}</pre>
-      <template #footer>
-        <el-button :icon="RefreshCw" @click="refreshLogs">{{ t('common.refresh') }}</el-button>
-      </template>
+    <!-- Compose 日志：按服务筛选，区分标准输出与标准错误；每次打开重新挂载 -->
+    <el-dialog v-model="logsVisible" :title="t('docker.compose.tab.logsTitle', { name: logsName })" width="1000px" :fullscreen="isMobile" top="5vh" append-to-body destroy-on-close>
+      <ProcessLogView v-if="logsProject" :key="logsSeq" :fetch="fetchComposeLogs" :name="`compose-${logsName}`" />
     </el-dialog>
 
     <el-dialog v-model="downVisible" :title="t('docker.compose.tab.downTitle')" width="440px" append-to-body>
@@ -101,6 +99,8 @@ import { dockerInfo, reportError, dockerError } from './state'
 import { trackTask } from './tasks'
 import type { ComposeProject } from './types'
 import EmptyState from '../../components/EmptyState.vue'
+import ProcessLogView from '../../components/ProcessLogView.vue'
+import type { ProcResult } from '../../procLog'
 import ListSkeleton from '../../components/ListSkeleton.vue'
 
 const { t } = useI18n()
@@ -116,7 +116,6 @@ const editorVisible = ref(false)
 const editorProject = ref<string>()
 const logsVisible = ref(false)
 const logsName = ref('')
-const logs = ref('')
 const downVisible = ref(false)
 const downTarget = ref<ComposeProject>()
 const downVolumes = ref(false)
@@ -257,25 +256,22 @@ function newProject() {
   editorVisible.value = true
 }
 
-let logsProject: ComposeProject | undefined
-async function showLogs(p: ComposeProject) {
-  logsProject = p
+const logsProject = ref<ComposeProject>()
+const logsSeq = ref(0)
+function showLogs(p: ComposeProject) {
+  logsProject.value = p
   logsName.value = p.name
-  logs.value = t('common.loading')
+  logsSeq.value++
   logsVisible.value = true
-  await refreshLogs()
 }
 
-async function refreshLogs() {
-  if (!logsProject) {
-    return
+// fetchComposeLogs 按服务读取 Compose 项目的日志（按行，带服务与输出流）
+function fetchComposeLogs(tail: number, service: string): Promise<ProcResult> {
+  const q = new URLSearchParams({ tail: String(tail), format: 'lines' })
+  if (service) {
+    q.set('service', service)
   }
-  try {
-    const r = await api.get<{ logs: string }>(url(logsProject, '/logs?tail=300'))
-    logs.value = r.logs || t('docker.compose.tab.noLogs')
-  } catch (e) {
-    logs.value = (e as Error).message
-  }
+  return api.get<ProcResult>(url(logsProject.value!, `/logs?${q.toString()}`))
 }
 
 defineExpose({ reload: load })

@@ -872,6 +872,44 @@ func (m *Module) handleComposeLogs(w http.ResponseWriter, r *http.Request) {
 	for _, ct := range p.Containers {
 		perService[ct.Labels[labelService]]++
 	}
+	// format=lines 按行返回（带服务、输出流与时间戳），service 只看一个服务；同时列出全部服务供筛选
+	if r.URL.Query().Get("format") == "lines" {
+		only := strings.TrimSpace(r.URL.Query().Get("service"))
+		var all []LogLine
+		services := []string{}
+		seen := map[string]bool{}
+		for _, ct := range sortComposeContainers(p.Containers, false) {
+			label := ct.Labels[labelService]
+			if label == "" || perService[label] > 1 {
+				label = ct.name()
+			}
+			if !seen[label] {
+				seen[label] = true
+				services = append(services, label)
+			}
+			if only != "" && label != only {
+				continue
+			}
+			lines, err := c.LogLines(r.Context(), ct.ID, tail)
+			if err != nil {
+				all = append(all, LogLine{Service: label, Stream: "stderr", Time: time.Now().UTC().Format(time.RFC3339Nano), Text: "读取日志失败: " + err.Error()})
+				continue
+			}
+			for i := range lines {
+				lines[i].Service = label
+			}
+			all = append(all, lines...)
+		}
+		sort.SliceStable(all, func(i, j int) bool { return all[i].Time < all[j].Time })
+		if len(all) > tail {
+			all = all[len(all)-tail:]
+		}
+		if all == nil {
+			all = []LogLine{}
+		}
+		httpx.OK(w, map[string]any{"lines": all, "services": services})
+		return
+	}
 	var parts []composeLogPart
 	for _, ct := range sortComposeContainers(p.Containers, false) {
 		text, err := c.Logs(r.Context(), ct.ID, tail)

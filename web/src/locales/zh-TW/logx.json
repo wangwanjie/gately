@@ -323,5 +323,19 @@
       "filtered": "已篩選：被目前篩選、檢視邊界或隱藏開關排除，重設篩選或顯示歷史即可看到",
       "failed": "查詢失敗：網路中斷、權限不足或寫入磁碟失敗，頁面會顯示具體原因"
     }
+  },
+  "proc": {
+    "tail": "最近行數",
+    "service": "服務",
+    "allServices": "全部服務",
+    "stream": "輸出",
+    "streamAll": "全部輸出",
+    "stdout": "標準輸出",
+    "stderr": "標準錯誤",
+    "stderrShort": "錯誤輸出",
+    "exited": "容器已於 {time} 退出，退出碼 {code}",
+    "oom": "因記憶體不足被終止",
+    "restarts": "已自動重新啟動 {n} 次",
+    "lastLines": "下面是退出前的最後 {n} 行"
   }
 }

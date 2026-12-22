@@ -255,6 +255,21 @@ func (m *Module) handleLogs(w http.ResponseWriter, r *http.Request) {
 	case "0", "false", "no":
 		ts = false
 	}
+	// format=lines 按行返回（带输出流与时间戳）并附上容器状态，日志页据此区分标准错误、说明退出前的上下文；
+	// 不带时返回原来的整段文本
+	if r.URL.Query().Get("format") == "lines" {
+		lines, err := c.LogLines(r.Context(), r.PathValue("id"), tail)
+		if err != nil {
+			writeCtrErr(w, err)
+			return
+		}
+		st, _ := c.State(r.Context(), r.PathValue("id"))
+		if lines == nil {
+			lines = []LogLine{}
+		}
+		httpx.OK(w, map[string]any{"lines": lines, "state": st})
+		return
+	}
 	text, err := c.LogsWith(r.Context(), r.PathValue("id"), tail, ts)
 	if err != nil {
 		writeCtrErr(w, err)

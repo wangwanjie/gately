@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "필요한 권한: `docker:read`.",
+        "description": "`tail`은 병합된 최근 줄 수입니다(기본값 300, 최대 5000). `format=lines`일 때 시간순으로 병합된 `lines`(`service`, `stream`, `time`, `text` 포함)와 전체 서비스 이름 `services`를 줄 단위로 반환하며, `service`를 지정하면 해당 서비스만 표시합니다. 지정하지 않으면 각 줄 앞에 \"서비스 | \"가 붙은 전체 텍스트 `logs`를 반환합니다.\n\n필요한 권한: `docker:read`.",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "필요한 권한: `docker:read`.",
+        "description": "`tail`은 최근 줄 수입니다(기본값 300, 최대 5000). `timestamps=0`이면 타임스탬프를 붙이지 않습니다. `format=lines`일 때 줄 단위로 `lines`(`stream`은 stdout 또는 stderr이며 TTY 컨테이너에서는 비어 있음, `time`은 타임스탬프, `text`는 ANSI 제어 시퀀스가 포함될 수 있는 원본 텍스트)와 컨테이너 상태 `state`(`running`, `exitCode`, `oomKilled`, `startedAt`, `finishedAt`, `restartCount`)를 반환하며, 표준 오류 구분과 종료 전 상황 설명에 사용됩니다. 지정하지 않으면 전체 텍스트 `logs`를 반환합니다.\n\n필요한 권한: `docker:read`.",
         "parameters": [
           {
             "in": "path",

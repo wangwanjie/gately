@@ -323,5 +323,19 @@
       "filtered": "已过滤：被当前筛选、查看边界或隐藏开关排除，重置筛选或显示历史即可看到",
       "failed": "查询失败：网络中断、权限不足或写盘失败，页面会显示具体原因"
     }
+  },
+  "proc": {
+    "tail": "最近行数",
+    "service": "服务",
+    "allServices": "全部服务",
+    "stream": "输出",
+    "streamAll": "全部输出",
+    "stdout": "标准输出",
+    "stderr": "标准错误",
+    "stderrShort": "错误输出",
+    "exited": "容器已于 {time} 退出，退出码 {code}",
+    "oom": "因内存不足被终止",
+    "restarts": "已自动重启 {n} 次",
+    "lastLines": "下面是退出前的最后 {n} 行"
   }
 }

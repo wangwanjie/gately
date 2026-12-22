@@ -17768,7 +17768,7 @@
     },
     "/api/docker/compose/{project}/logs": {
       "get": {
-        "description": "Erforderliche Berechtigung: `docker:read`.",
+        "description": "`tail` ist die Anzahl der zusammengeführten letzten Zeilen (Standard 300, maximal 5000). Bei `format=lines` werden `lines` zeilenweise (mit `service`, `stream`, `time`, `text`, nach Zeit zusammengeführt) und alle Dienstnamen `services` zurückgegeben; `service` beschränkt die Ausgabe auf einen einzelnen Dienst. Ohne Angabe wird der vollständige Text `logs` zurückgegeben, bei dem jeder Zeile „Dienst | “ vorangestellt ist.\n\nErforderliche Berechtigung: `docker:read`.",
         "parameters": [
           {
             "in": "path",
@@ -19137,7 +19137,7 @@
     },
     "/api/docker/containers/{id}/logs": {
       "get": {
-        "description": "Erforderliche Berechtigung: `docker:read`.",
+        "description": "`tail` ist die Anzahl der letzten Zeilen (Standard 300, maximal 5000); `timestamps=0` lässt Zeitstempel weg. Bei `format=lines` werden `lines` zeilenweise (`stream` ist stdout oder stderr, bei TTY-Containern leer; `time` ist der Zeitstempel; `text` ist der unveränderte Text, der ANSI-Steuersequenzen enthalten kann) sowie der Containerstatus `state` (`running`, `exitCode`, `oomKilled`, `startedAt`, `finishedAt`, `restartCount`) zurückgegeben, um Standardfehler zu unterscheiden und den Kontext vor dem Beenden zu erklären. Ohne Angabe wird der vollständige Text `logs` zurückgegeben.\n\nErforderliche Berechtigung: `docker:read`.",
         "parameters": [
           {
             "in": "path",

@@ -323,5 +323,19 @@
       "filtered": "Herausgefiltert: durch aktuelle Filter, die Anzeigegrenze oder Ausblenden-Schalter ausgeschlossen; Filter zurücksetzen oder Verlauf anzeigen",
       "failed": "Abfrage fehlgeschlagen: Netzwerkunterbrechung, fehlende Berechtigung oder Schreibfehler auf der Festplatte; die Seite zeigt den genauen Grund"
     }
+  },
+  "proc": {
+    "tail": "Letzte Zeilen",
+    "service": "Dienst",
+    "allServices": "Alle Dienste",
+    "stream": "Ausgabe",
+    "streamAll": "Gesamte Ausgabe",
+    "stdout": "Standardausgabe",
+    "stderr": "Standardfehler",
+    "stderrShort": "Fehlerausgabe",
+    "exited": "Der Container wurde um {time} mit Code {code} beendet",
+    "oom": "wegen Speichermangel beendet",
+    "restarts": "automatisch {n}-mal neu gestartet",
+    "lastLines": "Nachfolgend die letzten {n} Zeilen vor dem Beenden"
   }
 }

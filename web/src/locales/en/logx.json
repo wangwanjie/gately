@@ -323,5 +323,19 @@
       "filtered": "Filtered: excluded by current filters, the view boundary or hide switches; reset filters or show history",
       "failed": "Query failed: network error, missing permission or a disk write failure; the page shows the reason"
     }
+  },
+  "proc": {
+    "tail": "Recent lines",
+    "service": "Service",
+    "allServices": "All services",
+    "stream": "Output",
+    "streamAll": "All output",
+    "stdout": "Standard output",
+    "stderr": "Standard error",
+    "stderrShort": "stderr",
+    "exited": "The container exited at {time} with code {code}",
+    "oom": "killed for running out of memory",
+    "restarts": "restarted automatically {n} times",
+    "lastLines": "below are the last {n} lines before it exited"
   }
 }
