@@ -91,5 +91,7 @@
   "moduleEnabled": "STUN 穿透模組已啟用",
   "settingsSaved": "已儲存，規則已重新啟動",
   "scriptPlaceholder": "例如 /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "只作用於內建轉發，STUN 查詢與通道檢測不受影響。修改名單不會重新打洞，公網連接埠保持不變；UDP 依封包判斷。"
+  "ipAccessNote": "只作用於內建轉發，STUN 查詢與通道檢測不受影響。修改名單不會重新打洞，公網連接埠保持不變；UDP 依封包判斷。",
+  "nameRequired": "請填寫規則名稱",
+  "targetRequired": "請填寫轉發目標位址"
 }

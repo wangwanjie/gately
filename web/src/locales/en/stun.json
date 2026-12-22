@@ -91,5 +91,7 @@
   "moduleEnabled": "STUN traversal module enabled",
   "settingsSaved": "Saved; rules restarted",
   "scriptPlaceholder": "e.g. /data/scripts/notify.sh --rule \"${'{'}ruleName{'}'}\" --port \"${'{'}port{'}'}\"",
-  "ipAccessNote": "Applies to the built-in forwarding only; STUN queries and the channel check are unaffected. Editing the list does not redo the traversal, so the public port stays the same; UDP is checked per packet."
+  "ipAccessNote": "Applies to the built-in forwarding only; STUN queries and the channel check are unaffected. Editing the list does not redo the traversal, so the public port stays the same; UDP is checked per packet.",
+  "nameRequired": "Enter a rule name",
+  "targetRequired": "Enter the forwarding target address"
 }
