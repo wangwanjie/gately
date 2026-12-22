@@ -42,17 +42,21 @@
             <SecretInput :model-value="form.token" readonly :reveal="secretOf('/api/ntfy/server/secrets', 'token')" />
             <div class="form-help">{{ t('ntfy.tokenHelp') }}</div>
           </el-form-item>
-          <el-form-item :label="t('ntfy.behindProxy')">
-            <el-switch v-model="form.behindProxy" />
-            <div class="form-help">{{ t('ntfy.behindProxyHelp') }}</div>
-          </el-form-item>
-          <ExtraConfigField
-            v-model="form.extraConfig"
-            format="yaml"
-            program="ntfy"
-            :placeholder="'visitor-request-limit-burst: 120\nsmtp-sender-addr: smtp.example.com:587\nsmtp-sender-from: ntfy@example.com'"
-            docs="https://docs.ntfy.sh/config/"
-          />
+          <!-- 反代与附加配置较少改动，收在高级设置里；已有改动时默认展开 -->
+          <AdvancedToggle v-model="advanced" :count="advCount" />
+          <template v-if="advanced">
+            <el-form-item :label="t('ntfy.behindProxy')">
+              <el-switch v-model="form.behindProxy" />
+              <div class="form-help">{{ t('ntfy.behindProxyHelp') }}</div>
+            </el-form-item>
+            <ExtraConfigField
+              v-model="form.extraConfig"
+              format="yaml"
+              program="ntfy"
+              :placeholder="'visitor-request-limit-burst: 120\nsmtp-sender-addr: smtp.example.com:587\nsmtp-sender-from: ntfy@example.com'"
+              docs="https://docs.ntfy.sh/config/"
+            />
+          </template>
           <el-form-item :label="t('common.remark')"><el-input v-model="form.remark" /></el-form-item>
         </el-form>
         <el-alert v-if="view.error" type="error" :title="view.error" :closable="false" show-icon class="block-gap" />
@@ -120,6 +124,7 @@ import LogCard from '../components/LogCard.vue'
 import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import AdvancedToggle from '../components/AdvancedToggle.vue'
 import { usePolling } from '../composables/usePolling'
 
 interface ServerCfg {
@@ -150,6 +155,9 @@ function empty(): ServerCfg {
 }
 
 const form = ref<ServerCfg>(empty())
+const advanced = ref(false)
+// 已改动的高级选项数：经反向代理访问、附加配置
+const advCount = computed(() => [form.value.behindProxy, !!form.value.extraConfig.trim()].filter(Boolean).length)
 
 const view = ref<ServerView>({ ...empty(), state: { running: false }, error: '', localUrl: '' })
 const saving = ref(false)
@@ -221,6 +229,9 @@ function setForm(v: ServerCfg) {
     remark: v.remark,
   }
   baseline = JSON.stringify(form.value)
+  if (advCount.value > 0) {
+    advanced.value = true
+  }
 }
 
 async function loadSettings() {
