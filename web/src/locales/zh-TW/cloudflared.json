@@ -58,5 +58,8 @@
     "reload": "重新載入",
     "confirmLocalTitle": "寫入遠端設定",
     "confirmLocal": "這條通道目前由本機設定檔管理。儲存後路由規則寫入 Cloudflare 遠端設定，通道會改為遠端管理，本機設定檔中的路由規則不再生效。確定儲存？"
-  }
+  },
+  "nameRequired": "請填寫隧道名稱",
+  "tokenRequired": "請填寫隧道權杖",
+  "serviceRequired": "請填寫本機服務位址，如 http://localhost:8080"
 }

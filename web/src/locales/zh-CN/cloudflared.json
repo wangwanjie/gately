@@ -58,5 +58,8 @@
     "reload": "重新加载",
     "confirmLocalTitle": "写入远程配置",
     "confirmLocal": "这条隧道当前由本地配置文件管理。保存后路由规则写入 Cloudflare 远程配置，隧道会改为远程管理，本地配置文件中的路由规则不再生效。确定保存？"
-  }
+  },
+  "nameRequired": "请填写隧道名称",
+  "tokenRequired": "请填写隧道令牌",
+  "serviceRequired": "请填写本地服务地址，如 http://localhost:8080"
 }

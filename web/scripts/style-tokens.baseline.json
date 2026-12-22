@@ -145,7 +145,6 @@
   "src/views/ApiDocs.vue": 60,
   "src/views/ApiTokens.vue": 38,
   "src/views/Audit.vue": 3,
-  "src/views/Cloudflared.vue": 2,
   "src/views/Cron.vue": 5,
   "src/views/DDNS.vue": 48,
   "src/views/Docker.vue": 7,
