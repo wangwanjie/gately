@@ -1,5 +1,6 @@
 // 由 public/favicon.svg 的标志生成主屏幕图标（PNG）与 favicon.ico，同时写入管理端 web/public 与官网 website/public。
-// 用本机 Chrome 无头模式渲染 SVG（ImageMagick 自带的 SVG 渲染器不支持渐变填充，生成的图标会丢失底色），再用 ImageMagick 合成 ico。
+// 用本机 Chrome 无头模式渲染 SVG（ImageMagick 自带的 SVG 渲染器不支持渐变填充，生成的图标会丢失底色），再用 ImageMagick 合成 ico，
+// 最后用 tools/pngopt 无损压缩 PNG（需要 Go）。
 // 用法：node web/scripts/gen-icons.mjs（标志改动后重新执行并提交生成的图片）
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -72,6 +73,9 @@ try {
     }
     copyFileSync(join(work, 'favicon.ico'), join(dir, 'favicon.ico'))
   }
+  // Chrome 截图的 PNG 没有压缩优化：用 tools/pngopt 无损重新编码（像素不变），内嵌进程序的图标约小一半
+  const pngs = outDirs.flatMap((dir) => targets.filter((t) => !t.temp && t.file.endsWith('.png')).map((t) => join(dir, t.file)))
+  execFileSync('go', ['run', './tools/pngopt', ...pngs], { cwd: resolve(root, '..'), stdio: 'inherit' })
 } finally {
   rmSync(work, { recursive: true, force: true })
 }
