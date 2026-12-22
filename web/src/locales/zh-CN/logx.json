@@ -111,7 +111,9 @@
     "listener": "监听器",
     "obj": "对象 ID",
     "stage": "阶段",
-    "result": "结果"
+    "result": "结果",
+    "target": "连接目标",
+    "reason": "原因"
   },
   "deny": {
     "ban": "已封禁",

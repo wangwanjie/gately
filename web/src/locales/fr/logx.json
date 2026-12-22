@@ -111,7 +111,9 @@
     "listener": "Écouteur",
     "obj": "ID de l'objet",
     "stage": "Étape",
-    "result": "Résultat"
+    "result": "Résultat",
+    "target": "Destination",
+    "reason": "Motif"
   },
   "deny": {
     "ban": "Banni",

@@ -111,7 +111,9 @@
     "listener": "監聽器",
     "obj": "物件 ID",
     "stage": "階段",
-    "result": "結果"
+    "result": "結果",
+    "target": "連線目標",
+    "reason": "原因"
   },
   "deny": {
     "ban": "已封鎖",

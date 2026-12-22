@@ -111,7 +111,9 @@
     "listener": "Listener",
     "obj": "Object ID",
     "stage": "Stage",
-    "result": "Result"
+    "result": "Result",
+    "target": "Target",
+    "reason": "Reason"
   },
   "deny": {
     "ban": "Banned",

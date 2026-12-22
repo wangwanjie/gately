@@ -111,7 +111,9 @@
     "listener": "Listener",
     "obj": "ID do objeto",
     "stage": "Etapa",
-    "result": "Resultado"
+    "result": "Resultado",
+    "target": "Destino da conexão",
+    "reason": "Motivo"
   },
   "deny": {
     "ban": "Banido",

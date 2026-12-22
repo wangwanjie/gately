@@ -111,7 +111,9 @@
     "listener": "Listener",
     "obj": "Objekt-ID",
     "stage": "Phase",
-    "result": "Ergebnis"
+    "result": "Ergebnis",
+    "target": "Verbindungsziel",
+    "reason": "Grund"
   },
   "deny": {
     "ban": "Gesperrt",

@@ -111,7 +111,9 @@
     "listener": "リスナー",
     "obj": "オブジェクト ID",
     "stage": "段階",
-    "result": "結果"
+    "result": "結果",
+    "target": "接続先",
+    "reason": "理由"
   },
   "deny": {
     "ban": "BAN 済み",

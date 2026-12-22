@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"sort"
 	"strconv"
@@ -287,7 +288,19 @@ func (s *hubSession) end(reason string) {
 		c.finish()
 	}
 	_ = s.sess.Close()
-	s.log.Infof("会话结束（%s），持续 %s", reason, time.Since(started).Round(time.Second))
+	d := time.Since(started)
+	s.log.With(logbuf.Fields{logbuf.FieldDur: strconv.FormatInt(d.Milliseconds(), 10), "reason": reason}).Infof("会话结束（%s），持续 %s", reason, d.Round(time.Second))
+}
+
+// sessionTarget 返回会话的连接目标（不含账号与口令）：SSH、Telnet 为主机与端口，本机 Shell 为 local
+func sessionTarget(c *Connection) string {
+	switch c.Type {
+	case TypeLocal:
+		return "local"
+	case TypeTelnet:
+		return net.JoinHostPort(c.Telnet.Host, strconv.Itoa(c.Telnet.Port))
+	}
+	return net.JoinHostPort(c.SSH.Host, strconv.Itoa(c.SSH.Port))
 }
 
 // pump 持续读取终端输出，直到终端退出。
@@ -521,7 +534,11 @@ func (m *Module) handleWS(w http.ResponseWriter, r *http.Request) {
 		f := textFrame("n", msg)
 		_ = ws.Write(ctx, f.typ, f.data)
 	}
-	log := m.logs.Logger(conn.Name).With(logbuf.Fields{logbuf.FieldObj: conn.Key})
+	// 会话日志只记元数据：连接目标、操作者、来源地址、会话 ID（作为关联 ID，同一会话的开始、附着与结束串在一起）、
+	// 结束时的时长与原因；不记录命令、输入、口令、剪贴板与屏幕内容
+	sid := newSessionID()
+	log := m.logs.Logger(conn.Name).With(logbuf.Fields{logbuf.FieldObj: conn.Key, logbuf.FieldRID: sid, "target": sessionTarget(&conn),
+		logbuf.FieldUser: httpx.SessionUser(r), logbuf.FieldIP: httpx.ClientIP(r)})
 
 	var sess session
 	switch conn.Type {
@@ -549,7 +566,7 @@ func (m *Module) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	hs := &hubSession{
-		hub: m.hub, id: newSessionID(), connKey: conn.Key, connName: conn.Name, typ: conn.Type,
+		hub: m.hub, id: sid, connKey: conn.Key, connName: conn.Name, typ: conn.Type,
 		createdAt: time.Now(), log: log, sess: sess,
 		clients: map[*client]struct{}{}, ringCap: max(settings.BufferSize, 1) * 1024,
 		cols: cols, rows: rows,
@@ -558,7 +575,7 @@ func (m *Module) handleWS(w http.ResponseWriter, r *http.Request) {
 	m.hub.commit(hs)
 	reserved = false
 	m.hub.ensureJanitor()
-	log.Infof("会话开始（来自 %s）", r.RemoteAddr)
+	log.Infof("会话开始（来自 %s）", httpx.ClientIP(r))
 
 	c := newClient(ws)
 	go c.writer(ctx)
@@ -593,7 +610,7 @@ func (m *Module) handleAttach(w http.ResponseWriter, r *http.Request) {
 		<-c.done
 		return
 	}
-	hs.log.Infof("客户端附着（来自 %s）", r.RemoteAddr)
+	hs.log.With(logbuf.Fields{logbuf.FieldUser: httpx.SessionUser(r), logbuf.FieldIP: httpx.ClientIP(r)}).Infof("客户端附着（来自 %s）", httpx.ClientIP(r))
 	m.serveClient(ctx, ws, hs, c, m.settingsSnapshot().HeartbeatInterval)
 }
 

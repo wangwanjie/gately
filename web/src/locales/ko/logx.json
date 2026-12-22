@@ -111,7 +111,9 @@
     "listener": "리스너",
     "obj": "객체 ID",
     "stage": "단계",
-    "result": "결과"
+    "result": "결과",
+    "target": "연결 대상",
+    "reason": "사유"
   },
   "deny": {
     "ban": "차단됨",
