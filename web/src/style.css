@@ -545,6 +545,35 @@ html.theme-vt *::after {
   .el-button.is-text + .el-button.is-text {
     margin-left: var(--g-space-1);
   }
+
+  /* 表单控件与按钮同高：Element 的输入框、日期框、数字框按 --el-component-size 取高度，默认与 small 尺寸都抬到 40px，
+     搜索框、筛选下拉与旁边的按钮排在一行时上下对齐。html:root 压过 Element 在 :root 上的默认值 */
+  html:root {
+    --el-component-size: 40px;
+    --el-component-size-small: 40px;
+  }
+  /* 下拉框、日期范围的输入、分段控件与单选按钮组的高度在 Element 里写死，逐个覆盖；多一层类名压过 --small 的写法 */
+  html .el-select .el-select__wrapper {
+    min-height: 40px;
+  }
+  html .el-date-editor .el-range-input {
+    height: 38px;
+    line-height: 38px;
+  }
+  html .el-segmented {
+    min-height: 40px;
+  }
+  html .el-radio-button .el-radio-button__inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+  /* 标签在左侧的表单项，标签行高跟随 40px 的控件，文字与输入框居中对齐 */
+  html .el-form-item:not(.el-form-item--label-top) > .el-form-item__label {
+    height: 40px;
+    line-height: 40px;
+  }
 }
 
 /* 配置确认与批量修改的提示框中列出的错误（消息框挂在 body 下，不受组件内样式作用） */

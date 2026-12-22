@@ -388,7 +388,8 @@ async function confirmRestore() {
   display: inline-flex;
   align-items: center;
   gap: var(--g-space-2);
-  height: 32px;
+  /* 跟随 Element 控件高度，手机端与旁边的密码框、按钮同为 40px */
+  height: var(--el-component-size);
   padding: 0 var(--g-space-5);
   border: 1px dashed var(--el-border-color);
   border-radius: var(--g-radius-sm);

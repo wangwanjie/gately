@@ -48,7 +48,4 @@ function onPick(v: string | number | boolean | undefined) {
   width: auto;
   min-width: 112px;
 }
-.range-switch-select :deep(.el-select__wrapper) {
-  min-height: 32px;
-}
 </style>
