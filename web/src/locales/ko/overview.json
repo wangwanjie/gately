@@ -57,5 +57,16 @@
   "peakRate": "최고 ↓{rx} ↑{tx}",
   "trafficStats": "트래픽 통계",
   "serverNameEdit": "서버 이름 편집(개요, 알림, 메일, 백업에서 공통으로 사용하며 Webhook 템플릿에서는 {'{'}server{'}'} 변수를 쓸 수 있습니다)",
-  "serverNameHostname": "시스템 호스트 이름: {host}"
+  "serverNameHostname": "시스템 호스트 이름: {host}",
+  "needsAction": "조치 필요 ({count})",
+  "levelError": "오류",
+  "levelWarn": "경고",
+  "attnItem": "{label}: {value}",
+  "attnMore": "{count}개 더 보기",
+  "attnLess": "접기",
+  "allClear": "모두 정상",
+  "allClearHint": "활성화된 서비스가 모두 정상적으로 실행 중이며 처리할 항목이 없습니다",
+  "recentEvents": "최근 이벤트",
+  "recentEventsEmpty": "최근 24시간 동안 경고나 오류가 없습니다",
+  "viewAll": "모두 보기"
 }

@@ -57,5 +57,16 @@
   "peakRate": "Pico ↓{rx} ↑{tx}",
   "trafficStats": "Estadísticas de tráfico",
   "serverNameEdit": "Editar el nombre del servidor (se usa en el resumen, las notificaciones, los correos y las copias; las plantillas de Webhook pueden usar {'{'}server{'}'})",
-  "serverNameHostname": "Nombre de host del sistema: {host}"
+  "serverNameHostname": "Nombre de host del sistema: {host}",
+  "needsAction": "Requiere atención ({count})",
+  "levelError": "Error",
+  "levelWarn": "Advertencia",
+  "attnItem": "{label}: {value}",
+  "attnMore": "{count} más",
+  "attnLess": "Mostrar menos",
+  "allClear": "Todo en orden",
+  "allClearHint": "Todos los servicios habilitados funcionan con normalidad; no hay nada pendiente",
+  "recentEvents": "Eventos recientes",
+  "recentEventsEmpty": "Sin advertencias ni errores en las últimas 24 horas",
+  "viewAll": "Ver todo"
 }

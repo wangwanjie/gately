@@ -1,7 +1,7 @@
 // 总览服务状态的单元测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { firstAttention, serviceLevel } from '../src/overviewStatus.ts'
+import { attentionItems, firstAttention, recentProblems, serviceLevel } from '../src/overviewStatus.ts'
 
 test('serviceLevel 取最严重的等级', () => {
   assert.equal(serviceLevel([{ label: '启用的证书', value: '2' }, { label: '最近到期', value: 'x 剩余 6 天', level: 'error' }]), 'error')
@@ -27,4 +27,47 @@ test('firstAttention 先错误后警告', () => {
   assert.equal(firstAttention(['ok', 'warn', 'error']), 2)
   assert.equal(firstAttention(['ok', 'warn', 'idle']), 1)
   assert.equal(firstAttention(['ok', 'idle']), -1)
+})
+
+test('attentionItems 只取警告与错误项，错误在前，同级保持模块顺序', () => {
+  const services = [
+    { id: 'ddns', title: 'DDNS', path: '/ddns', level: 'warn', items: [{ label: '运行中的记录', value: '3' }, { label: '同步失败', value: '1', level: 'warn' }] },
+    { id: 'web', title: 'Web', path: '/web', level: 'ok', items: [{ label: '运行中的监听', value: '2 / 2', level: 'ok' }] },
+    { id: 'ssl', title: 'SSL', path: '/ssl', level: 'error', items: [{ label: '最近到期', value: 'a 剩余 3 天', level: 'error' }] },
+    { id: 'guard', title: 'Guard', path: '/guard', level: 'warn', items: [{ label: '防火墙', value: '未生效', level: 'warn' }, { label: '规则异常', value: '2', level: 'warn' }] },
+    { id: 'stun', title: 'STUN', path: '/stun', level: 'idle', items: [{ label: '已穿透', value: '0 / 0' }] },
+  ]
+  const out = attentionItems(services)
+  assert.deepEqual(
+    out.map((x) => `${x.moduleId}/${x.level}/${x.label}`),
+    ['ssl/error/最近到期', 'ddns/warn/同步失败', 'guard/warn/防火墙', 'guard/warn/规则异常'],
+  )
+  assert.equal(out[0].path, '/ssl')
+  assert.equal(out[0].value, 'a 剩余 3 天')
+  // key 唯一，供 v-for 使用
+  assert.equal(new Set(out.map((x) => x.key)).size, out.length)
+})
+
+test('attentionItems 全部正常时为空；模块异常但没有标级的摘要项时用第一项兜底', () => {
+  assert.deepEqual(attentionItems([{ id: 'web', title: 'Web', path: '/web', level: 'ok', items: [{ label: 'x', value: '1' }] }]), [])
+  assert.deepEqual(attentionItems([]), [])
+  const out = attentionItems([{ id: 'x', title: 'X', path: '/x', level: 'error', items: [{ label: '状态', value: '异常' }] }])
+  assert.equal(out.length, 1)
+  assert.equal(out[0].level, 'error')
+  assert.equal(out[0].label, '状态')
+})
+
+test('recentProblems 只留警告与错误，按时间倒序截取', () => {
+  const entries = [
+    { time: '2026-12-22T10:00:00Z', level: 'info', id: 1 },
+    { time: '2026-12-22T09:00:00Z', level: 'warn', id: 2 },
+    { time: '2026-12-22T11:00:00Z', level: 'error', id: 3 },
+    { time: 'bad', level: 'warn', id: 4 },
+    { time: '2026-12-22T08:00:00Z', level: 'warn', id: 5 },
+  ]
+  assert.deepEqual(recentProblems(entries, 3).map((e) => e.id), [3, 2, 5])
+  assert.deepEqual(recentProblems(entries).map((e) => e.id), [3, 2, 5, 4])
+  assert.deepEqual(recentProblems(entries, 0), [])
+  // 不修改传入的数组
+  assert.equal(entries[0].id, 1)
 })

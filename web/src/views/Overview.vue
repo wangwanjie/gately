@@ -1,5 +1,33 @@
 <template>
   <div class="overview">
+    <!-- ============ 需要处理的事：各模块摘要里的警告与错误，点击进入对应模块；没有时显示一行安心状态 ============ -->
+    <section v-if="status" class="attn" :class="attn.length ? ['has-items', { 'has-error': attn[0].level === 'error' }] : 'is-calm'" data-test="overview-attention">
+      <template v-if="attn.length">
+        <h2 class="attn-head">
+          <TriangleAlert :size="16" class="attn-head-icon" aria-hidden="true" />{{ t('overview.needsAction', { count: attn.length }) }}
+        </h2>
+        <ul class="attn-list">
+          <li v-for="a in attnShown" :key="a.key">
+            <router-link :to="a.path" class="attn-row" :class="`is-${a.level}`">
+              <!-- 错误与警告用不同形状的图标区分，不只靠颜色 -->
+              <CircleX v-if="a.level === 'error'" :size="16" class="attn-icon" role="img" :aria-label="t('overview.levelError')" />
+              <TriangleAlert v-else :size="16" class="attn-icon" role="img" :aria-label="t('overview.levelWarn')" />
+              <span class="attn-mod">{{ a.title }}</span>
+              <span class="attn-text">{{ t('overview.attnItem', { label: a.label, value: a.value }) }}</span>
+              <ChevronRight :size="14" class="attn-go" aria-hidden="true" />
+            </router-link>
+          </li>
+        </ul>
+        <button v-if="attn.length > ATTN_MAX" type="button" class="attn-more g-plain" :aria-expanded="attnAll" @click="attnAll = !attnAll">
+          {{ attnAll ? t('overview.attnLess') : t('overview.attnMore', { count: attn.length - ATTN_MAX }) }}
+        </button>
+      </template>
+      <template v-else>
+        <CircleCheck :size="16" class="calm-icon" aria-hidden="true" />
+        <span class="calm-title">{{ t('overview.allClear') }}</span>
+        <span class="calm-hint">{{ t('overview.allClearHint') }}</span>
+      </template>
+    </section>
     <!-- 全新安装的「开始使用」清单，完成或关闭后不再显示 -->
     <GettingStarted v-if="sessionRole === 'admin'" />
     <!-- ============ 主机信息 ============ -->
@@ -210,6 +238,7 @@
         <ManagedProcList :items="managed" :now="now" />
       </section>
       </div>
+      <div class="col col-side">
       <div class="g-card services-card">
         <div class="g-card-head">
           <div class="g-card-title"><HeartPulse :size="16" />{{ t('overview.serviceStatus') }}</div>
@@ -228,7 +257,7 @@
             :class="{ 'is-flash': flashIndex === i, 'is-idle': s.level === 'idle' }"
           >
             <span class="svc-dot" :class="s.level" :title="s.level === 'idle' ? t('overview.idle') : undefined" />
-            <span class="svc-name">{{ s.title }}</span>
+            <span class="svc-name" :title="s.title">{{ s.title }}</span>
             <span class="svc-items">
               <span v-for="it in s.items" :key="it.label" class="svc-item">
                 <span class="svc-label">{{ it.label }}</span>
@@ -238,6 +267,24 @@
           </router-link>
           <div v-if="status && !services.length" class="empty">{{ t('overview.noServices') }}</div>
         </div>
+      </div>
+
+      <!-- ============ 最近事件：最近 24 小时的警告与错误（取不到时不显示） ============ -->
+      <section v-if="events" class="g-card events-card" data-test="overview-events">
+        <div class="g-card-head">
+          <div class="g-card-title"><History :size="16" />{{ t('overview.recentEvents') }}</div>
+          <router-link class="events-all" :to="{ path: '/logs/timeline', query: { level: 'warn', range: '24h' } }">{{ t('overview.viewAll') }}</router-link>
+        </div>
+        <ul v-if="events.length" class="events">
+          <li v-for="(e, i) in events" :key="i" class="event" :class="`is-${e.level}`">
+            <span class="event-dot" aria-hidden="true" />
+            <time class="event-time" :datetime="e.time" :title="new Date(e.time).toLocaleString()">{{ formatEventTime(e.time) }}</time>
+            <span class="event-mod">{{ eventModule(e) }}</span>
+            <span class="event-text" :title="eventText(e)">{{ eventText(e) }}</span>
+          </li>
+        </ul>
+        <EmptyState v-else size="sm" :icon="CircleCheck" :title="t('overview.recentEventsEmpty')" />
+      </section>
       </div>
     </section>
 
@@ -257,6 +304,11 @@ import {
   ArrowUp,
   BarChart3,
   Boxes,
+  ChevronRight,
+  CircleCheck,
+  CircleX,
+  History,
+  TriangleAlert,
   Container,
   Cpu,
   Globe,
@@ -281,7 +333,9 @@ import ManagedProcList from '../components/ManagedProcList.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import { navByModule, sessionRole } from '../nav'
 import GettingStarted from '../components/GettingStarted.vue'
-import { firstAttention, serviceLevel, type SvcLevel } from '../overviewStatus'
+import { attentionItems, firstAttention, recentProblems, serviceLevel, type SvcLevel } from '../overviewStatus'
+import { actionKey, type TimelineEntry, type TimelineResult } from '../timeline'
+import EmptyState from '../components/EmptyState.vue'
 import FreshnessBadge from '../components/FreshnessBadge.vue'
 import { useFreshness } from '../composables/useFreshness'
 import { instanceName } from '../instanceName'
@@ -445,6 +499,71 @@ const services = computed(() => {
   return out
 })
 
+// 需要处理的事：默认只列前几条，其余点击展开
+const ATTN_MAX = 5
+const attn = computed(() => attentionItems(services.value))
+const attnAll = ref(false)
+const attnShown = computed(() => (attnAll.value ? attn.value : attn.value.slice(0, ATTN_MAX)))
+
+// ---- 最近事件 ----
+// 跟随状态轮询每隔 EVENTS_EVERY 次刷新一次（约 1 分钟），不另开定时器；null 表示接口不可用（如权限不足），不显示卡片
+const EVENTS_EVERY = 20
+const KIND_KEYS = ['change', 'event', 'audit', 'log', 'uptime']
+const events = ref<TimelineEntry[] | null>(null)
+let loadCount = 0
+
+async function loadEvents() {
+  try {
+    const now = Date.now()
+    const qs = new URLSearchParams({ from: String(now - 24 * 3600e3), to: String(now), level: 'warn', limit: '20' })
+    const res = await api.get<TimelineResult>('/api/logs/timeline?' + qs.toString())
+    events.value = recentProblems(res.entries ?? [], 5)
+  } catch {
+    // 取不到时保持上一次结果；从未取到过就不显示卡片
+  }
+}
+
+// eventModule 与时间线页的模块名一致：system 为全局设置，auth 为管理后台认证，fileusers 为文件服务共享用户
+// 没有所属模块的条目（如操作审计）显示类别名
+function eventModule(e: TimelineEntry): string {
+  const id = e.module
+  if (!id) {
+    return KIND_KEYS.includes(e.kind) ? t(`timeline.kind.${e.kind}`) : e.kind
+  }
+  if (id === 'system') {
+    return t('timeline.moduleSystem')
+  }
+  if (id === 'auth') {
+    return t('visitors.kindAdmin')
+  }
+  if (id === 'fileusers') {
+    return t('nav.items.fileusers.title')
+  }
+  const item = navByModule(id)
+  return item ? t(item.titleKey) : id
+}
+
+// eventText 与时间线页一致：有本地翻译的动作用翻译，否则用后端标题或说明
+function eventText(e: TimelineEntry): string {
+  const key = actionKey(e.kind, e.action)
+  const head = key ? t(key) : e.title || e.action || ''
+  const obj = e.object?.name
+  const msg = e.message && e.message !== head ? e.message : ''
+  return [obj, head, msg].filter(Boolean).join(' · ')
+}
+
+// 今天的事件只显示时分，更早的带上月日
+function formatEventTime(iso: string): string {
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) {
+    return iso
+  }
+  const today = new Date().toDateString() === d.toDateString()
+  return today
+    ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+}
+
 // attentionIndex 为第一个需要关注（错误优先，其次警告）的服务行
 const attentionIndex = computed(() => firstAttention(services.value.map((s) => s.level)))
 const serviceEls: (HTMLElement | undefined)[] = []
@@ -576,6 +695,9 @@ async function load() {
     push(hist.mem, memPercent.value)
     push(hist.rx, netTotal.value.rx)
     push(hist.tx, netTotal.value.tx)
+    if (loadCount++ % EVENTS_EVERY === 0) {
+      loadEvents()
+    }
   } catch {
     // 下一轮重试
   }
@@ -609,7 +731,7 @@ onBeforeUnmount(() => {
 .overview {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--g-space-6);
 }
 .overview > .g-card + .g-card {
   margin-top: 0;
@@ -622,10 +744,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--g-space-7);
   flex-wrap: wrap;
-  padding: 22px 24px;
-  border-radius: 14px;
+  padding: var(--g-space-7) var(--g-space-8);
+  border-radius: calc(var(--g-radius) + var(--g-space-0));
   border: 1px solid var(--g-border);
   background:
     radial-gradient(120% 140% at 0% 0%, var(--el-color-primary-light-9) 0%, transparent 55%),
@@ -672,13 +794,13 @@ onBeforeUnmount(() => {
 .hero-main {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--g-space-6);
   min-width: 0;
 }
 .hero-icon {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: calc(var(--g-radius) + var(--g-space-0));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -692,9 +814,9 @@ onBeforeUnmount(() => {
 .hero-name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
-  font-size: 22px;
+  font-size: var(--g-fs-xl);
   font-weight: 700;
   line-height: 1.25;
   word-break: break-all;
@@ -707,7 +829,7 @@ onBeforeUnmount(() => {
   height: 24px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--g-radius-xs);
   background: transparent;
   color: var(--el-text-color-secondary);
   cursor: pointer;
@@ -720,7 +842,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--g-space-3);
 }
 .name-input {
   width: 240px;
@@ -729,49 +851,49 @@ onBeforeUnmount(() => {
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   height: 22px;
-  padding: 0 8px;
-  font-size: 12px;
+  padding: 0 var(--g-space-3);
+  font-size: var(--g-fs-sm);
   font-weight: 500;
-  border-radius: 999px;
+  border-radius: var(--g-radius-pill);
   color: var(--g-text-primary);
   background: var(--el-color-primary-light-9);
 }
 .hero-sub {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-regular);
 }
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 8px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-6);
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .hero-meta span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--g-space-1);
 }
 .hero-side {
   display: flex;
-  gap: 28px;
+  gap: var(--g-space-8);
   flex-wrap: wrap;
 }
 .hero-kv {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--g-space-2);
 }
 .hero-kv .k {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .hero-kv .v {
-  font-size: 16px;
+  font-size: var(--g-fs-lg);
   font-weight: 600;
   line-height: 22px;
 }
@@ -780,13 +902,13 @@ onBeforeUnmount(() => {
 .gauges {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--g-space-6);
 }
 .gauge-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 16px 18px 0;
+  padding: var(--g-space-6) var(--g-space-6) 0;
   background: var(--el-bg-color);
   border: 1px solid var(--g-border);
   border-radius: var(--g-radius);
@@ -807,37 +929,37 @@ onBeforeUnmount(() => {
 .traffic-btn {
   margin-left: auto;
   height: 22px;
-  padding: 0 6px;
+  padding: 0 var(--g-space-2);
 }
 .net-peak {
-  margin-top: 10px;
-  font-size: 12px;
+  margin-top: var(--g-space-4);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
   font-variant-numeric: tabular-nums;
 }
 .gauge-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--g-space-2);
+  font-size: var(--g-fs-md);
   font-weight: 600;
   color: var(--el-text-color-secondary);
 }
 .gauge-body {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 14px;
+  gap: var(--g-space-6);
+  margin-top: var(--g-space-5);
 }
 .gauge-info {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
 }
 .gi-main {
-  font-size: 14px;
+  font-size: var(--g-fs-base);
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: var(--g-space-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -845,7 +967,7 @@ onBeforeUnmount(() => {
 .gi-row {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--g-space-3);
   line-height: 1.9;
   color: var(--el-text-color-secondary);
 }
@@ -863,14 +985,14 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
 }
 .gauge-spark {
-  margin: auto -18px 0;
-  padding-top: 12px;
+  margin: auto calc(-1 * var(--g-space-6)) 0;
+  padding-top: var(--g-space-5);
   width: calc(100% + 36px);
 }
 .disk-bar {
   height: 6px;
-  margin-top: 18px;
-  border-radius: 999px;
+  margin-top: var(--g-space-6);
+  border-radius: var(--g-radius-pill);
   background: var(--el-fill-color);
   overflow: hidden;
 }
@@ -887,27 +1009,27 @@ onBeforeUnmount(() => {
   background: var(--el-color-danger);
 }
 .disk-note {
-  margin: 8px 0 16px;
-  font-size: 12px;
+  margin: var(--g-space-3) 0 var(--g-space-6);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .net-rates {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
+  gap: var(--g-space-4);
+  margin-top: var(--g-space-5);
 }
 .net-rate {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   color: var(--el-text-color-secondary);
 }
 .net-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 2px;
+  margin-right: var(--g-space-0);
 }
 .net-dot.rx {
   background: var(--el-color-primary);
@@ -916,14 +1038,14 @@ onBeforeUnmount(() => {
   background: var(--g-chart-2);
 }
 .net-val {
-  font-size: 18px;
+  font-size: var(--g-fs-2xl);
   font-weight: 700;
   color: var(--el-text-color-primary);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 .net-sub {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 
@@ -931,14 +1053,14 @@ onBeforeUnmount(() => {
 .cols {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 16px;
+  gap: var(--g-space-6);
   align-items: stretch;
 }
 /* 左列：网卡 + 进程信息，右列：服务状态；两列等高，空白由卡片内部均分填充 */
 .col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--g-space-6);
   min-width: 0;
 }
 .col > .g-card + .g-card {
@@ -951,18 +1073,185 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
 }
+
+/* ---------- 需要处理的事 ---------- */
+.attn {
+  border-radius: var(--g-radius);
+  border: 1px solid var(--g-border);
+  background: var(--el-bg-color);
+}
+.attn.has-items {
+  padding: var(--g-space-4) var(--g-space-5) var(--g-space-3);
+  border-color: color-mix(in srgb, var(--el-color-warning) 45%, var(--g-border));
+  background: linear-gradient(color-mix(in srgb, var(--el-color-warning) 6%, transparent), transparent 70%), var(--el-bg-color);
+}
+/* 有错误时整体用危险色调，只有警告时用警告色调 */
+.attn.has-error {
+  border-color: color-mix(in srgb, var(--el-color-danger) 40%, var(--g-border));
+  background: linear-gradient(color-mix(in srgb, var(--el-color-danger) 5%, transparent), transparent 70%), var(--el-bg-color);
+}
+.attn.has-error .attn-head-icon {
+  color: var(--g-text-danger, var(--el-color-danger));
+}
+.attn-head {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-3);
+  margin: 0 0 var(--g-space-2);
+  padding: 0 var(--g-space-1);
+  font-size: var(--g-fs-base);
+  font-weight: 600;
+  line-height: var(--g-lh-tight);
+}
+.attn-head-icon {
+  color: var(--g-text-warning, var(--el-color-warning));
+}
+.attn-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attn-row {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-3);
+  min-height: 36px;
+  padding: var(--g-space-1) var(--g-space-2);
+  border-radius: var(--g-radius-sm);
+  color: var(--el-text-color-primary);
+  text-decoration: none;
+  font-size: var(--g-fs-md);
+  transition: background-color var(--g-dur-fast) var(--g-ease);
+}
+.attn-row:hover {
+  background: var(--g-hover-bg);
+}
+.attn-row:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus-ring);
+}
+.attn-icon {
+  flex-shrink: 0;
+}
+.attn-row.is-error .attn-icon {
+  color: var(--g-text-danger, var(--el-color-danger));
+}
+.attn-row.is-warn .attn-icon {
+  color: var(--g-text-warning, var(--el-color-warning));
+}
+.attn-mod {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.attn-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--el-text-color-regular);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attn-go {
+  flex-shrink: 0;
+  color: var(--el-text-color-placeholder);
+}
+.attn-row:hover .attn-go {
+  color: var(--g-text-primary);
+}
+.attn-more {
+  margin: var(--g-space-1) 0 0 var(--g-space-2);
+  padding: var(--g-space-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--g-fs-sm);
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
+.attn.is-calm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--g-space-1) var(--g-space-3);
+  padding: var(--g-space-4) var(--g-space-6);
+  font-size: var(--g-fs-md);
+}
+.calm-icon {
+  flex-shrink: 0;
+  color: var(--g-text-success, var(--el-color-success));
+}
+.calm-title {
+  font-weight: 600;
+}
+.calm-hint {
+  color: var(--el-text-color-secondary);
+}
+
+/* ---------- 最近事件 ---------- */
+.events-card {
+  flex: 1;
+}
+.events-all {
+  font-size: var(--g-fs-sm);
+  text-decoration: none;
+}
+.events-all:hover {
+  text-decoration: underline;
+}
+.events {
+  margin: 0;
+  padding: var(--g-space-2) 0;
+  list-style: none;
+}
+.event {
+  display: flex;
+  align-items: baseline;
+  gap: var(--g-space-3);
+  padding: var(--g-space-2) var(--g-space-6);
+  font-size: var(--g-fs-md);
+  min-width: 0;
+}
+.event-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--g-radius-pill);
+  background: var(--el-color-warning);
+  transform: translateY(-1px);
+}
+.event.is-error .event-dot {
+  background: var(--el-color-danger);
+}
+.event-time {
+  flex-shrink: 0;
+  color: var(--el-text-color-secondary);
+  font-size: var(--g-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.event-mod {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.event-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--el-text-color-regular);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .public-ips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
-  padding: 12px 16px;
+  gap: var(--g-space-3) var(--g-space-8);
+  padding: var(--g-space-5) var(--g-space-6);
   border-bottom: 1px dashed var(--g-border);
-  font-size: 13px;
+  font-size: var(--g-fs-md);
 }
 .public-ip {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g-space-3);
   min-width: 0;
   word-break: break-all;
 }
@@ -976,25 +1265,25 @@ onBeforeUnmount(() => {
 .pip-lookup {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--g-space-2);
   margin-left: auto;
 }
 .pip-time {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .pip-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--g-space-1);
   color: var(--el-text-color-secondary);
   flex-shrink: 0;
 }
 .ifaces {
-  padding: 4px 0;
+  padding: var(--g-space-1) 0;
 }
 .iface {
-  padding: 12px 16px;
+  padding: var(--g-space-5) var(--g-space-6);
 }
 .iface + .iface {
   border-top: 1px solid var(--el-border-color-lighter);
@@ -1002,40 +1291,40 @@ onBeforeUnmount(() => {
 .iface-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--g-space-4);
   flex-wrap: wrap;
 }
 .iface-name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--g-fs-base);
 }
 .iface-mac {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .iface-rate {
   margin-left: auto;
   display: inline-flex;
-  gap: 12px;
-  font-size: 12px;
+  gap: var(--g-space-5);
+  font-size: var(--g-fs-sm);
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-secondary);
 }
 .iface-rate span {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--g-space-0);
 }
 .iface-addrs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--g-space-2);
+  margin-top: var(--g-space-3);
 }
 .addr {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 6px;
+  font-size: var(--g-fs-sm);
+  padding: var(--g-space-0) var(--g-space-3);
+  border-radius: var(--g-radius-xs);
   line-height: 18px;
   word-break: break-all;
 }
@@ -1059,16 +1348,16 @@ onBeforeUnmount(() => {
 .iface-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 8px;
-  font-size: 12px;
+  gap: var(--g-space-1) var(--g-space-6);
+  margin-top: var(--g-space-3);
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .services {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 6px;
+  padding: var(--g-space-2);
 }
 .service {
   flex: 1;
@@ -1076,9 +1365,9 @@ onBeforeUnmount(() => {
   max-height: 56px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 8px;
+  gap: var(--g-space-4);
+  padding: var(--g-space-4);
+  border-radius: var(--g-radius-sm);
   color: inherit;
   text-decoration: none;
   transition: background 0.15s;
@@ -1100,7 +1389,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: none;
-  border-radius: 999px;
+  border-radius: var(--g-radius-pill);
   cursor: pointer;
 }
 .health-btn:hover :deep(.status-badge) {
@@ -1144,11 +1433,15 @@ onBeforeUnmount(() => {
   background: var(--el-color-danger);
   box-shadow: 0 0 0 3px var(--el-color-danger-light-9);
 }
+/* 名称列定宽便于各行对齐；较长的名称（如 Cloudflare 隧道、德语译名）单行省略，完整名称在悬停提示里 */
 .svc-name {
-  width: 76px;
+  width: 8em;
   flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   line-height: 20px;
 }
 .svc-items {
@@ -1156,13 +1449,13 @@ onBeforeUnmount(() => {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
-  font-size: 12px;
+  gap: var(--g-space-0) var(--g-space-5);
+  font-size: var(--g-fs-sm);
   line-height: 20px;
 }
 .svc-item {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--g-space-1);
   min-width: 0;
 }
 .svc-label {
@@ -1190,9 +1483,9 @@ onBeforeUnmount(() => {
   color: var(--el-text-color-regular);
 }
 .empty {
-  padding: 24px 16px;
+  padding: var(--g-space-8) var(--g-space-6);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--g-fs-md);
   color: var(--el-text-color-secondary);
 }
 
@@ -1210,7 +1503,7 @@ onBeforeUnmount(() => {
   margin: 0 -1px -1px 0;
 }
 .proc-item {
-  padding: 12px 16px;
+  padding: var(--g-space-5) var(--g-space-6);
   min-width: 0;
   box-shadow:
     inset -1px 0 0 var(--el-border-color-lighter),
@@ -1220,12 +1513,12 @@ onBeforeUnmount(() => {
   grid-column: span 2;
 }
 .proc-label {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   color: var(--el-text-color-secondary);
 }
 .proc-value {
-  margin-top: 3px;
-  font-size: 14px;
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-base);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -1250,13 +1543,14 @@ onBeforeUnmount(() => {
 }
 @media (max-width: 767.98px) {
   .overview {
-    gap: 12px;
+    gap: var(--g-space-5);
   }
   /* 手机上先回答“服务正常吗”：服务状态卡片排在资源仪表之前，网卡与进程信息放到最后 */
   .cols {
     display: contents;
   }
-  .services-card {
+  /* 右列（服务状态与最近事件）与左列同为 .col，需更高的优先级才能排到前面 */
+  .col.col-side {
     order: 1;
   }
   .gauges {
@@ -1266,33 +1560,53 @@ onBeforeUnmount(() => {
     order: 3;
   }
   .hero {
-    padding: 16px;
-    gap: 16px;
+    padding: var(--g-space-6);
+    gap: var(--g-space-6);
   }
   .hero-icon {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--g-radius);
   }
   .hero-name {
-    font-size: 18px;
+    font-size: var(--g-fs-lg);
   }
   .hero-side {
     width: 100%;
     justify-content: space-between;
-    gap: 12px;
-    padding-top: 14px;
+    gap: var(--g-space-5);
+    padding-top: var(--g-space-5);
     border-top: 1px dashed var(--g-border);
   }
   .gauges {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: var(--g-space-5);
   }
   .proc-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .svc-name {
-    width: 64px;
+    width: 6em;
+  }
+}
+/* 手机上待处理事项的说明换行显示完整，不截断 */
+@media (max-width: 767.98px) {
+  .attn-row {
+    flex-wrap: wrap;
+    row-gap: 0;
+    min-height: 40px;
+  }
+  .attn-text {
+    flex-basis: 100%;
+    padding-left: calc(16px + var(--g-space-3));
+    white-space: normal;
+  }
+  .attn-go {
+    display: none;
+  }
+  .event {
+    padding-left: var(--g-space-5);
+    padding-right: var(--g-space-5);
   }
 }
 /* 手机上点击区域至少 40px（视觉大小不变，用内边距与负外边距扩大可点范围） */

@@ -55,7 +55,7 @@ const level = computed(() => {
   stroke: var(--el-fill-color);
 }
 .bar {
-  transition: stroke-dasharray 0.6s ease;
+  transition: stroke-dasharray 0.6s var(--g-ease);
 }
 .bar.normal {
   stroke: var(--el-color-primary);
@@ -72,16 +72,17 @@ const level = computed(() => {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  padding-top: calc(50% - 14px);
+  /* 数字基线落在圆心附近：字号一半左右 */
+  padding-top: calc(50% - 15px);
   font-variant-numeric: tabular-nums;
 }
 .num {
-  font-size: 22px;
+  font-size: var(--g-fs-2xl);
   font-weight: 700;
   line-height: 1;
 }
 .unit {
-  font-size: 12px;
+  font-size: var(--g-fs-sm);
   margin-left: 1px;
   color: var(--el-text-color-secondary);
 }

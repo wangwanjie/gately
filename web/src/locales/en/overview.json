@@ -57,5 +57,16 @@
   "peakRate": "Peak ↓{rx} ↑{tx}",
   "trafficStats": "Traffic stats",
   "serverNameEdit": "Edit server name (used by the overview, notifications, emails and backups; Webhook templates can use {'{'}server{'}'})",
-  "serverNameHostname": "System hostname: {host}"
+  "serverNameHostname": "System hostname: {host}",
+  "needsAction": "Needs attention ({count})",
+  "levelError": "Error",
+  "levelWarn": "Warning",
+  "attnItem": "{label}: {value}",
+  "attnMore": "{count} more",
+  "attnLess": "Show less",
+  "allClear": "All clear",
+  "allClearHint": "Every enabled service is running normally; nothing needs your attention",
+  "recentEvents": "Recent events",
+  "recentEventsEmpty": "No warnings or errors in the last 24 hours",
+  "viewAll": "View all"
 }

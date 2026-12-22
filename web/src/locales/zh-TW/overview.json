@@ -57,5 +57,16 @@
   "peakRate": "峰值 ↓{rx} ↑{tx}",
   "trafficStats": "流量統計",
   "serverNameEdit": "修改伺服器名稱（總覽、通知、郵件、備份等統一使用，Webhook 範本可用 {'{'}server{'}'}）",
-  "serverNameHostname": "系統主機名稱：{host}"
+  "serverNameHostname": "系統主機名稱：{host}",
+  "needsAction": "需要處理的事（{count}）",
+  "levelError": "錯誤",
+  "levelWarn": "警告",
+  "attnItem": "{label}：{value}",
+  "attnMore": "還有 {count} 項",
+  "attnLess": "收起",
+  "allClear": "一切正常",
+  "allClearHint": "已啟用的服務都在正常執行，沒有需要處理的事",
+  "recentEvents": "最近事件",
+  "recentEventsEmpty": "最近 24 小時沒有警告或錯誤",
+  "viewAll": "檢視全部"
 }

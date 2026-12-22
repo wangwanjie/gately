@@ -57,5 +57,16 @@
   "peakRate": "Spitze ↓{rx} ↑{tx}",
   "trafficStats": "Verkehrsstatistik",
   "serverNameEdit": "Servernamen ändern (wird in Übersicht, Benachrichtigungen, E-Mails und Sicherungen verwendet; Webhook-Vorlagen können {'{'}server{'}'} nutzen)",
-  "serverNameHostname": "System-Hostname: {host}"
+  "serverNameHostname": "System-Hostname: {host}",
+  "needsAction": "Handlungsbedarf ({count})",
+  "levelError": "Fehler",
+  "levelWarn": "Warnung",
+  "attnItem": "{label}: {value}",
+  "attnMore": "{count} weitere",
+  "attnLess": "Weniger anzeigen",
+  "allClear": "Alles in Ordnung",
+  "allClearHint": "Alle aktivierten Dienste laufen normal, es ist nichts zu tun",
+  "recentEvents": "Letzte Ereignisse",
+  "recentEventsEmpty": "Keine Warnungen oder Fehler in den letzten 24 Stunden",
+  "viewAll": "Alle anzeigen"
 }
