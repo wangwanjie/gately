@@ -23,7 +23,7 @@
           <template v-if="!readonly">
             <el-button :icon="FileInput" @click="nginxImport?.open()">{{ t('web.importNginx') }}</el-button>
             <el-button :icon="SlidersHorizontal" @click="openSettings">{{ t('web.globalSettings') }}</el-button>
-            <el-button :icon="Plus" @click="openListener()">{{ t('web.addListener') }}</el-button>
+            <el-button :icon="Plus" @click="listenerDialog?.open()">{{ t('web.addListener') }}</el-button>
           </template>
         </template>
         <el-button v-if="!readonly" type="primary" :icon="WandSparkles" data-testid="quick-site" @click="quickSite?.open()">{{ t('quickSite.button') }}</el-button>
@@ -88,7 +88,7 @@
             <el-tag v-if="l.acceptProxyProtocol" size="small" type="info">{{ t('web.acceptProxyTag') }}</el-tag>
             <el-tag v-if="l.autoFirewall" size="small" :type="l.firewallFailed ? 'warning' : 'info'">{{ t('common.firewallTag') }}</el-tag>
             <el-tag v-if="l.accessScheme || l.accessPort" size="small" type="info" class="mono" :title="t('web.accessAddr')">{{ t('web.accessAddrTag', { scheme: accessScheme(l), port: accessPort(l) }) }}</el-tag>
-            <el-tag v-else-if="listenerEntry(l)" size="small" type="info" class="mono" :title="entryText(listenerEntry(l)!)">{{ t('web.accessAddrTag', { scheme: accessScheme(l), port: listenerEntry(l)!.port }) }}</el-tag>
+            <el-tag v-else-if="listenerEntry(l)" size="small" type="info" class="mono" :title="forwardEntryText(listenerEntry(l)!, t)">{{ t('web.accessAddrTag', { scheme: accessScheme(l), port: listenerEntry(l)!.port }) }}</el-tag>
           </span>
         </template>
         <template v-if="l.remark" #sub>{{ l.remark }}</template>
@@ -241,13 +241,13 @@
           <el-button text size="small" :icon="ChevronDown" :disabled="li === listeners.length - 1" @click="moveListener(li, 1)">{{ t('groupSort.moveDown') }}</el-button>
         </template>
         <template v-else-if="!batchMode" #actions>
-          <el-button v-if="readonly" text size="small" :icon="Eye" @click="openListener(l)">{{ t('viewState.viewListener') }}</el-button>
+          <el-button v-if="readonly" text size="small" :icon="Eye" @click="listenerDialog?.open(l)">{{ t('viewState.viewListener') }}</el-button>
           <template v-else>
           <el-button text size="small" type="primary" :icon="Plus" @click="openSite(l)">{{ t('web.addSite') }}</el-button>
           <!-- 默认站点未配置时不在站点列表中显示，这里提供配置入口 -->
           <el-button v-if="!hasDefaultRow(l)" text size="small" :icon="Shield" @click="openDefaultSite(l)">{{ t('web.setDefaultSite') }}</el-button>
-          <el-button text size="small" :icon="Pencil" @click="openListener(l)">{{ t('web.editListener') }}</el-button>
-          <el-button text size="small" :icon="CopyPlus" @click="openListener(l, true)">{{ t('web.copyListener') }}</el-button>
+          <el-button text size="small" :icon="Pencil" @click="listenerDialog?.open(l)">{{ t('web.editListener') }}</el-button>
+          <el-button text size="small" :icon="CopyPlus" @click="listenerDialog?.open(l, true)">{{ t('web.copyListener') }}</el-button>
           <!-- 规则的存储与执行都在入侵防护，这里只是带上监听跳过去创建 -->
           <el-button text size="small" :icon="ShieldBan" :title="t('web.probeRuleHelp')" @click="router.push({ name: 'guard', query: { webProbe: l.key } })">{{ t('web.probeRule') }}</el-button>
           <!-- 删除确认由 removeListener 的影响确认弹窗负责，文案带上名称与站点数 -->
@@ -263,117 +263,6 @@
     <SiteConns ref="connsDialog" @changed="load" />
     <SiteLogDialog ref="logsDialog" />
     </template>
-
-    <el-dialog v-model="listenerVisible" :title="readonly ? t('viewState.viewListener') : editingListener.key ? t('web.editListener') : t('web.addListener')" width="560px" :fullscreen="isMobile" :before-close="listenerGuard.beforeClose">
-      <CopyHint :from="copyListenerFrom" />
-      <el-alert v-if="!editingListener.key && !copyListenerFrom" :title="t('web.newListenerHint')" type="info" :closable="false" show-icon class="listener-hint" />
-      <el-form ref="listenerForm" :model="editingListener" :rules="listenerRules" label-width="130px" :label-position="labelPosition" :disabled="readonly">
-        <el-form-item :label="t('common.name')"><el-input v-model="editingListener.name" /></el-form-item>
-        <el-form-item :label="t('web.listenIp')"><el-input v-model="editingListener.listenIp" :placeholder="t('web.listenIpPlaceholder')" /></el-form-item>
-        <el-form-item :label="t('web.port')" prop="port" required><el-input-number v-model="editingListener.port" :min="1" :max="65535" /></el-form-item>
-        <el-form-item label="HTTPS">
-          <el-switch v-model="editingListener.tls" />
-          <span class="help">{{ t('web.tlsHelp') }}</span>
-        </el-form-item>
-        <el-form-item :label="t('common.enable')"><el-switch v-model="editingListener.enable" /></el-form-item>
-        <!-- 常用的是地址、端口与 HTTPS，其余收在「高级设置」里；打开已有监听时有改动的高级项会自动展开 -->
-        <AdvancedToggle v-model="listenerAdv" :count="listenerAdvCount" />
-        <div v-show="listenerAdv">
-          <el-form-item :label="t('web.network')">
-            <el-radio-group v-model="editingListener.network">
-              <el-radio-button value="tcp">{{ t('web.networkDual') }}</el-radio-button>
-              <el-radio-button value="tcp4">{{ t('web.networkIpv4') }}</el-radio-button>
-              <el-radio-button value="tcp6">{{ t('web.networkIpv6') }}</el-radio-button>
-            </el-radio-group>
-          </el-form-item>
-          <!-- 额外的明文 HTTP 端口：与主端口共用全部站点，HTTPS 监听常用它再开一个 80 -->
-          <el-form-item :label="t('web.httpPort')">
-            <div class="access-row">
-              <el-input-number v-model="httpPortInput" :min="1" :max="65535" :placeholder="t('web.httpPortOff')" controls-position="right" class="w-160" />
-              <el-radio-group v-if="editingListener.tls && editingListener.httpPort" v-model="editingListener.httpPortMode">
-                <el-radio-button value="redirect">{{ t('web.plainHttpRedirect') }}</el-radio-button>
-                <el-radio-button value="serve">{{ t('web.plainHttpServe') }}</el-radio-button>
-              </el-radio-group>
-            </div>
-            <div class="form-help">{{ editingListener.tls ? t('web.httpPortHelp') : t('web.httpPortPlainHelp') }}</div>
-            <div v-if="editingListener.httpPort && editingListener.httpPort === editingListener.port" class="form-help warn">{{ t('web.httpPortSame') }}</div>
-            <!-- 跳转端口取访问地址中的端口（后端不识别转发入口），经协议分流/端口转发访问且未填访问端口时提醒填写 -->
-            <div v-if="httpPortEntryWarn" class="form-help warn">{{ t('web.httpPortEntryWarn', { listen: editingListener.port, port: editingEntry!.port, rule: editingEntry!.rule }) }}</div>
-          </el-form-item>
-          <!-- 仅用于生成站点链接：经协议分流、端口映射或 CDN 访问时，对外的协议与端口可能与监听不同 -->
-          <el-form-item :label="t('web.accessAddr')">
-            <div class="access-row">
-              <el-select v-model="editingListener.accessScheme" class="w-120" :empty-values="[null, undefined]">
-                <el-option :label="t('web.accessSchemeAuto', { scheme: editingListener.tls ? 'https' : 'http' })" value="" />
-                <el-option label="http" value="http" />
-                <el-option label="https" value="https" />
-              </el-select>
-              <el-input-number v-model="accessPortInput" :min="1" :max="65535" :placeholder="String(editingEntry?.port || editingListener.port || '')" controls-position="right" class="w-160" />
-            </div>
-            <div class="form-help">{{ t('web.accessAddrHelp', { example: accessExample }) }}</div>
-            <div v-if="editingEntry && !editingListener.accessPort" class="form-help">{{ entryText(editingEntry) }}</div>
-          </el-form-item>
-          <el-form-item v-if="editingListener.tls" :label="t('web.minTls')">
-            <el-select v-model="editingListener.minTls" class="w-120">
-              <el-option v-for="v in ['1.0', '1.1', '1.2', '1.3']" :key="v" :label="'TLS ' + v" :value="v" />
-            </el-select>
-          </el-form-item>
-          <el-form-item v-if="editingListener.tls" :label="t('web.plainHttp')">
-            <el-radio-group v-model="editingListener.plainHttp">
-              <el-radio-button value="">{{ t('web.plainHttpOff') }}</el-radio-button>
-              <el-radio-button value="redirect">{{ t('web.plainHttpRedirect') }}</el-radio-button>
-              <el-radio-button value="serve">{{ t('web.plainHttpServe') }}</el-radio-button>
-            </el-radio-group>
-            <span class="help">{{ t('web.plainHttpHelp') }}</span>
-          </el-form-item>
-          <el-form-item v-if="editingListener.tls" label="HTTP/3">
-            <el-switch v-model="editingListener.http3" />
-            <span class="help">{{ t('web.http3Help') }}</span>
-          </el-form-item>
-          <!-- ECH：加密 ClientHello 中的真实 SNI；密钥由服务端生成，这里只展示需要发布到 HTTPS 记录的公开配置 -->
-          <el-form-item v-if="editingListener.tls && editingListener.ech" label="ECH">
-            <el-switch v-model="editingListener.ech.enable" />
-            <span class="help">{{ t('web.echHelp') }}</span>
-          </el-form-item>
-          <template v-if="editingListener.tls && editingListener.ech?.enable">
-            <el-form-item :label="t('web.echPublicName')" :rules="[{ required: true, message: t('web.echPublicNameRequired'), trigger: 'blur' }]" prop="ech.publicName">
-              <el-input v-model="editingListener.ech.publicName" placeholder="public.example.com" class="w-320" />
-              <div class="form-help">{{ t('web.echPublicNameHelp') }}</div>
-            </el-form-item>
-            <el-form-item :label="t('web.echRecord')">
-              <template v-if="echConfigShown">
-                <el-input :model-value="editingListener.ech.configList" type="textarea" :rows="3" readonly class="ech-config" />
-                <div class="ech-actions">
-                  <el-button size="small" @click="copyText(editingListener.ech.configList ?? '')">{{ t('web.echCopyValue') }}</el-button>
-                  <el-button size="small" @click="copyText(echRecordExample)">{{ t('web.echCopyRecord') }}</el-button>
-                  <el-button size="small" @click="rotateEch">{{ t('web.echRotate') }}</el-button>
-                </div>
-                <div class="form-help">{{ t('web.echRecordHelp') }}</div>
-              </template>
-              <div v-else class="form-help">{{ t('web.echPending') }}</div>
-              <div v-if="editingListener.http3" class="form-help warn">{{ t('web.echHttp3Note') }}</div>
-            </el-form-item>
-          </template>
-          <el-form-item :label="t('web.acceptProxy')">
-            <el-switch v-model="editingListener.acceptProxyProtocol" />
-            <span class="help">{{ t('web.acceptProxyHelp') }}</span>
-          </el-form-item>
-          <el-form-item :label="t('common.autoFirewall')">
-            <el-switch v-model="editingListener.autoFirewall" />
-            <span class="help">{{ t('web.autoFirewallHelp') }}</span>
-          </el-form-item>
-          <el-form-item :label="t('common.remark')"><el-input v-model="editingListener.remark" /></el-form-item>
-        </div>
-        <!-- 复制监听时可选是否带上站点；分享链接的令牌可绕过认证，不随副本复制 -->
-        <el-form-item v-if="copyListenerFrom && copySiteCount" :label="t('web.copySites')">
-          <el-checkbox v-model="copyListenerSites">{{ t('web.copySitesLabel', { count: copySiteCount }) }}</el-checkbox>
-          <div class="form-help">{{ t('web.copySitesHelp') }}</div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <EditFooter :saving="saving" @cancel="listenerGuard.close()" @save="saveListener" />
-      </template>
-    </el-dialog>
 
     <el-dialog v-model="siteVisible" :title="siteIsDefault ? t('web.defaultSite') : readonly ? t('viewState.viewSite') : site.key ? t('web.editSite') : t('web.addSite')" width="760px" top="5vh" :fullscreen="isMobile" :before-close="siteGuard.beforeClose">
       <CopyHint :from="copySiteFrom" />
@@ -766,6 +655,7 @@
         <EditFooter @cancel="settingsGuard.close()" @save="saveSettings" />
       </template>
     </el-dialog>
+    <WebListenerDialog ref="listenerDialog" :listeners="listeners" :forward-sources="forwardSources" @saved="onDialogSaved" />
     <NginxImport ref="nginxImport" @imported="load" />
     <QuickSite ref="quickSite" @done="load" @diagnose="(lk, sk) => withRow(lk, sk, openDiagnose)" />
     <RouteMatch ref="routeMatch" :listeners="listeners" />
@@ -854,12 +744,10 @@ import SiteKnock from '../components/SiteKnock.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
-import AdvancedToggle from '../components/AdvancedToggle.vue'
-import { createItem, uniqueName, type CopySource } from '../copyDraft'
+import { uniqueName, type CopySource } from '../copyDraft'
+import WebListenerDialog from '../components/WebListenerDialog.vue'
 import UrlLink from '../components/UrlLink.vue'
-import { echHttpsRecord } from '../ech'
 import { accessPort, accessScheme, forwardedEntry, siteLink, type ForwardEntry, type ForwardSource, type SiteLink } from '../siteUrl'
-import { listenErrorKind } from '../netaddr'
 import { certRequestDomains, siteCertState, type SiteCertState } from '../siteCert'
 import { loadForwardSources } from '../forwardSources'
 import { useFormLayout } from '../composables/useIsMobile'
@@ -878,11 +766,11 @@ import LoginPageEditor from '../components/LoginPageEditor.vue'
 import { usePolling } from '../composables/usePolling'
 import {
   cleanSiteForSave,
-  emptyListener,
   emptySite,
   headerKey,
   hostPort,
-  listenerAdvCount as countListenerAdv,
+  forwardEntryText,
+  listenErrorText,
   listenerLabel,
   normalizeSiteDraft,
   plainListener as plain,
@@ -893,7 +781,6 @@ import {
   siteSummary,
   splitCsv,
   statKey,
-  stripShareLinks,
   type IdentityField,
   type Listener,
   type ListenerView,
@@ -924,8 +811,8 @@ const routeMatch = ref<InstanceType<typeof RouteMatch>>()
 const ipLists = ref<{ key: string; name: string; loaded: boolean }[]>([])
 const loading = ref(true)
 const saving = ref(false)
-const listenerVisible = ref(false)
-const editingListener = ref<Listener>(emptyListener())
+// listenerDialog 为监听编辑弹窗（新建、编辑、复制与只读查看）
+const listenerDialog = ref<InstanceType<typeof WebListenerDialog>>()
 const siteVisible = ref(false)
 // panelOptions 为导航面板库，供导航面板类型的站点选择，也用于列表中显示面板名称
 const panelOptions = ref<{ key?: string; name: string; enable: boolean }[]>([])
@@ -944,11 +831,7 @@ const errorPagesVisible = ref(false)
 const loginPageVisible = ref(false)
 const siteTab = ref('basic')
 // 监听与站点表单的引用与前端校验规则：必填项未填时标红并聚焦，不必等后端返回 toast
-const listenerForm = ref<FormInstance>()
 const siteForm = ref<FormInstance>()
-const listenerRules = computed<FormRules>(() => ({
-  port: [{ required: true, type: 'number', min: 1, max: 65535, message: t('web.portRequired'), trigger: 'change' }],
-}))
 // listRule 校验列表字段至少有一项（域名、后端地址为数组）
 function listRule(message: string) {
   return {
@@ -982,11 +865,7 @@ const knockAvailable = computed(() => navModuleEnabled('knock'))
 // siteIndex 为编辑中的站点在所属监听中的下标，新建与复制为 -1
 const siteIndex = ref(-1)
 // 复制监听、站点时的模板，普通新增与编辑时为 null
-const copyListenerFrom = ref<CopySource | null>(null)
 const copySiteFrom = ref<CopySource | null>(null)
-// 复制监听时是否带上站点，以及模板中的站点数
-const copyListenerSites = ref(true)
-const copySiteCount = ref(0)
 // siteOwnerKey 为编辑框中选择的所属监听：新建与复制时就是站点要建在的监听（复制到同一监听时副本排在模板之后，否则追加到末尾）；
 // 编辑已有站点时 siteFromKey 为站点当前所在的监听，二者不同即在保存后移到所选监听
 const siteOwnerKey = ref('')
@@ -1039,9 +918,8 @@ const settings = ref<WebSettings>()
 const ssoDomainSet = ref(true)
 // 定时刷新，标签页在后台时暂停；编辑对话框打开时也暂停，避免列表重新渲染打断编辑。
 // 轮询带上次的 ETag，列表没变化时服务端返回 304，跳过解析与重新渲染
-const polling = usePolling(() => (listenerVisible.value || siteVisible.value || settingsVisible.value ? undefined : poll()), 5000)
+const polling = usePolling(() => (listenerDialog.value?.visible || siteVisible.value || settingsVisible.value ? undefined : poll()), 5000)
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
-const listenerGuard = useEditGuard({ visible: listenerVisible, value: () => [editingListener.value, copyListenerSites.value], disabled: () => readonly.value })
 const siteGuard = useEditGuard({ visible: siteVisible, value: () => [site.value, siteOwnerKey.value, forwardAuthOn.value], disabled: () => readonly.value })
 const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
 // deleteListenerText 删除监听的确认文案带上名称与站点数
@@ -1178,15 +1056,6 @@ function listenerEntry(l: Listener): ForwardEntry | null {
   return forwardedEntry(l, '', forwardSources.value)
 }
 
-// entryText 说明自动识别出的访问端口来自哪条转发规则
-function entryText(e: ForwardEntry): string {
-  const module = t(`nav.items.${e.kind}.title`)
-  return t('web.accessAutoVia', { port: e.port, module, rule: e.rule })
-}
-
-// editingEntry 为编辑中的监听自动识别出的入口，用作访问端口输入框的占位与说明
-const editingEntry = computed(() => forwardedEntry(editingListener.value, '', forwardSources.value))
-
 // domainLinks 返回站点各域名及其访问地址，不能拼成具体地址的域名（如 *.example.com）link 为 null。
 // 未手动填写访问端口时，若有协议分流或端口转发把该域名的连接转到这个监听，用转发的入口端口生成链接
 function domainLinks(l: Listener, s: Site): { domain: string; link: SiteLink | null }[] {
@@ -1195,62 +1064,6 @@ function domainLinks(l: Listener, s: Site): { domain: string; link: SiteLink | n
     return { domain, link: siteLink(domain, entry ? { ...l, accessPort: entry.port } : l) }
   })
 }
-
-// accessPortInput 把 0（使用监听端口）映射为输入框的空值
-const accessPortInput = computed<number | undefined>({
-  get: () => editingListener.value.accessPort || undefined,
-  set: (v) => {
-    editingListener.value.accessPort = v ?? 0
-  },
-})
-
-// accessExample 为表单说明里展示的示例地址，随所选协议与端口变化
-const accessExample = computed(() => {
-  const l = editingListener.value
-  const eff = !l.accessPort && editingEntry.value ? { ...l, accessPort: editingEntry.value.port } : l
-  return siteLink('example.com', eff)?.text ?? `${accessScheme(eff)}://example.com:${accessPort(eff)}`
-})
-
-// httpPortInput 把 0（不开启）映射为输入框的空值；首次填写端口时默认跳转到 HTTPS
-const httpPortInput = computed<number | undefined>({
-  get: () => editingListener.value.httpPort || undefined,
-  set: (v) => {
-    const l = editingListener.value
-    l.httpPort = v ?? 0
-    if (l.httpPort && !l.httpPortMode) {
-      l.httpPortMode = 'redirect'
-    }
-  },
-})
-
-// httpPortEntryWarn：额外 HTTP 端口跳转到 HTTPS，但监听经转发入口访问且未填写访问端口时，跳转地址会用到外部不可达的监听端口
-const httpPortEntryWarn = computed(() => {
-  const l = editingListener.value
-  return !!(l.tls && l.httpPort && l.httpPortMode === 'redirect' && !l.accessPort && editingEntry.value && editingEntry.value.port !== l.port)
-})
-
-// 打开编辑框时监听未开启 HTTPS 且已填写 HTTP 端口：后端把处理方式规范化成了直接服务，这不是用户的选择。
-// 此后在对话框中开启 HTTPS 时恢复默认的跳转；用户在对话框里自己选过的处理方式不受影响
-const httpModeNormalized = ref(false)
-watch(
-  () => editingListener.value,
-  (l) => {
-    httpModeNormalized.value = !l.tls && !!l.httpPort
-  },
-  { immediate: true },
-)
-watch(
-  () => editingListener.value.tls,
-  (tls) => {
-    const l = editingListener.value
-    if (tls && httpModeNormalized.value && l.httpPort && l.httpPortMode === 'serve') {
-      l.httpPortMode = 'redirect'
-    }
-    if (tls) {
-      httpModeNormalized.value = false
-    }
-  },
-)
 
 // httpPortText 为列表中额外 HTTP 端口的标签：开启 HTTPS 且跳转时注明跳转
 function httpPortText(l: Listener) {
@@ -1285,26 +1098,12 @@ function listenerStatus(l: ListenerView): { type: StatusType; text: string; titl
     return { type: 'off', text: t('web.statusOff') }
   }
   if (l.error) {
-    return { type: 'error', text: listenErrorText(l), title: l.error }
+    return { type: 'error', text: listenErrorText(l, t), title: l.error }
   }
   if (l.running) {
     return { type: 'running', text: t('common.running') }
   }
   return { type: 'warn', text: t('web.statusNotRunning') }
-}
-
-// listenErrorText 把监听失败的常见系统错误换成本地化说明（端口被占用、没有权限、本机没有该地址），其他错误显示原文
-function listenErrorText(l: Pick<ListenerView, 'error' | 'port'>): string {
-  const err = l.error ?? ''
-  switch (listenErrorKind(err)) {
-    case 'inUse':
-      return t('web.errPortInUse', { port: l.port })
-    case 'permission':
-      return t('web.errPortPermission', { port: l.port })
-    case 'addr':
-      return t('web.errListenAddr')
-  }
-  return err
 }
 
 function typeText(ty: string) {
@@ -1389,7 +1188,7 @@ function onToolbarMore(cmd: string) {
       openSettings()
       break
     case 'addListener':
-      openListener()
+      listenerDialog.value?.open()
       break
     case 'routeMatch':
       routeMatch.value?.open()
@@ -1701,107 +1500,10 @@ function withRow(lk: string, sk: string, fn: (l: ListenerView, row: SiteRow) => 
   }
 }
 
-// openListener 打开监听编辑框：copy 为 true 时以 l 为模板新建副本，可选带上其中的站点
-// listenerAdv 为监听表单是否展开「高级设置」
-const listenerAdv = ref(false)
-// listenerAdvCount 为高级设置中与默认值不同的字段数，收起时提示
-const listenerAdvCount = computed(() => countListenerAdv(editingListener.value))
-
-// echSavedName 为打开编辑框时已保存的 ECH 公开域名，改动后展示的配置不再有效，需保存后重新生成
-const echSavedName = ref('')
-// echConfigShown 为是否展示 ECHConfigList：只在编辑已保存、公开域名未改动的监听时有效
-const echConfigShown = computed(() => {
-  const l = editingListener.value
-  return !!(l.key && l.ech?.enable && l.ech.configList && l.ech.publicName.trim().toLowerCase() === echSavedName.value)
-})
-// echRecordExample 为可直接参考的 HTTPS 记录写法
-const echRecordExample = computed(() => {
-  const l = editingListener.value
-  const host = l.sites?.flatMap((s) => s.domains ?? []).find((d) => d && !d.includes('*')) || 'example.com'
-  return echHttpsRecord(host, l.ech?.configList ?? '', l)
-})
-
-async function rotateEch() {
-  const l = editingListener.value
-  if (!l.key) {
-    return
-  }
-  try {
-    await ElMessageBox.confirm(t('web.echRotateConfirm'), t('web.echRotate'), { type: 'warning' })
-  } catch {
-    return
-  }
-  try {
-    const saved = await api.post<ListenerView>(`/api/webservice/listeners/${l.key}/ech/rotate`, {})
-    if (l.ech && saved.ech) {
-      l.ech.configList = saved.ech.configList
-      l.ech.keys = saved.ech.keys
-    }
-    ElMessage.success(t('web.echRotated'))
-    emit('saved')
-    await load()
-  } catch (e) {
-    ElMessage.error((e as Error).message)
-  }
-}
-
-function openListener(l?: ListenerView, copy = false) {
-  editingListener.value = l ? plain(l) : emptyListener()
-  if (!editingListener.value.ech) {
-    editingListener.value.ech = { enable: false, publicName: '' }
-  }
-  echSavedName.value = (l?.ech?.publicName ?? '').trim().toLowerCase()
-  listenerAdv.value = listenerAdvCount.value > 0
-  copyListenerFrom.value = null
-  copySiteCount.value = 0
-  copyListenerSites.value = true
-  if (l && copy) {
-    copyListenerFrom.value = { key: l.key ?? '', name: listenerLabel(l) }
-    copySiteCount.value = l.sites?.length ?? 0
-    editingListener.value.key = ''
-    editingListener.value.name = uniqueName(l.name, listeners.value.map((x) => x.name))
-  }
-  listenerVisible.value = true
-  void nextTick(() => listenerForm.value?.clearValidate())
-}
-
-async function saveListener() {
-  if (!(await validateForm(listenerForm.value))) {
-    return
-  }
-  saving.value = true
-  try {
-    const { key, ...body } = editingListener.value
-    // 密钥与配置列表由服务端维护，只提交开关与公开域名；关闭 HTTPS 时 ECH 一并关闭（此时界面隐藏了 ECH 区域）
-    body.ech = { enable: !!body.tls && !!body.ech?.enable, publicName: (body.ech?.publicName ?? '').trim() }
-    const from = copyListenerFrom.value
-    let saved: ListenerView
-    if (key) {
-      saved = await api.put<ListenerView>(`/api/webservice/listeners/${key}`, body)
-    } else if (from) {
-      // 副本的站点不带分享链接；不复制站点时只保留监听本身与默认站点
-      body.sites = copyListenerSites.value ? (body.sites ?? []).map(stripShareLinks) : []
-      if (body.default) {
-        body.default = stripShareLinks(body.default)
-      }
-      saved = await createItem<ListenerView>('/api/webservice/listeners', body, from)
-    } else {
-      saved = await api.post<ListenerView>('/api/webservice/listeners', body)
-    }
-    listenerVisible.value = false
-    // 配置已保存但监听没能启动（端口被占用、没有权限等）：用警告提示原因，不能只说“已保存”
-    if (saved?.enable && saved.error) {
-      ElMessage({ type: 'warning', message: t('web.savedNotRunning', { reason: listenErrorText(saved) }), duration: 8000, showClose: true })
-    } else {
-      ElMessage.success(t('common.saved'))
-    }
-    emit('saved')
-    await load()
-  } catch (e) {
-    ElMessage.error((e as Error).message)
-  } finally {
-    saving.value = false
-  }
+// onDialogSaved 监听弹窗保存后通知外层（如网络拓扑页）并刷新列表
+async function onDialogSaved() {
+  emit('saved')
+  await load()
 }
 
 async function toggleListener(l: ListenerView, enable: boolean) {
@@ -2247,7 +1949,7 @@ async function editListenerByKey(lk: string): Promise<boolean> {
     ElMessage.warning(t('web.siteGone'))
     return false
   }
-  openListener(l)
+  listenerDialog.value?.open(l)
   return true
 }
 
@@ -2540,29 +2242,6 @@ onMounted(async () => {
   margin-left: var(--g-space-5);
   font-size: var(--g-fs-md);
   color: var(--g-text-primary);
-}
-.w-160 {
-  width: 160px;
-}
-.w-320 {
-  width: 320px;
-  max-width: 100%;
-}
-.ech-config {
-  width: 100%;
-  font-family: var(--el-font-family-mono, monospace);
-  font-size: var(--g-fs-sm);
-}
-.ech-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--g-space-3);
-  margin-top: var(--g-space-3);
-}
-.access-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--g-space-3);
 }
 .el-checkbox {
   white-space: normal;

@@ -6,6 +6,8 @@ import { emptyKnockGrant, type KnockGrant } from './siteKnock.ts'
 // errorPages.ts 引入了接口封装（运行时依赖浏览器），这里只取类型，默认值与 emptyErrorPage 保持一致
 import type { ErrorPageOptions } from './errorPages.ts'
 import type { SiteCert } from './siteCert.ts'
+import type { ForwardEntry } from './siteUrl.ts'
+import { listenErrorKind } from './netaddr.ts'
 
 export interface Site {
   key?: string
@@ -486,4 +488,26 @@ export function siteSecurityAdvCount(s: Site, forwardAuthOn: boolean): number {
     s.type === 'proxy' && !localAuthOn && !!s.trustBackendAuth,
     s.cors,
   ].filter(Boolean).length
+}
+
+// Translate 为调用方传入的翻译函数（vue-i18n 的 t），纯函数不直接依赖 i18n 实例
+export type Translate = (key: string, named?: Record<string, unknown>) => string
+
+// listenErrorText 把监听失败的常见系统错误换成本地化说明（端口被占用、没有权限、本机没有该地址），其他错误显示原文
+export function listenErrorText(l: Pick<ListenerView, 'error' | 'port'>, t: Translate): string {
+  const err = l.error ?? ''
+  switch (listenErrorKind(err)) {
+    case 'inUse':
+      return t('web.errPortInUse', { port: l.port })
+    case 'permission':
+      return t('web.errPortPermission', { port: l.port })
+    case 'addr':
+      return t('web.errListenAddr')
+  }
+  return err
+}
+
+// forwardEntryText 说明自动识别出的访问端口来自哪条转发规则（协议分流或端口转发）
+export function forwardEntryText(e: ForwardEntry, t: Translate): string {
+  return t('web.accessAutoVia', { port: e.port, module: t(`nav.items.${e.kind}.title`), rule: e.rule })
 }
