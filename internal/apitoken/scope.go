@@ -182,6 +182,10 @@ func explainScope(method, path string) (need string, ok bool) {
 			return "notify:read", true
 		case "site":
 			return "webservice:read,perf:read", true
+		case "storage":
+			return "storage:read,backup:read,ssl:read,webdav:read,ftp:read,smb:read,fileusers:read,filebrowser:read,webservice:read", true
+		case "rclone":
+			return "rclone:read,webdav:read,ftp:read,smb:read,fileusers:read,filebrowser:read,webservice:read,ssl:read,storage:read", true
 		}
 		return Denied, true
 	}

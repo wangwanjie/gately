@@ -10,6 +10,8 @@ func TestExplainScope(t *testing.T) {
 		{"GET", "/api/system/refs/channel/c1", "notify:read"},
 		{"GET", "/api/system/refs/notifyRule/r1", "notify:read"},
 		{"GET", "/api/system/refs/site/l1%2Fs1", "webservice:read,perf:read"},
+		{"GET", "/api/system/refs/storage/m1", "storage:read,backup:read,ssl:read,webdav:read,ftp:read,smb:read,fileusers:read,filebrowser:read,webservice:read"},
+		{"GET", "/api/system/refs/rclone/m1", "rclone:read,webdav:read,ftp:read,smb:read,fileusers:read,filebrowser:read,webservice:read,ssl:read,storage:read"},
 		{"GET", "/api/system/refs/other/x", Denied},
 		{"POST", "/api/system/refs/waf/w1", Denied},
 		{"GET", "/api/webservice/cert-impact", "webservice:read,ssl:read"},

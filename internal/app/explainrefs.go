@@ -29,7 +29,7 @@ func (a *App) refsImpact(kind, key string) explain.Impact {
 	cfgs := map[string][]byte{}
 	var unavailable []string
 	for _, mod := range mods {
-		if !a.moduleAvailable(mod) {
+		if !explain.SharedConfig(mod) && !a.moduleAvailable(mod) {
 			unavailable = append(unavailable, mod)
 		}
 		// 关闭的模块配置文件仍在，其中的引用照常列出（重新开启后生效）；读取失败按没有配置处理

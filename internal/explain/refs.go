@@ -44,8 +44,17 @@ func Modules(kind string) []string {
 		return []string{"notify"}
 	case KindSite:
 		return []string{"webservice", "perf"}
+	case KindStorage:
+		return []string{"storage", "backup", "ssl", "webdav", "ftp", "smb", "fileusers", "filebrowser", "webservice"}
+	case KindRclone:
+		return []string{"rclone", "webdav", "ftp", "smb", "fileusers", "filebrowser", "webservice", "ssl", "storage"}
 	}
 	return nil
+}
+
+// SharedConfig 判断配置不属于某个功能模块（如文件服务共享用户 fileusers），不参与「模块不可用」的判断
+func SharedConfig(name string) bool {
+	return name == "fileusers"
 }
 
 // 引用对删除或停用目标对象后的影响（Ref.Effect）。
@@ -66,7 +75,8 @@ const (
 
 // Ref 是一个引用目标对象的对象。
 type Ref struct {
-	// Module 为引用方所在模块，Type 为引用方类型：site、defaultSite、rule、route、notifyRule
+	// Module 为引用方所在模块，Type 为引用方类型：site、defaultSite、rule、route、notifyRule、perfRule，
+	// 存储挂载与 rclone 挂载点的引用方另有 user、sharedUser、instance、certDeploy、backupTarget、mount
 	Module string `json:"module"`
 	Type   string `json:"type"`
 	Key    string `json:"key"`
@@ -78,9 +88,9 @@ type Ref struct {
 	Field string `json:"field"`
 	// Enabled 为引用方当前是否启用（上级停用时同样为 false）
 	Enabled bool `json:"enabled"`
-	// Inferred 为 true 表示按目标地址与端口推断（转发到本机回环地址上监听的端口），不是按 key 直接引用
+	// Inferred 为 true 表示按目标地址与端口推断（转发到本机回环地址上监听的端口），或按目录推断（目录与挂载重叠），不是按 key 直接引用
 	Inferred bool `json:"inferred,omitempty"`
-	// Detail 为推断依据，例如 127.0.0.1:443
+	// Detail 为推断依据，例如 127.0.0.1:443 或引用方的目录
 	Detail string `json:"detail,omitempty"`
 	Effect string `json:"effect"`
 }
@@ -134,6 +144,10 @@ func Analyze(cfgs map[string][]byte, kind, key string, unavailable []string) Imp
 		analyzeSites(cfgs, &out)
 	case KindNotifyRule:
 		analyzeNotifyRule(cfgs, &out)
+	case KindStorage:
+		analyzeStorage(cfgs, &out)
+	case KindRclone:
+		analyzeRclone(cfgs, &out)
 	}
 	return out
 }
