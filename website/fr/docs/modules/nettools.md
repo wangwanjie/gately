@@ -12,6 +12,13 @@ Chaque clic sur « Démarrer » crée une tâche en arrière-plan. L'API renvoie
 - Une tâche en cours peut être annulée avec « Arrêter ». « Tâches récentes » en bas de la page liste les tâches passées, et un clic sur l'une d'elles affiche sa sortie ;
 - États des tâches : en cours, terminé, échec, annulé.
 
+## Résultats de diagnostic et journaux d'exécution
+
+Les résultats de diagnostic et les journaux d'exécution du module sont conservés séparément :
+
+- **Résultats de diagnostic** : la sortie ligne par ligne et les hôtes détectés ne sont conservés que dans la tâche et se consultent dans la carte de résultat. « Copier le rapport », dans la carte de résultat, copie un rapport en texte brut contenant le titre, l'état, les heures de début et de fin (avec le fuseau horaire), la durée, l'erreur, toute la sortie et le tableau des hôtes détectés ; il est indisponible tant que la tâche s'exécute ;
+- **Journaux d'exécution** : chaque diagnostic n'écrit que deux entrées, le début et le résultat (terminé, échec ou annulé), avec les champs outil, durée et résultat et l'ID de la tâche comme ID de corrélation. « Enregistrements liés », dans la carte de résultat, n'ouvre que ces deux entrées du diagnostic ; la carte des journaux d'exécution en bas de page liste le début et le résultat de tous les diagnostics, peut être filtrée et exportée, et les administrateurs peuvent la vider.
+
 ## Ping
 
 Envoie des requêtes ICMP echo à la cible et affiche chaque temps d'aller-retour, le taux de perte de paquets et la latence minimale / moyenne / maximale.

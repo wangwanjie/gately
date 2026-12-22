@@ -12,6 +12,13 @@ Cada clique em "Iniciar" cria uma tarefa em segundo plano. A API retorna o ID da
 - Uma tarefa em execução pode ser cancelada com "Parar". "Tarefas recentes", na parte inferior da página, lista as tarefas anteriores, e clicar em uma mostra a sua saída;
 - Estados da tarefa: em execução, concluída, com falha, cancelada.
 
+## Resultados de diagnóstico e logs de execução
+
+Os resultados de diagnóstico e os logs de execução do módulo são guardados separadamente:
+
+- **Resultados de diagnóstico**: a saída linha a linha e os hosts encontrados ficam apenas na tarefa e são vistos no cartão de resultado. "Copiar relatório", no cartão de resultado, copia um relatório em texto simples com título, status, horários de início e fim (com fuso horário), duração, erro, toda a saída e a tabela de hosts encontrados; não fica disponível enquanto a tarefa está em execução;
+- **Logs de execução**: cada diagnóstico grava só duas entradas, o início e o resultado (concluída, com falha ou cancelada), com os campos de ferramenta, duração e resultado e o ID da tarefa como ID de correlação. "Registros relacionados", no cartão de resultado, abre só essas duas entradas do diagnóstico; o cartão de logs de execução na parte inferior da página lista o início e o resultado de todos os diagnósticos, pode ser filtrado e exportado, e administradores podem esvaziá-lo.
+
 ## Ping
 
 Envia requisições ICMP echo ao destino e exibe cada tempo de ida e volta, a taxa de perda de pacotes e a latência mínima / média / máxima.

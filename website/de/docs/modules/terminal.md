@@ -34,6 +34,7 @@ Beim ersten Aufbau einer SSH-Verbindung wird der Host-Fingerabdruck des Servers 
 - Mehrere Clients können sich gleichzeitig an dieselbe Sitzung anbinden, mit gemeinsamer Eingabe und per Broadcast verteilter Ausgabe;
 - Sitzungen können eine Bemerkung haben. Die Sitzungsliste zeigt Erstellungszeit, Zeit der letzten Aktivität, Fenstergröße sowie gesendete und empfangene Bytes;
 - Nach dem Neuladen der Seite werden noch aktive Sitzungen als Tabs samt geteiltem Layout wiederhergestellt;
+- Sitzungsprotokolle erfassen nur Metadaten: Sitzungsstart, Client-Anbindungen und Sitzungsende, mit dem Verbindungsziel (Host und Port bei SSH und Telnet, `local` bei der lokalen Shell), dem angemeldeten Benutzer, der gehandelt hat, und der Quelladresse (hinter vertrauenswürdigen Proxys die echte Client-Adresse); der Endeintrag enthält zusätzlich Dauer und Grund. Die Einträge einer Sitzung verwenden die Sitzungs-ID als Korrelations-ID. Befehle, Eingaben, Passwörter, Zwischenablage und Bildschirminhalt werden nie protokolliert. „Mehr → Protokolle“ in der Verbindungsliste öffnet die Sitzungsprotokolle dieser Verbindung;
 - Das Terminal hat eine eingebaute Suche (Stichwort eingeben, mit Enter zum nächsten Treffer, mit Shift+Enter zum vorherigen), Kopieren, Einfügen, Bildschirm löschen, Schriftgröße anpassen, Vollbild und mehrere Farbschemata (standardmäßig passend zum Oberflächendesign, oder fest eingestellt).
 
 ### Einstellungen

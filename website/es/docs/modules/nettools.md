@@ -12,6 +12,13 @@ Cada vez que pulsas «Iniciar» se crea una tarea en segundo plano. La API devue
 - Una tarea en ejecución se puede cancelar con «Detener». «Tareas recientes», en la parte inferior de la página, lista las tareas anteriores, y al pulsar una se muestra su salida;
 - Estados de las tareas: en ejecución, terminada, fallida, cancelada.
 
+## Resultados de diagnóstico y registros de ejecución
+
+Los resultados de diagnóstico y los registros de ejecución del módulo se guardan por separado:
+
+- **Resultados de diagnóstico**: la salida línea por línea y los equipos escaneados solo se guardan en la tarea y se consultan en la tarjeta de resultado. «Copiar informe», en la tarjeta de resultado, copia un informe en texto sin formato con el título, el estado, las horas de inicio y fin (con zona horaria), la duración, el error, toda la salida y la tabla de equipos escaneados; no está disponible mientras la tarea se ejecuta;
+- **Registros de ejecución**: cada diagnóstico escribe solo dos entradas, el inicio y el resultado (terminada, fallida o cancelada), con los campos de herramienta, duración y resultado, y el ID de la tarea como ID de correlación. «Registros relacionados», en la tarjeta de resultado, abre solo esas dos entradas del diagnóstico; la tarjeta de registros de ejecución al final de la página lista el inicio y el resultado de todos los diagnósticos, se puede filtrar y exportar, y los administradores pueden vaciarla.
+
 ## Ping
 
 Envía solicitudes de eco ICMP al destino y muestra cada tiempo de ida y vuelta, el porcentaje de pérdida de paquetes y la latencia mínima / media / máxima.

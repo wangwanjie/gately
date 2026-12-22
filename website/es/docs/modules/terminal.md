@@ -34,6 +34,7 @@ Cuando se establece por primera vez una conexión SSH, se registra y se confía 
 - Varios clientes pueden conectarse a la misma sesión a la vez, con entrada compartida y salida difundida;
 - Las sesiones pueden tener una nota. La lista de sesiones muestra la hora de creación, la hora de la última actividad, el tamaño de la ventana y los bytes enviados y recibidos;
 - Tras actualizar la página, las sesiones que siguen activas se restauran como pestañas, junto con la disposición dividida;
+- Los registros de sesión solo guardan metadatos: inicio de la sesión, conexiones de clientes y fin de la sesión, con el destino de conexión (host y puerto en SSH y Telnet, `local` en el shell local), el usuario autenticado que actuó y la dirección de origen (la dirección real del cliente detrás de proxies de confianza); al terminar se añaden además la duración y el motivo. Las entradas de una misma sesión usan el ID de la sesión como ID de correlación. Los comandos, la entrada, las contraseñas, el portapapeles y el contenido de la pantalla nunca se registran. «Más → Registros» en la lista de conexiones abre los registros de sesión de esa conexión;
 - El terminal incluye búsqueda (escribe una palabra clave, pulsa Intro para la siguiente coincidencia y Mayús+Intro para la anterior), copiar, pegar, borrar pantalla, ajuste del tamaño de fuente, pantalla completa y varios esquemas de color de terminal (por defecto sigue el tema de la interfaz, o se fija uno).
 
 ### Ajustes

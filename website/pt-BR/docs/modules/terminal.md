@@ -34,6 +34,7 @@ Na primeira conexão SSH, a impressão digital do host do servidor é registrada
 - Vários clientes podem se conectar à mesma sessão ao mesmo tempo, com entrada compartilhada e saída transmitida a todos;
 - As sessões podem ter uma observação. A lista de sessões mostra a data de criação, a hora da última atividade, o tamanho da janela e os bytes enviados e recebidos;
 - Após atualizar a página, as sessões ainda ativas são restauradas como abas, junto com o layout dividido;
+- Os logs de sessão registram apenas metadados: início da sessão, anexações de clientes e fim da sessão, com o destino da conexão (host e porta em SSH e Telnet, `local` no shell local), o usuário autenticado que agiu e o endereço de origem (o endereço real do cliente atrás de proxies confiáveis); a entrada de fim acrescenta a duração e o motivo. As entradas de uma mesma sessão usam o ID da sessão como ID de correlação. Comandos, entrada, senhas, área de transferência e conteúdo da tela nunca são registrados. "Mais → Logs" na lista de conexões abre os logs de sessão dessa conexão;
 - O terminal tem pesquisa embutida (digite uma palavra-chave, pressione Enter para a próxima ocorrência e Shift+Enter para a anterior), copiar, colar, limpar a tela, ajuste do tamanho da fonte, tela cheia e vários esquemas de cores (por padrão seguem o tema da interface, ou um esquema fixo).
 
 ### Configurações

@@ -12,6 +12,13 @@ Each click on "Start" creates a background task. The API returns the task ID imm
 - A running task can be cancelled with "Stop". "Recent tasks" at the bottom of the page lists past tasks, and clicking one shows its output;
 - Task states: running, done, failed, cancelled.
 
+## Results and runtime logs
+
+Diagnosis results and module runtime logs are stored separately:
+
+- **Diagnosis results**: line output and scanned hosts are kept only in the task and shown in the result card. "Copy report" on the result card copies a plain-text report with the title, status, start and finish time (with time zone), duration, error, the full output and the scan host table; it is unavailable while the task is running;
+- **Runtime logs**: each diagnosis writes two entries, "start" and the result (done, failed or cancelled), with the tool, duration and result fields and the task ID as correlation ID. "Related records" on the result card opens only these two entries of this diagnosis; the runtime log card at the bottom of the page lists the start and result of all diagnoses, can be filtered and exported, and administrators can clear it.
+
 ## Ping
 
 Sends ICMP echo requests to the target and outputs each round-trip time, the packet loss rate and the minimum / average / maximum latency.

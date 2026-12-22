@@ -12,6 +12,13 @@ Jeder Klick auf „Starten“ erzeugt eine Hintergrundaufgabe. Die API liefert s
 - Eine laufende Aufgabe lässt sich mit „Stopp“ abbrechen. „Letzte Aufgaben“ am Seitenende listet frühere Aufgaben auf, ein Klick zeigt deren Ausgabe;
 - Aufgabenstatus: läuft, fertig, fehlgeschlagen, abgebrochen.
 
+## Diagnoseergebnisse und Laufzeitprotokolle
+
+Diagnoseergebnisse und die Laufzeitprotokolle des Moduls werden getrennt gespeichert:
+
+- **Diagnoseergebnisse**: Die zeilenweise Ausgabe und die gefundenen Hosts liegen nur in der Aufgabe und werden in der Ergebniskarte angezeigt. „Bericht kopieren“ in der Ergebniskarte kopiert einen Klartextbericht mit Titel, Status, Start- und Endzeit (mit Zeitzone), Dauer, Fehler, der gesamten Ausgabe und der Tabelle der gefundenen Hosts; während die Aufgabe läuft, ist die Funktion nicht verfügbar;
+- **Laufzeitprotokolle**: Jede Diagnose schreibt nur zwei Einträge, den Start und das Ergebnis (fertig, fehlgeschlagen oder abgebrochen), mit den Feldern Werkzeug, Dauer und Ergebnis und der Aufgaben-ID als Korrelations-ID. „Zugehörige Einträge“ in der Ergebniskarte öffnet nur diese beiden Einträge der Diagnose; die Karte mit den Laufzeitprotokollen am Seitenende listet Start und Ergebnis aller Diagnosen, lässt sich filtern und exportieren und kann von Administratoren geleert werden.
+
 ## Ping
 
 Sendet ICMP-Echo-Anfragen an das Ziel und gibt jede Round-Trip-Zeit, die Paketverlustrate sowie die minimale / durchschnittliche / maximale Latenz aus.
