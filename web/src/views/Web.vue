@@ -844,14 +844,13 @@ import IPListsManager from '../components/IPListsManager.vue'
 import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
 import RouteMatch from '../components/RouteMatch.vue'
-import SiteTraffic, { type BackendTimeouts, type CacheSettings, type CacheTarget, type ClientTimeouts, type Rewrite } from '../components/SiteTraffic.vue'
+import SiteTraffic, { type CacheTarget } from '../components/SiteTraffic.vue'
 import SiteStats from '../components/SiteStats.vue'
 import SiteDiagnose from '../components/SiteDiagnose.vue'
 import SiteConns from '../components/SiteConns.vue'
 import SiteLogDialog from '../components/SiteLogDialog.vue'
-import SiteAccess, { type PathRule, type ShareLink } from '../components/SiteAccess.vue'
+import SiteAccess from '../components/SiteAccess.vue'
 import SiteKnock from '../components/SiteKnock.vue'
-import { emptyKnockGrant, type KnockGrant } from '../siteKnock'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import CopyHint from '../components/CopyHint.vue'
@@ -861,7 +860,7 @@ import UrlLink from '../components/UrlLink.vue'
 import { echHttpsRecord } from '../ech'
 import { accessPort, accessScheme, forwardedEntry, siteLink, type ForwardEntry, type ForwardSource, type SiteLink } from '../siteUrl'
 import { listenErrorKind } from '../netaddr'
-import { certRequestDomains, siteCertState, type SiteCert, type SiteCertState } from '../siteCert'
+import { certRequestDomains, siteCertState, type SiteCertState } from '../siteCert'
 import { loadForwardSources } from '../forwardSources'
 import { useFormLayout } from '../composables/useIsMobile'
 import { validateForm } from '../composables/useFormValidate'
@@ -874,183 +873,33 @@ import ProxyOptions from '../components/ProxyOptions.vue'
 import ErrorPagePicker from '../components/ErrorPagePicker.vue'
 import SiteFiles from '../components/SiteFiles.vue'
 import ErrorPagesManager from '../components/ErrorPagesManager.vue'
-import { emptyErrorPage, normalizeErrorPage, type ErrorPageOptions } from '../errorPages'
 import { builtinLoginStyles, LOGIN_STYLE_DEFAULT } from '../loginPage'
 import LoginPageEditor from '../components/LoginPageEditor.vue'
 import { usePolling } from '../composables/usePolling'
-
-interface Site {
-  key?: string
-  name: string
-  enable: boolean
-  // group 为列表中的分组名称，只影响展示，留空为未分组
-  group?: string
-  domains: string[]
-  type: string
-  targets: string[] | null
-  insecureSkipVerify: boolean
-  useTargetHost: boolean
-  disableKeepAlives: boolean
-  sendProxyProtocol: boolean
-  forwardedHeaders: boolean
-  // 连接 HTTPS 后端时使用访客域名作为 SNI（后端按 SNI 分流时需要）
-  upstreamSniFromHost: boolean
-  upstreamH2c: boolean
-  // 连接后端使用的出站代理，留空直连
-  upstreamProxy?: string
-  // 后端是负责认证的另一台 Gately 时，把 Gately 登录 Cookie 原样转发给它
-  passAuthCookies: boolean
-  forwardAdminCookies: boolean
-  locations: Location[]
-  userRoutes: UserRoute[]
-  // 把认证用户的身份信息写入请求头传给后端
-  identityHeaders: IdentityHeader[]
-  // 旧版“传递用户名”，编辑时并入 identityHeaders，保存时不再提交
-  userHeader?: string
-  redirectTo: string
-  redirectCode: number
-  keepPath: boolean
-  root: string
-  listDir: boolean
-  cleanUrls: boolean
-  notFoundPage: string
-  spaFallback: boolean
-  // 导航面板站点引用的面板 key
-  panel: string
-  text: string
-  contentType: string
-  statusCode: number
-  basicAuth: boolean
-  webAuth: boolean
-  // 同时接受全局设置中的共享用户（支持 TOTP 与单点登录）
-  sharedUsers: boolean
-  users: string[] | null
-  oauthUsers: string[] | null
-  ipMode: string
-  ipList: string[] | null
-  // ipSets 为引用的订阅 IP 列表 key
-  ipSets: string[] | null
-  // 优先拒绝名单：手填 IP / 网段与引用的订阅 IP 列表 key，先于白名单、黑名单判断
-  ipDenyList: string[] | null
-  ipDenySets: string[] | null
-  requestHeaders: string[] | null
-  responseHeaders: string[] | null
-  cors: boolean
-  accessLog: boolean
-  waf: string
-  remark: string
-  authOptional: boolean
-  // adminPass 为 true 时已登录 Gately 后台的管理员免认证（需单点登录域），需启用基本认证或网页认证
-  adminPass?: boolean
-  // trustAuthUsers 为 true 时通过本站点 Gately 认证的访客跳过 WAF 与路径探测计数（#81），需启用基本认证或网页认证
-  trustAuthUsers?: boolean
-  // trustBackendAuth 为 true 时按后端 Gately 签发的认证标记放行已登录用户（双层 Gately，#81），仅不自己认证的反向代理站点
-  trustBackendAuth?: boolean
-  forwardAuth: { url: string; loginUrl: string; loginFromLocation?: boolean; copyHeaders: string[] | null }
-  countryMode: string
-  countries: string[] | null
-  // denyClose 为 true 时访问控制拒绝的请求直接断开连接（记为 444），不返回 403
-  denyClose: boolean
-  // knock 为准入的敲门规则 key：来源地址须持有该规则的有效授权才能访问；knockLan 为局域网地址免放行
-  knock?: string
-  knockLan?: boolean
-  // knockLanCidrs 为开启 knockLan 时额外视为局域网的 IP 或 CIDR
-  knockLanCidrs?: string[]
-  // knockGrant 为放行入口：访客通过本站点认证后为其地址登记敲门授权
-  knockGrant: KnockGrant
-  rules: PathRule[]
-  shareLinks: ShareLink[]
-  lbPolicy: string
-  health: { enable: boolean; mode: string; path: string; interval: number; timeout: number; fails: number; passes: number }
-  // 连接后端的超时（秒），0 为默认值
-  timeouts: BackendTimeouts
-  // 对访客的读写空闲超时（秒），0 为默认值
-  clientTimeouts: ClientTimeouts
-  compress: boolean
-  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number }
-  cache: CacheSettings
-  rewrites: Rewrite[]
-  // errorPage 为 404 与 5xx 错误页的样式与拦截后端错误的设置
-  errorPage: ErrorPageOptions
-  // robots 为站点自带的 robots.txt 模式（空为不处理，disallow 禁止爬虫，custom 使用 robotsText），favicon 为上传的站点图标（data: 地址）
-  robots: string
-  robotsText: string
-  favicon: string
-  // loginStyle 为网页认证页面的样式：空为跟随全局外观，default 为默认样式，其余为内置样式
-  loginStyle: string
-}
-
-// Location 把某个路径前缀分到另一组后端
-interface Location {
-  prefix: string
-  targets: string[] | null
-  stripPrefix: boolean
-  requestHeaders: string[] | null
-  // 该路径的 h2c 设置：未设置沿用站点，true/false 覆盖站点
-  upstreamH2c?: boolean | null
-}
-
-// IdentityField 为身份请求头可传递的字段
-type IdentityField = 'user' | 'email' | 'name' | 'groups'
-
-// IdentityHeader 把认证用户的一项身份信息写入请求头
-interface IdentityHeader {
-  header: string
-  field: IdentityField
-}
-
-// UserRoute 把列出的认证用户分到另一组后端
-interface UserRoute {
-  users: string[] | null
-  targets: string[] | null
-}
-
-interface Listener {
-  key?: string
-  name: string
-  enable: boolean
-  network: string
-  listenIp: string
-  port: number
-  tls: boolean
-  minTls: string
-  http3: boolean
-  // ECH 设置：keys 与 configList 只读，由服务端生成，保存时被忽略
-  ech?: { enable: boolean; publicName: string; configList?: string; keys?: { id: number; publicName: string; created: string }[] }
-  // 开启 HTTPS 后同端口收到明文 HTTP 的处理方式：'' 不接受，redirect 跳转到 HTTPS，serve 直接服务
-  plainHttp?: '' | 'redirect' | 'serve'
-  // 额外的明文 HTTP 端口（0 为不开启）与其处理方式：redirect 跳转到主端口的 HTTPS，serve 直接服务；主端口为 HTTP 时只能 serve
-  httpPort?: number
-  httpPortMode?: '' | 'redirect' | 'serve'
-  acceptProxyProtocol: boolean
-  // 浏览器访问站点用的协议与端口，只用于生成站点链接；'' 按 tls 推算，0 使用监听端口
-  accessScheme?: '' | 'http' | 'https'
-  accessPort?: number
-  // 在本机防火墙自动放行监听端口（仅 Linux）
-  autoFirewall?: boolean
-  sites: Site[] | null
-  default: Site
-  remark: string
-}
-
-interface ListenerView extends Listener {
-  key: string
-  running: boolean
-  error?: string
-  stats: Record<string, { requests: number; active: number; errors: number }>
-  upstreams?: Record<string, { url: string; healthy: boolean }[]>
-  // 自动放行防火墙的结果说明与是否失败
-  firewall?: string
-  firewallFailed?: boolean
-  // HTTPS 监听中各站点域名匹配到的证书，键为站点 key
-  siteCerts?: Record<string, SiteCert[]>
-}
-
-interface SiteRow {
-  site: Site
-  index: number
-  isDefault: boolean
-}
+import {
+  cleanSiteForSave,
+  emptyListener,
+  emptySite,
+  headerKey,
+  hostPort,
+  listenerAdvCount as countListenerAdv,
+  listenerLabel,
+  normalizeSiteDraft,
+  plainListener as plain,
+  siteAuthState,
+  siteHasAuth,
+  siteMatches as matchSite,
+  siteRows,
+  siteSummary,
+  splitCsv,
+  statKey,
+  stripShareLinks,
+  type IdentityField,
+  type Listener,
+  type ListenerView,
+  type Site,
+  type SiteRow,
+} from '../webSite'
 
 const { t, locale } = useI18n()
 // 列表最近一次加载失败的原因，空为成功；接口出错时列表显示错误而不是空状态
@@ -1215,11 +1064,6 @@ function locKey(loc: object) {
   return k
 }
 
-const splitCsv = (v: string) =>
-  v
-    .split(/[\s,，]+/)
-    .map((x) => x.trim())
-    .filter(Boolean)
 // 输入框保留原始文本，回车可正常换行（见 useListText）
 const bind = (get: () => string[] | null | undefined, set: (v: string[]) => void) => useListText(get, set, { split: splitLines })
 const domainsText = bind(() => site.value.domains, (v) => (site.value.domains = v))
@@ -1234,12 +1078,12 @@ const fwdHeadersText = useListText(() => site.value.forwardAuth?.copyHeaders, (v
 })
 // 转发认证以地址非空表示启用，勾选框单独记录，取消勾选时保存为空地址
 const forwardAuthOn = ref(false)
-// 本站点是否启用了任一认证方式，启用时不能转发 Gately 登录 Cookie
-const localAuthOn = computed(() => site.value.webAuth || site.value.basicAuth || forwardAuthOn.value)
-// 站点是否有反向代理后端：反向代理站点，或启用认证并配置了按用户分流的其他类型站点（#79）
-const hasBackends = computed(() => site.value.type === 'proxy' || (localAuthOn.value && site.value.userRoutes.length > 0))
-// 有邮箱、显示名、分组可传的认证方式：使用共享用户的基本/网页认证，或转发认证
-const richIdentityOn = computed(() => forwardAuthOn.value || ((site.value.webAuth || site.value.basicAuth) && site.value.sharedUsers))
+// 站点认证派生状态（见 siteAuthState）：启用认证时不能转发 Gately 登录 Cookie；有后端时才显示连接选项与身份请求头；
+// 共享用户或转发认证才有邮箱、显示名、分组可传
+const authState = computed(() => siteAuthState(site.value, forwardAuthOn.value))
+const localAuthOn = computed(() => authState.value.localAuthOn)
+const hasBackends = computed(() => authState.value.hasBackends)
+const richIdentityOn = computed(() => authState.value.richIdentityOn)
 const identityFields: IdentityField[] = ['user', 'email', 'name', 'groups']
 const identityFieldLabels: Record<IdentityField, string> = {
   user: 'web.identityFieldUser',
@@ -1270,10 +1114,6 @@ function addIdentityPresets() {
       site.value.identityHeaders.push({ header: identityPlaceholders[f], field: f })
     }
   }
-}
-// headerKey 与后端一致：不区分大小写，- 与 _ 视为相同
-function headerKey(name: string) {
-  return name.trim().toLowerCase().replaceAll('_', '-')
 }
 const trustedText = bind(
   () => settings.value?.trustedProxies,
@@ -1321,108 +1161,6 @@ const realPortHeader = computed({
     }
   },
 })
-
-function emptySite(): Site {
-  return {
-    name: '',
-    enable: true,
-    group: '',
-    domains: [],
-    type: 'proxy',
-    targets: [],
-    insecureSkipVerify: false,
-    useTargetHost: false,
-    disableKeepAlives: false,
-    sendProxyProtocol: false,
-    forwardedHeaders: true,
-    upstreamSniFromHost: false,
-    upstreamH2c: false,
-    passAuthCookies: false,
-    forwardAdminCookies: false,
-    locations: [],
-    userRoutes: [],
-    identityHeaders: [],
-    redirectTo: '',
-    redirectCode: 302,
-    keepPath: true,
-    root: '',
-    listDir: false,
-    cleanUrls: false,
-    notFoundPage: '',
-    spaFallback: false,
-    panel: '',
-    text: '',
-    contentType: '',
-    statusCode: 200,
-    basicAuth: false,
-    webAuth: false,
-    sharedUsers: false,
-    users: [],
-    oauthUsers: [],
-    ipMode: '',
-    ipList: [],
-    ipSets: [],
-    ipDenyList: [],
-    ipDenySets: [],
-    requestHeaders: [],
-    responseHeaders: [],
-    cors: false,
-    accessLog: false,
-    waf: '',
-    remark: '',
-    authOptional: false,
-    adminPass: false,
-    trustAuthUsers: false,
-    trustBackendAuth: false,
-    forwardAuth: { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] },
-    countryMode: '',
-    countries: [],
-    denyClose: false,
-    knock: '',
-    knockLan: false,
-    knockLanCidrs: [],
-    knockGrant: emptyKnockGrant(),
-    rules: [],
-    shareLinks: [],
-    lbPolicy: '',
-    health: { enable: false, mode: 'http', path: '/', interval: 10, timeout: 3, fails: 3, passes: 2 },
-    timeouts: { connect: 0, tlsHandshake: 0, responseHeader: 0 },
-    clientTimeouts: { readIdle: 0, writeIdle: 0 },
-    compress: false,
-    rateLimit: { enable: false, rate: 10, burst: 20, maxConns: 0 },
-    cache: { enable: false, ttl: 0, maxMb: 64, rules: [] },
-    rewrites: [],
-    errorPage: emptyErrorPage(),
-    robots: '',
-    robotsText: '',
-    favicon: '',
-    loginStyle: '',
-  }
-}
-
-function emptyListener(): Listener {
-  return {
-    name: '',
-    enable: true,
-    network: 'tcp',
-    listenIp: '',
-    port: 443,
-    tls: true,
-    minTls: '1.2',
-    http3: false,
-    ech: { enable: false, publicName: '' },
-    plainHttp: '',
-    httpPort: 0,
-    httpPortMode: '',
-    acceptProxyProtocol: false,
-    accessScheme: '',
-    accessPort: 0,
-    autoFirewall: false,
-    sites: [],
-    default: { ...emptySite(), enable: false },
-    remark: '',
-  }
-}
 
 // forwardSources 为协议分流与端口转发的规则，用来推算只对本机开放、经四层转发进入的监听的对外端口；
 // 模块未开启或读取失败（如令牌无权限）时为空，链接按监听端口生成
@@ -1574,34 +1312,14 @@ function typeText(ty: string) {
   return map[ty] ?? ty
 }
 
+// summary 为列表中站点类型后面的目标说明，导航面板站点显示面板名称
 function summary(s: Site) {
-  switch (s.type) {
-    case 'proxy':
-      return (s.targets ?? []).join(' | ')
-    case 'redirect':
-      return `${s.redirectCode} → ${s.redirectTo}`
-    case 'static':
-      return s.root
-    case 'panel':
-      return panelOptions.value.find((p) => p.key === s.panel)?.name ?? s.panel
-    case 'close':
-      return '444'
-    default:
-      return `${s.statusCode} ${s.text.slice(0, 30)}`
-  }
+  return siteSummary(s, (key) => panelOptions.value.find((p) => p.key === key)?.name)
 }
 
 // hasDefaultRow 判断默认站点是否已配置（已配置时显示在站点列表最后）
 function hasDefaultRow(l: ListenerView) {
   return siteRows(l).some((r) => r.isDefault)
-}
-
-function siteRows(l: ListenerView): SiteRow[] {
-  const rows = (l.sites ?? []).map((s, i) => ({ site: s, index: i, isDefault: false }))
-  if (l.default.enable || (l.default.targets ?? []).length || l.default.type !== 'proxy') {
-    rows.push({ site: l.default, index: -1, isDefault: true })
-  }
-  return rows
 }
 
 // 列表的筛选、排序与分组 ----
@@ -1627,11 +1345,6 @@ function siteId(l: ListenerView, row: SiteRow) {
 function siteSections(l: ListenerView): Section<SiteRow>[] {
   const rows = (l.sites ?? []).map((s, i) => ({ site: s, index: i, isDefault: false }))
   return buildSections(rows, (r) => r.site.group ?? '')
-}
-
-// siteHasAuth 判断站点是否开启了认证（移到明文 HTTP 监听时需要提醒）
-function siteHasAuth(s: Site) {
-  return !!(s.basicAuth || s.webAuth || s.forwardAuth?.url)
 }
 
 // moveListeners 为移动站点时可选的目标监听
@@ -1686,7 +1399,7 @@ function onToolbarMore(cmd: string) {
 const allGroupNames = computed(() => listeners.value.flatMap((l) => (l.sites ?? []).map((s) => s.group ?? '')).filter(Boolean))
 
 function siteMatches(s: Site, q: string) {
-  return [s.name, s.group ?? '', s.remark, ...(s.domains ?? []), summary(s)].join('\n').toLowerCase().includes(q)
+  return matchSite(s, q, summary(s))
 }
 
 function groupCollapsed(l: ListenerView, name: string) {
@@ -1902,14 +1615,6 @@ async function onDrop(l: ListenerView) {
   }
 }
 
-// 去掉运行状态字段，得到可提交的监听配置
-function plain(l: ListenerView): Listener {
-  // 剥离仅用于展示的运行态字段，后端保存接口会拒绝未知字段
-  // siteCerts 为站点证书匹配结果，同样只用于展示，漏剥会让添加/编辑站点被后端以未知字段拒绝
-  const { running: _r, error: _e, stats: _s, upstreams: _u, firewall: _f, firewallFailed: _ff, siteCerts: _sc, ...rest } = l
-  return JSON.parse(JSON.stringify(rest))
-}
-
 async function putListener(l: Listener) {
   const { key, ...body } = l
   await api.put(`/api/webservice/listeners/${key}`, body)
@@ -2000,21 +1705,7 @@ function withRow(lk: string, sk: string, fn: (l: ListenerView, row: SiteRow) => 
 // listenerAdv 为监听表单是否展开「高级设置」
 const listenerAdv = ref(false)
 // listenerAdvCount 为高级设置中与默认值不同的字段数，收起时提示
-const listenerAdvCount = computed(() => {
-  const l = editingListener.value
-  return [
-    l.network && l.network !== 'tcp',
-    !!l.httpPort,
-    !!(l.accessScheme || l.accessPort),
-    l.tls && l.minTls && l.minTls !== '1.2',
-    l.tls && !!l.plainHttp,
-    l.tls && l.http3,
-    l.tls && !!l.ech?.enable,
-    l.acceptProxyProtocol,
-    l.autoFirewall,
-    !!l.remark?.trim(),
-  ].filter(Boolean).length
-})
+const listenerAdvCount = computed(() => countListenerAdv(editingListener.value))
 
 // echSavedName 为打开编辑框时已保存的 ECH 公开域名，改动后展示的配置不再有效，需保存后重新生成
 const echSavedName = ref('')
@@ -2072,22 +1763,6 @@ function openListener(l?: ListenerView, copy = false) {
   }
   listenerVisible.value = true
   void nextTick(() => listenerForm.value?.clearValidate())
-}
-
-// hostPort 返回“监听地址:端口”，IPv6 地址加方括号，未指定地址显示 *
-function hostPort(l: Listener) {
-  const host = l.listenIp ? (l.listenIp.includes(':') ? `[${l.listenIp}]` : l.listenIp) : '*'
-  return `${host}:${l.port}`
-}
-
-// listenerLabel 返回监听的显示名称：名称为空时显示监听地址
-function listenerLabel(l: Listener) {
-  return l.name || hostPort(l)
-}
-
-// stripShareLinks 去掉站点的分享链接：令牌可绕过认证，复制站点或监听时不带走
-function stripShareLinks(s: Site): Site {
-  return { ...s, shareLinks: [] }
 }
 
 async function saveListener() {
@@ -2156,11 +1831,6 @@ async function removeListener(l: ListenerView) {
 }
 
 const statsDialog = ref<InstanceType<typeof SiteStats>>()
-
-// statKey 返回站点在监听统计中的键：默认站点固定为 default
-function statKey(row: SiteRow) {
-  return row.isDefault ? 'default' : (row.site.key ?? '')
-}
 
 // siteStat 返回站点的请求统计，监听未运行或站点未生效时为 undefined
 // certState 返回 HTTPS 站点的证书状态；HTTP 监听、默认站点与没有可检查域名的站点为 null（不显示）
@@ -2254,45 +1924,9 @@ function openSite(l: ListenerView, row?: SiteRow, copy = false) {
   siteIsDefault.value = !!row?.isDefault
   copySiteFrom.value = null
   copySiteSource = null
-  // 旧配置中新增字段为 null，合并默认值后保证数组可直接编辑
-  const draft: Site = row ? JSON.parse(JSON.stringify(row.site)) : emptySite()
-  draft.rules = (draft.rules ?? []).map((r) => ({ ...r, ipSets: r.ipSets ?? [] }))
-  draft.shareLinks = draft.shareLinks ?? []
-  draft.ipSets = draft.ipSets ?? []
-  draft.ipDenyList = draft.ipDenyList ?? []
-  draft.ipDenySets = draft.ipDenySets ?? []
-  draft.countries = draft.countries ?? []
-  draft.rewrites = draft.rewrites ?? []
-  draft.locations = draft.locations ?? []
-  draft.userRoutes = draft.userRoutes ?? []
-  draft.identityHeaders = draft.identityHeaders ?? []
-  // 旧版“传递用户名”并入身份请求头列表，与后端保存时的处理一致
-  if (draft.userHeader && !draft.identityHeaders.some((ih) => headerKey(ih.header) === headerKey(draft.userHeader ?? ''))) {
-    draft.identityHeaders.unshift({ header: draft.userHeader, field: 'user' })
-  }
-  delete draft.userHeader
-  draft.forwardAuth = Object.assign({ url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] }, draft.forwardAuth)
+  // 旧配置中新增字段为 null，合并默认值后保证数组可直接编辑；旧版“传递用户名”并入身份请求头
+  const draft = normalizeSiteDraft(row?.site)
   forwardAuthOn.value = !!draft.forwardAuth.url
-  // 旧配置没有这些对象，补全默认值后可直接编辑
-  const defaults = emptySite()
-  draft.health = { ...defaults.health, ...(draft.health ?? {}) }
-  draft.timeouts = { ...defaults.timeouts, ...(draft.timeouts ?? {}) }
-  draft.clientTimeouts = { ...defaults.clientTimeouts, ...(draft.clientTimeouts ?? {}) }
-  draft.rateLimit = { ...defaults.rateLimit, ...(draft.rateLimit ?? {}) }
-  draft.cache = { ...defaults.cache, ...(draft.cache ?? {}) }
-  draft.cache.rules = (draft.cache.rules ?? []).map((r) => ({ ...r }))
-  draft.errorPage = normalizeErrorPage(draft.errorPage)
-  draft.robots = draft.robots ?? ''
-  draft.robotsText = draft.robotsText ?? ''
-  draft.favicon = draft.favicon ?? ''
-  draft.loginStyle = draft.loginStyle ?? ''
-  draft.knock = draft.knock ?? ''
-  draft.knockLan = !!draft.knockLan
-  draft.knockLanCidrs = [...(draft.knockLanCidrs ?? [])]
-  draft.knockGrant = { ...emptyKnockGrant(), ...(draft.knockGrant ?? {}) }
-  // 未开启放行入口时后端返回的时长与前缀为 0，开启时按默认值填写
-  draft.knockGrant.minutes = draft.knockGrant.minutes || 360
-  draft.knockGrant.v6Prefix = draft.knockGrant.v6Prefix || 64
   if (row && copy && !row.isDefault) {
     copySiteFrom.value = { key: row.site.key ?? '', name: siteTitle(row) }
     copySiteSource = { listener: l.key ?? '', index: row.index }
@@ -2383,31 +2017,8 @@ async function saveSite() {
       return
     }
   }
-  if (!forwardAuthOn.value) {
-    site.value.forwardAuth = { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] }
-  }
-  // 关闭认证或改为断开连接后，按用户分流不再显示，也不再生效，一并清空，避免保存时被隐藏的设置拦住；
-  // 非反向代理站点没有分流规则时身份信息无处可传，同样清空
-  if (site.value.type === 'close' || !localAuthOn.value) {
-    site.value.userRoutes = []
-  }
-  // 后台登录免认证与信任已认证用户一样只对基本认证与网页认证生效（后端保存时同样会关闭）
-  if (!site.value.webAuth && !site.value.basicAuth) {
-    site.value.adminPass = false
-  }
-  // 信任已认证用户只对基本认证与网页认证生效，关闭这两种认证后一并关闭（后端保存时同样会关闭）
-  if (!site.value.webAuth && !site.value.basicAuth) {
-    site.value.trustAuthUsers = false
-  }
-  // 信任后端认证标记只用于不自己认证的反向代理站点（后端保存时同样会关闭）
-  if (site.value.type !== 'proxy' || localAuthOn.value) {
-    site.value.trustBackendAuth = false
-  }
-  if (!hasBackends.value) {
-    site.value.identityHeaders = []
-  }
-  // 未填写请求头名的行视为不传；当前认证方式没有邮箱等信息时，这些行已不可选，一并去掉
-  site.value.identityHeaders = site.value.identityHeaders.filter((ih) => ih.header.trim() !== '' && (ih.field === 'user' || richIdentityOn.value))
+  // 清理表单里已隐藏、不再生效的设置（关闭认证后的分流规则、免认证选项、无处可传的身份请求头等），与后端保存时一致
+  cleanSiteForSave(site.value, forwardAuthOn.value)
   const l = plain(siteOwner)
   l.sites = l.sites ?? []
   if (siteIsDefault.value) {
