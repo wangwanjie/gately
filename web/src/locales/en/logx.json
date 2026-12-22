@@ -1,0 +1,128 @@
+{
+  "levelLabel": "Log level",
+  "rangeLabel": "Time range",
+  "boundary": {
+    "start": "From now",
+    "startTip": "Show only logs written after this moment, handy for retesting after a config change. History is kept and can be shown again at any time",
+    "active": "Only after {time}",
+    "reset": "Log source was reset (service restarted); now filtering by time",
+    "showHistory": "Show history",
+    "unsupported": "This backend version does not support view boundaries"
+  },
+  "more": {
+    "exportCsv": "Export CSV (spreadsheet)",
+    "exportJsonl": "Export JSON Lines",
+    "exportTxt": "Export plain text",
+    "copyView": "Copy logs in view"
+  },
+  "marker": {
+    "add": "Insert test divider",
+    "default": "Test {n} · {time}",
+    "rename": "Rename divider",
+    "renamePrompt": "Divider name (kept only in this view)",
+    "renameInvalid": "Enter 1 to 80 characters",
+    "remove": "Remove divider"
+  },
+  "density": {
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "raw": "Raw text"
+  },
+  "view": {
+    "wrap": "Wrap lines",
+    "ms": "Show milliseconds",
+    "merge": "Merge adjacent duplicates"
+  },
+  "clear": {
+    "menu": "Clear all {module} logs",
+    "title": "Clear all {module} logs",
+    "body": "This deletes the logs of every object in {module}, including in-memory entries, saved history and archives.",
+    "bodyWeb": "This deletes the logs of every Web Service listener and site, including in-memory entries, saved history and archives.",
+    "note": "Current filters only affect the query, not what gets deleted. This cannot be undone.",
+    "failed": "Clearing failed: {error}. The logs are unchanged; you can retry.",
+    "confirm": "Clear all logs",
+    "done": "All {module} logs cleared"
+  },
+  "live": {
+    "live": "Live",
+    "browsing": "Browsing",
+    "paused": "Paused",
+    "pausedCount": "Paused · {n} new",
+    "pausedOverflow": "Paused · over {n} new",
+    "history": "History",
+    "error": "Update failed",
+    "loading": "Loading",
+    "pauseTip": "Pause: freeze the view and buffer new logs",
+    "resumeTip": "Resume live updates",
+    "failed": "Update failed, showing data from {time}: {error}",
+    "sourceReset": "Log source was reset (service restart or sequence rollback); reloaded"
+  },
+  "select": {
+    "count": "{n} selected",
+    "copy": "Copy selected",
+    "clear": "Clear selection"
+  },
+  "empty": {
+    "loading": "Loading…",
+    "forbidden": "You do not have permission to view this module's logs",
+    "error": "Failed to load",
+    "boundary": "No new logs after {time} yet, waiting…"
+  },
+  "gap": {
+    "text": "Some logs here are not loaded",
+    "load": "Load"
+  },
+  "group": {
+    "expand": "Expand",
+    "collapse": "Collapse these {n} identical logs",
+    "copyOne": "Copy one",
+    "copyAll": "Copy all"
+  },
+  "row": {
+    "expand": "Show all ({n} chars)",
+    "collapse": "Collapse",
+    "stack": "Stack",
+    "copy": "Copy",
+    "detail": "Details"
+  },
+  "level": {
+    "debug": "Debug",
+    "info": "Info",
+    "warn": "Warning",
+    "error": "Error"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "Domain",
+    "site": "Site",
+    "status": "Status",
+    "method": "Method",
+    "path": "Path",
+    "rule": "Rule",
+    "user": "User",
+    "deny": "Blocked by",
+    "admin": "Admin user",
+    "dur": "Duration",
+    "upstream": "Backend",
+    "rid": "Request ID",
+    "listener": "Listener"
+  },
+  "deny": {
+    "ban": "Banned",
+    "ip": "IP access control",
+    "country": "Country filter",
+    "rateLimit": "Rate limit",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "Log details",
+    "copyMessage": "Copy message",
+    "copyLine": "Copy full record",
+    "copyJson": "Copy JSON",
+    "message": "Message",
+    "text": "Text",
+    "time": "Time",
+    "module": "Module",
+    "source": "Source"
+  }
+}

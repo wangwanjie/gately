@@ -1,0 +1,128 @@
+{
+  "levelLabel": "Nível de log",
+  "rangeLabel": "Período",
+  "boundary": {
+    "start": "A partir de agora",
+    "startTip": "Mostra apenas os logs novos a partir deste momento, útil para testar de novo após mudar a configuração. O histórico permanece intacto e pode ser exibido de volta a qualquer momento",
+    "active": "Somente após {time}",
+    "reset": "A origem dos logs foi redefinida (reinício do serviço); a exibição passou a ser por horário",
+    "showHistory": "Mostrar histórico",
+    "unsupported": "A versão atual do backend não oferece suporte à visualização por limite"
+  },
+  "more": {
+    "exportCsv": "Exportar CSV (planilha)",
+    "exportJsonl": "Exportar JSON Lines",
+    "exportTxt": "Exportar texto simples",
+    "copyView": "Copiar os logs exibidos"
+  },
+  "marker": {
+    "add": "Inserir separador de teste",
+    "default": "Teste {n} · {time}",
+    "rename": "Renomear separador",
+    "renamePrompt": "Nome do separador (salvo apenas nesta visualização)",
+    "renameInvalid": "Digite de 1 a 80 caracteres",
+    "remove": "Remover separador"
+  },
+  "density": {
+    "comfortable": "Confortável",
+    "compact": "Compacto",
+    "raw": "Texto bruto"
+  },
+  "view": {
+    "wrap": "Quebra de linha",
+    "ms": "Mostrar milissegundos",
+    "merge": "Mesclar duplicados adjacentes"
+  },
+  "clear": {
+    "menu": "Limpar todos os logs de {module}",
+    "title": "Limpar todos os logs de {module}",
+    "body": "Os logs de todos os objetos de {module} serão excluídos, incluindo registros na memória, histórico em disco e arquivos.",
+    "bodyWeb": "Os logs de todos os listeners e sites do serviço Web serão excluídos, incluindo registros na memória, histórico em disco e arquivos.",
+    "note": "Os filtros atuais servem apenas para consulta e não afetam o escopo da exclusão. Esta ação não pode ser desfeita.",
+    "failed": "Falha ao limpar: {error}. Os logs permanecem como estavam; você pode tentar de novo.",
+    "confirm": "Limpar todos os logs",
+    "done": "Todos os logs de {module} foram limpos"
+  },
+  "live": {
+    "live": "Ao vivo",
+    "browsing": "Navegando",
+    "paused": "Pausado",
+    "pausedCount": "Pausado · {n} logs novos",
+    "pausedOverflow": "Pausado · mais de {n} logs novos",
+    "history": "Consulta do histórico",
+    "error": "Falha na atualização",
+    "loading": "Carregando",
+    "pauseTip": "Pausar: congela o conteúdo atual e guarda os logs novos",
+    "resumeTip": "Retomar atualização ao vivo",
+    "failed": "Falha na atualização; exibindo os dados de {time}: {error}",
+    "sourceReset": "A origem dos logs foi redefinida (reinício do serviço ou retrocesso da sequência) e recarregada"
+  },
+  "select": {
+    "count": "{n} selecionados",
+    "copy": "Copiar seleção",
+    "clear": "Limpar seleção"
+  },
+  "empty": {
+    "loading": "Carregando…",
+    "forbidden": "Sem permissão para ver os logs deste módulo",
+    "error": "Falha ao carregar",
+    "boundary": "Ainda não há logs novos após {time}; aguardando…"
+  },
+  "gap": {
+    "text": "Há logs não carregados aqui",
+    "load": "Carregar"
+  },
+  "group": {
+    "expand": "Expandir",
+    "collapse": "Recolher estes {n} logs idênticos",
+    "copyOne": "Copiar um",
+    "copyAll": "Copiar o grupo"
+  },
+  "row": {
+    "expand": "Expandir tudo ({n} caracteres)",
+    "collapse": "Recolher",
+    "stack": "Stack",
+    "copy": "Copiar",
+    "detail": "Detalhes"
+  },
+  "level": {
+    "debug": "Depuração",
+    "info": "Informação",
+    "warn": "Aviso",
+    "error": "Erro"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "Domínio",
+    "site": "Site",
+    "status": "Código de status",
+    "method": "Método",
+    "path": "Caminho",
+    "rule": "Regra",
+    "user": "Usuário",
+    "deny": "Motivo do bloqueio",
+    "admin": "Usuário admin",
+    "dur": "Duração",
+    "upstream": "Backend",
+    "rid": "ID da requisição",
+    "listener": "Listener"
+  },
+  "deny": {
+    "ban": "Banido",
+    "ip": "Controle de acesso por IP",
+    "country": "Filtro de país",
+    "rateLimit": "Limite de taxa",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "Detalhes do log",
+    "copyMessage": "Copiar mensagem",
+    "copyLine": "Copiar registro completo",
+    "copyJson": "Copiar JSON",
+    "message": "Mensagem",
+    "text": "Texto original",
+    "time": "Hora",
+    "module": "Módulo",
+    "source": "Origem"
+  }
+}

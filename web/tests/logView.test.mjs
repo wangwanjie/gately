@@ -98,3 +98,19 @@ test('keyHeight 方向键、翻页键与 Home/End', () => {
   assert.equal(keyHeight('Enter', 300, 900), undefined)
   assert.equal(keyHeight('a', 300, 900), undefined)
 })
+
+import { defaultView, loadView, saveView, viewKey } from '../src/logView.ts'
+
+test('显示偏好：手机与桌面分开记，默认手机舒适、桌面紧凑；损坏内容逐项回退', () => {
+  assert.equal(viewKey(true), 'gately.logs.view.m')
+  assert.equal(defaultView(true).density, 'comfortable')
+  assert.equal(defaultView(false).density, 'compact')
+  const s = fakeStorage()
+  saveView(s, false, { density: 'raw', wrap: false, ms: true, merge: false })
+  assert.deepEqual(loadView(s, false), { density: 'raw', wrap: false, ms: true, merge: false })
+  assert.equal(loadView(s, true).density, 'comfortable', '手机不受桌面设置影响')
+  const bad = fakeStorage({ 'gately.logs.view': '{"density":"huge","wrap":"yes","ms":true}' })
+  assert.deepEqual(loadView(bad, false), { density: 'compact', wrap: true, ms: true, merge: true })
+  assert.deepEqual(loadView(fakeStorage({}, true), false), defaultView(false))
+  saveView(fakeStorage({}, true), false, defaultView(false))
+})

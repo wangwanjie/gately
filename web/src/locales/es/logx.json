@@ -1,0 +1,128 @@
+{
+  "levelLabel": "Nivel de registro",
+  "rangeLabel": "Intervalo de tiempo",
+  "boundary": {
+    "start": "Desde ahora",
+    "startTip": "Muestra solo los registros nuevos a partir de este momento, útil para volver a probar tras cambiar la configuración. El historial se conserva y puedes volver a mostrarlo cuando quieras",
+    "active": "Solo después de {time}",
+    "reset": "El origen de los registros se ha restablecido (reinicio del servicio); ahora se muestran por hora",
+    "showHistory": "Mostrar historial",
+    "unsupported": "La versión actual del backend no admite ver el límite"
+  },
+  "more": {
+    "exportCsv": "Exportar CSV (hoja de cálculo)",
+    "exportJsonl": "Exportar JSON Lines",
+    "exportTxt": "Exportar texto sin formato",
+    "copyView": "Copiar los registros mostrados"
+  },
+  "marker": {
+    "add": "Insertar separador de prueba",
+    "default": "Prueba {n} · {time}",
+    "rename": "Renombrar separador",
+    "renamePrompt": "Nombre del separador (solo se guarda en esta vista)",
+    "renameInvalid": "Introduce entre 1 y 80 caracteres",
+    "remove": "Quitar separador"
+  },
+  "density": {
+    "comfortable": "Cómodo",
+    "compact": "Compacto",
+    "raw": "Texto sin formato"
+  },
+  "view": {
+    "wrap": "Ajuste de línea",
+    "ms": "Mostrar milisegundos",
+    "merge": "Combinar duplicados adyacentes"
+  },
+  "clear": {
+    "menu": "Borrar todos los registros de {module}",
+    "title": "Borrar todos los registros de {module}",
+    "body": "Se eliminarán los registros de todos los objetos de {module}, incluidos los de memoria, el historial en disco y los archivos.",
+    "bodyWeb": "Se eliminarán los registros de todos los listeners y sitios del servicio web, incluidos los de memoria, el historial en disco y los archivos.",
+    "note": "Los filtros actuales solo se usan para consultar y no afectan al alcance del borrado. Esta acción no se puede deshacer.",
+    "failed": "No se pudo borrar: {error}. Los registros no han cambiado; puedes reintentarlo.",
+    "confirm": "Borrar todos los registros",
+    "done": "Se borraron todos los registros de {module}"
+  },
+  "live": {
+    "live": "En vivo",
+    "browsing": "Explorando",
+    "paused": "En pausa",
+    "pausedCount": "En pausa · {n} registros nuevos",
+    "pausedOverflow": "En pausa · más de {n} registros nuevos",
+    "history": "Consulta del historial",
+    "error": "Error de actualización",
+    "loading": "Cargando",
+    "pauseTip": "Pausar: congela el contenido actual y guarda los registros nuevos",
+    "resumeTip": "Reanudar actualización en vivo",
+    "failed": "Error de actualización; se muestran los datos de {time}: {error}",
+    "sourceReset": "El origen de los registros se ha restablecido (reinicio del servicio o retroceso del número de secuencia) y se ha vuelto a cargar"
+  },
+  "select": {
+    "count": "{n} seleccionados",
+    "copy": "Copiar selección",
+    "clear": "Deseleccionar"
+  },
+  "empty": {
+    "loading": "Cargando…",
+    "forbidden": "No tienes permiso para ver los registros de este módulo",
+    "error": "Error al cargar",
+    "boundary": "Aún no hay registros nuevos después de {time}; esperando…"
+  },
+  "gap": {
+    "text": "Aquí hay registros sin cargar",
+    "load": "Cargar"
+  },
+  "group": {
+    "expand": "Expandir",
+    "collapse": "Contraer estos {n} registros idénticos",
+    "copyOne": "Copiar uno",
+    "copyAll": "Copiar el grupo"
+  },
+  "row": {
+    "expand": "Expandir todo ({n} caracteres)",
+    "collapse": "Contraer",
+    "stack": "Traza",
+    "copy": "Copiar",
+    "detail": "Detalle"
+  },
+  "level": {
+    "debug": "Depuración",
+    "info": "Información",
+    "warn": "Aviso",
+    "error": "Error"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "Dominio",
+    "site": "Sitio",
+    "status": "Código de estado",
+    "method": "Método",
+    "path": "Ruta",
+    "rule": "Regla",
+    "user": "Usuario",
+    "deny": "Motivo del bloqueo",
+    "admin": "Usuario admin",
+    "dur": "Duración",
+    "upstream": "Backend",
+    "rid": "ID de solicitud",
+    "listener": "Listener"
+  },
+  "deny": {
+    "ban": "Bloqueado",
+    "ip": "Control de acceso por IP",
+    "country": "Filtro por país",
+    "rateLimit": "Límite de tasa",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "Detalle del registro",
+    "copyMessage": "Copiar mensaje",
+    "copyLine": "Copiar registro completo",
+    "copyJson": "Copiar JSON",
+    "message": "Mensaje",
+    "text": "Texto original",
+    "time": "Hora",
+    "module": "Módulo",
+    "source": "Origen"
+  }
+}

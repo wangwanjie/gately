@@ -1,0 +1,128 @@
+{
+  "levelLabel": "Log-Level",
+  "rangeLabel": "Zeitraum",
+  "boundary": {
+    "start": "Ab jetzt",
+    "startTip": "Zeigt nur neue Logs ab diesem Zeitpunkt, praktisch zum erneuten Testen nach einer Konfigurationsänderung. Der Verlauf bleibt unverändert und lässt sich jederzeit wieder einblenden",
+    "active": "Nur nach {time}",
+    "reset": "Die Logquelle wurde zurückgesetzt (Dienstneustart); die Anzeige erfolgt jetzt nach Zeit",
+    "showHistory": "Verlauf anzeigen",
+    "unsupported": "Die aktuelle Backend-Version unterstützt keine Grenzansicht"
+  },
+  "more": {
+    "exportCsv": "CSV exportieren (Tabellenkalkulation)",
+    "exportJsonl": "JSON Lines exportieren",
+    "exportTxt": "Als Klartext exportieren",
+    "copyView": "Angezeigte Logs kopieren"
+  },
+  "marker": {
+    "add": "Test-Trennlinie einfügen",
+    "default": "Test {n} · {time}",
+    "rename": "Trennlinie umbenennen",
+    "renamePrompt": "Name der Trennlinie (wird nur für diese Ansicht gespeichert)",
+    "renameInvalid": "Bitte 1 bis 80 Zeichen eingeben",
+    "remove": "Trennlinie entfernen"
+  },
+  "density": {
+    "comfortable": "Komfortabel",
+    "compact": "Kompakt",
+    "raw": "Rohtext"
+  },
+  "view": {
+    "wrap": "Zeilenumbruch",
+    "ms": "Millisekunden anzeigen",
+    "merge": "Benachbarte Duplikate zusammenfassen"
+  },
+  "clear": {
+    "menu": "Alle Logs von {module} löschen",
+    "title": "Alle Logs von {module} löschen",
+    "body": "Die Logs aller Objekte von {module} werden gelöscht, einschließlich der Einträge im Speicher, des Verlaufs auf dem Datenträger und der Archive.",
+    "bodyWeb": "Die Logs aller Listener und Sites des Web-Dienstes werden gelöscht, einschließlich der Einträge im Speicher, des Verlaufs auf dem Datenträger und der Archive.",
+    "note": "Die aktuellen Filter dienen nur der Abfrage und wirken sich nicht auf den Löschumfang aus. Dies kann nicht rückgängig gemacht werden.",
+    "failed": "Löschen fehlgeschlagen: {error}. Die Logs sind unverändert, ein erneuter Versuch ist möglich.",
+    "confirm": "Alle Logs löschen",
+    "done": "Alle Logs von {module} gelöscht"
+  },
+  "live": {
+    "live": "Live",
+    "browsing": "Stöbern",
+    "paused": "Pausiert",
+    "pausedCount": "Pausiert · {n} neue Logs",
+    "pausedOverflow": "Pausiert · mehr als {n} neue Logs",
+    "history": "Verlaufsabfrage",
+    "error": "Aktualisierung fehlgeschlagen",
+    "loading": "Wird geladen",
+    "pauseTip": "Pause: Aktuellen Inhalt einfrieren, neue Logs werden zwischengespeichert",
+    "resumeTip": "Live-Aktualisierung fortsetzen",
+    "failed": "Aktualisierung fehlgeschlagen, angezeigt werden die Daten von {time}: {error}",
+    "sourceReset": "Die Logquelle wurde zurückgesetzt (Dienstneustart oder Sequenzrücksprung) und neu geladen"
+  },
+  "select": {
+    "count": "{n} ausgewählt",
+    "copy": "Auswahl kopieren",
+    "clear": "Auswahl aufheben"
+  },
+  "empty": {
+    "loading": "Wird geladen…",
+    "forbidden": "Keine Berechtigung, die Logs dieses Moduls anzuzeigen",
+    "error": "Laden fehlgeschlagen",
+    "boundary": "Seit {time} gibt es noch keine neuen Logs, warte…"
+  },
+  "gap": {
+    "text": "Hier fehlen ungeladene Logs",
+    "load": "Laden"
+  },
+  "group": {
+    "expand": "Aufklappen",
+    "collapse": "Diese {n} identischen Logs einklappen",
+    "copyOne": "Einzeln kopieren",
+    "copyAll": "Gruppe kopieren"
+  },
+  "row": {
+    "expand": "Volltext anzeigen ({n} Zeichen)",
+    "collapse": "Einklappen",
+    "stack": "Stack",
+    "copy": "Kopieren",
+    "detail": "Details"
+  },
+  "level": {
+    "debug": "Debug",
+    "info": "Info",
+    "warn": "Warnung",
+    "error": "Fehler"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "Domain",
+    "site": "Site",
+    "status": "Statuscode",
+    "method": "Methode",
+    "path": "Pfad",
+    "rule": "Regel",
+    "user": "Benutzer",
+    "deny": "Sperrgrund",
+    "admin": "Admin-Benutzer",
+    "dur": "Dauer",
+    "upstream": "Backend",
+    "rid": "Anfrage-ID",
+    "listener": "Listener"
+  },
+  "deny": {
+    "ban": "Gesperrt",
+    "ip": "IP-Zugriffskontrolle",
+    "country": "Länderfilter",
+    "rateLimit": "Ratenbegrenzung",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "Log-Details",
+    "copyMessage": "Text kopieren",
+    "copyLine": "Vollständigen Eintrag kopieren",
+    "copyJson": "JSON kopieren",
+    "message": "Nachricht",
+    "text": "Originaltext",
+    "time": "Zeit",
+    "module": "Modul",
+    "source": "Quelle"
+  }
+}

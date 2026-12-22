@@ -1,0 +1,128 @@
+{
+  "levelLabel": "日誌等級",
+  "rangeLabel": "時間範圍",
+  "boundary": {
+    "start": "從現在看",
+    "startTip": "只看此刻之後的新日誌，方便修改設定後重新測試；歷史記錄保持原樣，隨時可以恢復顯示",
+    "active": "只看 {time} 之後",
+    "reset": "日誌來源已重置（服務重新啟動），已改為依時間顯示",
+    "showHistory": "顯示歷史",
+    "unsupported": "目前的後端版本不支援檢視邊界"
+  },
+  "more": {
+    "exportCsv": "匯出 CSV（試算表軟體）",
+    "exportJsonl": "匯出 JSON Lines",
+    "exportTxt": "匯出純文字",
+    "copyView": "複製目前顯示的日誌"
+  },
+  "marker": {
+    "add": "插入測試分隔線",
+    "default": "測試 {n} · {time}",
+    "rename": "重新命名分隔線",
+    "renamePrompt": "分隔線名稱（只保存在本次檢視中）",
+    "renameInvalid": "請輸入 1～80 個字元",
+    "remove": "移除分隔線"
+  },
+  "density": {
+    "comfortable": "舒適",
+    "compact": "緊湊",
+    "raw": "原始文字"
+  },
+  "view": {
+    "wrap": "自動換行",
+    "ms": "顯示毫秒",
+    "merge": "合併相鄰重複"
+  },
+  "clear": {
+    "menu": "清空{module}全部日誌",
+    "title": "清空{module}全部日誌",
+    "body": "將刪除{module}所有物件的日誌，包括記憶體中的記錄、已寫入磁碟的歷史與封存。",
+    "bodyWeb": "將刪除 Web 服務所有監聽器和站點的日誌，包括記憶體中的記錄、已寫入磁碟的歷史與封存。",
+    "note": "目前的篩選條件僅用於查詢，不影響刪除範圍。此操作無法復原。",
+    "failed": "清空失敗：{error}。日誌保持原樣，可以重試。",
+    "confirm": "清空全部日誌",
+    "done": "已清空{module}全部日誌"
+  },
+  "live": {
+    "live": "即時",
+    "browsing": "瀏覽中",
+    "paused": "已暫停",
+    "pausedCount": "已暫停 · {n} 筆新日誌",
+    "pausedOverflow": "已暫停 · 超過 {n} 筆新日誌",
+    "history": "歷史查詢",
+    "error": "更新失敗",
+    "loading": "載入中",
+    "pauseTip": "暫停：凍結目前內容，新日誌先暫存",
+    "resumeTip": "恢復即時更新",
+    "failed": "更新失敗，顯示的是 {time} 的資料：{error}",
+    "sourceReset": "日誌來源已重置（服務重新啟動或序號回退），已重新載入"
+  },
+  "select": {
+    "count": "已選 {n} 筆",
+    "copy": "複製選取項目",
+    "clear": "取消選取"
+  },
+  "empty": {
+    "loading": "正在載入…",
+    "forbidden": "沒有檢視此模組日誌的權限",
+    "error": "載入失敗",
+    "boundary": "{time} 之後還沒有新日誌，正在等待…"
+  },
+  "gap": {
+    "text": "此處有未載入的日誌",
+    "load": "載入"
+  },
+  "group": {
+    "expand": "展開",
+    "collapse": "收合這 {n} 筆相同日誌",
+    "copyOne": "複製單筆",
+    "copyAll": "複製整組"
+  },
+  "row": {
+    "expand": "展開全文（{n} 字）",
+    "collapse": "收合",
+    "stack": "堆疊",
+    "copy": "複製",
+    "detail": "詳情"
+  },
+  "level": {
+    "debug": "除錯",
+    "info": "資訊",
+    "warn": "警告",
+    "error": "錯誤"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "網域",
+    "site": "站點",
+    "status": "狀態碼",
+    "method": "方法",
+    "path": "路徑",
+    "rule": "規則",
+    "user": "使用者",
+    "deny": "攔截原因",
+    "admin": "後台使用者",
+    "dur": "耗時",
+    "upstream": "後端",
+    "rid": "請求 ID",
+    "listener": "監聽器"
+  },
+  "deny": {
+    "ban": "已封鎖",
+    "ip": "IP 存取控制",
+    "country": "國家過濾",
+    "rateLimit": "限流",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "日誌詳情",
+    "copyMessage": "複製內文",
+    "copyLine": "複製完整記錄",
+    "copyJson": "複製 JSON",
+    "message": "訊息",
+    "text": "原文",
+    "time": "時間",
+    "module": "模組",
+    "source": "來源"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "levelLabel": "日志级别",
+  "rangeLabel": "时间范围",
+  "boundary": {
+    "start": "从现在看",
+    "startTip": "只看此刻之后的新日志，方便改完配置后复测；历史记录保持原样，随时可以恢复显示",
+    "active": "只看 {time} 之后",
+    "reset": "日志来源已重置（服务重启），已改按时间显示",
+    "showHistory": "显示历史",
+    "unsupported": "当前后端版本不支持查看边界"
+  },
+  "more": {
+    "exportCsv": "导出 CSV（表格软件）",
+    "exportJsonl": "导出 JSON Lines",
+    "exportTxt": "导出纯文本",
+    "copyView": "复制当前显示的日志"
+  },
+  "marker": {
+    "add": "插入测试分隔线",
+    "default": "测试 {n} · {time}",
+    "rename": "重命名分隔线",
+    "renamePrompt": "分隔线名称（只保存在本次查看中）",
+    "renameInvalid": "请输入 1～80 个字符",
+    "remove": "移除分隔线"
+  },
+  "density": {
+    "comfortable": "舒适",
+    "compact": "紧凑",
+    "raw": "原始文本"
+  },
+  "view": {
+    "wrap": "自动换行",
+    "ms": "显示毫秒",
+    "merge": "合并相邻重复"
+  },
+  "clear": {
+    "menu": "清空{module}全部日志",
+    "title": "清空{module}全部日志",
+    "body": "将删除{module}所有对象的日志，包括内存中的记录、落盘历史与归档。",
+    "bodyWeb": "将删除 Web 服务所有监听器和站点的日志，包括内存中的记录、落盘历史与归档。",
+    "note": "当前筛选条件仅用于查询，不影响删除范围。此操作无法撤销。",
+    "failed": "清空失败：{error}。日志保持原样，可以重试。",
+    "confirm": "清空全部日志",
+    "done": "已清空{module}全部日志"
+  },
+  "live": {
+    "live": "实时",
+    "browsing": "浏览中",
+    "paused": "已暂停",
+    "pausedCount": "已暂停 · {n} 条新日志",
+    "pausedOverflow": "已暂停 · 超过 {n} 条新日志",
+    "history": "历史查询",
+    "error": "更新失败",
+    "loading": "加载中",
+    "pauseTip": "暂停：冻结当前内容，新日志先缓存",
+    "resumeTip": "恢复实时更新",
+    "failed": "更新失败，显示的是 {time} 的数据：{error}",
+    "sourceReset": "日志来源已重置（服务重启或序号回退），已重新加载"
+  },
+  "select": {
+    "count": "已选 {n} 条",
+    "copy": "复制选中项",
+    "clear": "取消选择"
+  },
+  "empty": {
+    "loading": "正在加载…",
+    "forbidden": "没有查看该模块日志的权限",
+    "error": "加载失败",
+    "boundary": "{time} 之后还没有新日志，正在等待…"
+  },
+  "gap": {
+    "text": "此处有未加载的日志",
+    "load": "加载"
+  },
+  "group": {
+    "expand": "展开",
+    "collapse": "收起这 {n} 条相同日志",
+    "copyOne": "复制单条",
+    "copyAll": "复制整组"
+  },
+  "row": {
+    "expand": "展开全文（{n} 字）",
+    "collapse": "收起",
+    "stack": "堆栈",
+    "copy": "复制",
+    "detail": "详情"
+  },
+  "level": {
+    "debug": "调试",
+    "info": "信息",
+    "warn": "警告",
+    "error": "错误"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "域名",
+    "site": "站点",
+    "status": "状态码",
+    "method": "方法",
+    "path": "路径",
+    "rule": "规则",
+    "user": "用户",
+    "deny": "拦截原因",
+    "admin": "后台用户",
+    "dur": "耗时",
+    "upstream": "后端",
+    "rid": "请求 ID",
+    "listener": "监听器"
+  },
+  "deny": {
+    "ban": "已封禁",
+    "ip": "IP 访问控制",
+    "country": "国家过滤",
+    "rateLimit": "限流",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "日志详情",
+    "copyMessage": "复制正文",
+    "copyLine": "复制完整记录",
+    "copyJson": "复制 JSON",
+    "message": "消息",
+    "text": "原文",
+    "time": "时间",
+    "module": "模块",
+    "source": "来源"
+  }
+}

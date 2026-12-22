@@ -1,0 +1,128 @@
+{
+  "levelLabel": "Niveau de journal",
+  "rangeLabel": "Période",
+  "boundary": {
+    "start": "À partir de maintenant",
+    "startTip": "N'affiche que les nouveaux journaux à partir de cet instant, pratique pour retester après un changement de configuration. L'historique reste intact et peut être réaffiché à tout moment",
+    "active": "Seulement après {time}",
+    "reset": "La source des journaux a été réinitialisée (redémarrage du service) ; affichage par heure",
+    "showHistory": "Afficher l'historique",
+    "unsupported": "La version actuelle du backend ne prend pas en charge l'affichage par limite"
+  },
+  "more": {
+    "exportCsv": "Exporter en CSV (tableur)",
+    "exportJsonl": "Exporter en JSON Lines",
+    "exportTxt": "Exporter en texte brut",
+    "copyView": "Copier les journaux affichés"
+  },
+  "marker": {
+    "add": "Insérer un séparateur de test",
+    "default": "Test {n} · {time}",
+    "rename": "Renommer le séparateur",
+    "renamePrompt": "Nom du séparateur (conservé uniquement pour cette vue)",
+    "renameInvalid": "Saisissez entre 1 et 80 caractères",
+    "remove": "Supprimer le séparateur"
+  },
+  "density": {
+    "comfortable": "Confortable",
+    "compact": "Compact",
+    "raw": "Texte brut"
+  },
+  "view": {
+    "wrap": "Retour à la ligne",
+    "ms": "Afficher les millisecondes",
+    "merge": "Fusionner les doublons adjacents"
+  },
+  "clear": {
+    "menu": "Effacer tous les journaux de {module}",
+    "title": "Effacer tous les journaux de {module}",
+    "body": "Les journaux de tous les objets de {module} seront supprimés, y compris les entrées en mémoire, l'historique sur disque et les archives.",
+    "bodyWeb": "Les journaux de tous les écouteurs et sites du service Web seront supprimés, y compris les entrées en mémoire, l'historique sur disque et les archives.",
+    "note": "Les filtres actuels servent uniquement à la recherche et n'affectent pas l'étendue de la suppression. Cette action est irréversible.",
+    "failed": "Échec de l'effacement : {error}. Les journaux sont intacts, vous pouvez réessayer.",
+    "confirm": "Effacer tous les journaux",
+    "done": "Tous les journaux de {module} ont été effacés"
+  },
+  "live": {
+    "live": "En direct",
+    "browsing": "Navigation",
+    "paused": "En pause",
+    "pausedCount": "En pause · {n} nouveaux journaux",
+    "pausedOverflow": "En pause · plus de {n} nouveaux journaux",
+    "history": "Recherche dans l'historique",
+    "error": "Échec de la mise à jour",
+    "loading": "Chargement",
+    "pauseTip": "Pause : fige le contenu actuel, les nouveaux journaux sont mis en attente",
+    "resumeTip": "Reprendre la mise à jour en direct",
+    "failed": "Échec de la mise à jour, les données affichées datent de {time} : {error}",
+    "sourceReset": "La source des journaux a été réinitialisée (redémarrage du service ou numéro de séquence revenu en arrière) ; rechargement effectué"
+  },
+  "select": {
+    "count": "{n} sélectionnés",
+    "copy": "Copier la sélection",
+    "clear": "Désélectionner"
+  },
+  "empty": {
+    "loading": "Chargement…",
+    "forbidden": "Vous n'avez pas l'autorisation de consulter les journaux de ce module",
+    "error": "Échec du chargement",
+    "boundary": "Aucun nouveau journal après {time} ; en attente…"
+  },
+  "gap": {
+    "text": "Des journaux ne sont pas chargés ici",
+    "load": "Charger"
+  },
+  "group": {
+    "expand": "Développer",
+    "collapse": "Réduire ces {n} journaux identiques",
+    "copyOne": "Copier un journal",
+    "copyAll": "Copier le groupe"
+  },
+  "row": {
+    "expand": "Afficher tout ({n} caractères)",
+    "collapse": "Réduire",
+    "stack": "Pile",
+    "copy": "Copier",
+    "detail": "Détails"
+  },
+  "level": {
+    "debug": "Débogage",
+    "info": "Info",
+    "warn": "Avertissement",
+    "error": "Erreur"
+  },
+  "field": {
+    "ip": "IP",
+    "host": "Domaine",
+    "site": "Site",
+    "status": "Code d'état",
+    "method": "Méthode",
+    "path": "Chemin",
+    "rule": "Règle",
+    "user": "Utilisateur",
+    "deny": "Motif du blocage",
+    "admin": "Utilisateur admin",
+    "dur": "Durée",
+    "upstream": "Backend",
+    "rid": "ID de requête",
+    "listener": "Écouteur"
+  },
+  "deny": {
+    "ban": "Banni",
+    "ip": "Contrôle d'accès par IP",
+    "country": "Filtre par pays",
+    "rateLimit": "Limitation de débit",
+    "waf": "WAF"
+  },
+  "detail": {
+    "title": "Détails du journal",
+    "copyMessage": "Copier le message",
+    "copyLine": "Copier l'entrée complète",
+    "copyJson": "Copier le JSON",
+    "message": "Message",
+    "text": "Texte d'origine",
+    "time": "Heure",
+    "module": "Module",
+    "source": "Source"
+  }
+}

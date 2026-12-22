@@ -1,9 +1,9 @@
 <template>
   <!-- full 为全屏查看：盖住整个页面（含导航与弹窗），z-index 取 Element Plus 的下一层，之后打开的下拉框仍在其上 -->
-  <div class="log-viewer" :class="{ fill, full }" :style="full ? { zIndex: fullZ } : undefined">
+  <div class="log-viewer" :class="{ fill, full, mobile: isMobile }" :style="full ? { zIndex: fullZ } : undefined" data-test="log-viewer">
     <div class="toolbar">
       <!-- 手机上级别、来源与「不包含」收进「更多筛选」，关键词始终可见，日志区域不被工具栏挤到屏幕下方 -->
-      <el-select v-show="!isMobile || showAdvanced" v-model="filters.level" size="small" class="f-level">
+      <el-select v-show="!isMobile || showAdvanced" v-model="filters.level" size="small" class="f-level" :aria-label="t('logx.levelLabel')">
         <el-option :label="t('components.logViewer.levelAll')" value="all" />
         <el-option :label="t('components.logViewer.levelInfo')" value="info" />
         <el-option :label="t('components.logViewer.levelWarn')" value="warn" />
@@ -22,11 +22,12 @@
         allow-create
         default-first-option
         :placeholder="t('components.logViewer.source')"
+        :aria-label="t('components.logViewer.source')"
         @visible-change="(open: boolean) => open && loadSources()"
       >
         <el-option v-for="s in sourceOptions" :key="s" :label="s" :value="s" />
       </el-select>
-      <el-input v-model="filters.q" size="small" class="f-q" clearable :prefix-icon="Search" :placeholder="t('components.logViewer.keyword')">
+      <el-input v-model="filters.q" size="small" class="f-q" clearable :prefix-icon="Search" :placeholder="t('components.logViewer.keyword')" :aria-label="t('components.logViewer.keyword')" data-test="log-keyword">
         <template #suffix>
           <el-tooltip :content="t('components.logViewer.keywordTip')" placement="top">
             <CircleHelp :size="13" class="tip" />
@@ -34,15 +35,15 @@
         </template>
       </el-input>
       <!-- 不包含的关键词：包含其中任意一个即排除，与上面的关键词同时生效 -->
-      <el-input v-show="!isMobile || showAdvanced" v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')">
+      <el-input v-show="!isMobile || showAdvanced" v-model="filters.exclude" size="small" class="f-q" clearable :prefix-icon="SearchX" :placeholder="t('components.logViewer.exclude')" :aria-label="t('components.logViewer.exclude')">
         <template #suffix>
           <el-tooltip :content="t('components.logViewer.excludeTip')" placement="top">
             <CircleHelp :size="13" class="tip" />
           </el-tooltip>
         </template>
       </el-input>
-      <el-button size="small" :type="advancedCount ? 'primary' : 'default'" :plain="!!advancedCount" :icon="Filter" @click="showAdvanced = !showAdvanced">
-        {{ t('components.logViewer.moreFilters') }}<span v-if="advancedCount" class="count">{{ advancedCount }}</span>
+      <el-button size="small" :type="advCount ? 'primary' : 'default'" :plain="!!advCount" :icon="Filter" data-test="log-more-filters" @click="showAdvanced = !showAdvanced">
+        <span class="btn-label">{{ t('components.logViewer.moreFilters') }}</span><span v-if="advCount" class="count">{{ advCount }}</span>
       </el-button>
       <!-- 站点条件按名称完整匹配，由拓扑页等入口带入或点击日志中的站点标签设置 -->
       <el-tag v-if="kinds.access && filters.site" closable size="small" class="f-site" @close="filters.site = ''">
@@ -52,9 +53,9 @@
       <el-tag v-if="kinds.access && filters.listener" closable size="small" class="f-site" :title="filters.listenerLabel" @close="clearListener">
         {{ t('components.logViewer.listenerChip', { listener: filters.listenerLabel || filters.listener }) }}
       </el-tag>
-      <el-button v-if="active" size="small" text :icon="RotateCcw" @click="resetFilters">{{ t('components.logViewer.reset') }}</el-button>
+      <el-button v-if="active" size="small" text :icon="RotateCcw" data-test="log-reset" @click="doReset">{{ t('components.logViewer.reset') }}</el-button>
       <!-- 访问日志的显示开关：只影响页面显示，日志照常保存；选择记在浏览器里 -->
-      <template v-if="kinds.access">
+      <template v-if="kinds.access && !isMobile">
         <el-tooltip :content="t('components.logViewer.hideBannedTip')" placement="top">
           <el-checkbox v-model="hide.banned" size="small">{{ t('components.logViewer.hideBanned') }}</el-checkbox>
         </el-tooltip>
@@ -62,20 +63,38 @@
           <el-checkbox v-model="hide.admin" size="small">{{ t('components.logViewer.hideAdmin') }}</el-checkbox>
         </el-tooltip>
       </template>
-      <el-checkbox v-model="follow" size="small">{{ t('components.logViewer.autoScroll') }}</el-checkbox>
-      <!-- 导出与清空放在一组，窄屏换行时一起靠右 -->
       <span class="actions">
-        <!-- 导出当前筛选条件下的全部日志（含落盘的历史与归档），以下载链接流式保存，不经过页面内存 -->
-        <el-dropdown trigger="click" :disabled="!!error" @command="exportLogs">
-          <el-button size="small" text :icon="Download" :disabled="!!error" :title="t('components.logViewer.exportTip')">{{ t('components.logViewer.export') }}</el-button>
+        <!-- 实时状态：实时跟随 / 浏览中 / 已暂停 / 历史查询 / 更新失败，点击暂停或恢复 -->
+        <button type="button" :class="['live', status]" :title="liveTitle" :aria-label="liveTitle" :aria-pressed="paused" data-test="log-live" @click="togglePause">
+          <component :is="status === 'paused' ? Play : status === 'error' ? TriangleAlert : status === 'history' ? History : Pause" :size="13" aria-hidden="true" />
+          <span class="live-text">{{ liveText }}</span>
+        </button>
+        <el-button v-if="!boundary" size="small" text :icon="TimerReset" :title="t('logx.boundary.startTip')" :aria-label="t('logx.boundary.start')" data-test="log-from-now" :loading="settingBoundary" @click="startBoundary">
+          <span class="btn-label">{{ t('logx.boundary.start') }}</span>
+        </el-button>
+        <!-- 更多：导出、显示方式、分隔线与复制；永久删除放在最底部的危险操作区 -->
+        <el-dropdown trigger="click" placement="bottom-end" :hide-on-click="true" @command="onMore">
+          <el-button size="small" text :icon="Ellipsis" :aria-label="t('common.more')" :title="t('common.more')" data-test="log-more"><span class="btn-label">{{ t('common.more') }}</span></el-button>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="csv">{{ t('components.logViewer.exportCsv') }}</el-dropdown-item>
-              <el-dropdown-item command="jsonl">{{ t('components.logViewer.exportJsonl') }}</el-dropdown-item>
+            <el-dropdown-menu class="log-more-menu">
+              <el-dropdown-item command="export:csv" :icon="Download" :disabled="!!error" :title="t('components.logViewer.exportTip')">{{ t('logx.more.exportCsv') }}</el-dropdown-item>
+              <el-dropdown-item command="export:jsonl" :icon="Download" :disabled="!!error">{{ t('logx.more.exportJsonl') }}</el-dropdown-item>
+              <el-dropdown-item command="copy:view" :icon="Copy" :disabled="!entries.length" divided>{{ t('logx.more.copyView') }}</el-dropdown-item>
+              <el-dropdown-item command="marker" :icon="SeparatorHorizontal">{{ t('logx.marker.add') }}</el-dropdown-item>
+              <el-dropdown-item v-for="d in densities" :key="d" :command="`density:${d}`" :icon="view.density === d ? Check : undefined" :divided="d === 'comfortable'" :class="{ 'no-icon': view.density !== d }">
+                {{ t(`logx.density.${d}`) }}
+              </el-dropdown-item>
+              <el-dropdown-item command="toggle:wrap" :icon="view.wrap ? Check : undefined" :class="{ 'no-icon': !view.wrap }" divided>{{ t('logx.view.wrap') }}</el-dropdown-item>
+              <el-dropdown-item command="toggle:ms" :icon="view.ms ? Check : undefined" :class="{ 'no-icon': !view.ms }">{{ t('logx.view.ms') }}</el-dropdown-item>
+              <el-dropdown-item command="toggle:merge" :icon="view.merge ? Check : undefined" :class="{ 'no-icon': !view.merge }">{{ t('logx.view.merge') }}</el-dropdown-item>
+              <template v-if="kinds.access && isMobile">
+                <el-dropdown-item command="toggle:hideBanned" :icon="hide.banned ? Check : undefined" :class="{ 'no-icon': !hide.banned }" divided>{{ t('components.logViewer.hideBanned') }}</el-dropdown-item>
+                <el-dropdown-item command="toggle:hideAdmin" :icon="hide.admin ? Check : undefined" :class="{ 'no-icon': !hide.admin }">{{ t('components.logViewer.hideAdmin') }}</el-dropdown-item>
+              </template>
+              <el-dropdown-item v-if="canClear" command="clear" :icon="Trash2" divided class="more-danger" data-test="log-clear">{{ t('logx.clear.menu', { module: moduleTitle }) }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <el-button v-if="clearable" size="small" text :icon="Trash2" @click="clear">{{ t('common.clear') }}</el-button>
         <!-- 全屏查看：日志区占满整个窗口，Esc 或再次点击退出 -->
         <el-button
           size="small"
@@ -90,11 +109,11 @@
       </span>
     </div>
     <div v-show="showAdvanced" class="toolbar advanced">
-      <el-input v-model="filters.ip" size="small" class="f-ip" clearable :placeholder="t('components.logViewer.ip')" />
-      <el-input v-if="kinds.host" v-model="filters.host" size="small" class="f-host" clearable :placeholder="t('components.logViewer.host')" />
-      <el-input v-if="kinds.status" v-model="filters.status" size="small" class="f-status" clearable :placeholder="t('components.logViewer.status')" />
-      <el-select v-model="filters.range" size="small" class="f-range">
-        <el-option v-for="r in ranges" :key="r" :label="t(`components.logViewer.range.${r}`)" :value="r" />
+      <el-input v-model="filters.ip" size="small" class="f-ip" clearable :placeholder="t('components.logViewer.ip')" :aria-label="t('logx.field.ip')" />
+      <el-input v-if="kinds.host" v-model="filters.host" size="small" class="f-host" clearable :placeholder="t('components.logViewer.host')" :aria-label="t('logx.field.host')" />
+      <el-input v-if="kinds.status" v-model="filters.status" size="small" class="f-status" clearable :placeholder="t('components.logViewer.status')" :aria-label="t('logx.field.status')" />
+      <el-select v-model="filters.range" size="small" class="f-range" :aria-label="t('logx.rangeLabel')">
+        <el-option v-for="r in RANGES" :key="r" :label="t(`components.logViewer.range.${r}`)" :value="r" />
       </el-select>
       <el-date-picker
         v-if="filters.range === 'custom'"
@@ -107,11 +126,30 @@
       />
       <span class="hint">{{ t('components.logViewer.fieldTip') }}</span>
     </div>
+    <!-- 查看边界：只看边界之后的日志，可随时恢复历史；边界失效（服务重启）时改按时间并提示 -->
+    <div v-if="boundary" class="bar boundary" role="status" data-test="log-boundary">
+      <TimerReset :size="14" aria-hidden="true" />
+      <span>{{ t('logx.boundary.active', { time: boundaryTime }) }}</span>
+      <span v-if="boundary.reset" class="warn-text">{{ t('logx.boundary.reset') }}</span>
+      <el-button size="small" link type="primary" data-test="log-show-history" @click="clearBoundary">{{ t('logx.boundary.showHistory') }}</el-button>
+      <el-button size="small" link @click="addMarker">{{ t('logx.marker.add') }}</el-button>
+    </div>
+    <!-- 更新失败：保留上次成功的数据，显示最后成功时间与重试 -->
+    <div v-if="failing && loaded" class="bar failing" role="status" data-test="log-failing">
+      <TriangleAlert :size="14" aria-hidden="true" />
+      <span>{{ t('logx.live.failed', { time: lastOkText, error: lastError }) }}</span>
+      <el-button size="small" link type="primary" @click="retry">{{ t('common.retry') }}</el-button>
+    </div>
     <div v-if="error" class="error-tip">{{ error }}</div>
+    <div v-if="selected.size" class="bar selection" role="status" data-test="log-selection">
+      <span>{{ t('logx.select.count', { n: selected.size }) }}</span>
+      <el-button size="small" link type="primary" @click="copySelected(false)">{{ t('logx.select.copy') }}</el-button>
+      <el-button size="small" link @click="selected.clear()">{{ t('logx.select.clear') }}</el-button>
+    </div>
     <div class="box-wrap">
       <div
         ref="box"
-        class="box mono"
+        :class="['box', 'mono', { nowrap: !view.wrap }]"
         :style="boxStyle"
         @scroll.passive="onScroll"
         @wheel.passive="onUserScroll"
@@ -122,37 +160,39 @@
         <!-- 内容容器：观察其高度变化（新日志、懒渲染的行显示出真实高度），贴底时保持贴底 -->
         <div ref="inner">
           <div v-if="hasMore" class="more">
-            <el-button size="small" text :loading="loadingMore" @click="loadEarlier">{{ t('components.logViewer.loadEarlier') }}</el-button>
+            <el-button size="small" text :loading="loadingMore" data-test="log-load-earlier" @click="loadEarlier">{{ t('components.logViewer.loadEarlier') }}</el-button>
           </div>
-          <div v-for="e in entries" :key="e.seq" :class="['line', e.level]">
-            <span class="time">{{ e.timeText }}</span>
-            <span class="lvl">{{ e.level.toUpperCase() }}</span>
-            <span v-if="e.source" class="src" :title="t('components.logViewer.filterBy')" @click="applyField('source', e.source)">[{{ e.source }}]</span>
-            <span>
-              <template v-for="(p, i) in e.parts" :key="i">
-                <mark v-if="p.hit">{{ p.text }}</mark>
-                <template v-else>{{ p.text }}</template>
-              </template>
-            </span>
-            <!-- 消息里没有出现的字段（例如 WAF 命中日志的域名、访问日志的站点名称）以标签显示，点击即按该字段过滤 -->
-            <span
-              v-for="f in e.extra"
-              :key="f.key"
-              :class="['field', { static: !clickableField(f.key) }]"
-              :title="clickableField(f.key) ? t('components.logViewer.filterBy') : undefined"
-              @click="applyField(f.key, f.value)"
-            >
-              {{ fieldLabel(f.key) }}={{ fieldValue(f.key, f.value) }}
-            </span>
-            <IpGeo v-if="e.fields?.ip" :ip="e.fields.ip" hide-lan class="geo" />
+          <LogLines
+            v-if="entries.length"
+            :items="items"
+            :density="view.density"
+            :wrap="view.wrap"
+            :mobile="isMobile"
+            :expanded-groups="expandedGroups"
+            :gap-loading="gapLoading"
+            :selected="selected"
+            @field="applyField"
+            @open="openDetail"
+            @copy="copyRow"
+            @copy-group="copyGroup"
+            @toggle-group="toggleGroup"
+            @marker-rename="renameMarker"
+            @marker-remove="removeMarker"
+            @gap-load="loadGap"
+            @select="onSelect"
+          />
+          <div v-else class="empty" data-test="log-empty" :data-kind="emptyState">
+            <span>{{ emptyText }}</span>
+            <el-button v-if="emptyState === 'error'" size="small" link type="primary" @click="retry">{{ t('common.retry') }}</el-button>
+            <el-button v-if="emptyState === 'boundary'" size="small" link type="primary" @click="clearBoundary">{{ t('logx.boundary.showHistory') }}</el-button>
+            <el-button v-if="emptyState === 'noMatch' && active" size="small" link type="primary" @click="doReset">{{ t('components.logViewer.reset') }}</el-button>
           </div>
-          <div v-if="!entries.length" class="empty">{{ active ? t('components.logViewer.noMatch') : t('components.logViewer.empty') }}</div>
         </div>
       </div>
-      <!-- 翻看历史（离开底部）或关闭了自动滚动时有新日志到达，显示回到最新的按钮 -->
-      <button v-if="showJump" type="button" class="jump" @click="jumpLatest">
+      <!-- 翻看历史（离开底部）或暂停时有新日志到达，显示回到最新的按钮 -->
+      <button v-if="showJump" type="button" class="jump" data-test="log-jump" @click="jumpLatest">
         <ArrowDownToLine :size="13" />
-        <span>{{ newCount > 0 ? t('components.logViewer.newLogs', { n: newCount > 999 ? '999+' : newCount }) : t('components.logViewer.jumpLatest') }}</span>
+        <span>{{ jumpText }}</span>
       </button>
     </div>
     <!-- 拖动条：调整日志区高度（鼠标与触摸），双击恢复默认，获得焦点后可用方向键调整；撑满父容器与全屏时不需要 -->
@@ -174,75 +214,89 @@
     >
       <span class="grip" />
     </div>
+    <LogDetail :entry="detail" :mobile="isMobile" :module-label="moduleTitle" @close="detail = null" @field="onDetailField" />
+    <LogClearDialog v-if="canClear" v-model="clearOpen" :url="url" :module-title="moduleTitle" @cleared="onCleared" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, useZIndex } from 'element-plus'
-import { ArrowDownToLine, CircleHelp, Download, Filter, Maximize2, Minimize2, RotateCcw, Search, SearchX, Trash2 } from 'lucide-vue-next'
-import IpGeo from './IpGeo.vue'
-import { api, ApiError, type LogEntry } from '../api'
+import { ElMessage, ElMessageBox, useZIndex } from 'element-plus'
+import {
+  ArrowDownToLine,
+  Check,
+  CircleHelp,
+  Copy,
+  Download,
+  Ellipsis,
+  Filter,
+  History,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  RotateCcw,
+  Search,
+  SearchX,
+  SeparatorHorizontal,
+  TimerReset,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-vue-next'
+import LogLines from './LogLines.vue'
+import LogDetail from './LogDetail.vue'
+import LogClearDialog from './LogClearDialog.vue'
+import { api, ApiError, errorText, type LogEntry } from '../api'
 import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
-import { MIN_HEIGHT, atBottom, clampHeight, keyHeight, loadHeight, maxHeight, saveHeight } from '../logView'
+import { copyText } from '../composables/useClipboard'
+import { MIN_HEIGHT, atBottom, clampHeight, keyHeight, loadHeight, loadView, maxHeight, saveHeight, saveView, type LogViewPrefs } from '../logView'
+import { RANGES, advancedCount, clearChip, emptyFilters, filterQuery as buildQuery, filtersActive, isPastFixedRange, kindsOf, moduleIdOf, rangeStart, resetFilters, type LogFilters } from '../logFilters'
+import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, parseLogMeta, pruneBefore, pushPending, type Boundary, type LogMeta, type PendingState } from '../logLive'
+import { displayItems, formatTime, highlightTerms, termsRegExp, toRow, toRows, type Gap, type Marker, type Row } from '../logRows'
+import { entriesText, entryLine, groupText } from '../logCopy'
+import { isReadonly, navByModule } from '../nav'
 
 const { t, locale } = useI18n()
 
 // height 可覆盖默认高度；fill 时组件撑满父容器，日志区占据工具栏以外的全部高度（独立日志页用）；
-// initial 为打开时的过滤条件，例如拓扑页按站点与访客 IP 查看访问日志（site 为站点名称，完整匹配）；
-// listener 为监听器 key（完整匹配），listenerLabel 只用于在标签上显示
+// initial 为打开时的过滤条件（入口约束），例如拓扑页按站点与访客 IP 查看访问日志（site 为站点名称，完整匹配）；
+// listener 为监听器 key（完整匹配），listenerLabel 只用于在标签上显示；
+// clearable 表示当前身份可以清空该模块日志（系统日志、只读账号、仅查看的入口不传）；
+// title 为模块名称，缺省按导航取
 const props = defineProps<{
   url: string
   clearable?: boolean
   height?: string
   fill?: boolean
-  initial?: { ip?: string; site?: string; host?: string; listener?: string; listenerLabel?: string }
+  initial?: Partial<Pick<LogFilters, 'ip' | 'site' | 'host' | 'listener' | 'listenerLabel' | 'source' | 'q' | 'level' | 'exclude' | 'range' | 'custom' | 'status'>>
+  title?: string
 }>()
+const emit = defineEmits<{ filters: [f: LogFilters] }>()
 
-// 首次只拉最近 PAGE 条，更早的日志点“加载更早的日志”按页补充；轮询追加后最多保留 MAX 条
+// 首次只拉最近 PAGE 条，更早的日志点“加载更早的日志”按页补充；轮询追加后最多保留 MAX 条；
+// 暂停时新日志最多缓存 MAX 条，超过后只记录溢出，恢复时按游标补取
 const PAGE = 200
 const MAX = 2000
 
-// 消息按关键词切成片段，命中的片段高亮；extra 为消息中没有出现的字段
-type Part = { text: string; hit: boolean }
-type Row = LogEntry & { timeText: string; parts: Part[]; extra: { key: string; value: string }[] }
-
-// 带结构化字段的模块显示对应的过滤项；IP 对所有日志都可用（没有字段时从消息中识别地址）。
-// access 表示有访问日志，显示“隐藏被封禁来源”“隐藏后台自身请求”开关
-const moduleKinds: Record<string, { host?: boolean; status?: boolean; access?: boolean }> = {
-  webservice: { host: true, status: true, access: true },
-  waf: { host: true },
-}
-const moduleId = computed(() => props.url.match(/^\/api\/([^/]+)\/logs$/)?.[1] ?? '')
-const kinds = computed(() => moduleKinds[moduleId.value] ?? {})
-
-// 时间范围：相对范围在每次查询时按当前时间计算，新日志仍会持续追加
-const ranges = ['all', '15m', '1h', '6h', '24h', '7d', 'custom'] as const
-type Range = (typeof ranges)[number]
-const rangeMs: Record<string, number> = { '15m': 15 * 60e3, '1h': 3600e3, '6h': 6 * 3600e3, '24h': 24 * 3600e3, '7d': 7 * 24 * 3600e3 }
-
-function emptyFilters() {
-  return {
-    level: 'all',
-    source: '',
-    q: '',
-    exclude: '',
-    ip: '',
-    host: '',
-    site: '',
-    listener: '',
-    listenerLabel: '',
-    status: '',
-    range: 'all' as Range,
-    custom: null as [Date, Date] | null,
+const moduleId = computed(() => moduleIdOf(props.url))
+const kinds = computed(() => kindsOf(moduleId.value))
+const moduleTitle = computed(() => {
+  if (props.title) {
+    return props.title
   }
-}
-const filters = reactive({ ...emptyFilters(), ...(props.initial ?? {}) })
-// 带入了 IP 或域名条件时展开高级过滤，让用户看到当前生效的条件
-const showAdvanced = ref(!!(props.initial?.ip || props.initial?.host))
+  const nav = moduleId.value ? navByModule(moduleId.value) : undefined
+  return nav ? t(nav.titleKey) : t('logs.system')
+})
+// 清空入口：系统日志、只读账号与未声明可清空的入口（如仅查看的站点弹窗）都不显示；后端仍独立鉴权
+const canClear = computed(() => !!props.clearable && !!moduleId.value && !isReadonly.value)
+
+const filters = reactive<LogFilters>({ ...emptyFilters(), ...(props.initial ?? {}) })
+// 带入了 IP、域名、状态码或时间条件时展开高级过滤，让用户看到当前生效的条件
+const showAdvanced = ref(!!(props.initial?.ip || props.initial?.host || props.initial?.status || (props.initial?.range && props.initial.range !== 'all')))
+watch(filters, (f) => emit('filters', { ...f }), { deep: true })
 
 // 访问日志的显示开关，保存在 localStorage，不随“重置”清除。
 // 管理员自己的请求（尤其是日志页每 2 秒的轮询）默认隐藏，避免“看日志产生日志”；被封禁来源的请求默认显示，便于审计
@@ -271,33 +325,68 @@ watch(hide, (v) => {
   }
 })
 
-const entries = ref<Row[]>([])
-const follow = ref(true)
+const isMobile = useIsMobile()
+// 显示偏好：舒适/紧凑/原始文本、换行、毫秒、合并重复；手机与桌面分开记，手机默认两行摘要（舒适）
+const densities = ['comfortable', 'compact', 'raw'] as const
+const view = reactive<LogViewPrefs>(loadView(storage(), isMobile.value))
+watch(view, (v) => saveView(storage(), isMobile.value, v))
+
+const entries = shallowRef<Row[]>([])
 const box = ref<HTMLElement>()
 const inner = ref<HTMLElement>()
 // 缓冲中可能还有更早的日志
 const hasMore = ref(false)
 const loadingMore = ref(false)
-// 过滤参数无效时后端返回的错误
+// 首次加载失败的原因（过滤参数无效、无权限等）；status 为 HTTP 状态码
 const error = ref('')
+const errorStatus = ref(0)
+// 首次加载完成
+const loaded = ref(false)
+// 轮询失败：保留上次成功的数据，显示最后成功时间与重试
+const failing = ref(false)
+const lastError = ref('')
+const lastOk = ref(0)
 // 已加载日志中出现过的来源；切换过滤条件后仍保留
 const seenSources = ref<string[]>([])
 // 后端给出的来源：配置中的全部来源（例如还没有访问记录的监听器）与日志中出现过的来源（包括已挤出内存、只在文件里的）
 const apiSources = ref<string[]>([])
 // away：用户离开了底部在翻看历史，此时新日志照常追加，但不再自动滚到底部打断浏览；
-// newCount：离开底部或关闭自动滚动后到达的新日志条数，显示在“回到最新”按钮上
+// newCount：离开底部后到达的新日志条数，显示在“回到最新”按钮上
 const away = ref(false)
 const newCount = ref(0)
-const showJump = computed(() => entries.value.length > 0 && (away.value || newCount.value > 0))
+// 暂停：冻结可见内容与选区，新日志放进有界缓存
+const paused = ref(false)
+const pending = shallowRef<PendingState<Row>>({ items: [], overflow: false })
+// 已拉取到的最大序号（增量拉取的游标）；暂停时会领先于已显示的最后一条
 let lastSeq = 0
-let loaded = false
 // 轮询裁剪上限：用户每加载一页历史就放宽相应条数，避免刚加载的旧日志被下一次轮询裁掉
 let keep = MAX
-// 清空或修改过滤条件时递增，丢弃之前发出、之后才返回的请求结果
+// 清空或修改过滤条件时递增，丢弃之前发出、之后才返回的请求结果；同时取消进行中的请求
 let generation = 0
+let controller = new AbortController()
 // 正在进行首次拉取的 generation，-1 表示没有。reload 直接调用 poll，绕过了 usePolling 的防重入，
 // 首次拉取未返回时轮询触发的 poll 据此跳过，避免同一组条件重复发出首次查询
 let initialGen = -1
+// 最近一次响应的元数据（水位、内存最早序号、进程标识）
+let meta: LogMeta | null = null
+
+// 查看边界（从现在看）
+const boundary = shallowRef<Boundary | null>(null)
+const settingBoundary = ref(false)
+const boundaryTime = computed(() => (boundary.value ? formatTime(boundary.value.time) : ''))
+// 测试分隔线与缺口：只属于本次视图
+const markers = ref<Marker[]>([])
+const gaps = ref<Gap[]>([])
+let nextId = 1
+const gapLoading = ref(0)
+// 已展开的合并组
+const expandedGroups = reactive(new Set<number>())
+// 多选
+const selected = reactive(new Set<number>())
+let anchorSeq = 0
+// 详情
+const detail = shallowRef<Row | null>(null)
+const clearOpen = ref(false)
 
 const sourceOptions = computed(() => {
   const list = [...new Set([...apiSources.value, ...seenSources.value])].sort((a, b) => a.localeCompare(b))
@@ -305,6 +394,66 @@ const sourceOptions = computed(() => {
     list.unshift(filters.source)
   }
   return list
+})
+
+const advCount = computed(() => advancedCount(filters, kinds.value, isMobile.value))
+const active = computed(() => filtersActive(filters, kinds.value))
+const pastRange = computed(() => isPastFixedRange(filters))
+const status = computed(() => liveStatus({ loaded: loaded.value, paused: paused.value, away: away.value, pastRange: pastRange.value, failing: failing.value }))
+const lastOkText = computed(() => (lastOk.value ? formatTime(new Date(lastOk.value).toISOString()) : '-'))
+const liveText = computed(() => {
+  switch (status.value) {
+    case 'paused':
+      return pending.value.overflow ? t('logx.live.pausedOverflow', { n: MAX }) : pending.value.items.length ? t('logx.live.pausedCount', { n: pending.value.items.length }) : t('logx.live.paused')
+    case 'history':
+      return t('logx.live.history')
+    case 'error':
+      return t('logx.live.error')
+    case 'browsing':
+      return t('logx.live.browsing')
+    case 'loading':
+      return t('logx.live.loading')
+    default:
+      return t('logx.live.live')
+  }
+})
+const liveTitle = computed(() => (paused.value ? t('logx.live.resumeTip') : t('logx.live.pauseTip')))
+
+const emptyState = computed(() => emptyKind({ loaded: loaded.value, status: errorStatus.value, error: error.value, filtered: active.value, boundary: !!boundary.value }))
+const emptyText = computed(() => {
+  switch (emptyState.value) {
+    case 'loading':
+      return t('logx.empty.loading')
+    case 'forbidden':
+      return t('logx.empty.forbidden')
+    case 'error':
+      return t('logx.empty.error')
+    case 'boundary':
+      return t('logx.empty.boundary', { time: boundaryTime.value })
+    case 'noMatch':
+      return t('components.logViewer.noMatch')
+    default:
+      return t('components.logViewer.empty')
+  }
+})
+
+const items = computed(() =>
+  displayItems(entries.value, {
+    merge: view.merge && view.density !== 'raw',
+    expanded: expandedGroups,
+    markers: markers.value,
+    gaps: gaps.value,
+    days: view.density !== 'raw',
+  }),
+)
+
+const showJump = computed(() => entries.value.length > 0 && (away.value || newCount.value > 0 || (paused.value && (pending.value.items.length > 0 || pending.value.overflow))))
+const jumpText = computed(() => {
+  if (paused.value && pending.value.overflow) {
+    return t('logx.live.pausedOverflow', { n: MAX })
+  }
+  const n = paused.value ? pending.value.items.length : newCount.value
+  return n > 0 ? t('components.logViewer.newLogs', { n: n > 999 ? '999+' : n }) : t('components.logViewer.jumpLatest')
 })
 
 // loadSources 拉取来源列表；失败时保留上次的结果，下拉里仍有已加载日志中的来源
@@ -324,7 +473,12 @@ async function loadSources() {
   }
 }
 
-// exportLogs 按当前筛选条件导出日志：用下载链接让浏览器直接把响应流式写入文件，导出大量日志时不占页面内存。
+// currentQuery 当前视图的查询参数（筛选条件 + 边界 + 原始文本），查询、翻页与导出共用
+function currentQuery(): string {
+  return buildQuery(filters, { kinds: kinds.value, hide, ...boundaryParams(boundary.value) }) + (view.density === 'raw' ? '&raw=1' : '')
+}
+
+// exportLogs 按当前视图导出日志（含落盘的历史与归档、遵守查看边界）：用下载链接让浏览器直接把响应流式写入文件，导出大量日志时不占页面内存。
 // 链接带不上界面语言的请求头，用 lang 参数让导出内容与关键词匹配都按界面语言
 async function exportLogs(format: string) {
   // 先用轻量的来源接口确认会话仍有效：会话过期时 api 会跳转登录页，避免浏览器把 401 的错误 JSON 当作导出文件保存
@@ -338,7 +492,7 @@ async function exportLogs(format: string) {
   }
   const q = new URLSearchParams({ format, lang: String(locale.value) })
   const a = document.createElement('a')
-  a.href = `${props.url}/export?${q.toString()}${filterQuery()}`
+  a.href = `${props.url}/export?${q.toString()}${currentQuery()}`
   a.rel = 'noopener'
   a.download = ''
   document.body.appendChild(a)
@@ -346,174 +500,24 @@ async function exportLogs(format: string) {
   a.remove()
 }
 
-// 高级过滤项中已填写的数量，显示在按钮上；自定义时间范围清空了日期时不会发出时间条件，不计入
-const rangeActive = computed(() => (filters.range === 'custom' ? !!filters.custom?.[0] : filters.range !== 'all'))
-const isMobile = useIsMobile()
-// 手机上级别、来源与「不包含」也收在「更多筛选」里，一并计入按钮上的数字
-const advancedCount = computed(
-  () =>
-    [
-      filters.ip,
-      kinds.value.host && filters.host,
-      kinds.value.status && filters.status,
-      rangeActive.value,
-      isMobile.value && filters.level !== 'all',
-      isMobile.value && filters.source,
-      isMobile.value && filters.exclude.trim(),
-    ].filter(Boolean).length,
-)
-const active = computed(
-  () =>
-    filters.level !== 'all' ||
-    !!filters.source ||
-    !!filters.q.trim() ||
-    !!filters.exclude.trim() ||
-    (kinds.value.access && (!!filters.site || !!filters.listener)) ||
-    advancedCount.value > 0,
-)
-
-// filterQuery 把过滤条件拼成查询参数（不含 since/before/limit）
-function filterQuery(): string {
-  const q = new URLSearchParams()
-  if (filters.level !== 'all') {
-    q.set('level', filters.level)
-  }
-  const add = (k: string, v: string) => {
-    if (v.trim()) {
-      q.set(k, v.trim())
-    }
-  }
-  add('source', filters.source)
-  add('q', filters.q)
-  add('exclude', filters.exclude)
-  add('ip', filters.ip)
-  if (kinds.value.host) {
-    add('host', filters.host)
-  }
-  if (kinds.value.status) {
-    add('status', filters.status)
-  }
-  if (kinds.value.access) {
-    add('site', filters.site)
-    add('listener', filters.listener)
-    if (hide.banned) {
-      q.set('hideBanned', '1')
-    }
-    if (hide.admin) {
-      q.set('hideAdmin', '1')
-    }
-  }
-  if (filters.range === 'custom') {
-    if (filters.custom) {
-      q.set('from', filters.custom[0].toISOString())
-      q.set('to', filters.custom[1].toISOString())
-    }
-  } else if (filters.range !== 'all') {
-    q.set('from', new Date(Date.now() - rangeMs[filters.range]).toISOString())
-  }
-  const s = q.toString()
-  return s ? `&${s}` : ''
+// arr 把接口返回值规范为数组：旧版本后端没有命中时返回 null
+function arr(v: LogEntry[] | null | undefined): LogEntry[] {
+  return Array.isArray(v) ? v : []
 }
 
-// 关键词拆分，逐字符照搬后端 logbuf.ParseKeywords，保证高亮的词与实际过滤的词一致：
-// 空格、制表符与全角空格分隔；双引号开始短语（可以出现在词中间），再遇到双引号时结束当前词，未闭合时到末尾为止；
-// 词首的 - 表示排除（排除词不高亮），单独一个 - 不构成词
-function highlightTerms(): string[] {
-  const out: string[] = []
-  let cur = ''
-  let quoted = false
-  let neg = false
-  let has = false
-  const emit = () => {
-    if (has && cur && !neg) {
-      out.push(cur.toLowerCase())
-    }
-    cur = ''
-    quoted = false
-    neg = false
-    has = false
-  }
-  // for...of 按码点遍历，与 Go 的 range 字符串一致
-  for (const r of filters.q) {
-    if (r === '"') {
-      if (quoted) {
-        emit()
-      } else {
-        quoted = true
-        has = true
-      }
-    } else if (!quoted && (r === ' ' || r === '\t' || r === '\u3000')) {
-      emit()
-    } else if (r === '-' && !quoted && !has) {
-      neg = true
-      has = true
-    } else {
-      cur += r
-      has = true
-    }
-  }
-  emit()
-  return out
-}
-
-function escapeRe(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function splitParts(msg: string, re: RegExp | null): Part[] {
-  if (!re) {
-    return [{ text: msg, hit: false }]
-  }
-  const parts: Part[] = []
-  let last = 0
-  for (const m of msg.matchAll(re)) {
-    const i = m.index ?? 0
-    if (i > last) {
-      parts.push({ text: msg.slice(last, i), hit: false })
-    }
-    parts.push({ text: m[0], hit: true })
-    last = i + m[0].length
-  }
-  if (last < msg.length) {
-    parts.push({ text: msg.slice(last), hit: false })
-  }
-  return parts
-}
-
-function toRows(list: LogEntry[]): Row[] {
-  const terms = highlightTerms()
-  const re = terms.length ? new RegExp(terms.map(escapeRe).join('|'), 'gi') : null
+function rowsOf(list: LogEntry[]): Row[] {
+  const rows = toRows(list, filters.q, { ms: view.ms })
+  // 记下出现过的来源，供来源下拉使用
   const sources = new Set(seenSources.value)
-  const rows = list.map((e) => {
-    if (e.source) {
-      sources.add(e.source)
+  for (const r of rows) {
+    if (r.source) {
+      sources.add(r.source)
     }
-    // 方法、路径等字段通常已在消息里或过于琐碎，只为可用于筛选的字段显示标签
-    const extra = Object.entries(e.fields ?? {})
-      .filter(([k, v]) => tagKeys.includes(k) && v && !e.message.includes(v))
-      .map(([key, value]) => ({ key, value }))
-    return { ...e, timeText: new Date(e.time).toLocaleString(), parts: splitParts(e.message, re), extra }
-  })
+  }
   if (sources.size !== seenSources.value.length) {
     seenSources.value = [...sources].sort()
   }
   return rows
-}
-
-const fieldKeys = ['ip', 'host', 'site', 'status', 'method', 'path', 'rule', 'user', 'deny', 'admin']
-// deny 为访问被拦截的原因，admin 为请求所带管理后台登录态的用户名
-const tagKeys = ['ip', 'host', 'site', 'status', 'rule', 'user', 'deny', 'admin']
-const denyReasons = ['ban', 'ip', 'country', 'rateLimit', 'waf']
-function fieldLabel(key: string) {
-  return fieldKeys.includes(key) ? t(`components.logViewer.field.${key}`) : key
-}
-// 拦截原因与后台用户只作提示：没有对应的过滤项，作为关键词也会误命中其他日志，由上方的显示开关控制
-function clickableField(key: string) {
-  return key !== 'deny' && key !== 'admin'
-}
-// fieldValue 把拦截原因翻译成界面文字，其他字段原样显示
-function fieldValue(key: string, value: string) {
-  return key === 'deny' && denyReasons.includes(value) ? t(`components.logViewer.deny.${value}`) : value
 }
 
 // applyField 点击来源或字段标签时按该值过滤；没有专门过滤项的字段作为关键词追加
@@ -522,11 +526,16 @@ function applyField(key: string, value: string) {
     filters.source = value
     return
   }
-  if (!clickableField(key)) {
+  if (key === 'deny' || key === 'admin') {
     return
   }
   if (key === 'ip') {
     filters.ip = value
+  } else if (key === 'listener' && kinds.value.access) {
+    // 监听器按 key 完整匹配，区分同名站点所在的 IPv4、IPv6 监听器
+    filters.listener = value
+    filters.listenerLabel = ''
+    return
   } else if (key === 'site' && kinds.value.access) {
     // 站点名称按完整匹配过滤，不会混入名称相近的其他站点
     filters.site = value
@@ -543,26 +552,31 @@ function applyField(key: string, value: string) {
   showAdvanced.value = true
 }
 
+function onDetailField(key: string, value: string) {
+  detail.value = null
+  applyField(key, value)
+}
+
 // clearListener 去掉监听器条件，显示用的名称一并清除
 function clearListener() {
-  filters.listener = ''
-  filters.listenerLabel = ''
+  clearChip(filters, 'listener')
 }
 
-function resetFilters() {
-  Object.assign(filters, emptyFilters())
+// doReset 清除用户输入的筛选，保留入口约束（站点、监听器等，需要时点标签上的 × 明确扩大范围）
+function doReset() {
+  Object.assign(filters, resetFilters(props.initial ?? {}))
 }
 
-// scrollToEnd 开启自动滚动时滚到最新一条。行使用 content-visibility: auto，未渲染的行按估算高度（19px）计算；
+// scrollToEnd 跟随时滚到最新一条。行使用 content-visibility: auto，未渲染的行按估算高度计算；
 // 长行换行（移动端尤其明显）后实际更高，滚到底后底部的行按真实高度布局，总高度随之变大，只滚一次会停在中间。
 // 每次滚到底后等两帧（第一帧的回调早于这一帧的布局），布局更新后若仍未贴底就再滚，最多几次
-// 用户离开底部时不自动滚动；force 用于“回到最新”按钮，不受自动滚动开关限制。
+// 用户离开底部或暂停时不自动滚动；force 用于“回到最新”按钮。
 // 滚动期间 autoScrolling 为真，onScroll 忽略这些由程序触发的滚动；用户在此期间滚轮、触摸或按下滚动条时
 // （onUserScroll）递增 autoToken 中止循环，避免与用户的操作抢滚动位置
 let autoToken = 0
 let autoScrolling = false
 async function scrollToEnd(force = false) {
-  if (!force && (!follow.value || away.value)) {
+  if (!force && (paused.value || away.value)) {
     return
   }
   await nextTick()
@@ -579,7 +593,7 @@ async function scrollToEnd(force = false) {
       }
       el.scrollTop = el.scrollHeight
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      if (token !== autoToken || (!force && !follow.value) || el.scrollHeight - el.scrollTop - el.clientHeight < 2) {
+      if (token !== autoToken || (!force && paused.value) || el.scrollHeight - el.scrollTop - el.clientHeight < 2) {
         break
       }
     }
@@ -602,7 +616,7 @@ function onUserScroll() {
   }
 }
 
-// onScroll 记录用户是否离开了底部；回到底部时清零新日志计数，恢复自动滚动
+// onScroll 记录用户是否离开了底部；回到底部时清零新日志计数，恢复跟随
 function onScroll() {
   const el = box.value
   if (autoScrolling || !el) {
@@ -614,68 +628,197 @@ function onScroll() {
   }
 }
 
-// jumpLatest 回到最新一条并恢复自动滚动：取消勾选“自动滚动”后点按钮同样重新开启
+// jumpLatest 回到最新一条并恢复实时跟随：暂停时先恢复（放出缓存的新日志）
 function jumpLatest() {
-  follow.value = true
+  if (paused.value) {
+    void resume()
+    return
+  }
   away.value = false
   newCount.value = 0
   void scrollToEnd(true)
 }
 
-// 首次拉取最近一页，之后按序号增量拉取，只追加新日志
-async function poll() {
-  const gen = generation
-  const fq = filterQuery()
-  if (!loaded && initialGen === gen) {
+function togglePause() {
+  if (status.value === 'error') {
+    retry()
     return
   }
-  try {
-    if (!loaded) {
-      initialGen = gen
-      const list = await api.get<LogEntry[]>(`${props.url}?since=0&limit=${PAGE}${fq}`)
-      if (gen !== generation) {
-        return
-      }
-      loaded = true
-      error.value = ''
-      hasMore.value = list.length >= PAGE
-      entries.value = toRows(list)
-      if (list.length) {
-        lastSeq = list[list.length - 1].seq
-      }
-      await scrollToEnd()
-      return
+  if (paused.value) {
+    void resume()
+  } else {
+    paused.value = true
+  }
+}
+
+// resume 恢复实时：缓存未溢出时直接接上；溢出时按游标拉取最新一页，中间放一个可补取的缺口
+async function resume() {
+  const p = pending.value
+  paused.value = false
+  pending.value = { items: [], overflow: false }
+  away.value = false
+  newCount.value = 0
+  if (!p.overflow) {
+    if (p.items.length) {
+      append(p.items)
     }
-    const list = await api.get<LogEntry[]>(`${props.url}?since=${lastSeq}${fq}`)
+    await scrollToEnd(true)
+    return
+  }
+  const gen = generation
+  const shown = entries.value.length ? entries.value[entries.value.length - 1].seq : 0
+  try {
+    const list = arr(await api.get<LogEntry[] | null>(`${props.url}?since=${shown}&limit=${PAGE}${currentQuery()}`, controller.signal))
     if (gen !== generation) {
       return
     }
+    if (list.length >= PAGE) {
+      gaps.value = [...gaps.value, { id: nextId++, after: shown, before: list[0].seq }]
+    }
+    append(rowsOf(list))
     if (list.length) {
-      lastSeq = list[list.length - 1].seq
-      // 用户在翻看历史或关闭了自动滚动：不打断当前位置，累计新日志条数
-      if (away.value || !follow.value) {
-        newCount.value += list.length
+      lastSeq = Math.max(lastSeq, list[list.length - 1].seq)
+    }
+  } catch {
+    // 下一轮轮询会继续拉取
+  }
+  await scrollToEnd(true)
+}
+
+// append 把新行接到列表末尾（按序号去重），超出上限时丢掉最旧的部分
+function append(rows: Row[]) {
+  const r = appendUnique(entries.value, rows, keep)
+  if (r.trimmed) {
+    // 超出上限时丢掉最旧的部分，仍可通过“加载更早的日志”找回
+    hasMore.value = true
+  }
+  entries.value = r.list
+}
+
+// 首次拉取最近一页，之后按序号增量拉取，只追加新日志
+async function poll() {
+  const gen = generation
+  const fq = currentQuery()
+  if (!loaded.value && initialGen === gen) {
+    return
+  }
+  // 固定的历史时间范围已经结束：首屏加载后不再轮询
+  if (loaded.value && pastRange.value) {
+    return
+  }
+  const signal = controller.signal
+  try {
+    if (!loaded.value) {
+      initialGen = gen
+      const { data, headers } = await api.getWithHeaders<LogEntry[] | null>(`${props.url}?since=0&limit=${PAGE}${fq}`, signal)
+      const list = Array.isArray(data) ? data : []
+      if (gen !== generation) {
+        return
       }
-      const next = entries.value.concat(toRows(list))
-      if (next.length > keep) {
-        // 超出上限时丢掉最旧的部分，仍可通过“加载更早的日志”找回
-        hasMore.value = true
+      meta = parseLogMeta(headers)
+      if (boundary.value) {
+        const nb = checkBoundary(boundary.value, meta)
+        if (nb !== boundary.value) {
+          boundary.value = nb
+          reload()
+          return
+        }
       }
-      entries.value = next.slice(-keep)
+      loaded.value = true
+      error.value = ''
+      errorStatus.value = 0
+      markOk()
+      hasMore.value = list.length >= PAGE
+      entries.value = rowsOf(list)
+      // 没有命中时游标取查询前的水位：水位之前没有符合条件的日志，之后写入的会被增量拉取取到
+      // 水位在查询之前取得，水位之前符合条件的日志都已在本次结果里，之后写入的会被增量拉取取到；
+      // 游标取两者较大者，筛选命中很少时也不会每轮从很早的序号重新扫描
+      lastSeq = Math.max(list.length ? list[list.length - 1].seq : 0, boundary.value?.seq ?? 0, meta?.head ?? 0)
       await scrollToEnd()
+      return
+    }
+    const since = lastSeq
+    const { data, headers } = await api.getWithHeaders<LogEntry[] | null>(`${props.url}?since=${since}${fq}`, signal)
+    const list = Array.isArray(data) ? data : []
+    if (gen !== generation) {
+      return
+    }
+    const m = parseLogMeta(headers)
+    markOk()
+    // 服务重启（进程标识变化）或序号回退：序号边界与增量游标都不再可靠，边界改按时间，重新拉取
+    if (meta && m && (m.epoch !== meta.epoch || m.head < since)) {
+      meta = m
+      if (boundary.value) {
+        boundary.value = checkBoundary(boundary.value, m)
+      }
+      ElMessage.warning(t('logx.live.sourceReset'))
+      reload()
+      return
+    }
+    // 离线或暂停期间写入太多，上次游标之后有日志已挤出内存：放一个缺口，可点击从历史补取
+    if (hasOutageGap(since, m)) {
+      gaps.value = [...gaps.value, { id: nextId++, after: since, before: m!.oldest }]
+    }
+    meta = m
+    if (list.length) {
+      lastSeq = Math.max(lastSeq, list[list.length - 1].seq)
+      const rows = rowsOf(list)
+      if (paused.value) {
+        pending.value = pushPending(pending.value, rows, MAX)
+      } else {
+        if (away.value) {
+          newCount.value += list.length
+        }
+        append(rows)
+        await scrollToEnd()
+      }
+    }
+    // 游标推进到本次查询前的水位：水位之前符合条件的内存日志都已取到，缺口只记一次，下一轮不会重复扫描与提示
+    if (m && m.head > lastSeq) {
+      lastSeq = m.head
+    }
+    // 相对时间范围随时间滑动：移出已过期的记录
+    const start = rangeStart(filters)
+    if (start && !paused.value) {
+      const pruned = pruneBefore(entries.value, start)
+      if (pruned !== entries.value) {
+        entries.value = pruned
+      }
     }
   } catch (e) {
-    // 过滤参数无效时显示原因；网络抖动时下一轮重试
-    if (gen === generation && !loaded) {
-      error.value = (e as Error).message
+    if (signal.aborted || gen !== generation) {
+      return
+    }
+    // 首次加载失败显示原因；之后的失败保留上次成功的数据，显示最后成功时间与重试
+    if (!loaded.value) {
+      error.value = errorText(e)
+      errorStatus.value = e instanceof ApiError ? e.status : 0
       entries.value = []
       hasMore.value = false
+    } else {
+      failing.value = true
+      lastError.value = errorText(e)
     }
   } finally {
     // 只清除自己设置的标记；条件已变化时新的首次拉取会设置新的 generation
     if (initialGen === gen) {
       initialGen = -1
     }
+  }
+}
+
+function markOk() {
+  failing.value = false
+  lastError.value = ''
+  lastOk.value = Date.now()
+}
+
+// retry 手动重试：首次加载失败时重新加载，否则立即拉取一次
+function retry() {
+  if (!loaded.value) {
+    reload()
+  } else {
+    void poll()
   }
 }
 
@@ -688,7 +831,7 @@ async function loadEarlier() {
   loadingMore.value = true
   const gen = generation
   try {
-    const list = await api.get<LogEntry[]>(`${props.url}?before=${first.seq}&limit=${PAGE}${filterQuery()}`)
+    const list = arr(await api.get<LogEntry[] | null>(`${props.url}?before=${first.seq}&limit=${PAGE}${currentQuery()}`, controller.signal))
     if (gen !== generation) {
       return
     }
@@ -698,13 +841,14 @@ async function loadEarlier() {
     }
     const el = box.value
     const oldHeight = el?.scrollHeight ?? 0
+    const oldTop = el?.scrollTop ?? 0
     // 用户在翻看历史：放宽裁剪上限保住刚加载的这一页；视为离开底部，新日志不再把位置拉到底部
     away.value = true
     keep = Math.max(keep, entries.value.length + list.length)
-    entries.value = toRows(list).concat(entries.value)
+    entries.value = rowsOf(list).concat(entries.value)
     await nextTick()
     if (el) {
-      el.scrollTop += el.scrollHeight - oldHeight
+      el.scrollTop = oldTop + el.scrollHeight - oldHeight
       away.value = !atBottom(el)
     }
   } catch {
@@ -714,32 +858,206 @@ async function loadEarlier() {
   }
 }
 
-// reload 丢弃已加载的日志，按当前条件重新拉取最近一页
+// loadGap 补取缺口：取缺口区间内最新的一页插到缺口位置，区间还有更早的日志时缺口上移继续保留
+async function loadGap(g: Gap) {
+  if (gapLoading.value) {
+    return
+  }
+  gapLoading.value = g.id
+  const gen = generation
+  try {
+    const list = arr(await api.get<LogEntry[] | null>(`${props.url}?since=${g.after}&before=${g.before}&limit=${PAGE}${currentQuery()}`, controller.signal))
+    if (gen !== generation) {
+      return
+    }
+    const rows = rowsOf(list)
+    const at = entries.value.findIndex((r) => r.seq >= g.before)
+    const next = entries.value.slice()
+    next.splice(at < 0 ? next.length : at, 0, ...rows)
+    keep = Math.max(keep, next.length)
+    entries.value = next
+    gaps.value = gaps.value
+      .map((x) => (x.id === g.id ? (list.length >= PAGE ? { ...x, before: list[0].seq } : null) : x))
+      .filter((x): x is Gap => !!x)
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  } finally {
+    gapLoading.value = 0
+  }
+}
+
+// reload 丢弃已加载的日志，按当前条件重新拉取最近一页；取消上一组条件仍在进行的请求
+let lastLoadedQuery = ''
 function reload() {
   generation++
-  loaded = false
+  controller.abort()
+  controller = new AbortController()
+  lastLoadedQuery = currentQuery()
+  loaded.value = false
   lastSeq = 0
   keep = MAX
   hasMore.value = false
-  follow.value = true
   away.value = false
   newCount.value = 0
+  failing.value = false
+  paused.value = false
+  pending.value = { items: [], overflow: false }
+  gaps.value = []
+  expandedGroups.clear()
+  selected.clear()
   void poll()
 }
 
-async function clear() {
-  await api.del(props.url)
-  generation++
+// startBoundary 「从现在看」：取服务端该模块未套筛选条件的最新序号作为边界，此后只看边界之后的日志。
+// 请求返回（拿到水位）即为边界建立的时点，界面显示「只看 hh:mm:ss 之后」
+async function startBoundary() {
+  if (settingBoundary.value) {
+    return
+  }
+  settingBoundary.value = true
+  try {
+    const { headers } = await api.getWithHeaders<LogEntry[]>(`${props.url}?since=${lastSeq}&limit=1`)
+    const m = parseLogMeta(headers)
+    if (!m) {
+      ElMessage.warning(t('logx.boundary.unsupported'))
+      return
+    }
+    boundary.value = makeBoundary(m)
+    markers.value = []
+    reload()
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  } finally {
+    settingBoundary.value = false
+  }
+}
+
+// clearBoundary 「显示历史」：移除临时边界，保留筛选条件与入口约束
+function clearBoundary() {
+  boundary.value = null
+  reload()
+}
+
+// addMarker 在当前最新一条之后插入测试分隔线，只存在于本次视图
+function addMarker() {
+  const now = new Date().toISOString()
+  markers.value = [...markers.value, { id: nextId++, afterSeq: lastSeq, label: t('logx.marker.default', { n: markers.value.length + 1, time: formatTime(now) }), time: now }]
+  void scrollToEnd()
+}
+
+async function renameMarker(id: number) {
+  const m = markers.value.find((x) => x.id === id)
+  if (!m) {
+    return
+  }
+  try {
+    const { value } = await ElMessageBox.prompt(t('logx.marker.renamePrompt'), t('logx.marker.rename'), {
+      inputValue: m.label,
+      inputValidator: (v: string) => (v.trim().length > 0 && v.length <= 80) || t('logx.marker.renameInvalid'),
+      confirmButtonText: t('common.confirm'),
+      cancelButtonText: t('common.cancel'),
+    })
+    markers.value = markers.value.map((x) => (x.id === id ? { ...x, label: value.trim() } : x))
+  } catch {
+    // 取消
+  }
+}
+
+function removeMarker(id: number) {
+  markers.value = markers.value.filter((x) => x.id !== id)
+}
+
+function toggleGroup(seq: number) {
+  if (expandedGroups.has(seq)) {
+    expandedGroups.delete(seq)
+  } else {
+    expandedGroups.add(seq)
+  }
+}
+
+function openDetail(r: Row) {
+  detail.value = r
+}
+
+function copyRow(r: Row) {
+  void copyText(entryLine(r))
+}
+
+function copyGroup(rows: Row[], whole: boolean) {
+  void copyText(groupText(rows, whole))
+}
+
+// onSelect 多选：Shift 连选从上次选中的行到当前行，Ctrl/Cmd 或多选模式下点按切换，手机长按进入多选
+function onSelect(r: Row, mode: 'toggle' | 'range' | 'long') {
+  if (mode === 'range' && anchorSeq) {
+    const lo = Math.min(anchorSeq, r.seq)
+    const hi = Math.max(anchorSeq, r.seq)
+    for (const e of entries.value) {
+      if (e.seq >= lo && e.seq <= hi) {
+        selected.add(e.seq)
+      }
+    }
+    return
+  }
+  if (selected.has(r.seq)) {
+    selected.delete(r.seq)
+  } else {
+    selected.add(r.seq)
+  }
+  anchorSeq = r.seq
+}
+
+// copySelected 复制选中的记录（按时间顺序）
+function copySelected(_context: boolean) {
+  const list = entries.value.filter((e) => selected.has(e.seq))
+  void copyText(entriesText(list))
+}
+
+function onMore(cmd: string | number | object) {
+  const c = String(cmd)
+  if (c.startsWith('export:')) {
+    void exportLogs(c.slice(7))
+  } else if (c === 'copy:view') {
+    void copyText(entriesText(entries.value))
+  } else if (c === 'marker') {
+    addMarker()
+  } else if (c.startsWith('density:')) {
+    view.density = c.slice(8) as LogViewPrefs['density']
+  } else if (c === 'toggle:wrap') {
+    view.wrap = !view.wrap
+  } else if (c === 'toggle:ms') {
+    view.ms = !view.ms
+  } else if (c === 'toggle:merge') {
+    view.merge = !view.merge
+  } else if (c === 'toggle:hideBanned') {
+    hide.banned = !hide.banned
+  } else if (c === 'toggle:hideAdmin') {
+    hide.admin = !hide.admin
+  } else if (c === 'clear') {
+    clearOpen.value = true
+  }
+}
+
+// onCleared 清空成功：丢弃旧请求、重置增量与历史状态、刷新来源并重新获取，服务继续写入的新日志随后出现
+function onCleared() {
   entries.value = []
+  markers.value = []
   // 清空时后端一并清除了记录的来源，重新拉取（只剩配置中的来源）
   seenSources.value = []
   apiSources.value = []
   void loadSources()
-  hasMore.value = false
-  keep = MAX
-  away.value = false
-  newCount.value = 0
+  reload()
+  ElMessage.success(t('logx.clear.done', { module: moduleTitle.value }))
 }
+
+// 显示毫秒切换后重新格式化时间；关键词高亮在重新查询时更新
+watch(
+  () => view.ms,
+  (ms) => {
+    const re = termsRegExp(highlightTerms(filters.q))
+    entries.value = entries.value.map((r) => toRow(r, re, { ms }))
+  },
+)
 
 // ---- 日志区高度：拖动条调整，按位置（页面卡片 / 弹窗）分别记在浏览器里 ----
 const heightScope = props.height ? 'dialog' : 'card'
@@ -855,7 +1173,7 @@ function onWindowResize() {
 }
 
 // 日志区尺寸变化（拖动、全屏、窗口缩放、筛选栏换行）或内容高度变化（content-visibility 跳过渲染的行
-// 显示后按真实高度布局，长行换行时比估算的高）时：贴底并开启自动滚动的保持贴底，避免最新日志被挤出视野。
+// 显示后按真实高度布局，长行换行时比估算的高）时：贴底跟随时保持贴底，避免最新日志被挤出视野。
 // 滚动事件先于 ResizeObserver 回调处理，用户上翻时 away 已经更新，不会被拉回底部
 let boxObserver: ResizeObserver | undefined
 function observeBox() {
@@ -865,7 +1183,7 @@ function observeBox() {
   }
   boxObserver = new ResizeObserver(() => {
     boxHeightNow.value = Math.round(el.getBoundingClientRect().height)
-    if (follow.value && !away.value && !autoScrolling) {
+    if (!paused.value && !away.value && !autoScrolling) {
       el.scrollTop = el.scrollHeight
     }
   })
@@ -879,7 +1197,7 @@ function observeBox() {
 const { nextZIndex } = useZIndex()
 const fullZ = ref(0)
 // 全屏时工具栏里的级别、来源等下拉框弹出层挂在 body 下，同样放行其内部滚动，否则长列表滚不动
-const lockScroll = useScrollLock(['.log-viewer.full', '.el-select__popper', '.el-picker__popper', '.el-dropdown__popper', '.el-popper'])
+const lockScroll = useScrollLock(['.log-viewer.full', '.el-select__popper', '.el-picker__popper', '.el-dropdown__popper', '.el-popper', '.log-detail'])
 function toggleFull() {
   setFull(!full.value)
 }
@@ -897,7 +1215,7 @@ function setFull(on: boolean) {
   lockScroll(on)
 }
 // onFullKey 全屏时按 Esc 退出。在捕获阶段处理并阻止传播，弹窗里的日志退出全屏时不会连带关闭弹窗；
-// 下拉框、日期选择等弹出层打开时先让 Esc 关闭弹出层
+// 下拉框、日期选择等弹出层或详情、确认框打开时先让 Esc 关闭它们
 function onFullKey(e: KeyboardEvent) {
   if (e.key !== 'Escape' || e.isComposing) {
     return
@@ -905,7 +1223,7 @@ function onFullKey(e: KeyboardEvent) {
   const popper = Array.from(document.querySelectorAll<HTMLElement>('.el-select__popper, .el-picker__popper, .el-dropdown__popper')).some(
     (el) => el.style.display !== 'none' && el.getAttribute('aria-hidden') !== 'true',
   )
-  if (popper) {
+  if (popper || detail.value || clearOpen.value) {
     return
   }
   e.preventDefault()
@@ -925,16 +1243,25 @@ onBeforeUnmount(() => {
   }
   boxObserver?.disconnect()
   endDrag()
+  generation++
+  controller.abort()
+  if (full.value) {
+    lockScroll(false)
+  }
 })
 
-// 修改过滤条件后稍等片刻再查询，输入关键词时不必每个字都请求一次。
+// 修改过滤条件后稍等片刻再查询，输入关键词时不必每个字都请求一次；与已加载的条件相同时不重复查询。
 // 相对时间范围用到 Date.now()，它不是响应式依赖，只有过滤条件本身变化时才会重新计算并触发
 let debounce: number | undefined
 watch(
-  () => filterQuery(),
+  () => currentQuery(),
   () => {
     window.clearTimeout(debounce)
-    debounce = window.setTimeout(reload, 350)
+    debounce = window.setTimeout(() => {
+      if (currentQuery() !== lastLoadedQuery) {
+        reload()
+      }
+    }, 350)
   },
 )
 watch(
@@ -953,10 +1280,13 @@ const polling = usePolling(poll, 2000)
 
 onMounted(async () => {
   void loadSources()
+  lastLoadedQuery = currentQuery()
   // 首次拉取完成后再开始轮询，避免首屏请求较慢时重复拉取
   await poll()
   polling.start()
 })
+
+defineExpose({ reload, filters })
 </script>
 
 <style scoped>
@@ -1012,7 +1342,7 @@ onMounted(async () => {
   color: var(--el-text-color-secondary);
   font-size: var(--g-fs-sm);
 }
-/* 导出与清空靠右排列 */
+/* 实时状态、从现在看、更多与全屏靠右排列 */
 .actions {
   display: inline-flex;
   align-items: center;
@@ -1021,6 +1351,69 @@ onMounted(async () => {
 }
 .actions .el-button + .el-button {
   margin-left: 0;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g-space-1);
+  height: 24px;
+  padding: 0 var(--g-space-3);
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--g-radius-pill);
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: var(--g-fs-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--el-color-success);
+}
+.live.browsing::before,
+.live.loading::before {
+  background: var(--el-color-info);
+}
+.live.paused::before,
+.live.history::before {
+  background: var(--el-color-warning);
+}
+.live.error {
+  color: var(--g-text-danger);
+  border-color: var(--el-color-danger-light-5);
+}
+.live.error::before {
+  background: var(--el-color-danger);
+}
+.live:hover,
+.live:focus-visible {
+  border-color: var(--el-color-primary-light-5);
+  outline: none;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g-space-1) var(--g-space-3);
+  margin-bottom: var(--g-space-3);
+  padding: var(--g-space-2) var(--g-space-4);
+  border-radius: var(--g-radius-sm);
+  font-size: var(--g-fs-sm);
+  background: var(--el-fill-color-light);
+}
+.bar.boundary {
+  background: var(--el-color-primary-light-9);
+  color: var(--g-text-primary);
+}
+.bar.failing {
+  background: var(--el-color-danger-light-9);
+  color: var(--g-text-danger);
+}
+.warn-text {
+  color: var(--g-text-warning);
 }
 .error-tip {
   color: var(--el-color-danger);
@@ -1037,66 +1430,15 @@ onMounted(async () => {
   font-size: var(--g-fs-sm);
   line-height: 1.6;
 }
-.line {
-  white-space: pre-wrap;
-  word-break: break-all;
-  /* 滚动区域外的行跳过布局与绘制，日志多时首屏与滚动更流畅；auto 让浏览器记住已渲染行的真实高度 */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 19px;
-}
 .more {
   text-align: center;
   margin-bottom: var(--g-space-1);
 }
-.time {
-  color: var(--el-text-color-secondary);
-  margin-right: var(--g-space-3);
-}
-.lvl {
-  display: inline-block;
-  width: 48px;
-}
-.src {
-  color: var(--gately-accent);
-  margin-right: var(--g-space-2);
-  cursor: pointer;
-}
-.src:hover,
-.field:hover {
-  text-decoration: underline;
-}
-.geo {
-  margin-left: var(--g-space-3);
-}
-.field {
-  margin-left: var(--g-space-3);
-  padding: 0 var(--g-space-1);
-  border-radius: var(--g-radius-xs);
-  font-size: var(--g-fs-xs);
-  color: var(--el-text-color-secondary);
-  background: var(--el-fill-color);
-  cursor: pointer;
-}
-.field.static {
-  cursor: default;
-  text-decoration: none;
-}
-mark {
-  color: inherit;
-  background: color-mix(in srgb, var(--el-color-warning) 35%, transparent);
-  border-radius: 2px;
-}
-.warn .lvl {
-  color: var(--g-text-warning);
-}
-.error .lvl,
-.error {
-  color: var(--g-text-danger);
-}
-.debug {
-  opacity: 0.7;
-}
 .empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g-space-2);
   color: var(--el-text-color-secondary);
 }
 /* 日志区与“回到最新”按钮的定位容器 */
@@ -1196,6 +1538,7 @@ mark {
 @media (max-width: 767.98px) {
   .box {
     height: 240px;
+    padding: var(--g-space-2) var(--g-space-3);
     font-size: var(--g-fs-xs);
   }
   /* 触摸设备上拖动条加高，便于手指按住 */
@@ -1209,17 +1552,42 @@ mark {
   .log-viewer.full {
     padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
   }
-  .time {
-    display: block;
-    margin-right: 0;
+  .toolbar {
+    gap: var(--g-space-2);
+  }
+  /* 手机：关键词占满剩余宽度，按钮只显示图标 */
+  .f-q {
+    flex: 1 1 9em;
+    width: auto;
+    min-width: 0;
   }
   .f-source,
-  .f-q,
   .f-ip,
   .f-host,
   .f-custom {
     width: 100%;
     max-width: none;
   }
+  .btn-label,
+  .live-text {
+    display: none;
+  }
+  .actions {
+    margin-left: 0;
+  }
+  .live {
+    height: 32px;
+    padding: 0 var(--g-space-3);
+  }
+}
+</style>
+
+<style>
+/* 「更多」菜单：没有勾选图标的选项与有图标的选项文字对齐 */
+.log-more-menu .el-dropdown-menu__item.no-icon {
+  padding-left: calc(var(--g-space-5) + 14px + var(--g-space-1));
+}
+.log-more-menu .el-dropdown-menu__item.more-danger {
+  color: var(--el-color-danger);
 }
 </style>

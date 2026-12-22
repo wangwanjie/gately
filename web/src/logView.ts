@@ -86,3 +86,50 @@ export function keyHeight(key: string, cur: number, viewport: number): number | 
       return undefined
   }
 }
+
+// ---- 显示偏好：舒适/紧凑/原始文本、换行、毫秒、合并相邻重复；只保存显示方式，不含任何日志内容或搜索词 ----
+export type LogDensity = 'comfortable' | 'compact' | 'raw'
+export interface LogViewPrefs {
+  density: LogDensity
+  wrap: boolean
+  ms: boolean
+  merge: boolean
+}
+
+// viewKey 返回显示偏好的存储键：手机与桌面分开记（手机默认两行摘要）
+export function viewKey(mobile: boolean): string {
+  return mobile ? 'gately.logs.view.m' : 'gately.logs.view'
+}
+
+export function defaultView(mobile: boolean): LogViewPrefs {
+  return { density: mobile ? 'comfortable' : 'compact', wrap: true, ms: false, merge: true }
+}
+
+// loadView 读取显示偏好；没有或内容损坏时逐项回到默认值
+export function loadView(store: Storage | undefined, mobile: boolean): LogViewPrefs {
+  const out = defaultView(mobile)
+  try {
+    const v = JSON.parse(store?.getItem(viewKey(mobile)) ?? '{}')
+    if (v && typeof v === 'object') {
+      if (v.density === 'comfortable' || v.density === 'compact' || v.density === 'raw') {
+        out.density = v.density
+      }
+      for (const k of ['wrap', 'ms', 'merge'] as const) {
+        if (typeof v[k] === 'boolean') {
+          out[k] = v[k]
+        }
+      }
+    }
+  } catch {
+    // 存储不可用或内容损坏时使用默认值
+  }
+  return out
+}
+
+export function saveView(store: Storage | undefined, mobile: boolean, v: LogViewPrefs): void {
+  try {
+    store?.setItem(viewKey(mobile), JSON.stringify({ density: v.density, wrap: v.wrap, ms: v.ms, merge: v.merge }))
+  } catch {
+    // 存储不可用时只在本页生效
+  }
+}
