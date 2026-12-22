@@ -82,5 +82,6 @@
   "pageRange": "{from}–{to} von {total}",
   "leaveTitle": "Ungespeicherte Änderungen",
   "leaveConfirm": "Diese Seite hat ungespeicherte Änderungen, die beim Verlassen verloren gehen.",
-  "leaveDiscard": "Verwerfen und verlassen"
+  "leaveDiscard": "Verwerfen und verlassen",
+  "filter": "Filter"
 }

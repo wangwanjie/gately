@@ -82,5 +82,6 @@
   "pageRange": "{total} 件中 {from}–{to} 件",
   "leaveTitle": "未保存の変更",
   "leaveConfirm": "このページには未保存の変更があります。移動すると変更は失われます。",
-  "leaveDiscard": "破棄して移動"
+  "leaveDiscard": "破棄して移動",
+  "filter": "絞り込み"
 }

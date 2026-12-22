@@ -82,5 +82,6 @@
   "pageRange": "총 {total}개 중 {from}–{to}",
   "leaveTitle": "저장하지 않은 변경",
   "leaveConfirm": "이 페이지에 저장하지 않은 변경이 있으며 나가면 사라집니다.",
-  "leaveDiscard": "버리고 나가기"
+  "leaveDiscard": "버리고 나가기",
+  "filter": "필터"
 }

@@ -82,5 +82,6 @@
   "pageRange": "第 {from}–{to} 筆，共 {total} 筆",
   "leaveTitle": "未儲存的修改",
   "leaveConfirm": "目前頁面有未儲存的修改，離開後這些修改會遺失。",
-  "leaveDiscard": "放棄修改並離開"
+  "leaveDiscard": "放棄修改並離開",
+  "filter": "篩選"
 }

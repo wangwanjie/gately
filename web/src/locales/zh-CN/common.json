@@ -82,5 +82,6 @@
   "pageRange": "第 {from}–{to} 条，共 {total} 条",
   "leaveTitle": "未保存的修改",
   "leaveConfirm": "当前页面有未保存的修改，离开后这些修改会丢失。",
-  "leaveDiscard": "放弃修改并离开"
+  "leaveDiscard": "放弃修改并离开",
+  "filter": "筛选"
 }

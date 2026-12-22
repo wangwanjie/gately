@@ -82,5 +82,6 @@
   "pageRange": "{from}–{to} de {total}",
   "leaveTitle": "Cambios sin guardar",
   "leaveConfirm": "Esta página tiene cambios sin guardar que se perderán si sale.",
-  "leaveDiscard": "Descartar y salir"
+  "leaveDiscard": "Descartar y salir",
+  "filter": "Filtrar"
 }

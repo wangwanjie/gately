@@ -82,5 +82,6 @@
   "pageRange": "{from}–{to} sur {total}",
   "leaveTitle": "Modifications non enregistrées",
   "leaveConfirm": "Cette page contient des modifications non enregistrées qui seront perdues si vous la quittez.",
-  "leaveDiscard": "Abandonner et quitter"
+  "leaveDiscard": "Abandonner et quitter",
+  "filter": "Filtrer"
 }

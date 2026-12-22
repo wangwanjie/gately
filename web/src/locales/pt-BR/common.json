@@ -82,5 +82,6 @@
   "pageRange": "{from}–{to} de {total}",
   "leaveTitle": "Alterações não salvas",
   "leaveConfirm": "Esta página tem alterações não salvas que serão perdidas se você sair.",
-  "leaveDiscard": "Descartar e sair"
+  "leaveDiscard": "Descartar e sair",
+  "filter": "Filtrar"
 }

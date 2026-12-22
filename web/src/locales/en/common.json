@@ -82,5 +82,6 @@
   "pageRange": "{from}–{to} of {total}",
   "leaveTitle": "Unsaved changes",
   "leaveConfirm": "This page has unsaved changes that will be lost if you leave.",
-  "leaveDiscard": "Discard and leave"
+  "leaveDiscard": "Discard and leave",
+  "filter": "Filter"
 }
