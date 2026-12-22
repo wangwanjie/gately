@@ -28,8 +28,6 @@
   "src/components/FileUsers.vue": 20,
   "src/components/ForcePasswordDialog.vue": 10,
   "src/components/FreshnessBadge.vue": 4,
-  "src/components/FrpsSourceList.vue": 7,
-  "src/components/FrpsStatus.vue": 29,
   "src/components/GettingStarted.vue": 24,
   "src/components/GroupHeader.vue": 4,
   "src/components/GroupedList.vue": 7,
