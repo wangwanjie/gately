@@ -686,6 +686,8 @@ export function buildThemeVars(t: ThemeDef): Record<string, string> {
     '--gately-accent': t.primary,
     '--g-radius': `${t.radius}px`,
     '--g-radius-sm': `${Math.max(2, Math.round(t.radius * 0.8))}px`,
+    // 小标签、输入内小块的圆角：随卡片圆角缩放，锐角偏好下不会比卡片还圆，最大保持原来的 4px
+    '--g-radius-xs': `${Math.max(2, Math.min(4, Math.round(t.radius * 0.4)))}px`,
     '--g-border': t.border,
     '--g-sidebar-bg': t.sidebar,
     '--g-header-bg': t.sidebar + 'd9',
