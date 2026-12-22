@@ -478,7 +478,7 @@ func (m *Module) handleWake(w http.ResponseWriter, r *http.Request) {
 // wake 发送唤醒包并记录日志，管理界面、接口与巴法云共用。
 func (m *Module) wake(d Device) (int, error) {
 	n, err := Wake(d)
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	if err != nil {
 		log.Errorf("发送唤醒包失败: %v", err)
 		return 0, err

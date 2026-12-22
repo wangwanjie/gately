@@ -182,7 +182,7 @@ func (m *Module) applyLocked(key string) {
 	}
 	rt := m.runs[key]
 	if rt == nil {
-		rt = &instRuntime{sup: proc.New(m.logs.Logger(inst.Name))}
+		rt = &instRuntime{sup: proc.New(m.logs.Logger(inst.Name).With(logbuf.Fields{logbuf.FieldObj: inst.Key}))}
 		m.runs[key] = rt
 	}
 	rt.sup.Stop()
@@ -190,7 +190,7 @@ func (m *Module) applyLocked(key string) {
 	if !m.started || !inst.Enable {
 		return
 	}
-	log := m.logs.Logger(inst.Name)
+	log := m.logs.Logger(inst.Name).With(logbuf.Fields{logbuf.FieldObj: inst.Key})
 	bin, err := m.resolveBin()
 	if err != nil {
 		rt.err = err.Error()

@@ -11,6 +11,7 @@ import (
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/outbound"
 )
 
@@ -145,7 +146,7 @@ func (m *Module) deleteRemote(ctx context.Context, t Task, targets []remoteTarge
 	if label == "" {
 		label = t.Provider
 	}
-	log := m.logs.Logger(label)
+	log := m.logs.Logger(label).With(logbuf.Fields{logbuf.FieldObj: t.Key})
 	timeout := time.Duration(t.HTTPTimeout) * time.Second
 	if timeout <= 0 {
 		timeout = defaultTimeout * time.Second

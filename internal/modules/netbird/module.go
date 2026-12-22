@@ -310,12 +310,12 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		stopRuntime(rt)
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt := &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
+	rt := &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	m.runs[in.Key] = rt
 	if sig == "" {
 		return
 	}
-	log := m.logs.Logger(cliSource(in.Name))
+	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
@@ -999,7 +999,7 @@ func (m *Module) Routes(r module.Router) {
 			rt.cacheAt = time.Time{}
 		}
 		m.mu.Unlock()
-		m.logs.Logger(cliSource(inst.Name)).Infof("已退出登录，本机已从组网中删除")
+		m.logs.Logger(cliSource(inst.Name)).With(logbuf.Fields{logbuf.FieldObj: inst.Key}).Infof("已退出登录，本机已从组网中删除")
 		httpx.OK(w, map[string]bool{"ok": true})
 	}))
 	module.DocOf(r, "POST /instances/{key}/logout", module.Doc{Summary: "退出实例的登录"})
@@ -1063,7 +1063,7 @@ func (m *Module) logoutLocked(rt *instRuntime) {
 		return
 	}
 	if out, err := proc.Output(20*time.Second, cli, append(in.CLIArgs(dir), "logout"), nil); err != nil {
-		m.logs.Logger(cliSource(in.Name)).Warnf("退出登录失败: %s", strings.TrimSpace(string(out)))
+		m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}).Warnf("退出登录失败: %s", strings.TrimSpace(string(out)))
 	}
 }
 

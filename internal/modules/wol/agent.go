@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 )
 
@@ -235,7 +236,7 @@ func (h *agentHub) send(ctx context.Context, key, action string) error {
 
 // agentPower 经客户端执行电源操作。
 func (m *Module) agentPower(ctx context.Context, d Device, action string) error {
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	if err := m.agents.send(ctx, d.Key, action); err != nil {
 		log.Errorf(actionTexts[action].failed, err)
 		return err
@@ -373,7 +374,7 @@ func (m *Module) handleAgentToken(w http.ResponseWriter, r *http.Request) {
 	}
 	m.mu.Unlock()
 	m.agents.drop(key)
-	m.logs.Logger(name).Infof("已重新生成客户端凭据，旧客户端需用新凭据重新安装")
+	m.logs.Logger(name).With(logbuf.Fields{logbuf.FieldObj: key}).Infof("已重新生成客户端凭据，旧客户端需用新凭据重新安装")
 	httpx.OK(w, map[string]string{"agentToken": tok})
 }
 
@@ -459,7 +460,7 @@ func (m *Module) handleAgentPoll(w http.ResponseWriter, r *http.Request) {
 	}
 	host, osName, version := cleanField(form.Get("host"), 64), cleanField(form.Get("os"), 64), cleanField(form.Get("version"), 32)
 	addr := httpx.ClientIP(r)
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	now := time.Now()
 
 	if agentPollHook != nil {
@@ -590,7 +591,7 @@ func (m *Module) handleAgentAck(w http.ResponseWriter, r *http.Request) {
 		agentText(w, http.StatusBadRequest, "bad request")
 		return
 	}
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	h := m.agents
 	h.mu.Lock()
 	c := h.conns[d.Key]

@@ -102,7 +102,7 @@ func (m *Module) startRuleLocked(rule Rule) {
 		m.errors[rule.Key] = "SNI 与协议分流规则已移到「协议分流」模块"
 		return
 	}
-	r := newRunner(rule, m.cfg.Settings, m.logs.Logger(ruleLabel(rule)))
+	r := newRunner(rule, m.cfg.Settings, m.logs.Logger(ruleLabel(rule)).With(logbuf.Fields{logbuf.FieldObj: rule.Key}))
 	if err := r.start(m.ctx); err != nil {
 		m.errors[rule.Key] = err.Error()
 		m.fw.Want(rule.Key, nil, nil)
@@ -166,7 +166,7 @@ func (m *Module) restartLocked(key string) {
 	if r, ok := m.runners[key]; ok && m.cfg.Settings.Enable {
 		for _, rule := range m.cfg.Rules {
 			if rule.Key == key && rule.Enable && r.canUpdate(rule, m.cfg.Settings) {
-				r.update(rule, m.cfg.Settings, m.logs.Logger(ruleLabel(rule)))
+				r.update(rule, m.cfg.Settings, m.logs.Logger(ruleLabel(rule)).With(logbuf.Fields{logbuf.FieldObj: rule.Key}))
 				m.setRuleErrorLocked(rule, r)
 				// 自动放行开关不影响监听，在热更新时同步
 				m.syncFirewallLocked(rule, r)

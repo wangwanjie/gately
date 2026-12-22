@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/outbound"
 )
@@ -500,7 +501,8 @@ func (m *Module) ingressRoutes(r module.Router) {
 			httpx.Error(w, http.StatusBadGateway, "保存路由规则失败: %v", err)
 			return
 		}
-		m.logs.Logger(name).Infof("已更新路由规则：%d 条，配置版本 %d", len(rules), saved.Version)
+		log := m.logs.Logger(name).With(logbuf.Fields{logbuf.FieldObj: req.PathValue("key")})
+		log.Infof("已更新路由规则：%d 条，配置版本 %d", len(rules), saved.Version)
 		v, err := newIngressView(info, saved)
 		if err != nil {
 			httpx.Error(w, http.StatusBadGateway, "%v", err)
@@ -511,11 +513,11 @@ func (m *Module) ingressRoutes(r module.Router) {
 			for _, d := range v.DNS {
 				switch d.Status {
 				case dnsCreated:
-					m.logs.Logger(name).Infof("已创建 DNS 记录 %s CNAME %s.cfargotunnel.com", d.Hostname, info.TunnelID)
+					log.Infof("已创建 DNS 记录 %s CNAME %s.cfargotunnel.com", d.Hostname, info.TunnelID)
 				case dnsConflict:
-					m.logs.Logger(name).Warnf("%s 已有 DNS 记录 %s，未修改", d.Hostname, d.Existing)
+					log.Warnf("%s 已有 DNS 记录 %s，未修改", d.Hostname, d.Existing)
 				case dnsFailed:
-					m.logs.Logger(name).Warnf("%s 的 DNS 记录同步失败: %s", d.Hostname, d.Error)
+					log.Warnf("%s 的 DNS 记录同步失败: %s", d.Hostname, d.Error)
 				}
 			}
 		}

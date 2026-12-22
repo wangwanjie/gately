@@ -68,9 +68,9 @@ func portFree(addr string) bool {
 	return true
 }
 
-// generatedAPILocked 返回实例的生成接口，没有时新建。实例未运行且端口已被其他程序占用时换一个端口，
+// generatedAPILocked 返回实例的生成接口，没有时新建；name 为实例名称，用作日志来源。实例未运行且端口已被其他程序占用时换一个端口，
 // 否则 frp 会因为 webServer 监听失败而退出；实例运行中时端口由它自己占用，保持不变。调用方持有 mu。
-func (m *Module) generatedAPILocked(bin, key string) *statsAPI {
+func (m *Module) generatedAPILocked(bin, key, name string) *statsAPI {
 	id := apiID(bin, key)
 	a := m.apis[id]
 	runs := m.clients
@@ -87,7 +87,7 @@ func (m *Module) generatedAPILocked(bin, key string) *statsAPI {
 	port, err := m.freeLoopbackPortLocked()
 	if err != nil {
 		// 取不到端口时沿用旧接口（可能仍可用），一次都没有时不开启，实例照常运行，只是看不到运行状态
-		m.logs.Logger(logSource(bin, key)).Warnf("分配读取运行状态的本机端口失败: %v", err)
+		m.instLog(bin, key, name).Warnf("分配读取运行状态的本机端口失败: %v", err)
 		return a
 	}
 	buf := make([]byte, 16)
@@ -216,7 +216,7 @@ func (m *Module) clientAPIPrefixLocked(c *Client) string {
 	if wsInt(extraWebServer(c.ExtraConfig, c.reserved()), "port") > 0 {
 		return ""
 	}
-	if a := m.generatedAPILocked(binClient, c.Key); a != nil {
+	if a := m.generatedAPILocked(binClient, c.Key, c.Name); a != nil {
 		return a.toml()
 	}
 	return ""
@@ -227,7 +227,7 @@ func (m *Module) serverAPIPrefixLocked(s *Server) string {
 	if s.DashboardPort != 0 {
 		return ""
 	}
-	if a := m.generatedAPILocked(binServer, s.Key); a != nil {
+	if a := m.generatedAPILocked(binServer, s.Key, s.Name); a != nil {
 		return a.toml()
 	}
 	return ""

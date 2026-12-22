@@ -431,7 +431,7 @@ func (b *bemfaClient) dispatch(topic, payload string) {
 	}
 	b.last[k] = time.Now()
 	b.mu.Unlock()
-	log := m.logs.Logger(dev.Name)
+	log := m.logs.Logger(dev.Name).With(logbuf.Fields{logbuf.FieldObj: dev.Key})
 	// 关机要等 SSH 执行完，放到独立 goroutine 中，不阻塞接收其他指令与心跳
 	go func() {
 		if cmd == "on" {

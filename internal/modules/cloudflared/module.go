@@ -385,7 +385,7 @@ func (m *Module) applyLocked(key string) {
 	}
 	rt := m.runs[key]
 	if rt == nil {
-		rt = &runtime{sup: proc.New(m.logs.Logger(t.Name))}
+		rt = &runtime{sup: proc.New(m.logs.Logger(t.Name).With(logbuf.Fields{logbuf.FieldObj: t.Key}))}
 		m.runs[key] = rt
 	}
 	rt.stopPoll()
@@ -398,11 +398,11 @@ func (m *Module) applyLocked(key string) {
 	bin, err := proc.Resolve(m.cfg.Settings.BinPath, m.store.Dir(), "cloudflared")
 	if err != nil {
 		rt.err = err.Error()
-		m.logs.Logger(t.Name).Errorf("%v", err)
+		m.logs.Logger(t.Name).With(logbuf.Fields{logbuf.FieldObj: t.Key}).Errorf("%v", err)
 		return
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt.sup = proc.New(m.logs.Logger(t.Name))
+	rt.sup = proc.New(m.logs.Logger(t.Name).With(logbuf.Fields{logbuf.FieldObj: t.Key}))
 	args, env := t.Args()
 	// 开启本机监控接口以读取就绪连接数；用户在附加参数里自行指定 --metrics 时不覆盖，回退到日志计数
 	if !hasMetricsArg(t.ExtraArgs) {

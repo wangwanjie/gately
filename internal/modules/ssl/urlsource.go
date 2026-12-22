@@ -262,7 +262,7 @@ func (m *Module) fetchURLCertOnce(key string) {
 	st := m.stateLocked(key)
 	if err != nil {
 		st.LastError = err.Error()
-		m.logs.Logger(label(c)).Warnf("从 URL 拉取证书失败: %v", err)
+		m.certLog(c).Warnf("从 URL 拉取证书失败: %v", err)
 		return
 	}
 	st.LastError = ""
@@ -272,7 +272,7 @@ func (m *Module) fetchURLCertOnce(key string) {
 	c.CertPEM, c.KeyPEM = string(certPEM), string(keyPEM)
 	c.UpdatedAt = time.Now()
 	_ = m.saveLocked()
-	m.logs.Logger(label(c)).Infof("已从 URL 拉取到新证书")
+	m.certLog(c).Infof("已从 URL 拉取到新证书")
 	m.rebuildTLSLocked()
 	m.applyMappingLocked(c, true)
 	m.scheduleDeploysLocked(c)

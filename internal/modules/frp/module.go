@@ -299,6 +299,11 @@ func (m *Module) clientProxies(key string) []Proxy {
 // logSource 返回实例的日志来源，例如 frpc:家里。
 func logSource(bin, name string) string { return bin + ":" + name }
 
+// instLog 返回 frpc / frps 实例的日志写入器：来源为 logSource(bin, name)，并附带实例 key，实例改名后仍能找到它的日志。
+func (m *Module) instLog(bin, key, name string) *logbuf.Logger {
+	return m.logs.Logger(logSource(bin, name)).With(logbuf.Fields{logbuf.FieldObj: key})
+}
+
 // configFile 返回实例生成的配置文件路径：<配置目录>/frp/<frpc|frps>-<key>.toml。
 func (m *Module) configFile(bin, key string) string {
 	return filepath.Join(m.store.Dir(), "frp", bin+"-"+key+".toml")
@@ -329,7 +334,7 @@ func (m *Module) binPath(bin string) string {
 func (m *Module) runInstance(runs map[string]*instRuntime, bin, key, name, content string, force bool, onLine func(string)) {
 	rt := runs[key]
 	if rt == nil {
-		rt = &instRuntime{sup: proc.New(m.logs.Logger(logSource(bin, name)))}
+		rt = &instRuntime{sup: proc.New(m.instLog(bin, key, name))}
 		runs[key] = rt
 	}
 	if !force && rt.content == content {
@@ -342,7 +347,7 @@ func (m *Module) runInstance(runs map[string]*instRuntime, bin, key, name, conte
 		m.removeConfigFile(bin, key)
 		return
 	}
-	log := m.logs.Logger(logSource(bin, name))
+	log := m.instLog(bin, key, name)
 	exe, err := proc.Resolve(m.binPath(bin), m.store.Dir(), bin)
 	if err != nil {
 		rt.err = err.Error()
@@ -369,7 +374,7 @@ func (m *Module) clientContent(c *Client) string {
 	content, err := c.renderWith(m.clientAPIPrefixLocked(c), m.clientProxies(c.Key))
 	if err != nil {
 		// 保存时已校验，这里出错只可能是手工改过配置文件或新版本增加了保留键：忽略附加配置照常运行，并记录原因
-		m.logs.Logger(logSource(binClient, c.Name)).Errorf("附加配置无效，已忽略: %v", err)
+		m.instLog(binClient, c.Key, c.Name).Errorf("附加配置无效，已忽略: %v", err)
 	}
 	return content
 }
@@ -384,7 +389,7 @@ func (m *Module) serverContent(s *Server) (string, error) {
 	// 没有填写控制台时开启本机回环地址上的控制台，用于读取代理状态与连接数
 	content, err := s.renderWith(m.serverAPIPrefixLocked(s))
 	if err != nil {
-		m.logs.Logger(logSource(binServer, s.Name)).Errorf("附加配置无效，已忽略: %v", err)
+		m.instLog(binServer, s.Key, s.Name).Errorf("附加配置无效，已忽略: %v", err)
 	}
 	if m.gate == nil {
 		if s.IPMode != iplist.ModeOff || len(s.IPDenyList) > 0 || len(s.IPDenySets) > 0 {
@@ -406,7 +411,7 @@ func (m *Module) runServerLocked(s *Server, force bool) {
 	m.runInstance(m.servers, binServer, s.Key, s.Name, content, force, m.trackerLocked(s.Key).onLine)
 	if err != nil {
 		m.servers[s.Key].err = err.Error()
-		m.logs.Logger(logSource(binServer, s.Name)).Errorf("%v", err)
+		m.instLog(binServer, s.Key, s.Name).Errorf("%v", err)
 	}
 	// frps 运行期间把它的端口登记为开放端口，停用或启动失败时撤销
 	m.publishServerPorts(s.Key, s.ServerSettings, content != "" && m.servers[s.Key].err == "")
@@ -482,7 +487,7 @@ func (m *Module) warnDuplicates(c *Client) {
 			continue
 		}
 		if seen[p.Name] {
-			m.logs.Logger(logSource(binClient, c.Name)).Warnf("代理名称 %q 重复，已忽略后面的同名代理", p.Name)
+			m.instLog(binClient, c.Key, c.Name).Warnf("代理名称 %q 重复，已忽略后面的同名代理", p.Name)
 		}
 		seen[p.Name] = true
 	}

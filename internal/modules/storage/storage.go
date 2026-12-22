@@ -190,9 +190,9 @@ func (m *Module) Init(env module.Env) error {
 			continue
 		}
 		if fsperm.Inside(mt.Path) != "" {
-			m.logs.Add(logbuf.LevelWarn, "", fmt.Sprintf("挂载点 %s 的目录 %s 与 Gately 的配置目录重叠，已停止提供访问，请改为其他目录", mt.Name, mt.Path))
+			m.logs.AddFields(logbuf.LevelWarn, "", fmt.Sprintf("挂载点 %s 的目录 %s 与 Gately 的配置目录重叠，已停止提供访问，请改为其他目录", mt.Name, mt.Path), logbuf.Fields{logbuf.FieldObj: mt.Key})
 		} else if fsperm.Contains(mt.Path) != "" {
-			m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("挂载点 %s 的目录 %s 包含 Gately 的配置目录，配置目录已自动隐藏，其余文件照常提供", mt.Name, mt.Path))
+			m.logs.AddFields(logbuf.LevelInfo, "", fmt.Sprintf("挂载点 %s 的目录 %s 包含 Gately 的配置目录，配置目录已自动隐藏，其余文件照常提供", mt.Name, mt.Path), logbuf.Fields{logbuf.FieldObj: mt.Key})
 		}
 	}
 	return nil
@@ -377,7 +377,7 @@ func (m *Module) Routes(r module.Router) {
 			}
 			saved++
 		}
-		m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("上传 %d 个文件到 %s/%s", saved, req.PathValue("key"), dir))
+		m.logs.AddFields(logbuf.LevelInfo, "", fmt.Sprintf("上传 %d 个文件到 %s/%s", saved, req.PathValue("key"), dir), logbuf.Fields{logbuf.FieldObj: req.PathValue("key")})
 		httpx.OK(w, map[string]int{"saved": saved})
 	})
 
@@ -430,7 +430,7 @@ func (m *Module) Routes(r module.Router) {
 			fail(w, err)
 			return
 		}
-		m.logs.Add(logbuf.LevelInfo, "", fmt.Sprintf("删除 %s%s", req.PathValue("key"), p))
+		m.logs.AddFields(logbuf.LevelInfo, "", fmt.Sprintf("删除 %s%s", req.PathValue("key"), p), logbuf.Fields{logbuf.FieldObj: req.PathValue("key")})
 		httpx.OK(w, map[string]bool{"ok": true})
 	})
 }

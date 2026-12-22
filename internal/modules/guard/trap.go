@@ -144,7 +144,7 @@ func (m *Module) updateTrapLocked(force bool) {
 		if banlist.Default.Ignored(a) || m.skipPortBan(a) {
 			return
 		}
-		m.ban(a, s.Trap.BanSeconds, fmt.Sprintf("连接诱饵端口 %d", port), banlist.SourceTrap, "诱饵端口")
+		m.ban(a, s.Trap.BanSeconds, fmt.Sprintf("连接诱饵端口 %d", port), banlist.SourceTrap, "诱饵端口", "", "")
 	})
 	// 这些端口是 Gately 自己的监听，防火墙读取监听端口时不把它们当成对外服务
 	m.fw.setOwnPorts(m.trap.listening())

@@ -24,6 +24,15 @@ const (
 	// FieldListener 为写入日志的 Web 服务监听器 key。同一端口分 IPv4、IPv6 两个监听器、里面放同名站点时，
 	// 只按来源名称或站点名称无法区分，需要按它过滤
 	FieldListener = "listener"
+	// FieldDur 为请求耗时（毫秒，整数），访问日志据此筛选慢请求
+	FieldDur = "dur"
+	// FieldUpstream 为本次请求实际使用的后端地址（主机与端口，不含账号与路径）
+	FieldUpstream = "upstream"
+	// FieldRID 为请求或执行的关联 ID：同一个 Web 请求的访问日志、WAF 命中与入侵防护记录使用同一个值，
+	// 计划任务、证书签发的一次执行与它触发的通知使用同一个值
+	FieldRID = "rid"
+	// FieldObj 为写日志的对象的稳定 ID（配置里的 key），对象改名后仍能精确找到它的日志；旧日志没有该字段
+	FieldObj = "obj"
 )
 
 // DenyBan 是来源地址已被封禁时 FieldDeny 的取值。
@@ -71,6 +80,17 @@ type Filter struct {
 	HideIP func(ip string) bool
 	// From、To 为时间范围（含两端），零值表示不限
 	From, To time.Time
+	// MinDur 大于 0 时只保留 dur 字段（毫秒）不小于它的日志，用于筛选慢请求；没有该字段的日志不匹配
+	MinDur int64
+	// Rule 为规则 ID，完整匹配 rule 字段（WAF 命中、入侵防护规则）
+	Rule string
+	// RID 为关联 ID，完整匹配 rid 字段
+	RID string
+	// Need 为必须命中的字段条件（全部满足），例如 stage=issue 只看证书签发阶段的日志
+	Need []FieldCond
+	// Obj 为对象条件：带 obj 字段的日志按稳定 ID 精确匹配；没有该字段的旧日志按名称关联
+	// （来源等于名称或以「:名称」结尾；ObjText 为 true 时消息里出现名称也算，用于没有按对象区分来源的模块）
+	Obj *ObjectCond
 	// After 大于 0 时只保留序号大于它的日志：日志页「从现在看」建立的查看边界，
 	// 查询、加载更早的日志与导出共用同一个严格大于的语义
 	After uint64
@@ -85,7 +105,7 @@ type Filter struct {
 // Empty 判断是否没有任何过滤条件。
 func (f *Filter) Empty() bool {
 	return f == nil || (f.MinLevel == "" && f.Source == "" && len(f.Terms) == 0 && len(f.Excludes) == 0 &&
-		f.IP == nil && f.Host == "" && f.Site == "" && f.Listener == "" && len(f.Status) == 0 && len(f.Hide) == 0 && f.HideIP == nil && f.From.IsZero() && f.To.IsZero() && f.After == 0)
+		f.IP == nil && f.Host == "" && f.Site == "" && f.Listener == "" && len(f.Status) == 0 && len(f.Hide) == 0 && f.HideIP == nil && f.From.IsZero() && f.To.IsZero() && f.After == 0 && f.MinDur == 0 && f.Rule == "" && f.RID == "" && f.Obj == nil && len(f.Need) == 0)
 }
 
 var levelOrder = map[string]int{LevelDebug: 0, LevelInfo: 1, LevelWarn: 2, LevelError: 3}
@@ -128,6 +148,26 @@ func (f *Filter) Match(e *Entry) bool {
 	}
 	if len(f.Status) > 0 && !f.matchStatus(e) {
 		return false
+	}
+	if f.MinDur > 0 {
+		d, err := strconv.ParseInt(e.Fields[FieldDur], 10, 64)
+		if err != nil || d < f.MinDur {
+			return false
+		}
+	}
+	if f.Rule != "" && !strings.EqualFold(e.Fields[FieldRule], f.Rule) {
+		return false
+	}
+	if f.RID != "" && e.Fields[FieldRID] != f.RID {
+		return false
+	}
+	if f.Obj != nil && !f.Obj.match(e) {
+		return false
+	}
+	for _, c := range f.Need {
+		if !c.hit(e) {
+			return false
+		}
 	}
 	if f.Host != "" && !f.matchHost(e) {
 		return false
@@ -455,4 +495,29 @@ func splitList(s string) []string {
 	return strings.FieldsFunc(s, func(r rune) bool {
 		return r == ',' || r == '，' || r == ' ' || r == '\t' || r == ';'
 	})
+}
+
+// ObjectCond 是按对象查看日志的条件，见 Filter.Obj。
+type ObjectCond struct {
+	// Key 为对象的稳定 ID，为空时只按名称关联
+	Key string
+	// Name 为对象名称（按名称关联旧日志）
+	Name string
+	// Text 为 true 时消息里出现名称也算关联（来源不区分对象的模块）
+	Text bool
+}
+
+// match 判断日志是否属于该对象：有 obj 字段时只看 ID；没有时按名称关联。
+func (c *ObjectCond) match(e *Entry) bool {
+	if id := e.Fields[FieldObj]; id != "" && c.Key != "" {
+		return id == c.Key
+	}
+	if c.Name == "" {
+		return false
+	}
+	src := e.Source
+	if strings.EqualFold(src, c.Name) || strings.HasSuffix(strings.ToLower(src), ":"+strings.ToLower(c.Name)) {
+		return true
+	}
+	return c.Text && strings.Contains(e.Message, c.Name)
 }

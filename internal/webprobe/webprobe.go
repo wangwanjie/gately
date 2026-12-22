@@ -26,6 +26,8 @@ type Hit struct {
 	Path string
 	// Status 为响应状态码，断开连接记为 444
 	Status int
+	// RID 为请求的关联 ID（见 logbuf.NewRID），入侵防护据此把封禁记录关联到触发它的请求
+	RID string
 }
 
 var handler atomic.Pointer[func(Hit)]

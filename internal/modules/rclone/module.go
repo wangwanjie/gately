@@ -299,10 +299,10 @@ func (m *Module) applyKeyLocked(key string, force bool) {
 		return
 	}
 	if rt == nil {
-		rt = &mountRuntime{sup: proc.New(m.logs.Logger(mt.Name))}
+		rt = &mountRuntime{sup: proc.New(m.logs.Logger(mt.Name).With(logbuf.Fields{logbuf.FieldObj: mt.Key}))}
 		m.runs[key] = rt
 	}
-	log := m.logs.Logger(mt.Name)
+	log := m.logs.Logger(mt.Name).With(logbuf.Fields{logbuf.FieldObj: mt.Key})
 	job := &applyJob{key: key, rt: rt, log: log, oldSup: rt.sup, oldMP: rt.mountPoint}
 	rt.gen++
 	job.gen = rt.gen

@@ -122,7 +122,7 @@ func (m *Module) syncServerFirewall(key string, s ServerSettings) {
 	}
 	var log *logbuf.Logger
 	if m.logs != nil {
-		log = m.logs.Logger("frps")
+		log = m.logs.Logger("frps").With(logbuf.Fields{logbuf.FieldObj: key})
 	}
 	m.fw.Want(key, serverFirewallPorts(s), log)
 }

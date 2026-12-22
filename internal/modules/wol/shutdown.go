@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/httpx"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -105,7 +106,7 @@ func (m *Module) power(ctx context.Context, d Device, action string) (string, er
 // sshShutdown 经设备配置的 SSH 连接执行关机命令。
 // 关机命令常使 SSH 连接在返回退出码前断开，这种情况视为已开始关机。
 func (m *Module) sshShutdown(ctx context.Context, d Device) (string, error) {
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	out, err := m.deps.SSHExec(ctx, d.ShutdownConn, d.ShutdownCommand)
 	out = strings.TrimSpace(out)
 	var missing *ssh.ExitMissingError

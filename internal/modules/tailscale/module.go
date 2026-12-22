@@ -312,7 +312,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		stopRuntime(rt)
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
+	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	rt.serveCtx, rt.serveStop = context.WithCancel(context.Background())
 	rt.serveRules = append([]ServeRule(nil), in.Serves...)
 	m.runs[in.Key] = rt
@@ -320,7 +320,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	log := m.logs.Logger(cliSource(in.Name))
+	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
@@ -382,7 +382,7 @@ func (m *Module) syncFirewallLocked(in *Instance) {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	m.fw.Want(in.Key, in.firewallPorts(), m.logs.Logger(daemonSource(in.Name)))
+	m.fw.Want(in.Key, in.firewallPorts(), m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}))
 }
 
 // bringUp 等待 tailscaled 就绪后执行 tailscale up。未提供认证密钥时 up 会一直等待，
@@ -786,7 +786,7 @@ func (m *Module) Routes(r module.Router) {
 			httpx.Error(w, http.StatusInternalServerError, "退出登录失败: %s", strings.TrimSpace(string(out)))
 			return
 		}
-		m.logs.Logger(cliSource(inst.Name)).Infof("已退出 tailnet 登录")
+		m.logs.Logger(cliSource(inst.Name)).With(logbuf.Fields{logbuf.FieldObj: inst.Key}).Infof("已退出 tailnet 登录")
 		httpx.OK(w, map[string]bool{"ok": true})
 	}))
 	module.DocOf(r, "POST /instances/{key}/logout", module.Doc{Summary: "退出实例的 tailnet 登录"})
@@ -852,7 +852,7 @@ func (m *Module) logoutLocked(rt *instRuntime) {
 		return
 	}
 	if out, err := proc.Output(15*time.Second, cli, append(in.CLIArgs(dir), "logout"), nil); err != nil {
-		m.logs.Logger(cliSource(in.Name)).Warnf("退出 tailnet 登录失败: %s", strings.TrimSpace(string(out)))
+		m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}).Warnf("退出 tailnet 登录失败: %s", strings.TrimSpace(string(out)))
 	}
 }
 

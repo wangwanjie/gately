@@ -336,7 +336,8 @@ type jailRunner struct {
 // record 记录一次失败，达到次数后封禁。
 // record 记录一次命中。line 只在触发封禁时才调用，用于生成封禁原因：
 // 扫描洪泛时大部分命中来自已封禁或忽略的地址，不必为它们拼接文本。
-func (r *jailRunner) record(a netip.Addr, line func() string) {
+// rid 为触发这次计数的请求的关联 ID（Web 路径探测），封禁时写进日志；其他来源为空。
+func (r *jailRunner) record(a netip.Addr, rid string, line func() string) {
 	r.stats.matches.Add(1)
 	if banlist.Default.Ignored(a) {
 		return
@@ -375,7 +376,7 @@ func (r *jailRunner) record(a netip.Addr, line func() string) {
 		// 带上最后一次请求，便于判断是否误封；路径由访客控制，截断后再写入
 		reason = fmt.Sprintf("%d 秒内路径探测 %d 次，最近一次：%s", r.jail.FindTime, len(list), clipText(line(), 200))
 	}
-	r.m.ban(a, r.jail.BanTime, reason, banlist.SourceJailPrefix+r.jail.Key, r.jail.Name)
+	r.m.ban(a, r.jail.BanTime, reason, banlist.SourceJailPrefix+r.jail.Key, r.jail.Name, r.jail.Key, rid)
 }
 
 // pruneLocked 清理窗口外的记录；仍然过多时整表清空。
@@ -393,7 +394,7 @@ func (r *jailRunner) pruneLocked(now time.Time, window time.Duration) {
 // line 处理一行日志。
 func (r *jailRunner) line(text string) {
 	if a, ok := r.match.match(text); ok {
-		r.record(a, func() string { return text })
+		r.record(a, "", func() string { return text })
 	}
 }
 
@@ -454,7 +455,7 @@ func (m *Module) startJailLocked(j Jail) {
 	}
 	mt, err := newMatcher(j)
 	ctx, cancel := context.WithCancel(m.ctx)
-	r := &jailRunner{m: m, jail: j, match: mt, log: m.logs.Logger(j.Name), stats: stats, cancel: cancel,
+	r := &jailRunner{m: m, jail: j, match: mt, log: m.logs.Logger(j.Name).With(logbuf.Fields{logbuf.FieldObj: j.Key}), stats: stats, cancel: cancel,
 		done: make(chan struct{}), attempts: map[string][]time.Time{}, errs: map[string]string{}}
 	m.jails[j.Key] = r
 	if err != nil {

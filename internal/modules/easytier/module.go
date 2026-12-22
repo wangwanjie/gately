@@ -291,7 +291,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		rt.daemon.Stop()
 	}
 	// 名称可能被修改，重建托管器以使用新的日志来源
-	rt := &instRuntime{daemon: proc.New(m.logs.Logger(logSource(in.Name))), sig: sig, conflict: conflict, inst: *in}
+	rt := &instRuntime{daemon: proc.New(m.logs.Logger(logSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	m.runs[in.Key] = rt
 	// 进程停止或重建时先撤销开放端口登记，启动成功后按新参数重新登记；防火墙放行按需撤销，
 	// 重启时登记不变，不会先删后加
@@ -300,7 +300,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	log := m.logs.Logger(logSource(in.Name))
+	log := m.logs.Logger(logSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	fail := func(msg string) {
 		rt.putErr(msg)
 		log.Errorf("%s", msg)
@@ -346,7 +346,7 @@ func (m *Module) syncFirewallLocked(in *Instance) {
 		m.fw.Want(in.Key, nil, nil)
 		return
 	}
-	m.fw.Want(in.Key, in.firewallPorts(in.TunName(m.goos)), m.logs.Logger(logSource(in.Name)))
+	m.fw.Want(in.Key, in.firewallPorts(in.TunName(m.goos)), m.logs.Logger(logSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key}))
 }
 
 // rawPeer 对应 easytier-cli -o json peer 中的一项。

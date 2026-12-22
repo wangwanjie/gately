@@ -664,13 +664,13 @@ func (m *Module) Init(env module.Env) error {
 			}
 		}
 		if err := r.Validate(); err != nil {
-			m.logs.Add(logbuf.LevelWarn, r.Name, "规则无效，已停用: "+err.Error())
+			m.logs.Logger(r.Name).With(logbuf.Fields{logbuf.FieldObj: r.Key}).Log(logbuf.LevelWarn, "规则无效，已停用: "+err.Error())
 			r.Enable = false
 			continue
 		}
 		if noKey {
 			generated = true
-			m.logs.Logger(r.Name).Infof("规则没有密钥，已生成新密钥并保存")
+			m.logs.Logger(r.Name).With(logbuf.Fields{logbuf.FieldObj: r.Key}).Infof("规则没有密钥，已生成新密钥并保存")
 		}
 	}
 	crud.AssignKeys(len(m.cfg.Rules), func(i int) *string { return &m.cfg.Rules[i].Key }, "k")
@@ -1088,7 +1088,7 @@ func (m *Module) grant(r *compiledRule, key *compiledKey, addr, src netip.Addr, 
 	now := m.now()
 	until := now.Add(ttl)
 	if err := knockgate.Default.AllowSPA(addr, r.rule.Key, until, knockgate.Owner{User: key.name, Cred: key.cred}); err != nil {
-		m.logs.Logger(r.rule.Name).Warnf("登记 %s 的授权失败: %v", addr, err)
+		m.logs.Logger(r.rule.Name).With(logbuf.Fields{logbuf.FieldObj: r.rule.Key}).Warnf("登记 %s 的授权失败: %v", addr, err)
 	}
 	var replaced []netip.Addr
 	if r.rule.SingleAddr {
@@ -1128,7 +1128,7 @@ func (m *Module) grant(r *compiledRule, key *compiledKey, addr, src netip.Addr, 
 	if user == "" {
 		user = "-"
 	}
-	log := m.logs.Logger(r.rule.Name)
+	log := m.logs.Logger(r.rule.Name).With(logbuf.Fields{logbuf.FieldObj: r.rule.Key})
 	// 日志按整句翻译，有无身份分成两个格式串
 	if key.name != "" {
 		log.Infof("敲门成功：放行 %s 访问 %s %d 秒，身份 %s，用户 %s，经 %s%s", addr, ports, int(ttl/time.Second), key.name, user, via, extra)
@@ -1203,9 +1203,9 @@ func (m *Module) reject(r *compiledRule, key *compiledKey, src netip.Addr, trans
 	now := m.now()
 	m.stateMu.Lock()
 	m.counters.Rejected++
-	name, ident := "", ""
+	name, objKey, ident := "", "", ""
 	if r != nil {
-		name = r.rule.Name
+		name, objKey = r.rule.Name, r.rule.Key
 		m.statsLocked(r.rule.Key).Rejected++
 		if key != nil && key.id != "" {
 			ident = key.name
@@ -1242,9 +1242,9 @@ func (m *Module) reject(r *compiledRule, key *compiledKey, src netip.Addr, trans
 	}
 	if r != nil {
 		if ident != "" {
-			m.logs.Logger(name).Warnf("拒绝来自 %s 的敲门（身份 %s，经 %s）：%s", src, ident, via, reason)
+			m.logs.Logger(name).With(logbuf.Fields{logbuf.FieldObj: objKey}).Warnf("拒绝来自 %s 的敲门（身份 %s，经 %s）：%s", src, ident, via, reason)
 		} else {
-			m.logs.Logger(name).Warnf("拒绝来自 %s 的敲门（经 %s）：%s", src, via, reason)
+			m.logs.Logger(name).With(logbuf.Fields{logbuf.FieldObj: objKey}).Warnf("拒绝来自 %s 的敲门（经 %s）：%s", src, via, reason)
 		}
 	}
 	if transport != transportTCP {

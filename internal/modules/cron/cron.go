@@ -80,6 +80,8 @@ type Run struct {
 	Manual   bool      `json:"manual"`
 	// Attempts 为本次执行实际尝试的次数（含重试），无重试时为 1
 	Attempts int `json:"attempts"`
+	// RID 为本次执行的 ID：各次尝试的日志与失败通知带同一个 rid，界面据此查看「本次运行」的全过程
+	RID string `json:"rid,omitempty"`
 }
 
 type fileConfig struct {
@@ -206,7 +208,7 @@ func (m *Module) scheduleLocked(t Task) {
 	key := t.Key
 	id, err := m.sched.AddFunc(t.Spec, func() { m.execute(key, false) })
 	if err != nil {
-		m.logs.Logger(t.Name).Errorf("调度失败: %v", err)
+		m.logs.Logger(t.Name).With(logbuf.Fields{logbuf.FieldObj: t.Key}).Errorf("调度失败: %v", err)
 		return
 	}
 	m.entries[key] = id
@@ -262,7 +264,8 @@ func (m *Module) execute(key string, manual bool) {
 		ctx = context.Background()
 	}
 
-	log := m.logs.Logger(task.Name)
+	rid := logbuf.NewRID()
+	log := m.logs.Logger(task.Name).With(logbuf.Fields{logbuf.FieldObj: task.Key, logbuf.FieldRID: rid})
 	start := time.Now()
 	total := 1 + task.Retries
 	var out string
@@ -288,7 +291,7 @@ func (m *Module) execute(key string, manual bool) {
 			break
 		}
 	}
-	run := Run{Start: start, Duration: time.Since(start).Milliseconds(), OK: err == nil, Output: script.Summarize([]byte(out), 4000), Manual: manual, Attempts: attempts}
+	run := Run{Start: start, Duration: time.Since(start).Milliseconds(), OK: err == nil, Output: script.Summarize([]byte(out), 4000), Manual: manual, Attempts: attempts, RID: rid}
 	if err != nil {
 		run.Output = strings.TrimSpace(err.Error() + "\n" + run.Output)
 		log.Errorf("执行失败（%dms，共尝试 %d 次）: %v", run.Duration, attempts, err)
@@ -324,7 +327,7 @@ func (m *Module) execute(key string, manual bool) {
 			Level:   events.LevelError,
 			Title:   "计划任务执行失败：" + task.Name,
 			Message: fmt.Sprintf("计划任务 %s 执行失败（共尝试 %d 次）：%s", task.Name, attempts, firstLine(run.Output)),
-			Fields:  map[string]string{"task": task.Name, "attempts": fmt.Sprint(attempts), "error": script.Summarize([]byte(run.Output), 500)},
+			Fields:  map[string]string{"task": task.Name, "attempts": fmt.Sprint(attempts), "error": script.Summarize([]byte(run.Output), 500), "rid": rid},
 		})
 	}
 }

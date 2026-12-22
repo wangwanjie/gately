@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"golang.org/x/net/http/httpguts"
 )
 
@@ -104,7 +105,7 @@ var httpClientFor = func(insecure bool) *http.Client {
 // httpShutdown 发送设备配置的关机请求，响应状态码为 2xx 视为成功。
 func (m *Module) httpShutdown(ctx context.Context, d Device) (string, error) {
 	h := d.ShutdownHTTP
-	log := m.logs.Logger(d.Name)
+	log := m.logs.Logger(d.Name).With(logbuf.Fields{logbuf.FieldObj: d.Key})
 	var body io.Reader
 	if h.Body != "" {
 		body = strings.NewReader(h.Body)

@@ -177,7 +177,7 @@ func (m *Module) onWebHit(h webprobe.Hit) {
 	for _, r := range *p {
 		if r.match.web.match(h) {
 			// 主机名与路径由访客控制，%q 转义换行等控制字符，避免伪造日志行与通知内容
-			r.record(a, func() string { return fmt.Sprintf("%s %q %d", h.Method, h.Host+h.Path, h.Status) })
+			r.record(a, h.RID, func() string { return fmt.Sprintf("%s %q %d", h.Method, h.Host+h.Path, h.Status) })
 		}
 	}
 }
@@ -261,7 +261,7 @@ func (m *Module) onTLSFail(f webprobe.TLSFail) {
 	for _, r := range *p {
 		if r.match.tls.match(f) {
 			// 原因文本来自对端（如 SNI 名称），%q 转义控制字符
-			r.record(a, func() string { return fmt.Sprintf("%s %q", f.Kind, f.Reason) })
+			r.record(a, "", func() string { return fmt.Sprintf("%s %q", f.Kind, f.Reason) })
 		}
 	}
 }

@@ -19,6 +19,7 @@ import (
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/i18n"
+	"github.com/wangwanjie/gately/internal/logbuf"
 	"github.com/wangwanjie/gately/internal/script"
 )
 
@@ -257,6 +258,8 @@ type deployJob struct {
 	label   string
 	files   []RemoteFile
 	vars    map[string]string
+	// rid 为触发这次部署的签发轮次的执行 ID（见 CertState.LastRun），部署日志与失败通知带上它
+	rid string
 }
 
 func (m *Module) deployStateLocked(key string, i int) *DeployState {
@@ -342,6 +345,7 @@ func (m *Module) scheduleDeploysLocked(c *Cert) {
 		}
 		ds.Running = true
 		job := newDeployJobLocked(c, i)
+		job.rid = m.stateLocked(c.Key).LastRun
 		ctx := m.ctx
 		m.wg.Add(1)
 		go func() {
@@ -358,7 +362,7 @@ func (m *Module) runDeploy(parent context.Context, job deployJob) error {
 	m.mu.Unlock()
 	ctx, cancel := context.WithTimeout(parent, deployTimeout)
 	defer cancel()
-	log := m.logs.Logger(job.label)
+	log := m.logs.Logger(job.label).With(logbuf.Fields{logbuf.FieldObj: job.certKey, logbuf.FieldRID: job.rid, "stage": "deploy", "result": "ok"})
 	switch job.target.Type {
 	case DeploySSH:
 		if dep.Push == nil {
@@ -425,13 +429,14 @@ func (m *Module) finishDeploy(job deployJob, err error) {
 	if err != nil {
 		ds.LastError = err.Error()
 		ds.NextRetry = time.Now().Add(deployBackoff)
-		m.logs.Logger(job.label).Errorf("证书部署失败（%s）: %v", deployName(&job.target), err)
+		m.logs.Logger(job.label).With(logbuf.Fields{logbuf.FieldObj: job.certKey, logbuf.FieldRID: job.rid, "stage": "deploy", "result": "fail"}).Errorf("证书部署失败（%s）: %v", deployName(&job.target), err)
 		events.Publish(events.Event{
 			Type:    events.SSLDeployFailed,
 			Source:  job.label,
 			Level:   events.LevelError,
 			Title:   "证书部署失败：" + job.label,
 			Message: deployName(&job.target) + "：" + err.Error(),
+			Fields:  map[string]string{"rid": job.rid},
 		})
 		return
 	}
@@ -443,7 +448,7 @@ func (m *Module) finishDeploy(job deployJob, err error) {
 	c.Deploys[job.index].DeployedHash = job.hash
 	c.Deploys[job.index].DeployedAt = time.Now()
 	if err := m.saveLocked(); err != nil {
-		m.logs.Logger(job.label).Errorf("保存部署记录失败: %v", err)
+		m.logs.Logger(job.label).With(logbuf.Fields{logbuf.FieldObj: job.certKey}).Errorf("保存部署记录失败: %v", err)
 	}
 }
 

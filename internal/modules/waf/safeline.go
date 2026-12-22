@@ -317,7 +317,7 @@ func (s *safelineChecker) check(w http.ResponseWriter, r *http.Request, c *compi
 	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
 	host := hostOnly(r.Host)
 	eventID := res.eventID()
-	fields := logbuf.Fields{logbuf.FieldIP: ip, logbuf.FieldHost: host, logbuf.FieldPath: r.URL.Path}
+	fields := logbuf.Fields{logbuf.FieldIP: ip, logbuf.FieldHost: host, logbuf.FieldPath: r.URL.Path, logbuf.FieldRID: logbuf.RIDFrom(r.Context())}
 	if eventID != "" {
 		fields[logbuf.FieldRule] = eventID
 	}

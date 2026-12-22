@@ -156,7 +156,7 @@ func (m *Module) startLocked(t Task, delay time.Duration) {
 	if label == "" {
 		label = t.Provider
 	}
-	r := newRunner(t, m.logs.Logger(label), prev, prevTask)
+	r := newRunner(t, m.logs.Logger(label).With(logbuf.Fields{logbuf.FieldObj: t.Key}), prev, prevTask)
 	r.start(m.ctx, delay)
 	m.runners[t.Key] = r
 }

@@ -544,7 +544,9 @@ func (m *Module) cur() Settings {
 }
 
 // ban 按设置封禁地址并记录日志、发布事件。不获取 m.mu，可在被 m.mu 持有者等待的协程中调用。
-func (m *Module) ban(a netip.Addr, sec int, reason, source, jailName string) {
+// jailKey 为封禁规则的稳定 key，写入日志的 obj 字段；诱饵端口等非规则来源传空串。
+// rid 为触发封禁的请求的关联 ID（Web 路径探测），为空表示没有对应的单个请求。
+func (m *Module) ban(a netip.Addr, sec int, reason, source, jailName, jailKey, rid string) {
 	s := m.cur()
 	e, added, err := banlist.Default.Ban(banlist.KeyFor(a), s.banOptions(sec, reason, source))
 	if err != nil || !added {
@@ -554,7 +556,7 @@ func (m *Module) ban(a netip.Addr, sec int, reason, source, jailName string) {
 	if !e.Permanent() {
 		until = e.Until.Local().Format("2006-01-02 15:04:05")
 	}
-	m.logs.Logger(jailName).Warnf("封禁 %s 至 %s（%s，第 %d 次）", e.Key, until, reason, e.Count)
+	m.logs.Logger(jailName).With(logbuf.Fields{logbuf.FieldObj: jailKey, logbuf.FieldIP: e.Key, logbuf.FieldRID: rid}).Warnf("封禁 %s 至 %s（%s，第 %d 次）", e.Key, until, reason, e.Count)
 	events.Publish(events.Event{
 		Type:    events.GuardBanned,
 		Source:  jailName,
@@ -672,7 +674,7 @@ func (m *Module) onEvent(e events.Event) {
 	}
 	m.mu.Unlock()
 	for _, j := range hit {
-		j.record(a, func() string { return e.Message })
+		j.record(a, "", func() string { return e.Message })
 	}
 }
 

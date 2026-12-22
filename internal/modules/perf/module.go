@@ -181,7 +181,8 @@ func (m *Module) sampleOnce() {
 	m.mu.Unlock()
 	for _, e := range m.eng.tick(m.now(), host, sites, rules) {
 		if m.log != nil {
-			m.log.Warnf("%s", e.Title+"："+e.Message)
+			// 附带告警规则 key，规则改名后仍能找到它的日志
+			m.log.With(logbuf.Fields{logbuf.FieldObj: e.Fields["rule"]}).Warnf("%s", e.Title+"："+e.Message)
 		}
 		m.publish(e)
 	}

@@ -149,7 +149,10 @@ func (m *Module) moduleLog() *logbuf.Logger { return m.logs.Logger("wireguard") 
 // logSource 返回实例的日志来源，例如 wireguard:总部。
 func logSource(name string) string { return "wireguard:" + name }
 
-func (m *Module) instLog(in *Instance) *logbuf.Logger { return m.logs.Logger(logSource(in.Name)) }
+// instLog 返回实例的日志写入器，附带实例 key，实例改名后仍能找到它的日志。
+func (m *Module) instLog(in *Instance) *logbuf.Logger {
+	return m.logs.Logger(logSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
+}
 
 // Start 实现 module.Module。
 func (m *Module) Start(ctx context.Context) error {

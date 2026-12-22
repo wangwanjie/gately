@@ -521,7 +521,7 @@ func (m *Module) handleWS(w http.ResponseWriter, r *http.Request) {
 		f := textFrame("n", msg)
 		_ = ws.Write(ctx, f.typ, f.data)
 	}
-	log := m.logs.Logger(conn.Name)
+	log := m.logs.Logger(conn.Name).With(logbuf.Fields{logbuf.FieldObj: conn.Key})
 
 	var sess session
 	switch conn.Type {

@@ -380,15 +380,17 @@ func (e *engine) recordIncident(inc Incident) {
 	if e.log == nil {
 		return
 	}
+	// 附带监控项 key，监控项改名后仍能找到它的日志
+	log := e.log.With(logbuf.Fields{logbuf.FieldObj: inc.Monitor})
 	switch {
 	case inc.State == StateDown && inc.Suppressed:
-		e.log.Warnf("%s 故障（维护窗口内，未通知）：%s", inc.Name, inc.Reason)
+		log.Warnf("%s 故障（维护窗口内，未通知）：%s", inc.Name, inc.Reason)
 	case inc.State == StateDown:
-		e.log.Warnf("%s 故障：%s", inc.Name, inc.Reason)
+		log.Warnf("%s 故障：%s", inc.Name, inc.Reason)
 	case inc.Suppressed:
-		e.log.Infof("%s 已恢复（维护窗口内，未通知）", inc.Name)
+		log.Infof("%s 已恢复（维护窗口内，未通知）", inc.Name)
 	default:
-		e.log.Infof("%s 已恢复", inc.Name)
+		log.Infof("%s 已恢复", inc.Name)
 	}
 }
 

@@ -197,7 +197,7 @@ func (m *Module) enqueue(rule string, ch Channel, msg Message) bool {
 		}
 		n++
 		if n > maxPendingPerChannel {
-			m.log.Warnf("渠道 %s 待补推的通知超过 %d 条，丢弃最早的「%s」", ch.Name, maxPendingPerChannel, q.items[i].Title)
+			m.msgLog(ch.Key, q.items[i].Event).Warnf("渠道 %s 待补推的通知超过 %d 条，丢弃最早的「%s」", ch.Name, maxPendingPerChannel, q.items[i].Title)
 			q.items = append(q.items[:i], q.items[i+1:]...)
 		}
 	}
@@ -276,7 +276,7 @@ func (m *Module) runBackfill(ctx context.Context) {
 			keep = append(keep, it)
 			continue
 		}
-		m.log.Warnf("经渠道 %s 补推「%s」: %s", it.ChannelName, it.Title, reason)
+		m.msgLog(it.Channel, it.Event).Warnf("经渠道 %s 补推「%s」: %s", it.ChannelName, it.Title, reason)
 		dropped = append(dropped, Record{Time: now, Type: it.Event.Type, Title: it.Title, Rule: it.Rule, Channel: it.ChannelName,
 			Error: i18n.Tr(i18n.ServerLang(), reason), Attempts: it.Attempts, Backfill: true})
 	}
@@ -372,10 +372,10 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 		q.mu.Unlock()
 
 		if err != nil {
-			m.log.Debugf("经渠道 %s 补推「%s」失败，稍后再试: %v", ch.Name, it.Title, err)
+			m.msgLog(ch.Key, it.Event).Debugf("经渠道 %s 补推「%s」失败，稍后再试: %v", ch.Name, it.Title, err)
 			return
 		}
-		m.log.Infof("经渠道 %s 补推「%s」成功", ch.Name, it.Title)
+		m.msgLog(ch.Key, it.Event).Infof("经渠道 %s 补推「%s」成功", ch.Name, it.Title)
 		m.record(Record{Time: m.now(), Type: it.Event.Type, Title: it.Title, Rule: it.Rule, Channel: ch.Name, OK: true,
 			Attempts: it.Attempts + 1, Backfill: true})
 	}

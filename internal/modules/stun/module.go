@@ -107,7 +107,7 @@ func (m *Module) startLocked(rule Rule) {
 		return
 	}
 	m.stopLocked(rule.Key)
-	r := newRunner(rule, m.cfg.Settings, m.logs.Logger(rule.Name))
+	r := newRunner(rule, m.cfg.Settings, m.logs.Logger(rule.Name).With(logbuf.Fields{logbuf.FieldObj: rule.Key}))
 	r.notified = m.notified
 	r.lastNotified = m.notified.get(rule.Key)
 	r.start(m.ctx)

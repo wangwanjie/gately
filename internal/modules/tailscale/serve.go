@@ -336,7 +336,7 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 	if err != nil {
 		return
 	}
-	log := m.logs.Logger(cliSource(in.Name))
+	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	if out, err := proc.Output(serveResetTimeout, cli, append(in.CLIArgs(dir), "serve", "reset"), nil); err != nil {
 		log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(strings.TrimSpace(string(out))))
 		return
@@ -359,7 +359,7 @@ func (m *Module) kickServeLocked(key string, resetIfEmpty bool) {
 		return
 	}
 	global := in.CLIArgs(m.store.Dir())
-	log := m.logs.Logger(cliSource(in.Name))
+	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	gen := rt.serveGen.Add(1)
 	go rt.runServe(rt.serveCtx, log, cli, global, gen, resetIfEmpty)
 }

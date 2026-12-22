@@ -53,6 +53,8 @@ type CertState struct {
 	LastAttempt time.Time `json:"lastAttempt,omitzero"`
 	NextRetry   time.Time `json:"nextRetry,omitzero"`
 	MappingNote string    `json:"mappingNote,omitempty"`
+	// LastRun 为最近一轮签发的执行 ID：这轮签发、保存与随后部署的日志都带同一个 rid，界面据此查看「本轮签发」的全过程
+	LastRun string `json:"lastRun,omitempty"`
 	// Deploys 为各部署目标的运行状态，与 Cert.Deploys 按下标对应
 	Deploys []DeployState `json:"deploys,omitempty"`
 
@@ -191,6 +193,11 @@ func label(c *Cert) string {
 	return c.Key
 }
 
+// certLog 返回证书的日志写入器：来源为证书名称，并附带证书 key，改名后仍能找到它的日志。
+func (m *Module) certLog(c *Cert) *logbuf.Logger {
+	return m.logs.Logger(label(c)).With(logbuf.Fields{logbuf.FieldObj: c.Key})
+}
+
 func (m *Module) scheduler(ctx context.Context) {
 	defer m.wg.Done()
 	timer := time.NewTimer(firstCheck)
@@ -293,7 +300,7 @@ func (m *Module) checkAll(force bool) {
 			}
 			m.warnExpiringLocked(c, now)
 			if ok, reason := m.needsRenewal(c, now); ok {
-				m.logs.Logger(label(c)).Infof("需要签发：%s", reason)
+				m.certLog(c).Infof("需要签发：%s", reason)
 				// 排队时即标记，避免手动续签与定时检查重复签发同一证书
 				st.Obtaining = true
 				due = append(due, c.Key)
@@ -364,10 +371,15 @@ func (m *Module) obtainNow(key string) {
 	if a, ok := m.cfg.Accounts[accountKey(cfg.directoryURL(), cfg.Email)]; ok {
 		acc = &a
 	}
-	log := m.logs.Logger(label(c))
+	// 本轮签发的执行 ID：签发、保存与随后的部署日志都带上它；stage 字段区分阶段，result 区分结果
+	rid := logbuf.NewRID()
+	st.LastRun = rid
+	log := m.certLog(c).With(logbuf.Fields{logbuf.FieldRID: rid})
+	issueLog := log.With(logbuf.Fields{"stage": "issue"})
 	m.mu.Unlock()
 
-	res, err := obtain(cfg, acc, log)
+	issueLog.Infof("开始签发")
+	res, err := obtain(cfg, acc, issueLog)
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -383,13 +395,14 @@ func (m *Module) obtainNow(key string) {
 			backoff = shortLivedBackoff
 		}
 		st.NextRetry = time.Now().Add(backoff)
-		log.Errorf("%v", err)
+		issueLog.With(logbuf.Fields{"result": "fail"}).Errorf("%v", err)
 		events.Publish(events.Event{
 			Type:    events.SSLRenewFailed,
 			Source:  label(c),
 			Level:   events.LevelError,
 			Title:   "证书签发或续期失败：" + label(c),
 			Message: err.Error(),
+			Fields:  map[string]string{"rid": rid},
 		})
 		if res != nil && res.Account != nil {
 			_ = m.saveLocked()
@@ -408,11 +421,11 @@ func (m *Module) obtainNow(key string) {
 	st.LastError = ""
 	st.NextRetry = time.Time{}
 	if err := m.saveLocked(); err != nil {
-		log.Errorf("保存证书失败: %v", err)
+		log.With(logbuf.Fields{"stage": "save", "result": "fail"}).Errorf("保存证书失败: %v", err)
 		return
 	}
 	if info, err := certInfo(c.CertPEM); err == nil {
-		log.Infof("证书签发成功，有效期至 %s", info.NotAfter.Local().Format("2006-01-02 15:04"))
+		issueLog.With(logbuf.Fields{"result": "ok"}).Infof("证书签发成功，有效期至 %s", info.NotAfter.Local().Format("2006-01-02 15:04"))
 	}
 	m.rebuildTLSLocked()
 	m.applyMappingLocked(c, true)
@@ -459,9 +472,9 @@ func (m *Module) reloadFileLocked(c *Cert) {
 	c.UpdatedAt = time.Now()
 	_ = m.saveLocked()
 	if c.Source == SourceFnOS {
-		m.logs.Logger(label(c)).Infof("已从飞牛系统加载新证书：%s", certFile)
+		m.certLog(c).Infof("已从飞牛系统加载新证书：%s", certFile)
 	} else {
-		m.logs.Logger(label(c)).Infof("已从文件加载新证书")
+		m.certLog(c).Infof("已从文件加载新证书")
 	}
 	m.rebuildTLSLocked()
 	m.applyMappingLocked(c, true)
@@ -497,7 +510,7 @@ func (m *Module) applyMappingLocked(c *Cert, runScript bool) {
 		st.MappingNote = ""
 		return
 	}
-	log := m.logs.Logger(label(c))
+	log := m.certLog(c)
 	if err := os.MkdirAll(c.Mapping.Dir, 0o755); err != nil {
 		st.MappingNote = "创建目录失败: " + err.Error()
 		log.Errorf("%s", st.MappingNote)

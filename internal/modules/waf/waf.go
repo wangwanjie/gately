@@ -450,7 +450,7 @@ func (m *Module) buildLocked(key string) {
 		delete(m.errors, key)
 		return
 	}
-	log := m.logs.Logger(inst.Name)
+	log := m.logs.Logger(inst.Name).With(logbuf.Fields{logbuf.FieldObj: inst.Key})
 	c := &compiled{enabled: inst.Enable, name: inst.Name}
 	if old, ok := m.state.Load(key); ok {
 		c.blocked.Store(old.(*compiled).blocked.Load())

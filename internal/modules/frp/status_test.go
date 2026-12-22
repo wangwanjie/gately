@@ -190,13 +190,13 @@ func TestStatusAPIInjection(t *testing.T) {
 // TestGeneratedAPIPortTaken 验证生成端口被其他程序占用且实例未运行时会换端口。
 func TestGeneratedAPIPortTaken(t *testing.T) {
 	m, _, _ := newTestModule(t, t.TempDir())
-	a := m.generatedAPILocked(binServer, "s1")
+	a := m.generatedAPILocked(binServer, "s1", "s1")
 	ln, err := net.Listen("tcp", a.addr)
 	if err != nil {
 		t.Skip("端口已被占用")
 	}
 	defer ln.Close()
-	b := m.generatedAPILocked(binServer, "s1")
+	b := m.generatedAPILocked(binServer, "s1", "s1")
 	if b.addr == a.addr || b.pass == a.pass {
 		t.Errorf("端口被占用时应换新端口与密码: %v -> %v", a.addr, b.addr)
 	}

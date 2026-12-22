@@ -143,6 +143,18 @@ type Record struct {
 	Queued bool `json:"queued,omitempty"`
 	// Backfill 表示这是一次补推（之前推送失败、渠道恢复后重新发送）
 	Backfill bool `json:"backfill,omitempty"`
+	// RID 为触发通知的那次执行或请求的关联 ID（来自事件字段 rid），可据此查看源头与投递的全部日志
+	RID string `json:"rid,omitempty"`
+}
+
+// msgLog 返回某条通知在某个渠道上的日志写入器：带渠道的稳定 ID 与触发它的执行 ID（如计划任务、证书签发的 rid），
+// 日志页按 rid 能把「任务失败 → 通知重试 → 排队 → 补推」串起来
+func (m *Module) msgLog(channelKey string, ev events.Event) *logbuf.Logger {
+	if m.log == nil {
+		// 测试等未设置日志时写到一个丢弃用的缓冲
+		return logbuf.New(1, nil).Logger("")
+	}
+	return m.log.With(logbuf.Fields{logbuf.FieldObj: channelKey, logbuf.FieldRID: ev.Fields["rid"]})
 }
 
 type fileConfig struct {
@@ -569,20 +581,23 @@ func (m *Module) deliver(rule string, ch Channel, msg Message) error {
 			break
 		}
 		d := retryDelay(attempts)
-		m.log.Warnf("经渠道 %s 推送「%s」失败（第 %d 次），%s 后重试: %v", ch.Name, msg.Title, attempts, d, err)
+		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（第 %d 次），%s 后重试: %v", ch.Name, msg.Title, attempts, d, err)
 		if !m.sleep(stop, d) {
 			// 程序正在停止，不再等待，直接转入补推队列
 			break
 		}
 	}
-	rec := Record{Time: m.now(), Type: msg.Event.Type, Title: msg.Title, Rule: rule, Channel: ch.Name, OK: err == nil, Attempts: attempts}
+	rec := Record{Time: m.now(), Type: msg.Event.Type, Title: msg.Title, Rule: rule, Channel: ch.Name, OK: err == nil, Attempts: attempts, RID: msg.Event.Fields["rid"]}
+	if err == nil {
+		m.msgLog(ch.Key, msg.Event).Infof("经渠道 %s 推送「%s」成功（共尝试 %d 次）", ch.Name, msg.Title, attempts)
+	}
 	if err != nil {
 		rec.Error = err.Error()
 		if backfill > 0 && m.enqueue(rule, ch, msg) {
 			rec.Queued = true
-			m.log.Warnf("经渠道 %s 推送「%s」失败（共 %d 次），已排队，渠道恢复后补推: %v", ch.Name, msg.Title, attempts, err)
+			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（共 %d 次），已排队，渠道恢复后补推: %v", ch.Name, msg.Title, attempts, err)
 		} else {
-			m.log.Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
+			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
 		}
 	} else if m.pend.has(ch.Key) {
 		// 该渠道已恢复，立即补推之前积压的消息
@@ -733,7 +748,7 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 	rec := Record{Time: m.now(), Type: msg.Event.Type, Title: msg.Title, Rule: "测试", Channel: ch.Name, OK: err == nil, Attempts: 1}
 	if err != nil {
 		rec.Error = err.Error()
-		m.log.Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
+		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
 	}
 	m.record(rec)
 	if err != nil {
