@@ -146,5 +146,14 @@
   "proxyStartError": "Ошибка запуска",
   "proxyCheckFailed": "Проверка состояния не пройдена",
   "proxyWaitStart": "Ожидание",
-  "proxyClosed": "Закрыт"
+  "proxyClosed": "Закрыт",
+  "sectionVhost": "Виртуальные хосты HTTP / HTTPS",
+  "sectionSecurity": "Контроль доступа и брандмауэр",
+  "nameRequired": "Введите имя",
+  "serverAddrRequired": "Для включённого экземпляра нужен адрес сервера",
+  "proxyNameRequired": "Введите имя прокси",
+  "domainRequired": "Для прокси http / https нужен собственный домен или поддомен",
+  "secretRequired": "Для прокси stcp / xtcp нужен секретный ключ",
+  "dashboardAuthRequired": "Для панели управления нужны имя пользователя и пароль",
+  "whitelistRequired": "Для режима белого списка нужны IP / подсети или подписанный список"
 }

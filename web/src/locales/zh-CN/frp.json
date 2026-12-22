@@ -146,5 +146,14 @@
   "proxyStartError": "启动失败",
   "proxyCheckFailed": "健康检查失败",
   "proxyWaitStart": "等待启动",
-  "proxyClosed": "已关闭"
+  "proxyClosed": "已关闭",
+  "sectionVhost": "HTTP / HTTPS 虚拟主机",
+  "sectionSecurity": "访问控制与防火墙",
+  "nameRequired": "请填写名称",
+  "serverAddrRequired": "启用的实例需要填写服务端地址",
+  "proxyNameRequired": "请填写代理名称",
+  "domainRequired": "http / https 代理需要填写自定义域名或子域名",
+  "secretRequired": "stcp / xtcp 代理需要填写密钥",
+  "dashboardAuthRequired": "启用控制台时需要填写用户名和密码",
+  "whitelistRequired": "白名单模式需要填写 IP / 网段或选择订阅列表"
 }

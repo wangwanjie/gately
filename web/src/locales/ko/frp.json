@@ -146,5 +146,14 @@
   "proxyStartError": "시작 실패",
   "proxyCheckFailed": "상태 검사 실패",
   "proxyWaitStart": "시작 대기",
-  "proxyClosed": "닫힘"
+  "proxyClosed": "닫힘",
+  "sectionVhost": "HTTP / HTTPS 가상 호스트",
+  "sectionSecurity": "접근 제어 및 방화벽",
+  "nameRequired": "이름을 입력하세요",
+  "serverAddrRequired": "활성화된 인스턴스는 서버 주소가 필요합니다",
+  "proxyNameRequired": "프록시 이름을 입력하세요",
+  "domainRequired": "http / https 프록시에는 사용자 지정 도메인 또는 하위 도메인이 필요합니다",
+  "secretRequired": "stcp / xtcp 프록시에는 비밀 키가 필요합니다",
+  "dashboardAuthRequired": "대시보드를 사용하려면 사용자 이름과 비밀번호가 필요합니다",
+  "whitelistRequired": "허용 목록 모드에는 IP / CIDR 또는 구독 목록이 필요합니다"
 }

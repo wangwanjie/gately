@@ -146,5 +146,14 @@
   "proxyStartError": "Error al iniciar",
   "proxyCheckFailed": "Falló la comprobación de salud",
   "proxyWaitStart": "En espera",
-  "proxyClosed": "Cerrado"
+  "proxyClosed": "Cerrado",
+  "sectionVhost": "Hosts virtuales HTTP / HTTPS",
+  "sectionSecurity": "Control de acceso y cortafuegos",
+  "nameRequired": "Introduce un nombre",
+  "serverAddrRequired": "Una instancia habilitada necesita una dirección de servidor",
+  "proxyNameRequired": "Introduce un nombre de proxy",
+  "domainRequired": "Los proxies http / https necesitan un dominio personalizado o un subdominio",
+  "secretRequired": "Los proxies stcp / xtcp necesitan una clave secreta",
+  "dashboardAuthRequired": "El panel necesita un usuario y una contraseña cuando está habilitado",
+  "whitelistRequired": "El modo lista blanca necesita IP / CIDR o una lista suscrita"
 }
