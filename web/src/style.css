@@ -589,6 +589,16 @@ html.theme-vt *::after {
   word-break: break-all;
 }
 
+/* 可清空输入框：Element 在没有内容时只把清空按钮设为 visibility: hidden，仍占着右侧约 22px，窄输入框的占位文字因此被提前裁掉。
+   输入框为空（显示占位文字）时不渲染这块位置；有内容时保留，鼠标移入出现清空按钮时文字不跳动 */
+.el-input__wrapper:has(> .el-input__inner:placeholder-shown) .el-input__clear {
+  display: none;
+}
+/* 占位文字或未聚焦时的内容超出宽度时以省略号结尾，避免半个字被硬裁 */
+.el-input__inner {
+  text-overflow: ellipsis;
+}
+
 /* ---------- 键盘焦点与减少动态效果 ---------- */
 /* 只在键盘操作时显示焦点环，鼠标点击不出现；Element 控件自带的焦点样式不受影响 */
 .g-focusable:focus-visible,
