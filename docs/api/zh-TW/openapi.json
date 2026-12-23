@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules`、過濾參數與跨模組查詢相同，`format`、`lang`、`raw`、`redact` 與匯出模組日誌相同，檔案多一欄模組。各模組取最新的 `max` 筆（預設 5 萬，最多 20 萬）合併後依時間排序寫出，有模組達到上限時回應標頭 `X-Log-Truncated` 為 1。\n\n所需權限：`logs:read`。",
+        "description": "`modules`、過濾參數與跨模組查詢相同，`format`、`lang`、`raw`、`redact` 與匯出模組日誌相同，檔案多一欄模組。各模組取最新的 `max` 筆（預設 5 萬，最多 20 萬）合併後依時間排序寫出，合計最多保留最新的 20 萬筆，有模組達到上限或合計被截斷時回應標頭 `X-Log-Truncated` 為 1。\n\n所需權限：`logs:read`。",
         "responses": {
           "200": {
             "description": "成功"

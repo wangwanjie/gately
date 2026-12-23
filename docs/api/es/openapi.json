@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules` y los parámetros de filtro son los mismos que en la consulta entre módulos; `format`, `lang`, `raw` y `redact` son los mismos que en la exportación de registros de un módulo, y el archivo incluye una columna adicional de módulo. De cada módulo se toman las `max` entradas más recientes (50 000 por defecto, hasta 200 000), se combinan y se escriben ordenadas por hora; si algún módulo alcanza el límite, el encabezado de respuesta `X-Log-Truncated` vale 1.\n\nPermiso necesario: `logs:read`.",
+        "description": "`modules` y los parámetros de filtro son los mismos que en la consulta entre módulos; `format`, `lang`, `raw` y `redact` son los mismos que en la exportación de registros de un módulo, y el archivo incluye una columna adicional de módulo. De cada módulo se toman las `max` entradas más recientes (50 000 por defecto, hasta 200 000), se combinan y se escriben ordenadas por hora, conservando como máximo las 200 000 más recientes en total; si algún módulo alcanza el límite o el total se recorta, el encabezado de respuesta `X-Log-Truncated` vale 1.\n\nPermiso necesario: `logs:read`.",
         "responses": {
           "200": {
             "description": "Correcto"

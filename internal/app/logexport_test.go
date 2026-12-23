@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/wangwanjie/gately/internal/logbuf"
 )
@@ -54,5 +55,35 @@ func TestLogExportTxtShareMulti(t *testing.T) {
 	}
 	if !strings.Contains(body, "portforward,") || !strings.Contains(body, "system,") {
 		t.Fatalf("跨模块导出应带两个模块: %s", body)
+	}
+}
+
+// 跨模块导出合并前先读进内存：各模块各取 max 条之外还要限制合计条数，模块很多时（每个模块最多 20 万条）
+// 不能把全部模块的结果一起放进内存。超过合计上限时只保留最新的那部分并标明截断。
+func TestLogMultiExportTotalCap(t *testing.T) {
+	a, srv, c := loginApp(t)
+	old := multiExportTotal
+	multiExportTotal = 3
+	t.Cleanup(func() { multiExportTotal = old })
+	pf := a.modules[0].logs
+	pf.Clear()
+	a.sysLogs.Clear()
+	for i := 0; i < 3; i++ {
+		a.sysLogs.Logger("s").Infof("sys-%d", i)
+	}
+	// 排序键先比较毫秒时间，错开一点保证模块日志都比系统日志新
+	time.Sleep(5 * time.Millisecond)
+	for i := 0; i < 3; i++ {
+		pf.Logger("r").Infof("pf-%d", i)
+	}
+	code, h, body := getExport(t, c, srv.URL+"/api/logs/multi/export?format=txt&modules=portforward,system&max=10")
+	lines := strings.Split(strings.TrimSpace(body), "\n")
+	if code != 200 || len(lines) != 3 || h.Get("X-Log-Truncated") != "1" {
+		t.Fatalf("合计应截断为 3 条并标明截断: %d %v %q", code, h, body)
+	}
+	for i, want := range []string{"pf-0", "pf-1", "pf-2"} {
+		if !strings.Contains(lines[i], want) {
+			t.Fatalf("应保留最新的 3 条: %q", body)
+		}
 	}
 }

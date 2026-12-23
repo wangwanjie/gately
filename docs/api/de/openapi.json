@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules` und die Filterparameter entsprechen der modulübergreifenden Abfrage; `format`, `lang`, `raw` und `redact` entsprechen dem Export der Modulprotokolle, die Datei enthält eine zusätzliche Spalte für das Modul. Von jedem Modul werden die neuesten `max` Einträge (Standard 50.000, höchstens 200.000) zusammengeführt und nach Zeit sortiert geschrieben; erreicht ein Modul das Limit, steht der Antwort-Header `X-Log-Truncated` auf 1.\n\nErforderliche Berechtigung: `logs:read`.",
+        "description": "`modules` und die Filterparameter entsprechen der modulübergreifenden Abfrage; `format`, `lang`, `raw` und `redact` entsprechen dem Export der Modulprotokolle, die Datei enthält eine zusätzliche Spalte für das Modul. Von jedem Modul werden die neuesten `max` Einträge (Standard 50.000, höchstens 200.000) zusammengeführt und nach Zeit sortiert geschrieben, insgesamt höchstens die neuesten 200.000; erreicht ein Modul das Limit oder wird die Gesamtmenge gekürzt, steht der Antwort-Header `X-Log-Truncated` auf 1.\n\nErforderliche Berechtigung: `logs:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"

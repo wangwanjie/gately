@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules` et les paramètres de filtre sont identiques à ceux de la requête inter-modules ; `format`, `lang`, `raw` et `redact` sont identiques à ceux de l'export des journaux d'un module, et le fichier comporte une colonne de module supplémentaire. Pour chaque module, les `max` entrées les plus récentes (50 000 par défaut, 200 000 au maximum) sont fusionnées puis écrites par ordre chronologique ; si un module atteint la limite, l'en-tête de réponse `X-Log-Truncated` vaut 1.\n\nPermission requise : `logs:read`.",
+        "description": "`modules` et les paramètres de filtre sont identiques à ceux de la requête inter-modules ; `format`, `lang`, `raw` et `redact` sont identiques à ceux de l'export des journaux d'un module, et le fichier comporte une colonne de module supplémentaire. Pour chaque module, les `max` entrées les plus récentes (50 000 par défaut, 200 000 au maximum) sont fusionnées puis écrites par ordre chronologique, en conservant au plus les 200 000 plus récentes au total ; si un module atteint la limite ou si le total est tronqué, l'en-tête de réponse `X-Log-Truncated` vaut 1.\n\nPermission requise : `logs:read`.",
         "responses": {
           "200": {
             "description": "Succès"

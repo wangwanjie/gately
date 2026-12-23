@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "Filter parameters and `modules` work as in cross-module queries; `format`, `lang`, `raw` and `redact` work as in module log export, and the file has an extra module column. The latest `max` entries per module (default 50,000, up to 200,000) are merged and written in time order; when any module reaches the limit, the response header `X-Log-Truncated` is 1.\n\nRequired permission: `logs:read`.",
+        "description": "Filter parameters and `modules` work as in cross-module queries; `format`, `lang`, `raw` and `redact` work as in module log export, and the file has an extra module column. The latest `max` entries per module (default 50,000, up to 200,000) are merged and written in time order, keeping at most the latest 200,000 entries in total; when any module reaches the limit or the total is truncated, the response header `X-Log-Truncated` is 1.\n\nRequired permission: `logs:read`.",
         "responses": {
           "200": {
             "description": "Success"

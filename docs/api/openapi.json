@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules`、过滤参数与跨模块查询相同，`format`、`lang`、`raw`、`redact` 与导出模块日志相同，文件多一列模块。各模块取最新的 `max` 条（默认 5 万，最多 20 万）合并后按时间排序写出，有模块达到上限时响应头 `X-Log-Truncated` 为 1。\n\n所需权限：`logs:read`。",
+        "description": "`modules`、过滤参数与跨模块查询相同，`format`、`lang`、`raw`、`redact` 与导出模块日志相同，文件多一列模块。各模块取最新的 `max` 条（默认 5 万，最多 20 万）合并后按时间排序写出，合计最多保留最新的 20 万条，有模块达到上限或合计被截断时响应头 `X-Log-Truncated` 为 1。\n\n所需权限：`logs:read`。",
         "responses": {
           "200": {
             "description": "成功"

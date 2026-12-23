@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -634,14 +635,19 @@ func (a *App) logExportHandler(buf *logbuf.Buffer, name string) http.HandlerFunc
 	}
 }
 
-// 跨模块导出的条数上限（默认与最多）：各模块合并后按时间排序再写出，需要先读进内存
+// 跨模块导出的条数上限（每个模块的默认与最多）：各模块合并后按时间排序再写出，需要先读进内存
 const (
 	multiExportDefault = 50000
 	multiExportMax     = 200000
 )
 
+// multiExportTotal 为跨模块导出合计保留的条数上限：模块很多时每个模块各取 max 条会让内存随模块数成倍增长，
+// 合计超过它时只保留最新的部分（测试中可调小）
+var multiExportTotal = multiExportMax
+
 // handleLogsMultiExport 跨模块导出：modules、过滤参数与跨模块查询相同，格式与单模块导出相同（多一列模块）。
-// 各模块取最新的 max 条（默认 5 万，最多 20 万）合并后按时间排序写出；有模块达到上限时响应头 X-Log-Truncated 为 1。
+// 各模块取最新的 max 条（默认 5 万，最多 20 万）合并后按时间排序写出，合计最多保留最新的 20 万条；
+// 有模块达到上限或合计被截断时响应头 X-Log-Truncated 为 1。
 func (a *App) handleLogsMultiExport(w http.ResponseWriter, r *http.Request) {
 	o, msg := a.parseExportOptions(r)
 	if msg != "" {
@@ -704,6 +710,12 @@ func (a *App) handleLogsMultiExport(w http.ResponseWriter, r *http.Request) {
 				redactLogEntry(&e)
 			}
 			all = append(all, multiEntry{Module: id, Entry: e})
+		}
+		// 每合并一个模块就检查合计：超过上限时按时间排序只留最新的部分，内存峰值不随模块数增长
+		if len(all) > multiExportTotal {
+			sort.Slice(all, func(i, j int) bool { return keyOf(all[i]).less(keyOf(all[j])) })
+			all = slices.Clone(all[len(all)-multiExportTotal:])
+			truncated = true
 		}
 	}
 	sort.Slice(all, func(i, j int) bool { return keyOf(all[i]).less(keyOf(all[j])) })

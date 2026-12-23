@@ -36866,7 +36866,7 @@
     },
     "/api/logs/multi/export": {
       "get": {
-        "description": "`modules`와 필터 매개변수는 모듈 간 조회와 같고, `format`, `lang`, `raw`, `redact`는 모듈 로그 내보내기와 같으며, 파일에 모듈 열이 하나 더 있습니다. 각 모듈에서 최신 `max`개(기본 5만, 최대 20만)를 가져와 병합한 뒤 시간순으로 기록하며, 한도에 도달한 모듈이 있으면 응답 헤더 `X-Log-Truncated`가 1이 됩니다.\n\n필요한 권한: `logs:read`.",
+        "description": "`modules`와 필터 매개변수는 모듈 간 조회와 같고, `format`, `lang`, `raw`, `redact`는 모듈 로그 내보내기와 같으며, 파일에 모듈 열이 하나 더 있습니다. 각 모듈에서 최신 `max`개(기본 5만, 최대 20만)를 가져와 병합한 뒤 시간순으로 기록하며, 합계는 최신 20만 개까지만 유지합니다. 한도에 도달한 모듈이 있거나 합계가 잘리면 응답 헤더 `X-Log-Truncated`가 1이 됩니다.\n\n필요한 권한: `logs:read`.",
         "responses": {
           "200": {
             "description": "성공"
