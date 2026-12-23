@@ -1,6 +1,8 @@
 // 全局搜索（命令面板）纯函数测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { certEntries, ddnsEntries, forwardEntries, isSubsequence, moveIndex, recordName, score, search, siteEntries } from '../src/palette.ts'
 import { featureTarget, pageKeywords, settingsFeatures, settingsTabs } from '../src/paletteFeatures.ts'
 import { isPaletteShortcut } from '../src/composables/usePalette.ts'
@@ -184,4 +186,14 @@ test('功能项排在页面之后、站点之前', () => {
     search(entries, '备份').map((e) => e.id),
     ['page:/settings', 'feature:x', 'site:a'],
   )
+})
+
+test('Layout 在空闲时提前挂载命令面板，最近访问记录与退出清除不依赖用户先打开面板', () => {
+  const layout = readFileSync(fileURLToPath(new URL('../src/views/Layout.vue', import.meta.url)), 'utf8')
+  const palette = readFileSync(fileURLToPath(new URL('../src/components/CommandPalette.vue', import.meta.url)), 'utf8')
+  // 记录与清除写在面板组件的 afterEach 里
+  assert.match(palette, /router\.afterEach\(/)
+  assert.match(layout, /<CommandPalette v-if="used\.palette"/)
+  assert.match(layout, /requestIdleCallback\(mount/)
+  assert.match(layout, /const mount = \(\) => \{\s*used\.palette = true/)
 })

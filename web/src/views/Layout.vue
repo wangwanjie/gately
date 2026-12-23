@@ -166,6 +166,18 @@ function markUsed(key: keyof typeof used, open: () => boolean) {
   )
 }
 markUsed('palette', () => paletteOpen.value)
+// 命令面板里的 router.afterEach 负责记录最近访问、跳到登录页时清除本用户记录，
+// 必须在会话一开始就挂载：首屏渲染完、浏览器空闲时提前挂载（对话框保持关闭），代码仍不进 Layout 块
+onMounted(() => {
+  const mount = () => {
+    used.palette = true
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(mount, { timeout: 3000 })
+  } else {
+    window.setTimeout(mount, 1000)
+  }
+})
 markUsed('risk', () => riskPrompt.visible)
 markUsed('impact', () => impactState.visible)
 markUsed('restore', () => changePreview.visible)
