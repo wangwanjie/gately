@@ -73,7 +73,7 @@ import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
 import { copyText } from '../composables/useClipboard'
 import { RANGES, emptyFilters, filterQuery, type LogFilters } from '../logFilters'
-import { advanceHeads, cursorParam, withDisplaySeq, type DisplayMulti, type MultiResponse } from '../logMulti'
+import { advanceHeads, cursorParam, trimHead, withDisplaySeq, type DisplayMulti, type MultiResponse } from '../logMulti'
 import { displayItems, formatTime, toRow, termsRegExp, highlightTerms, type Row } from '../logRows'
 import { entryLine, groupText } from '../logCopy'
 import { atBottom, loadView } from '../logView'
@@ -193,10 +193,11 @@ async function poll() {
     markOk()
     if (res.entries.length) {
       const fresh = toRows(res.entries, 1)
-      const all = rows.value.concat(fresh)
-      rows.value = all.length > MAX ? all.slice(-MAX) : all
-      if (all.length > MAX) {
-        next.value = next.value || 'trimmed'
+      const r = trimHead(rows.value.concat(fresh), MAX, seen)
+      rows.value = r.rows
+      // 裁过头部后原来的翻页游标早于被裁掉的那段，继续用它会跳过这段日志，改为从当前第一条往前翻
+      if (r.trimmed) {
+        next.value = 'trimmed'
       }
       await nextTick()
       if (!away.value) {

@@ -1,7 +1,7 @@
 // 跨模块查看与异常概览的纯逻辑单元测试
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { advanceHeads, cursorParam, entryKey, keyPhrase, withDisplaySeq } from '../src/logMulti.ts'
+import { advanceHeads, cursorParam, entryKey, keyPhrase, trimHead, withDisplaySeq } from '../src/logMulti.ts'
 
 const e = (module, seq, t = '2026-12-22T06:00:00.000Z') => ({ module, seq, time: t, level: 'info', message: `${module}-${seq}` })
 
@@ -28,4 +28,27 @@ test('keyPhrase 取归一化消息里最长的固定片段', () => {
   assert.equal(keyPhrase('dial tcp <ip>: connect: connection refused'), 'connect: connection refused')
   assert.equal(keyPhrase('#'), '')
   assert.equal(keyPhrase('say "hi" to # friends now'), 'say  hi  to')
+})
+
+test('trimHead 裁掉头部时从 seen 删除被裁行，往前翻页能重新取回', () => {
+  const seen = new Set()
+  const list = [1, 2, 3, 4].map((seq) => ({ module: 'a', seq, time: '', level: 'info', msg: String(seq) }))
+  const shown = withDisplaySeq(list, seen, 1, 1).rows
+  const r = trimHead(shown, 2, seen)
+  assert.equal(r.trimmed, true)
+  assert.deepEqual(r.rows.map((x) => x.origSeq), [3, 4])
+  assert.deepEqual([...seen].sort(), ['a:3', 'a:4'])
+  // 按当前第一条往前翻页取回被裁的 1、2，不会被当作已显示过滤掉
+  const back = withDisplaySeq(list.slice(0, 2), seen, 0, -1)
+  assert.equal(back.rows.length, 2)
+  // 未超出上限时原样返回
+  assert.deepEqual(trimHead(r.rows, 5, seen), { rows: r.rows, trimmed: false })
+})
+
+test('跨模块查看裁过头部后翻页游标一律改为从当前第一条往前', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../src/components/LogMultiViewer.vue', import.meta.url), 'utf8')
+  assert.match(src, /const r = trimHead\(rows\.value\.concat\(fresh\), MAX, seen\)/)
+  assert.match(src, /if \(r\.trimmed\) \{\s*next\.value = 'trimmed'\s*\}/)
+  assert.doesNotMatch(src, /next\.value \|\| 'trimmed'/)
 })

@@ -66,6 +66,19 @@ export function withDisplaySeq(list: MultiEntry[], seen: Set<string>, start: num
   return { rows: dir === 1 ? rows : rows.reverse(), end: n }
 }
 
+// trimHead 在实时追加后把列表限制在 max 行：裁掉头部时同时从 seen 里删掉被裁行，
+// 之后按当前第一条往前翻页时这些行才能重新取回；trimmed 为 true 时调用方应把翻页游标改为从当前第一条往前
+export function trimHead<T extends { module: string; origSeq: number }>(rows: T[], max: number, seen: Set<string>): { rows: T[]; trimmed: boolean } {
+  if (rows.length <= max) {
+    return { rows, trimmed: false }
+  }
+  const cut = rows.length - max
+  for (let i = 0; i < cut; i++) {
+    seen.delete(entryKey({ module: rows[i].module, seq: rows[i].origSeq }))
+  }
+  return { rows: rows.slice(cut), trimmed: true }
+}
+
 // keyPhrase 从归一化的消息模式中取最长的固定片段作为关键词（去掉 <ip>、<id>、# 等占位符），
 // 点击高频错误时回填为带引号的短语，命中同一类错误
 export function keyPhrase(pattern: string): string {
