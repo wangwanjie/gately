@@ -77,5 +77,16 @@
     "showDetail": "技术详情",
     "hideDetail": "收起详情",
     "copyDetail": "复制详情"
+  },
+  "logs": {
+    "count": "已加载 {total} 行",
+    "countMatched": "匹配 {matched} / 已加载 {total} 行",
+    "context": "查看上下文",
+    "paused": "已暂停跟随 · 查看最新",
+    "empty": "容器暂无输出",
+    "noMatch": "没有匹配「{keyword}」的日志行",
+    "copyResult": "复制结果",
+    "copySelection": "复制所选",
+    "gap": "… 省略 {count} 行 …"
   }
 }

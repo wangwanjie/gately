@@ -77,5 +77,16 @@
     "showDetail": "Détails techniques",
     "hideDetail": "Masquer les détails",
     "copyDetail": "Copier les détails"
+  },
+  "logs": {
+    "count": "{total} lignes chargées",
+    "countMatched": "{matched} correspondances / {total} lignes chargées",
+    "context": "Afficher le contexte",
+    "paused": "Suivi en pause · Voir les dernières",
+    "empty": "Le conteneur n’a encore rien écrit",
+    "noMatch": "Aucune ligne ne correspond à « {keyword} »",
+    "copyResult": "Copier le résultat",
+    "copySelection": "Copier la sélection",
+    "gap": "… {count} lignes masquées …"
   }
 }

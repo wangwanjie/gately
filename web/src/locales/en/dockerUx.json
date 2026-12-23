@@ -77,5 +77,16 @@
     "showDetail": "Technical details",
     "hideDetail": "Hide details",
     "copyDetail": "Copy details"
+  },
+  "logs": {
+    "count": "{total} lines loaded",
+    "countMatched": "{matched} matches / {total} lines loaded",
+    "context": "Show context",
+    "paused": "Following paused · Show latest",
+    "empty": "The container has no output yet",
+    "noMatch": "No log lines match “{keyword}”",
+    "copyResult": "Copy result",
+    "copySelection": "Copy selection",
+    "gap": "… {count} lines hidden …"
   }
 }

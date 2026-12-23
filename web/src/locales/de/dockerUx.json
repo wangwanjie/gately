@@ -77,5 +77,16 @@
     "showDetail": "Technische Details",
     "hideDetail": "Details ausblenden",
     "copyDetail": "Details kopieren"
+  },
+  "logs": {
+    "count": "{total} Zeilen geladen",
+    "countMatched": "{matched} Treffer / {total} Zeilen geladen",
+    "context": "Kontext anzeigen",
+    "paused": "Mitlaufen pausiert · Neueste anzeigen",
+    "empty": "Der Container hat noch keine Ausgabe",
+    "noMatch": "Keine Logzeilen passen zu „{keyword}“",
+    "copyResult": "Ergebnis kopieren",
+    "copySelection": "Auswahl kopieren",
+    "gap": "… {count} Zeilen ausgeblendet …"
   }
 }

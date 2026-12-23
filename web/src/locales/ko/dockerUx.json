@@ -77,5 +77,16 @@
     "showDetail": "기술 세부 정보",
     "hideDetail": "세부 정보 접기",
     "copyDetail": "세부 정보 복사"
+  },
+  "logs": {
+    "count": "{total}줄 불러옴",
+    "countMatched": "일치 {matched} / 불러온 {total}줄",
+    "context": "앞뒤 줄 보기",
+    "paused": "따라가기 일시 중지 · 최신 보기",
+    "empty": "컨테이너 출력이 아직 없습니다",
+    "noMatch": "“{keyword}”와 일치하는 로그 줄이 없습니다",
+    "copyResult": "결과 복사",
+    "copySelection": "선택 영역 복사",
+    "gap": "… {count}줄 생략 …"
   }
 }

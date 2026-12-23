@@ -77,5 +77,16 @@
     "showDetail": "技術的な詳細",
     "hideDetail": "詳細を閉じる",
     "copyDetail": "詳細をコピー"
+  },
+  "logs": {
+    "count": "{total} 行を読み込み済み",
+    "countMatched": "一致 {matched} / 読み込み {total} 行",
+    "context": "前後の行を表示",
+    "paused": "追従を一時停止中 · 最新を表示",
+    "empty": "コンテナの出力はまだありません",
+    "noMatch": "「{keyword}」に一致するログ行はありません",
+    "copyResult": "結果をコピー",
+    "copySelection": "選択範囲をコピー",
+    "gap": "… {count} 行省略 …"
   }
 }

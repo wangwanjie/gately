@@ -81,6 +81,7 @@ test('详情抽屉：标签首次进入才挂载，之后 v-show 保留；终端
     assert.ok(unmount.includes(s), `卸载时缺少 ${s}`)
   }
   // 日志与监控只在可见时轮询
-  assert.match(read('ContainerLogs.vue'), /\(\) => auto\.value && props\.active/)
+  assert.match(read('ContainerLogs.vue'), /<ProcessLogView [^>]*:active="active"/)
+  assert.match(readFileSync(fileURLToPath(new URL('../src/components/ProcessLogView.vue', import.meta.url)), 'utf8'), /\(\) => auto\.value && props\.active/)
   assert.match(read('ContainerStats.vue'), /stopPolling\(\)/)
 })

@@ -14,38 +14,55 @@
         <el-option :label="t('logx.proc.stdout')" value="stdout" />
         <el-option :label="t('logx.proc.stderr')" value="stderr" />
       </el-select>
-      <el-input v-model="keyword" :placeholder="t('docker.container.logs.filter')" clearable :prefix-icon="Search" class="b-search" :aria-label="t('docker.container.logs.filter')" />
+      <el-input v-model="keyword" :placeholder="t('docker.container.logs.filter')" clearable :prefix-icon="Search" class="b-search" :aria-label="t('docker.container.logs.filter')" data-testid="log-filter" />
       <el-checkbox v-model="timestamps">{{ t('docker.container.logs.timestamps') }}</el-checkbox>
       <el-checkbox v-model="wrap">{{ t('logx.view.wrap') }}</el-checkbox>
       <el-checkbox v-model="auto">{{ t('docker.container.logs.autoRefresh') }}</el-checkbox>
+      <el-checkbox v-if="keyword.trim()" v-model="context" data-testid="log-context">{{ t('dockerUx.logs.context') }}</el-checkbox>
       <div class="b-ops">
         <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
         <el-button :icon="ArrowDownToLine" @click="toBottom">{{ t('docker.container.logs.toBottom') }}</el-button>
-        <el-button :icon="Copy" :disabled="!shown.length" @click="copy">{{ t('common.copy') }}</el-button>
+        <el-button :icon="Copy" :disabled="!shown.length && !selection" data-testid="log-copy" @click="copy">{{ copyLabel }}</el-button>
         <el-button :icon="Download" :disabled="!shown.length" data-test="proc-download" @click="download">{{ t('logx.export.download') }}</el-button>
       </div>
     </div>
     <!-- 容器已退出：退出码、内存不足、重启次数与退出时间，下面就是退出前的最后几行 -->
     <el-alert v-if="exitNote" :type="state?.exitCode === 0 && !state?.oomKilled ? 'info' : 'warning'" :closable="false" show-icon :title="exitNote" class="tip" data-test="proc-exit" />
-    <div v-if="error" class="err">{{ error }}</div>
+    <div v-if="error" class="err" data-testid="log-error">
+      <span>{{ error }}</span>
+      <el-button text size="small" :loading="loading" @click="load()">{{ t('common.retry') }}</el-button>
+    </div>
+    <div v-if="loaded && lines.length" class="meta">
+      <span class="count" data-testid="log-count">{{ filtering ? t('dockerUx.logs.countMatched', { matched: shown.length, total: lines.length }) : t('dockerUx.logs.count', { total: lines.length }) }}</span>
+      <el-button v-if="pending" size="small" type="primary" plain data-testid="log-latest" @click="applyPending">{{ t('dockerUx.logs.paused') }}</el-button>
+    </div>
     <div ref="box" :class="['box', 'mono', { nowrap: !wrap }]" data-test="proc-box">
-      <div v-if="!shown.length" class="empty">{{ loading && !loaded ? t('logx.empty.loading') : t('docker.container.logs.noLogs') }}</div>
-      <div v-for="(l, i) in shown" :key="i" :class="['pl', { err: l.stream === 'stderr' }]" :title="l.stream === 'stderr' ? t('logx.proc.stderr') : undefined">
-        <span v-if="timestamps && l.time" class="pt" :title="l.time">{{ formatTime(l.time, { ms: true }) }}</span>
-        <span v-if="l.service" class="ps">{{ l.service }}</span>
-        <span v-if="l.stream === 'stderr'" class="pe">{{ t('logx.proc.stderrShort') }}</span>
-        <span class="px">
-          <span v-for="(sg, j) in l.segs" :key="j" :class="[sg.fg, { b: sg.bold }]">{{ sg.text }}</span>
-        </span>
-        <button v-if="l.json !== undefined" type="button" class="jb" :aria-expanded="open.has(l.key)" @click="toggle(l.key)">JSON</button>
-        <pre v-if="l.json !== undefined && open.has(l.key)" class="pj">{{ prettyJSON(l.json) }}</pre>
+      <div v-if="phase === 'loading'" class="empty">{{ t('logx.empty.loading') }}</div>
+      <div v-else-if="phase === 'error'" class="empty">{{ t('docker.container.logs.noLogs') }}</div>
+      <div v-else-if="phase === 'empty'" class="empty" data-testid="log-empty">{{ t('dockerUx.logs.empty') }}</div>
+      <div v-else-if="phase === 'nomatch'" class="empty" data-testid="log-nomatch">
+        {{ keyword.trim() ? t('dockerUx.logs.noMatch', { keyword: keyword.trim() }) : t('docker.container.logs.noLogs') }}
+        <el-button text type="primary" @click="clearFilter">{{ t('dockerUx.list.clearFilters') }}</el-button>
       </div>
+      <template v-for="(r, i) in rendered" :key="i">
+      <div v-if="r.kind === 'gap'" class="gap">{{ t('dockerUx.logs.gap', { count: r.gap }) }}</div>
+      <div v-else :class="['pl', { err: r.l.stream === 'stderr', hit: r.hit }]" :title="r.l.stream === 'stderr' ? t('logx.proc.stderr') : undefined">
+        <span v-if="timestamps && r.l.time" class="pt" :title="r.l.time">{{ formatTime(r.l.time, { ms: true }) }}</span>
+        <span v-if="r.l.service" class="ps">{{ r.l.service }}</span>
+        <span v-if="r.l.stream === 'stderr'" class="pe">{{ t('logx.proc.stderrShort') }}</span>
+        <span class="px">
+          <span v-for="(sg, j) in r.l.segs" :key="j" :class="[sg.fg, { b: sg.bold }]">{{ sg.text }}</span>
+        </span>
+        <button v-if="r.l.json !== undefined" type="button" class="jb" :aria-expanded="open.has(r.l.key)" @click="toggle(r.l.key)">JSON</button>
+        <pre v-if="r.l.json !== undefined && open.has(r.l.key)" class="pj">{{ prettyJSON(r.l.json) }}</pre>
+      </div>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDownToLine, Copy, Download, RefreshCw, Search } from 'lucide-vue-next'
 import { errorText } from '../api'
@@ -55,6 +72,7 @@ import { parseAnsi, stripAnsi, type AnsiSegment } from '../ansi'
 import { extractJSON, formatTime } from '../logRows'
 import { prettyJSON, exportFileName } from '../logCopy'
 import type { ProcLine, ProcResult, ProcState } from '../procLog'
+import { contextIndexes, createLatest, logPhase } from '../procLogState'
 
 // fetch 按最近行数（与服务）读取日志；name 用于下载文件名
 // active 为查看器当前可见（如抽屉里的日志标签），隐藏时暂停自动刷新，默认可见
@@ -72,17 +90,64 @@ const auto = ref(false)
 const loading = ref(false)
 const loaded = ref(false)
 const error = ref('')
-const lines = ref<(ProcLine & { key: string; segs: AnsiSegment[]; plain: string; json: unknown })[]>([])
+const lines = ref<Line[]>([])
 const state = ref<ProcState | null>(null)
 const box = ref<HTMLElement>()
 // 已展开 JSON 的行，按时间、输出流与原文记录：改筛选、自动刷新后仍展开同一行
 const open = reactive(new Set<string>())
-const { start: startPolling, stop: stopPolling } = usePolling(() => load(), 3000)
+// 自动刷新：标记为轮询触发，滚离底部或正在选择文本时冻结画面
+const { start: startPolling, stop: stopPolling } = usePolling(() => load(true), 3000)
+// 查看命中行上下文
+const context = ref(false)
+// 只采用最后一次请求的结果：改行数、服务或刷新期间的迟到响应被丢弃
+const latest = createLatest()
+// 暂停跟随时自动刷新拿到的新结果，点「查看最新」才替换画面
+const pending = ref<ProcResult | null>(null)
+// 当前在日志框内选中的文本
+const selection = ref('')
+
+type Line = ProcLine & { key: string; segs: AnsiSegment[]; plain: string; json: unknown }
+
+// 按输出流筛选后的行，关键词与上下文都在此基础上计算
+const byStream = computed(() => lines.value.filter((l) => !stream.value || l.stream === stream.value))
+
+function matches(l: Line, k: string): boolean {
+  return !k || l.plain.toLowerCase().includes(k) || (l.service ?? '').toLowerCase().includes(k)
+}
 
 const shown = computed(() => {
   const k = keyword.value.trim().toLowerCase()
-  return lines.value.filter((l) => (!stream.value || l.stream === stream.value) && (!k || l.plain.toLowerCase().includes(k) || (l.service ?? '').toLowerCase().includes(k)))
+  return byStream.value.filter((l) => matches(l, k))
 })
+
+const filtering = computed(() => !!keyword.value.trim() || !!stream.value)
+
+// 五种状态：首次加载、读取失败（无旧结果）、暂无输出、筛选无匹配、已有数据
+const phase = computed(() => logPhase({ loaded: loaded.value, error: error.value, total: lines.value.length, matched: shown.value.length, filtering: filtering.value }))
+
+// 实际渲染的行：上下文模式下为命中行前后各 2 行，窗口之间插入省略标记；否则为筛选结果
+type Row = { kind: 'line'; l: Line; hit: boolean } | { kind: 'gap'; gap: number }
+const rendered = computed<Row[]>(() => {
+  const k = keyword.value.trim().toLowerCase()
+  if (!context.value || !k) {
+    return shown.value.map((l): Row => ({ kind: 'line', l, hit: false }))
+  }
+  const base = byStream.value
+  const hits: number[] = []
+  base.forEach((l, i) => {
+    if (matches(l, k)) {
+      hits.push(i)
+    }
+  })
+  return contextIndexes(hits, base.length, 2).map((x): Row => (x.gap ? { kind: 'gap', gap: x.gap } : { kind: 'line', l: base[x.index], hit: x.hit }))
+})
+
+const copyLabel = computed(() => (selection.value ? t('dockerUx.logs.copySelection') : filtering.value ? t('dockerUx.logs.copyResult') : t('common.copy')))
+
+function clearFilter() {
+  keyword.value = ''
+  stream.value = ''
+}
 
 // exitNote 容器已退出时说明退出码、是否因内存不足被终止、重启次数与退出时间
 const exitNote = computed(() => {
@@ -104,40 +169,79 @@ const exitNote = computed(() => {
   return parts.join(t('logx.listSep'))
 })
 
-async function load() {
+// load 读取日志；fromPoll 为自动刷新触发：用户滚离底部或正在选择文本时不替换画面，新结果暂存
+async function load(fromPoll = false) {
+  const n = latest.next()
   loading.value = true
   try {
-    const el = box.value
-    // 停在底部时刷新后继续跟随
-    const atBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 40
     const r = await props.fetch(tail.value, service.value)
-    lines.value = (r.lines ?? []).map((l) => {
-      const plain = stripAnsi(l.text)
-      return { ...l, key: `${l.time}\u0000${l.stream}\u0000${l.service ?? ''}\u0000${l.text}`, segs: parseAnsi(l.text), plain, json: plain.includes('{') ? extractJSON(plain) : undefined }
-    })
-    state.value = r.state ?? null
-    if (r.services) {
-      services.value = r.services
+    if (!latest.isLatest(n)) {
+      return
     }
-    // 只保留仍在本次结果里的展开行
-    const keep = new Set(lines.value.map((l) => l.key))
-    for (const k of [...open]) {
-      if (!keep.has(k)) {
-        open.delete(k)
-      }
+    const el = box.value
+    const atBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 40
+    if (fromPoll && loaded.value && (!atBottom || selection.value)) {
+      pending.value = r
+      error.value = ''
+      return
     }
-    error.value = ''
-    loaded.value = true
-    if (atBottom) {
-      await nextTick()
-      toBottom()
-    }
+    await apply(r, atBottom)
   } catch (e) {
+    if (!latest.isLatest(n)) {
+      return
+    }
+    // 读取失败保留上次结果，错误条提供重试
     error.value = errorText(e)
     auto.value = false
   } finally {
-    loading.value = false
+    if (latest.isLatest(n)) {
+      loading.value = false
+    }
   }
+}
+
+// apply 用一次读取结果替换画面；follow 为替换后滚到底部
+async function apply(r: ProcResult, follow: boolean) {
+  pending.value = null
+  lines.value = (r.lines ?? []).map((l) => {
+    const plain = stripAnsi(l.text)
+    return { ...l, key: `${l.time}\u0000${l.stream}\u0000${l.service ?? ''}\u0000${l.text}`, segs: parseAnsi(l.text), plain, json: plain.includes('{') ? extractJSON(plain) : undefined }
+  })
+  state.value = r.state ?? null
+  if (r.services) {
+    services.value = r.services
+  }
+  // 只保留仍在本次结果里的展开行
+  const keep = new Set(lines.value.map((l) => l.key))
+  for (const k of [...open]) {
+    if (!keep.has(k)) {
+      open.delete(k)
+    }
+  }
+  error.value = ''
+  loaded.value = true
+  if (follow) {
+    await nextTick()
+    toBottom()
+  }
+}
+
+// applyPending 「查看最新」：换上暂存的新结果并回到底部继续跟随
+function applyPending() {
+  if (pending.value) {
+    void apply(pending.value, true)
+  }
+}
+
+// 记录日志框内的选中文本：用于「复制所选」与选择期间暂停跟随
+function onSelectionChange() {
+  const sel = window.getSelection()
+  const el = box.value
+  if (!sel || !el || sel.isCollapsed || !sel.anchorNode || !el.contains(sel.anchorNode)) {
+    selection.value = ''
+    return
+  }
+  selection.value = sel.toString()
 }
 
 function toBottom() {
@@ -158,7 +262,7 @@ function asText(): string {
 }
 
 function copy() {
-  void copyText(asText(), { el: box.value })
+  void copyText(selection.value || asText(), { el: box.value })
 }
 
 function download() {
@@ -186,7 +290,13 @@ watch(
   },
 )
 
-onMounted(load)
+onMounted(() => {
+  document.addEventListener('selectionchange', onSelectionChange)
+  void load()
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('selectionchange', onSelectionChange)
+})
 defineExpose({ load })
 </script>
 
@@ -220,7 +330,19 @@ defineExpose({ load })
 .tip {
   margin-bottom: var(--g-space-3);
 }
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g-space-3);
+  margin-bottom: var(--g-space-2);
+  font-size: var(--g-fs-sm);
+  color: var(--el-text-color-secondary);
+}
 .err {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-2);
   margin-bottom: var(--g-space-3);
   color: var(--g-text-danger);
   font-size: var(--g-fs-sm);
@@ -290,6 +412,14 @@ defineExpose({ load })
   border-radius: var(--g-radius-xs);
   background: var(--el-fill-color);
   white-space: pre-wrap;
+}
+.pl.hit {
+  background: color-mix(in srgb, var(--el-color-warning) 18%, transparent);
+}
+.gap {
+  padding: var(--g-space-1) 0;
+  color: var(--el-text-color-placeholder);
+  font-style: italic;
 }
 .empty {
   color: var(--el-text-color-secondary);

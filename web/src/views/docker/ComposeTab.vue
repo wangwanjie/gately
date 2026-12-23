@@ -86,7 +86,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDownToLine, CloudDownload, Ellipsis, FilePen, Layers, Play, RefreshCw, Rocket, RotateCw, ScrollText, Search, Square, Trash2 } from 'lucide-vue-next'
+import { ArrowDownToLine, CloudDownload, Ellipsis, FilePen, Layers, Play, Rocket, RotateCw, ScrollText, Search, Square, Trash2 } from 'lucide-vue-next'
 import { api, ApiError } from '../../api'
 import CompactToggle from '../../components/CompactToggle.vue'
 import EntityCard from '../../components/EntityCard.vue'
