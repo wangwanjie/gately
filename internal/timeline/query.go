@@ -38,6 +38,8 @@ type Query struct {
 	LogLevel string
 	// Access 判断能否读取某个模块的内容，由接口按请求身份设置；跨模块取运行日志时据此跳过没有权限的模块
 	Access func(module string) bool `json:"-"`
+	// Redact 判断某个模块的运行日志是否要按只读身份脱敏（没有该模块的写权限），由接口按请求身份设置；为 nil 时不脱敏
+	Redact func(module string) bool `json:"-"`
 }
 
 // 查询上限

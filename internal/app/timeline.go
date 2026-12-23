@@ -149,6 +149,16 @@ func (a *App) handleTimeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q.Access = acc.Module
+	// 运行日志与跨模块日志查询一样逐模块脱敏：响应整体只按系统日志的写权限经中间件脱敏，
+	// 有系统日志写权限、但只有某模块读权限的身份（如 API 令牌）不能借时间线看到该模块日志里的凭据
+	ctx := r.Context()
+	q.Redact = func(id string) bool {
+		need := id + ":write"
+		if id == systemModule {
+			need = "logs:write"
+		}
+		return !auth.Allowed(ctx, need)
+	}
 	httpx.OK(w, a.timelineEngine().Query(q, acc))
 }
 
@@ -285,7 +295,11 @@ func (a *App) timelineLogs(q timeline.Query) ([]timeline.Entry, *timeline.LogSco
 		if len(entries) >= scope.PerModule {
 			scope.Capped = true
 		}
+		redact := q.Redact != nil && q.Redact(s.id)
 		for _, e := range entries {
+			if redact {
+				redactLogEntry(&e)
+			}
 			out = append(out, timeline.Entry{
 				Record:      timeline.Record{Time: e.Time, Kind: timeline.KindLog, Level: e.Level, Module: s.id, Message: e.Message},
 				Source:      e.Source,
