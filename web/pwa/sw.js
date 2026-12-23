@@ -1,6 +1,9 @@
 // Gately 管理界面的 Service Worker（PWA）。构建时由 vite.config.ts 的 gately-pwa 插件填入版本号与预缓存清单，输出为 dist/sw.js。
 //
-// 只接管以下三类请求，其余（接口、WebSocket、事件流、下载、应用图标等）一律不经过这里，保持与没有 Service Worker 时完全一致：
+// 只接管以下几类请求，其余（非导航的接口请求、WebSocket、事件流、应用图标等）一律不经过这里，保持与没有 Service Worker 时完全一致：
+//   0. 接口地址的整页导航（第三方登录发起与回调、下载链接等）：原样返回导航预加载的响应，没有预加载时只请求一次网络，
+//      失败不重试、不缓存、不返回离线页。开启导航预加载后若不调用 respondWith，浏览器会丢弃预加载响应再发一次请求，
+//      第三方登录的一次性 state 因此被消费两次（issue #215）。
 //   1. 页面导航：始终走网络，取不到（断网、Gately 未运行或正在重启）时返回离线页，离线页恢复连接后自动刷新；
 //      页面本身不缓存，保证登录状态、安全入口与升级后的新页面都以服务端为准。
 //   2. assets/ 下的构建产物：文件名带内容哈希、内容不会变，缓存优先，打开速度不受网络往返影响。
@@ -61,8 +64,9 @@ self.addEventListener('fetch', (event) => {
   }
   const rel = url.pathname.slice(scope.pathname.length)
   if (req.mode === 'navigate') {
-    // 接口地址（如下载链接）直接交给浏览器处理
+    // 接口地址（第三方登录、下载链接等）复用预加载响应，保证每次导航只请求一次
     if (rel.startsWith('api/')) {
+      event.respondWith(apiNavigate(event))
       return
     }
     event.respondWith(navigate(event))
@@ -91,6 +95,15 @@ async function navigate(event) {
     }
     throw err
   }
+}
+
+// apiNavigate 返回导航预加载的响应，没有预加载时请求一次网络；失败直接抛出，不重试（回调等请求只能用一次）。
+async function apiNavigate(event) {
+  const preload = await event.preloadResponse
+  if (preload) {
+    return preload
+  }
+  return fetch(event.request)
 }
 
 // networkFirst 优先取网络，失败时返回预缓存中同名文件（忽略查询参数，如图标签名 k）。

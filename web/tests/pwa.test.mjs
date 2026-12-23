@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import vm from 'node:vm'
 import { precacheFromIndex, renderServiceWorker } from '../src/pwa/swBuild.ts'
 import { installGuide } from '../src/pwa/guide.ts'
 
@@ -27,6 +28,57 @@ test('renderServiceWorker 填入版本号与预缓存清单，生成的脚本语
   // 只做语法检查，不执行
   assert.doesNotThrow(() => new Function(out))
   assert.throws(() => renderServiceWorker('const x = 1', 'v1', []))
+})
+
+// 在带路径前缀的作用域内运行生成的脚本，派发一次 fetch 事件，记录 respondWith 的结果与实际发出的网络请求。
+function dispatchFetch(path, preloadResponse, mode = 'navigate') {
+  const template = readFileSync(resolve(import.meta.dirname, '../pwa/sw.js'), 'utf8')
+  const scope = 'https://example.test/admin/'
+  const listeners = {}
+  const sent = []
+  vm.runInNewContext(renderServiceWorker(template, 'test', []), {
+    URL,
+    self: {
+      registration: { scope },
+      addEventListener(type, handler) { listeners[type] = handler },
+    },
+    async fetch(req) {
+      sent.push(req)
+      return new Response('net')
+    },
+  })
+  const request = { method: 'GET', mode, url: new URL(path, scope).href }
+  let response
+  listeners.fetch({ request, preloadResponse, respondWith(value) { response = value } })
+  return { request, response, sent }
+}
+
+test('接口导航（第三方登录发起、回调、下载）直接采用导航预加载的响应，不再请求网络', async () => {
+  const redirect = Response.redirect('https://example.test/admin/', 302)
+  for (const path of ['api/login/oauth/start?p=oidc', 'api/login/oauth/callback?state=s', 'api/diagnostics/bundle']) {
+    const { response, sent } = dispatchFetch(path, Promise.resolve(redirect))
+    assert.equal(await response, redirect, path)
+    assert.equal(sent.length, 0, path)
+  }
+})
+
+test('接口导航没有预加载响应时只请求一次原地址', async () => {
+  for (const preload of [undefined, Promise.resolve(undefined)]) {
+    const { request, response, sent } = dispatchFetch('api/login/oauth/callback?state=s', preload)
+    assert.ok((await response) instanceof Response)
+    assert.deepEqual(sent, [request])
+  }
+})
+
+test('接口导航预加载失败时不重试，也不返回离线页', async () => {
+  const { response, sent } = dispatchFetch('api/login/oauth/callback?state=s', Promise.reject(new Error('preload failed')))
+  await assert.rejects(response, /preload failed/)
+  assert.equal(sent.length, 0)
+})
+
+test('非导航的接口请求仍由浏览器直接处理', () => {
+  assert.equal(dispatchFetch('api/login/oauth/start', undefined, 'cors').response, undefined)
+  assert.equal(dispatchFetch('api/status', undefined, 'same-origin').response, undefined)
 })
 
 const chromeAndroid = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
