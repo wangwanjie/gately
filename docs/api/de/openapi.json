@@ -375,6 +375,9 @@
       },
       "ddns.Task": {
         "properties": {
+          "credentialKey": {
+            "type": "string"
+          },
           "credentials": {
             "$ref": "#/components/schemas/dnsprovider.Credentials"
           },
@@ -459,6 +462,29 @@
         },
         "type": "object"
       },
+      "dnscreds.Credential": {
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/dnsprovider.Credentials"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "dnsprovider.Credentials": {
         "properties": {
           "extra": {
@@ -471,6 +497,84 @@
             "type": "string"
           },
           "secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Field": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "multiline": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Option"
+            },
+            "type": "array"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Meta": {
+        "properties": {
+          "docUrl": {
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Field"
+            },
+            "type": "array"
+          },
+          "idLabel": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secretLabel": {
+            "type": "string"
+          },
+          "supportsAcme": {
+            "type": "boolean"
+          },
+          "supportsDelete": {
+            "type": "boolean"
+          },
+          "supportsLine": {
+            "type": "boolean"
+          },
+          "supportsProxied": {
+            "type": "boolean"
+          },
+          "supportsRemark": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Option": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -3516,6 +3620,9 @@
             "type": "string"
           },
           "challenge": {
+            "type": "string"
+          },
+          "credentialKey": {
             "type": "string"
           },
           "credentials": {
@@ -17465,6 +17572,727 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/dnscreds/credentials": {
+      "get": {
+        "description": "Gibt die DNS-Anbieter-Zugangsdaten zurück, die DDNS-Aufgaben und ACME-Zertifikate gemeinsam nutzen, Geheimnisse maskiert. `users` listet die Objekte, die die Zugangsdaten verwenden (`module` ist `ddns` oder `ssl`, dazu `key` und `name`). Tragen Sie den Key in `credentialKey` einer DDNS-Aufgabe oder eines Zertifikats ein, um sie zu verwenden; der Anbieter stammt dann aus den Zugangsdaten, direkt eingegebene Zugangsdaten werden nicht gespeichert, und jede Synchronisierung oder Ausstellung verwendet den neuesten Stand.\n\nErforderliche Berechtigung: `dnscreds:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnscreds.Credential"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten auflisten",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten hinzufügen",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-delete": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel löschen: DNS-Anbieter-Zugangsdaten",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Im Stapel aktivieren oder deaktivieren: DNS-Anbieter-Zugangsdaten",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-order": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten neu anordnen",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}": {
+      "delete": {
+        "description": "Gibt 409 zurück und listet die Verwender auf, solange eine DDNS-Aufgabe oder ein Zertifikat die Zugangsdaten noch verwendet.\n\nErforderliche Berechtigung: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten löschen",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Wird für das Geheimnis der maskierte Platzhalter gesendet, bleibt es unverändert. Verwendete Zugangsdaten können den Anbieter nicht wechseln. Nach der Änderung synchronisieren DDNS-Aufgaben, die sie verwenden, sofort mit den neuen Zugangsdaten, Zertifikate verwenden sie bei der nächsten Ausstellung.\n\nErforderliche Berechtigung: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten ändern",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/copy": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten duplizieren",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/enable": {
+      "put": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter-Zugangsdaten aktivieren oder deaktivieren",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/secrets": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Geheimnisse im Klartext anzeigen",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/providers": {
+      "get": {
+        "description": "Gibt alle DNS-Anbieter und ihre Zugangsdatenfelder zurück; Anbieter mit `supportsAcme` true können für die DNS-Validierung von Zertifikaten verwendet werden.\n\nErforderliche Berechtigung: `dnscreds:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnsprovider.Meta"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS-Anbieter auflisten",
+        "tags": [
+          "DNS-Anbieter-Zugangsdaten"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
       }
     },
     "/api/docker/compose/projects": {
@@ -84518,6 +85346,9 @@
       "name": "Konfigurations-Backup"
     },
     {
+      "name": "DNS-Anbieter-Zugangsdaten"
+    },
+    {
       "name": "Gemeinsame Benutzer der Dateidienste"
     },
     {
@@ -84569,6 +85400,7 @@
     "logs",
     "metrics",
     "import",
-    "fileusers"
+    "fileusers",
+    "dnscreds"
   ]
 }

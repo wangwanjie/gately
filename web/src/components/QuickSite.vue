@@ -95,6 +95,9 @@
             <el-radio-button value="http" data-challenge="http">{{ t('ssl.challengeHttp') }}</el-radio-button>
           </el-radio-group>
           <el-form v-if="challenge === 'dns'" label-width="150px" :label-position="isMobile ? 'top' : 'right'" class="qs-form" data-testid="qs-cert-form">
+            <!-- 有已保存的 DNS 服务商凭据时默认选用，免得每次重新填写（issue #217） -->
+            <DNSCredentialPicker v-model:mode="credMode" v-model:credential-key="credKey" :providers="providers" acme :missing="credMissing" @select="credMissing = false" />
+            <template v-if="credMode === 'inline'">
             <el-form-item :label="t('ssl.dnsProvider')">
               <el-select v-model="provider" filterable class="qs-provider" @change="extra = {}">
                 <el-option v-for="p in providers" :key="p.name" :label="p.title" :value="p.name" />
@@ -120,6 +123,7 @@
               </el-select>
               <el-input v-else v-model="extra[f.key]" :placeholder="f.placeholder" />
             </el-form-item>
+            </template>
           </el-form>
           <el-alert v-else type="info" :closable="false" show-icon class="qs-note" :title="t('ssl.httpTip')" data-testid="qs-cert-form" />
           <!-- ACME 账户邮箱：证书模块的续签设置里有默认邮箱时预填，没有时必填 -->
@@ -204,6 +208,9 @@ import {
 } from '../quickSite'
 import { mergeReusable, type SiteTemplateView } from '../siteReuse'
 import SiteTemplatePicker from './SiteTemplatePicker.vue'
+import DNSCredentialPicker from './dnscreds/DNSCredentialPicker.vue'
+import { useDNSCreds } from '../composables/useDNSCreds'
+import { initialCred, usableCreds, type CredMode } from '../dnscreds'
 
 const emit = defineEmits<{ done: []; diagnose: [listenerKey: string, siteKey: string] }>()
 
@@ -219,6 +226,7 @@ interface ProviderMeta {
   secretLabel?: string
   extra?: { key: string; label: string; placeholder?: string; options?: { value: string; label: string }[] }[]
   docUrl?: string
+  supportsAcme?: boolean
 }
 
 // 监听列表接口里只用于展示的运行态字段，保存时去掉
@@ -257,6 +265,11 @@ const provider = ref('cloudflare')
 const credId = ref('')
 const credSecret = ref('')
 const extra = ref<Record<string, string>>({})
+// 凭据来源：已保存的凭据（credKey）或就地填写
+const dnsCreds = useDNSCreds()
+const credMode = ref<CredMode>('inline')
+const credKey = ref('')
+const credMissing = ref(false)
 const email = ref('')
 // defaultEmail 为证书模块续签设置中的默认邮箱
 const defaultEmail = ref('')
@@ -369,6 +382,7 @@ function next() {
 // 证书申请的请求体：只填向导里的字段，其余取后端默认值
 function certPayload() {
   const extraVals = Object.fromEntries(Object.entries(extra.value).filter(([, v]) => v.trim()))
+  const saved = challenge.value === 'dns' && credMode.value === 'saved'
   return {
     remark: '',
     enable: true,
@@ -381,8 +395,9 @@ function certPayload() {
       keyType: 'P256',
       challenge: challenge.value,
       httpPort: 0,
-      provider: challenge.value === 'dns' ? provider.value : '',
-      credentials: challenge.value === 'dns' ? { id: credId.value.trim(), secret: credSecret.value.trim(), extra: extraVals } : { id: '', secret: '' },
+      provider: challenge.value === 'dns' ? (saved ? (dnsCreds.find(credKey.value)?.provider ?? '') : provider.value) : '',
+      credentials: challenge.value === 'dns' && !saved ? { id: credId.value.trim(), secret: credSecret.value.trim(), extra: extraVals } : { id: '', secret: '' },
+      credentialKey: saved ? credKey.value : '',
       propagationTimeout: 300,
     },
     mapping: { enable: false, dir: '', script: '' },
@@ -431,7 +446,8 @@ async function submit() {
     return
   }
   emailErr.value = https.value && !cert.value && !/^[^\s]+@[^\s]+$/.test(email.value.trim()) ? t('quickSite.emailRequired') : ''
-  if (emailErr.value) {
+  credMissing.value = https.value && !cert.value && challenge.value === 'dns' && credMode.value === 'saved' && !credKey.value
+  if (emailErr.value || credMissing.value) {
     return
   }
   saving.value = true
@@ -500,6 +516,9 @@ function reset() {
   credId.value = ''
   credSecret.value = ''
   extra.value = {}
+  credMode.value = 'inline'
+  credKey.value = ''
+  credMissing.value = false
   challenge.value = 'dns'
   emailErr.value = ''
   certRequested.value = false
@@ -544,7 +563,15 @@ async function loadRefs() {
       )
     }
   }
+  if (sslOn.value) {
+    jobs.push(dnsCreds.load().then(() => undefined))
+  }
   await Promise.all(jobs)
+  if (sslOn.value && !credKey.value) {
+    const cred = initialCred('', true, usableCreds(dnsCreds.list.value, providers.value, true))
+    credMode.value = cred.mode
+    credKey.value = cred.key
+  }
   resetListener()
 }
 

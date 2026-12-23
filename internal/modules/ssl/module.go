@@ -23,6 +23,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/hooktest"
 	"github.com/wangwanjie/gately/internal/httpx"
@@ -124,6 +125,7 @@ func (m *Module) Init(env module.Env) error {
 		}
 	}
 	m.rebuildTLSLocked()
+	dnscreds.Default.SetUsers(ID, credentialUsers(m.cfg.Certs))
 	// lego 的过程日志写入本模块日志（调试级别），方便排查签发问题
 	legolog.Logger = stdlog.New(logWriter{m.logs}, "", 0)
 	return nil
@@ -162,7 +164,12 @@ func (m *Module) Stop() error {
 }
 
 func (m *Module) saveLocked() error {
-	return m.store.Save(ID, m.cfg)
+	if err := m.store.Save(ID, m.cfg); err != nil {
+		// 保存失败时调用方会恢复修改前的列表，引用登记保持不变
+		return err
+	}
+	dnscreds.Default.SetUsers(ID, credentialUsers(m.cfg.Certs))
+	return nil
 }
 
 func (m *Module) stateLocked(key string) *CertState {
@@ -379,7 +386,12 @@ func (m *Module) obtainNow(key string) {
 	m.mu.Unlock()
 
 	issueLog.Infof("开始签发")
-	res, err := obtain(cfg, acc, issueLog)
+	// 引用已保存凭据时在签发前解析，解析结果只用于本次签发，cfg 是副本，不影响下面的配置比较
+	var res *obtainResult
+	err := cfg.resolveCredential()
+	if err == nil {
+		res, err = obtain(cfg, acc, issueLog)
+	}
 
 	m.mu.Lock()
 	defer m.mu.Unlock()

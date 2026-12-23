@@ -14,6 +14,8 @@ export interface ProviderMeta {
   docUrl?: string
   // supportsProxied 表示可以逐条记录设置代理状态（Cloudflare 的橙色/灰色云朵）
   supportsProxied?: boolean
+  // supportsAcme 表示可用于证书的 DNS 验证
+  supportsAcme?: boolean
   extra?: { key: string; label: string; placeholder?: string; multiline?: boolean; required?: boolean; options?: { value: string; label: string }[] }[]
 }
 
@@ -43,6 +45,8 @@ export interface Task {
   ipv6: IPSource
   provider: string
   credentials: { id: string; secret: string; extra?: Record<string, string> }
+  // credentialKey 引用已保存的 DNS 服务商凭据（见 dnscreds.ts），非空时服务商取自凭据、credentials 留空
+  credentialKey?: string
   records: DNSRecord[]
   interval: number
   forceInterval: number

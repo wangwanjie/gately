@@ -34,6 +34,8 @@ Las cabeceras de la solicitud y las contraseñas de la URL solo se envían al ho
 
 Elige DNS-01 en el «Método» del certificado y selecciona un proveedor de DNS. Durante la emisión, Gately añade el registro TXT `_acme-challenge` mediante la API del proveedor y lo elimina al terminar la validación.
 
+Las credenciales del proveedor DNS pueden ser una [credencial guardada](./ddns#saved-credentials): varios certificados y tareas DDNS comparten una, y los cambios se aplican en la siguiente emisión.
+
 El «Dominio raíz» es la zona DNS que contiene el registro. Si se deja vacío, Gately busca la zona autoritativa del registro de validación con una consulta SOA, de modo que se detectan correctamente un subdominio delegado a otro proveedor de DNS (por ejemplo, `web.example.com` alojado aparte de `example.com`) y los sufijos de varios niveles como `example.com.cn`. Si la consulta falla, la zona se deduce del nombre de dominio y el motivo queda registrado en el log. También puedes indicar el dominio raíz manualmente, por ejemplo `web.example.com`.
 
 Cuando `_acme-challenge` tiene un CNAME, Gately lo sigue por defecto y escribe el registro TXT en el nombre al que apunta, para poder delegar la validación a otro dominio. Un CNAME que proviene de un registro comodín (por ejemplo `*.example.com` apuntando a `example.com`) se detecta automáticamente: es solo un efecto secundario del comodín, así que Gately no lo sigue, escribe el TXT en `_acme-challenge.example.com` y lo indica en el registro. Para escribir siempre en `_acme-challenge`, marque «No seguir el CNAME de _acme-challenge» en «CNAME».

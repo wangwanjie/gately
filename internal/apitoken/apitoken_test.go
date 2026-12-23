@@ -84,6 +84,12 @@ func TestRequiredAndMatch(t *testing.T) {
 		{"PUT", "/api/smb/shared-users", "webdav:write,ftp:write,smb:write"},
 		{"GET", "/api/fileusers", "fileusers:read"},
 		{"PUT", "/api/fileusers", "fileusers:write"},
+		// DDNS 与证书共用的 DNS 服务商凭据使用单独的 dnscreds 权限，查看密钥明文需要写权限
+		{"GET", "/api/dnscreds/credentials", "dnscreds:read"},
+		{"GET", "/api/dnscreds/providers", "dnscreds:read"},
+		{"POST", "/api/dnscreds/credentials", "dnscreds:write"},
+		{"PUT", "/api/dnscreds/credentials-order", "dnscreds:write"},
+		{"GET", "/api/dnscreds/credentials/abc/secrets", "dnscreds:write"},
 		// 账号与系统级接口永远拒绝令牌
 		{"GET", "/api/tokens", Denied},
 		{"POST", "/api/tokens/abc/regenerate", Denied},

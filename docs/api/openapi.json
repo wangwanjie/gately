@@ -375,6 +375,9 @@
       },
       "ddns.Task": {
         "properties": {
+          "credentialKey": {
+            "type": "string"
+          },
           "credentials": {
             "$ref": "#/components/schemas/dnsprovider.Credentials"
           },
@@ -459,6 +462,29 @@
         },
         "type": "object"
       },
+      "dnscreds.Credential": {
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/dnsprovider.Credentials"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "dnsprovider.Credentials": {
         "properties": {
           "extra": {
@@ -471,6 +497,84 @@
             "type": "string"
           },
           "secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Field": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "multiline": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Option"
+            },
+            "type": "array"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Meta": {
+        "properties": {
+          "docUrl": {
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Field"
+            },
+            "type": "array"
+          },
+          "idLabel": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secretLabel": {
+            "type": "string"
+          },
+          "supportsAcme": {
+            "type": "boolean"
+          },
+          "supportsDelete": {
+            "type": "boolean"
+          },
+          "supportsLine": {
+            "type": "boolean"
+          },
+          "supportsProxied": {
+            "type": "boolean"
+          },
+          "supportsRemark": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Option": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -3516,6 +3620,9 @@
             "type": "string"
           },
           "challenge": {
+            "type": "string"
+          },
+          "credentialKey": {
             "type": "string"
           },
           "credentials": {
@@ -17465,6 +17572,727 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/dnscreds/credentials": {
+      "get": {
+        "description": "返回 DDNS 任务与 ACME 证书共用的 DNS 服务商凭据，密钥脱敏。`users` 列出引用该凭据的对象（`module` 为 `ddns` 或 `ssl`、`key`、`name`）。DDNS 任务与证书的 `credentialKey` 填凭据的 key 即引用它，此时服务商取自凭据、就地填写的凭据不保存，每次同步或签发时使用凭据的最新内容。\n\n所需权限：`dnscreds:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnscreds.Credential"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "获取 DNS 服务商凭据列表",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "所需权限：`dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "新增DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-delete": {
+      "post": {
+        "description": "所需权限：`dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "批量删除DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-enable": {
+      "put": {
+        "description": "所需权限：`dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "批量启用或停用DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-order": {
+      "put": {
+        "description": "所需权限：`dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "调整DNS 服务商凭据排序",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}": {
+      "delete": {
+        "description": "仍被 DDNS 任务或证书引用时返回 409，并列出引用方。\n\n所需权限：`dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "删除 DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "密钥提交脱敏占位符表示不修改。被引用的凭据不能更换服务商。修改后引用它的 DDNS 任务立即按新凭据重新同步，证书在下次签发时使用新凭据。\n\n所需权限：`dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "修改 DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/copy": {
+      "post": {
+        "description": "所需权限：`dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "复制DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/enable": {
+      "put": {
+        "description": "所需权限：`dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "启用或停用DNS 服务商凭据",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/secrets": {
+      "get": {
+        "description": "所需权限：`dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "查看密钥明文",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/providers": {
+      "get": {
+        "description": "返回全部 DNS 服务商及其凭据字段说明；`supportsAcme` 为 true 的服务商可用于证书的 DNS 验证。\n\n所需权限：`dnscreds:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnsprovider.Meta"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "获取 DNS 服务商列表",
+        "tags": [
+          "DNS 服务商凭据"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
       }
     },
     "/api/docker/compose/projects": {
@@ -84518,6 +85346,9 @@
       "name": "配置备份"
     },
     {
+      "name": "DNS 服务商凭据"
+    },
+    {
       "name": "文件服务共享用户"
     },
     {
@@ -84569,6 +85400,7 @@
     "logs",
     "metrics",
     "import",
-    "fileusers"
+    "fileusers",
+    "dnscreds"
   ]
 }

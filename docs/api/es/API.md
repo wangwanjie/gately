@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Métricas (Prometheus) | `metrics:read` |
 | `import` | Importación de configuración de Lucky | `import:write` |
 | `fileusers` | Usuarios compartidos de los servicios de archivos | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Credenciales de proveedores DNS | `dnscreds:read`、`dnscreds:write` |
 
 Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `*` equivale a lectura y escritura en todos los módulos.
 
@@ -1223,6 +1224,22 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/backup/local` | Solo sesión iniciada | Lista de archivos de copia de seguridad locales |
 | GET | `/api/backup/local/{name}` | Solo sesión iniciada | Descargar un archivo de copia de seguridad local |
 
+## Credenciales de proveedores DNS
+
+| Método | Ruta | Permiso requerido | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Listar credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Añadir Credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Duplicar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Modificar una credencial de proveedor DNS |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Eliminar una credencial de proveedor DNS |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Activar o desactivar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Reordenar Credenciales de proveedores DNS |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Activar o desactivar en lote: Credenciales de proveedores DNS |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Eliminar en lote: Credenciales de proveedores DNS |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Ver secretos en texto plano |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Listar proveedores DNS |
+
 ## Usuarios compartidos de los servicios de archivos
 
 | Método | Ruta | Permiso requerido | Descripción |
@@ -1523,6 +1540,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `records` | Lista de string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Campo | Tipo |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Campo | Tipo |
@@ -1565,6 +1594,40 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `extra` | Mapa de string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Lista de `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Campo | Tipo |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Lista de `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Campo | Tipo |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

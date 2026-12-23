@@ -34,6 +34,8 @@ fnOS가 아니거나 마운트하지 않았으면 이 선택지는 표시되지 
 
 인증서의 「방식」에서 DNS-01을 선택하고 DNS 제공자를 고릅니다. 발급할 때 Gately가 제공자의 API로 `_acme-challenge` TXT 레코드를 추가하고 검증이 끝나면 삭제합니다.
 
+DNS 공급자 자격 증명으로 [저장된 자격 증명](./ddns#saved-credentials)을 쓸 수 있습니다. 여러 인증서와 DDNS 작업이 하나를 함께 쓰고, 수정 내용은 다음 발급부터 적용됩니다.
+
 「기본 도메인」은 레코드가 들어갈 DNS 영역(zone)입니다. 비워 두면 Gately가 SOA 조회로 검증 레코드의 권한 있는 영역을 찾습니다. 따라서 서브도메인을 다른 DNS 제공자에 따로 위임한 경우(예: `web.example.com`을 `example.com`과 별도로 호스팅)와 `example.com.cn` 같은 다단계 접미사도 올바르게 인식합니다. 조회에 실패하면 도메인 이름으로 기본 도메인을 추정하고 그 이유를 로그에 남깁니다. 기본 도메인을 직접 입력할 수도 있습니다. 예: `web.example.com`.
 
 `_acme-challenge`에 CNAME이 있으면 Gately는 기본적으로 이를 따라가 대상 이름에 TXT 레코드를 작성하므로, 검증을 다른 도메인에 위임할 수 있습니다. 와일드카드 레코드(예: `*.example.com`이 `example.com`을 가리킴)에서 온 CNAME은 자동으로 감지됩니다. 이는 와일드카드의 부작용일 뿐이므로 Gately는 따라가지 않고 `_acme-challenge.example.com`에 TXT를 작성하며 로그에 기록합니다. 항상 `_acme-challenge` 자체에 작성하려면 「CNAME」에서 「_acme-challenge의 CNAME을 따라가지 않음」을 선택하세요.

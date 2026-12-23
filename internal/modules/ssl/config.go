@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 )
 
@@ -77,6 +78,9 @@ type ACMEConfig struct {
 	// Provider 与 Credentials 为 DNS 服务商，用于写入 _acme-challenge TXT 记录
 	Provider    string                  `json:"provider"`
 	Credentials dnsprovider.Credentials `json:"credentials"`
+	// CredentialKey 引用已保存的 DNS 服务商凭据（见 dnscreds），非空时服务商取自凭据、Credentials 留空，
+	// 每次签发时按 key 解析，修改凭据后下次签发即使用新凭据
+	CredentialKey string `json:"credentialKey,omitempty"`
 	// Zone 显式指定主域名，留空自动推断
 	Zone string `json:"zone"`
 	// Resolvers 为检查 TXT 生效所用的递归 DNS，留空使用系统配置
@@ -337,10 +341,21 @@ func (a *ACMEConfig) validate(settings Settings) error {
 	}
 	switch a.Challenge {
 	case ChallengeDNS:
+		a.CredentialKey = strings.TrimSpace(a.CredentialKey)
+		if a.CredentialKey != "" {
+			_, provider, ok := dnscreds.Default.Lookup(a.CredentialKey)
+			if !ok {
+				return dnscreds.ErrNotFound
+			}
+			// 引用凭据时不保存就地填写的凭据
+			a.Provider, a.Credentials = provider, dnsprovider.Credentials{}
+		}
 		if !dnsprovider.SupportsTXT(a.Provider) {
 			return fmt.Errorf("DNS 服务商 %q 不支持 ACME DNS 验证", a.Provider)
 		}
 	case ChallengeHTTP:
+		// HTTP-01 不使用 DNS 服务商，清掉引用，免得已不使用的凭据无法删除
+		a.CredentialKey = ""
 		for _, d := range a.Domains {
 			if strings.HasPrefix(d, "*.") {
 				return fmt.Errorf("HTTP-01 验证不支持通配符域名 %q，请改用 DNS 验证", d)
@@ -358,6 +373,32 @@ func (a *ACMEConfig) validate(settings Settings) error {
 		return fmt.Errorf("未知的网络类型 %q", a.Network)
 	}
 	return nil
+}
+
+// resolveCredential 把引用的已保存凭据解析为服务商与凭据，写入 a（调用方传入的副本）；
+// HTTP-01 或没有引用凭据时不做任何事。解析结果带凭据明文，只用于签发，不要写回配置。
+func (a *ACMEConfig) resolveCredential() error {
+	if a.Challenge != ChallengeDNS || a.CredentialKey == "" {
+		return nil
+	}
+	provider, cred, err := dnscreds.Default.Resolve(a.CredentialKey)
+	if err != nil {
+		return err
+	}
+	a.Provider, a.Credentials = provider, cred
+	return nil
+}
+
+// credentialUsers 返回各 ACME 证书对已保存凭据的引用（凭据 key → 证书），登记到 dnscreds 供删除与更换服务商时检查。
+func credentialUsers(certs []Cert) map[string][]dnscreds.User {
+	out := map[string][]dnscreds.User{}
+	for i := range certs {
+		c := &certs[i]
+		if c.Source == SourceACME && c.ACME.Challenge == ChallengeDNS && c.ACME.CredentialKey != "" {
+			out[c.ACME.CredentialKey] = append(out[c.ACME.CredentialKey], dnscreds.User{Module: ID, Key: c.Key, Name: label(c)})
+		}
+	}
+	return out
 }
 
 // parseIPIdentifier 判断标识是否为 IP 地址（IPv6 可带方括号），返回规范化后的地址。

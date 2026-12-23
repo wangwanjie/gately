@@ -34,6 +34,17 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | The domain's Dynamic DNS password (A records only) | No |
 | DynDNS2 | Username, password and update URL; for No-IP, Dynu and other services compatible with the dyndns2 protocol | No |
 
+## Saved credentials {#saved-credentials}
+
+Save DNS provider credentials once and reuse them in DDNS tasks, certificates and Quick site. Add them under "More → DNS credentials" on the Dynamic DNS page or "DNS credentials" on the SSL certificates page, with a name, the provider and the API credentials.
+
+- When editing a DDNS task or certificate, set "Credential" to "Saved credential" and pick one; the provider follows the chosen credential. "Enter manually" keeps the fields in the form, as before.
+- Once credentials exist, new tasks, certificates and Quick site preselect the first usable one. Certificates and Quick site list only providers that support DNS validation.
+- In manual mode, "Save as credential" stores what you entered (including an already saved secret) as a credential and switches the form to it.
+- After a credential is edited, DDNS tasks that use it resync with it right away, and certificates use it at their next issuance or renewal. The task-level Cloudflare "Proxy status" is stored in the credential too.
+- The credential list shows how many tasks or certificates use each credential. A credential in use cannot be deleted or switched to another provider.
+- Credentials are stored in `dnscreds.json` in the configuration directory and are included in configuration backups. API tokens need the `dnscreds` scope to read or change them; revealing a secret needs write access.
+
 ## TTL, Cloudflare proxy status and custom callback {#ttl}
 
 - **TTL**: with TTL 0, new records get the provider's default (it differs per provider, for example 1, meaning "Auto", on Cloudflare), and updates keep the existing TTL or use the default depending on the provider's API; with TTL 0, a record whose value has not changed is not rewritten just because its TTL differs at the provider.

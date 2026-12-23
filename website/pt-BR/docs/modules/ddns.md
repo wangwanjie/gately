@@ -34,6 +34,17 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Senha de Dynamic DNS do domínio (somente registros A) | Não |
 | DynDNS2 | Usuário, senha e URL de atualização; para No-IP, Dynu e outros serviços compatíveis com o protocolo dyndns2 | Não |
 
+## Credenciais salvas {#saved-credentials}
+
+Salve uma vez as credenciais de um provedor DNS e reutilize-as em tarefas DDNS, certificados e Site rápido. Adicione-as em "Mais → Credenciais DNS" na página DNS dinâmico ou em "Credenciais DNS" na página Certificados SSL, com nome, provedor e credenciais de API.
+
+- Ao editar uma tarefa DDNS ou um certificado, escolha "Credencial salva" em "Credencial" e selecione uma; o provedor segue a credencial escolhida. "Digitar" mantém os campos no formulário, como antes.
+- Quando há credenciais, novas tarefas, certificados e o Site rápido pré-selecionam a primeira utilizável. Certificados e Site rápido listam só provedores com validação DNS.
+- No modo manual, "Salvar como credencial" guarda o que foi digitado (inclusive um segredo já salvo) como credencial e muda o formulário para ela.
+- Após alterar uma credencial, as tarefas DDNS que a usam ressincronizam na hora, e os certificados a usam na próxima emissão ou renovação. O "Status do proxy" do Cloudflare no nível da tarefa também fica na credencial.
+- A lista mostra quantas tarefas ou certificados usam cada credencial. Uma credencial em uso não pode ser excluída nem trocar de provedor.
+- As credenciais ficam em `dnscreds.json` no diretório de configuração e entram nos backups. Tokens de API precisam do escopo `dnscreds` para ler ou alterar; ver um segredo exige permissão de escrita.
+
 ## TTL, estado do proxy da Cloudflare e callback personalizado {#ttl}
 
 - **TTL**: com TTL 0, registros novos recebem o padrão do provedor (varia de provedor para provedor, por exemplo 1, ou seja «Automático», na Cloudflare), e atualizações mantêm o TTL existente ou usam o padrão conforme a API do provedor; com TTL 0, um registro cujo valor não mudou não é regravado só porque o TTL no provedor é diferente.

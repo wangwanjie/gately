@@ -23,6 +23,8 @@ const (
 	DomainMetrics = "metrics"
 	// DomainFileUsers 对应 WebDAV、FTP、SMB 共用的文件服务共享用户接口 /api/fileusers
 	DomainFileUsers = "fileusers"
+	// DomainDNSCreds 对应 DDNS 与证书共用的 DNS 服务商凭据接口 /api/dnscreds
+	DomainDNSCreds = "dnscreds"
 )
 
 // Denied 表示接口永远禁止令牌访问，只能使用登录会话。

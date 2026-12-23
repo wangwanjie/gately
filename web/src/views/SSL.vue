@@ -3,6 +3,7 @@
     <PageHeader :title="t('ssl.title')" doc="modules/ssl" :desc="t('ssl.desc')" :icon="ShieldCheck">
       <CompactToggle v-model="compact" />
       <ListTools :gl="gl" :placeholder="t('ssl.filterPlaceholder')" />
+      <el-button v-if="!readonly" :icon="KeyRound" @click="credsVisible = true">{{ t('dnsCreds.title') }}</el-button>
       <el-button v-if="!readonly" :icon="SlidersHorizontal" @click="openSettings">{{ t('ssl.settingsTitle') }}</el-button>
       <el-button v-if="!readonly" type="primary" :icon="Plus" @click="openEditor()">{{ t('ssl.addCert') }}</el-button>
     </PageHeader>
@@ -127,6 +128,17 @@
           </template>
           <template v-else>
             <el-divider content-position="left">{{ t('ssl.dnsVerify') }}</el-divider>
+            <DNSCredentialPicker
+              v-model:mode="credMode"
+              v-model:credential-key="credKey"
+              :providers="providers"
+              acme
+              :readonly="readonly"
+              :missing="credMissing"
+              :save-as="saveCredAs"
+              @select="onCredSelect"
+            />
+            <template v-if="credMode === 'inline'">
             <el-form-item :label="t('ssl.dnsProvider')">
               <el-select v-model="editing.acme.provider" class="w-260" @change="extra = {}">
                 <el-option v-for="p in providers" :key="p.name" :label="p.title" :value="p.name" />
@@ -152,6 +164,7 @@
               </el-select>
               <el-input v-else v-model="extra[f.key]" :placeholder="f.placeholder" />
             </el-form-item>
+            </template>
           </template>
           <!-- 邮箱、CA、密钥类型与 DNS 检查参数多数情况用默认值，收在「高级设置」里；有改动时打开编辑框会自动展开 -->
           <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
@@ -341,6 +354,8 @@
       </template>
     </el-dialog>
 
+    <DNSCredentialManager v-if="!readonly" v-model="credsVisible" @changed="dnsCreds.set" />
+
     <el-dialog v-model="settingsVisible" :title="t('ssl.settingsTitle')" width="520px" :fullscreen="isMobile" :before-close="settingsGuard.beforeClose">
       <el-form v-if="settings" :model="settings" label-width="170px" :label-position="labelPosition">
         <el-form-item :label="t('ssl.autoRenew')"><el-switch v-model="settings.enable" /></el-form-item>
@@ -360,7 +375,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { CopyPlus, Download, Eye, ListChecks, Pencil, Plus, RotateCw, ScrollText, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
+import { CopyPlus, Download, Eye, KeyRound, ListChecks, Pencil, Plus, RotateCw, ScrollText, Send, ShieldCheck, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly as readonly, moduleBuilt } from '../nav'
 import EditFooter from '../components/EditFooter.vue'
@@ -369,7 +384,11 @@ import { confirmImpact } from '../composables/useImpactConfirm'
 import SecretInput from '../components/SecretInput.vue'
 import ProxyInput from '../components/ProxyInput.vue'
 import HookTestButton from '../components/HookTestButton.vue'
-import { secretOf } from '../secrets'
+import { SECRET_MASK, fetchSecret, secretOf } from '../secrets'
+import DNSCredentialPicker from '../components/dnscreds/DNSCredentialPicker.vue'
+import DNSCredentialManager from '../components/dnscreds/DNSCredentialManager.vue'
+import { useDNSCreds } from '../composables/useDNSCreds'
+import { initialCred, suggestName, usableCreds, type CredMode, type DNSCredential } from '../dnscreds'
 import type { HookTestResult } from '../hookTest'
 import CopyHint from '../components/CopyHint.vue'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
@@ -406,6 +425,7 @@ interface ProviderMeta {
   extra?: { key: string; label: string; placeholder?: string; options?: { value: string; label: string }[] }[]
   // docUrl 为服务商获取 API 凭据的页面
   docUrl?: string
+  supportsAcme?: boolean
 }
 
 interface Cert {
@@ -429,6 +449,8 @@ interface Cert {
     httpPort: number
     provider: string
     credentials: { id: string; secret: string; extra?: Record<string, string> }
+    // credentialKey 引用已保存的 DNS 服务商凭据（issue #217），非空时服务商取自凭据、credentials 留空
+    credentialKey?: string
     zone: string
     resolvers: string[] | null
     propagationTimeout: number
@@ -513,6 +535,12 @@ const copyFrom = ref<CopySource | null>(null)
 // 查看密钥明文时取自哪个证书：复制时为模板，提交占位符即沿用模板的密钥
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 const extra = ref<Record<string, string>>({})
+// 凭据来源（issue #217）：已保存的凭据或就地填写；credKey 为所选凭据，保存时写入 acme.credentialKey
+const dnsCreds = useDNSCreds()
+const credsVisible = ref(false)
+const credMode = ref<CredMode>('inline')
+const credKey = ref('')
+const credMissing = ref(false)
 const settingsVisible = ref(false)
 interface RenewSettings {
   enable: boolean
@@ -536,7 +564,7 @@ const { isMobile, labelPosition } = useFormLayout()
 const polling = usePolling(load, 5000)
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
 // extra 是保存时写入 acme.credentials.extra 的独立缓冲，一并纳入比较
-const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value], disabled: () => readonly.value })
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value, credMode.value, credKey.value], disabled: () => readonly.value })
 const settingsGuard = useEditGuard({ visible: settingsVisible, value: () => settings.value, disabled: () => readonly.value })
 // 只读查看时编辑入口显示为「查看」
 const editText = computed(() => (readonly.value ? t('viewState.view') : t('common.edit')))
@@ -863,6 +891,11 @@ function openEditor(row?: CertView, copy = false) {
   loadTargets()
   loadFnOS()
   extra.value = { ...(editing.value.acme.credentials.extra ?? {}) }
+  const cred = initialCred(editing.value.acme.credentialKey, !row, usableCreds(dnsCreds.list.value, providers.value, true))
+  credMode.value = cred.mode
+  credKey.value = cred.key
+  credMissing.value = false
+  onCredSelect(credMode.value === 'saved' ? dnsCreds.find(credKey.value) : undefined)
   adv.reset()
   editorVisible.value = true
   void nextTick(() => formRef.value?.clearValidate())
@@ -880,15 +913,50 @@ function testScript() {
   return api.post<HookTestResult>('/api/ssl/test-script', { remark: editing.value.remark, mapping: editing.value.mapping })
 }
 
+// onCredSelect 选中已保存的凭据后表单改用它的服务商
+function onCredSelect(c: DNSCredential | undefined) {
+  if (c) {
+    editing.value.acme.provider = c.provider
+    credMissing.value = false
+  }
+}
+
+// saveCredAs 返回把当前就地填写的凭据存为常用凭据的预填内容；已保存的密钥先取回明文
+async function saveCredAs(): Promise<Partial<DNSCredential> | null> {
+  const acme = editing.value.acme
+  let secret = acme.credentials.secret
+  if (secret === SECRET_MASK && secretKey.value) {
+    secret = (await fetchSecret(`/api/ssl/certs/${secretKey.value}/secrets`, 'secret')) ?? ''
+  }
+  const title = currentProvider.value?.title ?? acme.provider
+  return {
+    name: suggestName(title, dnsCreds.list.value.map((c) => c.name)),
+    provider: acme.provider,
+    credentials: { id: acme.credentials.id, secret, extra: { ...extra.value } },
+  }
+}
+
 async function save() {
   // 必填项先在前端检查，未填时标红并聚焦
   if (!(await validateForm(formRef.value, adv.reveal))) {
     return
   }
-  editing.value.acme.credentials.extra = { ...extra.value }
+  const dnsSaved = editing.value.source === 'acme' && editing.value.acme.challenge !== 'http' && credMode.value === 'saved'
+  if (dnsSaved && !credKey.value) {
+    credMissing.value = true
+    return
+  }
   saving.value = true
   try {
-    const { key, ...body } = editing.value
+    // 在副本上写凭据来源，保存失败时表单里就地填写的内容不受影响
+    const { key, ...body } = JSON.parse(JSON.stringify(editing.value)) as Cert
+    if (dnsSaved) {
+      body.acme.credentialKey = credKey.value
+      body.acme.credentials = { id: '', secret: '' }
+    } else {
+      body.acme.credentialKey = ''
+      body.acme.credentials.extra = { ...extra.value }
+    }
     if (key) {
       await api.put(`/api/ssl/certs/${key}`, body)
     } else {
@@ -1037,6 +1105,7 @@ onMounted(async () => {
   loadFnOS()
   try {
     providers.value = await api.get<ProviderMeta[]>('/api/ssl/providers')
+    void dnsCreds.load()
   } catch {
     // 服务商列表读取失败不阻止证书列表加载；列表本身失败时显示错误
   }

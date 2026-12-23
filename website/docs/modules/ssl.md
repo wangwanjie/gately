@@ -34,6 +34,8 @@
 
 在证书的「验证方式」中选择 DNS-01，并选择一个 DNS 服务商。签发时 Gately 通过服务商的 API 添加 `_acme-challenge` TXT 记录，验证完成后删除。
 
+DNS 服务商凭据可以选用[已保存的凭据](./ddns#saved-credentials)：多张证书与 DDNS 任务共用一份，修改后下次签发即使用新凭据。
+
 「主域名」即记录所在的 DNS 区域（zone）。留空时，Gately 用 SOA 查询找出验证记录的权威区域，因此子域名单独委派给另一个 DNS 服务商（例如 `web.example.com` 与 `example.com` 分开托管）以及 `example.com.cn` 这类多级后缀都能正确识别；查询失败时按域名推断主域名，并在日志中记录原因。也可以手动填写主域名，例如 `web.example.com`。
 
 `_acme-challenge` 已设置 CNAME 时，Gately 默认跟随 CNAME，把 TXT 记录写到它指向的名称，用于把验证委派到另一个域名。CNAME 来自泛解析记录（例如 `*.example.com` 指向 `example.com`）时会被自动识别：这种 CNAME 只是泛解析的副作用，Gately 不跟随，直接在 `_acme-challenge.example.com` 写入 TXT，日志中会注明。需要始终写在 `_acme-challenge` 本身时，勾选「CNAME」中的「不跟随 _acme-challenge 的 CNAME」。

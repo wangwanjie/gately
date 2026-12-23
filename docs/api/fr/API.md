@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Métriques (Prometheus) | `metrics:read` |
 | `import` | Import de configuration Lucky | `import:write` |
 | `fileusers` | Utilisateurs partagés des services de fichiers | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Identifiants des fournisseurs DNS | `dnscreds:read`、`dnscreds:write` |
 
 Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `*:write` ou `*` la lecture et l'écriture sur tous les modules.
 
@@ -1223,6 +1224,22 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/backup/local` | Session connectée uniquement | Liste des fichiers de sauvegarde locaux |
 | GET | `/api/backup/local/{name}` | Session connectée uniquement | Télécharger un fichier de sauvegarde local |
 
+## Identifiants des fournisseurs DNS
+
+| Méthode | Chemin | Permission requise | Description |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Lister les identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Ajouter Identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Dupliquer Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Modifier un identifiant de fournisseur DNS |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Supprimer un identifiant de fournisseur DNS |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Activer ou désactiver Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Réordonner Identifiants des fournisseurs DNS |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Activer ou désactiver en lot : Identifiants des fournisseurs DNS |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Supprimer en lot : Identifiants des fournisseurs DNS |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Afficher les secrets en clair |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Lister les fournisseurs DNS |
+
 ## Utilisateurs partagés des services de fichiers
 
 | Méthode | Chemin | Permission requise | Description |
@@ -1523,6 +1540,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `records` | Tableau de string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Champ | Type |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Champ | Type |
@@ -1565,6 +1594,40 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `extra` | Table de correspondance de string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Champ | Type |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Tableau de `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Champ | Type |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Tableau de `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Champ | Type |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

@@ -74,7 +74,12 @@ func (m *Module) handleRemoteDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	task := *t
+	task, err := t.resolved()
+	if err != nil {
+		m.mu.Unlock()
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
 	task.Records = slices.Clone(t.Records)
 	if !dnsprovider.SupportsDelete(task.Provider) {
 		m.mu.Unlock()

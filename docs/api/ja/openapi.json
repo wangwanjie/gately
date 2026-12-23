@@ -375,6 +375,9 @@
       },
       "ddns.Task": {
         "properties": {
+          "credentialKey": {
+            "type": "string"
+          },
           "credentials": {
             "$ref": "#/components/schemas/dnsprovider.Credentials"
           },
@@ -459,6 +462,29 @@
         },
         "type": "object"
       },
+      "dnscreds.Credential": {
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/dnsprovider.Credentials"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "dnsprovider.Credentials": {
         "properties": {
           "extra": {
@@ -471,6 +497,84 @@
             "type": "string"
           },
           "secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Field": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "multiline": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Option"
+            },
+            "type": "array"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Meta": {
+        "properties": {
+          "docUrl": {
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Field"
+            },
+            "type": "array"
+          },
+          "idLabel": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secretLabel": {
+            "type": "string"
+          },
+          "supportsAcme": {
+            "type": "boolean"
+          },
+          "supportsDelete": {
+            "type": "boolean"
+          },
+          "supportsLine": {
+            "type": "boolean"
+          },
+          "supportsProxied": {
+            "type": "boolean"
+          },
+          "supportsRemark": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Option": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -3516,6 +3620,9 @@
             "type": "string"
           },
           "challenge": {
+            "type": "string"
+          },
+          "credentialKey": {
             "type": "string"
           },
           "credentials": {
@@ -17465,6 +17572,727 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/dnscreds/credentials": {
+      "get": {
+        "description": "DDNS タスクと ACME 証明書で共用する DNS プロバイダーの認証情報を返します（シークレットはマスク）。`users` は各認証情報を使うオブジェクト（`module` は `ddns` または `ssl`、`key`、`name`）です。DDNS タスクや証明書の `credentialKey` に認証情報の key を設定すると参照になり、プロバイダーは認証情報から取得され、直接入力した認証情報は保存されず、同期や発行のたびに最新の内容を使います。\n\n必要な権限: `dnscreds:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnscreds.Credential"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報一覧を取得",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 を追加",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-delete": {
+      "post": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 の一括削除",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-enable": {
+      "put": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 の一括有効化・無効化",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-order": {
+      "put": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 の並び順を変更",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}": {
+      "delete": {
+        "description": "DDNS タスクまたは証明書がまだ参照している場合は 409 を返し、参照元を一覧表示します。\n\n必要な権限: `dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報を削除",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "シークレットにマスク済みのプレースホルダーを送ると変更しません。使用中の認証情報はプロバイダーを変更できません。変更後、これを使う DDNS タスクは新しい認証情報ですぐに再同期し、証明書は次回の発行時に新しい認証情報を使います。\n\n必要な権限: `dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報を変更",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/copy": {
+      "post": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 を複製",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/enable": {
+      "put": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダーの認証情報 の有効/無効を切り替え",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/secrets": {
+      "get": {
+        "description": "必要な権限: `dnscreds:write`。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "シークレットを平文で表示",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/providers": {
+      "get": {
+        "description": "すべての DNS プロバイダーと認証情報の項目を返します。`supportsAcme` が true のプロバイダーは証明書の DNS 検証に使えます。\n\n必要な権限: `dnscreds:read`。",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnsprovider.Meta"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "DNS プロバイダー一覧を取得",
+        "tags": [
+          "DNS プロバイダーの認証情報"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
       }
     },
     "/api/docker/compose/projects": {
@@ -84518,6 +85346,9 @@
       "name": "設定バックアップ"
     },
     {
+      "name": "DNS プロバイダーの認証情報"
+    },
+    {
       "name": "ファイルサービス共有ユーザー"
     },
     {
@@ -84569,6 +85400,7 @@
     "logs",
     "metrics",
     "import",
-    "fileusers"
+    "fileusers",
+    "dnscreds"
   ]
 }

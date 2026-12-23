@@ -375,6 +375,9 @@
       },
       "ddns.Task": {
         "properties": {
+          "credentialKey": {
+            "type": "string"
+          },
           "credentials": {
             "$ref": "#/components/schemas/dnsprovider.Credentials"
           },
@@ -459,6 +462,29 @@
         },
         "type": "object"
       },
+      "dnscreds.Credential": {
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/dnsprovider.Credentials"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "dnsprovider.Credentials": {
         "properties": {
           "extra": {
@@ -471,6 +497,84 @@
             "type": "string"
           },
           "secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Field": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "multiline": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Option"
+            },
+            "type": "array"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Meta": {
+        "properties": {
+          "docUrl": {
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/dnsprovider.Field"
+            },
+            "type": "array"
+          },
+          "idLabel": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "secretLabel": {
+            "type": "string"
+          },
+          "supportsAcme": {
+            "type": "boolean"
+          },
+          "supportsDelete": {
+            "type": "boolean"
+          },
+          "supportsLine": {
+            "type": "boolean"
+          },
+          "supportsProxied": {
+            "type": "boolean"
+          },
+          "supportsRemark": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dnsprovider.Option": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
             "type": "string"
           }
         },
@@ -3516,6 +3620,9 @@
             "type": "string"
           },
           "challenge": {
+            "type": "string"
+          },
+          "credentialKey": {
             "type": "string"
           },
           "credentials": {
@@ -17465,6 +17572,727 @@
         ],
         "x-required-scope": "!denied",
         "x-token-allowed": false
+      }
+    },
+    "/api/dnscreds/credentials": {
+      "get": {
+        "description": "Retorna as credenciais de provedores DNS compartilhadas por tarefas DDNS e certificados ACME, com segredos mascarados. `users` lista os objetos que usam cada credencial (`module` é `ddns` ou `ssl`, mais `key` e `name`). Coloque a key de uma credencial em `credentialKey` de uma tarefa DDNS ou certificado para usá-la; o provedor passa a vir da credencial, credenciais digitadas no local não são salvas e cada sincronização ou emissão usa o conteúdo mais recente.\n\nPermissão necessária: `dnscreds:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnscreds.Credential"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
+      },
+      "post": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Adicionar Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-delete": {
+      "post": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Excluir em lote: Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-enable": {
+      "put": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.batchEnableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ativar ou desativar em lote: Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials-order": {
+      "put": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.orderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reordenar Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}": {
+      "delete": {
+        "description": "Retorna 409 e lista quem a usa enquanto uma tarefa DDNS ou um certificado ainda usar a credencial.\n\nPermissão necessária: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Excluir uma credencial de provedor DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      },
+      "put": {
+        "description": "Enviar o marcador mascarado no segredo o mantém inalterado. Uma credencial em uso não pode trocar de provedor. Após a alteração, as tarefas DDNS que a usam ressincronizam na hora com a nova credencial, e os certificados a usam na próxima emissão.\n\nPermissão necessária: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Alterar uma credencial de provedor DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/copy": {
+      "post": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dnscreds.Credential"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dnscreds.Credential"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Duplicar Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/enable": {
+      "put": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/crud.enableRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ativar ou desativar Credenciais de provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/credentials/{key}/secrets": {
+      "get": {
+        "description": "Permissão necessária: `dnscreds:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ver segredos em texto puro",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/dnscreds/providers": {
+      "get": {
+        "description": "Retorna todos os provedores DNS e seus campos de credencial; os com `supportsAcme` true servem para a validação DNS de certificados.\n\nPermissão necessária: `dnscreds:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/dnsprovider.Meta"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar provedores DNS",
+        "tags": [
+          "Credenciais de provedores DNS"
+        ],
+        "x-required-scope": "dnscreds:read",
+        "x-token-allowed": true
       }
     },
     "/api/docker/compose/projects": {
@@ -84518,6 +85346,9 @@
       "name": "Backup de configuração"
     },
     {
+      "name": "Credenciais de provedores DNS"
+    },
+    {
       "name": "Usuários compartilhados dos serviços de arquivos"
     },
     {
@@ -84569,6 +85400,7 @@
     "logs",
     "metrics",
     "import",
-    "fileusers"
+    "fileusers",
+    "dnscreds"
   ]
 }

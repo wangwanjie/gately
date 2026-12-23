@@ -42,6 +42,7 @@
           <template #title>
             <span>{{ tk.name || t('ddns.unnamedTask') }}</span>
             <el-tag size="small" effect="plain">{{ providerTitle(tk.provider) }}</el-tag>
+            <el-tag v-if="credName(tk)" size="small" effect="plain" type="info" :title="t('dnsCreds.credential')">{{ credName(tk) }}</el-tag>
           </template>
           <template v-if="tk.remark" #sub><span :title="tk.remark">{{ tk.remark }}</span></template>
           <template #status>
@@ -162,6 +163,16 @@
             <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
 
             <el-divider content-position="left">{{ t('ddns.sectionProvider') }}</el-divider>
+            <DNSCredentialPicker
+              v-model:mode="credMode"
+              v-model:credential-key="credKey"
+              :providers="providers"
+              :readonly="readonly"
+              :missing="credMissing"
+              :save-as="saveCredAs"
+              @select="onCredSelect"
+            />
+            <template v-if="credMode === 'inline'">
             <el-form-item :label="t('ddns.dnsProvider')">
               <el-select v-model="editing.provider" filterable class="w-260" @change="onProviderChange">
                 <el-option v-for="p in providers" :key="p.name" :label="p.title" :value="p.name" />
@@ -187,6 +198,7 @@
               <el-input v-else v-model="extra[f.key]" :type="f.multiline ? 'textarea' : 'text'" :rows="3" :placeholder="f.placeholder" />
               <div v-if="f.key === 'proxied' && currentProvider?.supportsProxied" class="form-help">{{ t('ddns.proxiedTaskHelp') }}</div>
             </el-form-item>
+            </template>
 
             <el-divider content-position="left">{{ t('ddns.sectionSchedule') }}</el-divider>
             <el-form-item :label="t('ddns.interval')">
@@ -239,6 +251,7 @@
     </el-dialog>
 
     <DDNSSettingsDialog v-model="settingsVisible" :settings="settings" @saved="onSettingsSaved" />
+    <DNSCredentialManager v-if="!readonly" v-model="credsVisible" @changed="dnsCreds.set" />
 
     <!-- 删除确认框按需加载，第一次删除时才下载 -->
     <component :is="delDlg.component" v-if="delDlg.mounted.value" :ref="delDlg.bind" :providers="providers" :default-remote="settings.deleteRemote" />
@@ -249,7 +262,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Eye, Globe, Pencil, Plus, RefreshCw, ScrollText, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
+import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, CopyPlus, Eye, Globe, KeyRound, Pencil, Plus, RefreshCw, ScrollText, SlidersHorizontal, Trash2, Zap } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import GroupHeader from '../components/GroupHeader.vue'
 import GroupedList from '../components/GroupedList.vue'
@@ -262,7 +275,11 @@ import SortMoves from '../components/SortMoves.vue'
 import { useGroupRename, useGroupedList } from '../composables/useGroupSort'
 import { buildSections, renameSection, type SortEntry } from '../groupSort'
 import SecretInput from '../components/SecretInput.vue'
-import { secretOf } from '../secrets'
+import { SECRET_MASK, fetchSecret, secretOf } from '../secrets'
+import DNSCredentialPicker from '../components/dnscreds/DNSCredentialPicker.vue'
+import DNSCredentialManager from '../components/dnscreds/DNSCredentialManager.vue'
+import { useDNSCreds } from '../composables/useDNSCreds'
+import { initialCred, suggestName, type CredMode, type DNSCredential } from '../dnscreds'
 import PageHeader from '../components/PageHeader.vue'
 import ModuleBanner from '../components/ModuleBanner.vue'
 import CompactToggle from '../components/CompactToggle.vue'
@@ -337,6 +354,7 @@ const headerMore = computed<MoreItem[]>(() => {
   }
   if (!readonly.value) {
     items.push({ key: 'settings', label: t('ddns.globalSettings'), icon: SlidersHorizontal, run: openSettings })
+    items.push({ key: 'dnscreds', label: t('dnsCreds.title'), icon: KeyRound, run: () => (credsVisible.value = true) })
   }
   return items
 })
@@ -384,11 +402,17 @@ const copyFrom = ref<CopySource | null>(null)
 // 查看密钥明文时取自哪个条目：复制时为模板，提交占位符即沿用模板的密钥
 const secretKey = computed(() => editing.value.key || copyFrom.value?.key)
 const extra = ref<Record<string, string>>({})
+// 凭据来源（issue #217）：已保存的凭据或就地填写；credKey 为所选凭据，保存时写入 credentialKey
+const dnsCreds = useDNSCreds()
+const credsVisible = ref(false)
+const credMode = ref<CredMode>('inline')
+const credKey = ref('')
+const credMissing = ref(false)
 // 定时刷新，标签页在后台时暂停
 const polling = usePolling(load, 5000)
 // 编辑弹窗的未保存保护：Esc、遮罩、关闭按钮、路由离开、刷新与搜索跳转都会先询问；只读查看不保护
 // extra 是保存时写入 credentials.extra 的独立缓冲，一并纳入比较
-const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value], disabled: () => readonly.value })
+const editorGuard = useEditGuard({ visible: editorVisible, value: () => [editing.value, extra.value, credMode.value, credKey.value], disabled: () => readonly.value })
 // 基本页的高级设置：强制同步间隔、请求超时与默认值不同时计数并自动展开
 const adv = useAdvancedFields(() => advancedDiffs(editing.value))
 // 只读查看时编辑入口显示为「查看」
@@ -639,6 +663,11 @@ function openEditor(tk?: TaskView, copy = false) {
     addRecord('A')
   }
   extra.value = { ...(editing.value.credentials.extra ?? {}) }
+  const cred = initialCred(editing.value.credentialKey, !tk, dnsCreds.list.value)
+  credMode.value = cred.mode
+  credKey.value = cred.key
+  credMissing.value = false
+  applyCredProvider()
   tab.value = 'basic'
   copyFrom.value = null
   if (tk && copy) {
@@ -656,7 +685,11 @@ function openEditor(tk?: TaskView, copy = false) {
 function openTemplate(tp: DDNSTemplate) {
   openEditor()
   editing.value.name = t(`ddns.templates.${tp.id}`)
-  if (providers.value.some((p) => p.name === tp.provider)) {
+  if (credMode.value === 'saved') {
+    // 已默认选用保存的凭据时，优先换成模板服务商的凭据
+    credKey.value = dnsCreds.list.value.find((c) => c.provider === tp.provider)?.key ?? credKey.value
+    applyCredProvider()
+  } else if (providers.value.some((p) => p.name === tp.provider)) {
     editing.value.provider = tp.provider
   }
   editing.value.records = []
@@ -672,7 +705,53 @@ function openTemplate(tp: DDNSTemplate) {
 // recordProxied 返回卡片上记录生效的代理状态是否为开启（服务商支持时才可能开启）
 function recordProxied(tk: TaskView, rec: DNSRecord) {
   const supports = !!providers.value.find((p) => p.name === tk.provider)?.supportsProxied
-  return proxiedFor(supports, rec, tk.credentials.extra?.proxied)
+  // 引用已保存凭据的任务，任务级代理状态在凭据中
+  const extra = tk.credentialKey ? dnsCreds.find(tk.credentialKey)?.credentials.extra : tk.credentials.extra
+  return proxiedFor(supports, rec, extra?.proxied)
+}
+
+// credName 返回任务引用的已保存凭据名称，没有引用时为空
+function credName(tk: TaskView) {
+  return tk.credentialKey ? (dnsCreds.find(tk.credentialKey)?.name ?? '') : ''
+}
+
+// applyCredProvider 让表单的服务商与所选的已保存凭据一致
+function applyCredProvider() {
+  const c = credMode.value === 'saved' ? dnsCreds.find(credKey.value) : undefined
+  if (c) {
+    editing.value.provider = c.provider
+  }
+}
+
+// onCredSelect 选中已保存的凭据后改用它的服务商，线路、备注与代理状态等按服务商显示
+function onCredSelect(c: DNSCredential | undefined) {
+  if (c) {
+    editing.value.provider = c.provider
+    credMissing.value = false
+  }
+}
+
+// saveCredAs 返回把当前就地填写的凭据存为常用凭据的预填内容；已保存的密钥先取回明文
+async function saveCredAs(): Promise<Partial<DNSCredential> | null> {
+  let secret = editing.value.credentials.secret
+  if (secret === SECRET_MASK && secretKey.value) {
+    secret = (await fetchSecret(`/api/ddns/tasks/${secretKey.value}/secrets`, 'secret')) ?? ''
+  }
+  const title = currentProvider.value?.title ?? editing.value.provider
+  return {
+    name: suggestName(title, dnsCreds.list.value.map((c) => c.name)),
+    provider: editing.value.provider,
+    credentials: { id: editing.value.credentials.id, secret, extra: { ...extra.value } },
+  }
+}
+
+// taskPayload 返回提交的任务：引用已保存凭据时带上 credentialKey、不提交就地凭据
+function taskPayload() {
+  const { key: _key, ...task } = editing.value
+  if (credMode.value === 'saved') {
+    return { ...task, credentialKey: credKey.value, credentials: { id: '', secret: '' } }
+  }
+  return { ...task, credentialKey: '', credentials: { ...task.credentials, extra: { ...extra.value } } }
 }
 
 function onProviderChange() {
@@ -728,6 +807,11 @@ async function save() {
   if (!(await validateRecords()) || !(await validateForm(formRef.value, reveal))) {
     return
   }
+  if (credMode.value === 'saved' && !credKey.value) {
+    credMissing.value = true
+    tab.value = 'basic'
+    return
+  }
   // 编辑已保存的任务时删掉了已有记录：先确认是否同时从服务商删除，再保存
   const stored = editing.value.key ? tasks.value.find((tk) => tk.key === editing.value.key) : undefined
   const removed = stored ? removedRecords(stored.records, editing.value.records) : []
@@ -741,9 +825,7 @@ async function save() {
       run: async (remote) => {
         if (remote) {
           // 带上待保存的配置，后端先校验，校验不通过时不删除服务商处的解析
-          editing.value.credentials.extra = { ...extra.value }
-          const { key: _key, ...task } = editing.value
-          await api.post(`/api/ddns/tasks/${stored.key}/remote-delete`, { records: removed.map((r) => r.key), task })
+          await api.post(`/api/ddns/tasks/${stored.key}/remote-delete`, { records: removed.map((r) => r.key), task: taskPayload() })
         }
         await doSave()
       },
@@ -758,10 +840,10 @@ async function save() {
 }
 
 async function doSave() {
-  editing.value.credentials.extra = { ...extra.value }
   saving.value = true
   try {
-    const { key, ...body } = editing.value
+    const key = editing.value.key
+    const body = taskPayload()
     if (key) {
       await api.put(`/api/ddns/tasks/${key}`, body)
     } else {
@@ -907,6 +989,8 @@ async function init() {
     settingsLoaded.value = true
     tasks.value = tk
     loadError.value = ''
+    // 已保存的凭据只用于卡片显示与编辑框，不阻塞首屏
+    void dnsCreds.load()
   } catch (e) {
     loadError.value = errorText(e)
   } finally {

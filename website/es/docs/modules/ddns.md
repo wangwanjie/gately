@@ -34,6 +34,17 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Contraseña de Dynamic DNS del dominio (solo registros A) | No |
 | DynDNS2 | Usuario, contraseña y URL de actualización; para No-IP, Dynu y otros servicios compatibles con el protocolo dyndns2 | No |
 
+## Credenciales guardadas {#saved-credentials}
+
+Guarda una vez las credenciales de un proveedor DNS y reutilízalas en tareas DDNS, certificados y Sitio rápido. Añádelas en «Más → Credenciales DNS» de la página DNS dinámico o en «Credenciales DNS» de la página Certificados SSL, con un nombre, el proveedor y las credenciales API.
+
+- Al editar una tarea DDNS o un certificado, elige «Credencial guardada» en «Credencial» y selecciona una; el proveedor sigue a la credencial elegida. «Escribir a mano» mantiene los campos en el formulario, como antes.
+- Cuando hay credenciales, las nuevas tareas, certificados y Sitio rápido preseleccionan la primera utilizable. Los certificados y Sitio rápido solo muestran proveedores con validación DNS.
+- En modo manual, «Guardar como credencial» guarda lo introducido (incluido un secreto ya guardado) como credencial y cambia el formulario a ella.
+- Al modificar una credencial, las tareas DDNS que la usan se resincronizan con ella de inmediato y los certificados la usan en su próxima emisión o renovación. El «Estado del proxy» de Cloudflare a nivel de tarea también se guarda en la credencial.
+- La lista muestra cuántas tareas o certificados usan cada credencial. Una credencial en uso no se puede eliminar ni cambiar de proveedor.
+- Las credenciales se guardan en `dnscreds.json` en el directorio de configuración y se incluyen en las copias de seguridad. Los tokens API necesitan el permiso `dnscreds` para leerlas o modificarlas; ver un secreto requiere permiso de escritura.
+
 ## TTL, estado del proxy de Cloudflare y callback personalizado {#ttl}
 
 - **TTL**: con TTL 0, los registros nuevos reciben el valor predeterminado del proveedor (varía según el proveedor, por ejemplo 1, es decir «Automático», en Cloudflare), y las actualizaciones conservan el TTL existente o usan el predeterminado según la API del proveedor; con TTL 0, un registro cuyo valor no ha cambiado no se reescribe solo porque su TTL sea distinto en el proveedor.

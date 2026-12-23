@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Metriken (Prometheus) | `metrics:read` |
 | `import` | Lucky-Konfigurationsimport | `import:write` |
 | `fileusers` | Gemeinsame Benutzer der Dateidienste | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS-Anbieter-Zugangsdaten | `dnscreds:read`、`dnscreds:write` |
 
 Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` oder `*` bedeutet Lese- und Schreibzugriff auf alle Module.
 
@@ -1223,6 +1224,22 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/backup/local` | Nur Anmeldesitzung | Liste lokaler Backup-Dateien |
 | GET | `/api/backup/local/{name}` | Nur Anmeldesitzung | Lokale Backup-Datei herunterladen |
 
+## DNS-Anbieter-Zugangsdaten
+
+| Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | DNS-Anbieter-Zugangsdaten auflisten |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten hinzufügen |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten duplizieren |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten ändern |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten löschen |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten aktivieren oder deaktivieren |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | DNS-Anbieter-Zugangsdaten neu anordnen |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Im Stapel aktivieren oder deaktivieren: DNS-Anbieter-Zugangsdaten |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Im Stapel löschen: DNS-Anbieter-Zugangsdaten |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Geheimnisse im Klartext anzeigen |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | DNS-Anbieter auflisten |
+
 ## Gemeinsame Benutzer der Dateidienste
 
 | Methode | Pfad | Erforderliche Berechtigung | Beschreibung |
@@ -1523,6 +1540,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `records` | Array von string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Feld | Typ |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Feld | Typ |
@@ -1565,6 +1594,40 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `extra` | Map von string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Feld | Typ |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Array von `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Feld | Typ |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Array von `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Feld | Typ |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

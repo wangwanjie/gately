@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | 監視メトリクス（Prometheus） | `metrics:read` |
 | `import` | Lucky 設定のインポート | `import:write` |
 | `fileusers` | ファイルサービス共有ユーザー | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS プロバイダーの認証情報 | `dnscreds:read`、`dnscreds:write` |
 
 ワイルドカード：`*:read` は全モジュールの読み取り専用、`*:write` または `*` は全モジュールの読み書きを表します。
 
@@ -1223,6 +1224,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/local` | ログインセッションのみ | ローカルバックアップファイル一覧 |
 | GET | `/api/backup/local/{name}` | ログインセッションのみ | ローカルバックアップファイルをダウンロード |
 
+## DNS プロバイダーの認証情報
+
+| メソッド | パス | 必要な権限 | 説明 |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | DNS プロバイダーの認証情報一覧を取得 |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | DNS プロバイダーの認証情報 を追加 |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | DNS プロバイダーの認証情報 を複製 |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS プロバイダーの認証情報を変更 |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS プロバイダーの認証情報を削除 |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | DNS プロバイダーの認証情報 の有効/無効を切り替え |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | DNS プロバイダーの認証情報 の並び順を変更 |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | DNS プロバイダーの認証情報 の一括有効化・無効化 |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | DNS プロバイダーの認証情報 の一括削除 |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | シークレットを平文で表示 |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | DNS プロバイダー一覧を取得 |
+
 ## ファイルサービス共有ユーザー
 
 | メソッド | パス | 必要な権限 | 説明 |
@@ -1523,6 +1540,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `records` | 配列 of string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| フィールド | 型 |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | フィールド | 型 |
@@ -1565,6 +1594,40 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `extra` | マップ of string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| フィールド | 型 |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | 配列 of `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| フィールド | 型 |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | 配列 of `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| フィールド | 型 |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

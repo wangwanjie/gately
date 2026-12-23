@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | 監控指標（Prometheus） | `metrics:read` |
 | `import` | Lucky 設定匯入 | `import:write` |
 | `fileusers` | 檔案服務共用使用者 | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS 服務商憑證 | `dnscreds:read`、`dnscreds:write` |
 
 萬用寫法：`*:read` 表示全部模組唯讀，`*:write` 或 `*` 表示全部模組讀寫。
 
@@ -1223,6 +1224,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/local` | 僅登入工作階段 | 本機備份檔案清單 |
 | GET | `/api/backup/local/{name}` | 僅登入工作階段 | 下載本機備份檔案 |
 
+## DNS 服務商憑證
+
+| 方法 | 路徑 | 所需權限 | 說明 |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | 取得 DNS 服務商憑證清單 |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | 新增DNS 服務商憑證 |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | 複製DNS 服務商憑證 |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | 修改 DNS 服務商憑證 |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | 刪除 DNS 服務商憑證 |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | 啟用或停用DNS 服務商憑證 |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | 調整DNS 服務商憑證排序 |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | 批次啟用或停用DNS 服務商憑證 |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | 批次刪除DNS 服務商憑證 |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | 查看金鑰明文 |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | 取得 DNS 服務商清單 |
+
 ## 檔案服務共用使用者
 
 | 方法 | 路徑 | 所需權限 | 說明 |
@@ -1523,6 +1540,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 欄位 | 類型 |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `records` | 陣列 of string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| 欄位 | 類型 |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | 欄位 | 類型 |
@@ -1565,6 +1594,40 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `extra` | 對應 of string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| 欄位 | 類型 |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | 陣列 of `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| 欄位 | 類型 |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | 陣列 of `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| 欄位 | 類型 |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

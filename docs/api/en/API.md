@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Metrics (Prometheus) | `metrics:read` |
 | `import` | Lucky configuration import | `import:write` |
 | `fileusers` | File service shared users | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS provider credentials | `dnscreds:read`、`dnscreds:write` |
 
 Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` means read-write access to all modules.
 
@@ -1223,6 +1224,22 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/backup/local` | Login sessions only | List of local backup files |
 | GET | `/api/backup/local/{name}` | Login sessions only | Download a local backup file |
 
+## DNS provider credentials
+
+| Method | Path | Required permission | Description |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | List DNS provider credentials |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Create DNS provider credentials |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Duplicate DNS provider credentials |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Update a DNS provider credential |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Delete a DNS provider credential |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Enable or disable DNS provider credentials |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Reorder DNS provider credentials |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Enable or disable in bulk: DNS provider credentials |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Delete in bulk: DNS provider credentials |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | View secrets in plain text |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | List DNS providers |
+
 ## File service shared users
 
 | Method | Path | Required permission | Description |
@@ -1523,6 +1540,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `records` | Array of string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Field | Type |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Field | Type |
@@ -1565,6 +1594,40 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `extra` | Map of string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Field | Type |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Array of `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Field | Type |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Array of `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Field | Type |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

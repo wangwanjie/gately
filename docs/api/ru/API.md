@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Метрики (Prometheus) | `metrics:read` |
 | `import` | Импорт конфигурации Lucky | `import:write` |
 | `fileusers` | Общие пользователи файловых служб | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Учётные данные DNS-провайдеров | `dnscreds:read`、`dnscreds:write` |
 
 Шаблоны: `*:read` означает доступ только на чтение ко всем модулям, `*:write` или `*` означает чтение и запись для всех модулей.
 
@@ -1223,6 +1224,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/local` | Только сессия входа | Список локальных файлов резервных копий |
 | GET | `/api/backup/local/{name}` | Только сессия входа | Скачать локальный файл резервной копии |
 
+## Учётные данные DNS-провайдеров
+
+| Метод | Путь | Необходимое право | Описание |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Получить список учётных данных DNS-провайдеров |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Добавить: Учётные данные DNS-провайдеров |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Дублировать: Учётные данные DNS-провайдеров |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Изменить учётные данные DNS-провайдера |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Удалить учётные данные DNS-провайдера |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Включить или отключить: Учётные данные DNS-провайдеров |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Изменить порядок: Учётные данные DNS-провайдеров |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Пакетно включить или отключить: Учётные данные DNS-провайдеров |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Пакетно удалить: Учётные данные DNS-провайдеров |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Показать секреты открытым текстом |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Получить список DNS-провайдеров |
+
 ## Общие пользователи файловых служб
 
 | Метод | Путь | Необходимое право | Описание |
@@ -1523,6 +1540,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `records` | Массив из string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Поле | Тип |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Поле | Тип |
@@ -1565,6 +1594,40 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `extra` | Словарь из string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Поле | Тип |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Массив из `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Поле | Тип |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Массив из `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Поле | Тип |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

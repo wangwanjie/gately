@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | 모니터링 지표 (Prometheus) | `metrics:read` |
 | `import` | Lucky 설정 가져오기 | `import:write` |
 | `fileusers` | 파일 서비스 공유 사용자 | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | DNS 공급자 자격 증명 | `dnscreds:read`、`dnscreds:write` |
 
 와일드카드: `*:read`는 모든 모듈 읽기 전용, `*:write` 또는 `*`는 모든 모듈 읽기/쓰기를 의미합니다.
 
@@ -1223,6 +1224,22 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/backup/local` | 로그인 세션 전용 | 로컬 백업 파일 목록 |
 | GET | `/api/backup/local/{name}` | 로그인 세션 전용 | 로컬 백업 파일 다운로드 |
 
+## DNS 공급자 자격 증명
+
+| 메서드 | 경로 | 필요 권한 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | DNS 공급자 자격 증명 목록 가져오기 |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | DNS 공급자 자격 증명 추가 |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | DNS 공급자 자격 증명 복제 |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS 공급자 자격 증명 수정 |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | DNS 공급자 자격 증명 삭제 |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | DNS 공급자 자격 증명 사용 설정/해제 |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | DNS 공급자 자격 증명 순서 변경 |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | DNS 공급자 자격 증명 일괄 사용/사용 안 함 |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | DNS 공급자 자격 증명 일괄 삭제 |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | 비밀 값 평문 보기 |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | DNS 공급자 목록 가져오기 |
+
 ## 파일 서비스 공유 사용자
 
 | 메서드 | 경로 | 필요 권한 | 설명 |
@@ -1523,6 +1540,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `records` | Array of string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| 필드 | 타입 |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | 필드 | 타입 |
@@ -1565,6 +1594,40 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `extra` | Map of string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| 필드 | 타입 |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Array of `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| 필드 | 타입 |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Array of `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| 필드 | 타입 |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |

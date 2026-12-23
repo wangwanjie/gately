@@ -26,6 +26,7 @@ import (
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crashlog"
 	"github.com/wangwanjie/gately/internal/demo"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/fsperm"
@@ -356,6 +357,10 @@ func New(opts Options) (_ *App, err error) {
 	for _, msg := range fileusers.Default.HiddenNotes() {
 		a.sysLogs.Add(logbuf.LevelInfo, "", msg)
 	}
+	// DNS 服务商凭据由 DDNS 任务与证书共用，接口 /api/dnscreds 属于应用本身，须在模块初始化前读取（模块加载时据此解析引用）
+	if err := dnscreds.Default.Init(store); err != nil {
+		return nil, fmt.Errorf("加载 DNS 服务商凭据失败: %w", err)
+	}
 	// 通知中心曾单独设置服务器名称，先迁移为全局名称，模块初始化时不再读取旧字段
 	a.migrateLegacyServerName()
 	// 需要迁移配置的模块先迁移，再统一初始化：迁移可能改写其他模块的配置文件
@@ -540,6 +545,8 @@ func (a *App) Handler() http.Handler {
 	for _, m := range a.opts.Absent {
 		rec.add("/api/"+m.ID+"/", a.moduleAbsentHandler(m), m.ID)
 	}
+	// DNS 服务商凭据：/api/dnscreds/credentials 增删改查、/api/dnscreds/providers 服务商列表，按 dnscreds 权限鉴权
+	dnscreds.Default.Routes(prefixRouter{rec: rec, prefix: "/api/dnscreds"})
 	rec.add("GET /api/fileusers", fileusers.Default.HandleGet(a.fileUsersExtra), "")
 	rec.add("PUT /api/fileusers", fileusers.Default.HandlePut(a.fileUsersExtra), "")
 	// 查看共享用户密码明文，路径含 secrets 片段，按 fileusers 写权限鉴权

@@ -34,6 +34,8 @@ Les en-têtes de requête et les mots de passe de l'URL ne sont envoyés qu'à l
 
 Choisissez DNS-01 dans la « Méthode » du certificat, puis sélectionnez un fournisseur DNS. Lors de l'émission, Gately ajoute l'enregistrement TXT `_acme-challenge` via l'API du fournisseur et le supprime une fois la validation terminée.
 
+Les identifiants du fournisseur DNS peuvent venir d'un [identifiant enregistré](./ddns#saved-credentials) : plusieurs certificats et tâches DDNS en partagent un, et une modification s'applique à la prochaine émission.
+
 Le « Domaine racine » est la zone DNS qui contient l'enregistrement. S'il est laissé vide, Gately recherche la zone faisant autorité pour l'enregistrement de validation au moyen d'une requête SOA : un sous-domaine délégué à un autre fournisseur DNS (par exemple `web.example.com` hébergé séparément de `example.com`) et les suffixes à plusieurs niveaux comme `example.com.cn` sont ainsi correctement détectés. Si la recherche échoue, la zone est déduite du nom de domaine et la raison est consignée dans le journal. Vous pouvez aussi saisir vous-même le domaine racine, par exemple `web.example.com`.
 
 Lorsque `_acme-challenge` a un CNAME, Gately le suit par défaut et écrit l'enregistrement TXT sur le nom ciblé, ce qui permet de déléguer la validation à un autre domaine. Un CNAME issu d'un enregistrement générique (par exemple `*.example.com` pointant vers `example.com`) est détecté automatiquement : ce n'est qu'un effet de bord du générique, Gately ne le suit donc pas, écrit le TXT sur `_acme-challenge.example.com` et le signale dans le journal. Pour toujours écrire sur `_acme-challenge` lui-même, cochez « Ne pas suivre le CNAME de _acme-challenge » sous « CNAME ».

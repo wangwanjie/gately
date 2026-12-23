@@ -10,6 +10,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/hooktest"
@@ -66,7 +67,21 @@ func (m *Module) Init(env module.Env) error {
 	for _, msg := range normalizeLoaded(m.cfg.Tasks) {
 		m.logs.Add(logbuf.LevelError, "", "任务配置无效，已跳过（在界面中修改并保存后恢复）: "+msg)
 	}
+	dnscreds.Default.SetUsers(ID, credentialUsers(m.cfg.Tasks))
+	// 修改已保存的凭据后，重启引用它的任务并立即同步（代理状态等凭据中的设置可能变化）
+	dnscreds.Default.Subscribe(m.credentialChanged)
 	return nil
+}
+
+// credentialChanged 在已保存的凭据 key 修改后重启引用它的任务；由 dnscreds 在新的 goroutine 中调用。
+func (m *Module) credentialChanged(key string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, t := range m.cfg.Tasks {
+		if t.CredentialKey == key {
+			m.restartLocked(t.Key)
+		}
+	}
 }
 
 // replaceRetiredSources 把各任务 IP 来源中已停止服务的查询地址换成替代地址，返回是否有改动。
@@ -156,7 +171,15 @@ func (m *Module) startLocked(t Task, delay time.Duration) {
 	if label == "" {
 		label = t.Provider
 	}
-	r := newRunner(t, m.logs.Logger(label).With(logbuf.Fields{logbuf.FieldObj: t.Key}), prev, prevTask)
+	log := m.logs.Logger(label).With(logbuf.Fields{logbuf.FieldObj: t.Key})
+	// 引用已保存凭据的任务在启动时解析出凭据，运行实例按解析结果同步；凭据修改后由 credentialChanged 重启
+	eff, err := t.resolved()
+	if err != nil {
+		delete(m.runners, t.Key)
+		log.Errorf("任务未启动: %v", err)
+		return
+	}
+	r := newRunner(eff, log, prev, prevTask)
 	r.start(m.ctx, delay)
 	m.runners[t.Key] = r
 }
@@ -188,7 +211,12 @@ func (m *Module) findLocked(key string) *Task {
 }
 
 func (m *Module) saveLocked() error {
-	return m.store.Save(ID, m.cfg)
+	if err := m.store.Save(ID, m.cfg); err != nil {
+		// 保存失败时调用方会恢复修改前的列表，引用登记保持不变
+		return err
+	}
+	dnscreds.Default.SetUsers(ID, credentialUsers(m.cfg.Tasks))
+	return nil
 }
 
 // TaskView 是带运行状态、凭据脱敏的任务。

@@ -147,6 +147,8 @@ func docTag(r routeInfo, titles map[string]string) string {
 		return "配置导入"
 	case r.Path == "/api/fileusers" || strings.HasPrefix(r.Path, "/api/fileusers/"):
 		return "文件服务共享用户"
+	case strings.HasPrefix(r.Path, "/api/dnscreds/"):
+		return "DNS 服务商凭据"
 	}
 	return "系统"
 }
@@ -154,7 +156,7 @@ func docTag(r routeInfo, titles map[string]string) string {
 // tagRank 让系统类接口排在功能模块之后，功能模块保持注册顺序。
 func tagRank(tag string) int {
 	switch tag {
-	case "文件服务共享用户":
+	case "文件服务共享用户", "DNS 服务商凭据":
 		return 999
 	case "系统":
 		return 1000

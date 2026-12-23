@@ -34,6 +34,17 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Dynamic-DNS-Passwort der Domain (nur A-Einträge) | Nein |
 | DynDNS2 | Benutzername, Passwort und Update-URL; für No-IP, Dynu und andere Dienste, die das dyndns2-Protokoll unterstützen | Nein |
 
+## Gespeicherte Zugangsdaten {#saved-credentials}
+
+Zugangsdaten eines DNS-Anbieters lassen sich einmal speichern und in DDNS-Aufgaben, Zertifikaten und der Schnellseite wiederverwenden. Angelegt werden sie unter „Mehr → DNS-Zugangsdaten“ auf der Seite Dynamisches DNS oder über „DNS-Zugangsdaten“ auf der Seite SSL-Zertifikate, mit Name, Anbieter und API-Zugangsdaten.
+
+- Beim Bearbeiten einer DDNS-Aufgabe oder eines Zertifikats unter „Zugangsdaten“ „Gespeicherte Zugangsdaten“ wählen und einen Eintrag auswählen; der Anbieter folgt dem gewählten Eintrag. „Direkt eingeben“ behält die Felder im Formular wie bisher.
+- Sobald Zugangsdaten vorhanden sind, wählen neue Aufgaben, Zertifikate und die Schnellseite den ersten passenden Eintrag vor. Zertifikate und die Schnellseite zeigen nur Anbieter mit DNS-Validierung.
+- Bei direkter Eingabe speichert „Als Zugangsdaten speichern“ das Eingegebene (auch ein bereits gespeichertes Geheimnis) als Eintrag und stellt das Formular darauf um.
+- Nach einer Änderung synchronisieren DDNS-Aufgaben, die die Zugangsdaten verwenden, sofort neu; Zertifikate verwenden sie bei der nächsten Ausstellung oder Verlängerung. Der aufgabenweite Cloudflare-„Proxy-Status“ wird ebenfalls in den Zugangsdaten gespeichert.
+- Die Liste zeigt, wie viele Aufgaben oder Zertifikate jeden Eintrag verwenden. Verwendete Zugangsdaten können weder gelöscht noch auf einen anderen Anbieter umgestellt werden.
+- Die Zugangsdaten liegen in `dnscreds.json` im Konfigurationsverzeichnis und sind in Konfigurationssicherungen enthalten. API-Tokens brauchen die Berechtigung `dnscreds` zum Lesen oder Ändern; das Anzeigen eines Geheimnisses erfordert Schreibrechte.
+
 ## TTL, Cloudflare-Proxy-Status und benutzerdefinierter Callback {#ttl}
 
 - **TTL**: Bei TTL 0 erhalten neue Einträge den Standardwert des Anbieters (je nach Anbieter unterschiedlich, bei Cloudflare z. B. 1, also „Automatisch“), Aktualisierungen behalten je nach API des Anbieters die bisherige TTL oder verwenden den Standardwert; bei TTL 0 wird ein Eintrag mit unverändertem Wert nicht nur deshalb neu geschrieben, weil die TTL beim Anbieter abweicht.

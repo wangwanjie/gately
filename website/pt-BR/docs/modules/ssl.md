@@ -34,6 +34,8 @@ Cabeçalhos da requisição e senhas na URL são enviados apenas ao host informa
 
 Escolha DNS-01 em "Método de validação" do certificado e selecione um provedor de DNS. Na emissão, o Gately cria o registro TXT `_acme-challenge` pela API do provedor e o remove depois da validação.
 
+As credenciais do provedor DNS podem vir de uma [credencial salva](./ddns#saved-credentials): vários certificados e tarefas DDNS compartilham uma, e a alteração vale a partir da próxima emissão.
+
 "Domínio raiz" é a zona DNS que contém o registro. Quando fica vazio, o Gately descobre a zona autoritativa do registro de validação com uma consulta SOA, então um subdomínio delegado a outro provedor de DNS (por exemplo, `web.example.com` hospedado separado de `example.com`) e sufixos de vários níveis como `example.com.cn` são identificados corretamente. Se a consulta falhar, a zona é deduzida a partir do nome de domínio e o motivo fica registrado no log. Também é possível preencher o domínio raiz manualmente, por exemplo `web.example.com`.
 
 Quando `_acme-challenge` tem um CNAME, o Gately o segue por padrão e grava o registro TXT no nome de destino, para que a validação possa ser delegada a outro domínio. Um CNAME vindo de um registro curinga (por exemplo `*.example.com` apontando para `example.com`) é detectado automaticamente: ele é só um efeito colateral do curinga, então o Gately não o segue, grava o TXT em `_acme-challenge.example.com` e registra isso no log. Para gravar sempre no próprio `_acme-challenge`, marque "Não seguir o CNAME de _acme-challenge" em "CNAME".

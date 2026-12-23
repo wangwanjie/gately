@@ -34,6 +34,17 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 | Namecheap | Mot de passe Dynamic DNS du domaine (enregistrements A uniquement) | Non |
 | DynDNS2 | Nom d'utilisateur, mot de passe et URL de mise à jour, pour No-IP, Dynu et les autres services compatibles avec le protocole dyndns2 | Non |
 
+## Identifiants enregistrés {#saved-credentials}
+
+Enregistrez une fois les identifiants d'un fournisseur DNS et réutilisez-les dans les tâches DDNS, les certificats et Site rapide. Ajoutez-les via « Plus → Identifiants DNS » sur la page DNS dynamique ou « Identifiants DNS » sur la page Certificats SSL, avec un nom, le fournisseur et les identifiants API.
+
+- En modifiant une tâche DDNS ou un certificat, choisissez « Identifiant enregistré » dans « Identifiant » puis sélectionnez-en un ; le fournisseur suit l'identifiant choisi. « Saisie manuelle » garde les champs dans le formulaire, comme avant.
+- Dès qu'il existe des identifiants, les nouvelles tâches, les certificats et Site rapide présélectionnent le premier utilisable. Les certificats et Site rapide ne listent que les fournisseurs compatibles avec la validation DNS.
+- En saisie manuelle, « Enregistrer comme identifiant » enregistre ce que vous avez saisi (y compris un secret déjà enregistré) et fait passer le formulaire sur cet identifiant.
+- Après modification d'un identifiant, les tâches DDNS qui l'utilisent se resynchronisent aussitôt, et les certificats l'utilisent à leur prochaine émission ou renouvellement. L'« État du proxy » Cloudflare au niveau de la tâche est aussi stocké dans l'identifiant.
+- La liste indique combien de tâches ou de certificats utilisent chaque identifiant. Un identifiant utilisé ne peut être ni supprimé ni changé de fournisseur.
+- Les identifiants sont stockés dans `dnscreds.json` dans le répertoire de configuration et inclus dans les sauvegardes. Les jetons API ont besoin du droit `dnscreds` pour les lire ou les modifier ; afficher un secret demande le droit d'écriture.
+
 ## TTL, état du proxy Cloudflare et rappel personnalisé {#ttl}
 
 - **TTL** : avec un TTL de 0, les nouveaux enregistrements reçoivent la valeur par défaut du fournisseur (elle varie selon le fournisseur, par exemple 1, c'est-à-dire « Automatique », chez Cloudflare), et les mises à jour conservent le TTL existant ou appliquent la valeur par défaut selon l'API du fournisseur ; avec un TTL de 0, un enregistrement dont la valeur n'a pas changé n'est pas réécrit simplement parce que son TTL diffère chez le fournisseur.

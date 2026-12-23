@@ -67,6 +67,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `metrics` | Métricas (Prometheus) | `metrics:read` |
 | `import` | Importação de configuração do Lucky | `import:write` |
 | `fileusers` | Usuários compartilhados dos serviços de arquivos | `fileusers:read`、`fileusers:write` |
+| `dnscreds` | Credenciais de provedores DNS | `dnscreds:read`、`dnscreds:write` |
 
 Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou `*` significa leitura e escrita em todos os módulos.
 
@@ -1223,6 +1224,22 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/backup/local` | Somente sessão de login | Lista de arquivos de backup locais |
 | GET | `/api/backup/local/{name}` | Somente sessão de login | Baixar arquivo de backup local |
 
+## Credenciais de provedores DNS
+
+| Método | Caminho | Permissão necessária | Descrição |
+| --- | --- | --- | --- |
+| GET | `/api/dnscreds/credentials` | `dnscreds:read` | Listar credenciais de provedores DNS |
+| POST | `/api/dnscreds/credentials` | `dnscreds:write` | Adicionar Credenciais de provedores DNS |
+| POST | `/api/dnscreds/credentials/{key}/copy` | `dnscreds:write` | Duplicar Credenciais de provedores DNS |
+| PUT | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Alterar uma credencial de provedor DNS |
+| DELETE | `/api/dnscreds/credentials/{key}` | `dnscreds:write` | Excluir uma credencial de provedor DNS |
+| PUT | `/api/dnscreds/credentials/{key}/enable` | `dnscreds:write` | Ativar ou desativar Credenciais de provedores DNS |
+| PUT | `/api/dnscreds/credentials-order` | `dnscreds:write` | Reordenar Credenciais de provedores DNS |
+| PUT | `/api/dnscreds/credentials-enable` | `dnscreds:write` | Ativar ou desativar em lote: Credenciais de provedores DNS |
+| POST | `/api/dnscreds/credentials-delete` | `dnscreds:write` | Excluir em lote: Credenciais de provedores DNS |
+| GET | `/api/dnscreds/credentials/{key}/secrets` | `dnscreds:write` | Ver segredos em texto puro |
+| GET | `/api/dnscreds/providers` | `dnscreds:read` | Listar provedores DNS |
+
 ## Usuários compartilhados dos serviços de arquivos
 
 | Método | Caminho | Permissão necessária | Descrição |
@@ -1523,6 +1540,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `enable` | boolean |
 | `forceInterval` | integer |
@@ -1558,6 +1576,17 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `records` | Array de string |
 | `task` | `ddns.Task` |
 
+### dnscreds.Credential
+
+| Campo | Tipo |
+| --- | --- |
+| `credentials` | `dnsprovider.Credentials` |
+| `enable` | boolean |
+| `key` | string |
+| `name` | string |
+| `provider` | string |
+| `remark` | string |
+
 ### dnsprovider.Credentials
 
 | Campo | Tipo |
@@ -1565,6 +1594,40 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `extra` | Mapa de string |
 | `id` | string |
 | `secret` | string |
+
+### dnsprovider.Field
+
+| Campo | Tipo |
+| --- | --- |
+| `key` | string |
+| `label` | string |
+| `multiline` | boolean |
+| `options` | Array de `dnsprovider.Option` |
+| `placeholder` | string |
+| `required` | boolean |
+
+### dnsprovider.Meta
+
+| Campo | Tipo |
+| --- | --- |
+| `docUrl` | string |
+| `extra` | Array de `dnsprovider.Field` |
+| `idLabel` | string |
+| `name` | string |
+| `secretLabel` | string |
+| `supportsAcme` | boolean |
+| `supportsDelete` | boolean |
+| `supportsLine` | boolean |
+| `supportsProxied` | boolean |
+| `supportsRemark` | boolean |
+| `title` | string |
+
+### dnsprovider.Option
+
+| Campo | Tipo |
+| --- | --- |
+| `label` | string |
+| `value` | string |
 
 ### easytier.Instance
 
@@ -2812,6 +2875,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- |
 | `ca` | string |
 | `challenge` | string |
+| `credentialKey` | string |
 | `credentials` | `dnsprovider.Credentials` |
 | `directoryUrl` | string |
 | `disableAuthoritativeCheck` | boolean |
