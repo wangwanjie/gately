@@ -76,3 +76,8 @@ test('liveStatus 与 emptyKind', () => {
   assert.equal(emptyKind({ loaded: true, filtered: true, boundary: false }), 'noMatch')
   assert.equal(emptyKind({ loaded: true, filtered: false, boundary: false }), 'empty')
 })
+
+test('appendUnique 同一批里的重复记录只保留一条', () => {
+  const r = appendUnique([{ seq: 4 }], [{ seq: 5 }, { seq: 6 }, { seq: 5 }, { seq: 6 }], 100)
+  assert.deepEqual(r.list.map((e) => e.seq), [4, 5, 6])
+})

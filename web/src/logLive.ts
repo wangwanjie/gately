@@ -78,8 +78,15 @@ export interface Seq {
 
 // appendUnique 把新日志接到已有日志后面并按序号去重（恢复联网、重试时可能重复取到），最多保留 keep 条
 export function appendUnique<T extends Seq>(list: T[], incoming: T[], keep: number): { list: T[]; trimmed: boolean } {
-  const last = list.length ? list[list.length - 1].seq : 0
-  const fresh = incoming.filter((e) => e.seq > last)
+  // 游标递增过滤：同一批里的重复记录（暂停期间两次轮询重叠，同一批被缓存两次）也只保留一条
+  let last = list.length ? list[list.length - 1].seq : 0
+  const fresh: T[] = []
+  for (const e of incoming) {
+    if (e.seq > last) {
+      fresh.push(e)
+      last = e.seq
+    }
+  }
   const next = fresh.length ? list.concat(fresh) : list
   if (next.length > keep) {
     return { list: next.slice(-keep), trimmed: true }
