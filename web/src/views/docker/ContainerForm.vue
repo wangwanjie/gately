@@ -9,7 +9,6 @@
     class="ct-form-dialog"
     :before-close="guard.beforeClose"
     @update:model-value="(v: boolean) => emit('update:modelValue', v)"
-    @open="onOpen"
   >
     <!-- 属于 Compose 的容器优先改项目配置：单容器修改在项目下次部署时可能被覆盖 -->
     <el-alert v-if="editId && project" type="info" :closable="false" show-icon class="gap" :title="t('dockerUx.rebuild.composeOwned', { project })">
@@ -186,7 +185,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive, ref } from 'vue'
+import { computed, inject, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { ClipboardPaste, Plus, Trash2 } from 'lucide-vue-next'
@@ -311,6 +310,18 @@ async function loadOptions() {
     networkNames.value = ['bridge', 'host', 'none']
   }
 }
+
+// 表单是异步组件：代码块到达前就点了新建或编辑时，挂载时已是打开状态，el-dialog 不会再发出 open 事件，
+// 因此按显示状态初始化（含挂载时），不能只靠 @open
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v) {
+      void onOpen()
+    }
+  },
+  { immediate: true },
+)
 
 async function onOpen() {
   Object.assign(f, blank())

@@ -90,3 +90,9 @@ test('编辑器接线：重建前显示摘要，属于 Compose 的容器给出�
   assert.match(ed, /api\.post<\{ task: string \}>\(`\/api\/docker\/compose\/\$\{encodeURIComponent\(props\.project\)\}\/up`\)/)
   assert.match(ed, /if \(o\.phase === 'unknown'\) \{/)
 })
+
+test('异步加载的容器表单按显示状态初始化：挂载时已打开也会读取详情', () => {
+  const form = readFileSync(fileURLToPath(new URL('../src/views/docker/ContainerForm.vue', import.meta.url)), 'utf8')
+  assert.doesNotMatch(form, /@open="onOpen"/)
+  assert.match(form, /watch\(\s*\(\) => props\.modelValue,\s*\(v\) => \{\s*if \(v\) \{\s*void onOpen\(\)\s*\}\s*\},\s*\{ immediate: true \},?\s*\)/)
+})
