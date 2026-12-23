@@ -245,9 +245,8 @@ func captureTLSFails(t *testing.T) func() []webprobe.TLSFail {
 // 普通访客的请求照常上报，登记的连接关闭并过了保留时间后撤销。
 func TestDiagnoseProbesNotReportedToGuard(t *testing.T) {
 	useDiagFakes(t)
-	oldLinger := diagLinger
-	diagLinger = 50 * time.Millisecond
-	t.Cleanup(func() { diagLinger = oldLinger })
+	oldLinger := diagLinger.Swap(int64(50 * time.Millisecond))
+	t.Cleanup(func() { diagLinger.Store(oldLinger) })
 	hits := captureHits(t)
 	innerPort := freePort(t)
 	inner := Listener{Key: "inner", Enable: true, Network: "tcp4", Port: innerPort,
