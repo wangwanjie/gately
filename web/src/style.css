@@ -594,6 +594,30 @@ html.theme-vt *::after {
   word-break: break-all;
 }
 
+/* 下拉菜单不超出可视区：项多时在菜单内滚动。手机上终端等页面整体锁定、不能滚动，超出视口的菜单项原本点不到；
+   滚动区可滚动时全局滚动锁会放行触摸滚动。100vh 为不支持 dvh 的浏览器兜底，组件自己传 max-height 时以内联样式为准 */
+.el-dropdown__popper .el-scrollbar__wrap {
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  overscroll-behavior: contain;
+}
+
+/* iOS Safari 聚焦字号小于 16px 的输入框时会自动放大页面，且刷新后仍保持放大，只能双指缩回。
+   -webkit-touch-callout 只有 iOS 的 WebKit 支持，这里仅在 iOS 手机宽度下把输入控件字号抬到不小于 16px；
+   xterm 的隐藏输入框不改，避免影响终端的输入法定位 */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767.98px) {
+    html input:not(.xterm-helper-textarea),
+    html textarea:not(.xterm-helper-textarea),
+    html select,
+    html .el-input__inner,
+    html .el-textarea__inner,
+    html .el-select__input {
+      font-size: max(var(--g-fs-lg), 1em);
+    }
+  }
+}
+
 /* 可清空输入框：Element 在没有内容时只把清空按钮设为 visibility: hidden，仍占着右侧约 22px，窄输入框的占位文字因此被提前裁掉。
    输入框为空（显示占位文字）时不渲染这块位置；有内容时保留，鼠标移入出现清空按钮时文字不跳动 */
 .el-input__wrapper:has(> .el-input__inner:placeholder-shown) .el-input__clear {
