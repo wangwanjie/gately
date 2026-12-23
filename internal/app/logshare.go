@@ -190,7 +190,15 @@ func (a *App) logContextHandler(buf *logbuf.Buffer) http.HandlerFunc {
 			httpx.Error(w, http.StatusBadRequest, "before 或 after 参数无效")
 			return
 		}
-		f, msg := parseLogFilter(q)
+		// before/after 在这里是前后各取的条数，与过滤参数里的查看边界 after 同名：解析过滤条件前去掉，
+		// 否则向后取的条数会被当成边界，目标之前的前后文被滤掉
+		fq := url.Values{}
+		for k, v := range q {
+			if k != "before" && k != "after" {
+				fq[k] = v
+			}
+		}
+		f, msg := parseLogFilter(fq)
 		if msg != "" {
 			httpx.Error(w, http.StatusBadRequest, "%s", msg)
 			return

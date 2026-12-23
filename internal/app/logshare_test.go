@@ -105,6 +105,15 @@ func TestLogContextAPI(t *testing.T) {
 			t.Errorf("第 %d 条不应出现（级别 %s）", i, e.Level)
 		}
 	}
+	// after 是向后取的条数，不能同时被当成查看边界（只看序号大于它的条目），否则目标之前的前后文会被滤掉
+	if pf.Head() > maxContextLines {
+		t.Fatalf("测试需要序号小于 %d，实际 head=%d", maxContextLines, pf.Head())
+	}
+	code, body = doJSON(t, c, "GET", srv.URL+"/api/portforward/logs/context?seq="+u64(target)+"&before=2&after="+u64(maxContextLines), nil)
+	res = logbuf.AroundResult{}
+	if code != 200 || json.Unmarshal(body, &res) != nil || !res.Found || len(res.Entries) == 0 || res.Entries[0].Seq != target-2 {
+		t.Fatalf("after 条数不应作为边界过滤: %d %s", code, body)
+	}
 	if code, _ := doJSON(t, c, "GET", srv.URL+"/api/portforward/logs/context?seq=0", nil); code != 400 {
 		t.Fatalf("seq=0 应 400，实际 %d", code)
 	}
