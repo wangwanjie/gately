@@ -879,16 +879,28 @@ function onPicked(ev: Event) {
 }
 
 // uploadFiles 把文件加入页面级上传队列：这一批的连接、目录与文件列表在此刻固定
-function uploadFiles(list: UpFile[]) {
-  if (!list.length || !props.conn) {
+// UploadTarget 为上传去向：主机与目录在用户发起上传的那一刻确定
+interface UploadTarget {
+  key: string
+  name: string
+  dir: string
+}
+
+function currentTarget(): UploadTarget | null {
+  return props.conn ? { key: props.conn.key, name: props.conn.name, dir: path.value } : null
+}
+
+// uploadFiles 按发起时的去向建批；拖入文件夹需要异步遍历，期间进入别的目录也不改变去向
+function uploadFiles(list: UpFile[], target: UploadTarget | null = currentTarget()) {
+  if (!list.length || !target) {
     return
   }
   // 目录尚未读取成功时不知道上传到哪里，不建批
-  if (!path.value) {
+  if (!target.dir) {
     ElMessage.warning(t('sftp.queue.noDir'))
     return
   }
-  props.queue.add(props.conn.key, props.conn.name, path.value, list)
+  props.queue.add(target.key, target.name, target.dir, list)
 }
 
 function sum(b: UpBatch) {
@@ -930,6 +942,8 @@ async function onDrop(e: DragEvent) {
   if (!dt) {
     return
   }
+  // 去向在放下的那一刻确定：遍历大文件夹期间进入别的目录，整批仍传到放下时所在的目录
+  const target = currentTarget()
   // 拖放的数据在异步等待后会失效，需要同步取出目录项
   const entriesList = Array.from(dt.items ?? [])
     .map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null))
@@ -969,7 +983,7 @@ async function onDrop(e: DragEvent) {
     ElMessage.error((err as Error).message)
     return
   }
-  uploadFiles(out)
+  uploadFiles(out, target)
 }
 </script>
 

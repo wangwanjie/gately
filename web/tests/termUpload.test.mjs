@@ -127,11 +127,11 @@ test('路径填入：安全字符原样，空格与引号用单引号转义，�
 test('页面接入：上传走页面级队列，打开面板不清空，填入只限同一主机', () => {
   const panel = read('components/terminal/SftpPanel.vue')
   assert.doesNotMatch(panel, /uploads\.value = \[\]/)
-  assert.match(panel, /props\.queue\.add\(props\.conn\.key, props\.conn\.name, path\.value, list\)/)
+  assert.match(panel, /return props\.conn \? \{ key: props\.conn\.key, name: props\.conn\.name, dir: path\.value \} : null/)
   // 按需加载后首次挂载即为打开状态：按显示状态读取目录；目录未读到时不建批
   assert.match(panel, /watch\(\s*\(\) => props\.modelValue,\s*\(v\) => \{\s*if \(v\) \{\s*onOpen\(\)/)
   assert.doesNotMatch(panel, /@open="onOpen"/)
-  assert.match(panel, /if \(!path\.value\) \{\s*ElMessage\.warning\(t\('sftp\.queue\.noDir'\)\)/)
+  assert.match(panel, /if \(!target\.dir\) \{\s*ElMessage\.warning\(t\('sftp\.queue\.noDir'\)\)/)
   assert.match(panel, /props\.fillKey && props\.fillKey === key\.value && shellQuote\(e\.path\) !== null/)
   const page = read('views/Terminal.vue')
   assert.match(page, /:fill-key="activeTab\?\.status === 'connected' \? activeTab\.connKey : ''"/)
@@ -152,4 +152,10 @@ test('SFTP 读目录丢弃过期结果：切换主机或连续进入目录时旧
   assert.match(panel, /const seq = \+\+loadSeq/)
   assert.match(panel, /const r = await listDir\(k, p\)\s*if \(seq !== loadSeq \|\| k !== key\.value\) \{\s*return\s*\}/)
   assert.match(panel, /sessionStorage\.setItem\(`gately-sftp-last-\$\{k\}`, r\.path\)/)
+})
+
+test('SFTP 拖入文件夹按放下时的主机与目录建批', () => {
+  const panel = read('components/terminal/SftpPanel.vue')
+  assert.match(panel, /async function onDrop\(e: DragEvent\) \{[\s\S]*?const target = currentTarget\(\)[\s\S]*?uploadFiles\(out, target\)\s*\}/)
+  assert.match(panel, /props\.queue\.add\(target\.key, target\.name, target\.dir, list\)/)
 })
