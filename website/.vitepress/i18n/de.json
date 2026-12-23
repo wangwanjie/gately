@@ -101,8 +101,8 @@
   "home": {
     "pill": "Kostenlos und Open Source · Apache-2.0",
     "announce": {
-      "text": "v0.7.9: Verfügbarkeitsüberwachung, Störungs-Zeitleiste, Site-Prüfung, Auswirkungen vor dem Ändern sehen →",
-      "link": "/de/news/v0.7.9"
+      "text": "v0.8.0 veröffentlicht: Laufzeitprotokolle überarbeitet, Docker und Web-Terminal neu gestaltet, Oberfläche verfeinert →",
+      "link": "/de/news/v0.8.0"
     },
     "titleLine1": "Ein Eingang für Ihre selbst gehosteten Dienste",
     "titleLine2": "Reverse Proxy, HTTPS, DDNS, NAT-Traversal, WAF und Sperren in einer Binärdatei",

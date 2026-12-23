@@ -101,8 +101,8 @@
   "home": {
     "pill": "무료 오픈소스 · Apache-2.0",
     "announce": {
-      "text": "v0.7.9 출시: 가용성 모니터링, 장애 타임라인, 사이트 점검, 설정 변경 전 영향 확인 →",
-      "link": "/ko/news/v0.7.9"
+      "text": "v0.8.0 출시: 실행 로그 전면 개편, Docker와 Web 터미널 경험 재설계, 화면 다듬기 →",
+      "link": "/ko/news/v0.8.0"
     },
     "titleLine1": "셀프 호스팅 서비스를 위한 단일 관문",
     "titleLine2": "리버스 프록시, HTTPS, DDNS, NAT 통과, WAF, 차단을 하나의 바이너리로",

@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.8.0](/en/news/v0.8.0)
+
+December 23, 2026 · Runtime logs overhauled: context, cross-module viewing and export, redacted sharing, temporary debugging and object logs; Docker and Web terminal reworked, with more reliable phone input; the admin interface refined, with lower memory use and a smaller binary.
+
 ## [v0.7.9](/en/news/v0.7.9)
 
 December 20, 2026 · New uptime monitoring module and incident timeline; site diagnosis checks domain, certificate, backends and authentication in one click; request route testing; references and impact listed before deleting, disabling or restoring configuration; edit dialogs guard against lost changes and read-only accounts can view all configuration; phone lists, batch actions and global search are easier to use.

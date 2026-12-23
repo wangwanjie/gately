@@ -7,6 +7,10 @@ description: Release-Ankündigungen und Versionshinweise zu jeder Gately-Version
 
 Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Downloads jeder Version finden Sie unter [GitHub Releases](https://github.com/wangwanjie/gately/releases).
 
+## [v0.8.0](/de/news/v0.8.0)
+
+23. Dezember 2026 · Laufzeitprotokolle grundlegend überarbeitet: Kontext, modulübergreifende Ansicht und Export, geschwärztes Teilen, temporäres Debugging und Objektprotokolle; Docker und Web-Terminal neu gestaltet, mit zuverlässigerer Eingabe am Handy; die Verwaltungsoberfläche insgesamt verfeinert, mit weniger Speicherbedarf und kleinerer Programmdatei.
+
 ## [v0.7.9](/de/news/v0.7.9)
 
 20. Dezember 2026 · Neues Modul Verfügbarkeitsüberwachung und Störungs-Zeitleiste; die Site-Prüfung untersucht Domain, Zertifikat, Backends und Authentifizierung mit einem Klick; Route testen für Anfragen; vor dem Löschen, Deaktivieren oder Wiederherstellen von Konfiguration werden Verweise und Auswirkungen aufgelistet; Bearbeitungsdialoge schützen vor verlorenen Änderungen, und schreibgeschützte Konten können die gesamte Konfiguration ansehen; Listen auf dem Handy, Stapelaktionen und globale Suche sind einfacher zu bedienen.

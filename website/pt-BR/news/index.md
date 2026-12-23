@@ -7,6 +7,10 @@ description: Anúncios e notas de cada versão do Gately.
 
 Abaixo estão os anúncios das versões principais. Veja as [GitHub Releases](https://github.com/wangwanjie/gately/releases) para as mudanças completas e os downloads de cada versão.
 
+## [v0.8.0](/pt-BR/news/v0.8.0)
+
+23 de dezembro de 2026 · Logs de execução totalmente renovados: contexto, visualização e exportação entre módulos, compartilhamento com dados ocultos, depuração temporária e logs por objeto; Docker e o terminal Web redesenhados, com entrada mais confiável no celular; interface de administração refinada, com menos memória e um binário menor.
+
 ## [v0.7.9](/pt-BR/news/v0.7.9)
 
 20 de dezembro de 2026 · Novo módulo de monitoramento de disponibilidade e linha do tempo de falhas; o diagnóstico do site verifica domínio, certificado, backends e autenticação com um clique; teste de rota de requisições; referências e impacto listados antes de excluir, desativar ou restaurar a configuração; os diálogos de edição evitam perder alterações e contas somente leitura podem ver toda a configuração; listas no celular, ações em lote e pesquisa global mais práticas.
