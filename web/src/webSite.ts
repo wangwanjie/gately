@@ -409,26 +409,43 @@ export function normalizeSiteDraft(src?: Site | null): Site {
 export interface SiteAuthState {
   // 启用了任一认证方式（基本、网页或转发认证）
   localAuthOn: boolean
-  // 有反向代理后端：反向代理站点，或启用认证并配置了按用户分流的其他类型站点（#79）
+  // 有反向代理后端：反向代理站点、配置了分路径后端的静态文件站点（#216），或启用认证并配置了按用户分流的其他类型站点（#79）
   hasBackends: boolean
   // 有邮箱、显示名、分组可传：使用共享用户的基本/网页认证，或转发认证
   richIdentityOn: boolean
 }
 
 // siteAuthState 计算站点认证派生状态；转发认证以表单勾选为准（取消勾选时地址仍在草稿中，保存时才清空）
-export function siteAuthState(s: Pick<Site, 'type' | 'webAuth' | 'basicAuth' | 'sharedUsers' | 'userRoutes'>, forwardAuthOn: boolean): SiteAuthState {
+export function siteAuthState(
+  s: Pick<Site, 'type' | 'webAuth' | 'basicAuth' | 'sharedUsers' | 'userRoutes'> & Partial<Pick<Site, 'locations'>>,
+  forwardAuthOn: boolean,
+): SiteAuthState {
   const localAuthOn = s.webAuth || s.basicAuth || forwardAuthOn
   return {
     localAuthOn,
-    hasBackends: s.type === 'proxy' || (localAuthOn && (s.userRoutes ?? []).length > 0),
+    hasBackends: s.type === 'proxy' || staticHasLocations(s) || (localAuthOn && (s.userRoutes ?? []).length > 0),
     richIdentityOn: forwardAuthOn || ((s.webAuth || s.basicAuth) && s.sharedUsers),
   }
+}
+
+// siteHasLocations 表示站点类型可以配置分路径后端：反向代理与静态文件站点（#216）
+export function siteHasLocations(type: string): boolean {
+  return type === 'proxy' || type === 'static'
+}
+
+// staticHasLocations 表示静态文件站点配置了分路径后端，此时后端连接选项放在「基本」页的分路径后端下面
+export function staticHasLocations(s: { type: string; locations?: unknown[] }): boolean {
+  return s.type === 'static' && (s.locations ?? []).length > 0
 }
 
 // cleanSiteForSave 在保存前清理表单里隐藏、因而不再生效的设置（与后端保存时的处理一致），原地修改并返回站点：
 // 关闭转发认证清空其设置；关闭认证或改为断开连接时清空按用户分流；后台登录免认证与信任已认证用户只对基本/网页认证生效；
 // 信任后端认证标记只用于不自己认证的反向代理站点；身份请求头只保留填了请求头名、且当前认证方式能提供的字段
 export function cleanSiteForSave(s: Site, forwardAuthOn: boolean): Site {
+  // 分路径后端只用于反向代理与静态文件站点，切换到其他类型时清空，否则保存会被后端拒绝
+  if (!siteHasLocations(s.type)) {
+    s.locations = []
+  }
   if (!forwardAuthOn) {
     s.forwardAuth = { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] }
   }
@@ -470,7 +487,7 @@ export function listenerAdvCount(l: Listener): number {
 
 // siteBasicAdvCount 为站点「基本」页高级区（分路径后端）中已设置的项数
 export function siteBasicAdvCount(s: Pick<Site, 'type' | 'locations'>): number {
-  return s.type === 'proxy' ? (s.locations ?? []).length : 0
+  return siteHasLocations(s.type) ? (s.locations ?? []).length : 0
 }
 
 // siteSecurityAdvCount 为站点「认证与安全」页高级区中与默认值不同的项数：

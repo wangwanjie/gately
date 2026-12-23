@@ -34,7 +34,8 @@
       <el-checkbox v-model="site.forwardAdminCookies" data-test="opt-forward-admin">{{ t('web.optForwardAdminCookies') }}</el-checkbox>
       <div v-if="site.forwardAdminCookies" class="form-help opt-help">{{ t('web.optForwardAdminCookiesHelp') }}</div>
     </div>
-    <div v-if="site.type !== 'proxy'" class="form-help">{{ t('web.optUserRoutesOnly') }}</div>
+    <div v-if="site.type === 'static'" class="form-help">{{ t('web.optStaticBackendsOnly') }}</div>
+    <div v-else-if="site.type !== 'proxy'" class="form-help">{{ t('web.optUserRoutesOnly') }}</div>
   </el-form-item>
 </template>
 

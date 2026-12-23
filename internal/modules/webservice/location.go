@@ -10,11 +10,13 @@ import (
 )
 
 // Location 把站点下某个路径前缀的请求分到另一组后端，相当于 nginx 的 location /api/ { proxy_pass ...; }。
+// 适用于反向代理站点与静态文件站点：静态文件站点用它把接口路径转给后端、其余路径返回前端文件（issue #216，
+// 相当于 location / { root ...; try_files ...; } 加若干 location /api/ { proxy_pass ...; }）。
 // 默认路径原样转发；StripPrefix 开启时去掉前缀再转发（nginx 的 proxy_pass 带 URI 的写法）。其余反向代理设置（Host、转发头、TLS 校验等）沿用站点。
 type Location struct {
 	// Prefix 为路径前缀，按路径段边界匹配：/api 与 /api/ 都匹配 /api 及 /api/x，不匹配 /apix
 	Prefix string `json:"prefix"`
-	// Targets 为该路径的后端，格式同站点后端；留空时沿用站点后端，只追加请求头
+	// Targets 为该路径的后端，格式同站点后端；反向代理站点留空时沿用站点后端，只追加请求头；静态文件站点必须填写
 	Targets []string `json:"targets"`
 	// StripPrefix 开启时转发前去掉路径前缀：/api/zyqd/abc 发往后端为 /abc，后端地址自带的路径会接在前面
 	StripPrefix bool `json:"stripPrefix"`
@@ -46,8 +48,8 @@ func (s *Site) validateLocations() error {
 	if len(s.Locations) == 0 {
 		return nil
 	}
-	if s.Type != TypeProxy {
-		return errors.New("分路径后端仅适用于反向代理站点")
+	if s.Type != TypeProxy && s.Type != TypeStatic {
+		return errors.New("分路径后端仅适用于反向代理与静态文件站点")
 	}
 	seen := map[string]bool{}
 	for i := range s.Locations {
@@ -69,6 +71,10 @@ func (s *Site) validateLocations() error {
 		l.RequestHeaders = cleanList(l.RequestHeaders)
 		if err := validateHeaderLines(l.RequestHeaders); err != nil {
 			return err
+		}
+		// 静态文件站点没有站点后端可沿用，每条规则都要自带后端
+		if s.Type == TypeStatic && len(l.Targets) == 0 {
+			return fmt.Errorf("路径 %s 需要填写后端：静态文件站点没有站点后端可沿用", l.Prefix)
 		}
 		if len(l.Targets) == 0 && len(l.RequestHeaders) == 0 && !l.StripPrefix && l.UpstreamH2C == nil {
 			return fmt.Errorf("路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀", l.Prefix)

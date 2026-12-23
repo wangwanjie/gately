@@ -480,12 +480,12 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 ## 按路径分流后端
 
-为反向代理站点把某个路径前缀下的请求发到其他后端，相当于 nginx 的 `location /api/ { proxy_pass ...; }`。在站点编辑框「基本」页的「分路径后端」中添加。
+为反向代理站点或静态文件站点把某个路径前缀下的请求发到其他后端，相当于 nginx 的 `location /api/ { proxy_pass ...; }`。在站点编辑框「基本」页的「分路径后端」中添加。
 
 | 字段 | 说明 |
 | --- | --- |
 | `prefix` | 路径前缀，如 `/api/`。按路径段边界匹配：`/api` 与 `/api/` 都匹配 `/api` 和 `/api/x`，不匹配 `/apix` |
-| `targets` | 该路径的后端，写法与站点后端相同；留空时使用站点后端，只追加下面的请求头 |
+| `targets` | 该路径的后端，写法与站点后端相同；反向代理站点留空时使用站点后端，只追加下面的请求头；静态文件站点必须填写 |
 | `requestHeaders` | 该路径追加的请求头，每行 `Key: Value`；在站点请求头之后应用，同名时以路径的为准 |
 | `stripPrefix` | 开启后转发时去掉路径前缀：`/api/zyqd/abc` 发往后端为 `/abc`，相当于 nginx 的 `proxy_pass http://后端/;`。后端地址自带的路径会接在去掉前缀后的路径前面；查询串原样保留。默认关闭 |
 | `upstreamH2c` | 该路径是否使用明文 HTTP/2（h2c）连接 http:// 后端：不填沿用站点设置，`true` 开启，`false` 关闭。网页与 gRPC 共用一个域名时（如 NetBird），站点保持关闭，只给 gRPC 路径设为 `true`。路径沿用站点后端、只改 h2c 时，会为这条路径单独建立到同一后端的连接 |
@@ -494,6 +494,8 @@ https://auth.example.com/__gately_auth/oauth/callback
 - 导入 nginx 时，`location /api/ { proxy_pass http://后端/; }` 这类带 URI 的 `proxy_pass` 会转换为开启 `stripPrefix` 的规则，URI 与前缀相同或没有 URI 时保持原样转发；
 - 站点的其他设置，如 Host 选项、证书校验、转发头、PROXY 协议、负载均衡策略与健康检查，对每个路径后端同样生效；
 - 压缩、限流、缓存与重写作用于整个站点。
+
+**静态文件站点的分路径后端。** 部署 Vue、React 等前端时，常见做法是 nginx 用 `location / { root ...; try_files $uri $uri/ /index.html; }` 返回构建目录，再用若干 `location /prod-api/ { proxy_pass ...; }` 把接口转给后端。在 Gately 中建一个静态文件站点，目录填构建产物（如 `dist`），开启「单页应用回退」，再在「分路径后端」为每个接口前缀填写后端即可：命中前缀的请求转给后端，其余路径返回静态文件。这时「基本」页的后端选项与「代理与性能」页的负载均衡、后端超时、健康检查作用于这些分路径后端；SSE（`text/event-stream`）响应逐条转发，不需要 `proxy_buffering off`。请求路由试匹配、网络拓扑与站点体检同样列出这些后端。导入 nginx 配置时，这种写法会转换为带分路径后端的静态文件站点，server 级的 `proxy_connect_timeout` 与 `proxy_read_timeout` 一并导入。
 
 ## 按认证用户分流 {#user-routes}
 

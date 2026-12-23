@@ -480,12 +480,12 @@ Con una base GeoIP importada, la interfaz de administración muestra la ubicaci�
 
 ## Backends por ruta
 
-Para un sitio de proxy inverso, envía las peticiones bajo un prefijo de ruta a otros backends, como `location /api/ { proxy_pass ...; }` de nginx. Añádelos en «Backends por ruta», en la página «Básico» del editor del sitio.
+Para un sitio de proxy inverso o de archivos estáticos, envía las peticiones bajo un prefijo de ruta a otros backends, como `location /api/ { proxy_pass ...; }` de nginx. Añádelos en «Backends por ruta», en la página «Básico» del editor del sitio.
 
 | Campo | Descripción |
 | --- | --- |
 | `prefix` | Un prefijo de ruta como `/api/`. La coincidencia respeta los límites de segmento de ruta: `/api` y `/api/` coinciden ambos con `/api` y `/api/x`, pero no con `/apix` |
-| `targets` | Los backends de esta ruta, escritos como los backends del sitio. Si está vacío, se usan los del sitio y solo se añaden las cabeceras siguientes |
+| `targets` | Los backends de esta ruta, escritos como los backends del sitio. En un sitio de proxy inverso, si está vacío se usan los del sitio y solo se añaden las cabeceras siguientes; en un sitio de archivos estáticos es obligatorio |
 | `requestHeaders` | Cabeceras de petición añadidas para esta ruta, una `Clave: Valor` por línea. Se aplican después de las del sitio, y una cabecera con el mismo nombre sustituye a la del sitio |
 | `stripPrefix` | Si está activo, el prefijo de la ruta se elimina antes de reenviar: `/api/zyqd/abc` llega al backend como `/abc`, igual que nginx `proxy_pass http://backend/;`. La ruta de la dirección del backend se antepone a la ruta restante; la query se conserva. Desactivado por defecto |
 | `upstreamH2c` | Indica si esta ruta conecta con los backends http:// mediante HTTP/2 en claro (h2c): sin definir sigue el ajuste del sitio, `true` lo activa y `false` lo desactiva. Cuando un dominio sirve páginas web y gRPC (como NetBird), deje el ajuste del sitio desactivado y ponga `true` solo en las rutas gRPC. Una ruta que sigue el backend del sitio y solo cambia h2c abre sus propias conexiones al mismo backend |
@@ -494,6 +494,8 @@ Para un sitio de proxy inverso, envía las peticiones bajo un prefijo de ruta a 
 - Al importar nginx, un `proxy_pass` con URI como `location /api/ { proxy_pass http://backend/; }` se convierte en una regla con `stripPrefix` activo; si el URI coincide con el prefijo o no hay URI, la ruta se reenvía sin cambios;
 - Los demás ajustes del sitio, como la opción de Host, las comprobaciones de certificado, las cabeceras reenviadas, el protocolo PROXY, la política de balanceo de carga y las comprobaciones de estado, se aplican a todos los backends por ruta;
 - La compresión, el límite de peticiones, la caché y las reescrituras se aplican a todo el sitio.
+
+**Backends por ruta en un sitio de archivos estáticos.** Para desplegar un frontend Vue o React con nginx suele usarse `location / { root ...; try_files $uri $uri/ /index.html; }` para el directorio de build y varios `location /prod-api/ { proxy_pass ...; }` para las API. En Gately, crea un sitio de archivos estáticos con el resultado del build (por ejemplo `dist`) como directorio, activa la «Respaldo para aplicaciones de una página» y añade un backend para cada prefijo de API en «Backends por ruta»: las peticiones bajo un prefijo van a su backend y el resto de rutas sirve los archivos estáticos. Las opciones de backend de la página «Básico» y el balanceo de carga, los tiempos de espera del backend y las comprobaciones de salud de la página «Proxy y rendimiento» se aplican entonces a estos backends; las respuestas SSE (`text/event-stream`) se reenvían evento a evento, así que no hace falta nada como `proxy_buffering off`. La prueba de rutas, la topología de red y la revisión del sitio también muestran estos backends. Al importar una configuración de nginx con esta estructura se obtiene un sitio de archivos estáticos con backends por ruta, y también se importan `proxy_connect_timeout` y `proxy_read_timeout` del nivel server.
 
 ## Repartir por usuario {#user-routes}
 

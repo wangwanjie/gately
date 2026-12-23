@@ -613,10 +613,10 @@ type backendResult struct {
 	elapsed time.Duration
 }
 
-// diagBackends 探测反向代理站点的后端（站点后端与分路径后端，最多 diagMaxBackends 个）：
+// diagBackends 探测反向代理站点的后端（站点后端与分路径后端，最多 diagMaxBackends 个）与静态文件站点的分路径后端：
 // 与主动健康检查走同一条路径（同样的代理、TLS 与 h2c 设置），超时取 diagProbeTimeout。
 func diagBackends(ctx context.Context, s Site) []backendResult {
-	if s.Type != TypeProxy {
+	if s.Type != TypeProxy && (s.Type != TypeStatic || len(s.Locations) == 0) {
 		return nil
 	}
 	type job struct {
@@ -692,7 +692,10 @@ func diagBackend(tgt diagTarget, results []backendResult, reply siteReply) sited
 		} else {
 			c.Add("backend.staticOk", sitediag.StatusOK, "root", s.Root)
 		}
-		return c.Finish()
+		// 有分路径后端时接着检查这些后端（#216）
+		if len(s.Locations) == 0 {
+			return c.Finish()
+		}
 	case TypeRedirect:
 		c.Add("backend.redirect", sitediag.StatusInfo, "to", redactURL(s.RedirectTo))
 		return c.Finish()

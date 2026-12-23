@@ -731,6 +731,10 @@ func (c *nginxConverter) convert(srv *ngDirective) {
 			}
 		}
 	}
+	if c.site.Type == TypeStatic {
+		// 静态文件站点的后端超时只作用于分路径后端，取 server 级的设置
+		c.applyProxyTimeouts(srv.Block)
+	}
 	if c.site.Type == TypeProxy {
 		// location / 中的设置优先，没有时继承 server 级
 		c.applyProxyTimeouts(main, srv.Block)
@@ -1512,8 +1516,9 @@ func (c *nginxConverter) convertLocation(d *ngDirective) {
 		}
 	}
 	if pass != nil {
-		if s.Type != TypeProxy {
-			c.warn("站点不是反向代理，location %s 的 proxy_pass 未导入", p)
+		// 静态文件站点（location / 为 root/try_files）的接口路径导入为分路径后端（#216）
+		if s.Type != TypeProxy && s.Type != TypeStatic {
+			c.warn("站点不是反向代理或静态文件，location %s 的 proxy_pass 未导入", p)
 			return
 		}
 		targets, uri, _, ok := c.proxyTargets(pass.arg(0), d.Block)

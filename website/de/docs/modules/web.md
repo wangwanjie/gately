@@ -480,12 +480,12 @@ Mit importierter GeoIP-Datenbank zeigt die Verwaltungsoberfläche überall, wo I
 
 ## Backends pro Pfad
 
-Leiten Sie bei einer Reverse-Proxy-Site Anfragen unter einem Pfadpräfix an andere Backends weiter, wie nginx `location /api/ { proxy_pass ...; }`. Fügen Sie sie unter „Backends pro Pfad“ auf der Seite „Allgemein“ des Site-Editors hinzu.
+Leiten Sie bei einer Reverse-Proxy-Site oder einer statischen Datei-Site Anfragen unter einem Pfadpräfix an andere Backends weiter, wie nginx `location /api/ { proxy_pass ...; }`. Fügen Sie sie unter „Backends pro Pfad“ auf der Seite „Allgemein“ des Site-Editors hinzu.
 
 | Feld | Beschreibung |
 | --- | --- |
 | `prefix` | Ein Pfadpräfix wie `/api/`. Die Zuordnung folgt den Grenzen von Pfadsegmenten: `/api` und `/api/` treffen beide `/api` und `/api/x`, aber nicht `/apix` |
-| `targets` | Die Backends für diesen Pfad, in derselben Schreibweise wie die Backends der Site. Ist das Feld leer, werden die Backends der Site verwendet und nur die folgenden Header hinzugefügt |
+| `targets` | Die Backends für diesen Pfad, in derselben Schreibweise wie die Backends der Site. Bei einer Reverse-Proxy-Site werden bei leerem Feld die Backends der Site verwendet und nur die folgenden Header hinzugefügt; bei einer statischen Datei-Site ist das Feld erforderlich |
 | `requestHeaders` | Für diesen Pfad hinzugefügte Request-Header, je Zeile ein `Key: Value`. Sie werden nach den Headern der Site angewendet, und ein Header mit gleichem Namen überschreibt den der Site |
 | `stripPrefix` | Wenn aktiv, wird das Pfadpräfix vor dem Weiterleiten entfernt: `/api/zyqd/abc` erreicht das Backend als `/abc`, wie bei nginx `proxy_pass http://backend/;`. Ein Pfad in der Backend-Adresse wird vor den verbleibenden Pfad gesetzt; die Query bleibt erhalten. Standardmäßig aus |
 | `upstreamH2c` | Legt fest, ob dieser Pfad http://-Backends über HTTP/2 im Klartext (h2c) anspricht: nicht gesetzt übernimmt die Einstellung der Site, `true` schaltet ein, `false` aus. Liefert eine Domain Webseiten und gRPC (z. B. NetBird), bleibt die Site-Einstellung aus und nur die gRPC-Pfade erhalten `true`. Ein Pfad, der das Site-Backend nutzt und nur h2c ändert, bekommt eigene Verbindungen zu demselben Backend |
@@ -494,6 +494,8 @@ Leiten Sie bei einer Reverse-Proxy-Site Anfragen unter einem Pfadpräfix an ande
 - Beim nginx-Import wird ein `proxy_pass` mit URI wie `location /api/ { proxy_pass http://backend/; }` zu einer Regel mit aktivem `stripPrefix`; ist der URI gleich dem Präfix oder fehlt er, bleibt der Pfad unverändert;
 - Die übrigen Einstellungen der Site, etwa die Host-Option, Zertifikatsprüfung, Forwarded-Header, das PROXY-Protokoll, die Lastverteilungsstrategie und Health-Checks, gelten für jedes Pfad-Backend;
 - Kompression, Ratenbegrenzung, Cache und Umschreibungen gelten für die ganze Site.
+
+**Backends pro Pfad auf einer statischen Datei-Site.** Ein Vue- oder React-Frontend wird mit nginx häufig per `location / { root ...; try_files $uri $uri/ /index.html; }` für das Build-Verzeichnis und einigen `location /prod-api/ { proxy_pass ...; }` für die APIs ausgeliefert. Legen Sie in Gately eine statische Datei-Site mit dem Build-Ergebnis (etwa `dist`) als Verzeichnis an, aktivieren Sie den „Single-Page-App-Fallback“ und tragen Sie unter „Backends pro Pfad“ für jedes API-Präfix ein Backend ein: Anfragen unter einem Präfix gehen an dessen Backend, alle anderen Pfade liefern die statischen Dateien. Die Backend-Optionen auf der Seite „Allgemein“ sowie Lastverteilung, Backend-Timeouts und Health-Checks auf der Seite „Proxy & Leistung“ gelten dann für diese Backends; SSE-Antworten (`text/event-stream`) werden Ereignis für Ereignis weitergeleitet, ein Gegenstück zu `proxy_buffering off` ist nicht nötig. Routentest, Netzwerktopologie und Site-Prüfung zeigen diese Backends ebenfalls. Beim Import einer nginx-Konfiguration mit diesem Aufbau entsteht eine statische Datei-Site mit Backends pro Pfad, `proxy_connect_timeout` und `proxy_read_timeout` auf server-Ebene werden mit übernommen.
 
 ## Nach Benutzer verteilen {#user-routes}
 

@@ -284,6 +284,13 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		})
 	case TypeStatic:
 		h.handler = h.newStatic(s)
+		// 分路径后端先于静态文件匹配：接口路径转给后端，其余路径（含单页应用回退）返回文件（#216）
+		if len(s.Locations) > 0 {
+			if err := h.buildLocations(); err != nil {
+				return nil, err
+			}
+			h.handler = h.dispatchLocations(h.locations, h.handler)
+		}
 	case TypePanel:
 		h.handler = h.newPanel(s)
 	case TypeText:

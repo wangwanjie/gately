@@ -211,11 +211,27 @@ test('listenerAdvCount 统计非默认的高级项，HTTPS 专属项在 HTTP 监
   assert.equal(listenerAdvCount({ ...emptyListener(), remark: '   ' }), 0)
 })
 
-test('siteBasicAdvCount 只统计反向代理站点的分路径后端', () => {
+test('siteBasicAdvCount 统计反向代理与静态文件站点的分路径后端', () => {
   const loc = { prefix: '/a', targets: [], stripPrefix: false, requestHeaders: [] }
   assert.equal(siteBasicAdvCount(site({ locations: [loc, loc] })), 2)
-  assert.equal(siteBasicAdvCount(site({ type: 'static', locations: [loc] })), 0)
+  assert.equal(siteBasicAdvCount(site({ type: 'static', locations: [loc] })), 1)
+  assert.equal(siteBasicAdvCount(site({ type: 'text', locations: [loc] })), 0)
   assert.equal(siteBasicAdvCount(site({ locations: null })), 0)
+})
+
+test('静态文件站点的分路径后端（#216）：算作有后端，切换到不支持的类型时保存前清空', () => {
+  const loc = { prefix: '/api/', targets: ['http://10.0.0.2:6080'], stripPrefix: true, requestHeaders: [] }
+  assert.equal(siteAuthState(site({ type: 'static', locations: [loc] }), false).hasBackends, true)
+  assert.equal(siteAuthState(site({ type: 'static', locations: [] }), false).hasBackends, false)
+  assert.equal(siteAuthState(site({ type: 'text', locations: [loc] }), false).hasBackends, false)
+  // 静态文件站点有分路径后端时身份请求头保留
+  const kept = cleanSiteForSave(site({ type: 'static', basicAuth: true, locations: [loc], identityHeaders: [{ field: 'user', header: 'X-User' }] }), false)
+  assert.equal(kept.locations.length, 1)
+  assert.equal(kept.identityHeaders.length, 1)
+  const text = cleanSiteForSave(site({ type: 'text', locations: [loc] }), false)
+  assert.deepEqual(text.locations, [])
+  const proxy = cleanSiteForSave(site({ locations: [loc] }), false)
+  assert.equal(proxy.locations.length, 1)
 })
 
 test('siteSecurityAdvCount 只统计当前条件下显示的非默认项', () => {

@@ -489,7 +489,8 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		p = np
 	}
 	switch h.site.Type {
-	case TypeProxy:
+	case TypeProxy, TypeStatic:
+		// 静态文件站点的分路径后端同样先于文件匹配（#216）
 		if l := matchLocation(h.locations, p); l != nil {
 			out.Location = l.prefix
 			targets := h.site.Targets
@@ -499,6 +500,10 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 				}
 			}
 			add(RouteMatchStep{Code: "location", Params: map[string]string{"prefix": l.prefix, "strip": strconv.FormatBool(l.stripPrefix), "targets": strings.Join(targets, ", ")}})
+			return
+		}
+		if h.site.Type == TypeStatic {
+			add(RouteMatchStep{Code: "static", Params: map[string]string{"root": h.site.Root}})
 			return
 		}
 		add(RouteMatchStep{Code: "upstream", Params: map[string]string{"targets": strings.Join(h.site.Targets, ", "), "policy": h.site.LBPolicy}})
@@ -515,8 +520,6 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 	case TypeText:
 		out.Status = h.site.StatusCode
 		add(RouteMatchStep{Code: "text", Params: map[string]string{"status": strconv.Itoa(h.site.StatusCode)}})
-	case TypeStatic:
-		add(RouteMatchStep{Code: "static", Params: map[string]string{"root": h.site.Root}})
 	case TypePanel:
 		add(RouteMatchStep{Code: "panel", Params: map[string]string{"panel": h.site.Panel}})
 	}

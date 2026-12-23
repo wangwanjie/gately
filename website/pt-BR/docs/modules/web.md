@@ -480,12 +480,12 @@ Com um banco GeoIP importado, a interface de administração mostra a localizaç
 
 ## Backends por caminho
 
-Para um site de proxy reverso, envie as requisições sob um prefixo de caminho para outros backends, como o `location /api/ { proxy_pass ...; }` do nginx. Adicione-os em "Backends por caminho", na página "Básico" do editor do site.
+Para um site de proxy reverso ou de arquivos estáticos, envie as requisições sob um prefixo de caminho para outros backends, como o `location /api/ { proxy_pass ...; }` do nginx. Adicione-os em "Backends por caminho", na página "Básico" do editor do site.
 
 | Campo | Descrição |
 | --- | --- |
 | `prefix` | Um prefixo de caminho como `/api/`. A correspondência respeita os limites de segmento de caminho: `/api` e `/api/` correspondem ambos a `/api` e `/api/x`, mas não a `/apix` |
-| `targets` | Os backends deste caminho, escritos como os backends do site. Quando vazio, os backends do site são usados e apenas os cabeçalhos abaixo são adicionados |
+| `targets` | Os backends deste caminho, escritos como os backends do site. Em um site de proxy reverso, quando vazio, os backends do site são usados e apenas os cabeçalhos abaixo são adicionados; em um site de arquivos estáticos é obrigatório |
 | `requestHeaders` | Cabeçalhos de requisição adicionados para este caminho, um `Key: Value` por linha. São aplicados depois dos cabeçalhos do site, e um cabeçalho com o mesmo nome substitui o do site |
 | `stripPrefix` | Quando ativo, o prefixo do caminho é removido antes de encaminhar: `/api/zyqd/abc` chega ao backend como `/abc`, igual ao nginx `proxy_pass http://backend/;`. O caminho do endereço do backend é colocado antes do caminho restante; a query é mantida. Desativado por padrão |
 | `upstreamH2c` | Define se este caminho conecta aos backends http:// por HTTP/2 em texto claro (h2c): sem definir segue a configuração do site, `true` liga e `false` desliga. Quando um domínio serve páginas web e gRPC (como o NetBird), deixe a configuração do site desligada e use `true` apenas nos caminhos gRPC. Um caminho que segue o backend do site e só muda o h2c abre conexões próprias com o mesmo backend |
@@ -494,6 +494,8 @@ Para um site de proxy reverso, envie as requisições sob um prefixo de caminho 
 - Ao importar nginx, um `proxy_pass` com URI como `location /api/ { proxy_pass http://backend/; }` vira uma regra com `stripPrefix` ativo; se o URI for igual ao prefixo ou não existir, o caminho é repassado sem alteração;
 - As demais configurações do site, como a opção de Host, as verificações de certificado, os cabeçalhos encaminhados, o protocolo PROXY, a política de balanceamento de carga e as verificações de integridade, valem para todos os backends por caminho;
 - Compressão, limitação de taxa, cache e reescritas valem para o site inteiro.
+
+**Backends por caminho em um site de arquivos estáticos.** Para publicar um frontend Vue ou React com nginx, é comum usar `location / { root ...; try_files $uri $uri/ /index.html; }` para o diretório de build e alguns `location /prod-api/ { proxy_pass ...; }` para as APIs. No Gately, crie um site de arquivos estáticos com o resultado do build (como `dist`) como diretório, ative o "Fallback para aplicativo de página única" e adicione um backend para cada prefixo de API em "Backends por caminho": requisições sob um prefixo vão para o backend dele e os demais caminhos servem os arquivos estáticos. As opções de backend da página "Básico" e o balanceamento de carga, os tempos limite do backend e as verificações de saúde da página "Proxy e desempenho" passam a valer para esses backends; respostas SSE (`text/event-stream`) são repassadas evento a evento, então nada como `proxy_buffering off` é necessário. O teste de rota, a topologia de rede e a verificação do site também listam esses backends. Importar uma configuração nginx com essa estrutura gera um site de arquivos estáticos com backends por caminho, e `proxy_connect_timeout` e `proxy_read_timeout` do nível server também são importados.
 
 ## Distribuir por usuário {#user-routes}
 

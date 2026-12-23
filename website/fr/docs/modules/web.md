@@ -480,12 +480,12 @@ Avec une base GeoIP importée, l'interface d'administration indique la localisat
 
 ## Backends par chemin
 
-Pour un site en proxy inverse, envoyez les requêtes sous un préfixe de chemin vers d'autres backends, comme `location /api/ { proxy_pass ...; }` de nginx. Ajoutez-les sous « Backends par chemin » dans la page « Général » de l'éditeur de site.
+Pour un site en proxy inverse ou un site de fichiers statiques, envoyez les requêtes sous un préfixe de chemin vers d'autres backends, comme `location /api/ { proxy_pass ...; }` de nginx. Ajoutez-les sous « Backends par chemin » dans la page « Général » de l'éditeur de site.
 
 | Champ | Description |
 | --- | --- |
 | `prefix` | Un préfixe de chemin comme `/api/`. La correspondance respecte les frontières de segments de chemin : `/api` et `/api/` correspondent tous deux à `/api` et `/api/x`, mais pas à `/apix` |
-| `targets` | Les backends de ce chemin, écrits comme les backends du site. Lorsque le champ est vide, les backends du site sont utilisés et seuls les en-têtes ci-dessous sont ajoutés |
+| `targets` | Les backends de ce chemin, écrits comme les backends du site. Sur un site en proxy inverse, lorsque le champ est vide, les backends du site sont utilisés et seuls les en-têtes ci-dessous sont ajoutés ; sur un site de fichiers statiques, il est obligatoire |
 | `requestHeaders` | En-têtes de requête ajoutés pour ce chemin, un `Key: Value` par ligne. Ils sont appliqués après ceux du site, et un en-tête du même nom remplace celui du site |
 | `stripPrefix` | Si activé, le préfixe du chemin est retiré avant la transmission : `/api/zyqd/abc` arrive au backend sous la forme `/abc`, comme nginx `proxy_pass http://backend/;`. Le chemin de l'adresse du backend est placé devant le chemin restant ; la query est conservée. Désactivé par défaut |
 | `upstreamH2c` | Indique si ce chemin se connecte aux backends http:// en HTTP/2 en clair (h2c) : non défini, le réglage du site s'applique ; `true` l'active, `false` le désactive. Quand un domaine sert des pages web et du gRPC (comme NetBird), laissez le réglage du site désactivé et mettez `true` uniquement sur les chemins gRPC. Un chemin qui suit le backend du site et ne change que h2c ouvre ses propres connexions vers ce même backend |
@@ -494,6 +494,8 @@ Pour un site en proxy inverse, envoyez les requêtes sous un préfixe de chemin 
 - À l'import nginx, un `proxy_pass` avec URI comme `location /api/ { proxy_pass http://backend/; }` devient une règle avec `stripPrefix` activé ; si l'URI est identique au préfixe ou absent, le chemin est transmis tel quel ;
 - Les autres réglages du site, comme l'option Host, la vérification du certificat, les en-têtes transmis, le protocole PROXY, la politique de répartition de charge et les vérifications d'état, s'appliquent à chaque backend par chemin ;
 - La compression, la limitation de débit, le cache et les réécritures s'appliquent à l'ensemble du site.
+
+**Backends par chemin sur un site de fichiers statiques.** Pour déployer un frontend Vue ou React avec nginx, on utilise souvent `location / { root ...; try_files $uri $uri/ /index.html; }` pour le répertoire de build et quelques `location /prod-api/ { proxy_pass ...; }` pour les API. Dans Gately, créez un site de fichiers statiques dont le répertoire est le résultat du build (par exemple `dist`), activez le « Repli application monopage » puis ajoutez un backend pour chaque préfixe d'API sous « Backends par chemin » : les requêtes sous un préfixe vont à son backend et tous les autres chemins servent les fichiers statiques. Les options de backend de la page « Général » ainsi que la répartition de charge, les délais du backend et les vérifications d'état de la page « Proxy et performances » s'appliquent alors à ces backends ; les réponses SSE (`text/event-stream`) sont transmises événement par événement, aucun équivalent de `proxy_buffering off` n'est nécessaire. Le test de routage, la topologie réseau et le diagnostic du site listent aussi ces backends. L'import d'une configuration nginx de ce type produit un site de fichiers statiques avec backends par chemin, et `proxy_connect_timeout` et `proxy_read_timeout` du niveau server sont aussi importés.
 
 ## Répartir par utilisateur {#user-routes}
 

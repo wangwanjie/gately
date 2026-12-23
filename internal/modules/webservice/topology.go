@@ -204,8 +204,8 @@ func siteTarget(s Site) string {
 
 // configUpstreams 列出未运行站点在配置中的后端（无运行状态）。
 func configUpstreams(s Site) []TopoUpstream {
-	// 非反向代理站点只有按用户分流的后端（#79），断开连接站点没有后端
-	if s.Type == TypeClose || (s.Type != TypeProxy && len(s.UserRoutes) == 0) {
+	// 非反向代理站点只有按用户分流的后端（#79）与静态文件站点的分路径后端（#216），断开连接站点没有后端
+	if s.Type == TypeClose || (s.Type != TypeProxy && len(s.UserRoutes) == 0 && len(s.Locations) == 0) {
 		return []TopoUpstream{}
 	}
 	out := []TopoUpstream{}

@@ -480,12 +480,12 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 ## 依路徑分流後端
 
-為反向代理站台把某個路徑前綴下的請求送到其他後端，相當於 nginx 的 `location /api/ { proxy_pass ...; }`。在站台編輯視窗「基本」頁的「分路徑後端」中新增。
+為反向代理站台或靜態檔案站台把某個路徑前綴下的請求送到其他後端，相當於 nginx 的 `location /api/ { proxy_pass ...; }`。在站台編輯視窗「基本」頁的「分路徑後端」中新增。
 
 | 欄位 | 說明 |
 | --- | --- |
 | `prefix` | 路徑前綴，如 `/api/`。依路徑段邊界比對：`/api` 與 `/api/` 都符合 `/api` 和 `/api/x`，不符合 `/apix` |
-| `targets` | 該路徑的後端，寫法與站台後端相同；留空時使用站台後端，只追加下面的請求標頭 |
+| `targets` | 該路徑的後端，寫法與站台後端相同；反向代理站台留空時使用站台後端，只追加下面的請求標頭；靜態檔案站台必須填寫 |
 | `requestHeaders` | 該路徑追加的請求標頭，每行 `Key: Value`；在站台請求標頭之後套用，同名時以路徑的為準 |
 | `stripPrefix` | 開啟後轉發時去掉路徑前綴：`/api/zyqd/abc` 發往後端為 `/abc`，相當於 nginx 的 `proxy_pass http://後端/;`。後端位址自帶的路徑會接在去掉前綴後的路徑前面；查詢字串原樣保留。預設關閉 |
 | `upstreamH2c` | 該路徑是否使用明文 HTTP/2（h2c）連線 http:// 後端：不填沿用站點設定，`true` 開啟，`false` 關閉。網頁與 gRPC 共用一個網域時（如 NetBird），站點保持關閉，只替 gRPC 路徑設為 `true`。路徑沿用站點後端、只改 h2c 時，會為這條路徑單獨建立到同一後端的連線 |
@@ -494,6 +494,8 @@ https://auth.example.com/__gately_auth/oauth/callback
 - 匯入 nginx 時，`location /api/ { proxy_pass http://後端/; }` 這類帶 URI 的 `proxy_pass` 會轉換為開啟 `stripPrefix` 的規則，URI 與前綴相同或沒有 URI 時保持原樣轉發；
 - 站台的其他設定，如 Host 選項、憑證驗證、轉發標頭、PROXY 協定、負載平衡策略與健康檢查，對每個路徑後端同樣生效；
 - 壓縮、限流、快取與改寫作用於整個站台。
+
+**靜態檔案站台的分路徑後端。** 部署 Vue、React 等前端時，常見做法是 nginx 用 `location / { root ...; try_files $uri $uri/ /index.html; }` 回傳建置目錄，再用若干 `location /prod-api/ { proxy_pass ...; }` 把介面轉給後端。在 Gately 中建一個靜態檔案站台，目錄填建置產物（如 `dist`），開啟「單頁應用回退」，再在「分路徑後端」為每個介面前綴填寫後端即可：命中前綴的請求轉給後端，其餘路徑回傳靜態檔案。這時「基本」頁的後端選項與「代理與效能」頁的負載平衡、後端逾時、健康檢查作用於這些分路徑後端；SSE（`text/event-stream`）回應逐條轉發，不需要 `proxy_buffering off`。請求路由試匹配、網路拓撲與站台體檢同樣列出這些後端。匯入 nginx 設定時，這種寫法會轉換為帶分路徑後端的靜態檔案站台，server 級的 `proxy_connect_timeout` 與 `proxy_read_timeout` 一併匯入。
 
 ## 依使用者分流 {#user-routes}
 

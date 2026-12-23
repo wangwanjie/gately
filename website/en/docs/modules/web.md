@@ -480,12 +480,12 @@ With a GeoIP database imported, the admin UI shows where an IP address is locate
 
 ## Path backends
 
-For a reverse proxy site, send requests under a path prefix to other backends, like nginx `location /api/ { proxy_pass ...; }`. Add them under "Path backends" on the "Basic" page of the site editor.
+For a reverse proxy site or a static file site, send requests under a path prefix to other backends, like nginx `location /api/ { proxy_pass ...; }`. Add them under "Path backends" on the "Basic" page of the site editor.
 
 | Field | Description |
 | --- | --- |
 | `prefix` | A path prefix such as `/api/`. Matching follows path segment boundaries: `/api` and `/api/` both match `/api` and `/api/x`, but not `/apix` |
-| `targets` | The backends for this path, written like the site's backends. When empty, the site's backends are used and only the headers below are added |
+| `targets` | The backends for this path, written like the site's backends. On a reverse proxy site, when empty, the site's backends are used and only the headers below are added; on a static file site it is required |
 | `requestHeaders` | Request headers added for this path, one `Key: Value` per line. They are applied after the site's headers, and a header with the same name overrides the site's |
 | `stripPrefix` | When on, the path prefix is removed before forwarding: `/api/zyqd/abc` reaches the backend as `/abc`, the same as nginx `proxy_pass http://backend/;`. A path in the backend address is placed in front of the remaining path; the query string is kept. Off by default |
 | `upstreamH2c` | Whether this path connects to http:// backends over HTTP/2 cleartext (h2c): unset follows the site setting, `true` turns it on, `false` turns it off. When one domain serves both web pages and gRPC (such as NetBird), keep the site setting off and set `true` only on the gRPC paths. A path that follows the site backend and only changes h2c gets its own connections to that same backend |
@@ -494,6 +494,8 @@ For a reverse proxy site, send requests under a path prefix to other backends, l
 - When importing nginx, a `proxy_pass` with a URI such as `location /api/ { proxy_pass http://backend/; }` becomes a rule with `stripPrefix` on; the path is forwarded unchanged when the URI equals the prefix or there is no URI;
 - Other settings of the site, such as the Host option, certificate checks, forwarded headers, the PROXY protocol, the load-balancing policy and health checks, apply to every path backend;
 - Compression, rate limiting, caching and rewrites apply to the whole site.
+
+**Path backends on a static file site.** A common way to deploy a Vue or React frontend with nginx is `location / { root ...; try_files $uri $uri/ /index.html; }` for the build directory plus a few `location /prod-api/ { proxy_pass ...; }` blocks for the APIs. In Gately, create a static file site with the build output (such as `dist`) as its directory, turn on "Single-page app fallback", and add a backend for each API prefix under "Path backends": requests under a prefix go to its backend and every other path serves the static files. The backend options on the "Basic" page and the load balancing, backend timeouts and health checks on the "Proxy & performance" page then apply to these path backends; SSE (`text/event-stream`) responses are forwarded event by event, so nothing like `proxy_buffering off` is needed. Route test, the network topology and the site check list these backends too. Importing an nginx configuration with this layout produces a static file site with path backends, and the server-level `proxy_connect_timeout` and `proxy_read_timeout` are imported as well.
 
 ## Route by user {#user-routes}
 
