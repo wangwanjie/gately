@@ -32,7 +32,7 @@
 | DELETE | `/containers/{id}?volumes=1` | 強制削除。`volumes=1` で匿名ボリュームも削除します |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（既存。timestamps パラメーターを追加、既定値は 1） |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（既存。timestamps パラメーターを追加、既定値は 1）。`tail` の上限は 5000 です。`format=lines` を付けると行ごとに `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` を返します |
 | GET | `/containers/{id}/stats` | 1 回分のサンプル `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`。書き込み権限がない場合、CMD 列は実行ファイルのみ残し、引数は `********` で表示 |
 | GET | `/containers/{id}/exec` | WebSocket。クエリパラメーター：`cmd`（既定は `/bin/sh`。スペース区切りの引数を含められます）、`cols`、`rows`、`user`。プロトコルは Web ターミナルと同じで、クライアントはテキストの JSON `{"t":"i","d":"input"}` / `{"t":"r","c":cols,"r":rows}` を送り、サーバーはバイナリで出力を送ります。エラーメッセージはテキスト `{"d":"..."}` で送られます。コンテナが実行中でなければ拒否されます |
@@ -141,8 +141,8 @@ start / stop / restart / down は Engine API で直接実行します。up / pul
 | POST | `/compose/{project}/up` | `docker compose up -d`（`?build=1`、`?pull=1`）。`{task}` を返します |
 | POST | `/compose/{project}/pull` | プロジェクトのイメージを pull します。`{task}` を返します |
 | GET | `/compose/{project}/config` | `{path,content,writable}`。最初の compose ファイルを読み込みます |
-| PUT | `/compose/{project}/config` | `{content}` を書き戻します。`?apply=1` を付けると書き込み後すぐに up を実行して `{task}` を返します（付けない場合は `{ok:true}`） |
-| GET | `/compose/{project}/logs?tail=300` | すべてのサービスコンテナのログを集約し、各行の先頭に `service | ` を付けます。`{logs}` を返します |
+| PUT | `/compose/{project}/config` | `{content}` を書き戻します。`?apply=1` を付けると書き込み後すぐに up を実行して `{task}` を返します（付けない場合は `{ok:true}`）。成功時もエラー時もレスポンスに `saved`（ファイルが書き込まれたか）と `phase` が含まれます。`phase` は `write-failed`、`saved`、`check-failed`（書き込み済みだが適用前のプロジェクトチェックに失敗）、`applying` のいずれかです |
+| GET | `/compose/{project}/logs?tail=300` | すべてのサービスコンテナのログを集約し、各行の先頭に `service | ` を付けます。`{logs}` を返します。`format=lines` を付けると時刻順に統合した `{lines:[{service,stream,time,text}],services:string[]}` を返し、`service=<名前>` で 1 つのサービスだけを表示できます |
 | DELETE | `/compose/{project}` | 管理対象のプロジェクトのみ：down を実行してから、プロジェクトのディレクトリを削除します |
 
 ## 対象外

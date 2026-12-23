@@ -32,7 +32,7 @@
 | DELETE | `/containers/{id}?volumes=1` | 强制删除，volumes=1 同时删除匿名卷 |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（已有，增加 timestamps 参数，默认 1） |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（已有，增加 timestamps 参数，默认 1）；`tail` 最大 5000。加 `format=lines` 时按行返回 `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | 单次采样 `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`；没有写权限时 CMD 列只保留可执行文件，参数显示为 `********` |
 | GET | `/containers/{id}/exec` | WebSocket，查询参数 `cmd`（默认 `/bin/sh`，可含空格分隔参数）、`cols`、`rows`、`user`。协议与 Web 终端一致：客户端发文本 JSON `{"t":"i","d":"输入"}` / `{"t":"r","c":cols,"r":rows}`，服务端发二进制输出；错误提示发文本 `{"d":"..."}`。容器未运行时拒绝 |
@@ -141,8 +141,8 @@ start / stop / restart / down 直接通过 Engine API 完成；up / pull / build
 | POST | `/compose/{project}/up` | `docker compose up -d`（`?build=1`、`?pull=1`），返回 `{task}` |
 | POST | `/compose/{project}/pull` | 拉取项目镜像，返回 `{task}` |
 | GET | `/compose/{project}/config` | `{path,content,writable}` 读取第一个 compose 文件 |
-| PUT | `/compose/{project}/config` | `{content}` 写回；`?apply=1` 写回后立即 up，返回 `{task}`（否则 `{ok:true}`） |
-| GET | `/compose/{project}/logs?tail=300` | 汇总各服务容器日志，每行加 `服务名 | ` 前缀，`{logs}` |
+| PUT | `/compose/{project}/config` | `{content}` 写回；`?apply=1` 写回后立即 up，返回 `{task}`（否则 `{ok:true}`）。成功与失败的响应都带 `saved`（文件是否已写入）与 `phase`：`write-failed`、`saved`、`check-failed`（已写入但应用前的项目检查失败）、`applying` |
+| GET | `/compose/{project}/logs?tail=300` | 汇总各服务容器日志，每行加 `服务名 | ` 前缀，`{logs}`；加 `format=lines` 时按时间合并为 `{lines:[{service,stream,time,text}],services:string[]}`，`service=<名称>` 只看一个服务 |
 | DELETE | `/compose/{project}` | 仅限 managed 项目：down 后删除其目录 |
 
 ## 不包含

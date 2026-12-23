@@ -32,7 +32,7 @@
 | DELETE | `/containers/{id}?volumes=1` | Принудительное удаление; `volumes=1` также удаляет анонимные тома |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (существующий; добавлен параметр timestamps, по умолчанию 1) |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (существующий; добавлен параметр timestamps, по умолчанию 1); `tail` не больше 5000. С `format=lines` возвращает по записи на строку: `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | Одна выборка `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`; без права записи в столбце CMD остаётся только исполняемый файл, а аргументы показываются как `********` |
 | GET | `/containers/{id}/exec` | WebSocket. Параметры запроса: `cmd` (по умолчанию `/bin/sh`; может содержать аргументы через пробел), `cols`, `rows`, `user`. Протокол такой же, как у веб-терминала: клиент отправляет текстовый JSON `{"t":"i","d":"ввод"}` / `{"t":"r","c":cols,"r":rows}`, сервер отправляет вывод в двоичных кадрах; сообщения об ошибках отправляются текстом `{"d":"..."}`. Если контейнер не запущен, запрос отклоняется |
@@ -141,8 +141,8 @@ start / stop / restart / down выполняются напрямую через
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); возвращает `{task}` |
 | POST | `/compose/{project}/pull` | Скачать образы проекта; возвращает `{task}` |
 | GET | `/compose/{project}/config` | `{path,content,writable}`; читает первый compose-файл |
-| PUT | `/compose/{project}/config` | `{content}` записывает его обратно; с `?apply=1` сразу после записи выполняет up и возвращает `{task}` (иначе `{ok:true}`) |
-| GET | `/compose/{project}/logs?tail=300` | Объединяет журналы контейнеров всех служб, добавляя к каждой строке префикс `service | `; возвращает `{logs}` |
+| PUT | `/compose/{project}/config` | `{content}` записывает его обратно; с `?apply=1` сразу после записи выполняет up и возвращает `{task}` (иначе `{ok:true}`). Ответы об успехе и об ошибке содержат `saved` (записан ли файл) и `phase`: `write-failed`, `saved`, `check-failed` (записано, но проверка проекта перед применением не прошла) или `applying` |
+| GET | `/compose/{project}/logs?tail=300` | Объединяет журналы контейнеров всех служб, добавляя к каждой строке префикс `service | `; возвращает `{logs}`. С `format=lines` строки объединяются по времени как `{lines:[{service,stream,time,text}],services:string[]}`; `service=<имя>` показывает только одну службу |
 | DELETE | `/compose/{project}` | Только для управляемых проектов: выполняет down, затем удаляет каталог проекта |
 
 ## Что не входит

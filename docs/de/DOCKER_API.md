@@ -32,7 +32,7 @@ Lang laufende Vorgänge (Images ziehen/pushen/bauen, compose up usw.) liefern `{
 | DELETE | `/containers/{id}?volumes=1` | Löschen erzwingen; `volumes=1` löscht auch anonyme Volumes |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (bestehend; neu ist der Parameter timestamps, Standard 1) |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (bestehend; neu ist der Parameter timestamps, Standard 1); `tail` höchstens 5000. Mit `format=lines` wird zeilenweise geliefert: `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | Einzelne Messung `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`; ohne Schreibberechtigung behält die CMD-Spalte nur die ausführbare Datei und zeigt die Argumente als `********` |
 | GET | `/containers/{id}/exec` | WebSocket. Query-Parameter: `cmd` (Standard `/bin/sh`; darf durch Leerzeichen getrennte Argumente enthalten), `cols`, `rows`, `user`. Das Protokoll entspricht dem Web-Terminal: Der Client sendet Text-JSON `{"t":"i","d":"Eingabe"}` / `{"t":"r","c":cols,"r":rows}`, der Server sendet binäre Ausgabe; Fehlermeldungen kommen als Text `{"d":"..."}`. Wird abgelehnt, wenn der Container nicht läuft |
@@ -141,8 +141,8 @@ start / stop / restart / down laufen direkt über die Engine-API. up / pull / bu
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); liefert `{task}` |
 | POST | `/compose/{project}/pull` | Die Images des Projekts ziehen; liefert `{task}` |
 | GET | `/compose/{project}/config` | `{path,content,writable}`; liest die erste Compose-Datei |
-| PUT | `/compose/{project}/config` | `{content}` schreibt sie zurück; mit `?apply=1` wird direkt danach up ausgeführt und `{task}` geliefert (sonst `{ok:true}`) |
-| GET | `/compose/{project}/logs?tail=300` | Fasst die Logs aller Service-Container zusammen und stellt jeder Zeile `service | ` voran; liefert `{logs}` |
+| PUT | `/compose/{project}/config` | `{content}` schreibt sie zurück; mit `?apply=1` wird direkt danach up ausgeführt und `{task}` geliefert (sonst `{ok:true}`). Erfolgs- und Fehlerantworten enthalten `saved` (ob die Datei geschrieben wurde) und `phase`: `write-failed`, `saved`, `check-failed` (geschrieben, aber die Projektprüfung vor dem Anwenden ist fehlgeschlagen) oder `applying` |
+| GET | `/compose/{project}/logs?tail=300` | Fasst die Logs aller Service-Container zusammen und stellt jeder Zeile `service | ` voran; liefert `{logs}`. Mit `format=lines` werden die Zeilen nach Zeit zusammengeführt zu `{lines:[{service,stream,time,text}],services:string[]}`; `service=<Name>` zeigt nur einen Service |
 | DELETE | `/compose/{project}` | Nur für managed-Projekte: führt down aus und löscht dann das Projektverzeichnis |
 
 ## Nicht enthalten

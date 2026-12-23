@@ -32,7 +32,7 @@
 | DELETE | `/containers/{id}?volumes=1` | 強制刪除，volumes=1 時同時刪除匿名卷 |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（既有，增加 timestamps 參數，預設 1） |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`（既有，增加 timestamps 參數，預設 1）；`tail` 最大 5000。加 `format=lines` 時依行回傳 `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | 單次取樣 `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`；沒有寫入權限時 CMD 欄只保留可執行檔，參數顯示為 `********` |
 | GET | `/containers/{id}/exec` | WebSocket，查詢參數 `cmd`（預設 `/bin/sh`，可含以空格分隔的參數）、`cols`、`rows`、`user`。協定與 Web 終端機一致：用戶端送出文字 JSON `{"t":"i","d":"輸入"}` / `{"t":"r","c":cols,"r":rows}`，伺服器端送出二進位輸出；錯誤提示以文字 `{"d":"..."}` 送出。容器未執行時拒絕 |
@@ -141,8 +141,8 @@ start / stop / restart / down 直接透過 Engine API 完成；up / pull / build
 | POST | `/compose/{project}/up` | `docker compose up -d`（`?build=1`、`?pull=1`），回傳 `{task}` |
 | POST | `/compose/{project}/pull` | 拉取專案映像檔，回傳 `{task}` |
 | GET | `/compose/{project}/config` | `{path,content,writable}` 讀取第一個 compose 檔案 |
-| PUT | `/compose/{project}/config` | `{content}` 寫回；`?apply=1` 寫回後立即 up，回傳 `{task}`（否則回傳 `{ok:true}`） |
-| GET | `/compose/{project}/logs?tail=300` | 彙整各服務容器日誌，每行加上 `服務名稱 | ` 前綴，`{logs}` |
+| PUT | `/compose/{project}/config` | `{content}` 寫回；`?apply=1` 寫回後立即 up，回傳 `{task}`（否則回傳 `{ok:true}`）。成功與失敗的回應都帶 `saved`（檔案是否已寫入）與 `phase`：`write-failed`、`saved`、`check-failed`（已寫入但套用前的專案檢查失敗）、`applying` |
+| GET | `/compose/{project}/logs?tail=300` | 彙整各服務容器日誌，每行加上 `服務名稱 | ` 前綴，`{logs}`；加 `format=lines` 時依時間合併為 `{lines:[{service,stream,time,text}],services:string[]}`，`service=<名稱>` 只看一個服務 |
 | DELETE | `/compose/{project}` | 僅限 managed 專案：down 後刪除其目錄 |
 
 ## 不包含

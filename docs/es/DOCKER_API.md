@@ -32,7 +32,7 @@ Las operaciones largas (descargar, subir o compilar imágenes, compose up, etc.)
 | DELETE | `/containers/{id}?volumes=1` | Eliminación forzada; `volumes=1` elimina también los volúmenes anónimos |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (ya existente; añade el parámetro timestamps, por defecto 1) |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}` (ya existente; añade el parámetro timestamps, por defecto 1); `tail` es como máximo 5000. Con `format=lines` devuelve una entrada por línea: `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | Una sola muestra `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`; sin permiso de escritura, la columna CMD conserva solo el ejecutable y muestra los argumentos como `********` |
 | GET | `/containers/{id}/exec` | WebSocket. Parámetros de consulta: `cmd` (por defecto `/bin/sh`; puede contener argumentos separados por espacios), `cols`, `rows`, `user`. El protocolo es el mismo que el del terminal web: el cliente envía JSON de texto `{"t":"i","d":"input"}` / `{"t":"r","c":cols,"r":rows}` y el servidor envía la salida en binario; los mensajes de error se envían como texto `{"d":"..."}`. Se rechaza si el contenedor no está en ejecución |
@@ -141,8 +141,8 @@ start / stop / restart / down se ejecutan directamente mediante la API del Engin
 | POST | `/compose/{project}/up` | `docker compose up -d` (`?build=1`, `?pull=1`); devuelve `{task}` |
 | POST | `/compose/{project}/pull` | Descarga las imágenes del proyecto; devuelve `{task}` |
 | GET | `/compose/{project}/config` | `{path,content,writable}`; lee el primer archivo compose |
-| PUT | `/compose/{project}/config` | `{content}` lo vuelve a escribir; con `?apply=1`, ejecuta up justo después de escribir y devuelve `{task}` (en caso contrario, `{ok:true}`) |
-| GET | `/compose/{project}/logs?tail=300` | Agrupa los registros de todos los contenedores de servicio, anteponiendo `service | ` a cada línea; devuelve `{logs}` |
+| PUT | `/compose/{project}/config` | `{content}` lo vuelve a escribir; con `?apply=1`, ejecuta up justo después de escribir y devuelve `{task}` (en caso contrario, `{ok:true}`). Las respuestas de éxito y de error incluyen `saved` (si el archivo se escribió) y `phase`: `write-failed`, `saved`, `check-failed` (escrito, pero falló la comprobación del proyecto previa a aplicar) o `applying` |
+| GET | `/compose/{project}/logs?tail=300` | Agrupa los registros de todos los contenedores de servicio, anteponiendo `service | ` a cada línea; devuelve `{logs}`. Con `format=lines`, las líneas se fusionan por hora como `{lines:[{service,stream,time,text}],services:string[]}`; `service=<nombre>` muestra un solo servicio |
 | DELETE | `/compose/{project}` | Solo proyectos gestionados: ejecuta down y después elimina el directorio del proyecto |
 
 ## No incluido

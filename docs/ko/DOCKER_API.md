@@ -32,7 +32,7 @@
 | DELETE | `/containers/{id}?volumes=1` | 강제 삭제. `volumes=1`이면 익명 볼륨도 함께 삭제합니다 |
 | POST | `/containers/{id}/rename` | `{name}` |
 | POST | `/containers/{id}/commit` | `{repo,tag,comment,pause?:bool}` → `{id}` |
-| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`(기존, timestamps 매개변수 추가, 기본값 1) |
+| GET | `/containers/{id}/logs?tail=300&timestamps=1` | `{logs}`(기존, timestamps 매개변수 추가, 기본값 1). `tail`의 최댓값은 5000입니다. `format=lines`를 붙이면 줄 단위로 반환합니다: `{lines:[{stream:"stdout"\|"stderr",time,text}],state:{status,running,exitCode,oomKilled,error?,startedAt?,finishedAt?,restartCount}}` |
 | GET | `/containers/{id}/stats` | 1회 샘플 `{cpuPercent,memUsage,memLimit,memPercent,netRx,netTx,blockRead,blockWrite,pids}` |
 | GET | `/containers/{id}/processes` | `{titles:string[],processes:string[][]}`. 쓰기 권한이 없으면 CMD 열은 실행 파일만 남기고 인수는 `********`로 표시 |
 | GET | `/containers/{id}/exec` | WebSocket. 쿼리 매개변수는 `cmd`(기본값 `/bin/sh`, 공백으로 구분한 인수 포함 가능), `cols`, `rows`, `user`입니다. 프로토콜은 웹 터미널과 같습니다. 클라이언트는 텍스트 JSON `{"t":"i","d":"입력"}` / `{"t":"r","c":cols,"r":rows}`를 보내고, 서버는 바이너리 출력을 보냅니다. 오류 메시지는 텍스트 `{"d":"..."}`로 보냅니다. 컨테이너가 실행 중이 아니면 거부합니다 |
@@ -141,8 +141,8 @@ start / stop / restart / down은 Engine API로 직접 처리합니다. up / pull
 | POST | `/compose/{project}/up` | `docker compose up -d`(`?build=1`, `?pull=1`). `{task}`를 반환합니다 |
 | POST | `/compose/{project}/pull` | 프로젝트 이미지를 풀합니다. `{task}`를 반환합니다 |
 | GET | `/compose/{project}/config` | `{path,content,writable}`. 첫 번째 compose 파일을 읽습니다 |
-| PUT | `/compose/{project}/config` | `{content}`를 다시 씁니다. `?apply=1`이면 쓴 직후 up을 실행하고 `{task}`를 반환합니다(그 외에는 `{ok:true}`) |
-| GET | `/compose/{project}/logs?tail=300` | 모든 서비스 컨테이너의 로그를 모으고 각 줄 앞에 `service | `를 붙입니다. `{logs}`를 반환합니다 |
+| PUT | `/compose/{project}/config` | `{content}`를 다시 씁니다. `?apply=1`이면 쓴 직후 up을 실행하고 `{task}`를 반환합니다(그 외에는 `{ok:true}`). 성공 응답과 실패 응답 모두 `saved`(파일이 기록되었는지)와 `phase`를 포함합니다: `write-failed`, `saved`, `check-failed`(기록했지만 적용 전 프로젝트 검사에 실패), `applying` |
+| GET | `/compose/{project}/logs?tail=300` | 모든 서비스 컨테이너의 로그를 모으고 각 줄 앞에 `service | `를 붙입니다. `{logs}`를 반환합니다. `format=lines`를 붙이면 줄을 시간순으로 합쳐 `{lines:[{service,stream,time,text}],services:string[]}`로 반환하며, `service=<이름>`은 서비스 하나만 보여 줍니다 |
 | DELETE | `/compose/{project}` | managed 프로젝트만 가능: down을 실행한 뒤 프로젝트 디렉터리를 삭제합니다 |
 
 ## 포함하지 않는 기능
