@@ -671,20 +671,12 @@ func (a *App) handleLogsMultiExport(w http.ResponseWriter, r *http.Request) {
 	}
 	var all []multiEntry
 	truncated := false
-	ids := strings.Split(q.Get("modules"), ",")
-	if strings.TrimSpace(q.Get("modules")) == "" {
-		ids = []string{"system"}
-		for _, e := range a.modules {
-			ids = append(ids, e.mod.ID())
-		}
+	ids, _, ok := a.multiModuleIDs(q.Get("modules"))
+	if !ok {
+		httpx.Error(w, http.StatusBadRequest, "modules 参数最多列出 %d 个模块", maxMultiModules)
+		return
 	}
-	seen := map[string]bool{}
 	for _, id := range ids {
-		id = strings.TrimSpace(id)
-		if id == "" || seen[id] {
-			continue
-		}
-		seen[id] = true
 		buf, enabled, ok := a.logBufferOf(id)
 		need := id + ":read"
 		if id == "system" {

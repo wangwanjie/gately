@@ -713,6 +713,7 @@
   "meta http-equiv（自动跳转等）": "meta http-equiv（自動跳轉等）",
   "minDur 参数无效": "minDur 參數無效",
   "modules 参数最多 %d 个模块": "modules 參數最多 %d 個模組",
+  "modules 参数最多列出 %d 个模块": "modules 參數最多列出 %d 個模組",
   "multipart 表单：`file` 为 Sun-Panel 导出的文件（1.x 的 `.sun-panel.json` 或 2.x 的 `.zip`，不超过 16 MB），`baseUrl` 可选，为 Sun-Panel 的访问地址，用于拼出上传图标的完整地址。返回转换得到的链接 `links`、图标统计 `icons` 与转换说明 `notes`（`kind` 为说明种类），不保存任何内容；把链接放进面板后按新增或修改面板保存。2.x 的 zip 带有图标文件时图标内联为 data:image。文件无法识别时返回 400。": "multipart 表單：`file` 為 Sun-Panel 匯出的檔案（1.x 的 `.sun-panel.json` 或 2.x 的 `.zip`，不超過 16 MB），`baseUrl` 選填，為 Sun-Panel 的存取位址，用於拼出上傳圖示的完整位址。回傳轉換得到的連結 `links`、圖示統計 `icons` 與轉換說明 `notes`（`kind` 為說明種類），不儲存任何內容；把連結放進面板後依新增或修改面板儲存。2.x 的 zip 帶有圖示檔案時圖示內嵌為 data:image。檔案無法識別時回傳 400。",
   "netbird up 失败: %s，%s 后重试": "netbird up 失敗: %s，%s 後重試",
   "netbird up 已完成": "netbird up 已完成",

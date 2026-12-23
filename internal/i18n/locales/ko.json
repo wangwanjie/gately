@@ -713,6 +713,7 @@
   "meta http-equiv（自动跳转等）": "meta http-equiv(자동 이동 등)",
   "minDur 参数无效": "minDur 매개변수가 유효하지 않음",
   "modules 参数最多 %d 个模块": "modules 매개변수에는 모듈을 최대 %d개까지 지정할 수 있습니다",
+  "modules 参数最多列出 %d 个模块": "modules 매개변수에는 최대 %d개의 모듈만 지정할 수 있습니다",
   "multipart 表单：`file` 为 Sun-Panel 导出的文件（1.x 的 `.sun-panel.json` 或 2.x 的 `.zip`，不超过 16 MB），`baseUrl` 可选，为 Sun-Panel 的访问地址，用于拼出上传图标的完整地址。返回转换得到的链接 `links`、图标统计 `icons` 与转换说明 `notes`（`kind` 为说明种类），不保存任何内容；把链接放进面板后按新增或修改面板保存。2.x 的 zip 带有图标文件时图标内联为 data:image。文件无法识别时返回 400。": "multipart 폼: `file`은 Sun-Panel에서 내보낸 파일(1.x의 `.sun-panel.json` 또는 2.x의 `.zip`, 최대 16 MB), `baseUrl`은 선택 사항으로 업로드 아이콘의 전체 URL을 만들 Sun-Panel 주소입니다. 변환된 링크 `links`, 아이콘 통계 `icons`, 변환 메모 `notes`(`kind`는 메모 종류)를 반환하며 아무것도 저장하지 않습니다. 링크를 패널에 넣은 뒤 패널 생성·수정 API로 저장하세요. 2.x zip에 포함된 아이콘은 data:image로 내장합니다. 인식할 수 없는 파일은 400을 반환합니다.",
   "netbird up 失败: %s，%s 后重试": "netbird up 실패: %s, %s 후 다시 시도합니다",
   "netbird up 已完成": "netbird up 완료",

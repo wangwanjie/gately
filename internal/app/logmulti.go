@@ -21,7 +21,35 @@ const (
 	multiMaxLimit     = 1000
 	multiParallel     = 4
 	multiTimeout      = 8 * time.Second
+	// maxMultiModules 为 modules 参数最多列出的模块数（内置模块约 30 个）：不存在的模块会逐个列入缺失来源，
+	// 不加限制时一个很长的查询串就能让响应膨胀
+	maxMultiModules = 64
 )
+
+// multiModuleIDs 解析 modules 参数：逗号分隔、去掉空项与重复项；为空时返回 system 与全部模块（explicit 为 false）。
+// 超过 maxMultiModules 个时 ok 为 false
+func (a *App) multiModuleIDs(raw string) (ids []string, explicit bool, ok bool) {
+	if strings.TrimSpace(raw) == "" {
+		ids = append(ids, "system")
+		for _, e := range a.modules {
+			ids = append(ids, e.mod.ID())
+		}
+		return ids, false, true
+	}
+	seen := map[string]bool{}
+	for _, id := range strings.Split(raw, ",") {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] {
+			continue
+		}
+		if len(ids) >= maxMultiModules {
+			return nil, true, false
+		}
+		seen[id] = true
+		ids = append(ids, id)
+	}
+	return ids, true, true
+}
 
 // multiEntry 是聚合结果中的一条日志：带所属模块
 type multiEntry struct {
@@ -160,24 +188,11 @@ func (a *App) handleLogsMulti(w http.ResponseWriter, r *http.Request) {
 	lang := i18n.RequestLang(r)
 
 	// 要查询的模块：指定的逐个检查；未指定时取全部已开启且有读权限的模块
-	var ids []string
 	var missing []multiMissing
-	explicit := strings.TrimSpace(q.Get("modules")) != ""
-	if explicit {
-		seen := map[string]bool{}
-		for _, id := range strings.Split(q.Get("modules"), ",") {
-			id = strings.TrimSpace(id)
-			if id == "" || seen[id] {
-				continue
-			}
-			seen[id] = true
-			ids = append(ids, id)
-		}
-	} else {
-		ids = append(ids, "system")
-		for _, e := range a.modules {
-			ids = append(ids, e.mod.ID())
-		}
+	ids, explicit, ok := a.multiModuleIDs(q.Get("modules"))
+	if !ok {
+		httpx.Error(w, http.StatusBadRequest, "modules 参数最多列出 %d 个模块", maxMultiModules)
+		return
 	}
 	type job struct {
 		id  string

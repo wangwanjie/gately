@@ -713,6 +713,7 @@
   "meta http-equiv（自动跳转等）": "meta http-equiv (redirecciones automáticas, etc.)",
   "minDur 参数无效": "Parámetro minDur no válido",
   "modules 参数最多 %d 个模块": "El parámetro modules admite como máximo %d módulos",
+  "modules 参数最多列出 %d 个模块": "El parámetro modules admite como máximo %d módulos",
   "multipart 表单：`file` 为 Sun-Panel 导出的文件（1.x 的 `.sun-panel.json` 或 2.x 的 `.zip`，不超过 16 MB），`baseUrl` 可选，为 Sun-Panel 的访问地址，用于拼出上传图标的完整地址。返回转换得到的链接 `links`、图标统计 `icons` 与转换说明 `notes`（`kind` 为说明种类），不保存任何内容；把链接放进面板后按新增或修改面板保存。2.x 的 zip 带有图标文件时图标内联为 data:image。文件无法识别时返回 400。": "Formulario multipart: `file` es el archivo exportado de Sun-Panel (`.sun-panel.json` de 1.x o `.zip` de 2.x, hasta 16 MB); `baseUrl`, opcional, es la dirección de Sun-Panel con la que se completan las URL de los iconos subidos. Devuelve los enlaces convertidos `links`, las estadísticas de iconos `icons` y las notas de conversión `notes` (`kind` es el tipo de nota) sin guardar nada; coloca los enlaces en un panel y guárdalo con la API de crear o modificar panel. Los iconos incluidos en un zip de 2.x se incrustan como data:image. Devuelve 400 si el archivo no se reconoce.",
   "netbird up 失败: %s，%s 后重试": "netbird up falló: %s; se reintentará en %s",
   "netbird up 已完成": "netbird up terminado",

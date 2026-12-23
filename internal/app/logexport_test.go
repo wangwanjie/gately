@@ -3,6 +3,7 @@ package app
 import (
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -85,5 +86,25 @@ func TestLogMultiExportTotalCap(t *testing.T) {
 		if !strings.Contains(lines[i], want) {
 			t.Fatalf("应保留最新的 3 条: %q", body)
 		}
+	}
+}
+
+// 跨模块查询与导出的 modules 参数有个数上限：不存在的模块会逐个列入缺失来源，不加限制时一个很长的查询串
+// 就能让响应膨胀到数 MB。超过上限时 400。
+func TestLogMultiModulesLimit(t *testing.T) {
+	_, srv, c := loginApp(t)
+	ids := make([]string, maxMultiModules+1)
+	for i := range ids {
+		ids[i] = "m" + strconv.Itoa(i)
+	}
+	q := strings.Join(ids, ",")
+	if code, _ := doJSON(t, c, "GET", srv.URL+"/api/logs/multi?modules="+q, nil); code != 400 {
+		t.Fatalf("模块数超过上限应 400，实际 %d", code)
+	}
+	if code, _, _ := getExport(t, c, srv.URL+"/api/logs/multi/export?modules="+q); code != 400 {
+		t.Fatalf("导出模块数超过上限应 400，实际 %d", code)
+	}
+	if code, body := doJSON(t, c, "GET", srv.URL+"/api/logs/multi?modules="+strings.Join(ids[:maxMultiModules], ","), nil); code != 200 {
+		t.Fatalf("上限以内应 200: %d %s", code, body)
 	}
 }
