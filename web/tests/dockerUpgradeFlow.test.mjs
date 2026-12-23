@@ -160,3 +160,8 @@ test('确认批量升级时以生成预览时的列表快照为复核基准，�
   // 名单变化后重新生成的预览同样记下快照
   assert.match(src, /batchPlan\.value = buildBatchPlan\(finalPlan\.kind, ids, fresh[^\n]*\n\s*batchBase = fresh/)
 })
+
+test('并入同名新容器后超过批量上限时提交给出提示', () => {
+  const src = readFileSync(fileURLToPath(new URL('../src/views/docker/ContainersTab.vue', import.meta.url)), 'utf8')
+  assert.match(src, /if \(ids\.length > MAX_BATCH\) \{\s*ElMessage\.warning\(t\('dockerUpdate\.tooMany'/)
+})

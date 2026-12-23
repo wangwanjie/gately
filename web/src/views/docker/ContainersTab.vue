@@ -679,7 +679,12 @@ async function confirmBatch(picked: Set<string>) {
 
 // submitBatch 按确认过的 ID 清单提交批量升级任务，返回是否已提交
 async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolean> {
-  if (!ids.length || ids.length > MAX_BATCH) {
+  if (!ids.length) {
+    return false
+  }
+  // 预览行数没超但并入重新选中的同名新容器后超过上限：明确提示，不要像点了没反应
+  if (ids.length > MAX_BATCH) {
+    ElMessage.warning(t('dockerUpdate.tooMany', { max: MAX_BATCH }))
     return false
   }
   const withSelf = list.some((c) => c.self && ids.includes(c.id))
