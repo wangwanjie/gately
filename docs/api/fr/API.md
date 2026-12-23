@@ -3655,6 +3655,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Tableau de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3680,6 +3682,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Tableau de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |

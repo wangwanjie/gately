@@ -264,6 +264,11 @@ type Listener struct {
 	// （开启 HTTP/3 时还有同号 UDP 端口）；只放行监听成功的端口，绑定具体地址时只放行发往该地址的连接，
 	// 只监听回环地址时不放行。监听停用、删除或启动失败时撤销。只对 Gately 所在主机的防火墙有效
 	AutoFirewall bool `json:"autoFirewall"`
+	// CountryMode 与 Countries 为监听级国家过滤（#221），取值同站点的国家过滤。在连接建立时、TLS 握手之前按来源地址判断，
+	// 被拒绝的连接直接断开，不经过任何站点，也不计入入侵防护的握手失败与路径探测规则。
+	// 经 PROXY 协议或可信代理接入的连接在读到请求后按访客真实地址判断，返回 403
+	CountryMode string   `json:"countryMode"`
+	Countries   []string `json:"countries"`
 	// ECH 为 Encrypted Client Hello 设置：开启后访客可以加密 ClientHello 中的真实 SNI，见 ech.go
 	// 请求中省略 ech 时沿用已保存的设置（旧脚本与旧版界面修改监听时不会丢失密钥）
 	ECH   *ECHSettings `json:"ech,omitempty"`
@@ -443,6 +448,11 @@ func (l *Listener) Validate() error {
 	if l.AccessPort < 0 || l.AccessPort > 65535 {
 		return errors.New("访问端口无效")
 	}
+	codes, err := normalizeCountryFilter(l.CountryMode, l.Countries)
+	if err != nil {
+		return err
+	}
+	l.Countries = codes
 	for i := range l.Sites {
 		s := &l.Sites[i]
 		if err := s.validate(false); err != nil {

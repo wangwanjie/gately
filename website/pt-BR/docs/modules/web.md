@@ -468,6 +468,15 @@ O "Filtro de países" de um site tem três modos: desativado, permitir apenas e 
 - Endereços de redes privadas são sempre permitidos, incluindo a faixa CGNAT 100.64.0.0/10 usada por Tailscale, NetBird, Cloudflare WARP e overlays parecidas;
 - No modo "Negar", endereços cujo país não é encontrado no banco de dados são permitidos.
 
+#### Filtro de países do listener
+
+As configurações avançadas do listener também têm um filtro de países. Ele vale para todos os sites e o site padrão desse listener e fecha conexões pelo país de origem assim que são aceitas, antes do handshake TLS. Visitantes bloqueados não chegam a nenhum site nem acionam regras da [prevenção de intrusão](/pt-BR/docs/modules/guard) como falhas de handshake, domínio desconhecido ou sondagem de caminhos; útil quando só alguns países devem ter acesso e você não quer que scanners estrangeiros encham a lista de banimentos.
+
+- Modos, códigos de país e exigência do banco GeoIP iguais aos do filtro de países do site; endereços da LAN sempre passam; mudanças valem na hora, sem reiniciar o listener;
+- Conexões vindas de um proxy confiável (CDN) e listeners que aceitam o protocolo PROXY são verificados pelo endereço real do visitante depois que a requisição é lida, com 403 quando bloqueados; falhas de handshake desses endereços também deixam de ir para a prevenção de intrusão;
+- Entradas que podem receber HTTP sem criptografia (listener HTTP, porta HTTP extra, HTTP sem criptografia na mesma porta) respondem primeiro às validações ACME HTTP-01 em andamento e depois aplicam o filtro;
+- Conexões bloqueadas só são registradas em nível debug e contadas em `gately_listener_requests_total{action="country_blocked"}`; o teste de rota mostra esta etapa. Endereços banidos descartados pelo firewall do sistema e a detecção de varredura no kernel continuam agindo antes.
+
 ### Localização de IP {#ip-geo}
 
 Com um banco GeoIP importado, a interface de administração mostra a localização dos endereços IP onde quer que os liste: auditoria de visitantes, principais IPs de origem nas estatísticas do site, conexões ativas, listas de bloqueio (inclusive na proteção contra intrusão), logs dos módulos, IPs ativos na topologia de rede (ocultos enquanto o mascaramento está ativo), auditoria de operações e endereços liberados por port knocking.

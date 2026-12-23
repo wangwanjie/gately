@@ -94,6 +94,22 @@
           <el-switch v-model="editingListener.acceptProxyProtocol" />
           <span class="help">{{ t('web.acceptProxyHelp') }}</span>
         </el-form-item>
+        <el-form-item :label="t('siteAccess.countryFilter')">
+          <el-radio-group v-model="editingListener.countryMode" data-test="listener-country-mode">
+            <el-radio-button value="">{{ t('siteAccess.countryOff') }}</el-radio-button>
+            <el-radio-button value="allow">{{ t('siteAccess.countryAllow') }}</el-radio-button>
+            <el-radio-button value="deny">{{ t('siteAccess.countryDeny') }}</el-radio-button>
+          </el-radio-group>
+          <div class="form-help">{{ t('web.listenerCountryHelp') }}</div>
+        </el-form-item>
+        <el-form-item v-if="editingListener.countryMode" :label="t('siteAccess.countryCodes')">
+          <ListInput v-model="listenerCountries" :split="splitCommasOrSpaces" separator=", " class="mono" :placeholder="t('siteAccess.countryCodesPlaceholder')" data-test="listener-countries" />
+          <div class="form-help">
+            {{ t('siteAccess.lanAlwaysAllowed') }}
+            <span v-if="!geoLoaded" class="warn">{{ t('siteAccess.geoMissing') }}</span>
+          </div>
+          <div v-if="editingListener.acceptProxyProtocol" class="form-help">{{ t('web.listenerCountryProxyNote') }}</div>
+        </el-form-item>
         <el-form-item :label="t('common.autoFirewall')">
           <el-switch v-model="editingListener.autoFirewall" />
           <span class="help">{{ t('web.autoFirewallHelp') }}</span>
@@ -121,6 +137,8 @@ import { isReadonly as readonly } from '../nav'
 import EditFooter from './EditFooter.vue'
 import CopyHint from './CopyHint.vue'
 import AdvancedToggle from './AdvancedToggle.vue'
+import ListInput from './ListInput.vue'
+import { splitCommasOrSpaces } from '../composables/useListText'
 import { useEditGuard } from '../composables/useEditGuard'
 import { useFormLayout } from '../composables/useIsMobile'
 import { validateForm } from '../composables/useFormValidate'
@@ -217,6 +235,29 @@ watch(
     }
     if (tls) {
       httpModeNormalized.value = false
+    }
+  },
+)
+
+// listenerCountries 为国家代码输入；后端返回 null 时按空列表编辑
+const listenerCountries = computed<string[]>({
+  get: () => editingListener.value.countries ?? [],
+  set: (v) => {
+    editingListener.value.countries = v
+  },
+})
+// geoLoaded 为 GeoIP 数据库是否已导入，未导入时国家过滤不生效，表单里提示；开启国家过滤时才查询
+const geoLoaded = ref(true)
+watch(
+  () => listenerVisible.value && !!editingListener.value.countryMode,
+  async (need) => {
+    if (!need) {
+      return
+    }
+    try {
+      geoLoaded.value = (await api.get<{ loaded: boolean }>('/api/webservice/geoip')).loaded
+    } catch {
+      geoLoaded.value = false
     }
   },
 )

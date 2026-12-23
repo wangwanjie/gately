@@ -2315,6 +2315,7 @@
   "拒绝 %s 访问 %s（国家过滤：%s）": "Accès de %s à %s refusé (filtrage par pays : %s)",
   "拒绝 %s 访问 %s（未放行）": "Accès de %s à %s refusé (non autorisé)",
   "拒绝 %s 访问 %s（访问控制）": "Accès de %s à %s refusé (contrôle d'accès)",
+  "拒绝 %s 连接（监听级国家过滤，%s）": "Connexion de %s refusée (filtre pays de l'écouteur, %s)",
   "拒绝从 %s 发起第三方登录（来源 %s）：%s": "Connexion tierce lancée depuis %s refusée (client %s) : %s",
   "拒绝从 HTTPS 重定向到 HTTP": "Redirection de HTTPS vers HTTP refusée",
   "拒绝来自 %s 的敲门（经 %s）：%s": "Knock de %s refusé (via %s) : %s",

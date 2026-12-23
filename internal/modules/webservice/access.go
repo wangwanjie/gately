@@ -266,17 +266,22 @@ func (h *siteHandler) needAuth(rule *compiledRule) bool {
 }
 
 // countryAllowed 按国家过滤设置判断客户端是否允许访问。
-// 内网地址始终放行；数据库未加载时放行（避免误锁全部访客），界面会提示。
 func (h *siteHandler) countryAllowed(a netip.Addr) bool {
-	if h.site.CountryMode == CountryOff || geoip.IsLocal(a) {
+	return countryPermits(h.site.CountryMode, h.countries, a)
+}
+
+// countryPermits 按国家过滤模式与国家代码集合判断地址是否允许访问，站点与监听器共用。
+// 内网地址始终放行；数据库未加载时放行（避免误锁全部访客），界面会提示。
+func countryPermits(mode string, countries map[string]bool, a netip.Addr) bool {
+	if mode == CountryOff || geoip.IsLocal(a) {
 		return true
 	}
 	if !geoip.Default.Info().Loaded {
 		return true
 	}
 	code := geoip.Default.Country(a)
-	in := h.countries[code]
-	if h.site.CountryMode == CountryAllow {
+	in := countries[code]
+	if mode == CountryAllow {
 		return in
 	}
 	// 黑名单模式下，库中查不到的地址放行

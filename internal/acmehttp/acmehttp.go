@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -31,6 +32,7 @@ var (
 func Put(token, keyAuth string) {
 	mu.Lock()
 	tokens[token] = keyAuth
+	pending.Store(int32(len(tokens)))
 	mu.Unlock()
 }
 
@@ -38,7 +40,17 @@ func Put(token, keyAuth string) {
 func Delete(token string) {
 	mu.Lock()
 	delete(tokens, token)
+	pending.Store(int32(len(tokens)))
 	mu.Unlock()
+}
+
+// pending 为已登记的 token 数，供 Pending 无锁读取
+var pending atomic.Int32
+
+// Pending 判断当前是否有进行中的 HTTP-01 验证。Web 服务在连接建立时据此决定能否直接按来源断开明文连接：
+// 验证期间 CA 的验证服务器可能来自任何国家，要等读到请求路径后再判断（见 webservice 的国家过滤）。
+func Pending() bool {
+	return pending.Load() > 0
 }
 
 // Serve 处理验证请求：路径匹配且 token 已登记时写出密钥授权并返回 true，其余请求返回 false。

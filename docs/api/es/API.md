@@ -3655,6 +3655,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Lista de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |
@@ -3680,6 +3682,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `accessPort` | integer |
 | `accessScheme` | string |
 | `autoFirewall` | boolean |
+| `countries` | Lista de string |
+| `countryMode` | string |
 | `default` | `webservice.Site` |
 | `ech` | `webservice.ECHSettings` |
 | `enable` | boolean |

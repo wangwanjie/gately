@@ -334,6 +334,39 @@ func TestRouteMatchClientIPVerdict(t *testing.T) {
 	}
 }
 
+// TestRouteMatchListenerCountry 验证试匹配列出监听级国家过滤，并按填写的访客地址给出判断。
+func TestRouteMatchListenerCountry(t *testing.T) {
+	testCountryDB(t)
+	f := newRouteFixture(t)
+	f.m.mu.Lock()
+	l := f.m.cfg.Listeners[0]
+	f.m.mu.Unlock()
+	l.CountryMode, l.Countries = CountryAllow, []string{"CN"}
+	if err := f.m.runners["plain"].reload(l, nil); err != nil {
+		t.Fatal(err)
+	}
+	u := "http://app.example.test:" + strconv.Itoa(f.plain) + "/"
+	step := func(ip string) RouteMatchStep {
+		res, err := f.m.routeMatch(routeMatchQuery{URL: u, ClientIP: ip})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, st := range res.Candidates[0].Steps {
+			if st.Code == "listenerCountry" {
+				return st
+			}
+		}
+		t.Fatalf("缺少监听级国家过滤步骤: %+v", res.Candidates[0].Steps)
+		return RouteMatchStep{}
+	}
+	if st := step("114.114.114.114"); st.Verdict != "allow" || st.Params["countries"] != "CN" {
+		t.Fatalf("名单内国家应放行: %+v", st)
+	}
+	if st := step("1.0.0.1"); st.Verdict != "deny" {
+		t.Fatalf("名单外国家应拒绝: %+v", st)
+	}
+}
+
 // TestRouteMatchRevisionAndAPI 验证接口输出与配置摘要：配置变化后摘要不同。
 func TestRouteMatchRevisionAndAPI(t *testing.T) {
 	f := newRouteFixture(t)

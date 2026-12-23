@@ -313,5 +313,8 @@
   "textVarsHelp": "固定文本站点的内容与响应头、反向代理的请求头可以使用 {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'} {'{1}'}（通配域名 * 匹配的部分）、{'{STUN_规则名_PORT}'} 等变量，写法同重定向变量",
   "headerVarsHelp": "发往后端的请求头的值可以使用 {'{host}'}、{'{1}'}（站点域名 * 匹配的部分）、{'{path}'}、{'{ClientIP}'}、{'{STUN_规则名_PORT}'} 等变量，按每次请求展开；例如 X-Tenant: {'{1}'}",
   "siteActionOff": "站点已停用",
-  "siteActionStopped": "监听未运行"
+  "siteActionStopped": "监听未运行",
+  "listenerCountryHelp": "连接建立时（TLS 握手之前）按来源国家断开，先于所有站点与入侵防护：被拒绝的访客不会触发握手失败、路径探测等封禁规则。经 CDN 按请求头传访客地址时，CDN 节点的连接放行，在请求阶段按访客地址返回 403。",
+  "listenerCountryProxyNote": "已开启接收 PROXY 协议：经 PROXY 协议接入的连接在读到请求后按真实地址判断并返回 403。",
+  "listenerCountryTag": "国家过滤 {codes}"
 }

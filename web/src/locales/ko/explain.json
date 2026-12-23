@@ -77,6 +77,7 @@
     },
     "step": {
       "listener": "리스너 포트 {port}로 진입 ({entryText}, {tlsText})",
+      "listenerCountry": "리스너 국가 필터({modeText}): {countries}",
       "noCert": "SNI {sni}의 인증서: 사용 가능한 인증서 없음",
       "cert": "SNI {sni}의 인증서: {cert}",
       "redirectHTTPS": "평문 요청이므로 {to}(으)로 리디렉션",

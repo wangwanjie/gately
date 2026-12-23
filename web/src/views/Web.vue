@@ -83,6 +83,7 @@
             <el-tag v-if="l.tls && l.plainHttp" size="small" type="info">{{ plainHttpText(l.plainHttp) }}</el-tag>
             <el-tag v-if="l.httpPort" size="small" type="info" class="mono" :title="t('web.httpPort')">{{ httpPortText(l) }}</el-tag>
             <el-tag v-if="l.acceptProxyProtocol" size="small" type="info">{{ t('web.acceptProxyTag') }}</el-tag>
+            <el-tag v-if="l.countryMode" size="small" type="info" data-test="listener-country-tag">{{ t('web.listenerCountryTag', { codes: (l.countries ?? []).join(', ') }) }}</el-tag>
             <el-tag v-if="l.autoFirewall" size="small" :type="l.firewallFailed ? 'warning' : 'info'">{{ t('common.firewallTag') }}</el-tag>
             <el-tag v-if="l.accessScheme || l.accessPort" size="small" type="info" class="mono" :title="t('web.accessAddr')">{{ t('web.accessAddrTag', { scheme: accessScheme(l), port: accessPort(l) }) }}</el-tag>
             <el-tag v-else-if="listenerEntry(l)" size="small" type="info" class="mono" :title="forwardEntryText(listenerEntry(l)!, t)">{{ t('web.accessAddrTag', { scheme: accessScheme(l), port: listenerEntry(l)!.port }) }}</el-tag>

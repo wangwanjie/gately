@@ -468,6 +468,15 @@ Der „Länderfilter“ einer Site hat drei Modi: aus, nur erlauben und verweige
 - Adressen privater Netze sind immer erlaubt, einschließlich des Carrier-Grade-NAT-Bereichs 100.64.0.0/10, den Tailscale, NetBird, Cloudflare WARP und ähnliche Overlay-Netze nutzen;
 - Im Modus „Verweigern“ werden Adressen erlaubt, deren Land sich in der Datenbank nicht finden lässt.
 
+#### Länderfilter des Listeners
+
+Auch die erweiterten Einstellungen des Listeners haben einen Länderfilter. Er gilt für alle Sites und die Standard-Site dieses Listeners und schließt Verbindungen nach Herkunftsland direkt beim Annehmen, noch vor dem TLS-Handshake. Abgewiesene Besucher erreichen keine Site und lösen keine Regeln des [Einbruchschutzes](/de/docs/modules/guard) wie Handshake-Fehler, unbekannte Hosts oder Pfadscans aus – passend, wenn nur einige Länder Zugriff haben sollen und ausländische Scanner die Sperrliste nicht füllen sollen.
+
+- Modi, Ländercodes und die GeoIP-Datenbank wie beim Länderfilter der Site; LAN-Adressen sind immer erlaubt; Änderungen gelten sofort ohne Neustart des Listeners;
+- Verbindungen über einen vertrauenswürdigen Proxy (CDN) und Listener mit PROXY-Protokoll werden nach dem Lesen der Anfrage anhand der echten Besucheradresse geprüft (403 bei Ablehnung); Handshake-Fehler dieser Adressen gehen ebenfalls nicht mehr an den Einbruchschutz;
+- Eingänge, die Klartext-HTTP erhalten können (HTTP-Listener, zusätzlicher HTTP-Port, Klartext auf demselben Port), beantworten während einer laufenden ACME-HTTP-01-Prüfung zuerst die Prüfanfragen und filtern danach;
+- Abgewiesene Verbindungen werden nur auf Debug-Ebene protokolliert und in `gately_listener_requests_total{action="country_blocked"}` gezählt; der Routentest zeigt diesen Schritt. Von der System-Firewall verworfene gesperrte Adressen und die Scan-Erkennung im Kernel greifen weiterhin früher.
+
 ### IP-Standort {#ip-geo}
 
 Mit importierter GeoIP-Datenbank zeigt die Verwaltungsoberfläche überall, wo IP-Adressen aufgelistet werden, deren Standort: Besucherprüfung, häufigste Quell-IPs in der Site-Statistik, aktive Verbindungen, Sperrlisten (auch im Einbruchschutz), Modulprotokolle, aktive IPs in der Netzwerktopologie (bei aktivierter Maskierung ausgeblendet), Betriebsprüfung und per Port-Knocking freigegebene Adressen.

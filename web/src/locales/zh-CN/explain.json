@@ -77,6 +77,7 @@
     },
     "step": {
       "listener": "进入监听端口 {port}（{entryText}，{tlsText}）",
+      "listenerCountry": "监听级国家过滤（{modeText}）：{countries}",
       "noCert": "按 SNI {sni} 选证书：没有可用证书",
       "cert": "按 SNI {sni} 选证书：{cert}",
       "redirectHTTPS": "明文请求，跳转到 {to}",

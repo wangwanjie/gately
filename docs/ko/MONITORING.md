@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | 백엔드 정상 여부. 경로별·사용자별 백엔드에는 `route` 레이블(경로 접두사 또는 `@`와 사용자 목록)도 붙음 |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | 백엔드로 전달한 요청 수 |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | 백엔드가 반환한 응답 본문 바이트(WebSocket 업그레이드 이후 데이터 제외) |
-| `gately_listener_requests_total{listener,action}` | counter | 리스너가 직접 처리한 요청: `https_redirect`는 평문 HTTP를 HTTPS로 리다이렉트, `not_found`는 일치하는 사이트가 없을 때의 404 |
+| `gately_listener_requests_total{listener,action}` | counter | 리스너가 직접 처리한 요청: `https_redirect`는 평문 HTTP를 HTTPS로 리다이렉트, `not_found`는 일치하는 사이트가 없을 때의 404, `country_blocked`는 리스너 국가 필터가 거부한 연결과 요청 |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | 최근 수집한 호스트 CPU, 메모리, 설정 디렉터리 파티션 사용률과 1분 부하(성능 모니터링 모듈이 켜져 있을 때 내보내며, 읽을 수 없는 항목은 생략) |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | 최근 수집한 Gately 프로세스 CPU(머신 전체 대비 비율), 상주 메모리, 열린 파일 디스크립터 수(성능 모니터링 모듈이 켜져 있을 때 내보냄) |
 | `gately_perf_alerts_firing{rule}` | gauge | 활성화된 각 성능 경보 규칙에서 현재 경보 중인 대상 수 |

@@ -266,6 +266,17 @@ func matchOnListener(cfg Listener, run *listenerRunner, startErr, entry string, 
 		return out
 	}
 	out.Running = true
+	// 监听级国家过滤先于握手与站点匹配（见 listengeo.go）
+	if g := run.geo.Load(); g != nil {
+		st := RouteMatchStep{Code: "listenerCountry", Params: map[string]string{"mode": g.mode, "countries": strings.Join(g.codes, ",")}, Runtime: true}
+		if client.IsValid() {
+			st.Verdict = "allow"
+			if !g.allowed(client) {
+				st.Verdict = "deny"
+			}
+		}
+		out.Steps = append(out.Steps, st)
+	}
 	https := u.Scheme == "https"
 	tlsPort := cfg.TLS && entry == "main"
 	switch {

@@ -468,6 +468,15 @@ A site's "Country filter" has three modes: off, allow only, and deny. Enter two-
 - Private network addresses are always allowed, including the carrier-grade NAT range 100.64.0.0/10 used by Tailscale, NetBird, Cloudflare WARP and similar overlay networks;
 - In "Deny" mode, addresses whose country cannot be found in the database are allowed.
 
+#### Listener country filter
+
+The listener's Advanced settings also have a Country filter. It applies to every site and the default site on that listener and closes connections by source country as soon as they are accepted, before the TLS handshake. Blocked visitors never reach a site and never trigger [intrusion prevention](/en/docs/modules/guard) rules such as handshake failures, unknown-host or path probes, which suits setups that are open to only some countries and do not want foreign scanners to fill the ban list.
+
+- Modes, country codes and the GeoIP database requirement are the same as for the site country filter, and LAN addresses are always allowed; changes apply immediately without restarting the listener;
+- Connections from a trusted proxy (CDN) and listeners that accept the PROXY protocol are checked by the visitor's real address once the request is read, with a 403 when blocked; handshake failures from those addresses are no longer passed to intrusion prevention either;
+- Entry points that may receive plain HTTP (HTTP listeners, the extra HTTP port, plain HTTP on the same port) answer ACME HTTP-01 challenges first while one is in progress, then apply the filter;
+- Blocked connections are logged only at debug level and counted in `gately_listener_requests_total{action="country_blocked"}`; Route test lists this step. Banned addresses dropped by the system firewall and the kernel scan detection still act earlier.
+
 ### IP location {#ip-geo}
 
 With a GeoIP database imported, the admin UI shows where an IP address is located wherever it lists addresses: visitor audit, top source IPs in site statistics, live connections, ban lists (including intrusion protection), module logs, active IPs in the network topology (hidden while masking is on), the operation audit, and addresses allowed by port knocking.

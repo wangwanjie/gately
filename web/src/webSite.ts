@@ -158,6 +158,9 @@ export interface Listener {
   accessPort?: number
   // 在本机防火墙自动放行监听端口（仅 Linux）
   autoFirewall?: boolean
+  // 监听级国家过滤（#221）：连接建立时、TLS 握手前按来源国家断开，先于站点与入侵防护
+  countryMode?: '' | 'allow' | 'deny'
+  countries?: string[] | null
   sites: Site[] | null
   default: Site
   remark: string
@@ -279,6 +282,8 @@ export function emptyListener(): Listener {
     accessScheme: '',
     accessPort: 0,
     autoFirewall: false,
+    countryMode: '',
+    countries: [],
     sites: [],
     default: { ...emptySite(), enable: false },
     remark: '',
@@ -480,6 +485,7 @@ export function listenerAdvCount(l: Listener): number {
     l.tls && l.http3,
     l.tls && !!l.ech?.enable,
     l.acceptProxyProtocol,
+    !!l.countryMode,
     l.autoFirewall,
     !!l.remark?.trim(),
   ].filter(Boolean).length

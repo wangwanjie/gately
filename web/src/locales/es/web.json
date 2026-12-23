@@ -313,5 +313,8 @@
   "textVarsHelp": "El contenido y las cabeceras de respuesta del texto fijo, y las cabeceras de petición del proxy inverso, admiten {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'}, {'{1}'} (parte que cubre * en el dominio del sitio), {'{STUN_规则名_PORT}'} y el resto de variables de redirección",
   "headerVarsHelp": "Los valores de las cabeceras de petición (al backend) admiten {'{host}'}, {'{1}'} (parte que cubre * en el dominio del sitio), {'{path}'}, {'{ClientIP}'}, {'{STUN_规则名_PORT}'}, etc., que se sustituyen en cada petición; por ejemplo X-Tenant: {'{1}'}",
   "siteActionOff": "sitio desactivado",
-  "siteActionStopped": "escucha detenida"
+  "siteActionStopped": "escucha detenida",
+  "listenerCountryHelp": "Cierra las conexiones según el país de origen en cuanto se aceptan, antes del handshake TLS, por delante de todos los sitios y de la prevención de intrusiones: los visitantes rechazados no activan reglas de bloqueo como fallos de handshake o sondeo de rutas. Si un CDN envía la dirección del visitante en una cabecera, las conexiones del CDN pasan y la dirección del visitante se comprueba en cada petición, respondiendo 403.",
+  "listenerCountryProxyNote": "El protocolo PROXY está activado: las conexiones con cabecera PROXY se comprueban por su dirección real tras leer la petición, respondiendo 403.",
+  "listenerCountryTag": "Filtro de países {codes}"
 }

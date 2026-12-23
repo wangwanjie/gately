@@ -46,7 +46,7 @@ scrape_configs:
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | 後端是否健康；依路徑分流與依使用者分流的後端另帶 `route` 標籤（路徑前綴或 `@使用者列表`） |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | 轉發到後端的累計請求數 |
 | `gately_upstream_response_bytes_total{listener,site,upstream[,route]}` | counter | 後端回傳的累計回應主體位元組數（不含 WebSocket 升級後的資料） |
-| `gately_listener_requests_total{listener,action}` | counter | 監聽層直接處理的請求：`https_redirect` 為明文請求跳轉 HTTPS，`not_found` 為未匹配站台的 404 |
+| `gately_listener_requests_total{listener,action}` | counter | 監聽層直接處理的請求：`https_redirect` 為明文請求跳轉 HTTPS，`not_found` 為未匹配站台的 404，`country_blocked` 為被監聽層國家過濾拒絕的連線與請求 |
 | `gately_host_cpu_usage_percent` / `gately_host_memory_used_percent` / `gately_host_disk_used_percent` / `gately_host_load1` | gauge | 最近一次取樣的主機 CPU、記憶體、設定目錄所在分割區的使用率與 1 分鐘負載（效能監控模組開啟時匯出，取不到的項目不匯出） |
 | `gately_process_cpu_usage_percent` / `gately_process_resident_memory_bytes` / `gately_process_open_fds` | gauge | 最近一次取樣的 Gately 程序 CPU（佔整機算力的比例）、常駐記憶體與開啟的檔案描述元數（效能監控模組開啟時匯出） |
 | `gately_perf_alerts_firing{rule}` | gauge | 各條已啟用的效能告警規則目前處於告警中的對象數 |

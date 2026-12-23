@@ -83,6 +83,7 @@ test('步骤说明把枚举取值转成译文再代入', () => {
   assert.equal(params(stepText({ code: 'upstream', params: { targets: 'a', policy: '' } }, t)).policyText, 'explain.route.policy.round')
   assert.equal(params(stepText({ code: 'listener', params: { port: '443', entry: 'httpPort', tls: 'false' } }, t)).entryText, 'explain.route.entry.httpPort')
   assert.equal(params(stepText({ code: 'location', params: { prefix: '/a', strip: 'true', targets: 'x' } }, t)).stripText, 'explain.route.stripOn')
+  assert.equal(params(stepText({ code: 'listenerCountry', params: { mode: 'deny', countries: 'AU' } }, t)).modeText, 'explain.route.countryMode.deny')
 })
 
 test('未知步骤显示原始类型', () => {

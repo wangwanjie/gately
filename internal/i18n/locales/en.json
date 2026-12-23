@@ -2315,6 +2315,7 @@
   "拒绝 %s 访问 %s（国家过滤：%s）": "Denied %s access to %s (country filter: %s)",
   "拒绝 %s 访问 %s（未放行）": "Denied %s access to %s (not allowed)",
   "拒绝 %s 访问 %s（访问控制）": "Denied %s access to %s (access control)",
+  "拒绝 %s 连接（监听级国家过滤，%s）": "Rejected connection from %s (listener country filter, %s)",
   "拒绝从 %s 发起第三方登录（来源 %s）：%s": "Rejected third-party sign-in started from %s (client %s): %s",
   "拒绝从 HTTPS 重定向到 HTTP": "Refusing a redirect from HTTPS to HTTP",
   "拒绝来自 %s 的敲门（经 %s）：%s": "Rejected knock from %s (via %s): %s",

@@ -205,9 +205,9 @@ test('cleanSiteForSave：不自己认证的反向代理站点保留信任后端�
 
 test('listenerAdvCount 统计非默认的高级项，HTTPS 专属项在 HTTP 监听下不计', () => {
   assert.equal(listenerAdvCount(emptyListener()), 0)
-  const l = { ...emptyListener(), network: 'tcp4', httpPort: 80, accessPort: 443, minTls: '1.3', plainHttp: 'redirect', http3: true, ech: { enable: true, publicName: 'a' }, acceptProxyProtocol: true, autoFirewall: true, remark: ' x ' }
-  assert.equal(listenerAdvCount(l), 10)
-  assert.equal(listenerAdvCount({ ...l, tls: false }), 6)
+  const l = { ...emptyListener(), network: 'tcp4', httpPort: 80, accessPort: 443, minTls: '1.3', plainHttp: 'redirect', http3: true, ech: { enable: true, publicName: 'a' }, acceptProxyProtocol: true, countryMode: 'allow', countries: ['CN'], autoFirewall: true, remark: ' x ' }
+  assert.equal(listenerAdvCount(l), 11)
+  assert.equal(listenerAdvCount({ ...l, tls: false }), 7)
   assert.equal(listenerAdvCount({ ...emptyListener(), remark: '   ' }), 0)
 })
 

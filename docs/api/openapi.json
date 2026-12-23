@@ -5472,6 +5472,15 @@
           "autoFirewall": {
             "type": "boolean"
           },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "countryMode": {
+            "type": "string"
+          },
           "default": {
             "$ref": "#/components/schemas/webservice.Site"
           },
@@ -5539,6 +5548,15 @@
           },
           "autoFirewall": {
             "type": "boolean"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "countryMode": {
+            "type": "string"
           },
           "default": {
             "$ref": "#/components/schemas/webservice.Site"

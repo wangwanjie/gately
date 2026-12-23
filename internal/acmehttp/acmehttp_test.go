@@ -26,6 +26,22 @@ func TestServe(t *testing.T) {
 	}
 }
 
+func TestPending(t *testing.T) {
+	if Pending() {
+		t.Fatal("没有登记时不应有进行中的验证")
+	}
+	Put("a", "a.auth")
+	Put("b", "b.auth")
+	Delete("a")
+	if !Pending() {
+		t.Fatal("还有登记时应有进行中的验证")
+	}
+	Delete("b")
+	if Pending() {
+		t.Fatal("全部移除后不应有进行中的验证")
+	}
+}
+
 func TestProviderStandalone(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

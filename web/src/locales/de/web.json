@@ -313,5 +313,8 @@
   "textVarsHelp": "Inhalt und Antwort-Header fester Textseiten sowie Anfrage-Header der Reverse-Proxys akzeptieren {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'}, {'{1}'} (der von * in der Site-Domain erfasste Teil), {'{STUN_规则名_PORT}'} und die übrigen Weiterleitungsvariablen",
   "headerVarsHelp": "Anfrage-Header-Werte (zum Backend) akzeptieren {'{host}'}, {'{1}'} (der von * in der Site-Domain erfasste Teil), {'{path}'}, {'{ClientIP}'}, {'{STUN_规则名_PORT}'} u. a.; sie werden je Anfrage ersetzt, z. B. X-Tenant: {'{1}'}",
   "siteActionOff": "Website deaktiviert",
-  "siteActionStopped": "Listener läuft nicht"
+  "siteActionStopped": "Listener läuft nicht",
+  "listenerCountryHelp": "Schließt Verbindungen nach Herkunftsland direkt beim Annehmen, noch vor dem TLS-Handshake – vor allen Sites und vor dem Einbruchschutz: Abgewiesene Besucher lösen keine Sperrregeln wie Handshake-Fehler oder Pfadscans aus. Übergibt ein CDN die Besucheradresse per Header, werden Verbindungen vom CDN durchgelassen und die Besucheradresse pro Anfrage geprüft (Antwort 403).",
+  "listenerCountryProxyNote": "PROXY-Protokoll ist aktiv: Verbindungen mit PROXY-Header werden nach dem Lesen der Anfrage anhand der echten Adresse geprüft und mit 403 beantwortet.",
+  "listenerCountryTag": "Länderfilter {codes}"
 }

@@ -77,6 +77,7 @@
     },
     "step": {
       "listener": "進入監聽連接埠 {port}（{entryText}，{tlsText}）",
+      "listenerCountry": "監聽層國家過濾（{modeText}）：{countries}",
       "noCert": "依 SNI {sni} 選擇憑證：沒有可用憑證",
       "cert": "依 SNI {sni} 選擇憑證：{cert}",
       "redirectHTTPS": "純 HTTP 請求，重新導向到 {to}",

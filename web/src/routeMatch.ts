@@ -197,6 +197,7 @@ export function stepText(s: RouteStep, t: Translate): string {
       p.where = p.rule ? t('explain.route.ruleScope', { rule: p.rule }) : ''
       break
     case 'country':
+    case 'listenerCountry':
       p.modeText = t(`explain.route.countryMode.${p.mode === 'deny' ? 'deny' : 'allow'}`)
       break
     case 'auth':

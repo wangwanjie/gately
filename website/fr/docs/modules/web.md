@@ -468,6 +468,15 @@ Le « Filtre de pays » d'un site propose trois modes : désactivé, autoriser u
 - Les adresses de réseaux privés sont toujours autorisées, y compris la plage de NAT opérateur 100.64.0.0/10 utilisée par Tailscale, NetBird, Cloudflare WARP et les overlays similaires ;
 - En mode « Refuser », les adresses dont le pays est introuvable dans la base sont autorisées.
 
+#### Filtre pays de l'écouteur
+
+Les paramètres avancés de l'écouteur proposent aussi un filtre pays. Il s'applique à tous les sites et au site par défaut de cet écouteur et ferme les connexions selon le pays d'origine dès leur acceptation, avant la négociation TLS. Les visiteurs refusés n'atteignent aucun site et ne déclenchent aucune règle de [prévention d'intrusion](/fr/docs/modules/guard) (échecs de négociation, hôte inconnu, sondage de chemins), ce qui convient quand seuls certains pays doivent avoir accès sans que les scanners étrangers remplissent la liste de bannissement.
+
+- Modes, codes pays et base GeoIP identiques au filtre pays des sites ; les adresses LAN sont toujours autorisées ; les modifications s'appliquent immédiatement sans redémarrer l'écouteur ;
+- Les connexions passant par un proxy de confiance (CDN) et les écouteurs qui acceptent le protocole PROXY sont vérifiés selon l'adresse réelle du visiteur une fois la requête lue, avec une réponse 403 en cas de refus ; les échecs de négociation de ces adresses ne sont plus transmis à la prévention d'intrusion ;
+- Les entrées pouvant recevoir du HTTP en clair (écouteur HTTP, port HTTP supplémentaire, HTTP en clair sur le même port) répondent d'abord aux défis ACME HTTP-01 en cours, puis appliquent le filtre ;
+- Les connexions refusées ne sont journalisées qu'au niveau debug et comptées dans `gately_listener_requests_total{action="country_blocked"}` ; le test de route affiche cette étape. Les adresses bannies rejetées par le pare-feu système et la détection de scan du noyau agissent toujours plus tôt.
+
 ### Localisation des IP {#ip-geo}
 
 Avec une base GeoIP importée, l'interface d'administration indique la localisation des adresses IP partout où elle les affiche : audit des visiteurs, principales IP sources des statistiques de site, connexions en cours, listes de bannissement (y compris la protection contre les intrusions), journaux des modules, IP actives de la topologie réseau (masquées pendant l'anonymisation), audit des opérations et adresses autorisées par le port knocking.

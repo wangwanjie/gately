@@ -313,5 +313,8 @@
   "textVarsHelp": "固定文字站點的內容與回應標頭、反向代理的請求標頭可以使用 {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'} {'{1}'}（萬用網域 * 符合的部分）、{'{STUN_规则名_PORT}'} 等變數，寫法同重新導向變數",
   "headerVarsHelp": "發往後端的請求標頭的值可以使用 {'{host}'}、{'{1}'}（站點網域 * 符合的部分）、{'{path}'}、{'{ClientIP}'}、{'{STUN_规则名_PORT}'} 等變數，每次請求展開；例如 X-Tenant: {'{1}'}",
   "siteActionOff": "站點已停用",
-  "siteActionStopped": "監聽未執行"
+  "siteActionStopped": "監聽未執行",
+  "listenerCountryHelp": "連線建立時（TLS 交握之前）依來源國家中斷，先於所有站台與入侵防護：被拒絕的訪客不會觸發交握失敗、路徑探測等封鎖規則。經 CDN 以請求標頭傳遞訪客位址時，CDN 節點的連線放行，於請求階段依訪客位址回傳 403。",
+  "listenerCountryProxyNote": "已開啟接收 PROXY 協定：經 PROXY 協定接入的連線在讀到請求後依真實位址判斷並回傳 403。",
+  "listenerCountryTag": "國家過濾 {codes}"
 }

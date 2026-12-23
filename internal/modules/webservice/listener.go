@@ -75,6 +75,8 @@ type listenerRunner struct {
 	realIP *realIPSource
 	// acts 为在监听层处理、不属于任何站点的请求的统计
 	acts listenerActs
+	// geo 为监听级国家过滤，未开启时为 nil（见 listengeo.go）
+	geo atomic.Pointer[listenerGeo]
 }
 
 // listenerAct 是一种监听级处理的计数、秒级速率与近期访客地址。
@@ -89,6 +91,8 @@ type listenerAct struct {
 type listenerActs struct {
 	redirect listenerAct
 	notFound listenerAct
+	// country 为被监听级国家过滤拒绝的连接与请求
+	country listenerAct
 }
 
 // hit 登记一次监听级处理。
@@ -252,6 +256,10 @@ func (l *listenerRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.TLS == nil && acmehttp.Serve(w, r) {
 		return
 	}
+	// 监听级国家过滤（#221）：先于站点匹配，被拒绝的请求不计入未知域名与入侵防护的路径探测
+	if l.serveCountryDenied(w, r) {
+		return
+	}
 	d := l.dispatch(r)
 	switch d.step {
 	case stepRedirectHTTPSPort:
@@ -368,6 +376,8 @@ func newListenerRunner(cfg Listener, log *logbuf.Logger, auth *authenticator, wa
 	l := &listenerRunner{cfg: cfg, key: cfg.Key, plainHTTP: cfg.PlainHTTP, httpPortMode: cfg.HTTPPortMode, log: log, auth: auth}
 	l.acts.redirect.recent = newRecentIPs()
 	l.acts.notFound.recent = newRecentIPs()
+	l.acts.country.recent = newRecentIPs()
+	l.geo.Store(newListenerGeo(cfg))
 	t, err := buildSiteTable(cfg, log, auth, waf, nil)
 	if err != nil {
 		return nil, err
@@ -444,6 +454,10 @@ func (l *listenerRunner) reportTLSFail(addr, reason string) {
 	// 对端是可信代理（CDN / WAF 回源节点）时，握手阶段拿不到访客的真实地址，计数只会落到代理身上。
 	// 别人可以把自己的 CDN 指向本机并制造握手失败，借此封掉代理、让经它访问的站点全部中断，所以不上报
 	if l.realIP.trustsPeer(ap.Addr().Unmap()) {
+		return
+	}
+	// 被监听级国家过滤拒绝的访客（经 PROXY 协议接入，连接阶段没有拦下）已经访问不了，握手失败不再计数封禁
+	if l.countryDenied(ap.Addr().Unmap()) {
 		return
 	}
 	kind := webprobe.ClassifyTLS(reason)
@@ -554,6 +568,7 @@ func (l *listenerRunner) reload(cfg Listener, waf WAFProvider) error {
 	startTable(t, l.baseCtx)
 	l.cfg = cfg
 	l.setECH(cfg.echOf())
+	l.geo.Store(newListenerGeo(cfg))
 	l.table.Store(t)
 	prev.retire(t)
 	l.log.Infof("站点配置已更新（%d 个站点），监听未中断", len(t.sites))
@@ -571,6 +586,9 @@ func (l *listenerRunner) start(certs CertSource, trusted []string) (err error) {
 	if ln, err = l.wrapProxyProtocol(ln, trusted); err != nil {
 		return err
 	}
+	// 监听级国家过滤在 TLS 之前执行（见 listengeo.go）；同一端口同时接受明文 HTTP 时可能收到 HTTP-01 验证请求
+	tlsOnly := l.cfg.TLS && l.cfg.PlainHTTP == ""
+	ln = l.wrapGeo(ln, tlsOnly)
 	// 监听成功后立即登记为开放端口，启动失败时撤销；停止时由 stop 撤销
 	// 同时登记为本实例的 Web 服务监听：站点后端指向它时后台登录 Cookie 原样交给它（见 admincookie.go）
 	l.releases = append(l.releases, openports.Hold(ln.Addr()), httpx.HoldWebListen(ln.Addr()))
@@ -645,6 +663,9 @@ func (l *listenerRunner) start(certs CertSource, trusted []string) (err error) {
 		if err == nil {
 			hl, err = l.wrapProxyProtocol(hl, trusted)
 		}
+		if err == nil {
+			hl = l.wrapGeo(hl, false)
+		}
 		if err != nil {
 			l.httpErr = fmt.Sprintf("HTTP 端口 %d 监听失败: %v", l.cfg.HTTPPort, err)
 			l.log.Errorf("%s", l.httpErr)
@@ -661,7 +682,7 @@ func (l *listenerRunner) start(certs CertSource, trusted []string) (err error) {
 		l.log.Warnf("登记进程内监听失败: %v", err)
 	} else {
 		l.memLn = ml
-		memLn = wrapTLS(ml)
+		memLn = wrapTLS(l.wrapGeo(ml, tlsOnly))
 	}
 	l.startAt = time.Now()
 	startTable(l.current(), baseCtx)

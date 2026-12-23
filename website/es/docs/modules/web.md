@@ -468,6 +468,15 @@ El «Filtro de países» de un sitio tiene tres modos: desactivado, permitir sol
 - Las direcciones de redes privadas siempre se permiten, incluido el rango CGNAT 100.64.0.0/10 que usan Tailscale, NetBird, Cloudflare WARP y redes superpuestas similares;
 - En el modo «Denegar», se permiten las direcciones cuyo país no se encuentra en la base de datos.
 
+#### Filtro de países del listener
+
+La configuración avanzada del listener también tiene un filtro de países. Se aplica a todos los sitios y al sitio predeterminado de ese listener y cierra las conexiones según el país de origen en cuanto se aceptan, antes del handshake TLS. Los visitantes rechazados no llegan a ningún sitio ni activan reglas de [prevención de intrusiones](/es/docs/modules/guard) como fallos de handshake, dominio desconocido o sondeo de rutas; útil cuando solo algunos países deben tener acceso y no se quiere que los escáneres extranjeros llenen la lista de bloqueos.
+
+- Modos, códigos de país y requisito de base GeoIP iguales que en el filtro de países del sitio; las direcciones de la LAN siempre pasan; los cambios se aplican al instante sin reiniciar el listener;
+- Las conexiones desde un proxy de confianza (CDN) y los listeners que aceptan el protocolo PROXY se comprueban por la dirección real del visitante tras leer la petición, con 403 si se rechazan; los fallos de handshake de esas direcciones tampoco se pasan ya a la prevención de intrusiones;
+- Las entradas que pueden recibir HTTP sin cifrar (listener HTTP, puerto HTTP adicional, HTTP sin cifrar en el mismo puerto) responden primero a las validaciones ACME HTTP-01 en curso y después aplican el filtro;
+- Las conexiones rechazadas solo se registran en nivel debug y se cuentan en `gately_listener_requests_total{action="country_blocked"}`; la prueba de rutas muestra este paso. Las direcciones bloqueadas que descarta el cortafuegos del sistema y la detección de escaneos del kernel siguen actuando antes.
+
 ### Ubicación de IP {#ip-geo}
 
 Con una base GeoIP importada, la interfaz de administración muestra la ubicación de las direcciones IP allí donde las lista: auditoría de visitantes, IP de origen principales en las estadísticas del sitio, conexiones en vivo, listas de bloqueo (también en la protección contra intrusiones), registros de los módulos, IP activas en la topología de red (ocultas mientras el enmascarado está activo), la auditoría de operaciones y las direcciones permitidas por el golpeo de puertos.

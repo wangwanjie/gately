@@ -352,6 +352,8 @@ func (m *Module) Metrics() []module.Sample {
 			map[string]string{"listener": l.label, "action": "https_redirect"}, float64(l.run.acts.redirect.total.Load()))
 		add("gately_listener_requests_total", "Requests handled by the listener itself without a site", module.MetricCounter,
 			map[string]string{"listener": l.label, "action": "not_found"}, float64(l.run.acts.notFound.total.Load()))
+		add("gately_listener_requests_total", "Requests handled by the listener itself without a site", module.MetricCounter,
+			map[string]string{"listener": l.label, "action": "country_blocked"}, float64(l.run.acts.country.total.Load()))
 	}
 	return out
 }

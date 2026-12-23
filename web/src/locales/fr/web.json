@@ -313,5 +313,8 @@
   "textVarsHelp": "Le contenu et les en-têtes de réponse d'un texte fixe, ainsi que les en-têtes de requête du reverse proxy, acceptent {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'}, {'{1}'} (partie couverte par * dans le domaine du site), {'{STUN_规则名_PORT}'} et les autres variables de redirection",
   "headerVarsHelp": "Les valeurs des en-têtes de requête (vers le backend) acceptent {'{host}'}, {'{1}'} (partie couverte par * dans le domaine du site), {'{path}'}, {'{ClientIP}'}, {'{STUN_规则名_PORT}'}, etc., remplacées à chaque requête ; exemple : X-Tenant: {'{1}'}",
   "siteActionOff": "site désactivé",
-  "siteActionStopped": "écouteur arrêté"
+  "siteActionStopped": "écouteur arrêté",
+  "listenerCountryHelp": "Ferme les connexions selon le pays d'origine dès leur acceptation, avant la négociation TLS, en amont de tous les sites et de la prévention d'intrusion : les visiteurs refusés ne déclenchent aucune règle de bannissement (échecs de négociation, sondage de chemins…). Quand un CDN transmet l'adresse du visiteur dans un en-tête, les connexions du CDN passent et l'adresse du visiteur est vérifiée à chaque requête, avec une réponse 403.",
+  "listenerCountryProxyNote": "Le protocole PROXY est activé : les connexions avec un en-tête PROXY sont vérifiées selon l'adresse réelle une fois la requête lue, avec une réponse 403.",
+  "listenerCountryTag": "Filtre pays {codes}"
 }

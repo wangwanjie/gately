@@ -313,5 +313,8 @@
   "textVarsHelp": "Fixed-text content and response headers, plus reverse-proxy request headers, accept {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'}, {'{1}'} (the part matched by * in the site domain), {'{STUN_规则名_PORT}'} and the other redirect variables",
   "headerVarsHelp": "Request header values (sent to the backend) accept {'{host}'}, {'{1}'} (the part matched by * in the site domain), {'{path}'}, {'{ClientIP}'}, {'{STUN_规则名_PORT}'} and more, expanded per request; for example X-Tenant: {'{1}'}",
   "siteActionOff": "site disabled",
-  "siteActionStopped": "listener not running"
+  "siteActionStopped": "listener not running",
+  "listenerCountryHelp": "Closes connections by source country as soon as they are accepted, before the TLS handshake, ahead of every site and of intrusion prevention: blocked visitors never trigger ban rules such as handshake failures or path probes. When a CDN passes the visitor address in a header, connections from the CDN are let through and the visitor address is checked per request, returning 403.",
+  "listenerCountryProxyNote": "PROXY protocol is on: connections that arrive with a PROXY header are checked by their real address once the request is read, returning 403.",
+  "listenerCountryTag": "Country filter {codes}"
 }

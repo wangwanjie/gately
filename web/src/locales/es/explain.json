@@ -77,6 +77,7 @@
     },
     "step": {
       "listener": "Entra por el puerto de listener {port} ({entryText}, {tlsText})",
+      "listenerCountry": "Filtro de países del listener ({modeText}): {countries}",
       "noCert": "Certificado para SNI {sni}: ninguno disponible",
       "cert": "Certificado para SNI {sni}: {cert}",
       "redirectHTTPS": "Solicitud sin cifrar, redirigida a {to}",

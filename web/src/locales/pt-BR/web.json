@@ -313,5 +313,8 @@
   "textVarsHelp": "O conteúdo e os cabeçalhos de resposta do texto fixo, e os cabeçalhos de requisição do proxy reverso, aceitam {'{host}'} {'{port}'} {'{path}'} {'{args}'} {'{ClientIP}'}, {'{1}'} (parte coberta por * no domínio do site), {'{STUN_规则名_PORT}'} e as demais variáveis de redirecionamento",
   "headerVarsHelp": "Os valores dos cabeçalhos de requisição (ao backend) aceitam {'{host}'}, {'{1}'} (parte coberta por * no domínio do site), {'{path}'}, {'{ClientIP}'}, {'{STUN_规则名_PORT}'} etc., substituídos a cada requisição; por exemplo X-Tenant: {'{1}'}",
   "siteActionOff": "site desativado",
-  "siteActionStopped": "escuta parada"
+  "siteActionStopped": "escuta parada",
+  "listenerCountryHelp": "Fecha conexões pelo país de origem assim que são aceitas, antes do handshake TLS, à frente de todos os sites e da prevenção de intrusão: visitantes bloqueados não acionam regras de banimento como falhas de handshake ou sondagem de caminhos. Quando um CDN envia o endereço do visitante em um cabeçalho, as conexões do CDN passam e o endereço do visitante é verificado a cada requisição, respondendo 403.",
+  "listenerCountryProxyNote": "O protocolo PROXY está ativado: conexões com cabeçalho PROXY são verificadas pelo endereço real depois que a requisição é lida, respondendo 403.",
+  "listenerCountryTag": "Filtro de países {codes}"
 }
