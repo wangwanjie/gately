@@ -27,7 +27,9 @@ test('显示序号：不同模块同序号分开，按跨模块标识去重，�
 test('keyPhrase 取归一化消息里最长的固定片段', () => {
   assert.equal(keyPhrase('dial tcp <ip>: connect: connection refused'), 'connect: connection refused')
   assert.equal(keyPhrase('#'), '')
-  assert.equal(keyPhrase('say "hi" to # friends now'), 'say  hi  to')
+  assert.equal(keyPhrase('say "hi" to # friends now'), 'friends now')
+  // 带引号的消息（Go 的 %q）取不含引号的最长片段，回填后仍是原消息的子串
+  assert.equal(keyPhrase('open "config.yaml" failed: permission denied for user'), 'failed: permission denied for user')
 })
 
 test('trimHead 裁掉头部时从 seen 删除被裁行，往前翻页能重新取回', () => {

@@ -83,7 +83,8 @@ export function trimHead<T extends { module: string; origSeq: number }>(rows: T[
 // 点击高频错误时回填为带引号的短语，命中同一类错误
 export function keyPhrase(pattern: string): string {
   const parts = pattern
-    .split(/<ip>|<id>|#/)
+    // 双引号也作分隔：回填时整段放进引号里按子串匹配，片段里不能带引号，也不能把引号换成别的字符
+    .split(/<ip>|<id>|#|"/)
     .map((s) => s.trim().replace(/^[:：,，.\s]+|[:：,，.\s]+$/g, ''))
     .filter((s) => s.length >= 2)
   if (!parts.length) {
@@ -91,5 +92,5 @@ export function keyPhrase(pattern: string): string {
   }
   const best = parts.reduce((a, b) => (b.length > a.length ? b : a))
   const cut = best.length > 60 ? best.slice(0, 60) : best
-  return cut.includes('"') ? cut.replace(/"/g, ' ').trim() : cut
+  return cut
 }
