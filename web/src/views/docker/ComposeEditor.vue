@@ -30,7 +30,7 @@
         <el-form-item :label="t('docker.compose.editor.content')" class="grow">
           <div class="full">
             <div v-if="!project" class="tpl"><el-button size="small" text type="primary" @click="insertSample">{{ t('docker.compose.editor.insertSample') }}</el-button></div>
-            <el-input ref="editorRef" v-model="content" type="textarea" :rows="isMobile ? 18 : 22" spellcheck="false" class="mono editor" :readonly="!!project && !writable" placeholder="services:&#10;  app:&#10;    image: nginx" @keyup="trackCursor" @click="trackCursor" @keydown.tab.exact.prevent="indent" />
+            <el-input ref="editorRef" v-model="content" type="textarea" :rows="isMobile ? 18 : 22" spellcheck="false" class="mono editor" :readonly="(!!project && !writable) || saving" placeholder="services:&#10;  app:&#10;    image: nginx" @keyup="trackCursor" @click="trackCursor" @keydown.tab.exact.prevent="indent" />
             <!-- 光标行列与基础检查：Tab 键插入两个空格；检查问题可点击定位到行，标明尚未经 docker compose 校验 -->
             <div class="ed-meta">
               <span class="mono" data-testid="compose-cursor">{{ t('dockerUx.compose.cursor', { line: cursor.line, col: cursor.col }) }}</span>
@@ -287,6 +287,7 @@ async function save(apply: boolean) {
     return
   }
   const proj = props.project!
+  // 保存期间文本框只读：返回后以当前内容为基线、成功时直接关闭，期间再输入的内容会被当成已保存而丢掉
   const sent = content.value
   saving.value = true
   outcome.value = null

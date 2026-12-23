@@ -101,3 +101,8 @@ test('变更摘要包含容器改名，名称留空（沿用原名）不算修�
   assert.deepEqual(specDiff({ name: 'a', image: 'x' }, { name: 'b', image: 'x' }), [{ area: 'other', kind: 'changed', item: 'name' }])
   assert.deepEqual(specDiff({ name: 'a', image: 'x' }, { name: '', image: 'x' }), [])
 })
+
+test('Compose 编辑器保存期间文本框只读，保存后的基线就是实际提交的内容', () => {
+  const ed = readFileSync(fileURLToPath(new URL('../src/views/docker/ComposeEditor.vue', import.meta.url)), 'utf8')
+  assert.match(ed, /v-model="content"[^>]*:readonly="\(!!project && !writable\) \|\| saving"/)
+})
