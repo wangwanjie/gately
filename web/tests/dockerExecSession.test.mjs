@@ -129,3 +129,10 @@ test('容器终端复用 Web 终端的按键栏、粘贴面板、字号偏好与
   const kb = readFileSync(fileURLToPath(new URL('../src/components/terminal/MobileKeybar.vue', import.meta.url)), 'utf8')
   assert.match(kb, /<button v-if="shortcuts !== false" class="kb wide"/)
 })
+
+test('容器恢复运行后解除冻结为已断开，可以手动重新连接；其他状态不受影响', () => {
+  assert.equal(run(['connect', 'open', 'freeze', 'thaw']), 'closed')
+  assert.equal(canConnect(run(['connect', 'open', 'freeze', 'thaw'])), true)
+  assert.equal(run(['connect', 'open', 'thaw']), 'connected')
+  assert.equal(run(['thaw']), 'idle')
+})

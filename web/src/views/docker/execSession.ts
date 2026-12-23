@@ -7,7 +7,8 @@
 export type ExecStatus = 'idle' | 'connecting' | 'connected' | 'closed' | 'failed' | 'userClosed' | 'frozen'
 
 // fail：连上后很快被服务端关闭并带有错误说明（如容器里没有所选 Shell），按连接失败处理
-export type ExecEvent = 'connect' | 'open' | 'error' | 'close' | 'fail' | 'userClose' | 'freeze'
+// thaw：容器重新运行（如在详情里重启后），冻结解除为已断开，可手动重新连接
+export type ExecEvent = 'connect' | 'open' | 'error' | 'close' | 'fail' | 'userClose' | 'freeze' | 'thaw'
 
 // nextStatus 返回事件发生后的状态；不适用的事件保持原状态
 export function nextStatus(cur: ExecStatus, ev: ExecEvent): ExecStatus {
@@ -30,6 +31,8 @@ export function nextStatus(cur: ExecStatus, ev: ExecEvent): ExecStatus {
       return cur === 'connecting' || cur === 'connected' ? 'userClosed' : cur
     case 'freeze':
       return cur === 'idle' || cur === 'userClosed' ? cur : 'frozen'
+    case 'thaw':
+      return cur === 'frozen' ? 'closed' : cur
   }
 }
 

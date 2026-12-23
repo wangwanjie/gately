@@ -469,6 +469,9 @@ watch(
   (v) => {
     if (v) {
       freeze()
+    } else {
+      // 容器恢复运行：解除冻结，显示「重新连接」，不自动连接
+      dispatch('thaw')
     }
   },
   { immediate: true },
