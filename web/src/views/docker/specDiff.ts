@@ -31,6 +31,7 @@ interface DeviceLike {
 }
 
 export interface SpecLike {
+  name?: string
   image?: string
   command?: string
   entrypoint?: string
@@ -131,6 +132,10 @@ export function specDiff(before: SpecLike, after: SpecLike): SpecChange[] {
   scalar('command', '', before.entrypoint, after.entrypoint, out)
   keyedDiff('labels', new Map(Object.entries(before.labels ?? {})), new Map(Object.entries(after.labels ?? {})), out, false)
   scalar('restart', after.restart ?? '', `${before.restart}/${before.restartMaxRetries ?? 0}`, `${after.restart}/${after.restartMaxRetries ?? 0}`, out)
+  // 编辑时可以改名，后端重建时采用新名称；名称留空表示沿用原名
+  if (after.name) {
+    scalar('other', 'name', before.name, after.name, out)
+  }
   scalar('other', 'workdir', before.workdir, after.workdir, out)
   scalar('other', 'hostname', before.hostname, after.hostname, out)
   scalar('other', 'tty', !!before.tty, !!after.tty, out)

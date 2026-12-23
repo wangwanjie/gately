@@ -96,3 +96,8 @@ test('异步加载的容器表单按显示状态初始化：挂载时已打开�
   assert.doesNotMatch(form, /@open="onOpen"/)
   assert.match(form, /watch\(\s*\(\) => props\.modelValue,\s*\(v\) => \{\s*if \(v\) \{\s*void onOpen\(\)\s*\}\s*\},\s*\{ immediate: true \},?\s*\)/)
 })
+
+test('变更摘要包含容器改名，名称留空（沿用原名）不算修改', () => {
+  assert.deepEqual(specDiff({ name: 'a', image: 'x' }, { name: 'b', image: 'x' }), [{ area: 'other', kind: 'changed', item: 'name' }])
+  assert.deepEqual(specDiff({ name: 'a', image: 'x' }, { name: '', image: 'x' }), [])
+})
