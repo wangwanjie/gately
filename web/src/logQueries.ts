@@ -12,7 +12,8 @@ export const SAFE_KEYS = ['level', 'range', 'status'] as const
 // 完整条件额外保存的字段
 export const FULL_KEYS = ['q', 'exclude', 'ip', 'host', 'site', 'listener', 'listenerLabel', 'source'] as const
 
-const LEVELS = ['all', 'info', 'warn', 'error', 'debug']
+// 查看器的级别选项；链接里的 debug（调试及以上）等同全部，还原时归为 all，筛选标签不会显示成「信息及以上」
+const LEVELS = ['all', 'info', 'warn', 'error']
 // 状态码条件只允许数字、x、逗号、连字符与空格，链接里不会混进其他内容
 const STATUS_RE = /^[0-9xX,\- ]{1,40}$/
 
@@ -59,7 +60,9 @@ export function pickFilters(f: LogFilters, full: boolean): Partial<Record<string
 // applySaved 把保存的条件还原为完整的筛选条件（未保存的字段为默认值），丢弃无效值
 export function applySaved(saved: Partial<Record<string, string>>): LogFilters {
   const f = emptyFilters()
-  if (saved.level && LEVELS.includes(saved.level)) {
+  if (saved.level === 'debug') {
+    f.level = 'all'
+  } else if (saved.level && LEVELS.includes(saved.level)) {
     f.level = saved.level
   }
   if (saved.range && (RANGES as readonly string[]).includes(saved.range) && saved.range !== 'custom') {

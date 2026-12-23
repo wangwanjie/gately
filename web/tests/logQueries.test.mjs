@@ -54,3 +54,9 @@ test('查询链接只带模块与白名单字段，解析时忽略其他参数',
   assert.equal(parseShared({ q: 'x' }), null)
   assert.equal(parseShared({ level: 'nope' }), null)
 })
+
+test('级别 debug 等同全部：还原保存的条件或查询链接时归为 all', () => {
+  assert.equal(applySaved({ level: 'debug' }).level, 'all')
+  assert.equal(applySaved({ level: 'warn' }).level, 'warn')
+  assert.equal(applySaved({ level: 'trace' }).level, 'all')
+})
