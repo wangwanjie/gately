@@ -52,7 +52,7 @@ Tailscale, frp, cloudflared, File Browser und rclone betreiben die offiziellen e
 
 Auf jeder Modulseite lassen sich die Programme online installieren, aktualisieren und zurücksetzen. Sie werden unter `bin/` installiert, frühere Versionen liegen in `bin/.versions/`; Details unter [Online installieren, aktualisieren und zurücksetzen](/de/docs/modules/tunnels#install). Sie können die Binärdateien auch selbst in das Konfigurationsverzeichnis legen, bei Docker-Bereitstellungen zum Beispiel `./gately-data/bin/frpc`; Tailscale benötigt sowohl `tailscale` als auch `tailscaled`.
 
-## Laufzeitprotokolle
+## Laufzeitprotokolle {#runtime-logs}
 
 Die Laufzeitprotokolle des Systems und aller Module werden standardmäßig nach `logs/` im Konfigurationsverzeichnis geschrieben und sind daher nach einem Neustart oder Upgrade weiterhin im Tab „Laufzeitprotokolle” der Seite „Überwachung & Diagnose → Protokolle” und in jedem Modul sichtbar:
 

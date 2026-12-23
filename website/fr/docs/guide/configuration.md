@@ -52,7 +52,7 @@ Tailscale, frp, cloudflared, File Browser et rclone supervisent les programmes e
 
 Chaque page de module permet l'installation, la mise à jour et le retour arrière en ligne : les programmes sont installés dans `bin/` et les anciennes versions conservées dans `bin/.versions/`. Voir [Installation, mise à jour et retour arrière en ligne](/fr/docs/modules/tunnels#install). Vous pouvez aussi placer les binaires vous-même dans le dossier de configuration, avec Docker par exemple `./gately-data/bin/frpc` ; Tailscale nécessite à la fois `tailscale` et `tailscaled`.
 
-## Journaux d'exécution
+## Journaux d'exécution {#runtime-logs}
 
 Les journaux d'exécution du système et de chaque module sont écrits par défaut dans `logs/` du répertoire de configuration ; ils restent donc consultables dans l'onglet « Journaux d'exécution » de la page « Supervision et diagnostic → Journaux » et dans chaque module après un redémarrage ou une mise à jour :
 

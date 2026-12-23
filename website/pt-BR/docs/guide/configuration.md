@@ -52,7 +52,7 @@ Tailscale, frp, cloudflared, File Browser e rclone gerenciam os programas extern
 
 A página de cada módulo permite instalar, atualizar e reverter online; o programa fica em `bin/` e as versões anteriores em `bin/.versions/`. Veja os detalhes em [Instalação, atualização e reversão online](/pt-BR/docs/modules/tunnels#install). Você também pode colocar os binários no diretório de configuração por conta própria, em implantações com Docker por exemplo `./gately-data/bin/frpc`; o Tailscale precisa de `tailscale` e `tailscaled`.
 
-## Logs de execução
+## Logs de execução {#runtime-logs}
 
 Os logs do sistema e os logs de execução de cada módulo são gravados por padrão em `logs/` no diretório de configuração; depois de reiniciar ou atualizar, continuam disponíveis na aba "Logs de execução" da página "Monitoramento e diagnóstico → Logs" e na página de cada módulo:
 

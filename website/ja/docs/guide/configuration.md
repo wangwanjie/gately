@@ -52,7 +52,7 @@ Tailscale、frp、cloudflared、File Browser、rclone は公式の外部プロ�
 
 各モジュールページからオンラインでインストール、更新、ロールバックできます。プログラムは `bin/` に、旧バージョンは `bin/.versions/` に保存されます。詳しくは [オンラインでのインストール・更新・ロールバック](/ja/docs/modules/tunnels#install) を参照してください。バイナリを自分で設定ディレクトリに置くこともできます（Docker でデプロイする場合の例：`./gately-data/bin/frpc`）。Tailscale には `tailscale` と `tailscaled` の両方が必要です。
 
-## 実行ログ
+## 実行ログ {#runtime-logs}
 
 システムと各モジュールの実行ログは、既定で設定ディレクトリの `logs/` に書き込まれます。再起動やアップグレードの後も「監視と診断 → ログ」ページの「実行ログ」タブと各モジュールのページで確認できます。
 

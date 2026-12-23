@@ -52,7 +52,7 @@ Tailscale, frp, cloudflared, File Browser and rclone supervise the official exte
 
 Each module page can install, update and roll back its program online. Programs are installed in `bin/` and older versions are kept in `bin/.versions/`; see [Online install, update and rollback](/en/docs/modules/tunnels#install). You can also put the binaries into the config directory yourself, for example `./gately-data/bin/frpc` in Docker deployments; Tailscale needs both `tailscale` and `tailscaled`.
 
-## Runtime logs
+## Runtime logs {#runtime-logs}
 
 System and module runtime logs are written to `logs/` in the configuration directory by default, so they are still available on the "Runtime Logs" tab of "Monitoring & Diagnostics → Logs" and on each module page after a restart or upgrade:
 

@@ -52,7 +52,7 @@ Tailscale、frp、cloudflared、File Browser 與 rclone 託管官方的外部程
 
 各模組頁面可以線上安裝、更新與回滾，程式裝在 `bin/` 下，舊版本儲存在 `bin/.versions/`，詳見 [線上安裝、更新與回滾](/zh-TW/docs/modules/tunnels#install)。也可以自行把執行檔放進設定目錄，Docker 部署時例如 `./gately-data/bin/frpc`；Tailscale 需要同時提供 `tailscale` 與 `tailscaled`。
 
-## 執行日誌
+## 執行日誌 {#runtime-logs}
 
 系統日誌與各模組的執行日誌預設寫入設定目錄下的 `logs/`，重新啟動或升級後仍可在「監控與診斷 → 日誌」頁的「執行日誌」分頁與各模組頁面查看：
 

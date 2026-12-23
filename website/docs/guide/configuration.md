@@ -52,7 +52,7 @@ Tailscale、frp、cloudflared、File Browser 与 rclone 托管官方的外部程
 
 各模块页面可以在线安装、更新与回滚，程序装在 `bin/` 下，旧版本保存在 `bin/.versions/`，详见 [在线安装、更新与回滚](/docs/modules/tunnels#install)。也可以自行把二进制放进配置目录，Docker 部署时例如 `./gately-data/bin/frpc`；Tailscale 需要同时提供 `tailscale` 与 `tailscaled`。
 
-## 运行日志
+## 运行日志 {#runtime-logs}
 
 系统日志与各模块的运行日志默认写入配置目录下的 `logs/`，重启或升级后仍可在「监控与诊断 → 日志」页的「运行日志」标签和各模块页面查看：
 

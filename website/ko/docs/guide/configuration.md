@@ -52,7 +52,7 @@ Tailscale, frp, cloudflared, File Browser, rclone은 공식 외부 프로그램�
 
 각 모듈 페이지에서 온라인으로 설치, 업데이트, 롤백할 수 있습니다. 프로그램은 `bin/`에 설치되고 이전 버전은 `bin/.versions/`에 보관됩니다. 자세한 내용은 [온라인 설치, 업데이트, 롤백](/ko/docs/modules/tunnels#install)을 참고하세요. 바이너리를 설정 디렉터리에 직접 넣을 수도 있으며, Docker 배포에서는 예를 들어 `./gately-data/bin/frpc`입니다. Tailscale은 `tailscale`과 `tailscaled`가 모두 필요합니다.
 
-## 실행 로그
+## 실행 로그 {#runtime-logs}
 
 시스템과 각 모듈의 실행 로그는 기본적으로 설정 디렉터리의 `logs/`에 기록되므로, 재시작하거나 업그레이드한 뒤에도 「모니터링 및 진단 → 로그」 페이지의 「실행 로그」 탭과 각 모듈 페이지에서 볼 수 있습니다.
 
