@@ -55,7 +55,11 @@
           @copy="(r: Row) => copyText(entryLine(r, { module: moduleLabel(r.module ?? '') }))"
           @copy-group="(rs: Row[], whole: boolean) => copyText(groupText(rs, whole))"
         />
-        <div v-else class="empty" data-test="log-multi-empty">{{ loaded ? (error || t('components.logViewer.noMatch')) : t('logx.empty.loading') }}</div>
+        <div v-else class="empty" data-test="log-multi-empty">
+          {{ loaded ? (error || t('components.logViewer.noMatch')) : t('logx.empty.loading') }}
+          <!-- 首屏加载失败后轮询不会再跑，给出重试入口重新加载 -->
+          <el-button v-if="loaded && error" size="small" link type="primary" data-test="log-multi-retry" @click="reload">{{ t('common.retry') }}</el-button>
+        </div>
       </div>
     </div>
     <LogDetail :entry="detail" :mobile="isMobile" :module-label="detail ? moduleLabel(detail.module ?? '') : ''" :url="detailUrl" @close="detail = null" />
@@ -205,6 +209,10 @@ async function poll() {
       }
     }
   } catch (e) {
+    // 条件已变化（新的首屏加载已开始）时，过期请求的失败不影响当前状态
+    if (my !== gen) {
+      return
+    }
     failing.value = true
     lastError.value = errorText(e)
   }

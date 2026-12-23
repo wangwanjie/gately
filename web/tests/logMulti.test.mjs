@@ -54,3 +54,10 @@ test('跨模块查看裁过头部后翻页游标一律改为从当前第一条�
   assert.match(src, /if \(r\.trimmed\) \{\s*next\.value = 'trimmed'\s*\}/)
   assert.doesNotMatch(src, /next\.value \|\| 'trimmed'/)
 })
+
+test('跨模块查看首屏失败后可重试，过期轮询的失败不标记更新失败', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../src/components/LogMultiViewer.vue', import.meta.url), 'utf8')
+  assert.match(src, /v-if="loaded && error"[^>]*@click="reload"/)
+  assert.match(src, /catch \(e\) \{\s*\/\/[^\n]*\n\s*if \(my !== gen\) \{\s*return\s*\}\s*failing\.value = true/)
+})
