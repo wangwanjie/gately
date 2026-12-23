@@ -38,16 +38,21 @@ func (a *App) debugState(id string) time.Time {
 	return a.logDebug.until[id]
 }
 
-// applyLogLevelTo 把生效级别应用到一个缓冲：开启了临时调试的模块保持 debug，其余按设置
+// applyLogLevelTo 把生效级别应用到一个缓冲：开启了临时调试的模块保持 debug，其余按设置。
+// 判断与设置级别都在 logDebug.mu 内完成，避免与同时结束调试的请求交错后停留在调试级别（之后没有定时器恢复）
 func (a *App) applyLogLevelTo(id string, buf *logbuf.Buffer, s Settings) {
-	if t := a.debugState(id); !t.IsZero() && time.Now().Before(t) {
+	level := effectiveLogLevel(s)
+	a.logDebug.mu.Lock()
+	defer a.logDebug.mu.Unlock()
+	if t := a.logDebug.until[id]; !t.IsZero() && time.Now().Before(t) {
 		buf.SetMinLevel(logbuf.LevelDebug)
 		return
 	}
-	buf.SetMinLevel(effectiveLogLevel(s))
+	buf.SetMinLevel(level)
 }
 
-// startDebug 开启模块的临时调试日志，到期自动恢复为设置中的级别；重复开启时按新的时长重新计时
+// startDebug 开启模块的临时调试日志，到期自动恢复为设置中的级别；重复开启时按新的时长重新计时。
+// 登记到期时间与切换级别在同一把锁内完成，并发的开启、结束与到期不会让登记状态与实际级别不一致
 func (a *App) startDebug(id string, buf *logbuf.Buffer, d time.Duration) time.Time {
 	until := time.Now().Add(d)
 	a.logDebug.mu.Lock()
@@ -56,29 +61,41 @@ func (a *App) startDebug(id string, buf *logbuf.Buffer, d time.Duration) time.Ti
 		a.logDebug.timers = map[string]*time.Timer{}
 	}
 	if t := a.logDebug.timers[id]; t != nil {
+		// 旧定时器可能已触发、正在等锁：它只结束与自己到期时间相同的那一次调试，见 endDebug
 		t.Stop()
 	}
 	a.logDebug.until[id] = until
-	a.logDebug.timers[id] = time.AfterFunc(d, func() { a.stopDebug(id, buf, true) })
-	a.logDebug.mu.Unlock()
+	a.logDebug.timers[id] = time.AfterFunc(d, func() { a.endDebug(id, buf, until, true) })
 	buf.SetMinLevel(logbuf.LevelDebug)
+	a.logDebug.mu.Unlock()
 	buf.Logger("").Infof("已临时开启调试日志，至 %s 自动恢复", until.Local().Format("15:04:05"))
 	return until
 }
 
 // stopDebug 结束临时调试日志并恢复设置中的级别；expired 表示到期自动结束
 func (a *App) stopDebug(id string, buf *logbuf.Buffer, expired bool) {
+	a.endDebug(id, buf, time.Time{}, expired)
+}
+
+// endDebug 结束临时调试日志并恢复设置中的级别。only 不为零值时只结束到期时间等于它的那一次调试：
+// 到期定时器据此忽略已被重新开启（重新计时）的调试，避免旧定时器提前结束新的一次
+func (a *App) endDebug(id string, buf *logbuf.Buffer, only time.Time, expired bool) {
+	// 设置快照在加锁前取得，不在 logDebug.mu 内嵌套获取设置锁
+	level := effectiveLogLevel(a.settingsSnapshot())
 	a.logDebug.mu.Lock()
+	cur, had := a.logDebug.until[id]
+	if !only.IsZero() && (!had || !cur.Equal(only)) {
+		a.logDebug.mu.Unlock()
+		return
+	}
 	if t := a.logDebug.timers[id]; t != nil {
 		t.Stop()
 	}
-	_, had := a.logDebug.until[id]
 	delete(a.logDebug.until, id)
 	delete(a.logDebug.timers, id)
+	buf.SetMinLevel(level)
 	a.logDebug.mu.Unlock()
-	buf.SetMinLevel(effectiveLogLevel(a.settingsSnapshot()))
 	if had {
-		level := effectiveLogLevel(a.settingsSnapshot())
 		if expired {
 			buf.Logger("").Infof("临时调试日志已到期，恢复为 %s 级别", level)
 		} else {

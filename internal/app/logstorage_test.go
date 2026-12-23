@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"sync"
 	"testing"
 	"time"
 
@@ -56,4 +57,46 @@ func TestLogTemporaryDebug(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("到期应记一条说明: %+v", pf.Since(0))
 	}
+}
+
+// 并发开启与结束临时调试时，最终状态必须一致：没有登记到期时间就不能停留在调试级别（否则没有定时器恢复，
+// 调试日志会一直开着），登记了到期时间则应处于调试级别。
+func TestLogTemporaryDebugConcurrentStartStop(t *testing.T) {
+	a, _, _ := loginApp(t)
+	pf := a.modules[0].logs
+	for round := 0; round < 200; round++ {
+		var wg sync.WaitGroup
+		for i := 0; i < 8; i++ {
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				if i%2 == 0 {
+					a.startDebug("portforward", pf, time.Hour)
+				} else {
+					a.stopDebug("portforward", pf, false)
+				}
+			}(i)
+		}
+		wg.Wait()
+		active := !a.debugState("portforward").IsZero()
+		if active != pf.Enabled(logbuf.LevelDebug) {
+			t.Fatalf("第 %d 轮状态不一致：登记的调试=%v，实际调试级别=%v", round, active, pf.Enabled(logbuf.LevelDebug))
+		}
+	}
+	a.stopDebug("portforward", pf, false)
+}
+
+// 旧的到期定时器在重新开启之后才执行（Stop 时它已触发、正等待锁）时，不能结束新开启的调试。
+func TestLogTemporaryDebugStaleTimer(t *testing.T) {
+	a, _, _ := loginApp(t)
+	pf := a.modules[0].logs
+	for round := 0; round < 200; round++ {
+		a.startDebug("portforward", pf, time.Microsecond)
+		a.startDebug("portforward", pf, time.Hour)
+		time.Sleep(200 * time.Microsecond)
+		if a.debugState("portforward").IsZero() || !pf.Enabled(logbuf.LevelDebug) {
+			t.Fatalf("第 %d 轮：旧定时器结束了新开启的调试", round)
+		}
+	}
+	a.stopDebug("portforward", pf, false)
 }
