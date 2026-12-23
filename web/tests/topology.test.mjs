@@ -580,3 +580,88 @@ test('buildLayout 非反向代理站点先列去向节点，再列按用户分�
   const kids2 = buildLayout(act, new Set(), '').nodes.filter((n) => n.parent === 's:a/st').map((n) => n.id)
   assert.deepEqual(kids2, ['t:a/st'])
 })
+
+// mergeView 生成两个监听、三个站点共用后端 http://10.0.0.9:80 的视图（#218）
+const mergeView = () => {
+  const v = view()
+  v.listeners[0].sites = [
+    site('s:a/pic', { upstreams: [{ ...up('u:a/pic/0', 'http://10.0.0.9:80'), rate: rate(1, 10) }] }),
+    site('s:a/ext', { upstreams: [{ ...up('u:a/ext/0', 'http://10.0.0.9:80/'), rate: rate(2, 20) }, up('u:a/ext/1', 'http://10.0.0.5:80')] }),
+    site('s:a/file', { upstreams: [up('u:a/file/0', 'http://10.0.0.7:80')] }),
+  ]
+  v.listeners[1].sites = [site('s:b/pic', { upstreams: [{ ...up('u:b/pic/0', 'HTTP://10.0.0.9:80', false), rate: rate(3, 30) }] })]
+  return v
+}
+
+test('buildLayout 合并相同后端：跨站点、跨监听的同一后端地址合并为一个节点（#218）', () => {
+  const l = buildLayout(mergeView(), new Set(), '', { merge: true })
+  const ups = l.nodes.filter((n) => n.kind === 'upstream')
+  const m = ups.find((n) => n.merged)
+  assert.ok(m)
+  assert.equal(m.id, 'b:http://10.0.0.9:80')
+  // 挂在第一个使用它的站点下，其余站点记在 extra
+  assert.equal(m.parent, 's:a/pic')
+  assert.deepEqual(m.extra, ['s:a/ext', 's:b/pic'])
+  assert.deepEqual(m.merged.ids, ['u:a/pic/0', 'u:a/ext/0', 'u:b/pic/0'])
+  // 速率求和，健康取最差
+  assert.equal(m.upstream.rate.qps, 6)
+  assert.equal(m.upstream.healthy, false)
+  // 原后端不再单独显示，编号映射到合并节点
+  assert.equal(ups.length, 3)
+  assert.equal(resolveId(l, 'u:b/pic/0'), m.id)
+  // 三条连线，各自取该站点的速率
+  const edges = l.edges.filter((e) => e.to === m.id)
+  assert.deepEqual(edges.map((e) => [e.from, e.rate.qps]).sort(), [['s:a/ext', 2], ['s:a/pic', 1], ['s:b/pic', 3]])
+  // 只用到合并后端的站点成为叶子，独占一行
+  assert.equal(l.byId.get('s:b/pic').leaf, true)
+})
+
+test('buildLayout 合并相同后端：默认关闭、嵌套布局忽略、只有一个站点使用时不合并', () => {
+  assert.ok(!buildLayout(mergeView(), new Set(), '').nodes.some((n) => n.merged))
+  for (const mode of ['sunburst', 'treemap', 'pack']) {
+    assert.ok(!buildLayout(mergeView(), new Set(), '', { mode, merge: true }).nodes.some((n) => n.merged), mode)
+  }
+  for (const mode of ['tree', 'vertical', 'radial', 'sankey']) {
+    const l = buildLayout(mergeView(), new Set(), '', { mode, merge: true })
+    assert.equal(l.nodes.filter((n) => n.merged).length, 1, mode)
+    assert.equal(l.edges.filter((e) => e.to === 'b:http://10.0.0.9:80').length, 3, mode)
+    assert.ok(l.byId.has('u:a/file/0'), mode)
+  }
+  // 同一站点重复写同一地址不合并
+  const v = view()
+  v.listeners[0].sites[0].upstreams = [up('u:a/app/0', 'http://10.0.0.1:80'), up('u:a/app/1', 'http://10.0.0.1:80')]
+  assert.ok(!buildLayout(v, new Set(), '', { merge: true }).nodes.some((n) => n.merged))
+})
+
+test('合并后的后端：链路高亮与访客 IP 覆盖', () => {
+  const l = buildLayout(mergeView(), new Set(), '', { merge: true })
+  const id = 'b:http://10.0.0.9:80'
+  // 悬停合并节点点亮全部使用它的站点与所在监听
+  const p = pathOf(l, id)
+  for (const n of ['s:a/pic', 's:a/ext', 's:b/pic', 'l:a', 'l:b']) {
+    assert.ok(p.has(n), n)
+  }
+  assert.ok(!p.has('s:a/file'))
+  // 选中非第一个站点也能点亮合并节点
+  assert.ok(pathOf(l, 's:b/pic').has(id))
+  // 访客只经过 s:b/pic 时不连带其余站点
+  const ip = { ip: '1.2.3.4', nodes: ['s:b/pic', 'u:b/pic/0'], active: 1, activeAt: { 's:b/pic': 1, 'u:b/pic/0': 1 }, last: 1 }
+  const lit = ipPath(l, ip)
+  assert.ok(lit.has(id) && lit.has('s:b/pic') && lit.has('l:b'))
+  assert.ok(!lit.has('s:a/pic') && !lit.has('l:a'))
+  const ids = l.byId.get(id).merged.ids
+  assert.equal(nodeCovers(ip, id, ids), true)
+  assert.equal(activeAt(ip, id, ids), 1)
+})
+
+test('buildLayout 合并相同后端：桑基图按各站点切分合并节点竖条', () => {
+  const l = buildLayout(mergeView(), new Set(), '', { mode: 'sankey', merge: true })
+  const m = l.byId.get('b:http://10.0.0.9:80')
+  const bands = l.edges.filter((e) => e.to === m.id)
+  // 各连线带落在合并节点竖条的不同段，不相互重叠
+  const ends = bands.map((e) => e.d.match(/L[\d.]+,([\d.]+)/)[1]).map(Number)
+  assert.equal(new Set(ends).size, 3)
+  for (const y of ends) {
+    assert.ok(y > m.y && y <= m.y + m.h + 1e-6)
+  }
+})

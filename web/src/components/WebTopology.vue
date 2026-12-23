@@ -94,7 +94,7 @@
           </template>
         </el-dropdown>
         <!-- 布局切换：下拉菜单列出各布局的图标与一句话说明，按钮只显示当前布局 -->
-        <el-dropdown trigger="click" placement="bottom-end" @command="(m: LayoutMode) => (layoutMode = m)">
+        <el-dropdown trigger="click" placement="bottom-end" @command="onLayoutCommand">
           <el-button>
             <component :is="layoutMeta[layoutMode].icon" :size="14" class="btn-ic" />{{ layoutMeta[layoutMode].label }}<ChevronDown :size="14" class="btn-caret" />
           </el-button>
@@ -107,6 +107,14 @@
                   <span class="lm-desc">{{ layoutMeta[m].desc }}</span>
                 </span>
                 <Check v-if="m === layoutMode" :size="15" class="lm-check" />
+              </el-dropdown-item>
+              <!-- 合并相同后端：多个站点使用同一个后端地址时显示为一个节点，嵌套布局只能表示树，不可选 -->
+              <el-dropdown-item command="merge" divided :disabled="!mergeable(layoutMode)">
+                <span class="mm-box" :class="{ on: mergeOn }"><Check v-if="mergeOn" :size="12" /></span>
+                <span class="lm-text">
+                  <span class="lm-name">{{ t('webTopology.mergeBackends') }}</span>
+                  <span class="lm-desc">{{ t('webTopology.mergeBackendsDesc') }}</span>
+                </span>
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -534,6 +542,7 @@ import {
   aliasText,
   aliasURL,
   buildLayout,
+  mergeable,
   countActive,
   edgeWidth,
   filterActive,
@@ -563,6 +572,7 @@ import {
   type Rate,
   type TopoFilter,
   type TopoIP,
+  type TopoSite,
   type TopologyView,
 } from '../topology'
 
@@ -792,6 +802,32 @@ function readLayoutMode(): LayoutMode {
   }
 }
 
+// 合并相同后端（#218），默认开启，记住上次的选择
+const mergeKey = 'gately.topology.mergeBackends'
+const mergeOn = ref(readMerge())
+watch(mergeOn, (v) => {
+  try {
+    localStorage.setItem(mergeKey, v ? '1' : '0')
+  } catch {
+    // 存储不可用时仅本次会话生效
+  }
+})
+function readMerge(): boolean {
+  try {
+    return localStorage.getItem(mergeKey) !== '0'
+  } catch {
+    return true
+  }
+}
+
+function onLayoutCommand(c: LayoutMode | 'merge') {
+  if (c === 'merge') {
+    mergeOn.value = !mergeOn.value
+    return
+  }
+  layoutMode.value = c
+}
+
 // layoutMeta 为布局菜单中各布局的图标、名称与说明
 const layoutIcons: Record<LayoutMode, Component> = { tree: ListTree, vertical: Network, radial: Orbit, sankey: Waves, sunburst: ChartPie, treemap: LayoutDashboard, pack: Bubbles }
 const layoutKeys: Record<LayoutMode, [string, string]> = {
@@ -833,9 +869,9 @@ const layout = computed(() => {
   }
   const v = filterView(data.value, { ...filter.value, active: activeOnly.value })
   if (activeOnly.value) {
-    return buildLayout(v, new Set(), query.value, { mode: layoutMode.value, limit: Infinity, upstreamLimit: Infinity })
+    return buildLayout(v, new Set(), query.value, { mode: layoutMode.value, limit: Infinity, upstreamLimit: Infinity, merge: mergeOn.value })
   }
-  return buildLayout(v, collapsedSet.value, query.value, { mode: layoutMode.value, expanded: expanded.value })
+  return buildLayout(v, collapsedSet.value, query.value, { mode: layoutMode.value, expanded: expanded.value, merge: mergeOn.value })
 })
 
 // noHover 为触屏等没有悬停的设备
@@ -1194,6 +1230,9 @@ function nodeSub(n: LayoutNode): string {
       const u = n.upstream!
       const scope = u.scope === 'location' ? t('webTopology.scopeLocation', { m: u.match }) : u.scope === 'user' ? t('webTopology.scopeUser', { m: u.match }) : ''
       const health = u.healthy === undefined ? t('webTopology.upUnknown') : u.healthy ? t('webTopology.upHealthy') : t('webTopology.upDown')
+      if (n.merged) {
+        return [t('webTopology.mergedSites', { n: mergedSites(n).length }), health, formatQps(u.rate.qps) + '/s'].join(' · ')
+      }
       return [scope, u.backup ? t('webTopology.upBackup') : '', health, formatQps(u.rate.qps) + '/s'].filter(Boolean).join(' · ')
     }
     case 'more': {
@@ -1221,6 +1260,28 @@ function hubSub(n: LayoutNode) {
   }
   const running = v.listeners.filter((l) => l.running).length
   return t('webTopology.gatelySub', { running, total: v.listeners.length })
+}
+
+// mergedSites 返回使用合并后端的站点（去重，按显示顺序）
+function mergedSites(n: LayoutNode): TopoSite[] {
+  const out: TopoSite[] = []
+  for (const m of n.merged?.members ?? []) {
+    if (!out.some((s) => s.id === m.site.id)) {
+      out.push(m.site)
+    }
+  }
+  return out
+}
+
+// mergedSiteLabel 返回合并后端详情中站点的名称：使用它的站点分在多个监听时前面加上监听名称，区分同名站点
+function mergedSiteLabel(n: LayoutNode, s: TopoSite): string {
+  const lk = (id: string) => id.slice(2).split('/')[0]
+  const keys = new Set(mergedSites(n).map((x) => lk(x.id)))
+  if (keys.size < 2) {
+    return siteName(s)
+  }
+  const l = data.value?.listeners.find((x) => x.key === lk(s.id))
+  return l ? `${l.name || listenerAddr(l)} · ${siteName(s)}` : siteName(s)
 }
 
 // fit 按估算宽度截断文本（SVG 文本不会自动省略）：ASCII 约 6.6px，其余字符约 12px
@@ -1416,7 +1477,7 @@ const detail = computed<Detail | undefined>(() => {
     case 'upstream': {
       const u = n.upstream!
       d.title = showURL(u.url)
-      d.sub = siteName(n.site!)
+      d.sub = n.merged ? t('webTopology.mergedSites', { n: mergedSites(n).length }) : siteName(n.site!)
       if (u.healthy === undefined) {
         d.tags.push({ text: t('webTopology.upUnknown'), type: 'info' })
       } else {
@@ -1436,6 +1497,17 @@ const detail = computed<Detail | undefined>(() => {
         { label: t('webTopology.requests'), value: formatCount(u.requests), help: t('webTopology.upRequestsHelp') },
         { label: t('webTopology.upBytes'), value: formatBytes(u.bytes), help: t('webTopology.upBytesHelp') },
       ]
+      if (n.merged) {
+        // 合并后的后端按站点列出各自经它转发的速率，编辑与查看日志在对应站点节点上操作
+        for (const s of mergedSites(n)) {
+          const r = n.merged.members.filter((m) => m.site.id === s.id).reduce((q, m) => q + m.upstream.rate.qps, 0)
+          d.rows.push({ label: mergedSiteLabel(n, s), value: formatQps(r) + '/s' })
+        }
+        if (ipFilter.value) {
+          d.actions.push({ key: 'logs', label: t('webTopology.openLogsIp'), icon: FileText, run: () => openLogs(ipFilter.value) })
+        }
+        break
+      }
       d.rows.push({ label: t('webTopology.weight'), value: String(u.weight) })
       // 访问日志只记录到站点，按后端所属站点查看
       // 未命名默认站点无法按站点过滤，只在已按 IP 筛选时提供（查看该 IP 在全部站点的日志）
@@ -1455,7 +1527,8 @@ const panelIps = computed<(TopoIP & { n: number })[]>(() => {
   if (!node) {
     return []
   }
-  const list = (data.value?.ips ?? []).filter((ip) => nodeCovers(ip, node.id, node.more?.ids)).map((ip) => ({ ...ip, n: activeAt(ip, node.id, node.more?.ids) }))
+  const ids = node.more?.ids ?? node.merged?.ids
+  const list = (data.value?.ips ?? []).filter((ip) => nodeCovers(ip, node.id, ids)).map((ip) => ({ ...ip, n: activeAt(ip, node.id, ids) }))
   // 接口已按总进行中数与最后出现时间排序，这里只把该节点上进行中的提到前面（稳定排序保留原顺序）
   return list.sort((a, b) => (b.n > 0 ? 1 : 0) - (a.n > 0 ? 1 : 0))
 })
@@ -3279,6 +3352,7 @@ defineExpose({ reload })
   border-bottom: 1px solid var(--el-border-color-lighter);
   margin-bottom: var(--g-space-1);
 }
+.topo-layout-menu .mm-box,
 .topo-mask-menu .mm-box {
   display: inline-flex;
   flex-shrink: 0;
@@ -3313,6 +3387,7 @@ defineExpose({ reload })
 .topo-mask-menu .mono {
   font-family: var(--el-font-family-mono, ui-monospace, monospace);
 }
+.topo-layout-menu .mm-box.on,
 .topo-mask-menu .mm-box.on {
   border-color: var(--el-color-primary);
   background: var(--el-color-primary);
