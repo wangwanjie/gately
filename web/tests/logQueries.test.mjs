@@ -60,3 +60,9 @@ test('级别 debug 等同全部：还原保存的条件或查询链接时归为 
   assert.equal(applySaved({ level: 'warn' }).level, 'warn')
   assert.equal(applySaved({ level: 'trace' }).level, 'all')
 })
+
+test('开启跨模块查看时把 apply 换成当前条件，关闭后重新挂载的查看器沿用离开前的条件', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../src/views/Logs.vue', import.meta.url), 'utf8')
+  assert.match(src, /watch\(multi, \(on\) => \{\s*if \(on && current\.value\) \{\s*apply\.value = \{ token: \+\+applyToken, filters: \{ \.\.\.current\.value \}, all: true \}/)
+})

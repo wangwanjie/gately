@@ -190,6 +190,13 @@ function applyStats(f: Partial<LogFilters>) {
 // 跨模块查看：选中的模块（空表示全部有权限的模块）
 const multi = ref(false)
 const multiModules = ref<string[]>([])
+// 开启跨模块会卸载单模块查看器，关闭时重新挂载的查看器按 apply 初始化筛选：
+// 开启时把 apply 换成当前条件，回来时还是离开前的条件，不会套回早先的查询链接或切换模块时带的条件
+watch(multi, (on) => {
+  if (on && current.value) {
+    apply.value = { token: ++applyToken, filters: { ...current.value }, all: true }
+  }
+})
 // openModule 点击跨模块结果里的模块标签：回到单模块查看该模块的完整记录
 function openModule(id: string) {
   multi.value = false
