@@ -565,6 +565,9 @@ const batchPlan = ref<BatchPlan | null>(null)
 const batchChanged = ref('')
 // batchRequest 记录本次确认的范围与原始请求，复核失败时据此重新生成预览
 let batchRequest: { kind: BatchKind; ids: string[]; reasons: Record<string, string>; names: Record<string, string> } | null = null
+// batchBase 为生成当前预览时用的容器列表快照：确认框打开期间后台刷新 containers 不影响复核基准，
+// 否则已消失的 ID 会在并入同名新容器时被悄悄剔出名单，复核也看不到
+let batchBase: ContainerView[] = []
 
 // openBatch 冻结名单并打开确认框；不发任何写请求，取消即零请求
 function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, string> = {}, names: Record<string, string> = {}) {
@@ -582,6 +585,7 @@ function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, strin
     return
   }
   batchRequest = { kind, ids, reasons, names }
+  batchBase = containers.value
   batchChanged.value = ''
   batchPlan.value = plan
   batchVisible.value = true
@@ -638,7 +642,7 @@ async function confirmBatch(picked: Set<string>) {
   }
   submitting.value = true
   try {
-    const before = containers.value
+    const before = batchBase
     const finalPlan = withRebuilt(plan, picked, before)
     let fresh: ContainerView[]
     try {
@@ -657,6 +661,7 @@ async function confirmBatch(picked: Set<string>) {
       const ids = req ? Array.from(new Set([...req.ids, ...picked])) : finalPlan.ids
       const visible = new Set(filtered.value.map((c) => c.id))
       batchPlan.value = buildBatchPlan(finalPlan.kind, ids, fresh, { visible, reasons: req?.reasons, names: req?.names })
+      batchBase = fresh
       batchChanged.value = t('dockerUx.batch.changed', { missing: v.missing.length, busy: v.busy.length, self: v.selfChanged.length })
       return
     }

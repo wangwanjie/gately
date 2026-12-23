@@ -1,6 +1,8 @@
 // Docker 镜像更新与批量升级界面状态的单元测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { checkProgress, percent, retryIds, summarize, toFlowItems, upgradableIds } from '../src/views/docker/upgradeFlow.ts'
 
 const c = (id, over = {}) => ({ id, name: id, image: 'x', state: 'running', status: '', ports: null, busy: false, ...over })
@@ -149,4 +151,12 @@ test('提交前复核：预览时已经正忙的容器不拦截提交（确认�
   const v = verifyBatch(['a', 'b'], before, [ct('a', { busy: true }), ct('b')])
   assert.equal(v.ok, true)
   assert.deepEqual(v.busy, [])
+})
+
+test('确认批量升级时以生成预览时的列表快照为复核基准，确认框打开期间的后台刷新不改变名单', () => {
+  const src = readFileSync(fileURLToPath(new URL('../src/views/docker/ContainersTab.vue', import.meta.url)), 'utf8')
+  assert.match(src, /batchRequest = \{ kind, ids, reasons, names \}\s*batchBase = containers\.value/)
+  assert.match(src, /const before = batchBase\s*const finalPlan = withRebuilt\(plan, picked, before\)/)
+  // 名单变化后重新生成的预览同样记下快照
+  assert.match(src, /batchPlan\.value = buildBatchPlan\(finalPlan\.kind, ids, fresh[^\n]*\n\s*batchBase = fresh/)
 })
