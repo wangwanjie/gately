@@ -334,28 +334,41 @@ function lastPathKey(): string {
   return `gately-sftp-last-${key.value}`
 }
 
+// loadSeq 每次读取目录加一：切换主机或连续进入目录时，旧请求的迟到结果不覆盖当前目录，
+// 否则上传会按「当前主机 + 别的主机的目录」建批，最近目录也会记到错误的主机下
+let loadSeq = 0
+
 async function load(p: string) {
-  if (!key.value) {
+  const k = key.value
+  if (!k) {
     return
   }
+  const seq = ++loadSeq
   loading.value = true
   error.value = ''
   try {
-    const r = await listDir(key.value, p)
+    const r = await listDir(k, p)
+    if (seq !== loadSeq || k !== key.value) {
+      return
+    }
     path.value = r.path
     parent.value = r.parent && r.parent !== r.path ? r.parent : ''
     entries.value = r.entries ?? []
     selected.value = new Set()
-    sessionStorage.setItem(lastPathKey(), r.path)
+    sessionStorage.setItem(`gately-sftp-last-${k}`, r.path)
     nextTick(() => {
       if (crumbBox.value) {
         crumbBox.value.scrollLeft = crumbBox.value.scrollWidth
       }
     })
   } catch (e) {
-    error.value = (e as Error).message
+    if (seq === loadSeq) {
+      error.value = (e as Error).message
+    }
   } finally {
-    loading.value = false
+    if (seq === loadSeq) {
+      loading.value = false
+    }
   }
 }
 

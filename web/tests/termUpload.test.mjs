@@ -146,3 +146,10 @@ test('uploadFormData 把 path 与 relativePaths 写在 files 之前，后端流�
   // 普通文件不带相对路径
   assert.deepEqual([...uploadFormData('/data', { file, rel: 'x.txt' }).keys()], ['path', 'files'])
 })
+
+test('SFTP 读目录丢弃过期结果：切换主机或连续进入目录时旧响应不覆盖当前目录', () => {
+  const panel = read('components/terminal/SftpPanel.vue')
+  assert.match(panel, /const seq = \+\+loadSeq/)
+  assert.match(panel, /const r = await listDir\(k, p\)\s*if \(seq !== loadSeq \|\| k !== key\.value\) \{\s*return\s*\}/)
+  assert.match(panel, /sessionStorage\.setItem\(`gately-sftp-last-\$\{k\}`, r\.path\)/)
+})
