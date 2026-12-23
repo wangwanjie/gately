@@ -108,7 +108,7 @@ The default state of the checkbox is set in Global settings.
 
 ## Global settings {#settings}
 
-Global settings in the page header contain:
+"Global settings" in the "More" menu of the page header contains:
 
 - **Enable module**: while disabled, no IP checks run and no DNS records are updated;
 - **Also delete at the provider**: default state of the "Also delete from the DNS provider" checkbox when deleting a record or task. It is off by default and can still be changed each time.

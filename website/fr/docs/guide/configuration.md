@@ -18,6 +18,7 @@
 | `GATELY_INITIAL_PASSWORD` | Mot de passe administrateur initial au premier démarrage (8 caractères minimum) ; à défaut, le mot de passe par défaut `gately.cn` est utilisé. Sans effet si le compte existe déjà. S'il compte moins de 10 caractères ou n'est pas assez robuste, son changement est exigé à la première connexion |
 | `GATELY_LANG` | Code de langue lu en premier lorsque la langue du serveur est « Suivre le système » ; `LC_ALL`, `LC_MESSAGES` et `LANG` viennent ensuite, dans cet ordre |
 | `GATELY_LOG_LEVEL` | Niveau minimal des journaux d'exécution enregistrés : `debug`, `info`, `warn` ou `error`. S'applique lorsque « Niveau de journalisation » sous « Paramètres des journaux » de la page Journaux vaut « Par défaut » ; `info` si elle n'est pas définie |
+| `GOMEMLIMIT` | Limite souple de mémoire de l'exécution Go. Si elle n'est pas définie et que le cgroup du conteneur limite la mémoire (par exemple avec `docker run --memory`), Gately la fixe automatiquement au démarrage à 90 % de cette limite, afin que le ramasse-miettes se resserre avant que le noyau ne termine le processus par OOM. Un réglage explicite (y compris `off`) l'emporte ; sur les hôtes sans limite de mémoire, le comportement par défaut de Go est conservé |
 
 ## Dossier de configuration
 

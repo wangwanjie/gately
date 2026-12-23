@@ -108,7 +108,7 @@ El estado predeterminado de la casilla se define en Ajustes globales.
 
 ## Ajustes globales {#settings}
 
-Los Ajustes globales de la cabecera de la página contienen:
+Los Ajustes globales del menú «Más» de la cabecera de la página contienen:
 
 - **Activar módulo**: mientras está desactivado no se comprueba la IP ni se actualiza ningún registro DNS;
 - **Eliminar también en el proveedor**: estado predeterminado de la casilla «Eliminar también en el proveedor DNS» al borrar un registro o una tarea. Está desmarcada por defecto y se puede cambiar cada vez.

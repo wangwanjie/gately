@@ -18,6 +18,7 @@
 | `GATELY_INITIAL_PASSWORD` | Initialpasswort des Administrators beim ersten Start (mindestens 8 Zeichen), ohne Angabe gilt das Standardpasswort `gately.cn`; ohne Wirkung, wenn das Konto bereits existiert. Ist es kürzer als 10 Zeichen oder zu schwach, muss es bei der ersten Anmeldung geändert werden |
 | `GATELY_LANG` | Sprachcode, der zuerst gelesen wird, wenn die Serversprache auf „System folgen“ steht; danach folgen `LC_ALL`, `LC_MESSAGES` und `LANG` in dieser Reihenfolge |
 | `GATELY_LOG_LEVEL` | Niedrigste Stufe der aufgezeichneten Laufzeitprotokolle: `debug`, `info`, `warn` oder `error`. Gilt, wenn „Protokollstufe“ unter „Protokolleinstellungen“ auf der Seite „Protokolle“ auf „Standard“ steht; ohne Angabe `info` |
+| `GOMEMLIMIT` | Weiches Speicherlimit der Go-Laufzeit. Ist es nicht gesetzt und der cgroup des Containers begrenzt den Speicher (etwa mit `docker run --memory`), setzt Gately es beim Start automatisch auf 90 % dieses Limits, damit die Garbage Collection früher greift, bevor der Kernel den Prozess wegen OOM beendet. Eine ausdrückliche Einstellung (auch `off`) hat Vorrang; auf Hosts ohne Speicherlimit bleibt das Go-Standardverhalten erhalten |
 
 ## Konfigurationsverzeichnis
 

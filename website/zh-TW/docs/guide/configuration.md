@@ -18,6 +18,7 @@
 | `GATELY_INITIAL_PASSWORD` | 首次啟動時的管理員初始密碼（至少 8 位），未設定時為預設密碼 `gately.cn`；帳號已存在時不起作用。短於 10 位或強度不足時，首次登入會被要求修改 |
 | `GATELY_LANG` | 伺服器語言為「跟隨系統」時優先讀取的語言代碼，其後依序為 `LC_ALL`、`LC_MESSAGES`、`LANG` |
 | `GATELY_LOG_LEVEL` | 執行日誌記錄的最低級別：`debug`、`info`、`warn`、`error`。日誌頁「日誌設定」裡的「日誌級別」為「預設」時生效，未設定時為 `info` |
+| `GOMEMLIMIT` | Go 執行環境的軟記憶體上限。未設定且容器的 cgroup 限制了記憶體（如 `docker run --memory`）時，Gately 啟動時自動設為該限制的 90%，讓垃圾回收在被核心 OOM 終止前收緊；明確設定（包括 `off`）時以設定為準，沒有記憶體限制的主機保持 Go 預設行為 |
 
 ## 設定目錄
 

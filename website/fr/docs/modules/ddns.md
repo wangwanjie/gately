@@ -108,7 +108,7 @@ L’état par défaut de la case se règle dans les Paramètres globaux.
 
 ## Paramètres globaux {#settings}
 
-Les Paramètres globaux, dans l’en-tête de la page, contiennent :
+Les Paramètres globaux, dans le menu « Plus » de l’en-tête de la page, contiennent :
 
 - **Activer le module** : tant qu’il est désactivé, l’IP n’est pas vérifiée et aucun enregistrement DNS n’est mis à jour ;
 - **Supprimer aussi chez le fournisseur** : état par défaut de la case « Supprimer aussi chez le fournisseur DNS » lors de la suppression d’un enregistrement ou d’une tâche. Elle est décochée par défaut et reste modifiable à chaque suppression.

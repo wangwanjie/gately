@@ -108,7 +108,7 @@ Die Voreinstellung des Kästchens legen Sie in den Globalen Einstellungen fest.
 
 ## Globale Einstellungen {#settings}
 
-Die Globalen Einstellungen im Seitenkopf enthalten:
+Die Globalen Einstellungen im Menü „Mehr“ der Seitenkopfzeile enthalten:
 
 - **Modul aktivieren**: Solange es deaktiviert ist, wird die IP nicht geprüft und kein DNS-Eintrag aktualisiert;
 - **Auch beim Anbieter löschen**: Voreinstellung des Kästchens „Auch beim DNS-Anbieter löschen“ beim Löschen eines Eintrags oder einer Aufgabe. Standardmäßig aus, beim Löschen jederzeit änderbar.

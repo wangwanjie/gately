@@ -18,6 +18,7 @@
 | `GATELY_INITIAL_PASSWORD` | Senha inicial do administrador na primeira inicialização (no mínimo 8 caracteres); se não for definida, vale a senha padrão `gately.cn`; sem efeito se a conta já existir. Se tiver menos de 10 caracteres ou for fraca, será exigida a troca no primeiro login |
 | `GATELY_LANG` | Código de idioma lido primeiro quando o idioma do servidor é "Seguir o sistema"; depois são lidos `LC_ALL`, `LC_MESSAGES` e `LANG`, nessa ordem |
 | `GATELY_LOG_LEVEL` | Nível mínimo dos logs de execução registrados: `debug`, `info`, `warn` ou `error`. Vale quando "Nível de log" em "Configurações de logs" da página Logs é "Padrão"; `info` quando não definida |
+| `GOMEMLIMIT` | Limite flexível de memória do runtime do Go. Quando não definida e o cgroup do contêiner limita a memória (por exemplo, com `docker run --memory`), o Gately a define na inicialização como 90 % desse limite, para que o coletor de lixo se ajuste antes de o kernel encerrar o processo por falta de memória; se definida explicitamente (inclusive `off`), prevalece o valor definido, e em hosts sem limite de memória o comportamento padrão do Go é mantido |
 
 ## Diretório de configuração
 

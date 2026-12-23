@@ -108,7 +108,7 @@ O estado padrão da caixa é definido nas Configurações globais.
 
 ## Configurações globais {#settings}
 
-As Configurações globais no cabeçalho da página contêm:
+As Configurações globais no menu "Mais" do cabeçalho da página contêm:
 
 - **Ativar módulo**: enquanto desativado, o IP não é verificado e nenhum registro DNS é atualizado;
 - **Excluir também no provedor**: estado padrão da caixa "Excluir também no provedor DNS" ao excluir um registro ou tarefa. Fica desmarcada por padrão e pode ser alterada a cada exclusão.
