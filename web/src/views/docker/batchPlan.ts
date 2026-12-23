@@ -220,7 +220,8 @@ export function verifyBatch(ids: string[], before: BatchContainer[], fresh: Batc
       out.missing.push(id)
       continue
     }
-    if (c.busy) {
+    // 只拦确认期间新变为正忙的：预览里已标为正忙的，确认框已提示会被后端跳过，照常提交
+    if (c.busy && !prev.get(id)?.busy) {
       out.busy.push(id)
     }
     if (!!c.self !== !!prev.get(id)?.self) {

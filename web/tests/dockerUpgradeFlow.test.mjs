@@ -143,3 +143,10 @@ test('提交前复核：确认期间重建、变忙或自身标记变化都中�
   assert.deepEqual(v.busy, ['b'])
   assert.deepEqual(v.selfChanged, ['c'])
 })
+
+test('提交前复核：预览时已经正忙的容器不拦截提交（确认框已提示会被后端跳过）', () => {
+  const before = [ct('a', { busy: true }), ct('b')]
+  const v = verifyBatch(['a', 'b'], before, [ct('a', { busy: true }), ct('b')])
+  assert.equal(v.ok, true)
+  assert.deepEqual(v.busy, [])
+})
