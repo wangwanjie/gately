@@ -118,9 +118,9 @@ func normalizeBatchDomains(in []string) ([]string, error) {
 	var out []string
 	seen := map[string]bool{}
 	for _, raw := range in {
-		d, ok := hostname.NormalizePattern(raw)
-		if !ok {
-			return nil, fmt.Errorf("域名 %q 格式错误", strings.TrimSpace(raw))
+		d, err := normalizeSiteDomain(raw)
+		if err != nil {
+			return nil, err
 		}
 		if d != "" && !seen[d] {
 			seen[d] = true

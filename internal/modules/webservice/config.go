@@ -511,15 +511,33 @@ func (l *Listener) httpsPort() int {
 // 避免一个域名写错导致整个监听被跳过。
 func splitDomains(in []string) (ok, bad []string) {
 	for _, raw := range in {
-		d, valid := hostname.NormalizePattern(raw)
+		d, err := normalizeSiteDomain(raw)
 		switch {
-		case !valid:
+		case err != nil:
 			bad = append(bad, strings.TrimSpace(raw))
 		case d != "" && !slices.Contains(ok, d):
 			ok = append(ok, d)
 		}
 	}
 	return ok, bad
+}
+
+// normalizeSiteDomain 把站点域名规范化为请求 Host 的形式：小写、IPv6 不带方括号、国际化域名转 punycode。
+// 域名后的 /* 与 / 表示该域名下的全部路径，与只写域名等价，去掉后再规范化（#220）；
+// 其余带路径的写法报错并提示改用分路径后端或路径规则，带端口、@ 等永远匹配不上的写法同样报错。
+func normalizeSiteDomain(raw string) (string, error) {
+	s := strings.TrimSpace(raw)
+	if host, rest, found := strings.Cut(s, "/"); found && host != "" && !strings.Contains(s, "://") {
+		if rest != "" && rest != "*" {
+			return "", fmt.Errorf("域名 %q 带有路径，站点域名只匹配主机名；按路径分流请用分路径后端，按路径限制访问请用路径规则", s)
+		}
+		s = host
+	}
+	d, ok := hostname.NormalizePattern(s)
+	if !ok {
+		return "", fmt.Errorf("域名 %q 格式错误", strings.TrimSpace(raw))
+	}
+	return d, nil
 }
 
 // fillDefaults 为站点中留空（零值）的参数补默认值，不做校验、不会失败。保存时由 validate 开头调用；
@@ -577,11 +595,9 @@ func (s *Site) validate(isDefault bool) error {
 	}
 	var domains []string
 	for _, raw := range s.Domains {
-		// 规范化为请求 Host 的形式：小写、IPv6 不带方括号、国际化域名转 punycode；
-		// 带端口、路径、@ 等永远匹配不上的写法直接报错
-		d, ok := hostname.NormalizePattern(raw)
-		if !ok {
-			return fmt.Errorf("域名 %q 格式错误", strings.TrimSpace(raw))
+		d, err := normalizeSiteDomain(raw)
+		if err != nil {
+			return err
 		}
 		if d == "" || slices.Contains(domains, d) {
 			continue

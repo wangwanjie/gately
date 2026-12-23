@@ -1738,6 +1738,7 @@
   "地址过长": "L'adresse est trop longue",
   "地址需为 http(s):// 开头的完整 URL": "L'adresse doit être une URL complète commençant par http(s)://",
   "地址需为完整 URL，例如 https://nas.example.com": "L’adresse doit être une URL complète, par exemple https://nas.example.com",
+  "域名 %q 带有路径，站点域名只匹配主机名；按路径分流请用分路径后端，按路径限制访问请用路径规则": "le domaine %q contient un chemin ; les domaines du site ne correspondent qu'au nom d'hôte. Pour router par chemin, utilisez Backends par chemin ; pour restreindre l'accès par chemin, utilisez Règles de chemin",
   "域名 %q 格式无效，支持 example.com、*.example.com 或 *": "domaine %q invalide, utilisez example.com, *.example.com ou *",
   "域名 %q 格式错误": "Format du domaine %q incorrect",
   "域名 %q 格式错误，通配符只能出现在最左侧": "Format du domaine %q incorrect, le caractère générique ne peut apparaître qu'à l'extrême gauche",

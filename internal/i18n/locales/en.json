@@ -1738,6 +1738,7 @@
   "地址过长": "The address is too long",
   "地址需为 http(s):// 开头的完整 URL": "Address must be a full URL starting with http(s)://",
   "地址需为完整 URL，例如 https://nas.example.com": "The address must be a full URL, for example https://nas.example.com",
+  "域名 %q 带有路径，站点域名只匹配主机名；按路径分流请用分路径后端，按路径限制访问请用路径规则": "domain %q includes a path; site domains match the host name only. To route by path use Path backends, to restrict access by path use Path rules",
   "域名 %q 格式无效，支持 example.com、*.example.com 或 *": "invalid domain %q, use example.com, *.example.com or *",
   "域名 %q 格式错误": "Invalid domain %q",
   "域名 %q 格式错误，通配符只能出现在最左侧": "Invalid domain %q; a wildcard may only appear at the leftmost position",
