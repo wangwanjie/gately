@@ -53,6 +53,7 @@ import { ensureAccess, isCancel } from './security'
 import { ctrlChar, keySequence, type KeyName } from './terminalKeys'
 import { findTheme } from './themes'
 import { FONT_MAX, FONT_MIN } from './prefs'
+import { attachAndroidImeFix } from './androidIme'
 import type { PaneStatus } from './types'
 
 const { t } = useI18n()
@@ -469,6 +470,8 @@ function onTouchCancel() {
 }
 
 let lastDataAt = 0
+// 解除 Android 输入法去重监听
+let detachAndroidIme: () => void = () => undefined
 let lastData = ''
 
 // iOS 第三方键盘（如搜狗英文模式）常以 keyCode=229 且无 composition 事件的方式提交字符，
@@ -532,6 +535,8 @@ onMounted(() => {
     sendInput(applyModifiers(d))
   })
   setupIOSImeFallback()
+  // Android 输入法同一任务周期内的连续按键会被 xterm 重复发送，这里接管去重
+  detachAndroidIme = attachAndroidImeFix(term)
   term.onResize(({ cols, rows }) => sendJSON({ t: 'r', c: cols, r: rows }))
 
   observer = new ResizeObserver(() => doFit())
@@ -592,6 +597,7 @@ onBeforeUnmount(() => {
   el?.removeEventListener('touchend', onTouchEnd, { capture: true })
   el?.removeEventListener('touchcancel', onTouchCancel, { capture: true })
   ws?.close()
+  detachAndroidIme()
   term?.dispose()
   if (fitFrame) {
     cancelAnimationFrame(fitFrame)

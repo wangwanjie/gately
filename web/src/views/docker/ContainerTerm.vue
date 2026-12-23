@@ -73,6 +73,7 @@ import { useIsMobile } from '../../composables/useIsMobile'
 import MobileKeybar from '../../components/terminal/MobileKeybar.vue'
 import PasteSheet from '../../components/terminal/PasteSheet.vue'
 import { readClipboardText, sanitizePaste } from '../../components/terminal/clipboard'
+import { attachAndroidImeFix } from '../../components/terminal/androidIme'
 import { useTermPrefs } from '../../components/terminal/prefs'
 import { keySequence, type KeyName } from '../../components/terminal/terminalKeys'
 import { findTheme } from '../../components/terminal/themes'
@@ -398,6 +399,9 @@ function freeze() {
   s?.close()
 }
 
+// 解除 Android 输入法去重监听
+let detachAndroidIme: () => void = () => undefined
+
 onMounted(() => {
   term = new Terminal({
     cursorBlink: true,
@@ -412,6 +416,8 @@ onMounted(() => {
   el.value!.addEventListener('focusout', onFocusOut)
   doFit()
   term.onData((d) => sendInput(d))
+  // Android 输入法同一任务周期内的连续按键会被 xterm 重复发送，这里接管去重
+  detachAndroidIme = attachAndroidImeFix(term)
   term.onResize(({ cols, rows }) => send({ t: 'r', c: cols, r: rows }))
   observer = new ResizeObserver(() => doFit())
   observer.observe(el.value!)
@@ -484,6 +490,7 @@ onBeforeUnmount(() => {
   const s = ws
   ws = undefined
   s?.close()
+  detachAndroidIme()
   term?.dispose()
   term = undefined
 })
