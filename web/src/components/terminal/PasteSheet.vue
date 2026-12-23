@@ -32,6 +32,8 @@ import { ElDialog, ElDrawer } from 'element-plus'
 import { X } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { clearClips, recentClips, removeClip } from './clipboard'
+import { useVisualViewport } from './useVisualViewport'
+import { sheetLiftStyle } from './sheetLift'
 
 const { t } = useI18n()
 
@@ -46,9 +48,16 @@ const emit = defineEmits<{ 'update:modelValue': [v: boolean]; send: [text: strin
 const text = ref('')
 const inputRef = ref<{ focus: () => void }>()
 
+const vv = useVisualViewport()
+
+// 手机上软键盘弹出时把抽屉抬到可视区域底部，避免发送按钮被键盘挡住
+const liftStyle = computed(() =>
+  sheetLiftStyle({ layoutHeight: window.innerHeight, vvTop: vv.top.value, vvHeight: vv.height.value, keyboardOpen: vv.keyboardOpen.value }),
+)
+
 const wrapperProps = computed(() =>
   props.isMobile
-    ? { direction: 'btt', size: 'auto', withHeader: false, class: 'sheet' }
+    ? { direction: 'btt', size: 'auto', withHeader: false, class: 'sheet', style: liftStyle.value }
     : { title: t('terminal.paste.title'), width: '520px', class: 'term-dialog', appendToBody: true },
 )
 
