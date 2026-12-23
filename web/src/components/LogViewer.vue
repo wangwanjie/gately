@@ -371,7 +371,7 @@ import {
   type LogFilters,
   type LogMoreItem,
 } from '../logFilters'
-import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, parseLogMeta, pruneBefore, pushPending, type Boundary, type LogMeta, type PendingState } from '../logLive'
+import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, mergeBySeq, parseLogMeta, pruneBefore, pushPending, type Boundary, type LogMeta, type PendingState } from '../logLive'
 import { displayItems, formatTime, highlightTerms, termsRegExp, toRow, toRows, type Gap, type Marker, type Row } from '../logRows'
 import { entriesText, entryLine, groupText } from '../logCopy'
 import { isReadonly, navByModule } from '../nav'
@@ -893,7 +893,8 @@ async function resume() {
     if (list.length >= PAGE) {
       gaps.value = [...gaps.value, { id: nextId++, after: shown, before: list[0].seq }]
     }
-    append(rowsOf(list))
+    // 请求期间常规轮询可能已接上更新的日志，按序号并入，不能只往末尾追加
+    append(rowsOf(list), true)
     if (list.length) {
       lastSeq = Math.max(lastSeq, list[list.length - 1].seq)
     }
@@ -903,9 +904,9 @@ async function resume() {
   await scrollToEnd(true)
 }
 
-// append 把新行接到列表末尾（按序号去重），超出上限时丢掉最旧的部分
-function append(rows: Row[]) {
-  const r = appendUnique(entries.value, rows, keep)
+// append 把新行接到列表末尾（按序号去重），超出上限时丢掉最旧的部分；merge 为真时按序号插入（新行可能早于已显示的行）
+function append(rows: Row[], merge = false) {
+  const r = merge ? mergeBySeq(entries.value, rows, keep) : appendUnique(entries.value, rows, keep)
   if (r.trimmed) {
     // 超出上限时丢掉最旧的部分，仍可通过“加载更早的日志”找回
     hasMore.value = true

@@ -94,6 +94,28 @@ export function appendUnique<T extends Seq>(list: T[], incoming: T[], keep: numb
   return { list: next, trimmed: false }
 }
 
+// mergeBySeq 按序号把新日志并入已有日志（去重后整体按序号排列），最多保留 keep 条。
+// 用于暂停溢出后恢复：补取最新一页的请求较慢时，常规轮询可能已先接上更新的日志，
+// 只往末尾追加会把这一页整页丢掉，这里把它们按序号插回去
+export function mergeBySeq<T extends Seq>(list: T[], incoming: T[], keep: number): { list: T[]; trimmed: boolean } {
+  const have = new Set(list.map((e) => e.seq))
+  const fresh: T[] = []
+  for (const e of incoming) {
+    if (!have.has(e.seq)) {
+      have.add(e.seq)
+      fresh.push(e)
+    }
+  }
+  if (!fresh.length) {
+    return { list, trimmed: false }
+  }
+  const next = list.concat(fresh).sort((a, b) => a.seq - b.seq)
+  if (next.length > keep) {
+    return { list: next.slice(-keep), trimmed: true }
+  }
+  return { list: next, trimmed: false }
+}
+
 // PendingState 为暂停期间缓存的新日志：有上限，超过时只记录溢出，恢复时按游标补取
 export interface PendingState<T> {
   items: T[]

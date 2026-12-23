@@ -1,7 +1,7 @@
 // 查看边界与实时状态的单元测试
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, parseLogMeta, pruneBefore, pushPending } from '../src/logLive.ts'
+import { appendUnique, boundaryParams, checkBoundary, emptyKind, hasOutageGap, liveStatus, makeBoundary, mergeBySeq, parseLogMeta, pruneBefore, pushPending } from '../src/logLive.ts'
 
 const headers = (o) => ({ get: (k) => o[k] ?? null })
 
@@ -80,4 +80,16 @@ test('liveStatus 与 emptyKind', () => {
 test('appendUnique 同一批里的重复记录只保留一条', () => {
   const r = appendUnique([{ seq: 4 }], [{ seq: 5 }, { seq: 6 }, { seq: 5 }, { seq: 6 }], 100)
   assert.deepEqual(r.list.map((e) => e.seq), [4, 5, 6])
+})
+
+test('mergeBySeq 把早于已显示行的补取结果按序号插回（暂停溢出恢复与常规轮询并发）', () => {
+  // 恢复补取期间常规轮询已接上 9、10，补取结果 6~9 晚到
+  const r = mergeBySeq([{ seq: 2 }, { seq: 9 }, { seq: 10 }], [{ seq: 6 }, { seq: 7 }, { seq: 8 }, { seq: 9 }], 100)
+  assert.deepEqual(r.list.map((e) => e.seq), [2, 6, 7, 8, 9, 10])
+  assert.equal(r.trimmed, false)
+  // 只多出重复项时返回原数组
+  const a = [{ seq: 1 }]
+  assert.equal(mergeBySeq(a, [{ seq: 1 }], 10).list, a)
+  // 超出上限保留最新的
+  assert.deepEqual(mergeBySeq([{ seq: 5 }], [{ seq: 1 }, { seq: 6 }], 2).list.map((e) => e.seq), [5, 6])
 })
