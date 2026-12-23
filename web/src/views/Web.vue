@@ -424,7 +424,6 @@
               </el-select>
               <div class="form-help">{{ site.ipMode === 'whitelist' ? t('web.ipSetsWhitelistHelp') : t('web.ipSetsHelp') }}</div>
             </el-form-item>
-与登录后放行：敲门模块未启用且站点没有设置时不显示 -->
             <!-- 敲门准入与登录后放行：敲门模块未启用且站点没有设置时不显示 -->
             <SiteKnock v-if="knockAvailable || site.knock || site.knockGrant.rule" v-model:site="site" :listener="siteAccessListener" :is-default="siteIsDefault" />
             <SiteAccess v-model:site="site" :tls="siteTls" :port="sitePort" :ip-lists="ipLists" />
