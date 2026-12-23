@@ -278,7 +278,7 @@ import { nextTitle, splitReplaceIndex } from '../components/terminal/termIdentit
 import ContinueSessions from '../components/terminal/ContinueSessions.vue'
 import { closeOutcome, pickContinue, resumeTarget, sameTarget, shortcutPlan, type SendTarget } from '../components/terminal/termSessions'
 import { isReadonly } from '../nav'
-import { createUploadQueue, summarize } from '../components/terminal/uploadQueue'
+import { createUploadQueue, summarize, uploadFormData } from '../components/terminal/uploadQueue'
 import { uploadForm } from '../components/terminal/sftpApi'
 import { copyText, readClipboardText, recordClip, sanitizePaste } from '../components/terminal/clipboard'
 import { useTermPrefs } from '../components/terminal/prefs'
@@ -984,13 +984,7 @@ function openSftp(c: Conn) {
 const uploadQueue = createUploadQueue({
   wrap: (o) => reactive(o) as typeof o,
   upload: ({ connKey, dir, file }, onProgress, signal) => {
-    const fd = new FormData()
-    fd.append('path', dir)
-    fd.append('files', file.file, file.file.name)
-    if (file.rel !== file.file.name) {
-      fd.append('relativePaths', file.rel)
-    }
-    return uploadForm(connKey, fd, onProgress, signal)
+    return uploadForm(connKey, uploadFormData(dir, file), onProgress, signal)
   },
   abortedMsg: () => t('sftp.queue.aborted'),
   stoppedMsg: () => t('sftp.queue.stopped'),

@@ -258,3 +258,15 @@ export function shellQuote(p: string): string | null {
   }
   return "'" + p.replace(/'/g, "'\\''") + "'"
 }
+
+// uploadFormData 组装单个文件的上传表单。后端按 multipart 顺序流式读取：path 与 relativePaths
+// 必须写在 files 之前，否则处理文件时还没读到相对路径，上传文件夹时子目录会丢失、同名文件互相覆盖。
+export function uploadFormData(dir: string, file: UpFile): FormData {
+  const fd = new FormData()
+  fd.append('path', dir)
+  if (file.rel !== file.file.name) {
+    fd.append('relativePaths', file.rel)
+  }
+  fd.append('files', file.file, file.file.name)
+  return fd
+}

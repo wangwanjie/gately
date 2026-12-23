@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { createUploadQueue, retryIds, shellQuote, summarize } from '../src/components/terminal/uploadQueue.ts'
+import { createUploadQueue, retryIds, shellQuote, summarize, uploadFormData } from '../src/components/terminal/uploadQueue.ts'
 
 function read(rel) {
   return readFileSync(fileURLToPath(new URL(`../src/${rel}`, import.meta.url)), 'utf8')
@@ -137,4 +137,12 @@ test('页面接入：上传走页面级队列，打开面板不清空，填入�
   assert.match(page, /:fill-key="activeTab\?\.status === 'connected' \? activeTab\.connKey : ''"/)
   assert.match(page, /tab\.connKey !== connKey \|\| tab\.status !== 'connected'/)
   assert.match(page, /onBeforeRouteLeave\(async \(\) => \{\s*if \(!uploadQueue\.active\(\)\)/)
+})
+
+test('uploadFormData 把 path 与 relativePaths 写在 files 之前，后端流式读取时能拿到子目录', () => {
+  const file = new File(['x'], 'x.txt')
+  const keys = [...uploadFormData('/data', { file, rel: 'a/x.txt' }).keys()]
+  assert.deepEqual(keys, ['path', 'relativePaths', 'files'])
+  // 普通文件不带相对路径
+  assert.deepEqual([...uploadFormData('/data', { file, rel: 'x.txt' }).keys()], ['path', 'files'])
 })
