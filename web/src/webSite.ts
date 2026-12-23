@@ -517,3 +517,17 @@ export function siteTypeText(ty: string, t: Translate): string {
   const keys: Record<string, string> = { proxy: 'web.typeProxy', redirect: 'web.typeRedirect', static: 'web.typeStatic', panel: 'web.typePanel', text: 'web.typeText', close: 'web.typeClose' }
   return keys[ty] ? t(keys[ty]) : ty
 }
+
+// runningCacheSite 返回可查询运行中响应缓存的站点标识（default 或站点 key），查不到时返回空字符串：
+// 所属监听未运行、站点已停用（停用的站点与默认站点都不进运行实例，接口会返回 404）或已保存的配置没开缓存。
+// 按已保存的配置判断，编辑框里未保存的开关不算
+export function runningCacheSite(owner: Pick<ListenerView, 'running' | 'default' | 'sites'> | undefined, id: string): string {
+  if (!owner?.running || !id) {
+    return ''
+  }
+  const saved = id === 'default' ? owner.default : owner.sites?.find((x) => x.key === id)
+  if (!saved?.enable || !saved.cache?.enable) {
+    return ''
+  }
+  return id
+}

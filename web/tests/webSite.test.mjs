@@ -11,6 +11,7 @@ import {
   listenerLabel,
   normalizeSiteDraft,
   plainListener,
+  runningCacheSite,
   siteAuthState,
   siteBasicAdvCount,
   siteHasAuth,
@@ -227,4 +228,18 @@ test('siteSecurityAdvCount 只统计当前条件下显示的非默认项', () =>
   assert.equal(siteSecurityAdvCount(site({ trustBackendAuth: true }), false), 1)
   assert.equal(siteSecurityAdvCount(site({ trustBackendAuth: true }), true), 0)
   assert.equal(siteSecurityAdvCount(site({ type: 'static', trustBackendAuth: true }), false), 0)
+})
+
+test('runningCacheSite 只对运行中监听下已启用且开了缓存的已保存站点返回标识', () => {
+  const on = site({ key: 's1', enable: true, cache: { ...emptySite().cache, enable: true } })
+  const off = site({ key: 's2', enable: false, cache: { ...emptySite().cache, enable: true } })
+  const owner = { running: true, sites: [on, off], default: site({ enable: false, cache: { ...emptySite().cache, enable: true } }) }
+  assert.equal(runningCacheSite(owner, 's1'), 's1')
+  // 停用的站点与停用的默认站点不在运行实例里，接口会返回 404
+  assert.equal(runningCacheSite(owner, 's2'), '')
+  assert.equal(runningCacheSite(owner, 'default'), '')
+  assert.equal(runningCacheSite({ ...owner, default: site({ enable: true, cache: { ...emptySite().cache, enable: true } }) }, 'default'), 'default')
+  assert.equal(runningCacheSite({ ...owner, running: false }, 's1'), '')
+  assert.equal(runningCacheSite(owner, ''), '')
+  assert.equal(runningCacheSite(undefined, 's1'), '')
 })

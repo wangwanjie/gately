@@ -609,6 +609,7 @@ import {
   listenerLabel,
   normalizeSiteDraft,
   plainListener as plain,
+  runningCacheSite,
   siteAuthState,
   siteHasAuth,
   siteMatches as matchSite,
@@ -715,18 +716,11 @@ const siteCacheTarget = computed<CacheTarget | null>(() => {
   if (!siteVisible.value || !siteFromKey.value) {
     return null
   }
-  // 所属监听未运行（停用、端口被占用等）或站点没开缓存时没有运行中的缓存可查，不发请求，避免接口返回 404
+  // 所属监听未运行（停用、端口被占用等）、站点已停用（停用的站点不进运行实例）或站点没开缓存时没有运行中的缓存可查，
+  // 不发请求，避免接口返回 404。按已保存的配置判断，编辑框里未保存的开关不算
   const owner = listeners.value.find((x) => x.key === siteFromKey.value)
-  if (!owner?.running || !site.value.cache?.enable) {
-    return null
-  }
-  if (siteIsDefault.value) {
-    return { listener: siteFromKey.value, site: 'default' }
-  }
-  if (siteIndex.value >= 0 && site.value.key) {
-    return { listener: siteFromKey.value, site: site.value.key }
-  }
-  return null
+  const id = runningCacheSite(owner, siteIsDefault.value ? 'default' : siteIndex.value >= 0 ? (site.value.key ?? '') : '')
+  return id ? { listener: siteFromKey.value, site: id } : null
 })
 // settingsDialog 为全局设置弹窗
 const settingsDialog = ref<InstanceType<typeof WebSettingsDialog>>()
