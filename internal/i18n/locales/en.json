@@ -3475,6 +3475,7 @@
   "精确匹配 location = %s 的后端按前缀导入": "The backend of exact-match location = %s was imported as a prefix",
   "精确匹配 location = %s 的访问控制按前缀导入": "Access control of exact-match location = %s was imported as a prefix",
   "系统": "System",
+  "系统不支持": "Not supported by this system",
   "系统中没有 traceroute / tracepath 命令（Docker 镜像可安装 traceroute 包）": "The traceroute / tracepath command is not available on this system (in Docker images, install the traceroute package)",
   "系统中的 NetBird 服务正以内核模式连接；同一台机器只能有一个内核模式的 NetBird，请停止它或为本实例开启用户态网络，然后重启本实例": "The system NetBird service is connected in kernel mode; only one kernel-mode NetBird can run on a machine. Stop it or enable userspace networking for this instance, then restart this instance",
   "系统日志": "System logs",

@@ -193,3 +193,25 @@ func TestSelfCheckUnsupported(t *testing.T) {
 		t.Fatal("自检应报告内核不支持")
 	}
 }
+
+// 概览摘要：系统或内核不支持 nftables 时用户无法处理，不标警告；缺少 nft、权限不足等可处理的原因仍标警告（issue #225）
+func TestSummaryFirewallLevel(t *testing.T) {
+	m := newTestModule(t)
+	for reason, want := range map[string]string{ReasonOS: "", ReasonUnsupported: "", ReasonMissing: "warn", ReasonPermission: "warn", ReasonError: "warn"} {
+		m.fw.mu.Lock()
+		m.fw.status = FirewallStatus{Enabled: true, Reason: reason}
+		m.fw.mu.Unlock()
+		found := false
+		for _, it := range m.Summary() {
+			if it.Label == "防火墙" {
+				found = true
+				if it.Level != want {
+					t.Errorf("原因 %s 的等级为 %q，应为 %q", reason, it.Level, want)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("原因 %s 没有防火墙摘要", reason)
+		}
+	}
+}

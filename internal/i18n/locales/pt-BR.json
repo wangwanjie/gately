@@ -3475,6 +3475,7 @@
   "精确匹配 location = %s 的后端按前缀导入": "O backend da location exata = %s foi importado como prefixo",
   "精确匹配 location = %s 的访问控制按前缀导入": "O controle de acesso da location exata = %s foi importado como prefixo",
   "系统": "Sistema",
+  "系统不支持": "Não compatível com este sistema",
   "系统中没有 traceroute / tracepath 命令（Docker 镜像可安装 traceroute 包）": "O comando traceroute / tracepath não existe no sistema (em imagens Docker, instale o pacote traceroute)",
   "系统中的 NetBird 服务正以内核模式连接；同一台机器只能有一个内核模式的 NetBird，请停止它或为本实例开启用户态网络，然后重启本实例": "O serviço NetBird do sistema está conectado em modo kernel; só pode haver um NetBird em modo kernel por máquina. Pare-o ou ative a rede em espaço de usuário para esta instância e depois reinicie-a",
   "系统日志": "Log do sistema",

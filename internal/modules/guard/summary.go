@@ -23,6 +23,9 @@ func (m *Module) Summary() []module.SummaryItem {
 		}
 		items = append(items, module.SummaryItem{Label: "防火墙", Value: "已生效", Level: "ok"},
 			module.SummaryItem{Label: "已丢弃", Value: fmt.Sprint(dropped)})
+	case fw.Enabled && (fw.Reason == ReasonOS || fw.Reason == ReasonUnsupported):
+		// 系统或内核没有 nftables，用户无法处理，与自检一致只作说明，不标警告
+		items = append(items, module.SummaryItem{Label: "防火墙", Value: "系统不支持"})
 	case fw.Enabled:
 		items = append(items, module.SummaryItem{Label: "防火墙", Value: "未生效", Level: "warn"})
 	}
