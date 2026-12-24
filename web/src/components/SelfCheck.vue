@@ -87,6 +87,7 @@ const MESSAGES: Record<string, string> = {
   'time.clock.ok': 'selfcheck.r.clockOk',
   'time.clock.warn': 'selfcheck.r.clockSkew',
   'time.clock.info': 'selfcheck.r.clockUnknown',
+  'port.gately.ok': 'selfcheck.r.portGately',
   'port.80.ok': 'selfcheck.r.port80Free',
   'port.80.info': 'selfcheck.r.port80InUse',
   'port.80.warn': 'selfcheck.r.port80Denied',

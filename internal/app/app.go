@@ -1459,7 +1459,7 @@ func (p prefixRouter) Doc(pattern string, d module.Doc) {
 }
 
 // adminPortsOwner 为管理界面端口在 openports 中的登记名
-const adminPortsOwner = "admin"
+const adminPortsOwner = openports.AdminOwner
 
 // adminPorts 返回管理界面（HTTP 与 HTTPS）监听的端口。只监听回环地址时同样返回：
 // 用户态诱饵监听全部地址，与回环地址上的同一端口同样冲突。

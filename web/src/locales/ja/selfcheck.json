@@ -47,14 +47,15 @@
     "guardTrapSkipped": "おとりポート {ports} は使用中のため除外しました",
     "guardTrapUserspace": "ファイアウォール同期が無効のため、おとりポートは Gately が待ち受けており、ハンドシェイクを完了するスキャンのみ検出できます",
     "guardScanUnavailable": "ポートスキャン検出がオンですが、ファイアウォール同期が無効のため動作していません",
-    "guardJailError": "侵入防御のルール {jail} に異常があります：{error}"
+    "guardJailError": "侵入防御のルール {jail} に異常があります：{error}",
+    "portGately": "{port} 番ポートは Gately が使用しています"
   },
   "h": {
     "publicIPv4Fail": "外向きの接続と DNS を確認するか、DDNS 設定で IP 照会 URL を変更してください。",
     "behindNat": "外部からの接続には、ルーターのポート転送、UPnP、STUN、IPv6、またはトンネル（Tailscale、NetBird、frp、Cloudflare Tunnel）が必要です。",
     "cgnat": "ISP から公開 IPv4 が割り当てられていない可能性があります。IPv6、STUN、トンネルを利用してください。Tailscale も 100.64.0.0/10 を使います。",
     "clockSkew": "時刻が不正確だと 2 段階認証コードや証明書の検証が失敗します。NTP による時刻同期を有効にしてください。",
-    "portInUse": "Gately の Web サービスが使用している場合は正常です。そうでなければ ss -ltnp で使用中のプログラムを確認してください。",
+    "portInUse": "別のプログラムがこのポートを使用しています。ss -ltnp で確認できます。Gately が起動した frps などであれば正常です。",
     "portDenied": "root で実行するか CAP_NET_BIND_SERVICE を付与するか、上位ポートで待ち受けて転送してください。",
     "ddnsMismatch": "DNS キャッシュの更新に数分かかることがあります。続く場合は DDNS タスクのログを確認してください。",
     "ddnsUnresolved": "DNS プロバイダーでレコードを作成するか、DDNS タスクのログを確認してください。",

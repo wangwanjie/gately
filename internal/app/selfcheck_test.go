@@ -13,6 +13,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/ipsource"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/openports"
 )
 
 func TestPortCheck(t *testing.T) {
@@ -36,6 +37,25 @@ func TestPortCheck(t *testing.T) {
 		t.Logf("端口 %d 关闭后仍被占用（可能被其他进程抢占），重试: %+v", port, r)
 	}
 	t.Fatal("空闲端口应为 ok：连续 5 次关闭后仍显示占用")
+}
+
+// issue 226：443 由 Gately 自己监听时，自检不应报告“已被占用”。
+func TestPortCheckOwnListener(t *testing.T) {
+	ln, err := net.Listen("tcp", ":0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	port := ln.Addr().(*net.TCPAddr).Port
+	release := openports.Hold(ln.Addr())
+	r := portCheck(port)
+	if r.ID != "port.gately" || r.Status != module.CheckOK || r.Params["port"] != strconv.Itoa(port) {
+		t.Fatalf("Gately 自己监听的端口应为正常: %+v", r)
+	}
+	release()
+	if r = portCheck(port); r.Status != module.CheckInfo || r.Params["state"] != "inuse" {
+		t.Fatalf("撤销登记后应视为其他程序占用: %+v", r)
+	}
 }
 
 func TestNatChecks(t *testing.T) {

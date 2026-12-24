@@ -47,14 +47,15 @@
     "guardTrapSkipped": "诱饵端口 {ports} 正在被监听，已排除",
     "guardTrapUserspace": "防火墙同步未生效，诱饵端口改由 Gately 监听，只能发现完成握手的扫描",
     "guardScanUnavailable": "端口扫描检测已开启，但防火墙同步未生效，检测不会运行",
-    "guardJailError": "入侵防护规则 {jail} 异常：{error}"
+    "guardJailError": "入侵防护规则 {jail} 异常：{error}",
+    "portGately": "{port} 端口由 Gately 监听"
   },
   "h": {
     "publicIPv4Fail": "检查出网连通性与 DNS，或在 DDNS 设置中更换 IP 查询地址。",
     "behindNat": "要让外部访问进来，需要路由器端口映射、UPnP、STUN、IPv6 或隧道（Tailscale、NetBird、frp、Cloudflare 隧道）。",
     "cgnat": "运营商可能没有分配公网 IPv4。可改用 IPv6、STUN 或隧道。注意 Tailscale 也使用 100.64.0.0/10 地址段。",
     "clockSkew": "系统时间不准会导致两步验证码和证书校验失败，请启用 NTP 时间同步。",
-    "portInUse": "如果是 Gately 的 Web 服务监听属于正常；否则可用 ss -ltnp 查找占用的程序。",
+    "portInUse": "该端口被其他程序占用，可用 ss -ltnp 查找；由 Gately 启动的 frps 等程序占用属于正常。",
     "portDenied": "请以 root 运行、授予 CAP_NET_BIND_SERVICE，或监听高位端口后做端口转发。",
     "ddnsMismatch": "DNS 缓存可能需要几分钟刷新；如长期不一致，请查看 DDNS 任务日志。",
     "ddnsUnresolved": "请在 DNS 服务商处创建该记录，或查看 DDNS 任务日志。",

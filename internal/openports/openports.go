@@ -132,6 +132,24 @@ func All() (ranges []Range, dynamic []string) {
 	return ranges, dynamic
 }
 
+// AdminOwner 为管理界面端口的登记名
+const AdminOwner = "admin"
+
+// Listening 判断 port 是否由 Gately 自身监听：各模块经 Hold 登记的监听，或管理界面的端口。
+// 只看这两类登记：frps 允许的端口范围等只是预留，端口不一定真的由 Gately 占用。
+func Listening(port int) bool {
+	mu.Lock()
+	defer mu.Unlock()
+	for _, owner := range []string{holdOwner, AdminOwner} {
+		for _, r := range entries[owner].Ranges {
+			if port >= r.Lo && port <= r.Hi {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // holdOwner 是 Hold 登记端口时使用的 owner 名称
 const holdOwner = "listeners"
 

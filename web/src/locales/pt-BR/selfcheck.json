@@ -47,14 +47,15 @@
     "guardTrapSkipped": "As portas armadilha {ports} estão em uso e foram excluídas",
     "guardTrapUserspace": "A sincronização com o firewall não está ativa, então o Gately escuta nas portas armadilha e só detecta varreduras que completam a conexão",
     "guardScanUnavailable": "A detecção de varredura está ligada, mas a sincronização com o firewall não está ativa, então ela não funciona",
-    "guardJailError": "A regra {jail} da Prevenção de intrusão tem um erro: {error}"
+    "guardJailError": "A regra {jail} da Prevenção de intrusão tem um erro: {error}",
+    "portGately": "A porta {port} é usada pelo Gately"
   },
   "h": {
     "publicIPv4Fail": "Verifique a conectividade de saída e o DNS, ou altere as URLs de consulta de IP nas configurações de DDNS.",
     "behindNat": "O acesso de entrada exige redirecionamento de portas no roteador, UPnP, STUN, IPv6 ou um túnel (Tailscale, NetBird, frp, Cloudflare Tunnel).",
     "cgnat": "Sua operadora pode não fornecer IPv4 público. Use IPv6, STUN ou um túnel. O Tailscale também usa a faixa 100.64.0.0/10.",
     "clockSkew": "Um relógio errado quebra os códigos de verificação em duas etapas e a validação de certificados. Ative a sincronização NTP.",
-    "portInUse": "Normal se um serviço Web do Gately a usa. Caso contrário, encontre o outro programa com ss -ltnp.",
+    "portInUse": "Outro programa usa esta porta; encontre-o com ss -ltnp. É normal se for um programa iniciado pelo Gately, como o frps.",
     "portDenied": "Execute como root, conceda CAP_NET_BIND_SERVICE, ou escute em uma porta alta e redirecione.",
     "ddnsMismatch": "Caches DNS podem levar alguns minutos. Se persistir, veja o log da tarefa DDNS.",
     "ddnsUnresolved": "Crie o registro no provedor DNS ou veja o log da tarefa DDNS.",

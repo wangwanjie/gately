@@ -47,14 +47,15 @@
     "guardTrapSkipped": "Los puertos trampa {ports} están en uso y se excluyeron",
     "guardTrapUserspace": "La sincronización con el cortafuegos no está activa, así que Gately escucha él mismo en los puertos trampa y solo detecta escaneos que completan la conexión",
     "guardScanUnavailable": "La detección de escaneos está activada, pero la sincronización con el cortafuegos no está activa y no funciona",
-    "guardJailError": "La regla {jail} de Prevención de intrusiones tiene un error: {error}"
+    "guardJailError": "La regla {jail} de Prevención de intrusiones tiene un error: {error}",
+    "portGately": "Gately usa el puerto {port}"
   },
   "h": {
     "publicIPv4Fail": "Comprueba la conectividad de salida y el DNS, o cambia las URL de consulta de IP en la configuración de DDNS.",
     "behindNat": "El acceso entrante necesita redirección de puertos en el router, UPnP, STUN, IPv6 o un túnel (Tailscale, NetBird, frp, Cloudflare Tunnel).",
     "cgnat": "Tu proveedor puede no darte una IPv4 pública. Usa IPv6, STUN o un túnel. Tailscale también usa el rango 100.64.0.0/10.",
     "clockSkew": "Un reloj incorrecto rompe los códigos de verificación en dos pasos y la validación de certificados. Activa la sincronización NTP.",
-    "portInUse": "Es normal si lo usa un servicio web de Gately. Si no, busca el otro programa con ss -ltnp.",
+    "portInUse": "Otro programa usa este puerto; encuéntralo con ss -ltnp. Es normal si es un programa iniciado por Gately, como frps.",
     "portDenied": "Ejecuta como root, concede CAP_NET_BIND_SERVICE, o escucha en un puerto alto y redirige.",
     "ddnsMismatch": "Las cachés DNS pueden tardar unos minutos. Si persiste, revisa el registro de la tarea DDNS.",
     "ddnsUnresolved": "Crea el registro en tu proveedor DNS o revisa el registro de la tarea DDNS.",

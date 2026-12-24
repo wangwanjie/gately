@@ -15,6 +15,7 @@ import (
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/ipsource"
 	"github.com/wangwanjie/gately/internal/module"
+	"github.com/wangwanjie/gately/internal/openports"
 	"github.com/wangwanjie/gately/internal/outbound"
 )
 
@@ -216,7 +217,7 @@ func clockCheck(ctx context.Context) module.CheckResult {
 	return module.CheckResult{ID: "time.clock", Status: module.CheckInfo}
 }
 
-// portCheck 检查本机端口能否监听：空闲、已被占用，或没有权限。
+// portCheck 检查本机端口能否监听：空闲、由 Gately 自己监听、被其他程序占用，或没有权限。
 func portCheck(port int) module.CheckResult {
 	id := "port." + strconv.Itoa(port)
 	ln, err := net.Listen("tcp", ":"+strconv.Itoa(port))
@@ -225,6 +226,9 @@ func portCheck(port int) module.CheckResult {
 		return module.CheckResult{ID: id, Status: module.CheckOK}
 	}
 	switch {
+	case openports.Listening(port):
+		// 端口由 Gately 自己监听（Web 服务、端口转发、管理界面等），属于正常情况
+		return module.CheckResult{ID: "port.gately", Status: module.CheckOK, Params: map[string]string{"port": strconv.Itoa(port)}}
 	case errors.Is(err, syscall.EADDRINUSE):
 		return module.CheckResult{ID: id, Status: module.CheckInfo, Params: map[string]string{"state": "inuse"}}
 	case errors.Is(err, syscall.EACCES):

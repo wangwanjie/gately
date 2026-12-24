@@ -47,14 +47,15 @@
     "guardTrapSkipped": "Les ports pièges {ports} sont utilisés et ont été exclus",
     "guardTrapUserspace": "La synchronisation du pare-feu est inactive : Gately écoute lui-même sur les ports pièges et ne détecte que les scans qui terminent la connexion",
     "guardScanUnavailable": "La détection de scan est activée mais la synchronisation du pare-feu est inactive, elle ne fonctionne donc pas",
-    "guardJailError": "La règle {jail} de la prévention d'intrusion est en erreur : {error}"
+    "guardJailError": "La règle {jail} de la prévention d'intrusion est en erreur : {error}",
+    "portGately": "Le port {port} est utilisé par Gately"
   },
   "h": {
     "publicIPv4Fail": "Vérifiez la connectivité sortante et le DNS, ou changez les URL de requête d’IP dans les réglages DDNS.",
     "behindNat": "L’accès entrant nécessite une redirection de ports sur le routeur, UPnP, STUN, IPv6 ou un tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel).",
     "cgnat": "Votre FAI ne fournit peut-être pas d’IPv4 publique. Utilisez IPv6, STUN ou un tunnel. Tailscale utilise aussi la plage 100.64.0.0/10.",
     "clockSkew": "Une horloge fausse casse les codes de vérification en deux étapes et la validation des certificats. Activez la synchronisation NTP.",
-    "portInUse": "Normal si un service Web de Gately l’utilise. Sinon, trouvez l’autre programme avec ss -ltnp.",
+    "portInUse": "Un autre programme utilise ce port ; trouvez-le avec ss -ltnp. C’est normal s’il s’agit d’un programme lancé par Gately, comme frps.",
     "portDenied": "Exécutez en root, accordez CAP_NET_BIND_SERVICE, ou écoutez sur un port élevé et redirigez.",
     "ddnsMismatch": "Les caches DNS peuvent mettre quelques minutes à se rafraîchir. Si cela persiste, consultez le journal de la tâche DDNS.",
     "ddnsUnresolved": "Créez l’enregistrement chez votre fournisseur DNS ou consultez le journal de la tâche DDNS.",

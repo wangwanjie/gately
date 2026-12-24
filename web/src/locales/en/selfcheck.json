@@ -47,14 +47,15 @@
     "guardTrapSkipped": "Trap ports {ports} are in use and were excluded",
     "guardTrapUserspace": "Firewall sync is not active, so Gately listens on the trap ports itself and only catches scans that complete the handshake",
     "guardScanUnavailable": "Port-scan detection is on but firewall sync is not active, so detection is not running",
-    "guardJailError": "Intrusion Prevention jail {jail} has an error: {error}"
+    "guardJailError": "Intrusion Prevention jail {jail} has an error: {error}",
+    "portGately": "Port {port} is used by Gately"
   },
   "h": {
     "publicIPv4Fail": "Check outbound connectivity and DNS, or change the IP lookup URLs in the DDNS settings.",
     "behindNat": "Inbound access needs port forwarding on the router, UPnP, STUN, IPv6 or a tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel).",
     "cgnat": "Your ISP may not give you a public IPv4 address. Use IPv6, STUN or a tunnel. Note that Tailscale also uses the 100.64.0.0/10 range.",
     "clockSkew": "A wrong clock breaks two-step verification codes and certificate validation. Enable NTP time sync.",
-    "portInUse": "Normal if a Web Service listener of Gately uses it. Otherwise find the other program with ss -ltnp.",
+    "portInUse": "Another program is using this port; find it with ss -ltnp. This is normal if it is a program started by Gately, such as frps.",
     "portDenied": "Run as root, grant CAP_NET_BIND_SERVICE, or listen on a higher port and forward to it.",
     "ddnsMismatch": "DNS caches may take a few minutes to refresh. If it persists, check the DDNS task log.",
     "ddnsUnresolved": "Create the record at your DNS provider or check the DDNS task log.",

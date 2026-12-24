@@ -47,14 +47,15 @@
     "guardTrapSkipped": "Die Köderports {ports} sind belegt und wurden ausgenommen",
     "guardTrapUserspace": "Die Firewall-Synchronisierung ist nicht aktiv, daher lauscht Gately selbst auf den Köderports und erkennt nur Scans, die den Verbindungsaufbau abschließen",
     "guardScanUnavailable": "Die Portscan-Erkennung ist eingeschaltet, aber die Firewall-Synchronisierung ist nicht aktiv, daher läuft sie nicht",
-    "guardJailError": "Die Einbruchschutz-Regel {jail} hat einen Fehler: {error}"
+    "guardJailError": "Die Einbruchschutz-Regel {jail} hat einen Fehler: {error}",
+    "portGately": "Port {port} wird von Gately genutzt"
   },
   "h": {
     "publicIPv4Fail": "Ausgehende Verbindung und DNS prüfen oder die IP-Abfrage-URLs in den DDNS-Einstellungen ändern.",
     "behindNat": "Für eingehenden Zugriff sind Portweiterleitung am Router, UPnP, STUN, IPv6 oder ein Tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel) nötig.",
     "cgnat": "Ihr Anbieter vergibt möglicherweise keine öffentliche IPv4. Nutzen Sie IPv6, STUN oder einen Tunnel. Tailscale verwendet ebenfalls 100.64.0.0/10.",
     "clockSkew": "Eine falsche Uhr lässt Zwei-Faktor-Codes und die Zertifikatsprüfung scheitern. NTP-Zeitsynchronisierung aktivieren.",
-    "portInUse": "Normal, wenn ein Webdienst von Gately den Port nutzt. Sonst das andere Programm mit ss -ltnp suchen.",
+    "portInUse": "Ein anderes Programm nutzt diesen Port; mit ss -ltnp lässt es sich finden. Bei einem von Gately gestarteten Programm wie frps ist das normal.",
     "portDenied": "Als root ausführen, CAP_NET_BIND_SERVICE gewähren oder auf einem hohen Port lauschen und weiterleiten.",
     "ddnsMismatch": "DNS-Caches brauchen einige Minuten zur Aktualisierung. Bleibt es so, das Protokoll der DDNS-Aufgabe prüfen.",
     "ddnsUnresolved": "Eintrag beim DNS-Anbieter anlegen oder das Protokoll der DDNS-Aufgabe prüfen.",

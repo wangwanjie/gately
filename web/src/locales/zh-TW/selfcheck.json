@@ -47,14 +47,15 @@
     "guardTrapSkipped": "誘餌連接埠 {ports} 正在被監聽，已排除",
     "guardTrapUserspace": "防火牆同步未生效，誘餌連接埠改由 Gately 監聽，只能發現完成交握的掃描",
     "guardScanUnavailable": "連接埠掃描偵測已開啟，但防火牆同步未生效，偵測不會執行",
-    "guardJailError": "入侵防護規則 {jail} 異常：{error}"
+    "guardJailError": "入侵防護規則 {jail} 異常：{error}",
+    "portGately": "{port} 埠由 Gately 監聽"
   },
   "h": {
     "publicIPv4Fail": "檢查對外連線與 DNS，或在 DDNS 設定中更換 IP 查詢位址。",
     "behindNat": "要讓外部連入，需要路由器連接埠轉發、UPnP、STUN、IPv6 或通道（Tailscale、NetBird、frp、Cloudflare 通道）。",
     "cgnat": "電信業者可能沒有配發公網 IPv4。可改用 IPv6、STUN 或通道。注意 Tailscale 也使用 100.64.0.0/10 網段。",
     "clockSkew": "系統時間不準會導致兩步驟驗證碼與憑證驗證失敗，請啟用 NTP 時間同步。",
-    "portInUse": "若是 Gately 的 Web 服務監聽則屬正常；否則可用 ss -ltnp 找出占用的程式。",
+    "portInUse": "該連接埠被其他程式占用，可用 ss -ltnp 找出；由 Gately 啟動的 frps 等程式占用屬於正常。",
     "portDenied": "請以 root 執行、授予 CAP_NET_BIND_SERVICE，或監聽高位埠後再轉發。",
     "ddnsMismatch": "DNS 快取可能需要幾分鐘更新；若長期不一致，請查看 DDNS 任務日誌。",
     "ddnsUnresolved": "請在 DNS 服務商建立該記錄，或查看 DDNS 任務日誌。",
