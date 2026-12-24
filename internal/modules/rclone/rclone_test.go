@@ -412,10 +412,10 @@ func TestEnableRunsProgramAndReset(t *testing.T) {
 		doJSON(t, "GET", srv.URL+"/api/rclone/mounts", nil, &list)
 		return len(list) == 1 && list[0].State.Running
 	})
+	// 重定向会先建出空文件再写内容，要等到有内容；参数文件最后写，写完时环境变量文件也已写完
 	waitFor(t, "参数写入", func() bool {
-		_, e1 := os.Stat(argsFile)
-		_, e2 := os.Stat(envFile)
-		return e1 == nil && e2 == nil
+		b, _ := os.ReadFile(argsFile)
+		return len(b) > 0
 	})
 	args, _ := os.ReadFile(argsFile)
 	if !strings.HasPrefix(string(args), "mount :webdav: "+body.MountPoint+" --cache-dir="+filepath.Join(dir, ID, v.Key, "cache")) || !strings.Contains(string(args), "--vfs-cache-mode=minimal") {

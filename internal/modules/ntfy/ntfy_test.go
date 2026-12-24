@@ -255,7 +255,8 @@ func TestEnableRunsProgramAndReset(t *testing.T) {
 		doJSON(t, "GET", srv.URL+"/api/ntfy/server", nil, &cur)
 		return cur.State.Running
 	})
-	waitFor(t, "参数写入", func() bool { _, err := os.Stat(argsFile); return err == nil })
+	// 重定向会先建出空文件再写内容，要等到有内容
+	waitFor(t, "参数写入", func() bool { b, _ := os.ReadFile(argsFile); return len(b) > 0 })
 	args, _ := os.ReadFile(argsFile)
 	cfgPath := filepath.Join(dir, ID, "server.yml")
 	if strings.TrimSpace(string(args)) != "serve -c "+cfgPath {

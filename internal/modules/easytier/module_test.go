@@ -131,6 +131,7 @@ const nodeJSON = `{"peer_id":1,"ipv4_addr":"10.9.0.1/24","hostname":"self","stun
 
 // installFakes 在 dir/bin 下写入模拟的 easytier-core 与 easytier-cli。core 把参数与环境变量记到 dir/<名称>.args、<名称>.env，
 // 打印含密钥的启动配置，然后常驻；cli 按子命令输出上面的 JSON，dir/cli-fail 存在时模拟管理端口尚未就绪。
+// 假 core 先写 .env 再写 .args：测试等到 .args 出现新内容时，同一次启动的 .env 一定已写完。
 func installFakes(t *testing.T, dir string) {
 	t.Helper()
 	bin := filepath.Join(dir, "bin")
@@ -142,8 +143,8 @@ D="` + dir + `"
 N=""
 for a in "$@"; do case "$a" in --hostname=*) N="${a#--hostname=}";; esac; done
 [ -z "$N" ] && N=default
-echo "$@" > "$D/$N.args"
 echo "$ET_NETWORK_SECRET" > "$D/$N.env"
+echo "$@" > "$D/$N.args"
 echo "start" >> "$D/$N.starts"
 if [ -f "$D/tun-fail-once" ] && [ "$(wc -l < "$D/$N.starts" | tr -d ' ')" -lt 2 ]; then echo "ERROR CORE::INSTANCE: [abc] tun device error err=rust tun error No such device (os error 19)"; sleep 0.2; exit 1; fi
 [ -f "$D/tun-fail" ] && echo "2026-11-12T22:17:19+08:00 ERROR CORE::INSTANCE: [abc] tun device error err=rust tun error Operation not permitted (os error 1)"
@@ -198,7 +199,7 @@ func TestStartAndStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer m.Stop()
-	waitFor(t, "core 启动", func() bool { return pidOf(m, "a") != 0 && readFile(dir, "self.env") != "" })
+	waitFor(t, "core 启动", func() bool { return pidOf(m, "a") != 0 && readFile(dir, "self.args") != "" })
 
 	args := readFile(dir, "self.args")
 	if strings.Contains(args, "s3cret") {
