@@ -740,6 +740,8 @@ type loginRequest struct {
 	Password string `json:"password"`
 	// Code 为两步验证码，未启用时忽略
 	Code string `json:"code"`
+	// TrustDevice 为真时，验证码通过后在有效期内不再要求此浏览器输入验证码
+	TrustDevice bool `json:"trustDevice"`
 }
 
 // maxActorRunes 是审计记录中未认证请求带来的用户名的最大长度。
@@ -766,10 +768,14 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	ip := httpx.ClientIP(r)
 	src, ipTrusted := a.loginSource(r, ip)
-	token, exp, err := a.auth.Login(src, req.Username, req.Password, req.Code)
+	opts := auth.LoginOptions{Code: req.Code, TrustDevice: req.TrustDevice}
+	if c, err := r.Cookie(auth.TOTPTrustCookie); err == nil {
+		opts.Trust = c.Value
+	}
+	res, err := a.auth.LoginWith(src, req.Username, req.Password, opts)
 	if errors.Is(err, auth.ErrTOTPRequired) {
-		// 密码正确但缺少验证码，提示前端显示验证码输入框
-		httpx.WriteJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error(), "totpRequired": true})
+		// 密码正确但缺少验证码，提示前端显示验证码输入框；totpTrustDays 大于 0 时可选择信任此设备
+		httpx.WriteJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error(), "totpRequired": true, "totpTrustDays": a.auth.TOTPTrustDays()})
 		return
 	}
 	if err != nil {
@@ -789,7 +795,14 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		a.rememberUILanguage(r)
 	}
 	a.sysLogs.Add(logbuf.LevelInfo, "auth", fmt.Sprintf("%s 从 %s 登录", req.Username, ip))
-	a.audit.Record(audit.Entry{Actor: req.Username, IP: ip, Via: audit.Via(r), Category: audit.CategoryLogin, Method: "POST", Path: "/api/login", Status: http.StatusOK, Detail: "密码登录"})
+	// 审计中区分是否输入了验证码、是否新信任了设备
+	detail := "密码登录"
+	if res.ByTrust {
+		detail = "密码登录（受信任设备，未要求验证码）"
+	} else if res.Trust != "" {
+		detail = "密码登录，并信任此设备"
+	}
+	a.audit.Record(audit.Entry{Actor: req.Username, IP: ip, Via: audit.Via(r), Category: audit.CategoryLogin, Method: "POST", Path: "/api/login", Status: http.StatusOK, Detail: detail})
 	events.Publish(events.Event{Type: events.LoginSuccessful, Source: "管理后台", Level: events.LevelInfo,
 		Title: "管理后台登录成功", Message: fmt.Sprintf("%s 从 %s 登录", req.Username, ip), Fields: map[string]string{"ip": ip, "user": req.Username}})
 	a.noteLoginIP(ip, req.Username, "密码")
@@ -798,14 +811,25 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     auth.CookieName,
-		Value:    token,
+		Value:    res.Token,
 		Path:     "/",
-		Expires:  exp,
+		Expires:  res.Exp,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 		Secure:   cookieSecure(r),
 	})
-	httpx.OK(w, map[string]any{"username": req.Username, "expires": exp})
+	if res.Trust != "" {
+		http.SetCookie(w, &http.Cookie{
+			Name:     auth.TOTPTrustCookie,
+			Value:    res.Trust,
+			Path:     "/",
+			Expires:  res.TrustExp,
+			HttpOnly: true,
+			SameSite: http.SameSiteStrictMode,
+			Secure:   cookieSecure(r),
+		})
+	}
+	httpx.OK(w, map[string]any{"username": req.Username, "expires": res.Exp})
 }
 
 func (a *App) handleLogout(w http.ResponseWriter, r *http.Request) {

@@ -24,6 +24,7 @@
   "badge": "Open source · Self-hosted",
   "verifying": "Verifying…",
   "totpAuto": "The code is verified automatically once complete",
+  "trustDevice": "Don't ask for a code on this device for {days} days",
   "or": "or",
   "demoEnter": "Enter as demo user",
   "demoHint": "No password needed. Browse every feature in read-only mode.",

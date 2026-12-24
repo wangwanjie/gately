@@ -57,6 +57,8 @@
     "title": "Proteção de login",
     "sessionHours": "Duração da sessão",
     "sessionHoursHelp": "Em horas; entre novamente após este período",
+    "totpTrustDays": "Validade da verificação em dois fatores",
+    "totpTrustDaysHelp": "Em dias; 0 pede um código a cada login. Se você optar por confiar no dispositivo ao entrar, o código não será pedido durante este período no login com senha. Ele volta a ser pedido após alterar a senha, configurar novamente a autenticação em dois fatores ou sair de todos os dispositivos.",
     "maxFailures": "Máximo de falhas consecutivas",
     "maxFailuresHelp": "Bloqueia uma origem após esta quantidade de senhas erradas consecutivas; 0 usa o padrão",
     "lockMinutes": "Duração do bloqueio",

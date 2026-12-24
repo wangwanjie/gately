@@ -57,6 +57,8 @@
     "title": "Anmeldeschutz",
     "sessionHours": "Sitzungsdauer",
     "sessionHoursHelp": "Stunden; danach ist eine erneute Anmeldung nötig",
+    "totpTrustDays": "Gültigkeit der Zwei-Faktor-Prüfung",
+    "totpTrustDaysHelp": "Tage; 0 verlangt bei jeder Anmeldung einen Code. Wenn Sie dem Gerät bei der Anmeldung vertrauen, entfällt der Code in diesem Zeitraum bei der Anmeldung mit Passwort. Nach einer Passwortänderung, erneuter Einrichtung der Zwei-Faktor-Authentifizierung oder dem Abmelden aller Geräte ist wieder ein Code nötig.",
     "maxFailures": "Max. aufeinanderfolgende Fehlversuche",
     "maxFailuresHelp": "Eine Quelle nach so vielen aufeinanderfolgenden falschen Passwörtern sperren; 0 verwendet den Standard",
     "lockMinutes": "Sperrdauer",

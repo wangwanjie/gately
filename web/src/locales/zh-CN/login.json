@@ -24,6 +24,7 @@
   "badge": "开源 · 自托管",
   "verifying": "正在验证…",
   "totpAuto": "输入完成后将自动验证",
+  "trustDevice": "{days} 天内在此设备上不再要求验证码",
   "or": "或",
   "demoEnter": "演示账号一键进入",
   "demoHint": "无需密码，以只读身份浏览全部功能",

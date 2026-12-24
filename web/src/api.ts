@@ -333,6 +333,8 @@ export interface SystemSettings {
   // 全部功能模块及其依赖关系，只读
   modules?: ModuleOption[]
   sessionHours: number
+  // 受信任设备免两步验证码的天数，0 表示每次登录都要求
+  totpTrustDays: number
   restartRequired: boolean
 }
 

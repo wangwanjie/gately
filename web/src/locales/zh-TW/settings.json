@@ -57,6 +57,8 @@
     "title": "登入保護",
     "sessionHours": "工作階段有效期",
     "sessionHoursHelp": "小時；超過後需要重新登入",
+    "totpTrustDays": "兩步驟驗證有效期",
+    "totpTrustDaysHelp": "天，0 表示每次登入都要求驗證碼。登入時勾選信任此裝置後，在有效期內用密碼登入不再輸入驗證碼；修改密碼、重新設定兩步驟驗證或登出所有裝置後需要重新驗證。",
     "maxFailures": "連續失敗上限",
     "maxFailuresHelp": "同一來源連續輸錯密碼達到次數後鎖定，0 使用預設值",
     "lockMinutes": "鎖定時長",

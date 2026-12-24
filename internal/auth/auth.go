@@ -58,6 +58,8 @@ type Account struct {
 	TokenTTLHours int    `json:"tokenTTLHours"`
 	// TOTPSecret 非空表示已启用两步验证
 	TOTPSecret string `json:"totpSecret,omitempty"`
+	// TOTPTrustDays 是受信任设备免验证码的天数，nil 表示默认值，0 表示每次登录都要求验证码
+	TOTPTrustDays *int `json:"totpTrustDays,omitempty"`
 	// Users 是管理员创建的附加账号（目前只有只读角色），主账号之外使用
 	Users []User `json:"users,omitempty"`
 	// Passkeys 是管理员注册的 Passkey（仅公钥）
@@ -311,10 +313,41 @@ func (m *Manager) Username() string {
 
 // Login 校验凭据并签发令牌。启用两步验证时 code 必填。
 func (m *Manager) Login(ip, username, password string, code ...string) (string, time.Time, error) {
+	opts := LoginOptions{}
+	if len(code) > 0 {
+		opts.Code = code[0]
+	}
+	res, err := m.LoginWith(ip, username, password, opts)
+	return res.Token, res.Exp, err
+}
+
+// LoginOptions 是密码之外的登录参数，只作用于启用了两步验证的主账号。
+type LoginOptions struct {
+	// Code 为两步验证码
+	Code string
+	// Trust 为浏览器带来的信任凭据，有效时可以不填验证码
+	Trust string
+	// TrustDevice 表示验证码通过后签发新的信任凭据
+	TrustDevice bool
+}
+
+// LoginResult 是登录成功的结果。
+type LoginResult struct {
+	Token string
+	Exp   time.Time
+	// ByTrust 表示凭信任凭据跳过了验证码
+	ByTrust bool
+	// Trust 非空时为新签发的信任凭据，TrustExp 为其过期时间
+	Trust    string
+	TrustExp time.Time
+}
+
+// LoginWith 校验凭据并签发令牌，支持凭受信任设备的凭据跳过两步验证码。
+func (m *Manager) LoginWith(ip, username, password string, opts LoginOptions) (LoginResult, error) {
 	key := limitKey(ip)
 	global := m.isUnknown(ip)
 	if err := m.reserve(key, global, global); err != nil {
-		return "", time.Time{}, err
+		return LoginResult{}, err
 	}
 	ok := false
 	// pending 表示密码正确但还缺验证码：既不算失败也不算成功，只释放预占名额，不清除已累计的失败次数
@@ -347,7 +380,7 @@ func (m *Manager) Login(ip, username, password string, code ...string) (string, 
 	// 无论用户名是否正确都执行一次 bcrypt，避免通过耗时判断用户名
 	passErr := checkPassword(hash, password)
 	if !userOK || passErr != nil {
-		return "", time.Time{}, ErrInvalidCredentials
+		return LoginResult{}, ErrInvalidCredentials
 	}
 	// 两步验证只作用于主账号
 	if role != RoleAdmin {
@@ -355,28 +388,32 @@ func (m *Manager) Login(ip, username, password string, code ...string) (string, 
 		// 从而无限次爆破
 		pending = true
 		exp := m.now().Add(time.Duration(acc.TokenTTLHours) * time.Hour)
-		return m.sign(acc, exp, username, role, hash), exp, nil
+		return LoginResult{Token: m.sign(acc, exp, username, role, hash), Exp: exp}, nil
 	}
-	if acc.TOTPSecret != "" {
-		c := ""
-		if len(code) > 0 {
-			c = code[0]
-		}
-		if c == "" {
+	res := LoginResult{}
+	// 填了验证码时始终校验验证码；信任凭据只在没填时使用，并且不会顺延有效期
+	if acc.TOTPSecret != "" && opts.Code == "" && totpTrusted(acc, opts.Trust, m.now()) {
+		res.ByTrust = true
+	} else if acc.TOTPSecret != "" {
+		if opts.Code == "" {
 			// 密码正确但缺验证码，不计为失败；也不能算成功，否则攻击者可在每次猜错验证码之间
 			// 插入一次不带验证码的请求来清零失败计数，从而无限次爆破验证码
 			pending = true
-			return "", time.Time{}, ErrTOTPRequired
+			return LoginResult{}, ErrTOTPRequired
 		}
-		if !m.consumeTOTP(acc.TOTPSecret, c) {
-			return "", time.Time{}, errors.New("两步验证码错误")
+		if !m.consumeTOTP(acc.TOTPSecret, opts.Code) {
+			return LoginResult{}, errors.New("两步验证码错误")
+		}
+		if opts.TrustDevice {
+			res.Trust, res.TrustExp = issueTOTPTrust(acc, m.now())
 		}
 	}
 	ok = true
 	// 密码正确：趁明文在手判定强度并记录，供管理界面提示或强制修改弱密码
 	m.noteStrength(acc.Username, password)
-	exp := m.now().Add(time.Duration(acc.TokenTTLHours) * time.Hour)
-	return m.sign(acc, exp, acc.Username, RoleAdmin, acc.PasswordHash), exp, nil
+	res.Exp = m.now().Add(time.Duration(acc.TokenTTLHours) * time.Hour)
+	res.Token = m.sign(acc, res.Exp, acc.Username, RoleAdmin, acc.PasswordHash)
+	return res, nil
 }
 
 // noteStrength 按刚验证通过的明文密码更新主账号的弱密码标记，状态变化时才写盘。

@@ -61634,7 +61634,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` 為關閉的功能模組 ID 清單，被其他模組相依的模組不能關閉，修改後重新啟動生效，自訂建置中沒有編譯進來的模組的開關儲存時原樣保留；`gatewaySSO` 開啟飛牛登入狀態自動登入，僅飛牛安裝套件有效。`denyMode`、`denyStatus`、`denyPage` 見讀取介面說明。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "`disabledModules` 為關閉的功能模組 ID 清單，被其他模組相依的模組不能關閉，修改後重新啟動生效，自訂建置中沒有編譯進來的模組的開關儲存時原樣保留；`gatewaySSO` 開啟飛牛登入狀態自動登入，僅飛牛安裝套件有效。`totpTrustDays` 為受信任裝置免兩步驟驗證碼的天數（0 到 365，預設 7，0 表示每次登入都要求），省略時不修改。`denyMode`、`denyStatus`、`denyPage` 見讀取介面說明。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {

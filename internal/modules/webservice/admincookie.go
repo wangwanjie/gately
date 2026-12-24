@@ -23,8 +23,8 @@ import (
 // 浏览器访问该站点也会带上它们。会话 Cookie 等同管理员身份（可直接当 Bearer 令牌使用），
 // 因此只交给本实例的管理后台（站点反向代理到后台端口的用法），其他后端与转发认证服务一律收不到。
 
-// adminCookies 为管理后台的 Cookie：会话、安全入口标记与第三方登录随机数，名称见 internal/auth 与 internal/app。
-var adminCookies = []string{auth.CookieName, "gately_entry", "gately_login_nonce"}
+// adminCookies 为管理后台的 Cookie：会话、受信任设备凭据、安全入口标记与第三方登录随机数，名称见 internal/auth 与 internal/app。
+var adminCookies = []string{auth.CookieName, auth.TOTPTrustCookie, "gately_entry", "gately_login_nonce"}
 
 // hasAdminCookie 粗略判断请求是否带有后台 Cookie（按名称前缀），没有时不必解析与判定后端。
 func hasAdminCookie(h http.Header) bool {
@@ -39,7 +39,7 @@ func hasAdminCookie(h http.Header) bool {
 }
 
 // stripAdminCookies 在请求发往后端 up 前去掉后台 Cookie，除非后端就是本实例的管理后台或本实例的另一个 Web 服务监听器。
-// 只剥离本实例签发且仍有效的后台 Cookie（会话、安全入口标记、第三方登录随机数）：后端是另一台 Gately 时
+// 只剥离本实例签发且仍有效的后台 Cookie（会话、受信任设备凭据、安全入口标记、第三方登录随机数）：后端是另一台 Gately 时
 // （反代到在线演示实例，或外层 Gately 经 frp 回到内网 Gately 的双层部署），浏览器为该域名带的同名 Cookie 是后端签发的，
 // 剥掉会让后端登录后永远 401、开了安全入口时一直被拒、第三方登录回调提示浏览器不匹配；它们对本实例不是凭据，转发不泄露任何东西。
 // 后端是本实例的 Web 服务监听器时（443 站点 → 本机 444 监听器 → 管理后台），请求仍在本进程内，Cookie 原样交给下一跳，

@@ -61634,7 +61634,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` ist die Liste der IDs deaktivierter Module; ein Modul, von dem andere abhängen, kann nicht deaktiviert werden, und Änderungen gelten nach einem Neustart. In einem benutzerdefinierten Build bleiben die Schalter nicht einkompilierter Module beim Speichern unverändert erhalten. `gatewaySSO` aktiviert „Mit fnOS anmelden“ und wirkt nur im fnOS-Paket. Zu `denyMode`, `denyStatus` und `denyPage` siehe den Lese-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "`disabledModules` ist die Liste der IDs deaktivierter Module; ein Modul, von dem andere abhängen, kann nicht deaktiviert werden, und Änderungen gelten nach einem Neustart. In einem benutzerdefinierten Build bleiben die Schalter nicht einkompilierter Module beim Speichern unverändert erhalten. `gatewaySSO` aktiviert „Mit fnOS anmelden“ und wirkt nur im fnOS-Paket. `totpTrustDays` ist die Anzahl der Tage, die ein vertrauenswürdiges Gerät ohne Zwei-Faktor-Code auskommt (0 bis 365, Standard 7, 0 verlangt ihn bei jeder Anmeldung); ohne Angabe bleibt der Wert unverändert. Zu `denyMode`, `denyStatus` und `denyPage` siehe den Lese-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {

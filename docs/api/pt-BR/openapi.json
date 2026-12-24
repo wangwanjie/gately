@@ -61634,7 +61634,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` é a lista de IDs dos módulos desativados; um módulo do qual outros dependem não pode ser desativado, e as alterações valem após reiniciar. Em uma compilação personalizada, os interruptores dos módulos não compilados são mantidos como estão ao salvar. `gatewaySSO` ativa o login com o fnOS e só funciona no pacote do fnOS. Para `denyMode`, `denyStatus` e `denyPage`, veja o endpoint de leitura.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "description": "`disabledModules` é a lista de IDs dos módulos desativados; um módulo do qual outros dependem não pode ser desativado, e as alterações valem após reiniciar. Em uma compilação personalizada, os interruptores dos módulos não compilados são mantidos como estão ao salvar. `gatewaySSO` ativa o login com o fnOS e só funciona no pacote do fnOS. `totpTrustDays` é o número de dias em que um dispositivo confiável dispensa o código de dois fatores (0 a 365, padrão 7, 0 pede a cada login); se omitido, não é alterado. Para `denyMode`, `denyStatus` e `denyPage`, veja o endpoint de leitura.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {

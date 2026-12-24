@@ -64,7 +64,7 @@ export function mergeChanged(saved: SystemSettings, current: SystemSettings, lat
 
 // 设置页各分区包含的字段，用于在锚点导航与页签上标出未保存的分区
 export const SECTION_FIELDS: Record<string, string[]> = {
-  'sec-loginprotect': ['sessionHours', 'maxLoginFailures', 'lockMinutes', 'loginGlobalLimit'],
+  'sec-loginprotect': ['sessionHours', 'totpTrustDays', 'maxLoginFailures', 'lockMinutes', 'loginGlobalLimit'],
   'sec-thirdlogin': ['thirdLogin'],
   'sec-listen': ['listen', 'httpsListen', 'forceHTTPS', 'confirmTimeout'],
   'sec-restrict': ['safePath', 'lanOnly', 'gatewaySSO', 'disableProxyHeaders', 'trustedProxies', 'assumeProxyHttps', 'denyMode', 'denyStatus', 'denyPage'],

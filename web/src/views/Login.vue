@@ -154,6 +154,10 @@
         <i18n-t keypath="login.totpPrompt" tag="p" class="totp-sub">
           <template #user><b>{{ form.username }}</b></template>
         </i18n-t>
+        <!-- 放在验证码上方：输满 6 位会自动提交，需要在输入前选择 -->
+        <el-checkbox v-if="trustDays > 0" v-model="form.trustDevice" class="totp-trust" :disabled="loading" @change="focusCode">
+          {{ t('login.trustDevice', { days: trustDays }) }}
+        </el-checkbox>
         <OtpInput ref="codeInput" v-model="form.code" :disabled="loading" :aria-label="t('login.code')" @complete="submit" />
         <div class="totp-status">
           <template v-if="loading"><LoaderCircle :size="14" class="spin" />{{ t('login.verifying') }}</template>
@@ -183,7 +187,9 @@ import { getPasskey, passkeySupported, type GetOptions } from '../composables/pa
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
-const form = reactive({ username: '', password: '', code: '' })
+const form = reactive({ username: '', password: '', code: '', trustDevice: false })
+// 信任此设备后免验证码的天数，由后端在要求验证码时返回；0 表示管理员关闭了该功能
+const trustDays = ref(0)
 const loading = ref(false)
 const needCode = ref(false)
 const codeInput = ref<InstanceType<typeof OtpInput>>()
@@ -278,6 +284,7 @@ async function submit() {
   } catch (e) {
     // 密码正确但需要两步验证码时弹出验证码输入框
     if (e instanceof ApiError && e.data?.totpRequired) {
+      trustDays.value = Number(e.data.totpTrustDays) || 0
       if (!needCode.value) {
         needCode.value = true
         return
@@ -343,6 +350,7 @@ function focusCode() {
 function back() {
   needCode.value = false
   form.code = ''
+  form.trustDevice = false
 }
 </script>
 
@@ -761,6 +769,16 @@ h2 {
 }
 .totp :deep(.otp) {
   width: 100%;
+}
+/* 部分语言的文案较长，允许换行 */
+.totp-trust {
+  height: auto;
+  margin: 0 0 var(--g-space-5);
+  white-space: normal;
+}
+.totp-trust :deep(.el-checkbox__label) {
+  line-height: 1.5;
+  text-align: left;
 }
 .totp-status {
   display: flex;

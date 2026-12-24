@@ -61634,7 +61634,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` 为关闭的功能模块 ID 列表，被其他模块依赖的模块不能关闭，修改后重启生效，定制构建中没有编译进来的模块的开关保存时原样保留；`gatewaySSO` 开启飞牛登录态自动登录，仅飞牛安装包有效。`denyMode`、`denyStatus`、`denyPage` 见读取接口说明。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "`disabledModules` 为关闭的功能模块 ID 列表，被其他模块依赖的模块不能关闭，修改后重启生效，定制构建中没有编译进来的模块的开关保存时原样保留；`gatewaySSO` 开启飞牛登录态自动登录，仅飞牛安装包有效。`totpTrustDays` 为受信任设备免两步验证码的天数（0 到 365，默认 7，0 表示每次登录都要求），省略时不修改。`denyMode`、`denyStatus`、`denyPage` 见读取接口说明。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {

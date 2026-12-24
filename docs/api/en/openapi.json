@@ -61634,7 +61634,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` lists the IDs of modules to turn off; a module that others depend on cannot be turned off, and changes take effect after a restart. In a custom build, the switches of modules that were not compiled in are kept as they are on save. `gatewaySSO` turns on Sign in with fnOS and only works in the fnOS package. For `denyMode`, `denyStatus` and `denyPage`, see the read endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "`disabledModules` lists the IDs of modules to turn off; a module that others depend on cannot be turned off, and changes take effect after a restart. In a custom build, the switches of modules that were not compiled in are kept as they are on save. `gatewaySSO` turns on Sign in with fnOS and only works in the fnOS package. `totpTrustDays` is the number of days a trusted device can skip the two-factor code (0 to 365, default 7, 0 asks at every sign-in); omit it to leave it unchanged. For `denyMode`, `denyStatus` and `denyPage`, see the read endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {

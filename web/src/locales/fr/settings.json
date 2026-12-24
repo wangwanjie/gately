@@ -57,6 +57,8 @@
     "title": "Protection de la connexion",
     "sessionHours": "Durée de session",
     "sessionHoursHelp": "En heures ; reconnexion requise après cette durée",
+    "totpTrustDays": "Validité de la double authentification",
+    "totpTrustDaysHelp": "En jours ; 0 demande un code à chaque connexion. Si vous choisissez de faire confiance à l'appareil lors de la connexion, le code n'est plus demandé pendant cette période pour la connexion par mot de passe. Un code est de nouveau requis après un changement de mot de passe, une reconfiguration de l'authentification à deux facteurs ou la déconnexion de tous les appareils.",
     "maxFailures": "Échecs consécutifs max.",
     "maxFailuresHelp": "Verrouille une source après ce nombre de mots de passe erronés consécutifs ; 0 utilise la valeur par défaut",
     "lockMinutes": "Durée du verrouillage",

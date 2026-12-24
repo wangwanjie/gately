@@ -123,6 +123,11 @@
             <el-input-number v-model="form.sessionHours" :min="1" :max="8760" />
             <span class="help">{{ t('settings.loginProtect.sessionHoursHelp') }}</span>
           </el-form-item>
+          <!-- 登录时勾选信任此设备后，在有效期内免两步验证码 -->
+          <el-form-item :label="t('settings.loginProtect.totpTrustDays')">
+            <el-input-number v-model="form.totpTrustDays" :min="0" :max="365" :precision="0" :value-on-clear="0" />
+            <div class="form-help">{{ t('settings.loginProtect.totpTrustDaysHelp') }}</div>
+          </el-form-item>
           <el-form-item :label="t('settings.loginProtect.maxFailures')">
             <el-input-number v-model="form.maxLoginFailures" :min="0" :max="100" />
             <span class="help">{{ t('settings.loginProtect.maxFailuresHelp') }}</span>

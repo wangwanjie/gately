@@ -57,6 +57,8 @@
     "title": "Login protection",
     "sessionHours": "Session lifetime",
     "sessionHoursHelp": "Hours; sign in again after this period",
+    "totpTrustDays": "Two-factor validity",
+    "totpTrustDaysHelp": "Days; 0 asks for a code at every sign-in. If you choose to trust the device when signing in, password sign-in skips the code during this period. Changing the password, setting up two-factor authentication again or signing out all devices requires a code again.",
     "maxFailures": "Max consecutive failures",
     "maxFailuresHelp": "Lock a source after this many consecutive wrong passwords; 0 uses the default",
     "lockMinutes": "Lockout duration",

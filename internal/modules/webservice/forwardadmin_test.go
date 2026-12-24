@@ -32,7 +32,7 @@ func TestForwardAdminCookies(t *testing.T) {
 	} {
 		resp, body := get(t, noRedirect(), addr, tc.host, tc.path, hdr("Cookie", adminCookieHeader))
 		v := <-midGot
-		for _, name := range []string{auth.CookieName, "gately_entry", "gately_login_nonce"} {
+		for _, name := range []string{auth.CookieName, auth.TOTPTrustCookie, "gately_entry", "gately_login_nonce"} {
 			if strings.Contains(v, name+"=") != tc.keep {
 				t.Errorf("%s%s: Cookie %s 转发情况应为 %v: %q", tc.host, tc.path, name, tc.keep, v)
 			}

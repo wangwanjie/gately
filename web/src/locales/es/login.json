@@ -24,6 +24,7 @@
   "badge": "Código abierto · Autoalojado",
   "verifying": "Verificando…",
   "totpAuto": "El código se verifica automáticamente al completarlo",
+  "trustDevice": "No pedir el código en este dispositivo durante {days} días",
   "or": "o",
   "demoEnter": "Entrar con la cuenta de demostración",
   "demoHint": "Sin contraseña. Explora todas las funciones en modo de solo lectura.",

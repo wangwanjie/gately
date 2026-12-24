@@ -44,6 +44,7 @@ function base(over = {}) {
     disabledModules: ['wol', 'ddns'],
     modules: [{ id: 'ddns', title: 'DDNS' }],
     sessionHours: 24,
+    totpTrustDays: 7,
     restartRequired: false,
     ...over,
   }
@@ -151,4 +152,12 @@ test('lockedByIds 只返回开启中且依赖该模块的模块', () => {
   assert.deepEqual(lockedByIds(['ddns'], mods, 'ssl'), ['web'])
   assert.deepEqual(lockedByIds(null, mods, 'wol'), [])
   assert.deepEqual(lockedByIds([], undefined, 'ssl'), [])
+})
+
+test('修改二次验证有效期计入登录保护分区，0 会随保存提交', () => {
+  const saved = base()
+  const cur = base({ totpTrustDays: 0 })
+  assert.deepEqual(changedKeys(saved, cur), ['totpTrustDays'])
+  assert.deepEqual(dirtySections(changedKeys(saved, cur)), ['sec-loginprotect'])
+  assert.equal(mergeChanged(saved, cur, base()).totpTrustDays, 0)
 })

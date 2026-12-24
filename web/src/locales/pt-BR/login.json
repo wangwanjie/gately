@@ -24,6 +24,7 @@
   "badge": "Código aberto · Auto-hospedado",
   "verifying": "Verificando…",
   "totpAuto": "O código é verificado automaticamente ao ser concluído",
+  "trustDevice": "Não pedir código neste dispositivo por {days} dias",
   "or": "ou",
   "demoEnter": "Entrar com a conta de demonstração",
   "demoHint": "Sem senha. Explore todos os recursos em modo somente leitura.",

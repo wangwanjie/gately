@@ -16,7 +16,7 @@ import (
 )
 
 // adminCookieHeader 是带有后台登录态的浏览器访问同主机名站点时携带的 Cookie。
-const adminCookieHeader = auth.CookieName + "=admin-token; gately_entry=entry-mark; gately_login_nonce=n1; other=1"
+const adminCookieHeader = auth.CookieName + "=admin-token; " + auth.TOTPTrustCookie + "=trust1; gately_entry=entry-mark; gately_login_nonce=n1; other=1"
 
 // cookieEcho 启动一个记录收到的 Cookie 的后端，返回它与收到的 Cookie 通道。
 func cookieEcho(t *testing.T, network, addr string) (*httptest.Server, chan string) {
@@ -77,7 +77,7 @@ func TestAdminCookieOnlyToAdminUpstream(t *testing.T) {
 	} {
 		resp, body := get(t, noRedirect(), addr, tc.host, "/api/session", hdr("Cookie", adminCookieHeader))
 		v := <-tc.got
-		for _, name := range []string{auth.CookieName, "gately_entry", "gately_login_nonce"} {
+		for _, name := range []string{auth.CookieName, auth.TOTPTrustCookie, "gately_entry", "gately_login_nonce"} {
 			if strings.Contains(v, name+"=") != tc.keep {
 				t.Errorf("%s: Cookie %s 转发情况应为 %v: %q", tc.host, name, tc.keep, v)
 			}
@@ -171,7 +171,7 @@ func TestForwardAuthStripsAdminCookie(t *testing.T) {
 	addr, _ := startRunner(t, l, nil, nil)
 	get(t, noRedirect(), addr, "fa.test", "/", hdr("Cookie", adminCookieHeader))
 	v := <-got
-	for _, name := range []string{auth.CookieName, "gately_entry", "gately_login_nonce"} {
+	for _, name := range []string{auth.CookieName, auth.TOTPTrustCookie, "gately_entry", "gately_login_nonce"} {
 		if strings.Contains(v, name+"=") {
 			t.Errorf("转发认证服务不应收到 %s: %q", name, v)
 		}
@@ -187,7 +187,7 @@ func TestForwardAuthStripsAdminCookie(t *testing.T) {
 func TestAdminCookieForeignPassed(t *testing.T) {
 	other, otherGot := cookieEcho(t, "tcp4", "127.0.0.1:0")
 	withAdminListen(t, "127.0.0.1:1")
-	own := map[string]string{auth.CookieName: "admin-token", "gately_entry": "own-entry", "gately_login_nonce": "own-nonce"}
+	own := map[string]string{auth.CookieName: "admin-token", auth.TOTPTrustCookie: "own-trust", "gately_entry": "own-entry", "gately_login_nonce": "own-nonce"}
 	httpx.SetOwnAdminCookieCheck(func(name, v string) bool { return own[name] == v })
 	t.Cleanup(func() { httpx.SetOwnAdminCookieCheck(nil) })
 	l := Listener{Sites: []Site{
@@ -195,15 +195,15 @@ func TestAdminCookieForeignPassed(t *testing.T) {
 	}}
 	addr, _ := startRunner(t, l, nil, nil)
 
-	get(t, noRedirect(), addr, "other.test", "/", hdr("Cookie", auth.CookieName+"=backend-token; gately_entry=e; gately_login_nonce=n; other=1"))
+	get(t, noRedirect(), addr, "other.test", "/", hdr("Cookie", auth.CookieName+"=backend-token; "+auth.TOTPTrustCookie+"=t; gately_entry=e; gately_login_nonce=n; other=1"))
 	v := <-otherGot
-	for _, want := range []string{auth.CookieName + "=backend-token", "gately_entry=e", "gately_login_nonce=n", "other=1"} {
+	for _, want := range []string{auth.CookieName + "=backend-token", auth.TOTPTrustCookie + "=t", "gately_entry=e", "gately_login_nonce=n", "other=1"} {
 		if !strings.Contains(v, want) {
 			t.Fatalf("其他实例签发的后台 Cookie 与普通 Cookie 应转发给后端，缺 %s: %q", want, v)
 		}
 	}
 
-	get(t, noRedirect(), addr, "other.test", "/", hdr("Cookie", auth.CookieName+"=admin-token; gately_entry=own-entry; gately_login_nonce=own-nonce; other=1"))
+	get(t, noRedirect(), addr, "other.test", "/", hdr("Cookie", auth.CookieName+"=admin-token; "+auth.TOTPTrustCookie+"=own-trust; gately_entry=own-entry; gately_login_nonce=own-nonce; other=1"))
 	if v := <-otherGot; v != "other=1" {
 		t.Fatalf("本实例签发的后台 Cookie 不应转发给其他后端: %q", v)
 	}
@@ -223,7 +223,7 @@ func TestAdminCookieChainedListener(t *testing.T) {
 	other, otherGot := cookieEcho(t, "tcp4", "127.0.0.1:0")
 	_, adminPort, _ := net.SplitHostPort(admin.Listener.Addr().String())
 	withAdminListen(t, "[::]:"+adminPort)
-	own := map[string]string{auth.CookieName: "admin-token", "gately_entry": "entry-mark", "gately_login_nonce": "n1"}
+	own := map[string]string{auth.CookieName: "admin-token", auth.TOTPTrustCookie: "trust1", "gately_entry": "entry-mark", "gately_login_nonce": "n1"}
 	httpx.SetOwnAdminCookieCheck(func(name, v string) bool { return own[name] == v })
 	t.Cleanup(func() { httpx.SetOwnAdminCookieCheck(nil) })
 

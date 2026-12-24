@@ -24,6 +24,7 @@
   "badge": "Open source · Auto-hébergé",
   "verifying": "Vérification…",
   "totpAuto": "Le code est vérifié automatiquement une fois saisi",
+  "trustDevice": "Ne plus demander de code sur cet appareil pendant {days} jours",
   "or": "ou",
   "demoEnter": "Entrer avec le compte de démonstration",
   "demoHint": "Aucun mot de passe. Parcourez toutes les fonctions en lecture seule.",

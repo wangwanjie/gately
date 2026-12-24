@@ -24,6 +24,7 @@
   "badge": "開源 · 自架",
   "verifying": "正在驗證…",
   "totpAuto": "輸入完成後將自動驗證",
+  "trustDevice": "{days} 天內在此裝置上不再要求驗證碼",
   "or": "或",
   "demoEnter": "示範帳號一鍵進入",
   "demoHint": "無需密碼，以唯讀身分瀏覽所有功能",
