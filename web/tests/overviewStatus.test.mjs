@@ -1,7 +1,7 @@
 // 总览服务状态的单元测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { attentionItems, firstAttention, recentProblems, serviceLevel } from '../src/overviewStatus.ts'
+import { attentionItems, firstAttention, isIgnored, parseIgnored, pruneIgnored, recentProblems, serviceLevel, withIgnored } from '../src/overviewStatus.ts'
 
 test('serviceLevel 取最严重的等级', () => {
   assert.equal(serviceLevel([{ label: '启用的证书', value: '2' }, { label: '最近到期', value: 'x 剩余 6 天', level: 'error' }]), 'error')
@@ -70,4 +70,28 @@ test('recentProblems 只留警告与错误，按时间倒序截取', () => {
   assert.deepEqual(recentProblems(entries, 0), [])
   // 不修改传入的数组
   assert.equal(entries[0].id, 1)
+})
+
+const attnOf = (value, level = 'warn') => ({ key: 'guard:1', moduleId: 'guard', title: 'Guard', path: '/guard', level, label: '规则异常', value })
+
+test('忽略条目后不再提示，内容或等级变化时重新提示（issue #225）', () => {
+  const ignored = withIgnored(attnOf('1'), {})
+  assert.equal(isIgnored(attnOf('1'), ignored), true)
+  assert.equal(isIgnored(attnOf('2'), ignored), false)
+  assert.equal(isIgnored(attnOf('1', 'error'), ignored), false)
+  assert.equal(isIgnored({ ...attnOf('1'), moduleId: 'web' }, ignored), false)
+})
+
+test('恢复正常后清掉忽略记录，再次出现会重新提示', () => {
+  const ignored = withIgnored(attnOf('1'), {})
+  assert.equal(pruneIgnored([attnOf('1')], ignored), ignored)
+  assert.deepEqual(pruneIgnored([], ignored), {})
+  assert.deepEqual(pruneIgnored([attnOf('2')], ignored), {})
+})
+
+test('parseIgnored 忽略损坏的本地记录', () => {
+  for (const raw of [null, '', '{', '[]', 'null', '1']) {
+    assert.deepEqual(parseIgnored(raw), {})
+  }
+  assert.deepEqual(parseIgnored('{"a:b":"warn|1","c":2}'), { 'a:b': 'warn|1' })
 })

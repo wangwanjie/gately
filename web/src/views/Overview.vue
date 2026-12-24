@@ -7,7 +7,7 @@
           <TriangleAlert :size="16" class="attn-head-icon" aria-hidden="true" />{{ t('overview.needsAction', { count: attn.length }) }}
         </h2>
         <ul class="attn-list">
-          <li v-for="a in attnShown" :key="a.key">
+          <li v-for="a in attnShown" :key="a.key" class="attn-item">
             <router-link :to="a.path" class="attn-row" :class="`is-${a.level}`">
               <!-- 错误与警告用不同形状的图标区分，不只靠颜色 -->
               <CircleX v-if="a.level === 'error'" :size="16" class="attn-icon" role="img" :aria-label="t('overview.levelError')" />
@@ -16,6 +16,7 @@
               <span class="attn-text">{{ t('overview.attnItem', { label: a.label, value: a.value }) }}</span>
               <ChevronRight :size="14" class="attn-go" aria-hidden="true" />
             </router-link>
+            <el-button size="small" text class="attn-ignore" data-test="attn-ignore" :title="t('overview.attnIgnoreTip')" :aria-label="`${t('overview.attnIgnore')} ${a.title} ${a.label}`" @click="ignoreAttn(a)">{{ t('overview.attnIgnore') }}</el-button>
           </li>
         </ul>
         <button v-if="attn.length > ATTN_MAX" type="button" class="attn-more g-plain" :aria-expanded="attnAll" @click="attnAll = !attnAll">
@@ -24,9 +25,14 @@
       </template>
       <template v-else>
         <CircleCheck :size="16" class="calm-icon" aria-hidden="true" />
-        <span class="calm-title">{{ t('overview.allClear') }}</span>
-        <span class="calm-hint">{{ t('overview.allClearHint') }}</span>
+        <!-- 有已忽略的条目时服务并非全部正常，只说明没有待处理的事 -->
+        <span class="calm-title">{{ ignoredCount ? t('overview.attnNone') : t('overview.allClear') }}</span>
+        <span v-if="!ignoredCount" class="calm-hint">{{ t('overview.allClearHint') }}</span>
       </template>
+      <div v-if="ignoredCount" class="attn-ignored" data-test="attn-ignored">
+        <span>{{ t('overview.attnIgnored', { count: ignoredCount }) }}</span>
+        <button type="button" class="attn-restore g-plain" data-test="attn-restore" @click="saveIgnored({})">{{ t('overview.attnRestore') }}</button>
+      </div>
     </section>
     <!-- 全新安装的「开始使用」清单，完成或关闭后不再显示 -->
     <GettingStarted v-if="sessionRole === 'admin'" />
@@ -294,7 +300,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { copyText } from '../composables/useClipboard'
@@ -333,7 +339,7 @@ import ManagedProcList from '../components/ManagedProcList.vue'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import { navByModule, sessionRole } from '../nav'
 import GettingStarted from '../components/GettingStarted.vue'
-import { attentionItems, firstAttention, recentProblems, serviceLevel, type SvcLevel } from '../overviewStatus'
+import { attentionItems, firstAttention, isIgnored, parseIgnored, pruneIgnored, recentProblems, serviceLevel, withIgnored, type AttentionItem, type IgnoredMap, type SvcLevel } from '../overviewStatus'
 import { actionKey, type TimelineEntry, type TimelineResult } from '../timeline'
 import EmptyState from '../components/EmptyState.vue'
 import FreshnessBadge from '../components/FreshnessBadge.vue'
@@ -501,7 +507,44 @@ const services = computed(() => {
 
 // 需要处理的事：默认只列前几条，其余点击展开
 const ATTN_MAX = 5
-const attn = computed(() => attentionItems(services.value))
+const attnRaw = computed(() => attentionItems(services.value))
+// 忽略记录保存在当前浏览器；条目内容变化或恢复正常后记录失效，之后会重新提醒
+const IGNORE_KEY = 'gately.overview.ignored'
+const ignored = ref<IgnoredMap>(readIgnored())
+const attn = computed(() => attnRaw.value.filter((it) => !isIgnored(it, ignored.value)))
+const ignoredCount = computed(() => attnRaw.value.length - attn.value.length)
+
+function readIgnored(): IgnoredMap {
+  try {
+    return parseIgnored(localStorage.getItem(IGNORE_KEY))
+  } catch {
+    return {}
+  }
+}
+
+function saveIgnored(v: IgnoredMap) {
+  ignored.value = v
+  try {
+    localStorage.setItem(IGNORE_KEY, JSON.stringify(v))
+  } catch {
+    // 隐私模式等无法写入时只在本页生效
+  }
+}
+
+function ignoreAttn(it: AttentionItem) {
+  saveIgnored(withIgnored(it, ignored.value))
+}
+
+watch(attnRaw, (items) => {
+  // 状态尚未读到时列表为空，不能据此清理
+  if (!status.value) {
+    return
+  }
+  const next = pruneIgnored(items, ignored.value)
+  if (next !== ignored.value) {
+    saveIgnored(next)
+  }
+})
 const attnAll = ref(false)
 const attnShown = computed(() => (attnAll.value ? attn.value : attn.value.slice(0, ATTN_MAX)))
 
@@ -1114,7 +1157,35 @@ onBeforeUnmount(() => {
   padding: 0;
   list-style: none;
 }
+.attn-item {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-2);
+}
+.attn-ignore {
+  flex-shrink: 0;
+}
+.attn-ignored {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-3);
+  font-size: var(--g-fs-sm);
+  color: var(--el-text-color-secondary);
+}
+.attn.has-items .attn-ignored {
+  margin: var(--g-space-1) 0 0 var(--g-space-2);
+}
+.attn-restore {
+  padding: var(--g-space-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--g-text-primary);
+  cursor: pointer;
+}
 .attn-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--g-space-3);
