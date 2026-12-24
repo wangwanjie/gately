@@ -272,6 +272,11 @@ func TestServeConnPreAuthSlotsLimit(t *testing.T) {
 		t.Fatalf("名额归还后应能登录: %v", err)
 	}
 	defer sess.Logoff()
+	// 服务端先发出登录成功的响应再归还名额，客户端可能先走到这里，等它归还后再判断
+	until := time.Now().Add(5 * time.Second)
+	for slots.InUse() != 1 && time.Now().Before(until) {
+		time.Sleep(10 * time.Millisecond)
+	}
 	if n := slots.InUse(); n != 1 {
 		t.Fatalf("登录后应只剩一条未登录连接占用名额，实际 %d", n)
 	}
