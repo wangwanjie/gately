@@ -122,7 +122,7 @@ docker run -d --name gately --network host --cap-add NET_ADMIN \
 
    ![启用两步验证](/tutorials/getting-started-totp.zh-CN.webp)
 
-之后登录时，输完密码会进入「两步验证」页，输入 App 里的 6 位动态验证码。丢失验证器时，在服务器上运行 `gately reset-totp` 关闭两步验证。
+之后登录时，输完密码会进入「两步验证」页，输入 App 里的 6 位动态验证码。常用设备可以先勾选「7 天内在此设备上不再要求验证码」，有效期内再登录只需输入密码；天数在「登录保护 → 二次验证有效期」调整，0 表示每次都要求。丢失验证器时，在服务器上运行 `gately reset-totp` 关闭两步验证。
 
 **Passkey**，用指纹、面容或设备 PIN 登录：
 
