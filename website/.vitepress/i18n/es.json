@@ -109,6 +109,7 @@
     "lead": "Gately se coloca en la entrada de tu red doméstica o de un servidor y se encarga del camino desde internet hasta tus servicios: mantiene tu dominio apuntando a una IP que cambia, obtiene y renueva certificados, enruta todos los servicios por un único puerto 443, pone inicio de sesión y un WAF delante de ellos y bloquea las direcciones que hacen sondeos. Instálalo en un NAS, un router o un servidor en la nube y configúralo todo desde el navegador.",
     "ctaStart": "Inicio rápido",
     "ctaDownload": "Descargar",
+    "ctaDemo": "Demo en vivo",
     "product": {
       "overview": "Resumen",
       "tour": "Ver el recorrido de 2 minutos",

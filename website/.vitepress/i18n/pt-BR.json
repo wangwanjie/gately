@@ -109,6 +109,7 @@
     "lead": "O Gately fica na entrada da sua rede doméstica ou de um servidor e cuida do caminho da internet até os seus serviços: mantém o seu domínio apontado para um IP que muda, obtém e renova certificados, passa todos os serviços por uma única porta 443, coloca login e um WAF na frente deles e bloqueia endereços que fazem varreduras. Instale em um NAS, um roteador ou um servidor na nuvem e configure tudo pelo navegador.",
     "ctaStart": "Início rápido",
     "ctaDownload": "Download",
+    "ctaDemo": "Demo ao vivo",
     "product": {
       "overview": "Visão geral",
       "tour": "Ver o tour de 2 minutos",

@@ -109,6 +109,7 @@
     "lead": "Gately sits at the edge of a home network or a server and handles the path from the internet to your services: it keeps your domain pointed at a changing IP, gets and renews certificates, routes every service through one port 443, puts sign-in and a WAF in front of them, and bans addresses that probe. Run it on a NAS, a router or a cloud server and configure everything in the browser.",
     "ctaStart": "Quick Start",
     "ctaDownload": "Download",
+    "ctaDemo": "Live demo",
     "product": {
       "overview": "Overview",
       "tour": "Watch the 2-minute tour",

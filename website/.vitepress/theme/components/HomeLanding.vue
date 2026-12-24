@@ -35,7 +35,7 @@ const shotLang = computed(() => (localeIndex.value === 'root' ? 'zh-CN' : locale
 const shots = computed(() => {
   const dir = `/shots/${shotLang.value}`
   return [
-    { src: `${dir}/overview.webp`, w: 1600, h: 1112 },
+    { src: `${dir}/ui-overview.webp`, w: 1600, h: 1000 },
     { src: `${dir}/topology.webp`, w: 1000, h: 625 },
     { src: `${dir}/guard.webp`, w: 1600, h: 1000 },
     { src: `${dir}/config-history.webp`, w: 1600, h: 1000 },
@@ -45,12 +45,12 @@ const shots = computed(() => {
 })
 const showcase = computed(() => h.value.showcase.map((s: any, i: number) => ({ ...s, shot: shots.value[i] })))
 
-// 首屏下方的产品截图：概览加三个常用模块，标签名复用功能列表里的模块名（Web 服务、动态域名、协议分流）
+// 首屏下方的产品截图：概览加三个常用模块，标签名复用功能列表里的模块名（Web 服务、动态域名、SSL 证书）
 const productTabs = computed(() => [
   { key: 'overview', label: h.value.product.overview },
   { key: 'web', label: h.value.features[4].title },
   { key: 'ddns', label: h.value.features[0].title },
-  { key: 'protoroute', label: h.value.features[19].title }
+  { key: 'ssl', label: h.value.features[3].title }
 ])
 const activeShot = ref('overview')
 const activeShotLabel = computed(() => productTabs.value.find((t) => t.key === activeShot.value)?.label ?? '')
@@ -67,23 +67,58 @@ const playing = ref({ src: '', aspect: '16 / 10', muted: true })
 // 英文版功能全览时长，按实际成片填写
 const OVERVIEW_EN_DUR = '5:08'
 // 视频文件重新编码后递增，让浏览器不再使用缓存里的旧文件
-const FILM_VER = '2'
+const FILM_VER = '3'
 const filmLang = computed(() => (shotLang.value.startsWith('zh') ? 'zh' : 'en'))
 const FILM_TEXT: Record<string, { title: string, desc: string, play: string, promo: string, promoText: string, overview: string, overviewText: string }> = {
   'zh-CN': {
-    title: '视频介绍', desc: '先用短片看懂 Gately，再花 5 分钟逐项看完主要功能。画面均为真实界面截图与录屏。', play: '播放',
-    promo: '宣传片', promoText: '一个程序替代 nginx、certbot、ddns-go、fail2ban 等，自托管、无遥测、Apache-2.0。',
+    title: '视频介绍', desc: '先用 95 秒看懂 Gately，再花 5 分钟逐项看完主要功能。', play: '播放',
+    promo: '95 秒看懂 Gately', promoText: '端口一开，就有人来撞门。看一个程序怎样接下 8 个工具的活，以及 1 万个攻击 IP 多久封完。',
     overview: '功能全览', overviewText: '安装登录、概览、Web 服务、证书、动态域名、协议分流、入侵防护、内网穿透与配置回滚。'
   },
   'zh-TW': {
-    title: '影片介紹', desc: '短片看懂 Gately，再用 5 分鐘逐項看完主要功能。畫面均為真實介面截圖，影片為簡體中文。', play: '播放',
-    promo: '宣傳片', promoText: '一個程式替代 nginx、certbot、ddns-go、fail2ban 等，自架、無遙測、Apache-2.0。',
+    title: '影片介紹', desc: '先用 95 秒看懂 Gately，再花 5 分鐘逐項看完主要功能。影片為簡體中文。', play: '播放',
+    promo: '95 秒看懂 Gately', promoText: '連接埠一開，就有人來撞門。看一個程式怎樣接下 8 個工具的工作，以及 1 萬個攻擊 IP 多久封完。',
     overview: '功能全覽', overviewText: '安裝登入、概覽、Web 服務、憑證、動態網域、協定分流、入侵防護、內網穿透與設定回滾。'
   },
   en: {
-    title: 'Videos', desc: 'A short film on what Gately is, then a 5-minute walk through the main features. Every frame shows the real admin UI.', play: 'Play',
-    promo: 'Promo', promoText: 'One program in place of nginx, certbot, ddns-go, fail2ban and more. Self-hosted, no telemetry, Apache-2.0.',
+    title: 'Videos', desc: 'Gately in 95 seconds, then a 5-minute walk through the main features.', play: 'Play',
+    promo: 'Gately in 95 seconds', promoText: 'Open a port and they come knocking. See one program take over the work of 8 tools, and how long it takes to ban 10,000 attacking IPs.',
     overview: 'Feature walkthrough', overviewText: 'Install, overview, web services, certificates, DDNS, protocol routing, intrusion protection, tunnels and config rollback.'
+  },
+  ja: {
+    title: '動画', desc: '95 秒で Gately の全体像を、続けて 5 分で主な機能を紹介します。動画は英語です。', play: '再生',
+    promo: '95 秒でわかる Gately', promoText: 'ポートを開けると、すぐに攻撃が始まります。8 個のツールの仕事を 1 つのプログラムが引き受ける様子と、攻撃元 IP 1 万件を遮断し終えるまでの時間を紹介します。',
+    overview: '機能紹介', overviewText: 'インストール、概要、Web サービス、証明書、DDNS、プロトコル振り分け、侵入防止、トンネル、設定のロールバック。'
+  },
+  ko: {
+    title: '동영상', desc: '95초로 Gately를 파악하고, 5분 동안 주요 기능을 살펴보세요. 동영상은 영어로 제공됩니다.', play: '재생',
+    promo: '95초로 보는 Gately', promoText: '포트를 열면 곧바로 공격이 들어옵니다. 도구 8개가 하던 일을 프로그램 하나가 맡는 모습과, 공격 IP 1만 개를 모두 차단하는 데 걸리는 시간을 확인하세요.',
+    overview: '기능 둘러보기', overviewText: '설치, 개요, 웹 서비스, 인증서, DDNS, 프로토콜 분기, 침입 방지, 터널, 설정 롤백.'
+  },
+  es: {
+    title: 'Vídeos', desc: 'Gately en 95 segundos y, después, un recorrido de 5 minutos por las funciones principales. Vídeos en inglés.', play: 'Reproducir',
+    promo: 'Gately en 95 segundos', promoText: 'Abres un puerto y enseguida llaman a la puerta. Mira cómo un solo programa hace el trabajo de 8 herramientas y cuánto tarda en bloquear 10 000 IP atacantes.',
+    overview: 'Recorrido por las funciones', overviewText: 'Instalación, resumen, servicios web, certificados, DDNS, enrutamiento por protocolo, protección contra intrusiones, túneles y restauración de la configuración.'
+  },
+  fr: {
+    title: 'Vidéos', desc: 'Gately en 95 secondes, puis 5 minutes pour parcourir les fonctions principales. Vidéos en anglais.', play: 'Lire',
+    promo: 'Gately en 95 secondes', promoText: 'Ouvrez un port, et on vient aussitôt frapper à la porte. Voyez un seul programme faire le travail de 8 outils, et en combien de temps il bloque 10 000 IP attaquantes.',
+    overview: 'Tour des fonctionnalités', overviewText: 'Installation, vue d’ensemble, services web, certificats, DDNS, routage par protocole, protection contre les intrusions, tunnels et restauration de la configuration.'
+  },
+  de: {
+    title: 'Videos', desc: 'Gately in 95 Sekunden, danach in 5 Minuten durch die wichtigsten Funktionen. Videos auf Englisch.', play: 'Abspielen',
+    promo: 'Gately in 95 Sekunden', promoText: 'Kaum ist ein Port offen, wird angeklopft. Ein Programm übernimmt die Arbeit von 8 Werkzeugen, und Sie sehen, wie schnell es 10.000 angreifende IPs sperrt.',
+    overview: 'Funktionsüberblick', overviewText: 'Installation, Übersicht, Webdienste, Zertifikate, DDNS, Protokoll-Routing, Einbruchschutz, Tunnel und Zurücksetzen der Konfiguration.'
+  },
+  ru: {
+    title: 'Видео', desc: 'Gately за 95 секунд, затем 5-минутный обзор основных функций. Видео на английском языке.', play: 'Смотреть',
+    promo: 'Gately за 95 секунд', promoText: 'Стоит открыть порт, и в него начинают ломиться. Посмотрите, как одна программа берёт на себя работу 8 инструментов и за сколько блокирует 10 000 атакующих IP.',
+    overview: 'Обзор функций', overviewText: 'Установка, обзор, веб-сервисы, сертификаты, DDNS, маршрутизация по протоколам, защита от вторжений, туннели и откат конфигурации.'
+  },
+  'pt-BR': {
+    title: 'Vídeos', desc: 'O Gately em 95 segundos e, depois, 5 minutos pelos principais recursos. Vídeos em inglês.', play: 'Reproduzir',
+    promo: 'Gately em 95 segundos', promoText: 'Basta abrir uma porta para começarem a bater. Veja um único programa fazer o trabalho de 8 ferramentas e quanto tempo leva para bloquear 10.000 IPs de ataque.',
+    overview: 'Visão geral dos recursos', overviewText: 'Instalação, visão geral, serviços web, certificados, DDNS, roteamento por protocolo, proteção contra intrusões, túneis e reversão da configuração.'
   }
 }
 const filmsText = computed(() => FILM_TEXT[shotLang.value] ?? FILM_TEXT.en)
@@ -91,7 +126,7 @@ const films = computed(() => {
   const t = filmsText.value
   const lang = filmLang.value
   return [
-    { key: 'promo', title: t.promo, text: t.promoText, dur: '0:42', src: withBase(`/videos/gately-promo.${lang}.mp4?v=${FILM_VER}`), poster: withBase(`/videos/gately-promo.${lang}.jpg`) },
+    { key: 'promo', title: t.promo, text: t.promoText, dur: '1:35', src: withBase(`/videos/gately-story.${lang}.mp4?v=${FILM_VER}`), poster: withBase(`/videos/gately-story.${lang}.jpg?v=${FILM_VER}`) },
     { key: 'overview', title: t.overview, text: t.overviewText, dur: lang === 'zh' ? '5:08' : OVERVIEW_EN_DUR, src: withBase(`/videos/gately-overview.${lang}.mp4?v=${FILM_VER}`), poster: withBase(`/videos/gately-overview.${lang}.jpg`) }
   ]
 })
@@ -177,9 +212,22 @@ const compose = computed(() => {
   return lines.join('\n')
 })
 
+// apt 与 Homebrew 的命令各语言相同，与安装文档一致
+const installApt = `curl -fsSL https://gately.cn/apt/setup.sh | sudo sh
+
+# http://<IP>:16680
+# admin / gately.cn`
+const installBrew = `brew install vanjayak/tap/gately
+brew services start gately
+
+# http://localhost:16680
+# admin / gately.cn`
+
 const installTabs = computed(() => [
   { key: 'docker', label: 'Docker', code: h.value.installDocker },
   { key: 'compose', label: 'Compose', code: compose.value },
+  { key: 'apt', label: 'Debian / Ubuntu', code: installApt },
+  { key: 'brew', label: 'Homebrew', code: installBrew },
   { key: 'binary', label: h.value.installTabBinary, code: h.value.installBinary },
   { key: 'fnos', label: h.value.installTabFnos, code: h.value.installFnos },
   { key: 'openwrt', label: 'OpenWrt', code: h.value.installOpenwrt }
@@ -295,6 +343,8 @@ function onSpot(e: PointerEvent) {
           <p class="lead rise" style="--d: .28s">{{ h.lead }}</p>
           <div class="cta rise" style="--d: .38s">
             <a class="btn primary" :href="link('/docs/guide/quick-start')">{{ h.ctaStart }}<ArrowRight :size="16" class="arr" /></a>
+            <!-- 在线演示：只读实例，登录页可一键登录 -->
+            <a class="btn" href="https://demo.gately.cn" target="_blank" rel="noreferrer"><AppWindow :size="16" />{{ h.ctaDemo }}</a>
             <a class="btn" :href="link('/download')">{{ h.ctaDownload }}</a>
             <a class="btn ghost" href="https://github.com/wangwanjie/gately" target="_blank" rel="noreferrer">
               <Github :size="16" />GitHub
@@ -558,6 +608,7 @@ function onSpot(e: PointerEvent) {
           <p>{{ h.finalDesc }}</p>
           <div class="cta center">
             <a class="btn primary lg" :href="link('/docs/guide/quick-start')">{{ h.ctaStart }}<ArrowRight :size="18" class="arr" /></a>
+            <a class="btn lg" href="https://demo.gately.cn" target="_blank" rel="noreferrer"><AppWindow :size="18" />{{ h.ctaDemo }}</a>
             <a class="btn lg" href="https://github.com/wangwanjie/gately" target="_blank" rel="noreferrer"><Github :size="18" />{{ h.starOnGithub }}</a>
           </div>
           <!-- Telegram 群二维码：手机扫码即可加入 -->
@@ -644,6 +695,9 @@ h1 .sub { margin-top: 12px; font-size: .56em; line-height: 1.3; letter-spacing: 
 .btn .arr { transition: transform .25s var(--ease); }
 .btn:hover .arr { transform: translateX(3px); }
 .btn.ghost { background: transparent; }
+/* 首屏有四个按钮，收窄内边距，让文字较长的语言也尽量排在一行 */
+.hero .cta { gap: 10px; }
+.hero .cta .btn { padding: 11px 17px; }
 .btn.lg { padding: 14px 30px; font-size: 16px; }
 
 /* ---- 产品截图 ---- */
