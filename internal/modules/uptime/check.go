@@ -50,11 +50,21 @@ func defaultCheck(ctx context.Context, m Monitor) Result {
 	if !res.OK && res.Err == "" {
 		res.Err = "failed"
 	}
-	if ctx.Err() != nil && !res.OK {
+	if !res.OK && timedOut(ctx) {
 		res.Err = fmt.Sprintf("超时（%d 秒）", m.Timeout)
 	}
 	res.Err = clip(res.Err, 300)
 	return res
+}
+
+// timedOut 判断检查是否因到达截止时间而失败。拨号会按 ctx 的截止时间自行返回 i/o timeout，
+// 可能略早于 ctx 自己的定时器触发，此时 ctx.Err() 仍为 nil，所以同时比较截止时间。
+func timedOut(ctx context.Context) bool {
+	if ctx.Err() != nil {
+		return true
+	}
+	deadline, ok := ctx.Deadline()
+	return ok && !time.Now().Before(deadline)
 }
 
 func clip(s string, n int) string {
@@ -70,15 +80,15 @@ func clip(s string, n int) string {
 
 // checkHTTP 发送一次请求：状态码在期望范围内、且（设置了关键词时）正文包含关键词即为正常。
 // 每次检查使用独立的连接（不复用），反映真实的建连情况，也避免空闲连接累积。
+// 建连、TLS 握手与等待响应头都由 ctx 的截止时间约束，不再各自设同样时长的超时：
+// 两个定时器同时到点时谁先触发不确定，会让原因时而是“超时”、时而是英文的底层错误。
 func checkHTTP(ctx context.Context, m Monitor) Result {
 	tr := &http.Transport{
-		Proxy:               nil,
-		DialContext:         (&net.Dialer{Timeout: m.timeout()}).DialContext,
-		TLSHandshakeTimeout: m.timeout(),
-		DisableKeepAlives:   true,
+		Proxy:             nil,
+		DialContext:       (&net.Dialer{}).DialContext,
+		DisableKeepAlives: true,
 		// 监控目标多是自签证书的内网服务，由用户明确选择是否跳过校验
-		TLSClientConfig:       &tls.Config{InsecureSkipVerify: m.IgnoreTLS}, //nolint:gosec
-		ResponseHeaderTimeout: m.timeout(),
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: m.IgnoreTLS}, //nolint:gosec
 	}
 	defer tr.CloseIdleConnections()
 	client := &http.Client{

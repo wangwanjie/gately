@@ -473,6 +473,48 @@ func TestHTTPCheckStatusKeywordTimeout(t *testing.T) {
 	}
 }
 
+// lateCtx 模拟截止时间已到、ctx 自己的定时器还没触发的瞬间。
+type lateCtx struct{ context.Context }
+
+func (lateCtx) Deadline() (time.Time, bool) { return time.Now().Add(-time.Millisecond), true }
+
+// 底层先于 ctx 报告超时时，原因仍显示为超时；没到截止时间的失败保留原来的原因。
+func TestCheckTimeoutReason(t *testing.T) {
+	// 未知类型必定立即失败，不依赖网络时序
+	if r := defaultCheck(lateCtx{context.Background()}, Monitor{Type: "x", Timeout: 3}); r.OK || r.Err != "超时（3 秒）" {
+		t.Errorf("已到截止时间的失败应显示超时: %+v", r)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	if r := defaultCheck(ctx, Monitor{Type: "x", Timeout: 3}); r.OK || r.Err != "unsupported type" {
+		t.Errorf("没到截止时间时应保留原因: %+v", r)
+	}
+	if timedOut(context.Background()) {
+		t.Error("没有截止时间的 ctx 不应视为超时")
+	}
+}
+
+// TLS 握手与等待响应头都不会超出设定的超时，并统一显示为超时。
+func TestHTTPCheckStalledServer(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 不 Accept：连接由内核建立，之后不会有任何响应。并行子测试在本函数返回后才运行，用 Cleanup 关闭
+	t.Cleanup(func() { _ = ln.Close() })
+	for _, scheme := range []string{"http", "https"} {
+		t.Run(scheme, func(t *testing.T) {
+			t.Parallel()
+			m := Monitor{Type: TypeHTTP, Method: "GET", Target: scheme + "://" + ln.Addr().String(), Timeout: 1}
+			ctx, cancel := context.WithTimeout(context.Background(), m.timeout())
+			defer cancel()
+			if r := defaultCheck(ctx, m); r.OK || r.Err != "超时（1 秒）" || r.Ms > 2500 {
+				t.Errorf("应在 1 秒左右显示超时: %+v", r)
+			}
+		})
+	}
+}
+
 func TestTCPCheck(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
