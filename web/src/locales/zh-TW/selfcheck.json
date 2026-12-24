@@ -49,7 +49,8 @@
     "guardScanUnavailable": "連接埠掃描偵測已開啟，但防火牆同步未生效，偵測不會執行",
     "guardJailError": "入侵防護規則 {jail} 異常：{error}",
     "portGately": "{port} 埠由 Gately 監聽",
-    "behindNat4": "IPv4 位於 NAT 之後，本機可透過公網 IPv6 直接存取"
+    "behindNat4": "IPv4 位於 NAT 之後，本機可透過公網 IPv6 直接存取",
+    "ddnsProxied": "{domain} 已開啟 CDN 代理，解析到 {resolved}"
   },
   "h": {
     "publicIPv4Fail": "檢查對外連線與 DNS，或在 DDNS 設定中更換 IP 查詢位址。",

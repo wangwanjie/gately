@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/module"
 )
 
@@ -149,5 +150,47 @@ func TestSelfCheckConcurrentAndOrdered(t *testing.T) {
 	}
 	if time.Since(start) > time.Duration(len(subs))*50*time.Millisecond {
 		t.Fatalf("应并发解析，耗时 %v", time.Since(start))
+	}
+}
+
+// issue 226：域名经 CDN 代理或在内网改写解析时，解析结果与本机地址不同属于正常情况。
+func TestSelfCheckProxied(t *testing.T) {
+	on, off := true, false
+	mk := func(provider, extra string, proxied *bool) Task {
+		task := sampleTask()
+		task.Provider, task.CredentialKey = provider, ""
+		task.Credentials = dnsprovider.Credentials{Extra: map[string]string{"proxied": extra}}
+		task.Records = []Record{{Key: "r", Enable: true, Zone: "Example.com", Sub: "nas", Type: "A", Value: VarIPv4, Proxied: proxied}}
+		return task
+	}
+	const want, cdn = "203.0.113.1", "198.51.100.9"
+	cases := []struct {
+		name   string
+		task   Task
+		ip, id string
+	}{
+		{"记录开启代理", mk("cloudflare", "", &on), cdn, "ddns.proxied"},
+		{"跟随凭据开启代理", mk("cloudflare", "true", nil), cdn, "ddns.proxied"},
+		{"记录关闭代理优先于凭据", mk("cloudflare", "true", &off), cdn, "ddns.mismatch"},
+		{"服务商不支持代理", mk("alidns", "true", nil), cdn, "ddns.mismatch"},
+		{"解析一致时没有可忽略的内容", mk("alidns", "", nil), want, "ddns.match"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			m := newTestModule(t)
+			m.cfg.Tasks = []Task{c.task}
+			stubLookups(t, answer(c.ip), answer(c.ip))
+			out := m.SelfCheck(context.Background(), module.CheckEnv{PublicIPv4: want})
+			if len(out) != 1 || out[0].ID != c.id {
+				t.Fatalf("结果 %+v，期望 %s", out, c.id)
+			}
+		})
+	}
+	// 开启代理的域名完全无法解析时仍要提示
+	m := newTestModule(t)
+	m.cfg.Tasks = []Task{mk("cloudflare", "", &on)}
+	stubLookups(t, failWith(errNotFound), failWith(errNotFound))
+	if out := m.SelfCheck(context.Background(), module.CheckEnv{PublicIPv4: want}); out[0].ID != "ddns.unresolved" {
+		t.Fatalf("无法解析应照常提示: %+v", out)
 	}
 }

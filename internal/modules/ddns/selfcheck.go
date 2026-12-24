@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/dnsprovider"
 	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/resolver"
 )
@@ -93,7 +94,11 @@ func (r lookupResult) ok() bool {
 
 // SelfCheck 实现 module.SelfChecker：检查使用动态地址变量的记录，其域名当前解析结果是否等于本机出口公网地址。
 func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.CheckResult {
-	type target struct{ fqdn, typ, want string }
+	type target struct {
+		fqdn, typ, want string
+		task            Task
+		rec             Record
+	}
 	var targets []target
 	seen := map[string]bool{}
 	m.mu.Lock()
@@ -112,9 +117,9 @@ func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.Ch
 			var tg target
 			switch {
 			case rec.Type == "A" && strings.Contains(rec.Value, "{ipv4Addr}") && env.PublicIPv4 != "":
-				tg = target{fqdn, "ip4", env.PublicIPv4}
+				tg = target{fqdn, "ip4", env.PublicIPv4, t, rec}
 			case rec.Type == "AAAA" && strings.Contains(rec.Value, "{ipv6Addr}") && env.PublicIPv6 != "":
-				tg = target{fqdn, "ip6", env.PublicIPv6}
+				tg = target{fqdn, "ip6", env.PublicIPv6, t, rec}
 			default:
 				continue
 			}
@@ -139,10 +144,25 @@ func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.Ch
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			out[i] = checkRecord(ctx, tg.fqdn, tg.typ, tg.want)
+			if out[i].ID == "ddns.mismatch" && tg.task.cdnProxied(tg.rec) {
+				// 开启代理后域名本就解析到 CDN 节点，与本机地址不同属于正常情况
+				out[i].ID, out[i].Status = "ddns.proxied", module.CheckInfo
+			}
 		}()
 	}
 	wg.Wait()
 	return out
+}
+
+// cdnProxied 判断记录是否设置为经服务商代理（Cloudflare 橙色云朵）：解析结果是 CDN 节点的地址。
+// 使用已保存凭据的任务要先解析凭据，才能取到其中的“代理状态”；解析失败按未开启处理。
+func (t Task) cdnProxied(r Record) bool {
+	full, err := t.resolved()
+	if err != nil {
+		return false
+	}
+	meta, ok := dnsprovider.Lookup(full.Provider)
+	return ok && meta.SupportsProxied && full.proxiedOf(r) == "true"
 }
 
 // checkRecord 检查一个域名的解析结果。先用本机 DNS，同时向公共 DNS 复查：

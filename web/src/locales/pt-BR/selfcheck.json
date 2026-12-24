@@ -49,7 +49,8 @@
     "guardScanUnavailable": "A detecção de varredura está ligada, mas a sincronização com o firewall não está ativa, então ela não funciona",
     "guardJailError": "A regra {jail} da Prevenção de intrusão tem um erro: {error}",
     "portGately": "A porta {port} é usada pelo Gately",
-    "behindNat4": "O IPv4 está atrás de NAT; esta máquina é acessível diretamente por IPv6 público"
+    "behindNat4": "O IPv4 está atrás de NAT; esta máquina é acessível diretamente por IPv6 público",
+    "ddnsProxied": "{domain} passa por um proxy de CDN e resolve para {resolved}"
   },
   "h": {
     "publicIPv4Fail": "Verifique a conectividade de saída e o DNS, ou altere as URLs de consulta de IP nas configurações de DDNS.",

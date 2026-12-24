@@ -49,7 +49,8 @@
     "guardScanUnavailable": "La détection de scan est activée mais la synchronisation du pare-feu est inactive, elle ne fonctionne donc pas",
     "guardJailError": "La règle {jail} de la prévention d'intrusion est en erreur : {error}",
     "portGately": "Le port {port} est utilisé par Gately",
-    "behindNat4": "IPv4 est derrière un NAT ; cette machine est directement joignable en IPv6 public"
+    "behindNat4": "IPv4 est derrière un NAT ; cette machine est directement joignable en IPv6 public",
+    "ddnsProxied": "{domain} passe par un proxy CDN et se résout en {resolved}"
   },
   "h": {
     "publicIPv4Fail": "Vérifiez la connectivité sortante et le DNS, ou changez les URL de requête d’IP dans les réglages DDNS.",

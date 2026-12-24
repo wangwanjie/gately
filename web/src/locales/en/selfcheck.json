@@ -49,7 +49,8 @@
     "guardScanUnavailable": "Port-scan detection is on but firewall sync is not active, so detection is not running",
     "guardJailError": "Intrusion Prevention jail {jail} has an error: {error}",
     "portGately": "Port {port} is used by Gately",
-    "behindNat4": "IPv4 is behind NAT; this machine is directly reachable over public IPv6"
+    "behindNat4": "IPv4 is behind NAT; this machine is directly reachable over public IPv6",
+    "ddnsProxied": "{domain} is proxied by a CDN and resolves to {resolved}"
   },
   "h": {
     "publicIPv4Fail": "Check outbound connectivity and DNS, or change the IP lookup URLs in the DDNS settings.",

@@ -96,6 +96,7 @@ const MESSAGES: Record<string, string> = {
   'port.443.info': 'selfcheck.r.port443InUse',
   'port.443.warn': 'selfcheck.r.port443Denied',
   'ddns.match.ok': 'selfcheck.r.ddnsMatch',
+  'ddns.proxied.info': 'selfcheck.r.ddnsProxied',
   'ddns.mismatch.warn': 'selfcheck.r.ddnsMismatch',
   'ddns.unresolved.warn': 'selfcheck.r.ddnsUnresolved',
   'ddns.lookupFailed.warn': 'selfcheck.r.ddnsLookupFailed',

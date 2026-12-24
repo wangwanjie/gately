@@ -49,7 +49,8 @@
     "guardScanUnavailable": "ポートスキャン検出がオンですが、ファイアウォール同期が無効のため動作していません",
     "guardJailError": "侵入防御のルール {jail} に異常があります：{error}",
     "portGately": "{port} 番ポートは Gately が使用しています",
-    "behindNat4": "IPv4 は NAT の内側ですが、公開 IPv6 で直接アクセスできます"
+    "behindNat4": "IPv4 は NAT の内側ですが、公開 IPv6 で直接アクセスできます",
+    "ddnsProxied": "{domain} は CDN プロキシが有効で、{resolved} に解決されます"
   },
   "h": {
     "publicIPv4Fail": "外向きの接続と DNS を確認するか、DDNS 設定で IP 照会 URL を変更してください。",

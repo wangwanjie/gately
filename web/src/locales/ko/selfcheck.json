@@ -49,7 +49,8 @@
     "guardScanUnavailable": "포트 스캔 탐지가 켜져 있지만 방화벽 동기화가 적용되지 않아 동작하지 않습니다",
     "guardJailError": "침입 방지 규칙 {jail} 오류: {error}",
     "portGately": "{port} 포트는 Gately가 사용 중입니다",
-    "behindNat4": "IPv4는 NAT 뒤에 있지만 공인 IPv6로 직접 접속할 수 있습니다"
+    "behindNat4": "IPv4는 NAT 뒤에 있지만 공인 IPv6로 직접 접속할 수 있습니다",
+    "ddnsProxied": "{domain}은(는) CDN 프록시가 켜져 있어 {resolved}(으)로 확인됩니다"
   },
   "h": {
     "publicIPv4Fail": "외부 연결과 DNS를 확인하거나 DDNS 설정에서 IP 조회 URL을 변경하세요.",
