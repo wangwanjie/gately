@@ -26,6 +26,8 @@ type Status struct {
 	Bans int `json:"bans"`
 	// UserTrapPorts 为防火墙不可用时由 Gately 自己监听的诱饵端口
 	UserTrapPorts []int `json:"userTrapPorts"`
+	// AllowHosts 为白名单中各域名的解析状态
+	AllowHosts []AllowHostStatus `json:"allowHosts"`
 	// Platform 描述运行环境，界面据此提示可用的日志来源
 	Platform Platform `json:"platform"`
 }
@@ -173,7 +175,7 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 
 func (m *Module) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	m.mu.Lock()
-	st := Status{Firewall: m.fw.snapshot(), Bans: banlist.Default.Len(), UserTrapPorts: []int{}}
+	st := Status{Firewall: m.fw.snapshot(), Bans: banlist.Default.Len(), UserTrapPorts: []int{}, AllowHosts: m.allowHostStatusLocked()}
 	if m.trap != nil {
 		st.UserTrapPorts = m.trap.listening()
 	}
@@ -212,11 +214,12 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
 		return
 	}
-	m.settings.Store(&s)
+	// 已解析过的域名继续使用现有地址，新增的域名由解析协程立即处理
+	m.applyHostsLocked()
 	if m.started {
-		banlist.Default.SetIgnore(s.ignoreSet(m.local).overlaps)
-		m.fw.apply(m.ctx, s)
+		m.fw.apply(m.ctx, m.cur())
 		m.applyTrapLocked()
+		m.wakeAllowHosts()
 	}
 	httpx.OK(w, s)
 }

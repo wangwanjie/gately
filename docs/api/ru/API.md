@@ -2048,6 +2048,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Поле | Тип |
+| --- | --- |
+| `addresses` | Массив из string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Время (RFC 3339) |
+
 ### guard.BanView
 
 | Поле | Тип |
@@ -2134,6 +2143,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `allowHosts` | Массив из `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

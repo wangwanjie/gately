@@ -2048,6 +2048,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| 字段 | 类型 |
+| --- | --- |
+| `addresses` | 数组 of string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | 时间 (RFC 3339) |
+
 ### guard.BanView
 
 | 字段 | 类型 |
@@ -2134,6 +2143,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 字段 | 类型 |
 | --- | --- |
+| `allowHosts` | 数组 of `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

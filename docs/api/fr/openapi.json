@@ -1613,6 +1613,27 @@
         },
         "type": "object"
       },
+      "guard.AllowHostStatus": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "error": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "guard.BanView": {
         "properties": {
           "count": {
@@ -1816,6 +1837,12 @@
       },
       "guard.Status": {
         "properties": {
+          "allowHosts": {
+            "items": {
+              "$ref": "#/components/schemas/guard.AllowHostStatus"
+            },
+            "type": "array"
+          },
           "bans": {
             "type": "integer"
           },

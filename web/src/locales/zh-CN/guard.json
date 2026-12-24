@@ -203,7 +203,10 @@
     "ignorePrivate": "忽略内网地址",
     "ignorePrivateHelp": "回环、私有地址、100.64.0.0/10（运营商 NAT 与 Tailscale）、链路本地地址，以及本机网卡所在的 IPv6 /64 网段不会被自动封禁，诱饵端口与扫描检测也不统计它们。",
     "ignoreList": "白名单地址",
-    "ignoreListHelp": "每行一个 IP 或 CIDR 网段，不会被自动封禁。手动封禁不受白名单限制。"
+    "ignoreListHelp": "每行一个 IP、CIDR 网段或域名，不会被自动封禁。公网 IP 会变的宽带可以填 DDNS 域名：每分钟解析一次，按当前地址生效，该地址上已有的自动封禁会解除。手动封禁不受白名单限制。",
+    "hostPending": "正在解析…",
+    "hostFailed": "解析失败",
+    "hostKept": "解析失败，沿用之前的地址"
   },
   "presets": {
     "sshd": {

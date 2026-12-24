@@ -32,6 +32,9 @@ func (f *firewall) refreshTrustLocked(ctx context.Context) {
 	f.trustLapsed = lapsed
 	text := strings.Join(prefixStrings(trusted), ",")
 	if text == f.trustText {
+		if f.allowRetry {
+			f.allowRetry = !f.rewriteAllowLocked(ctx)
+		}
 		return
 	}
 	f.trusted, f.trustText = trusted, text

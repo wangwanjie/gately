@@ -76,10 +76,12 @@ type Settings struct {
 	MaxBanSeconds int  `json:"maxBanSeconds"`
 	// IgnorePrivate 为 true 时内网、回环与链路本地地址不会被自动封禁
 	IgnorePrivate bool `json:"ignorePrivate"`
-	// IgnoreList 为白名单 IP 或网段
+	// IgnoreList 为白名单 IP、网段或域名，域名定时解析，按当前地址生效（见 allowhost.go）
 	IgnoreList []string     `json:"ignoreList"`
 	Trap       TrapSettings `json:"trap"`
 	Scan       ScanSettings `json:"scan"`
+	// resolved 为白名单中的域名当前解析到的地址，只存在于运行时的设置快照中，不保存也不输出
+	resolved []netip.Prefix
 }
 
 type fileConfig struct {
@@ -128,7 +130,11 @@ func (s *Settings) Validate() error {
 			continue
 		}
 		if _, err := parsePrefix(v); err != nil {
-			return fmt.Errorf("白名单 %q 无效: %w", v, err)
+			host, ok := parseAllowHost(v)
+			if !ok {
+				return fmt.Errorf("白名单 %q 无效: 需为 IP 地址、CIDR 网段或域名", v)
+			}
+			v = host
 		}
 		list = append(list, v)
 	}
@@ -136,6 +142,9 @@ func (s *Settings) Validate() error {
 		list = []string{}
 	}
 	s.IgnoreList = list
+	if len(s.allowHosts()) > maxAllowHosts {
+		return fmt.Errorf("白名单中的域名最多 %d 个", maxAllowHosts)
+	}
 	// 0 表示沿用默认时长，-1 表示永久封禁（见 banOptions），其余取值限定在 1 分钟到 365 天
 	for _, sec := range []int{s.Trap.BanSeconds, s.Scan.BanSeconds} {
 		if sec != 0 && sec != -1 && (sec < 60 || sec > maxBanSeconds) {
@@ -201,6 +210,7 @@ func (s Settings) ignoreSet(local []netip.Prefix) *ignoreSet {
 			set.prefixes = append(set.prefixes, p)
 		}
 	}
+	set.prefixes = append(set.prefixes, s.resolved...)
 	return set
 }
 
@@ -275,7 +285,12 @@ type Module struct {
 	started bool
 	// local 为本机网卡所在的 IPv6 网段，定期刷新（受 m.mu 保护）
 	local []netip.Prefix
-	jails map[string]*jailRunner
+	// hosts 为白名单中各域名的解析结果（受 m.mu 保护），hostWake 通知解析协程立即刷新
+	hosts    map[string]*allowHost
+	hostWake chan struct{}
+	// hostDone 在解析协程退出后关闭，停止模块时等待它
+	hostDone chan struct{}
+	jails    map[string]*jailRunner
 	// webJails 为启用中的 Web 路径探测规则快照，每个请求都会读取，不能经过 m.mu
 	webJails atomic.Pointer[[]*jailRunner]
 	// tlsJails 为启用中的 TLS 握手失败规则快照，每次握手失败都会读取，不能经过 m.mu
@@ -294,7 +309,8 @@ type Module struct {
 
 // New 创建模块。
 func New(deps Deps) *Module {
-	return &Module{deps: deps, jails: map[string]*jailRunner{}}
+	return &Module{deps: deps, jails: map[string]*jailRunner{},
+		hosts: map[string]*allowHost{}, hostWake: make(chan struct{}, 1)}
 }
 
 // ID 实现 module.Module。
@@ -402,7 +418,9 @@ func (m *Module) Start(ctx context.Context) error {
 	defer m.mu.Unlock()
 	m.ctx, m.cancel = context.WithCancel(ctx)
 	m.started = true
-	s := m.cfg.Settings
+	// 重新启用模块时沿用停止前的解析结果，解析协程随后刷新
+	m.applyHostsLocked()
+	s := m.cur()
 	m.local = localPrefixes()
 	banlist.Default.SetIgnore(s.ignoreSet(m.local).overlaps)
 	m.loadBans()
@@ -419,6 +437,8 @@ func (m *Module) Start(ctx context.Context) error {
 		m.startJailLocked(j)
 	}
 	go m.pruneLoop(m.ctx)
+	m.hostDone = make(chan struct{})
+	go m.allowHostLoop(m.ctx, m.hostDone)
 	return nil
 }
 
@@ -444,7 +464,10 @@ func (m *Module) Stop() error {
 		m.trap = nil
 	}
 	m.cancel()
+	hostDone := m.hostDone
 	m.mu.Unlock()
+	// 在 m.mu 之外等待：解析协程应用结果时需要这把锁
+	<-hostDone
 	m.fw.stop()
 	banlist.Default.SetIgnore(nil)
 	m.logins.clear()
@@ -490,7 +513,7 @@ func (m *Module) refreshLocal() {
 		return
 	}
 	m.local = local
-	s := m.cfg.Settings
+	s := m.cur()
 	banlist.Default.SetIgnore(s.ignoreSet(local).overlaps)
 	m.mu.Unlock()
 	m.fw.setLocal(m.ctx, local)

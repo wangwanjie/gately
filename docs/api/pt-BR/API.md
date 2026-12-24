@@ -2048,6 +2048,15 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `addresses` | Array de string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Hora (RFC 3339) |
+
 ### guard.BanView
 
 | Campo | Tipo |
@@ -2134,6 +2143,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `allowHosts` | Array de `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

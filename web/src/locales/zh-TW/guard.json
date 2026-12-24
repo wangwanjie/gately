@@ -203,7 +203,10 @@
     "ignorePrivate": "忽略內網位址",
     "ignorePrivateHelp": "迴環、私有位址、100.64.0.0/10（電信級 NAT 與 Tailscale）、鏈路本地位址，以及本機網卡所在的 IPv6 /64 網段不會被自動封鎖，誘餌連接埠與掃描偵測也不統計它們。",
     "ignoreList": "白名單位址",
-    "ignoreListHelp": "每行一個 IP 或 CIDR 網段，不會被自動封鎖。手動封鎖不受白名單限制。"
+    "ignoreListHelp": "每行一個 IP、CIDR 網段或網域名稱，不會被自動封鎖。公網 IP 會變動的寬頻可以填 DDNS 網域名稱：每分鐘解析一次，依目前位址生效，該位址上已有的自動封鎖會解除。手動封鎖不受白名單限制。",
+    "hostPending": "正在解析…",
+    "hostFailed": "解析失敗",
+    "hostKept": "解析失敗，沿用先前的位址"
   },
   "presets": {
     "sshd": {

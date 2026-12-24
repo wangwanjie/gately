@@ -223,8 +223,9 @@
                 <div class="form-help">{{ t('guard.settings.ignorePrivateHelp') }}</div>
               </el-form-item>
               <el-form-item :label="t('guard.settings.ignoreList')">
-                <ListInput v-model="settings.ignoreList" type="textarea" :rows="4" class="mono w-420" placeholder="203.0.113.0/24&#10;2001:db8::/48" />
+                <ListInput v-model="settings.ignoreList" type="textarea" :rows="4" class="mono w-420" placeholder="203.0.113.0/24&#10;2001:db8::/48&#10;home.example.com" />
                 <div class="form-help">{{ t('guard.settings.ignoreListHelp') }}</div>
+                <AllowHostList :hosts="status.allowHosts ?? []" />
               </el-form-item>
             </el-form>
           </div>
@@ -416,6 +417,7 @@ import { logAction, objectTarget, openObjectLogs } from '../objectLogs'
 import AdvancedToggle from '../components/AdvancedToggle.vue'
 import EditFooter from '../components/EditFooter.vue'
 import GuardFirewallCard from '../components/guard/GuardFirewallCard.vue'
+import AllowHostList from '../components/guard/AllowHostList.vue'
 import type { GuardStatus } from '../components/guard/types'
 import { useEditGuard } from '../composables/useEditGuard'
 import { useAdvancedFields } from '../composables/useAdvancedFields'
@@ -843,6 +845,10 @@ async function saveSettings() {
     settings.value = await api.put<Settings>('/api/guard/settings', settings.value)
     ElMessage.success(t('guard.savedApplied'))
     await loadStatus()
+    if (status.value?.allowHosts?.some((h) => !h.updatedAt && !h.error)) {
+      // 新加入白名单的域名在后台解析，稍后刷新一次，不必等下一轮定时刷新
+      setTimeout(() => void refresh(), 1500)
+    }
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {

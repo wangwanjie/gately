@@ -203,7 +203,10 @@
     "ignorePrivate": "Ignorar direcciones de la LAN",
     "ignorePrivateHelp": "Las direcciones de loopback, privadas, 100.64.0.0/10 (NAT de operador y Tailscale), de enlace local y las redes IPv6 /64 de las interfaces de este equipo nunca se bloquean automáticamente, y los puertos trampa y la detección de escaneos las ignoran.",
     "ignoreList": "Direcciones permitidas",
-    "ignoreListHelp": "Una IP o red CIDR por línea. Nunca se bloquean automáticamente; los bloqueos manuales no tienen en cuenta la lista blanca."
+    "ignoreListHelp": "Una IP, red CIDR o dominio por línea. Nunca se bloquean automáticamente. Si tu IP pública cambia, indica un dominio DDNS: se resuelve cada minuto, se permite la dirección actual y se levanta cualquier bloqueo automático sobre ella. Los bloqueos manuales no tienen en cuenta la lista blanca.",
+    "hostPending": "Resolviendo…",
+    "hostFailed": "Error de resolución",
+    "hostKept": "Error de resolución; se mantienen las direcciones anteriores"
   },
   "presets": {
     "sshd": {

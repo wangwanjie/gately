@@ -2048,6 +2048,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Champ | Type |
+| --- | --- |
+| `addresses` | Tableau de string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Heure (RFC 3339) |
+
 ### guard.BanView
 
 | Champ | Type |
@@ -2134,6 +2143,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `allowHosts` | Tableau de `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

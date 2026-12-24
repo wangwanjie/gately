@@ -203,7 +203,10 @@
     "ignorePrivate": "Ignorer les adresses du LAN",
     "ignorePrivateHelp": "Les adresses de bouclage, privées, 100.64.0.0/10 (NAT d'opérateur et Tailscale), lien-local et les réseaux IPv6 /64 des interfaces de cet hôte ne sont jamais bannies automatiquement, et les ports pièges et la détection de scan les ignorent.",
     "ignoreList": "Adresses autorisées",
-    "ignoreListHelp": "Une IP ou un réseau CIDR par ligne. Jamais bannies automatiquement ; les bannissements manuels ignorent la liste blanche."
+    "ignoreListHelp": "Une IP, un réseau CIDR ou un nom de domaine par ligne. Jamais bannis automatiquement. Si votre IP publique change, indiquez un domaine DDNS : il est résolu chaque minute, l'adresse actuelle est autorisée et tout bannissement automatique la visant est levé. Les bannissements manuels ignorent la liste blanche.",
+    "hostPending": "Résolution…",
+    "hostFailed": "Échec de la résolution",
+    "hostKept": "Échec de la résolution, adresses précédentes conservées"
   },
   "presets": {
     "sshd": {

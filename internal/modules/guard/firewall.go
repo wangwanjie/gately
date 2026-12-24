@@ -106,6 +106,8 @@ type firewall struct {
 	capped map[string]time.Time
 	// resync 表示 iptables 后端的增量写入失败，内核中的规则可能与封禁表不一致，下一次轮询完整重写
 	resync bool
+	// allowRetry 表示白名单域名的地址写入放行集合失败，下一次轮询重试
+	allowRetry bool
 	// denyText 为最近一次写入 deny4 / deny6 的内容，内容不变时不重写
 	denyText string
 	// open / trap 为最近一次写入的开放端口与诱饵端口
@@ -1152,6 +1154,15 @@ func (f *firewall) setLocal(ctx context.Context, local []netip.Prefix) {
 	defer f.mu.Unlock()
 	f.local = local
 	f.rewriteAllowLocked(ctx)
+}
+
+// setResolved 更新白名单中域名解析到的地址并重写放行集合。
+func (f *firewall) setResolved(ctx context.Context, resolved []netip.Prefix) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.cfg.resolved = resolved
+	// 写入失败（如 nft 锁冲突）时由轮询重试（见 refreshTrustLocked），否则地址不再变化时永远不会写入
+	f.allowRetry = !f.rewriteAllowLocked(ctx)
 }
 
 // rewriteAllowLocked 在规则生效时按当前白名单与可信来源重写 input 链的放行集合，写入失败时返回 false。调用方持有 f.mu。

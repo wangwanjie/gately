@@ -17,9 +17,18 @@ export interface FirewallStatus {
   redirect?: boolean
 }
 
+// 入侵防护白名单中一个域名的解析状态
+export interface AllowHostStatus {
+  host: string
+  addresses: string[]
+  updatedAt?: string
+  error?: string
+}
+
 export interface GuardStatus {
   firewall: FirewallStatus
   bans: number
   userTrapPorts: number[]
+  allowHosts: AllowHostStatus[]
   platform: { os: string; inDocker: boolean; journal: boolean; docker: boolean }
 }

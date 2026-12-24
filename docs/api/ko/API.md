@@ -2048,6 +2048,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| 필드 | 타입 |
+| --- | --- |
+| `addresses` | Array of string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | 시간 (RFC 3339) |
+
 ### guard.BanView
 
 | 필드 | 타입 |
@@ -2134,6 +2143,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 필드 | 타입 |
 | --- | --- |
+| `allowHosts` | Array of `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

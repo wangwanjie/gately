@@ -2048,6 +2048,15 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Field | Type |
+| --- | --- |
+| `addresses` | Array of string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Time (RFC 3339) |
+
 ### guard.BanView
 
 | Field | Type |
@@ -2134,6 +2143,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `allowHosts` | Array of `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

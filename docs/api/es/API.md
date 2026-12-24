@@ -2048,6 +2048,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Campo | Tipo |
+| --- | --- |
+| `addresses` | Lista de string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Hora (RFC 3339) |
+
 ### guard.BanView
 
 | Campo | Tipo |
@@ -2134,6 +2143,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `allowHosts` | Lista de `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |

@@ -203,7 +203,10 @@
     "ignorePrivate": "Ignore LAN addresses",
     "ignorePrivateHelp": "Loopback, private addresses, 100.64.0.0/10 (carrier-grade NAT and Tailscale), link-local addresses and the IPv6 /64 networks of this host's interfaces are never banned automatically, and trap ports and scan detection ignore them.",
     "ignoreList": "Whitelisted addresses",
-    "ignoreListHelp": "One IP or CIDR network per line. These are never banned automatically; manual bans ignore the whitelist."
+    "ignoreListHelp": "One IP, CIDR network or domain name per line. These are never banned automatically. If your public IP changes, enter a DDNS domain: it is resolved every minute, the current address is whitelisted, and any automatic ban on it is lifted. Manual bans ignore the whitelist.",
+    "hostPending": "Resolving…",
+    "hostFailed": "Resolution failed",
+    "hostKept": "Resolution failed, keeping the previous addresses"
   },
   "presets": {
     "sshd": {

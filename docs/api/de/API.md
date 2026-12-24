@@ -2048,6 +2048,15 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `size` | integer |
 | `type` | string |
 
+### guard.AllowHostStatus
+
+| Feld | Typ |
+| --- | --- |
+| `addresses` | Array von string |
+| `error` | string |
+| `host` | string |
+| `updatedAt` | Zeit (RFC 3339) |
+
 ### guard.BanView
 
 | Feld | Typ |
@@ -2134,6 +2143,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `allowHosts` | Array von `guard.AllowHostStatus` |
 | `bans` | integer |
 | `firewall` | `guard.FirewallStatus` |
 | `platform` | `guard.Platform` |
