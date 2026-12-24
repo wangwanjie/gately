@@ -523,7 +523,7 @@ async function loadEvents() {
   }
 }
 
-// eventModule 与时间线页的模块名一致：system 为全局设置，auth 为管理后台认证，fileusers 为文件服务共享用户
+// eventModule 与时间线页的模块名一致：system 为全局设置，auth 为管理后台认证，fileusers 为文件服务共享用户，dnscreds 为 DDNS 与证书共用的 DNS 凭据
 // 没有所属模块的条目（如操作审计）显示类别名
 function eventModule(e: TimelineEntry): string {
   const id = e.module
@@ -538,6 +538,9 @@ function eventModule(e: TimelineEntry): string {
   }
   if (id === 'fileusers') {
     return t('nav.items.fileusers.title')
+  }
+  if (id === 'dnscreds') {
+    return t('dnsCreds.title')
   }
   const item = navByModule(id)
   return item ? t(item.titleKey) : id

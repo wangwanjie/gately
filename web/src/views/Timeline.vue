@@ -244,7 +244,7 @@ const levelOptions = computed(() => [
   { value: 'error', label: t('timeline.levelError') },
 ])
 
-// moduleLabel 返回模块的界面名称；system 对应全局设置，auth 为管理后台认证事件，fileusers 为文件服务共享用户，未知模块显示原 ID
+// moduleLabel 返回模块的界面名称；system 对应全局设置，auth 为管理后台认证事件，fileusers 为文件服务共享用户，dnscreds 为 DDNS 与证书共用的 DNS 凭据，未知模块显示原 ID
 function moduleLabel(id: string): string {
   if (id === 'system') {
     return t('timeline.moduleSystem')
@@ -254,6 +254,9 @@ function moduleLabel(id: string): string {
   }
   if (id === 'fileusers') {
     return t('nav.items.fileusers.title')
+  }
+  if (id === 'dnscreds') {
+    return t('dnsCreds.title')
   }
   const item = navByModule(id)
   return item ? t(item.titleKey) : id

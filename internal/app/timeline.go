@@ -9,6 +9,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/audit"
 	"github.com/wangwanjie/gately/internal/auth"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/httpx"
@@ -36,6 +37,7 @@ func (a *App) initTimeline() {
 	}
 	rec.TrackConfig(settingsName, systemModule)
 	rec.TrackConfig(fileusers.ID, fileusers.ID)
+	rec.TrackConfig(dnscreds.FileName, dnscreds.FileName)
 	rec.TrackConfig(instancesName, systemModule)
 	rec.SetEventMapper(mapEventObject)
 	// 由模块直接提供时间线记录的事件类型（含维护窗口内被抑制的状态变化），不再从事件总线重复记录
@@ -170,7 +172,7 @@ func (a *App) handleTimelineObjects(w http.ResponseWriter, r *http.Request) {
 	}
 	acc := timelineAccess(r)
 	module := r.URL.Query().Get("module")
-	enabled := map[string]bool{systemModule: true, fileusers.ID: true}
+	enabled := map[string]bool{systemModule: true, fileusers.ID: true, dnscreds.FileName: true}
 	for _, e := range a.modules {
 		enabled[e.mod.ID()] = e.enabled
 	}

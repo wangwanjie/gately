@@ -209,3 +209,36 @@ func TestTimelineRecordsInstanceChanges(t *testing.T) {
 		t.Fatalf("instances change not in timeline: %+v", tl.Entries)
 	}
 }
+
+// 共用的 DNS 服务商凭据不属于某个模块：修改要进入时间线并能按对象选择，配置历史显示名称，两处都不带出密钥。
+func TestTimelineAndHistoryCoverDNSCreds(t *testing.T) {
+	_, srv, admin := loginApp(t)
+	cred := map[string]any{"name": "cf", "provider": "cloudflare", "credentials": map[string]string{"secret": "tok-plain-1"}}
+	code, body := doJSON(t, admin, "POST", srv.URL+"/api/dnscreds/credentials", cred)
+	if code != 200 {
+		t.Fatalf("create %d %s", code, body)
+	}
+	var created struct{ Key string }
+	_ = json.Unmarshal(body, &created)
+	cred["credentials"] = map[string]string{"secret": "tok-plain-2"}
+	if code, body := doJSON(t, admin, "PUT", srv.URL+"/api/dnscreds/credentials/"+created.Key, cred); code != 200 {
+		t.Fatalf("update %d %s", code, body)
+	}
+	code, body = doJSON(t, admin, "GET", srv.URL+"/api/logs/timeline?module=dnscreds&kinds=change", nil)
+	if code != 200 || !strings.Contains(string(body), "credentials/"+created.Key) || strings.Contains(string(body), "tok-plain") {
+		t.Fatalf("timeline %d %s", code, body)
+	}
+	code, body = doJSON(t, admin, "GET", srv.URL+"/api/logs/timeline/objects?module=dnscreds", nil)
+	if code != 200 || !strings.Contains(string(body), "credentials/"+created.Key) {
+		t.Fatalf("objects %d %s", code, body)
+	}
+	code, body = doJSON(t, admin, "GET", srv.URL+"/api/history", nil)
+	if code != 200 || !strings.Contains(string(body), `"title":"DNS `) {
+		t.Fatalf("history %d %s", code, body)
+	}
+	// 只有其他模块读权限的令牌看不到
+	_, other := createToken(t, srv.URL, admin, map[string]any{"name": "o", "scopes": []string{"logs:read", "portforward:read"}})
+	if code, out := tokenRequest(t, srv.URL, "GET", "/api/logs/timeline?module=dnscreds", other, nil); code != http.StatusForbidden {
+		t.Fatalf("缺少 dnscreds 读权限应被拒绝 %d %s", code, out)
+	}
+}

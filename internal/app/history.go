@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/wangwanjie/gately/internal/config"
+	"github.com/wangwanjie/gately/internal/dnscreds"
 	"github.com/wangwanjie/gately/internal/fileusers"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
@@ -31,6 +32,8 @@ func (a *App) handleHistoryList(w http.ResponseWriter, r *http.Request) {
 	}
 	// 文件服务共享用户不属于某个模块，由 WebDAV、FTP、SMB 共用
 	titles[fileusers.ID] = "文件服务共享用户"
+	// DNS 服务商凭据由 DDNS 任务与证书共用
+	titles[dnscreds.FileName] = "DNS 服务商凭据"
 	out := []historyFile{}
 	for _, name := range a.store.HistoryNames() {
 		vs, err := a.store.Versions(name)
