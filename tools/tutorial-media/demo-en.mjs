@@ -1,0 +1,16 @@
+// 演示数据里的对象名称是中文。截非中文界面时，把接口返回里的这些名称换成英文，界面本身不变。
+export const M = {
+'实验室泛域名证书':'Lab wildcard certificate','已封禁 1 小时：':'banned for 1 h: ','触发扫描检测':'scan detection','触发Scan detection':'Scan detection','公网 HTTPS 入口':'Public HTTPS','对外站点':'Public sites','博客 HTTPS':'Blog HTTPS','博客':'Blog','相册':'Photos','代码托管':'Git','实验室（泛域名）':'Lab (wildcard)','文档站':'Docs','导航面板':'Home page','旧地址跳转':'Old URL redirect','默认站点':'Default site','内网管理入口':'LAN admin','内网服务证书（上传）':'LAN services certificate (uploaded)','内网':'LAN','NAS 管理':'NAS admin','路由器':'Router','监控面板':'Monitoring','状态页（明文 HTTP）':'Status page (plain HTTP)','在线状态':'Status','IPv6 入口（已停用）':'IPv6 entry (disabled)','IPv6 测试':'IPv6 test','家人':'Family','朋友':'Friends','办公室出口':'Office','站点防护（拦截）':'Site protection (block)','公网站点默认使用':'Default for public sites','仅检测（观察误报）':'Detect only (watch false positives)','网盘类站点先观察':'Observe file-sharing sites first','443 端口协议分流':'Port 443 routing','同一个端口同时提供 SSH 与 HTTPS':'SSH and HTTPS on one port','其余 TLS':'Other TLS','家庭服务导航':'Home services','家庭服务':'Home services','常用服务一页直达':'All services on one page','个人博客与笔记':'Blog and notes','家庭照片，登录后访问':'Family photos, sign-in required','私有 Git 仓库':'Private Git repositories','项目文档':'Project docs','文档':'Docs','存储与备份':'Storage and backup','Grafana 仪表盘':'Grafana dashboards','网关与 DHCP':'Gateway and DHCP','远程管理':'Remote admin','SSH 跳板':'SSH jump host','仅办公室出口可访问':'Office address only','Windows 远程桌面':'Windows Remote Desktop','需要时再开':'Open when needed','Minecraft 服务器':'Minecraft server','Minecraft 基岩版':'Minecraft Bedrock','MQTT 代理':'MQTT broker','物联网':'IoT','游戏':'Games','监控':'Monitoring','其他':'Other','下载端口段':'Download ports','未知域名一律断开连接':'Unknown domains are disconnected','对外提供博客、相册、文档与导航面板':'Blog, photos, docs and home page','Ghost 博客':'Ghost blog','登录后访问，使用共享认证用户':'Sign-in with shared users','拒绝已知扫描网段':'Blocks known scanner networks','只允许内网与 VPN 访问':'LAN and VPN only','对外提供简单的在线状态':'Simple public status','等运营商开放 IPv6 入站后启用':'Enable once the ISP allows inbound IPv6','阿里云：':'Alibaba Cloud: ','Cloudflare：':'Cloudflare: ','DNSPod：':'DNSPod: ','DuckDNS：':'DuckDNS: ','公网域名':'Public domains','备用域名':'Backup domains','example.com 泛域名证书':'example.com wildcard certificate','公网':'Public','博客证书（HTTP 验证）':'Blog certificate (HTTP-01)','旧站点证书':'Old site certificate','SSH 敲门':'SSH knock','fwknop 兼容，授权 30 秒':'fwknop compatible, 30 s access','内访问 12 个端口':', 12 ports probed','访问诱捕端口':'Hit trap port','SSH 暴力破解：10 min内失败 5 次':'SSH brute force: 5 failures in 10 min','SSH 暴力破解':'SSH brute force','常见漏洞路径探测':'Exploit path probing','漏洞路径探测：':'Exploit path probe: ','WAF 多次拦截：SQL 注入':'Repeated WAF blocks: SQL injection','长期扫描的网段，':'Persistent scanner network, ','已停用':'disabled','对外':'Public'
+}
+const keys = Object.keys(M).sort((a, b) => b.length - a.length)
+export const tr = (s) => { for (const k of keys) { s = s.split(k).join(M[k]) } return s.replace(/：/g, ': ') }
+export async function english(page) {
+  await page.route('**/api/**', async (route) => {
+    const q = route.request()
+    if (q.method() !== 'GET' || /openapi|events|stream|\/ws/.test(q.url())) { return route.continue() }
+    try {
+      const r = await route.fetch(); const t = await r.text()
+      await route.fulfill({ response: r, body: tr(t) })
+    } catch { await route.abort().catch(() => {}) }
+  })
+}
