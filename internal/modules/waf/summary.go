@@ -16,9 +16,6 @@ func (m *Module) Summary() []module.SummaryItem {
 		blocked += v.(*compiled).blocked.Load()
 		return true
 	})
-	level := "info"
-	if blocked > 0 {
-		level = "warn"
-	}
-	return []module.SummaryItem{{Label: "实例", Value: fmt.Sprint(n)}, {Label: "已拦截", Value: fmt.Sprint(blocked), Level: level}}
+	// 拦截数是启动以来的累计值，拦截成功说明防护在正常工作，不标警告；否则概览会一直提示有事要处理
+	return []module.SummaryItem{{Label: "实例", Value: fmt.Sprint(n)}, {Label: "已拦截", Value: fmt.Sprint(blocked)}}
 }
