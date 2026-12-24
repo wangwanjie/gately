@@ -2,6 +2,7 @@ package webservice
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -110,6 +111,37 @@ func TestIPListSubscription(t *testing.T) {
 	t.Cleanup(func() { iplist.Default.SetUsers("frp", nil) })
 	if users := m2.ipListUsersLocked(key); len(users) != 1 || users[0] != "frps / 家里" {
 		t.Fatalf("应包含其它模块的引用方: %v", users)
+	}
+}
+
+// 订阅地址误填 GeoIP 数据库或压缩包时应直接提示改用正确入口，不受大小上限报错影响，也不下载完整文件。
+func TestIPListRejectsBinary(t *testing.T) {
+	old := ipListMaxBytes
+	ipListMaxBytes = 1024
+	t.Cleanup(func() { ipListMaxBytes = old })
+	st, _ := config.Open(t.TempDir())
+	m := New(nil, nil)
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(50, log.New(io.Discard, "", 0))}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name, body string
+		binary, ok bool
+	}{
+		{"超过上限的 mmdb", "\x00\x00\x01\x00>\xf6\xac" + strings.Repeat("x", 4096), true, false},
+		{"gzip", "\x1f\x8b\x08\x01\x01\x01", true, false},
+		{"超过上限的文本", strings.Repeat("10.0.0.0/8\n", 200), false, false},
+		{"短文本", "10.0.0.0/8 说明\n", false, true},
+		{"空内容", "", false, false},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = io.WriteString(w, c.body)
+		}))
+		_, _, err := m.downloadIPList(context.Background(), IPList{Key: "bin", URL: srv.URL, Proxy: "direct"})
+		srv.Close()
+		if errors.Is(err, errIPListBinary) != c.binary || (err == nil) != c.ok {
+			t.Errorf("%s: 错误不符: %v", c.name, err)
+		}
 	}
 }
 

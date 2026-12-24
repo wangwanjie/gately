@@ -789,6 +789,7 @@
   "下载 %s 失败: %s": "Download von %s fehlgeschlagen: %s",
   "下载 %s 失败: %v": "Download von %s fehlgeschlagen: %v",
   "下载代理地址需为 http://、https:// 或 socks5:// 开头的地址，例如 http://127.0.0.1:7890": "Der Download-Proxy muss mit http://, https:// oder socks5:// beginnen, z. B. http://127.0.0.1:7890",
+  "下载到的是二进制文件，订阅列表只支持每行一个 IP 或网段的文本；.mmdb 数据库请在 Web 服务全局设置的「GeoIP 数据库」中导入": "Die heruntergeladene Datei ist binär. Abonnierte Listen müssen Text mit einer IP oder einem Bereich pro Zeile sein; importieren Sie .mmdb-Datenbanken unter „GeoIP-Datenbank“ in den globalen Einstellungen des Webdienstes",
   "下载地址已修改，请重新填写完整地址（含签名参数或密码）": "Die Download-URL wurde geändert; geben Sie die vollständige URL erneut ein (einschließlich Signaturparametern oder Passwort)",
   "下载地址的协议或主机已修改，请重新填写请求头": "Schema oder Host der Download-URL wurden geändert; geben Sie die Anfrage-Header erneut ein",
   "下载地址需为 http:// 或 https:// 开头的完整地址: %s": "Die Download-URL muss eine vollständige Adresse mit http:// oder https:// sein: %s",

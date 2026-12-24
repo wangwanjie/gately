@@ -1,6 +1,7 @@
 package webservice
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -221,6 +222,15 @@ func (m *Module) refreshIPList(ctx context.Context, l IPList) error {
 	return nil
 }
 
+// errIPListBinary 表示下载到的是二进制文件。GeoIP 数据库另有导入入口，在提示中直接指明。
+var errIPListBinary = errors.New("下载到的是二进制文件，订阅列表只支持每行一个 IP 或网段的文本；.mmdb 数据库请在 Web 服务全局设置的「GeoIP 数据库」中导入")
+
+// isBinaryContent 按开头内容判断是否为二进制文件：IP 列表文本不含 NUL 字节，.mmdb 的开头必然含有；
+// gzip 文件的开头可能没有 NUL，按文件标识判断。
+func isBinaryContent(head []byte) bool {
+	return bytes.IndexByte(head, 0) >= 0 || bytes.HasPrefix(head, []byte{0x1f, 0x8b})
+}
+
 // downloadIPList 下载列表并解析，解析成功才写入缓存文件，避免把错误页面当成列表。
 func (m *Module) downloadIPList(ctx context.Context, l IPList) (*iplist.Set, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -237,7 +247,12 @@ func (m *Module) downloadIPList(ctx context.Context, l IPList) (*iplist.Set, int
 	if resp.StatusCode != http.StatusOK {
 		return nil, 0, fmt.Errorf("下载失败: HTTP %d", resp.StatusCode)
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, ipListMaxBytes+1))
+	// 先看开头再决定是否继续下载：误填 GeoIP 数据库或压缩包地址时直接说明原因，不必下载到大小上限
+	body := bufio.NewReader(resp.Body)
+	if head, _ := body.Peek(512); isBinaryContent(head) {
+		return nil, 0, errIPListBinary
+	}
+	data, err := io.ReadAll(io.LimitReader(body, ipListMaxBytes+1))
 	if err != nil {
 		return nil, 0, err
 	}
