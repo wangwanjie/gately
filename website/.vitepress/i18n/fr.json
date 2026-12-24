@@ -101,8 +101,8 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.8.0 disponible : journaux d'exécution revus, Docker et terminal Web repensés, interface affinée →",
-      "link": "/fr/news/v0.8.0"
+      "text": "v0.8.1 disponible : filtre pays de l'écouteur, backends par chemin pour les sites statiques, identifiants DNS réutilisables →",
+      "link": "/fr/news/v0.8.1"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",

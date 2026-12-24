@@ -101,8 +101,8 @@
   "home": {
     "pill": "Gratuito e de código aberto · Apache-2.0",
     "announce": {
-      "text": "v0.8.0 lançado: logs de execução renovados, Docker e terminal Web redesenhados, interface refinada →",
-      "link": "/pt-BR/news/v0.8.0"
+      "text": "v0.8.1 lançado: filtro de países no listener, backends por caminho em sites estáticos, credenciais DNS reutilizáveis →",
+      "link": "/pt-BR/news/v0.8.1"
     },
     "titleLine1": "Uma única entrada para os seus serviços auto-hospedados",
     "titleLine2": "Proxy reverso, HTTPS, DDNS, travessia de NAT, WAF e bloqueios em um único binário",

@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.8.1](/es/news/v0.8.1)
+
+24 de diciembre de 2026 · El servicio web incorpora un filtro de países en el listener que cierra las conexiones antes del handshake TLS; los sitios de archivos estáticos admiten backends por ruta; las credenciales DNS se guardan una vez y se reutilizan en DDNS, certificados y sitio rápido; la topología une los backends idénticos; el callback del inicio de sesión de terceros ya no se solicita dos veces.
+
 ## [v0.8.0](/es/news/v0.8.0)
 
 23 de diciembre de 2026 · Registros de ejecución renovados: contexto, vista y exportación entre módulos, compartir con datos ocultos, depuración temporal y registros por objeto; Docker y el terminal web rediseñados, con una entrada más fiable en el móvil; interfaz de administración pulida, con menos memoria y un binario más pequeño.

@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.8.1](/en/news/v0.8.1)
+
+December 24, 2026 · The Web service gains a listener-level country filter that closes connections before the TLS handshake; static file sites support path backends; DNS provider credentials are saved once and reused in DDNS, certificates and Quick site; the topology merges identical backends; third-party sign-in callbacks are no longer requested twice.
+
 ## [v0.8.0](/en/news/v0.8.0)
 
 December 23, 2026 · Runtime logs overhauled: context, cross-module viewing and export, redacted sharing, temporary debugging and object logs; Docker and Web terminal reworked, with more reliable phone input; the admin interface refined, with lower memory use and a smaller binary.
