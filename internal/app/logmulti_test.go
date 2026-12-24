@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"net/url"
 	"testing"
 	"time"
 
@@ -84,6 +85,48 @@ func TestLogsMultiPaging(t *testing.T) {
 	}
 	if code, _ := doJSON(t, c, "GET", srv.URL+"/api/logs/multi?since=x", nil); code != 400 {
 		t.Fatalf("since 无效应 400，实际 %d", code)
+	}
+}
+
+// 游标毫秒内、排在游标模块之后的日志不占用本页条数：它们前面几页已经返回过，占满 limit 会漏掉更早的日志
+func TestLogsMultiPagingSameMillisecond(t *testing.T) {
+	a, srv, c := loginApp(t)
+	const limit = 4
+	var last logbuf.Entry
+	for try := 0; ; try++ {
+		if try > 1000 {
+			t.Fatal("没能在同一毫秒内写入足够的日志")
+		}
+		a.sysLogs.Clear()
+		a.sysLogs.Add(logbuf.LevelInfo, "s", "older")
+		time.Sleep(2 * time.Millisecond)
+		for i := 0; i < limit; i++ {
+			a.sysLogs.Add(logbuf.LevelInfo, "s", "same")
+		}
+		es := a.sysLogs.Query(0, 0, limit, nil)
+		last = es[len(es)-1]
+		if es[0].Message == "same" && es[0].Time.UnixMilli() == last.Time.UnixMilli() {
+			break
+		}
+	}
+	// portforward 排在 system 之前：游标落在同一毫秒的 portforward 日志上，说明这一毫秒的 system 日志都已返回
+	cur := multiKey{ms: last.Time.UnixMilli(), module: "portforward", seq: 1}.String()
+	code, body := doJSON(t, c, "GET", srv.URL+"/api/logs/multi?modules=portforward,system&limit=4&before="+url.QueryEscape(cur), nil)
+	var r multiResponse
+	if code != 200 || json.Unmarshal(body, &r) != nil {
+		t.Fatalf("%d %s", code, body)
+	}
+	found := false
+	for _, e := range r.Entries {
+		if e.Message == "same" {
+			t.Fatalf("已返回过的日志又出现: %+v", e)
+		}
+		if e.Message == "older" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("更早的日志被漏掉: %+v", r.Entries)
 	}
 }
 

@@ -266,11 +266,17 @@ func (a *App) handleLogsMulti(w http.ResponseWriter, r *http.Request) {
 				}
 				res.entries = j.buf.QueryContext(ctx, after, 0, 0, mf)
 			case before != nil:
-				// 更早一页：时间不晚于游标的日志，同一毫秒再按模块与序号比较；同一模块直接按序号截止
+				// 更早一页：只取排序键早于游标的日志；同一模块直接按序号截止
 				if mf == nil {
 					mf = &logbuf.Filter{}
 				}
-				to := time.UnixMilli(before.ms + 1)
+				// 上限含边界，取到游标毫秒的最后一纳秒。排在游标模块之后的模块，这一毫秒内的日志前面几页都已返回，
+				// 上限要再提前一毫秒：否则它们占满 limit 后又被全部去掉，更早的日志就漏掉了
+				endMS := before.ms + 1
+				if j.id > before.module {
+					endMS = before.ms
+				}
+				to := time.UnixMilli(endMS).Add(-time.Nanosecond)
 				if mf.To.IsZero() || to.Before(mf.To) {
 					mf.To = to
 				}
