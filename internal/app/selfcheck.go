@@ -179,7 +179,15 @@ func natChecks(publicIPv4, publicIPv6 string) []module.CheckResult {
 	case direct4:
 		out = append(out, module.CheckResult{ID: "net.direct", Status: module.CheckOK, Params: map[string]string{"ip": publicIPv4}})
 	case cgnat != "":
-		out = append(out, module.CheckResult{ID: "net.behindNat", Status: module.CheckInfo}, module.CheckResult{ID: "net.cgnat", Status: module.CheckWarn, Params: map[string]string{"ip": cgnat}})
+		// 持有公网 IPv6 时只说明 IPv4 的情况，理由同下
+		id := "net.behindNat"
+		if direct6 {
+			id = "net.behindNat4"
+		}
+		out = append(out, module.CheckResult{ID: id, Status: module.CheckInfo}, module.CheckResult{ID: "net.cgnat", Status: module.CheckWarn, Params: map[string]string{"ip": cgnat}})
+	case direct6:
+		// 本机持有公网 IPv6，只有 IPv4 位于 NAT 之后，不能说“本机只有内网地址”
+		out = append(out, module.CheckResult{ID: "net.behindNat4", Status: module.CheckInfo, Params: map[string]string{"ip": publicIPv4}})
 	default:
 		out = append(out, module.CheckResult{ID: "net.behindNat", Status: module.CheckInfo, Params: map[string]string{"ip": publicIPv4}})
 	}

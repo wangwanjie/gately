@@ -83,13 +83,23 @@ func TestNatChecks(t *testing.T) {
 			mk("veth-odd", "100.64.0.9", "fd7a:115c:a1e0::9"),
 		}
 	}
-	if got := ids(natChecks("198.51.100.3", "2001:db8:ac7:1::f93")); got != "net.direct6,net.behindNat" {
+	if got := ids(natChecks("198.51.100.3", "2001:db8:ac7:1::f93")); got != "net.direct6,net.behindNat4" {
 		t.Fatalf("Tailscale 网卡不应触发 CGNAT，且应识别直连 IPv6: %s", got)
 	}
 	// 真正的运营商 NAT：普通网卡拿到 100.64.x
 	listIfaceAddrs = func() []ifaceAddr { return []ifaceAddr{mk("eth0", "100.72.1.2")} }
 	if got := ids(natChecks("203.0.113.7", "")); got != "net.behindNat,net.cgnat" {
 		t.Fatalf("应判为运营商 NAT: %s", got)
+	}
+	// 运营商 NAT 同时有公网 IPv6：只说明 IPv4 位于 NAT 之后
+	listIfaceAddrs = func() []ifaceAddr { return []ifaceAddr{mk("eth0", "100.72.1.2", "2001:db8::8")} }
+	if got := ids(natChecks("203.0.113.7", "2001:db8::8")); got != "net.direct6,net.behindNat4,net.cgnat" {
+		t.Fatalf("应只说明 IPv4 位于 NAT 之后: %s", got)
+	}
+	// 没有直接持有公网 IPv6（如容器 bridge 网络）时保持原提示
+	listIfaceAddrs = func() []ifaceAddr { return []ifaceAddr{mk("eth0", "172.17.0.2")} }
+	if got := ids(natChecks("203.0.113.7", "2001:db8::8")); got != "net.behindNat" {
+		t.Fatalf("本机没有公网地址时应提示位于 NAT 之后: %s", got)
 	}
 	// 直接持有公网 IPv4
 	listIfaceAddrs = func() []ifaceAddr { return []ifaceAddr{mk("ppp0", "203.0.113.7")} }

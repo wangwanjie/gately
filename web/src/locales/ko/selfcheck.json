@@ -48,7 +48,8 @@
     "guardTrapUserspace": "방화벽 동기화가 적용되지 않아 Gately가 미끼 포트를 직접 수신하며, 핸드셰이크를 완료한 스캔만 감지할 수 있습니다",
     "guardScanUnavailable": "포트 스캔 탐지가 켜져 있지만 방화벽 동기화가 적용되지 않아 동작하지 않습니다",
     "guardJailError": "침입 방지 규칙 {jail} 오류: {error}",
-    "portGately": "{port} 포트는 Gately가 사용 중입니다"
+    "portGately": "{port} 포트는 Gately가 사용 중입니다",
+    "behindNat4": "IPv4는 NAT 뒤에 있지만 공인 IPv6로 직접 접속할 수 있습니다"
   },
   "h": {
     "publicIPv4Fail": "외부 연결과 DNS를 확인하거나 DDNS 설정에서 IP 조회 URL을 변경하세요.",
@@ -73,7 +74,8 @@
     "guardError": "커널에 nftables 모듈이 없거나 nft 버전이 너무 오래되었을 수 있습니다(0.9.0 이상 필요).",
     "guardTrapSkipped": "이 포트에서는 서비스가 수신 중이므로 미끼로 쓰면 정상 방문자가 차단됩니다. 자동으로 건너뛰었습니다.",
     "guardScanUnavailable": "침입 방지 페이지에서 방화벽 상태와 해결 방법을 확인하세요.",
-    "guardJailError": "로그 파일 경로, 서비스 유닛 또는 컨테이너 이름이 올바른지 확인하세요. Gately가 컨테이너에서 실행 중이면 로그 디렉터리를 컨테이너에 마운트해야 합니다."
+    "guardJailError": "로그 파일 경로, 서비스 유닛 또는 컨테이너 이름이 올바른지 확인하세요. Gately가 컨테이너에서 실행 중이면 로그 디렉터리를 컨테이너에 마운트해야 합니다.",
+    "behindNat4": "IPv4만 있는 방문자가 접속하려면 공유기 포트 포워딩, UPnP, STUN 또는 터널(Tailscale, NetBird, frp, Cloudflare Tunnel)이 필요합니다."
   },
   "pageDesc": "공인 주소, 포트 사용, 시계, DDNS 해석, 인증서와 모듈 상태를 점검해 설정 문제를 찾습니다"
 }

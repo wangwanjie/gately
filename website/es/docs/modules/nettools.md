@@ -108,7 +108,7 @@ El botón «Autodiagnóstico» de la página «Resumen» (también disponible en
 | Comprobación | Descripción |
 | --- | --- |
 | Dirección pública | Obtiene la IPv4 / IPv6 de salida mediante las direcciones de consulta de IP pública que usa DDNS |
-| NAT | Si el equipo tiene directamente una IPv4 / IPv6 pública; si una interfaz tiene una dirección de 100.64.0.0/10, avisa de que puede estar detrás de un NAT de operador (se excluyen las interfaces de redes superpuestas como Tailscale) |
+| NAT | Si el equipo tiene directamente una IPv4 / IPv6 pública; si una interfaz tiene una dirección de 100.64.0.0/10, avisa de que puede estar detrás de un NAT de operador (se excluyen las interfaces de redes superpuestas como Tailscale); si el equipo tiene una IPv6 pública y solo IPv4 está detrás de NAT, se indican por separado |
 | Hora del sistema | Estima el desfase del reloj a partir de la hora de respuesta de los servicios de consulta; más de 60 segundos hace fallar los códigos de dos factores y la validación de certificados |
 | Puertos 80 / 443 | Si están libres, los usa Gately, los usa otro programa o no hay permiso para escuchar |
 | Resolución DDNS | Si el dominio de cada registro con dirección dinámica resuelve ahora a la dirección de salida de este equipo. Primero se consulta el DNS local; si no devuelve la dirección de este equipo, se consulta también DNS público (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) y la comprobación pasa si cualquiera la devuelve, para que un tiempo de espera ocasional o una caché antigua del DNS local no generen avisos falsos. Si ningún DNS responde, se indica una consulta fallida, distinta de un registro inexistente |

@@ -48,7 +48,8 @@
     "guardTrapUserspace": "La sincronización con el cortafuegos no está activa, así que Gately escucha él mismo en los puertos trampa y solo detecta escaneos que completan la conexión",
     "guardScanUnavailable": "La detección de escaneos está activada, pero la sincronización con el cortafuegos no está activa y no funciona",
     "guardJailError": "La regla {jail} de Prevención de intrusiones tiene un error: {error}",
-    "portGately": "Gately usa el puerto {port}"
+    "portGately": "Gately usa el puerto {port}",
+    "behindNat4": "IPv4 está detrás de NAT; este equipo es accesible directamente por IPv6 público"
   },
   "h": {
     "publicIPv4Fail": "Comprueba la conectividad de salida y el DNS, o cambia las URL de consulta de IP en la configuración de DDNS.",
@@ -73,7 +74,8 @@
     "guardError": "Puede que al kernel le falten módulos de nftables o que nft sea demasiado antiguo (se necesita 0.9.0 o posterior).",
     "guardTrapSkipped": "Hay servicios escuchando en estos puertos y usarlos como trampa bloquearía visitantes legítimos. Se omitieron.",
     "guardScanUnavailable": "Consulta la página de Prevención de intrusiones para ver el estado del cortafuegos y cómo solucionarlo.",
-    "guardJailError": "Comprueba la ruta del archivo de registro, la unidad de servicio o el nombre del contenedor. Si Gately se ejecuta en un contenedor, monta en él el directorio de registros."
+    "guardJailError": "Comprueba la ruta del archivo de registro, la unidad de servicio o el nombre del contenedor. Si Gately se ejecuta en un contenedor, monta en él el directorio de registros.",
+    "behindNat4": "Los visitantes que solo tienen IPv4 siguen necesitando redirección de puertos en el router, UPnP, STUN o un túnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
   "pageDesc": "Comprueba direcciones públicas, puertos ocupados, reloj, resolución DDNS, certificados y estado de los módulos para encontrar problemas de configuración"
 }

@@ -48,7 +48,8 @@
     "guardTrapUserspace": "Firewall sync is not active, so Gately listens on the trap ports itself and only catches scans that complete the handshake",
     "guardScanUnavailable": "Port-scan detection is on but firewall sync is not active, so detection is not running",
     "guardJailError": "Intrusion Prevention jail {jail} has an error: {error}",
-    "portGately": "Port {port} is used by Gately"
+    "portGately": "Port {port} is used by Gately",
+    "behindNat4": "IPv4 is behind NAT; this machine is directly reachable over public IPv6"
   },
   "h": {
     "publicIPv4Fail": "Check outbound connectivity and DNS, or change the IP lookup URLs in the DDNS settings.",
@@ -73,7 +74,8 @@
     "guardError": "The kernel may be missing nftables modules, or nft is too old (0.9.0 or later is required).",
     "guardTrapSkipped": "Services listen on these ports, so trapping them would ban legitimate visitors. They were skipped.",
     "guardScanUnavailable": "See the Intrusion Prevention page for the firewall status and how to fix it.",
-    "guardJailError": "Check the log file path, service unit or container name. When Gately runs in a container, mount the log directory into it."
+    "guardJailError": "Check the log file path, service unit or container name. When Gately runs in a container, mount the log directory into it.",
+    "behindNat4": "Visitors with IPv4 only still need router port forwarding, UPnP, STUN or a tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
   "pageDesc": "Check public addresses, port usage, clock, DDNS resolution, certificates and module status to find configuration problems"
 }

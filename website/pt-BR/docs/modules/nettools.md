@@ -108,7 +108,7 @@ O botão "Autodiagnóstico" na página de visão geral (também disponível no a
 | Verificação | Descrição |
 | --- | --- |
 | Endereço público | Obtém o IPv4 / IPv6 de saída pelas URLs de consulta de IP público usadas pelo DDNS |
-| NAT | Se o host tem diretamente um IPv4 / IPv6 público; quando uma interface de rede tem um endereço em 100.64.0.0/10, avisa que pode haver NAT da operadora (interfaces de redes overlay como o Tailscale são ignoradas) |
+| NAT | Se o host tem diretamente um IPv4 / IPv6 público; quando uma interface de rede tem um endereço em 100.64.0.0/10, avisa que pode haver NAT da operadora (interfaces de redes overlay como o Tailscale são ignoradas); se o host tem um IPv6 público e só o IPv4 está atrás de NAT, os dois são informados separadamente |
 | Hora do sistema | Estima o desvio do relógio pelo horário de resposta do serviço de consulta; mais de 60 segundos fazem falhar os códigos de dois fatores e a validação de certificados |
 | Portas 80 / 443 | Se estão livres, em uso pelo Gately, em uso por outro programa ou sem permissão para escutar |
 | Resolução DDNS | Se o domínio dos registros com endereço dinâmico resolve atualmente para o endereço de saída deste host. Primeiro consulta o DNS local; se ele não retornar o endereço deste host, consulta também DNS públicos (223.5.5.5, 119.29.29.29, 1.1.1.1, 8.8.8.8) e a verificação passa se qualquer um retornar, evitando alertas falsos por timeout ocasional ou cache antigo do DNS local. Quando nenhum DNS responde, indica falha na consulta, separada de registro inexistente |

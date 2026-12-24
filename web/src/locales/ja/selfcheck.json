@@ -48,7 +48,8 @@
     "guardTrapUserspace": "ファイアウォール同期が無効のため、おとりポートは Gately が待ち受けており、ハンドシェイクを完了するスキャンのみ検出できます",
     "guardScanUnavailable": "ポートスキャン検出がオンですが、ファイアウォール同期が無効のため動作していません",
     "guardJailError": "侵入防御のルール {jail} に異常があります：{error}",
-    "portGately": "{port} 番ポートは Gately が使用しています"
+    "portGately": "{port} 番ポートは Gately が使用しています",
+    "behindNat4": "IPv4 は NAT の内側ですが、公開 IPv6 で直接アクセスできます"
   },
   "h": {
     "publicIPv4Fail": "外向きの接続と DNS を確認するか、DDNS 設定で IP 照会 URL を変更してください。",
@@ -73,7 +74,8 @@
     "guardError": "カーネルに nftables モジュールがないか、nft が古すぎる可能性があります（0.9.0 以上が必要）。",
     "guardTrapSkipped": "これらのポートではサービスが待ち受けているため、おとりにすると正規の訪問者をブロックしてしまいます。自動でスキップしました。",
     "guardScanUnavailable": "侵入防御のページでファイアウォールの状態と対処方法を確認してください。",
-    "guardJailError": "ログファイルのパス、サービスユニット、コンテナ名が正しいか確認してください。Gately がコンテナ内で動作している場合は、ログのディレクトリをコンテナにマウントする必要があります。"
+    "guardJailError": "ログファイルのパス、サービスユニット、コンテナ名が正しいか確認してください。Gately がコンテナ内で動作している場合は、ログのディレクトリをコンテナにマウントする必要があります。",
+    "behindNat4": "IPv4 のみの訪問者がアクセスするには、ルーターのポート転送、UPnP、STUN、またはトンネル（Tailscale、NetBird、frp、Cloudflare Tunnel）が必要です。"
   },
   "pageDesc": "公開アドレス、ポートの使用状況、時刻、DDNS の解決、証明書、各モジュールの状態を確認し、設定の問題を見つけます"
 }

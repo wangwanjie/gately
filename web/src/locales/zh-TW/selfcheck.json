@@ -48,7 +48,8 @@
     "guardTrapUserspace": "防火牆同步未生效，誘餌連接埠改由 Gately 監聽，只能發現完成交握的掃描",
     "guardScanUnavailable": "連接埠掃描偵測已開啟，但防火牆同步未生效，偵測不會執行",
     "guardJailError": "入侵防護規則 {jail} 異常：{error}",
-    "portGately": "{port} 埠由 Gately 監聽"
+    "portGately": "{port} 埠由 Gately 監聽",
+    "behindNat4": "IPv4 位於 NAT 之後，本機可透過公網 IPv6 直接存取"
   },
   "h": {
     "publicIPv4Fail": "檢查對外連線與 DNS，或在 DDNS 設定中更換 IP 查詢位址。",
@@ -73,7 +74,8 @@
     "guardError": "核心可能缺少 nftables 模組，或 nft 版本過舊（需要 0.9.0 以上）。",
     "guardTrapSkipped": "這些連接埠上有服務在監聽，設成誘餌會誤封正常訪客，已自動略過。",
     "guardScanUnavailable": "在入侵防護頁面查看防火牆狀態與處理方式。",
-    "guardJailError": "檢查日誌檔案路徑、服務單元或容器名稱是否正確；Gately 在容器中執行時需要把日誌目錄掛載進容器。"
+    "guardJailError": "檢查日誌檔案路徑、服務單元或容器名稱是否正確；Gately 在容器中執行時需要把日誌目錄掛載進容器。",
+    "behindNat4": "只有 IPv4 的訪客要連入，仍需要路由器連接埠轉發、UPnP、STUN 或通道（Tailscale、NetBird、frp、Cloudflare 通道）。"
   },
   "pageDesc": "檢查公網位址、連接埠佔用、時鐘、DDNS 解析、憑證與各模組狀態，找出設定問題"
 }
