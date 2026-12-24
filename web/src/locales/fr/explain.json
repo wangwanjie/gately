@@ -103,6 +103,8 @@
       "userRoutes": "Aiguillage par utilisateur : {count} règles, le backend dépend de l'utilisateur connecté",
       "rewrite": "Réécriture de chemin {pattern} : {from} devient {to}",
       "location": "Correspond au chemin {prefix}{stripText}, backend {targets}",
+      "locationDeny": "Correspond à la règle de chemin {prefix} : accès refusé, renvoie {status}",
+      "locationClose": "Correspond à la règle de chemin {prefix} : connexion coupée",
       "upstream": "Proxy inverse vers {targets} ({policyText})",
       "redirectPending": "Redirection du site, cible dépendant de la requête",
       "redirect": "Le site redirige vers {to} ({code})",

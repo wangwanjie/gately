@@ -103,6 +103,8 @@
       "userRoutes": "ユーザー別振り分け：計 {count} 件。ログインユーザーによってバックエンドを決定",
       "rewrite": "パスの書き換え {pattern}：{from} が {to} になる",
       "location": "パス別バックエンド {prefix}{stripText} に一致、バックエンド {targets}",
+      "locationDeny": "パスルール {prefix} に一致、アクセスを拒否して {status} を返します",
+      "locationClose": "パスルール {prefix} に一致、接続を切断します",
       "upstream": "{targets} へリバースプロキシ（{policyText}）",
       "redirectPending": "サイトのリダイレクト。宛先はリクエストに依存",
       "redirect": "サイトが {to} へリダイレクト（{code}）",

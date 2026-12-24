@@ -103,6 +103,8 @@
       "userRoutes": "Repartir por usuario: {count} en total, backend elegido según el usuario con sesión iniciada",
       "rewrite": "Reescritura de ruta {pattern}: {from} se convierte en {to}",
       "location": "Coincide con el backend por ruta {prefix}{stripText}, backend {targets}",
+      "locationDeny": "Coincide con la regla de ruta {prefix}: acceso denegado, devuelve {status}",
+      "locationClose": "Coincide con la regla de ruta {prefix}: conexión cerrada",
       "upstream": "Proxy inverso a {targets} ({policyText})",
       "redirectPending": "Redirección del sitio, el destino depende de la solicitud",
       "redirect": "El sitio redirige a {to} ({code})",

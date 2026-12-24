@@ -94,6 +94,8 @@ type siteHandler struct {
 	pool  *pool
 	// locations 为按路径前缀分流的子后端（最长前缀在前）
 	locations []*locationHandler
+	// hasDenyLocation 表示分路径规则中有拒绝访问的规则，没有时不为每个请求多做一次匹配
+	hasDenyLocation bool
 	// userRoutes 为按认证用户分流的后端，顺序与配置一致
 	userRoutes []*userRouteHandler
 	// fwd 为外部转发认证，未启用时为 nil
@@ -1115,6 +1117,10 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	trusted := false
 
 	defer func() {
+		// 分路径规则断开连接的请求没有写出响应，状态码按 444 记录
+		if rec.req != nil && rec.req.pathDenied.Load() == statusClosed {
+			rec.status = statusClosed
+		}
 		// 首字节延迟：协议升级（长连接）、被管理员断开与未写出响应（断开连接）的请求不计入（-1）
 		lat := time.Duration(-1)
 		if rec.countsForLatency() {
@@ -1162,7 +1168,9 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		status := rec.status
-		if rec.denied && !h.deflt {
+		// 分路径规则拒绝的请求同样按 403 上报：路径是站点主动屏蔽的，普通访客点到页面里的链接不算在探测不存在的路径；
+		// 不限状态码的诱饵路径规则仍会统计
+		if (rec.denied || (rec.req != nil && rec.req.pathDenied.Load() != 0)) && !h.deflt {
 			status = http.StatusForbidden
 		}
 		webprobe.Report(webprobe.Hit{Addr: client.Addr(), Listener: h.listener, Site: h.site.Key, Unknown: h.deflt,
@@ -1436,6 +1444,9 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 		r = h.withIdentity(r, id)
 	}
 	if len(h.rewrites) > 0 && h.applyRewrite(rec, r) {
+		return
+	}
+	if h.serveDenied(rec, r) {
 		return
 	}
 	h.handler.ServeHTTP(rec, r)

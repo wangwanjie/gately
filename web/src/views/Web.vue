@@ -286,8 +286,9 @@
                 <div class="locations">
                   <div v-for="(loc, i) in site.locations" :key="locKey(loc)" class="location">
                     <div class="location-row">
-                      <el-input v-model="loc.prefix" class="mono location-prefix" placeholder="/api/" />
+                      <el-input v-model="loc.prefix" class="mono location-prefix" :class="{ 'is-deny': loc.deny }" :placeholder="loc.deny ? '/login' : '/api/'" />
                       <ListInput
+                        v-if="!loc.deny"
                         v-model="loc.targets"
                         :split="splitCsv"
                         separator=", "
@@ -296,22 +297,35 @@
                       />
                       <el-button text type="danger" :icon="Trash2" @click="site.locations.splice(i, 1)" />
                     </div>
-                    <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
-                    <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
-                    <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
+                    <!-- 处理方式：转发到后端，或直接拒绝（错误页 / 断开连接），拒绝时后端相关选项不适用（#222） -->
                     <div class="location-h2c">
-                      <span class="location-h2c-label">{{ t('web.locationH2c') }}</span>
-                      <el-select :model-value="h2cMode(loc)" size="small" class="location-h2c-select" data-test="loc-h2c" @update:model-value="setH2cMode(loc, $event as string)">
-                        <el-option value="inherit" :label="t('web.locationH2cInherit')" />
-                        <el-option value="on" :label="t('web.locationH2cOn')" />
-                        <el-option value="off" :label="t('web.locationH2cOff')" />
+                      <span class="location-h2c-label">{{ t('web.locationAction') }}</span>
+                      <el-select :model-value="loc.deny ?? ''" size="small" class="location-h2c-select" data-test="loc-deny" @update:model-value="setLocationDeny(loc, $event as string)">
+                        <el-option value="" :label="t('web.locationActionProxy')" />
+                        <el-option value="404" :label="t('web.locationDeny404')" />
+                        <el-option value="403" :label="t('web.locationDeny403')" />
+                        <el-option value="close" :label="t('web.locationDenyClose')" />
                       </el-select>
                     </div>
-                    <!-- 该路径追加的请求头，与站点请求头共用预设和校验 -->
-                    <HeaderEditor v-model="loc.requestHeaders" direction="request" :placeholder="t('web.locationHeadersPlaceholder')" :show-help="false" />
+                    <template v-if="!loc.deny">
+                      <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
+                      <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
+                      <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
+                      <div class="location-h2c">
+                        <span class="location-h2c-label">{{ t('web.locationH2c') }}</span>
+                        <el-select :model-value="h2cMode(loc)" size="small" class="location-h2c-select" data-test="loc-h2c" @update:model-value="setH2cMode(loc, $event as string)">
+                          <el-option value="inherit" :label="t('web.locationH2cInherit')" />
+                          <el-option value="on" :label="t('web.locationH2cOn')" />
+                          <el-option value="off" :label="t('web.locationH2cOff')" />
+                        </el-select>
+                      </div>
+                      <!-- 该路径追加的请求头，与站点请求头共用预设和校验 -->
+                      <HeaderEditor v-model="loc.requestHeaders" direction="request" :placeholder="t('web.locationHeadersPlaceholder')" :show-help="false" />
+                    </template>
                   </div>
                   <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
                   <div class="form-help">{{ site.type === 'static' ? t('web.locationsStaticHelp') : t('web.locationsHelp') }}</div>
+                  <div class="form-help">{{ t('web.locationActionHelp') }}</div>
                   <div class="form-help">{{ t('web.locationStripHelp') }}</div>
                   <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
                 </div>
@@ -624,6 +638,7 @@ import {
   siteTypeText,
   splitCsv,
   statKey,
+  setLocationDeny,
   staticHasLocations,
   type IdentityField,
   type Listener,
@@ -1731,6 +1746,10 @@ onMounted(async () => {
 .location-prefix {
   width: 120px;
   flex: none;
+}
+.location-prefix.is-deny {
+  flex: 1;
+  width: auto;
 }
 .location-h2c {
   display: flex;

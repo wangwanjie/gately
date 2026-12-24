@@ -12,6 +12,7 @@ import {
   normalizeSiteDraft,
   plainListener,
   runningCacheSite,
+  setLocationDeny,
   siteAuthState,
   siteBasicAdvCount,
   siteHasAuth,
@@ -258,4 +259,17 @@ test('runningCacheSite 只对运行中监听下已启用且开了缓存的已保
   assert.equal(runningCacheSite({ ...owner, running: false }, 's1'), '')
   assert.equal(runningCacheSite(owner, ''), '')
   assert.equal(runningCacheSite(undefined, 's1'), '')
+})
+
+test('分路径拒绝访问：设置与还原处理方式，保存前清空不生效的字段，静态站点只有拒绝规则时没有后端', () => {
+  const loc = { prefix: '/login', targets: ['http://x'], stripPrefix: true, requestHeaders: ['A: 1'], upstreamH2c: true }
+  setLocationDeny(loc, '404')
+  assert.equal(loc.deny, '404')
+  const s = site({ type: 'static', locations: [loc] })
+  assert.equal(siteAuthState(s, false).hasBackends, false)
+  cleanSiteForSave(s, false)
+  assert.deepEqual(s.locations, [{ prefix: '/login', targets: [], stripPrefix: false, requestHeaders: [], deny: '404' }])
+  setLocationDeny(s.locations[0], '')
+  assert.equal('deny' in s.locations[0], false)
+  assert.equal(siteAuthState(s, false).hasBackends, true)
 })

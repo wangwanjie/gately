@@ -103,6 +103,8 @@
       "userRoutes": "依使用者分流：共 {count} 條，依登入使用者決定後端",
       "rewrite": "路徑改寫 {pattern}：{from} 變為 {to}",
       "location": "符合分路徑 {prefix}{stripText}，後端 {targets}",
+      "locationDeny": "符合分路徑 {prefix}，拒絕存取，傳回 {status}",
+      "locationClose": "符合分路徑 {prefix}，直接中斷連線",
       "upstream": "反向代理到 {targets}（{policyText}）",
       "redirectPending": "站點重新導向，目標取決於請求",
       "redirect": "站點重新導向到 {to}（{code}）",

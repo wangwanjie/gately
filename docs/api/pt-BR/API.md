@@ -3722,6 +3722,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Array de string |
 | `stripPrefix` | boolean |

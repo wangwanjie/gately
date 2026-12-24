@@ -4152,6 +4152,7 @@
   "跨模块导出运行日志": "Laufzeitprotokolle modulübergreifend exportieren",
   "跨模块查询运行日志": "Laufzeitprotokolle modulübergreifend abfragen",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "Pfad %s benötigt eine Cache-Dauer, wenn die Cache-Anweisungen des Backends ignoriert werden",
+  "路径 %s 的拒绝方式 %q 无效": "Pfad %s: ungültige Sperraktion %q",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "Die Cache-Dauer für Pfad %s muss zwischen 0 und 30 Tagen liegen",
   "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "Pfad %s braucht ein Backend, Request-Header, eine h2c-Einstellung oder das aktivierte Entfernen des Präfixes",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "Pfad %s braucht ein Backend, Request-Header oder das aktivierte Entfernen des Präfixes",

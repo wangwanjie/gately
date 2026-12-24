@@ -692,8 +692,8 @@ func diagBackend(tgt diagTarget, results []backendResult, reply siteReply) sited
 		} else {
 			c.Add("backend.staticOk", sitediag.StatusOK, "root", s.Root)
 		}
-		// 有分路径后端时接着检查这些后端（#216）
-		if len(s.Locations) == 0 {
+		// 有分路径后端时接着检查这些后端（#216），只有拒绝访问的规则时没有后端可查
+		if !slices.ContainsFunc(s.Locations, func(l Location) bool { return len(l.Targets) > 0 }) {
 			return c.Finish()
 		}
 	case TypeRedirect:

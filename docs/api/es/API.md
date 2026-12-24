@@ -3722,6 +3722,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Lista de string |
 | `stripPrefix` | boolean |

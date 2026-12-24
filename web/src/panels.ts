@@ -486,7 +486,7 @@ export interface ImportListener {
     enable: boolean
     type: string
     domains: string[] | null
-    locations?: { prefix: string }[] | null
+    locations?: { prefix: string; deny?: string }[] | null
     rules?: { prefix: string }[] | null
   }[]
 }
@@ -538,7 +538,7 @@ export function importableSites<L extends ImportListener>(listeners: readonly L[
         out.push({ ...base, id, name, url, path: '', source: '' })
         const seen = new Set<string>()
         const paths: [string, ImportSite['source']][] = [
-          ...(s.locations ?? []).map((x) => [x.prefix, 'location'] as [string, ImportSite['source']]),
+          ...(s.locations ?? []).filter((x) => !x.deny).map((x) => [x.prefix, 'location'] as [string, ImportSite['source']]),
           ...(s.rules ?? []).map((x) => [x.prefix, 'rule'] as [string, ImportSite['source']]),
         ]
         for (const [prefix, source] of paths) {

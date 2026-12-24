@@ -103,6 +103,8 @@
       "userRoutes": "Distribuir por usuário: {count} no total, backend escolhido pelo usuário logado",
       "rewrite": "Reescrita de caminho {pattern}: {from} vira {to}",
       "location": "Corresponde ao backend por caminho {prefix}{stripText}, backend {targets}",
+      "locationDeny": "Corresponde à regra de caminho {prefix}: acesso negado, retorna {status}",
+      "locationClose": "Corresponde à regra de caminho {prefix}: conexão encerrada",
       "upstream": "Proxy reverso para {targets} ({policyText})",
       "redirectPending": "Redirecionamento do site, o destino depende da requisição",
       "redirect": "O site redireciona para {to} ({code})",

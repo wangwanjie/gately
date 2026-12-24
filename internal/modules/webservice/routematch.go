@@ -504,6 +504,15 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		// 静态文件站点的分路径后端同样先于文件匹配（#216）
 		if l := matchLocation(h.locations, p); l != nil {
 			out.Location = l.prefix
+			if l.deny != "" {
+				out.Status = denyStatus(l.deny)
+				code := "locationDeny"
+				if l.deny == locationDenyClose {
+					code = "locationClose"
+				}
+				add(RouteMatchStep{Code: code, Params: map[string]string{"prefix": l.prefix, "status": strconv.Itoa(out.Status)}})
+				return
+			}
 			targets := h.site.Targets
 			for _, loc := range h.site.Locations {
 				if loc.Prefix == l.prefix && len(loc.Targets) > 0 {

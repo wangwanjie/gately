@@ -103,6 +103,8 @@
       "userRoutes": "Route by user: {count} in total, backend chosen by the signed-in user",
       "rewrite": "Path rewrite {pattern}: {from} becomes {to}",
       "location": "Matches path backend {prefix}{stripText}, backend {targets}",
+      "locationDeny": "Matches path rule {prefix}: access denied, returns {status}",
+      "locationClose": "Matches path rule {prefix}: connection closed",
       "upstream": "Reverse proxy to {targets} ({policyText})",
       "redirectPending": "Site redirect, target depends on the request",
       "redirect": "Site redirects to {to} ({code})",

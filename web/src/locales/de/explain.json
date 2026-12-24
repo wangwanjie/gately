@@ -103,6 +103,8 @@
       "userRoutes": "Nach Benutzer verteilen: insgesamt {count}, Backend richtet sich nach dem angemeldeten Benutzer",
       "rewrite": "Pfad-Rewrite {pattern}: {from} wird zu {to}",
       "location": "Passt auf Backend pro Pfad {prefix}{stripText}, Backend {targets}",
+      "locationDeny": "Passt auf Pfadregel {prefix}: Zugriff verweigert, liefert {status}",
+      "locationClose": "Passt auf Pfadregel {prefix}: Verbindung wird geschlossen",
       "upstream": "Reverse-Proxy zu {targets} ({policyText})",
       "redirectPending": "Weiterleitung der Website, Ziel hängt von der Anfrage ab",
       "redirect": "Die Website leitet weiter nach {to} ({code})",

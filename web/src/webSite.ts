@@ -118,6 +118,17 @@ export interface Location {
   requestHeaders: string[] | null
   // 该路径的 h2c 设置：未设置沿用站点，true/false 覆盖站点
   upstreamH2c?: boolean | null
+  // 拒绝该路径的请求：404、403 返回错误页，close 断开连接；空或未设置为转发到后端
+  deny?: '' | '404' | '403' | 'close'
+}
+
+// setLocationDeny 设置路径的处理方式，空为转发到后端；转发时删除字段，保存的配置里不留空值
+export function setLocationDeny(loc: Location, deny: string) {
+  if (deny === '404' || deny === '403' || deny === 'close') {
+    loc.deny = deny
+  } else {
+    delete loc.deny
+  }
 }
 
 // IdentityField 为身份请求头可传递的字段
@@ -438,9 +449,10 @@ export function siteHasLocations(type: string): boolean {
   return type === 'proxy' || type === 'static'
 }
 
-// staticHasLocations 表示静态文件站点配置了分路径后端，此时后端连接选项放在「基本」页的分路径后端下面
-export function staticHasLocations(s: { type: string; locations?: unknown[] }): boolean {
-  return s.type === 'static' && (s.locations ?? []).length > 0
+// staticHasLocations 表示静态文件站点配置了分路径后端，此时后端连接选项放在「基本」页的分路径后端下面；
+// 拒绝访问的路径没有后端，不计入
+export function staticHasLocations(s: { type: string; locations?: { deny?: string }[] }): boolean {
+  return s.type === 'static' && (s.locations ?? []).some((l) => !l.deny)
 }
 
 // cleanSiteForSave 在保存前清理表单里隐藏、因而不再生效的设置（与后端保存时的处理一致），原地修改并返回站点：
@@ -451,6 +463,8 @@ export function cleanSiteForSave(s: Site, forwardAuthOn: boolean): Site {
   if (!siteHasLocations(s.type)) {
     s.locations = []
   }
+  // 拒绝访问的路径不连接后端，切换前填写的后端、请求头等不再生效
+  s.locations = s.locations.map((l) => (l.deny ? { prefix: l.prefix, targets: [], stripPrefix: false, requestHeaders: [], deny: l.deny } : l))
   if (!forwardAuthOn) {
     s.forwardAuth = { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] }
   }

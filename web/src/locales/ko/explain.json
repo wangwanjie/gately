@@ -103,6 +103,8 @@
       "userRoutes": "사용자별 분배: 총 {count}개, 로그인한 사용자에 따라 백엔드 결정",
       "rewrite": "경로 재작성 {pattern}: {from}이(가) {to}(으)로 변경",
       "location": "경로별 백엔드 {prefix}{stripText}에 일치, 백엔드 {targets}",
+      "locationDeny": "경로 규칙 {prefix}에 일치, 접근을 거부하고 {status} 반환",
+      "locationClose": "경로 규칙 {prefix}에 일치, 연결을 끊음",
       "upstream": "{targets}(으)로 리버스 프록시 ({policyText})",
       "redirectPending": "사이트 리디렉션, 대상은 요청에 따라 결정",
       "redirect": "사이트가 {to}(으)로 리디렉션 ({code})",

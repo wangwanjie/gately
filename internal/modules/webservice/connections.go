@@ -67,6 +67,8 @@ type activeReq struct {
 	killed   atomic.Bool
 	// authed 表示请求经本站点 Gately 认证通过，且站点开启了信任已认证用户（#81），不计入路径探测
 	authed atomic.Bool
+	// pathDenied 为分路径规则拒绝该请求时的状态码（断开连接为 444），0 表示没有被拒绝
+	pathDenied atomic.Int32
 	// markCred 为本次请求受信任的 Gately 认证凭据（见 trustedCred），响应时据此给外层 Gately 签发认证标记；nil 表示没有
 	markCred atomic.Pointer[string]
 	// att 为请求交给反向代理时的后端选择，只由处理该请求的协程读写（见 attemptFrom）

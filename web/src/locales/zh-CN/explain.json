@@ -103,6 +103,8 @@
       "userRoutes": "按用户分流：共 {count} 条，按登录用户决定后端",
       "rewrite": "路径重写 {pattern}：{from} 改为 {to}",
       "location": "命中分路径 {prefix}{stripText}，后端 {targets}",
+      "locationDeny": "命中分路径 {prefix}，拒绝访问，返回 {status}",
+      "locationClose": "命中分路径 {prefix}，直接断开连接",
       "upstream": "反向代理到 {targets}（{policyText}）",
       "redirectPending": "站点重定向，目标取决于请求",
       "redirect": "站点重定向到 {to}（{code}）",

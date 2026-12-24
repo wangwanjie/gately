@@ -70,8 +70,9 @@ func newRouteFixture(t *testing.T) *routeFixture {
 	}
 	f := &routeFixture{m: m, plain: freePort(t), tlsP: freePort(t), httpP: freePort(t), stoppedPort: freePort(t)}
 	proxy := Site{Enable: true, Key: "loc", Name: "loc", Domains: []string{"loc.test"}, Type: TypeProxy, Targets: []string{root.URL},
-		Locations: []Location{{Prefix: "/api", Targets: []string{api.URL}}, {Prefix: "/api/v2", Targets: []string{v2.URL}, StripPrefix: true}},
-		Rewrites:  []Rewrite{{Pattern: "^/old/(.*)$", To: "/new/$1", Redirect: true, Code: 301}, {Pattern: "^/legacy(/.*)?$", To: "/api$1"}}}
+		Locations: []Location{{Prefix: "/api", Targets: []string{api.URL}}, {Prefix: "/api/v2", Targets: []string{v2.URL}, StripPrefix: true},
+			{Prefix: "/login", Deny: "404"}, {Prefix: "/secret", Deny: "403"}, {Prefix: "/void", Deny: "close"}},
+		Rewrites: []Rewrite{{Pattern: "^/old/(.*)$", To: "/new/$1", Redirect: true, Code: 301}, {Pattern: "^/legacy(/.*)?$", To: "/api$1"}}}
 	auth := textSite("auth", "auth.test")
 	auth.BasicAuth = true
 	auth.Users = []string{"u:p"}
@@ -161,6 +162,9 @@ func (f *routeFixture) samples() []routeSample {
 		{url: p("loc.test", "/api/v2/y"), outcome: "site", site: "loc", kind: "exact", location: "/api/v2"},
 		{url: p("loc.test", "/api/../api/v2/z"), outcome: "site", site: "loc", kind: "exact", location: "/api/v2"},
 		{url: p("loc.test", "/legacy/q"), outcome: "site", site: "loc", kind: "exact", location: "/api"},
+		{url: p("loc.test", "/login/a"), outcome: "site", site: "loc", kind: "exact", location: "/login", status: 404},
+		{url: p("loc.test", "/secret"), outcome: "site", site: "loc", kind: "exact", location: "/secret", status: 403},
+		{url: p("loc.test", "/void"), outcome: "site", site: "loc", kind: "exact", location: "/void", status: statusClosed},
 		{url: p("loc.test", "/old/page?a=1"), outcome: "site", site: "loc", kind: "exact", status: 301, redirect: "/new/page?a=1"},
 		{url: p("auth.test", "/"), outcome: "site", site: "auth", kind: "exact", status: 200, runtime: []string{"auth"}},
 		{url: p("auth.test", "/public/a"), outcome: "site", site: "auth", kind: "exact", status: 200},

@@ -3722,6 +3722,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Tableau de string |
 | `stripPrefix` | boolean |

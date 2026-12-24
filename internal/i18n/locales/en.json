@@ -4152,6 +4152,7 @@
   "跨模块导出运行日志": "Export runtime logs across modules",
   "跨模块查询运行日志": "Query runtime logs across modules",
   "路径 %s 忽略后端缓存指令时需要设置缓存时间": "Path %s needs a cache time when ignoring the backend's cache directives",
+  "路径 %s 的拒绝方式 %q 无效": "path %s: invalid deny action %q",
   "路径 %s 的缓存时间需在 0 到 30 天之间": "Cache time for path %s must be between 0 and 30 days",
   "路径 %s 需要填写后端、请求头、h2c 设置或开启去掉前缀": "Path %s needs a backend, request headers, an h2c setting or Strip prefix turned on",
   "路径 %s 需要填写后端、请求头或开启去掉前缀": "Path %s needs a backend, request headers or Strip prefix turned on",

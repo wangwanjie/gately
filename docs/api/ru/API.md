@@ -3722,6 +3722,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `deny` | string |
 | `prefix` | string |
 | `requestHeaders` | Массив из string |
 | `stripPrefix` | boolean |
