@@ -26,7 +26,7 @@ var cgnatPrefix = netip.MustParsePrefix("100.64.0.0/10")
 func (a *App) handleSelfCheck(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 40*time.Second)
 	defer cancel()
-	httpx.OK(w, map[string]any{"results": a.runSelfCheck(ctx)})
+	httpx.OK(w, map[string]any{"results": a.markIgnored(a.runSelfCheck(ctx))})
 }
 
 func (a *App) runSelfCheck(ctx context.Context) []module.CheckResult {

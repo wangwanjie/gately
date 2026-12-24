@@ -1309,6 +1309,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/system/refs/{kind}/{key}` | Somente sessão de login | Ver as referências e o impacto de mudança de um objeto |
 | POST | `/api/system/access-path/check` | Somente sessão de login | Verificar se uma alteração afeta o caminho de acesso atual |
 | POST | `/api/system/selfcheck` | Somente sessão de login | Autoverificação de rede e configuração |
+| PUT | `/api/system/selfcheck/ignore` | Somente sessão de login | Ignorar ou restaurar um item do autodiagnóstico |
 | GET | `/api/system/public-ip` | `status:read` | Ver endereços IP públicos |
 | POST | `/api/system/public-ip` | Somente sessão de login | Consultar endereços IP públicos |
 | GET | `/api/system/onboarding` | Somente sessão de login | Estado da introdução do primeiro início |

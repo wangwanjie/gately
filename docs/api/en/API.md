@@ -1309,6 +1309,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/system/refs/{kind}/{key}` | Login sessions only | View the references and change impact of an object |
 | POST | `/api/system/access-path/check` | Login sessions only | Check whether a change affects the current access path |
 | POST | `/api/system/selfcheck` | Login sessions only | Network and configuration self-check |
+| PUT | `/api/system/selfcheck/ignore` | Login sessions only | Ignore or restore a self-check item |
 | GET | `/api/system/public-ip` | `status:read` | View public IP addresses |
 | POST | `/api/system/public-ip` | Login sessions only | Look up public IP addresses |
 | GET | `/api/system/onboarding` | Login sessions only | First-run onboarding status |

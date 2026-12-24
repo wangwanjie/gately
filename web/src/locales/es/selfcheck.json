@@ -48,8 +48,8 @@
     "guardTrapUserspace": "La sincronización con el cortafuegos no está activa, así que Gately escucha él mismo en los puertos trampa y solo detecta escaneos que completan la conexión",
     "guardScanUnavailable": "La detección de escaneos está activada, pero la sincronización con el cortafuegos no está activa y no funciona",
     "guardJailError": "La regla {jail} de Prevención de intrusiones tiene un error: {error}",
-    "portGately": "Gately usa el puerto {port}",
     "behindNat4": "IPv4 está detrás de NAT; este equipo es accesible directamente por IPv6 público",
+    "portGately": "Gately usa el puerto {port}",
     "ddnsProxied": "{domain} pasa por un proxy CDN y resuelve a {resolved}"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "Un reloj incorrecto rompe los códigos de verificación en dos pasos y la validación de certificados. Activa la sincronización NTP.",
     "portInUse": "Otro programa usa este puerto; encuéntralo con ss -ltnp. Es normal si es un programa iniciado por Gately, como frps.",
     "portDenied": "Ejecuta como root, concede CAP_NET_BIND_SERVICE, o escucha en un puerto alto y redirige.",
-    "ddnsMismatch": "Las cachés DNS pueden tardar unos minutos. Si persiste, revisa el registro de la tarea DDNS.",
+    "ddnsMismatch": "Las cachés DNS pueden tardar unos minutos. Si persiste, revisa el registro de la tarea DDNS. Si el dominio está detrás de una CDN (como Alibaba Cloud ESA) o la red local modifica su resolución, la diferencia es normal y puedes ignorarla.",
     "ddnsUnresolved": "Crea el registro en tu proveedor DNS o revisa el registro de la tarea DDNS.",
     "ddnsLookupFailed": "Ni el DNS local ni el DNS público respondieron, así que no se sabe si el registro existe. Vuelve a comprobarlo más tarde; si persiste, revisa la configuración DNS y la red de salida de este equipo.",
     "certExpiring": "Revisa el registro de renovación; asegúrate de que las credenciales DNS o el puerto 80 estén accesibles.",
@@ -78,5 +78,8 @@
     "guardJailError": "Comprueba la ruta del archivo de registro, la unidad de servicio o el nombre del contenedor. Si Gately se ejecuta en un contenedor, monta en él el directorio de registros.",
     "behindNat4": "Los visitantes que solo tienen IPv4 siguen necesitando redirección de puertos en el router, UPnP, STUN o un túnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
-  "pageDesc": "Comprueba direcciones públicas, puertos ocupados, reloj, resolución DDNS, certificados y estado de los módulos para encontrar problemas de configuración"
+  "pageDesc": "Comprueba direcciones públicas, puertos ocupados, reloj, resolución DDNS, certificados y estado de los módulos para encontrar problemas de configuración",
+  "ignore": "Ignorar",
+  "restore": "Dejar de ignorar",
+  "ignoredHint": "Ignorado; no cuenta como punto por revisar."
 }

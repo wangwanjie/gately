@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "Login session only. Body `{\"key\": \"\", \"ignored\": true}`; `key` comes from the self-check results, and only results with a `key` can be ignored (currently DDNS domains that resolve to a different address than this machine). Ignored items are still checked and returned with `ignored: true`; the admin UI no longer counts them as needing attention.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Ignore or restore a self-check item",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "Request body `{\"serverName\": \"Home NAS\"}`, at most 64 characters, no control characters; leave empty to use the system hostname. The overview, notifications, emails, Webhooks and other places that need to tell servers apart all use this name. Login sessions (administrators) only.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",

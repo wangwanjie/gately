@@ -1309,6 +1309,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/system/refs/{kind}/{key}` | Session connectée uniquement | Voir les références et l'impact des modifications d'un objet |
 | POST | `/api/system/access-path/check` | Session connectée uniquement | Vérifier si une modification touche le chemin d’accès actuel |
 | POST | `/api/system/selfcheck` | Session connectée uniquement | Autodiagnostic du réseau et de la configuration |
+| PUT | `/api/system/selfcheck/ignore` | Session connectée uniquement | Ignorer ou rétablir un élément de l’auto-diagnostic |
 | GET | `/api/system/public-ip` | `status:read` | Voir les adresses IP publiques |
 | POST | `/api/system/public-ip` | Session connectée uniquement | Interroger les adresses IP publiques |
 | GET | `/api/system/onboarding` | Session connectée uniquement | État de la prise en main du premier démarrage |

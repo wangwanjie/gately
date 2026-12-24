@@ -1309,6 +1309,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/system/refs/{kind}/{key}` | Nur Anmeldesitzung | Verweise und Änderungsauswirkungen eines Objekts anzeigen |
 | POST | `/api/system/access-path/check` | Nur Anmeldesitzung | Prüfen, ob eine Änderung den aktuellen Zugriffsweg betrifft |
 | POST | `/api/system/selfcheck` | Nur Anmeldesitzung | Selbsttest von Netzwerk und Konfiguration |
+| PUT | `/api/system/selfcheck/ignore` | Nur Anmeldesitzung | Punkt des Selbsttests ignorieren oder wieder melden |
 | GET | `/api/system/public-ip` | `status:read` | Öffentliche IP-Adressen anzeigen |
 | POST | `/api/system/public-ip` | Nur Anmeldesitzung | Öffentliche IP-Adressen abfragen |
 | GET | `/api/system/onboarding` | Nur Anmeldesitzung | Status der Einführung beim ersten Start |

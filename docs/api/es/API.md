@@ -1309,6 +1309,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/system/refs/{kind}/{key}` | Solo sesión iniciada | Ver las referencias y el impacto de cambio de un objeto |
 | POST | `/api/system/access-path/check` | Solo sesión iniciada | Comprobar si un cambio afecta al camino de acceso actual |
 | POST | `/api/system/selfcheck` | Solo sesión iniciada | Autodiagnóstico de red y configuración |
+| PUT | `/api/system/selfcheck/ignore` | Solo sesión iniciada | Ignorar o restaurar un elemento del autodiagnóstico |
 | GET | `/api/system/public-ip` | `status:read` | Ver direcciones IP públicas |
 | POST | `/api/system/public-ip` | Solo sesión iniciada | Consultar direcciones IP públicas |
 | GET | `/api/system/onboarding` | Solo sesión iniciada | Estado de la guía del primer inicio |

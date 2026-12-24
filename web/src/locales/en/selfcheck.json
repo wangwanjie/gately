@@ -48,8 +48,8 @@
     "guardTrapUserspace": "Firewall sync is not active, so Gately listens on the trap ports itself and only catches scans that complete the handshake",
     "guardScanUnavailable": "Port-scan detection is on but firewall sync is not active, so detection is not running",
     "guardJailError": "Intrusion Prevention jail {jail} has an error: {error}",
-    "portGately": "Port {port} is used by Gately",
     "behindNat4": "IPv4 is behind NAT; this machine is directly reachable over public IPv6",
+    "portGately": "Port {port} is used by Gately",
     "ddnsProxied": "{domain} is proxied by a CDN and resolves to {resolved}"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "A wrong clock breaks two-step verification codes and certificate validation. Enable NTP time sync.",
     "portInUse": "Another program is using this port; find it with ss -ltnp. This is normal if it is a program started by Gately, such as frps.",
     "portDenied": "Run as root, grant CAP_NET_BIND_SERVICE, or listen on a higher port and forward to it.",
-    "ddnsMismatch": "DNS caches may take a few minutes to refresh. If it persists, check the DDNS task log.",
+    "ddnsMismatch": "DNS caches can take a few minutes to refresh. If this persists, check the DDNS task log. A difference is expected when the domain is behind a CDN (such as Alibaba Cloud ESA) or your local network overrides its DNS; you can ignore it.",
     "ddnsUnresolved": "Create the record at your DNS provider or check the DDNS task log.",
     "ddnsLookupFailed": "Neither the local DNS nor public DNS answered, so it is unknown whether the record exists. Run the check again later; if it persists, check this host's DNS settings and outbound network.",
     "certExpiring": "Check the certificate renewal log; make sure DNS credentials or port 80 are reachable.",
@@ -78,5 +78,8 @@
     "guardJailError": "Check the log file path, service unit or container name. When Gately runs in a container, mount the log directory into it.",
     "behindNat4": "Visitors with IPv4 only still need router port forwarding, UPnP, STUN or a tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
-  "pageDesc": "Check public addresses, port usage, clock, DDNS resolution, certificates and module status to find configuration problems"
+  "pageDesc": "Check public addresses, port usage, clock, DDNS resolution, certificates and module status to find configuration problems",
+  "ignore": "Ignore",
+  "restore": "Stop ignoring",
+  "ignoredHint": "Ignored; not counted as needing attention."
 }

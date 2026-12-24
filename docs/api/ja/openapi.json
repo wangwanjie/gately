@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "ログインセッションのみ利用できます。リクエストボディは `{\"key\": \"\", \"ignored\": true}`。`key` は自己診断の結果から取得します。無視できるのは `key` を持つ結果だけです（現在は DDNS ドメインの解決結果がこのマシンのアドレスと異なる場合）。無視した項目も検査は続き、結果に `ignored: true` が付きます。管理画面では要確認の件数に含めません。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "自己診断の項目を無視または再開",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "リクエストボディ `{\"serverName\": \"自宅 NAS\"}`。最大 64 文字、制御文字不可。空にするとシステムのホスト名に戻ります。概要ページ、通知、メール、Webhook など、サーバーの区別が必要な箇所で共通に使われます。ログインセッション（管理者）のみ利用できます。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",

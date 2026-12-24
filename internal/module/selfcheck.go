@@ -15,6 +15,10 @@ type CheckResult struct {
 	ID     string            `json:"id"`
 	Status string            `json:"status"`
 	Params map[string]string `json:"params,omitempty"`
+	// Key 标识可以由管理员忽略的检查项（如某个域名的解析结果），为空表示不能忽略
+	Key string `json:"key,omitempty"`
+	// Ignored 表示管理员已忽略该项，由框架填写；界面不再把它计入需要关注的问题
+	Ignored bool `json:"ignored,omitempty"`
 }
 
 // CheckEnv 是自检时由框架提供的公共信息。

@@ -144,10 +144,17 @@ func (m *Module) SelfCheck(ctx context.Context, env module.CheckEnv) []module.Ch
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			out[i] = checkRecord(ctx, tg.fqdn, tg.typ, tg.want)
-			if out[i].ID == "ddns.mismatch" && tg.task.cdnProxied(tg.rec) {
+			if out[i].ID != "ddns.mismatch" {
+				return
+			}
+			if tg.task.cdnProxied(tg.rec) {
 				// 开启代理后域名本就解析到 CDN 节点，与本机地址不同属于正常情况
 				out[i].ID, out[i].Status = "ddns.proxied", module.CheckInfo
+				return
 			}
+			// 接入其他 CDN（如阿里云 ESA）或在内网改写了解析时无法自动识别，允许管理员忽略；
+			// 域名完全无法解析仍会提示，那说明记录本身有问题
+			out[i].Key = "ddns.mismatch|" + tg.typ + "|" + strings.ToLower(tg.fqdn)
 		}()
 	}
 	wg.Wait()

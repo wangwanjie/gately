@@ -48,8 +48,8 @@
     "guardTrapUserspace": "防火牆同步未生效，誘餌連接埠改由 Gately 監聽，只能發現完成交握的掃描",
     "guardScanUnavailable": "連接埠掃描偵測已開啟，但防火牆同步未生效，偵測不會執行",
     "guardJailError": "入侵防護規則 {jail} 異常：{error}",
-    "portGately": "{port} 埠由 Gately 監聽",
     "behindNat4": "IPv4 位於 NAT 之後，本機可透過公網 IPv6 直接存取",
+    "portGately": "{port} 埠由 Gately 監聽",
     "ddnsProxied": "{domain} 已開啟 CDN 代理，解析到 {resolved}"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "系統時間不準會導致兩步驟驗證碼與憑證驗證失敗，請啟用 NTP 時間同步。",
     "portInUse": "該連接埠被其他程式占用，可用 ss -ltnp 找出；由 Gately 啟動的 frps 等程式占用屬於正常。",
     "portDenied": "請以 root 執行、授予 CAP_NET_BIND_SERVICE，或監聽高位埠後再轉發。",
-    "ddnsMismatch": "DNS 快取可能需要幾分鐘更新；若長期不一致，請查看 DDNS 任務日誌。",
+    "ddnsMismatch": "DNS 快取可能需要幾分鐘更新；若長期不一致，請查看 DDNS 任務日誌。網域接入了 CDN（如阿里雲 ESA）或在內網改寫了解析時，不一致屬於正常情況，可以忽略。",
     "ddnsUnresolved": "請在 DNS 服務商建立該記錄，或查看 DDNS 任務日誌。",
     "ddnsLookupFailed": "本機 DNS 與公共 DNS 都沒有回應，無法確認記錄是否存在。可稍後重新檢查；持續出現時請檢查本機的 DNS 設定與對外網路。",
     "certExpiring": "請查看憑證續期日誌，確認 DNS 憑證或 80 埠可用。",
@@ -78,5 +78,8 @@
     "guardJailError": "檢查日誌檔案路徑、服務單元或容器名稱是否正確；Gately 在容器中執行時需要把日誌目錄掛載進容器。",
     "behindNat4": "只有 IPv4 的訪客要連入，仍需要路由器連接埠轉發、UPnP、STUN 或通道（Tailscale、NetBird、frp、Cloudflare 通道）。"
   },
-  "pageDesc": "檢查公網位址、連接埠佔用、時鐘、DDNS 解析、憑證與各模組狀態，找出設定問題"
+  "pageDesc": "檢查公網位址、連接埠佔用、時鐘、DDNS 解析、憑證與各模組狀態，找出設定問題",
+  "ignore": "忽略",
+  "restore": "恢復提醒",
+  "ignoredHint": "已忽略，不計入需要關注的問題。"
 }

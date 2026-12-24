@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "Session de connexion uniquement. Corps `{\"key\": \"\", \"ignored\": true}` ; `key` provient des résultats de l’auto-diagnostic et seuls les résultats avec `key` peuvent être ignorés (actuellement les domaines DDNS qui se résolvent vers une autre adresse que celle de cette machine). Les éléments ignorés restent vérifiés et sont renvoyés avec `ignored: true` ; l’interface ne les compte plus parmi les points à vérifier.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Ignorer ou rétablir un élément de l’auto-diagnostic",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "Corps de la requête `{\"serverName\": \"NAS maison\"}`, 64 caractères au maximum, sans caractères de contrôle ; vide pour utiliser le nom d'hôte du système. La vue d'ensemble, les notifications, les e-mails, les Webhooks et tous les endroits qui doivent distinguer les serveurs utilisent ce nom. Réservé aux sessions de connexion (administrateurs).\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",

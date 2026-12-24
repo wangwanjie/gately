@@ -106,6 +106,8 @@ type App struct {
 	store      *config.Store
 	settingsMu sync.RWMutex
 	settings   Settings
+	// selfCheckMu 保护自检忽略列表（selfcheck.json）的读改写
+	selfCheckMu sync.Mutex
 	// onboardMu 保护首次启动引导进度（onboarding.json）的读改写
 	onboardMu sync.Mutex
 	// uiThemeMu 保护管理界面主题偏好（uitheme.json）的写入
@@ -507,6 +509,7 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/system/refs/{kind}/{key}", a.handleRefs, "")
 	rec.add("POST /api/system/access-path/check", a.handleAccessCheck, "")
 	rec.add("POST /api/system/selfcheck", a.handleSelfCheck, "")
+	rec.add("PUT /api/system/selfcheck/ignore", a.handleSelfCheckIgnore, "")
 	rec.add("GET /api/system/public-ip", a.handlePublicIP, "")
 	rec.add("POST /api/system/public-ip", a.handlePublicIPRefresh, "")
 	rec.add("GET /api/system/onboarding", a.handleOnboarding, "")

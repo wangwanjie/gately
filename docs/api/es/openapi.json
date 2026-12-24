@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "Solo con sesión iniciada. Cuerpo `{\"key\": \"\", \"ignored\": true}`; `key` procede de los resultados del autodiagnóstico y solo se pueden ignorar los resultados con `key` (actualmente, dominios DDNS que resuelven a una dirección distinta de la de este equipo). Los elementos ignorados se siguen comprobando y se devuelven con `ignored: true`; la interfaz ya no los cuenta como puntos por revisar.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Ignorar o restaurar un elemento del autodiagnóstico",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "Cuerpo de la petición `{\"serverName\": \"NAS de casa\"}`, máximo 64 caracteres, sin caracteres de control; vacío para usar el nombre de host del sistema. El resumen, las notificaciones, los correos, los Webhooks y demás lugares que necesitan distinguir servidores usan este nombre. Solo sesiones de inicio de sesión (administradores).\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",

@@ -1309,6 +1309,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/refs/{kind}/{key}` | Только сессия входа | Просмотр ссылок на объект и влияния изменений |
 | POST | `/api/system/access-path/check` | Только сессия входа | Проверить, затрагивает ли изменение текущий путь доступа |
 | POST | `/api/system/selfcheck` | Только сессия входа | Самопроверка сети и конфигурации |
+| PUT | `/api/system/selfcheck/ignore` | Только сессия входа | Игнорировать или восстановить пункт самопроверки |
 | GET | `/api/system/public-ip` | `status:read` | Просмотр публичных IP-адресов |
 | POST | `/api/system/public-ip` | Только сессия входа | Запрос публичных IP-адресов |
 | GET | `/api/system/onboarding` | Только сессия входа | Состояние знакомства при первом запуске |

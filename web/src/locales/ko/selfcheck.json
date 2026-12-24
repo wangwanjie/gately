@@ -48,8 +48,8 @@
     "guardTrapUserspace": "방화벽 동기화가 적용되지 않아 Gately가 미끼 포트를 직접 수신하며, 핸드셰이크를 완료한 스캔만 감지할 수 있습니다",
     "guardScanUnavailable": "포트 스캔 탐지가 켜져 있지만 방화벽 동기화가 적용되지 않아 동작하지 않습니다",
     "guardJailError": "침입 방지 규칙 {jail} 오류: {error}",
-    "portGately": "{port} 포트는 Gately가 사용 중입니다",
     "behindNat4": "IPv4는 NAT 뒤에 있지만 공인 IPv6로 직접 접속할 수 있습니다",
+    "portGately": "{port} 포트는 Gately가 사용 중입니다",
     "ddnsProxied": "{domain}은(는) CDN 프록시가 켜져 있어 {resolved}(으)로 확인됩니다"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "시간이 틀리면 2단계 인증 코드와 인증서 검증이 실패합니다. NTP 시간 동기화를 켜세요.",
     "portInUse": "다른 프로그램이 이 포트를 사용 중입니다. ss -ltnp로 찾을 수 있으며, Gately가 실행한 frps 같은 프로그램이면 정상입니다.",
     "portDenied": "root로 실행하거나 CAP_NET_BIND_SERVICE를 부여하거나, 높은 포트에서 수신 후 포워딩하세요.",
-    "ddnsMismatch": "DNS 캐시가 갱신되는 데 몇 분이 걸릴 수 있습니다. 계속되면 DDNS 작업 로그를 확인하세요.",
+    "ddnsMismatch": "DNS 캐시가 갱신되는 데 몇 분 걸릴 수 있습니다. 계속되면 DDNS 작업 로그를 확인하세요. 도메인이 CDN(예: Alibaba Cloud ESA)을 거치거나 내부망에서 DNS 응답을 바꾸는 경우에는 정상이므로 무시해도 됩니다.",
     "ddnsUnresolved": "DNS 제공업체에서 레코드를 만들거나 DDNS 작업 로그를 확인하세요.",
     "ddnsLookupFailed": "로컬 DNS와 공용 DNS 모두 응답하지 않아 레코드 존재 여부를 알 수 없습니다. 잠시 후 다시 검사하고, 계속되면 이 호스트의 DNS 설정과 외부 네트워크를 확인하세요.",
     "certExpiring": "인증서 갱신 로그를 확인하고 DNS 자격 증명 또는 80번 포트가 사용 가능한지 확인하세요.",
@@ -78,5 +78,8 @@
     "guardJailError": "로그 파일 경로, 서비스 유닛 또는 컨테이너 이름이 올바른지 확인하세요. Gately가 컨테이너에서 실행 중이면 로그 디렉터리를 컨테이너에 마운트해야 합니다.",
     "behindNat4": "IPv4만 있는 방문자가 접속하려면 공유기 포트 포워딩, UPnP, STUN 또는 터널(Tailscale, NetBird, frp, Cloudflare Tunnel)이 필요합니다."
   },
-  "pageDesc": "공인 주소, 포트 사용, 시계, DDNS 해석, 인증서와 모듈 상태를 점검해 설정 문제를 찾습니다"
+  "pageDesc": "공인 주소, 포트 사용, 시계, DDNS 해석, 인증서와 모듈 상태를 점검해 설정 문제를 찾습니다",
+  "ignore": "무시",
+  "restore": "알림 다시 켜기",
+  "ignoredHint": "무시됨. 확인이 필요한 항목 수에 포함하지 않습니다."
 }

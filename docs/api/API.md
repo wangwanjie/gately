@@ -1309,6 +1309,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/refs/{kind}/{key}` | 仅登录会话 | 查看对象的引用与变更影响 |
 | POST | `/api/system/access-path/check` | 仅登录会话 | 检查修改是否影响当前访问路径 |
 | POST | `/api/system/selfcheck` | 仅登录会话 | 网络与配置自检 |
+| PUT | `/api/system/selfcheck/ignore` | 仅登录会话 | 忽略或恢复自检项 |
 | GET | `/api/system/public-ip` | `status:read` | 查看本机公网地址 |
 | POST | `/api/system/public-ip` | 仅登录会话 | 查询本机公网地址 |
 | GET | `/api/system/onboarding` | 仅登录会话 | 首次启动引导状态 |

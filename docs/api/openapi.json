@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "仅登录会话可用。请求体 `{\"key\": \"\", \"ignored\": true}`，`key` 取自自检结果；只有带 `key` 的结果可以忽略（目前为 DDNS 域名解析与本机地址不一致）。忽略后自检照常检查该项，结果带 `ignored: true`，管理界面不再计入需要关注的问题。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "忽略或恢复自检项",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "请求体 `{\"serverName\": \"家里 NAS\"}`，最多 64 个字符，不含控制字符；留空恢复为系统主机名。概览页、通知、邮件、Webhook 等需要区分服务器的地方统一使用该名称。仅登录会话（管理员）可用。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",

@@ -48,8 +48,8 @@
     "guardTrapUserspace": "La synchronisation du pare-feu est inactive : Gately écoute lui-même sur les ports pièges et ne détecte que les scans qui terminent la connexion",
     "guardScanUnavailable": "La détection de scan est activée mais la synchronisation du pare-feu est inactive, elle ne fonctionne donc pas",
     "guardJailError": "La règle {jail} de la prévention d'intrusion est en erreur : {error}",
-    "portGately": "Le port {port} est utilisé par Gately",
     "behindNat4": "IPv4 est derrière un NAT ; cette machine est directement joignable en IPv6 public",
+    "portGately": "Le port {port} est utilisé par Gately",
     "ddnsProxied": "{domain} passe par un proxy CDN et se résout en {resolved}"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "Une horloge fausse casse les codes de vérification en deux étapes et la validation des certificats. Activez la synchronisation NTP.",
     "portInUse": "Un autre programme utilise ce port ; trouvez-le avec ss -ltnp. C’est normal s’il s’agit d’un programme lancé par Gately, comme frps.",
     "portDenied": "Exécutez en root, accordez CAP_NET_BIND_SERVICE, ou écoutez sur un port élevé et redirigez.",
-    "ddnsMismatch": "Les caches DNS peuvent mettre quelques minutes à se rafraîchir. Si cela persiste, consultez le journal de la tâche DDNS.",
+    "ddnsMismatch": "Les caches DNS peuvent mettre quelques minutes à se rafraîchir. Si cela persiste, consultez le journal de la tâche DDNS. Si le domaine passe par un CDN (comme Alibaba Cloud ESA) ou si votre réseau local modifie sa résolution, l’écart est normal et peut être ignoré.",
     "ddnsUnresolved": "Créez l’enregistrement chez votre fournisseur DNS ou consultez le journal de la tâche DDNS.",
     "ddnsLookupFailed": "Ni le DNS local ni les DNS publics n’ont répondu ; on ne sait pas si l’enregistrement existe. Relancez la vérification plus tard ; si cela persiste, vérifiez la configuration DNS et le réseau sortant de cet hôte.",
     "certExpiring": "Consultez le journal de renouvellement ; vérifiez que les identifiants DNS ou le port 80 sont accessibles.",
@@ -78,5 +78,8 @@
     "guardJailError": "Vérifiez le chemin du fichier journal, l'unité de service ou le nom du conteneur. Si Gately tourne dans un conteneur, montez-y le répertoire des journaux.",
     "behindNat4": "Les visiteurs en IPv4 seul ont toujours besoin d’une redirection de ports sur le routeur, d’UPnP, de STUN ou d’un tunnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
-  "pageDesc": "Vérifie les adresses publiques, les ports occupés, l’horloge, la résolution DDNS, les certificats et l’état des modules pour trouver les problèmes de configuration"
+  "pageDesc": "Vérifie les adresses publiques, les ports occupés, l’horloge, la résolution DDNS, les certificats et l’état des modules pour trouver les problèmes de configuration",
+  "ignore": "Ignorer",
+  "restore": "Ne plus ignorer",
+  "ignoredHint": "Ignoré ; non compté parmi les points à vérifier."
 }

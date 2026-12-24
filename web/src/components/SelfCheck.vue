@@ -9,17 +9,20 @@
     <div class="g-card-body">
       <p class="intro">{{ t('selfcheck.intro') }}</p>
       <div v-loading="loading" class="list inline-list">
-        <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + r.status">
+        <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + shown(r)">
           <span class="icon">
-            <CircleCheck v-if="r.status === 'ok'" :size="17" />
-            <Info v-else-if="r.status === 'info'" :size="17" />
-            <TriangleAlert v-else-if="r.status === 'warn'" :size="17" />
+            <CircleCheck v-if="shown(r) === 'ok'" :size="17" />
+            <Info v-else-if="shown(r) === 'info'" :size="17" />
+            <TriangleAlert v-else-if="shown(r) === 'warn'" :size="17" />
             <CircleX v-else :size="17" />
           </span>
           <div class="text">
             <div class="msg">{{ message(r) }}</div>
             <div v-if="hint(r)" class="hint">{{ hint(r) }}</div>
           </div>
+          <el-button v-if="r.key" class="ignore" size="small" text :loading="saving === r.key" :disabled="!!saving" @click="toggleIgnore(r)">
+            {{ r.ignored ? t('selfcheck.restore') : t('selfcheck.ignore') }}
+          </el-button>
         </div>
         <div v-if="!loading && !results.length && !error" class="empty">{{ t('selfcheck.empty') }}</div>
         <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
@@ -29,17 +32,20 @@
   <el-dialog v-else v-model="visible" :title="t('selfcheck.title')" width="min(720px, 94vw)" append-to-body @opened="run">
     <p class="intro">{{ t('selfcheck.intro') }}</p>
     <div v-loading="loading" class="list">
-      <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + r.status">
+      <div v-for="(r, i) in sorted" :key="i" class="row" :class="'s-' + shown(r)">
         <span class="icon">
-          <CircleCheck v-if="r.status === 'ok'" :size="17" />
-          <Info v-else-if="r.status === 'info'" :size="17" />
-          <TriangleAlert v-else-if="r.status === 'warn'" :size="17" />
+          <CircleCheck v-if="shown(r) === 'ok'" :size="17" />
+          <Info v-else-if="shown(r) === 'info'" :size="17" />
+          <TriangleAlert v-else-if="shown(r) === 'warn'" :size="17" />
           <CircleX v-else :size="17" />
         </span>
         <div class="text">
           <div class="msg">{{ message(r) }}</div>
           <div v-if="hint(r)" class="hint">{{ hint(r) }}</div>
         </div>
+        <el-button v-if="r.key" class="ignore" size="small" text :loading="saving === r.key" :disabled="!!saving" @click="toggleIgnore(r)">
+          {{ r.ignored ? t('selfcheck.restore') : t('selfcheck.ignore') }}
+        </el-button>
       </div>
       <div v-if="!loading && !results.length && !error" class="empty">{{ t('selfcheck.empty') }}</div>
       <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
@@ -55,6 +61,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
 import { CircleCheck, CircleX, Info, RefreshCw, TriangleAlert } from 'lucide-vue-next'
 import { api } from '../api'
 import { markOnboardingDone, onboardingState } from '../composables/useOnboarding'
@@ -63,6 +70,9 @@ interface CheckResult {
   id: string
   status: 'ok' | 'info' | 'warn' | 'fail'
   params?: Record<string, string>
+  // key 非空的结果可以忽略；ignored 表示已被忽略
+  key?: string
+  ignored?: boolean
 }
 
 // inline 为 true 时内嵌在页面中显示（诊断页），挂载后自动运行一次
@@ -73,6 +83,8 @@ const visible = ref(false)
 const loading = ref(false)
 const results = ref<CheckResult[]>([])
 const error = ref('')
+// 正在保存忽略状态的检查项
+const saving = ref('')
 
 // 结果编码到文案键：键名使用静态字符串，便于 check-i18n 校验
 const MESSAGES: Record<string, string> = {
@@ -158,18 +170,26 @@ function message(r: CheckResult): string {
 }
 
 function hint(r: CheckResult): string {
+  if (r.ignored) {
+    return t('selfcheck.ignoredHint')
+  }
   const key = HINTS[`${r.id}.${r.status}`]
   return key ? t(key, r.params ?? {}) : ''
 }
 
+// 已忽略的问题按普通提示展示，不计入需要关注的数量
+function shown(r: CheckResult): CheckResult['status'] {
+  return r.ignored ? 'info' : r.status
+}
+
 // 问题排在前面
 const order: Record<string, number> = { fail: 0, warn: 1, info: 2, ok: 3 }
-const sorted = computed(() => [...results.value].sort((a, b) => order[a.status] - order[b.status]))
+const sorted = computed(() => [...results.value].sort((a, b) => order[shown(a)] - order[shown(b)]))
 const summary = computed(() => {
   if (!results.value.length) {
     return ''
   }
-  const bad = results.value.filter((r) => r.status === 'fail' || r.status === 'warn').length
+  const bad = results.value.filter((r) => shown(r) === 'fail' || shown(r) === 'warn').length
   return bad ? t('selfcheck.issues', { count: bad }) : t('selfcheck.allGood')
 })
 
@@ -187,6 +207,23 @@ async function run() {
     results.value = []
   } finally {
     loading.value = false
+  }
+}
+
+// 忽略一项或恢复提醒，保存成功后就地更新，不必重新检查
+async function toggleIgnore(r: CheckResult) {
+  if (!r.key) {
+    return
+  }
+  const ignored = !r.ignored
+  saving.value = r.key
+  try {
+    await api.put('/api/system/selfcheck/ignore', { key: r.key, ignored })
+    r.ignored = ignored
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    saving.value = ''
   }
 }
 
@@ -220,6 +257,13 @@ defineExpose({ open })
   gap: var(--g-space-4);
   padding: var(--g-space-3) var(--g-space-1);
   border-bottom: 1px solid var(--el-border-color-extra-light);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.ignore {
+  flex-shrink: 0;
 }
 .icon {
   flex-shrink: 0;

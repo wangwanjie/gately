@@ -1309,6 +1309,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/refs/{kind}/{key}` | ログインセッションのみ | オブジェクトの参照元と変更の影響を表示 |
 | POST | `/api/system/access-path/check` | ログインセッションのみ | 変更が現在のアクセス経路に影響するか確認 |
 | POST | `/api/system/selfcheck` | ログインセッションのみ | ネットワークと設定のセルフチェック |
+| PUT | `/api/system/selfcheck/ignore` | ログインセッションのみ | 自己診断の項目を無視または再開 |
 | GET | `/api/system/public-ip` | `status:read` | グローバル IP アドレスを表示 |
 | POST | `/api/system/public-ip` | ログインセッションのみ | グローバル IP アドレスを照会 |
 | GET | `/api/system/onboarding` | ログインセッションのみ | 初回起動ガイドの状態 |

@@ -48,8 +48,8 @@
     "guardTrapUserspace": "A sincronização com o firewall não está ativa, então o Gately escuta nas portas armadilha e só detecta varreduras que completam a conexão",
     "guardScanUnavailable": "A detecção de varredura está ligada, mas a sincronização com o firewall não está ativa, então ela não funciona",
     "guardJailError": "A regra {jail} da Prevenção de intrusão tem um erro: {error}",
-    "portGately": "A porta {port} é usada pelo Gately",
     "behindNat4": "O IPv4 está atrás de NAT; esta máquina é acessível diretamente por IPv6 público",
+    "portGately": "A porta {port} é usada pelo Gately",
     "ddnsProxied": "{domain} passa por um proxy de CDN e resolve para {resolved}"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "Um relógio errado quebra os códigos de verificação em duas etapas e a validação de certificados. Ative a sincronização NTP.",
     "portInUse": "Outro programa usa esta porta; encontre-o com ss -ltnp. É normal se for um programa iniciado pelo Gately, como o frps.",
     "portDenied": "Execute como root, conceda CAP_NET_BIND_SERVICE, ou escute em uma porta alta e redirecione.",
-    "ddnsMismatch": "Caches DNS podem levar alguns minutos. Se persistir, veja o log da tarefa DDNS.",
+    "ddnsMismatch": "Caches DNS podem levar alguns minutos. Se persistir, veja o log da tarefa DDNS. Se o domínio está atrás de uma CDN (como o Alibaba Cloud ESA) ou a rede local altera a resolução, a diferença é normal e pode ser ignorada.",
     "ddnsUnresolved": "Crie o registro no provedor DNS ou veja o log da tarefa DDNS.",
     "ddnsLookupFailed": "Nem o DNS local nem o DNS público responderam, então não se sabe se o registro existe. Verifique novamente mais tarde; se persistir, confira as configurações de DNS e a rede de saída deste host.",
     "certExpiring": "Veja o log de renovação; garanta que as credenciais DNS ou a porta 80 estejam acessíveis.",
@@ -78,5 +78,8 @@
     "guardJailError": "Verifique o caminho do arquivo de log, a unidade de serviço ou o nome do contêiner. Se o Gately roda em um contêiner, monte nele o diretório de logs.",
     "behindNat4": "Visitantes que só têm IPv4 ainda precisam de redirecionamento de portas no roteador, UPnP, STUN ou um túnel (Tailscale, NetBird, frp, Cloudflare Tunnel)."
   },
-  "pageDesc": "Verifica endereços públicos, portas em uso, relógio, resolução DDNS, certificados e o estado dos módulos para encontrar problemas de configuração"
+  "pageDesc": "Verifica endereços públicos, portas em uso, relógio, resolução DDNS, certificados e o estado dos módulos para encontrar problemas de configuração",
+  "ignore": "Ignorar",
+  "restore": "Deixar de ignorar",
+  "ignoredHint": "Ignorado; não conta como item a verificar."
 }

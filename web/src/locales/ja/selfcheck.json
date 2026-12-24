@@ -48,8 +48,8 @@
     "guardTrapUserspace": "ファイアウォール同期が無効のため、おとりポートは Gately が待ち受けており、ハンドシェイクを完了するスキャンのみ検出できます",
     "guardScanUnavailable": "ポートスキャン検出がオンですが、ファイアウォール同期が無効のため動作していません",
     "guardJailError": "侵入防御のルール {jail} に異常があります：{error}",
-    "portGately": "{port} 番ポートは Gately が使用しています",
     "behindNat4": "IPv4 は NAT の内側ですが、公開 IPv6 で直接アクセスできます",
+    "portGately": "{port} 番ポートは Gately が使用しています",
     "ddnsProxied": "{domain} は CDN プロキシが有効で、{resolved} に解決されます"
   },
   "h": {
@@ -59,7 +59,7 @@
     "clockSkew": "時刻が不正確だと 2 段階認証コードや証明書の検証が失敗します。NTP による時刻同期を有効にしてください。",
     "portInUse": "別のプログラムがこのポートを使用しています。ss -ltnp で確認できます。Gately が起動した frps などであれば正常です。",
     "portDenied": "root で実行するか CAP_NET_BIND_SERVICE を付与するか、上位ポートで待ち受けて転送してください。",
-    "ddnsMismatch": "DNS キャッシュの更新に数分かかることがあります。続く場合は DDNS タスクのログを確認してください。",
+    "ddnsMismatch": "DNS キャッシュの更新には数分かかることがあります。続く場合は DDNS タスクのログを確認してください。CDN（Alibaba Cloud ESA など）を利用している場合や LAN 内で名前解決を書き換えている場合、不一致は正常なので無視できます。",
     "ddnsUnresolved": "DNS プロバイダーでレコードを作成するか、DDNS タスクのログを確認してください。",
     "ddnsLookupFailed": "ローカル DNS も公開 DNS も応答せず、レコードの有無を確認できません。しばらくして再確認し、続く場合はこのホストの DNS 設定と外向きネットワークを確認してください。",
     "certExpiring": "証明書の更新ログを確認し、DNS 認証情報または 80 番ポートが利用できることを確認してください。",
@@ -78,5 +78,8 @@
     "guardJailError": "ログファイルのパス、サービスユニット、コンテナ名が正しいか確認してください。Gately がコンテナ内で動作している場合は、ログのディレクトリをコンテナにマウントする必要があります。",
     "behindNat4": "IPv4 のみの訪問者がアクセスするには、ルーターのポート転送、UPnP、STUN、またはトンネル（Tailscale、NetBird、frp、Cloudflare Tunnel）が必要です。"
   },
-  "pageDesc": "公開アドレス、ポートの使用状況、時刻、DDNS の解決、証明書、各モジュールの状態を確認し、設定の問題を見つけます"
+  "pageDesc": "公開アドレス、ポートの使用状況、時刻、DDNS の解決、証明書、各モジュールの状態を確認し、設定の問題を見つけます",
+  "ignore": "無視",
+  "restore": "通知を再開",
+  "ignoredHint": "無視中のため、要確認の件数に含めません。"
 }

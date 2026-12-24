@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "Nur mit Anmeldesitzung. Body `{\"key\": \"\", \"ignored\": true}`; `key` stammt aus den Ergebnissen des Selbsttests, nur Ergebnisse mit `key` lassen sich ignorieren (derzeit DDNS-Domains, die auf eine andere Adresse als diesen Rechner auflösen). Ignorierte Punkte werden weiter geprüft und mit `ignored: true` geliefert; die Verwaltungsoberfläche zählt sie nicht mehr als zu prüfende Punkte.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Punkt des Selbsttests ignorieren oder wieder melden",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "Anfragekörper `{\"serverName\": \"Heim-NAS\"}`, höchstens 64 Zeichen, keine Steuerzeichen; leer lassen für den System-Hostnamen. Übersicht, Benachrichtigungen, E-Mails, Webhooks und alle weiteren Stellen, die Server unterscheiden müssen, verwenden diesen Namen. Nur für Login-Sitzungen (Administratoren).\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",

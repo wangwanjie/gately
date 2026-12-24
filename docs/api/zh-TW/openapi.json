@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "僅登入工作階段可用。請求主體 `{\"key\": \"\", \"ignored\": true}`，`key` 取自自檢結果；只有帶 `key` 的結果可以忽略（目前為 DDNS 網域解析與本機位址不一致）。忽略後自檢照常檢查該項，結果帶 `ignored: true`，管理介面不再計入需要關注的問題。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "summary": "忽略或恢復自檢項",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "請求體 `{\"serverName\": \"家裡 NAS\"}`，最多 64 個字元，不含控制字元；留空恢復為系統主機名稱。總覽頁、通知、郵件、Webhook 等需要區分伺服器的地方統一使用該名稱。僅登入工作階段（管理員）可用。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",

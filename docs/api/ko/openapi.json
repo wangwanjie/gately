@@ -61563,6 +61563,61 @@
         "x-token-allowed": false
       }
     },
+    "/api/system/selfcheck/ignore": {
+      "put": {
+        "description": "로그인 세션에서만 사용할 수 있습니다. 요청 본문은 `{\"key\": \"\", \"ignored\": true}`이며 `key`는 자가 점검 결과에서 가져옵니다. `key`가 있는 결과만 무시할 수 있습니다(현재는 DDNS 도메인이 이 장비의 주소와 다르게 확인되는 경우). 무시한 항목도 계속 점검하며 결과에 `ignored: true`가 붙고, 관리 화면은 확인이 필요한 항목 수에 포함하지 않습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "요청 매개변수 오류"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰이 유효하지 않거나 만료되었거나 로그인하지 않음"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "토큰에 필요한 권한이 없음"
+          }
+        },
+        "summary": "자가 점검 항목 무시 또는 복원",
+        "tags": [
+          "시스템"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
     "/api/system/server-name": {
       "put": {
         "description": "요청 본문 `{\"serverName\": \"집 NAS\"}`, 최대 64자, 제어 문자 불가. 비워 두면 시스템 호스트 이름을 사용합니다. 개요 페이지, 알림, 메일, Webhook 등 서버를 구분해야 하는 모든 곳에서 이 이름을 공통으로 사용합니다. 로그인 세션(관리자)만 사용할 수 있습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",

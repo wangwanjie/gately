@@ -330,6 +330,7 @@ var apiCatalog = map[string]epDoc{
 	"GET /api/system/public-ip":                          {Summary: "查看本机公网地址", Desc: "返回最近一次按需查询（或自检）得到的公网 IPv4 / IPv6 地址，不访问外部服务；从未查询过时各字段为空。`errors` 按地址族（ipv4 / ipv6）给出查询失败的原因，`checkedAt` 为查询时间。"},
 	"POST /api/system/public-ip":                         {Summary: "查询本机公网地址", Desc: "立即访问公共的公网 IP 查询服务获取本机公网 IPv4 / IPv6 地址并保存在内存中，返回字段同 `GET /api/system/public-ip`。10 秒内重复调用直接返回上次结果。仅登录会话（管理员）可用。"},
 	"POST /api/system/selfcheck":                         {Summary: "网络与配置自检", Desc: "检查公网 IP、是否处于运营商 NAT 之后、本机时钟、80/443 端口、DDNS 解析与证书有效期等。会访问配置的公网 IP 查询服务。仅登录会话（管理员）可用。"},
+	"PUT /api/system/selfcheck/ignore":                   {Summary: "忽略或恢复自检项", Desc: "仅登录会话可用。请求体 `{\"key\": \"\", \"ignored\": true}`，`key` 取自自检结果；只有带 `key` 的结果可以忽略（目前为 DDNS 域名解析与本机地址不一致）。忽略后自检照常检查该项，结果带 `ignored: true`，管理界面不再计入需要关注的问题。", Body: true},
 	"GET /api/system/onboarding":                         {Summary: "首次启动引导状态", Desc: "仅登录会话可用。全新安装且尚未完成引导时 `pending` 为 true（显示「开始使用」清单）；`scenePending` 为 true 时需要先选择使用场景（只在全新安装、配置目录里还没有任何配置文件时出现）；`scenes` 为选择的使用场景，`done` 为手动标记完成的清单项。"},
 	"POST /api/system/onboarding/dismiss":                {Summary: "完成或关闭首次启动引导", Desc: "仅登录会话可用。之后不再显示「开始使用」清单，也不再询问使用场景。"},
 	"POST /api/system/onboarding/scenes":                 {Summary: "记录选择的使用场景", Desc: "仅登录会话可用。body 为 `{\"scenes\": [...]}`，可选 `web`、`forward`、`ddns`、`mesh`、`files`、`vps`、`all`，为空表示跳过选择。只记录选择并结束场景选择，功能模块开关通过 `PUT /api/system/settings` 的 `disabledModules` 保存。", Body: true},
