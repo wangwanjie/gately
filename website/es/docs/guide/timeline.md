@@ -53,10 +53,23 @@ Los registros de cambios y eventos se guardan en `timeline/` dentro del director
 
 Si gestiona varias instancias de Gately, "Monitorización y diagnóstico → Instancias guardadas" (ruta `/instances`) almacena sus direcciones de administración con alias, grupo y nota. Busque y pulse Intro para abrir una en una pestaña nueva.
 
-- Solo se guardan la dirección y el alias, nunca la cuenta, la contraseña ni el token del otro lado;
+- De forma predeterminada solo se guardan la dirección y el alias. Al vincular el estado se guarda además un token de solo lectura, que ningún punto de acceso devuelve;
 - La dirección debe ser http o https y no puede contener usuario, contraseña ni parámetros de consulta, lo que evita guardar tokens en la configuración;
 - Los datos se guardan en el archivo de configuración local `instances.json`, hasta 100 entradas;
 - Las cuentas de solo lectura y los tokens de lectura solo ven el esquema y el host de cada dirección; la ruta (que puede ser la entrada segura de la otra instancia) se sustituye por una máscara;
-- Punto de acceso: `GET/PUT /api/instances`.
+- Punto de acceso: `GET/PUT /api/instances`, `GET /api/instances/status`, `PUT/DELETE /api/instances/{key}/binding`.
 
-Las instancias guardadas ofrecen almacenamiento y navegación; los datos no se agregan entre instancias.
+### Resumen de estado {#instance-status}
+
+Tras vincular un token de solo lectura, la tarjeta muestra la CPU, la memoria, el disco, la velocidad de red, la versión, los módulos con errores y si EasyTier y Tailscale están activos, con su número de nodos.
+
+1. En la página «Tokens de API» de la otra instancia, cree un token con permiso de lectura de «Estado del sistema». Para ver las redes de malla, añada lectura de EasyTier y Tailscale.
+2. En este equipo, pulse «Vincular estado» en la tarjeta e introduzca el token. Se rechazan los tokens con permiso de escritura.
+
+- La conexión es unidireccional: este equipo lee cada 10 segundos mientras la página está abierta y la otra instancia no guarda su dirección ni sus credenciales;
+- Se recomienda una dirección dentro de una red de malla como Tailscale o EasyTier. Las direcciones públicas requieren confirmación y HTTPS con un certificado válido; la verificación solo puede omitirse en direcciones privadas;
+- No se usan proxies del sistema ni se siguen redirecciones, así que el token solo se envía a la dirección vinculada. Cambiar el esquema, el host o el puerto desvincula la instancia;
+- El token se guarda en texto plano en `instances.json` y se incluye en las copias de seguridad. Elimínelo en la otra instancia cuando ya no lo necesite;
+- El vínculo unidireccional no cambia la conectividad de la red. Siga usando las ACL de Tailscale o un cortafuegos para impedir que los servidores públicos accedan a sus dispositivos internos;
+- Las versiones anteriores no pueden enumerar los permisos del token; tras vincular se le pedirá que los compruebe;
+- La página solo lee el estado y no ofrece operaciones remotas. Para recibir alertas de caída, añada la dirección de la otra instancia a la monitorización de disponibilidad.

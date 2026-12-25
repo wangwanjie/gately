@@ -53,10 +53,23 @@ Les enregistrements de modifications et d'événements sont stockés dans `timel
 
 Lorsque vous gérez plusieurs instances Gately, « Supervision et diagnostic → Instances favorites » (route `/instances`) conserve leurs adresses d'administration avec un alias, un groupe et une note. Recherchez puis appuyez sur Entrée pour en ouvrir une dans un nouvel onglet.
 
-- Seuls l'adresse et l'alias sont enregistrés, jamais le compte, le mot de passe ni le jeton de l'autre côté ;
+- Par défaut, seuls l'adresse et l'alias sont enregistrés. L'association de l'état enregistre aussi un jeton en lecture seule, qu'aucun point d'accès ne renvoie ;
 - L'adresse doit être en http ou https et ne peut contenir ni nom d'utilisateur, ni mot de passe, ni paramètres de requête, ce qui évite de stocker des jetons dans la configuration ;
 - Les données sont dans le fichier de configuration local `instances.json`, 100 entrées au maximum ;
 - Les comptes en lecture seule et les jetons de lecture ne voient que le schéma et l'hôte de chaque adresse ; le chemin (éventuellement l'entrée sécurisée de l'autre instance) est masqué ;
-- Point d'accès : `GET/PUT /api/instances`.
+- Point d'accès : `GET/PUT /api/instances`, `GET /api/instances/status`, `PUT/DELETE /api/instances/{key}/binding`.
 
-Les instances favorites offrent l'enregistrement et la navigation ; les données ne sont pas agrégées entre instances.
+### Résumé de l'état {#instance-status}
+
+Une fois un jeton en lecture seule associé, la carte affiche le processeur, la mémoire, le disque, les débits réseau, la version, les modules en erreur et l'état d'EasyTier et de Tailscale avec leur nombre de nœuds.
+
+1. Sur la page « Jetons d'API » de l'autre instance, créez un jeton avec l'autorisation de lecture « État du système ». Pour voir les réseaux maillés, ajoutez la lecture d'EasyTier et de Tailscale.
+2. Sur cette machine, cliquez sur « Associer l'état » dans la carte et saisissez le jeton. Les jetons avec droit d'écriture sont refusés.
+
+- La connexion est à sens unique : cette machine lit toutes les 10 secondes tant que la page est ouverte, et l'autre instance n'enregistre ni son adresse ni ses identifiants ;
+- Une adresse d'un réseau maillé comme Tailscale ou EasyTier est recommandée. Les adresses publiques demandent une confirmation et HTTPS avec un certificat valide ; la vérification ne peut être ignorée que pour les adresses privées ;
+- Les proxys système ne sont pas utilisés et les redirections ne sont pas suivies : le jeton n'est envoyé qu'à l'adresse associée. Changer le schéma, l'hôte ou le port dissocie l'instance ;
+- Le jeton est enregistré en clair dans `instances.json` et inclus dans les sauvegardes. Supprimez-le sur l'autre instance lorsqu'il n'est plus utile ;
+- L'association à sens unique ne modifie pas l'accessibilité réseau. Continuez à utiliser les ACL Tailscale ou un pare-feu pour empêcher les serveurs publics d'atteindre vos appareils internes ;
+- Les anciennes versions ne peuvent pas lister les autorisations du jeton ; un message vous demande alors de les vérifier ;
+- La page ne fait que lire l'état et ne propose aucune opération à distance. Pour être alerté d'une panne, ajoutez l'adresse de l'autre instance à la surveillance de disponibilité.

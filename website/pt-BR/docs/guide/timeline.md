@@ -53,10 +53,23 @@ Os registros de alterações e eventos ficam em `timeline/` dentro do diretório
 
 Ao gerenciar várias instâncias do Gately, "Monitoramento e diagnóstico → Instâncias salvas" (rota `/instances`) guarda os endereços de administração delas com apelido, grupo e observação. Pesquise e pressione Enter para abrir uma em uma nova aba.
 
-- Somente o endereço e o apelido são guardados, nunca a conta, a senha ou o token do outro lado;
+- Por padrão, somente o endereço e o apelido são guardados. Ao vincular o estado, também é guardado um token somente leitura, que nenhum endpoint retorna;
 - O endereço deve ser http ou https e não pode conter usuário, senha nem parâmetros de consulta, o que evita guardar tokens na configuração;
 - Os dados ficam no arquivo de configuração local `instances.json`, até 100 entradas;
 - Contas somente leitura e tokens de leitura veem apenas o esquema e o host de cada endereço; o caminho (que pode ser a entrada segura da outra instância) é substituído por uma máscara;
-- Endpoint: `GET/PUT /api/instances`.
+- Endpoint: `GET/PUT /api/instances`, `GET /api/instances/status`, `PUT/DELETE /api/instances/{key}/binding`.
 
-As instâncias salvas oferecem armazenamento e navegação; os dados não são agregados entre instâncias.
+### Resumo de estado {#instance-status}
+
+Com um token somente leitura vinculado, o cartão mostra CPU, memória, disco, taxas de rede, versão, módulos com erros e se o EasyTier e o Tailscale estão em execução, com a quantidade de nós.
+
+1. Na página "Tokens de API" da outra instância, crie um token com permissão de leitura de "Estado do sistema". Para ver as redes mesh, adicione leitura do EasyTier e do Tailscale.
+2. Nesta máquina, clique em "Vincular estado" no cartão e informe o token. Tokens com permissão de gravação são recusados.
+
+- A conexão é unidirecional: esta máquina lê a cada 10 segundos enquanto a página está aberta, e a outra instância não guarda o endereço nem as credenciais dela;
+- Recomenda-se um endereço dentro de uma rede mesh, como Tailscale ou EasyTier. Endereços públicos exigem confirmação e HTTPS com certificado válido; a verificação só pode ser ignorada em endereços privados;
+- Proxies do sistema não são usados e redirecionamentos não são seguidos, portanto o token só vai para o endereço vinculado. Mudar o esquema, o host ou a porta desfaz o vínculo;
+- O token fica em texto simples em `instances.json` e entra nos backups de configuração. Exclua-o na outra instância quando não for mais necessário;
+- O vínculo unidirecional não altera o alcance da rede. Continue usando ACLs do Tailscale ou um firewall para impedir que servidores públicos acessem dispositivos internos;
+- Versões antigas não conseguem listar as permissões do token; após vincular, você será orientado a conferi-las;
+- A página apenas lê o estado e não oferece operações remotas. Para alertas de indisponibilidade, adicione o endereço da outra instância ao monitoramento de disponibilidade.

@@ -53,10 +53,23 @@ Fehlgeschlagene Admin-Anmeldungen, Sperren und andere Authentifizierungsereignis
 
 Wer mehrere Gately-Instanzen betreibt, findet unter „Überwachung & Diagnose → Gespeicherte Instanzen“ (Route `/instances`) deren Verwaltungsadressen mit Alias, Gruppe und Notiz. Suchen und Eingabetaste drücken öffnet eine Instanz in einem neuen Tab.
 
-- Gespeichert werden nur Adresse und Alias, niemals Konto, Passwort oder Token der Gegenseite;
+- Standardmäßig werden nur Adresse und Alias gespeichert. Beim Verknüpfen des Status kommt ein schreibgeschütztes Token hinzu, das kein Endpunkt zurückgibt;
 - Die Adresse muss http oder https sein und darf weder Benutzername und Passwort noch Query-Parameter enthalten, damit keine Tokens in der Konfiguration landen;
 - Die Daten liegen in der lokalen Konfiguration `instances.json`, höchstens 100 Einträge;
 - Schreibgeschützte Konten und Lese-Token sehen nur Schema und Host jeder Adresse; der Pfad (möglicherweise der sichere Einstieg der anderen Instanz) wird maskiert;
-- Endpunkt: `GET/PUT /api/instances`.
+- Endpunkt: `GET/PUT /api/instances`, `GET /api/instances/status`, `PUT/DELETE /api/instances/{key}/binding`.
 
-Gespeicherte Instanzen bieten Ablage und Navigation; Daten werden nicht instanzübergreifend zusammengefasst.
+### Statusübersicht {#instance-status}
+
+Mit einem verknüpften schreibgeschützten Token zeigt die Karte CPU, Arbeitsspeicher, Datenträger, Netzwerkraten, Version, Module mit Fehlern sowie den Zustand von EasyTier und Tailscale mit Knotenzahl.
+
+1. Erstellen Sie auf der Seite „API-Tokens“ der anderen Instanz ein Token mit Leserecht für „Systemstatus“. Für Mesh-Netzwerke fügen Sie Leserechte für EasyTier und Tailscale hinzu.
+2. Klicken Sie auf diesem Gerät in der Karte auf „Status verknüpfen“ und geben Sie das Token ein. Tokens mit Schreibrecht werden abgelehnt.
+
+- Die Verbindung ist einseitig: Dieses Gerät liest alle 10 Sekunden, solange die Seite geöffnet ist; die andere Instanz speichert weder seine Adresse noch seine Zugangsdaten;
+- Empfohlen wird eine Adresse in einem Mesh-Netzwerk wie Tailscale oder EasyTier. Öffentliche Adressen müssen bestätigt werden und HTTPS mit gültigem Zertifikat verwenden; die Prüfung lässt sich nur für private Adressen überspringen;
+- System-Proxys werden nicht verwendet und Weiterleitungen nicht verfolgt, das Token geht also nur an die verknüpfte Adresse. Eine Änderung von Schema, Host oder Port hebt die Verknüpfung auf;
+- Das Token liegt im Klartext in `instances.json` und ist in Konfigurationssicherungen enthalten. Löschen Sie es auf der anderen Instanz, wenn es nicht mehr gebraucht wird;
+- Die einseitige Verknüpfung ändert nichts an der Netzwerkerreichbarkeit. Beschränken Sie den Zugriff öffentlicher Server auf interne Geräte weiterhin mit Tailscale-ACLs oder einer Firewall;
+- Ältere Versionen können die Berechtigungen eines Tokens nicht auflisten; nach dem Verknüpfen werden Sie gebeten, sie selbst zu prüfen;
+- Die Seite liest nur den Status und bietet keine Fernbedienung. Für Ausfallmeldungen fügen Sie die Adresse der anderen Instanz zur Verfügbarkeitsüberwachung hinzu.

@@ -53,10 +53,23 @@ Change and event records are stored in `timeline/` under the config directory, s
 
 When you run several Gately instances, "Monitoring & Diagnostics → Saved instances" (route `/instances`) stores their admin addresses together with an alias, a group and a note. Search and press Enter to open one in a new tab.
 
-- Only the address and alias are stored, never the other side's account, password or token;
+- By default only the address and alias are stored. Linking the status also stores a read-only token, which no endpoint ever returns;
 - The address must be http or https and cannot contain a username, password or query parameters, which keeps tokens out of the config;
 - Data lives in the local config file `instances.json`, up to 100 entries;
 - Read-only accounts and read tokens see only the scheme and host of each address; the path (which may be the other instance's secure entrance) is replaced by a mask;
-- Endpoint: `GET/PUT /api/instances`.
+- Endpoint: `GET/PUT /api/instances`, `GET /api/instances/status`, `PUT/DELETE /api/instances/{key}/binding`.
 
-Saved instances provide storage and navigation; data is not aggregated across instances.
+### Status summary {#instance-status}
+
+Once a read-only token is linked, the card shows the other instance's CPU, memory, disk, network rates, version, modules with errors, and whether EasyTier and Tailscale are running with their peer counts.
+
+1. On the other instance's "API Tokens" page, create a token with read permission for "System status". To see mesh networks, add read permission for EasyTier and Tailscale.
+2. Back on this machine, click "Link status" on the card and enter the token. Tokens with write permission are rejected.
+
+- The connection is one-way: this machine reads every 10 seconds while the page is open, and the other instance stores neither its address nor its credentials;
+- An address inside a mesh network such as Tailscale or EasyTier is recommended. Public addresses need confirmation and must use HTTPS with a valid certificate; verification can be skipped only for private addresses;
+- System proxies are not used and redirects are not followed, so the token only goes to the linked address. Changing the scheme, host or port unlinks the instance;
+- The token is stored in plain text in `instances.json` and is included in config backups. Delete it on the other instance when it is no longer needed;
+- One-way linking does not change network reachability. Keep using Tailscale ACLs or a firewall to stop public servers from reaching devices at home;
+- Older versions cannot list a token's permissions; you are asked to check them yourself after linking;
+- The page only reads status and offers no remote operations. For offline alerts, add the other instance's address to uptime monitoring.
