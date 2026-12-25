@@ -232,3 +232,36 @@ func TestScanSinceUsesWriterZone(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+// 写入尚未完成时文件末尾是没有换行的半行：两个方向的扫描都跳过它，已写完的行照常返回，写完后能读到。
+func TestScanSkipsUnterminatedTail(t *testing.T) {
+	dir := t.TempDir()
+	s, _ := Open(dir, "tl", Options{})
+	_ = s.Append(rec{N: 1})
+	_ = s.Append(rec{N: 2})
+	ents, _ := os.ReadDir(dir)
+	f, err := os.OpenFile(filepath.Join(dir, ents[0].Name()), os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	check := func(back, forward string) {
+		t.Helper()
+		for i, scan := range []func(time.Time, func([]byte) error) error{s.Scan, s.ScanForward} {
+			var got []string
+			if err := scan(time.Time{}, func(line []byte) error {
+				got = append(got, string(line))
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if want := []string{back, forward}[i]; fmt.Sprint(got) != want {
+				t.Errorf("scan %d: got %v want %s", i, got, want)
+			}
+		}
+	}
+	_, _ = f.WriteString(`{"n":3`)
+	check(`[{"n":2} {"n":1}]`, `[{"n":1} {"n":2}]`)
+	_, _ = f.WriteString("}\n")
+	check(`[{"n":3} {"n":2} {"n":1}]`, `[{"n":1} {"n":2} {"n":3}]`)
+}

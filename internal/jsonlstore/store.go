@@ -305,7 +305,7 @@ func (s *Store) minDayLocked(since time.Time) string {
 var ErrStop = errors.New("jsonlstore: stop")
 
 // Scan 从新到旧逐行回调 fn，since 非零时跳过日期早于 since 所在日期的分片（行内时间由调用方自行判断）。
-// 解析失败的行跳过。fn 返回 ErrStop 时提前结束。扫描期间不持有写锁，只在列出分片时短暂加锁。
+// 解析失败的行跳过。fn 返回 ErrStop 时提前结束。扫描期间不持有写锁，只在列出分片时短暂加锁，正在写入的半行会跳过。
 func (s *Store) Scan(since time.Time, fn func(line []byte) error) error {
 	s.mu.Lock()
 	chunks := s.listLocked()
@@ -320,7 +320,8 @@ func (s *Store) Scan(since time.Time, fn func(line []byte) error) error {
 		if err != nil {
 			continue
 		}
-		lines := bytes.Split(data, []byte{'\n'})
+		// 每行写入时都以换行结尾，最后一个换行之后的内容是正在写入的半行，等写完后再读
+		lines := bytes.Split(data[:bytes.LastIndexByte(data, '\n')+1], []byte{'\n'})
 		for j := len(lines) - 1; j >= 0; j-- {
 			ln := bytes.TrimSpace(lines[j])
 			if len(ln) == 0 {
@@ -335,6 +336,14 @@ func (s *Store) Scan(since time.Time, fn func(line []byte) error) error {
 		}
 	}
 	return nil
+}
+
+// splitCompleteLines 与 bufio.ScanLines 相同，但丢弃文件末尾没有换行的半行（正在写入）。
+func splitCompleteLines(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	if atEOF && bytes.IndexByte(data, '\n') < 0 {
+		return len(data), nil, nil
+	}
+	return bufio.ScanLines(data, atEOF)
 }
 
 // ScanForward 从旧到新逐行回调 fn，since 非零时跳过日期早于 since 所在日期的分片。用于启动时恢复近期数据。
@@ -353,6 +362,7 @@ func (s *Store) ScanForward(since time.Time, fn func(line []byte) error) error {
 		}
 		sc := bufio.NewScanner(f)
 		sc.Buffer(make([]byte, 64<<10), 1<<20)
+		sc.Split(splitCompleteLines)
 		for sc.Scan() {
 			ln := bytes.TrimSpace(sc.Bytes())
 			if len(ln) == 0 {
