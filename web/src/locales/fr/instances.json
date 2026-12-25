@@ -1,7 +1,7 @@
 {
   "title": "Instances favorites",
   "desc": "Enregistrez l'adresse d'autres instances Gately et ouvrez-les en un clic dans un nouvel onglet.",
-  "notice": "Seuls l'adresse et l'alias sont enregistrés. Aucun compte ni jeton des autres instances n'est conservé. Connectez-vous sur la page de l'instance ouverte.",
+  "notice": "Associez un jeton en lecture seule d'une autre instance pour voir son état ici. Le jeton est enregistré uniquement sur cette machine et l'autre instance n'enregistre jamais l'adresse ni les identifiants de celle-ci. Pour l'administrer, ouvrez-la et connectez-vous.",
   "search": "Rechercher un alias, une adresse, un groupe ou une note (Entrée ouvre le premier résultat)",
   "keyboardHelp": "Utilisez ↑ ↓ pour choisir, Entrée pour ouvrir l'instance en surbrillance.",
   "count": "{count} / {max}",
@@ -24,5 +24,57 @@
   "errUrlFormat": "L'adresse doit commencer par http:// ou https://",
   "errUrlCredentials": "L'adresse ne peut pas contenir d'identifiant ni de mot de passe",
   "errUrlQuery": "L'adresse ne peut pas contenir de paramètres de requête",
-  "errUrlDuplicate": "Cette adresse est déjà enregistrée"
+  "errUrlDuplicate": "Cette adresse est déjà enregistrée",
+  "bind": {
+    "title": "Associer « {name} »",
+    "help": "Une fois associée, cette machine lit l'état de l'autre instance tant que cette page est ouverte. La connexion est à sens unique et ne donne à l'autre instance aucun accès à cette machine.",
+    "token": "Jeton en lecture seule",
+    "replace": "Saisissez un nouveau jeton pour remplacer celui enregistré",
+    "tokenHelp": "Créez-le sur la page « Jetons d'API » de l'autre instance avec l'autorisation de lecture « État du système ». Pour voir les réseaux maillés, ajoutez la lecture d'EasyTier et de Tailscale. Les jetons avec droit d'écriture sont refusés.",
+    "skipVerify": "Ignorer la vérification du certificat",
+    "skipVerifyHelp": "Uniquement pour les instances du réseau local avec un certificat auto-signé ; sans effet pour les adresses publiques.",
+    "allowPublic": "Je comprends le risque et souhaite utiliser l'adresse publique",
+    "publicWarning": "L'adresse de cette instance est sur Internet. Il est recommandé d'utiliser une adresse d'un réseau maillé comme Tailscale ou EasyTier et d'y limiter les sources pouvant accéder à l'administration.",
+    "confirmUnbind": "Dissocier et supprimer le jeton enregistré sur cette machine ?",
+    "unbind": "Dissocier",
+    "save": "Vérifier et associer",
+    "done": "Instance associée",
+    "doneUnverified": "Instance associée. Elle utilise une version plus ancienne, toutes les autorisations du jeton n'ont pas pu être vérifiées. Assurez-vous qu'il est en lecture seule.",
+    "urlChange": "Vous devrez l'associer de nouveau si vous changez le schéma, l'hôte ou le port.",
+    "manage": "Paramètres d'association",
+    "action": "Associer l'état"
+  },
+  "status": {
+    "loading": "Lecture en cours",
+    "ok": "Normal",
+    "warn": "À vérifier",
+    "error": "Indisponible",
+    "uptime": "Actif depuis {time}",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "down": "Réception",
+    "up": "Envoi",
+    "noAccess": "Le jeton n'a pas l'autorisation de lecture pour {list}",
+    "tunnelError": "Impossible de lire l'état de {list}",
+    "moduleErrors": "Modules en erreur : {list}"
+  },
+  "failure": {
+    "unauthorized": "Le jeton est invalide, désactivé ou expiré ; associez de nouveau",
+    "forbidden": "Autorisations du jeton insuffisantes, ou adresse de cette machine non autorisée",
+    "timeout": "Délai de connexion dépassé",
+    "refused": "Connexion refusée",
+    "dns": "Impossible de résoudre le domaine",
+    "tls": "Échec de la vérification du certificat HTTPS",
+    "redirect": "L'adresse a renvoyé une redirection ; vérifiez-la",
+    "invalid": "La réponse ne provient pas de l'API Gately",
+    "public": "L'adresse est désormais publique ; associez de nouveau pour confirmer",
+    "publicInsecure": "Une adresse publique doit utiliser HTTPS avec un certificat valide",
+    "unreachable": "Connexion impossible"
+  },
+  "tunnel": {
+    "starting": "Démarrage",
+    "login": "En attente de connexion au compte",
+    "stopped": "Arrêté",
+    "peers": "Nœuds : {count}"
+  }
 }

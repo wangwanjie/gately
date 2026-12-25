@@ -1274,6 +1274,9 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/logs/timeline/objects` | `logs:read` | Für die Störungszeitleiste wählbare Objekte auflisten |
 | GET | `/api/instances` | `instances:read` | Instanz-Favoriten lesen |
 | PUT | `/api/instances` | `instances:write` | Instanz-Favoriten speichern |
+| GET | `/api/instances/status` | `instances:read` | Status der verknüpften Instanzen zusammenfassen |
+| PUT | `/api/instances/{key}/binding` | Nur Anmeldesitzung | Instanz mit einem schreibgeschützten Token verknüpfen |
+| DELETE | `/api/instances/{key}/binding` | Nur Anmeldesitzung | Verknüpfung einer Instanz aufheben |
 | GET | `/api/system/settings` | Nur Anmeldesitzung | Globale Einstellungen lesen |
 | PUT | `/api/system/settings` | Nur Anmeldesitzung | Globale Einstellungen speichern |
 | GET | `/api/system/settings/secrets` | Nur Anmeldesitzung | Client Secrets der Drittanbieter-Anmeldung im Klartext anzeigen |

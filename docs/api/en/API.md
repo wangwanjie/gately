@@ -1274,6 +1274,9 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/logs/timeline/objects` | `logs:read` | List the objects selectable for the incident timeline |
 | GET | `/api/instances` | `instances:read` | Read instance bookmarks |
 | PUT | `/api/instances` | `instances:write` | Save instance bookmarks |
+| GET | `/api/instances/status` | `instances:read` | Summarize the status of linked instances |
+| PUT | `/api/instances/{key}/binding` | Login sessions only | Link an instance with a read-only token |
+| DELETE | `/api/instances/{key}/binding` | Login sessions only | Unlink an instance |
 | GET | `/api/system/settings` | Login sessions only | Read global settings |
 | PUT | `/api/system/settings` | Login sessions only | Save global settings |
 | GET | `/api/system/settings/secrets` | Login sessions only | View third-party login Client Secrets in plain text |

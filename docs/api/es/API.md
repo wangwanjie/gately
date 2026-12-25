@@ -1274,6 +1274,9 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/logs/timeline/objects` | `logs:read` | Listar los objetos que se pueden elegir en la línea de tiempo de incidencias |
 | GET | `/api/instances` | `instances:read` | Leer los favoritos de instancias |
 | PUT | `/api/instances` | `instances:write` | Guardar los favoritos de instancias |
+| GET | `/api/instances/status` | `instances:read` | Resumir el estado de las instancias vinculadas |
+| PUT | `/api/instances/{key}/binding` | Solo sesión iniciada | Vincular una instancia con un token de solo lectura |
+| DELETE | `/api/instances/{key}/binding` | Solo sesión iniciada | Desvincular una instancia |
 | GET | `/api/system/settings` | Solo sesión iniciada | Leer los ajustes globales |
 | PUT | `/api/system/settings` | Solo sesión iniciada | Guardar los ajustes globales |
 | GET | `/api/system/settings/secrets` | Solo sesión iniciada | Ver en texto plano los Client Secret del inicio de sesión de terceros |

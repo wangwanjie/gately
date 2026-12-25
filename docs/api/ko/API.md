@@ -1274,6 +1274,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs/timeline/objects` | `logs:read` | 장애 타임라인에서 선택할 수 있는 객체 나열 |
 | GET | `/api/instances` | `instances:read` | 인스턴스 즐겨찾기 읽기 |
 | PUT | `/api/instances` | `instances:write` | 인스턴스 즐겨찾기 저장 |
+| GET | `/api/instances/status` | `instances:read` | 연결된 인스턴스의 상태 요약 |
+| PUT | `/api/instances/{key}/binding` | 로그인 세션 전용 | 인스턴스에 읽기 전용 토큰 연결 |
+| DELETE | `/api/instances/{key}/binding` | 로그인 세션 전용 | 인스턴스 연결 해제 |
 | GET | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 읽기 |
 | PUT | `/api/system/settings` | 로그인 세션 전용 | 전역 설정 저장 |
 | GET | `/api/system/settings/secrets` | 로그인 세션 전용 | 서드파티 로그인 Client Secret 평문 보기 |

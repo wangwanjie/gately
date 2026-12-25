@@ -1274,6 +1274,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs/timeline/objects` | `logs:read` | Список объектов, доступных для выбора на временной шкале сбоев |
 | GET | `/api/instances` | `instances:read` | Прочитать избранные экземпляры |
 | PUT | `/api/instances` | `instances:write` | Сохранить избранные экземпляры |
+| GET | `/api/instances/status` | `instances:read` | Сводка состояния привязанных экземпляров |
+| PUT | `/api/instances/{key}/binding` | Только сессия входа | Привязать экземпляр с токеном только для чтения |
+| DELETE | `/api/instances/{key}/binding` | Только сессия входа | Отвязать экземпляр |
 | GET | `/api/system/settings` | Только сессия входа | Чтение глобальных настроек |
 | PUT | `/api/system/settings` | Только сессия входа | Сохранить глобальные настройки |
 | GET | `/api/system/settings/secrets` | Только сессия входа | Показать Client Secret стороннего входа открытым текстом |

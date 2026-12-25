@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -114,6 +115,9 @@ func (a *App) tokenPeek(r *http.Request) bool {
 	return a.tokens.Peek(bearerToken(r))
 }
 
+// tokenScopesKey 是上下文中当前 API 令牌权限列表的键。
+type tokenScopesKey struct{}
+
 // requireAuth 接受 API 令牌或登录会话。令牌按路径与方法检查权限，账号与系统级接口永远拒绝令牌。
 func (a *App) requireAuth(next http.Handler) http.Handler {
 	session := a.auth.Require(next)
@@ -137,6 +141,7 @@ func (a *App) requireAuth(next http.Handler) http.Handler {
 				ctx = auth.WithScopeCheck(ctx, func(need string) bool {
 					return apitoken.Match(scopes, need)
 				})
+				ctx = context.WithValue(ctx, tokenScopesKey{}, scopes)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}

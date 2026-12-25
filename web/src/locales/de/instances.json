@@ -1,7 +1,7 @@
 {
   "title": "Instanz-Favoriten",
   "desc": "Speichern Sie die Adressen anderer Gately-Instanzen und öffnen Sie sie mit einem Klick in einem neuen Tab.",
-  "notice": "Gespeichert werden nur Adresse und Alias. Konten oder Tokens anderer Instanzen werden nicht gespeichert. Melden Sie sich nach dem Öffnen auf der Seite der Instanz an.",
+  "notice": "Verknüpfen Sie ein schreibgeschütztes Token einer anderen Instanz, um deren Status hier zu sehen. Das Token wird nur auf diesem Gerät gespeichert; die andere Instanz speichert weder Adresse noch Zugangsdaten dieses Geräts. Zum Verwalten öffnen Sie sie und melden sich an.",
   "search": "Alias, Adresse, Gruppe oder Notiz suchen, Eingabetaste öffnet den ersten Treffer",
   "keyboardHelp": "Mit ↑ ↓ auswählen, mit der Eingabetaste die markierte Instanz öffnen.",
   "count": "{count} / {max}",
@@ -24,5 +24,57 @@
   "errUrlFormat": "Die Adresse muss mit http:// oder https:// beginnen",
   "errUrlCredentials": "Die Adresse darf keinen Benutzernamen und kein Passwort enthalten",
   "errUrlQuery": "Die Adresse darf keine Query-Parameter enthalten",
-  "errUrlDuplicate": "Diese Adresse ist bereits gespeichert"
+  "errUrlDuplicate": "Diese Adresse ist bereits gespeichert",
+  "bind": {
+    "title": "„{name}“ verknüpfen",
+    "help": "Nach dem Verknüpfen liest dieses Gerät den Status der anderen Instanz, solange diese Seite geöffnet ist. Die Verbindung ist einseitig und gibt der anderen Instanz keinen Zugriff auf dieses Gerät.",
+    "token": "Schreibgeschütztes Token",
+    "replace": "Neues Token eingeben, um das gespeicherte zu ersetzen",
+    "tokenHelp": "Erstellen Sie es auf der Seite „API-Tokens“ der anderen Instanz mit Leserecht für „Systemstatus“. Für Mesh-Netzwerke fügen Sie Leserechte für EasyTier und Tailscale hinzu. Tokens mit Schreibrecht werden abgelehnt.",
+    "skipVerify": "Zertifikatsprüfung überspringen",
+    "skipVerifyHelp": "Nur für LAN-Instanzen mit selbstsigniertem Zertifikat; gilt nicht für öffentliche Adressen.",
+    "allowPublic": "Ich verstehe das Risiko und möchte die öffentliche Adresse verwenden",
+    "publicWarning": "Die Adresse dieser Instanz ist öffentlich erreichbar. Empfohlen wird eine Adresse in einem Mesh-Netzwerk wie Tailscale oder EasyTier; beschränken Sie dort außerdem, wer die Verwaltungsoberfläche erreichen darf.",
+    "confirmUnbind": "Verknüpfung aufheben und das auf diesem Gerät gespeicherte Token löschen?",
+    "unbind": "Verknüpfung aufheben",
+    "save": "Prüfen und verknüpfen",
+    "done": "Verknüpft",
+    "doneUnverified": "Verknüpft. Die andere Instanz verwendet eine ältere Version, daher konnten nicht alle Berechtigungen des Tokens geprüft werden. Stellen Sie sicher, dass es schreibgeschützt ist.",
+    "urlChange": "Nach einer Änderung von Schema, Host oder Port ist eine erneute Verknüpfung nötig.",
+    "manage": "Verknüpfung bearbeiten",
+    "action": "Status verknüpfen"
+  },
+  "status": {
+    "loading": "Wird gelesen",
+    "ok": "Normal",
+    "warn": "Prüfen",
+    "error": "Nicht verfügbar",
+    "uptime": "Läuft seit {time}",
+    "memory": "Speicher",
+    "disk": "Datenträger",
+    "down": "Download",
+    "up": "Upload",
+    "noAccess": "Das Token hat kein Leserecht für {list}",
+    "tunnelError": "Status von {list} konnte nicht gelesen werden",
+    "moduleErrors": "Module mit Fehlern: {list}"
+  },
+  "failure": {
+    "unauthorized": "Das Token ist ungültig, deaktiviert oder abgelaufen; bitte erneut verknüpfen",
+    "forbidden": "Dem Token fehlen Berechtigungen, oder die Adresse dieses Geräts ist nicht zugelassen",
+    "timeout": "Zeitüberschreitung der Verbindung",
+    "refused": "Verbindung abgelehnt",
+    "dns": "Domain konnte nicht aufgelöst werden",
+    "tls": "Prüfung des HTTPS-Zertifikats fehlgeschlagen",
+    "redirect": "Die Adresse leitet weiter; bitte prüfen",
+    "invalid": "Die Antwort stammt nicht von der Gately-API",
+    "public": "Die Adresse ist jetzt öffentlich; zum Bestätigen erneut verknüpfen",
+    "publicInsecure": "Eine öffentliche Adresse muss HTTPS mit gültigem Zertifikat verwenden",
+    "unreachable": "Verbindung nicht möglich"
+  },
+  "tunnel": {
+    "starting": "Startet",
+    "login": "Wartet auf Anmeldung",
+    "stopped": "Läuft nicht",
+    "peers": "Knoten: {count}"
+  }
 }

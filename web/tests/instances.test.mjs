@@ -1,7 +1,7 @@
 // 实例收藏纯函数测试：地址校验、重复判断、搜索、分组与同组内移动。node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupInstances, isDuplicate, matches, moveWithinGroup, normalizeUrl, urlParts, urlProblem } from '../src/instances.ts'
+import { countLevels, failureKey, groupInstances, instanceLevel, isDuplicate, matches, moveWithinGroup, normalizeUrl, urlParts, urlProblem, usagePercent } from '../src/instances.ts'
 
 const mk = (key, group = '', alias = key, url = `https://${key}.example.com`, note = '') => ({ key, alias, url, group, note })
 
@@ -57,4 +57,24 @@ test('同组内移动跳过其他分组的条目', () => {
   assert.equal(moveWithinGroup(list, 'a', -1), list)
   assert.equal(moveWithinGroup(list, 'd', 1), list)
   assert.equal(moveWithinGroup(list, 'zz', 1), list)
+})
+
+const st = (over = {}) => ({ key: 'k', state: 'online', checkedAt: '', latencyMs: 1, errorModules: [], tunnels: [], tunnelAccess: {}, ...over })
+
+test('实例状态分级：读不到为错误，模块报错或组网未运行为警告', () => {
+  const up = { kind: 'easytier', name: 'n', state: 'running', online: 1, total: 1 }
+  assert.equal(instanceLevel(st({ tunnels: [up] })), 'ok')
+  assert.equal(instanceLevel(st({ tunnels: [up, { ...up, state: 'stopped' }] })), 'warn')
+  assert.equal(instanceLevel(st({ errorModules: ['ddns'] })), 'warn')
+  assert.equal(instanceLevel(st({ state: 'timeout' })), 'error')
+  assert.deepEqual(countLevels([st(), st({ state: 'dns' }), st({ errorModules: ['x'] }), st()]), { ok: 2, warn: 1, error: 1 })
+})
+
+test('未知的失败原因按无法连接显示，占用百分比不超过 100', () => {
+  assert.equal(failureKey('tls'), 'tls')
+  assert.equal(failureKey('something-new'), 'unreachable')
+  assert.equal(usagePercent({ used: 5, total: 10 }), 50)
+  assert.equal(usagePercent({ used: 50, total: 10 }), 100)
+  assert.equal(usagePercent({ used: 5, total: 0 }), undefined)
+  assert.equal(usagePercent(undefined), undefined)
 })

@@ -156,6 +156,8 @@ type App struct {
 	startTime time.Time
 	// hostStats 采集概览页展示的主机信息，保存上一次采样用于计算使用率与速率
 	hostStats *sysstat.Collector
+	// instances 拉取并缓存已绑定实例的状态
+	instances *instancePuller
 	// netTraffic 按小时记录网卡收发流量，概览的“流量统计”据此查询
 	netTraffic *nettraffic.Recorder
 	logger     *log.Logger
@@ -240,6 +242,7 @@ func New(opts Options) (_ *App, err error) {
 		sysLogs:    logbuf.New(defaultLogLines, nil),
 		startTime:  time.Now(),
 		hostStats:  sysstat.New(opts.ConfigDir),
+		instances:  newInstancePuller(),
 		logger:     logger,
 		echo:       echo,
 		restartCh:  make(chan struct{}, 1),
@@ -471,6 +474,9 @@ func (a *App) Handler() http.Handler {
 	rec.add("GET /api/logs/timeline/objects", a.handleTimelineObjects, "")
 	rec.add("GET /api/instances", a.handleInstancesGet, "")
 	rec.add("PUT /api/instances", a.handleInstancesPut, "")
+	rec.add("GET /api/instances/status", a.handleInstancesStatus, "")
+	rec.add("PUT /api/instances/{key}/binding", a.handleInstanceBind, "")
+	rec.add("DELETE /api/instances/{key}/binding", a.handleInstanceUnbind, "")
 	rec.add("POST /api/import/lucky", a.handleLuckyImport, "")
 	rec.add("GET /api/system/settings", a.handleGetSettings, "")
 	rec.add("PUT /api/system/settings", a.handlePutSettings, "")
@@ -873,8 +879,13 @@ func (a *App) handleSession(w http.ResponseWriter, r *http.Request) {
 		issue = a.auth.PasswordIssue()
 	}
 	// serverName 为生效的服务器名称（自定义名称优先，否则为主机名），前端放进浏览器标签标题区分同时打开的多台实例
-	httpx.OK(w, map[string]any{"username": auth.UserFromContext(r.Context()), "role": role, "disabledModules": a.disabledModuleIDs(),
-		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue, "serverName": servername.Get()})
+	resp := map[string]any{"username": auth.UserFromContext(r.Context()), "role": role, "disabledModules": a.disabledModuleIDs(),
+		"absentModules": a.absentModuleIDs(), "defaultPassword": issue == "default", "passwordIssue": issue, "serverName": servername.Get()}
+	// 以 API 令牌访问时返回令牌自身的权限，另一台 Gately 绑定本实例时据此拒绝带写权限的令牌
+	if scopes, ok := r.Context().Value(tokenScopesKey{}).([]string); ok {
+		resp["scopes"] = scopes
+	}
+	httpx.OK(w, resp)
 }
 
 type moduleInfo struct {

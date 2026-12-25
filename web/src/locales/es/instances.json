@@ -1,7 +1,7 @@
 {
   "title": "Instancias favoritas",
   "desc": "Guarda las direcciones de otras instancias de Gately y ábrelas en una pestaña nueva con un clic.",
-  "notice": "Aquí solo se guardan la dirección y el alias, sin cuentas ni tokens de otras instancias. Inicia sesión en la página de destino tras abrirla.",
+  "notice": "Vincule un token de solo lectura de otra instancia para ver aquí su estado. El token solo se guarda en este equipo y la otra instancia nunca guarda la dirección ni las credenciales de este. Para administrarla, ábrala e inicie sesión.",
   "search": "Buscar alias, dirección, grupo o nota; Intro abre la primera coincidencia",
   "keyboardHelp": "Usa ↑ ↓ para seleccionar e Intro para abrir la instancia resaltada.",
   "count": "{count} / {max}",
@@ -24,5 +24,57 @@
   "errUrlFormat": "La dirección debe empezar por http:// o https://",
   "errUrlCredentials": "La dirección no puede incluir usuario ni contraseña",
   "errUrlQuery": "La dirección no puede incluir parámetros de consulta",
-  "errUrlDuplicate": "Esta dirección ya está en favoritos"
+  "errUrlDuplicate": "Esta dirección ya está en favoritos",
+  "bind": {
+    "title": "Vincular «{name}»",
+    "help": "Una vez vinculada, este equipo lee el estado de la otra instancia mientras esta página está abierta. La conexión es unidireccional y no da a la otra instancia acceso a este equipo.",
+    "token": "Token de solo lectura",
+    "replace": "Introduzca un token nuevo para reemplazar el guardado",
+    "tokenHelp": "Créelo en la página «Tokens de API» de la otra instancia con permiso de lectura de «Estado del sistema». Para ver las redes de malla, añada lectura de EasyTier y Tailscale. Se rechazan los tokens con permiso de escritura.",
+    "skipVerify": "Omitir la verificación del certificado",
+    "skipVerifyHelp": "Solo para instancias de la red local con certificado autofirmado; no se aplica a direcciones públicas.",
+    "allowPublic": "Entiendo el riesgo y quiero usar la dirección pública",
+    "publicWarning": "La dirección de esta instancia está en Internet. Se recomienda usar una dirección dentro de una red de malla como Tailscale o EasyTier y limitar allí los orígenes que acceden a la administración.",
+    "confirmUnbind": "¿Desvincular y eliminar el token guardado en este equipo?",
+    "unbind": "Desvincular",
+    "save": "Comprobar y vincular",
+    "done": "Vinculada",
+    "doneUnverified": "Vinculada. La otra instancia usa una versión anterior y no se pudieron comprobar todos los permisos del token. Asegúrese de que sea de solo lectura.",
+    "urlChange": "Deberá vincularla de nuevo si cambia el esquema, el host o el puerto.",
+    "manage": "Ajustes de vínculo",
+    "action": "Vincular estado"
+  },
+  "status": {
+    "loading": "Leyendo",
+    "ok": "Correcto",
+    "warn": "Requiere atención",
+    "error": "No disponible",
+    "uptime": "Activo {time}",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "down": "Bajada",
+    "up": "Subida",
+    "noAccess": "El token no tiene permiso de lectura para {list}",
+    "tunnelError": "No se pudo leer el estado de {list}",
+    "moduleErrors": "Módulos con errores: {list}"
+  },
+  "failure": {
+    "unauthorized": "El token no es válido, está desactivado o ha caducado; vincule de nuevo",
+    "forbidden": "Al token le faltan permisos o la dirección de este equipo no está permitida",
+    "timeout": "Tiempo de conexión agotado",
+    "refused": "Conexión rechazada",
+    "dns": "No se pudo resolver el dominio",
+    "tls": "Falló la verificación del certificado HTTPS",
+    "redirect": "La dirección devolvió una redirección; compruébela",
+    "invalid": "La respuesta no es de la API de Gately",
+    "public": "La dirección ahora es pública; vincule de nuevo para confirmar",
+    "publicInsecure": "Una dirección pública debe usar HTTPS con un certificado válido",
+    "unreachable": "No se pudo conectar"
+  },
+  "tunnel": {
+    "starting": "Iniciando",
+    "login": "Esperando inicio de sesión",
+    "stopped": "Detenido",
+    "peers": "Nodos: {count}"
+  }
 }

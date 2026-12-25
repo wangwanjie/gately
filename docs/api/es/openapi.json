@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Devuelve `{instances: [{key, alias, url, group, note}]}`. Los favoritos de instancias solo guardan la dirección de administración y el alias de otras instancias de Gately, nunca su cuenta, contraseña ni token. Las cuentas de solo lectura y los tokens de lectura pueden verla, pero `url` solo contiene el esquema y el host; la ruta (posiblemente la entrada segura de la otra instancia) se enmascara.\n\nPermiso necesario: `instances:read`.",
+        "description": "Devuelve `{instances: [{key, alias, url, group, note, bound}]}`. `bound` indica que hay un token de solo lectura vinculado; el token nunca se devuelve. Las cuentas de solo lectura y los tokens de lectura pueden verla, pero `url` solo contiene el esquema y el host; la ruta (posiblemente la entrada segura de la otra instancia) se enmascara.\n\nPermiso necesario: `instances:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "El cuerpo de la solicitud es `{instances: [...]}` y reemplaza la lista completa (añadir, editar, eliminar y reordenar se hacen así), con un máximo de 100 entradas. `url` debe ser una dirección http o https completa, sin usuario, contraseña ni parámetros de consulta; las direcciones no pueden repetirse. A las entradas sin `key` se les asigna una automáticamente.\n\nPermiso necesario: `instances:write`.",
+        "description": "El cuerpo de la solicitud es `{instances: [...]}` y reemplaza la lista completa (añadir, editar, eliminar y reordenar se hacen así), con un máximo de 100 entradas. `url` debe ser una dirección http o https completa, sin usuario, contraseña ni parámetros de consulta; las direcciones no pueden repetirse. A las entradas sin `key` se les asigna una automáticamente. `bound` y `binding` se ignoran; si cambia el esquema, el host o el puerto de `url`, la instancia se desvincula automáticamente.\n\nPermiso necesario: `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Las consultas repetidas en menos de 5 segundos devuelven el resultado anterior. `state` es online o un código de fallo (como unauthorized, forbidden, timeout, tls); `errorModules` contiene los ID de los módulos con errores, `tunnels` las instancias activas de EasyTier y Tailscale con su número de nodos y `tunnelAccess` el resultado de lectura de cada módulo de red (ok, forbidden, error). Las velocidades se expresan en bytes por segundo.\n\nPermiso necesario: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Resumir el estado de las instancias vinculadas",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Solo con sesión iniciada (administrador). Elimina el token guardado en este equipo y conserva el favorito. El token de la otra instancia debe eliminarse en su página «Tokens de API».\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Desvincular una instancia",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Solo con sesión iniciada (administrador). Cuerpo: `token` es un token de API de solo lectura creado en la otra instancia y necesita al menos `status:read`; `skipVerify` omite la verificación del certificado, solo para direcciones privadas; `allowPublic` confirma el acceso por una dirección pública. Antes de guardar se conecta con la otra instancia para comprobarlo: un token con permiso de escritura devuelve 400 y una dirección pública sin confirmar devuelve 409. `scopesVerified` en false indica que la otra instancia usa una versión anterior y no se pudieron comprobar todos los permisos.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Vincular una instancia con un token de solo lectura",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

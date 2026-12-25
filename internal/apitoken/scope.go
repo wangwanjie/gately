@@ -153,6 +153,10 @@ func Required(method, path string) string {
 	if level == LevelWrite && tail == "shared-users" && (mod == "webdav" || mod == "ftp" || mod == "smb") {
 		return sharedFileUserScope
 	}
+	// 绑定其他实例会保存对方的凭据并向填写的地址发起请求，与连通性测试一样只在管理界面中进行
+	if mod == "instances" && strings.HasSuffix(tail, "/binding") {
+		return Denied
+	}
 	if mod == "wol" {
 		if need := wolTerminalScope(method, tail); need != "" {
 			return need

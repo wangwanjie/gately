@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "返回 `{instances: [{key, alias, url, group, note}]}`。实例收藏只保存其他 Gately 实例的管理地址与别名，不保存对方的账号、密码或令牌。只读账号与只读令牌可以查看，但 `url` 只含协议与主机端口，路径（可能是对方的安全入口）以掩码代替。\n\n所需权限：`instances:read`。",
+        "description": "返回 `{instances: [{key, alias, url, group, note, bound}]}`。`bound` 表示已绑定只读令牌，令牌本身不会返回。只读账号与只读令牌可以查看，但 `url` 只含协议与主机端口，路径（可能是对方的安全入口）以掩码代替。\n\n所需权限：`instances:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "请求体 `{instances: [...]}`，以整个列表替换（新增、修改、删除与排序都用它完成），最多 100 个。`url` 必须是 http 或 https 的完整地址，不能包含用户名、密码或查询参数；地址不能重复。没有 `key` 的条目自动分配。\n\n所需权限：`instances:write`。",
+        "description": "请求体 `{instances: [...]}`，以整个列表替换（新增、修改、删除与排序都用它完成），最多 100 个。`url` 必须是 http 或 https 的完整地址，不能包含用户名、密码或查询参数；地址不能重复。没有 `key` 的条目自动分配。`bound` 与 `binding` 会被忽略；`url` 的协议、主机或端口改变时自动解除绑定。\n\n所需权限：`instances:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "5 秒内重复查询返回上次结果。`state` 为 online 或失败原因代码（如 unauthorized、forbidden、timeout、tls）；`errorModules` 为有错误的模块 ID，`tunnels` 为已启用的 EasyTier 与 Tailscale 实例及节点数，`tunnelAccess` 为组网模块的读取结果（ok、forbidden、error）。速率单位为字节/秒。\n\n所需权限：`instances:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "汇总已绑定实例的状态",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "仅登录会话（管理员）可用。删除本机保存的令牌，保留收藏。对方的令牌需要在对方的“API 令牌”页删除。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "解除实例绑定",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "仅登录会话（管理员）可用。请求体：`token` 为在对方创建的只读 API 令牌，至少需要 `status:read`；`skipVerify` 跳过证书校验，仅限内网地址；`allowPublic` 确认经公网地址访问。保存前连接对方校验：令牌带写权限时返回 400，地址为公网且未确认时返回 409。`scopesVerified` 为 false 表示对方版本较旧，无法核实全部权限。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "绑定实例的只读令牌",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

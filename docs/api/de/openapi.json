@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Gibt `{instances: [{key, alias, url, group, note}]}` zurück. Instanz-Favoriten speichern nur die Verwaltungsadresse und den Alias anderer Gately-Instanzen, niemals deren Konto, Passwort oder Token. Schreibgeschützte Konten und Lese-Token können sie ansehen, `url` enthält dann aber nur Schema und Host; der Pfad (möglicherweise der sichere Einstieg der anderen Instanz) wird maskiert.\n\nErforderliche Berechtigung: `instances:read`.",
+        "description": "Gibt `{instances: [{key, alias, url, group, note, bound}]}` zurück. `bound` bedeutet, dass ein schreibgeschütztes Token verknüpft ist; das Token selbst wird nie zurückgegeben. Schreibgeschützte Konten und Lese-Token können sie ansehen, `url` enthält dann aber nur Schema und Host; der Pfad (möglicherweise der sichere Einstieg der anderen Instanz) wird maskiert.\n\nErforderliche Berechtigung: `instances:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Der Anfragekörper ist `{instances: [...]}` und ersetzt die gesamte Liste (Hinzufügen, Ändern, Löschen und Sortieren erfolgen auf diese Weise), höchstens 100 Einträge. `url` muss eine vollständige http- oder https-Adresse ohne Benutzernamen, Passwort oder Abfrageparameter sein; Adressen dürfen sich nicht wiederholen. Einträge ohne `key` erhalten automatisch einen.\n\nErforderliche Berechtigung: `instances:write`.",
+        "description": "Der Anfragekörper ist `{instances: [...]}` und ersetzt die gesamte Liste (Hinzufügen, Ändern, Löschen und Sortieren erfolgen auf diese Weise), höchstens 100 Einträge. `url` muss eine vollständige http- oder https-Adresse ohne Benutzernamen, Passwort oder Abfrageparameter sein; Adressen dürfen sich nicht wiederholen. Einträge ohne `key` erhalten automatisch einen. `bound` und `binding` werden ignoriert; ändert sich Schema, Host oder Port von `url`, wird die Verknüpfung automatisch aufgehoben.\n\nErforderliche Berechtigung: `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Wiederholte Abfragen innerhalb von 5 Sekunden liefern das vorherige Ergebnis. `state` ist online oder ein Fehlercode (z. B. unauthorized, forbidden, timeout, tls); `errorModules` enthält die IDs der Module mit Fehlern, `tunnels` die aktivierten EasyTier- und Tailscale-Instanzen mit Knotenzahl und `tunnelAccess` das Leseergebnis je Mesh-Modul (ok, forbidden, error). Raten werden in Byte pro Sekunde angegeben.\n\nErforderliche Berechtigung: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Status der verknüpften Instanzen zusammenfassen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Nur mit Anmeldesitzung (Administrator). Löscht das auf diesem Gerät gespeicherte Token und behält den Favoriten. Das Token der anderen Instanz muss dort auf der Seite „API-Tokens“ gelöscht werden.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Verknüpfung einer Instanz aufheben",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Nur mit Anmeldesitzung (Administrator). Anfragekörper: `token` ist ein auf der anderen Instanz erstelltes schreibgeschütztes API-Token und benötigt mindestens `status:read`; `skipVerify` überspringt die Zertifikatsprüfung, nur für private Adressen; `allowPublic` bestätigt den Zugriff über eine öffentliche Adresse. Vor dem Speichern wird die andere Instanz zur Prüfung kontaktiert: Ein Token mit Schreibrecht ergibt 400, eine unbestätigte öffentliche Adresse 409. `scopesVerified` false bedeutet, dass die andere Instanz eine ältere Version verwendet und nicht alle Berechtigungen geprüft werden konnten.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Instanz mit einem schreibgeschützten Token verknüpfen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

@@ -1,7 +1,7 @@
 {
   "title": "实例收藏",
   "desc": "收藏其他 Gately 实例的地址，一键在新标签页打开。",
-  "notice": "这里只保存地址与别名，不保存其他实例的账号或令牌。打开后在对方页面登录。",
+  "notice": "绑定对方的只读令牌后，可在这里汇总各实例的状态。令牌只保存在本机，对方不会保存本机的地址或凭据。管理对方仍需打开后登录。",
   "search": "搜索别名、地址、分组或备注，回车打开第一个匹配项",
   "keyboardHelp": "按 ↑ ↓ 选择，回车打开高亮的实例。",
   "count": "{count} / {max} 个",
@@ -24,5 +24,57 @@
   "errUrlFormat": "地址须以 http:// 或 https:// 开头",
   "errUrlCredentials": "地址中不能包含用户名或密码",
   "errUrlQuery": "地址中不能包含查询参数",
-  "errUrlDuplicate": "这个地址已经收藏过了"
+  "errUrlDuplicate": "这个地址已经收藏过了",
+  "bind": {
+    "title": "绑定「{name}」",
+    "help": "绑定后，本机会在打开此页时向对方读取状态。连接是单向的，对方无法借此访问本机。",
+    "token": "只读令牌",
+    "replace": "填写新令牌以替换已保存的令牌",
+    "tokenHelp": "在对方的「API 令牌」页创建，勾选「系统状态」的只读权限；要查看组网状态，再勾选 EasyTier 与 Tailscale 的只读权限。带写权限的令牌会被拒绝。",
+    "skipVerify": "跳过证书校验",
+    "skipVerifyHelp": "仅用于使用自签证书的内网实例，公网地址不生效。",
+    "allowPublic": "我了解风险，仍使用公网地址",
+    "publicWarning": "这个实例的地址在公网上。建议改用 Tailscale、EasyTier 等组网内的地址，并在对方限制可访问管理界面的来源。",
+    "confirmUnbind": "解除绑定并删除本机保存的令牌？",
+    "unbind": "解除绑定",
+    "save": "校验并绑定",
+    "done": "已绑定",
+    "doneUnverified": "已绑定。对方版本较旧，无法核实令牌的全部权限，请确认它是只读令牌。",
+    "urlChange": "修改协议、主机或端口后需要重新绑定。",
+    "manage": "绑定设置",
+    "action": "绑定状态"
+  },
+  "status": {
+    "loading": "正在读取",
+    "ok": "正常",
+    "warn": "有异常",
+    "error": "读取失败",
+    "uptime": "已运行 {time}",
+    "memory": "内存",
+    "disk": "磁盘",
+    "down": "下行",
+    "up": "上行",
+    "noAccess": "令牌没有 {list} 的读取权限",
+    "tunnelError": "未能读取 {list} 的状态",
+    "moduleErrors": "有错误的模块：{list}"
+  },
+  "failure": {
+    "unauthorized": "令牌无效、已停用或已过期，请重新绑定",
+    "forbidden": "令牌权限不足，或本机地址不被对方允许",
+    "timeout": "连接超时",
+    "refused": "对方拒绝连接",
+    "dns": "域名解析失败",
+    "tls": "HTTPS 证书校验失败",
+    "redirect": "对方返回了跳转，请检查地址",
+    "invalid": "返回的内容不是 Gately 接口的响应",
+    "public": "地址已指向公网，请重新绑定并确认",
+    "publicInsecure": "公网地址必须使用证书有效的 HTTPS",
+    "unreachable": "无法连接"
+  },
+  "tunnel": {
+    "starting": "启动中",
+    "login": "等待登录",
+    "stopped": "未运行",
+    "peers": "{count} 个节点"
+  }
 }

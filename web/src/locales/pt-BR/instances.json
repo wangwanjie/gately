@@ -1,7 +1,7 @@
 {
   "title": "Instâncias favoritas",
   "desc": "Guarde os endereços de outras instâncias do Gately e abra-os em uma nova aba com um clique.",
-  "notice": "Aqui ficam salvos apenas o endereço e o apelido, sem contas ou tokens de outras instâncias. Faça login na página de destino depois de abri-la.",
+  "notice": "Vincule um token somente leitura de outra instância para ver o estado dela aqui. O token fica salvo apenas nesta máquina, e a outra instância nunca armazena o endereço nem as credenciais desta. Para administrá-la, abra-a e faça login.",
   "search": "Buscar apelido, endereço, grupo ou observação; Enter abre a primeira correspondência",
   "keyboardHelp": "Use ↑ ↓ para selecionar e Enter para abrir a instância destacada.",
   "count": "{count} de {max}",
@@ -24,5 +24,57 @@
   "errUrlFormat": "O endereço deve começar com http:// ou https://",
   "errUrlCredentials": "O endereço não pode conter usuário ou senha",
   "errUrlQuery": "O endereço não pode conter parâmetros de consulta",
-  "errUrlDuplicate": "Este endereço já está nos favoritos"
+  "errUrlDuplicate": "Este endereço já está nos favoritos",
+  "bind": {
+    "title": "Vincular \"{name}\"",
+    "help": "Depois de vinculada, esta máquina lê o estado da outra instância enquanto esta página está aberta. A conexão é unidirecional e não dá à outra instância acesso a esta máquina.",
+    "token": "Token somente leitura",
+    "replace": "Informe um novo token para substituir o salvo",
+    "tokenHelp": "Crie-o na página \"Tokens de API\" da outra instância com permissão de leitura de \"Estado do sistema\". Para ver as redes mesh, adicione leitura do EasyTier e do Tailscale. Tokens com permissão de gravação são recusados.",
+    "skipVerify": "Ignorar a verificação do certificado",
+    "skipVerifyHelp": "Somente para instâncias da rede local com certificado autoassinado; não se aplica a endereços públicos.",
+    "allowPublic": "Entendo o risco e quero usar o endereço público",
+    "publicWarning": "O endereço desta instância está na internet. Recomenda-se um endereço dentro de uma rede mesh, como Tailscale ou EasyTier, e limitar lá as origens que acessam a administração.",
+    "confirmUnbind": "Desvincular e excluir o token salvo nesta máquina?",
+    "unbind": "Desvincular",
+    "save": "Verificar e vincular",
+    "done": "Vinculada",
+    "doneUnverified": "Vinculada. A outra instância usa uma versão mais antiga e nem todas as permissões do token puderam ser verificadas. Confirme que ele é somente leitura.",
+    "urlChange": "Será preciso vincular novamente se você mudar o esquema, o host ou a porta.",
+    "manage": "Configurar vínculo",
+    "action": "Vincular estado"
+  },
+  "status": {
+    "loading": "Lendo",
+    "ok": "Normal",
+    "warn": "Requer atenção",
+    "error": "Indisponível",
+    "uptime": "Ativa há {time}",
+    "memory": "Memória",
+    "disk": "Disco",
+    "down": "Download",
+    "up": "Upload",
+    "noAccess": "O token não tem permissão de leitura para {list}",
+    "tunnelError": "Não foi possível ler o estado de {list}",
+    "moduleErrors": "Módulos com erros: {list}"
+  },
+  "failure": {
+    "unauthorized": "O token é inválido, está desativado ou expirou; vincule novamente",
+    "forbidden": "O token não tem permissão suficiente ou o endereço desta máquina não é permitido",
+    "timeout": "Tempo de conexão esgotado",
+    "refused": "Conexão recusada",
+    "dns": "Não foi possível resolver o domínio",
+    "tls": "Falha na verificação do certificado HTTPS",
+    "redirect": "O endereço retornou um redirecionamento; verifique-o",
+    "invalid": "A resposta não é da API do Gately",
+    "public": "O endereço agora é público; vincule novamente para confirmar",
+    "publicInsecure": "Um endereço público deve usar HTTPS com certificado válido",
+    "unreachable": "Não foi possível conectar"
+  },
+  "tunnel": {
+    "starting": "Iniciando",
+    "login": "Aguardando login",
+    "stopped": "Parado",
+    "peers": "Nós: {count}"
+  }
 }

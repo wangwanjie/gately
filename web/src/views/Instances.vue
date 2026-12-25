@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHeader :title="t('instances.title')" :desc="t('instances.desc')" :icon="Star">
-      <el-button :icon="RefreshCw" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
+      <el-button :icon="RefreshCw" :loading="loading" @click="refresh">{{ t('common.refresh') }}</el-button>
       <el-button v-if="!isReadonly" type="primary" :icon="Plus" :disabled="list.length >= MAX_INSTANCES" @click="openEditor()">{{ t('instances.add') }}</el-button>
     </PageHeader>
 
@@ -20,6 +20,12 @@
           @keydown.down.prevent="moveActive(1)"
           @keydown.up.prevent="moveActive(-1)"
         />
+        <span v-if="statusList.length" class="summary" data-test="instance-summary">
+          <StatusBadge v-if="counts.error" type="error" :text="`${t('instances.status.error')} ${counts.error}`" />
+          <StatusBadge v-if="counts.warn" type="warn" :text="`${t('instances.status.warn')} ${counts.warn}`" />
+          <StatusBadge v-if="counts.ok" type="ok" :text="`${t('instances.status.ok')} ${counts.ok}`" />
+        </span>
+        <FreshnessBadge v-if="hasBound && lastOk" :state="freshState" :last-ok="lastOk" :interval-ms="POLL_MS" />
         <span class="g-card-desc">{{ t('instances.count', { count: list.length, max: MAX_INSTANCES }) }}</span>
       </div>
       <div v-loading="loading && list.length > 0" class="g-card-body body">
@@ -39,18 +45,15 @@
                 <span class="muted">{{ urlParts(i.url).prefix }}</span><strong>{{ urlParts(i.url).host }}</strong><span class="muted">{{ urlParts(i.url).rest }}</span>
               </div>
               <div v-if="i.note" class="note">{{ i.note }}</div>
+              <InstanceStatusPanel v-if="i.bound" :status="statuses[i.key]" />
               <div class="actions">
                 <el-button type="primary" size="small" :icon="ExternalLink" @click="openInstance(i)">{{ t('instances.open') }}</el-button>
-                <el-button size="small" :icon="Copy" @click="copyUrl(i)">{{ t('instances.copyUrl') }}</el-button>
+                <!-- 管理员的按钮较多，复制地址收进「更多」，避免折行 -->
+                <el-button v-if="isReadonly" size="small" :icon="Copy" @click="copyUrl(i)">{{ t('instances.copyUrl') }}</el-button>
                 <template v-if="!isReadonly">
                   <el-button text size="small" :icon="Pencil" @click="openEditor(i)">{{ t('common.edit') }}</el-button>
-                  <el-button text size="small" :icon="ArrowUp" :disabled="saving || !canMove(i, -1)" :aria-label="t('instances.moveUp')" :title="t('instances.moveUp')" @click="move(i, -1)" />
-                  <el-button text size="small" :icon="ArrowDown" :disabled="saving || !canMove(i, 1)" :aria-label="t('instances.moveDown')" :title="t('instances.moveDown')" @click="move(i, 1)" />
-                  <el-popconfirm :title="t('instances.confirmDelete', { name: i.alias })" @confirm="remove(i)">
-                    <template #reference>
-                      <el-button text size="small" type="danger" :icon="Trash2" :disabled="saving">{{ t('common.delete') }}</el-button>
-                    </template>
-                  </el-popconfirm>
+                  <el-button text size="small" :icon="Activity" data-test="instance-bind" @click="openBind(i)">{{ i.bound ? t('instances.bind.manage') : t('instances.bind.action') }}</el-button>
+                  <MoreActions :items="moreItems(i)" />
                 </template>
               </div>
             </div>
@@ -60,6 +63,8 @@
       </div>
     </div>
 
+    <InstanceBindDialog v-model="bindVisible" :instance="binding" @changed="refresh" />
+
     <el-dialog v-model="editorVisible" :title="editing.key && exists(editing.key) ? t('instances.edit') : t('instances.add')" width="520px" :fullscreen="isMobile">
       <el-form ref="formRef" :model="editing" :rules="rules" label-width="90px" :label-position="labelPosition" @submit.prevent="saveEditor">
         <el-alert v-if="saveError" type="error" :closable="false" show-icon class="save-error" :title="saveError" />
@@ -67,6 +72,7 @@
         <el-form-item :label="t('instances.url')" prop="url">
           <el-input v-model="editing.url" placeholder="https://gately.example.com:8443" />
           <div class="form-help">{{ t('instances.urlHelp') }}</div>
+          <div v-if="editing.bound" class="form-help">{{ t('instances.bind.urlChange') }}</div>
         </el-form-item>
         <GroupInput v-model="editing.group" :groups="groupNames" />
         <el-form-item :label="t('instances.note')"><el-input v-model="editing.note" maxlength="200" /></el-form-item>
@@ -83,18 +89,25 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowUp, Copy, ExternalLink, Pencil, Plus, RefreshCw, Search, SearchX, Server, Star, Trash2 } from 'lucide-vue-next'
+import { Activity, ArrowDown, ArrowUp, Copy, ExternalLink, Pencil, Plus, RefreshCw, Search, SearchX, Server, Star, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly } from '../nav'
 import PageHeader from '../components/PageHeader.vue'
 import LoadError from '../components/LoadError.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ListSkeleton from '../components/ListSkeleton.vue'
+import FreshnessBadge from '../components/FreshnessBadge.vue'
+import InstanceBindDialog from '../components/InstanceBindDialog.vue'
+import InstanceStatusPanel from '../components/InstanceStatusPanel.vue'
+import MoreActions, { type MoreItem } from '../components/MoreActions.vue'
+import StatusBadge from '../components/StatusBadge.vue'
 import GroupInput from '../components/GroupInput.vue'
 import { copyText } from '../composables/useClipboard'
 import { useFormLayout } from '../composables/useIsMobile'
+import { useFreshness } from '../composables/useFreshness'
+import { usePolling } from '../composables/usePolling'
 import { validateForm } from '../composables/useFormValidate'
-import { MAX_ALIAS, MAX_INSTANCES, groupInstances, isDuplicate, matches, moveWithinGroup, newKey, urlParts, urlProblem, type Instance } from '../instances'
+import { MAX_ALIAS, MAX_INSTANCES, countLevels, groupInstances, isDuplicate, matches, moveWithinGroup, newKey, urlParts, urlProblem, type Instance, type InstanceStatus } from '../instances'
 
 const { t } = useI18n()
 const { isMobile, labelPosition } = useFormLayout()
@@ -150,6 +163,53 @@ async function load() {
   } finally {
     loading.value = false
   }
+}
+
+// ---- 状态汇总 ----
+// 只在本页打开且可见时轮询；没有绑定任何实例时不请求
+const POLL_MS = 10000
+const statuses = ref<Record<string, InstanceStatus>>({})
+const hasBound = computed(() => list.value.some((i) => i.bound))
+const statusList = computed(() => list.value.filter((i) => i.bound && statuses.value[i.key]).map((i) => statuses.value[i.key]))
+const counts = computed(() => countLevels(statusList.value))
+const { lastOk, state: freshState, markOk } = useFreshness(POLL_MS)
+
+async function loadStatus() {
+  if (!hasBound.value) {
+    statuses.value = {}
+    return
+  }
+  try {
+    const res = await api.get<{ statuses: InstanceStatus[] }>('/api/instances/status')
+    statuses.value = Object.fromEntries((res.statuses ?? []).map((s) => [s.key, s]))
+    markOk()
+  } catch {
+    // 保留上次结果，超过两个周期后由延迟标记提示
+  }
+}
+const polling = usePolling(loadStatus, POLL_MS)
+
+async function refresh() {
+  await load()
+  await loadStatus()
+}
+
+// ---- 绑定 ----
+const bindVisible = ref(false)
+const binding = ref<Instance>()
+
+function openBind(i: Instance) {
+  binding.value = i
+  bindVisible.value = true
+}
+
+function moreItems(i: Instance): MoreItem[] {
+  return [
+    { key: 'copy', label: t('instances.copyUrl'), icon: Copy, run: () => copyUrl(i) },
+    { key: 'up', label: t('instances.moveUp'), icon: ArrowUp, disabled: saving.value || !canMove(i, -1), run: () => move(i, -1) },
+    { key: 'down', label: t('instances.moveDown'), icon: ArrowDown, disabled: saving.value || !canMove(i, 1), run: () => move(i, 1) },
+    { key: 'delete', label: t('common.delete'), icon: Trash2, danger: true, disabled: saving.value, confirm: t('instances.confirmDelete', { name: i.alias }), run: () => remove(i) },
+  ]
 }
 
 // persist 整表替换保存；成功后以服务端返回的内容为准重新加载，失败时抛出由调用方提示
@@ -249,6 +309,8 @@ async function saveEditor() {
 
 onMounted(async () => {
   await load()
+  void loadStatus()
+  polling.start()
   nextTick(() => searchRef.value?.focus())
 })
 </script>
@@ -260,6 +322,11 @@ onMounted(async () => {
 .search {
   width: 360px;
   max-width: 100%;
+}
+.summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-2);
 }
 .body {
   min-height: 120px;

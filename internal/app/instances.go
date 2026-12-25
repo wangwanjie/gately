@@ -25,8 +25,8 @@ const (
 	maxInstanceGroup = 32
 )
 
-// Instance 是收藏的一个 Gately 实例：只保存地址与别名，不保存对方的账号、密码或令牌，
-// 打开时在浏览器新标签页中访问对方的管理界面，由对方自行要求登录。
+// Instance 是收藏的一个 Gately 实例：打开时在浏览器新标签页中访问对方的管理界面，由对方自行要求登录。
+// 默认只保存地址与别名；绑定只读令牌后可以汇总对方的状态（见 instances_status.go）。
 type Instance struct {
 	Key string `json:"key"`
 	// Alias 为别名，区分多台同名主机（例如两台都叫 gately 的路由器）
@@ -35,10 +35,35 @@ type Instance struct {
 	URL   string `json:"url"`
 	Group string `json:"group,omitempty"`
 	Note  string `json:"note,omitempty"`
+	// Binding 为读取状态的凭据，只写入配置文件；接口返回前清空，保存列表时忽略请求中的值
+	Binding *InstanceBinding `json:"binding,omitempty"`
+	// Bound 表示已绑定，只用于接口返回，不写入配置文件
+	Bound bool `json:"bound,omitempty"`
 }
 
 type instancesFile struct {
 	Instances []Instance `json:"instances"`
+}
+
+// find 按 key 查找条目，不存在时返回 nil。
+func (f *instancesFile) find(key string) *Instance {
+	for i := range f.Instances {
+		if f.Instances[i].Key == key {
+			return &f.Instances[i]
+		}
+	}
+	return nil
+}
+
+// view 返回去掉凭据、可以返回给界面的副本。
+func (f instancesFile) view() instancesFile {
+	out := instancesFile{Instances: make([]Instance, len(f.Instances))}
+	for i, it := range f.Instances {
+		it.Bound = it.Binding != nil
+		it.Binding = nil
+		out.Instances[i] = it
+	}
+	return out
 }
 
 // instancesMu 串行化实例收藏的读改写。
@@ -101,6 +126,7 @@ func (a *App) handleInstancesGet(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
+	f = f.view()
 	if !auth.Allowed(r.Context(), "instances:write") {
 		// 地址路径可能是对方实例的安全入口，只读身份只看协议与主机端口
 		for i := range f.Instances {
@@ -161,9 +187,22 @@ func (a *App) handleInstancesPut(w http.ResponseWriter, r *http.Request) {
 	}
 	instancesMu.Lock()
 	defer instancesMu.Unlock()
+	old, err := a.loadInstances()
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+	for i := range req.Instances {
+		it := &req.Instances[i]
+		it.Binding, it.Bound = nil, false
+		// 绑定只经专用接口修改。协议、主机或端口变了就解除绑定，令牌不会被发往新地址
+		if o := old.find(it.Key); o != nil && instanceBase(o.URL) == instanceBase(it.URL) {
+			it.Binding = o.Binding
+		}
+	}
 	if err := a.store.Save(instancesName, req); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	httpx.OK(w, req)
+	httpx.OK(w, req.view())
 }

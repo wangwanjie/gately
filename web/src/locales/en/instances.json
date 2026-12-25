@@ -1,7 +1,7 @@
 {
   "title": "Instance Bookmarks",
   "desc": "Bookmark the addresses of other Gately instances and open them in a new tab with one click.",
-  "notice": "Only addresses and aliases are saved here. Accounts and tokens of other instances are never stored. Sign in on the opened page.",
+  "notice": "Link a read-only token from another instance to see its status here. The token is stored only on this machine, and the other instance never stores this machine's address or credentials. To manage it, open it and sign in.",
   "search": "Search alias, address, group or note, press Enter to open the first match",
   "keyboardHelp": "Use ↑ ↓ to select and Enter to open the highlighted instance.",
   "count": "{count} / {max}",
@@ -24,5 +24,57 @@
   "errUrlFormat": "The address must start with http:// or https://",
   "errUrlCredentials": "The address cannot contain a username or password",
   "errUrlQuery": "The address cannot contain query parameters",
-  "errUrlDuplicate": "This address is already bookmarked"
+  "errUrlDuplicate": "This address is already bookmarked",
+  "bind": {
+    "title": "Link \"{name}\"",
+    "help": "Once linked, this machine reads the other instance's status while this page is open. The connection is one-way and gives the other instance no access to this machine.",
+    "token": "Read-only token",
+    "replace": "Enter a new token to replace the saved one",
+    "tokenHelp": "Create it on the other instance's \"API Tokens\" page with read permission for \"System status\". To see mesh networks, add read permission for EasyTier and Tailscale. Tokens with write permission are rejected.",
+    "skipVerify": "Skip certificate verification",
+    "skipVerifyHelp": "Only for LAN instances with a self-signed certificate; has no effect for public addresses.",
+    "allowPublic": "I understand the risk and want to use the public address",
+    "publicWarning": "This instance's address is on the public internet. An address inside a mesh network such as Tailscale or EasyTier is recommended, along with restricting which sources can reach its admin interface.",
+    "confirmUnbind": "Unlink and delete the token saved on this machine?",
+    "unbind": "Unlink",
+    "save": "Verify and link",
+    "done": "Linked",
+    "doneUnverified": "Linked. The other instance runs an older version, so not all token permissions could be verified. Make sure the token is read-only.",
+    "urlChange": "You need to link again after changing the scheme, host or port.",
+    "manage": "Link settings",
+    "action": "Link status"
+  },
+  "status": {
+    "loading": "Loading",
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "error": "Unavailable",
+    "uptime": "Up {time}",
+    "memory": "Memory",
+    "disk": "Disk",
+    "down": "Down",
+    "up": "Up",
+    "noAccess": "The token has no read permission for {list}",
+    "tunnelError": "Could not read the status of {list}",
+    "moduleErrors": "Modules with errors: {list}"
+  },
+  "failure": {
+    "unauthorized": "The token is invalid, disabled or expired; link again",
+    "forbidden": "The token lacks permission, or this machine's address is not allowed there",
+    "timeout": "Connection timed out",
+    "refused": "Connection refused",
+    "dns": "Domain name could not be resolved",
+    "tls": "HTTPS certificate verification failed",
+    "redirect": "The address returned a redirect; check it",
+    "invalid": "The response is not from a Gately API",
+    "public": "The address now points to the public internet; link again to confirm",
+    "publicInsecure": "A public address must use HTTPS with a valid certificate",
+    "unreachable": "Could not connect"
+  },
+  "tunnel": {
+    "starting": "Starting",
+    "login": "Waiting for sign-in",
+    "stopped": "Not running",
+    "peers": "Peers: {count}"
+  }
 }

@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Renvoie `{instances: [{key, alias, url, group, note}]}`. Les favoris d'instances ne conservent que l'adresse d'administration et l'alias des autres instances Gately, jamais leur compte, mot de passe ou jeton. Les comptes en lecture seule et les jetons de lecture peuvent la consulter, mais `url` ne contient que le schéma et l'hôte ; le chemin (éventuellement l'entrée sécurisée de l'autre instance) est masqué.\n\nPermission requise : `instances:read`.",
+        "description": "Renvoie `{instances: [{key, alias, url, group, note, bound}]}`. `bound` indique qu'un jeton en lecture seule est associé ; le jeton lui-même n'est jamais renvoyé. Les comptes en lecture seule et les jetons de lecture peuvent la consulter, mais `url` ne contient que le schéma et l'hôte ; le chemin (éventuellement l'entrée sécurisée de l'autre instance) est masqué.\n\nPermission requise : `instances:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Le corps de la requête est `{instances: [...]}` et remplace toute la liste (ajout, modification, suppression et réorganisation se font ainsi), avec au plus 100 entrées. `url` doit être une adresse http ou https complète, sans nom d'utilisateur, mot de passe ni paramètres de requête ; les adresses ne peuvent pas se répéter. Les entrées sans `key` en reçoivent une automatiquement.\n\nPermission requise : `instances:write`.",
+        "description": "Le corps de la requête est `{instances: [...]}` et remplace toute la liste (ajout, modification, suppression et réorganisation se font ainsi), avec au plus 100 entrées. `url` doit être une adresse http ou https complète, sans nom d'utilisateur, mot de passe ni paramètres de requête ; les adresses ne peuvent pas se répéter. Les entrées sans `key` en reçoivent une automatiquement. `bound` et `binding` sont ignorés ; si le schéma, l'hôte ou le port de `url` change, l'instance est dissociée automatiquement.\n\nPermission requise : `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Les requêtes répétées dans les 5 secondes renvoient le résultat précédent. `state` vaut online ou un code d'échec (par exemple unauthorized, forbidden, timeout, tls) ; `errorModules` contient les ID des modules en erreur, `tunnels` les instances EasyTier et Tailscale activées avec leur nombre de nœuds, et `tunnelAccess` le résultat de lecture de chaque module de réseau maillé (ok, forbidden, error). Les débits sont en octets par seconde.\n\nPermission requise : `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Résumer l'état des instances associées",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Session de connexion (administrateur) uniquement. Supprime le jeton enregistré sur cette machine et conserve le favori. Le jeton de l'autre instance doit être supprimé sur sa page « Jetons d'API ».\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Dissocier une instance",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Session de connexion (administrateur) uniquement. Corps : `token` est un jeton d'API en lecture seule créé sur l'autre instance et nécessite au moins `status:read` ; `skipVerify` ignore la vérification du certificat, pour les adresses privées uniquement ; `allowPublic` confirme l'accès par une adresse publique. L'autre instance est contactée pour vérification avant l'enregistrement : un jeton avec droit d'écriture renvoie 400, une adresse publique non confirmée renvoie 409. `scopesVerified` à false signifie que l'autre instance utilise une version plus ancienne et que toutes les autorisations n'ont pas pu être vérifiées.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Associer une instance avec un jeton en lecture seule",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

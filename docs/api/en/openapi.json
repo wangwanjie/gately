@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Returns `{instances: [{key, alias, url, group, note}]}`. Instance bookmarks store only the management address and alias of other Gately instances, never their account, password or token. Read-only accounts and read tokens can view it, but `url` holds only the scheme and host; the path (possibly the other instance's secure entrance) is masked.\n\nRequired permission: `instances:read`.",
+        "description": "Returns `{instances: [{key, alias, url, group, note, bound}]}`. `bound` means a read-only token is linked; the token itself is never returned. Read-only accounts and read tokens can view it, but `url` holds only the scheme and host; the path (possibly the other instance's secure entrance) is masked.\n\nRequired permission: `instances:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "The request body is `{instances: [...]}` and replaces the whole list (adding, editing, deleting and reordering are all done this way), with at most 100 entries. `url` must be a full http or https address without a username, password or query parameters; addresses cannot repeat. Entries without a `key` are assigned one automatically.\n\nRequired permission: `instances:write`.",
+        "description": "The request body is `{instances: [...]}` and replaces the whole list (adding, editing, deleting and reordering are all done this way), with at most 100 entries. `url` must be a full http or https address without a username, password or query parameters; addresses cannot repeat. Entries without a `key` are assigned one automatically. `bound` and `binding` are ignored; changing the scheme, host or port of `url` unlinks the instance automatically.\n\nRequired permission: `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Repeated queries within 5 seconds return the previous result. `state` is online or a failure code (such as unauthorized, forbidden, timeout, tls); `errorModules` lists the IDs of modules with errors, `tunnels` the enabled EasyTier and Tailscale instances with their peer counts, and `tunnelAccess` the read result per mesh module (ok, forbidden, error). Rates are in bytes per second.\n\nRequired permission: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Summarize the status of linked instances",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Login session (administrator) only. Deletes the token stored on this machine and keeps the bookmark. The token on the other instance has to be deleted on its \"API Tokens\" page.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Unlink an instance",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Login session (administrator) only. Request body: `token` is a read-only API token created on the other instance and needs at least `status:read`; `skipVerify` skips certificate verification, for private addresses only; `allowPublic` confirms access over a public address. The other instance is contacted for verification before saving: a token with write permission returns 400, and an unconfirmed public address returns 409. `scopesVerified` false means the other instance runs an older version and not all permissions could be verified.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Link an instance with a read-only token",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

@@ -1274,6 +1274,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/logs/timeline/objects` | `logs:read` | Lister les objets sélectionnables pour la chronologie des incidents |
 | GET | `/api/instances` | `instances:read` | Lire les favoris d'instances |
 | PUT | `/api/instances` | `instances:write` | Enregistrer les favoris d'instances |
+| GET | `/api/instances/status` | `instances:read` | Résumer l'état des instances associées |
+| PUT | `/api/instances/{key}/binding` | Session connectée uniquement | Associer une instance avec un jeton en lecture seule |
+| DELETE | `/api/instances/{key}/binding` | Session connectée uniquement | Dissocier une instance |
 | GET | `/api/system/settings` | Session connectée uniquement | Lire les paramètres globaux |
 | PUT | `/api/system/settings` | Session connectée uniquement | Enregistrer les paramètres globaux |
 | GET | `/api/system/settings/secrets` | Session connectée uniquement | Afficher en clair les Client Secret de la connexion tierce |

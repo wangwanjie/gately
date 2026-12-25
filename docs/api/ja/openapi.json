@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "`{instances: [{key, alias, url, group, note}]}` を返します。インスタンスのお気に入りには他の Gately インスタンスの管理アドレスとエイリアスのみを保存し、相手のアカウント、パスワード、トークンは保存しません。読み取り専用アカウントと読み取りトークンも閲覧できますが、`url` にはスキームとホストだけが含まれ、パス（相手のセキュアエントリの可能性があります）はマスクされます。\n\n必要な権限: `instances:read`。",
+        "description": "`{instances: [{key, alias, url, group, note, bound}]}` を返します。`bound` は読み取り専用トークンが連携済みであることを示し、トークン自体は返しません。読み取り専用アカウントと読み取りトークンも閲覧できますが、`url` にはスキームとホストだけが含まれ、パス（相手のセキュアエントリの可能性があります）はマスクされます。\n\n必要な権限: `instances:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "リクエストボディは `{instances: [...]}` で、リスト全体を置き換えます（追加、変更、削除、並べ替えはすべてこれで行います）。最大 100 件です。`url` は http または https の完全なアドレスで、ユーザー名、パスワード、クエリパラメータを含められません。アドレスは重複できません。`key` のない項目には自動で割り当てられます。\n\n必要な権限: `instances:write`。",
+        "description": "リクエストボディは `{instances: [...]}` で、リスト全体を置き換えます（追加、変更、削除、並べ替えはすべてこれで行います）。最大 100 件です。`url` は http または https の完全なアドレスで、ユーザー名、パスワード、クエリパラメータを含められません。アドレスは重複できません。`key` のない項目には自動で割り当てられます。`bound` と `binding` は無視されます。`url` のスキーム、ホスト、ポートが変わると連携は自動的に解除されます。\n\n必要な権限: `instances:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "5 秒以内の再取得には前回の結果を返します。`state` は online または失敗理由のコード（unauthorized、forbidden、timeout、tls など）、`errorModules` はエラーのあるモジュール ID、`tunnels` は有効な EasyTier と Tailscale のインスタンスとノード数、`tunnelAccess` は各メッシュモジュールの読み取り結果（ok、forbidden、error）です。速度の単位はバイト/秒です。\n\n必要な権限: `instances:read`。",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "連携済みインスタンスのステータスを集約",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "ログインセッション（管理者）のみ利用できます。このマシンに保存したトークンを削除し、お気に入りは残します。相手側のトークンは相手の「API トークン」ページで削除してください。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "インスタンスの連携を解除",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "ログインセッション（管理者）のみ利用できます。リクエストボディ：`token` は相手側で作成した読み取り専用 API トークンで、少なくとも `status:read` が必要です。`skipVerify` は証明書の検証をスキップし、プライベートアドレスでのみ使えます。`allowPublic` はパブリックアドレス経由のアクセスを確認済みとします。保存前に相手へ接続して検証し、書き込み権限のあるトークンは 400、未確認のパブリックアドレスは 409 を返します。`scopesVerified` が false の場合、相手のバージョンが古く、すべての権限は確認できていません。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "リクエストパラメーターが不正です"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンが無効、期限切れ、または未ログインです"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "トークンに必要な権限がありません"
+          }
+        },
+        "summary": "インスタンスに読み取り専用トークンを連携",
+        "tags": [
+          "システム"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

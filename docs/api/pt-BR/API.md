@@ -1274,6 +1274,9 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/logs/timeline/objects` | `logs:read` | Listar os objetos selecionáveis na linha do tempo de incidentes |
 | GET | `/api/instances` | `instances:read` | Ler os favoritos de instâncias |
 | PUT | `/api/instances` | `instances:write` | Salvar os favoritos de instâncias |
+| GET | `/api/instances/status` | `instances:read` | Resumir o estado das instâncias vinculadas |
+| PUT | `/api/instances/{key}/binding` | Somente sessão de login | Vincular uma instância com um token somente leitura |
+| DELETE | `/api/instances/{key}/binding` | Somente sessão de login | Desvincular uma instância |
 | GET | `/api/system/settings` | Somente sessão de login | Ler configurações globais |
 | PUT | `/api/system/settings` | Somente sessão de login | Salvar configurações globais |
 | GET | `/api/system/settings/secrets` | Somente sessão de login | Ver Client Secrets do login de terceiros em texto puro |

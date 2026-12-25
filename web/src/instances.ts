@@ -6,6 +6,8 @@ export interface Instance {
   url: string
   group: string
   note: string
+  // 是否已绑定只读令牌（令牌本身不会返回）
+  bound?: boolean
 }
 
 export const MAX_INSTANCES = 100
@@ -121,4 +123,71 @@ export function moveWithinGroup(list: Instance[], key: string, dir: -1 | 1): Ins
 // newKey 生成客户端条目标识
 export function newKey(): string {
   return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+}
+
+// ---- 状态汇总 ----
+
+export interface InstanceUsage {
+  used: number
+  total: number
+}
+
+export interface InstanceTunnel {
+  kind: string
+  name: string
+  state: string
+  online: number
+  total: number
+}
+
+// InstanceStatus 对应 GET /api/instances/status 的一项，state 为 online 或失败原因代码
+export interface InstanceStatus {
+  key: string
+  state: string
+  checkedAt: string
+  latencyMs: number
+  serverName?: string
+  version?: string
+  os?: string
+  arch?: string
+  bootTime?: number
+  cpu?: number
+  memory?: InstanceUsage
+  disk?: InstanceUsage
+  rxRate?: number
+  txRate?: number
+  errorModules: string[]
+  tunnels: InstanceTunnel[]
+  tunnelAccess: Record<string, string>
+}
+
+export type InstanceLevel = 'ok' | 'warn' | 'error'
+
+// instanceLevel 判断实例的整体状态：读不到为 error；在线但有模块报错或组网未运行为 warn
+export function instanceLevel(s: InstanceStatus): InstanceLevel {
+  if (s.state !== 'online') {
+    return 'error'
+  }
+  return s.errorModules.length > 0 || s.tunnels.some((x) => x.state !== 'running') ? 'warn' : 'ok'
+}
+
+// countLevels 统计各状态的实例数，用于页面顶部的概要
+export function countLevels(list: InstanceStatus[]): Record<InstanceLevel, number> {
+  const n: Record<InstanceLevel, number> = { ok: 0, warn: 0, error: 0 }
+  for (const s of list) {
+    n[instanceLevel(s)]++
+  }
+  return n
+}
+
+// 界面有对应说明的失败原因；其他值（例如更新版本新增的）按无法连接显示
+const FAILURES = ['unauthorized', 'forbidden', 'timeout', 'refused', 'dns', 'tls', 'redirect', 'invalid', 'public', 'publicInsecure']
+
+export function failureKey(state: string): string {
+  return FAILURES.includes(state) ? state : 'unreachable'
+}
+
+// usagePercent 返回占用百分比，没有数据时为 undefined
+export function usagePercent(u: InstanceUsage | undefined): number | undefined {
+  return u && u.total > 0 ? Math.min(100, (u.used / u.total) * 100) : undefined
 }

@@ -1,7 +1,7 @@
 {
   "title": "實例收藏",
   "desc": "收藏其他 Gately 實例的位址，一鍵在新分頁開啟。",
-  "notice": "這裡只儲存位址與別名，不會儲存其他實例的帳號或權杖。開啟後請在對方頁面登入。",
+  "notice": "綁定對方的唯讀權杖後，可在這裡彙總各實例的狀態。權杖只儲存在本機，對方不會儲存本機的位址或憑據。管理對方仍需開啟後登入。",
   "search": "搜尋別名、位址、分組或備註，按 Enter 開啟第一個符合項目",
   "keyboardHelp": "按 ↑ ↓ 選擇，按 Enter 開啟反白的實例。",
   "count": "{count} / {max} 個",
@@ -24,5 +24,57 @@
   "errUrlFormat": "位址須以 http:// 或 https:// 開頭",
   "errUrlCredentials": "位址中不可包含使用者名稱或密碼",
   "errUrlQuery": "位址中不可包含查詢參數",
-  "errUrlDuplicate": "這個位址已經收藏過了"
+  "errUrlDuplicate": "這個位址已經收藏過了",
+  "bind": {
+    "title": "綁定「{name}」",
+    "help": "綁定後，本機會在開啟此頁時向對方讀取狀態。連線是單向的，對方無法藉此存取本機。",
+    "token": "唯讀權杖",
+    "replace": "填寫新權杖以取代已儲存的權杖",
+    "tokenHelp": "在對方的「API 權杖」頁建立，勾選「系統狀態」的唯讀權限；要檢視組網狀態，再勾選 EasyTier 與 Tailscale 的唯讀權限。帶寫入權限的權杖會被拒絕。",
+    "skipVerify": "略過憑證驗證",
+    "skipVerifyHelp": "僅用於使用自簽憑證的內網實例，公網位址不生效。",
+    "allowPublic": "我了解風險，仍使用公網位址",
+    "publicWarning": "這個實例的位址在公網上。建議改用 Tailscale、EasyTier 等組網內的位址，並在對方限制可存取管理介面的來源。",
+    "confirmUnbind": "解除綁定並刪除本機儲存的權杖？",
+    "unbind": "解除綁定",
+    "save": "驗證並綁定",
+    "done": "已綁定",
+    "doneUnverified": "已綁定。對方版本較舊，無法核實權杖的全部權限，請確認它是唯讀權杖。",
+    "urlChange": "修改協定、主機或連接埠後需要重新綁定。",
+    "manage": "綁定設定",
+    "action": "綁定狀態"
+  },
+  "status": {
+    "loading": "正在讀取",
+    "ok": "正常",
+    "warn": "有異常",
+    "error": "讀取失敗",
+    "uptime": "已執行 {time}",
+    "memory": "記憶體",
+    "disk": "磁碟",
+    "down": "下行",
+    "up": "上行",
+    "noAccess": "權杖沒有 {list} 的讀取權限",
+    "tunnelError": "未能讀取 {list} 的狀態",
+    "moduleErrors": "有錯誤的模組：{list}"
+  },
+  "failure": {
+    "unauthorized": "權杖無效、已停用或已過期，請重新綁定",
+    "forbidden": "權杖權限不足，或本機位址不被對方允許",
+    "timeout": "連線逾時",
+    "refused": "對方拒絕連線",
+    "dns": "網域解析失敗",
+    "tls": "HTTPS 憑證驗證失敗",
+    "redirect": "對方回傳了重新導向，請檢查位址",
+    "invalid": "回傳的內容不是 Gately 介面的回應",
+    "public": "位址已指向公網，請重新綁定並確認",
+    "publicInsecure": "公網位址必須使用憑證有效的 HTTPS",
+    "unreachable": "無法連線"
+  },
+  "tunnel": {
+    "starting": "啟動中",
+    "login": "等待登入",
+    "stopped": "未執行",
+    "peers": "{count} 個節點"
+  }
 }

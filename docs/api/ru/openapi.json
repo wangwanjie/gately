@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Возвращает `{instances: [{key, alias, url, group, note}]}`. Избранные экземпляры хранят только адрес управления и псевдоним других экземпляров Gately, но не их учётную запись, пароль или токен. Учётные записи и токены только для чтения могут её просматривать, но `url` содержит лишь схему и хост; путь (возможно, защищённый вход другого экземпляра) маскируется.\n\nТребуемое разрешение: `instances:read`.",
+        "description": "Возвращает `{instances: [{key, alias, url, group, note, bound}]}`. `bound` означает, что привязан токен только для чтения; сам токен не возвращается. Учётные записи и токены только для чтения могут её просматривать, но `url` содержит лишь схему и хост; путь (возможно, защищённый вход другого экземпляра) маскируется.\n\nТребуемое разрешение: `instances:read`.",
         "responses": {
           "200": {
             "description": "Успешно"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Тело запроса: `{instances: [...]}`; заменяет весь список целиком (добавление, изменение, удаление и сортировка выполняются так), не более 100 элементов. `url` должен быть полным адресом http или https без имени пользователя, пароля и параметров запроса; адреса не должны повторяться. Элементам без `key` ключ назначается автоматически.\n\nТребуемое разрешение: `instances:write`.",
+        "description": "Тело запроса: `{instances: [...]}`; заменяет весь список целиком (добавление, изменение, удаление и сортировка выполняются так), не более 100 элементов. `url` должен быть полным адресом http или https без имени пользователя, пароля и параметров запроса; адреса не должны повторяться. Элементам без `key` ключ назначается автоматически. `bound` и `binding` игнорируются; при изменении схемы, хоста или порта в `url` экземпляр отвязывается автоматически.\n\nТребуемое разрешение: `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Повторные запросы в течение 5 секунд возвращают прежний результат. `state` — online или код ошибки (например, unauthorized, forbidden, timeout, tls); `errorModules` — ID модулей с ошибками, `tunnels` — включённые экземпляры EasyTier и Tailscale с числом узлов, `tunnelAccess` — результат чтения каждого модуля mesh-сети (ok, forbidden, error). Скорость указана в байтах в секунду.\n\nТребуемое разрешение: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Сводка состояния привязанных экземпляров",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Только для сеанса входа (администратор). Удаляет токен, сохранённый на этом устройстве, и оставляет закладку. Токен другого экземпляра нужно удалить на его странице «API-токены».\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "summary": "Отвязать экземпляр",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Только для сеанса входа (администратор). Тело запроса: `token` — API-токен только для чтения, созданный на другом экземпляре, требуется как минимум `status:read`; `skipVerify` пропускает проверку сертификата, только для частных адресов; `allowPublic` подтверждает доступ через публичный адрес. Перед сохранением выполняется проверка с подключением к другому экземпляру: токен с правом записи возвращает 400, неподтверждённый публичный адрес — 409. `scopesVerified` со значением false означает, что другой экземпляр старой версии и проверить все права не удалось.\n\n**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Ошибка параметров запроса"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Токен недействителен, истёк или вход не выполнен"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "У токена нет необходимого права"
+          }
+        },
+        "summary": "Привязать экземпляр с токеном только для чтения",
+        "tags": [
+          "Система"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {

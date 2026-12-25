@@ -1274,6 +1274,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/logs/timeline/objects` | `logs:read` | 列出故障时间线可选的对象 |
 | GET | `/api/instances` | `instances:read` | 读取实例收藏 |
 | PUT | `/api/instances` | `instances:write` | 保存实例收藏 |
+| GET | `/api/instances/status` | `instances:read` | 汇总已绑定实例的状态 |
+| PUT | `/api/instances/{key}/binding` | 仅登录会话 | 绑定实例的只读令牌 |
+| DELETE | `/api/instances/{key}/binding` | 仅登录会话 | 解除实例绑定 |
 | GET | `/api/system/settings` | 仅登录会话 | 读取全局设置 |
 | PUT | `/api/system/settings` | 仅登录会话 | 保存全局设置 |
 | GET | `/api/system/settings/secrets` | 仅登录会话 | 查看第三方登录 Client Secret 明文 |

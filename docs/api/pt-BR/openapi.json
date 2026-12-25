@@ -35023,7 +35023,7 @@
     },
     "/api/instances": {
       "get": {
-        "description": "Retorna `{instances: [{key, alias, url, group, note}]}`. Os favoritos de instâncias guardam apenas o endereço de administração e o apelido de outras instâncias do Gately, nunca a conta, a senha ou o token delas. Contas somente leitura e tokens de leitura podem vê-la, mas `url` contém apenas o esquema e o host; o caminho (possivelmente a entrada segura da outra instância) é mascarado.\n\nPermissão necessária: `instances:read`.",
+        "description": "Retorna `{instances: [{key, alias, url, group, note, bound}]}`. `bound` indica que um token somente leitura está vinculado; o token em si nunca é retornado. Contas somente leitura e tokens de leitura podem vê-la, mas `url` contém apenas o esquema e o host; o caminho (possivelmente a entrada segura da outra instância) é mascarado.\n\nPermissão necessária: `instances:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -35072,7 +35072,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "O corpo da requisição é `{instances: [...]}` e substitui a lista inteira (adicionar, editar, excluir e reordenar são feitos assim), com no máximo 100 entradas. `url` deve ser um endereço http ou https completo, sem usuário, senha ou parâmetros de consulta; os endereços não podem se repetir. Entradas sem `key` recebem uma automaticamente.\n\nPermissão necessária: `instances:write`.",
+        "description": "O corpo da requisição é `{instances: [...]}` e substitui a lista inteira (adicionar, editar, excluir e reordenar são feitos assim), com no máximo 100 entradas. `url` deve ser um endereço http ou https completo, sem usuário, senha ou parâmetros de consulta; os endereços não podem se repetir. Entradas sem `key` recebem uma automaticamente. `bound` e `binding` são ignorados; se o esquema, o host ou a porta de `url` mudar, a instância é desvinculada automaticamente.\n\nPermissão necessária: `instances:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -35128,6 +35128,176 @@
         ],
         "x-required-scope": "instances:write",
         "x-token-allowed": true
+      }
+    },
+    "/api/instances/status": {
+      "get": {
+        "description": "Consultas repetidas em até 5 segundos retornam o resultado anterior. `state` é online ou um código de falha (como unauthorized, forbidden, timeout, tls); `errorModules` traz os IDs dos módulos com erros, `tunnels` as instâncias ativas do EasyTier e do Tailscale com a quantidade de nós e `tunnelAccess` o resultado de leitura de cada módulo de rede mesh (ok, forbidden, error). As taxas são em bytes por segundo.\n\nPermissão necessária: `instances:read`.",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Resumir o estado das instâncias vinculadas",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "instances:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/instances/{key}/binding": {
+      "delete": {
+        "description": "Somente com sessão de login (administrador). Exclui o token salvo nesta máquina e mantém o favorito. O token da outra instância deve ser excluído na página \"Tokens de API\" dela.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Desvincular uma instância",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      },
+      "put": {
+        "description": "Somente com sessão de login (administrador). Corpo: `token` é um token de API somente leitura criado na outra instância e precisa de pelo menos `status:read`; `skipVerify` ignora a verificação do certificado, somente para endereços privados; `allowPublic` confirma o acesso por um endereço público. A outra instância é contatada para verificação antes de salvar: um token com permissão de gravação retorna 400 e um endereço público não confirmado retorna 409. `scopesVerified` false significa que a outra instância usa uma versão mais antiga e nem todas as permissões puderam ser verificadas.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Vincular uma instância com um token somente leitura",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/knock/firewall/rules": {
