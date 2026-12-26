@@ -199,6 +199,8 @@ El icono del escritorio abre la interfaz de administración a través de la pasa
 
 El acceso a través de la pasarela lo controla fnOS, y solo los administradores de fnOS pueden abrirla. La ruta de acceso segura y «Acceso solo desde la red local» se aplican únicamente al acceso directo por el puerto 16680. En la red local, `http://<dirección del NAS>:16680` sigue funcionando.
 
+Cuando un sitio del mismo Gately actúa como proxy inverso de la interfaz de fnOS, también puedes abrir Gately desde el icono del escritorio e iniciar sesión sin ajustes adicionales. La versión v0.8.1 y anteriores se quedan en la página de inicio de sesión: activa en ellas «Reenviar las cookies de administración» en las opciones de backend de ese sitio.
+
 ### Iniciar sesión con tu sesión de administrador de fnOS
 
 Activa «Iniciar sesión con fnOS» en «Ajustes → Acceso de administración» y los administradores que tengan la sesión iniciada en fnOS entrarán en Gately directamente desde el icono del escritorio, sin contraseña ni código de verificación en dos pasos:

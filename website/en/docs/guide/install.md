@@ -197,6 +197,8 @@ The desktop icon opens the admin UI through the fnOS unified gateway at `/app/ga
 
 Access through the gateway is controlled by fnOS, and only fnOS administrators can open it. The secure entrance path and "LAN-only access" apply only to direct access on port 16680. On the LAN, `http://<NAS address>:16680` still works.
 
+When a site on the same Gately proxies the fnOS web UI, you can also open Gately from the desktop icon and sign in without extra settings. v0.8.1 and earlier stay on the sign-in page; enable "Forward admin cookies" in that site's backend options there.
+
 ### Sign in with your fnOS administrator session
 
 Turn on "Sign in with fnOS" under "Settings → Admin Access" and administrators who are signed in to fnOS enter Gately straight from the desktop icon, without a password or two-step code:

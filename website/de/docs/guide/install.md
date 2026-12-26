@@ -199,6 +199,8 @@ Das Desktop-Symbol öffnet die Verwaltungsoberfläche über das einheitliche fnO
 
 Den Zugriff über das Gateway kontrolliert fnOS; nur fnOS-Administratoren können es öffnen. „Sicherer Einstieg“ und „Nur LAN-Zugriff“ gelten nur für den direkten Zugriff auf Port 16680. Im LAN funktioniert `http://<NAS-Adresse>:16680` weiterhin.
 
+Auch wenn eine Site desselben Gately die fnOS-Oberfläche als Reverse-Proxy bereitstellt, können Sie Gately über das Desktop-Symbol öffnen und sich ohne weitere Einstellungen anmelden. v0.8.1 und älter bleiben auf der Anmeldeseite; aktivieren Sie dort „Admin-Cookies weiterleiten“ in den Backend-Optionen dieser Site.
+
 ### Anmeldung mit der fnOS-Administratorsitzung
 
 Aktivieren Sie „Mit fnOS anmelden“ unter „Einstellungen → Verwaltungszugang“, dann gelangen bei fnOS angemeldete Administratoren über das Desktop-Symbol direkt in Gately, ohne Passwort und Bestätigungscode:

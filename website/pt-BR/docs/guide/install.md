@@ -199,6 +199,8 @@ O ícone da área de trabalho abre a interface de administração pelo gateway u
 
 O acesso pelo gateway é controlado pelo fnOS, e somente administradores do fnOS podem abri-lo. A entrada segura e o "Acesso somente pela rede local" valem apenas para o acesso direto pela porta 16680. Na rede local, `http://<endereço do NAS>:16680` continua funcionando.
 
+Quando um site do mesmo Gately faz proxy reverso da interface do fnOS, você também pode abrir o Gately pelo ícone da área de trabalho e fazer login sem ajustes extras. A v0.8.1 e anteriores ficam na página de login: nelas, ative "Encaminhar cookies de administração" nas opções de backend desse site.
+
 ### Entrar com a sessão de administrador do fnOS
 
 Ative "Entrar com o fnOS" em "Configurações → Acesso administrativo" e os administradores que já estão conectados ao fnOS entram no Gately direto pelo ícone da área de trabalho, sem senha nem código de verificação em dois fatores:

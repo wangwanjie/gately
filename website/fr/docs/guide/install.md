@@ -199,6 +199,8 @@ L'icône du bureau ouvre l'interface d'administration via la passerelle unifiée
 
 L'accès via la passerelle est contrôlé par fnOS, et seuls les administrateurs fnOS peuvent l'ouvrir. Le chemin d'accès secret et « Accès réseau local uniquement » s'appliquent uniquement à l'accès direct sur le port 16680. Sur le réseau local, `http://<adresse du NAS>:16680` reste accessible.
 
+Lorsqu'un site du même Gately sert de proxy à l'interface fnOS, vous pouvez aussi ouvrir Gately depuis l'icône du bureau et vous connecter sans réglage supplémentaire. Les versions v0.8.1 et antérieures restent sur la page de connexion : activez-y « Transmettre les cookies d'administration » dans les options de backend de ce site.
+
 ### Connexion avec votre session d'administrateur fnOS
 
 Activez « Connexion via fnOS » dans « Paramètres → Accès d'administration » et les administrateurs déjà connectés à fnOS entrent dans Gately directement depuis l'icône du bureau, sans mot de passe ni code à deux facteurs :
