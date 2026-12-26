@@ -800,7 +800,7 @@ func (l *listenerRunner) startHTTP3(addr string) error {
 		return err
 	}
 	l.h3pc = pc
-	key := l.key
+	key, srv := l.key, l.srv
 	l.h3 = &http3.Server{
 		Handler:     l,
 		TLSConfig:   http3.ConfigureTLSConfig(l.srv.TLSConfig),
@@ -808,6 +808,9 @@ func (l *listenerRunner) startHTTP3(addr string) error {
 		// 请求上下文派生自 QUIC 连接，不经过 srv 的 BaseContext 与 ConnContext，监听 key 在这里另外记下；
 		// QUIC 连接不是 net.Conn，没有 ctxKeyConn，两端地址由 http3 记在上下文中（见 markAdminHop）
 		ConnContext: func(ctx context.Context, _ *quic.Conn) context.Context {
+			// 反向代理（httputil.ReverseProxy）只在上下文中有 http.ServerContextKey 时，才会在后端响应中途断开时中止请求，
+			// 否则按测试环境处理：正常结束响应，访客会把截断的内容当作完整响应
+			ctx = context.WithValue(ctx, http.ServerContextKey, srv)
 			return context.WithValue(ctx, ctxKeyListenerKey{}, key)
 		},
 	}
