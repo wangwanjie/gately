@@ -172,3 +172,20 @@ func TestSetTOTPTrustDays(t *testing.T) {
 		t.Fatalf("0 天时不应签发凭据: %+v %v", res, err)
 	}
 }
+
+// 凭据到期后调大天数不会让它重新有效；调大天数也不延长已签发的凭据。
+func TestTOTPTrustExpiryFixedAtIssue(t *testing.T) {
+	m, pass, secret, now := trustManager(t)
+	res := trustLogin(t, m, pass, secret, now)
+	if err := m.SetTOTPTrustDays(30); err != nil {
+		t.Fatal(err)
+	}
+	*now = now.Add(6 * 24 * time.Hour)
+	if !m.VerifyTOTPTrust(res.Trust) {
+		t.Fatal("到期前应有效")
+	}
+	*now = now.Add(4 * 24 * time.Hour)
+	if m.VerifyTOTPTrust(res.Trust) {
+		t.Fatal("第 10 天应已过期")
+	}
+}

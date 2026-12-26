@@ -32,6 +32,8 @@ type totpTrustPayload struct {
 	User string `json:"u"`
 	// Iat 为签发时间：有效期按校验时的设置计算，缩短天数或关闭该功能对已签发的凭据同样生效
 	Iat int64 `json:"i"`
+	// Exp 为签发时确定的到期时间：之后调大天数不会让已经过期的凭据重新有效
+	Exp int64 `json:"e"`
 	// Ver、Epoch 与会话令牌的含义相同；TOTP 为两步验证密钥的摘要
 	Ver   string `json:"v"`
 	TOTP  string `json:"t"`
@@ -93,10 +95,11 @@ func issueTOTPTrust(acc Account, now time.Time) (string, time.Time) {
 	if acc.TOTPSecret == "" || days <= 0 {
 		return "", time.Time{}
 	}
-	body, _ := json.Marshal(totpTrustPayload{User: acc.Username, Iat: now.Unix(), Ver: hashVersion(acc.PasswordHash),
+	exp := now.AddDate(0, 0, days)
+	body, _ := json.Marshal(totpTrustPayload{User: acc.Username, Iat: now.Unix(), Exp: exp.Unix(), Ver: hashVersion(acc.PasswordHash),
 		TOTP: hashVersion(acc.TOTPSecret), Epoch: acc.SessionEpoch})
 	p := base64.RawURLEncoding.EncodeToString(body)
-	return p + "." + base64.RawURLEncoding.EncodeToString(totpTrustMAC(acc.SessionSecret, p)), now.AddDate(0, 0, days)
+	return p + "." + base64.RawURLEncoding.EncodeToString(totpTrustMAC(acc.SessionSecret, p)), exp
 }
 
 // totpTrusted 判断信任凭据对账号当前状态是否有效。
@@ -121,7 +124,7 @@ func totpTrusted(acc Account, value string, now time.Time) bool {
 	if err := json.Unmarshal(raw, &pl); err != nil {
 		return false
 	}
-	if !now.Before(time.Unix(pl.Iat, 0).AddDate(0, 0, days)) {
+	if now.Unix() >= pl.Exp || !now.Before(time.Unix(pl.Iat, 0).AddDate(0, 0, days)) {
 		return false
 	}
 	return pl.User == acc.Username && pl.Ver == hashVersion(acc.PasswordHash) && pl.TOTP == hashVersion(acc.TOTPSecret) && pl.Epoch == acc.SessionEpoch
