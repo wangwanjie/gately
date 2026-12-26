@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "필요한 권한: `docker:write`.",
+        "description": "실행 중인 컨테이너를 백그라운드 작업으로 확인하고 작업 ID를 반환합니다. 레지스트리의 이미지 매니페스트만 읽어 로컬 이미지와 비교하며, 이미지를 내려받거나 가져오지 않습니다.\n\n필요한 권한: `docker:write`.",
         "responses": {
           "200": {
             "description": "성공"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "필요한 권한: `docker:write`.",
+        "description": "레지스트리의 이미지 매니페스트만 읽어 로컬 이미지와 비교하며, 이미지를 내려받거나 가져오지 않습니다.\n\n필요한 권한: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "`host`, `mirrors`, `registries`, `proxy`, `autoCheckHours`를 포함합니다. `proxy`는 모듈 수준 네트워크 프록시입니다. 비워 두면 사용하지 않고, `direct`는 직접 연결, `update`는 전역 업데이트 프록시를 사용하며, `http://`, `https://`, `socks5://` 주소도 지정할 수 있습니다. 설정하면 풀, 업그레이드, 업데이트 확인 시 Gately가 프록시를 통해 이미지를 내려받은 뒤 데몬으로 가져옵니다. 태그가 있는 참조만 지원합니다.\n\n필요한 권한: `docker:read`.",
+        "description": "`host`, `mirrors`, `registries`, `proxy`, `autoCheckHours`를 포함합니다. `proxy`는 모듈 수준 네트워크 프록시입니다. 비워 두면 사용하지 않고, `direct`는 직접 연결, `update`는 전역 업데이트 프록시를 사용하며, `http://`, `https://`, `socks5://` 주소도 지정할 수 있습니다. 설정하면 풀과 업그레이드 시 Gately가 프록시로 이미지를 내려받아 데몬에 가져옵니다(태그가 있는 참조만). 업데이트 확인은 프록시로 조회하며 이미지를 내려받지 않습니다.\n\n필요한 권한: `docker:read`.",
         "responses": {
           "200": {
             "description": "성공"

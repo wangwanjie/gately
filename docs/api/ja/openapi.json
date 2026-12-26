@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "必要な権限: `docker:write`。",
+        "description": "実行中のコンテナをバックグラウンドタスクで確認し、タスク ID を返します。レジストリのイメージマニフェストを読み取ってローカルのイメージと比較するだけで、ダウンロードも取り込みも行いません。\n\n必要な権限: `docker:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "必要な権限: `docker:write`。",
+        "description": "レジストリのイメージマニフェストを読み取ってローカルのイメージと比較するだけで、ダウンロードも取り込みも行いません。\n\n必要な権限: `docker:write`。",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "`host`、`mirrors`、`registries`、`proxy`、`autoCheckHours` を含みます。`proxy` はモジュール単位のネットワークプロキシです。空欄は使用しない、`direct` は直接接続、`update` はグローバルの更新プロキシを使用、または `http://`、`https://`、`socks5://` のアドレスを指定します。設定すると、取得・アップグレード・更新確認では Gately がプロキシ経由でイメージをダウンロードしてからデーモンにインポートします。タグ付きの参照のみ対応します。\n\n必要な権限: `docker:read`。",
+        "description": "`host`、`mirrors`、`registries`、`proxy`、`autoCheckHours` を含みます。`proxy` はモジュール単位のネットワークプロキシです。空欄は使用しない、`direct` は直接接続、`update` はグローバルの更新プロキシを使用、または `http://`、`https://`、`socks5://` のアドレスを指定します。 設定すると、取得とアップグレードでは Gately がプロキシ経由でイメージをダウンロードしてデーモンに取り込みます（タグ付きの参照のみ）。更新確認はプロキシ経由で照会し、イメージはダウンロードしません。\n\n必要な権限: `docker:read`。",
         "responses": {
           "200": {
             "description": "成功"

@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Permissão necessária: `docker:write`.",
+        "description": "Verifica os contêineres em execução em uma tarefa em segundo plano e retorna o ID da tarefa. Apenas lê o manifesto da imagem no registro e o compara com a imagem local; nada é baixado nem importado.\n\nPermissão necessária: `docker:write`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Permissão necessária: `docker:write`.",
+        "description": "Apenas lê o manifesto da imagem no registro e o compara com a imagem local; nada é baixado nem importado.\n\nPermissão necessária: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contém `host`, `mirrors`, `registries`, `proxy` e `autoCheckHours`. `proxy` é o proxy de rede em nível de módulo: vazio não usa nenhum, `direct` conecta diretamente, `update` usa o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`; quando definido, pulls, atualizações e verificações de atualização baixam a imagem pelo proxy a partir do Gately e depois a importam para o daemon; somente referências com tag são suportadas.\n\nPermissão necessária: `docker:read`.",
+        "description": "Contém `host`, `mirrors`, `registries`, `proxy` e `autoCheckHours`. `proxy` é o proxy de rede em nível de módulo: vazio não usa nenhum, `direct` conecta diretamente, `update` usa o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`; com ele, o Gately baixa as imagens pelo proxy ao fazer pull e atualizar e as importa no daemon (somente referências com tag); a verificação de atualizações consulta pelo proxy sem baixar imagens.\n\nPermissão necessária: `docker:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"sort"
 	"strings"
 	"sync"
@@ -70,10 +71,10 @@ func (e *skipError) Error() string {
 	return "本地镜像，仓库中不存在，无法检查更新: " + e.Ref
 }
 
-// isRepoMissing 判断拉取错误是否表示仓库里没有这个镜像（或需要登录才能看到）。
+// isRepoMissing 判断查询错误是否表示仓库里没有这个镜像（或需要登录才能看到）。
 func isRepoMissing(err error) bool {
 	msg := strings.ToLower(err.Error())
-	for _, k := range []string{"pull access denied", "repository does not exist", "manifest unknown", "requested access to the resource is denied"} {
+	for _, k := range []string{"pull access denied", "repository does not exist", "manifest unknown", "manifest_unknown", "name unknown", "name_unknown", "denied", "unauthorized"} {
 		if strings.Contains(msg, k) {
 			return true
 		}
@@ -96,11 +97,14 @@ type Module struct {
 	stopWatch context.CancelFunc
 	parent    context.Context
 	auto      *autoRunner
-	// notified 记录定时检查已通知过的更新（容器 ID -> 最新镜像 ID），同一个新镜像只通知一次，由 mu 保护
+	// notified 记录定时检查已通知过的更新（容器 ID -> 最新镜像标识），同一个新镜像只通知一次，由 mu 保护
 	notified map[string]string
 
 	composeMu    sync.Mutex
 	composeCache composeInfo
+
+	// registryTransport 非空时替代按代理设置建立的连接，供测试使用
+	registryTransport http.RoundTripper
 
 	// 总览页摘要缓存
 	summary summaryCache
@@ -214,49 +218,6 @@ func containerImage(info map[string]json.RawMessage) (ref, imageID, name string,
 		err = errors.New("容器使用镜像 ID 创建，无法检查更新")
 	}
 	return
-}
-
-// checkUpdate 拉取最新镜像并与容器当前镜像比较。
-func (m *Module) checkUpdate(ctx context.Context, c *Client, id string) (bool, error) {
-	has, _, err := m.checkUpdateMemo(ctx, c, id, nil)
-	return has, err
-}
-
-// checkUpdateMemo 与 checkUpdate 相同，另外返回拉取到的最新镜像 ID；
-// memo 记录本轮已拉取的镜像引用及其最新镜像 ID，批量检查时同一引用只拉取一次。
-func (m *Module) checkUpdateMemo(ctx context.Context, c *Client, id string, memo map[string]string) (bool, string, error) {
-	info, err := c.Inspect(ctx, id)
-	if err != nil {
-		return false, "", err
-	}
-	ref, cur, _, err := containerImage(info)
-	if err != nil {
-		return false, "", err
-	}
-	// 引用里固定了摘要：拉取只会得到同一个镜像，检查更新没有意义
-	if strings.Contains(ref, "@sha256:") {
-		return false, "", &skipError{Reason: skipPinned, Ref: ref}
-	}
-	latest, ok := memo[ref]
-	if !ok {
-		if err := m.pullImageWithMirrors(ctx, c, ref, nil); err != nil {
-			// 仓库里找不到该镜像，且本地镜像没有仓库摘要（从未从仓库拉取过），说明是本地构建的镜像
-			if isRepoMissing(err) {
-				if digests, found, derr := c.ImageRepoDigests(ctx, ref); derr == nil && found && len(digests) == 0 {
-					return false, "", &skipError{Reason: skipLocal, Ref: ref}
-				}
-			}
-			return false, "", fmt.Errorf("拉取 %s 失败: %w", ref, err)
-		}
-		latest, err = c.ImageID(ctx, ref)
-		if err != nil {
-			return false, "", err
-		}
-		if memo != nil {
-			memo[ref] = latest
-		}
-	}
-	return latest != "" && latest != cur, latest, nil
 }
 
 // upgrade 拉取最新镜像并按原配置重建容器；新容器启动失败时恢复旧容器。

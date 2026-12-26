@@ -111,6 +111,7 @@ func TestPullViaProxy(t *testing.T) {
 	defer srv.Close()
 
 	m := newModule(t, "unix://"+sock)
+	m.registryTransport = nil
 	m.settings.Proxy = proxy.URL
 	c, err := m.client()
 	if err != nil {

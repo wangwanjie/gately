@@ -721,7 +721,7 @@ func (m *Module) handleCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), waitTimeout)
 	defer cancel()
-	has, err := m.checkUpdate(ctx, c, id)
+	has, _, err := newUpdateChecker(m, c).check(ctx, id)
 	info := UpdateInfo{Checked: time.Now(), HasUpdate: has}
 	var se *skipError
 	if errors.As(err, &se) {
@@ -779,24 +779,20 @@ func (m *Module) handleUpgrade(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]string{"id": newID})
 }
 
-// checkAll 逐个检查运行中容器的镜像更新并记录结果。同一个镜像引用只拉取一次。
-// found 非空时对每个有新版本的容器回调，latest 为拉取到的最新镜像 ID。
+// checkAll 并发检查运行中容器的镜像更新并记录结果，只查询仓库，不下载镜像。同一个镜像引用只查询一次。
+// found 非空时对每个有新版本的容器回调，latest 为仓库中最新镜像的标识；progress 与 found 不会被并发调用。
 func (m *Module) checkAll(ctx context.Context, c *Client, progress func(string), found func(ct Container, latest string)) error {
 	list, err := c.Containers(ctx)
 	if err != nil {
 		return err
 	}
-	memo := map[string]string{}
+	checker := newUpdateChecker(m, c)
 	total, updates, skipped := 0, 0, 0
-	for _, ct := range list {
-		if ct.State != "running" {
-			continue
-		}
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		total++
-		has, latest, err := m.checkUpdateMemo(ctx, c, ct.ID, memo)
+	// mu 保护计数并让 progress 与 found 依次执行
+	var mu sync.Mutex
+	record := func(ct Container, has bool, latest string, err error) {
+		mu.Lock()
+		defer mu.Unlock()
 		info := UpdateInfo{Checked: time.Now(), HasUpdate: has}
 		var se *skipError
 		switch {
@@ -823,6 +819,33 @@ func (m *Module) checkAll(ctx context.Context, c *Client, progress func(string),
 		m.mu.Lock()
 		m.updates[ct.ID] = info
 		m.mu.Unlock()
+	}
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, checkConcurrency)
+	for _, ct := range list {
+		if ct.State != "running" {
+			continue
+		}
+		total++
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			if ctx.Err() != nil {
+				return
+			}
+			has, latest, err := checker.check(ctx, ct.ID)
+			// 任务被中断时的错误不是检查结果，保留上次的记录
+			if err != nil && ctx.Err() != nil {
+				return
+			}
+			record(ct, has, latest, err)
+		}()
+	}
+	wg.Wait()
+	if ctx.Err() != nil {
+		return ctx.Err()
 	}
 	progress(fmt.Sprintf("检查完成：共 %d 个运行中容器，%d 个有更新", total, updates))
 	if skipped > 0 {
@@ -1049,7 +1072,7 @@ func (m *Module) autoCheckOnce(ctx context.Context) {
 	// start 用于区分本轮检查过的容器：checkAll 只检查运行中的容器，记录时间晚于 start 的才是本轮结果
 	start := time.Now()
 	found := 0
-	// 本轮有更新的容器（容器 ID -> 最新镜像 ID）与其中尚未通知过的容器
+	// 本轮有更新的容器（容器 ID -> 最新镜像标识）与其中尚未通知过的容器
 	current := map[string]string{}
 	var fresh []string
 	err = m.checkAll(cctx, c, func(line string) {

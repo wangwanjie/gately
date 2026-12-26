@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Permiso necesario: `docker:write`.",
+        "description": "Comprueba los contenedores en ejecución en una tarea en segundo plano y devuelve el ID de la tarea. Solo lee el manifiesto de la imagen en el registro y lo compara con la imagen local; no descarga ni importa nada.\n\nPermiso necesario: `docker:write`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Permiso necesario: `docker:write`.",
+        "description": "Solo lee el manifiesto de la imagen en el registro y lo compara con la imagen local; no descarga ni importa nada.\n\nPermiso necesario: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; una vez configurado, los pulls, las actualizaciones y las comprobaciones de actualización descargan la imagen a través del proxy desde Gately y luego la importan al daemon; solo se admiten referencias con etiqueta.\n\nPermiso necesario: `docker:read`.",
+        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; con él, Gately descarga las imágenes por el proxy al hacer pull y actualizar y las importa en el daemon (solo referencias con etiqueta); la comprobación de actualizaciones consulta por el proxy sin descargar imágenes.\n\nPermiso necesario: `docker:read`.",
         "responses": {
           "200": {
             "description": "Correcto"

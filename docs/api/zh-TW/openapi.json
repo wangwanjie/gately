@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "所需權限：`docker:write`。",
+        "description": "在背景任務中檢查執行中的容器，傳回任務 ID。只讀取倉庫中的映像檔清單並與本機映像檔比對，不下載也不匯入映像檔。\n\n所需權限：`docker:write`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "所需權限：`docker:write`。",
+        "description": "只讀取倉庫中的映像檔清單並與本機映像檔比對，不下載也不匯入映像檔。\n\n所需權限：`docker:write`。",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 與 `autoCheckHours`。`proxy` 為模組層級的網路代理：留空不使用，`direct` 直連，`update` 使用全域更新代理，或 `http://`、`https://`、`socks5://` 位址；設定後拉取、升級與檢查更新由 Gately 經代理下載映像檔再匯入守護行程，僅支援帶標籤的參照。\n\n所需權限：`docker:read`。",
+        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 與 `autoCheckHours`。`proxy` 為模組層級的網路代理：留空不使用，`direct` 直連，`update` 使用全域更新代理，或 `http://`、`https://`、`socks5://` 位址；設定後拉取與升級由 Gately 經代理下載映像檔再匯入守護行程，僅支援帶標籤的參照；檢查更新經代理查詢，不下載映像檔。\n\n所需權限：`docker:read`。",
         "responses": {
           "200": {
             "description": "成功"

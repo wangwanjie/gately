@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Required permission: `docker:write`.",
+        "description": "Checks running containers in a background task and returns the task ID. Only reads the image manifest from the registry and compares it with the local image; nothing is downloaded or imported.\n\nRequired permission: `docker:write`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Required permission: `docker:write`.",
+        "description": "Only reads the image manifest from the registry and compares it with the local image; nothing is downloaded or imported.\n\nRequired permission: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; when set, pulls, upgrades and update checks download the image through the proxy from Gately and then import it into the daemon; only tagged references are supported.\n\nRequired permission: `docker:read`.",
+        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; with it set, Gately downloads images through the proxy for pulls and upgrades and imports them into the daemon (tagged references only); update checks query through the proxy without downloading images.\n\nRequired permission: `docker:read`.",
         "responses": {
           "200": {
             "description": "Success"

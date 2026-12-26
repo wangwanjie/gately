@@ -108,6 +108,17 @@ func (f *fakeDocker) handler(w http.ResponseWriter, r *http.Request) {
 			binary.BigEndian.PutUint32(h[4:], uint32(len(s)))
 			_, _ = w.Write(append(h, s...))
 		}
+	case parts[0] == "distribution" && parts[len(parts)-1] == "json":
+		// 查询仓库中的当前摘要：假仓库里镜像 ID 与摘要相同（containerd 镜像存储即如此）
+		if f.failPull {
+			http.Error(w, `{"message":"toomanyrequests"}`, http.StatusInternalServerError)
+			return
+		}
+		if f.denyPull {
+			http.Error(w, `{"message":"errors:\ndenied: requested access to the resource is denied\nunauthorized: authentication required\n"}`, http.StatusForbidden)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"Descriptor": map[string]any{"digest": f.pullTo}})
 	case p == "/images/create":
 		if f.failPull {
 			http.Error(w, `{"message":"toomanyrequests"}`, http.StatusInternalServerError)
@@ -122,6 +133,13 @@ func (f *fakeDocker) handler(w http.ResponseWriter, r *http.Request) {
 		f.images[ref] = f.pullTo
 	case len(parts) >= 3 && parts[0] == "images" && parts[len(parts)-1] == "json":
 		ref := strings.Join(parts[1:len(parts)-1], "/")
+		for name, id := range f.images {
+			// 与 Docker 一致：也可以按镜像 ID 查询
+			if id == ref {
+				ref = name
+				break
+			}
+		}
 		if id, ok := f.images[ref]; ok {
 			_ = json.NewEncoder(w).Encode(map[string]any{"Id": id, "RepoDigests": f.digests[ref]})
 			return
@@ -169,8 +187,9 @@ func startFake(t *testing.T) (*fakeDocker, string) {
 			},
 			"State": map[string]any{"Running": true},
 		}},
-		images: map[string]string{"nginx:1.27": "sha256:old"},
-		pullTo: "sha256:new",
+		images:  map[string]string{"nginx:1.27": "sha256:old"},
+		digests: map[string][]string{"nginx:1.27": {"nginx@sha256:old"}},
+		pullTo:  "sha256:new",
 	}
 	sock := filepath.Join(t.TempDir(), "d.sock")
 	ln, err := net.Listen("unix", sock)
@@ -190,7 +209,16 @@ func newModule(t *testing.T, host string) *Module {
 		t.Fatal(err)
 	}
 	m.settings.Host = host
+	// 测试不访问真实的镜像仓库；需要时由各用例改为 nil 或本地仓库
+	m.registryTransport = offlineTransport{}
 	return m
+}
+
+// offlineTransport 拒绝一切请求，模拟 Gately 自身无法访问镜像仓库。
+type offlineTransport struct{}
+
+func (offlineTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, errors.New("network is unreachable")
 }
 
 func TestClientBasics(t *testing.T) {
@@ -244,7 +272,7 @@ func TestUpgradePreservesConfig(t *testing.T) {
 	for id := range f.containers {
 		oldID = id
 	}
-	has, err := m.checkUpdate(ctx, c, oldID)
+	has, _, err := newUpdateChecker(m, c).check(ctx, oldID)
 	if err != nil || !has {
 		t.Fatalf("应检测到更新: %v %v", has, err)
 	}
@@ -489,9 +517,10 @@ func TestCheckSkipsLocalAndPinnedImages(t *testing.T) {
 	}
 	f.mu.Lock()
 	f.denyPull = true
+	f.digests = nil
 	f.mu.Unlock()
 	var se *skipError
-	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); !errors.As(err, &se) || se.Reason != skipLocal {
+	if _, _, err := newUpdateChecker(m, c).check(ctx, id); !errors.As(err, &se) || se.Reason != skipLocal {
 		t.Fatalf("没有仓库摘要的本地镜像应标记为 local: %v", err)
 	}
 	var lines []string
@@ -508,14 +537,14 @@ func TestCheckSkipsLocalAndPinnedImages(t *testing.T) {
 	f.mu.Lock()
 	f.digests = map[string][]string{"nginx:1.27": {"nginx@sha256:abc"}}
 	f.mu.Unlock()
-	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); err == nil || errors.As(err, &se) {
+	if _, _, err := newUpdateChecker(m, c).check(ctx, id); err == nil || errors.As(err, &se) {
 		t.Fatalf("有仓库摘要的镜像拉取失败应是普通错误: %v", err)
 	}
 	// 引用里固定了摘要
 	f.mu.Lock()
 	f.containers[id]["Config"].(map[string]any)["Image"] = "nginx@sha256:" + strings.Repeat("a", 64)
 	f.mu.Unlock()
-	if _, _, err := m.checkUpdateMemo(ctx, c, id, nil); !errors.As(err, &se) || se.Reason != skipPinned {
+	if _, _, err := newUpdateChecker(m, c).check(ctx, id); !errors.As(err, &se) || se.Reason != skipPinned {
 		t.Fatalf("固定摘要的镜像应标记为 pinned: %v", err)
 	}
 }

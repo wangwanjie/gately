@@ -11,7 +11,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/google/go-containerregistry/pkg/authn"
 	"github.com/google/go-containerregistry/pkg/name"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
@@ -23,7 +22,7 @@ import (
 // proxyPullRepo 是代理拉取导入守护进程时使用的临时仓库名，导入后立即改回原名并删除。
 const proxyPullRepo = "gately.invalid/proxy-pull"
 
-// newProxyPullTag 为每次拉取生成独立的临时标签：多个拉取任务（手动拉取、升级、检查更新）可能同时进行，
+// newProxyPullTag 为每次拉取生成独立的临时标签：多个拉取任务（手动拉取、升级）可能同时进行，
 // 共用一个标签时后导入的镜像会覆盖先导入的，先完成的任务就会把别人的镜像改成自己的名字。
 func newProxyPullTag() string {
 	var b [8]byte
@@ -124,20 +123,13 @@ func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, progre
 	if err != nil {
 		return fmt.Errorf("读取守护进程平台失败: %w", err)
 	}
-	opts := []remote.Option{
-		remote.WithContext(ctx),
-		remote.WithTransport(proxyx.Client(setting, 0, false).Transport),
-		remote.WithPlatform(plat),
-	}
-	if user, pass, ok := m.registryCreds(ref); ok {
-		opts = append(opts, remote.WithAuth(authn.FromConfig(authn.AuthConfig{Username: user, Password: pass})))
-	}
+	opts := append(m.registryOptions(ctx, ref, setting), remote.WithPlatform(plat))
 	progress(fmt.Sprintf("经代理 %s 获取镜像清单 %s", proxyx.Describe(setting), ref))
 	img, err := remote.Image(tag, opts...)
 	if err != nil {
 		return fmt.Errorf("经代理获取镜像失败: %w", err)
 	}
-	// 本地已有同一镜像（镜像 ID 即配置摘要）时无需重复下载与导入，自动检查更新时尤其如此
+	// 本地已有同一镜像（镜像 ID 即配置摘要）时无需重复下载与导入
 	if want, e := img.ConfigName(); e == nil {
 		if have, e := c.ImageID(ctx, ref); e == nil && have == want.String() {
 			progress(fmt.Sprintf("本地镜像已是最新：%s", ref))

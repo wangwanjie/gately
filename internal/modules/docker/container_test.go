@@ -1172,9 +1172,9 @@ func TestCheckAllAndBatchUpgradeTasks(t *testing.T) {
 			{"Id": id, "Names": []string{"/web"}, "Image": "nginx:1.27", "State": "running"},
 			{"Id": "off", "Names": []string{"/off"}, "Image": "x", "State": "exited"},
 		}),
-		"GET /containers/" + id + "/json": ctrJSON(info),
-		"POST /images/create":             func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"status":"ok"}` + "\n")) },
-		"GET /images/nginx:1.27/json":     ctrJSON(map[string]string{"Id": "sha256:newer"}),
+		"GET /containers/" + id + "/json":   ctrJSON(info),
+		"GET /images/sha256:img/json":       ctrJSON(map[string]any{"Id": "sha256:img", "RepoDigests": []string{"nginx@sha256:old"}}),
+		"GET /distribution/nginx:1.27/json": ctrJSON(map[string]any{"Descriptor": map[string]string{"digest": "sha256:newer"}}),
 	})
 	m, api := ctrAPI(t, host)
 	for _, path := range []string{"/containers/check-all", "/images/upgrade-check"} {
@@ -1196,8 +1196,8 @@ func TestCheckAllAndBatchUpgradeTasks(t *testing.T) {
 	if !ok || !u.HasUpdate || offOK {
 		t.Errorf("应只记录运行中容器的更新结果: %+v %v", u, offOK)
 	}
-	if f.called("POST /images/create") != 2 {
-		t.Errorf("每轮检查应只拉取一次: %v", f.calls)
+	if f.called("GET /distribution/nginx:1.27/json") != 2 || f.called("POST /images/create") != 0 || f.called("POST /images/load") != 0 {
+		t.Errorf("每轮检查应只查询一次摘要，不拉取镜像: %v", f.calls)
 	}
 
 	// 批量升级：未知容器记为失败，任务以 error 结束

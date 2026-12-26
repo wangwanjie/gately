@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Prüft laufende Container in einer Hintergrundaufgabe und gibt die Aufgaben-ID zurück. Liest nur das Image-Manifest aus der Registry und vergleicht es mit dem lokalen Image; es wird nichts heruntergeladen oder importiert.\n\nErforderliche Berechtigung: `docker:write`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Liest nur das Image-Manifest aus der Registry und vergleicht es mit dem lokalen Image; es wird nichts heruntergeladen oder importiert.\n\nErforderliche Berechtigung: `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; ist er gesetzt, lädt Gately Images für Pull, Upgrade und Update-Prüfung über den Proxy herunter und importiert sie dann in den Daemon; nur Referenzen mit Tag werden unterstützt.\n\nErforderliche Berechtigung: `docker:read`.",
+        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; wenn gesetzt, lädt Gately Images beim Pull und Upgrade über den Proxy herunter und importiert sie in den Daemon (nur Referenzen mit Tag); die Update-Prüfung fragt über den Proxy ab, ohne Images herunterzuladen.\n\nErforderliche Berechtigung: `docker:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"

@@ -19005,7 +19005,7 @@
     },
     "/api/docker/containers/check-all": {
       "post": {
-        "description": "Permission requise : `docker:write`.",
+        "description": "Vérifie les conteneurs en cours d'exécution dans une tâche en arrière-plan et renvoie l'ID de la tâche. Lit seulement le manifeste de l'image dans le registre et le compare à l'image locale ; rien n'est téléchargé ni importé.\n\nPermission requise : `docker:write`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -19236,7 +19236,7 @@
     },
     "/api/docker/containers/{id}/check": {
       "post": {
-        "description": "Permission requise : `docker:write`.",
+        "description": "Lit seulement le manifeste de l'image dans le registre et le compare à l'image locale ; rien n'est téléchargé ni importé.\n\nPermission requise : `docker:write`.",
         "parameters": [
           {
             "in": "path",
@@ -22431,7 +22431,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contient `host`, `mirrors`, `registries`, `proxy` et `autoCheckHours`. `proxy` est le proxy réseau au niveau du module : vide, aucun proxy ; `direct` pour une connexion directe ; `update` pour utiliser le proxy de mise à jour global ; ou une adresse `http://`, `https://` ou `socks5://`. Une fois défini, les pulls, les mises à niveau et les vérifications de mise à jour téléchargent l’image via le proxy depuis Gately, puis l’importent dans le démon ; seules les références avec étiquette sont prises en charge.\n\nPermission requise : `docker:read`.",
+        "description": "Contient `host`, `mirrors`, `registries`, `proxy` et `autoCheckHours`. `proxy` est le proxy réseau au niveau du module : vide, aucun proxy ; `direct` pour une connexion directe ; `update` pour utiliser le proxy de mise à jour global ; ou une adresse `http://`, `https://` ou `socks5://`. Une fois défini, Gately télécharge les images via le proxy lors des pulls et mises à niveau et les importe dans le démon (références avec tag uniquement) ; la vérification des mises à jour interroge le registre via le proxy sans télécharger d'image.\n\nPermission requise : `docker:read`.",
         "responses": {
           "200": {
             "description": "Succès"
