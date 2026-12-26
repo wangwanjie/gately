@@ -1,4 +1,5 @@
 // 可用性监控的纯函数：数据类型、默认值、表单校验、状态条与延迟图的计算。不依赖 Vue，便于单元测试。
+import { scheduleError, type ScheduleError, type ScheduleKind } from './maintSchedule.ts'
 
 export type MonitorType = 'http' | 'tcp' | 'icmp'
 
@@ -71,7 +72,7 @@ export interface Incident {
   notified?: boolean
 }
 
-export type WindowKind = 'once' | 'daily' | 'weekly'
+export type WindowKind = ScheduleKind
 
 export interface MaintWindow {
   key?: string
@@ -186,11 +187,6 @@ export function isHTTPS(target: string): boolean {
   return /^https:\/\//i.test(target.trim())
 }
 
-// timeSlotValid 校验 HH:MM
-export function timeSlotValid(s: string): boolean {
-  return /^([01]\d|2[0-3]):[0-5]\d$/.test(s)
-}
-
 export type BarCell = { cls: 'ok' | 'fail' | 'maint' | 'none'; ms: number }
 
 // barCells 把最近的采样转成固定长度的状态条：不足 size 时左侧补空格；维护中的采样显示为灰色
@@ -291,26 +287,6 @@ export function timelineLink(key: string): string {
 }
 
 // windowError 校验维护窗口，返回错误类别，通过时为空串
-export function windowError(w: MaintWindow): '' | 'name' | 'start' | 'range' | 'duration' | 'days' {
-  if (!w.name.trim()) {
-    return 'name'
-  }
-  if (w.kind === 'once') {
-    const a = new Date(w.start).getTime()
-    const b = new Date(w.end).getTime()
-    if (Number.isNaN(a) || Number.isNaN(b)) {
-      return 'start'
-    }
-    return b > a ? '' : 'range'
-  }
-  if (!timeSlotValid(w.start)) {
-    return 'start'
-  }
-  if (!(w.duration >= 1 && w.duration <= 10080)) {
-    return 'duration'
-  }
-  if (w.kind === 'weekly' && w.days.length === 0) {
-    return 'days'
-  }
-  return ''
+export function windowError(w: MaintWindow): 'name' | ScheduleError {
+  return w.name.trim() ? scheduleError(w) : 'name'
 }

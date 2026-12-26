@@ -8,33 +8,7 @@
         </el-select>
         <div class="form-help">{{ t('uptime.windowScopeHelp') }}</div>
       </el-form-item>
-      <el-form-item :label="t('uptime.windowKind')">
-        <el-radio-group v-model="form.kind">
-          <el-radio-button value="once">{{ t('uptime.kindOnce') }}</el-radio-button>
-          <el-radio-button value="daily">{{ t('uptime.kindDaily') }}</el-radio-button>
-          <el-radio-button value="weekly">{{ t('uptime.kindWeekly') }}</el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <template v-if="form.kind === 'once'">
-        <el-form-item :label="t('uptime.windowPeriod')" prop="start">
-          <el-date-picker v-model="onceRange" type="datetimerange" :start-placeholder="t('uptime.windowStart')" :end-placeholder="t('uptime.windowEnd')" style="max-width: 100%" />
-          <div class="form-help">{{ t('uptime.windowOnceHelp') }}</div>
-        </el-form-item>
-      </template>
-      <template v-else>
-        <el-form-item :label="t('uptime.windowStartTime')" prop="start">
-          <el-input v-model="form.start" placeholder="03:00" maxlength="5" style="width: 120px" />
-          <div class="form-help">{{ t('uptime.windowTimeHelp', { tz: zoneLabel }) }}</div>
-        </el-form-item>
-        <el-form-item :label="t('uptime.windowDuration')" prop="duration">
-          <div class="num"><el-input-number v-model="form.duration" :min="1" :max="10080" controls-position="right" /><span class="meta">{{ t('uptime.minutes') }}</span></div>
-        </el-form-item>
-        <el-form-item v-if="form.kind === 'weekly'" :label="t('uptime.windowDays')" prop="days">
-          <el-checkbox-group v-model="form.days">
-            <el-checkbox v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-      </template>
+      <ScheduleFields :form="form" :zone-label="zoneLabel" />
       <el-form-item :label="t('common.remark')"><el-input v-model="form.remark" maxlength="200" /></el-form-item>
       <el-form-item :label="t('common.enable')"><el-switch v-model="form.enable" /></el-form-item>
     </el-form>
@@ -53,12 +27,16 @@ import { useI18n } from 'vue-i18n'
 import { api } from '../api'
 import { useFormLayout } from '../composables/useIsMobile'
 import { validateForm } from '../composables/useFormValidate'
+import { useSchedule } from '../composables/useSchedule'
+import { cleanSchedule } from '../maintSchedule'
+import ScheduleFields from './ScheduleFields.vue'
 import { defaultWindow, windowError, type MaintWindow, type MonitorView } from '../uptime'
 
 const props = defineProps<{ window: MaintWindow; monitors: MonitorView[]; zoneLabel: string }>()
 const emit = defineEmits<{ saved: [] }>()
 const visible = defineModel<boolean>({ default: false })
 const { t } = useI18n()
+const { scheduleRules } = useSchedule()
 const { isMobile, labelPosition } = useFormLayout()
 const formRef = ref<FormInstance>()
 const form = ref<MaintWindow>(defaultWindow())
@@ -70,62 +48,14 @@ watch(visible, (v) => {
   }
 })
 
-// 一次性窗口的起止：日期选择器使用 Date，提交时转成 RFC3339
-const onceRange = computed<[Date, Date] | null>({
-  get: () => {
-    const a = new Date(form.value.start)
-    const b = new Date(form.value.end)
-    return form.value.kind === 'once' && !Number.isNaN(a.getTime()) && !Number.isNaN(b.getTime()) ? ([a, b] as [Date, Date]) : null
-  },
-  set: (v) => {
-    form.value.start = v ? v[0].toISOString() : ''
-    form.value.end = v ? v[1].toISOString() : ''
-  },
-})
-
-const dayOptions = computed(() => [
-  { value: 1, label: t('uptime.day1') },
-  { value: 2, label: t('uptime.day2') },
-  { value: 3, label: t('uptime.day3') },
-  { value: 4, label: t('uptime.day4') },
-  { value: 5, label: t('uptime.day5') },
-  { value: 6, label: t('uptime.day6') },
-  { value: 0, label: t('uptime.day0') },
-])
-
-function messageOf(code: string): string {
-  switch (code) {
-    case 'name':
-      return t('uptime.errName')
-    case 'start':
-      return form.value.kind === 'once' ? t('uptime.errOnceStart') : t('uptime.errTimeSlot')
-    case 'range':
-      return t('uptime.errOnceRange')
-    case 'duration':
-      return t('uptime.errDuration')
-    default:
-      return t('uptime.errDays')
-  }
-}
-
-// 校验规则统一走 windowError，只在对应字段上显示自己的错误
-function ruleFor(...codes: string[]) {
-  return [
+const rules = computed<FormRules>(() => ({
+  name: [
     {
-      validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => {
-        const code = windowError(form.value)
-        cb(code && codes.includes(code) ? new Error(messageOf(code)) : undefined)
-      },
+      validator: (_r: unknown, _v: unknown, cb: (e?: Error) => void) => cb(windowError(form.value) === 'name' ? new Error(t('uptime.errName')) : undefined),
       trigger: 'change',
     },
-  ]
-}
-
-const rules = computed<FormRules>(() => ({
-  name: ruleFor('name'),
-  start: ruleFor('start', 'range'),
-  duration: ruleFor('duration'),
-  days: ruleFor('days'),
+  ],
+  ...scheduleRules(() => form.value),
 }))
 
 async function save() {
@@ -135,16 +65,7 @@ async function save() {
   saving.value = true
   try {
     const { key, ...body } = form.value
-    // 一次性窗口不使用星期，周期窗口不使用结束时间
-    const out = { ...body, name: body.name.trim() }
-    if (body.kind === 'once') {
-      out.days = []
-    } else {
-      out.end = ''
-      if (body.kind === 'daily') {
-        out.days = []
-      }
-    }
+    const out = cleanSchedule({ ...body, name: body.name.trim() })
     if (key) {
       await api.put(`/api/uptime/windows/${key}`, out)
     } else {
@@ -159,11 +80,3 @@ async function save() {
   }
 }
 </script>
-
-<style scoped>
-.num {
-  display: flex;
-  align-items: center;
-  gap: var(--g-space-3);
-}
-</style>

@@ -200,6 +200,7 @@ import { useGroupedList } from '../composables/useGroupSort'
 import { useCompactView } from '../composables/useCompactView'
 import { useFormLayout } from '../composables/useIsMobile'
 import { usePolling } from '../composables/usePolling'
+import { useSchedule } from '../composables/useSchedule'
 import { formatInZone } from '../timeline'
 import {
   barCells,
@@ -222,6 +223,7 @@ import {
 } from '../uptime'
 
 const { t, locale } = useI18n()
+const { kindLabel, scheduleText } = useSchedule()
 const { isMobile, labelPosition } = useFormLayout()
 // 通知中心模块来自会话信息，用 computed 保证加载后同步更新
 const notifyEnabled = computed(() => moduleEnabled('notify'))
@@ -292,39 +294,8 @@ function stateText(s: MonitorState): string {
   }
 }
 
-function kindLabel(k: string): string {
-  return k === 'once' ? t('uptime.kindOnce') : k === 'daily' ? t('uptime.kindDaily') : t('uptime.kindWeekly')
-}
-
-function dayName(d: number): string {
-  switch (d) {
-    case 1:
-      return t('uptime.day1')
-    case 2:
-      return t('uptime.day2')
-    case 3:
-      return t('uptime.day3')
-    case 4:
-      return t('uptime.day4')
-    case 5:
-      return t('uptime.day5')
-    case 6:
-      return t('uptime.day6')
-    default:
-      return t('uptime.day0')
-  }
-}
-
 function windowText(w: WindowView): string {
-  if (w.kind === 'once') {
-    return t('uptime.windowRange', { from: fmt(w.start), to: fmt(w.end) })
-  }
-  if (w.kind === 'weekly') {
-    const order = [1, 2, 3, 4, 5, 6, 0]
-    const days = order.filter((d) => w.days.includes(d)).map(dayName).join(t('uptime.separator'))
-    return t('uptime.windowWeekly', { days, start: w.start, minutes: w.duration })
-  }
-  return t('uptime.windowDaily', { start: w.start, minutes: w.duration })
+  return scheduleText(w, fmt)
 }
 
 function windowScope(w: WindowView): string {
