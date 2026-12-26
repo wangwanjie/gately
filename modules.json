@@ -1,7 +1,7 @@
 {
   "$comment": "Gately 定制构建清单：可选功能模块、语言档位与构建目标。docker 目标为多架构镜像，用仓库根目录的 Dockerfile 加 custombuild 输出的 dockerArgs 构建。build.gately.cn 按各版本 tag 下的这份文件生成选项；internal/modules/registry 的测试校验它与代码一致。baseSizeKB 为 linux/arm64 完整版的体积，sizeKB 为 linux/arm64 去掉该模块（语言档位则为去掉对应语言）后的体积减少量，均取整到 64 KB；这些体积由 go run ./tools/custombuild measure -write 实测写回，发版前重跑。",
   "schema": 1,
-  "baseSizeKB": 42176,
+  "baseSizeKB": 42496,
   "groups": [
     {
       "id": "network",
@@ -85,7 +85,7 @@
         "en": "Share ports by protocol, SNI and Host, replacing sslh and haproxy SNI routing"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "ddns",
@@ -121,7 +121,7 @@
         "en": "Reach services behind NAT1 without a public IP"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 256
     },
     {
       "id": "tailscale",
@@ -157,7 +157,7 @@
         "en": "Join a NetBird network (cloud or self-hosted)"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "easytier",
@@ -175,7 +175,7 @@
         "en": "Join an EasyTier mesh network (P2P first, self-hosted relays)"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "wireguard",
@@ -193,7 +193,7 @@
         "en": "WireGuard interfaces acting as server or client to link servers, routers and LANs"
       },
       "requires": [],
-      "sizeKB": 1344
+      "sizeKB": 1280
     },
     {
       "id": "frp",
@@ -211,7 +211,7 @@
         "en": "frpc / frps NAT traversal"
       },
       "requires": [],
-      "sizeKB": 704
+      "sizeKB": 640
     },
     {
       "id": "cloudflared",
@@ -229,7 +229,7 @@
         "en": "Publish internal services without a public IP"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "ssl",
@@ -297,7 +297,7 @@
         "en": "Ban malicious IPs at the system firewall"
       },
       "requires": [],
-      "sizeKB": 448
+      "sizeKB": 384
     },
     {
       "id": "knock",
@@ -315,7 +315,7 @@
         "en": "fwknop-compatible single packet knocking to open SSH and other ports on demand"
       },
       "requires": [],
-      "sizeKB": 320
+      "sizeKB": 256
     },
     {
       "id": "wol",
@@ -351,7 +351,7 @@
         "en": "SSH and local shell in your browser"
       },
       "requires": [],
-      "sizeKB": 1024
+      "sizeKB": 960
     },
     {
       "id": "cron",
@@ -405,7 +405,7 @@
         "en": "WebDAV file sharing service"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "ftp",
@@ -423,7 +423,7 @@
         "en": "FTP / FTPS file sharing service"
       },
       "requires": [],
-      "sizeKB": 320
+      "sizeKB": 256
     },
     {
       "id": "smb",
@@ -441,7 +441,7 @@
         "en": "SMB file sharing service"
       },
       "requires": [],
-      "sizeKB": 704
+      "sizeKB": 640
     },
     {
       "id": "filebrowser",
@@ -477,7 +477,7 @@
         "en": "Mount local directories, remote WebDAV or SMB shares and manage files online"
       },
       "requires": [],
-      "sizeKB": 960
+      "sizeKB": 896
     },
     {
       "id": "rclone",
@@ -495,7 +495,7 @@
         "en": "One-click rclone install to mount remote WebDAV drives as local disks or folders"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "notify",
@@ -513,7 +513,7 @@
         "en": "Push events to Telegram, email, WeCom and more"
       },
       "requires": [],
-      "sizeKB": 320
+      "sizeKB": 256
     },
     {
       "id": "ntfy",
@@ -531,7 +531,7 @@
         "en": "One-click self-hosted ntfy push server for the notification center"
       },
       "requires": [],
-      "sizeKB": 64
+      "sizeKB": 0
     },
     {
       "id": "perf",
@@ -549,7 +549,7 @@
         "en": "Performance trends and threshold alerts"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "uptime",
@@ -567,7 +567,7 @@
         "en": "Scheduled HTTP / TCP / ICMP checks, outage alerts and maintenance windows"
       },
       "requires": [],
-      "sizeKB": 192
+      "sizeKB": 128
     },
     {
       "id": "nettools",
@@ -585,7 +585,7 @@
         "en": "Ping, traceroute, port probe, DNS and LAN scan"
       },
       "requires": [],
-      "sizeKB": 128
+      "sizeKB": 64
     },
     {
       "id": "backup",
@@ -622,7 +622,7 @@
         "zh-TW": "簡體中文",
         "en": "Simplified Chinese"
       },
-      "sizeKB": 2752
+      "sizeKB": 2688
     },
     {
       "id": "cjk-en",
@@ -639,7 +639,7 @@
         "zh-TW": "簡體中文、繁體中文、英文",
         "en": "Simplified Chinese, Traditional Chinese, English"
       },
-      "sizeKB": 2112
+      "sizeKB": 2048
     },
     {
       "id": "all",
