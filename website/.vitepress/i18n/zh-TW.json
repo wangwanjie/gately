@@ -101,8 +101,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.8.1 發佈：監聽層國家過濾、靜態站點分路徑後端、DNS 憑證重複使用 →",
-      "link": "/zh-TW/news/v0.8.1"
+      "text": "v0.8.2 發佈：維護計畫與維護頁、多實例狀態彙總、Docker 檢查更新不再下載映像 →",
+      "link": "/zh-TW/news/v0.8.2"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

@@ -7,6 +7,10 @@ description: Release-Ankündigungen und Versionshinweise zu jeder Gately-Version
 
 Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Downloads jeder Version finden Sie unter [GitHub Releases](https://github.com/wangwanjie/gately/releases).
 
+## [v0.8.2](/de/news/v0.8.2)
+
+26. Dezember 2026 · Wartungspläne zeigen während geplanter Ausfälle eine Wartungsseite; Pfadregeln können einen Pfad abweisen; Instanz-Favoriten fassen den Status mehrerer Rechner über schreibgeschützte Tokens zusammen; die Docker-Update-Prüfung lädt keine Images mehr herunter; die Zwei-Faktor-Anmeldung kann einem Gerät vertrauen; dazu ein Kanal für eigene Feishu-Apps und Domainnamen in der Whitelist des Einbruchschutzes.
+
 ## [v0.8.1](/de/news/v0.8.1)
 
 24. Dezember 2026 · Der Webdienst erhält einen Länderfilter auf Listener-Ebene, der Verbindungen vor dem TLS-Handshake schließt; Websites mit statischen Dateien unterstützen Backends pro Pfad; DNS-Zugangsdaten werden einmal gespeichert und in DDNS, Zertifikaten und Schnell-Website wiederverwendet; die Topologie fasst gleiche Backends zusammen; der Callback der Drittanbieter-Anmeldung wird nicht mehr doppelt angefordert.

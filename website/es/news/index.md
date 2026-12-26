@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.8.2](/es/news/v0.8.2)
+
+26 de diciembre de 2026 · Los planes de mantenimiento muestran una página de mantenimiento durante las paradas programadas; las reglas de ruta pueden rechazar una ruta; las instancias favoritas resumen el estado de varios equipos mediante tokens de solo lectura; la búsqueda de actualizaciones de Docker ya no descarga imágenes; la verificación en dos pasos puede confiar en un dispositivo; un canal de aplicación propia de Feishu y nombres de dominio en la lista blanca de la prevención de intrusiones.
+
 ## [v0.8.1](/es/news/v0.8.1)
 
 24 de diciembre de 2026 · El servicio web incorpora un filtro de países en el listener que cierra las conexiones antes del handshake TLS; los sitios de archivos estáticos admiten backends por ruta; las credenciales DNS se guardan una vez y se reutilizan en DDNS, certificados y sitio rápido; la topología une los backends idénticos; el callback del inicio de sesión de terceros ya no se solicita dos veces.

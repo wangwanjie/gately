@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.8.2](/en/news/v0.8.2)
+
+December 26, 2026 · Maintenance plans show a maintenance page during planned downtime; path rules can reject a path; saved instances summarize the status of several machines through read-only tokens; Docker update checks no longer download images; two-factor sign-in can trust a device; a Feishu custom app channel and domain names in the intrusion protection whitelist.
+
 ## [v0.8.1](/en/news/v0.8.1)
 
 December 24, 2026 · The Web service gains a listener-level country filter that closes connections before the TLS handshake; static file sites support path backends; DNS provider credentials are saved once and reused in DDNS, certificates and Quick site; the topology merges identical backends; third-party sign-in callbacks are no longer requested twice.

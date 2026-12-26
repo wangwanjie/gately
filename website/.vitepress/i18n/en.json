@@ -101,8 +101,8 @@
   "home": {
     "pill": "Free and open source · Apache-2.0",
     "announce": {
-      "text": "v0.8.1 released: listener country filter, path backends for static sites, reusable DNS credentials →",
-      "link": "/en/news/v0.8.1"
+      "text": "v0.8.2 released: maintenance plans, status of several instances, Docker update checks without downloads →",
+      "link": "/en/news/v0.8.2"
     },
     "titleLine1": "One gateway for your self-hosted services",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, NAT traversal, WAF and bans, in one binary",
