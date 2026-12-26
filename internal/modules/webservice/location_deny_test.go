@@ -173,3 +173,20 @@ func TestLocationDenyValidate(t *testing.T) {
 		t.Errorf("未设置时不应写入 deny: %s", b)
 	}
 }
+
+// 后端忽略 ; 参数或把 \ 当作 / 时会到达的被拒绝路径同样拒绝；其他带分号的路径不受影响。
+func TestLocationDenyLoosePath(t *testing.T) {
+	locs := []*locationHandler{{prefix: "/admin/public"}, {prefix: "/admin", deny: "403"}, {prefix: "/api"}}
+	for p, want := range map[string]string{
+		"/admin;x": "/admin", "/x/..;/admin": "/admin", "/admin\\x": "/admin", "/;a/admin/b": "/admin",
+		"/admin/public;x": "/admin", "/admin/public/a;b": "/admin/public", "/api;v=1/x": "", "/api/a;b": "/api", "/other;admin": "",
+	} {
+		got := ""
+		if l := matchLocation(locs, p); l != nil {
+			got = l.prefix
+		}
+		if got != want {
+			t.Errorf("%s 命中 %q，应为 %q", p, got, want)
+		}
+	}
+}

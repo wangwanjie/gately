@@ -197,14 +197,35 @@ func (h *siteHandler) dispatchLocations(locs []*locationHandler, fallback http.H
 
 // matchLocation 返回 locs（已按前缀长度从长到短排序）中第一条与请求路径匹配的规则，没有时为 nil。
 // 运行时分流与管理界面的请求路由试匹配共用这一个函数。
+//
+// 部分后端（如 Tomcat）忽略路径中 ; 之后的参数，或把 \ 当作 /：按这种理解会命中拒绝规则的请求同样拒绝，
+// 避免用 /admin;x 或 /x/..;/admin 绕过。
 func matchLocation(locs []*locationHandler, reqPath string) *locationHandler {
-	p := cleanReqPath(reqPath)
+	l := firstLocation(locs, cleanReqPath(reqPath))
+	if (l == nil || l.deny == "") && strings.ContainsAny(reqPath, `;\`) {
+		if d := firstLocation(locs, cleanReqPath(loosePath(reqPath))); d != nil && d.deny != "" {
+			return d
+		}
+	}
+	return l
+}
+
+func firstLocation(locs []*locationHandler, p string) *locationHandler {
 	for _, l := range locs {
 		if prefixMatch(l.prefix, p) {
 			return l
 		}
 	}
 	return nil
+}
+
+// loosePath 把 \ 换成 /，并去掉每一段中 ; 之后的参数。
+func loosePath(p string) string {
+	segs := strings.Split(strings.ReplaceAll(p, `\`, "/"), "/")
+	for i, s := range segs {
+		segs[i], _, _ = strings.Cut(s, ";")
+	}
+	return strings.Join(segs, "/")
 }
 
 // stripPrefixOf 返回需要在转发前去掉的路径前缀，未开启时为空。
