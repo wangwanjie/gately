@@ -668,6 +668,11 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 		}
 		out.Body = &upstreamReqBody{ReadCloser: out.Body, att: att}
 	}
+	// 剥离后台 Cookie 会改写请求头，换后端重试时从原始 Cookie 重新判断，否则首个后端连不上时下一个后端收不到会话
+	var cookies []string
+	if len(rt.pool.ups) > 1 && !rt.forwardAdmin {
+		cookies = slices.Clone(out.Header["Cookie"])
+	}
 	for {
 		up := att.current()
 		tr := rt.trs[up]
@@ -700,6 +705,10 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 		logf("%s %s%s 连接后端 %s 失败（%v），改用 %s", req.Method, req.Host, req.URL.Path, up.url.Host, err, next.url.Host)
 		att.use(next)
 		retry := shallowRequest(out)
+		if len(cookies) > 0 {
+			retry.Header = out.Header.Clone()
+			retry.Header["Cookie"] = slices.Clone(cookies)
+		}
 		pr := &httputil.ProxyRequest{In: att.in, Out: retry}
 		// 从访客请求的地址重新拼接，避免叠加上一个后端的路径前缀
 		u := *att.in.URL

@@ -296,3 +296,32 @@ func TestAdminReturnCORS(t *testing.T) {
 		}
 	}
 }
+
+// 首个后端连不上、改用签发会话的后端时，会话仍交给后者。
+func TestAdminReturnSurvivesRetry(t *testing.T) {
+	withReturnSigner(t)
+	up, got := issuer(t, ownToken)
+	down := httptest.NewServer(http.NotFoundHandler())
+	downURL := down.URL
+	down.Close()
+	addr, run := startRunner(t, Listener{Sites: []Site{
+		{Enable: true, Key: "a", Domains: []string{"a.test"}, Targets: []string{downURL, up.URL + " backup"}},
+	}}, nil, nil)
+	resp, _ := get(t, noRedirect(), addr, "a.test", "/app/gw/login", nil)
+	ret := setCookies(resp)[retName]
+	if ret == nil {
+		t.Fatalf("应写入归还凭证: %v", resp.Header.Values("Set-Cookie"))
+	}
+	// 清除被动摘除状态，让请求重新先选中连不上的后端
+	for _, p := range siteOf(run).pools() {
+		for _, u := range p.ups {
+			p.ok(u)
+		}
+	}
+	*got = ""
+	session := auth.CookieName + "=" + ownToken
+	get(t, noRedirect(), addr, "a.test", "/app/gw/x", hdr("Cookie", session+"; "+retName+"="+ret.Value+"; other=1"))
+	if *got != session+"; other=1" {
+		t.Fatalf("换后端重试后应收到会话: %q", *got)
+	}
+}
