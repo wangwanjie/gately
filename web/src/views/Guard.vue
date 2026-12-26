@@ -357,7 +357,7 @@
         <el-form-item :label="testLabel">
           <el-input v-model="testLines" type="textarea" :rows="4" class="mono" :placeholder="testPlaceholder" />
           <div class="test-actions">
-            <el-button size="small" :icon="FlaskConical" :loading="testing" :disabled="!testLines.trim() || (editing.source !== 'web' && !editing.filter.trim())" @click="runTest">{{ t('common.test') }}</el-button>
+            <el-button size="small" :icon="FlaskConical" :loading="testing" :disabled="readonly || !testLines.trim() || (editing.source !== 'web' && !editing.filter.trim())" @click="runTest">{{ t('common.test') }}</el-button>
             <span v-if="testResults" class="help">{{ t('guard.jail.testSummary', { matched: testResults.filter((r) => r.matched).length, total: testResults.length }) }}</span>
           </div>
           <div v-if="testResults" class="test-results">

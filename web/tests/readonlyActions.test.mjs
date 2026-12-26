@@ -189,3 +189,9 @@ test('Webhook / 脚本测试按钮只读时禁用', () => {
   assert.match(src, /const off = computed\(\(\) => props\.disabled \|\| isReadonly\.value\)/)
   assert.match(src, /<el-button[^>]*:disabled="off"[^>]*data-testid="hook-test-btn"/)
 })
+
+// 编辑框里的按钮自带 :disabled 时同样会盖过只读表单，需显式带上只读判断
+test('入侵防护规则的测试按钮只读时禁用', () => {
+  const tag = tags(read('Guard'), 'el-button').find((x) => x.includes('@click="runTest"'))
+  assert.match(tag ?? '', /:disabled="readonly \|\| /)
+})
