@@ -826,14 +826,29 @@ func (l *listenerRunner) stop() {
 		return
 	}
 	defer l.releaseHolds()
-	if l.h3 != nil {
-		_ = l.h3.Close()
-		_ = l.h3pc.Close()
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	// h3.Close 立即断开全部 QUIC 连接（请求上下文随之取消），然后一直等到处理函数都返回。停止监听时持有模块锁，
+	// 而处理函数可能正等着这把锁（访客自助改密、登记 Passkey 时保存配置），所以放到后台执行，等待时间与 TCP 一样有上限
+	h3done := make(chan struct{})
+	if l.h3 != nil {
+		h3 := l.h3
+		go func() {
+			defer close(h3done)
+			_ = h3.Close()
+		}()
+	} else {
+		close(h3done)
+	}
 	if err := l.srv.Shutdown(ctx); err != nil {
 		_ = l.srv.Close()
+	}
+	select {
+	case <-h3done:
+	case <-ctx.Done():
+	}
+	if l.h3pc != nil {
+		_ = l.h3pc.Close()
 	}
 	// Serve 在后台 goroutine 中启动：刚启动就停止时它可能还没登记监听，Shutdown 关不到，
 	// 监听要等那个 goroutine 退出时才关闭，紧接着在同一端口重新监听会报端口已被占用。这里同步关闭
