@@ -73,7 +73,7 @@ export function deniedStep(c: RouteCandidate): RouteStep | undefined {
 }
 
 // 结论链中作为终点的步骤
-const TERMINALS = new Set(['upstream', 'redirect', 'rewriteRedirect', 'redirectPending', 'text', 'static', 'panel', 'close', 'knockPage', 'siteFile', 'panelHome', 'authPath'])
+const TERMINALS = new Set(['upstream', 'redirect', 'rewriteRedirect', 'redirectPending', 'text', 'static', 'panel', 'close', 'knockPage', 'siteFile', 'panelHome', 'authPath', 'locationDeny', 'locationClose', 'maintenance'])
 
 // outcomeTone 返回结论的色调：正常处理、提示、需要注意、失败
 export function outcomeTone(c: RouteCandidate): Tone {

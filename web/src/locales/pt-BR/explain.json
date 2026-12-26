@@ -104,6 +104,7 @@
       "rewrite": "Reescrita de caminho {pattern}: {from} vira {to}",
       "location": "Corresponde ao backend por caminho {prefix}{stripText}, backend {targets}",
       "locationDeny": "Corresponde à regra de caminho {prefix}: acesso negado, retorna {status}",
+      "maintenance": "Um plano de manutenção exige a página de manutenção",
       "locationClose": "Corresponde à regra de caminho {prefix}: conexão encerrada",
       "upstream": "Proxy reverso para {targets} ({policyText})",
       "redirectPending": "Redirecionamento do site, o destino depende da requisição",

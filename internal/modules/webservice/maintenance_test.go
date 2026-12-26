@@ -383,3 +383,35 @@ func TestMaintenanceFollowsMovedSite(t *testing.T) {
 		t.Error("改写不应动原切片，保存失败时要用它回滚")
 	}
 }
+
+// 试匹配说明一律显示维护页的计划：按站点时确定返回 503，按后端时取决于选中的后端；拒绝访问的路径不受影响。
+func TestMaintenanceRouteMatch(t *testing.T) {
+	const target = "http://127.0.0.1:9"
+	_, run := startRunner(t, Listener{Key: "l", Sites: []Site{{Enable: true, Key: "s", Domains: []string{"a.test"}, Targets: []string{target},
+		Locations: []Location{{Prefix: "/deny", Deny: "404"}}}}}, nil, nil)
+	h := siteOf(run)
+	explain := func(path string) (int, *RouteMatchStep) {
+		var out RouteMatchListener
+		explainSite(&out, h, httptest.NewRequest("GET", "http://a.test"+path, nil), netip.Addr{})
+		for i := range out.Steps {
+			if out.Steps[i].Code == "maintenance" {
+				return out.Status, &out.Steps[i]
+			}
+		}
+		return out.Status, nil
+	}
+	if _, st := explain("/"); st != nil {
+		t.Fatal("没有计划时不应出现维护说明")
+	}
+	h.auth.maint.set([]Maintenance{maintOnce([]string{"l/s"}, nil, true)})
+	if code, st := explain("/"); st == nil || st.Runtime || code != 503 {
+		t.Fatalf("按站点: %d %+v", code, st)
+	}
+	if code, st := explain("/deny"); st != nil || code != 404 {
+		t.Fatalf("拒绝访问的路径: %d %+v", code, st)
+	}
+	h.auth.maint.set([]Maintenance{maintOnce(nil, []string{"127.0.0.1:9"}, true)})
+	if _, st := explain("/"); st == nil || !st.Runtime {
+		t.Fatalf("按后端: %+v", st)
+	}
+}

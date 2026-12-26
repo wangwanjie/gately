@@ -20,6 +20,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -498,6 +499,24 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		np := rw.re.ReplaceAllString(p, rw.to)
 		add(RouteMatchStep{Code: "rewrite", Params: map[string]string{"pattern": rw.re.String(), "from": p, "to": np}})
 		p = np
+	}
+	// 一律显示维护页的计划在拒绝规则之后、其余处理之前生效
+	if h.auth != nil && h.auth.maint != nil {
+		l := matchLocation(h.locations, p)
+		if l == nil || l.deny == "" {
+			if h.auth.maint.match(h.site.scope, "", "", true) != nil {
+				out.Status = http.StatusServiceUnavailable
+				add(RouteMatchStep{Code: "maintenance"})
+				return
+			}
+			// 只有部分后端在计划中时，取决于请求实际选中的后端
+			for _, pl := range h.pools() {
+				if slices.ContainsFunc(pl.ups, func(u *upstream) bool { return pl.forced(u) != nil }) {
+					add(RouteMatchStep{Code: "maintenance", Runtime: true})
+					break
+				}
+			}
+		}
 	}
 	switch h.site.Type {
 	case TypeProxy, TypeStatic:

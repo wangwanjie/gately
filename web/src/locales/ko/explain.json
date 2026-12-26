@@ -104,6 +104,7 @@
       "rewrite": "경로 재작성 {pattern}: {from}이(가) {to}(으)로 변경",
       "location": "경로별 백엔드 {prefix}{stripText}에 일치, 백엔드 {targets}",
       "locationDeny": "경로 규칙 {prefix}에 일치, 접근을 거부하고 {status} 반환",
+      "maintenance": "유지 보수 계획에 따라 유지 보수 페이지를 표시합니다",
       "locationClose": "경로 규칙 {prefix}에 일치, 연결을 끊음",
       "upstream": "{targets}(으)로 리버스 프록시 ({policyText})",
       "redirectPending": "사이트 리디렉션, 대상은 요청에 따라 결정",

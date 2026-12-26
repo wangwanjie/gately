@@ -104,6 +104,7 @@
       "rewrite": "Pfad-Rewrite {pattern}: {from} wird zu {to}",
       "location": "Passt auf Backend pro Pfad {prefix}{stripText}, Backend {targets}",
       "locationDeny": "Passt auf Pfadregel {prefix}: Zugriff verweigert, liefert {status}",
+      "maintenance": "Ein Wartungsplan verlangt die Wartungsseite",
       "locationClose": "Passt auf Pfadregel {prefix}: Verbindung wird geschlossen",
       "upstream": "Reverse-Proxy zu {targets} ({policyText})",
       "redirectPending": "Weiterleitung der Website, Ziel hängt von der Anfrage ab",

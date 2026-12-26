@@ -104,6 +104,7 @@
       "rewrite": "路径重写 {pattern}：{from} 改为 {to}",
       "location": "命中分路径 {prefix}{stripText}，后端 {targets}",
       "locationDeny": "命中分路径 {prefix}，拒绝访问，返回 {status}",
+      "maintenance": "维护计划要求显示维护页",
       "locationClose": "命中分路径 {prefix}，直接断开连接",
       "upstream": "反向代理到 {targets}（{policyText}）",
       "redirectPending": "站点重定向，目标取决于请求",

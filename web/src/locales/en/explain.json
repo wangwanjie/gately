@@ -104,6 +104,7 @@
       "rewrite": "Path rewrite {pattern}: {from} becomes {to}",
       "location": "Matches path backend {prefix}{stripText}, backend {targets}",
       "locationDeny": "Matches path rule {prefix}: access denied, returns {status}",
+      "maintenance": "A maintenance plan requires the maintenance page",
       "locationClose": "Matches path rule {prefix}: connection closed",
       "upstream": "Reverse proxy to {targets} ({policyText})",
       "redirectPending": "Site redirect, target depends on the request",
