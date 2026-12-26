@@ -1,19 +1,25 @@
 <template>
   <!-- 访问路径：由外向内逐跳列出，经过 Gately 转发的跳高亮，受影响的跳标红 -->
   <ol class="path-chain" data-test="access-path">
-    <li v-for="(h, i) in path.hops" :key="i" :class="['hop', 'k-' + h.kind, { risk: riskHops.includes(i) }]">
+    <li v-for="(h, i) in path.hops" :key="i" :class="['hop', 'k-' + h.kind, { risk: riskHops.includes(i), 'has-addr': showAddr(h) }]">
       <span class="label">{{ hopLabel(h) }}</span>
-      <span v-if="h.listen && h.kind !== 'admin'" class="addr mono">{{ h.listen }}</span>
-      <ArrowRight v-if="i < path.hops.length - 1" :size="14" class="sep" />
+      <!-- 地址与箭头放在一起换行，箭头不会单独落到下一行 -->
+      <span v-if="showAddr(h) || i < path.hops.length - 1" class="tail">
+        <span v-if="showAddr(h)" class="addr mono">{{ h.listen }}</span>
+        <ArrowRight v-if="i < path.hops.length - 1" :size="14" class="sep" />
+      </span>
     </li>
   </ol>
 </template>
 
 <script setup lang="ts">
 import { ArrowRight } from 'lucide-vue-next'
-import { hopLabel, type AccessPath } from '../accessPath'
+import { hopLabel, type AccessPath, type PathHop } from '../accessPath'
 
 withDefaults(defineProps<{ path: AccessPath; riskHops?: number[] }>(), { riskHops: () => [] })
+
+// 管理界面的监听地址已写在说明里，不再单独显示
+const showAddr = (h: PathHop) => !!h.listen && h.kind !== 'admin'
 </script>
 
 <style scoped>
@@ -30,8 +36,22 @@ withDefaults(defineProps<{ path: AccessPath; riskHops?: number[] }>(), { riskHop
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+}
+/* 手机上放不下时地址换到说明的下一行，不挤窄说明（长 IPv6 地址） */
+.has-addr {
+  flex-wrap: wrap;
+}
+.tail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g-space-2);
+  flex-shrink: 0;
+  max-width: 100%;
 }
 .label {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid var(--g-border);
@@ -52,8 +72,11 @@ withDefaults(defineProps<{ path: AccessPath; riskHops?: number[] }>(), { riskHop
 .addr {
   font-size: 12px;
   color: var(--el-text-color-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .sep {
+  flex-shrink: 0;
   color: var(--el-text-color-placeholder);
 }
 </style>
