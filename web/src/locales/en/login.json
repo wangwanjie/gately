@@ -32,5 +32,11 @@
   "passkey": "Sign in with a Passkey",
   "fnos": "Sign in as fnOS user {user}",
   "totpLost": "Lost your authenticator? Run gately reset-totp on the server to turn off two-factor authentication.",
-  "passwordLoginOff": "Password login is turned off by the administrator. Use a Passkey or a third-party login."
+  "passwordLoginOff": "Password login is turned off by the administrator. Use a Passkey or a third-party login.",
+  "sessionLostTitle": "Signed in, but the session did not take effect",
+  "sessionLostDesc": "Your credentials were accepted, but the server did not receive the session cookie with the next request, so you are still on the sign-in page. Check the following:",
+  "sessionLostProxy": "Behind a reverse proxy, the proxy must pass cookies through to the backend unchanged. If you come through a Gately site, update that Gately to the latest version; when the site's backend really leads to your own Gately admin, you can also enable “{option}” in the site's backend options",
+  "sessionLostHttp": "This page is open over HTTP and the session cookie may be limited to HTTPS. Use the HTTPS address instead",
+  "sessionLostBrowser": "The browser must allow this site to store cookies. Change the setting, reload the page and sign in again",
+  "sessionLostDirect": "If it still fails, open the admin UI directly by its LAN address, without the reverse proxy"
 }

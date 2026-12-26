@@ -63,6 +63,18 @@
           <p class="sub">{{ t('login.subtitle') }}</p>
         </header>
 
+        <!-- 登录接口成功但会话没有生效（反向代理剥掉 Cookie、浏览器拒绝保存等） -->
+        <div v-if="sessionLost" ref="lostBox" class="session-lost" role="alert" data-test="session-lost">
+          <TriangleAlert :size="18" class="sl-icon" />
+          <div>
+            <b>{{ t('login.sessionLostTitle') }}</b>
+            <p>{{ t('login.sessionLostDesc') }}</p>
+            <ul>
+              <li v-for="h in lostHints" :key="h">{{ t(`login.${h}`, { option: t('web.optForwardAdminCookies') }) }}</li>
+            </ul>
+          </div>
+        </div>
+
         <!-- 演示实例：一键以只读演示账号进入，无需密码 -->
         <div v-if="demoEnabled" class="demo-card">
           <el-button type="primary" size="large" class="demo-btn" :loading="demoBusy" @click="enterDemo">
@@ -176,12 +188,13 @@ import { nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { LoaderCircle, ArrowLeft, Eye, Fingerprint, ArrowLeftRight, ArrowRight, KeyRound, LockKeyhole, Server, ShieldCheck, UserRound } from 'lucide-vue-next'
+import { LoaderCircle, ArrowLeft, Eye, Fingerprint, ArrowLeftRight, ArrowRight, KeyRound, LockKeyhole, Server, ShieldCheck, TriangleAlert, UserRound } from 'lucide-vue-next'
 import { api, ApiError } from '../api'
 import AppLogo from '../components/AppLogo.vue'
 import ThemePicker from '../components/ThemePicker.vue'
 import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 import OtpInput from '../components/OtpInput.vue'
+import { sessionActive, sessionHints } from '../loginCheck'
 import { getPasskey, passkeySupported, type GetOptions } from '../composables/passkey'
 
 const { t } = useI18n()
@@ -206,15 +219,34 @@ const fnosBusy = ref(false)
 const demoEnabled = ref(false)
 const demoBusy = ref(false)
 
+// 登录接口成功但会话没有生效时显示说明，再次尝试登录时收起
+const sessionLost = ref(false)
+const lostHints = sessionHints(window.location.protocol)
+const lostBox = ref<HTMLElement>()
+
+// 登录接口成功后调用：确认会话已生效再进入管理界面，否则留在登录页说明原因与处理办法
+async function enterApp() {
+  if (await sessionActive()) {
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/overview'
+    router.replace(redirect)
+    return
+  }
+  // 说明显示在登录页上，先关掉盖在上面的两步验证弹窗
+  needCode.value = false
+  sessionLost.value = true
+  await nextTick()
+  lostBox.value?.scrollIntoView({ block: 'nearest' })
+}
+
 async function enterDemo() {
   if (demoBusy.value) {
     return
   }
+  sessionLost.value = false
   demoBusy.value = true
   try {
     await api.post('/api/login/demo', {})
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/overview'
-    router.replace(redirect)
+    await enterApp()
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {
@@ -276,11 +308,11 @@ async function submit() {
     ElMessage.warning(t('login.passwordRequired'))
     return
   }
+  sessionLost.value = false
   loading.value = true
   try {
     await api.post('/api/login', form)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/overview'
-    router.replace(redirect)
+    await enterApp()
   } catch (e) {
     // 密码正确但需要两步验证码时弹出验证码输入框
     if (e instanceof ApiError && e.data?.totpRequired) {
@@ -308,13 +340,13 @@ async function loginWithPasskey() {
   if (loading.value || passkeyBusy.value) {
     return
   }
+  sessionLost.value = false
   passkeyBusy.value = true
   try {
     const opts = await api.post<GetOptions>('/api/login/passkey/begin', {})
     const credential = await getPasskey(opts)
     await api.post('/api/login/passkey/finish', { challenge: opts.challenge, credential })
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/overview'
-    router.replace(redirect)
+    await enterApp()
   } catch (e) {
     // 用户在系统弹窗中取消时不提示
     if ((e as Error).name !== 'NotAllowedError') {
@@ -330,11 +362,11 @@ async function loginWithFnos() {
   if (loading.value || fnosBusy.value) {
     return
   }
+  sessionLost.value = false
   fnosBusy.value = true
   try {
     await api.post('/api/login/fnos', {})
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/overview'
-    router.replace(redirect)
+    await enterApp()
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {
@@ -710,6 +742,36 @@ h2 {
 .pw-off-note svg {
   flex-shrink: 0;
   margin-top: var(--g-space-0);
+}
+.session-lost {
+  display: flex;
+  gap: var(--g-space-4);
+  margin: 0 0 var(--g-space-7);
+  padding: var(--g-space-5) var(--g-space-6);
+  border-radius: var(--g-radius-sm);
+  font-size: var(--g-fs-md);
+  line-height: var(--g-lh-base);
+  overflow-wrap: anywhere;
+  color: var(--el-text-color-regular);
+  background: var(--el-color-warning-light-9);
+}
+.sl-icon {
+  flex-shrink: 0;
+  margin-top: var(--g-space-0);
+  color: var(--g-text-warning);
+}
+.session-lost b {
+  color: var(--el-text-color-primary);
+}
+.session-lost p {
+  margin: var(--g-space-1) 0 var(--g-space-2);
+}
+.session-lost ul {
+  margin: 0;
+  padding-left: var(--g-space-7);
+}
+.session-lost li + li {
+  margin-top: var(--g-space-1);
 }
 .passkey-btn {
   width: 100%;

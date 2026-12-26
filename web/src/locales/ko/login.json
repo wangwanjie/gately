@@ -32,5 +32,11 @@
   "passkey": "패스키로 로그인",
   "fnos": "fnOS 계정 {user}(으)로 로그인",
   "totpLost": "인증 앱을 잃어버렸나요? 서버에서 gately reset-totp를 실행하면 2단계 인증을 끌 수 있습니다.",
-  "passwordLoginOff": "관리자가 비밀번호 로그인을 껐습니다. Passkey 또는 서드파티 로그인을 사용하세요."
+  "passwordLoginOff": "관리자가 비밀번호 로그인을 껐습니다. Passkey 또는 서드파티 로그인을 사용하세요.",
+  "sessionLostTitle": "로그인했지만 로그인 상태가 적용되지 않았습니다",
+  "sessionLostDesc": "계정 확인은 통과했지만 이후 요청에서 서버가 로그인 쿠키를 받지 못해 로그인 페이지에 머물러 있습니다. 다음을 확인하세요:",
+  "sessionLostProxy": "리버스 프록시를 거쳐 열 때는 프록시가 쿠키를 그대로 백엔드에 전달해야 합니다. Gately 사이트를 거쳐 열 때는 해당 Gately를 최신 버전으로 업데이트하세요. 사이트 백엔드가 실제로 자신의 Gately 관리 화면으로 이어진다면 사이트의 백엔드 옵션에서 “{option}”을 켤 수도 있습니다",
+  "sessionLostHttp": "현재 HTTP로 열려 있으며 로그인 쿠키가 HTTPS로만 전송되도록 제한되었을 수 있습니다. HTTPS 주소를 사용하세요",
+  "sessionLostBrowser": "브라우저가 이 사이트의 쿠키 저장을 허용해야 합니다. 설정을 바꾼 뒤 페이지를 새로 고치고 다시 로그인하세요",
+  "sessionLostDirect": "그래도 로그인할 수 없으면 리버스 프록시를 거치지 않고 LAN 주소로 관리 화면을 직접 여세요"
 }

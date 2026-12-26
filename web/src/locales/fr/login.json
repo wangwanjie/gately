@@ -32,5 +32,11 @@
   "passkey": "Se connecter avec une passkey",
   "fnos": "Se connecter avec le compte fnOS {user}",
   "totpLost": "Authentificateur perdu ? Exécutez gately reset-totp sur le serveur pour désactiver l'authentification à deux facteurs.",
-  "passwordLoginOff": "L'administrateur a désactivé la connexion par mot de passe ; utilisez Passkey ou une connexion tierce."
+  "passwordLoginOff": "L'administrateur a désactivé la connexion par mot de passe ; utilisez Passkey ou une connexion tierce.",
+  "sessionLostTitle": "Connexion réussie, mais la session n'a pas pris effet",
+  "sessionLostDesc": "Vos identifiants ont été acceptés, mais le serveur n'a pas reçu le cookie de session avec la requête suivante ; vous restez donc sur la page de connexion. Vérifiez les points suivants :",
+  "sessionLostProxy": "Derrière un proxy inverse, celui-ci doit transmettre les cookies tels quels au backend. Si vous passez par un site Gately, mettez ce Gately à jour vers la dernière version ; si le backend du site mène bien à votre propre administration Gately, vous pouvez aussi activer « {option} » dans les options de backend du site",
+  "sessionLostHttp": "Cette page est ouverte en HTTP et le cookie de session est peut-être limité à HTTPS. Utilisez l'adresse HTTPS",
+  "sessionLostBrowser": "Le navigateur doit autoriser ce site à enregistrer des cookies. Modifiez le réglage, rechargez la page et reconnectez-vous",
+  "sessionLostDirect": "Si cela échoue encore, ouvrez l'administration directement par son adresse locale, sans passer par le proxy inverse"
 }

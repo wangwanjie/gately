@@ -32,5 +32,11 @@
   "passkey": "Iniciar sesión con passkey",
   "fnos": "Iniciar sesión como usuario de fnOS {user}",
   "totpLost": "¿Perdiste el autenticador? Ejecuta gately reset-totp en el servidor para desactivar la autenticación de dos factores.",
-  "passwordLoginOff": "El administrador ha desactivado el inicio de sesión con contraseña; usa Passkey o un inicio de sesión de terceros."
+  "passwordLoginOff": "El administrador ha desactivado el inicio de sesión con contraseña; usa Passkey o un inicio de sesión de terceros.",
+  "sessionLostTitle": "Inicio de sesión correcto, pero la sesión no se ha activado",
+  "sessionLostDesc": "Las credenciales se aceptaron, pero el servidor no recibió la cookie de sesión en la siguiente petición, por lo que sigue en la página de inicio de sesión. Compruebe lo siguiente:",
+  "sessionLostProxy": "Detrás de un proxy inverso, este debe pasar las cookies al backend sin cambios. Si accede a través de un sitio de Gately, actualice ese Gately a la última versión; si el backend del sitio lleva realmente a su propio panel de Gately, también puede activar «{option}» en las opciones de backend del sitio",
+  "sessionLostHttp": "Esta página está abierta por HTTP y la cookie de sesión puede estar limitada a HTTPS. Use la dirección HTTPS",
+  "sessionLostBrowser": "El navegador debe permitir que este sitio guarde cookies. Cambie el ajuste, recargue la página e inicie sesión de nuevo",
+  "sessionLostDirect": "Si sigue sin funcionar, abra el panel directamente con su dirección de red local, sin pasar por el proxy inverso"
 }

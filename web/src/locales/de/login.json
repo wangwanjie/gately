@@ -32,5 +32,11 @@
   "passkey": "Mit Passkey anmelden",
   "fnos": "Als fnOS-Benutzer {user} anmelden",
   "totpLost": "Authenticator verloren? Führen Sie auf dem Server gately reset-totp aus, um die Zwei-Faktor-Authentifizierung abzuschalten.",
-  "passwordLoginOff": "Der Administrator hat die Passwortanmeldung deaktiviert. Bitte melden Sie sich mit Passkey oder über einen Drittanbieter an."
+  "passwordLoginOff": "Der Administrator hat die Passwortanmeldung deaktiviert. Bitte melden Sie sich mit Passkey oder über einen Drittanbieter an.",
+  "sessionLostTitle": "Anmeldung erfolgreich, aber die Sitzung ist nicht wirksam",
+  "sessionLostDesc": "Die Zugangsdaten wurden akzeptiert, aber der Server hat das Sitzungs-Cookie bei der nächsten Anfrage nicht erhalten, daher bleiben Sie auf der Anmeldeseite. Bitte prüfen:",
+  "sessionLostProxy": "Hinter einem Reverse-Proxy muss dieser Cookies unverändert an das Backend weitergeben. Beim Zugriff über eine Gately-Site aktualisieren Sie dieses Gately auf die neueste Version; führt das Backend der Site tatsächlich zu Ihrer eigenen Gately-Verwaltung, können Sie auch „{option}“ in den Backend-Optionen der Site aktivieren",
+  "sessionLostHttp": "Diese Seite ist über HTTP geöffnet, das Sitzungs-Cookie ist möglicherweise auf HTTPS beschränkt. Verwenden Sie die HTTPS-Adresse",
+  "sessionLostBrowser": "Der Browser muss dieser Site das Speichern von Cookies erlauben. Einstellung ändern, Seite neu laden und erneut anmelden",
+  "sessionLostDirect": "Gelingt die Anmeldung weiterhin nicht, öffnen Sie die Verwaltung direkt über die LAN-Adresse, ohne Reverse-Proxy"
 }

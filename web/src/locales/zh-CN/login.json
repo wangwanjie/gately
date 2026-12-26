@@ -32,5 +32,11 @@
   "passkey": "使用 Passkey 登录",
   "fnos": "使用飞牛账号 {user} 登录",
   "totpLost": "丢失了验证器？可在服务器上运行 gately reset-totp 关闭两步验证。",
-  "passwordLoginOff": "管理员已关闭密码登录，请使用 Passkey 或第三方登录。"
+  "passwordLoginOff": "管理员已关闭密码登录，请使用 Passkey 或第三方登录。",
+  "sessionLostTitle": "登录成功，但登录状态没有生效",
+  "sessionLostDesc": "账号验证已通过，但服务端在后续请求中没有收到登录 Cookie，因此仍停在登录页。请检查：",
+  "sessionLostProxy": "经反向代理打开时，代理要把 Cookie 原样转发给后端。经 Gately 的站点打开时，请把那台 Gately 更新到最新版本；站点后端确实通往自己的 Gately 后台时，也可以在站点的后端选项中开启「{option}」",
+  "sessionLostHttp": "当前经 HTTP 打开，登录 Cookie 可能只允许经 HTTPS 发送，请改用 HTTPS 地址",
+  "sessionLostBrowser": "浏览器要允许本站保存 Cookie，修改后刷新页面重新登录",
+  "sessionLostDirect": "仍不能登录时，用局域网地址直接打开管理界面，不经过反向代理"
 }
