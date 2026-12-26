@@ -549,6 +549,15 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Built-in icons for navigation panels |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Convert Sun-Panel config |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Fetch a site icon from link addresses: tries each address in order, reads the icons declared in the page and its Web App Manifest, falls back to /favicon.ico, and returns a data:image picture without saving. Addresses must be http/https and contain no variables |
+| GET | `/api/webservice/maintenance` | `webservice:read` | List Maintenance plans |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Create Maintenance plans |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Duplicate Maintenance plans |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Update Maintenance plans |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Delete Maintenance plans |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Enable or disable Maintenance plans |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Reorder Maintenance plans |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Enable or disable in bulk: Maintenance plans |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Delete in bulk: Maintenance plans |
 | GET | `/api/webservice/users` | `webservice:read` | Read shared users and the OIDC identity provider |
 | PUT | `/api/webservice/users` | `webservice:write` | Save shared users and the OIDC identity provider, set sites in bulk |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Delete a Passkey of a shared user (id is the shared user ID, cred is the Passkey ID); Passkeys can only be registered by the users themselves, administrators can only delete them, for example when a device is lost |
@@ -3769,6 +3778,23 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Field | Type |
+| --- | --- |
+| `backends` | Array of string |
+| `days` | Array of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Array of string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

@@ -28,6 +28,7 @@ var crudNouns = map[string]string{
 	"webservice/listeners":    "Web 服务监听",
 	"webservice/iplists":      "订阅 IP 列表",
 	"webservice/panels":       "导航面板",
+	"webservice/maintenance":  "维护计划",
 	"wol/devices":             "唤醒设备",
 	"webterminal/connections": "终端连接",
 	"webterminal/credentials": "终端认证预设",

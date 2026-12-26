@@ -549,6 +549,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Встроенные значки панелей навигации |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Преобразовать конфигурацию Sun-Panel |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Получить значок сайта по адресам ссылки: адреса проверяются по порядку, читаются значки, объявленные на странице и в её Web App Manifest, иначе используется /favicon.ico; возвращается изображение data:image без сохранения. Адреса должны быть http/https без переменных |
+| GET | `/api/webservice/maintenance` | `webservice:read` | Список: Планы обслуживания |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Добавить: Планы обслуживания |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Дублировать: Планы обслуживания |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Изменить: Планы обслуживания |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Удалить: Планы обслуживания |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Включить или отключить: Планы обслуживания |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Изменить порядок: Планы обслуживания |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Пакетно включить или отключить: Планы обслуживания |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Пакетно удалить: Планы обслуживания |
 | GET | `/api/webservice/users` | `webservice:read` | Получить общих пользователей и поставщика удостоверений OIDC |
 | PUT | `/api/webservice/users` | `webservice:write` | Сохранить общих пользователей и поставщика удостоверений OIDC, массово настроить сайты |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Удаляет Passkey общего пользователя (id — ID общего пользователя, cred — идентификатор Passkey); Passkey регистрирует только сам пользователь, администратор может лишь удалять их, например при потере устройства |
@@ -3769,6 +3778,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Поле | Тип |
+| --- | --- |
+| `backends` | Массив из string |
+| `days` | Массив из integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Массив из string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

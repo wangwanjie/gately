@@ -549,6 +549,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Icônes intégrées des panneaux de navigation |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Convertir la configuration Sun-Panel |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Récupère l'icône d'un site à partir des adresses du lien : essaie chaque adresse dans l'ordre, lit les icônes déclarées dans la page et son Web App Manifest, se rabat sur /favicon.ico et renvoie une image data:image sans l'enregistrer. Les adresses doivent être en http/https et sans variables |
+| GET | `/api/webservice/maintenance` | `webservice:read` | Lister Plans de maintenance |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Ajouter Plans de maintenance |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Dupliquer Plans de maintenance |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Modifier Plans de maintenance |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Supprimer Plans de maintenance |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Activer ou désactiver Plans de maintenance |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Réordonner Plans de maintenance |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Activer ou désactiver en lot : Plans de maintenance |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Supprimer en lot : Plans de maintenance |
 | GET | `/api/webservice/users` | `webservice:read` | Lire les utilisateurs partagés et le fournisseur d'identité OIDC |
 | PUT | `/api/webservice/users` | `webservice:write` | Enregistrer utilisateurs partagés et fournisseur d'identité OIDC, configurer les sites en masse |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Supprime une Passkey d'un utilisateur partagé (id est l'ID de l'utilisateur partagé, cred l'identifiant de la Passkey) ; les Passkeys ne peuvent être enregistrées que par les utilisateurs eux-mêmes, les administrateurs peuvent seulement les supprimer, par exemple en cas de perte d'un appareil |
@@ -3769,6 +3778,23 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Champ | Type |
+| --- | --- |
+| `backends` | Tableau de string |
+| `days` | Tableau de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Tableau de string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

@@ -328,6 +328,8 @@ type fileConfig struct {
 	IPLists []IPList `json:"ipLists"`
 	// ErrorPages 为自定义错误页面库，供站点的错误页设置引用
 	ErrorPages []ErrorPage `json:"errorPages"`
+	// Maintenance 为维护计划，见 maintenance.go
+	Maintenance []Maintenance `json:"maintenance"`
 	// Visitors 为访客审计设置
 	Visitors visitors.Settings `json:"visitors"`
 	// Replay 为拓扑回放设置

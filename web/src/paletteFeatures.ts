@@ -87,6 +87,7 @@ export const pageKeywords: Record<string, string> = {
   '/web': '反向代理 站点 网站 域名 虚拟主机 缓存 限速 重定向 跳转 负载均衡 hsts http2 http3 websocket nginx caddy 反代 proxy',
   '/web/topology': '拓扑 流量图 连接关系 拓扑图 topology',
   '/web/visitors': '访客 访问者 来访 审计 ip 归属地 visitors',
+  '/web/maintenance': '维护 维护页 升级 停机 计划维护 503 maintenance downtime',
   '/web/panels': '导航面板 导航页 起始页 书签 面板 sun-panel homepage dashboard 图标',
   '/ssl': '证书 https 加密 acme let\'s encrypt letsencrypt zerossl 自动续期 申请证书 泛域名 通配符 上传证书 ip证书 certificate cert tls',
   '/web/users': '认证用户 共享用户 网页登录 站点登录 用户管理 oidc passkey 单点登录 sso',

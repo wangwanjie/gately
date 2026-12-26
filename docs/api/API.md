@@ -549,6 +549,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/panels/icons` | `webservice:read` | 导航面板的内置图标列表 |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | 转换 Sun-Panel 配置 |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | 从链接地址获取网站图标：按顺序访问各地址，解析网页中的图标声明与 Web App Manifest，找不到时用 /favicon.ico，返回 data:image 图片，不保存。地址需为不含变量的 http/https 地址 |
+| GET | `/api/webservice/maintenance` | `webservice:read` | 获取维护计划列表 |
+| POST | `/api/webservice/maintenance` | `webservice:write` | 新增维护计划 |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | 复制维护计划 |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | 修改维护计划 |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | 删除维护计划 |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | 启用或停用维护计划 |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | 调整维护计划排序 |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | 批量启用或停用维护计划 |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | 批量删除维护计划 |
 | GET | `/api/webservice/users` | `webservice:read` | 读取共享用户与 OIDC 身份提供方 |
 | PUT | `/api/webservice/users` | `webservice:write` | 保存共享用户与 OIDC 身份提供方，批量设置站点 |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | 删除共享用户的一个 Passkey（id 为共享用户的 ID，cred 为 Passkey 标识）；用户的 Passkey 只能由用户自助注册，管理员只能删除，例如设备丢失时 |
@@ -3769,6 +3778,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| 字段 | 类型 |
+| --- | --- |
+| `backends` | 数组 of string |
+| `days` | 数组 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | 数组 of string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

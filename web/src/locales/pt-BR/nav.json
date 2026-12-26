@@ -76,6 +76,9 @@
     "webvisitors": {
       "title": "Auditoria de visitantes"
     },
+    "webmaintenance": {
+      "title": "Manutenção"
+    },
     "webpanels": {
       "title": "Painéis de navegação"
     },

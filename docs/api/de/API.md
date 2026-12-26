@@ -549,6 +549,15 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Eingebaute Symbole für Navigationspanels |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Sun-Panel-Konfiguration umwandeln |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Ruft ein Website-Symbol über die Link-Adressen ab: probiert die Adressen der Reihe nach, liest die in der Seite und ihrem Web App Manifest angegebenen Symbole, greift sonst auf /favicon.ico zurück und gibt ein data:image-Bild zurück, ohne zu speichern. Adressen müssen http/https sein und dürfen keine Variablen enthalten |
+| GET | `/api/webservice/maintenance` | `webservice:read` | Wartungspläne auflisten |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Wartungspläne hinzufügen |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Wartungspläne duplizieren |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Wartungspläne ändern |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Wartungspläne löschen |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Wartungspläne aktivieren oder deaktivieren |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Wartungspläne neu anordnen |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Im Stapel aktivieren oder deaktivieren: Wartungspläne |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Im Stapel löschen: Wartungspläne |
 | GET | `/api/webservice/users` | `webservice:read` | Gemeinsame Benutzer und OIDC-Identitätsanbieter lesen |
 | PUT | `/api/webservice/users` | `webservice:write` | Gemeinsame Benutzer und OIDC-Identitätsanbieter speichern, Sites gesammelt einstellen |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Löscht einen Passkey eines gemeinsamen Benutzers (id ist die ID des Benutzers, cred die Passkey-ID); Passkeys können nur vom Benutzer selbst registriert werden, Administratoren können sie nur löschen, z. B. bei Geräteverlust |
@@ -3769,6 +3778,23 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Feld | Typ |
+| --- | --- |
+| `backends` | Array von string |
+| `days` | Array von integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Array von string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

@@ -549,6 +549,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/panels/icons` | `webservice:read` | 導覽面板的內建圖示清單 |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | 轉換 Sun-Panel 設定 |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | 從連結位址取得網站圖示：依序存取各位址，解析網頁中的圖示宣告與 Web App Manifest，找不到時用 /favicon.ico，傳回 data:image 圖片，不儲存。位址需為不含變數的 http/https 位址 |
+| GET | `/api/webservice/maintenance` | `webservice:read` | 取得維護計畫清單 |
+| POST | `/api/webservice/maintenance` | `webservice:write` | 新增維護計畫 |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | 複製維護計畫 |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | 修改維護計畫 |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | 刪除維護計畫 |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | 啟用或停用維護計畫 |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | 調整維護計畫排序 |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | 批次啟用或停用維護計畫 |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | 批次刪除維護計畫 |
 | GET | `/api/webservice/users` | `webservice:read` | 讀取共用使用者與 OIDC 身分提供者 |
 | PUT | `/api/webservice/users` | `webservice:write` | 儲存共用使用者與 OIDC 身分提供者，批次設定站點 |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | 刪除共用使用者的一個 Passkey（id 為共用使用者的 ID，cred 為 Passkey 標識）；使用者的 Passkey 只能由使用者自助註冊，管理員只能刪除，例如裝置遺失時 |
@@ -3769,6 +3778,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| 欄位 | 類型 |
+| --- | --- |
+| `backends` | 陣列 of string |
+| `days` | 陣列 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | 陣列 of string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

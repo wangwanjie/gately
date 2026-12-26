@@ -69,6 +69,8 @@ type activeReq struct {
 	authed atomic.Bool
 	// pathDenied 为分路径规则拒绝该请求时的状态码（断开连接为 444），0 表示没有被拒绝
 	pathDenied atomic.Int32
+	// maint 表示响应为计划维护期间的维护页
+	maint atomic.Bool
 	// markCred 为本次请求受信任的 Gately 认证凭据（见 trustedCred），响应时据此给外层 Gately 签发认证标记；nil 表示没有
 	markCred atomic.Pointer[string]
 	// att 为请求交给反向代理时的后端选择，只由处理该请求的协程读写（见 attemptFrom）

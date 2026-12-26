@@ -549,6 +549,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/webservice/panels/icons` | `webservice:read` | ナビゲーションパネルの組み込みアイコン一覧 |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Sun-Panel 設定の変換 |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | リンクのアドレスからサイトのアイコンを取得します。各アドレスに順にアクセスし、ページで宣言されたアイコンと Web App Manifest を読み取り、見つからなければ /favicon.ico を使って data:image の画像を返します（保存はしません）。アドレスは変数を含まない http/https である必要があります |
+| GET | `/api/webservice/maintenance` | `webservice:read` | メンテナンス計画 の一覧を取得 |
+| POST | `/api/webservice/maintenance` | `webservice:write` | メンテナンス計画 を追加 |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | メンテナンス計画 を複製 |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | メンテナンス計画 を更新 |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | メンテナンス計画 を削除 |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | メンテナンス計画 の有効/無効を切り替え |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | メンテナンス計画 の並び順を変更 |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | メンテナンス計画 の一括有効化・無効化 |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | メンテナンス計画 の一括削除 |
 | GET | `/api/webservice/users` | `webservice:read` | 共有ユーザーと OIDC ID プロバイダーを取得 |
 | PUT | `/api/webservice/users` | `webservice:write` | 共有ユーザーと OIDC ID プロバイダーを保存し、サイトを一括設定 |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | 共有ユーザーの Passkey を削除します（id は共有ユーザーの ID、cred は Passkey の識別子）。Passkey は本人のみが登録でき、管理者は削除のみ可能です（端末の紛失時など） |
@@ -3769,6 +3778,23 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| フィールド | 型 |
+| --- | --- |
+| `backends` | 配列 of string |
+| `days` | 配列 of integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | 配列 of string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

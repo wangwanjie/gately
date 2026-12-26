@@ -549,6 +549,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Iconos integrados de los paneles de navegación |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Convertir configuración de Sun-Panel |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Obtiene el icono de un sitio a partir de las direcciones del enlace: prueba cada dirección en orden, lee los iconos declarados en la página y en su Web App Manifest, recurre a /favicon.ico y devuelve una imagen data:image sin guardarla. Las direcciones deben ser http/https y sin variables |
+| GET | `/api/webservice/maintenance` | `webservice:read` | Listar Planes de mantenimiento |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Añadir Planes de mantenimiento |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Duplicar Planes de mantenimiento |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Modificar Planes de mantenimiento |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Eliminar Planes de mantenimiento |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Activar o desactivar Planes de mantenimiento |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Reordenar Planes de mantenimiento |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Activar o desactivar en lote: Planes de mantenimiento |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Eliminar en lote: Planes de mantenimiento |
 | GET | `/api/webservice/users` | `webservice:read` | Leer usuarios compartidos y proveedor de identidad OIDC |
 | PUT | `/api/webservice/users` | `webservice:write` | Guardar usuarios compartidos y proveedor de identidad OIDC, configurar sitios en bloque |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Elimina una Passkey de un usuario compartido (id es el ID del usuario compartido, cred es el ID de la Passkey); las Passkeys solo las registran los propios usuarios y los administradores solo pueden eliminarlas, por ejemplo si se pierde un dispositivo |
@@ -3769,6 +3778,23 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Campo | Tipo |
+| --- | --- |
+| `backends` | Lista de string |
+| `days` | Lista de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Lista de string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

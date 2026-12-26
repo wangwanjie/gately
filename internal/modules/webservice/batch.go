@@ -526,8 +526,11 @@ func (m *Module) handleSiteBatch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	m.cfg.Listeners = listeners
+	oldPlans := m.cfg.Maintenance
+	m.renameMaintSitesLocked(renamed)
 	if err := m.saveLocked(); err != nil {
 		m.cfg.Listeners = oldListeners
+		m.cfg.Maintenance = oldPlans
 		httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
 		return
 	}

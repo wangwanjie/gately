@@ -39,6 +39,7 @@ const router = createRouter({
             { path: '', name: 'web', component: () => import('./views/Web.vue'), meta: { titleKey: 'nav.items.web.title' } },
             { path: 'topology', name: 'webtopology', component: () => import('./views/WebTopologyPage.vue'), meta: { titleKey: 'nav.items.webtopology.title' } },
             { path: 'visitors', name: 'webvisitors', component: () => import('./views/WebVisitors.vue'), meta: { titleKey: 'nav.items.webvisitors.title' } },
+            { path: 'maintenance', name: 'webmaintenance', component: () => import('./views/WebMaintenance.vue'), meta: { titleKey: 'nav.items.webmaintenance.title' } },
             { path: 'panels', name: 'webpanels', component: () => import('./views/WebPanels.vue'), meta: { titleKey: 'nav.items.webpanels.title' } },
             { path: 'users', name: 'webusers', component: () => import('./views/WebUsers.vue'), meta: { titleKey: 'nav.items.webusers.title' } },
           ],

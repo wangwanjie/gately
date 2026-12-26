@@ -26,7 +26,7 @@ type PerfSite struct {
 	Active int64
 	// Requests 为到达的请求累计数（含进行中），用于计算每秒请求数
 	Requests uint64
-	// Done 为已完成响应的累计数（2xx~5xx），S5xx 为其中 5xx 的累计数
+	// Done 为已完成响应的累计数（2xx~5xx），S5xx 为其中 5xx 的累计数（不含计划维护期间的维护页）
 	Done, S5xx uint64
 	// Lat、LatSum 为累计的首字节延迟分桶次数与耗时总和（毫秒），LatCount 为次数总和
 	Lat       [LatencyBucketCount]uint64
@@ -56,13 +56,14 @@ func (m *Module) PerfSites() []PerfSite {
 	sort.Slice(items, func(i, j int) bool { return items[i].key < items[j].key })
 	out := make([]PerfSite, 0, len(items))
 	for _, it := range items {
-		_, st := it.h.metrics.totals()
+		st, maint := it.h.metrics.statusTotals()
 		lat, latSum := it.h.metrics.latencyTotals()
 		ps := PerfSite{Key: it.key, Listener: it.listener, Site: it.site, Name: it.name, Active: it.h.stats.Active.Load(), Requests: uint64(it.h.stats.Requests.Load())}
 		for c := 2; c <= 5; c++ {
 			ps.Done += uint64(st[c])
 		}
-		ps.S5xx = uint64(st[5])
+		// 计划维护期间的维护页（503）是预期内的，不计入 5xx 比例，避免触发告警
+		ps.S5xx = uint64(st[5] - maint)
 		ps.Lat, ps.LatSum = lat, latSum
 		for _, c := range lat {
 			ps.LatCount += c

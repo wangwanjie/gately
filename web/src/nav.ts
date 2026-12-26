@@ -40,6 +40,7 @@ import {
   UsersRound,
   Waypoints,
   Workflow,
+  Construction,
   Footprints,
   LayoutGrid,
   ListChecks,
@@ -110,6 +111,7 @@ export const navGroups: NavGroup[] = [
       { path: '/web', titleKey: 'nav.items.web.title', icon: Server, moduleId: 'webservice', descKey: 'nav.items.web.desc', hub: '/web', tabKey: 'nav.tabs.webSites' },
       { path: '/web/topology', titleKey: 'nav.items.webtopology.title', icon: Workflow, anyModule: ['webservice'], hub: '/web' },
       { path: '/web/visitors', titleKey: 'nav.items.webvisitors.title', icon: Footprints, anyModule: ['webservice'], hub: '/web' },
+      { path: '/web/maintenance', titleKey: 'nav.items.webmaintenance.title', icon: Construction, anyModule: ['webservice'], hub: '/web' },
       { path: '/web/panels', titleKey: 'nav.items.webpanels.title', icon: LayoutGrid, anyModule: ['webservice'], hub: '/web' },
       // 认证用户（共享用户、OIDC 身份提供方）属于 Web 服务，作为它的标签，不单独占侧边栏（#202）
       { path: '/web/users', titleKey: 'nav.items.webusers.title', icon: UserCog, anyModule: ['webservice'], hub: '/web' },

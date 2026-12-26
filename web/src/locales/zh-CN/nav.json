@@ -76,6 +76,9 @@
     "webvisitors": {
       "title": "访客审计"
     },
+    "webmaintenance": {
+      "title": "维护计划"
+    },
     "webpanels": {
       "title": "导航面板"
     },

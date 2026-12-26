@@ -197,6 +197,7 @@ func (m *Module) Init(env module.Env) error {
 	errLog := m.logs.Logger("")
 	m.auth.errPages.warn = errLog.Warnf
 	m.auth.errPages.set(m.cfg.ErrorPages)
+	m.auth.maint.set(m.cfg.Maintenance)
 	// 导航面板库：配置中无效的面板不提供服务，记录日志说明原因
 	m.auth.panels.warn = errLog.Warnf
 	m.auth.panels.set(m.cfg.Panels)
@@ -423,7 +424,15 @@ func (m *Module) relabelLocked() {
 }
 
 func (m *Module) saveLocked() error {
+	// 站点删除后清理维护计划中的引用；保存失败时监听会恢复原样，引用一并恢复
+	plans := m.cfg.Maintenance
+	m.pruneMaintSitesLocked()
 	err := m.store.Save(ID, m.cfg)
+	if err != nil {
+		m.cfg.Maintenance = plans
+	} else if m.auth != nil {
+		m.auth.maint.set(m.cfg.Maintenance)
+	}
 	m.refreshAdminPass()
 	m.syncKnockLocked()
 	return err
@@ -548,6 +557,7 @@ func (m *Module) Routes(r module.Router) {
 	m.registerIPLists(r)
 	m.registerErrorPages(r)
 	m.registerPanels(r)
+	m.registerMaintenance(r)
 	m.registerUsers(r)
 	m.registerBatch(r)
 	m.registerCache(r)

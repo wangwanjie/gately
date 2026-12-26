@@ -37,7 +37,9 @@ type upstream struct {
 	down         atomic.Bool
 	retryAt      atomic.Int64
 	passiveFails atomic.Int32
-	conns        atomic.Int64
+	// quietDown 表示后端在维护计划期间被摘除、没有发布故障事件：恢复时同样不发布，维护结束后仍不可用则补发
+	quietDown atomic.Bool
+	conns     atomic.Int64
 	// 主动检查的连续计数，仅检查协程访问
 	checkFails, checkPasses int
 	// stats 为转发到该后端的请求与响应字节统计，站点热更新时同一后端沿用（见 siteHandler.inherit）
@@ -97,6 +99,9 @@ type pool struct {
 	site   string
 	// siteKey 为站点的稳定 key，随上游事件发布，故障时间线据此（配合监听器 key）区分同名站点
 	siteKey string
+	// siteRef 为站点标识“监听key/站点key”，maint 为维护计划（可为 nil），据此判断后端是否处于计划维护中
+	siteRef string
+	maint   *maintStore
 	skipTLS bool
 	// h2c 为 true 时 http:// 后端的 HTTP 检查按明文 HTTP/2 发送（后端只讲 h2c 时 HTTP/1.1 检查必然失败）
 	h2c bool
@@ -113,7 +118,7 @@ type pool struct {
 }
 
 func newPool(s Site, log *logbuf.Logger) (*pool, error) {
-	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), siteKey: s.Key, skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
+	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), siteKey: s.Key, siteRef: s.scope, skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
 	for _, t := range s.Targets {
 		spec, err := parseUpstream(t)
 		if err != nil {
@@ -214,8 +219,16 @@ func (p *pool) pick(ip netip.Addr) *upstream {
 }
 
 // setDown 更新对外状态并在变化时记录日志与事件。
+// 计划维护期间摘除的后端只记调试日志、不发布事件，维护结束后仍不可用时补发。
 func (p *pool) setDown(u *upstream, down bool, reason string) {
+	quiet := down && p.maintained(u) != nil
 	if u.down.Swap(down) == down {
+		if !down || quiet || !u.quietDown.Swap(false) {
+			return
+		}
+	} else if quiet {
+		u.quietDown.Store(true)
+		p.log.Debugf("后端 %s 在计划维护期间不可用：%s", u.url.Host, reason)
 		return
 	}
 	if down {
@@ -226,6 +239,10 @@ func (p *pool) setDown(u *upstream, down bool, reason string) {
 		return
 	}
 	u.retryAt.Store(0)
+	if u.quietDown.Swap(false) {
+		p.log.Debugf("后端 %s 已恢复", u.url.Host)
+		return
+	}
 	p.log.Infof("后端 %s 已恢复", u.url.Host)
 	events.Publish(events.Event{Type: events.UpstreamUp, Source: p.site, Level: events.LevelInfo,
 		Title: "上游已恢复：" + u.url.Host, Message: p.site + " 的后端 " + u.displayURL() + " 已恢复",
@@ -255,6 +272,10 @@ func (p *pool) fail(u *upstream, err error) {
 		// 试探失败，延长冷却
 		if !p.hc.Enable {
 			u.retryAt.Store(time.Now().Add(passiveCooldown).UnixNano())
+		}
+		if u.quietDown.Load() {
+			// 计划维护期间摘除的后端：维护已结束时补发故障事件
+			p.setDown(u, true, "连续连接失败："+err.Error())
 		}
 		return
 	}

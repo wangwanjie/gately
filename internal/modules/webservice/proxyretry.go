@@ -75,19 +75,19 @@ func (a *proxyAttempt) release() {
 }
 
 // next 返回下一个要尝试的后端：先按可用后端（含按策略回退的结果）的顺序，再尝试其余可用的备用后端；
-// 已尝试过的跳过，达到次数上限或没有后端可换时返回 nil。
+// 已尝试过的与维护计划要求一律显示维护页的跳过，达到次数上限或没有后端可换时返回 nil。
 func (a *proxyAttempt) next() *upstream {
 	if len(a.tried) >= maxProxyAttempts {
 		return nil
 	}
 	for _, u := range a.pool.candidates() {
-		if !slices.Contains(a.tried, u) {
+		if !slices.Contains(a.tried, u) && a.pool.forced(u) == nil {
 			return u
 		}
 	}
 	now := time.Now()
 	for _, u := range a.pool.ups {
-		if !slices.Contains(a.tried, u) && u.usable(now) {
+		if !slices.Contains(a.tried, u) && u.usable(now) && a.pool.forced(u) == nil {
 			return u
 		}
 	}

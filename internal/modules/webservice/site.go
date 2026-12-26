@@ -107,9 +107,11 @@ type siteHandler struct {
 	reuse map[transportKey][]*http.Transport
 	// shared 为同一站点表内各站点共用的连接池（按连接设置索引），构建期间有效、构建完成后清空：
 	// 很多站点反代到同一后端时只保留一份空闲连接，避免每个站点各自囤积空闲连接（1000 个站点时内存成倍增长）
-	shared   map[transportKey]*http.Transport
-	limiter  *limiter
-	cache    *respCache
+	shared  map[transportKey]*http.Transport
+	limiter *limiter
+	cache   *respCache
+	// uncached 为启用响应缓存时缓存内层的处理器，维护计划要求一律显示维护页时直接使用；未启用缓存时为 nil
+	uncached http.Handler
 	rewrites []compiledRewrite
 	metrics  *siteMetrics
 	// rules 为预编译的路径规则（最长前缀在前），countries 为国家过滤集合
@@ -326,6 +328,7 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	if s.Type == TypeProxy && s.Cache.Enable {
 		h.cache = newRespCache(s.Cache)
 		h.cache.gatelyCookie = gatelyCookieMatcher(s, auth)
+		h.uncached = h.handler
 		h.handler = h.cache.wrap(h.handler)
 	}
 	// 重定向没有响应体，无需压缩；重定向站点配置了按用户分流时，分流到的后端响应仍可压缩
@@ -680,7 +683,12 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 			return resp, err
 		}
 		rt.pool.fail(up, err)
-		rt.log(att.in).Warnf("%s %s%s 连接后端 %s 失败（%v），改用 %s", req.Method, req.Host, req.URL.Path, up.url.Host, err, next.url.Host)
+		logf := rt.log(att.in).Warnf
+		if rt.pool.maintained(up) != nil {
+			// 计划维护中的后端连不上是预期内的
+			logf = rt.log(att.in).Debugf
+		}
+		logf("%s %s%s 连接后端 %s 失败（%v），改用 %s", req.Method, req.Host, req.URL.Path, up.url.Host, err, next.url.Host)
 		att.use(next)
 		retry := shallowRequest(out)
 		pr := &httputil.ProxyRequest{In: att.in, Out: retry}
@@ -695,6 +703,9 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 // newProxy 创建反向代理处理器，s 为生效的站点配置（分路径规则会传入合并后的配置），p 为其后端集合。
 // strip 非空时在转发前去掉该路径前缀（分路径后端的 stripPrefix）。
 func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
+	if h.auth != nil {
+		p.maint = h.auth.maint
+	}
 	// target 把发往后端的请求指向 up：URL 改为后端地址，按设置保留访客的 Host，按设置用访问域名作 SNI
 	target := func(pr *httputil.ProxyRequest, up *upstream) {
 		pr.SetURL(up.url)
@@ -822,6 +833,15 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 				w.WriteHeader(statusClientClosed)
 				return
 			}
+			// 计划维护期间连不上后端是预期内的：显示维护页，不计入错误数，只记调试日志
+			if att := attemptFrom(r.Context()); att != nil {
+				if span := p.maintained(att.current()); span != nil {
+					p.fail(att.current(), err)
+					h.reqLog(r).Debugf("%s %s%s 后端处于计划维护中: %v", r.Method, r.Host, r.URL.Path, err)
+					h.writeMaintenance(w, r, span)
+					return
+				}
+			}
 			h.stats.Errors.Add(1)
 			if att := attemptFrom(r.Context()); att != nil {
 				p.fail(att.current(), err)
@@ -850,7 +870,15 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 		if h.errPage != nil && h.errPage.codes != nil {
 			att.visitor = r
 		}
-		att.use(p.pick(client.Addr()))
+		up := p.pick(client.Addr())
+		if span := p.forced(up); span != nil {
+			// 维护计划要求该后端一律显示维护页：有其他后端时改用其他后端
+			if up = p.unforced(); up == nil {
+				h.writeMaintenance(w, r, span)
+				return
+			}
+		}
+		att.use(up)
 		defer att.release()
 		in := r
 		if active != nil && active.att == nil && attemptFrom(r.Context()) == nil {
@@ -1126,7 +1154,7 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if rec.countsForLatency() {
 			lat = rec.firstByte.Sub(start)
 		}
-		h.metrics.record(client.Addr(), rec.status, rec.bytes, lat, time.Now())
+		h.metrics.recordReq(client.Addr(), rec.status, rec.bytes, lat, time.Now(), rec.req != nil && rec.req.maint.Load())
 		h.recordVisit(r, client.Addr(), rec, origPath, adminTag(admin, rec.deny))
 		if h.site.AccessLog {
 			uri := origURI
@@ -1447,6 +1475,9 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if h.serveDenied(rec, r) {
+		return
+	}
+	if h.serveForcedMaintenance(rec, r) {
 		return
 	}
 	h.handler.ServeHTTP(rec, r)

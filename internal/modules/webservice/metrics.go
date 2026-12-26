@@ -38,6 +38,8 @@ type siteMetrics struct {
 	countries map[string]int64
 	bytesOut  int64
 	status    [6]int64
+	// maint 为计划维护期间返回维护页的请求数，已计入 status[5]
+	maint int64
 	// lat 为首字节延迟统计，首次登记延迟时才分配
 	lat *latState
 	// rate 为秒级速率（自带锁，不受 mu 保护），recent 为近期活动的访客地址
@@ -51,6 +53,11 @@ func newSiteMetrics() *siteMetrics {
 
 // record 登记一次请求；lat 为首字节延迟，小于 0 表示不计入延迟统计。请求计数与延迟在同一次加锁内登记。
 func (m *siteMetrics) record(ip netip.Addr, status int, bytes int64, lat time.Duration, now time.Time) {
+	m.recordReq(ip, status, bytes, lat, now, false)
+}
+
+// recordReq 同 record，maint 表示响应为计划维护期间的维护页。
+func (m *siteMetrics) recordReq(ip netip.Addr, status int, bytes int64, lat time.Duration, now time.Time, maint bool) {
 	min := now.Unix() / 60
 	class := status / 100
 	var country string
@@ -77,6 +84,9 @@ func (m *siteMetrics) record(ip netip.Addr, status int, bytes int64, lat time.Du
 	}
 	if class >= 1 && class <= 5 {
 		m.status[class]++
+	}
+	if maint {
+		m.maint++
 	}
 	if _, ok := m.ips[key]; !ok && len(m.ips) >= topKeysCap {
 		m.ips = pruneTopKeys(m.ips, topKeysCap/2)
@@ -191,6 +201,13 @@ func (m *siteMetrics) totals() (bytes int64, status [6]int64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.bytesOut, m.status
+}
+
+// statusTotals 返回各类状态码的累计数，以及其中计划维护期间返回维护页的请求数。
+func (m *siteMetrics) statusTotals() (status [6]int64, maint int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.status, m.maint
 }
 
 // findSite 在运行中的监听器里查找站点处理器。

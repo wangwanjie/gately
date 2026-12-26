@@ -76,6 +76,9 @@
     "webvisitors": {
       "title": "방문자 감사"
     },
+    "webmaintenance": {
+      "title": "유지 보수"
+    },
     "webpanels": {
       "title": "내비게이션 패널"
     },

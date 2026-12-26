@@ -549,6 +549,15 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/webservice/panels/icons` | `webservice:read` | Ícones embutidos dos painéis de navegação |
 | POST | `/api/webservice/panels/sunpanel` | `webservice:write` | Converter configuração do Sun-Panel |
 | POST | `/api/webservice/panels/favicon` | `webservice:write` | Obtém o ícone de um site a partir dos endereços do link: tenta cada endereço em ordem, lê os ícones declarados na página e no Web App Manifest, recorre a /favicon.ico e retorna uma imagem data:image sem salvar. Os endereços devem ser http/https e sem variáveis |
+| GET | `/api/webservice/maintenance` | `webservice:read` | Listar Planos de manutenção |
+| POST | `/api/webservice/maintenance` | `webservice:write` | Adicionar Planos de manutenção |
+| POST | `/api/webservice/maintenance/{key}/copy` | `webservice:write` | Duplicar Planos de manutenção |
+| PUT | `/api/webservice/maintenance/{key}` | `webservice:write` | Modificar Planos de manutenção |
+| DELETE | `/api/webservice/maintenance/{key}` | `webservice:write` | Excluir Planos de manutenção |
+| PUT | `/api/webservice/maintenance/{key}/enable` | `webservice:write` | Ativar ou desativar Planos de manutenção |
+| PUT | `/api/webservice/maintenance-order` | `webservice:write` | Reordenar Planos de manutenção |
+| PUT | `/api/webservice/maintenance-enable` | `webservice:write` | Ativar ou desativar em lote: Planos de manutenção |
+| POST | `/api/webservice/maintenance-delete` | `webservice:write` | Excluir em lote: Planos de manutenção |
 | GET | `/api/webservice/users` | `webservice:read` | Ler usuários compartilhados e provedor de identidade OIDC |
 | PUT | `/api/webservice/users` | `webservice:write` | Salvar usuários compartilhados e provedor de identidade OIDC, configurar sites em lote |
 | DELETE | `/api/webservice/users/{id}/passkeys/{cred}` | `webservice:write` | Exclui uma Passkey de um usuário compartilhado (id é o ID do usuário compartilhado, cred é o ID da Passkey); as Passkeys só podem ser registradas pelos próprios usuários e os administradores só podem excluí-las, por exemplo ao perder um dispositivo |
@@ -3769,6 +3778,23 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | --- | --- |
 | `html` | string |
 | `id` | string |
+
+### webservice.Maintenance
+
+| Campo | Tipo |
+| --- | --- |
+| `backends` | Array de string |
+| `days` | Array de integer |
+| `duration` | integer |
+| `enable` | boolean |
+| `end` | string |
+| `force` | boolean |
+| `key` | string |
+| `kind` | string |
+| `name` | string |
+| `remark` | string |
+| `sites` | Array de string |
+| `start` | string |
 
 ### webservice.OIDCClient
 

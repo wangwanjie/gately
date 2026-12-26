@@ -76,6 +76,9 @@
     "webvisitors": {
       "title": "訪問者監査"
     },
+    "webmaintenance": {
+      "title": "メンテナンス"
+    },
     "webpanels": {
       "title": "ナビゲーションパネル"
     },

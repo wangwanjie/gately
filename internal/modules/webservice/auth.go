@@ -85,6 +85,8 @@ type authenticator struct {
 	errPages *errorPageStore
 	// panels 为导航面板库，全部监听的站点共用；面板修改后整体替换，站点无需重建
 	panels *panelStore
+	// maint 为维护计划，全部监听的站点共用；计划修改后整体替换，站点无需重建
+	maint *maintStore
 	// trustBasic 缓存开启了信任已认证用户的站点上验证通过的基本认证凭据，见 trustauth.go
 	trustBasic basicTrust
 	// adminPass 表示配置中有站点开启了后台登录免认证，为 true 时站点才会向单点登录域签发桥接凭据，见 adminpass.go
@@ -123,7 +125,7 @@ func (f *failCount) idle() bool {
 
 func newAuthenticator(secret string) *authenticator {
 	return &authenticator{secret: []byte(secret), fails: map[string]*failCount{}, used: map[string]int64{},
-		bans: banlist.Default, shareUses: map[string]int{}, files: fileusers.Default, errPages: newErrorPageStore(), panels: newPanelStore()}
+		bans: banlist.Default, shareUses: map[string]int{}, files: fileusers.Default, errPages: newErrorPageStore(), panels: newPanelStore(), maint: &maintStore{}}
 }
 
 // verifyUser 校验用户名密码，密码支持明文（导入的配置）与 bcrypt 哈希。
