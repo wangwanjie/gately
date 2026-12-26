@@ -457,3 +457,22 @@ func TestCheckUpdateContainerdIdentity(t *testing.T) {
 		t.Errorf("查不到来源时按摘要判断: %v %v", has, err)
 	}
 }
+
+// 只改了环境变量的镜像，层与创建时间都不变，仍应检测到更新
+func TestCheckUpdateConfigOnlyChange(t *testing.T) {
+	e := newCheckEnv(t)
+	ref := e.regHost + "/test/repro:latest"
+	old := testImage(t, "amd64")
+	e.run("a", ref, asLocal(t, old, digestOf(t, old)))
+	cf, _ := old.ConfigFile()
+	cf = cf.DeepCopy()
+	cf.Config.Env = []string{"A=1"}
+	next, err := mutate.ConfigFile(old, cf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.push(t, ref, next)
+	if has, _, err := e.check("a"); err != nil || !has {
+		t.Fatalf("应检测到更新: %v %v", has, err)
+	}
+}

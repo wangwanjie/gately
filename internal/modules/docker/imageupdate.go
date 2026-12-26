@@ -167,6 +167,11 @@ func (r remoteConfig) sameAs(l localImage) bool {
 	if r.id == l.ID {
 		return true
 	}
+	// 仓库摘要与镜像 ID 不同，说明是经典镜像存储，镜像 ID 就是配置摘要：不同即内容不同，
+	// 包括只改了环境变量等配置、镜像层与创建时间都没变的镜像
+	if len(l.RepoDigests) > 0 && !l.selfDigest() {
+		return false
+	}
 	if len(r.layers) == 0 || !slices.Equal(r.layers, l.RootFS.Layers) {
 		return false
 	}
