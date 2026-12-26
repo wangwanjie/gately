@@ -46,6 +46,8 @@ const (
 	// instanceMaxTunnels、instanceMaxNICs 等限制采用的条目数
 	instanceMaxTunnels = 16
 	instanceMaxNICs    = 64
+	// instanceMaxRate 为网速上限（字节/秒），超出视为异常数据
+	instanceMaxRate    = 1e15
 	instanceMaxModules = 64
 	instanceMaxText    = 64
 )
@@ -371,7 +373,8 @@ func (s *InstanceStatus) fill(r *remoteStatus) {
 		if *sum == nil {
 			*sum = new(float64)
 		}
-		**sum += *v
+		// 对方返回的极大值相加会成为无穷大，无法编码为 JSON，按上限截断
+		**sum = min(**sum+*v, instanceMaxRate)
 	}
 	for i, n := range h.Interfaces {
 		if i >= instanceMaxNICs {

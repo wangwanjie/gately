@@ -370,3 +370,19 @@ func TestInstancePullerBacksOffWhenDenied(t *testing.T) {
 		t.Fatalf("tunnel not retried: %d", n)
 	}
 }
+
+// 对方返回极大的网速时合计值有上限，汇总仍可编码为 JSON，不影响其他实例。
+func TestInstanceRateOverflow(t *testing.T) {
+	var r remoteStatus
+	if err := json.Unmarshal([]byte(`{"host":{"interfaces":[{"rxRate":1.7e308},{"rxRate":1.7e308}]}}`), &r); err != nil {
+		t.Fatal(err)
+	}
+	var s InstanceStatus
+	s.fill(&r)
+	if s.RxRate == nil || *s.RxRate != instanceMaxRate {
+		t.Fatalf("网速应截断到上限: %v", s.RxRate)
+	}
+	if _, err := json.Marshal(s); err != nil {
+		t.Fatal(err)
+	}
+}
