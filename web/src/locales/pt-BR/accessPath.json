@@ -1,5 +1,6 @@
 {
   "missing": " (excluído)",
+  "unknown": " (não identificado)",
   "defaultSite": "Site padrão",
   "hop": {
     "client": "Visitante {addr}",
@@ -10,6 +11,7 @@
     "route": " › rota \"{route}\"",
     "webservice": "Serviço web \"{name}\"",
     "site": " › site \"{site}\"",
+    "siteMissing": " › site (excluído)",
     "admin": "Interface de administração {listen}",
     "adminHttps": "Interface de administração {listen} (HTTPS)"
   },

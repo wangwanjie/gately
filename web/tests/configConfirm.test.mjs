@@ -152,6 +152,18 @@ test('访问路径：每一跳的说明', () => {
     ap.hopLabel({ kind: 'webservice', name: 'w' }),
     'accessPath.hop.webservice{"name":"w"}accessPath.hop.site{"site":"accessPath.defaultSite"}',
   )
+  // 监听已删除：只说明监听已删除，不猜站点；站点已删除：不能显示成默认站点
+  assert.equal(
+    ap.hopLabel({ kind: 'webservice', rule: 'l1', site: 's1', missing: true }),
+    'accessPath.hop.webservice{"name":"l1"}accessPath.missing',
+  )
+  assert.equal(
+    ap.hopLabel({ kind: 'webservice', rule: 'l1', name: 'w', site: 's1', siteMissing: true }),
+    'accessPath.hop.webservice{"name":"w"}accessPath.hop.siteMissing',
+  )
+  // 没有识别出规则或监听：显示未识别
+  assert.equal(ap.hopLabel({ kind: 'webservice', site: 's1' }), 'nav.items.web.titleaccessPath.unknown')
+  assert.equal(ap.hopLabel({ kind: 'portforward' }), 'nav.items.portforward.titleaccessPath.unknown')
   assert.equal(ap.hopLabel({ kind: 'admin', listen: ':16680', https: true }), 'accessPath.hop.adminHttps{"listen":":16680"}')
   assert.equal(ap.hopLabel({ kind: 'admin', listen: ':16680' }), 'accessPath.hop.admin{"listen":":16680"}')
   // 未知类型原样显示

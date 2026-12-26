@@ -1,5 +1,6 @@
 {
   "missing": " (удалено)",
+  "unknown": " (не определено)",
   "defaultSite": "Сайт по умолчанию",
   "hop": {
     "client": "Посетитель {addr}",
@@ -10,6 +11,7 @@
     "route": " › маршрут «{route}»",
     "webservice": "Веб-сервис «{name}»",
     "site": " › сайт «{site}»",
+    "siteMissing": " › сайт (удалён)",
     "admin": "Панель управления {listen}",
     "adminHttps": "Панель управления {listen} (HTTPS)"
   },

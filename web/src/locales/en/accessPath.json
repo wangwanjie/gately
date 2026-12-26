@@ -1,5 +1,6 @@
 {
   "missing": " (deleted)",
+  "unknown": " (not identified)",
   "defaultSite": "Default site",
   "hop": {
     "client": "Visitor {addr}",
@@ -10,6 +11,7 @@
     "route": " › route \"{route}\"",
     "webservice": "Web service \"{name}\"",
     "site": " › site \"{site}\"",
+    "siteMissing": " › site (deleted)",
     "admin": "Admin UI {listen}",
     "adminHttps": "Admin UI {listen} (HTTPS)"
   },

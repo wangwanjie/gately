@@ -60436,7 +60436,7 @@
     },
     "/api/system/access-path": {
       "get": {
-        "description": "僅登入工作階段可用。識別這次請求經過的 Gately 轉發，由外向內列在 `hops` 中：`kind` 為 `client`（訪客，`addr` 為位址）、`local`（本機的瀏覽器或 frp、Cloudflare 隧道等程式）、`gateway`（飛牛統一閘道）、`portforward`、`protoroute`、`webservice`（`rule`/`name` 為規則或監聽，`route` 為協定分流命中的路由，`site`/`siteName` 為 Web 服務站點，`listen` 為這一跳接入的本機位址，`missing` 表示設定中已找不到）與 `admin`（管理介面，`listen` 為監聽位址，`https` 表示經 HTTPS）。連接埠轉發與協定分流只在目標為本機時登記，Web 服務只在帶著後台登入 Cookie 反代到本實例管理介面時附帶簽章的路徑資訊，外部偽造無效。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "僅登入工作階段可用。識別這次請求經過的 Gately 轉發，由外向內列在 `hops` 中：`kind` 為 `client`（訪客，`addr` 為位址）、`local`（本機的瀏覽器或 frp、Cloudflare 隧道等程式）、`gateway`（飛牛統一閘道）、`portforward`、`protoroute`、`webservice`（`rule`/`name` 為規則或監聽，`route` 為協定分流命中的路由，`site`/`siteName` 為 Web 服務站點，`listen` 為這一跳接入的本機位址，`missing` 表示設定中已找不到，`siteMissing` 表示監聽還在但其中已找不到這個站點）與 `admin`（管理介面，`listen` 為監聽位址，`https` 表示經 HTTPS）。連接埠轉發與協定分流只在目標為本機時登記，Web 服務只在帶著後台登入 Cookie 反代到本實例管理介面時附帶簽章的路徑資訊，外部偽造無效。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "responses": {
           "200": {
             "description": "成功"

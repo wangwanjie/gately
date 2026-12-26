@@ -14,6 +14,7 @@ export interface PathHop {
   addr?: string
   https?: boolean
   missing?: boolean
+  siteMissing?: boolean
 }
 
 export interface AccessPath {
@@ -38,6 +39,10 @@ export interface AccessCheck {
 export function hopLabel(h: PathHop): string {
   const name = h.name || h.rule || ''
   const missing = h.missing ? t('accessPath.missing') : ''
+  // 没能识别出规则或监听：只显示功能名称并说明未识别，不能写成已删除，也无从得知站点
+  if (moduleKeys[h.kind] && !name) {
+    return t(moduleKeys[h.kind]) + t('accessPath.unknown')
+  }
   switch (h.kind) {
     case 'client':
       return t('accessPath.hop.client', { addr: h.addr ?? '' })
@@ -50,7 +55,14 @@ export function hopLabel(h: PathHop): string {
     case 'protoroute':
       return t('accessPath.hop.protoroute', { name }) + (h.route ? t('accessPath.hop.route', { route: h.route }) : '') + missing
     case 'webservice':
-      return t('accessPath.hop.webservice', { name }) + t('accessPath.hop.site', { site: h.siteName || t('accessPath.defaultSite') }) + missing
+      // 监听已删除时查不到站点名称，只说明监听已删除
+      if (h.missing) {
+        return t('accessPath.hop.webservice', { name }) + missing
+      }
+      if (h.siteMissing) {
+        return t('accessPath.hop.webservice', { name }) + t('accessPath.hop.siteMissing')
+      }
+      return t('accessPath.hop.webservice', { name }) + t('accessPath.hop.site', { site: h.siteName || t('accessPath.defaultSite') })
     case 'admin':
       return t(h.https ? 'accessPath.hop.adminHttps' : 'accessPath.hop.admin', { listen: h.listen ?? '' })
   }

@@ -1,5 +1,6 @@
 {
   "missing": "（已刪除）",
+  "unknown": "（未識別）",
   "defaultSite": "預設站點",
   "hop": {
     "client": "訪客 {addr}",
@@ -10,6 +11,7 @@
     "route": " › 路由「{route}」",
     "webservice": "Web 服務「{name}」",
     "site": " › 站點「{site}」",
+    "siteMissing": " › 站點（已刪除）",
     "admin": "管理介面 {listen}",
     "adminHttps": "管理介面 {listen}（HTTPS）"
   },

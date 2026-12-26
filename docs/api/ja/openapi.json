@@ -60436,7 +60436,7 @@
     },
     "/api/system/access-path": {
       "get": {
-        "description": "ログインセッションのみ利用可能。このリクエストが通った Gately の転送を、外側から順に `hops` に示します：`kind` は `client`（訪問者、`addr` はアドレス）、`local`（このマシンのブラウザー、または frp・Cloudflare Tunnel などのプログラム）、`gateway`（fnOS 統合ゲートウェイ）、`portforward`、`protoroute`、`webservice`（`rule`/`name` はルールまたは待ち受け、`route` はプロトコル振り分けで一致したルート、`site`/`siteName` は Web サービスのサイト、`listen` はこのホップが受け付けたローカルアドレス、`missing` は設定から見つからないこと）、`admin`（管理画面、`listen` は待ち受けアドレス、`https` は HTTPS 経由）。ポート転送とプロトコル振り分けは宛先がこのマシンの場合のみ記録し、Web サービスは管理ログイン Cookie 付きでこのインスタンスの管理画面に中継する場合のみ署名付きの経路情報を付けます。外部からの偽造は無効です。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
+        "description": "ログインセッションのみ利用可能。このリクエストが通った Gately の転送を、外側から順に `hops` に示します：`kind` は `client`（訪問者、`addr` はアドレス）、`local`（このマシンのブラウザー、または frp・Cloudflare Tunnel などのプログラム）、`gateway`（fnOS 統合ゲートウェイ）、`portforward`、`protoroute`、`webservice`（`rule`/`name` はルールまたは待ち受け、`route` はプロトコル振り分けで一致したルート、`site`/`siteName` は Web サービスのサイト、`listen` はこのホップが受け付けたローカルアドレス、`missing` は設定から見つからないこと、`siteMissing` はリスナーは残っているがこのサイトが見つからないこと）、`admin`（管理画面、`listen` は待ち受けアドレス、`https` は HTTPS 経由）。ポート転送とプロトコル振り分けは宛先がこのマシンの場合のみ記録し、Web サービスは管理ログイン Cookie 付きでこのインスタンスの管理画面に中継する場合のみ署名付きの経路情報を付けます。外部からの偽造は無効です。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "responses": {
           "200": {
             "description": "成功"

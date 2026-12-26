@@ -279,3 +279,39 @@ func TestAccessPathHTTP3ThroughUDPForward(t *testing.T) {
 		t.Fatalf("删除 UDP 转发规则应提醒: %+v", r)
 	}
 }
+
+// 站点、监听在保存后被删除，而请求仍走着旧配置（批量修改期间暂缓生效）时：站点标为已删除，不能当成默认站点；
+// 监听标为已删除；没有识别出监听时两者都不标
+func TestAccessPathMissingListenerAndSite(t *testing.T) {
+	e := newH3Admin(t)
+	l := e.call("POST", "/api/webservice/listeners", map[string]any{
+		"name": "entry", "enable": false, "network": "tcp4", "port": 8443,
+		"sites": []any{e.site("panel", "admin.test", e.srv.URL)}, "default": e.site("", "", e.srv.URL),
+	})
+	key := l["key"].(string)
+	siteKey := l["sites"].([]any)[0].(map[string]any)["key"].(string)
+	fill := func(rule, site string) pathHop {
+		p := accessPath{Hops: []pathHop{{Kind: "webservice", Rule: rule, Site: site}}}
+		e.a.fillNames(&p)
+		return p.Hops[0]
+	}
+	if h := fill(key, siteKey); h.SiteName != "panel" || h.Missing || h.SiteMissing {
+		t.Fatalf("站点存在: %+v", h)
+	}
+	if h := fill("", siteKey); h.Missing || h.SiteMissing || h.Name != "" {
+		t.Fatalf("没有识别出监听时不应标为已删除: %+v", h)
+	}
+	edited := clone(l)
+	edited["sites"] = []any{}
+	e.call("PUT", "/api/webservice/listeners/"+key, edited)
+	if h := fill(key, siteKey); h.Name != "entry" || h.Missing || !h.SiteMissing || h.SiteName != "" {
+		t.Fatalf("站点已删除: %+v", h)
+	}
+	if h := fill(key, "default"); h.SiteMissing || h.Missing {
+		t.Fatalf("默认站点仍在: %+v", h)
+	}
+	e.call("DELETE", "/api/webservice/listeners/"+key, nil)
+	if h := fill(key, siteKey); !h.Missing || h.SiteMissing {
+		t.Fatalf("监听已删除: %+v", h)
+	}
+}

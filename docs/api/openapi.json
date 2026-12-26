@@ -60436,7 +60436,7 @@
     },
     "/api/system/access-path": {
       "get": {
-        "description": "仅登录会话可用。识别这次请求经过的 Gately 转发，由外向内列在 `hops` 中：`kind` 为 `client`（访客，`addr` 为地址）、`local`（本机的浏览器或 frp、Cloudflare 隧道等程序）、`gateway`（飞牛统一网关）、`portforward`、`protoroute`、`webservice`（`rule`/`name` 为规则或监听，`route` 为协议分流命中的路由，`site`/`siteName` 为 Web 服务站点，`listen` 为这一跳接入的本地地址，`missing` 表示配置中已找不到）与 `admin`（管理界面，`listen` 为监听地址，`https` 表示经 HTTPS）。端口转发与协议分流只在目标为本机时登记，Web 服务只在带着后台登录 Cookie 反代到本实例管理界面时附带签名的路径信息，外部伪造无效。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "仅登录会话可用。识别这次请求经过的 Gately 转发，由外向内列在 `hops` 中：`kind` 为 `client`（访客，`addr` 为地址）、`local`（本机的浏览器或 frp、Cloudflare 隧道等程序）、`gateway`（飞牛统一网关）、`portforward`、`protoroute`、`webservice`（`rule`/`name` 为规则或监听，`route` 为协议分流命中的路由，`site`/`siteName` 为 Web 服务站点，`listen` 为这一跳接入的本地地址，`missing` 表示配置中已找不到，`siteMissing` 表示监听还在但其中已找不到这个站点）与 `admin`（管理界面，`listen` 为监听地址，`https` 表示经 HTTPS）。端口转发与协议分流只在目标为本机时登记，Web 服务只在带着后台登录 Cookie 反代到本实例管理界面时附带签名的路径信息，外部伪造无效。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "responses": {
           "200": {
             "description": "成功"
