@@ -19,23 +19,31 @@ log_msg() {
 
 LOCK_FILE="${TRIM_PKGVAR}/gately.lock"
 
-# 进程与本脚本处于同一个根文件系统，且命令行第一个参数解析后是本应用的可执行文件时返回 0。
+# 进程与本脚本处于同一个根文件系统，命令行第一个参数解析后是本应用的可执行文件，且带有本脚本启动时传入的
+# -gateway-socket 参数时返回 0。
 # 只比对可执行文件路径：本脚本、fnOS 的调用进程路径里也含 gately，按关键字匹配会误认。
 # 先比对根目录：Docker 容器里的 /usr/local/bin/gately 在主机上会被同名的命令行入口软链接解析成本应用的程序。
 # 比对根目录的设备号与 inode 有两点考虑：应用由带 PrivateTmp 等设置的服务启动时挂载命名空间不同而根目录相同；
 # 升级替换程序文件后，运行中进程的 /proc/<pid>/exe 指向已删除的旧文件，与新文件的 inode 不同。
+# 最后要求 -gateway-socket：用户在主机上运行的 gately mcp、gately ctl 等命令是同一个程序，只有本脚本启动的应用
+# 带这个参数（应用内重启与 SMB 工作进程沿用原有参数）。
 is_gately_pid() {
-    local pid="$1" argv0
+    local pid="$1" args argv0
     case "${pid}" in
     '' | *[!0-9]*) return 1 ;;
     esac
     if ! [ "/proc/${pid}/root" -ef / ]; then
         return 1
     fi
-    argv0=$(tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null | head -n 1)
+    args=$(tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null)
+    argv0="${args%%$'\n'*}"
     if [ -z "${argv0}" ]; then
         return 1
     fi
+    case "${args}"$'\n' in
+    *$'\n-gateway-socket\n'*) ;;
+    *) return 1 ;;
+    esac
     [ "$(readlink -f "${argv0}" 2>/dev/null)" = "$(readlink -f "${BIN}" 2>/dev/null)" ]
 }
 

@@ -4,7 +4,8 @@
 #   容器版运行时，应用的启动、状态查询、停止都只针对应用自己的进程，容器进程不受影响；
 #   pid 文件失效或指向容器进程时，能找回应用的主进程（跳过 SMB 工作进程）；
 #   运行中替换程序文件后，以及应用运行在独立的挂载命名空间时，仍能识别应用自己的进程；
-#   容器直接挂载应用的程序文件（同一个 inode）时，同样不会误认。
+#   容器直接挂载应用的程序文件（同一个 inode）时，同样不会误认；
+#   主机上经命令行入口运行 gately mcp 等命令时，不会当成应用，停止应用也不影响它。
 # 启停脚本只关心进程，用一个只会等待信号的替身程序代替 Gately。需要 Docker 与 Go。CI 中运行。
 #
 # 用法：deploy/fnos/smoke-test.sh [Go 架构，默认取 Docker 主机的架构]
@@ -164,6 +165,24 @@ expect_stopped "停止后"'
 echo "-- 与容器版同时运行"
 start_docker_gately
 check_beside_docker
+
+echo "-- 主机上运行 gately mcp"
+run '/usr/local/bin/gately mcp > /dev/null 2>&1 &
+cli=$!
+sleep 0.2
+expect_stopped "只有命令行进程在运行"
+echo "${cli}" > "${PID_FILE}"
+bash /pkg/main stop
+kill -0 "${cli}" || fail "停止未运行的应用时结束了命令行进程"
+echo "${cli}" > "${PID_FILE}"
+bash /pkg/main start || fail "命令行进程在运行时应用无法启动"
+expect_running "命令行进程在运行时启动"
+echo "${cli}" > "${PID_FILE}"
+expect_running "运行中 pid 文件被改成命令行进程"
+bash /pkg/main stop
+expect_stopped "停止后"
+kill -0 "${cli}" || fail "停止应用时结束了命令行进程"
+kill "${cli}"'
 
 echo "-- SMB 工作进程：找回主进程"
 run 'FAKE_SMB_WORKER=1 bash /pkg/main start
