@@ -10,9 +10,15 @@ import (
 // 后端响应传到一半断开时，访客必须看到传输出错，不能把截断的内容当作完整响应：
 // HTTP/3 与 HTTP/2 一样要重置请求流（没有 Content-Length 时，这是访客唯一能分辨的依据）
 func TestTruncatedUpstreamResponseAborts(t *testing.T) {
+	// 客户端收到响应头后后端才断开：断得太早时 HTTP/3 的流会在响应头送达前就被重置，测不到传到一半的情形
+	started := make(chan struct{})
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "partial")
 		w.(http.Flusher).Flush()
+		select {
+		case <-started:
+		case <-r.Context().Done():
+		}
 		panic(http.ErrAbortHandler)
 	}))
 	defer backend.Close()
@@ -26,6 +32,7 @@ func TestTruncatedUpstreamResponseAborts(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
+		started <- struct{}{}
 		body, err := io.ReadAll(resp.Body)
 		resp.Body.Close()
 		if err == nil {
