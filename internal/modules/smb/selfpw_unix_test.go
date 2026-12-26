@@ -84,6 +84,12 @@ func TestSelfServicePasswordChangeKeepsService(t *testing.T) {
 	if _, err := dial(t, port, "carol", "carol-pass-2"); err != nil {
 		t.Fatalf("新密码应立即生效: %v", err)
 	}
+	// 服务端先回复登录成功、再释放这次尝试的占位；释放前紧接着的尝试会因达到上限被直接拒绝而不计数，先等它释放
+	for deadline := time.Now().Add(3 * time.Second); m.throttle.Blocked("127.0.0.1"); time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("登录成功后应释放占位")
+		}
+	}
 	// 失败计数未被清空：再失败一次即达到上限，正确密码也被拒绝
 	if _, err := dial(t, port, "carol", "carol-pass-1"); err == nil {
 		t.Fatal("旧密码应失效")
