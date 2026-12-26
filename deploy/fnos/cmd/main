@@ -19,13 +19,19 @@ log_msg() {
 
 LOCK_FILE="${TRIM_PKGVAR}/gately.lock"
 
-# 进程的命令行第一个参数解析后是本应用的可执行文件时返回 0。
+# 进程与本脚本处于同一个根文件系统，且命令行第一个参数解析后是本应用的可执行文件时返回 0。
 # 只比对可执行文件路径：本脚本、fnOS 的调用进程路径里也含 gately，按关键字匹配会误认。
+# 先比对根目录：Docker 容器里的 /usr/local/bin/gately 在主机上会被同名的命令行入口软链接解析成本应用的程序。
+# 比对根目录的设备号与 inode 有两点考虑：应用由带 PrivateTmp 等设置的服务启动时挂载命名空间不同而根目录相同；
+# 升级替换程序文件后，运行中进程的 /proc/<pid>/exe 指向已删除的旧文件，与新文件的 inode 不同。
 is_gately_pid() {
     local pid="$1" argv0
     case "${pid}" in
     '' | *[!0-9]*) return 1 ;;
     esac
+    if ! [ "/proc/${pid}/root" -ef / ]; then
+        return 1
+    fi
     argv0=$(tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null | head -n 1)
     if [ -z "${argv0}" ]; then
         return 1

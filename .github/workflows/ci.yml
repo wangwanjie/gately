@@ -81,6 +81,8 @@ jobs:
           deploy/openwrt/smoke-test.sh "$RUNNER_TEMP/gately"
       - name: deb 安装包与 apt 仓库冒烟测试（Debian 12 / Ubuntu 24.04）
         run: deploy/debian/smoke-test.sh "$RUNNER_TEMP/gately" amd64
+      - name: fnOS 启停脚本冒烟测试
+        run: deploy/fnos/smoke-test.sh
       - name: ACME 端到端测试（Pebble）
         run: |
           GOBIN=$RUNNER_TEMP/bin go install github.com/letsencrypt/pebble/v2/cmd/pebble@v2.10.1 github.com/letsencrypt/pebble/v2/cmd/pebble-challtestsrv@v2.10.1
