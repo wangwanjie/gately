@@ -39,6 +39,9 @@ type Hop struct {
 	Listen string `json:"listen"`
 	// Peer 为这一跳接入连接的 TCP 对端，据此继续向外追溯
 	Peer string `json:"peer"`
+	// UDP 表示 Peer 是 UDP 对端（经 HTTP/3 接入，或 UDP 端口转发的会话）：TCP 与 UDP 的端口互相独立，
+	// 向外追溯时只能在各自的登记里查找
+	UDP bool `json:"udp,omitempty"`
 	// Client 为 Web 服务识别出的访客地址（经可信代理时为真实地址），可为空
 	Client string `json:"client,omitempty"`
 	// Prev 为这一跳之前、同一进程内更外层的 Web 服务跳（443 站点 → 本机 444 监听器 → 管理界面），由内向外排列；
@@ -74,15 +77,25 @@ func Normalize(addr string) string {
 
 // isLocalConn 判断拨出的连接是否连到本机：本地与对端是同一个地址（回环地址或本机网卡地址）。
 func isLocalConn(c net.Conn) bool {
-	l, ok1 := c.LocalAddr().(*net.TCPAddr)
-	r, ok2 := c.RemoteAddr().(*net.TCPAddr)
+	la, ok1 := addrIP(c.LocalAddr())
+	ra, ok2 := addrIP(c.RemoteAddr())
 	if !ok1 || !ok2 {
 		return false
 	}
-	la, _ := netip.AddrFromSlice(l.IP)
-	ra, _ := netip.AddrFromSlice(r.IP)
-	la, ra = la.Unmap(), ra.Unmap()
 	return la == ra || (la.IsLoopback() && ra.IsLoopback())
+}
+
+// addrIP 取出 TCP 或 UDP 地址中的 IP。
+func addrIP(a net.Addr) (netip.Addr, bool) {
+	var ip net.IP
+	switch v := a.(type) {
+	case *net.TCPAddr:
+		ip = v.IP
+	case *net.UDPAddr:
+		ip = v.IP
+	}
+	addr, ok := netip.AddrFromSlice(ip)
+	return addr.Unmap(), ok
 }
 
 // hopKeyer 由进程内连接（internal/inproc）实现：两端返回同一个标识，代替本机回环套接字的地址关联两端。
@@ -107,6 +120,26 @@ func Track(in, out net.Conn, h Hop) func() {
 	}
 	h.Listen = Normalize(in.LocalAddr().String())
 	h.Peer = RawPeer(in)
+	return register(key, h)
+}
+
+// TrackUDP 登记一个 UDP 转发会话：listen 为接收数据报的监听地址，client 为访客地址，out 为连到目标的套接字。
+// 目标不在本机时不登记。下一跳是 Web 服务的 HTTP/3 时据此继续向外追溯。返回的函数在会话结束时调用。
+func TrackUDP(listen net.Addr, client netip.AddrPort, out net.Conn, h Hop) func() {
+	if out == nil || listen == nil || !isLocalConn(out) {
+		return func() {}
+	}
+	h.Listen = Normalize(listen.String())
+	h.Peer, h.UDP = Normalize(client.String()), true
+	return register(udpKey(out.LocalAddr().String()), h)
+}
+
+// udpKey 返回 UDP 对端的登记键，与同号的 TCP 端口区分开。
+func udpKey(addr string) string {
+	return "udp#" + Normalize(addr)
+}
+
+func register(key string, h Hop) func() {
 	// 存指针：Hop 含切片不可比较，CompareAndDelete 按指针判断是否仍是本次登记
 	p := &h
 	registry.Store(key, p)
@@ -115,7 +148,16 @@ func Track(in, out net.Conn, h Hop) func() {
 
 // Lookup 按下一跳看到的 TCP 对端查找登记的转发。
 func Lookup(peer string) (Hop, bool) {
-	v, ok := registry.Load(Normalize(peer))
+	return load(Normalize(peer))
+}
+
+// LookupUDP 按下一跳看到的 UDP 对端查找登记的转发会话。
+func LookupUDP(peer string) (Hop, bool) {
+	return load(udpKey(peer))
+}
+
+func load(key string) (Hop, bool) {
+	v, ok := registry.Load(key)
 	if !ok {
 		return Hop{}, false
 	}

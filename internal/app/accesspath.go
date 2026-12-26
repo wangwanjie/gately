@@ -190,6 +190,14 @@ func (a *App) traceAccessPath(r *http.Request) accessPath {
 		return reversePath(inner)
 	}
 	peer := hops.Normalize(r.RemoteAddr)
+	// lookup 在 TCP 或 UDP（HTTP/3）的登记中查找把连接转发过来的上一跳，取决于 peer 是哪种对端
+	lookup := hops.Lookup
+	follow := func(h hops.Hop) {
+		peer, lookup = h.Peer, hops.Lookup
+		if h.UDP {
+			lookup = hops.LookupUDP
+		}
+	}
 	client := ""
 	if hh, ok := hops.Decode(r.Header.Get(hops.Header)); ok && hh.Module == "webservice" {
 		// 经本实例多层站点（443 站点 → 本机 444 监听器 → 管理界面）时由内向外逐层加入，从最外一层的对端继续追溯
@@ -197,7 +205,7 @@ func (a *App) traceAccessPath(r *http.Request) accessPath {
 		for _, h = range hh.Chain() {
 			inner = append(inner, pathHop{Kind: "webservice", Rule: h.Rule, Site: h.Site, Listen: h.Listen})
 		}
-		peer = h.Peer
+		follow(h)
 		// Web 服务识别的访客地址只在它不同于 TCP 对端时才有额外信息（取自可信代理的请求头或 PROXY 协议），
 		// 否则就是前一跳转发拨出的地址
 		if h.Client != "" && hops.Normalize(h.Client) != h.Peer {
@@ -207,12 +215,12 @@ func (a *App) traceAccessPath(r *http.Request) accessPath {
 		}
 	}
 	for i := 0; i < maxPathHops && peer != ""; i++ {
-		h, ok := hops.Lookup(peer)
+		h, ok := lookup(peer)
 		if !ok {
 			break
 		}
 		inner = append(inner, pathHop{Kind: h.Module, Rule: h.Rule, Route: h.Route, Listen: h.Listen})
-		peer = h.Peer
+		follow(h)
 	}
 	if ap, err := netip.ParseAddrPort(peer); err == nil && isLocalHost(ap.Addr()) {
 		inner = append(inner, pathHop{Kind: hopLocal, Addr: peer})

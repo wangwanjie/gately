@@ -3,6 +3,7 @@ package hops
 import (
 	"context"
 	"net"
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -142,5 +143,42 @@ func TestTrackInproc(t *testing.T) {
 	done()
 	if _, ok := Lookup(peer); ok {
 		t.Fatal("撤销后不应再查到")
+	}
+}
+
+// UDP 会话单独登记：按 UDP 对端查到，同号的 TCP 对端查不到；目标不在本机时不登记；结束后撤销
+func TestTrackUDP(t *testing.T) {
+	target, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer target.Close()
+	out, err := net.Dial("udp4", target.LocalAddr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	listen := &net.UDPAddr{IP: net.IPv6zero, Port: 443}
+	client := netip.MustParseAddrPort("[::ffff:203.0.113.7]:5000")
+	done := TrackUDP(listen, client, out, Hop{Module: "portforward", Rule: "u1"})
+	peer := out.LocalAddr().String()
+	h, ok := LookupUDP(peer)
+	if !ok || h.Rule != "u1" || h.Peer != "203.0.113.7:5000" || !h.UDP || h.Listen != "[::]:443" {
+		t.Fatalf("应按 UDP 对端查到会话: %+v %v", h, ok)
+	}
+	if _, ok := Lookup(peer); ok {
+		t.Fatal("同号的 TCP 对端不应查到 UDP 会话")
+	}
+	done()
+	if _, ok := LookupUDP(peer); ok {
+		t.Fatal("撤销后不应再查到")
+	}
+	// UDP 的 Dial 不发送数据，文档地址只用来得到非本机的对端
+	if remote, err := net.Dial("udp4", "203.0.113.1:9"); err == nil {
+		defer remote.Close()
+		TrackUDP(listen, client, remote, Hop{Module: "portforward", Rule: "u2"})
+		if _, ok := LookupUDP(remote.LocalAddr().String()); ok {
+			t.Fatal("目标不在本机时不应登记")
+		}
 	}
 }

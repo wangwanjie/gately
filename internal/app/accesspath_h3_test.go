@@ -256,3 +256,26 @@ func TestAccessPathHTTP3(t *testing.T) {
 		t.Fatalf("删除外层监听应提醒: %+v", r)
 	}
 }
+
+// UDP 端口转发 → 站点（HTTP/3）→ 管理界面：路径从转发规则继续追溯到访客，修改转发规则时提醒
+func TestAccessPathHTTP3ThroughUDPForward(t *testing.T) {
+	e := newH3Admin(t)
+	webPort, port := freeTCPPort(t), freeTCPPort(t)
+	e.call("POST", "/api/webservice/listeners", map[string]any{
+		"name": "entry", "enable": true, "network": "tcp4", "listenIp": "127.0.0.1", "port": webPort, "tls": true, "http3": true,
+		"sites": []any{e.site("panel", "admin.test", e.srv.URL)}, "default": map[string]any{"enable": false},
+	})
+	rule := e.call("POST", "/api/portforward/rules", map[string]any{
+		"name": "quic", "enable": true, "protocols": []string{"udp4"}, "listenAddress": "127.0.0.1", "listenPorts": strconv.Itoa(port),
+		"targetAddresses": []string{"127.0.0.1"}, "targetPorts": strconv.Itoa(webPort),
+	})
+	c := e.client("admin.test", port)
+	hs := e.path(c, "admin.test")
+	wantKinds(t, hs, hopLocal, "portforward", "webservice", hopAdmin)
+	if h := hs[1]; h.Rule != rule["key"] || h.Name != "quic" || h.Listen != "127.0.0.1:"+strconv.Itoa(port) {
+		t.Fatalf("应识别出 UDP 转发规则: %+v", h)
+	}
+	if r := e.risks(c, "admin.test", "DELETE", "/api/portforward/rules/"+rule["key"].(string), nil); len(r) != 1 || r[0].Kind != riskDelete || r[0].Hop != 1 {
+		t.Fatalf("删除 UDP 转发规则应提醒: %+v", r)
+	}
+}

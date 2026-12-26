@@ -339,7 +339,10 @@ func (r *runner) startUDP(ctx context.Context, network, addr string, targetPort 
 				sessions[client] = sess
 				r.stats.ActiveConns.Add(1)
 				r.stats.TotalConns.Add(1)
+				// 目标在本机时登记这一跳，经此规则以 HTTP/3 访问管理界面时能识别出访问路径
+				untrack := hops.TrackUDP(uc.LocalAddr(), client, conn, hops.Hop{Module: "portforward", Rule: rt.rule.Key})
 				r.srv.Go(func() {
+					defer untrack()
 					r.pumpUDP(uc, client, sess, idle, func() {
 						mu.Lock()
 						if sessions[client] == sess {

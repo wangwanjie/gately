@@ -39,7 +39,7 @@ func markAdminHop(out *http.Request, dest adminDest, up *url.URL, site string, a
 		}
 	} else if ra, ok := ctx.Value(http3.RemoteAddrContextKey).(net.Addr); ok {
 		// HTTP/3：localPort 保持 0，本实例的站点之间只经 TCP 转发，QUIC 连接上带来的路径头一律不采信
-		h.Peer = hops.Normalize(ra.String())
+		h.Peer, h.UDP = hops.Normalize(ra.String()), true
 		if la, ok := ctx.Value(http.LocalAddrContextKey).(net.Addr); ok {
 			h.Listen = hops.Normalize(la.String())
 		}
