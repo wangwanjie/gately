@@ -47,7 +47,7 @@ func TestLoginCookieSecureBehindProxy(t *testing.T) {
 
 // 经统一网关用密码登录：网关以 HTTPS 对外提供时 Cookie 带 Secure。
 func TestGatewayPasswordLoginCookieSecure(t *testing.T) {
-	_, h := newOriginApp(t, t.TempDir(), true)
+	_, h := newOriginApp(t, tempDir(t), true)
 	for proto, want := range map[string]bool{"https": true, "http": false, "": false} {
 		req := httptest.NewRequest("POST", "http://nas.example.com/app/gately/api/login", strings.NewReader(`{"username":"admin","password":"test-password"}`))
 		req.Host = "nas.example.com"

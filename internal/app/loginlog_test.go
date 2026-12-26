@@ -19,7 +19,7 @@ import (
 // 登录接口无需登录即可访问：失败记录里的用户名来自请求体，必须截断，
 // 否则攻击者每次提交数 MB 的用户名，就能把系统日志缓冲、审计文件与通知撑得很大。
 func TestLoginFailureLogClipsUsername(t *testing.T) {
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -96,7 +96,7 @@ func newGatewayApp(t *testing.T) (*App, *httptest.Server, *httptest.Server) {
 		"assets/a.js": {Data: []byte("console.log(1)")},
 		"favicon.svg": {Data: []byte("<svg/>")},
 	}
-	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}

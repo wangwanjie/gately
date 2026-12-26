@@ -36,7 +36,7 @@ import (
 // newTestServer 启动带端口转发模块的测试实例，并以已知密码登录。
 func newTestServer(t *testing.T) (*httptest.Server, *http.Client) {
 	t.Helper()
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
@@ -86,7 +86,7 @@ func TestAPIRequiresLogin(t *testing.T) {
 }
 
 func TestPortForwardCRUDAndImport(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	pf := portforward.New()
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{pf}})
 	if err != nil {
@@ -218,7 +218,7 @@ func TestCrossOriginRejected(t *testing.T) {
 // loginApp 创建带端口转发模块的实例并以已知密码登录，返回实例、服务地址和客户端。
 func loginApp(t *testing.T) (*App, *httptest.Server, *http.Client) {
 	t.Helper()
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
@@ -530,7 +530,7 @@ func TestRunRestartStopsModules(t *testing.T) {
 	restartProcess = func() { close(called) }
 	defer func() { restartProcess = old }()
 	certs := ssl.New()
-	a, err := New(Options{ConfigDir: t.TempDir(), Listen: "127.0.0.1:" + strconv.Itoa(freeTCPPort(t)), Modules: []module.Module{certs, portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Listen: "127.0.0.1:" + strconv.Itoa(freeTCPPort(t)), Modules: []module.Module{certs, portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -959,8 +959,8 @@ func TestOnboarding(t *testing.T) {
 
 // 声明式配置：启动时覆盖配置目录，旧内容进入历史；禁止覆盖账号文件；可指定初始密码
 func TestApplyDirAndInitialPassword(t *testing.T) {
-	dir := t.TempDir()
-	applyDir := t.TempDir()
+	dir := tempDir(t)
+	applyDir := tempDir(t)
 	rule := `{"settings":{},"rules":[{"key":"r1","name":"from-git","enable":false,"protocols":["tcp4"],"listenAddress":"127.0.0.1","listenPorts":"` + strconv.Itoa(freeTCPPort(t)) + `","targetAddresses":["127.0.0.1"],"targetPorts":"80"}]}`
 	if err := os.WriteFile(filepath.Join(applyDir, "portforward.json"), []byte(rule), 0o600); err != nil {
 		t.Fatal(err)
@@ -994,7 +994,7 @@ func TestApplyDirAndInitialPassword(t *testing.T) {
 
 // Lucky 3.0 的默认 DNS 列表含 default 与 doh3@，前者应忽略，后者按 doh@ 导入
 func TestImportLuckyBaseDNSFormats(t *testing.T) {
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1031,7 +1031,7 @@ func TestImportLuckyBaseLANOnly(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{}})
+			a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1053,7 +1053,7 @@ func TestImportLuckyBaseLANOnly(t *testing.T) {
 		})
 	}
 	// 允许外网访问为 true 时不动当前设置
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -15,7 +15,7 @@ import (
 // 脱敏复制：同一批次里相同的地址、站点、用户、路径用同一个代号，不同的值不同；
 // 凭据、Cookie、Authorization、嵌套 JSON 中的密钥字段、URL 与查询串值都不出现在结果里。
 func TestRedactShareEntries(t *testing.T) {
-	red := diag.NewRedactor(t.TempDir()).WithAliases()
+	red := diag.NewRedactor(tempDir(t)).WithAliases()
 	es := []shareEntry{
 		{Level: "info", Source: "web-v4", Message: `203.0.113.5 GET nas.home.example/photos/a.jpg?token=abc123 403 2ms "-" "curl"`,
 			Fields: map[string]string{"ip": "203.0.113.5", "host": "nas.home.example", "site": "family-nas", "path": "/photos/a.jpg?token=abc123", "status": "403", "deny": "ip", "user": "alice"}},

@@ -119,7 +119,7 @@ func newOriginApp(t *testing.T, dir string, setup bool) (*App, http.Handler) {
 // 经统一网关访问时，同主机其他端口的页面不能借管理员的会话发起写请求或建立 WebSocket：
 // 只比主机名会把它们当成管理界面自己。
 func TestGatewayRejectsOtherPortOrigin(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, h := newOriginApp(t, dir, true)
 	// 现代浏览器登录：Origin 带端口，浏览器标明同源
 	rec := gwReq{method: "POST", path: "/api/login", origin: gwLegit, site: "same-origin", body: `{"username":"admin","password":"test-password"}`}.do(t, h)
@@ -196,7 +196,7 @@ func TestGatewayRejectsOtherPortOrigin(t *testing.T) {
 
 // 来源只能由管理员确认：只读账号可以不经浏览器自己构造请求头，不能替别的端口“确认”来源。
 func TestGatewayOriginLearnedOnlyFromAdmin(t *testing.T) {
-	a, h := newOriginApp(t, t.TempDir(), true)
+	a, h := newOriginApp(t, tempDir(t), true)
 	if err := a.auth.AddUser("viewer", "tide-Lamp-47-oak"); err != nil {
 		t.Fatal(err)
 	}
@@ -256,7 +256,7 @@ func TestGatewayOriginLearnedOnlyFromAdmin(t *testing.T) {
 // X-Gately-Page，凭飞牛登录态登录后的写请求照常通过，并为之后的 WebSocket 握手确认来源；别的端口的页面带不上这个
 // 请求头（须先通过 CORS 预检），仍被拒绝。
 func TestGatewayPlainHTTPPageHeader(t *testing.T) {
-	a, h := newOriginApp(t, t.TempDir(), true)
+	a, h := newOriginApp(t, tempDir(t), true)
 	if err := a.auth.AddUser("viewer", "tide-Lamp-47-oak"); err != nil {
 		t.Fatal(err)
 	}
@@ -330,7 +330,7 @@ func TestGatewayPlainHTTPPageHeader(t *testing.T) {
 // 浏览器写入的 Sec-Fetch-Site: same-origin 已证明页面与请求地址同源，应以 Origin 为准放行，并在管理员会话下记下来源
 // 供 WebSocket 握手使用；跨站请求、没有浏览器同源证明的请求（含登录）仍被拒绝。
 func TestGatewayRelayHostMismatch(t *testing.T) {
-	a, h := newOriginApp(t, t.TempDir(), true)
+	a, h := newOriginApp(t, tempDir(t), true)
 	const relay = "https://abc123.fnos.net"
 	const relayHost = "localhost"
 	known := func(o string) bool {

@@ -55,15 +55,15 @@ func TestAccessLogDefaults(t *testing.T) {
 	if got := accessLogDays(Settings{AccessLogDays: 90}); got != 90 {
 		t.Fatalf("保留天数 %d", got)
 	}
-	if got := accessLogBytes(Settings{AccessLogMB: 200}, t.TempDir()); got != 200<<20 {
+	if got := accessLogBytes(Settings{AccessLogMB: 200}, tempDir(t)); got != 200<<20 {
 		t.Fatalf("填写的总大小 %d", got)
 	}
-	got := accessLogBytes(Settings{}, t.TempDir())
+	got := accessLogBytes(Settings{}, tempDir(t))
 	if got < int64(minAccessLogMB)<<20 || got > int64(defaultAccessLogMB)<<20 {
 		t.Fatalf("默认总大小应在 %d~%d MB 之间，得到 %d", minAccessLogMB, defaultAccessLogMB, got>>20)
 	}
 	// 读不到分区信息时用默认值
-	if got := accessLogBytes(Settings{}, filepath.Join(t.TempDir(), "missing")); got != int64(defaultAccessLogMB)<<20 {
+	if got := accessLogBytes(Settings{}, filepath.Join(tempDir(t), "missing")); got != int64(defaultAccessLogMB)<<20 {
 		t.Fatalf("读不到分区时应为默认值，得到 %d", got)
 	}
 }

@@ -43,7 +43,7 @@ func tokenUpload(t *testing.T, url, secret string, files map[string][]byte) (int
 func TestImportTokenCannotChangeSessionOnlySettings(t *testing.T) {
 	// 测试会核对导入报告里的中文提示：固定服务端语言为源语言
 	t.Setenv("GATELY_LANG", "zh-CN")
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{webservice.New(nil, nil)}})
 	if err != nil {
 		t.Fatal(err)
@@ -132,7 +132,7 @@ func TestImportTokenCannotChangeSessionOnlySettings(t *testing.T) {
 func TestImportRejectsWildcardIdentity(t *testing.T) {
 	// 测试会核对导入报告里的中文提示：固定服务端语言为源语言
 	t.Setenv("GATELY_LANG", "zh-CN")
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{webservice.New(nil, nil)}})
 	if err != nil {
 		t.Fatal(err)

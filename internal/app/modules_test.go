@@ -42,7 +42,7 @@ func startModulesApp(t *testing.T, dir string) (*App, *httptest.Server, *http.Cl
 }
 
 func TestDisableModules(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	_, srv, c := startModulesApp(t, dir)
 	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
 	var s settingsView
@@ -112,7 +112,7 @@ func TestDisableModules(t *testing.T) {
 
 // 配置文件中关闭了仍被依赖的模块时，启动时保持该模块开启
 func TestDisabledModuleKeptForDependents(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, settingsName+".json"), []byte(`{"disabledModules":["portforward"]}`), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -9,7 +9,7 @@ import (
 
 // 跳过场景选择（空列表）结束场景选择，清单保留，场景为空数组而不是 null。
 func TestOnboardingSkipScenes(t *testing.T) {
-	_, srv, c := startAppIn(t, t.TempDir())
+	_, srv, c := startAppIn(t, tempDir(t))
 	code, body := doJSON(t, c, "POST", srv.URL+"/api/system/onboarding/scenes", map[string]any{"scenes": []string{}})
 	if code != 200 {
 		t.Fatalf("跳过选择失败 %d %s", code, body)
@@ -33,7 +33,7 @@ func TestOnboardingSkipScenes(t *testing.T) {
 
 // 手动标记完成的清单项有数量上限，已记录的项重复标记不受上限影响。
 func TestOnboardingDoneLimit(t *testing.T) {
-	_, srv, c := startAppIn(t, t.TempDir())
+	_, srv, c := startAppIn(t, tempDir(t))
 	for i := range maxOnboardingDone {
 		if code, body := doJSON(t, c, "POST", srv.URL+"/api/system/onboarding/done", map[string]string{"item": fmt.Sprintf("item-%d", i)}); code != 200 {
 			t.Fatalf("第 %d 项标记失败 %d %s", i, code, body)
@@ -52,7 +52,7 @@ func TestOnboardingDoneLimit(t *testing.T) {
 
 // 只读账号既不能读取引导状态（界面据此不显示引导），也不能修改场景、清单或关闭引导。
 func TestOnboardingReadonlyCannotWrite(t *testing.T) {
-	_, srv, admin := startAppIn(t, t.TempDir())
+	_, srv, admin := startAppIn(t, tempDir(t))
 	if code, body := doJSON(t, admin, "POST", srv.URL+"/api/account/users", map[string]string{"username": "viewer", "password": "tide-Lamp-47-oak"}); code != 200 {
 		t.Fatalf("创建只读账号失败 %d %s", code, body)
 	}

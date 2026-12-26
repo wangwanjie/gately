@@ -51,7 +51,7 @@ func stubToken(r *http.Request) string {
 
 // 模块的免登录接口不需要登录；设置安全入口后，带有效凭据的请求越过入口，无效凭据与其他接口仍被拦截。
 func TestModulePublicRoutes(t *testing.T) {
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{pubStub{}}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{pubStub{}}})
 	if err != nil {
 		t.Fatal(err)
 	}

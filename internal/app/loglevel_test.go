@@ -114,7 +114,7 @@ func TestLogLevelEnv(t *testing.T) {
 	}
 	// 启动时即按环境变量生效（初始化阶段的日志也受它控制）
 	t.Setenv(logLevelEnv, "debug")
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestLogLevelAppliesToEcho(t *testing.T) {
 	t.Setenv(logLevelEnv, "")
 	var out lockedBuffer
 	echo := logbuf.NewEcho(&out, nil)
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{portforward.New()}, Echo: echo})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{portforward.New()}, Echo: echo})
 	if err != nil {
 		t.Fatal(err)
 	}

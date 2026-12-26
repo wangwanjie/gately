@@ -30,7 +30,7 @@ func TestHomeIconsBehindSafePath(t *testing.T) {
 		"icon-192.png":         {Data: []byte("PNG-192")},
 		"manifest.webmanifest": {Data: []byte(`{"name":"Gately","icons":[{"src":"icon-192.png","sizes":"192x192"}]}`)},
 	}
-	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}

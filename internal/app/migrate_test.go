@@ -19,7 +19,7 @@ import (
 // 升级后首次启动：端口转发中的 SNI 分流规则迁到协议分流模块，端口转发被关闭时协议分流也关闭，
 // 拥有端口转发权限的 API 令牌获得协议分流的同级权限；再次启动不重复处理
 func TestMigrateSNIRulesOnStart(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +76,7 @@ func TestMigrateSNIRulesOnStart(t *testing.T) {
 
 // 迁移后、补齐令牌权限前启动失败（其他模块配置损坏）：修好后再次启动仍补齐模块开关与令牌权限
 func TestMigrateResumesAfterFailedStart(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
@@ -129,7 +129,7 @@ func TestMigrateResumesAfterFailedStart(t *testing.T) {
 
 // 端口转发接口不再接受分流规则
 func TestPortForwardRejectsSNIMode(t *testing.T) {
-	_, srv, c := startModulesApp(t, t.TempDir())
+	_, srv, c := startModulesApp(t, tempDir(t))
 	rule := map[string]any{"name": "x", "enable": false, "protocols": []string{"tcp"}, "listenPorts": "4443",
 		"targetAddresses": []string{"127.0.0.1"}, "mode": "sni", "sniRoutes": []any{}}
 	code, body := doJSON(t, c, "POST", srv.URL+"/api/portforward/rules", rule)

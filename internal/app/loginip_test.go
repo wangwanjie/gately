@@ -70,7 +70,7 @@ func newLoginIPApp(t *testing.T, dir string) *App {
 func TestNoteLoginIPEvent(t *testing.T) {
 	c := &newIPCollector{}
 	defer events.Subscribe(c.add)()
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	a := newLoginIPApp(t, dir)
 	a.noteLoginIP("1.2.3.4", "admin", "密码")
@@ -104,7 +104,7 @@ func TestNoteLoginIPEvent(t *testing.T) {
 
 // 损坏的记录文件不阻止启动，下次登录重新建立基线。
 func TestLoginIPsCorruptFileStillStarts(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, loginIPsName+".json"), []byte("{not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestLoginIPsCorruptFileStillStarts(t *testing.T) {
 
 // 经 HTTP 登录接口：错误密码不记录来源，成功登录才记录，并且不影响登录响应。
 func TestLoginHandlerRecordsOnlySuccess(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a := newLoginIPApp(t, dir)
 	srv := httptest.NewServer(a.Handler())
 	defer srv.Close()

@@ -18,7 +18,7 @@ import (
 
 // TestFileUsersAPI 验证 /api/fileusers 读写共享用户、列出未关闭的文件服务，令牌需要 fileusers 权限，旧接口仍可读写同一份列表。
 func TestFileUsersAPI(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	st, err := config.Open(dir)
 	if err != nil {
 		t.Fatal(err)

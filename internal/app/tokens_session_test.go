@@ -7,7 +7,7 @@ import (
 
 // 托管程序的路径与备份加密口令只允许登录会话修改或查看，拥有全部权限的令牌也不行。
 func TestTokenSessionOnlySettings(t *testing.T) {
-	_, srv, c := fullApp(t, t.TempDir(), nil)
+	_, srv, c := fullApp(t, tempDir(t), nil)
 	_, tok := createToken(t, srv.URL, c, map[string]any{"name": "all", "scopes": []string{"*"}})
 
 	for _, mod := range []string{"easytier", "tailscale", "netbird"} {

@@ -42,7 +42,7 @@ func TestEchoTranslatesToServerLanguage(t *testing.T) {
 	})
 	var out lockedBuffer
 	echo := logbuf.NewEcho(&out, echoTranslate)
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{portforward.New()}, Echo: echo})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{portforward.New()}, Echo: echo})
 	if err != nil {
 		t.Fatal(err)
 	}

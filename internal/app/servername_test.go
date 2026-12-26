@@ -14,7 +14,7 @@ import (
 // 设置服务器名称后立即生效、写入配置并在重启后保留；留空恢复主机名。
 func TestSetServerName(t *testing.T) {
 	t.Cleanup(func() { servername.Set("") })
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{}})
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +56,7 @@ func TestSettingsValidateServerName(t *testing.T) {
 // 通知中心旧的单独名称迁移为全局名称，并从通知配置中删除旧字段。
 func TestMigrateLegacyServerName(t *testing.T) {
 	t.Cleanup(func() { servername.Set("") })
-	dir := t.TempDir()
+	dir := tempDir(t)
 	legacy := `{"settings":{"proxy":"","serverName":"fnOS-B760"},"channels":[],"rules":[]}`
 	if err := os.WriteFile(filepath.Join(dir, "notify.json"), []byte(legacy), 0o600); err != nil {
 		t.Fatal(err)
@@ -91,7 +91,7 @@ func TestMigrateLegacyServerName(t *testing.T) {
 // 全局名称已设置时也清理通知配置里的旧字段（如恢复了旧版本的备份），之后清空全局名称不会把旧值迁移回来。
 func TestMigrateLegacyServerNameWhenGlobalSet(t *testing.T) {
 	t.Cleanup(func() { servername.Set("") })
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, "gately.json"), []byte(`{"serverName":"新名字"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestMigrateLegacyServerNameWhenGlobalSet(t *testing.T) {
 // 设置页保存不改服务器名称：提交的是打开页面时读到的旧值，期间在概览页改过的名字不能被改回去。
 func TestPutSettingsKeepsServerName(t *testing.T) {
 	t.Cleanup(func() { servername.Set("") })
-	dir := t.TempDir()
+	dir := tempDir(t)
 	srv, c := startAbsentApp(t, dir, nil)
 	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)
 	var s settingsView

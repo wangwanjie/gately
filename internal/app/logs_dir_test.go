@@ -32,7 +32,7 @@ func TestLogDirSettings(t *testing.T) {
 		body, _ := io.ReadAll(resp.Body)
 		return resp.StatusCode, string(body)
 	}
-	tmp := t.TempDir()
+	tmp := tempDir(t)
 	file := filepath.Join(tmp, "a-file")
 	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)

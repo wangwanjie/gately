@@ -41,7 +41,7 @@ func startAbsentApp(t *testing.T, dir string, absent []module.Info) (*httptest.S
 }
 
 func TestAbsentModules(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	// 完整构建留下的网络唤醒配置与“关闭网络唤醒”的设置
 	wolConfig := []byte(`{"devices":[{"key":"d1","name":"NAS","mac":"00:11:22:33:44:55"}]}`)
 	if err := os.WriteFile(filepath.Join(dir, "wol.json"), wolConfig, 0o600); err != nil {

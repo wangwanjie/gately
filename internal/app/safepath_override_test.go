@@ -28,7 +28,7 @@ func savedSafePath(t *testing.T, dir string) string {
 // 命令行 -safe-path 覆盖配置文件中的安全入口；其他设置保存时写回文件中的原值，去掉覆盖后恢复。
 func TestSafePathOverride(t *testing.T) {
 	t.Cleanup(func() { servername.Set("") })
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, "gately.json"), []byte(`{"safePath":"/file-entry"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestSafePathOverride(t *testing.T) {
 
 func TestSafePathOverrideInvalid(t *testing.T) {
 	for _, p := range []string{"/api/x", "/ab", "/a b/c"} {
-		dir := t.TempDir()
+		dir := tempDir(t)
 		if err := os.WriteFile(filepath.Join(dir, "gately.json"), []byte(`{"safePath":"/file-entry"}`), 0o600); err != nil {
 			t.Fatal(err)
 		}

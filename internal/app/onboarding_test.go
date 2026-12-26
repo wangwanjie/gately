@@ -53,7 +53,7 @@ func getOnboarding(t *testing.T, c *http.Client, base string) onboardingView {
 
 // 全新安装（空配置目录）首次登录需要选择使用场景；重启后仍保留，选择后不再询问
 func TestOnboardingSceneFreshInstall(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	_, srv, c := startAppIn(t, dir)
 	v := getOnboarding(t, c, srv.URL)
 	if !v.Pending || !v.ScenePending {
@@ -82,7 +82,7 @@ func TestOnboardingSceneFreshInstall(t *testing.T) {
 func TestOnboardingSceneUpgradeSkipped(t *testing.T) {
 	for _, name := range []string{"gately.json", "portforward.json", "webservice.json"} {
 		t.Run(name, func(t *testing.T) {
-			dir := t.TempDir()
+			dir := tempDir(t)
 			if err := os.WriteFile(filepath.Join(dir, name), []byte("{}\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -99,7 +99,7 @@ func TestOnboardingSceneUpgradeSkipped(t *testing.T) {
 
 // 场景选择要求账号上的首次引导标记仍在：关闭引导（或从备份恢复了已完成引导的账号）后不再询问
 func TestOnboardingDismissEndsScene(t *testing.T) {
-	_, srv, c := startAppIn(t, t.TempDir())
+	_, srv, c := startAppIn(t, tempDir(t))
 	if code, body := doJSON(t, c, "POST", srv.URL+"/api/system/onboarding/dismiss", map[string]any{}); code != 200 {
 		t.Fatalf("关闭引导失败 %d %s", code, body)
 	}
@@ -110,7 +110,7 @@ func TestOnboardingDismissEndsScene(t *testing.T) {
 
 // 手动标记完成的清单项去重、校验编号
 func TestOnboardingDone(t *testing.T) {
-	_, srv, c := startAppIn(t, t.TempDir())
+	_, srv, c := startAppIn(t, tempDir(t))
 	for range 2 {
 		if code, body := doJSON(t, c, "POST", srv.URL+"/api/system/onboarding/done", map[string]string{"item": "check"}); code != 200 {
 			t.Fatalf("标记完成失败 %d %s", code, body)

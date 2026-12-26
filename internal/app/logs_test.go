@@ -19,7 +19,7 @@ import (
 )
 
 func TestTightenConfigDir(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	write := func(rel string, mode os.FileMode) string {
 		p := filepath.Join(dir, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {

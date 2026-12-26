@@ -69,7 +69,7 @@ func leaksAccount(a *App, body string) bool {
 // 配置目录由 New 创建（account.json 为真实账号文件）。
 func volumeLayout(t *testing.T) (vol, conf, media string) {
 	t.Helper()
-	vol = filepath.Join(t.TempDir(), "vol1")
+	vol = filepath.Join(tempDir(t), "vol1")
 	conf = filepath.Join(vol, "1000", "docker", "gately")
 	media = filepath.Join(vol, "media")
 	if err := os.MkdirAll(media, 0o755); err != nil {

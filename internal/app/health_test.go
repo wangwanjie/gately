@@ -39,7 +39,7 @@ func (s healthStub) Summary() []module.SummaryItem {
 // 响应只有状态；安全入口照常拦截，带有效 API 令牌可越过；接口文档标明免登录。
 func TestHealth(t *testing.T) {
 	web, pf, ddns := &atomic.Bool{}, &atomic.Bool{}, &atomic.Bool{}
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{
 		healthStub{id: "webservice", failing: web},
 		healthStub{id: "portforward", failing: pf},
 		healthStub{id: "ddns", failing: ddns},

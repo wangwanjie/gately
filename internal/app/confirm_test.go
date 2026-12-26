@@ -241,7 +241,7 @@ func TestConfirmManualRollback(t *testing.T) {
 // 启动时的处理：未超时继续计时（至少保留宽限时间）、启动次数过多回滚、等待重启的从本次启动开始计时、
 // 改动前不存在的配置在回滚时删除
 func TestRecoverPendingConfirm(t *testing.T) {
-	store, err := config.Open(t.TempDir())
+	store, err := config.Open(tempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}

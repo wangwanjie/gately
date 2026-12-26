@@ -37,8 +37,8 @@ func newDemoApp(t *testing.T, portBase int) (*App, *httptest.Server) {
 // newDemoAppWith 按给定的生成选项（Dir 由这里指定）启动演示实例。
 func newDemoAppWith(t *testing.T, opt gen.Options) (*App, *httptest.Server) {
 	t.Helper()
-	dir := t.TempDir()
-	t.Setenv("GATELY_DEMO_SNAPSHOT", filepath.Join(t.TempDir(), "snap"))
+	dir := tempDir(t)
+	t.Setenv("GATELY_DEMO_SNAPSHOT", filepath.Join(tempDir(t), "snap"))
 	opt.Dir = dir
 	if err := gen.Generate(opt); err != nil {
 		t.Fatal(err)
@@ -264,7 +264,7 @@ func TestDemoAccountRemovedOutsideDemo(t *testing.T) {
 
 // 演示数据全部取自文档保留的地址与域名，不含真实 IP 与域名。
 func TestDemoDataUsesReservedAddresses(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := gen.Generate(gen.Options{Dir: dir}); err != nil {
 		t.Fatal(err)
 	}

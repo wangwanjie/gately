@@ -110,7 +110,7 @@ func setupUpgrade(t *testing.T) string {
 	if runtime.GOOS == "windows" {
 		t.Skip("试运行新版本依赖 shell 脚本")
 	}
-	dir := t.TempDir()
+	dir := tempDir(t)
 	exe := filepath.Join(dir, "gately")
 	if err := os.WriteFile(exe, []byte("old-binary"), 0o755); err != nil {
 		t.Fatal(err)
@@ -484,7 +484,7 @@ func TestUpgradeUnsupported(t *testing.T) {
 		t.Fatalf("不支持的平台应返回 409，实际 %d", code)
 	}
 	upgradeGOOS = "linux"
-	marker := filepath.Join(t.TempDir(), ".dockerenv")
+	marker := filepath.Join(tempDir(t), ".dockerenv")
 	_ = os.WriteFile(marker, nil, 0o644)
 	containerMarkers = []string{marker}
 	code, body := doJSON(t, c, "GET", srv.URL+"/api/system/info", nil)
@@ -496,7 +496,7 @@ func TestUpgradeUnsupported(t *testing.T) {
 // Homebrew 安装的程序（位于 Cellar 中）在 macOS 与 Linux 上都拒绝在线升级与上传升级包，提示用 brew upgrade。
 func TestUpgradeHomebrew(t *testing.T) {
 	setupUpgrade(t)
-	cellar := filepath.Join(t.TempDir(), "Cellar", "gately", "0.1.0", "bin")
+	cellar := filepath.Join(tempDir(t), "Cellar", "gately", "0.1.0", "bin")
 	if err := os.MkdirAll(cellar, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -505,7 +505,7 @@ func TestUpgradeHomebrew(t *testing.T) {
 		t.Fatal(err)
 	}
 	// brew 把 <前缀>/bin/gately 链接到 Cellar，程序经链接启动
-	link := filepath.Join(t.TempDir(), "gately")
+	link := filepath.Join(tempDir(t), "gately")
 	if err := os.Symlink(exe, link); err != nil {
 		t.Fatal(err)
 	}
@@ -721,7 +721,7 @@ func TestRunPackageInstallerCmd(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("依赖 sh")
 	}
-	bin := t.TempDir()
+	bin := tempDir(t)
 	// 失败时一并输出 GATELY_SELF_UPGRADE，确认 deb 安装脚本能据此跳过重启
 	script := "#!/bin/sh\necho \"args: $* self=$GATELY_SELF_UPGRADE\"\n[ \"$1\" = add ] && exit 3\n[ \"$1\" = --force-confold ] && exit 4\nexit 0\n"
 	for _, n := range []string{"opkg", "apk", "dpkg"} {
@@ -734,7 +734,7 @@ func TestRunPackageInstallerCmd(t *testing.T) {
 		mgr, want string
 		fail      bool
 	}{{"opkg", "args: install ", false}, {"apk", "args: add --allow-untrusted ", true}, {"dpkg", "args: --force-confold -i ", true}} {
-		pkg := filepath.Join(t.TempDir(), "gately-test."+packageExt(tc.mgr))
+		pkg := filepath.Join(tempDir(t), "gately-test."+packageExt(tc.mgr))
 		_ = os.WriteFile(pkg, []byte("x"), 0o644)
 		out, err := runPackageInstallerCmd(tc.mgr, pkg)
 		// 成功时日志由 sh 删除（本进程可能已被安装脚本停掉），只有失败才带出输出

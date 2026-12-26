@@ -79,7 +79,7 @@ func leakSkip(path string) bool {
 // 只读账号、只读令牌与单模块只读令牌遍历全部 GET 接口，任何响应里都不能出现已保存的密钥明文、
 // 会话签名密钥或密码哈希。
 func TestReadOnlyIdentitiesNeverSeeSecrets(t *testing.T) {
-	a, srv, c := fullApp(t, t.TempDir(), nil)
+	a, srv, c := fullApp(t, tempDir(t), nil)
 	// 遍历中个别接口可能访问外网（检查更新等）：把更新代理指向本机一个不监听的端口，这类请求立即失败
 	a.settingsMu.Lock()
 	a.settings.UpdateProxy = "http://127.0.0.1:9"

@@ -31,7 +31,7 @@ func sysLogHas(a *App, level, sub string) bool {
 // 开启崩溃记录后：上次运行留下的崩溃信息在启动时写进系统日志并整理进 crash.log，诊断包带上脱敏后的 crash.log
 // （堆栈函数名保留、访客 IP 去掉）；正常退出不留标记，下次启动不报告；没有退出就再次启动（等同被强制结束）报告意外结束。
 func TestCrashLogLifecycle(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	// 模拟上次运行崩溃时运行时写下的内容
 	prevRun := "gately v0.6.5 (5302aa1) pid 42 started 2026-11-06T14:40:00Z\n" +
 		"panic: runtime error: invalid memory address or nil pointer dereference from 203.0.113.9\n\n" +
@@ -118,7 +118,7 @@ func TestCrashLogLifecycle(t *testing.T) {
 
 // 管理端口被占用等导致 Run 返回错误时，错误写进崩溃记录，下次启动按崩溃报告这条错误。
 func TestCrashLogRecordsRunError(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir, Listen: "127.0.0.1:bad-port", CrashLog: true})
 	if err != nil {
 		t.Fatal(err)

@@ -141,7 +141,7 @@ func TestPasskeyBeginFloodDoesNotLockOutAdmin(t *testing.T) {
 // 经统一网关登录时按飞牛用户限流：一个飞牛用户输错密码不会把其他人挡在外面，轮换 X-Real-IP 也绕不过锁定；
 // 登录失败事件不带可以伪造的地址。
 func TestGatewayLoginLimitPerFnOSUser(t *testing.T) {
-	a, h := newOriginApp(t, t.TempDir(), true)
+	a, h := newOriginApp(t, tempDir(t), true)
 	var mu sync.Mutex
 	var failed []events.Event
 	cancel := events.Subscribe(func(e events.Event) {

@@ -16,7 +16,7 @@ import (
 func newDocApp(t *testing.T) *App {
 	t.Helper()
 	mods, certs := registry.New()
-	a, err := New(Options{ConfigDir: t.TempDir(), Certs: certs, Modules: mods})
+	a, err := New(Options{ConfigDir: tempDir(t), Certs: certs, Modules: mods})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,7 +146,7 @@ func TestTokenScopes(t *testing.T) {
 }
 
 func TestLegacyTokenMigration(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	a, err := New(Options{ConfigDir: dir})
 	if err != nil {
 		t.Fatal(err)

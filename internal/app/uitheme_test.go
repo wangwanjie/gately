@@ -7,7 +7,7 @@ import (
 
 // 主题偏好保存在服务端：未保存时 family 为空，保存后重启仍可读取，非法取值被拒绝
 func TestUIThemeRoundTrip(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	_, srv, c := startAppIn(t, dir)
 	code, body := doJSON(t, c, "GET", srv.URL+"/api/account/ui-theme", nil)
 	if code != 200 {

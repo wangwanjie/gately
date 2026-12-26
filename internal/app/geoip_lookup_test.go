@@ -35,7 +35,7 @@ func loadTestCityDB(t *testing.T) {
 	if _, err := w.WriteTo(&buf); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(t.TempDir(), "city.mmdb")
+	path := filepath.Join(tempDir(t), "city.mmdb")
 	if _, err := geoip.Save(path, &buf); err != nil {
 		t.Fatal(err)
 	}

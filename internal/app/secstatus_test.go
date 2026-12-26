@@ -26,7 +26,7 @@ import (
 // 返回的客户端尚未登录。
 func newAccountApp(t *testing.T, setup func(m *auth.Manager)) (*App, *httptest.Server, func() *http.Client) {
 	t.Helper()
-	a, err := New(Options{ConfigDir: t.TempDir(), Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -567,7 +567,7 @@ func TestSecurityApplyAck(t *testing.T) {
 
 // 纯内网部署确认接受“建议加固”项后不再提醒：保存在服务端、设置页保存不会冲掉、可撤销，重启后仍生效。
 func TestSecurityAckEndpoint(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	srv, c := startAbsentApp(t, dir, nil)
 	// 设置安全入口（登录后设置，当前会话不受影响）：剩下二次验证、HTTPS、用户名三项，65 分为“建议加固”
 	_, body := doJSON(t, c, "GET", srv.URL+"/api/system/settings", nil)

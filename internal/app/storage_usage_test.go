@@ -27,7 +27,7 @@ func storageItems(u storageUsage) map[string]storageItem {
 }
 
 func TestStorageUsageCategories(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	writeSized(t, filepath.Join(dir, "gately.json"), 10)
 	writeSized(t, filepath.Join(dir, "webservice.json"), 20)
 	writeSized(t, filepath.Join(dir, "webservice.json.bak-loc"), 5)
@@ -90,9 +90,9 @@ func TestStorageUsageCategories(t *testing.T) {
 
 // 日志目录设在配置目录之外时单独列出（绝对路径），不计入配置目录总大小；设在子目录里时单独统计。
 func TestStorageUsageLogDir(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	writeSized(t, filepath.Join(dir, "gately.json"), 10)
-	outside := t.TempDir()
+	outside := tempDir(t)
 	writeSized(t, filepath.Join(outside, "gately.log"), 500)
 	u := storageUsageOf(context.Background(), dir, outside)
 	logs := storageItems(u)["logs"]

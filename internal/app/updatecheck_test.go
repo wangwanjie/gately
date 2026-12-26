@@ -559,7 +559,7 @@ func TestCheckProgramUpdates(t *testing.T) {
 	gh := newFakeReleaseAPI(t)
 	gh.set(func(f *fakeReleaseAPI) { f.releases = `[{"tag_name":"v0.6.3"}]` })
 	version.Version = "v0.6.3"
-	dir := t.TempDir()
+	dir := tempDir(t)
 	bin := filepath.Join(dir, "bin")
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
@@ -859,7 +859,7 @@ func TestUpdateCacheCorrupted(t *testing.T) {
 	gh := newFakeReleaseAPI(t)
 	gh.set(func(f *fakeReleaseAPI) { f.releases = `[{"tag_name":"v0.6.3"}]` })
 	version.Version = "v0.6.2"
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, updateCheckName+".json"), []byte(`{"latest":{"version":`), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -973,7 +973,7 @@ func TestCheckProgramsCanceledKeepsRecords(t *testing.T) {
 	gh := newFakeReleaseAPI(t)
 	gh.set(func(f *fakeReleaseAPI) { f.releases = `[{"tag_name":"v0.6.3"}]` })
 	version.Version = "v0.6.3"
-	dir := t.TempDir()
+	dir := tempDir(t)
 	bin := filepath.Join(dir, "bin")
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)

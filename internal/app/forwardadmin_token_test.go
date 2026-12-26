@@ -9,7 +9,7 @@ import (
 // 「转发后台 Cookie」会把管理员会话交给站点后端：拥有 Web 服务写权限的令牌不能借它拿到会话，
 // 新建、复制开启该开关的监听，或改动已开启站点的后端都应 403；登录会话不受限，令牌改其他站点、关闭开关不受影响。
 func TestTokenCannotForwardAdminCookies(t *testing.T) {
-	_, srv, c := fullApp(t, t.TempDir(), nil)
+	_, srv, c := fullApp(t, tempDir(t), nil)
 	_, tok := createToken(t, srv.URL, c, map[string]any{"name": "web", "scopes": []string{"webservice:write"}})
 
 	site := func(target string, forward bool) map[string]any {

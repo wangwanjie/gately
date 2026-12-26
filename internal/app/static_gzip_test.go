@@ -37,7 +37,7 @@ func TestStaticCompression(t *testing.T) {
 		"assets/a.js":    {Data: js},
 		"assets/a.js.gz": {Data: gz(t, js)},
 	}
-	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestStaticGzipOnly(t *testing.T) {
 		"index.html":      {Data: []byte(`<!doctype html><html><head></head><body></body></html>`)},
 		"assets/b.css.gz": {Data: gz(t, css)},
 	}
-	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +217,7 @@ func TestStaticIconCacheControl(t *testing.T) {
 		"offline.html":          {Data: []byte(`<!doctype html><html><body></body></html>`)},
 		"offline.js":            {Data: []byte("void 0")},
 	}
-	a, err := New(Options{ConfigDir: t.TempDir(), Web: web, Modules: []module.Module{portforward.New()}})
+	a, err := New(Options{ConfigDir: tempDir(t), Web: web, Modules: []module.Module{portforward.New()}})
 	if err != nil {
 		t.Fatal(err)
 	}

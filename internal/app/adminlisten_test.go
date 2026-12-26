@@ -16,7 +16,7 @@ import (
 // 退出时取消登记。
 func TestRunRegistersAdminListen(t *testing.T) {
 	port := freeTCPPort(t)
-	a, err := New(Options{ConfigDir: t.TempDir(), Listen: "127.0.0.1:" + strconv.Itoa(port)})
+	a, err := New(Options{ConfigDir: tempDir(t), Listen: "127.0.0.1:" + strconv.Itoa(port)})
 	if err != nil {
 		t.Fatal(err)
 	}

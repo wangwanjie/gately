@@ -169,7 +169,7 @@ func TestAdminThirdLoginTOTP(t *testing.T) {
 
 // TestImportLuckyThirdParty 验证 Lucky 第三方身份表、站点引用与基础设置的迁移。
 func TestImportLuckyThirdParty(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	ws := webservice.New(nil, nil)
 	a, err := New(Options{ConfigDir: dir, Modules: []module.Module{ws}})
 	if err != nil {
