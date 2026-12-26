@@ -39,12 +39,14 @@ const (
 	KindWeCom    = "wecom"
 	KindDingTalk = "dingtalk"
 	KindFeishu   = "feishu"
-	KindSMTP     = "smtp"
-	KindNtfy     = "ntfy"
-	KindGotify   = "gotify"
-	KindPushover = "pushover"
-	KindDiscord  = "discord"
-	KindSlack    = "slack"
+	// KindFeishuApp 为飞书企业自建应用机器人，经开放平台接口发送，见 feishuapp.go
+	KindFeishuApp = "feishuapp"
+	KindSMTP      = "smtp"
+	KindNtfy      = "ntfy"
+	KindGotify    = "gotify"
+	KindPushover  = "pushover"
+	KindDiscord   = "discord"
+	KindSlack     = "slack"
 	// KindServerChan 为 Server酱（Turbo 版）
 	KindServerChan = "serverchan"
 	KindPushPlus   = "pushplus"
@@ -166,6 +168,8 @@ func send(ctx context.Context, ch Channel, msg Message) error {
 		return sendDingTalk(ctx, ch, msg)
 	case KindFeishu:
 		return sendFeishu(ctx, ch, msg)
+	case KindFeishuApp:
+		return sendFeishuApp(ctx, ch, msg)
 	case KindSMTP:
 		return sendSMTP(ctx, ch, msg)
 	case KindNtfy:

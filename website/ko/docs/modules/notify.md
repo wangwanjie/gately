@@ -42,6 +42,7 @@ API: `GET /api/notify/pending`은 재전송 대기 알림을 나열하고 `DELET
 | WeCom | 봇 주소 | 없음 |
 | DingTalk | 봇 주소 | 서명 키(봇에서 「서명」을 켠 경우 입력) |
 | Feishu | 봇 주소 | 서명 키(봇에서 「서명 검증」을 켠 경우 입력) |
+| Feishu 자체 구축 앱 | App ID, App Secret, 받는 대상 | API 주소(비워 두면 `https://open.feishu.cn`, Lark는 `https://open.larksuite.com` 입력) |
 | 이메일 | 서버, 수신자, 그리고 발신자 또는 사용자 이름 중 하나 이상 | 암호화 방식, 포트, 사용자 이름, 비밀번호 |
 | ntfy | 토픽 | 서비스 주소(비우면 `https://ntfy.sh` 사용), 액세스 토큰 |
 | Gotify | 서비스 주소, 애플리케이션 토큰 | 없음 |
@@ -88,6 +89,18 @@ STARTTLS 또는 SSL/TLS를 사용하면 기본적으로 서버 인증서를 검�
 - DingTalk: 서명 키를 입력하면 요청에 `timestamp`와 `sign`이 자동으로 포함됩니다.
 - Feishu: 서명 키를 입력하면 요청 본문에 `timestamp`와 `sign`이 자동으로 포함됩니다.
 - WeCom, DingTalk, Feishu, Bark는 응답의 비즈니스 반환 코드를 확인하며, HTTP 200이어도 비즈니스상 실패하면 전달 실패로 기록합니다.
+
+### Feishu 자체 구축 앱 봇 {#feishu-app}
+
+「Feishu」 채널은 그룹 안의 사용자 지정 봇용입니다. 회사에서 직접 만든 앱의 봇으로 알림을 보내려면 유형에서 「Feishu 자체 구축 앱」을 선택합니다.
+
+1. [Feishu 오픈 플랫폼](https://open.feishu.cn/app)에서 자체 구축 앱을 만들고 App ID와 App Secret을 복사합니다.
+2. 앱에 봇 기능을 추가하고 `im:message:send_as_bot` 권한을 켠 다음 버전을 만들어 게시합니다.
+3. 그룹으로 보내려면 봇을 그룹에 추가하고 받는 대상에 그룹의 chat_id를 입력합니다. 개인에게 보내려면 사용자가 앱의 사용 가능 범위에 있어야 하며, 사용자 ID 또는 이메일을 입력합니다.
+
+받는 대상은 쉼표로 구분해 최대 20개까지 입력할 수 있습니다. ID 유형은 형식으로 구분합니다. `oc_`로 시작하면 그룹 chat_id, `ou_`는 open_id, `on_`은 union_id, `@`가 있으면 이메일, 나머지는 user_id입니다.
+
+일부 대상에게 전송이 실패해도 나머지 대상에게는 전송됩니다. 해당 전달은 실패로 기록되며 실패한 대상과 Feishu가 반환한 오류가 표시됩니다. 재시도할 때 1시간 이내에 이미 받은 대상에게는 중복으로 전송되지 않습니다.
 
 ### Bark 푸시 암호화 {#bark-encryption}
 

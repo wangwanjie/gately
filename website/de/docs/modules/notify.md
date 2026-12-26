@@ -42,6 +42,7 @@ Klicken Sie auf „Kanal hinzufügen“, wählen Sie einen Typ und füllen Sie d
 | WeCom | Bot-URL | Keine |
 | DingTalk | Bot-URL | Signatur-Secret (eintragen, wenn beim Bot „Signatur“ aktiviert ist) |
 | Feishu | Bot-URL | Signatur-Secret (eintragen, wenn beim Bot „Signaturprüfung“ aktiviert ist) |
+| Feishu-App (Eigenentwicklung) | App ID, App Secret, Empfänger | API-URL (leer: `https://open.feishu.cn`; für Lark `https://open.larksuite.com` eintragen) |
 | E-Mail | Server, Empfänger sowie mindestens eines von Absender oder Benutzername | Verschlüsselung, Port, Benutzername, Passwort |
 | ntfy | Topic | Server-URL (leer lassen für `https://ntfy.sh`), Zugriffstoken |
 | Gotify | Server-URL, App-Token | Keine |
@@ -88,6 +89,18 @@ Bei STARTTLS oder SSL/TLS wird das Serverzertifikat standardmäßig geprüft. Ve
 - DingTalk: Ist ein Signatur-Secret gesetzt, tragen Anfragen automatisch `timestamp` und `sign`.
 - Feishu: Ist ein Signatur-Secret gesetzt, trägt der Anfragekörper automatisch `timestamp` und `sign`.
 - WeCom, DingTalk, Feishu und Bark prüfen den fachlichen Rückgabecode in der Antwort. Auch ein HTTP 200 mit fachlichem Fehler wird als fehlgeschlagene Zustellung erfasst.
+
+### Bot einer eigenen Feishu-App {#feishu-app}
+
+Der Kanal „Feishu“ ist für benutzerdefinierte Bots in einer Gruppe gedacht. Um Benachrichtigungen über den Bot einer eigenen Unternehmens-App zu senden, wähle den Typ „Feishu-App (Eigenentwicklung)“:
+
+1. Erstelle auf der [Feishu Open Platform](https://open.feishu.cn/app) eine eigene App und kopiere App ID und App Secret.
+2. Füge der App die Bot-Funktion hinzu, erteile die Berechtigung `im:message:send_as_bot` und veröffentliche anschließend eine Version.
+3. Für eine Gruppe: Füge den Bot zur Gruppe hinzu und trage die chat_id der Gruppe als Empfänger ein. Für eine Person: Der Benutzer muss im Verfügbarkeitsbereich der App liegen; trage seine ID oder E-Mail-Adresse ein.
+
+Bis zu 20 Empfänger sind möglich, durch Kommas getrennt. Der ID-Typ wird am Format erkannt: `oc_` ist die chat_id einer Gruppe, `ou_` eine open_id, `on_` eine union_id, Einträge mit `@` sind E-Mail-Adressen, alles andere ist eine user_id.
+
+Schlägt ein Empfänger fehl, erhalten die übrigen die Nachricht trotzdem. Die Zustellung wird als fehlgeschlagen erfasst, mit Empfänger und Fehlermeldung von Feishu. Bei einer Wiederholung erhalten Empfänger, die die Nachricht in der letzten Stunde bekommen haben, sie nicht erneut.
 
 ### Bark-Push-Verschlüsselung {#bark-encryption}
 

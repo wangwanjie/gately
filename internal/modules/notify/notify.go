@@ -39,6 +39,7 @@ const historySize = 200
 //	wecom     URL=机器人地址
 //	dingtalk  URL=机器人地址，Secret=加签密钥（可选）
 //	feishu    URL=机器人地址，Secret=签名校验密钥（可选）
+//	feishuapp User=App ID，Secret=App Secret，Target=接收者（群 chat_id、用户 open_id/union_id/user_id 或邮箱，逗号分隔），URL 可选（Lark 国际版地址）
 //	ntfy      URL 可选（默认 ntfy.sh），Target=主题，Secret=访问令牌（可选）
 //	gotify    URL=服务地址，Secret=应用令牌
 //	pushover  Secret=应用令牌，Target=用户 Key，URL 可选
@@ -229,6 +230,17 @@ func (c *Channel) Validate() error {
 		return validateOptionalURL(c.URL)
 	case KindWeCom, KindDingTalk, KindFeishu, KindDiscord, KindSlack:
 		return validateRequiredURL(c.URL)
+	case KindFeishuApp:
+		c.User, c.Secret = strings.TrimSpace(c.User), strings.TrimSpace(c.Secret)
+		ids := splitFeishuReceivers(c.Target)
+		if c.User == "" || c.Secret == "" || len(ids) == 0 {
+			return errors.New("飞书自建应用需要填写 App ID、App Secret 与接收者")
+		}
+		if len(ids) > maxFeishuReceivers {
+			return fmt.Errorf("飞书自建应用的接收者最多 %d 个", maxFeishuReceivers)
+		}
+		c.Target = strings.Join(ids, ",")
+		return validateOptionalURL(c.URL)
 	case KindNtfy:
 		if c.Target == "" {
 			return errors.New("ntfy 需要填写主题")

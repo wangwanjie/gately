@@ -42,6 +42,7 @@ Cliquez sur « Ajouter un canal », choisissez un type et renseignez les champs.
 | WeCom | URL du bot | Aucun |
 | DingTalk | URL du bot | Secret de signature (à renseigner lorsque le bot a la « signature » activée) |
 | Feishu | URL du bot | Secret de signature (à renseigner lorsque le bot a la « vérification de signature » activée) |
+| Application Feishu interne | App ID, App Secret, destinataires | URL de l'API (vide : `https://open.feishu.cn` ; pour Lark, saisir `https://open.larksuite.com`) |
 | E-mail | Serveur, destinataires, et au moins l'un de l'expéditeur ou du nom d'utilisateur | Chiffrement, port, nom d'utilisateur, mot de passe |
 | ntfy | Sujet (topic) | URL du serveur (laissez vide pour utiliser `https://ntfy.sh`), jeton d'accès |
 | Gotify | URL du serveur, jeton d'application | Aucun |
@@ -88,6 +89,18 @@ Avec STARTTLS ou SSL/TLS, le certificat du serveur est vérifié par défaut. Si
 - DingTalk : une fois un secret de signature défini, les requêtes portent automatiquement `timestamp` et `sign`.
 - Feishu : une fois un secret de signature défini, le corps de la requête porte automatiquement `timestamp` et `sign`.
 - WeCom, DingTalk, Feishu et Bark vérifient le code de retour métier dans la réponse. Un HTTP 200 accompagné d'un échec métier est également enregistré comme un envoi en échec.
+
+### Bot d'une application Feishu interne {#feishu-app}
+
+Le canal « Feishu » correspond aux bots personnalisés d'un groupe. Pour envoyer les notifications avec le bot d'une application interne à votre entreprise, choisissez le type « Application Feishu interne » :
+
+1. Créez une application interne sur la [plateforme ouverte Feishu](https://open.feishu.cn/app) et copiez son App ID et son App Secret.
+2. Ajoutez la fonction bot à l'application, accordez l'autorisation `im:message:send_as_bot`, puis créez et publiez une version.
+3. Pour un groupe, ajoutez le bot au groupe et saisissez le chat_id du groupe comme destinataire. Pour une personne, l'utilisateur doit être dans le périmètre de disponibilité de l'application ; saisissez son ID ou son adresse e-mail.
+
+Vous pouvez saisir jusqu'à 20 destinataires séparés par des virgules. Le type d'ID est reconnu à son format : `oc_` est le chat_id d'un groupe, `ou_` un open_id, `on_` un union_id, une valeur contenant `@` une adresse e-mail, et le reste un user_id.
+
+L'échec d'un destinataire n'empêche pas l'envoi aux autres. L'envoi est enregistré en échec, avec le destinataire concerné et l'erreur renvoyée par Feishu. Lors d'une nouvelle tentative, les destinataires ayant déjà reçu le message dans l'heure ne le reçoivent pas une seconde fois.
 
 ### Chiffrement des notifications Bark {#bark-encryption}
 

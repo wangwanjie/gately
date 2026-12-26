@@ -240,6 +240,17 @@
           <el-form-item :label="t('notify.to')"><el-input v-model="editingChannel.target" :placeholder="t('notify.toPlaceholder')" /></el-form-item>
         </template>
 
+        <!-- 飞书企业自建应用机器人：用 App ID / App Secret 换取凭证后按接收者发送（issue #228） -->
+        <template v-else-if="editingChannel.kind === 'feishuapp'">
+          <el-form-item label="App ID"><el-input v-model="editingChannel.user" placeholder="cli_..." /></el-form-item>
+          <el-form-item label="App Secret"><SecretInput v-model="editingChannel.secret" :reveal="secretReveal" :placeholder="secretHint" /></el-form-item>
+          <el-form-item :label="t('notify.feishuReceivers')">
+            <el-input v-model="editingChannel.target" :placeholder="t('notify.feishuReceiversPlaceholder')" data-testid="feishu-receivers" />
+            <div class="form-help">{{ t('notify.feishuReceiversHelp') }}</div>
+          </el-form-item>
+          <el-form-item :label="t('notify.apiUrl')"><el-input v-model="editingChannel.url" :placeholder="t('notify.feishuUrlPlaceholder')" /></el-form-item>
+        </template>
+
         <template v-else>
           <el-form-item :label="t('notify.botUrl')"><el-input v-model="editingChannel.url" placeholder="https://..." /></el-form-item>
           <el-form-item v-if="editingChannel.kind !== 'wecom'" :label="t('notify.signSecret')">
@@ -455,6 +466,7 @@ const kinds = computed(() => [
   { value: 'wecom', label: t('notify.kindWecom') },
   { value: 'dingtalk', label: t('notify.kindDingtalk') },
   { value: 'feishu', label: t('notify.kindFeishu') },
+  { value: 'feishuapp', label: t('notify.kindFeishuApp') },
   { value: 'smtp', label: t('notify.kindSmtp') },
   { value: 'ntfy', label: 'ntfy' },
   { value: 'gotify', label: 'Gotify' },
@@ -625,6 +637,8 @@ function channelTarget(c: Channel) {
     case 'serverchan':
     case 'pushplus':
       return kindLabel(c.kind)
+    case 'feishuapp':
+      return c.target
     case 'wpush':
       return `${kindLabel(c.kind)} · ${c.target || 'wechat'}`
     default:

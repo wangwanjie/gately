@@ -42,6 +42,7 @@ Clique em "Adicionar canal", escolha um tipo e preencha os campos. Todo canal te
 | WeCom | URL do bot | Nenhum |
 | DingTalk | URL do bot | Segredo de assinatura (preencha quando o bot tem "assinatura" ativada) |
 | Feishu | URL do bot | Segredo de assinatura (preencha quando o bot tem "verificação de assinatura" ativada) |
+| Aplicativo próprio do Feishu | App ID, App Secret, destinatários | URL da API (em branco usa `https://open.feishu.cn`; para o Lark, informe `https://open.larksuite.com`) |
 | E-mail | Servidor, destinatários e pelo menos um entre remetente ou usuário | Criptografia, porta, usuário, senha |
 | ntfy | Tópico | URL do servidor (em branco usa `https://ntfy.sh`), token de acesso |
 | Gotify | URL do servidor, token do aplicativo | Nenhum |
@@ -88,6 +89,18 @@ Com STARTTLS ou SSL/TLS o certificado do servidor é verificado por padrão. Se 
 - DingTalk: depois de definido um segredo de assinatura, as requisições levam `timestamp` e `sign` automaticamente.
 - Feishu: depois de definido um segredo de assinatura, o corpo da requisição leva `timestamp` e `sign` automaticamente.
 - WeCom, DingTalk, Feishu e Bark verificam o código de retorno de negócio na resposta. Um HTTP 200 com falha de negócio também é registrado como envio com falha.
+
+### Bot de um aplicativo próprio do Feishu {#feishu-app}
+
+O canal "Feishu" é para bots personalizados de um grupo. Para enviar notificações pelo bot de um aplicativo próprio da sua empresa, escolha o tipo "Aplicativo próprio do Feishu":
+
+1. Crie um aplicativo próprio na [plataforma aberta do Feishu](https://open.feishu.cn/app) e copie o App ID e o App Secret.
+2. Adicione o recurso de bot ao aplicativo, conceda a permissão `im:message:send_as_bot` e depois crie e publique uma versão.
+3. Para enviar a um grupo, adicione o bot ao grupo e informe o chat_id do grupo como destinatário. Para enviar a uma pessoa, o usuário deve estar no escopo de disponibilidade do aplicativo; informe o ID ou o e-mail dele.
+
+É possível informar até 20 destinatários separados por vírgula. O tipo de ID é reconhecido pelo formato: `oc_` é o chat_id de um grupo, `ou_` um open_id, `on_` um union_id, o que contém `@` é um e-mail e o restante é tratado como user_id.
+
+A falha de um destinatário não afeta os demais. O envio é registrado como falho, com o destinatário e o erro retornado pelo Feishu. Em uma nova tentativa, quem já recebeu a mensagem na última hora não a recebe de novo.
 
 ### Criptografia de notificações do Bark {#bark-encryption}
 

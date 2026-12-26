@@ -142,6 +142,7 @@ Gately 跑稳以后，平时很少有人打开管理界面。证书续期失败�
 | Gotify | 「服务地址」「应用令牌」 |
 | Pushover | 「应用令牌」「用户 Key」 |
 | Discord、Slack | 「Webhook 地址」 |
+| 飞书自建应用 | 「App ID」「App Secret」「接收者」；应用的准备步骤见[飞书自建应用机器人](/docs/modules/notify#feishu-app) |
 | Server酱 | 「SendKey」 |
 | PushPlus | 「Token」 |
 | WPush | 「API Key」；「接收渠道」留空发到微信公众号，也可多选 app、钉钉、飞书等（需先在 WPush 控制台绑定） |

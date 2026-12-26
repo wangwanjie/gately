@@ -111,7 +111,7 @@ export const pageKeywords: Record<string, string> = {
   '/diagnostics/bundle': '诊断包 导出诊断 排错 反馈问题 提交issue 日志打包 diagnostics bundle support',
   '/docker': '容器 镜像 compose 编排 docker 日志 终端 升级容器 清理 磁盘占用 卷 网络 资源占用 podman',
   '/cron': '计划任务 定时任务 cron 脚本 定时 命令 任务重试 失败通知 schedule task',
-  '/notify': '通知 推送 提醒 邮件 smtp webhook 钉钉 企业微信 飞书 telegram bark server酱 pushplus wpush 通知渠道 notify',
+  '/notify': '通知 推送 提醒 邮件 smtp webhook 钉钉 企业微信 飞书 lark telegram bark server酱 pushplus wpush 通知渠道 notify',
   '/ntfy': 'ntfy 推送服务 自建推送 手机推送 通知服务器 一键安装 ntfy push',
   '/perf': '性能监控 延迟 响应时间 首字节 慢请求 性能 perf latency',
   '/logs/system': '系统日志 运行日志 日志 报错 排错 log',

@@ -42,6 +42,7 @@ Click "Add channel", choose a type and fill in the fields. Every channel has a n
 | WeCom | Bot URL | None |
 | DingTalk | Bot URL | Signing secret (fill in when the bot has "signature" enabled) |
 | Feishu | Bot URL | Signing secret (fill in when the bot has "signature verification" enabled) |
+| Feishu custom app | App ID, App Secret, receivers | API URL (empty uses `https://open.feishu.cn`; for Lark enter `https://open.larksuite.com`) |
 | Email | Server, recipients, and at least one of sender or username | Encryption, port, username, password |
 | ntfy | Topic | Server URL (leave empty to use `https://ntfy.sh`), access token |
 | Gotify | Server URL, application token | None |
@@ -88,6 +89,18 @@ With STARTTLS or SSL/TLS the server certificate is verified by default. When a s
 - DingTalk: once a signing secret is set, requests automatically carry `timestamp` and `sign`.
 - Feishu: once a signing secret is set, the request body automatically carries `timestamp` and `sign`.
 - WeCom, DingTalk, Feishu and Bark check the business return code in the response. An HTTP 200 with a business failure is also recorded as a failed delivery.
+
+### Feishu custom app bot {#feishu-app}
+
+The "Feishu" channel is for custom bots inside a group. To send notifications through the bot of your organization's own app, choose the type "Feishu custom app":
+
+1. Create a custom app on the [Feishu Open Platform](https://open.feishu.cn/app) and copy its App ID and App Secret.
+2. Add the bot capability to the app, grant the `im:message:send_as_bot` permission, then create and publish a version.
+3. To send to a group, add the bot to the group and enter the group's chat_id as the receiver. To send to a person, the user must be within the app's availability range; enter the user's ID or email.
+
+You can enter up to 20 receivers, separated by commas. The ID type is recognized from its format: `oc_` is a group chat_id, `ou_` an open_id, `on_` a union_id, anything containing `@` an email, and everything else a user_id.
+
+A failure for one receiver does not affect the others. The delivery is recorded as failed, naming the receiver and the error Feishu returned. On retry, receivers that already got the message within the past hour do not get it again.
 
 ### Bark push encryption {#bark-encryption}
 
