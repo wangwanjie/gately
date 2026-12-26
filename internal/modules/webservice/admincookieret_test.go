@@ -325,3 +325,16 @@ func TestAdminReturnSurvivesRetry(t *testing.T) {
 		t.Fatalf("换后端重试后应收到会话: %q", *got)
 	}
 }
+
+func TestHasDotSegment(t *testing.T) {
+	for p, want := range map[string]bool{
+		"/app/gw/x": false, "/app/100%25": false, "/a..b/c": false,
+		"/app/../x": true, "/app/..%2fx": true, "/app/%252e%252e/x": true, "/app/..;a/x": true,
+		// 无效转义不影响其余部分的检查
+		"/app/%252e%252e/x/%25zz": true, "/app/%25zz/x": false,
+	} {
+		if got := hasDotSegment(p); got != want {
+			t.Errorf("%s: %v，应为 %v", p, got, want)
+		}
+	}
+}

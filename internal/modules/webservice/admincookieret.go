@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/httpx"
@@ -109,9 +110,8 @@ func hasDotSegment(p string) bool {
 				return true
 			}
 		}
-		next, err := url.PathUnescape(p)
-		if err != nil || next == p {
-			// 含有不成对的 % 时后端不会再解码出新的内容
+		next := looseUnescape(p)
+		if next == p {
 			return false
 		}
 		if i >= maxPathDecode {
@@ -119,6 +119,25 @@ func hasDotSegment(p string) bool {
 		}
 		p = next
 	}
+}
+
+// looseUnescape 解码路径中有效的 %XX，不成对的 % 原样保留：有的后端遇到无效转义时仍会解码其余部分。
+func looseUnescape(p string) string {
+	if !strings.Contains(p, "%") {
+		return p
+	}
+	var b strings.Builder
+	for i := 0; i < len(p); i++ {
+		if p[i] == '%' && i+2 < len(p) {
+			if v, err := strconv.ParseUint(p[i+1:i+3], 16, 8); err == nil {
+				b.WriteByte(byte(v))
+				i += 2
+				continue
+			}
+		}
+		b.WriteByte(p[i])
+	}
+	return b.String()
 }
 
 // returnPathOK 判断请求能否归还路径为 cookiePath 的 Cookie：访客请求的路径与后端收到的路径（扣除后端地址自带的路径）都要在其下。
