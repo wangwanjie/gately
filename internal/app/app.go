@@ -335,6 +335,8 @@ func New(opts Options) (_ *App, err error) {
 	// 站点反代到其他后端时只剥离本实例签发的后台 Cookie，后端是另一台 Gately 时它自己的会话、安全入口标记与
 	// 第三方登录随机数照常转发（见 webservice/admincookie.go）
 	httpx.SetOwnAdminCookieCheck(a.ownAdminCookie)
+	// 经站点后端（如 fnOS 管理端口）回到本实例后台登录时，签发的 Cookie 只还给这个后端（见 webservice/admincookieret.go）
+	httpx.SetAdminReturnSigner(a.signAdminReturn)
 	// 后台登录桥接：只有管理员会话（不含只读账号）才能签发，凭据绑定签发它的会话，登出或改密码后随之失效
 	httpx.SetAdminBridge(func(r *http.Request) (string, time.Time) {
 		c, err := r.Cookie(auth.CookieName)

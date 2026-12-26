@@ -21,7 +21,8 @@ import (
 
 // 管理后台的 Cookie 不带 Domain、也不区分端口：后台与某个站点主机名相同（同 IP 或同域名的不同端口）时，
 // 浏览器访问该站点也会带上它们。会话 Cookie 等同管理员身份（可直接当 Bearer 令牌使用），
-// 因此只交给本实例的管理后台（站点反向代理到后台端口的用法），其他后端与转发认证服务一律收不到。
+// 因此只交给本实例的管理后台（站点反向代理到后台端口的用法）与签发它时经过的那个后端（见 admincookieret.go），
+// 其他后端与转发认证服务一律收不到。
 
 // adminCookies 为管理后台的 Cookie：会话、受信任设备凭据、安全入口标记与第三方登录随机数，名称见 internal/auth 与 internal/app。
 var adminCookies = []string{auth.CookieName, auth.TOTPTrustCookie, "gately_entry", "gately_login_nonce"}
@@ -38,7 +39,7 @@ func hasAdminCookie(h http.Header) bool {
 	return false
 }
 
-// stripAdminCookies 在请求发往后端 up 前去掉后台 Cookie，除非后端就是本实例的管理后台或本实例的另一个 Web 服务监听器。
+// stripAdminCookies 在请求发往后端 rule.up 前去掉后台 Cookie，除非后端就是本实例的管理后台或本实例的另一个 Web 服务监听器。
 // 只剥离本实例签发且仍有效的后台 Cookie（会话、受信任设备凭据、安全入口标记、第三方登录随机数）：后端是另一台 Gately 时
 // （反代到在线演示实例，或外层 Gately 经 frp 回到内网 Gately 的双层部署），浏览器为该域名带的同名 Cookie 是后端签发的，
 // 剥掉会让后端登录后永远 401、开了安全入口时一直被拒、第三方登录回调提示浏览器不匹配；它们对本实例不是凭据，转发不泄露任何东西。
@@ -46,23 +47,24 @@ func hasAdminCookie(h http.Header) bool {
 // 由那一跳按它自己的后端再判断，否则第一跳就剥掉，经过两层站点登录后台会一直 401。
 // 返回带着后台 Cookie 的请求发往哪里（见 adminDest）。
 //
+// 经某个后端的响应签发给浏览器的后台 Cookie 会还给同一个后端（站点反代 fnOS，再经统一网关回到本实例后台），见 admincookieret.go；
+// rule 为归还的判断依据。
+//
 // forward 为站点的「转发后台 Cookie」：后端经由其他程序回到本实例后台时不剥离（返回 destForwarded）。
-func stripAdminCookies(r *http.Request, up *url.URL, forward bool) adminDest {
+func stripAdminCookies(r *http.Request, rule returnRule, forward bool) adminDest {
 	if !hasAdminCookie(r.Header) {
 		return destOther
 	}
 	if forward {
 		return destForwarded
 	}
-	if upstreamMatches(r.Context(), up, httpx.IsAdminAddr) {
+	if upstreamMatches(r.Context(), rule.up, httpx.IsAdminAddr) {
 		return destAdmin
 	}
-	if upstreamMatches(r.Context(), up, httpx.IsWebListenAddr) {
+	if upstreamMatches(r.Context(), rule.up, httpx.IsWebListenAddr) {
 		return destWebListen
 	}
-	stripCookieFunc(r, func(c *http.Cookie) bool {
-		return slices.Contains(adminCookies, c.Name) && httpx.OwnAdminCookie(c.Name, c.Value)
-	})
+	stripForeignAdminCookies(r, rule)
 	return destOther
 }
 

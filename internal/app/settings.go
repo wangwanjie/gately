@@ -3,6 +3,7 @@ package app
 import (
 	"crypto/hmac"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -547,6 +548,14 @@ func (a *App) ownAdminCookie(name, value string) bool {
 		return a.ownLoginNonce(value)
 	}
 	return true
+}
+
+// signAdminReturn 签名后台 Cookie 的归还凭证（见 httpx.SetAdminReturnSigner）。密钥随配置保存，重启后凭证仍然有效；
+// 修改密码会更换密钥，此时会话本身也已失效。
+func (a *App) signAdminReturn(payload string) string {
+	m := hmac.New(sha256.New, []byte(a.auth.EntrySecret()))
+	m.Write([]byte("admin-return|" + payload))
+	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }
 
 // isPrivate 判断地址是否属于内网（含回环、链路本地、CGNAT 与 IPv6 ULA）。

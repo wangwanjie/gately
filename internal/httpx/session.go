@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"context"
+	"crypto/hmac"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -150,4 +151,32 @@ func OwnAdminBridge(value string) bool {
 		return true
 	}
 	return h.verify(value) != ""
+}
+
+// adminReturnSign 为后台 Cookie 归还凭证的签名函数，未注册时为 nil。
+var adminReturnSign atomic.Pointer[func(payload string) string]
+
+// SetAdminReturnSigner 注册归还凭证的签名函数：Web 服务用它证明某个后台 Cookie 是经某个后端签发给浏览器的
+// （见 webservice/admincookieret.go）。密钥由管理后台持有并保存在配置中，重启后仍然有效。传入 nil 取消注册。
+func SetAdminReturnSigner(f func(payload string) string) {
+	if f == nil {
+		adminReturnSign.Store(nil)
+		return
+	}
+	adminReturnSign.Store(&f)
+}
+
+// SignAdminReturn 返回 payload 的签名；未注册签名函数时返回空串。
+func SignAdminReturn(payload string) string {
+	f := adminReturnSign.Load()
+	if f == nil {
+		return ""
+	}
+	return (*f)(payload)
+}
+
+// VerifyAdminReturn 校验 payload 的签名；未注册签名函数时一律不通过。
+func VerifyAdminReturn(payload, mac string) bool {
+	want := SignAdminReturn(payload)
+	return want != "" && hmac.Equal([]byte(want), []byte(mac))
 }

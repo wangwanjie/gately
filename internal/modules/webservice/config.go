@@ -81,7 +81,8 @@ type Site struct {
 	PassAuthCookies bool `json:"passAuthCookies"`
 	// ForwardAdminCookies 为 true 时把本实例管理后台的 Cookie（登录会话、安全入口标记、第三方登录随机数）原样转发给后端，
 	// 用于后端最终仍是本实例管理后台、但中间隔着其他程序的场景（如 域名站点 → 雷池 → Gately 后台）：
-	// 默认只有后端地址就是本实例后台（或本实例的 Web 监听器）时才转发，其他后端一律剥离这些 Cookie。
+	// 默认只有后端地址就是本实例后台（或本实例的 Web 监听器）时才转发，经其他后端登录后台得到的 Cookie 只还给同一个后端
+	// （见 admincookieret.go），其余一律剥离。后端有多个、登录与后续请求可能落在不同后端时需要开启。
 	// 后端不是通往本实例后台的链路时不要开启，否则后台会话会交给后端程序
 	ForwardAdminCookies bool `json:"forwardAdminCookies"`
 	// Locations 为按路径前缀分到不同后端的规则，最长前缀优先，未命中时使用站点后端

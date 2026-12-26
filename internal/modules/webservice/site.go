@@ -641,6 +641,10 @@ type upstreamRoundTripper struct {
 	site string
 	// forwardAdmin 为站点的转发后台 Cookie 设置，见 Site.ForwardAdminCookies
 	forwardAdmin bool
+	// proxy 为站点的后端代理设置，决定后端地址指向哪台机器，归还后台 Cookie 时据此区分后端
+	proxy string
+	// cors 表示站点开启了跨域许可，其他来源的页面发起的请求不归还后台 Cookie
+	cors bool
 }
 
 func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -672,9 +676,14 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 		}
 		// 后台登录 Cookie 只交给本实例的管理后台，按实际发往的后端判断（换后端重试时重新判断）；
 		// 发往管理后台（或本实例的另一个 Web 服务监听器）时附带访问路径（经过的监听与站点），管理界面据此识别保存会不会影响当前访问
-		dest := stripAdminCookies(out, up.url, rt.forwardAdmin)
+		rule := returnRule{in: att.in, up: up.url, proxy: rt.proxy, cors: rt.cors}
+		dest := stripAdminCookies(out, rule, rt.forwardAdmin)
 		markAdminHop(out, dest, up.url, rt.site, att)
 		resp, err := tr.RoundTrip(out)
+		if err == nil && !rt.forwardAdmin {
+			// 后端的响应签发了本实例的后台 Cookie 时写入归还凭证，之后只对这个后端转发它（见 admincookieret.go）
+			issueAdminReturns(resp, out, rule)
+		}
 		if err == nil || !dialFailed(err) || req.Context().Err() != nil || (body != nil && body.read.Load()) {
 			return resp, err
 		}
@@ -730,7 +739,7 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 		stripLocationPrefix(pr.Out.URL, strip)
 		target(pr, up)
 	}
-	rt := &upstreamRoundTripper{trs: map[*upstream]*http.Transport{}, pool: p, target: retarget, log: h.reqLog, site: s.Key, forwardAdmin: s.ForwardAdminCookies}
+	rt := &upstreamRoundTripper{trs: map[*upstream]*http.Transport{}, pool: p, target: retarget, log: h.reqLog, site: s.Key, forwardAdmin: s.ForwardAdminCookies, proxy: s.UpstreamProxy, cors: h.site.CORS}
 	for _, up := range p.ups {
 		tr := h.transportFor(s, up)
 		rt.trs[up] = tr
