@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // sizeStep 是体积取整的粒度（KB）：链接器按页对齐，小于 64 KB 的差异只是噪声。
@@ -17,6 +19,9 @@ const sizeStep = 64
 func roundKB(kb int64) int {
 	return int((kb + sizeStep/2) / sizeStep * sizeStep)
 }
+
+// measureParallel 为测量各模块体积时同时编译的数量。
+const measureParallel = 4
 
 // measured 是实测结果，单位 KB，已按 sizeStep 取整。
 type measured struct {
@@ -92,8 +97,13 @@ func measure(m manifest, goos, goarch string) (measured, error) {
 	res.Base = roundKB(base)
 	fmt.Printf("完整版 %d KB\n", base)
 
-	// raw 记录「去掉该模块及依赖它的模块」后的减少量，用于扣除依赖者份额
+	// raw 记录「去掉该模块及依赖它的模块」后的减少量，用于扣除依赖者份额。
+	// 各次编译互不依赖，并行执行；同时编译的数量有上限，避免链接占满内存
 	raw := map[string]int64{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	var errs []error
+	sem := make(chan struct{}, measureParallel)
 	for _, e := range m.Modules {
 		if e.Core {
 			continue
@@ -106,12 +116,25 @@ func measure(m manifest, goos, goarch string) (measured, error) {
 				}
 			}
 		}
-		size, err := binarySize(goos, goarch, strings.Join(tags, ","))
-		if err != nil {
-			return res, fmt.Errorf("测量去掉 %s 后的体积失败: %w", e.ID, err)
-		}
-		raw[e.ID] = base - size
-		fmt.Printf("去掉 %s（含依赖者 %d 个）减少 %d KB\n", e.ID, len(tags)-1, base-size)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			size, err := binarySize(goos, goarch, strings.Join(tags, ","))
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				errs = append(errs, fmt.Errorf("测量去掉 %s 后的体积失败: %w", e.ID, err))
+				return
+			}
+			raw[e.ID] = base - size
+			fmt.Printf("去掉 %s（含依赖者 %d 个）减少 %d KB\n", e.ID, len(tags)-1, base-size)
+		}()
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return res, err
 	}
 	for _, e := range m.Modules {
 		if e.Core {
