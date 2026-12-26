@@ -734,6 +734,27 @@ Antes de salvar, a segurança e a usabilidade são verificadas automaticamente e
 - A saída leva `Content-Security-Policy: sandbox; default-src 'none'; ...`: a página roda em um sandbox isolado, então scripts injetados não conseguem executar, e só são carregados estilos embutidos e imagens ou fontes incorporadas como `data:`, de modo que o endereço do visitante não vaza para terceiros. Folhas de estilo, imagens e fontes externas e endereços relativos do site não são carregados, e a verificação avisa; coloque os estilos em `<style>` e incorpore imagens e fontes como `data:`.
 - Salvar é rejeitado quando o conteúdo está vazio, não é UTF-8, excede o tamanho ou não é HTML. A falta de `viewport`, uma declaração de codificação diferente de UTF-8 ou a ausência de marcadores geram uma sugestão.
 
+## Planos de manutenção {#maintenance}
+
+A aba "Manutenção" serve para programar atualizações e paradas. Durante um plano, se o backend de um site incluído estiver inacessível, os visitantes veem uma página de manutenção com o horário de início e fim. O acesso volta ao normal assim que o backend se recupera, sem desativar o plano.
+
+| Configuração | Descrição |
+| --- | --- |
+| Sites | Os sites em manutenção |
+| Endereços de backend | Um IP ou nome de host corresponde a todas as portas, por exemplo `192.168.1.10`; com porta, apenas a essa porta, por exemplo `192.168.1.10:8080`. São verificados os backends dos sites, das regras de caminho e das rotas por usuário. Os endereços são comparados como digitados, sem consulta DNS |
+| Repetição | Uma vez, diária ou semanal. Planos diários e semanais usam o fuso horário da instância e duram no máximo 7 dias |
+| Sempre mostrar a página de manutenção | Desativado por padrão: a página só aparece quando o backend está inacessível. Ativado, o backend não é contatado durante a manutenção, o que é adequado para atualizações em que ele fica instável; backends balanceados fora do plano são usados no lugar. Sites sem backend (arquivos estáticos, redirecionamentos) só mostram a página quando selecionados e com esta opção ativada |
+
+Um plano se aplica quando um site ou um endereço de backend corresponde. O editor lista os sites afetados.
+
+- A página é retornada com status 503 e `Retry-After` (segundos até o fim) e usa o estilo da [página de erro](#error-pages) do site. Páginas personalizadas mostram o texto e o horário com `{title}` e `{detail}`. Requisições que não vêm de navegador recebem texto simples.
+- Falhas de conexão durante a manutenção ficam apenas no log de depuração. Não contam como erros do site nem na proporção de 5xx dos alertas de desempenho, e nenhum aviso de falha é enviado. Se o backend continuar fora do ar ao terminar, um aviso é enviado. Os logs de acesso e as estatísticas registram o 503 normalmente.
+- Se o backend estiver acessível mas retornar 502 ou 503 por conta própria, a resposta é repassada sem alterações. Ative "Sempre mostrar a página de manutenção" para substituí-la.
+- Se o site exigir autenticação, visitantes não conectados veem primeiro a página de login.
+- As janelas de manutenção do "Monitoramento de disponibilidade" são separadas e afetam apenas os alertas dele.
+
+A API é `/api/webservice/maintenance`.
+
 ## Estatísticas de acesso e monitoramento
 
 ### Estatísticas do site {#site-stats}

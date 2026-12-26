@@ -734,6 +734,27 @@ Safety and usability are checked automatically before saving, and a preview is s
 - Output carries `Content-Security-Policy: sandbox; default-src 'none'; ...`: the page runs in an isolated sandbox so injected scripts cannot execute, and nothing loads except inline styles and images or fonts embedded as `data:`, so the visitor's address is not leaked to third parties. External stylesheets, images, fonts and relative addresses on the site do not load, and the check warns about them; put styles in `<style>` and embed images and fonts as `data:`.
 - Saving is rejected when the content is empty, not UTF-8, over the size limit or not HTML. A missing `viewport`, a non-UTF-8 encoding declaration, or no placeholder use produces a hint.
 
+## Maintenance plans {#maintenance}
+
+The "Maintenance" tab schedules upgrades and shutdowns. During a plan, when the backend of a matching site is unreachable, visitors see a maintenance page with the start and end time. Normal access resumes as soon as the backend is back, without turning the plan off.
+
+| Setting | Description |
+| --- | --- |
+| Sites | The sites under maintenance |
+| Backend addresses | An IP or host name matches all of its ports, for example `192.168.1.10`; with a port, only that port matches, for example `192.168.1.10:8080`. Site backends, path rules and per-user routes are all checked. Addresses are compared as written, without DNS lookups |
+| Repeat | Once, daily or weekly. Daily and weekly plans use the instance time zone and last up to 7 days |
+| Always show the maintenance page | Off by default: the page appears only when the backend is unreachable. When on, the backend is not contacted during maintenance, which suits upgrades where it goes up and down; load-balanced backends outside the plan are used instead. Sites without a backend, such as static files and redirects, show the page only when they are selected and this is on |
+
+A plan applies when either a site or a backend address matches. The editor lists the affected sites.
+
+- The page is returned with status 503 and `Retry-After` (seconds until the maintenance ends) and uses the site's [error page](#error-pages) style. Custom pages show the text and time through `{title}` and `{detail}`. Non-browser requests get plain text.
+- Failed connections during maintenance are written to the debug log only. They do not count as site errors or towards the 5xx ratio in performance alerts, and no backend outage notification is sent. If the backend is still down when the maintenance ends, one notification is sent then. Access logs and site statistics record the 503 as usual.
+- If the backend is reachable but returns 502 or 503 itself, the response is passed through. Turn on "Always show the maintenance page" to replace it.
+- If the site requires authentication, visitors who are not signed in see the login page first.
+- Maintenance windows in "Uptime monitoring" are separate and affect monitoring alerts only.
+
+The API is `/api/webservice/maintenance`.
+
 ## Access statistics and monitoring
 
 ### Site statistics {#site-stats}

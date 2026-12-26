@@ -734,6 +734,27 @@ La sécurité et l'utilisabilité sont vérifiées automatiquement avant l'enreg
 - La sortie porte `Content-Security-Policy: sandbox; default-src 'none'; ...` : la page s'exécute dans un bac à sable isolé, si bien que des scripts injectés ne peuvent pas s'exécuter, et seuls les styles en ligne et les images ou polices intégrées en `data:` sont chargés, de sorte que l'adresse du visiteur ne fuit pas vers des tiers. Les feuilles de style, images et polices externes ainsi que les adresses relatives du site ne sont pas chargées, et la vérification le signale ; placez les styles dans `<style>` et intégrez les images et polices en `data:`.
 - L'enregistrement est refusé lorsque le contenu est vide, n'est pas en UTF-8, dépasse la taille maximale ou n'est pas du HTML. L'absence de `viewport`, une déclaration d'encodage autre que UTF-8 ou l'absence d'espace réservé donnent lieu à une suggestion.
 
+## Plans de maintenance {#maintenance}
+
+L’onglet « Maintenance » sert à planifier les mises à jour et les arrêts. Pendant un plan, si le backend d’un site concerné est injoignable, les visiteurs voient une page de maintenance avec les heures de début et de fin. L’accès redevient normal dès que le backend est rétabli, sans désactiver le plan.
+
+| Réglage | Description |
+| --- | --- |
+| Sites | Les sites en maintenance |
+| Adresses des backends | Une IP ou un nom d’hôte correspond à tous ses ports, par exemple `192.168.1.10` ; avec un port, seul ce port correspond, par exemple `192.168.1.10:8080`. Les backends des sites, des règles de chemin et des routes par utilisateur sont vérifiés. Les adresses sont comparées telles quelles, sans résolution DNS |
+| Répétition | Une fois, chaque jour ou chaque semaine. Les plans récurrents utilisent le fuseau horaire de l’instance et durent 7 jours au maximum |
+| Toujours afficher la page de maintenance | Désactivé par défaut : la page n’apparaît que si le backend est injoignable. Activé, le backend n’est pas contacté pendant la maintenance, ce qui convient aux mises à jour où il est instable ; les backends équilibrés hors du plan sont utilisés à la place. Les sites sans backend (fichiers statiques, redirections) n’affichent la page que s’ils sont sélectionnés et que cette option est activée |
+
+Un plan s’applique dès qu’un site ou une adresse de backend correspond. L’éditeur liste les sites concernés.
+
+- La page est renvoyée avec le statut 503 et `Retry-After` (secondes jusqu’à la fin) et reprend le style de la [page d’erreur](#error-pages) du site. Les pages personnalisées affichent le texte et l’heure avec `{title}` et `{detail}`. Les requêtes hors navigateur reçoivent du texte brut.
+- Les échecs de connexion pendant la maintenance ne figurent que dans le journal de débogage. Ils ne comptent ni dans les erreurs du site ni dans le taux de 5xx des alertes de performance, et aucune notification de panne n’est envoyée. Si le backend est toujours indisponible à la fin, une notification est envoyée. Les journaux d’accès et les statistiques enregistrent le 503 comme d’habitude.
+- Si le backend est joignable mais renvoie lui-même 502 ou 503, la réponse est transmise telle quelle. Activez « Toujours afficher la page de maintenance » pour la remplacer.
+- Si le site exige une authentification, les visiteurs non connectés voient d’abord la page de connexion.
+- Les fenêtres de maintenance de la « Surveillance de disponibilité » sont distinctes et n’agissent que sur ses alertes.
+
+L’API est `/api/webservice/maintenance`.
+
 ## Statistiques d'accès et supervision
 
 ### Statistiques de site {#site-stats}

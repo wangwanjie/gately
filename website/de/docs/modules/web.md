@@ -734,6 +734,27 @@ Vor dem Speichern werden Sicherheit und Verwendbarkeit automatisch geprüft, und
 - Die Ausgabe trägt `Content-Security-Policy: sandbox; default-src 'none'; ...`: Die Seite läuft in einer isolierten Sandbox, sodass eingeschleuste Skripte nicht ausgeführt werden können, und es werden nur Inline-Stile sowie als `data:` eingebettete Bilder und Schriften geladen, sodass die Adresse des Besuchers nicht an Dritte gelangt. Externe Stylesheets, Bilder, Schriften und relative Adressen der Site werden nicht geladen, und die Prüfung weist darauf hin; Stile gehören in `<style>`, Bilder und Schriften werden als `data:` eingebettet.
 - Das Speichern wird abgelehnt, wenn der Inhalt leer ist, nicht UTF-8 ist, die Größe überschreitet oder kein HTML ist. Ein fehlendes `viewport`, eine Kodierungsangabe außer UTF-8 oder fehlende Platzhalter führen zu einem Hinweis.
 
+## Wartungspläne {#maintenance}
+
+Auf dem Reiter „Wartung“ planen Sie Upgrades und Abschaltungen. Ist im geplanten Zeitraum das Backend einer passenden Website nicht erreichbar, sehen Besucher eine Wartungsseite mit Beginn und Ende. Sobald das Backend wieder läuft, ist der Zugriff normal möglich, ohne den Plan auszuschalten.
+
+| Einstellung | Beschreibung |
+| --- | --- |
+| Websites | Die zu wartenden Websites |
+| Backend-Adressen | Eine IP oder ein Hostname gilt für alle Ports, z. B. `192.168.1.10`; mit Port gilt nur dieser Port, z. B. `192.168.1.10:8080`. Website-Backends, Pfadregeln und benutzerbezogene Routen werden geprüft. Adressen werden wie eingegeben verglichen, ohne DNS-Abfrage |
+| Wiederholung | Einmalig, täglich oder wöchentlich. Tägliche und wöchentliche Pläne nutzen die Zeitzone der Instanz und dauern höchstens 7 Tage |
+| Wartungsseite immer zeigen | Standardmäßig aus: Die Seite erscheint nur, wenn das Backend nicht erreichbar ist. Eingeschaltet wird das Backend während der Wartung nicht kontaktiert; geeignet, wenn es beim Upgrade mehrfach ausfällt. Backends im Lastausgleich, die nicht zum Plan gehören, werden weiter genutzt. Websites ohne Backend (statische Dateien, Weiterleitungen) zeigen die Seite nur, wenn sie ausgewählt sind und diese Option aktiv ist |
+
+Ein Plan gilt, sobald eine Website oder eine Backend-Adresse passt. Der Editor listet die betroffenen Websites auf.
+
+- Die Seite wird mit Status 503 und `Retry-After` (Sekunden bis zum Ende) ausgeliefert und nutzt den Stil der [Fehlerseite](#error-pages) der Website. Eigene Seiten zeigen Text und Zeit über `{title}` und `{detail}`. Anfragen ohne Browser erhalten reinen Text.
+- Verbindungsfehler während der Wartung stehen nur im Debug-Protokoll. Sie zählen nicht als Website-Fehler und nicht zur 5xx-Quote der Leistungswarnungen, und es wird keine Störungsmeldung gesendet. Ist das Backend nach dem Ende weiterhin nicht erreichbar, folgt eine Meldung. Zugriffsprotokoll und Statistik erfassen den Status 503 wie gewohnt.
+- Ist das Backend erreichbar und liefert selbst 502 oder 503, wird die Antwort unverändert weitergegeben. Zum Ersetzen „Wartungsseite immer zeigen“ einschalten.
+- Bei Websites mit Anmeldung sehen nicht angemeldete Besucher zuerst die Anmeldeseite.
+- Die Wartungsfenster der „Verfügbarkeitsüberwachung“ sind getrennt und wirken nur auf deren Warnungen.
+
+Die API lautet `/api/webservice/maintenance`.
+
 ## Zugriffsstatistik und Monitoring
 
 ### Site-Statistik {#site-stats}
