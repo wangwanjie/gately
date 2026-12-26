@@ -1483,6 +1483,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `logOutput` | string |
 | `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |

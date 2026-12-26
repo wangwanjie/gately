@@ -2741,6 +2741,7 @@
   "未知的批量操作 %q": "Unbekannte Stapelaktion %q",
   "未知的握手失败类型 %q": "Unbekannter Handshake-Fehlertyp %q",
   "未知的日志来源 %q": "Unbekannte Protokollquelle %q",
+  "未知的日志输出方式 %q": "Unbekannte Protokollausgabe %q",
   "未知的服务操作: %s": "Unbekannte Dienstaktion: %s",
   "未知的检测结果 %q": "Unbekanntes Erkennungsergebnis %q",
   "未知的测试对象 %q": "Unbekanntes Testziel %q",

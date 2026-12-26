@@ -93,6 +93,14 @@
             <router-link to="/notify">{{ t('cron.goNotify') }}</router-link>
           </div>
         </el-form-item>
+        <el-form-item :label="t('cron.logOutput')">
+          <el-radio-group v-model="editing.logOutput" data-test="cron-log-output">
+            <el-radio-button value="all">{{ t('cron.logAll') }}</el-radio-button>
+            <el-radio-button value="failure">{{ t('cron.logFailure') }}</el-radio-button>
+            <el-radio-button value="none">{{ t('cron.logNone') }}</el-radio-button>
+          </el-radio-group>
+          <div class="form-help">{{ t('cron.logOutputHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
       </el-form>
@@ -102,6 +110,7 @@
     </el-dialog>
 
     <el-dialog v-model="historyVisible" :title="t('cron.historyTitle')" width="760px" :fullscreen="isMobile">
+      <div v-if="hasUnlogged" class="form-help unlogged" data-test="cron-unlogged">{{ t('cron.unloggedHint') }}</div>
       <el-timeline v-if="history.length">
         <el-timeline-item
           v-for="(r, i) in history"
@@ -110,7 +119,7 @@
           :timestamp="new Date(r.start).toLocaleString() + ` · ${r.durationMs}ms` + (r.manual ? ' · ' + t('cron.manual') : '') + ((r.attempts ?? 1) > 1 ? ' · ' + t('cron.attempts', { n: r.attempts }) : '')"
         >
           <pre class="output mono">{{ r.output || t('cron.noOutput') }}</pre>
-          <el-button v-if="r.rid && historyTask" size="small" link type="primary" :icon="ScrollText" data-test="cron-run-logs" @click="openRunLogs(r)">{{ t('logx.cron.runLogs') }}</el-button>
+          <el-button v-if="r.rid && r.logged && historyTask" size="small" link type="primary" :icon="ScrollText" data-test="cron-run-logs" @click="openRunLogs(r)">{{ t('logx.cron.runLogs') }}</el-button>
         </el-timeline-item>
       </el-timeline>
       <EmptyState v-else :description="t('cron.noHistory')" size="md" />
@@ -160,6 +169,8 @@ interface Run {
   manual: boolean
   attempts?: number
   rid?: string
+  // logged 为该次执行是否写过运行日志，没有写过时不显示「本次运行日志」
+  logged: boolean
 }
 
 interface Task {
@@ -178,6 +189,8 @@ interface Task {
   retryInterval: number
   // muteFail 为 true 时该任务失败不发通知；界面上的“失败通知”开关是它的反面，缺省为开
   muteFail?: boolean
+  // logOutput 为执行过程写运行日志的方式，只影响日志，不影响执行历史与失败通知
+  logOutput: 'all' | 'failure' | 'none'
 }
 
 interface TaskView extends Task {
@@ -220,6 +233,8 @@ function openRunLogs(r: { rid?: string; start: string }) {
   openObjectLogs({ ...objectTarget('cron', tk), title: t('logx.cron.runTitle', { name: tk.name, time: new Date(r.start).toLocaleString() }), scope: { objKey: tk.key, objName: tk.name, rid: r.rid }, nameMatched: false })
 }
 const history = ref<Run[]>([])
+// 有执行没写运行日志时，在记录顶部统一说明为什么缺少日志按钮，不逐条重复
+const hasUnlogged = computed(() => history.value.some((r) => !r.logged))
 const formRef = ref<FormInstance>()
 const saving = ref(false)
 // 编辑弹窗的未保存保护；只读查看时不拦截关闭
@@ -244,6 +259,7 @@ function empty(): Task {
     retries: 0,
     retryInterval: 10,
     muteFail: false,
+    logOutput: 'all',
   }
 }
 
@@ -403,6 +419,9 @@ onMounted(() => {
 .unit {
   margin-left: var(--g-space-3);
   color: var(--el-text-color-secondary);
+}
+.unlogged {
+  margin-bottom: var(--g-space-4);
 }
 .output {
   margin: 0;

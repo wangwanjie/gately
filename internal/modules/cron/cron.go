@@ -34,6 +34,16 @@ const (
 	TypeHTTP    = "http"
 )
 
+// 任务的运行日志输出方式（Task.LogOutput）
+const (
+	// LogAll 每次执行都写日志，为默认值
+	LogAll = "all"
+	// LogFailure 只在出现失败时写日志：每次失败的尝试、最终失败，以及重试后成功的结果
+	LogFailure = "failure"
+	// LogNone 执行过程不写日志
+	LogNone = "none"
+)
+
 // 每个任务保留的执行记录数
 const historySize = 20
 
@@ -69,6 +79,9 @@ type Task struct {
 	RetryInterval int `json:"retryInterval"`
 	// MuteFail 为 true 时该任务最终失败也不发布 cron.failed 事件；默认 false，已有任务保持通知
 	MuteFail bool `json:"muteFail"`
+	// LogOutput 为执行过程的运行日志输出方式：all（默认）、failure、none，缺省按 all 处理。
+	// 只影响运行日志，执行历史、失败通知与任务状态照旧；调度失败属于配置错误，始终记录
+	LogOutput string `json:"logOutput"`
 }
 
 // Run 是一次执行记录。
@@ -82,6 +95,8 @@ type Run struct {
 	Attempts int `json:"attempts"`
 	// RID 为本次执行的 ID：各次尝试的日志与失败通知带同一个 rid，界面据此查看「本次运行」的全过程
 	RID string `json:"rid,omitempty"`
+	// Logged 为本次执行是否写过运行日志：受任务的日志输出设置与全局日志级别影响，为 false 时界面不提供「本次运行日志」
+	Logged bool `json:"logged"`
 }
 
 type fileConfig struct {
@@ -108,6 +123,13 @@ func (t *Task) Validate() error {
 	}
 	if t.Retries == 0 {
 		t.RetryInterval = 0
+	}
+	switch t.LogOutput {
+	case "":
+		t.LogOutput = LogAll
+	case LogAll, LogFailure, LogNone:
+	default:
+		return fmt.Errorf("未知的日志输出方式 %q", t.LogOutput)
 	}
 	t.Spec = strings.TrimSpace(t.Spec)
 	if _, err := parser.Parse(t.Spec); err != nil {
@@ -240,6 +262,32 @@ func (m *Module) changedLocked(key string) {
 	}
 }
 
+// runLogger 按任务的日志输出设置写一次执行的运行日志，并记住是否真的写入过。
+type runLogger struct {
+	log    *logbuf.Logger
+	output string
+	logged bool
+}
+
+// failure 记录一次失败（某次尝试失败或最终失败），只有「不输出」时省略。
+func (l *runLogger) failure(format string, args ...any) {
+	if l.output == LogNone {
+		return
+	}
+	l.logged = l.logged || l.log.Enabled(logbuf.LevelError)
+	l.log.Errorf(format, args...)
+}
+
+// success 记录执行成功。「仅失败」时一次就成功的执行不写；重试后才成功的仍写这一条：
+// 前面已有「第 N 次尝试失败，稍后重试」的错误日志，缺了结果会让人以为任务最终失败。
+func (l *runLogger) success(attempts int, format string, args ...any) {
+	if l.output == LogNone || (l.output == LogFailure && attempts <= 1) {
+		return
+	}
+	l.logged = l.logged || l.log.Enabled(logbuf.LevelInfo)
+	l.log.Infof(format, args...)
+}
+
 // execute 执行一次任务。同一任务上一次尚未结束时跳过本次。
 func (m *Module) execute(key string, manual bool) {
 	m.mu.Lock()
@@ -265,7 +313,7 @@ func (m *Module) execute(key string, manual bool) {
 	}
 
 	rid := logbuf.NewRID()
-	log := m.logs.Logger(task.Name).With(logbuf.Fields{logbuf.FieldObj: task.Key, logbuf.FieldRID: rid})
+	log := &runLogger{log: m.logs.Logger(task.Name).With(logbuf.Fields{logbuf.FieldObj: task.Key, logbuf.FieldRID: rid}), output: task.LogOutput}
 	start := time.Now()
 	total := 1 + task.Retries
 	var out string
@@ -283,7 +331,7 @@ func (m *Module) execute(key string, manual bool) {
 			break
 		}
 		wait := time.Duration(task.RetryInterval) * retryUnit
-		log.Errorf("第 %d 次尝试失败: %v，%s 后重试（%d/%d）", attempts, err, wait, attempts, task.Retries)
+		log.failure("第 %d 次尝试失败: %v，%s 后重试（%d/%d）", attempts, err, wait, attempts, task.Retries)
 		notes = append(notes, fmt.Sprintf("第 %d 次尝试失败：%s", attempts, firstLine(err.Error()+"\n"+out)))
 		if !waitRetry(ctx, stop, abort, wait) {
 			notes = append(notes, "重试已取消")
@@ -294,12 +342,13 @@ func (m *Module) execute(key string, manual bool) {
 	run := Run{Start: start, Duration: time.Since(start).Milliseconds(), OK: err == nil, Output: script.Summarize([]byte(out), 4000), Manual: manual, Attempts: attempts, RID: rid}
 	if err != nil {
 		run.Output = strings.TrimSpace(err.Error() + "\n" + run.Output)
-		log.Errorf("执行失败（%dms，共尝试 %d 次）: %v", run.Duration, attempts, err)
+		log.failure("执行失败（%dms，共尝试 %d 次）: %v", run.Duration, attempts, err)
 	} else if attempts > 1 {
-		log.Infof("执行完成（%dms，第 %d 次尝试成功）", run.Duration, attempts)
+		log.success(attempts, "执行完成（%dms，第 %d 次尝试成功）", run.Duration, attempts)
 	} else {
-		log.Infof("执行完成（%dms）", run.Duration)
+		log.success(attempts, "执行完成（%dms）", run.Duration)
 	}
+	run.Logged = log.logged
 	if len(notes) > 0 {
 		run.Output = strings.Join(notes, "\n") + "\n" + run.Output
 		run.Output = strings.TrimSpace(run.Output)
@@ -402,6 +451,10 @@ type TaskView struct {
 
 func (m *Module) viewLocked(t *Task) any {
 	v := TaskView{Task: *t, Running: m.running[t.Key], History: append([]Run{}, m.history[t.Key]...)}
+	// 旧配置没有该字段，读取时补成默认值，界面与接口调用方始终拿到三个取值之一
+	if v.LogOutput == "" {
+		v.LogOutput = LogAll
+	}
 	if id, ok := m.entries[t.Key]; ok && m.sched != nil {
 		v.NextRun = m.sched.Entry(id).Next
 	}

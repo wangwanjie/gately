@@ -2741,6 +2741,7 @@
   "未知的批量操作 %q": "Unknown bulk operation %q",
   "未知的握手失败类型 %q": "Unknown handshake failure type %q",
   "未知的日志来源 %q": "Unknown log source %q",
+  "未知的日志输出方式 %q": "Unknown log output mode %q",
   "未知的服务操作: %s": "Unknown service action: %s",
   "未知的检测结果 %q": "Unknown detection result %q",
   "未知的测试对象 %q": "Unknown test target %q",

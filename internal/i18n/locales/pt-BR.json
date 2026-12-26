@@ -2741,6 +2741,7 @@
   "未知的批量操作 %q": "Operação em lote desconhecida %q",
   "未知的握手失败类型 %q": "Tipo de falha de handshake desconhecido %q",
   "未知的日志来源 %q": "Origem de log desconhecida %q",
+  "未知的日志输出方式 %q": "Modo de saída de logs desconhecido %q",
   "未知的服务操作: %s": "Ação de serviço desconhecida: %s",
   "未知的检测结果 %q": "Resultado de detecção desconhecido %q",
   "未知的测试对象 %q": "Alvo de teste desconhecido %q",

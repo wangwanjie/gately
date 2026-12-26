@@ -1483,6 +1483,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `group` | string |
 | `http` | `webhook.Config` |
 | `key` | string |
+| `logOutput` | string |
 | `muteFail` | boolean |
 | `name` | string |
 | `remark` | string |
