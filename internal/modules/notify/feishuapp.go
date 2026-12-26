@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -55,6 +56,16 @@ func feishuReceiveType(id string) string {
 	return "user_id"
 }
 
+// feishuAPIError 是飞书接口返回的业务错误。
+type feishuAPIError struct {
+	code int
+	msg  string
+}
+
+func (e *feishuAPIError) Error() string {
+	return fmt.Sprintf("飞书接口返回错误 %d: %s", e.code, e.msg)
+}
+
 // feishuPost 调用飞书开放平台接口并检查业务码。飞书出错时多为 HTTP 400 且响应体带 code 与 msg，优先展示这两项；
 // 响应不是预期的 JSON 时（如地址填成了普通网页）按失败处理。
 func feishuPost(ctx context.Context, target, token string, body, out any) error {
@@ -87,7 +98,7 @@ func feishuPost(ctx context.Context, target, token string, body, out any) error 
 		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
 	}
 	if *st.Code != 0 {
-		return fmt.Errorf("飞书接口返回错误 %d: %s", *st.Code, shorten(st.Msg))
+		return &feishuAPIError{code: *st.Code, msg: shorten(st.Msg)}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
@@ -116,7 +127,7 @@ func feishuContent(msg Message) (string, error) {
 }
 
 // feishuUUID 为同一事件发给同一接收者的去重标识：飞书在 1 小时内对相同 uuid 至多成功发送一条，
-// 部分接收者失败后整体重试时，已收到的接收者不会重复收到。
+// 请求已送达但响应丢失后重试时，接收者不会重复收到。
 func feishuUUID(ch Channel, msg Message, receiver string) string {
 	e := msg.Event
 	sum := sha256.Sum256([]byte(strings.Join([]string{
@@ -126,7 +137,8 @@ func feishuUUID(ch Channel, msg Message, receiver string) string {
 }
 
 // sendFeishuApp 以飞书企业自建应用机器人的身份发消息：User 为 App ID，Secret 为 App Secret，Target 为接收者。
-// 先换取 tenant_access_token，再逐个接收者发送；某个接收者失败不影响其余接收者，最后汇总错误。
+// 先换取 tenant_access_token，再逐个接收者发送；某个接收者失败不影响其余接收者，最后汇总错误，
+// 之后的重试与补推只发给失败的接收者（msg.Receivers），已收到的不会重复收到。
 // 令牌不缓存：有效期内重复获取返回的是同一个令牌，缓存反而要处理应用密钥重置后的失效。
 func sendFeishuApp(ctx context.Context, ch Channel, msg Message) error {
 	base := strings.TrimRight(ch.URL, "/")
@@ -149,17 +161,28 @@ func sendFeishuApp(ctx context.Context, ch Channel, msg Message) error {
 		return err
 	}
 	var fails []string
+	re := &receiverError{rejected: true}
 	for _, id := range splitFeishuReceivers(ch.Target) {
+		// 等待补推期间从渠道中删除的接收者不再发送
+		if len(msg.Receivers) > 0 && !slices.Contains(msg.Receivers, id) {
+			continue
+		}
 		target := base + "/open-apis/im/v1/messages?receive_id_type=" + url.QueryEscape(feishuReceiveType(id))
 		err := feishuPost(ctx, target, auth.Token, map[string]string{
 			"receive_id": id, "msg_type": "post", "content": content, "uuid": feishuUUID(ch, msg, id),
 		}, nil)
 		if err != nil {
 			fails = append(fails, id+": "+err.Error())
+			re.failed = append(re.failed, id)
+			var ae *feishuAPIError
+			if !errors.As(err, &ae) {
+				re.rejected = false
+			}
 		}
 	}
 	if len(fails) > 0 {
-		return errors.New(strings.Join(fails, "; "))
+		re.text = strings.Join(fails, "; ")
+		return re
 	}
 	return nil
 }

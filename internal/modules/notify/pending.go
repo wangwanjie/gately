@@ -85,6 +85,8 @@ type pendingItem struct {
 	Title       string       `json:"title"`
 	Text        string       `json:"text"`
 	Server      string       `json:"server"`
+	// Receivers 为还没有收到的接收者，空表示渠道的全部接收者
+	Receivers []string `json:"receivers,omitempty"`
 	// Queued 为进入队列的时间，超过补推保留时长后放弃
 	Queued time.Time `json:"queued"`
 	// Attempts 为进入队列后的补推尝试次数
@@ -93,7 +95,7 @@ type pendingItem struct {
 }
 
 func (p pendingItem) message() Message {
-	return Message{Event: p.Event, Title: p.Title, Text: p.Text, Server: p.Server}
+	return Message{Event: p.Event, Title: p.Title, Text: p.Text, Server: p.Server, Receivers: p.Receivers}
 }
 
 // pendingQueue 是待补推队列。next 与 wait 为各渠道下次补推时间与当前退避，只在内存中。
@@ -186,7 +188,7 @@ func (m *Module) enqueue(rule string, ch Channel, msg Message) bool {
 	q.items = append(q.items, pendingItem{
 		ID:      strconv.FormatInt(now.UnixNano(), 36) + "-" + strconv.FormatInt(q.seq, 36),
 		Channel: ch.Key, ChannelName: ch.Name, Rule: rule,
-		Event: msg.Event, Title: msg.Title, Text: msg.Text, Server: msg.Server,
+		Event: msg.Event, Title: msg.Title, Text: msg.Text, Server: msg.Server, Receivers: msg.Receivers,
 		Queued: now,
 	})
 	// 每个渠道最多积压 maxPendingPerChannel 条，超出时丢弃该渠道最早的
@@ -312,21 +314,26 @@ func (m *Module) runBackfill(ctx context.Context) {
 }
 
 // backfillChannel 按顺序补发一个渠道积压的消息，失败即停止并退避。
+// 只是个别接收者被平台拒绝时渠道本身可用，跳过该条继续补发后面的，不让一个失效的接收者挡住整个队列。
 func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 	q := &m.pend
 	note := "\n" + i18n.Tr(i18n.ServerLang(), backfillNote)
+	rejected := map[string]bool{} // 本轮已被拒绝的消息
 	for ctx.Err() == nil {
 		q.mu.Lock()
 		idx := -1
 		for i, it := range q.items {
-			if it.Channel == ch.Key {
+			if it.Channel == ch.Key && !rejected[it.ID] {
 				idx = i
 				break
 			}
 		}
 		if idx < 0 {
-			delete(q.next, ch.Key)
-			delete(q.wait, ch.Key)
+			// 有消息被拒绝时保留退避时间，等下个周期再试
+			if len(rejected) == 0 {
+				delete(q.next, ch.Key)
+				delete(q.wait, ch.Key)
+			}
 			q.mu.Unlock()
 			return
 		}
@@ -336,6 +343,8 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 		msg := it.message()
 		msg.Text += note
 		err := m.sendOnce(ch, msg)
+		var re *receiverError
+		skip := errors.As(err, &re) && re.rejected
 
 		q.mu.Lock()
 		// 发送期间队列可能被清空或修改，按 ID 重新定位
@@ -350,21 +359,23 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 			if idx >= 0 {
 				q.items = append(q.items[:idx], q.items[idx+1:]...)
 			}
-			delete(q.wait, ch.Key)
+			if len(rejected) == 0 {
+				delete(q.wait, ch.Key)
+			}
 		} else {
 			if idx >= 0 {
 				q.items[idx].Attempts++
 				q.items[idx].Error = err.Error()
+				if re != nil {
+					q.items[idx].Receivers = re.failed
+				}
 			}
-			w := q.wait[ch.Key] * 2
-			if w < backfillMinWait {
-				w = backfillMinWait
+			// 同一轮内多条消息被拒绝时只退避一次
+			if len(rejected) == 0 {
+				w := min(max(q.wait[ch.Key]*2, backfillMinWait), backfillMaxWait)
+				q.wait[ch.Key] = w
+				q.next[ch.Key] = m.now().Add(w)
 			}
-			if w > backfillMaxWait {
-				w = backfillMaxWait
-			}
-			q.wait[ch.Key] = w
-			q.next[ch.Key] = m.now().Add(w)
 		}
 		if serr := q.saveLocked(); serr != nil {
 			m.log.Warnf("保存待补推的通知失败: %v", serr)
@@ -373,6 +384,10 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 
 		if err != nil {
 			m.msgLog(ch.Key, it.Event).Debugf("经渠道 %s 补推「%s」失败，稍后再试: %v", ch.Name, it.Title, err)
+			if skip {
+				rejected[it.ID] = true
+				continue
+			}
 			return
 		}
 		m.msgLog(ch.Key, it.Event).Infof("经渠道 %s 补推「%s」成功", ch.Name, it.Title)

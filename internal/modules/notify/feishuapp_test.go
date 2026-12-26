@@ -200,3 +200,52 @@ func TestFeishuAppValidate(t *testing.T) {
 		t.Fatal("接收者超过上限应校验失败")
 	}
 }
+
+// 一个接收者一直失败时，其余接收者对每个事件只收到一次；它也不挡住渠道中后面积压的消息。
+func TestFeishuAppBackfillOnlyFailedReceivers(t *testing.T) {
+	srv, calls := fakeFeishu(t)
+	m, _ := newRetryModule(t, Settings{}, &flakySender{})
+	m.sender = send
+	now := time.Now()
+	m.now = func() time.Time { return now }
+	// 密钥出现在接收者的错误信息里时会替换为 ***，此时仍要保留失败名单
+	ch := Channel{Key: "a", Name: "A", Enable: true, Kind: KindFeishuApp, URL: srv.URL, User: "cli_a", Secret: "good", CipherKey: "ou_bad", Target: "ou_bad,oc_1"}
+	m.cfg.Channels = []Channel{ch}
+	msg := testMsg()
+	if err := m.deliver("r", ch, msg); err == nil {
+		t.Fatal("有接收者失败时应返回错误")
+	}
+	// 渠道中断期间积压、还没有任何接收者收到的消息，排在后面
+	later := msg
+	later.Title = "later"
+	m.enqueue("r", ch, later)
+	for range 3 {
+		now = now.Add(time.Hour)
+		m.runBackfill(context.Background())
+	}
+	got := map[string]int{}
+	for _, c := range *calls {
+		if c.body["receive_id"] == "oc_1" {
+			got[c.body["content"]]++
+		}
+	}
+	if len(got) != 2 {
+		t.Fatalf("oc_1 应收到两条不同的消息: %v", got)
+	}
+	for content, n := range got {
+		if n != 1 {
+			t.Fatalf("oc_1 重复收到 %d 次: %s", n, content)
+		}
+	}
+	if len(m.pend.items) != 2 || len(m.pend.items[1].Receivers) != 1 || m.pend.items[1].Receivers[0] != "ou_bad" {
+		t.Fatalf("应只剩失败的接收者待补推: %+v", m.pend.items)
+	}
+	// 从渠道中删掉失效的接收者后，积压的消息随之结束
+	m.cfg.Channels[0].Target = "oc_1"
+	n := len(*calls)
+	now = now.Add(time.Hour)
+	m.runBackfill(context.Background())
+	if len(m.pend.items) != 0 || len(*calls) != n {
+		t.Fatalf("删除接收者后不应再发送: %+v", m.pend.items)
+	}
+}

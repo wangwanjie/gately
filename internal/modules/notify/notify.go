@@ -568,6 +568,10 @@ func redactSecretErr(ch Channel, err error) error {
 	if out == text {
 		return err
 	}
+	var re *receiverError
+	if errors.As(err, &re) {
+		return &receiverError{failed: re.failed, rejected: re.rejected, text: out}
+	}
 	return errors.New(out)
 }
 
@@ -583,6 +587,10 @@ func (m *Module) deliver(rule string, ch Channel, msg Message) error {
 		attempts++
 		if err = m.sendOnce(ch, msg); err == nil {
 			break
+		}
+		var re *receiverError
+		if errors.As(err, &re) {
+			msg.Receivers = re.failed
 		}
 		if attempts > retries {
 			break
