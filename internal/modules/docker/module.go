@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -71,16 +72,21 @@ func (e *skipError) Error() string {
 	return "本地镜像，仓库中不存在，无法检查更新: " + e.Ref
 }
 
-// isRepoMissing 判断查询错误是否表示仓库里没有这个镜像（或需要登录才能看到）。
-func isRepoMissing(err error) bool {
-	msg := strings.ToLower(err.Error())
-	for _, k := range []string{"pull access denied", "repository does not exist", "manifest unknown", "manifest_unknown", "name unknown", "name_unknown", "denied", "unauthorized"} {
-		if strings.Contains(msg, k) {
-			return true
-		}
+// isRepoMissing 判断原仓库的答复是否表示仓库里没有这个镜像。没有登录时，仓库对不存在的镜像也可能只答复无权访问；
+// 已为该仓库设置账号（hasCreds）时，单纯的无权访问更可能是账号失效，按错误显示。
+func isRepoMissing(msg string, hasCreds bool) bool {
+	msg = strings.ToLower(msg)
+	keys := []string{"pull access denied", "repository does not exist", "requested access to the resource is denied", "manifest unknown", "manifest_unknown", "name unknown", "name_unknown"}
+	if !hasCreds {
+		keys = append(keys, "denied", "unauthorized")
 	}
-	return false
+	return slices.ContainsFunc(keys, func(k string) bool { return strings.Contains(msg, k) })
 }
+
+// repoMissingError 是查询失败的错误，表示原仓库答复没有这个镜像（镜像加速地址的答复不算）。
+type repoMissingError struct{ msg string }
+
+func (e *repoMissingError) Error() string { return e.msg }
 
 // Module 是 Docker 管理模块。
 type Module struct {

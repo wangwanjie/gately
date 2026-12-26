@@ -476,3 +476,40 @@ func TestCheckUpdateConfigOnlyChange(t *testing.T) {
 		t.Fatalf("应检测到更新: %v %v", has, err)
 	}
 }
+
+// 仓库账号失效、镜像加速地址拒绝访问都不能当成“本地镜像”；原仓库答复不存在时才是
+func TestCheckUpdateMissingOnlyFromOrigin(t *testing.T) {
+	for _, c := range []struct {
+		name, ref, origin, mirror string
+		creds, skipped            bool
+	}{
+		{"加速地址拒绝", "nginx:1.27", "connection refused", "denied: not in whitelist", false, false},
+		{"账号失效", "registry.example.com/app:v1", "unauthorized: authentication required", "", true, false},
+		{"没有账号", "registry.example.com/app:v1", "unauthorized: authentication required", "", false, true},
+		{"有账号但镜像不存在", "myapp:latest", "denied: requested access to the resource is denied", "", true, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e := newCheckEnv(t)
+			e.m.registryTransport = offlineTransport{}
+			if c.mirror != "" {
+				e.m.settings.Mirrors = []string{"mirror.example.com"}
+			}
+			if c.creds {
+				e.m.settings.Registries = []Registry{{Server: registryHost(c.ref), Username: "u", Password: "p"}}
+			}
+			e.distribution = func(w http.ResponseWriter, _ *http.Request, ref string) {
+				msg := c.origin
+				if strings.HasPrefix(ref, "mirror.example.com/") {
+					msg = c.mirror
+				}
+				http.Error(w, fmt.Sprintf(`{"message":%q}`, msg), http.StatusInternalServerError)
+			}
+			e.run("a", c.ref, localImage{ID: "sha256:a"})
+			_, _, err := e.check("a")
+			var se *skipError
+			if err == nil || errors.As(err, &se) != c.skipped {
+				t.Fatalf("应跳过=%v，实际: %v", c.skipped, err)
+			}
+		})
+	}
+}

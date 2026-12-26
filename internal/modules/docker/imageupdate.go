@@ -248,7 +248,8 @@ func (u *updateChecker) check(ctx context.Context, id string) (bool, string, err
 	latest, err := u.remote(ctx, ref)
 	if err != nil {
 		// 仓库里找不到该镜像，且本地镜像不是从仓库拉取的，说明是本地构建的镜像
-		if found && isRepoMissing(err) && u.builtLocally(ctx, local) {
+		var missing *repoMissingError
+		if found && errors.As(err, &missing) && u.builtLocally(ctx, local) {
 			return false, "", &skipError{Reason: skipLocal, Ref: ref}
 		}
 		return false, "", fmt.Errorf("查询 %s 的最新版本失败: %w", ref, err)
@@ -323,6 +324,8 @@ func (u *updateChecker) query(ctx context.Context, ref string) (*remoteImage, er
 	ctx, cancel := context.WithTimeout(ctx, checkImageTimeout)
 	defer cancel()
 	var errs []string
+	missing := false // 原仓库是否答复没有这个镜像
+	_, _, hasCreds := u.m.registryCreds(ref)
 	// try 查询一个来源，返回 nil 表示应继续尝试下一个；label 为错误信息中的来源名，守护进程的错误自带来源
 	try := func(label, source, proxy string, fn func(context.Context) (string, error)) *remoteImage {
 		if ctx.Err() != nil {
@@ -337,6 +340,9 @@ func (u *updateChecker) query(ctx context.Context, ref string) (*remoteImage, er
 		msg := registryError(err)
 		if errors.Is(sctx.Err(), context.DeadlineExceeded) {
 			msg = "连接镜像仓库超时"
+		}
+		if source == ref && isRepoMissing(msg, hasCreds) {
+			missing = true
 		}
 		if label != "" {
 			msg = label + ": " + msg
@@ -380,7 +386,11 @@ func (u *updateChecker) query(ctx context.Context, ref string) (*remoteImage, er
 	if len(errs) == 0 {
 		return nil, ctx.Err()
 	}
-	return nil, errors.New(strings.Join(errs, "；"))
+	msg := strings.Join(errs, "；")
+	if missing {
+		return nil, &repoMissingError{msg}
+	}
+	return nil, errors.New(msg)
 }
 
 // mirrorsFor 返回可用于该引用的镜像加速地址：模块设置里的，以及守护进程自己配置的（只用于 Docker Hub 的镜像，
