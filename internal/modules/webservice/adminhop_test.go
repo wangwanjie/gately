@@ -2,13 +2,17 @@ package webservice
 
 import (
 	"context"
+	"crypto/tls"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/quic-go/quic-go/http3"
 
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/hops"
@@ -150,5 +154,41 @@ func TestAdminHopHeaderInproc(t *testing.T) {
 	prev, ok := hops.Lookup(h.Peer)
 	if !ok || prev.Module != "protoroute" || prev.Rule != "pr" || prev.Route != "web" || prev.Peer != hops.Normalize(in.RemoteAddr().String()) {
 		t.Fatalf("应按标识追溯到协议分流这一跳: %+v %v", prev, ok)
+	}
+}
+
+// HTTP/3 请求附带的路径与 TCP 一致：监听、站点、接入的本地地址与访客地址齐全；
+// QUIC 连接上带来的路径头即使签名有效、端口相符也不采信
+func TestAdminHopHeaderHTTP3(t *testing.T) {
+	got := make(chan string, 4)
+	admin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got <- r.Header.Get(hops.Header)
+	}))
+	t.Cleanup(admin.Close)
+	_, adminPort, _ := net.SplitHostPort(admin.Listener.Addr().String())
+	withAdminListen(t, "127.0.0.1:"+adminPort)
+	addr, _ := startRunner(t, Listener{Key: "lk", TLS: true, HTTP3: true, Sites: []Site{
+		{Enable: true, Key: "sa", Domains: []string{"secure.test"}, Targets: []string{admin.URL}},
+	}}, fakeCerts{selfSigned(t, "secure.test")}, nil)
+	_, port, _ := net.SplitHostPort(addr)
+	toPort, _ := strconv.Atoi(port)
+
+	tr := &http3.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true, ServerName: "secure.test"}}
+	defer tr.Close()
+	req, _ := http.NewRequest("GET", "https://"+addr+"/api/session", nil)
+	req.Host = "secure.test"
+	req.Header.Set("Cookie", auth.CookieName+"=x")
+	req.Header.Set(hops.Header, hops.Encode(hops.Hop{Module: "webservice", Rule: "evil", ToPort: uint16(toPort)}))
+	resp, err := (&http.Client{Transport: tr, Timeout: 10 * time.Second}).Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	h, ok := hops.Decode(<-got)
+	if !ok || h.Rule != "lk" || h.Site != "sa" || h.Listen != addr || !strings.HasPrefix(h.Peer, "127.0.0.1:") || h.Client != h.Peer {
+		t.Fatalf("HTTP/3 请求应带本监听与站点的路径: %+v %v", h, ok)
+	}
+	if len(h.Prev) != 0 {
+		t.Fatalf("QUIC 连接上带来的路径头不应被串入: %+v", h)
 	}
 }

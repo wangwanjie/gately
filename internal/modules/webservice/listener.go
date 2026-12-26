@@ -15,6 +15,7 @@ import (
 	"time"
 
 	proxyproto "github.com/pires/go-proxyproto"
+	"github.com/quic-go/quic-go"
 	"github.com/quic-go/quic-go/http3"
 
 	"github.com/wangwanjie/gately/internal/acmehttp"
@@ -799,10 +800,16 @@ func (l *listenerRunner) startHTTP3(addr string) error {
 		return err
 	}
 	l.h3pc = pc
+	key := l.key
 	l.h3 = &http3.Server{
 		Handler:     l,
 		TLSConfig:   http3.ConfigureTLSConfig(l.srv.TLSConfig),
 		IdleTimeout: 120 * time.Second,
+		// 请求上下文派生自 QUIC 连接，不经过 srv 的 BaseContext 与 ConnContext，监听 key 在这里另外记下；
+		// QUIC 连接不是 net.Conn，没有 ctxKeyConn，两端地址由 http3 记在上下文中（见 markAdminHop）
+		ConnContext: func(ctx context.Context, _ *quic.Conn) context.Context {
+			return context.WithValue(ctx, ctxKeyListenerKey{}, key)
+		},
 	}
 	l.altSvc = fmt.Sprintf(`h3=":%d"; ma=86400`, l.cfg.Port)
 	go func() {
