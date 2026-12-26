@@ -1,6 +1,6 @@
 <template>
   <div class="hook-test">
-    <el-button size="small" :loading="running" :disabled="disabled" data-testid="hook-test-btn" @click="start">
+    <el-button size="small" :loading="running" :disabled="off" data-testid="hook-test-btn" @click="start">
       <Send v-if="kind === 'webhook'" :size="14" class="btn-icon" />
       <Play v-else :size="14" class="btn-icon" />
       {{ label || (kind === 'webhook' ? t('hookTest.sendTest') : t('hookTest.runTest')) }}
@@ -96,6 +96,7 @@ import { ElMessageBox } from 'element-plus'
 import { Play, Send } from 'lucide-vue-next'
 import { errorText as apiErrorText } from '../api'
 import { useIsMobile } from '../composables/useIsMobile'
+import { isReadonly } from '../nav'
 import { envNames, prettyBody, unknownPlaceholders, type HookTestResult } from '../hookTest'
 
 const props = defineProps<{
@@ -111,6 +112,8 @@ const props = defineProps<{
 const { t } = useI18n()
 const isMobile = useIsMobile()
 const running = ref(false)
+// 按钮显式传了 disabled，不再继承外层只读表单的禁用状态，这里自行判断：测试会真正执行命令或发出请求，只读账号无权调用
+const off = computed(() => props.disabled || isReadonly.value)
 const visible = ref(false)
 const result = ref<HookTestResult | null>(null)
 const requestError = ref('')

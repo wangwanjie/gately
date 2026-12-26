@@ -182,3 +182,10 @@ test('Docker：各标签页的写操作按只读隐藏，详情不显示终端�
   assert.match(page, /if \(!key \|\| readonly\.value \|\|/)
   assert.match(dock('SettingsPanel'), /<el-form [^>]*:disabled="readonly"/)
 })
+
+// 组件的布尔 disabled 缺省为 false 并显式传给 el-button，会盖过外层 el-form 的禁用状态，因此组件内部要自行判断只读
+test('Webhook / 脚本测试按钮只读时禁用', () => {
+  const src = readFileSync(new URL('../src/components/HookTestButton.vue', import.meta.url), 'utf8')
+  assert.match(src, /const off = computed\(\(\) => props\.disabled \|\| isReadonly\.value\)/)
+  assert.match(src, /<el-button[^>]*:disabled="off"[^>]*data-testid="hook-test-btn"/)
+})
