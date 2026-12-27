@@ -256,7 +256,7 @@ const (
 )
 
 // panelCSS 为页面样式；颜色与圆角变量（--brand、--bg、--r 等）由 skinCSS 按皮肤输出，页面脚本换肤时覆盖。
-const panelCSS = `
+const panelCSS = scrollbarCSS + `
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}

@@ -30,7 +30,7 @@ const layoutSrc = `{{define "layout"}}<!doctype html>
 </body></html>{{end}}`
 
 // baseCSS 为共用样式：主色与管理后台默认的翠绿主题一致。
-const baseCSS = `
+const baseCSS = scrollbarCSS + `
 :root{--brand:#0e7c66;--brand-2:#18a888;--brand-soft:rgba(14,124,102,.10);--bg:#f4f7f6;--card:#fff;--text:#1d2624;--muted:#6b7775;--faint:#9aa5a3;--line:#e3e9e7;--input:#f8faf9;--danger:#d14343;--danger-soft:rgba(209,67,67,.08);--shadow:0 1px 2px rgba(16,40,34,.04),0 12px 40px -12px rgba(16,40,34,.18)}
 @media (prefers-color-scheme:dark){:root{--brand:#2bbf9c;--brand-2:#18a888;--brand-soft:rgba(43,191,156,.14);--bg:#0f1413;--card:#171d1c;--text:#e4ebe9;--muted:#93a09d;--faint:#66726f;--line:#26302e;--input:#121817;--danger:#f07070;--danger-soft:rgba(240,112,112,.10);--shadow:0 1px 2px rgba(0,0,0,.3),0 16px 48px -16px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
