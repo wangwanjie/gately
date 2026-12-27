@@ -57,6 +57,13 @@
   --g-ease: cubic-bezier(0.2, 0, 0, 1);
   --g-dur-fast: 120ms;
   --g-dur: 200ms;
+  /* 滚动条：滑块由主色与次要文字色混合，随色系、亮暗与自定义强调色变化；写死深色底的区域可就地覆盖这三个颜色 */
+  --g-scrollbar-tint: color-mix(in srgb, var(--el-color-primary) 45%, var(--el-text-color-secondary));
+  --g-scrollbar-thumb: color-mix(in srgb, var(--g-scrollbar-tint) 50%, transparent);
+  --g-scrollbar-thumb-hover: color-mix(in srgb, var(--g-scrollbar-tint) 80%, transparent);
+  --g-scrollbar-thumb-active: var(--el-color-primary);
+  /* 滚动条实际占用的宽度，由 scrollbar.ts 实测写入；触屏与覆盖式滚动条为 0 */
+  --g-scrollbar-size: 0px;
 
   --el-color-primary: #0e7c66;
   --el-color-primary-light-3: #56a394;
@@ -624,6 +631,88 @@ html.theme-vt *::after {
 /* 占位文字或未聚焦时的内容超出宽度时以省略号结尾，避免半个字被硬裁 */
 .el-input__inner {
   text-overflow: ellipsis;
+}
+
+/* ---------- 滚动条 ----------
+   鼠标设备上用自绘滚动条：颜色跟随皮肤，并且占据自己的位置，不像系统的覆盖式滚动条那样浮在内容上。
+   设置 scrollbar-color / scrollbar-width 会让 Chrome 忽略 ::-webkit-scrollbar 并退回覆盖式，所以这两个标准属性
+   只给触屏与不支持 ::-webkit-scrollbar 的浏览器（Firefox）使用。 */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* 透明边框把滑块收窄到 6px，点击区域仍是整条 10px */
+  ::-webkit-scrollbar-thumb {
+    min-width: 32px;
+    min-height: 32px;
+    border: 2px solid transparent;
+    border-radius: var(--g-radius-pill);
+    background: var(--g-scrollbar-thumb) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--g-scrollbar-thumb-hover);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--g-scrollbar-thumb-active);
+  }
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  * {
+    scrollbar-color: var(--g-scrollbar-thumb) transparent;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--g-scrollbar-thumb) transparent;
+  }
+}
+/* Element 自带的滚动条（下拉列表、表格）用同一套颜色 */
+html .el-scrollbar {
+  --el-scrollbar-bg-color: var(--g-scrollbar-thumb);
+  --el-scrollbar-hover-bg-color: var(--g-scrollbar-thumb-hover);
+  --el-scrollbar-opacity: 1;
+  --el-scrollbar-hover-opacity: 1;
+}
+/* Element 表格的滚动条浮在单元格上：能横向滚动时在末行下方、能纵向滚动时在末列右侧留出它的位置 */
+.el-table--scrollable-x .el-table__body-wrapper .el-scrollbar__view {
+  padding-bottom: var(--g-space-4);
+}
+.el-table--scrollable-y .el-table__cell:last-child > .cell {
+  padding-right: var(--g-space-6);
+}
+/* 管理界面的外壳始终保留页面滚动条的位置（内容不够长时只有透明轨道），长短页面之间切换、内容加载完成时不左右跳动；
+   登录页没有外壳，不保留。写在 body 上由浏览器传递给视口；不用 scrollbar-gutter，Chrome 对根元素不计入自绘滚动条的宽度。
+   弹窗锁定页面时滚动条消失，改由 body 让出同样的宽度：遮罩盖满窗口，页面也不位移 */
+html.g-shell > body {
+  overflow-y: scroll;
+}
+html.g-shell > body.el-popup-parent--hidden {
+  width: calc(100% - var(--g-scrollbar-size)) !important;
+  overflow: hidden;
+}
+/* 日志、拓扑、终端铺满窗口时下方页面不可见，收起页面滚动条，避免旁边多出一条滚不动内容的滚动条 */
+@media (hover: hover) and (pointer: fine) {
+  html.g-shell:has(:is(.log-viewer, .topo, .workspace).full) > body {
+    overflow: hidden;
+  }
+}
+/* 弹窗的滚动条放进右侧内边距，内容宽度不随滚动条出现而变化 */
+.el-dialog .el-dialog__body {
+  margin-right: calc(-1 * var(--g-scrollbar-size));
+  scrollbar-gutter: stable;
+}
+/* 滚动条与输入框之间留 4px 空隙，由右侧内边距与外边距相互抵消 */
+@media (hover: hover) and (pointer: fine) {
+  .el-dialog .el-dialog__body {
+    margin-right: calc(-1 * var(--g-scrollbar-size) - var(--g-space-1));
+    padding-right: var(--g-space-1);
+  }
 }
 
 /* ---------- 键盘焦点与减少动态效果 ---------- */

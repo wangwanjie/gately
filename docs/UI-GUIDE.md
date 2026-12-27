@@ -15,6 +15,7 @@
 | 阴影 | `--g-shadow-sm/md/lg` | 悬浮卡片、弹出层；按文字色混合，暗色自动变淡 |
 | 交互 | `--g-hover-bg`、`--g-focus-ring` | 行悬停底色、键盘焦点环 |
 | 动效 | `--g-ease`、`--g-dur-fast`(120ms)、`--g-dur`(200ms) | 过渡；系统「减少动态效果」时自动归零 |
+| 滚动条 | `--g-scrollbar-thumb/-hover/-active`、`--g-scrollbar-size` | 滑块颜色，随皮肤变化，写死深色底的区域就地覆盖；实测占位宽度（触屏为 0），用于抵消布局位移 |
 | 颜色 | `--el-color-*`、`--g-text-primary/success/warning/danger`、`--g-border`、`--g-chart-2` | 由 `themes.ts` 按色系生成，不写死十六进制颜色 |
 
 约束：`web/scripts/check-style-tokens.mjs` 统计每个 `.vue` 中写死的像素值，只许减少（`tests/styleTokens.test.mjs`、`pnpm build` 都会校验）。改造某个文件把数字降下来后运行 `node scripts/check-style-tokens.mjs --update` 更新基线；新组件必须为 0。宽高、定位、边框、`calc()` 内的值不受约束。
@@ -53,6 +54,8 @@
 - 悬停：可点击的行或卡片用 `--g-hover-bg` 与 `--g-dur-fast` 过渡；卡片悬浮可用 `--g-shadow-sm`。
 - 图标统一用 `lucide-vue-next`，按需单个导入，尺寸 14/16/20。
 - 暗色、15 个色系、强调色、圆角偏好（sharp/round）下都要好看，`punk` 等特殊色系的专属样式不能被覆盖。
+
+- 滚动条由 `style.css` 全局处理，组件里不写 `scrollbar-color` / `scrollbar-width: thin`：Chrome 会因此忽略自绘滚动条，退回浮在内容上的覆盖式。只有标签栏这类横向滑动条才用 `scrollbar-width: none` 隐藏。
 
 ## 5. 移动端（< 768px）
 

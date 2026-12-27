@@ -340,6 +340,9 @@ onMounted(() => {
   })
   bannersObserver.observe(bannersEl.value)
 })
+// 外壳存在期间页面滚动条固定留位（见 style.css「滚动条」），登录页等没有外壳的页面不留
+onMounted(() => document.documentElement.classList.add('g-shell'))
+onBeforeUnmount(() => document.documentElement.classList.remove('g-shell'))
 onBeforeUnmount(() => {
   bannersObserver?.disconnect()
   document.documentElement.style.removeProperty('--g-banners-h')

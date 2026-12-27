@@ -672,6 +672,9 @@ code {
   position: relative;
   margin: var(--g-space-4) 0;
   border-radius: var(--g-radius);
+  /* 底色固定为深色，滚动条不能用按界面皮肤算出的颜色 */
+  --g-scrollbar-thumb: rgba(212, 228, 220, 0.3);
+  --g-scrollbar-thumb-hover: rgba(212, 228, 220, 0.5);
   background: #0f1720;
   border: 1px solid var(--g-border);
 }

@@ -779,6 +779,9 @@ kbd {
 }
 .el-dialog.cmd-palette > .el-dialog__body {
   padding: 0;
+  /* 由内部的结果列表自己滚动，不需要给弹窗内容区留滚动条位置 */
+  margin-right: 0;
+  scrollbar-gutter: auto;
 }
 .el-dialog.cmd-palette.is-fullscreen > .el-dialog__body {
   display: flex;

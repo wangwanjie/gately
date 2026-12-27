@@ -107,6 +107,10 @@ function followTheme(ui: ThemeDef): ITheme {
     cursor: ui.primary,
     cursorAccent: ui.card,
     selectionBackground: mix(ui.primary, ui.card, ui.dark ? 0.6 : 0.75),
+    // 滚动条与 style.css 的 --g-scrollbar-* 同色；其余终端主题不指定，由 xterm 按各自的前景色生成
+    scrollbarSliderBackground: `${mix(ui.textSub, ui.primary, 0.45)}80`,
+    scrollbarSliderHoverBackground: `${mix(ui.textSub, ui.primary, 0.45)}cc`,
+    scrollbarSliderActiveBackground: ui.primary,
   }
 }
 

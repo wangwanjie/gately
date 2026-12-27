@@ -8,6 +8,7 @@ import router from './router'
 import { i18n, setupI18n } from './i18n'
 import { initTheme } from './composables/useTheme'
 import { installModalScrollGuard } from './composables/useScrollLock'
+import { installScrollbar } from './scrollbar'
 import { setupPWA } from './pwa'
 import './style.css'
 
@@ -27,6 +28,8 @@ setupPWA()
 
 // 挂载前应用主题，避免首屏亮暗闪烁
 initTheme()
+// 测出滚动条占位宽度，布局据此留位
+installScrollbar()
 
 // 先加载界面语言文案，再挂载，避免首屏出现未翻译的键名
 setupI18n().then(() => {

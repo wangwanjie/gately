@@ -189,7 +189,9 @@ function toggleGroup(key: string) {
 .groups {
   flex: 1;
   overflow-y: auto;
-  padding: var(--g-space-1) var(--g-space-4) var(--g-space-6);
+  /* 滚动条固定占用右侧内边距的位置，出现与否菜单项宽度不变、左右对称 */
+  scrollbar-gutter: stable;
+  padding: var(--g-space-1) calc(var(--g-space-4) - var(--g-scrollbar-size)) var(--g-space-6) var(--g-space-4);
 }
 .group-title {
   font-size: var(--g-fs-xs);
