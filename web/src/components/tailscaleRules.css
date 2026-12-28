@@ -1,0 +1,92 @@
+/* Tailscale 实例卡片中 Serve 规则与 Services 两个列表共用的样式，由两个组件以 scoped 方式引用 */
+.ts-serve {
+  margin-top: var(--g-space-6);
+  padding-top: var(--g-space-5);
+  border-top: 1px solid var(--g-border);
+}
+.serve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g-space-3);
+  flex-wrap: wrap;
+}
+.serve-title {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-2);
+  font-weight: 600;
+}
+.gap {
+  margin-top: var(--g-space-4);
+}
+.error-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rules {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--g-space-3);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-5);
+  padding: var(--g-space-4) 0;
+  border-bottom: 1px solid var(--g-border);
+}
+.rule:last-child {
+  border-bottom: none;
+}
+.rule.off .rule-main {
+  opacity: 0.6;
+}
+.rule-main {
+  flex: 1;
+  min-width: 0;
+}
+.rule-line {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-3);
+  flex-wrap: wrap;
+}
+.rule-addr {
+  overflow-wrap: anywhere;
+}
+.rule-sub {
+  margin-top: var(--g-space-0);
+  font-size: var(--g-fs-sm);
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
+}
+.rule-error {
+  margin-top: var(--g-space-1);
+  font-size: var(--g-fs-sm);
+  color: var(--el-color-danger);
+}
+.rule-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--g-space-1);
+  flex-shrink: 0;
+}
+.empty {
+  margin-top: var(--g-space-4);
+  color: var(--el-text-color-secondary);
+  font-size: var(--g-fs-md);
+}
+.prereq {
+  margin: 0 0 var(--g-space-1);
+}
+@media (max-width: 640px) {
+  .rule {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--g-space-2);
+  }
+  .rule-actions {
+    justify-content: flex-end;
+  }
+}

@@ -84,6 +84,7 @@
           <el-tag v-for="h in st.health" :key="h" type="warning" size="small">{{ h }}</el-tag>
         </div>
         <TailscaleServe v-if="st.enable" :instance-key="st.key" />
+        <TailscaleServices v-if="st.enable" :instance-key="st.key" />
         <PeerList v-if="st.peers.length">
           <PeerRow v-for="p in st.peers" :key="p.dnsName || p.name">
             <template #status><StatusBadge :type="p.online ? 'running' : 'off'" :text="p.online ? t('tailscale.online') : t('tailscale.offline')" /></template>
@@ -230,6 +231,7 @@ import { listensBeyondLocal } from '../netaddr'
 import StatusBadge, { type StatusType } from '../components/StatusBadge.vue'
 import LogCard from '../components/LogCard.vue'
 import TailscaleServe from '../components/TailscaleServe.vue'
+import TailscaleServices from '../components/TailscaleServices.vue'
 import ProgramInstall from '../components/ProgramInstall.vue'
 import ResetConfigButton from '../components/ResetConfigButton.vue'
 import { useFormLayout } from '../composables/useIsMobile'
