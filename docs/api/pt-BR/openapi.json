@@ -4126,6 +4126,12 @@
             },
             "type": "array"
           },
+          "advertiseTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "authKey": {
             "type": "string"
           },
@@ -62779,7 +62785,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Cada instância executa seu próprio tailscaled e pode entrar em uma tailnet diferente. Campos do corpo: `name` (não pode repetir); `enable`; `manageDaemon` true faz o Gately executar o tailscaled, false conecta a um tailscaled do sistema já existente (só `tailscale up` é executado); `userspace` true usa a rede em espaço de usuário (`--tun=userspace-networking`), false usa TUN do kernel. Esses dois não têm valor padrão e são false quando omitidos, então informe-os explicitamente. `stateDir` é o diretório de estado, vazio para `tailscale/\u003cchave da instância\u003e` no diretório de configuração; aponte para um diretório de estado existente para manter a identidade do nó sem registrar de novo. `socket` é o socket de controle, vazio para `tailscaled.sock` no diretório de estado quando gerenciado. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `acceptRoutes`, `acceptDns` e `extraUpArgs` correspondem a opções do `tailscale up`; `port` é a porta UDP do WireGuard (0 para automático), `socks5` o endereço SOCKS5 na rede em espaço de usuário, e `daemonExtraArgs` e `daemonEnv` (um `KEY=VALUE` por linha) são passados ao tailscaled. No máximo uma instância em modo kernel (gerenciada e fora do espaço de usuário) pode estar ativada por vez; sockets de controle, diretórios de estado e portas diferentes de 0 não podem ser compartilhados por duas instâncias, e conflitos retornam 400. `legacyStateDir` é mantido pelo servidor e indica uma instância migrada da antiga configuração de instância única, que usa `\u003cdiretório de configuração\u003e/tailscale` quando `stateDir` está vazio.\n\nPermissão necessária: `tailscale:write`.",
+        "description": "Cada instância executa seu próprio tailscaled e pode entrar em uma tailnet diferente. Campos do corpo: `name` (não pode repetir); `enable`; `manageDaemon` true faz o Gately executar o tailscaled, false conecta a um tailscaled do sistema já existente (só `tailscale up` é executado); `userspace` true usa a rede em espaço de usuário (`--tun=userspace-networking`), false usa TUN do kernel. Esses dois não têm valor padrão e são false quando omitidos, então informe-os explicitamente. `stateDir` é o diretório de estado, vazio para `tailscale/\u003cchave da instância\u003e` no diretório de configuração; aponte para um diretório de estado existente para manter a identidade do nó sem registrar de novo. `socket` é o socket de controle, vazio para `tailscaled.sock` no diretório de estado quando gerenciado. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` e `extraUpArgs` correspondem a opções do `tailscale up`; `port` é a porta UDP do WireGuard (0 para automático), `socks5` o endereço SOCKS5 na rede em espaço de usuário, e `daemonExtraArgs` e `daemonEnv` (um `KEY=VALUE` por linha) são passados ao tailscaled. No máximo uma instância em modo kernel (gerenciada e fora do espaço de usuário) pode estar ativada por vez; sockets de controle, diretórios de estado e portas diferentes de 0 não podem ser compartilhados por duas instâncias, e conflitos retornam 400. `legacyStateDir` é mantido pelo servidor e indica uma instância migrada da antiga configuração de instância única, que usa `\u003cdiretório de configuração\u003e/tailscale` quando `stateDir` está vazio.\n\nPermissão necessária: `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

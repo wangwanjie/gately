@@ -95,5 +95,7 @@
   "serveForeign": "O nó tem {count} entradas de Serve que não estão na lista de regras e serão apagadas na próxima aplicação das regras",
   "serveProto": "Protocolo",
   "serveProtoHelp": "HTTPS exige que o servidor de controle emita certificados; com o Headscale ou outros servidores sem certificados escolha HTTP, que só funciona dentro do tailnet",
-  "networkSection": "Opções de rede"
+  "networkSection": "Opções de rede",
+  "tags": "Tags do nó",
+  "tagsHelp": "Separe várias com vírgulas. O nó precisa de uma tag para hospedar Services; defina a tag antes em tagOwners, nos controles de acesso. Ao alterar, pode ser necessário entrar novamente"
 }

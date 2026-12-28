@@ -4126,6 +4126,12 @@
             },
             "type": "array"
           },
+          "advertiseTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "authKey": {
             "type": "string"
           },
@@ -62779,7 +62785,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Each instance runs its own tailscaled and can join a different tailnet. Body fields: `name` (must be unique); `enable`; `manageDaemon` true lets Gately run tailscaled, false connects to an existing system tailscaled (only `tailscale up` is run); `userspace` true uses userspace networking (`--tun=userspace-networking`), false uses kernel TUN. These two have no default and are false when omitted, so set them explicitly. `stateDir` is the state directory, empty for `tailscale/\u003cinstance key\u003e` under the config directory; point it at an existing state directory to keep the node identity without registering again. `socket` is the control socket, empty for `tailscaled.sock` in the state directory when managed. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `acceptRoutes`, `acceptDns` and `extraUpArgs` map to `tailscale up` options; `port` is the WireGuard UDP port (0 for automatic), `socks5` the SOCKS5 listen address in userspace networking, and `daemonExtraArgs` and `daemonEnv` (one `KEY=VALUE` per line) are passed to tailscaled. At most one kernel-mode (managed, not userspace) instance can be enabled at a time; control sockets, state directories and non-zero ports cannot be shared by two instances, and conflicts return 400. `legacyStateDir` is maintained by the server and marks an instance migrated from the old single-instance configuration, which uses `\u003cconfig dir\u003e/tailscale` when `stateDir` is empty.\n\nRequired permission: `tailscale:write`.",
+        "description": "Each instance runs its own tailscaled and can join a different tailnet. Body fields: `name` (must be unique); `enable`; `manageDaemon` true lets Gately run tailscaled, false connects to an existing system tailscaled (only `tailscale up` is run); `userspace` true uses userspace networking (`--tun=userspace-networking`), false uses kernel TUN. These two have no default and are false when omitted, so set them explicitly. `stateDir` is the state directory, empty for `tailscale/\u003cinstance key\u003e` under the config directory; point it at an existing state directory to keep the node identity without registering again. `socket` is the control socket, empty for `tailscaled.sock` in the state directory when managed. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` and `extraUpArgs` map to `tailscale up` options; `port` is the WireGuard UDP port (0 for automatic), `socks5` the SOCKS5 listen address in userspace networking, and `daemonExtraArgs` and `daemonEnv` (one `KEY=VALUE` per line) are passed to tailscaled. At most one kernel-mode (managed, not userspace) instance can be enabled at a time; control sockets, state directories and non-zero ports cannot be shared by two instances, and conflicts return 400. `legacyStateDir` is maintained by the server and marks an instance migrated from the old single-instance configuration, which uses `\u003cconfig dir\u003e/tailscale` when `stateDir` is empty.\n\nRequired permission: `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

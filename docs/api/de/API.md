@@ -3081,6 +3081,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `acceptRoutes` | boolean |
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array von string |
+| `advertiseTags` | Array von string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |

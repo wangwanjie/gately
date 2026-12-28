@@ -132,6 +132,10 @@
           <el-input v-model="routesText" :placeholder="t('tailscale.routesPlaceholder')" class="mono" />
           <div class="form-help">{{ t('tailscale.routesHelp') }}</div>
         </el-form-item>
+        <el-form-item :label="t('tailscale.tags')">
+          <el-input v-model="tagsText" placeholder="tag:server" class="mono" data-testid="ts-tags" />
+          <div class="form-help">{{ t('tailscale.tagsHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('tailscale.exitNode')"><el-switch v-model="editing.advertiseExitNode" /><span class="help">{{ t('tailscale.exitNodeHelp') }}</span></el-form-item>
         <el-form-item :label="t('tailscale.acceptRoutes')"><el-switch v-model="editing.acceptRoutes" /><span class="help">{{ t('tailscale.acceptRoutesHelp') }}</span></el-form-item>
         <el-form-item :label="t('tailscale.acceptDns')"><el-switch v-model="editing.acceptDns" /><span class="help">{{ t('tailscale.acceptDnsHelp') }}</span></el-form-item>
@@ -257,6 +261,8 @@ interface Instance {
   loginServer: string
   advertiseRoutes: string[] | null
   advertiseExitNode: boolean
+  // advertiseTags 为节点申请的标签，发布 Services 的节点必须带标签
+  advertiseTags: string[] | null
   acceptRoutes: boolean
   acceptDns: boolean
   extraUpArgs: string
@@ -444,6 +450,10 @@ const routesText = useListText(() => editing.value.advertiseRoutes, (v) => (edit
   split: splitCommasOrSpaces,
   separator: ', ',
 })
+const tagsText = useListText(() => editing.value.advertiseTags, (v) => (editing.value.advertiseTags = v), {
+  split: splitCommasOrSpaces,
+  separator: ', ',
+})
 
 function emptyInstance(): Instance {
   return {
@@ -460,6 +470,7 @@ function emptyInstance(): Instance {
     loginServer: '',
     advertiseRoutes: [],
     advertiseExitNode: false,
+    advertiseTags: [],
     acceptRoutes: false,
     acceptDns: false,
     extraUpArgs: '',
@@ -479,6 +490,7 @@ function pickInstance(v: InstanceView): Instance {
     ;(out as unknown as Record<string, unknown>)[k] = v[k] ?? base[k]
   }
   out.advertiseRoutes = [...(v.advertiseRoutes ?? [])]
+  out.advertiseTags = [...(v.advertiseTags ?? [])]
   return out
 }
 

@@ -3081,6 +3081,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `acceptRoutes` | boolean |
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | 陣列 of string |
+| `advertiseTags` | 陣列 of string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |

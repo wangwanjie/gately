@@ -119,3 +119,19 @@ func TestDaemonPortArgsAndEnv(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeTags(t *testing.T) {
+	got, err := normalizeTags([]string{" tag:server ", "server", "", "web-1"})
+	if err != nil || !slices.Equal(got, []string{"tag:server", "tag:web-1"}) {
+		t.Errorf("标签规范化错误: %v %v", got, err)
+	}
+	for _, in := range []string{"tag:", "1a", "a b", "a,b", "tag:a_b"} {
+		if _, err := normalizeTags([]string{in}); err == nil {
+			t.Errorf("%q 应被拒绝", in)
+		}
+	}
+	o := Options{AdvertiseTags: []string{"tag:a", "tag:b"}}
+	if !slices.Contains(o.UpArgs(), "--advertise-tags=tag:a,tag:b") {
+		t.Errorf("up 应带标签: %v", o.UpArgs())
+	}
+}

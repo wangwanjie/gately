@@ -4126,6 +4126,12 @@
             },
             "type": "array"
           },
+          "advertiseTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "authKey": {
             "type": "string"
           },
@@ -62779,7 +62785,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "每個實例執行一個獨立的 tailscaled，可分別加入不同的 tailnet。請求本文欄位：`name` 名稱（不能重複）；`enable` 是否啟用；`manageDaemon` 為 true 時由 Gately 執行 tailscaled，為 false 時接入系統已有的 tailscaled（只執行 `tailscale up`）；`userspace` 為 true 時使用使用者態網路（`--tun=userspace-networking`），為 false 時使用核心 TUN；這兩項沒有預設值，省略即為 false，請明確填寫。`stateDir` 為狀態目錄，留空為設定目錄下的 `tailscale/\u003c實例 key\u003e`，填寫已有的狀態目錄可沿用原節點身分、無需重新註冊；`socket` 為控制通訊端，託管時留空為狀態目錄下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 對應 `tailscale up` 的參數；`port` 為 WireGuard UDP 連接埠（0 為自動），`socks5` 為使用者態網路下的 SOCKS5 監聽位址，`daemonExtraArgs`、`daemonEnv`（每行一個 `KEY=VALUE`）傳給 tailscaled。同時啟用的核心模式（託管且非使用者態）實例最多一個；控制通訊端、狀態目錄與非 0 連接埠不能被兩個實例共用，衝突時回傳 400。`legacyStateDir` 由伺服器維護，表示實例遷移自舊版單一實例設定、留空 `stateDir` 時沿用 `\u003c設定目錄\u003e/tailscale`。\n\n所需權限：`tailscale:write`。",
+        "description": "每個實例執行一個獨立的 tailscaled，可分別加入不同的 tailnet。請求本文欄位：`name` 名稱（不能重複）；`enable` 是否啟用；`manageDaemon` 為 true 時由 Gately 執行 tailscaled，為 false 時接入系統已有的 tailscaled（只執行 `tailscale up`）；`userspace` 為 true 時使用使用者態網路（`--tun=userspace-networking`），為 false 時使用核心 TUN；這兩項沒有預設值，省略即為 false，請明確填寫。`stateDir` 為狀態目錄，留空為設定目錄下的 `tailscale/\u003c實例 key\u003e`，填寫已有的狀態目錄可沿用原節點身分、無需重新註冊；`socket` 為控制通訊端，託管時留空為狀態目錄下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 對應 `tailscale up` 的參數；`port` 為 WireGuard UDP 連接埠（0 為自動），`socks5` 為使用者態網路下的 SOCKS5 監聽位址，`daemonExtraArgs`、`daemonEnv`（每行一個 `KEY=VALUE`）傳給 tailscaled。同時啟用的核心模式（託管且非使用者態）實例最多一個；控制通訊端、狀態目錄與非 0 連接埠不能被兩個實例共用，衝突時回傳 400。`legacyStateDir` 由伺服器維護，表示實例遷移自舊版單一實例設定、留空 `stateDir` 時沿用 `\u003c設定目錄\u003e/tailscale`。\n\n所需權限：`tailscale:write`。",
         "requestBody": {
           "content": {
             "application/json": {

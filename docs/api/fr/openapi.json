@@ -4126,6 +4126,12 @@
             },
             "type": "array"
           },
+          "advertiseTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "authKey": {
             "type": "string"
           },
@@ -62779,7 +62785,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Chaque instance exécute son propre tailscaled et peut rejoindre un tailnet différent. Champs du corps : `name` (unique) ; `enable` ; `manageDaemon` à true laisse Gately exécuter tailscaled, à false se connecte à un tailscaled système existant (seul `tailscale up` est exécuté) ; `userspace` à true utilise le réseau en espace utilisateur (`--tun=userspace-networking`), à false le TUN du noyau. Ces deux champs n'ont pas de valeur par défaut et valent false s'ils sont omis : renseignez-les explicitement. `stateDir` est le répertoire d'état, vide pour `tailscale/\u003cclé d'instance\u003e` dans le répertoire de configuration ; indiquez un répertoire d'état existant pour conserver l'identité du nœud sans réenregistrement. `socket` est le socket de contrôle, vide pour `tailscaled.sock` dans le répertoire d'état en mode géré. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `acceptRoutes`, `acceptDns` et `extraUpArgs` correspondent aux options de `tailscale up` ; `port` est le port UDP WireGuard (0 pour automatique), `socks5` l'adresse d'écoute SOCKS5 en réseau en espace utilisateur, et `daemonExtraArgs` et `daemonEnv` (un `KEY=VALUE` par ligne) sont transmis à tailscaled. Une seule instance en mode noyau (gérée et hors espace utilisateur) peut être activée à la fois ; les sockets de contrôle, les répertoires d'état et les ports non nuls ne peuvent pas être partagés par deux instances, et les conflits renvoient 400. `legacyStateDir` est maintenu par le serveur et signale une instance migrée depuis l'ancienne configuration à instance unique, qui utilise `\u003crépertoire de configuration\u003e/tailscale` quand `stateDir` est vide.\n\nPermission requise : `tailscale:write`.",
+        "description": "Chaque instance exécute son propre tailscaled et peut rejoindre un tailnet différent. Champs du corps : `name` (unique) ; `enable` ; `manageDaemon` à true laisse Gately exécuter tailscaled, à false se connecte à un tailscaled système existant (seul `tailscale up` est exécuté) ; `userspace` à true utilise le réseau en espace utilisateur (`--tun=userspace-networking`), à false le TUN du noyau. Ces deux champs n'ont pas de valeur par défaut et valent false s'ils sont omis : renseignez-les explicitement. `stateDir` est le répertoire d'état, vide pour `tailscale/\u003cclé d'instance\u003e` dans le répertoire de configuration ; indiquez un répertoire d'état existant pour conserver l'identité du nœud sans réenregistrement. `socket` est le socket de contrôle, vide pour `tailscaled.sock` dans le répertoire d'état en mode géré. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` et `extraUpArgs` correspondent aux options de `tailscale up` ; `port` est le port UDP WireGuard (0 pour automatique), `socks5` l'adresse d'écoute SOCKS5 en réseau en espace utilisateur, et `daemonExtraArgs` et `daemonEnv` (un `KEY=VALUE` par ligne) sont transmis à tailscaled. Une seule instance en mode noyau (gérée et hors espace utilisateur) peut être activée à la fois ; les sockets de contrôle, les répertoires d'état et les ports non nuls ne peuvent pas être partagés par deux instances, et les conflits renvoient 400. `legacyStateDir` est maintenu par le serveur et signale une instance migrée depuis l'ancienne configuration à instance unique, qui utilise `\u003crépertoire de configuration\u003e/tailscale` quand `stateDir` est vide.\n\nPermission requise : `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

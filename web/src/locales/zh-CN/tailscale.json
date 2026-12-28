@@ -95,5 +95,7 @@
   "serveForeign": "节点名称下有 {count} 条不在规则列表里的 Serve 配置，下次应用规则时会被清除（Services 不受影响）",
   "serveProto": "协议",
   "serveProtoHelp": "HTTPS 需要控制服务器签发证书；Headscale 等不支持证书的控制服务器请选 HTTP，只在 tailnet 内可用",
-  "networkSection": "网络选项"
+  "networkSection": "网络选项",
+  "tags": "节点标签",
+  "tagsHelp": "多个用逗号分隔。发布 Services 的节点必须带标签；标签要先在访问控制的 tagOwners 中定义，修改后可能需要重新登录"
 }

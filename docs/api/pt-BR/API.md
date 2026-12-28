@@ -3081,6 +3081,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `acceptRoutes` | boolean |
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array de string |
+| `advertiseTags` | Array de string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |

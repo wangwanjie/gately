@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
@@ -42,8 +43,10 @@ type Options struct {
 	// AdvertiseRoutes 是向 tailnet 发布的子网路由（CIDR）
 	AdvertiseRoutes   []string `json:"advertiseRoutes"`
 	AdvertiseExitNode bool     `json:"advertiseExitNode"`
-	AcceptRoutes      bool     `json:"acceptRoutes"`
-	AcceptDNS         bool     `json:"acceptDns"`
+	// AdvertiseTags 是节点申请的标签，形如 tag:server；发布 Tailscale Services 的节点必须使用标签身份
+	AdvertiseTags []string `json:"advertiseTags"`
+	AcceptRoutes  bool     `json:"acceptRoutes"`
+	AcceptDNS     bool     `json:"acceptDns"`
 	// ExtraUpArgs 追加到 tailscale up 之后，以空白分隔
 	ExtraUpArgs string `json:"extraUpArgs"`
 	// Port 为 tailscaled 的 WireGuard UDP 监听端口，0 表示由 tailscaled 自行选择；固定后便于在防火墙放行直连
@@ -213,7 +216,35 @@ func (s *Options) Validate() error {
 		routes = append(routes, p.Masked().String())
 	}
 	s.AdvertiseRoutes = routes
+	tags, err := normalizeTags(s.AdvertiseTags)
+	if err != nil {
+		return err
+	}
+	s.AdvertiseTags = tags
 	return nil
+}
+
+// tagRe 是 Tailscale 标签的格式：字母开头，只含字母、数字与连字符。
+var tagRe = regexp.MustCompile(`^tag:[a-zA-Z][a-zA-Z0-9-]*$`)
+
+// normalizeTags 规范化标签列表：补上省略的 tag: 前缀，去掉空项与重复项。
+func normalizeTags(list []string) ([]string, error) {
+	var out []string
+	for _, tag := range list {
+		if tag = strings.TrimSpace(tag); tag == "" {
+			continue
+		}
+		if !strings.HasPrefix(tag, "tag:") {
+			tag = "tag:" + tag
+		}
+		if !tagRe.MatchString(tag) {
+			return nil, fmt.Errorf("标签 %q 格式应为 tag:名称，名称以字母开头，只能包含字母、数字和连字符", tag)
+		}
+		if !slices.Contains(out, tag) {
+			out = append(out, tag)
+		}
+	}
+	return out, nil
 }
 
 // defaultStateDir 返回 stateDir 留空时使用的状态目录：迁移自旧版单实例配置的实例为 <配置目录>/tailscale，
@@ -344,6 +375,9 @@ func (s *Options) UpArgs() []string {
 	}
 	if s.AdvertiseExitNode {
 		args = append(args, "--advertise-exit-node")
+	}
+	if len(s.AdvertiseTags) > 0 {
+		args = append(args, "--advertise-tags="+strings.Join(s.AdvertiseTags, ","))
 	}
 	return append(args, strings.Fields(s.ExtraUpArgs)...)
 }

@@ -95,5 +95,7 @@
   "serveForeign": "{count} Serve entries under the node name are not in the rule list and will be cleared the next time rules are applied (Services are not affected)",
   "serveProto": "Protocol",
   "serveProtoHelp": "HTTPS needs the control server to issue certificates; with Headscale or other control servers without certificates choose HTTP, which works inside the tailnet only",
-  "networkSection": "Network options"
+  "networkSection": "Network options",
+  "tags": "Node tags",
+  "tagsHelp": "Separate several with commas. A node must be tagged to host Services; define the tag under tagOwners in the access controls first. Changing tags may require signing in again"
 }

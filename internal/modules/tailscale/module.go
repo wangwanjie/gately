@@ -667,6 +667,9 @@ func (m *Module) instanceView(in *Instance) InstanceView {
 	if v.Serves == nil {
 		v.Serves = []ServeRule{}
 	}
+	if v.AdvertiseTags == nil {
+		v.AdvertiseTags = []string{}
+	}
 	if rt := m.runs[in.Key]; rt != nil {
 		v.State = rt.daemon.State()
 		v.Error = rt.getErr()
