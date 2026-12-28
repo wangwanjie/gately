@@ -83,6 +83,23 @@ Tailscale은 macOS와 Windows용으로 바로 실행 가능한 패키지가 없�
 - 규칙 목록이 유일한 기준입니다. 적용할 때 노드의 기존 Serve 설정을 먼저 비우고 규칙을 추가하므로 명령줄에서 직접 추가한 설정은 덮어쓰입니다(화면에 개수가 표시됩니다). 규칙을 모두 삭제하거나 규칙이 있는 인스턴스를 비활성화·삭제해도 설정이 비워집니다(시스템 tailscaled를 쓰는 경우에도 Funnel이 Gately 밖에서 계속 열려 있지 않습니다).
 - 사용 전에 Tailscale 관리 콘솔에서 HTTPS 인증서를 켜야 합니다. Funnel은 접근 제어에서 노드에 `funnel` 속성도 부여해야 하며 Headscale은 Funnel을 지원하지 않습니다. 명령이 승인을 기다리다 시간 초과되면 오류 메시지에 활성화 링크가 포함됩니다.
 
+### Services: 앱마다 고유한 이름 {#tailscale-services}
+
+"Services" 목록으로 [Tailscale Services](https://tailscale.com/docs/features/tailscale-services)를 게시합니다. 앱마다 `https://flowplan.<tailnet>.ts.net` 같은 고유한 이름을 가지므로 포트로 구분하거나 앱마다 Tailscale 인스턴스를 따로 실행할 필요가 없습니다.
+
+순서:
+
+1. Tailscale 액세스 제어의 `tagOwners`에 태그(예: `tag:server`)를 정의하고, 인스턴스를 편집해 "노드 태그"에 입력합니다. 태그가 있는 노드만 Service를 게시할 수 있으며, 태그를 바꾸면 다시 로그인해야 할 수 있습니다.
+2. 인스턴스 카드의 "Services"에서 Service를 추가하고 이름과 하나 이상의 엔드포인트를 입력합니다. 예를 들어 `forgejo`에 HTTPS 443 → `3000`과 TCP 22 → `2222`를 함께 둘 수 있습니다.
+3. Tailscale 관리 콘솔의 Services 페이지에서 같은 이름과 포트로 Service를 정의하고 이 노드를 승인하거나, 액세스 제어의 `autoApprovers.services`로 자동 승인합니다. 승인되면 상태가 "승인 대기 중"에서 "적용됨"으로 바뀝니다.
+
+참고:
+
+- 엔드포인트는 HTTPS, HTTP, TCP 중에서 고릅니다. TCP에는 PROXY 프로토콜 v1 / v2를 붙일 수 있어, 이를 지원하는 백엔드가 클라이언트의 Tailscale 주소를 볼 수 있습니다. HTTPS는 tailnet에 HTTPS 인증서가 켜져 있어야 합니다.
+- 저장하면 바뀐 엔드포인트만 적용하므로 다른 Service는 끊기지 않습니다. Service를 비활성화·삭제하거나 인스턴스를 비활성화하면 게시를 중지하고, Gately나 컨테이너가 다시 시작되면 자동으로 복원합니다.
+- 같은 노드에서 명령줄이나 다른 도구가 게시한 Service는 이름만 표시하고 변경하지 않으며, Serve / Funnel 규칙을 적용할 때도 유지합니다.
+- Tailscale 1.86 이상이 필요합니다. Headscale은 Services를 지원하지 않으며, Tailscale은 개별 Service의 Funnel을 지원하지 않습니다.
+
 ## NetBird
 
 여러 인스턴스를 지원합니다. 각 인스턴스는 독립된 NetBird 데몬(상태 디렉터리, 제어 주소, WireGuard 포트, 프로세스가 각각 다름)을 실행하므로 한 기기를 서로 다른 NetBird 네트워크에 참여시킬 수 있습니다. 예를 들어 커널 모드 인스턴스는 NetBird 클라우드에, 사용자 공간 인스턴스는 자체 관리 서버에 연결할 수 있습니다.

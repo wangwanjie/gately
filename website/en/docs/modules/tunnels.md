@@ -83,6 +83,23 @@ An enabled instance that is connected to the tailnet shows a "Serve / Funnel" ru
 - The rule list is the single source of truth: applying first clears the node's existing Serve configuration and then adds the rules, so entries added by hand on the command line are overwritten (the page shows how many there are); deleting every rule, or disabling or deleting an instance that has rules, clears the configuration too (so with the system tailscaled a Funnel does not stay open outside Gately);
 - Enable HTTPS certificates in the Tailscale admin console first; Funnel additionally needs the `funnel` attribute granted to the node in the access controls, and Headscale does not support Funnel. When the command times out waiting for authorization, the error message contains the link to enable it.
 
+### Services: a hostname per app {#tailscale-services}
+
+The "Services" list publishes [Tailscale Services](https://tailscale.com/docs/features/tailscale-services): each app gets its own name in the tailnet, such as `https://flowplan.<tailnet>.ts.net`, without telling apps apart by port or running a separate Tailscale instance for each one.
+
+Steps:
+
+1. Define a tag (for example `tag:server`) under `tagOwners` in the Tailscale access controls, then edit the instance and enter it in "Node tags". Only tagged nodes can host Services, and changing tags may require signing in again;
+2. In "Services" on the instance card, add a Service with a name and one or more endpoints. `forgejo`, for example, can have both HTTPS 443 → `3000` and TCP 22 → `2222`;
+3. On the Services page of the Tailscale admin console, define a Service with the same name and ports and approve this node, or approve it automatically with `autoApprovers.services` in the access controls. The state then changes from "Waiting for approval" to "Active".
+
+Notes:
+
+- Endpoints can be HTTPS, HTTP or TCP. TCP endpoints can send the PROXY protocol v1 / v2, so a backend that supports it sees the client's Tailscale address; HTTPS needs HTTPS certificates enabled for the tailnet;
+- Saving applies only the endpoints that changed, so other Services are not interrupted. Disabling or deleting a Service, or disabling the instance, stops publishing it; Services come back automatically after Gately or the container restarts;
+- Services published on the same node from the command line or by other tools are listed by name and left untouched, and they are kept when Serve / Funnel rules are applied;
+- Tailscale 1.86 or later is required. Headscale does not support Services, and Tailscale does not support Funnel for a Service.
+
 ## NetBird
 
 Multiple instances are supported: each instance runs its own NetBird daemon (separate state directory, daemon address, WireGuard port and process), so one machine can join different NetBird networks, for example a kernel-mode instance for NetBird Cloud and a userspace instance for a self-hosted management server.

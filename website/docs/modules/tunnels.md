@@ -83,6 +83,23 @@ Tailscale 在 macOS 与 Windows 上没有可直接运行的程序包，请使用
 - 规则列表是唯一事实来源：应用时会先清空节点上已有的 Serve 配置再逐条添加，命令行里手工添加的配置会被覆盖，界面会提示这类配置的数量；规则全部删除、有规则的实例停用或删除时同样会清空（使用系统自带的 tailscaled 时 Funnel 不会在 Gately 之外继续开放）；
 - 使用前需要在 Tailscale 管理后台开启 HTTPS 证书，Funnel 还需要在访问控制里给该节点授予 `funnel` 属性；Headscale 不支持 Funnel。命令等待授权超时时，错误信息里带有开启链接。
 
+### Services：每个应用独立的名称 {#tailscale-services}
+
+「Services」列表用来发布 [Tailscale Services](https://tailscale.com/docs/features/tailscale-services)：每个应用在 tailnet 内有自己的名称，例如 `https://flowplan.<tailnet>.ts.net`，不需要按端口区分，也不需要为每个应用单独运行一个 Tailscale 实例。
+
+使用步骤：
+
+1. 在 Tailscale 访问控制的 `tagOwners` 中定义一个标签（如 `tag:server`），编辑实例把它填入「节点标签」。只有带标签的节点才能发布 Service，修改标签后可能需要重新登录；
+2. 在实例卡片的「Services」中添加 Service，填写名称与一个或多个端口。例如 `forgejo` 可以同时有 HTTPS 443 → `3000` 与 TCP 22 → `2222`；
+3. 在 Tailscale 管理后台的 Services 页面定义同名的 Service（端口需一致）并批准本节点，或在访问控制中用 `autoApprovers.services` 自动批准。批准后状态由「等待批准」变为「已生效」。
+
+说明：
+
+- 端口协议可选 HTTPS、HTTP 与 TCP。TCP 端口可附带 PROXY 协议 v1 / v2，支持该协议的后端能看到客户端的 Tailscale 地址；HTTPS 需要 tailnet 开启 HTTPS 证书；
+- 保存后只应用有变化的端口，其他 Service 不中断；停用、删除 Service 或停用实例时停止发布，Gately 或容器重启后自动恢复；
+- 同一节点上由命令行或其他工具发布的 Service 会列出名称，不会被改动，应用 Serve / Funnel 规则时也会保留；
+- 需要 Tailscale 1.86 或更高版本。Headscale 不支持 Services；Tailscale 不支持为单个 Service 开启 Funnel。
+
 ## NetBird
 
 支持多个实例：每个实例运行一个独立的 NetBird 守护进程（状态目录、控制地址、WireGuard 端口与进程互不相同），可以把同一台机器分别加入不同的 NetBird 网络，例如一个内核模式实例连官方云、一个用户态实例连自建管理服务。

@@ -83,6 +83,23 @@ Una instancia activada y conectada al tailnet muestra en su tarjeta de estado la
 - La lista de reglas es la única fuente: al aplicar se borra primero la configuración de Serve existente del nodo y luego se añaden las reglas, de modo que lo añadido a mano por línea de comandos se sobrescribe (la interfaz muestra cuántas entradas hay); borrar todas las reglas, o desactivar o eliminar una instancia con reglas, también vacía la configuración (así, con el tailscaled del sistema, un Funnel no sigue abierto fuera de Gately);
 - Primero hay que activar los certificados HTTPS en la consola de administración de Tailscale; Funnel además requiere el atributo `funnel` para el nodo en los controles de acceso, y Headscale no admite Funnel. Si el comando agota el tiempo esperando la autorización, el mensaje de error incluye el enlace para activarlo.
 
+### Services: un nombre por aplicación {#tailscale-services}
+
+La lista «Services» publica [Tailscale Services](https://tailscale.com/docs/features/tailscale-services): cada aplicación tiene su propio nombre en la tailnet, como `https://flowplan.<tailnet>.ts.net`, sin distinguirlas por puerto ni ejecutar una instancia de Tailscale para cada una.
+
+Pasos:
+
+1. Define una etiqueta (por ejemplo `tag:server`) en `tagOwners`, en los controles de acceso de Tailscale, e indícala en «Etiquetas del nodo» de la instancia. Solo los nodos con etiqueta pueden alojar Services; al cambiarla puede ser necesario volver a iniciar sesión;
+2. En «Services», en la tarjeta de la instancia, añade un Service con un nombre y uno o varios puntos de acceso. Por ejemplo, `forgejo` puede tener a la vez HTTPS 443 → `3000` y TCP 22 → `2222`;
+3. En la página Services de la consola de administración de Tailscale, define un Service con el mismo nombre y puertos y aprueba este nodo, o usa `autoApprovers.services` en los controles de acceso. El estado pasa entonces de «Pendiente de aprobación» a «Activa».
+
+Notas:
+
+- Los puntos de acceso pueden ser HTTPS, HTTP o TCP. En TCP se puede enviar el protocolo PROXY v1 / v2 para que un destino compatible vea la dirección Tailscale del cliente; HTTPS requiere tener activados los certificados HTTPS de la tailnet;
+- Al guardar solo se aplican los puntos de acceso modificados, sin interrumpir los demás Services. Desactivar o eliminar un Service, o desactivar la instancia, detiene la publicación; se restaura automáticamente tras reiniciar Gately o el contenedor;
+- Los Services publicados en el mismo nodo por línea de comandos u otras herramientas se muestran por nombre y no se modifican; también se conservan al aplicar reglas de Serve / Funnel;
+- Se requiere Tailscale 1.86 o posterior. Headscale no admite Services y Tailscale no admite Funnel en un Service.
+
 ## NetBird
 
 Se admiten varias instancias: cada instancia ejecuta su propio demonio de NetBird (directorio de estado, dirección del demonio, puerto de WireGuard y proceso independientes), así que una misma máquina puede unirse a distintas redes NetBird, por ejemplo una instancia en modo kernel para NetBird Cloud y una instancia en espacio de usuario para un servidor de gestión propio.

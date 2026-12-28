@@ -83,6 +83,23 @@ Uma instância ativada e conectada ao tailnet mostra no cartão de status a list
 - A lista de regras é a única fonte: ao aplicar, a configuração de Serve existente do nó é limpa primeiro e depois as regras são adicionadas, então o que foi adicionado à mão pela linha de comando é sobrescrito (a interface mostra quantas entradas existem); excluir todas as regras, ou desativar ou excluir uma instância com regras, também limpa a configuração (assim, com o tailscaled do sistema, um Funnel não continua aberto fora do Gately);
 - Primeiro é preciso ativar os certificados HTTPS no console de administração do Tailscale; o Funnel exige ainda o atributo `funnel` para o nó nos controles de acesso, e o Headscale não suporta Funnel. Se o comando esgotar o tempo aguardando a autorização, a mensagem de erro traz o link para ativar.
 
+### Services: um nome por aplicativo {#tailscale-services}
+
+A lista "Services" publica [Tailscale Services](https://tailscale.com/docs/features/tailscale-services): cada aplicativo tem um nome próprio na tailnet, como `https://flowplan.<tailnet>.ts.net`, sem diferenciá-los pela porta nem executar uma instância do Tailscale para cada um.
+
+Passos:
+
+1. Defina uma tag (por exemplo `tag:server`) em `tagOwners`, nos controles de acesso do Tailscale, e informe-a em "Tags do nó" na instância. Só nós com tag podem hospedar Services; ao alterar, pode ser necessário entrar novamente;
+2. Em "Services", no cartão da instância, adicione um Service com um nome e um ou mais endpoints. Por exemplo, `forgejo` pode ter ao mesmo tempo HTTPS 443 → `3000` e TCP 22 → `2222`;
+3. Na página Services do console de administração do Tailscale, defina um Service com o mesmo nome e portas e aprove este nó, ou use `autoApprovers.services` nos controles de acesso. O estado passa então de "Aguardando aprovação" para "Ativa".
+
+Observações:
+
+- Os endpoints podem ser HTTPS, HTTP ou TCP. Em TCP é possível enviar o protocolo PROXY v1 / v2 para que um destino compatível veja o endereço Tailscale do cliente; HTTPS exige os certificados HTTPS ativados na tailnet;
+- Ao salvar, só os endpoints alterados são aplicados, sem interromper os outros Services. Desativar ou excluir um Service, ou desativar a instância, encerra a publicação; ela é restaurada automaticamente depois que o Gately ou o contêiner reinicia;
+- Services publicados no mesmo nó pela linha de comando ou por outras ferramentas aparecem pelo nome e não são alterados; eles também são mantidos ao aplicar regras de Serve / Funnel;
+- É necessário o Tailscale 1.86 ou mais recente. O Headscale não oferece suporte a Services, e o Tailscale não oferece Funnel para um Service.
+
 ## NetBird
 
 Há suporte a várias instâncias: cada instância executa seu próprio daemon do NetBird (diretório de estado, endereço do daemon, porta do WireGuard e processo separados), então uma mesma máquina pode entrar em redes NetBird diferentes, por exemplo uma instância em modo kernel para o NetBird Cloud e uma instância em espaço de usuário para um servidor de gerenciamento próprio.

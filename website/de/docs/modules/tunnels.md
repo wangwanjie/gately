@@ -83,6 +83,23 @@ Eine aktivierte, mit dem tailnet verbundene Instanz zeigt in ihrer Statuskarte d
 - Die Regelliste ist die einzige Quelle: Beim Anwenden wird zuerst die vorhandene Serve-Konfiguration des Knotens geleert und dann werden die Regeln hinzugefügt, von Hand auf der Kommandozeile angelegte Einträge werden also überschrieben (die Oberfläche zeigt deren Anzahl). Das Löschen aller Regeln sowie das Deaktivieren oder Löschen einer Instanz mit Regeln leert die Konfiguration ebenfalls (mit dem System-tailscaled bleibt ein Funnel so nicht außerhalb von Gately offen);
 - Zuerst müssen HTTPS-Zertifikate in der Tailscale-Verwaltung aktiviert werden; Funnel braucht zusätzlich das Attribut `funnel` für den Knoten in den Zugriffsregeln, und Headscale unterstützt Funnel nicht. Läuft der Befehl beim Warten auf die Freigabe in eine Zeitüberschreitung, enthält die Fehlermeldung den Link zum Aktivieren.
 
+### Services: ein eigener Name pro Anwendung {#tailscale-services}
+
+Die Liste „Services“ veröffentlicht [Tailscale Services](https://tailscale.com/docs/features/tailscale-services): Jede Anwendung bekommt im Tailnet einen eigenen Namen, etwa `https://flowplan.<tailnet>.ts.net`, ohne Unterscheidung über Ports und ohne eigene Tailscale-Instanz pro Anwendung.
+
+Schritte:
+
+1. Definieren Sie in der Tailscale-Zugriffssteuerung unter `tagOwners` ein Tag (zum Beispiel `tag:server`) und tragen Sie es in der Instanz unter „Knoten-Tags“ ein. Nur Knoten mit Tag können Services bereitstellen; nach einer Änderung ist eventuell eine neue Anmeldung nötig;
+2. Fügen Sie unter „Services“ auf der Instanzkarte einen Service mit Namen und einem oder mehreren Endpunkten hinzu. `forgejo` kann zum Beispiel HTTPS 443 → `3000` und TCP 22 → `2222` zugleich haben;
+3. Definieren Sie auf der Services-Seite der Tailscale-Verwaltungskonsole einen Service mit gleichem Namen und gleichen Ports und geben Sie diesen Knoten frei, oder nutzen Sie `autoApprovers.services` in der Zugriffssteuerung. Danach wechselt der Status von „Wartet auf Freigabe“ zu „Aktiv“.
+
+Hinweise:
+
+- Endpunkte können HTTPS, HTTP oder TCP sein. TCP-Endpunkte können das PROXY-Protokoll v1 / v2 senden, sodass ein passendes Backend die Tailscale-Adresse des Clients sieht; HTTPS erfordert aktivierte HTTPS-Zertifikate im Tailnet;
+- Beim Speichern werden nur geänderte Endpunkte angewendet, andere Services laufen ohne Unterbrechung weiter. Wird ein Service deaktiviert oder gelöscht oder die Instanz deaktiviert, endet die Veröffentlichung; nach einem Neustart von Gately oder des Containers wird sie automatisch wiederhergestellt;
+- Services, die auf demselben Knoten per Kommandozeile oder von anderen Werkzeugen veröffentlicht wurden, werden mit Namen aufgeführt und nicht verändert; sie bleiben auch beim Anwenden von Serve-/Funnel-Regeln erhalten;
+- Erforderlich ist Tailscale 1.86 oder neuer. Headscale unterstützt keine Services, und Tailscale unterstützt kein Funnel für einzelne Services.
+
 ## NetBird
 
 Mehrere Instanzen werden unterstützt: Jede Instanz betreibt einen eigenen NetBird-Daemon (eigenes Statusverzeichnis, eigene Daemon-Adresse, eigener WireGuard-Port und Prozess), sodass ein Rechner verschiedenen NetBird-Netzwerken beitreten kann, etwa eine Kernel-Instanz für die NetBird Cloud und eine Userspace-Instanz für einen selbst gehosteten Management-Server.

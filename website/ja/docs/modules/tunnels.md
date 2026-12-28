@@ -83,6 +83,23 @@ macOS と Windows にはそのまま実行できる Tailscale のパッケージ
 - ルール一覧が唯一の正です。適用時はノード上の既存の Serve 設定を消去してからルールを追加するため、コマンドラインで手動追加した設定は上書きされます（画面に件数が表示されます）。ルールをすべて削除した場合や、ルールのあるインスタンスを無効化・削除した場合も消去されます（システムの tailscaled を使う場合も Funnel が Gately の外で公開され続けることはありません）。
 - 事前に Tailscale 管理コンソールで HTTPS 証明書を有効にしてください。Funnel はさらにアクセス制御でノードに `funnel` 属性を付与する必要があり、Headscale は Funnel に対応していません。コマンドが承認待ちでタイムアウトした場合、エラーメッセージに有効化用のリンクが含まれます。
 
+### Services：アプリごとの専用名 {#tailscale-services}
+
+「Services」一覧では [Tailscale Services](https://tailscale.com/docs/features/tailscale-services) を公開できます。アプリごとに `https://flowplan.<tailnet>.ts.net` のような専用の名前を持てるため、ポートで区別したり、アプリごとに Tailscale インスタンスを動かしたりする必要がありません。
+
+手順：
+
+1. Tailscale のアクセス制御の `tagOwners` でタグ（例: `tag:server`）を定義し、インスタンスを編集して「ノードのタグ」に入力します。Service を公開できるのはタグ付きのノードだけで、タグの変更後は再ログインが必要になる場合があります。
+2. インスタンスカードの「Services」で Service を追加し、名前と 1 つ以上のエンドポイントを入力します。たとえば `forgejo` に HTTPS 443 → `3000` と TCP 22 → `2222` を同時に設定できます。
+3. Tailscale 管理コンソールの Services ページで同じ名前とポートの Service を定義してこのノードを承認するか、アクセス制御の `autoApprovers.services` で自動承認します。承認されると状態が「承認待ち」から「有効」に変わります。
+
+補足：
+
+- エンドポイントは HTTPS、HTTP、TCP から選べます。TCP では PROXY プロトコル v1 / v2 を付けられ、対応するバックエンドはクライアントの Tailscale アドレスを取得できます。HTTPS には tailnet の HTTPS 証明書の有効化が必要です。
+- 保存時は変更のあったエンドポイントだけを適用するため、ほかの Service は中断しません。Service の無効化や削除、インスタンスの無効化で公開を停止し、Gately やコンテナの再起動後は自動で復元します。
+- 同じノードでコマンドラインやほかのツールが公開した Service は名前だけを表示し、変更しません。Serve / Funnel ルールの適用時も維持されます。
+- Tailscale 1.86 以降が必要です。Headscale は Services に対応していません。Tailscale は Service 単位の Funnel に対応していません。
+
 ## NetBird
 
 複数のインスタンスに対応しています。各インスタンスは独立した NetBird デーモン（状態ディレクトリ、制御アドレス、WireGuard ポート、プロセスがそれぞれ別）を実行するため、1 台のマシンを別々の NetBird ネットワークに参加させられます。たとえばカーネルモードのインスタンスで NetBird クラウドに、ユーザースペースのインスタンスで自前の管理サーバーに接続できます。
