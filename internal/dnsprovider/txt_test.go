@@ -336,7 +336,7 @@ func TestTXTGoDaddyPorkbunDynv6(t *testing.T) {
 	dp.(*dynv6).endpoint = dv.URL
 	runTXT(t, dp, dst, "_acme-challenge")
 
-	if _, err := AsTXT(&duckdns{}); err == nil {
-		t.Fatal("DuckDNS 不支持 TXT，应报错")
+	if _, err := AsTXT(&namecheap{}); err == nil {
+		t.Fatal("Namecheap 不支持 TXT，应报错")
 	}
 }

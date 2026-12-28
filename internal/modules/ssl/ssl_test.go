@@ -82,7 +82,7 @@ func TestValidate(t *testing.T) {
 		{Source: SourceACME, ACME: ACMEConfig{Email: "a@b.c", Provider: "alidns"}},
 		{Source: SourceACME, ACME: ACMEConfig{Domains: []string{"a.*.com"}, Email: "a@b.c", Provider: "alidns"}},
 		{Source: SourceACME, ACME: ACMEConfig{Domains: []string{"a.com"}, Provider: "alidns"}},
-		{Source: SourceACME, ACME: ACMEConfig{Domains: []string{"a.com"}, Email: "a@b.c", Provider: "duckdns"}},
+		{Source: SourceACME, ACME: ACMEConfig{Domains: []string{"a.com"}, Email: "a@b.c", Provider: "namecheap"}},
 		{Source: SourceACME, ACME: ACMEConfig{Domains: []string{"a.com"}, Email: "a@b.c", Provider: "alidns", CA: "zerossl"}},
 		{Source: SourceUpload, CertPEM: certPEM, KeyPEM: otherKey},
 		{Source: SourceUpload, CertPEM: certPEM, KeyPEM: keyPEM, Mapping: Mapping{Enable: true, Dir: "/tmp"}},

@@ -8,6 +8,7 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 | Provedor | Credenciais | Pode ser usado na validação DNS de certificados |
 | --- | --- | --- |
+| DuckDNS | Token | Sim |
 | Amazon Route 53 | Access Key ID / Secret Access Key, ID da zona hospedada opcional | Sim |
 | OVHcloud | Application Key / Secret e Consumer Key, endpoint ovh-eu / ovh-ca / ovh-us | Sim |
 | Gandi | Personal Access Token | Sim |

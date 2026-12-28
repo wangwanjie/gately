@@ -38,6 +38,8 @@ Las credenciales del proveedor DNS pueden ser una [credencial guardada](./ddns#s
 
 El «Dominio raíz» es la zona DNS que contiene el registro. Si se deja vacío, Gately busca la zona autoritativa del registro de validación con una consulta SOA, de modo que se detectan correctamente un subdominio delegado a otro proveedor de DNS (por ejemplo, `web.example.com` alojado aparte de `example.com`) y los sufijos de varios niveles como `example.com.cn`. Si la consulta falla, la zona se deduce del nombre de dominio y el motivo queda registrado en el log. También puedes indicar el dominio raíz manualmente, por ejemplo `web.example.com`.
 
+DuckDNS guarda un solo registro TXT por dominio y cada valor nuevo sustituye al anterior. Cuando un certificado incluye varios nombres (por ejemplo `example.duckdns.org` y `*.example.duckdns.org`), Gately los valida uno a uno y espera 60 segundos entre ellos para que caduque el valor en caché, por lo que la emisión tarda más. Deja vacío «Dominio raíz».
+
 Cuando `_acme-challenge` tiene un CNAME, Gately lo sigue por defecto y escribe el registro TXT en el nombre al que apunta, para poder delegar la validación a otro dominio. Un CNAME que proviene de un registro comodín (por ejemplo `*.example.com` apuntando a `example.com`) se detecta automáticamente: es solo un efecto secundario del comodín, así que Gately no lo sigue, escribe el TXT en `_acme-challenge.example.com` y lo indica en el registro. Para escribir siempre en `_acme-challenge`, marque «No seguir el CNAME de _acme-challenge» en «CNAME».
 
 ## Red de emisión

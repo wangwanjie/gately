@@ -8,6 +8,7 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 | 제공자 | 자격 증명 | 인증서 DNS 검증에 사용 가능 |
 | --- | --- | --- |
+| DuckDNS | Token | 예 |
 | Amazon Route 53 | Access Key ID / Secret Access Key, 선택적으로 호스팅 영역 ID | 예 |
 | OVHcloud | Application Key / Secret과 Consumer Key, 엔드포인트 ovh-eu / ovh-ca / ovh-us | 예 |
 | Gandi | Personal Access Token | 예 |

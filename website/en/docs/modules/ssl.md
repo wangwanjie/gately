@@ -38,6 +38,8 @@ The DNS provider credentials can come from a [saved credential](./ddns#saved-cre
 
 "Root domain" is the DNS zone that holds the record. When it is left empty, Gately looks up the authoritative zone of the validation record with an SOA query, so a subdomain delegated to another DNS provider (for example `web.example.com` hosted apart from `example.com`) and multi-level suffixes such as `example.com.cn` are detected correctly. If the lookup fails, the zone is inferred from the domain name and the reason is logged. You can also fill in the root domain yourself, for example `web.example.com`.
 
+DuckDNS keeps only one TXT record per domain, and a new value replaces the old one. When a certificate covers several names (for example `example.duckdns.org` and `*.example.duckdns.org`), Gately validates them one by one and waits 60 seconds in between for the cached value to expire, so issuance takes longer. Leave "Root domain" empty.
+
 When `_acme-challenge` has a CNAME, Gately follows it by default and writes the TXT record at the name it points to, so validation can be delegated to another domain. A CNAME that comes from a wildcard record (for example `*.example.com` pointing to `example.com`) is detected automatically: such a CNAME is only a side effect of the wildcard, so Gately does not follow it and writes the TXT record at `_acme-challenge.example.com`, noting this in the log. To always write the record at `_acme-challenge` itself, check "Do not follow the CNAME of _acme-challenge" under "CNAME".
 
 ## Issuance network

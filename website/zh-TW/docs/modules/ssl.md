@@ -38,6 +38,8 @@ DNS 服務商憑證可以選用[已儲存的憑證](./ddns#saved-credentials)：
 
 「主網域」即記錄所在的 DNS 區域（zone）。留空時，Gately 以 SOA 查詢找出驗證記錄的權威區域，因此子網域單獨委派給另一家 DNS 服務商（例如 `web.example.com` 與 `example.com` 分開託管）以及 `example.com.cn` 這類多層後綴都能正確識別；查詢失敗時依網域名稱推斷主網域，並在日誌中記錄原因。也可以手動填寫主網域，例如 `web.example.com`。
 
+DuckDNS 的每個網域只能儲存一筆 TXT 記錄，新值會覆蓋舊值。同一張憑證包含多個網域（例如 `example.duckdns.org` 與 `*.example.duckdns.org`）時，Gately 逐一驗證，每兩次之間等待 60 秒讓舊值的快取過期，簽發時間會相應變長。「主網域」留空即可。
+
 `_acme-challenge` 已設定 CNAME 時，Gately 預設跟隨 CNAME，把 TXT 記錄寫到它指向的名稱，用於把驗證委派到另一個網域。CNAME 來自萬用字元解析記錄（例如 `*.example.com` 指向 `example.com`）時會被自動識別：這種 CNAME 只是萬用字元解析的副作用，Gately 不跟隨，直接在 `_acme-challenge.example.com` 寫入 TXT，日誌中會註明。需要一律寫在 `_acme-challenge` 本身時，勾選「CNAME」中的「不跟隨 _acme-challenge 的 CNAME」。
 
 ## 簽發網路

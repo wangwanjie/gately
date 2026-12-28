@@ -17,7 +17,7 @@ import (
 	"github.com/wangwanjie/gately/internal/webhook"
 )
 
-// 本文件包含接口较简单的服务商：GoDaddy、Porkbun、dynv6、DuckDNS 与自定义回调。
+// 本文件包含接口较简单的服务商：GoDaddy、Porkbun、dynv6 与自定义回调；DuckDNS 的实现在 duckdns.go。
 
 func init() {
 	register(Meta{
@@ -449,40 +449,6 @@ func (d *dynv6) Upsert(ctx context.Context, r Record) (string, error) {
 		return "", err
 	}
 	return ActionCreated, nil
-}
-
-// ---- DuckDNS ----
-
-type duckdns struct {
-	token    string
-	hc       *http.Client
-	endpoint string
-}
-
-// Upsert 调用更新接口。DuckDNS 不提供查询，重复提交由调用方的缓存避免。
-func (d *duckdns) Upsert(ctx context.Context, r Record) (string, error) {
-	// DuckDNS 的主域名固定为 duckdns.org，子域名即账号下的域名
-	domain := strings.TrimSuffix(r.FQDN(), ".duckdns.org")
-	q := url.Values{"domains": {domain}, "token": {d.token}}
-	if r.Type == "AAAA" {
-		q.Set("ipv6", r.Value)
-	} else {
-		q.Set("ip", r.Value)
-	}
-	req, err := ctxReq(ctx, http.MethodGet, d.endpoint+"?"+q.Encode(), nil)
-	if err != nil {
-		return "", err
-	}
-	resp, err := d.hc.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-	if strings.TrimSpace(string(body)) != "OK" {
-		return "", fmt.Errorf("DuckDNS 返回 %q", strings.TrimSpace(string(body)))
-	}
-	return ActionUpdated, nil
 }
 
 // ---- 自定义回调 ----

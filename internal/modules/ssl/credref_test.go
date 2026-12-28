@@ -68,7 +68,7 @@ func TestCertCredentialRef(t *testing.T) {
 	if err := missing.ACME.resolveCredential(); err == nil {
 		t.Fatal("凭据已删除时签发应失败")
 	}
-	noTXT := initCreds(t, "duckdns")
+	noTXT := initCreds(t, "namecheap")
 	unsupported := c
 	unsupported.ACME.CredentialKey = noTXT.Key
 	if err := unsupported.Validate(s); err == nil {

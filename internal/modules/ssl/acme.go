@@ -21,6 +21,7 @@ import (
 
 	"github.com/go-acme/lego/v4/certcrypto"
 	"github.com/go-acme/lego/v4/certificate"
+	"github.com/go-acme/lego/v4/challenge"
 	"github.com/go-acme/lego/v4/challenge/dns01"
 	"github.com/go-acme/lego/v4/lego"
 	"github.com/go-acme/lego/v4/registration"
@@ -244,6 +245,32 @@ func (s *dnsSolver) Timeout() (time.Duration, time.Duration) {
 	return s.timeout, 5 * time.Second
 }
 
+// sequentialSolver 让 lego 逐个完成 DNS-01 验证，用于每个域名只能保存一条 TXT 的服务商（如 DuckDNS）：
+// 同时申请 example 与 *.example 时两个验证值写在同一名称上，并行写入会互相覆盖。
+// lego 只按是否实现 Sequential 方法判断，因此单独包装一层，其他服务商仍并行验证。
+type sequentialSolver struct {
+	*dnsSolver
+	interval time.Duration
+}
+
+// Sequential 返回相邻两次验证之间的等待时间。
+func (s *sequentialSolver) Sequential() time.Duration {
+	return s.interval
+}
+
+// challengeProvider 按服务商的 TXT 能力返回交给 lego 的验证实现：
+// 只能保存一条 TXT 的服务商逐个验证，未填写主域名时使用它固定的主域名。
+func challengeProvider(s *dnsSolver) challenge.Provider {
+	single, ok := s.txt.(dnsprovider.SingleTXTProvider)
+	if !ok {
+		return s
+	}
+	if s.zone == "" {
+		s.zone = single.TXTZone()
+	}
+	return &sequentialSolver{dnsSolver: s, interval: single.TXTInterval()}
+}
+
 // obtainResult 是签发结果。
 type obtainResult struct {
 	CertPEM, KeyPEM, IssuerPEM string
@@ -389,6 +416,10 @@ func setupDNS01(client *lego.Client, cfg ACMEConfig, log *logbuf.Logger) error {
 		}
 	}
 	solver := &dnsSolver{txt: txt, zone: strings.Trim(cfg.Zone, "."), timeout: time.Duration(cfg.PropagationTimeout) * time.Second, log: log, nameservers: ns, network: cfg.Network, disableCNAME: cfg.DisableCNAME}
+	prov := challengeProvider(solver)
+	if seq, ok := prov.(*sequentialSolver); ok && len(cfg.Domains) > 1 {
+		log.Infof("该 DNS 服务商每个域名只能保存一条 TXT，%d 个域名将逐个验证，每次间隔 %s", len(cfg.Domains), seq.interval)
+	}
 	opts := []dns01.ChallengeOption{dns01.AddRecursiveNameservers(ns)}
 	if cfg.DisableAuthoritativeCheck {
 		opts = append(opts, dns01.DisableAuthoritativeNssPropagationRequirement())
@@ -414,5 +445,5 @@ func setupDNS01(client *lego.Client, cfg ACMEConfig, log *logbuf.Logger) error {
 		}
 		return check(t.fqdn, value)
 	}))
-	return client.Challenge.SetDNS01Provider(solver, opts...)
+	return client.Challenge.SetDNS01Provider(prov, opts...)
 }

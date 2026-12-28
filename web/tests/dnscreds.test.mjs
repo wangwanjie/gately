@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import { emptyDNSCredential, initialCred, suggestName, usableCreds } from '../src/dnscreds.ts'
 
 const creds = [
-  { ...emptyDNSCredential('duckdns'), key: 'd', name: 'Duck' },
+  { ...emptyDNSCredential('namecheap'), key: 'd', name: 'Namecheap' },
   { ...emptyDNSCredential('cloudflare'), key: 'c', name: 'CF' },
 ]
 const providers = [
-  { name: 'duckdns', title: 'DuckDNS', supportsAcme: false },
+  { name: 'namecheap', title: 'Namecheap', supportsAcme: false },
   { name: 'cloudflare', title: 'Cloudflare', supportsAcme: true },
 ]
 

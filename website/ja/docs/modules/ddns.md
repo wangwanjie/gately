@@ -8,6 +8,7 @@ Alibaba Cloud、Cloudflare、Tencent Cloud、DNSPod、Huawei Cloud、GoDaddy、P
 
 | プロバイダー | 認証情報 | 証明書の DNS 検証に利用 |
 | --- | --- | --- |
+| DuckDNS | Token | 可 |
 | Amazon Route 53 | Access Key ID / Secret Access Key、任意でホストゾーン ID | 可 |
 | OVHcloud | Application Key / Secret と Consumer Key、エンドポイント ovh-eu / ovh-ca / ovh-us | 可 |
 | Gandi | Personal Access Token | 可 |

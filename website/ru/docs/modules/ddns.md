@@ -8,6 +8,7 @@ Alibaba Cloud, Cloudflare, Tencent Cloud, DNSPod, Huawei Cloud, GoDaddy, Porkbun
 
 | Провайдер | Учётные данные | Подходит для DNS-проверки сертификатов |
 | --- | --- | --- |
+| DuckDNS | Token | Да |
 | Amazon Route 53 | Access Key ID / Secret Access Key, необязательно ID размещённой зоны | Да |
 | OVHcloud | Application Key / Secret и Consumer Key, точка доступа ovh-eu / ovh-ca / ovh-us | Да |
 | Gandi | Personal Access Token | Да |

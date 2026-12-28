@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // TXTProvider 支持 ACME DNS-01 验证所需的 TXT 记录增删。
@@ -16,6 +17,16 @@ import (
 type TXTProvider interface {
 	AddTXT(ctx context.Context, zone, sub, value string) error
 	DeleteTXT(ctx context.Context, zone, sub, value string) error
+}
+
+// SingleTXTProvider 由每个域名只能保存一条 TXT 的服务商实现（新值覆盖旧值）。
+// 同一名称需要多个验证值时必须逐个验证，不能同时写入。
+type SingleTXTProvider interface {
+	TXTProvider
+	// TXTInterval 是相邻两次验证之间的等待时间，让 CA 侧缓存的旧值过期
+	TXTInterval() time.Duration
+	// TXTZone 是该服务商固定的主域名，证书没有填写主域名时使用
+	TXTZone() string
 }
 
 // ACME 验证记录使用较短的 TTL，加快传播
@@ -385,7 +396,7 @@ func AsTXT(p Provider) (TXTProvider, error) {
 // SupportsTXT 判断服务商是否支持 TXT 增删（用于界面过滤）。
 func SupportsTXT(name string) bool {
 	switch name {
-	case "alidns", "cloudflare", "tencentcloud", "dnspod", "dnspodcom", "huaweicloud", "godaddy", "porkbun", "dynv6":
+	case "alidns", "cloudflare", "tencentcloud", "dnspod", "dnspodcom", "huaweicloud", "godaddy", "porkbun", "dynv6", "duckdns":
 		return true
 	}
 	// 通过 Register 注册的扩展服务商在描述中声明能力

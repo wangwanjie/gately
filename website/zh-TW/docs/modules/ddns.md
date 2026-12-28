@@ -8,6 +8,7 @@
 
 | 服務商 | 憑據 | 可用於憑證 DNS 驗證 |
 | --- | --- | --- |
+| DuckDNS | Token | 是 |
 | Amazon Route 53 | Access Key ID / Secret Access Key，可選託管區域 ID | 是 |
 | OVHcloud | Application Key / Secret 與 Consumer Key，接入點 ovh-eu / ovh-ca / ovh-us | 是 |
 | Gandi | Personal Access Token | 是 |
