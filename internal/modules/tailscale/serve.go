@@ -410,8 +410,9 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 	}
 	rt.serveMu.Lock()
 	n := len(rt.serveRules)
+	names := append(enabledServices(rt.services), rt.retired...)
 	rt.serveMu.Unlock()
-	if n == 0 {
+	if n == 0 && len(names) == 0 {
 		return
 	}
 	in := rt.inst
@@ -428,7 +429,7 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 	}
 	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
 	global := in.CLIArgs(dir)
-	// 所有命令共用一个时限，避免长时间占用模块锁
+	// 所有命令共用一个时限，避免 Service 较多时长时间占用模块锁
 	deadline := time.Now().Add(serveResetTimeout)
 	run := func(args ...string) string {
 		left := time.Until(deadline)
@@ -443,6 +444,21 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 			return msg
 		}
 		return err.Error()
+	}
+	if len(names) > 0 {
+		raw, err := queryServeConfig(cli, global)
+		if err != nil {
+			log.Warnf("撤销 Service 失败: %s", proc.MaskURLPaths(err.Error()))
+			return
+		}
+		for _, name := range names {
+			if msg := run(withdrawArgs(raw, name)...); msg != "" {
+				log.Warnf("撤销 Service %s 失败: %s", name, proc.MaskURLPaths(msg))
+			}
+		}
+	}
+	if n == 0 {
+		return
 	}
 	if msg := clearNodeServe(cli, global, run); msg != "" {
 		log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(msg))

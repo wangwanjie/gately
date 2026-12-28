@@ -219,6 +219,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Déconnecter une instance Tailscale |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Afficher les règles Serve / Funnel d'une instance et leur état |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Enregistrer et appliquer les règles Serve / Funnel d'une instance |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Afficher les Tailscale Services hébergés par une instance et leur état |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Enregistrer et appliquer les Tailscale Services hébergés par une instance |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Lire les paramètres du programme Tailscale |
 | PUT | `/api/tailscale/settings` | Session connectée uniquement | Enregistrer les paramètres du programme Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Voir les informations d'installation et la progression d'un programme géré |
@@ -3097,7 +3099,9 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | Tableau de string |
 | `serves` | Tableau de `tailscale.ServeRule` |
+| `services` | Tableau de `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3120,6 +3124,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `relay` | string |
 | `routes` | Tableau de string |
 | `rxBytes` | integer |
+| `tags` | Tableau de string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3172,6 +3177,61 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `error` | string |
 | `rules` | Tableau de `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Tableau de `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| Champ | Type |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| Champ | Type |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| Champ | Type |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Tableau de `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | Tableau de string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| Champ | Type |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | Tableau de string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | Tableau de `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 

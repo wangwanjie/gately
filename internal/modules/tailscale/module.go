@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -72,6 +73,11 @@ type instRuntime struct {
 	serveMu    sync.Mutex
 	serveRules []ServeRule
 	serve      serveState
+	// serviceGen 的作用同 serveGen，用于 Services；services、retired 与 serviceState 由 serveMu 保护
+	serviceGen   atomic.Int64
+	services     []Service
+	retired      []string
+	serviceState serviceApplyState
 }
 
 func (rt *instRuntime) putErr(msg string) {
@@ -238,8 +244,8 @@ func (m *Module) signature(in *Instance) string {
 	v := *in
 	// 自动放行只影响防火墙，切换开关不重启 tailscaled
 	v.Group, v.Remark, v.AutoFirewall = "", "", false
-	// Serve / Funnel 规则通过命令热应用，修改不重启 tailscaled
-	v.Serves = nil
+	// Serve / Funnel 规则与 Services 通过命令热应用，修改不重启 tailscaled
+	v.Serves, v.Services, v.RetiredServices = nil, nil, nil
 	b, _ := json.Marshal(struct {
 		Instance
 		TailscaledPath string
@@ -315,6 +321,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	rt.serveCtx, rt.serveStop = context.WithCancel(context.Background())
 	rt.serveRules = append([]ServeRule(nil), in.Serves...)
+	rt.services, rt.retired = slices.Clone(in.Services), slices.Clone(in.RetiredServices)
 	m.runs[in.Key] = rt
 	if sig == "" {
 		m.fw.Want(in.Key, nil, nil)
@@ -369,9 +376,10 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	go func() {
 		defer close(done)
 		bringUp(ctx, rt, log, cli, inst, dir)
-		// 登录完成后应用 Serve / Funnel 规则
+		// 登录完成后应用 Serve / Funnel 规则与 Services
 		if ctx.Err() == nil && rt.getErr() == "" {
 			rt.runServe(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serveGen.Add(1), false)
+			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
 		}
 	}()
 }
@@ -423,7 +431,7 @@ func bringUp(ctx context.Context, rt *instRuntime, log *logbuf.Logger, cli strin
 		return
 	}
 	log.Infof("tailscale up 已完成")
-	restoreAdvertised(ctx, log, cli, global, advertised, nil)
+	restoreAdvertised(ctx, log, cli, global, advertised, in.RetiredServices)
 }
 
 // rawPeer 对应 tailscale status --json 中的节点。
@@ -442,6 +450,9 @@ type rawPeer struct {
 	TxBytes        int64     `json:"TxBytes"`
 	LastSeen       time.Time `json:"LastSeen"`
 	PrimaryRoutes  []string  `json:"PrimaryRoutes"`
+	Tags           []string  `json:"Tags"`
+	// CapMap 为控制服务器下发的能力；service-host 的值是已批准由本节点发布的 Service 及其地址
+	CapMap map[string][]json.RawMessage `json:"CapMap"`
 }
 
 type rawStatus struct {
@@ -452,6 +463,8 @@ type rawStatus struct {
 	MagicDNSSuffix string              `json:"MagicDNSSuffix"`
 	Self           *rawPeer            `json:"Self"`
 	Peer           map[string]*rawPeer `json:"Peer"`
+	// CertDomains 为可以签发证书的域名，tailnet 未开启 HTTPS 证书时为空
+	CertDomains    []string `json:"CertDomains"`
 	CurrentTailnet *struct {
 		Name string `json:"Name"`
 	} `json:"CurrentTailnet"`
@@ -486,13 +499,15 @@ type PeerView struct {
 	RxBytes        int64     `json:"rxBytes"`
 	TxBytes        int64     `json:"txBytes"`
 	LastSeen       time.Time `json:"lastSeen,omitempty"`
+	// Tags 为节点的标签，使用用户身份时为空
+	Tags []string `json:"tags,omitempty"`
 }
 
 func peerView(p *rawPeer) PeerView {
 	v := PeerView{
 		Name: p.HostName, DNSName: strings.TrimSuffix(p.DNSName, "."), IPs: p.TailscaleIPs, OS: p.OS,
 		Online: p.Online, Active: p.Active, ExitNode: p.ExitNode, ExitNodeOption: p.ExitNodeOption,
-		Relay: p.Relay, CurAddr: p.CurAddr, Routes: p.PrimaryRoutes, RxBytes: p.RxBytes, TxBytes: p.TxBytes,
+		Relay: p.Relay, CurAddr: p.CurAddr, Routes: p.PrimaryRoutes, RxBytes: p.RxBytes, TxBytes: p.TxBytes, Tags: p.Tags,
 	}
 	if !p.LastSeen.IsZero() && p.LastSeen.Year() > 1 {
 		v.LastSeen = p.LastSeen
@@ -518,6 +533,24 @@ type StatusView struct {
 	Health         []string   `json:"health,omitempty"`
 	Self           *PeerView  `json:"self,omitempty"`
 	Peers          []PeerView `json:"peers"`
+	// serviceIPs 为已批准由本节点发布的 Service 及其地址，httpsReady 表示 tailnet 已开启 HTTPS 证书，供 Services 视图使用
+	serviceIPs map[string][]string
+	httpsReady bool
+}
+
+// approvedServices 从本节点的能力中取出已批准的 Service（svc:名称）及其地址。
+func approvedServices(self *rawPeer) map[string][]string {
+	out := map[string][]string{}
+	for _, v := range self.CapMap["service-host"] {
+		var ips map[string][]string
+		if json.Unmarshal(v, &ips) != nil {
+			continue
+		}
+		for name, list := range ips {
+			out[name] = list
+		}
+	}
+	return out
 }
 
 // statusCacheTTL 是状态缓存的有效期。
@@ -630,6 +663,7 @@ func (m *Module) queryStatus(key string) StatusView {
 	if st.Self != nil {
 		self := peerView(st.Self)
 		v.Self = &self
+		v.serviceIPs, v.httpsReady = approvedServices(st.Self), len(st.CertDomains) > 0
 	}
 	for _, p := range st.Peer {
 		v.Peers = append(v.Peers, peerView(p))
@@ -666,6 +700,9 @@ func (m *Module) instanceView(in *Instance) InstanceView {
 	}
 	if v.Serves == nil {
 		v.Serves = []ServeRule{}
+	}
+	if v.Services == nil {
+		v.Services = []Service{}
 	}
 	if v.AdvertiseTags == nil {
 		v.AdvertiseTags = []string{}
@@ -713,6 +750,7 @@ func (m *Module) Routes(r module.Router) {
 			updated.LegacyStateDir = old.LegacyStateDir
 			// 规则通过专门的接口维护，实例表单不带规则，保存时沿用原有的
 			updated.Serves = old.Serves
+			updated.Services, updated.RetiredServices = old.Services, old.RetiredServices
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
@@ -720,6 +758,7 @@ func (m *Module) Routes(r module.Router) {
 			dst.LegacyStateDir = false
 			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
 			dst.Serves = nil
+			dst.Services, dst.RetiredServices = nil, nil
 		},
 		View:    func(in *Instance) any { return m.instanceView(in) },
 		Secrets: func(in *Instance) map[string]string { return map[string]string{"authKey": in.AuthKey} },
@@ -799,6 +838,7 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "POST /instances/{key}/logout", module.Doc{Summary: "退出实例的 tailnet 登录"})
 
 	m.serveRoutes(r, withInstance)
+	m.serviceRoutes(r, withInstance)
 
 	r.HandleFunc("GET /settings", func(w http.ResponseWriter, req *http.Request) {
 		m.mu.Lock()

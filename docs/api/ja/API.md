@@ -219,6 +219,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale インスタンスをログアウト |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | インスタンスの Serve / Funnel ルールと反映状況を表示 |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | インスタンスの Serve / Funnel ルールを保存して適用 |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | インスタンスが公開する Tailscale Services と状態を表示 |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | インスタンスが公開する Tailscale Services を保存して適用 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale のプログラム設定を取得 |
 | PUT | `/api/tailscale/settings` | ログインセッションのみ | Tailscale のプログラム設定を保存 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 管理プログラムのインストール情報と進捗を表示 |
@@ -3097,7 +3099,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | 配列 of string |
 | `serves` | 配列 of `tailscale.ServeRule` |
+| `services` | 配列 of `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3120,6 +3124,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `relay` | string |
 | `routes` | 配列 of string |
 | `rxBytes` | integer |
+| `tags` | 配列 of string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3172,6 +3177,61 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `rules` | 配列 of `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | 配列 of `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| フィールド | 型 |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| フィールド | 型 |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| フィールド | 型 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | 配列 of `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | 配列 of string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| フィールド | 型 |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | 配列 of string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | 配列 of `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 

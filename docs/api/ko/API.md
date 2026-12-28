@@ -219,6 +219,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale 인스턴스 로그아웃 |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | 인스턴스의 Serve / Funnel 규칙과 적용 상태 보기 |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | 인스턴스의 Serve / Funnel 규칙을 저장하고 적용 |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | 인스턴스가 게시하는 Tailscale Services와 상태 보기 |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | 인스턴스가 게시하는 Tailscale Services 저장 및 적용 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale 프로그램 설정 읽기 |
 | PUT | `/api/tailscale/settings` | 로그인 세션 전용 | Tailscale 프로그램 설정 저장 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 관리 프로그램의 설치 정보와 진행 상태 보기 |
@@ -3097,7 +3099,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | Array of string |
 | `serves` | Array of `tailscale.ServeRule` |
+| `services` | Array of `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3120,6 +3124,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `relay` | string |
 | `routes` | Array of string |
 | `rxBytes` | integer |
+| `tags` | Array of string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3172,6 +3177,61 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `rules` | Array of `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Array of `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| 필드 | 타입 |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| 필드 | 타입 |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| 필드 | 타입 |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Array of `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | Array of string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| 필드 | 타입 |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | Array of string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | Array of `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 

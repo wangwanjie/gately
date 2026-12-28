@@ -219,6 +219,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Выйти из учётной записи в экземпляре Tailscale |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Показать правила Serve / Funnel экземпляра и их состояние |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Сохранить и применить правила Serve / Funnel экземпляра |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Показать Tailscale Services, публикуемые экземпляром, и их состояние |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Сохранить и применить Tailscale Services, публикуемые экземпляром |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Получить настройки программы Tailscale |
 | PUT | `/api/tailscale/settings` | Только сессия входа | Сохранить настройки программы Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Просмотр сведений об установке и хода установки управляемой программы |
@@ -3097,7 +3099,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | Массив из string |
 | `serves` | Массив из `tailscale.ServeRule` |
+| `services` | Массив из `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3120,6 +3124,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `relay` | string |
 | `routes` | Массив из string |
 | `rxBytes` | integer |
+| `tags` | Массив из string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3172,6 +3177,61 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `rules` | Массив из `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Массив из `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| Поле | Тип |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| Поле | Тип |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| Поле | Тип |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Массив из `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | Массив из string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| Поле | Тип |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | Массив из string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | Массив из `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 

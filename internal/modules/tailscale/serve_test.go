@@ -692,25 +692,28 @@ func waitUp(t *testing.T, calls string) {
 	})
 }
 
-// TestUpRestoresAdvertised 验证 tailscale up --reset 清掉的宣告会恢复，包括其他工具发布的 Service。
+// TestUpRestoresAdvertised 验证 tailscale up --reset 清掉的宣告会恢复，包括其他工具发布的 Service；待撤销的不恢复。
 func TestUpRestoresAdvertised(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("使用 shell 脚本模拟程序")
 	}
 	flag := filepath.Join(t.TempDir(), "up-done")
-	_, url, calls := startServeModule(t, `case "$*" in
-*"debug prefs"*) if [ -f `+flag+` ]; then echo '{"AdvertiseServices":["svc:kept"]}'; else echo '{"AdvertiseServices":["svc:docktail","svc:kept"]}'; fi;;
+	m, url, calls := startServeModule(t, `case "$*" in
+*"debug prefs"*) if [ -f `+flag+` ]; then echo '{"AdvertiseServices":["svc:kept"]}'; else echo '{"AdvertiseServices":["svc:docktail","svc:kept","svc:gone"]}'; fi;;
 *" up "*) touch `+flag+`;;
 `+runningStatus+`
 esac
 exit 0`, false)
+	m.mu.Lock()
+	m.cfg.Instances[0].RetiredServices = []string{"gone"}
+	m.mu.Unlock()
 	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": true}, nil); code != 200 {
 		t.Fatal(code)
 	}
-	waitFor(t, "启动完成", func() bool { return strings.Contains(strings.Join(serveCalls(calls), "\n"), "advertise svc:docktail") })
+	waitFor(t, "启动完成", func() bool { return strings.Contains(strings.Join(serveCalls(calls), "\n"), "drain svc:gone") })
 	all := strings.Join(serveCalls(calls), "\n")
-	if !strings.Contains(all, "serve advertise svc:docktail") || strings.Contains(all, "advertise svc:kept") {
-		t.Errorf("只应恢复丢失的宣告:\n%s", all)
+	if !strings.Contains(all, "serve advertise svc:docktail") || strings.Contains(all, "advertise svc:kept") || strings.Contains(all, "advertise svc:gone") {
+		t.Errorf("只应恢复丢失且未撤销的宣告:\n%s", all)
 	}
 }
 

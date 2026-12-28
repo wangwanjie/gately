@@ -219,6 +219,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | POST | `/api/tailscale/instances/{key}/logout` | `tailscale:write` | Tailscale-Instanz abmelden |
 | GET | `/api/tailscale/instances/{key}/serve` | `tailscale:read` | Serve-/Funnel-Regeln einer Instanz und ihren Status anzeigen |
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Serve-/Funnel-Regeln einer Instanz speichern und anwenden |
+| GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Die von einer Instanz bereitgestellten Tailscale Services und ihren Status anzeigen |
+| PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Die von einer Instanz bereitgestellten Tailscale Services speichern und anwenden |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale-Programmeinstellungen lesen |
 | PUT | `/api/tailscale/settings` | Nur Anmeldesitzung | Tailscale-Programmeinstellungen speichern |
 | GET | `/api/tailscale/install` | `tailscale:read` | Installationsinfo und Fortschritt eines verwalteten Programms anzeigen |
@@ -3097,7 +3099,9 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
+| `retiredServices` | Array von string |
 | `serves` | Array von `tailscale.ServeRule` |
+| `services` | Array von `tailscale.Service` |
 | `socket` | string |
 | `socks5` | string |
 | `stateDir` | string |
@@ -3120,6 +3124,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `relay` | string |
 | `routes` | Array von string |
 | `rxBytes` | integer |
+| `tags` | Array von string |
 | `txBytes` | integer |
 
 ### tailscale.ServeApplied
@@ -3172,6 +3177,61 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `error` | string |
 | `rules` | Array von `tailscale.ServeRuleView` |
 | `running` | boolean |
+
+### tailscale.Service
+
+| Feld | Typ |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Array von `tailscale.ServiceEndpoint` |
+| `id` | string |
+| `name` | string |
+| `remark` | string |
+
+### tailscale.ServiceEndpoint
+
+| Feld | Typ |
+| --- | --- |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+
+### tailscale.ServiceEndpointView
+
+| Feld | Typ |
+| --- | --- |
+| `active` | boolean |
+| `port` | integer |
+| `proto` | string |
+| `proxyProtocol` | integer |
+| `target` | string |
+| `url` | string |
+
+### tailscale.ServiceView
+
+| Feld | Typ |
+| --- | --- |
+| `enable` | boolean |
+| `endpoints` | Array von `tailscale.ServiceEndpointView` |
+| `error` | string |
+| `id` | string |
+| `ips` | Array von string |
+| `name` | string |
+| `remark` | string |
+| `state` | string |
+
+### tailscale.ServicesView
+
+| Feld | Typ |
+| --- | --- |
+| `busy` | boolean |
+| `error` | string |
+| `foreign` | Array von string |
+| `httpsReady` | boolean |
+| `running` | boolean |
+| `services` | Array von `tailscale.ServiceView` |
+| `tagged` | boolean |
 
 ### tailscale.Settings
 
