@@ -114,7 +114,8 @@ Al eliminar un registro (el icono de eliminar a la derecha del registro en la li
 - No se elimina nada, y se indica el motivo, cuando Gately todavía no ha sincronizado el registro (su valor es desconocido), cuando el valor en el proveedor difiere de la última sincronización (por ejemplo, tras cambiarlo en la consola) o cuando un proveedor que gestiona conjuntos de registros (Huawei Cloud, Route 53, Gandi, NS1, GoDaddy) aún tiene otros valores en el conjunto; sincroniza una vez antes o resuélvelo en la consola del proveedor;
 - Un registro que ya no existe en el proveedor cuenta como éxito;
 - Si quitas un registro al editar una tarea y marcas la opción, primero se valida la configuración que se va a guardar, y si la validación falla no se eliminan los registros en el proveedor;
-- DuckDNS, Namecheap, DynDNS2 y la devolución de llamada personalizada no tienen API de eliminación, así que la opción no aparece y el registro del proveedor se borra a mano.
+- DuckDNS solo puede borrar A y AAAA a la vez. Si se elimina solo uno, Gately vuelve a escribir la otra dirección justo después, así que el dominio queda sin registros durante un momento. Antes se comprueba la dirección actual en el DNS autoritativo de DuckDNS; si la red local intercepta el DNS saliente y no se puede comprobar, no se elimina nada;
+- Namecheap, DynDNS2 y la devolución de llamada personalizada no tienen API de eliminación, así que la opción no aparece y el registro del proveedor se borra a mano.
 
 El estado predeterminado de la casilla se define en Ajustes globales.
 

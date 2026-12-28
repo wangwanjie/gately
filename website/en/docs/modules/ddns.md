@@ -114,7 +114,8 @@ When you delete a record (the delete icon at the right of a record in the list, 
 - Nothing is deleted, and the reason is shown, when Gately has not synced the record yet (its value is unknown), when the value at the provider differs from the last sync (for example after an edit in the provider's console), or when a provider that manages record sets (Huawei Cloud, Route 53, Gandi, NS1, GoDaddy) still has other values in the set; sync once first or handle it in the provider's console;
 - A record that no longer exists at the provider counts as success;
 - When you remove a record while editing a task and tick the option, the configuration about to be saved is validated first, and the records at the provider are not deleted if validation fails;
-- DuckDNS, Namecheap, DynDNS2 and the custom callback have no delete API, so the option is not shown and the record at the provider has to be deleted by hand.
+- DuckDNS can only clear A and AAAA together. When just one of them is deleted, Gately writes the other address back right after clearing, so the domain briefly has no records. The current address is checked against DuckDNS's authoritative DNS first; if the local network intercepts outbound DNS and it cannot be checked, nothing is deleted;
+- Namecheap, DynDNS2 and the custom callback have no delete API, so the option is not shown and the record at the provider has to be deleted by hand.
 
 The default state of the checkbox is set in Global settings.
 

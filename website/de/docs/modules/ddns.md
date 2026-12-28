@@ -114,7 +114,8 @@ Beim Löschen eines Eintrags (Löschsymbol rechts neben dem Eintrag in der Liste
 - Nicht gelöscht wird, mit Angabe des Grundes, wenn Gately den Eintrag noch nie synchronisiert hat (Wert unbekannt), wenn der Wert beim Anbieter vom zuletzt synchronisierten abweicht (etwa nach einer Änderung in der Konsole) oder wenn bei Anbietern, die Datensatzgruppen verwalten (Huawei Cloud, Route 53, Gandi, NS1, GoDaddy), die Gruppe noch weitere Werte enthält; synchronisieren Sie dann zuerst einmal oder bereinigen Sie es in der Konsole des Anbieters;
 - Existiert der Eintrag beim Anbieter nicht mehr, gilt das als Erfolg;
 - Entfernen Sie beim Bearbeiten einer Aufgabe einen Eintrag und setzen das Häkchen, wird die zu speichernde Konfiguration zuerst geprüft; schlägt die Prüfung fehl, bleiben die Einträge beim Anbieter erhalten;
-- DuckDNS, Namecheap, DynDNS2 und der benutzerdefinierte Callback haben keine Lösch-API, daher wird die Option nicht angezeigt und der Eintrag beim Anbieter muss von Hand gelöscht werden.
+- DuckDNS kann A und AAAA nur gemeinsam löschen. Wird nur einer der beiden gelöscht, schreibt Gately die andere Adresse direkt danach zurück; die Domain hat dabei kurz keine Einträge. Vorher wird die aktuelle Adresse beim autoritativen DNS von DuckDNS geprüft; fängt das lokale Netzwerk ausgehendes DNS ab und ist die Prüfung nicht möglich, wird nichts gelöscht;
+- Namecheap, DynDNS2 und der benutzerdefinierte Callback haben keine Lösch-API, daher wird die Option nicht angezeigt und der Eintrag beim Anbieter muss von Hand gelöscht werden.
 
 Die Voreinstellung des Kästchens legen Sie in den Globalen Einstellungen fest.
 

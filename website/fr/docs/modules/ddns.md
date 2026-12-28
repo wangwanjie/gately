@@ -114,7 +114,8 @@ Quand vous supprimez un enregistrement (l’icône de suppression à droite de l
 - Rien n’est supprimé, et la raison est affichée, si Gately n’a pas encore synchronisé l’enregistrement (sa valeur est inconnue), si la valeur chez le fournisseur diffère de la dernière synchronisation (par exemple après une modification dans la console) ou si un fournisseur qui gère des jeux d’enregistrements (Huawei Cloud, Route 53, Gandi, NS1, GoDaddy) a encore d’autres valeurs dans le jeu ; synchronisez d’abord une fois ou réglez-le dans la console du fournisseur ;
 - Un enregistrement qui n’existe plus chez le fournisseur compte comme un succès ;
 - Si vous retirez un enregistrement en modifiant une tâche et cochez l’option, la configuration à enregistrer est d’abord validée, et les enregistrements chez le fournisseur ne sont pas supprimés si la validation échoue ;
-- DuckDNS, Namecheap, DynDNS2 et le rappel personnalisé n’ont pas d’API de suppression : l’option n’est pas proposée et l’enregistrement chez le fournisseur doit être supprimé à la main.
+- DuckDNS ne peut effacer A et AAAA qu’ensemble. Si un seul est supprimé, Gately réécrit l’autre adresse juste après, le domaine reste donc brièvement sans enregistrement. L’adresse actuelle est d’abord vérifiée auprès du DNS faisant autorité de DuckDNS ; si le réseau local intercepte le DNS sortant et empêche la vérification, rien n’est supprimé ;
+- Namecheap, DynDNS2 et le rappel personnalisé n’ont pas d’API de suppression : l’option n’est pas proposée et l’enregistrement chez le fournisseur doit être supprimé à la main.
 
 L’état par défaut de la case se règle dans les Paramètres globaux.
 

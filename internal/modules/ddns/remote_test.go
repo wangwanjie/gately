@@ -231,7 +231,7 @@ func TestAPIRemoteDelete(t *testing.T) {
 
 	// 不支持删除的服务商
 	m.mu.Lock()
-	m.cfg.Tasks[0].Provider = "duckdns"
+	m.cfg.Tasks[0].Provider = "namecheap"
 	m.mu.Unlock()
 	if code, body := post("t1", nil); code != 400 || !strings.Contains(body, "不支持删除") {
 		t.Fatalf("不支持删除时应返回 400: %d %s", code, body)

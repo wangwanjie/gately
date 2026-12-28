@@ -5,27 +5,45 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
+
+	"golang.org/x/net/dns/dnsmessage"
 )
 
-// 本文件实现 DuckDNS（https://www.duckdns.org/spec.jsp）。它只有一个更新接口：
-//   - 每个域名各有一条 A、AAAA、TXT，TXT 对其下所有子域名生效（_acme-challenge.foo 与 foo 共用一条）。
+// 本文件实现 DuckDNS（https://www.duckdns.org/spec.jsp）。它只有一个更新接口，限制如下：
+//   - 每个域名各有一条 A、AAAA、TXT，TXT 对其下所有子域名生效（_acme-challenge.foo 与 foo 共用一条）；
+//   - clear=true 会同时清除 A 与 AAAA，不能只清除其中一种；
+//   - 没有查询接口，当前地址只能向权威 DNS 查询。
 
 const duckdnsZone = "duckdns.org"
 
 // duckdnsTXTInterval 与 DuckDNS 的 TXT TTL（60 秒）一致。
 const duckdnsTXTInterval = 60 * time.Second
 
+// duckdnsRestoreTimeout 是清除后恢复另一种地址的总时限。
+const duckdnsRestoreTimeout = 30 * time.Second
+
 type duckdns struct {
 	token    string
 	hc       *http.Client
 	endpoint string
+	// nameservers 为权威 DNS（host:port），留空使用官方服务器，测试中替换
+	nameservers []string
+	// current 缓存删除过程中各域名的地址（键为 "类型 域名"）。同一次操作先后删除 A 与 AAAA 时，
+	// 权威 DNS 可能还没有更新，不能重新查询，否则会把刚删除的地址恢复回去。
+	// 每次删除操作使用新的实例并逐条调用，不需要加锁
+	current map[string]string
 }
 
-var _ SingleTXTProvider = (*duckdns)(nil)
+var (
+	_ SingleTXTProvider = (*duckdns)(nil)
+	_ recordDeleter     = (*duckdns)(nil)
+)
 
 // update 调用更新接口。令牌在查询串里，返回的错误需要去掉它。
 func (d *duckdns) update(ctx context.Context, q url.Values) error {
@@ -117,4 +135,134 @@ func (d *duckdns) TXTInterval() time.Duration {
 // TXTZone 返回固定的主域名。duckdns.org 本身是公共后缀，按 SOA 识别会被当作不可用的区域。
 func (d *duckdns) TXTZone() string {
 	return duckdnsZone
+}
+
+// findRecords 向权威 DNS 查询当前地址。A 与 AAAA 都要查到结果：清除时两种会一起被清掉，另一种需要恢复。
+func (d *duckdns) findRecords(ctx context.Context, r Record) ([]remoteRecord, error) {
+	name, err := duckdnsName(r.FQDN())
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := d.current[r.Type+" "+name]; !ok {
+		v4, err := d.lookup(ctx, name, dnsmessage.TypeA)
+		if err != nil {
+			return nil, err
+		}
+		v6, err := d.lookup(ctx, name, dnsmessage.TypeAAAA)
+		if err != nil {
+			return nil, err
+		}
+		if d.current == nil {
+			d.current = make(map[string]string)
+		}
+		d.current["A "+name], d.current["AAAA "+name] = v4, v6
+	}
+	v := d.current[r.Type+" "+name]
+	if v == "" {
+		return nil, nil
+	}
+	return []remoteRecord{{id: name, values: []string{v}}}, nil
+}
+
+// removeRecord 清除域名的地址，并恢复不在本次删除范围内的另一种地址。
+func (d *duckdns) removeRecord(ctx context.Context, r Record, rec remoteRecord) error {
+	name := rec.id
+	if err := d.update(ctx, url.Values{"domains": {name}, "clear": {"true"}}); err != nil {
+		return err
+	}
+	d.current[r.Type+" "+name] = ""
+	other := "AAAA"
+	if r.Type == "AAAA" {
+		other = "A"
+	}
+	v := d.current[other+" "+name]
+	if v == "" {
+		return nil
+	}
+	// 清除已经生效，即使请求方此时断开也要把另一种地址写回去
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), duckdnsRestoreTimeout)
+	defer cancel()
+	if _, err := UpsertWithRetry(rctx, d, Record{Zone: duckdnsZone, Sub: name, Type: other, Value: v}); err != nil {
+		return fmt.Errorf("DuckDNS 只能同时清除 A 与 AAAA，清除后恢复 %s %s 失败，请手动恢复: %w", other, v, err)
+	}
+	return nil
+}
+
+// lookup 依次向权威 DNS 查询 name 的地址，没有记录时返回空字符串。
+func (d *duckdns) lookup(ctx context.Context, name string, typ dnsmessage.Type) (string, error) {
+	servers := d.nameservers
+	if len(servers) == 0 {
+		servers = []string{"ns1.duckdns.org:53", "ns2.duckdns.org:53", "ns3.duckdns.org:53"}
+	}
+	var errs []error
+	for _, s := range servers {
+		v, err := queryAuthoritative(ctx, s, name+"."+duckdnsZone+".", typ)
+		if err == nil {
+			return v, nil
+		}
+		errs = append(errs, err)
+	}
+	return "", fmt.Errorf("向 DuckDNS 的权威 DNS 查询 %s 的当前地址失败，未删除: %w", name, errors.Join(errs...))
+}
+
+// queryAuthoritative 向 server 查询 A 或 AAAA。只接受带权威标志的应答：
+// 出站 DNS 被路由器或代理接管时，应答可能是缓存、伪造地址或被过滤掉的 AAAA，据此清除会丢失另一种地址。
+func queryAuthoritative(ctx context.Context, server, fqdn string, typ dnsmessage.Type) (string, error) {
+	name, err := dnsmessage.NewName(fqdn)
+	if err != nil {
+		return "", err
+	}
+	id := uint16(time.Now().UnixNano())
+	q := dnsmessage.Message{
+		Header:    dnsmessage.Header{ID: id},
+		Questions: []dnsmessage.Question{{Name: name, Type: typ, Class: dnsmessage.ClassINET}},
+	}
+	pkt, err := q.Pack()
+	if err != nil {
+		return "", err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	conn, err := (&net.Dialer{}).DialContext(ctx, "udp", server)
+	if err != nil {
+		return "", err
+	}
+	defer conn.Close()
+	if dl, ok := ctx.Deadline(); ok {
+		_ = conn.SetDeadline(dl)
+	}
+	if _, err := conn.Write(pkt); err != nil {
+		return "", err
+	}
+	buf := make([]byte, 1500)
+	n, err := conn.Read(buf)
+	if err != nil {
+		return "", err
+	}
+	var m dnsmessage.Message
+	if err := m.Unpack(buf[:n]); err != nil {
+		return "", err
+	}
+	if !m.Response || m.ID != id {
+		return "", fmt.Errorf("%s 返回了不匹配的应答", server)
+	}
+	if !m.Authoritative {
+		return "", fmt.Errorf("%s 的应答不是权威应答，DNS 可能被本地网络接管", server)
+	}
+	if m.RCode != dnsmessage.RCodeSuccess && m.RCode != dnsmessage.RCodeNameError {
+		return "", fmt.Errorf("%s 返回 %s", server, m.RCode)
+	}
+	for _, a := range m.Answers {
+		switch b := a.Body.(type) {
+		case *dnsmessage.AResource:
+			if typ == dnsmessage.TypeA {
+				return netip.AddrFrom4(b.A).String(), nil
+			}
+		case *dnsmessage.AAAAResource:
+			if typ == dnsmessage.TypeAAAA {
+				return netip.AddrFrom16(b.AAAA).String(), nil
+			}
+		}
+	}
+	return "", nil
 }

@@ -37,7 +37,7 @@ func SupportsDelete(name string) bool {
 	}
 	switch name {
 	case "alidns", "cloudflare", "tencentcloud", "dnspod", "dnspodcom", "huaweicloud", "godaddy", "porkbun",
-		"dynv6", "route53", "gandi", "ns1", "bunny", "ovh":
+		"dynv6", "route53", "gandi", "ns1", "bunny", "ovh", "duckdns":
 		return true
 	}
 	// 通过 Register 注册的扩展服务商在描述中声明能力

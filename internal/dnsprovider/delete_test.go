@@ -182,12 +182,12 @@ func TestTencentCloudDelete(t *testing.T) {
 
 // 不支持删除的服务商返回 ErrDeleteUnsupported，描述中不声明删除能力。
 func TestDeleteUnsupported(t *testing.T) {
-	p, _ := New("duckdns", Credentials{Secret: "x"}, http.DefaultClient)
-	if _, err := Delete(context.Background(), p, Record{Zone: "duckdns.org", Sub: "a", Type: "A"}); !errors.Is(err, ErrDeleteUnsupported) {
+	p, _ := New("namecheap", Credentials{Secret: "x"}, http.DefaultClient)
+	if _, err := Delete(context.Background(), p, Record{Zone: "example.com", Sub: "a", Type: "A"}); !errors.Is(err, ErrDeleteUnsupported) {
 		t.Fatalf("应返回 ErrDeleteUnsupported: %v", err)
 	}
-	if m, _ := Lookup("duckdns"); m.SupportsDelete {
-		t.Fatal("duckdns 不应声明支持删除")
+	if m, _ := Lookup("namecheap"); m.SupportsDelete {
+		t.Fatal("namecheap 不应声明支持删除")
 	}
 	if m, _ := Lookup("cloudflare"); !m.SupportsDelete {
 		t.Fatal("cloudflare 应声明支持删除")
