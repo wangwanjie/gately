@@ -91,6 +91,7 @@
   "%s 不是有效的 JSON": "%s não é um JSON válido",
   "%s 不是目录": "%s não é um diretório",
   "%s 不满足来源 IP 访问控制，已断开": "%s não passa no controle de acesso por IP de origem, desconectado",
+  "%s 与 %s 共用 DuckDNS 的解析，不能单独删除": "%s compartilha os registros do DuckDNS com %s e não pode ser excluído separadamente",
   "%s 与 %s 匹配同一协议，每种协议只能有一条路由": "%s e %s correspondem ao mesmo protocolo; cada protocolo admite apenas uma rota",
   "%s 与 %s 的请求头条件相同且都未填写域名，后一条永远不会命中": "%s e %s têm as mesmas condições de cabeçalho e nenhuma define domínio; a segunda nunca corresponderá",
   "%s 与 %s 都未填写域名，同一协议只能有一条": "%s e %s não têm domínios; um protocolo admite apenas uma rota assim",

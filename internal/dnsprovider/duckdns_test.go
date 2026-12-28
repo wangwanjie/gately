@@ -214,6 +214,14 @@ func TestDuckDNSDelete(t *testing.T) {
 			t.Fatalf("应答不可信时不应清除: %v %v", err, f.queries)
 		}
 	})
+	t.Run("下级名称不能单独删除", func(t *testing.T) {
+		f := &fakeDuck{a: v4}
+		r := duckRec("A", v4)
+		r.Sub = "www.foo"
+		if _, err := Delete(ctx, newDuck(t, f), r); err == nil || len(f.queries) != 0 || f.a != v4 {
+			t.Fatalf("不应清除账号域名的地址: %v %v", err, f.queries)
+		}
+	})
 	t.Run("恢复失败要报错", func(t *testing.T) {
 		f := &fakeDuck{a: v4, aaaa: v6, failRestore: true}
 		if _, err := Delete(ctx, newDuck(t, f), duckRec("A", v4)); err == nil || !strings.Contains(err.Error(), v6) {

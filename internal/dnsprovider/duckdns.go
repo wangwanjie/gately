@@ -143,6 +143,10 @@ func (d *duckdns) findRecords(ctx context.Context, r Record) ([]remoteRecord, er
 	if err != nil {
 		return nil, err
 	}
+	// 下级名称与账号域名共用解析，清除会连带清掉账号域名的地址，它可能由另一条记录在使用
+	if base := name + "." + duckdnsZone; !strings.EqualFold(r.FQDN(), base) {
+		return nil, fmt.Errorf("%s 与 %s 共用 DuckDNS 的解析，不能单独删除", r.FQDN(), base)
+	}
 	if _, ok := d.current[r.Type+" "+name]; !ok {
 		v4, err := d.lookup(ctx, name, dnsmessage.TypeA)
 		if err != nil {
