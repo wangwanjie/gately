@@ -119,12 +119,12 @@ func (d *duckdns) AddTXT(ctx context.Context, zone, sub, value string) error {
 }
 
 // DeleteTXT 清除该域名的 TXT。每个域名只有一条，逐个验证时清除的就是刚写入的值；带 txt 参数时 clear 不影响 A/AAAA。
-func (d *duckdns) DeleteTXT(ctx context.Context, zone, sub, value string) error {
+func (d *duckdns) DeleteTXT(ctx context.Context, zone, sub, _ string) error {
 	name, err := duckdnsName(Record{Zone: zone, Sub: sub}.FQDN())
 	if err != nil {
 		return err
 	}
-	return d.update(ctx, url.Values{"domains": {name}, "txt": {value}, "clear": {"true"}})
+	return d.update(ctx, url.Values{"domains": {name}, "txt": {""}, "clear": {"true"}})
 }
 
 // TXTInterval 等待上一个验证值的缓存过期。

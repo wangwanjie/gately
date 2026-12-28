@@ -64,7 +64,7 @@ func init() {
 		if err := requireCreds(c, false, true); err != nil {
 			return nil, err
 		}
-		return &duckdns{token: c.Secret, hc: hc, endpoint: "https://www.duckdns.org/update"}, nil
+		return &duckdns{token: strings.TrimSpace(c.Secret), hc: hc, endpoint: "https://www.duckdns.org/update"}, nil
 	})
 	register(Meta{
 		Name:  "callback",

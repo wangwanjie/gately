@@ -2,15 +2,20 @@ package dnsprovider
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
 
+	legoduck "github.com/go-acme/lego/v4/providers/dns/duckdns"
 	"golang.org/x/net/dns/dnsmessage"
 )
 
@@ -253,5 +258,62 @@ func TestDuckDNSErrorRedacted(t *testing.T) {
 	var he *HTTPError
 	if err := d.AddTXT(context.Background(), "duckdns.org", "foo", "v"); !errors.As(err, &he) || he.Status != 502 {
 		t.Fatalf("应返回 HTTP 状态码: %v", err)
+	}
+}
+
+// recordTransport 记录请求的查询参数并返回 OK。
+type recordTransport struct{ got []url.Values }
+
+func (r *recordTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	r.got = append(r.got, req.URL.Query())
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("OK")), Request: req}, nil
+}
+
+// 没有真实账号可用，以 lego 的 DuckDNS 实现为参照：写入与清除 TXT 的请求参数应一致。
+func TestDuckDNSMatchesLego(t *testing.T) {
+	const domain, keyAuth = "foo.duckdns.org", "token.thumbprint"
+	// lego 默认会联网查询 CNAME，关闭后测试不依赖网络
+	t.Setenv("LEGO_DISABLE_CNAME_SUPPORT", "true")
+	want, got := &recordTransport{}, &recordTransport{}
+	cfg := legoduck.NewDefaultConfig()
+	cfg.Token, cfg.HTTPClient = "tok", &http.Client{Transport: want}
+	lp, err := legoduck.NewDNSProviderConfig(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lp.Present(domain, "", keyAuth); err != nil {
+		t.Fatal(err)
+	}
+	if err := lp.CleanUp(domain, "", keyAuth); err != nil {
+		t.Fatal(err)
+	}
+
+	// 粘贴令牌时带入的首尾空白应去掉
+	p, err := New("duckdns", Credentials{Secret: " tok\n"}, &http.Client{Transport: got})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256([]byte(keyAuth))
+	value := base64.RawURLEncoding.EncodeToString(sum[:])
+	d := p.(*duckdns)
+	if err := d.AddTXT(context.Background(), "duckdns.org", "_acme-challenge.foo", value); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.DeleteTXT(context.Background(), "duckdns.org", "_acme-challenge.foo", value); err != nil {
+		t.Fatal(err)
+	}
+	if len(want.got) != 2 || len(got.got) != 2 {
+		t.Fatalf("请求数: lego %d，Gately %d", len(want.got), len(got.got))
+	}
+	for i := range want.got {
+		w := want.got[i]
+		// lego 传完整域名，接口两种写法都接受；写入时的 clear=false 等同不传
+		w.Set("domains", strings.TrimSuffix(w.Get("domains"), ".duckdns.org"))
+		if w.Get("clear") == "false" {
+			w.Del("clear")
+		}
+		if w.Encode() != got.got[i].Encode() {
+			t.Fatalf("第 %d 个请求不一致:\nlego   %s\nGately %s", i+1, w.Encode(), got.got[i].Encode())
+		}
 	}
 }
