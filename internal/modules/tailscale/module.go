@@ -411,15 +411,19 @@ func bringUp(ctx context.Context, rt *instRuntime, log *logbuf.Logger, cli strin
 		case <-time.After(time.Second):
 		}
 	}
+	// up --reset 在节点尚未进入 Running 时会清掉 Service 的宣告，包括其他工具在同一节点上发布的，先记下来，完成后恢复
+	advertised := advertisedServices(cli, global)
 	args := append(append([]string{}, global...), in.UpArgs()...)
 	// 登录链接可把本机登记到任意 tailnet，日志里只保留主机部分，完整链接通过状态接口提供给有写权限的身份
 	if err := proc.Run(ctx, proc.Spec{Path: cli, Args: args, LogLine: proc.MaskURLPaths}, log); err != nil && ctx.Err() == nil {
 		fail("tailscale up 失败: " + err.Error())
 		return
 	}
-	if ctx.Err() == nil {
-		log.Infof("tailscale up 已完成")
+	if ctx.Err() != nil {
+		return
 	}
+	log.Infof("tailscale up 已完成")
+	restoreAdvertised(ctx, log, cli, global, advertised, nil)
 }
 
 // rawPeer 对应 tailscale status --json 中的节点。

@@ -1,6 +1,7 @@
 package tailscale
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -220,7 +222,92 @@ type serveState struct {
 	at time.Time
 }
 
-// runServe 把规则列表应用到 tailscaled：先 reset 清空，再逐条添加已启用的规则。规则列表为空且无需清理时什么也不做，
+// queryServeConfig 读取 tailscaled 当前的 Serve 配置。命令成功但没有输出 JSON 时视为空配置。
+func queryServeConfig(cli string, global []string) (*rawServeStatus, error) {
+	out, err := proc.Output(statusTimeout, cli, append(append([]string{}, global...), "serve", "status", "--json"), nil)
+	if err != nil {
+		msg := strings.TrimSpace(string(out))
+		if msg == "" {
+			msg = err.Error()
+		}
+		return nil, errors.New(msg)
+	}
+	return decodeServeStatus(out)
+}
+
+// decodeServeStatus 解析 serve status --json。命令行与 tailscaled 版本不一致时 JSON 前会有一行警告，从第一个 { 开始解析。
+func decodeServeStatus(out []byte) (*rawServeStatus, error) {
+	raw := &rawServeStatus{}
+	i := bytes.IndexByte(out, '{')
+	if i < 0 {
+		return raw, nil
+	}
+	if err := json.NewDecoder(bytes.NewReader(out[i:])).Decode(raw); err != nil {
+		return nil, fmt.Errorf("无法解析 Serve 配置: %w", err)
+	}
+	return raw, nil
+}
+
+// clearNodeServe 清空节点名称下的 Serve / Funnel 配置，返回失败原因。serve reset 会把节点上的 Tailscale Services
+// 一并清掉，存在 Service 时改为逐个端口移除。run 执行一条 tailscale 命令并返回失败原因。
+func clearNodeServe(cli string, global []string, run func(args ...string) string) string {
+	raw, err := queryServeConfig(cli, global)
+	if err != nil {
+		return err.Error()
+	}
+	if len(raw.Services) == 0 {
+		return run("serve", "reset")
+	}
+	for port, h := range raw.TCP {
+		flag := "--https="
+		if h.TCPForward != "" {
+			flag = "--tcp="
+		} else if h.HTTP {
+			flag = "--http="
+		}
+		msg := run("serve", "--yes", flag+port, "off")
+		// 节点改名后旧名称的配置无法用命令单独移除，也不再响应请求，忽略
+		if msg != "" && !strings.Contains(msg, "handler does not exist") {
+			return msg
+		}
+	}
+	return ""
+}
+
+// advertisedServices 返回 tailscaled 当前宣告的 Service（svc:名称），读取失败时为空。
+func advertisedServices(cli string, global []string) []string {
+	out, err := proc.Output(statusTimeout, cli, append(append([]string{}, global...), "debug", "prefs"), nil)
+	i := bytes.IndexByte(out, '{')
+	if err != nil || i < 0 {
+		return nil
+	}
+	var prefs struct {
+		AdvertiseServices []string `json:"AdvertiseServices"`
+	}
+	if json.NewDecoder(bytes.NewReader(out[i:])).Decode(&prefs) != nil {
+		return nil
+	}
+	return prefs.AdvertiseServices
+}
+
+// restoreAdvertised 重新宣告 before 中因 tailscale up 丢失的 Service，待撤销的除外。
+func restoreAdvertised(ctx context.Context, log *logbuf.Logger, cli string, global, before, retired []string) {
+	if len(before) == 0 {
+		return
+	}
+	now := advertisedServices(cli, global)
+	for _, svc := range before {
+		name := strings.TrimPrefix(svc, "svc:")
+		if slices.Contains(now, svc) || slices.Contains(retired, name) {
+			continue
+		}
+		if msg, _ := runServeCmd(ctx, log, cli, append(append([]string{}, global...), "serve", "advertise", svc)); msg != "" {
+			log.Warnf("恢复 Service %s 的宣告失败: %s", name, proc.MaskURLPaths(msg))
+		}
+	}
+}
+
+// runServe 把规则列表应用到 tailscaled：先清空节点名称下的配置（保留 Services），再逐条添加已启用的规则。规则列表为空且无需清理时什么也不做，
 // 不改动用户在命令行里手工配置的 serve。gen 用于丢弃被后来的修改取代的应用。不使用模块锁。
 func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli string, global []string, gen int64, resetIfEmpty bool) {
 	rt.serveRun.Lock()
@@ -241,7 +328,10 @@ func (rt *instRuntime) runServe(ctx context.Context, log *logbuf.Logger, cli str
 		rt.setServe(st)
 	}()
 
-	if msg, _ := runServeCmd(ctx, log, cli, append(append([]string{}, global...), "serve", "reset")); msg != "" {
+	if msg := clearNodeServe(cli, global, func(args ...string) string {
+		msg, _ := runServeCmd(ctx, log, cli, append(append([]string{}, global...), args...))
+		return msg
+	}); msg != "" {
 		st.err = "清空 Serve 配置失败: " + msg
 		log.Errorf("%s", proc.MaskURLPaths(st.err))
 		return
@@ -337,8 +427,25 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 		return
 	}
 	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
-	if out, err := proc.Output(serveResetTimeout, cli, append(in.CLIArgs(dir), "serve", "reset"), nil); err != nil {
-		log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(strings.TrimSpace(string(out))))
+	global := in.CLIArgs(dir)
+	// 所有命令共用一个时限，避免长时间占用模块锁
+	deadline := time.Now().Add(serveResetTimeout)
+	run := func(args ...string) string {
+		left := time.Until(deadline)
+		if left <= 0 {
+			return "执行超时"
+		}
+		out, err := proc.Output(left, cli, append(append([]string{}, global...), args...), nil)
+		if err == nil {
+			return ""
+		}
+		if msg := strings.TrimSpace(string(out)); msg != "" {
+			return msg
+		}
+		return err.Error()
+	}
+	if msg := clearNodeServe(cli, global, run); msg != "" {
+		log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(msg))
 		return
 	}
 	log.Infof("已撤销 Serve / Funnel 配置")
@@ -364,20 +471,29 @@ func (m *Module) kickServeLocked(key string, resetIfEmpty bool) {
 	go rt.runServe(rt.serveCtx, log, cli, global, gen, resetIfEmpty)
 }
 
-// rawServeStatus 对应 tailscale serve status --json：TCP 按端口记录协议（HTTPS / HTTP 为 true，或 TCPForward 转发），
-// Web 按 主机:端口 记录各路径的反向代理，AllowFunnel 记录对公网开放的 主机:端口。
-type rawServeStatus struct {
+// rawServeConfig 是节点或一个 Service 的 Serve 配置：TCP 按端口记录协议（HTTPS / HTTP 为 true，或 TCPForward 转发），
+// Web 按 主机:端口 记录各路径的反向代理。
+type rawServeConfig struct {
 	TCP map[string]struct {
-		HTTPS      bool   `json:"HTTPS"`
-		HTTP       bool   `json:"HTTP"`
-		TCPForward string `json:"TCPForward"`
+		HTTPS         bool   `json:"HTTPS"`
+		HTTP          bool   `json:"HTTP"`
+		TCPForward    string `json:"TCPForward"`
+		TerminateTLS  string `json:"TerminateTLS"`
+		ProxyProtocol int    `json:"ProxyProtocol"`
 	} `json:"TCP"`
 	Web map[string]struct {
 		Handlers map[string]struct {
 			Proxy string `json:"Proxy"`
 		} `json:"Handlers"`
 	} `json:"Web"`
-	AllowFunnel map[string]bool `json:"AllowFunnel"`
+}
+
+// rawServeStatus 对应 tailscale serve status --json：顶层为节点名称下的配置，Services 按 svc:名称 记录各个 Service，
+// AllowFunnel 记录对公网开放的 主机:端口。
+type rawServeStatus struct {
+	rawServeConfig
+	Services    map[string]*rawServeConfig `json:"Services"`
+	AllowFunnel map[string]bool            `json:"AllowFunnel"`
 }
 
 // ServeApplied 是 tailscaled 当前实际生效的一条反向代理。
@@ -393,8 +509,8 @@ type ServeApplied struct {
 
 // parseServeStatus 解析 serve status --json，输出不是 JSON（例如“没有配置”）时返回空列表。
 func parseServeStatus(out []byte) []ServeApplied {
-	var raw rawServeStatus
-	if json.Unmarshal(out, &raw) != nil {
+	raw, err := decodeServeStatus(out)
+	if err != nil {
 		return []ServeApplied{}
 	}
 	list := []ServeApplied{}
@@ -455,6 +571,12 @@ type ServeView struct {
 	Running bool `json:"running"`
 }
 
+// sameTarget 判断后端地址是否相同：忽略末尾的 /，以及 IPv6 地址的方括号（tailscale 保存 http://[::1]:80 时会去掉括号）。
+func sameTarget(a, b string) bool {
+	norm := strings.NewReplacer("[", "", "]", "")
+	return norm.Replace(strings.TrimSuffix(a, "/")) == norm.Replace(strings.TrimSuffix(b, "/"))
+}
+
 // serveURL 返回规则的访问地址。
 func serveURL(dns string, r *ServeRule) string {
 	if dns == "" {
@@ -472,6 +594,18 @@ func serveURL(dns string, r *ServeRule) string {
 		u += r.Path
 	}
 	return u
+}
+
+// maskAuthLinks 在 canSeeURL 为 false 时抹掉错误信息里授权链接的路径。
+func maskAuthLinks(msg string, canSeeURL bool) string {
+	if canSeeURL || msg == "" {
+		return msg
+	}
+	lines := strings.Split(msg, "\n")
+	for i := range lines {
+		lines[i] = proc.MaskURLPaths(lines[i])
+	}
+	return strings.Join(lines, "\n")
 }
 
 // serveView 组合规则、应用结果与 tailscaled 的实际配置。canSeeURL 为 false 时抹掉错误信息里的授权链接路径。
@@ -506,21 +640,11 @@ func (m *Module) serveView(key string, canSeeURL bool) (ServeView, bool) {
 			}
 		}
 	}
-	mask := func(msg string) string {
-		if canSeeURL || msg == "" {
-			return msg
-		}
-		lines := strings.Split(msg, "\n")
-		for i := range lines {
-			lines[i] = proc.MaskURLPaths(lines[i])
-		}
-		return strings.Join(lines, "\n")
-	}
-	v.Error = mask(v.Error)
+	v.Error = maskAuthLinks(v.Error, canSeeURL)
 	for _, r := range inst.Serves {
-		rv := ServeRuleView{ServeRule: r, Error: mask(st.ruleErr[r.ID]), URL: serveURL(v.DNSName, &r)}
+		rv := ServeRuleView{ServeRule: r, Error: maskAuthLinks(st.ruleErr[r.ID], canSeeURL), URL: serveURL(v.DNSName, &r)}
 		for _, a := range v.Applied {
-			if a.Proto == r.Proto && a.Port == r.Port && a.Path == r.Path && a.Funnel == r.Funnel && strings.TrimSuffix(a.Target, "/") == strings.TrimSuffix(r.Target, "/") {
+			if a.Proto == r.Proto && a.Port == r.Port && a.Path == r.Path && a.Funnel == r.Funnel && sameTarget(a.Target, r.Target) {
 				rv.Active = r.Enable
 			}
 		}

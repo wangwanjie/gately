@@ -654,3 +654,68 @@ func TestServeResetOnDisableAndDelete(t *testing.T) {
 		})
 	}
 }
+
+// TestServeKeepsForeignServices 是 issue 231 的回归用例：节点上有其他工具创建的 Service 时，
+// 应用 Serve 规则与停用实例都不能执行 serve reset（会清掉全部 Service），改为逐个端口移除。
+func TestServeKeepsForeignServices(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	_, url, calls := startServeModule(t, `case "$*" in
+*"serve status --json"*) echo '{"TCP":{"9999":{"TCPForward":"127.0.0.1:1"},"81":{"HTTP":true}},"Web":{"old.ts.net:81":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:1"}}}},"Services":{"svc:docktail":{"TCP":{"443":{"HTTPS":true}}}}}'; exit 0;;
+*"--http=81 off"*) echo "error: failed to remove web serve: handler does not exist"; exit 1;;
+`+runningStatus+`
+esac
+exit 0`, true)
+	waitUp(t, calls)
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": []ServeRule{{Enable: true, Proto: "http", Target: "8080"}}}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "规则应用", func() bool { return strings.Contains(strings.Join(serveCalls(calls), "\n"), "--bg --http=80") })
+	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": false}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	all := strings.Join(serveCalls(calls), "\n")
+	if strings.Contains(all, "reset") || strings.Contains(all, "docktail") {
+		t.Errorf("不应影响其他工具的 Service:\n%s", all)
+	}
+	if strings.Count(all, "serve --yes --tcp=9999 off") != 2 {
+		t.Errorf("应用与停用时都应逐个端口移除:\n%s", all)
+	}
+}
+
+func waitUp(t *testing.T, calls string) {
+	t.Helper()
+	waitFor(t, "tailscale up 完成", func() bool {
+		b, _ := os.ReadFile(calls)
+		return strings.Contains(string(b), " up ")
+	})
+}
+
+// TestUpRestoresAdvertised 验证 tailscale up --reset 清掉的宣告会恢复，包括其他工具发布的 Service。
+func TestUpRestoresAdvertised(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	flag := filepath.Join(t.TempDir(), "up-done")
+	_, url, calls := startServeModule(t, `case "$*" in
+*"debug prefs"*) if [ -f `+flag+` ]; then echo '{"AdvertiseServices":["svc:kept"]}'; else echo '{"AdvertiseServices":["svc:docktail","svc:kept"]}'; fi;;
+*" up "*) touch `+flag+`;;
+`+runningStatus+`
+esac
+exit 0`, false)
+	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": true}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "启动完成", func() bool { return strings.Contains(strings.Join(serveCalls(calls), "\n"), "advertise svc:docktail") })
+	all := strings.Join(serveCalls(calls), "\n")
+	if !strings.Contains(all, "serve advertise svc:docktail") || strings.Contains(all, "advertise svc:kept") {
+		t.Errorf("只应恢复丢失的宣告:\n%s", all)
+	}
+}
+
+func TestSameTarget(t *testing.T) {
+	if !sameTarget("http://[::1]:3000/", "http://::1:3000") || sameTarget("http://a:1", "http://a:2") {
+		t.Error("后端地址比较错误")
+	}
+}
