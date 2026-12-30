@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -362,5 +363,37 @@ func TestCountWriterBytes(t *testing.T) {
 	_, _ = cw.Write(make([]byte, 60))
 	if done != 100 || total != 100 {
 		t.Errorf("应截断为 100/100，实际 %d/%d", done, total)
+	}
+}
+
+// 同一镜像的不同写法只拉取一次，不会争用镜像加速标签
+func TestBatchSharedImageSpellings(t *testing.T) {
+	refs := []string{"nginx", "nginx:latest", "docker.io/library/nginx:latest", "library/nginx"}
+	for _, r := range refs {
+		if pullKey(r) != pullKey("nginx") {
+			t.Errorf("%s 应与 nginx 相同: %s", r, pullKey(r))
+		}
+	}
+	for _, r := range []string{"nginx:1", "ghcr.io/library/nginx", "nginx@sha256:" + strings.Repeat("a", 64), "user/nginx"} {
+		if pullKey(r) == pullKey("nginx") {
+			t.Errorf("%s 不应与 nginx 相同", r)
+		}
+	}
+	f, host := startFake(t)
+	ids := addBatchContainers(f, len(refs), func(i int) string { return refs[i] })
+	var pulls atomic.Int32
+	f.onPull = func(string, http.ResponseWriter, *http.Request) bool {
+		pulls.Add(1)
+		return true
+	}
+	_, api := ctrAPI(t, host)
+	task := ctrWaitTask(t, startBatch(t, api, ids))
+	for i, it := range task.Items {
+		if it.State != itemDone {
+			t.Errorf("%s 应升级成功: %+v", refs[i], it)
+		}
+	}
+	if n := pulls.Load(); n != 1 {
+		t.Errorf("应只拉取一次，实际 %d 次", n)
 	}
 }

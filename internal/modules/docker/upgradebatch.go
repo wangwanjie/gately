@@ -73,6 +73,15 @@ func (s *sharedPulls) do(ref string, fn func() error) (shared bool, err error) {
 	return false, p.err
 }
 
+// pullKey 返回镜像引用的规范写法，同一镜像的不同写法得到相同的结果。
+func pullKey(ref string) string {
+	repo, tag, _ := normalizeRef(ref)
+	if tag == "" {
+		tag = "latest"
+	}
+	return repo + ":" + tag
+}
+
 // upgradeBatch 是批量升级任务的主体，ids 为去重后的完整容器 ID。
 func (m *Module) upgradeBatch(ctx context.Context, c *Client, ids []string, progress func(string)) error {
 	setItems(ctx, ids)
@@ -198,7 +207,9 @@ func (m *Module) pullUpgradeJob(ctx context.Context, c *Client, j *upgradeJob, p
 	}
 	if err == nil {
 		var shared bool
-		shared, err = pulls.do(ref, func() error {
+		// nginx、nginx:latest 与 docker.io/library/nginx 是同一个镜像，只拉取一次；
+		// 分开拉取还会争用同一个镜像加速标签：先完成的删除标签后，后完成的无法 tag 回原名
+		shared, err = pulls.do(pullKey(ref), func() error {
 			return m.pullForUpgrade(ctx, c, ref, j.log, itemReporter(ctx, j.idx))
 		})
 		if shared && err == nil {
