@@ -100,6 +100,19 @@ type RateLimit struct {
 	// Rules 为按路径的细粒度限流规则；所有命中的规则会叠加校验，任一不通过即返回 429。
 	// 校验按维度范围从小到大（ip、header、cookie → subnet → global）进行，与书写顺序无关
 	Rules []RateLimitRule `json:"rules,omitempty"`
+	// SiteOff 停用站点默认限流，RulesOff 停用按路径规则；停用的部分保留设置但不生效，只在 Enable 时有意义
+	SiteOff  bool `json:"siteOff,omitempty"`
+	RulesOff bool `json:"rulesOff,omitempty"`
+}
+
+// siteActive 判断站点默认限流是否生效。
+func (rl *RateLimit) siteActive() bool {
+	return rl.Enable && !rl.SiteOff && (rl.Rate > 0 || rl.MaxConns > 0)
+}
+
+// rulesActive 判断按路径规则是否生效。
+func (rl *RateLimit) rulesActive() bool {
+	return rl.Enable && !rl.RulesOff && len(rl.Rules) > 0
 }
 
 // RateLimitRule 是一条按路径与维度生效的限流规则。
@@ -439,11 +452,14 @@ func (s *Site) validateProxyExtras() error {
 		if rl.Rate < 0 || rl.MaxConns < 0 || rl.Burst < 0 {
 			return errors.New("限流参数不能为负数")
 		}
-		if rl.Rate <= 0 && rl.MaxConns <= 0 && len(rl.Rules) == 0 {
+		if !rl.siteActive() && !rl.rulesActive() {
 			return errors.New("限流需要设置每秒请求数、并发上限或路径规则")
 		}
-		if err := rl.validateRateLimitRules(); err != nil {
-			return err
+		// 停用的规则不生效，也不因其中未填完的内容阻止保存；重新启用时再校验
+		if rl.rulesActive() {
+			if err := rl.validateRateLimitRules(); err != nil {
+				return err
+			}
 		}
 	}
 	c := &s.Cache

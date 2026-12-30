@@ -50,7 +50,6 @@
   "compress": "压缩",
   "compressHelp": "文本类响应启用 br / gzip（后端已压缩的响应不会重复压缩）",
   "rateLimit": "限流",
-  "perClientIp": "按客户端 IP",
   "requestRate": "请求速率",
   "perSecond": "次/秒",
   "burst": "突发",
@@ -81,6 +80,5 @@
   "rateLimitLess": "收起",
   "rateLimitMethodsLabel": "限定方法",
   "rateLimitPresetLogin": "+ 登录防爆破",
-  "rateLimitPresetPublic": "+ 公开接口保护",
-  "rateLimitEmptyRules": "尚未添加规则，可手动添加或直接使用下方常用预设"
+  "rateLimitPresetPublic": "+ 公开接口保护"
 }

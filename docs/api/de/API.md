@@ -4039,6 +4039,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `maxConns` | integer |
 | `rate` | number |
 | `rules` | Array von `webservice.RateLimitRule` |
+| `rulesOff` | boolean |
+| `siteOff` | boolean |
 
 ### webservice.RateLimitRule
 

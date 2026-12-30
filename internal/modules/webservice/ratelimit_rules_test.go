@@ -385,3 +385,52 @@ func TestRateLimitRulesNarrowFirst(t *testing.T) {
 		}
 	}
 }
+
+// TestRateLimitSwitches 验证站点默认限流与按路径规则可分别停用，停用的部分保留设置但不生效。
+func TestRateLimitSwitches(t *testing.T) {
+	base := RateLimit{Enable: true, Rate: 0.01, Burst: 1, Rules: []RateLimitRule{{Path: "/login", KeyBy: "global", Rate: 0.01, Burst: 1}}}
+	ip := netip.MustParseAddr("203.0.113.1")
+	limited := func(c RateLimit, path string) bool {
+		rl := newRateLimiter(c)
+		req := httptest.NewRequest(http.MethodGet, "http://rl.test"+path, nil)
+		if rel, _, ok := rl.acquire(req, ip); ok {
+			rel()
+		}
+		_, _, ok := rl.acquire(req, ip)
+		return !ok
+	}
+	siteOff, rulesOff := base, base
+	siteOff.SiteOff, rulesOff.RulesOff = true, true
+	if limited(siteOff, "/assets/a.js") || !limited(siteOff, "/login") {
+		t.Error("停用站点默认限流后应只按路径规则限流")
+	}
+	rulesOff.Rate, rulesOff.Burst = 100, 100
+	if limited(rulesOff, "/login") {
+		t.Error("停用的路径规则不应生效")
+	}
+
+	check := func(c RateLimit) (RateLimit, error) {
+		s := Site{Domains: []string{"a.test"}, Targets: []string{"http://127.0.0.1:1"}, RateLimit: c}
+		err := s.validate(false)
+		return s.RateLimit, err
+	}
+	if got, err := check(siteOff); err != nil || got.Rate != 0.01 || !got.SiteOff {
+		t.Errorf("停用站点默认限流应保留数值: %+v %v", got, err)
+	}
+	// 停用的规则没填完也能保存
+	draft := base
+	draft.RulesOff, draft.Rules = true, []RateLimitRule{{}}
+	if got, err := check(draft); err != nil || len(got.Rules) != 1 {
+		t.Errorf("停用的规则不应阻止保存: %+v %v", got, err)
+	}
+	both := base
+	both.SiteOff, both.RulesOff = true, true
+	if _, err := check(both); err == nil {
+		t.Error("两部分都停用时不应允许启用限流")
+	}
+	noRules := base
+	noRules.SiteOff, noRules.Rules = true, nil
+	if _, err := check(noRules); err == nil {
+		t.Error("停用站点默认限流且没有规则时应校验失败")
+	}
+}

@@ -4039,6 +4039,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `maxConns` | integer |
 | `rate` | number |
 | `rules` | 陣列 of `webservice.RateLimitRule` |
+| `rulesOff` | boolean |
+| `siteOff` | boolean |
 
 ### webservice.RateLimitRule
 

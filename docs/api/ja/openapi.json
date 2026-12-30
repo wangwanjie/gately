@@ -6419,6 +6419,12 @@
               "$ref": "#/components/schemas/webservice.RateLimitRule"
             },
             "type": "array"
+          },
+          "rulesOff": {
+            "type": "boolean"
+          },
+          "siteOff": {
+            "type": "boolean"
           }
         },
         "type": "object"

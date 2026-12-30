@@ -4620,7 +4620,6 @@
   "限流路径 %q 不能含 .、.. 路径段或连续的 /": "Der Ratenbegrenzungspfad %q darf keine .- oder ..-Segmente oder aufeinanderfolgende / enthalten",
   "限流路径 %q 需以 / 开头且不含空格、? 或 #": "Der Ratenbegrenzungspfad %q muss mit / beginnen und darf keine Leerzeichen, ? oder # enthalten",
   "限流需要设置每秒请求数、并发上限或路径规则": "Die Ratenbegrenzung erfordert Anfragen pro Sekunde, ein Gleichzeitigkeitslimit oder Pfadregeln",
-  "限流需要设置每秒请求数或并发上限": "Die Ratenbegrenzung erfordert Anfragen pro Sekunde oder ein Limit für Gleichzeitigkeit",
   "限速选项暂不支持，已忽略": "Ratenbegrenzungsoptionen werden noch nicht unterstützt, ignoriert",
   "隐藏搜索按钮": "Suchschaltfläche ausblenden",
   "隐藏标题和图标": "Titel und Symbol ausblenden",

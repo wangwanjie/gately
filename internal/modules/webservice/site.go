@@ -234,7 +234,7 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	if h.rewrites, err = compileRewrites(s.Rewrites); err != nil {
 		return nil, err
 	}
-	if s.RateLimit.Enable && (s.RateLimit.Rate > 0 || s.RateLimit.MaxConns > 0 || len(s.RateLimit.Rules) > 0) {
+	if s.RateLimit.siteActive() || s.RateLimit.rulesActive() {
 		h.limiter = newRateLimiter(s.RateLimit)
 	}
 	if h.ipList, err = parsePrefixes(s.IPList); err != nil {

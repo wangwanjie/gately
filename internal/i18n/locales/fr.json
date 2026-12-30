@@ -4620,7 +4620,6 @@
   "限流路径 %q 不能含 .、.. 路径段或连续的 /": "Le chemin de débit %q ne peut pas contenir de segments . ou .. ni de / consécutifs",
   "限流路径 %q 需以 / 开头且不含空格、? 或 #": "Le chemin de débit %q doit commencer par / et ne contenir ni espace, ni ?, ni #",
   "限流需要设置每秒请求数、并发上限或路径规则": "La limitation de débit requiert un débit par seconde, une limite de connexions ou des règles par chemin",
-  "限流需要设置每秒请求数或并发上限": "La limitation de débit nécessite un nombre de requêtes par seconde ou une limite de concurrence",
   "限速选项暂不支持，已忽略": "Options de limitation de débit non prises en charge pour l'instant, ignorées",
   "隐藏搜索按钮": "Masquer le bouton de recherche",
   "隐藏标题和图标": "Masquer le titre et l'icône",

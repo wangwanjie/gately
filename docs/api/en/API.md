@@ -4039,6 +4039,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `maxConns` | integer |
 | `rate` | number |
 | `rules` | Array of `webservice.RateLimitRule` |
+| `rulesOff` | boolean |
+| `siteOff` | boolean |
 
 ### webservice.RateLimitRule
 

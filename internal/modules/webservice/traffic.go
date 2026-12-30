@@ -194,10 +194,10 @@ type rateLimiter struct {
 
 func newRateLimiter(c RateLimit) *rateLimiter {
 	rl := &rateLimiter{}
-	if c.Rate > 0 || c.MaxConns > 0 {
+	if c.siteActive() {
 		rl.site = newLimiter(c)
 	}
-	if len(c.Rules) > 0 {
+	if c.rulesActive() {
 		rl.rules = make([]rateLimitRule, 0, len(c.Rules))
 		for _, r := range c.Rules {
 			kind, name, _, _ := parseRateLimitKeyBy(r.KeyBy)

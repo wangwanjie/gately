@@ -1,12 +1,12 @@
 <template>
   <div class="site-ratelimit">
-    <!-- 整站默认限流：独立开关，避免用户记“填 0 才关闭整站限流” -->
+    <!-- 整站默认限流与按路径限流各有开关，停用的部分保留设置 -->
     <el-form-item :label="t('siteTraffic.rateLimit')">
       <div class="rl-toggles">
-        <el-checkbox v-model="siteDefaultOn" data-test="ratelimit-default-toggle" @change="onToggleDefault">
+        <el-checkbox :model-value="siteDefaultOn" data-test="ratelimit-default-toggle" @change="toggleDefault(!siteDefaultOn)">
           {{ t('siteTraffic.rateLimitSiteDefault') }}
         </el-checkbox>
-        <el-checkbox v-model="pathRulesOn" data-test="ratelimit-rules-toggle" @change="onToggleRules">
+        <el-checkbox :model-value="pathRulesOn" data-test="ratelimit-rules-toggle" @change="toggleRules(!pathRulesOn)">
           {{ t('siteTraffic.rateLimitRules') }}
         </el-checkbox>
       </div>
@@ -36,8 +36,6 @@
     <!-- 按路径限流规则：默认仅展示高频字段，低频（方法、并发上限）收进每行“更多” -->
     <el-form-item v-if="pathRulesOn" :label="t('siteTraffic.rateLimitRules')">
       <div class="rl-list">
-        <div v-if="site.rateLimit.rules.length === 0" class="rl-empty">{{ t('siteTraffic.rateLimitEmptyRules') }}</div>
-
         <div v-for="(r, i) in site.rateLimit.rules" :key="ruleKey(r)" class="rl-card" data-test="ratelimit-rule">
           <div class="rl-card-head">
             <el-input
@@ -141,23 +139,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-vue-next'
 import { cachePathError } from '../cachePath'
-
-// RateLimitRule 为按路径与维度生效的限流规则
-export interface RateLimitRule {
-  path: string
-  methods?: string[]
-  keyBy?: string
-  rate: number
-  burst: number
-  maxConns: number
-}
+import { rateLimitRulesOn, rateLimitSiteOn, setRateLimitSwitches, type RateLimitRule, type RateLimitSettings } from '../siteRateLimit'
 
 export interface RateLimitFields {
-  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number; rules: RateLimitRule[] }
+  rateLimit: RateLimitSettings
 }
 
 type RateLimitKeyMode = 'ip' | 'subnet' | 'global' | 'header' | 'cookie'
@@ -167,9 +156,9 @@ const httpMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
 const { t } = useI18n()
 const site = defineModel<RateLimitFields>('site', { required: true })
 
-// 两个独立开关：拆解“整站默认限流”与“按路径限流”，自动维护底层 rateLimit.enable
-const siteDefaultOn = ref(false)
-const pathRulesOn = ref(false)
+// 两个开关的状态直接由保存的设置得出，换算见 siteRateLimit.ts
+const siteDefaultOn = computed(() => rateLimitSiteOn(site.value.rateLimit))
+const pathRulesOn = computed(() => rateLimitRulesOn(site.value.rateLimit))
 
 // 展开状态与稳定行标识用 WeakMap 管理，不污染保存的 JSON
 const keySeq = ref(0)
@@ -203,75 +192,69 @@ function toggleExpand(r: RateLimitRule) {
   expandedRows.value = next
 }
 
-function syncFromSite() {
-  const rl = site.value.rateLimit
-  siteDefaultOn.value = !!rl.enable && (rl.rate > 0 || rl.maxConns > 0)
-  pathRulesOn.value = !!rl.enable && (rl.rules?.length ?? 0) > 0
-  // 已有低频配置的规则打开时自动展开，避免隐藏生效中的限制
+// expandAdvanced 展开填有低频选项（方法、并发上限）的规则，避免隐藏生效中的限制
+function expandAdvanced() {
   const next = new WeakSet<RateLimitRule>()
-  for (const r of rl.rules ?? []) {
-    if ((r.methods?.length ?? 0) > 0 || r.maxConns > 0) {
+  for (const r of site.value.rateLimit.rules) {
+    if (expandedRows.value.has(r) || (r.methods?.length ?? 0) > 0 || r.maxConns > 0) {
       next.add(r)
     }
   }
   expandedRows.value = next
 }
 
-// 仅在切换编辑的站点对象时重同步，避免编辑过程中输入 0 时把开关误关掉
-watch(() => site.value, syncFromSite, { immediate: true })
+watch(() => site.value, expandAdvanced, { immediate: true })
 
-function syncEnable() {
-  site.value.rateLimit.enable = siteDefaultOn.value || pathRulesOn.value
-}
-
-function onToggleDefault() {
+function toggleDefault(on: boolean) {
   const rl = site.value.rateLimit
-  if (siteDefaultOn.value) {
-    if (rl.rate <= 0 && rl.maxConns <= 0) {
-      rl.rate = 10
-      rl.burst = 20
-      rl.maxConns = 0
-    }
-  } else {
-    rl.rate = 0
-    rl.burst = 0
-    rl.maxConns = 0
+  if (on && rl.rate <= 0 && rl.maxConns <= 0) {
+    rl.rate = 10
+    rl.burst = 20
   }
-  syncEnable()
+  setRateLimitSwitches(rl, on, pathRulesOn.value)
 }
 
-function onToggleRules() {
-  if (pathRulesOn.value && site.value.rateLimit.rules.length === 0) {
-    addRule()
+function toggleRules(on: boolean) {
+  const rl = site.value.rateLimit
+  const siteOn = siteDefaultOn.value
+  if (on && rl.rules.length === 0) {
+    rl.rules.push(blankRule())
   }
-  syncEnable()
+  setRateLimitSwitches(rl, siteOn, on)
+}
+
+function blankRule(): RateLimitRule {
+  return { path: '', methods: [], keyBy: '', rate: 1, burst: 5, maxConns: 0 }
 }
 
 function addRule() {
-  site.value.rateLimit.rules.push({ path: '', methods: [], keyBy: '', rate: 1, burst: 5, maxConns: 0 })
-  syncEnable()
+  site.value.rateLimit.rules.push(blankRule())
 }
 
 function removeRule(i: number) {
-  site.value.rateLimit.rules.splice(i, 1)
-  syncEnable()
+  const rl = site.value.rateLimit
+  const siteOn = siteDefaultOn.value
+  rl.rules.splice(i, 1)
+  // 删掉最后一条规则等于关闭按路径限流
+  setRateLimitSwitches(rl, siteOn, rl.rules.length > 0)
 }
 
 function applyPreset(kind: 'login' | 'public') {
   const rl = site.value.rateLimit
+  // 勾选时自动添加、还没填路径的空规则由预设替换，否则保存时会因路径为空被拒绝
+  rl.rules = rl.rules.filter((r) => r.path.trim() !== '')
   if (kind === 'login') {
     rl.rules.push(
-      { path: '/api/login', methods: ['POST'], keyBy: 'ip', rate: 1, burst: 5, maxConns: 0 },
+      { path: '/api/login', methods: ['POST'], keyBy: '', rate: 1, burst: 5, maxConns: 0 },
       { path: '/api/login', methods: ['POST'], keyBy: 'global', rate: 20, burst: 40, maxConns: 0 },
     )
   } else {
     rl.rules.push(
-      { path: '/api/public/*', methods: [], keyBy: 'ip', rate: 5, burst: 15, maxConns: 0 },
+      { path: '/api/public/*', methods: [], keyBy: '', rate: 5, burst: 15, maxConns: 0 },
       { path: '/api/public/*', methods: [], keyBy: 'global', rate: 50, burst: 100, maxConns: 0 },
     )
   }
-  pathRulesOn.value = true
-  syncEnable()
+  expandAdvanced()
 }
 
 function rlKeyMode(keyBy?: string): RateLimitKeyMode {
@@ -331,10 +314,6 @@ function setRlKeyName(r: RateLimitRule, name: string) {
   display: flex;
   flex-direction: column;
   gap: var(--g-space-2);
-}
-.rl-empty {
-  font-size: var(--g-fs-sm);
-  color: var(--el-text-color-secondary);
 }
 .rl-card {
   display: flex;

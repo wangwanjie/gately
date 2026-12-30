@@ -50,7 +50,6 @@
   "compress": "Compression",
   "compressHelp": "Enable br / gzip for text responses (responses already compressed by the backend are not compressed again)",
   "rateLimit": "Rate limiting",
-  "perClientIp": "Per client IP",
   "requestRate": "Request rate",
   "perSecond": "req/s",
   "burst": "burst",
@@ -81,6 +80,5 @@
   "rateLimitLess": "Less",
   "rateLimitMethodsLabel": "Methods",
   "rateLimitPresetLogin": "+ Login protection",
-  "rateLimitPresetPublic": "+ Public API guard",
-  "rateLimitEmptyRules": "No rules yet. Add one manually or apply a preset below"
+  "rateLimitPresetPublic": "+ Public API guard"
 }

@@ -50,7 +50,6 @@
   "compress": "壓縮",
   "compressHelp": "文字類回應啟用 br / gzip（後端已壓縮的回應不會重複壓縮）",
   "rateLimit": "限流",
-  "perClientIp": "依用戶端 IP",
   "requestRate": "請求速率",
   "perSecond": "次/秒",
   "burst": "突發",
@@ -81,6 +80,5 @@
   "rateLimitLess": "收起",
   "rateLimitMethodsLabel": "限定方法",
   "rateLimitPresetLogin": "+ 登入防爆破",
-  "rateLimitPresetPublic": "+ 公開介面保護",
-  "rateLimitEmptyRules": "尚未新增規則，可手動新增或直接使用下方常用預設"
+  "rateLimitPresetPublic": "+ 公開介面保護"
 }

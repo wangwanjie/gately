@@ -50,7 +50,6 @@
   "compress": "Сжатие",
   "compressHelp": "Включить br / gzip для текстовых ответов (ответы, уже сжатые бэкендом, повторно не сжимаются)",
   "rateLimit": "Ограничение частоты",
-  "perClientIp": "На IP клиента",
   "requestRate": "Частота запросов",
   "perSecond": "запр./с",
   "burst": "всплеск",
@@ -81,6 +80,5 @@
   "rateLimitLess": "Свернуть",
   "rateLimitMethodsLabel": "Методы",
   "rateLimitPresetLogin": "+ Защита входа",
-  "rateLimitPresetPublic": "+ Публичный API",
-  "rateLimitEmptyRules": "Правил пока нет. Добавьте вручную или выберите шаблон ниже"
+  "rateLimitPresetPublic": "+ Публичный API"
 }

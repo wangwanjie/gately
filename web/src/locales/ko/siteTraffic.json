@@ -50,7 +50,6 @@
   "compress": "압축",
   "compressHelp": "텍스트 응답에 br / gzip을 사용합니다 (백엔드가 이미 압축한 응답은 다시 압축하지 않습니다)",
   "rateLimit": "속도 제한",
-  "perClientIp": "클라이언트 IP별",
   "requestRate": "요청 속도",
   "perSecond": "회/초",
   "burst": "버스트",
@@ -81,6 +80,5 @@
   "rateLimitLess": "접기",
   "rateLimitMethodsLabel": "메서드 제한",
   "rateLimitPresetLogin": "+ 로그인 보호",
-  "rateLimitPresetPublic": "+ 공개 API 보호",
-  "rateLimitEmptyRules": "규칙이 없습니다. 직접 추가하거나 아래 프리셋을 사용하세요"
+  "rateLimitPresetPublic": "+ 공개 API 보호"
 }

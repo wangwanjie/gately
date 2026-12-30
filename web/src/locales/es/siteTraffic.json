@@ -50,7 +50,6 @@
   "compress": "Compresión",
   "compressHelp": "Activa br / gzip para respuestas de texto (las respuestas ya comprimidas por el backend no se vuelven a comprimir)",
   "rateLimit": "Limitación de velocidad",
-  "perClientIp": "Por IP de cliente",
   "requestRate": "Tasa de solicitudes",
   "perSecond": "sol./s",
   "burst": "ráfaga",
@@ -81,6 +80,5 @@
   "rateLimitLess": "Menos",
   "rateLimitMethodsLabel": "Métodos",
   "rateLimitPresetLogin": "+ Protección de login",
-  "rateLimitPresetPublic": "+ API pública",
-  "rateLimitEmptyRules": "Sin reglas todavía. Añada una manualmente o use un ajuste predefinido"
+  "rateLimitPresetPublic": "+ API pública"
 }

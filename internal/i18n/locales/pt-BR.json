@@ -4620,7 +4620,6 @@
   "限流路径 %q 不能含 .、.. 路径段或连续的 /": "O caminho de limite %q não pode conter segmentos . ou .. nem / consecutivas",
   "限流路径 %q 需以 / 开头且不含空格、? 或 #": "O caminho de limite %q deve começar com / e não conter espaços, ? ou #",
   "限流需要设置每秒请求数、并发上限或路径规则": "A limitação de taxa exige requisições por segundo, limite de concorrência ou regras por caminho",
-  "限流需要设置每秒请求数或并发上限": "A limitação de taxa exige definir requisições por segundo ou limite de concorrência",
   "限速选项暂不支持，已忽略": "As opções de limite de velocidade ainda não são suportadas, ignoradas",
   "隐藏搜索按钮": "Ocultar botão de pesquisa",
   "隐藏标题和图标": "Ocultar título e ícone",

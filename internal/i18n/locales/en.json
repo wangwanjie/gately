@@ -4620,7 +4620,6 @@
   "限流路径 %q 不能含 .、.. 路径段或连续的 /": "Rate limit path %q cannot contain ., .. segments or consecutive /",
   "限流路径 %q 需以 / 开头且不含空格、? 或 #": "Rate limit path %q must start with / and contain no spaces, ? or #",
   "限流需要设置每秒请求数、并发上限或路径规则": "Rate limiting requires requests per second, a concurrency limit, or path rules",
-  "限流需要设置每秒请求数或并发上限": "Rate limiting requires requests per second or a concurrency limit",
   "限速选项暂不支持，已忽略": "Rate limit options are not supported yet, ignored",
   "隐藏搜索按钮": "Hide search button",
   "隐藏标题和图标": "Hide title and icon",

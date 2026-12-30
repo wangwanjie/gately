@@ -50,7 +50,6 @@
   "compress": "圧縮",
   "compressHelp": "テキスト系レスポンスで br / gzip を有効にします（バックエンドで圧縮済みのレスポンスは再圧縮しません）",
   "rateLimit": "レート制限",
-  "perClientIp": "クライアント IP 単位",
   "requestRate": "リクエストレート",
   "perSecond": "回/秒",
   "burst": "バースト",
@@ -81,6 +80,5 @@
   "rateLimitLess": "閉じる",
   "rateLimitMethodsLabel": "メソッド制限",
   "rateLimitPresetLogin": "+ ログイン保護",
-  "rateLimitPresetPublic": "+ 公開 API 保護",
-  "rateLimitEmptyRules": "ルールがありません。手動で追加するか下のプリセットを使用してください"
+  "rateLimitPresetPublic": "+ 公開 API 保護"
 }
