@@ -356,5 +356,26 @@
     "reportError": "Error",
     "reportOutput": "Output",
     "reportHosts": "Scan results"
+  },
+  "syslog": {
+    "enable": "Forward to syslog",
+    "enableHelp": "Send system and module logs in real time to a syslog server such as rsyslog or syslog-ng. Independent of saving logs to disk: devices with little storage can turn that off and only forward",
+    "server": "Server address",
+    "serverHelp": "Host name or IP, optionally with a port (default 514); write IPv6 as [address]:port",
+    "protocol": "Protocol",
+    "protocolHelp": "UDP is lightweight but losses go unnoticed; TCP reconnects automatically and buffers up to 1 MB of logs meanwhile. Neither is encrypted, so use them on a trusted network",
+    "format": "Message format",
+    "format5424": "RFC 5424 (time zone and structured fields)",
+    "format3164": "RFC 3164 (traditional BSD format)",
+    "facility": "Facility",
+    "level": "Forwarding level",
+    "levelAll": "All recorded logs",
+    "test": "Send test",
+    "testSent": "Test log sent",
+    "testSentUdp": "Test log sent. UDP has no acknowledgement, so check on the server that it arrived",
+    "status": "Syslog forwarding",
+    "counts": "{sent} sent · {pending} pending · {dropped} dropped",
+    "lastAt": "Last sent {time}",
+    "lastError": "Last failure ({time}): {error}"
   }
 }

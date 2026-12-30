@@ -356,5 +356,26 @@
     "reportError": "Fehler",
     "reportOutput": "Ausgabe",
     "reportHosts": "Scan-Ergebnisse"
+  },
+  "syslog": {
+    "enable": "An Syslog weiterleiten",
+    "enableHelp": "Sendet die Protokolle von System und Modulen in Echtzeit an einen Syslog-Server wie rsyslog oder syslog-ng. Unabhängig vom Speichern auf dem Datenträger: Geräte mit wenig Speicher können es abschalten und nur weiterleiten",
+    "server": "Serveradresse",
+    "serverHelp": "Hostname oder IP, optional mit Port (Standard 514); IPv6 als [Adresse]:Port angeben",
+    "protocol": "Protokoll",
+    "protocolHelp": "UDP ist sparsam, Verluste bleiben aber unbemerkt; TCP verbindet sich automatisch neu und puffert währenddessen bis zu 1 MB Protokolle. Beide sind unverschlüsselt und nur für vertrauenswürdige Netze gedacht",
+    "format": "Nachrichtenformat",
+    "format5424": "RFC 5424 (Zeitzone und strukturierte Felder)",
+    "format3164": "RFC 3164 (klassisches BSD-Format)",
+    "facility": "Facility",
+    "level": "Weiterleitungsstufe",
+    "levelAll": "Alle aufgezeichneten Protokolle",
+    "test": "Test senden",
+    "testSent": "Testprotokoll gesendet",
+    "testSentUdp": "Testprotokoll gesendet. UDP kennt keine Bestätigung, bitte auf dem Server prüfen, ob es angekommen ist",
+    "status": "Syslog-Weiterleitung",
+    "counts": "{sent} gesendet · {pending} ausstehend · {dropped} verworfen",
+    "lastAt": "Zuletzt gesendet {time}",
+    "lastError": "Letzter Fehler ({time}): {error}"
   }
 }

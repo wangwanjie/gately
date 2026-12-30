@@ -356,5 +356,26 @@
     "reportError": "错误",
     "reportOutput": "输出",
     "reportHosts": "扫描结果"
+  },
+  "syslog": {
+    "enable": "转发到 syslog",
+    "enableHelp": "把系统与各模块的运行日志实时发送到 rsyslog、syslog-ng 等 syslog 服务器。与日志落盘相互独立，存储空间小的设备可以关闭落盘、只转发",
+    "server": "服务器地址",
+    "serverHelp": "主机名或 IP，可带端口，默认 514；IPv6 写成 [地址]:端口",
+    "protocol": "传输协议",
+    "protocolHelp": "UDP 开销小，丢包时无法察觉；TCP 断开后自动重连，期间的日志最多缓存 1 MB。两者都不加密，请在可信网络内使用",
+    "format": "消息格式",
+    "format5424": "RFC 5424（带时区与结构化字段）",
+    "format3164": "RFC 3164（传统 BSD 格式）",
+    "facility": "设施 (facility)",
+    "level": "转发级别",
+    "levelAll": "全部已记录的日志",
+    "test": "发送测试",
+    "testSent": "测试日志已发送",
+    "testSentUdp": "测试日志已发出。UDP 没有确认，请在服务器上查看是否收到",
+    "status": "syslog 转发",
+    "counts": "已发送 {sent} 条 · 待发送 {pending} 条 · 丢弃 {dropped} 条",
+    "lastAt": "最近发送 {time}",
+    "lastError": "最近一次失败（{time}）：{error}"
   }
 }

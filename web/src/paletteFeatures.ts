@@ -65,6 +65,7 @@ export const settingsFeatures: FeatureDef[] = [
   // 日志设置在日志页的「日志设置」对话框
   { anchor: 'sec-loglevel', titleKey: 'settings.runtime.logLevel', path: '/logs/system', query: { settings: '1' }, keywords: '日志级别 调试日志 debug info warn error 详细日志 log level' },
   { anchor: 'sec-logpersist', titleKey: 'settings.runtime.logPersist', path: '/logs/system', query: { settings: '1' }, keywords: '日志保存 日志落盘 日志文件 日志持久化 日志目录 访问日志 保留天数 log file persist retention' },
+  { anchor: 'sec-syslog', titleKey: 'logx.syslog.enable', path: '/logs/system', query: { settings: '1' }, keywords: 'syslog rsyslog syslog-ng 日志转发 远程日志 日志服务器 日志中心 remote log forward' },
   { anchor: 'sec-restart', titleKey: 'settings.restart.title', tab: 'runtime', keywords: '重启 重新启动 重启程序 restart reboot' },
   // ---- 功能模块 ----
   { anchor: 'sec-modules', titleKey: 'settings.modules.title', tab: 'modules', keywords: '模块开关 启用模块 关闭模块 隐藏功能 功能开关 按需加载 modules enable disable' },

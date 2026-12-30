@@ -47,6 +47,46 @@
           <div class="form-help">{{ t('settings.runtime.logDirHelp') }}</div>
         </el-form-item>
       </template>
+      <!-- 转发到 syslog 服务器：与落盘无关，存储空间小的设备可以只转发不写文件 -->
+      <el-form-item :label="t('logx.syslog.enable')">
+        <el-switch v-model="form.syslog.enabled" data-testid="syslog-enabled" />
+        <div class="form-help">{{ t('logx.syslog.enableHelp') }}</div>
+      </el-form-item>
+      <template v-if="form.syslog.enabled">
+        <el-form-item :label="t('logx.syslog.server')" required>
+          <div class="server-row">
+            <el-input v-model="form.syslog.server" class="mono" clearable placeholder="192.168.1.10:514" data-testid="syslog-server" />
+            <el-button :loading="testing" :disabled="!form.syslog.server.trim()" data-testid="syslog-test" @click="testSyslog">{{ t('logx.syslog.test') }}</el-button>
+          </div>
+          <div class="form-help">{{ t('logx.syslog.serverHelp') }}</div>
+        </el-form-item>
+        <el-form-item :label="t('logx.syslog.protocol')">
+          <el-radio-group v-model="form.syslog.protocol">
+            <el-radio-button value="udp">UDP</el-radio-button>
+            <el-radio-button value="tcp">TCP</el-radio-button>
+          </el-radio-group>
+          <div class="form-help">{{ t('logx.syslog.protocolHelp') }}</div>
+        </el-form-item>
+        <el-form-item :label="t('logx.syslog.format')">
+          <el-select v-model="form.syslog.format" class="w-280">
+            <el-option value="rfc5424" :label="t('logx.syslog.format5424')" />
+            <el-option value="rfc3164" :label="t('logx.syslog.format3164')" />
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="t('logx.syslog.facility')">
+          <el-select v-model="form.syslog.facility" class="w-280">
+            <el-option v-for="f in FACILITIES" :key="f" :value="f" :label="f" />
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="t('logx.syslog.level')">
+          <el-select v-model="form.syslog.level" class="w-280" :empty-values="[null, undefined]">
+            <el-option value="" :label="t('logx.syslog.levelAll')" />
+            <el-option value="info" :label="t('settings.runtime.logLevelInfo')" />
+            <el-option value="warn" :label="t('settings.runtime.logLevelWarn')" />
+            <el-option value="error" :label="t('settings.runtime.logLevelError')" />
+          </el-select>
+        </el-form-item>
+      </template>
     </el-form>
     <div v-else v-loading="loading" class="placeholder" />
     <template #footer>
@@ -60,7 +100,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { api, type SystemSettings } from '../api'
+import { api, errorText, type SyslogConfig, type SystemSettings } from '../api'
 import { useFormLayout } from '../composables/useIsMobile'
 import LogStoragePanel from './LogStoragePanel.vue'
 import { patchSystemSettings } from '../systemSettings'
@@ -77,7 +117,11 @@ interface LogForm {
   accessLogDays: number
   accessLogMB: number
   logDir: string
+  syslog: SyslogConfig
 }
+
+// 与后端 syslogfwd 的 facilities 一致
+const FACILITIES = ['local0', 'local1', 'local2', 'local3', 'local4', 'local5', 'local6', 'local7', 'daemon', 'user']
 
 const visible = defineModel<boolean>({ default: false })
 const { t } = useI18n()
@@ -85,6 +129,7 @@ const { isMobile, labelPosition } = useFormLayout()
 const form = ref<LogForm>()
 const loading = ref(false)
 const saving = ref(false)
+const testing = ref(false)
 
 // load 每次打开时读取最新的全局设置
 async function load() {
@@ -99,6 +144,7 @@ async function load() {
       accessLogDays: s.accessLogDays,
       accessLogMB: s.accessLogMB,
       logDir: s.logDir ?? '',
+      syslog: { ...s.syslog },
     }
   } catch (e) {
     ElMessage.error((e as Error).message)
@@ -119,6 +165,23 @@ watch(
   { immediate: true },
 )
 
+// testSyslog 按表单里（可以尚未保存）的设置发送一条测试日志
+async function testSyslog() {
+  const cfg = form.value?.syslog
+  if (!cfg) {
+    return
+  }
+  testing.value = true
+  try {
+    await api.post('/api/system/settings/syslog-test', cfg)
+    ElMessage.success(t(cfg.protocol === 'udp' ? 'logx.syslog.testSentUdp' : 'logx.syslog.testSent'))
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  } finally {
+    testing.value = false
+  }
+}
+
 async function save() {
   const f = form.value
   if (!f) {
@@ -134,6 +197,7 @@ async function save() {
       accessLogDays: f.accessLogDays,
       accessLogMB: f.accessLogMB,
       logDir: f.logDir.trim(),
+      syslog: f.syslog,
     })
     ElMessage.success(r.restartRequired ? t('settings.save.savedNeedRestart') : t('settings.save.saved'))
     visible.value = false
@@ -146,6 +210,11 @@ async function save() {
 </script>
 
 <style scoped>
+.server-row {
+  display: flex;
+  gap: var(--g-space-2);
+  width: 100%;
+}
 .placeholder {
   min-height: 160px;
 }

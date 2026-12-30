@@ -277,6 +277,18 @@ export interface ThirdLogin {
   skipTotp: boolean
 }
 
+// SyslogConfig 是运行日志转发到 syslog 服务器的设置
+export interface SyslogConfig {
+  enabled: boolean
+  // 主机名或 IP，可带端口，默认 514
+  server: string
+  protocol: 'udp' | 'tcp'
+  format: 'rfc5424' | 'rfc3164'
+  facility: string
+  // 转发的最低级别，空为全部已记录的日志
+  level: string
+}
+
 export interface SystemSettings {
   listen: string
   httpsListen: string
@@ -325,6 +337,8 @@ export interface SystemSettings {
   accessLogMB: number
   // 运行日志目录（绝对路径），为空时使用配置目录下的 logs/
   logDir: string
+  // 运行日志转发到 syslog 服务器，与是否落盘无关
+  syslog: SyslogConfig
   gcPercent: number
   maxProcs: number
   thirdLogin: ThirdLogin

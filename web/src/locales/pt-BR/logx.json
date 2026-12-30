@@ -356,5 +356,26 @@
     "reportError": "Erro",
     "reportOutput": "Saída",
     "reportHosts": "Resultados da varredura"
+  },
+  "syslog": {
+    "enable": "Encaminhar para syslog",
+    "enableHelp": "Envia em tempo real os logs do sistema e dos módulos para um servidor syslog, como rsyslog ou syslog-ng. Independe da gravação em disco: dispositivos com pouco armazenamento podem desativá-la e apenas encaminhar",
+    "server": "Endereço do servidor",
+    "serverHelp": "Nome de host ou IP, com porta opcional (padrão 514); escreva IPv6 como [endereço]:porta",
+    "protocol": "Protocolo",
+    "protocolHelp": "O UDP é leve, mas as perdas passam despercebidas; o TCP reconecta automaticamente e retém até 1 MB de logs nesse período. Nenhum deles é criptografado, use-os em uma rede confiável",
+    "format": "Formato da mensagem",
+    "format5424": "RFC 5424 (fuso horário e campos estruturados)",
+    "format3164": "RFC 3164 (formato BSD tradicional)",
+    "facility": "Categoria (facility)",
+    "level": "Nível de encaminhamento",
+    "levelAll": "Todos os logs registrados",
+    "test": "Enviar teste",
+    "testSent": "Log de teste enviado",
+    "testSentUdp": "Log de teste enviado. O UDP não confirma o recebimento; verifique no servidor se ele chegou",
+    "status": "Encaminhamento syslog",
+    "counts": "{sent} enviados · {pending} pendentes · {dropped} descartados",
+    "lastAt": "Último envio {time}",
+    "lastError": "Última falha ({time}): {error}"
   }
 }

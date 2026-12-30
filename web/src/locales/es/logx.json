@@ -356,5 +356,26 @@
     "reportError": "Error",
     "reportOutput": "Salida",
     "reportHosts": "Resultados del escaneo"
+  },
+  "syslog": {
+    "enable": "Reenviar a syslog",
+    "enableHelp": "Envía en tiempo real los registros del sistema y de los módulos a un servidor syslog como rsyslog o syslog-ng. Es independiente del guardado en disco: los dispositivos con poco almacenamiento pueden desactivarlo y solo reenviar",
+    "server": "Dirección del servidor",
+    "serverHelp": "Nombre de host o IP, con puerto opcional (514 por defecto); escriba IPv6 como [dirección]:puerto",
+    "protocol": "Protocolo",
+    "protocolHelp": "UDP es ligero, pero las pérdidas pasan desapercibidas; TCP se reconecta automáticamente y retiene hasta 1 MB de registros mientras tanto. Ninguno cifra los datos, úselos en una red de confianza",
+    "format": "Formato del mensaje",
+    "format5424": "RFC 5424 (zona horaria y campos estructurados)",
+    "format3164": "RFC 3164 (formato BSD tradicional)",
+    "facility": "Categoría (facility)",
+    "level": "Nivel de reenvío",
+    "levelAll": "Todos los registros guardados",
+    "test": "Enviar prueba",
+    "testSent": "Registro de prueba enviado",
+    "testSentUdp": "Registro de prueba enviado. UDP no confirma la recepción; compruebe en el servidor que ha llegado",
+    "status": "Reenvío a syslog",
+    "counts": "{sent} enviados · {pending} pendientes · {dropped} descartados",
+    "lastAt": "Último envío {time}",
+    "lastError": "Último fallo ({time}): {error}"
   }
 }

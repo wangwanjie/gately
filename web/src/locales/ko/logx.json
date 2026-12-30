@@ -356,5 +356,26 @@
     "reportError": "오류",
     "reportOutput": "출력",
     "reportHosts": "스캔 결과"
+  },
+  "syslog": {
+    "enable": "syslog로 전달",
+    "enableHelp": "시스템과 각 모듈의 실행 로그를 rsyslog, syslog-ng 등의 syslog 서버로 실시간 전송합니다. 로그 파일 저장과는 별개이므로 저장 공간이 작은 기기에서는 파일 저장을 끄고 전달만 할 수 있습니다",
+    "server": "서버 주소",
+    "serverHelp": "호스트 이름 또는 IP이며 포트를 붙일 수 있습니다(기본값 514). IPv6는 [주소]:포트 형식으로 입력하세요",
+    "protocol": "전송 프로토콜",
+    "protocolHelp": "UDP는 가볍지만 유실을 알 수 없습니다. TCP는 끊어지면 자동으로 다시 연결하며 그동안의 로그를 최대 1 MB까지 보관합니다. 둘 다 암호화되지 않으므로 신뢰할 수 있는 네트워크에서 사용하세요",
+    "format": "메시지 형식",
+    "format5424": "RFC 5424(시간대 및 구조화 필드 포함)",
+    "format3164": "RFC 3164(기존 BSD 형식)",
+    "facility": "퍼실리티 (facility)",
+    "level": "전달 수준",
+    "levelAll": "기록된 모든 로그",
+    "test": "테스트 전송",
+    "testSent": "테스트 로그를 보냈습니다",
+    "testSentUdp": "테스트 로그를 보냈습니다. UDP에는 수신 확인이 없으므로 서버에서 도착 여부를 확인하세요",
+    "status": "syslog 전달",
+    "counts": "전송 {sent}건 · 대기 {pending}건 · 폐기 {dropped}건",
+    "lastAt": "마지막 전송 {time}",
+    "lastError": "최근 실패({time}): {error}"
   }
 }

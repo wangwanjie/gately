@@ -15,6 +15,13 @@
         <span>{{ t('logx.storage.policy', { lines: v.logLines || '-', file: v.fileMB, days: v.accessDays, access: size(v.accessBytes) }) }}</span>
         <el-button size="small" link type="primary" :loading="loading" @click="load">{{ t('common.refresh') }}</el-button>
       </div>
+      <!-- syslog 转发状态：失败原因保留到下次失败，按时间与最近一次发送对照 -->
+      <div v-if="v.syslog?.enabled" class="summary" data-test="log-syslog">
+        <span>{{ t('logx.syslog.status') }}：<span class="mono">{{ v.syslog.server }}</span> ({{ v.syslog.protocol.toUpperCase() }})</span>
+        <span>{{ t('logx.syslog.counts', { sent: v.syslog.sent, pending: v.syslog.pending, dropped: v.syslog.dropped }) }}</span>
+        <span v-if="v.syslog.lastAt">{{ t('logx.syslog.lastAt', { time: fmt(v.syslog.lastAt) }) }}</span>
+        <span v-if="v.syslog.error" class="err">{{ t('logx.syslog.lastError', { time: fmt(v.syslog.errorAt), error: v.syslog.error }) }}</span>
+      </div>
       <div class="rows">
         <div v-for="m in v.modules" :key="m.module" class="row">
           <div class="r-head">
@@ -81,6 +88,7 @@ interface StorageView {
   lowDisk: boolean
   modules: ModuleStorage[]
   totalBytes: number
+  syslog?: { enabled: boolean; server: string; protocol: string; sent: number; pending: number; dropped: number; lastAt?: string; error?: string; errorAt?: string }
 }
 
 const { t } = useI18n()

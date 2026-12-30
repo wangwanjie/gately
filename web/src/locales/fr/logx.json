@@ -356,5 +356,26 @@
     "reportError": "Erreur",
     "reportOutput": "Sortie",
     "reportHosts": "Résultats de l'analyse"
+  },
+  "syslog": {
+    "enable": "Transférer vers syslog",
+    "enableHelp": "Envoie en temps réel les journaux du système et des modules à un serveur syslog tel que rsyslog ou syslog-ng. Indépendant de l'enregistrement sur disque : les appareils disposant de peu d'espace peuvent le désactiver et se limiter au transfert",
+    "server": "Adresse du serveur",
+    "serverHelp": "Nom d'hôte ou IP, avec port facultatif (514 par défaut) ; écrivez une IPv6 sous la forme [adresse]:port",
+    "protocol": "Protocole",
+    "protocolHelp": "UDP est léger, mais les pertes passent inaperçues ; TCP se reconnecte automatiquement et conserve jusqu'à 1 Mo de journaux entre-temps. Aucun des deux n'est chiffré : utilisez-les sur un réseau de confiance",
+    "format": "Format des messages",
+    "format5424": "RFC 5424 (fuseau horaire et champs structurés)",
+    "format3164": "RFC 3164 (format BSD traditionnel)",
+    "facility": "Catégorie (facility)",
+    "level": "Niveau de transfert",
+    "levelAll": "Tous les journaux enregistrés",
+    "test": "Envoyer un test",
+    "testSent": "Journal de test envoyé",
+    "testSentUdp": "Journal de test envoyé. UDP n'a pas d'accusé de réception : vérifiez sur le serveur qu'il est bien arrivé",
+    "status": "Transfert syslog",
+    "counts": "{sent} envoyés · {pending} en attente · {dropped} abandonnés",
+    "lastAt": "Dernier envoi {time}",
+    "lastError": "Dernier échec ({time}) : {error}"
   }
 }

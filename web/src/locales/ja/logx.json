@@ -356,5 +356,26 @@
     "reportError": "エラー",
     "reportOutput": "出力",
     "reportHosts": "スキャン結果"
+  },
+  "syslog": {
+    "enable": "syslog に転送",
+    "enableHelp": "システムと各モジュールの実行ログを rsyslog や syslog-ng などの syslog サーバーへリアルタイムに送信します。ログのファイル保存とは独立しているため、容量の小さい機器では保存を無効にして転送だけを使えます",
+    "server": "サーバーアドレス",
+    "serverHelp": "ホスト名または IP。ポートを付けられます（既定は 514）。IPv6 は [アドレス]:ポート の形式で入力します",
+    "protocol": "プロトコル",
+    "protocolHelp": "UDP は軽量ですが、欠落に気付けません。TCP は切断後に自動で再接続し、その間のログを最大 1 MB まで保持します。どちらも暗号化されないため、信頼できるネットワークで使用してください",
+    "format": "メッセージ形式",
+    "format5424": "RFC 5424（タイムゾーンと構造化フィールド付き）",
+    "format3164": "RFC 3164（従来の BSD 形式）",
+    "facility": "ファシリティ (facility)",
+    "level": "転送レベル",
+    "levelAll": "記録されたすべてのログ",
+    "test": "テスト送信",
+    "testSent": "テストログを送信しました",
+    "testSentUdp": "テストログを送信しました。UDP には受信確認がないため、サーバー側で届いたか確認してください",
+    "status": "syslog 転送",
+    "counts": "送信済み {sent} 件 · 送信待ち {pending} 件 · 破棄 {dropped} 件",
+    "lastAt": "最終送信 {time}",
+    "lastError": "直近の失敗（{time}）：{error}"
   }
 }

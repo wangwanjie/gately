@@ -356,5 +356,26 @@
     "reportError": "錯誤",
     "reportOutput": "輸出",
     "reportHosts": "掃描結果"
+  },
+  "syslog": {
+    "enable": "轉發到 syslog",
+    "enableHelp": "將系統與各模組的執行日誌即時傳送到 rsyslog、syslog-ng 等 syslog 伺服器。與日誌寫入檔案相互獨立，儲存空間小的裝置可以關閉寫入檔案、只轉發",
+    "server": "伺服器位址",
+    "serverHelp": "主機名稱或 IP，可帶連接埠，預設 514；IPv6 寫成 [位址]:連接埠",
+    "protocol": "傳輸協定",
+    "protocolHelp": "UDP 開銷小，遺失封包時無法察覺；TCP 中斷後自動重連，期間的日誌最多快取 1 MB。兩者都不加密，請在可信網路內使用",
+    "format": "訊息格式",
+    "format5424": "RFC 5424（含時區與結構化欄位）",
+    "format3164": "RFC 3164（傳統 BSD 格式）",
+    "facility": "設施 (facility)",
+    "level": "轉發級別",
+    "levelAll": "全部已記錄的日誌",
+    "test": "傳送測試",
+    "testSent": "測試日誌已傳送",
+    "testSentUdp": "測試日誌已送出。UDP 沒有確認，請在伺服器上查看是否收到",
+    "status": "syslog 轉發",
+    "counts": "已傳送 {sent} 筆 · 待傳送 {pending} 筆 · 捨棄 {dropped} 筆",
+    "lastAt": "最近傳送 {time}",
+    "lastError": "最近一次失敗（{time}）：{error}"
   }
 }
