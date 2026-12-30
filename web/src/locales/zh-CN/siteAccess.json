@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "至少填写一个必带请求头",
     "addRule": "添加规则",
     "headerSpoofableWarn": "请求头可由脚本自行构造，适合拦截通用盲扫工具，不能替代身份认证。",
-    "headerRulesHelp": "按路径段边界匹配（/api 匹配 /api/ping，不匹配 /apix）；豁免路径须同时通过标准与宽松归一化校验，防止借道穿越。"
+    "headerRulesHelp": "按路径段边界匹配（/api 匹配 /api/ping，不匹配 /apix）；浏览器的跨域预检、Gately 登录页与放行页不校验。缺少请求头只拒绝并计数，不会触发入侵防护封禁。"
   }
 }

@@ -201,7 +201,7 @@ Lors de la création d'une règle, cliquez sur un modèle pour préremplir les �
 | `ssl.expiring` | Certificat : expire bientôt | Avertissement | Moins de 7 jours de validité restants ; chaque certificat est rappelé au plus une fois toutes les 24 heures |
 | `ssl.renew_failed` | Certificat : échec du renouvellement | Erreur | L'émission ou le renouvellement du certificat a échoué |
 | `ssl.deploy_failed` | Certificat : échec du déploiement | Erreur | Le déploiement d'un certificat vers l'une de ses cibles (dossier, SSH ou commande locale) a échoué ; Gately réessaie plus tard |
-| `waf.blocked` | WAF : requête bloquée | Avertissement | Le WAF a bloqué une requête, avec les champs `ip`, `host` et `path` |
+| `waf.blocked` | WAF : requête bloquée | Avertissement | Le WAF a bloqué une requête, avec les champs `ip`, `host` et `path` ; également publié quand le pré-filtre de requêtes d'un site détecte une sonde, avec `reason` en plus |
 | `upstream.down` | Proxy inverse : amont hors service | Erreur | Un backend d'un service Web a été jugé indisponible |
 | `upstream.up` | Proxy inverse : amont rétabli | Info | Un backend indisponible est de nouveau disponible |
 | `docker.exited` | Docker : conteneur arrêté | Avertissement ou Erreur | Un conteneur s'est terminé avec un code de sortie non nul (avertissement), ou a été tué faute de mémoire (erreur) |

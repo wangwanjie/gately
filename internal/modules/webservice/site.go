@@ -1394,8 +1394,8 @@ func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request, reserv
 		return noop, false
 	}
 	if h.preFilter != nil {
-		if reason := h.preFilter.match(r, !reserved); reason != "" {
-			h.rejectPreFilter(w, r, reason)
+		if reason, probe := h.preFilter.match(r, !reserved); reason != "" {
+			h.rejectPreFilter(w, r, reason, probe)
 			return noop, false
 		}
 	}

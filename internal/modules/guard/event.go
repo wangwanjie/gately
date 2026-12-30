@@ -20,7 +20,7 @@ const (
 // 与各模块发布事件时填写的 Fields 保持一致。来源 IP 不列入：按子串比较会让 1.2.3.4 命中 1.2.3.40，应使用白名单。
 var eventSources = map[string][]string{
 	events.AuthFailed:     {},
-	events.WAFBlocked:     {"host", "path"},
+	events.WAFBlocked:     {"host", "path", "reason"},
 	events.KnockFailed:    {"identity", "reason", "via"},
 	events.FileAuthFailed: {"service", "user"},
 }
@@ -111,7 +111,7 @@ func newEventMatcher(j Jail) (*eventMatcher, error) {
 }
 
 // match 判断事件是否计数：过滤条件为空表示全部匹配，命中任一排除条件则不计数。
-// 纯关键词优先匹配 reason，其次 path，都没有时匹配 Message，避免访客可控的路径混入域名等其他字段的判断。
+// 纯关键词匹配 reason 与 path，都没有时匹配 Message，避免访客可控的路径混入域名等其他字段的判断。
 func (m *eventMatcher) match(e events.Event) bool {
 	if len(m.filters) == 0 && len(m.ignores) == 0 {
 		return true
@@ -142,14 +142,19 @@ func (m *eventMatcher) match(e events.Event) bool {
 // eventTexts 返回纯关键词要比较的文本（小写）。原因与消息在内部为中文，日志按服务端语言显示，
 // 用户照着日志填写关键词，因此译文也参与比较。
 func eventTexts(e events.Event) []string {
-	text := e.Fields["reason"]
-	if text == "" {
-		if p := e.Fields["path"]; p != "" {
-			return []string{strings.ToLower(p)}
+	// WAF 拦截只有路径、请求快筛拦截两者都有：都参与比较，按路径写的过滤与排除条件对两种拦截同样有效
+	text, path := e.Fields["reason"], e.Fields["path"]
+	var out []string
+	if path != "" {
+		out = append(out, strings.ToLower(path))
+		if text == "" {
+			return out
 		}
+	}
+	if text == "" {
 		text = e.Message
 	}
-	out := []string{strings.ToLower(text)}
+	out = append(out, strings.ToLower(text))
 	if tr := i18n.TrLines(i18n.ServerLang(), text); tr != text {
 		out = append(out, strings.ToLower(tr))
 	}

@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "Enter at least one required header",
     "addRule": "Add rule",
     "headerSpoofableWarn": "Request headers can be forged by scripts; use this to stop blind scanners, not as a replacement for authentication.",
-    "headerRulesHelp": "Matched on path segment boundaries (/api matches /api/ping, not /apix). Exempt paths must pass both strict and loose normalization to prevent traversal bypasses."
+    "headerRulesHelp": "Matched on path segment boundaries (/api matches /api/ping, not /apix). Browser CORS preflights and the Gately sign-in and access pages are not checked. A missing header is only denied and counted; it never leads to an intrusion protection ban."
   }
 }

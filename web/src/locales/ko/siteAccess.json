@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "필수 헤더를 하나 이상 입력하세요",
     "addRule": "규칙 추가",
     "headerSpoofableWarn": "요청 헤더는 스크립트로 위조할 수 있으므로 무차별 스캐너 차단용으로만 사용하고 인증을 대체하지 마세요.",
-    "headerRulesHelp": "경로 세그먼트 경계로 일치합니다(/api는 /api/ping과 일치, /apix와는 불일치). 예외 경로는 엄격 및 느슨한 정규화를 모두 통과해야 우회를 막습니다."
+    "headerRulesHelp": "경로 세그먼트 경계로 일치합니다(/api는 /api/ping과 일치, /apix와는 불일치). 브라우저의 CORS 사전 요청과 Gately 로그인·허용 페이지는 검사하지 않습니다. 헤더 누락은 거부하고 집계만 하며 침입 방지 차단으로 이어지지 않습니다."
   }
 }

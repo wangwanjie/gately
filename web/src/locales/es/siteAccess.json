@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "Indique al menos una cabecera obligatoria",
     "addRule": "Añadir regla",
     "headerSpoofableWarn": "Las cabeceras pueden falsificarse mediante scripts; úselas contra escáneres genéricos, no como sustituto de la autenticación.",
-    "headerRulesHelp": "Coincidencia por límites de segmento (/api coincide con /api/ping, no con /apix). Las exenciones exigen pasar la normalización estricta y la laxa para evitar evasiones."
+    "headerRulesHelp": "Coincidencia por límites de segmento (/api coincide con /api/ping, no con /apix). No se comprueban las peticiones CORS preflight del navegador ni las páginas de inicio de sesión y de acceso de Gately. Una cabecera ausente solo se rechaza y se cuenta; nunca provoca un bloqueo de la protección contra intrusiones."
   }
 }

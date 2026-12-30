@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "Mindestens einen Pflicht-Header angeben",
     "addRule": "Regel hinzufügen",
     "headerSpoofableWarn": "Anfrage-Header lassen sich per Skript fälschen; sie stoppen blinde Scanner, ersetzen aber keine Authentifizierung.",
-    "headerRulesHelp": "Abgleich an Pfadsegmentgrenzen (/api passt zu /api/ping, nicht zu /apix). Ausnahmen gelten nur bei strenger und toleranter Normalisierung gegen Traversal-Umgehungen."
+    "headerRulesHelp": "Abgleich an Pfadsegmentgrenzen (/api passt zu /api/ping, nicht zu /apix). CORS-Preflights des Browsers sowie die Anmelde- und Freigabeseiten von Gately werden nicht geprüft. Ein fehlender Header wird nur abgelehnt und gezählt und führt nie zu einer Sperre durch den Angriffsschutz."
   }
 }

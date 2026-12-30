@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "Informe pelo menos um cabeçalho obrigatório",
     "addRule": "Adicionar regra",
     "headerSpoofableWarn": "Cabeçalhos podem ser forjados por scripts; use para conter scanners genéricos, não como substituto da autenticação.",
-    "headerRulesHelp": "Correspondência por limite de segmento (/api corresponde a /api/ping, não a /apix). Isenções exigem aprovação na normalização estrita e flexível contra desvios."
+    "headerRulesHelp": "Correspondência por limite de segmento (/api corresponde a /api/ping, não a /apix). As requisições CORS preflight do navegador e as páginas de login e de liberação do Gately não são verificadas. Um cabeçalho ausente é apenas recusado e contado; nunca gera banimento da proteção contra intrusão."
   }
 }

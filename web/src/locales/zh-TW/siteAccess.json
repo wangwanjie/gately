@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "至少填寫一個必帶請求標頭",
     "addRule": "新增規則",
     "headerSpoofableWarn": "請求標頭可由腳本自行構造，適合攔截通用盲掃工具，不能取代身份認證。",
-    "headerRulesHelp": "依路徑段邊界比對（/api 比對 /api/ping，不比對 /apix）；豁免路徑須同時通過標準與寬鬆正規化校驗，防止借道穿越。"
+    "headerRulesHelp": "依路徑段邊界比對（/api 比對 /api/ping，不比對 /apix）；瀏覽器的跨域預檢、Gately 登入頁與放行頁不校驗。缺少請求標頭只拒絕並計數，不會觸發入侵防護封鎖。"
   }
 }

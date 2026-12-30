@@ -255,13 +255,13 @@ func TestPreFilterTraversalAndObfuscationBypass(t *testing.T) {
 	})
 	req := httptest.NewRequest("GET", "http://sec.test/fetch?url=http://169.254.169.254/", nil)
 	req.RequestURI = ""
-	if got := pf.match(req, true); got == "" {
+	if got, _ := pf.match(req, true); got == "" {
 		t.Fatalf("无 RequestURI 时也应命中 DenySubstrings")
 	}
 	for _, p := range []string{`\.env`, `\api\ping`} {
 		r2 := httptest.NewRequest("GET", "http://sec.test/", nil)
 		r2.URL.Path = p
-		if got := pf.match(r2, true); got == "" {
+		if got, _ := pf.match(r2, true); got == "" {
 			t.Fatalf("裸反斜杠路径 %q 应命中快筛", p)
 		}
 	}

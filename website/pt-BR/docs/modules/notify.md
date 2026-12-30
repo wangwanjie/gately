@@ -201,7 +201,7 @@ Ao criar uma regra, clique em um modelo para preencher eventos, nível e tempo d
 | `ssl.expiring` | Certificado: expira em breve | Aviso | Restam menos de 7 dias de validade; cada certificado é lembrado no máximo uma vez a cada 24 horas |
 | `ssl.renew_failed` | Certificado: falha na renovação | Erro | A emissão ou renovação do certificado falhou |
 | `ssl.deploy_failed` | Certificado: falha na implantação | Erro | Falhou a implantação de um certificado em um de seus destinos (diretório, SSH ou comando local); o Gately tenta de novo mais tarde |
-| `waf.blocked` | WAF: requisição bloqueada | Aviso | O WAF bloqueou uma requisição, com os campos `ip`, `host` e `path` |
+| `waf.blocked` | WAF: requisição bloqueada | Aviso | O WAF bloqueou uma requisição, com os campos `ip`, `host` e `path`; também publicado quando o pré-filtro de requisições de um site detecta uma sondagem, com `reason` adicional |
 | `upstream.down` | Proxy reverso: upstream fora do ar | Erro | Um backend de um serviço Web foi considerado indisponível |
 | `upstream.up` | Proxy reverso: upstream recuperado | Info | Um backend indisponível se recuperou |
 | `docker.exited` | Docker: contêiner encerrado | Aviso ou Erro | Um contêiner terminou com código de saída diferente de zero (aviso) ou foi encerrado por falta de memória (erro) |

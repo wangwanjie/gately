@@ -22,7 +22,8 @@ const (
 
 // PreFilter 是站点在限流与 WAF 之前执行的确定性快筛规则（零正则引擎开销）。
 // 命中后直接按 Action（留空跟随站点 DenyClose）拒绝请求，计入站点访问控制拦截计数（blockIP）。
-// 并发布 waf.blocked 事件（Fields 附带 reason 字段）供入侵防护（guard）联动。
+// 命中禁止路径、URI 特征与 User-Agent 时发布 waf.blocked 事件（Fields 附带 reason 字段）供入侵防护（guard）联动；
+// 缺少必带请求头多半是客户端没有配置好，不发布事件，避免把正常访客封禁。
 type PreFilter struct {
 	Enable bool `json:"enable"`
 	// DenyPaths 为禁止访问的路径前缀（大小写不敏感），例如 "/.env"、"/.git/"、"/wp-login.php"
@@ -329,9 +330,10 @@ func requestHeader(r *http.Request, name string) string {
 	return r.Header.Get(name)
 }
 
-// match 返回命中的拦截原因，空串表示放行。checkHeaders 为 false 时跳过必带请求头规则。
+// match 返回命中的拦截原因，空串表示放行。checkHeaders 为 false 时跳过必带请求头规则；
+// probe 表示命中的是探测特征（路径、URI、User-Agent），而非缺少请求头。
 // 路径类规则同时做标准 cleanReqPath 与兼容 Tomcat/Windows 的 loosePath 归一化：拦截取宽，豁免取严。
-func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
+func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) (reason string, probe bool) {
 	rawPath := r.URL.Path
 	var cleanPath, looseCleanPath string
 	ensurePaths := func() {
@@ -348,7 +350,7 @@ func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
 		lLoose := strings.ToLower(looseCleanPath)
 		for _, p := range c.denyPaths {
 			if strings.HasPrefix(lClean, p) || strings.HasPrefix(lLoose, p) || strings.HasPrefix(lRaw, p) {
-				return "path:" + p
+				return "path:" + p, true
 			}
 		}
 	}
@@ -361,7 +363,7 @@ func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
 		lp := strings.ToLower(rawPath)
 		for _, sub := range c.denySubstrings {
 			if strings.Contains(lu, sub) || (lp != lu && strings.Contains(lp, sub)) {
-				return "uri:" + sub
+				return "uri:" + sub, true
 			}
 		}
 	}
@@ -370,7 +372,7 @@ func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
 		if lua != "" {
 			for _, kw := range c.denyUserAgents {
 				if strings.Contains(lua, kw) {
-					return "ua:" + kw
+					return "ua:" + kw, true
 				}
 			}
 		}
@@ -397,12 +399,12 @@ func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
 			}
 			for _, name := range hr.requiredHeaders {
 				if strings.TrimSpace(requestHeader(r, name)) == "" {
-					return "missing-header:" + name
+					return "missing-header:" + name, false
 				}
 			}
 		}
 	}
-	return ""
+	return "", false
 }
 
 // isExempt 仅当两种归一化路径同时精确命中豁免前缀时才放行，防止 /exempt/..;/secret 借豁免穿越。
@@ -433,22 +435,24 @@ func segmentPrefixMatch(path, prefix string) bool {
 	return strings.HasPrefix(path, p) && len(path) > len(p) && path[len(p)] == '/'
 }
 
-// rejectPreFilter 按前置快筛的 Action（留空跟随站点 DenyClose）拒绝请求。
-func (h *siteHandler) rejectPreFilter(w http.ResponseWriter, r *http.Request, reason string) {
+// rejectPreFilter 按前置快筛的 Action（留空跟随站点 DenyClose）拒绝请求；probe 为 true 时发布事件供入侵防护计数。
+func (h *siteHandler) rejectPreFilter(w http.ResponseWriter, r *http.Request, reason string, probe bool) {
 	client := clientAddr(r)
 	h.block(w, blockIP)
 	host := safeEventText(r.Host)
 	path := safeEventText(r.URL.Path)
 	safeReason := safeEventText(reason)
 	h.reqLog(r).Warnf("拒绝 %s 访问 %s（前置快筛：%s）", client.Addr(), host, safeReason)
-	events.Publish(events.Event{
-		Type:    events.WAFBlocked,
-		Source:  h.site.Name,
-		Level:   events.LevelWarn,
-		Title:   "前置快筛拦截了请求",
-		Message: r.Method + " " + host + path + " (" + safeReason + ")",
-		Fields:  map[string]string{"ip": r.RemoteAddr, "host": host, "path": path, "reason": safeReason},
-	})
+	if probe {
+		events.Publish(events.Event{
+			Type:    events.WAFBlocked,
+			Source:  h.site.Name,
+			Level:   events.LevelWarn,
+			Title:   "前置快筛拦截了请求",
+			Message: r.Method + " " + host + path + " (" + safeReason + ")",
+			Fields:  map[string]string{"ip": r.RemoteAddr, "host": host, "path": path, "reason": safeReason},
+		})
+	}
 	switch h.preFilter.action {
 	case preFilterAction403:
 		http.Error(w, "403 Forbidden", http.StatusForbidden)

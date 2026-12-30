@@ -86,6 +86,6 @@
     "requiredHeadersEmpty": "Indiquez au moins un en-tête obligatoire",
     "addRule": "Ajouter une règle",
     "headerSpoofableWarn": "Les en-têtes peuvent être forgés par script ; utiles contre les scanners aveugles, ils ne remplacent pas l'authentification.",
-    "headerRulesHelp": "Correspondance par frontière de segment (/api correspond à /api/ping, pas à /apix). Les exemptions exigent une double normalisation stricte et souple contre les contournements."
+    "headerRulesHelp": "Correspondance par frontière de segment (/api correspond à /api/ping, pas à /apix). Les requêtes CORS preflight du navigateur et les pages de connexion et d'accès de Gately ne sont pas vérifiées. Un en-tête manquant est seulement refusé et compté ; il n'entraîne jamais de bannissement."
   }
 }

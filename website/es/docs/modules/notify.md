@@ -201,7 +201,7 @@ Al crear una regla, puedes pulsar una plantilla para rellenar los eventos, el ni
 | `ssl.expiring` | Certificado: caduca pronto | Advertencia | Quedan menos de 7 días de validez; cada certificado se recuerda como máximo una vez cada 24 horas |
 | `ssl.renew_failed` | Certificado: fallo de renovación | Error | Falló la emisión o la renovación de un certificado |
 | `ssl.deploy_failed` | Certificado: fallo de despliegue | Error | Falló el despliegue de un certificado en uno de sus destinos (directorio, SSH o comando local); Gately lo reintenta más tarde |
-| `waf.blocked` | WAF: petición bloqueada | Advertencia | El WAF bloqueó una petición, con los campos `ip`, `host` y `path` |
+| `waf.blocked` | WAF: petición bloqueada | Advertencia | El WAF bloqueó una petición, con los campos `ip`, `host` y `path`; también se emite cuando el prefiltro de solicitudes de un sitio detecta un sondeo, con `reason` adicional |
 | `upstream.down` | Proxy inverso: backend caído | Error | Un backend de un servicio web se consideró no disponible |
 | `upstream.up` | Proxy inverso: backend recuperado | Info | Un backend no disponible se recuperó |
 | `docker.exited` | Docker: contenedor terminado | Advertencia o Error | Un contenedor terminó con un código de salida distinto de cero (advertencia) o fue terminado por quedarse sin memoria (error) |
