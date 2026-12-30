@@ -388,7 +388,8 @@ func accessSteps(h *siteHandler, r *http.Request, client netip.Addr, reserved bo
 		ban.Verdict = verdict(!h.auth.banned(client))
 	}
 	out = append(out, ban)
-	rule := h.matchRule(r.URL.Path)
+	match := h.matchRule(r.URL.Path)
+	rule := match.first()
 	ipMode := h.site.IPMode
 	if rule != nil && rule.ipMode != IPModeOff {
 		ipMode = rule.ipMode
@@ -399,7 +400,7 @@ func accessSteps(h *siteHandler, r *http.Request, client netip.Addr, reserved bo
 			st.Params["rule"] = rule.prefix
 		}
 		if client.IsValid() {
-			st.Verdict = verdict(h.allowedIP(client, rule))
+			st.Verdict = verdict(h.allowedIP(client, match))
 		}
 		out = append(out, st)
 	}
@@ -489,11 +490,11 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		add(RouteMatchStep{Code: "rewriteRedirect", Params: map[string]string{"pattern": rw.re.String(), "to": out.RedirectTo}})
 		return
 	}
-	rule := h.matchRule(p)
+	rule, needAuth := h.authRule(h.matchRule(p))
 	if rule != nil {
 		out.Rule = rule.prefix
 	}
-	if h.needAuth(rule) {
+	if needAuth {
 		mode := "basic"
 		switch {
 		case h.fwd != nil:

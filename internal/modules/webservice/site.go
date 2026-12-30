@@ -100,6 +100,8 @@ type siteHandler struct {
 	locations []*locationHandler
 	// hasDenyLocation 表示分路径规则中有拒绝访问的规则，没有时不为每个请求多做一次匹配
 	hasDenyLocation bool
+	// servesFiles 表示站点或某条分路径规则直接提供本机文件：文件系统可能不区分大小写，路径规则要按大小写变体再匹配
+	servesFiles bool
 	// hasPanelLocation、hasContentLocation 表示分路径规则中有显示导航面板、直接输出内容的规则
 	hasPanelLocation, hasContentLocation bool
 	// userRoutes 为按认证用户分流的后端，顺序与配置一致
@@ -259,6 +261,7 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	if h.knockLAN, err = parsePrefixes(s.KnockLANCIDRs); err != nil {
 		return nil, err
 	}
+	h.servesFiles = s.Type == TypeStatic || slices.ContainsFunc(s.Locations, func(l Location) bool { return l.Deny == "" && l.Action == TypeStatic })
 	if h.rules, err = compileRules(s.Rules); err != nil {
 		return nil, err
 	}
@@ -1051,16 +1054,22 @@ func applyHeaders(h http.Header, list []string) {
 // allowedIP 按访问控制模式判断客户端是否允许访问。
 // 命中的路径规则设置了 IP 模式时，以规则的名单为准。
 // 引用的订阅 IP 列表尚未下载成功时视为空列表：白名单因此拒绝访问，黑名单不额外拦截。
-func (h *siteHandler) allowedIP(a netip.Addr, rule *compiledRule) bool {
+// 路径有多种理解时（见 ruleMatch），每一种都允许才放行。
+func (h *siteHandler) allowedIP(a netip.Addr, m ruleMatch) bool {
 	// 优先拒绝名单先于白名单、黑名单判断，且不受路径规则覆盖
 	if (len(h.ipDenyList) > 0 || len(h.site.IPDenySets) > 0) && iplist.Default.Match(a, h.ipDenyList, h.site.IPDenySets) {
 		return false
 	}
-	mode, list, sets := h.site.IPMode, h.ipList, h.site.IPSets
-	if rule != nil && rule.ipMode != IPModeOff {
-		mode, list, sets = rule.ipMode, rule.ipList, rule.ipSets
+	for _, rule := range m.rules[:m.n] {
+		mode, list, sets := h.site.IPMode, h.ipList, h.site.IPSets
+		if rule != nil && rule.ipMode != IPModeOff {
+			mode, list, sets = rule.ipMode, rule.ipList, rule.ipSets
+		}
+		if !iplist.Default.Allowed(mode, a, list, sets) {
+			return false
+		}
 	}
-	return iplist.Default.Allowed(mode, a, list, sets)
+	return true
 }
 
 // statusRecorder 记录响应状态码，用于访问日志。

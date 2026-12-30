@@ -77,6 +77,8 @@ func denyStatus(deny string) int {
 // locationHandler 是编译后的分路径规则。
 type locationHandler struct {
 	prefix string
+	// folded 为按不区分大小写的文件系统规范化后的前缀，只在站点直接提供文件时填写（见 siteHandler.servesFiles）
+	folded string
 	// stripPrefix 为转发前是否去掉前缀，按用户分流为沿用站点后端的路径重建处理器时需要
 	stripPrefix bool
 	// headers 为该路径追加的请求头，按用户分流时为沿用站点后端的路径重建处理器
@@ -202,6 +204,11 @@ func (h *siteHandler) buildLocations() error {
 		}
 		h.locations = append(h.locations, lh)
 	}
+	if h.servesFiles {
+		for _, l := range h.locations {
+			l.folded = foldFilePath(l.prefix)
+		}
+	}
 	// 最长前缀优先
 	sort.SliceStable(h.locations, func(i, j int) bool { return len(h.locations[i].prefix) > len(h.locations[j].prefix) })
 	return nil
@@ -251,15 +258,35 @@ func (h *siteHandler) dispatchLocations(locs []*locationHandler, fallback http.H
 // 运行时分流与管理界面的请求路由试匹配共用这一个函数。
 //
 // 部分后端（如 Tomcat）忽略路径中 ; 之后的参数，或把 \ 当作 /：按这种理解会命中拒绝规则的请求同样拒绝，
-// 避免用 /admin;x 或 /x/..;/admin 绕过。
+// 避免用 /admin;x 或 /x/..;/admin 绕过。站点直接提供文件时，大小写不同的写法同理。
 func matchLocation(locs []*locationHandler, reqPath string) *locationHandler {
 	l := firstLocation(locs, cleanReqPath(reqPath))
-	if (l == nil || l.deny == "") && strings.ContainsAny(reqPath, `;\`) {
+	if l != nil && l.deny != "" {
+		return l
+	}
+	if hasLooseChars(reqPath) {
 		if d := firstLocation(locs, cleanReqPath(loosePath(reqPath))); d != nil && d.deny != "" {
 			return d
 		}
 	}
+	if len(locs) > 0 && locs[0].folded != "" {
+		p := foldFilePath(cleanReqPath(reqPath))
+		for _, f := range locs {
+			if !prefixMatch(f.folded, p) {
+				continue
+			}
+			if f.deny != "" {
+				return f
+			}
+			break
+		}
+	}
 	return l
+}
+
+// hasLooseChars 判断路径是否含有 ; 或 \，即 loosePath 可能得到不同的结果。
+func hasLooseChars(p string) bool {
+	return strings.ContainsAny(p, `;\`)
 }
 
 func firstLocation(locs []*locationHandler, p string) *locationHandler {

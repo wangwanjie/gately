@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,7 +14,6 @@ import (
 
 	"github.com/maxmind/mmdbwriter"
 	"github.com/maxmind/mmdbwriter/mmdbtype"
-
 	"github.com/wangwanjie/gately/internal/geoip"
 )
 
@@ -283,5 +283,79 @@ func TestValidateAccess(t *testing.T) {
 	l := s.ShareLinks
 	if l[0].Name != "临时" || len(l[0].Token) < 16 || l[0].Key == "" || l[1].Key == l[2].Key || l[1].Token == l[2].Token {
 		t.Fatalf("分享链接应补全 key/token 且不重复: %+v", l)
+	}
+}
+
+// 忽略 ; 参数或把 \\ 当作 / 的后端会把这些写法解析到受保护的路径，取两种理解中更严格的结果。
+func TestPathRulesLoosePath(t *testing.T) {
+	b := okBackend(t)
+	l := Listener{Sites: []Site{{Enable: true, Domains: []string{"pub.test"}, Targets: []string{b.URL}, BasicAuth: true, Users: []string{"a:b"},
+		Rules: []PathRule{{Prefix: "/public", Auth: RuleAuthOff}, {Prefix: "/public/lan", Auth: RuleAuthOff, IPMode: IPModeWhitelist, IPList: []string{"10.0.0.0/8"}}}}}}
+	addr, _ := startRunner(t, l, nil, nil)
+	c := noRedirect()
+	for path, want := range map[string]int{
+		"/public/a":            200,
+		"/public/a;v=1/b":      200,
+		"/public;x/a":          401, // 按原样匹配时不在 /public 之下
+		"/public/..;/admin":    401,
+		"/public/..;x=1/admin": 401,
+		"/public/..%5cadmin":   401,
+		"/public%5c..%5cadmin": 401,
+		"/public/x;/lan/a":     200,
+		"/public/;x/lan/a":     403,
+		"/public/x/..;/lan/a":  403,
+	} {
+		if resp, _ := get(t, c, addr, "pub.test", path, nil); resp.StatusCode != want {
+			t.Errorf("%s 应 %d，实际 %d", path, want, resp.StatusCode)
+		}
+	}
+}
+
+// 分享链接只放行其路径之内的请求，按后端的另一种理解会离开该路径时不放行。
+func TestShareLinkCoversLoosePath(t *testing.T) {
+	l := &ShareLink{PathPrefix: "/share"}
+	for p, want := range map[string]bool{"/share/a": true, "/share/a;v=1": true, "/share/..;/admin": false, `/share/..\admin`: false, "/share/../admin": false} {
+		if l.covers(p) != want {
+			t.Errorf("%s 应为 %v", p, want)
+		}
+	}
+}
+
+// 文件系统不区分大小写时，换一种大小写不能绕过子目录的认证与拒绝规则。
+func TestStaticRulesIgnoreCase(t *testing.T) {
+	dir := t.TempDir()
+	for _, d := range []string{"private", "closed", "pub"} {
+		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, d, "a.txt"), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := okBackend(t)
+	l := Listener{Sites: []Site{
+		{Enable: true, Domains: []string{"static.test"}, Type: TypeStatic, Root: dir, BasicAuth: true, Users: []string{"a:b"}, AuthOptional: true,
+			Rules: []PathRule{{Prefix: "/private", Auth: RuleAuthOn}}, Locations: []Location{{Prefix: "/closed", Deny: "403"}}},
+		{Enable: true, Domains: []string{"loc.test"}, Targets: []string{b.URL}, BasicAuth: true, Users: []string{"a:b"},
+			Rules:     []PathRule{{Prefix: "/files", Auth: RuleAuthOff}, {Prefix: "/files/Private", Auth: RuleAuthOn}},
+			Locations: []Location{{Prefix: "/files", LocationContent: LocationContent{Action: TypeStatic, Root: dir}}, {Prefix: "/files/closed", Deny: "404"}}},
+		// 只转发到后端的站点仍区分大小写
+		{Enable: true, Domains: []string{"proxy.test"}, Targets: []string{b.URL}, BasicAuth: true, Users: []string{"a:b"}, AuthOptional: true,
+			Rules: []PathRule{{Prefix: "/private", Auth: RuleAuthOn}}},
+	}}
+	addr, _ := startRunner(t, l, nil, nil)
+	c := noRedirect()
+	for _, tc := range []struct {
+		host, path string
+		want       int
+	}{
+		{"static.test", "/pub/a.txt", 200}, {"static.test", "/private/a.txt", 401}, {"static.test", "/PRIVATE/a.txt", 401}, {"static.test", "/private./a.txt", 401},
+		{"static.test", "/CLOSED/a.txt", 403},
+		{"loc.test", "/files/pub/a.txt", 200}, {"loc.test", "/files/private/a.txt", 401}, {"loc.test", "/files/PRIVATE/a.txt", 401}, {"loc.test", "/files/Closed/a.txt", 404},
+		{"proxy.test", "/private", 401}, {"proxy.test", "/PRIVATE", 200},
+	} {
+		if resp, _ := get(t, c, addr, tc.host, tc.path, nil); resp.StatusCode != tc.want {
+			t.Errorf("%s%s 应 %d，实际 %d", tc.host, tc.path, tc.want, resp.StatusCode)
+		}
 	}
 }

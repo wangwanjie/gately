@@ -70,7 +70,11 @@ func (l *ShareLink) expired(now time.Time) bool {
 }
 
 func (l *ShareLink) covers(p string) bool {
-	return l.PathPrefix == "" || prefixMatch(l.PathPrefix, cleanReqPath(p))
+	if l.PathPrefix == "" {
+		return true
+	}
+	// 后端可能忽略 ; 参数或把 \ 当作 /，两种理解都落在链接的路径内才放行
+	return prefixMatch(l.PathPrefix, cleanReqPath(p)) && (!hasLooseChars(p) || prefixMatch(l.PathPrefix, cleanReqPath(loosePath(p))))
 }
 
 // cleanReqPath 规范化请求路径（消除 . / .. / 重复斜杠），避免用 /public/../admin 绕过按前缀的规则。
@@ -245,6 +249,8 @@ func (s *Site) validateAccess() error {
 // compiledRule 是预编译的路径规则。
 type compiledRule struct {
 	prefix string
+	// folded 为按不区分大小写的文件系统规范化后的前缀，见 foldFilePath
+	folded string
 	auth   string
 	ipMode string
 	ipList []netip.Prefix
@@ -258,29 +264,90 @@ func compileRules(rules []PathRule) ([]compiledRule, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, compiledRule{prefix: r.Prefix, auth: r.Auth, ipMode: r.IPMode, ipList: list, ipSets: r.IPSets})
+		out = append(out, compiledRule{prefix: r.Prefix, folded: foldFilePath(r.Prefix), auth: r.Auth, ipMode: r.IPMode, ipList: list, ipSets: r.IPSets})
 	}
 	// 最长前缀优先
 	sort.SliceStable(out, func(i, j int) bool { return len(out[i].prefix) > len(out[j].prefix) })
 	return out, nil
 }
 
+// ruleMatch 是请求路径命中的路径规则。rules[0] 按原样的路径匹配；处理请求的程序可能对路径有别的理解
+// （忽略 ; 参数、把 \ 当作 /、文件名不区分大小写），其余几项是按这些理解命中的规则。
+// 元素为 nil 表示没有命中规则、沿用站点设置。判断时取其中最严格的结果，避免用 /public/..;/admin 绕过认证。
+type ruleMatch struct {
+	rules [3]*compiledRule
+	n     int
+}
+
+// first 返回按原样的路径命中的规则，可为 nil。
+func (m ruleMatch) first() *compiledRule {
+	return m.rules[0]
+}
+
 // matchRule 返回与请求路径匹配的最长前缀规则。
-func (h *siteHandler) matchRule(reqPath string) *compiledRule {
+func (h *siteHandler) matchRule(reqPath string) ruleMatch {
+	m := ruleMatch{n: 1}
 	if len(h.rules) == 0 {
-		return nil
+		return m
 	}
 	p := cleanReqPath(reqPath)
+	m.rules[0] = h.longestRule(p, false)
+	if hasLooseChars(reqPath) {
+		m.rules[m.n] = h.longestRule(cleanReqPath(loosePath(reqPath)), false)
+		m.n++
+	}
+	// 静态文件不会按 ; 与 \ 解析路径，只需考虑大小写
+	if h.servesFiles {
+		m.rules[m.n] = h.longestRule(foldFilePath(p), true)
+		m.n++
+	}
+	return m
+}
+
+func (h *siteHandler) longestRule(p string, fold bool) *compiledRule {
 	for i := range h.rules {
-		if prefixMatch(h.rules[i].prefix, p) {
+		prefix := h.rules[i].prefix
+		if fold {
+			prefix = h.rules[i].folded
+		}
+		if prefixMatch(prefix, p) {
 			return &h.rules[i]
 		}
 	}
 	return nil
 }
 
-// needAuth 判断该请求是否需要认证。
-func (h *siteHandler) needAuth(rule *compiledRule) bool {
+// foldFilePath 把路径规范为不区分大小写的文件系统（macOS、Windows 与部分共享目录）眼中的同一个名字：
+// 转为小写，并去掉 Windows 会忽略的每段末尾的点与空格。
+func foldFilePath(p string) string {
+	p = strings.ToLower(p)
+	if !strings.ContainsAny(p, ". ") {
+		return p
+	}
+	segs := strings.Split(p, "/")
+	for i, s := range segs {
+		segs[i] = strings.TrimRight(s, ". ")
+	}
+	return strings.Join(segs, "/")
+}
+
+// needAuth 判断该请求是否需要认证，路径有多种理解时任一种需要认证即需要。
+func (h *siteHandler) needAuth(m ruleMatch) bool {
+	_, need := h.authRule(m)
+	return need
+}
+
+// authRule 返回决定认证与否的规则（可为 nil）以及是否需要认证。
+func (h *siteHandler) authRule(m ruleMatch) (*compiledRule, bool) {
+	for _, r := range m.rules[:m.n] {
+		if h.ruleNeedsAuth(r) {
+			return r, true
+		}
+	}
+	return m.first(), false
+}
+
+func (h *siteHandler) ruleNeedsAuth(rule *compiledRule) bool {
 	if !h.site.BasicAuth && !h.site.WebAuth && h.fwd == nil {
 		return false
 	}
