@@ -55,6 +55,8 @@
     "source": "来源",
     "reason": "原因",
     "reasonPlaceholder": "可选，例如：异常访问",
+    "hintPermanent": "一直封禁，直到手动解封；重启或升级后仍然有效",
+    "hintExpires": "{d}后自动解封；重启或升级后继续按剩余时间封禁",
     "count": "次数",
     "created": "封禁时间",
     "until": "剩余",

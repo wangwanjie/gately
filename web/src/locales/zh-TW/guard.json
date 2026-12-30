@@ -55,6 +55,8 @@
     "source": "來源",
     "reason": "原因",
     "reasonPlaceholder": "選填，例如：異常存取",
+    "hintPermanent": "持續封鎖，直到手動解除；重新啟動或升級後仍然有效",
+    "hintExpires": "{d}後自動解除；重新啟動或升級後繼續按剩餘時間封鎖",
     "count": "次數",
     "created": "封鎖時間",
     "until": "剩餘",

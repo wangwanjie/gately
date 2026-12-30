@@ -55,6 +55,8 @@
     "source": "Quelle",
     "reason": "Grund",
     "reasonPlaceholder": "Optional, z. B. verdächtiger Zugriff",
+    "hintPermanent": "Bleibt gesperrt, bis Sie die Sperre aufheben, auch nach Neustarts und Upgrades",
+    "hintExpires": "Wird automatisch aufgehoben nach: {d}. Die Restzeit gilt auch nach Neustarts und Upgrades weiter",
     "count": "Anzahl",
     "created": "Gesperrt am",
     "until": "Verbleibend",

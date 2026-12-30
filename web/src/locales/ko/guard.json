@@ -55,6 +55,8 @@
     "source": "출처",
     "reason": "사유",
     "reasonPlaceholder": "선택 사항, 예: 비정상 접근",
+    "hintPermanent": "수동으로 해제할 때까지 차단합니다. 재시작이나 업그레이드 후에도 유지됩니다",
+    "hintExpires": "{d} 후 자동으로 해제합니다. 재시작이나 업그레이드 후에도 남은 시간이 그대로 적용됩니다",
     "count": "횟수",
     "created": "차단 시각",
     "until": "남은 시간",

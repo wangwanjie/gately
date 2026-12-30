@@ -55,6 +55,8 @@
     "source": "Source",
     "reason": "Reason",
     "reasonPlaceholder": "Optional, e.g. suspicious traffic",
+    "hintPermanent": "Stays banned until you unban it, including after restarts and upgrades",
+    "hintExpires": "Unbanned automatically after {d}; the remaining time still applies after restarts and upgrades",
     "count": "Count",
     "created": "Banned at",
     "until": "Remaining",

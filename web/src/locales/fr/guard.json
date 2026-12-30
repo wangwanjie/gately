@@ -55,6 +55,8 @@
     "source": "Source",
     "reason": "Motif",
     "reasonPlaceholder": "Facultatif, par ex. trafic suspect",
+    "hintPermanent": "Reste bannie jusqu'au débannissement manuel, y compris après un redémarrage ou une mise à niveau",
+    "hintExpires": "Débannie automatiquement après {d} ; le temps restant est conservé après un redémarrage ou une mise à niveau",
     "count": "Fois",
     "created": "Banni le",
     "until": "Restant",

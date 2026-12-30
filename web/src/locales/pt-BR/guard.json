@@ -55,6 +55,8 @@
     "source": "Origem",
     "reason": "Motivo",
     "reasonPlaceholder": "Opcional, ex.: tráfego suspeito",
+    "hintPermanent": "Permanece bloqueado até ser desbloqueado manualmente, inclusive após reinícios e atualizações",
+    "hintExpires": "Desbloqueado automaticamente após {d}; o tempo restante é mantido após reinícios e atualizações",
     "count": "Vezes",
     "created": "Bloqueado em",
     "until": "Restante",

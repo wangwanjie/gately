@@ -55,6 +55,8 @@
     "source": "ソース",
     "reason": "理由",
     "reasonPlaceholder": "任意。例：不審なアクセス",
+    "hintPermanent": "手動で解除するまでブロックします。再起動やアップグレード後も有効です",
+    "hintExpires": "{d}後に自動で解除します。再起動やアップグレード後も残り時間が引き継がれます",
     "count": "回数",
     "created": "ブロック日時",
     "until": "残り",

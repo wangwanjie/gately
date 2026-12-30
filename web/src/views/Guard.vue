@@ -243,6 +243,7 @@
         </el-form-item>
         <el-form-item :label="t('guard.banTime')">
           <BanTimeInput v-model="banForm.seconds" />
+          <div class="form-help" data-test="guard-ban-hint">{{ banHint }}</div>
         </el-form-item>
         <el-form-item :label="t('guard.ban.reason')">
           <el-input v-model="banForm.reason" :placeholder="t('guard.ban.reasonPlaceholder')" />
@@ -527,7 +528,8 @@ const listeners = ref<WebListener[]>([])
 const filter = ref('')
 const saving = ref(false)
 const banVisible = ref(false)
-const banForm = ref({ key: '', seconds: 0, reason: '' })
+// 手动封禁默认永久（-1）：沿用默认时长时一小时后就会自动解封，容易被当成重启或升级后丢失
+const banForm = ref({ key: '', seconds: -1, reason: '' })
 const jailVisible = ref(false)
 const editing = ref<Jail>(emptyJail())
 // 复制条目时的模板，普通新增与编辑时为 null
@@ -598,6 +600,15 @@ function humanDuration(sec: number) {
   }
   return t('guard.unit.seconds', { n: sec })
 }
+
+// banHint 说明当前所选时长何时解封，「默认」显示设置中的实际时长
+const banHint = computed(() => {
+  const sec = banForm.value.seconds
+  if (sec < 0) {
+    return t('guard.ban.hintPermanent')
+  }
+  return t('guard.ban.hintExpires', { d: humanDuration(sec || (settings.value?.banSeconds ?? 3600)) })
+})
 
 function remaining(until: string) {
   const sec = Math.max(0, Math.round((new Date(until).getTime() - Date.now()) / 1000))
@@ -857,7 +868,7 @@ async function saveSettings() {
 }
 
 function openBan() {
-  banForm.value = { key: '', seconds: 0, reason: '' }
+  banForm.value = { key: '', seconds: -1, reason: '' }
   banVisible.value = true
 }
 
