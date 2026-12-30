@@ -102,7 +102,7 @@
     "journalMissing": "journalctl을 찾을 수 없어(컨테이너 안이거나 systemd를 쓰지 않는 시스템) 이 출처를 사용할 수 없습니다.",
     "command": "로그를 계속 출력하는 명령을 실행해 출력을 읽습니다(예: OpenWrt의 logread -f). 명령이 종료되면 자동으로 다시 시작합니다.",
     "docker": "지정한 컨테이너의 로그를 읽습니다. Docker 관리 모듈이 Docker에 연결할 수 있어야 합니다.",
-    "event": "출처 IP가 포함된 Gately 자체 이벤트를 집계합니다. 필터가 필요 없습니다.",
+    "event": "Gately 자체 이벤트를 집계합니다. 이벤트에 원본 IP가 포함되며 필터를 비워 두면 모든 이벤트와 일치합니다.",
     "web": "웹 서비스가 처리한 요청을 리스너, 경로, 상태 코드별로 셉니다. 로그를 읽을 필요가 없습니다. 어느 리스너에서 발동하든 차단은 모든 사이트와 시스템 방화벽에 적용됩니다.",
     "tls": "웹 서비스 HTTPS 리스너의 TLS 핸드셰이크 실패를 실패 유형, 리스너, 횟수별로 집계해 차단합니다. 핸드셰이크 중 끊는 탐색은 HTTP 요청을 보내지 않으므로 경로 탐색으로는 잡히지 않습니다. 차단은 모든 사이트와 시스템 방화벽에 적용됩니다."
   },
@@ -168,7 +168,14 @@
     "sectionBan": "차단 조건",
     "nameRequired": "이름을 입력하세요",
     "targetRequired": "{field}을(를) 입력하세요",
-    "filterRequired": "필터 규칙을 하나 이상 입력하세요"
+    "filterRequired": "필터 규칙을 하나 이상 입력하세요",
+    "observeTag": "관찰",
+    "observe": "관찰 모드",
+    "observeHelp": "켜면 임계값에 도달해도 IP를 차단하거나 차단 횟수에 합산하지 않고 경고 로그만 남깁니다. 같은 출처는 통계 창(최소 60초)마다 한 번만 기록되어 새 규칙 적용 전 오탐 확인에 적합합니다.",
+    "filterEventHelp": "선택 사항입니다. 비워 두면 해당 유형의 모든 이벤트에 적용됩니다. 입력할 때는 줄마다 하나의 조건(차단 사유 또는 필드=키워드, 예: reason=missing-header, host=example.com, path=/api/login)을 적으며 최대 50줄, 줄당 200자까지 허용됩니다.",
+    "ignoreEventHelp": "선택 사항이며 필터 규칙과 같은 형식(키워드 또는 필드=키워드)입니다. 일치하는 이벤트는 집계하지 않으며 최대 50줄, 줄당 200자까지 허용됩니다.",
+    "testEventLines": "이벤트 예시",
+    "testEventPlaceholder": "줄마다 사유 또는 필드=값 입력(예: missing-header:X-Client-Id 또는 host=api.example.com)"
   },
   "trap": {
     "title": "미끼 포트",

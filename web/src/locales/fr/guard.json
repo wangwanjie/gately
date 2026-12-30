@@ -102,7 +102,7 @@
     "journalMissing": "journalctl est introuvable (dans un conteneur ou sur un système sans systemd), cette source est donc indisponible.",
     "command": "Exécute une commande qui affiche des journaux en continu et lit sa sortie, par ex. logread -f sur OpenWrt. La commande est relancée si elle s'arrête.",
     "docker": "Lit le journal du conteneur. Le module Docker doit pouvoir joindre Docker.",
-    "event": "Compte les événements de Gately qui contiennent l'IP source. Aucun filtre n'est nécessaire.",
+    "event": "Compte les événements propres à Gately, qui contiennent l'IP source. Laissez les filtres vides pour tout compter.",
     "web": "Compte les requêtes traitées par le service web par écouteur, chemin et code d’état, sans lire de journal. Quel que soit l’écouteur déclencheur, le bannissement s’applique à tous les sites et au pare-feu du système.",
     "tls": "Compte les échecs de handshake TLS sur les écouteurs HTTPS du service Web par type d'échec, écouteur et nombre de fois. Les sondes qui coupent pendant le handshake n'envoient jamais de requête HTTP : la détection par chemin ne les voit pas. Le bannissement s'applique à tous les sites et au pare-feu du système."
   },
@@ -168,7 +168,14 @@
     "sectionBan": "Conditions de bannissement",
     "nameRequired": "Saisissez un nom",
     "targetRequired": "Renseignez : {field}",
-    "filterRequired": "Saisissez au moins une règle de filtre"
+    "filterRequired": "Saisissez au moins une règle de filtre",
+    "observeTag": "Observer",
+    "observe": "Mode observation",
+    "observeHelp": "Lorsqu'il est activé, atteindre le seuil journalise un avertissement sans bannir l'IP ni incrémenter le compteur de bannissements. Chaque source n'est journalisée qu'une fois par fenêtre (au moins 60 s), idéal pour tester de nouvelles règles avant de bloquer.",
+    "filterEventHelp": "Optionnel ; laisser vide pour correspondre à tous les événements de ce type. Sinon, indiquez une condition par ligne sur la raison ou champ=mot-clé (ex. reason=missing-header, host=example.com, path=/api/login), jusqu'à 50 lignes et 200 caractères par ligne.",
+    "ignoreEventHelp": "Optionnel, même syntaxe que les filtres (mot-clé ou champ=mot-clé). Les événements correspondants sont ignorés, jusqu'à 50 lignes et 200 caractères par ligne.",
+    "testEventLines": "Exemples d'événements",
+    "testEventPlaceholder": "Une raison ou champ=valeur par ligne, ex. missing-header:X-Client-Id ou host=api.example.com"
   },
   "trap": {
     "title": "Ports pièges",

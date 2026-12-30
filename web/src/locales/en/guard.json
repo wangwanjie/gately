@@ -102,7 +102,7 @@
     "journalMissing": "journalctl was not found (in a container or on a system without systemd), so this source is unavailable.",
     "command": "Runs a command that keeps printing log lines and reads its output, e.g. logread -f on OpenWrt. The command is restarted when it exits.",
     "docker": "Reads the container's log. The Docker module must be able to reach Docker.",
-    "event": "Counts Gately's own events, which carry the source IP. No filter is needed.",
+    "event": "Counts Gately's own events, which carry the source IP. Leave filters empty to match all events.",
     "web": "Counts requests handled by the Web service by listener, path and status code, without reading any log. Whichever listener triggers it, the ban applies to all sites and the system firewall.",
     "tls": "Counts TLS handshake failures on the Web service HTTPS listeners by failure type, listener and number of times. Probes that drop during the handshake never send an HTTP request, so path probing cannot see them. A ban applies to all sites and the system firewall."
   },
@@ -168,7 +168,14 @@
     "sectionBan": "Ban conditions",
     "nameRequired": "Enter a name",
     "targetRequired": "Enter {field}",
-    "filterRequired": "Enter at least one filter rule"
+    "filterRequired": "Enter at least one filter rule",
+    "observeTag": "Observe",
+    "observe": "Observe mode",
+    "observeHelp": "When enabled, reaching the threshold logs a warning without banning the IP or incrementing ban counts. Each source is logged at most once per window (at least 60 s), useful for dry-running new rules before enforcing.",
+    "filterEventHelp": "Optional; leave empty to match all events of this type. Otherwise enter one condition per line matching the event reason or field=keyword (such as reason=missing-header, host=example.com, path=/api/login), up to 50 lines and 200 characters each.",
+    "ignoreEventHelp": "Optional, same syntax as Filters (keyword or field=keyword). Matching events are not counted, up to 50 lines and 200 characters each.",
+    "testEventLines": "Sample events",
+    "testEventPlaceholder": "One failure reason or field=value per line, e.g. missing-header:X-Client-Id or host=api.example.com"
   },
   "trap": {
     "title": "Trap ports",

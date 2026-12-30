@@ -102,7 +102,7 @@
     "journalMissing": "journalctl wurde nicht gefunden (in einem Container oder auf einem System ohne systemd), daher ist diese Quelle nicht verfügbar.",
     "command": "Führt einen Befehl aus, der fortlaufend Protokollzeilen ausgibt, und liest seine Ausgabe, z. B. logread -f unter OpenWrt. Der Befehl wird nach dem Beenden neu gestartet.",
     "docker": "Liest das Protokoll des Containers. Das Docker-Modul muss Docker erreichen können.",
-    "event": "Zählt Gatelys eigene Ereignisse, die die Quell-IP enthalten. Kein Filter nötig.",
+    "event": "Zählt Gately-eigene Ereignisse, die die Quell-IP enthalten. Ohne Filter werden alle Ereignisse dieses Typs gezählt.",
     "web": "Zählt die vom Webdienst verarbeiteten Anfragen nach Listener, Pfad und Statuscode, ganz ohne Protokolle zu lesen. Egal welcher Listener auslöst: Die Sperre gilt für alle Sites und die Systemfirewall.",
     "tls": "Zählt TLS-Handshake-Fehler auf den HTTPS-Listenern des Webdienstes nach Fehlertyp, Listener und Anzahl. Sonden, die mitten im Handshake abbrechen, senden nie eine HTTP-Anfrage; die Pfaderkennung sieht sie nicht. Die Sperre gilt für alle Sites und die System-Firewall."
   },
@@ -168,7 +168,14 @@
     "sectionBan": "Sperrbedingungen",
     "nameRequired": "Namen eingeben",
     "targetRequired": "{field} eingeben",
-    "filterRequired": "Mindestens eine Filterregel eingeben"
+    "filterRequired": "Mindestens eine Filterregel eingeben",
+    "observeTag": "Beobachten",
+    "observe": "Beobachtungsmodus",
+    "observeHelp": "Protokolliert beim Erreichen des Schwellenwerts nur eine Warnung, ohne die IP zu sperren oder den Sperrzähler zu erhöhen. Jede Quelle wird höchstens einmal pro Zeitfenster (mindestens 60 s) geloggt – ideal für Probeläufe neuer Regeln.",
+    "filterEventHelp": "Optional; leer lassen, um alle Ereignisse dieses Typs zu erfassen. Sonst eine Bedingung pro Zeile für den Ereignisgrund oder feld=suchbegriff (z. B. reason=missing-header, host=example.com, path=/api/login), maximal 50 Zeilen mit je 200 Zeichen.",
+    "ignoreEventHelp": "Optional, gleiche Syntax wie bei den Filtern (Suchbegriff oder feld=suchbegriff). Treffer werden nicht gezählt, maximal 50 Zeilen mit je 200 Zeichen.",
+    "testEventLines": "Beispielereignisse",
+    "testEventPlaceholder": "Ein Grund oder feld=wert pro Zeile, z. B. missing-header:X-Client-Id oder host=api.example.com"
   },
   "trap": {
     "title": "Köderports",

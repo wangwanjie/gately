@@ -19,3 +19,54 @@ interface JailAdvanced {
 export function jailAdvancedDiffs(j: JailAdvanced): boolean[] {
   return [j.source !== 'tls' && j.ignore.trim() !== '']
 }
+
+// jailCanTest 返回规则编辑框里的「测试」按钮是否可用：
+// 至少填写一行样例，且除 Web 路径探测和内部事件外需要填写过滤规则（这两类规则允许留空匹配全部）。
+export function jailCanTest(source: string, filter: string, lines: string): boolean {
+  if (lines.trim() === '') {
+    return false
+  }
+  return source === 'web' || source === 'event' || filter.trim() !== ''
+}
+
+// jailFilterHelpKey 返回匹配规则输入框下方的说明文案键，内部事件来源使用关键词 / 字段=关键词提示而非 <HOST> 正则说明。
+export function jailFilterHelpKey(source: string): string {
+  return source === 'event' ? 'guard.jail.filterEventHelp' : 'guard.jail.filterHelp'
+}
+
+// jailIgnoreHelpKey 返回排除规则输入框下方的说明文案键。
+export function jailIgnoreHelpKey(source: string): string {
+  return source === 'event' ? 'guard.jail.ignoreEventHelp' : 'guard.jail.ignoreHelp'
+}
+
+// jailTestLabelKey 与 jailTestPlaceholderKey 返回规则测试区域的标签和占位符文案键。
+export function jailTestLabelKey(source: string): string {
+  switch (source) {
+    case 'web':
+      return 'guard.jail.testPaths'
+    case 'tls':
+      return 'guard.jail.testReasons'
+    case 'event':
+      return 'guard.jail.testEventLines'
+    default:
+      return 'guard.jail.testLines'
+  }
+}
+
+export function jailTestPlaceholderKey(source: string): string {
+  switch (source) {
+    case 'web':
+      return 'guard.jail.testPathsPlaceholder'
+    case 'tls':
+      return 'guard.jail.testReasonsPlaceholder'
+    case 'event':
+      return 'guard.jail.testEventPlaceholder'
+    default:
+      return 'guard.jail.testPlaceholder'
+  }
+}
+
+// jailIsObserve 返回规则是否处于观察模式（缺省或未开启均为 false）。
+export function jailIsObserve(j: { observe?: boolean }): boolean {
+  return Boolean(j.observe)
+}

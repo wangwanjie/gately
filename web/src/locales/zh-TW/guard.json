@@ -102,7 +102,7 @@
     "journalMissing": "本機找不到 journalctl（在容器中或未使用 systemd 的系統），此來源無法使用。",
     "command": "執行一條持續輸出日誌的命令並讀取其輸出，例如 OpenWrt 的 logread -f；命令結束後自動重新啟動。",
     "docker": "讀取指定容器的日誌，需要 Docker 管理模組能連線到 Docker。",
-    "event": "統計 Gately 自身的事件，事件中帶有來源 IP，不需要填寫過濾規則。",
+    "event": "統計 Gately 自身的事件，事件中帶有來源 IP，過濾規則可留空比對全部。",
     "web": "統計 Web 服務處理的請求，依監聽、路徑與狀態碼計數，不需要讀取日誌。無論哪個監聽觸發，封鎖都對全部站點與系統防火牆生效。",
     "tls": "統計 Web 服務 HTTPS 監聽上的 TLS 握手失敗，依失敗類型、監聽與次數封鎖。在握手階段就中斷的探測不會產生 HTTP 請求，路徑探測統計不到。封鎖對全部站點與系統防火牆生效。"
   },
@@ -168,7 +168,14 @@
     "sectionBan": "封鎖條件",
     "nameRequired": "請填寫名稱",
     "targetRequired": "請填寫{field}",
-    "filterRequired": "至少填寫一條過濾規則"
+    "filterRequired": "至少填寫一條過濾規則",
+    "observeTag": "觀察",
+    "observe": "觀察模式",
+    "observeHelp": "開啟後達到閾值僅記錄警告日誌，不實際封鎖 IP 也不計入封鎖次數；同一來源在一個統計週期（不少於 60 秒）內只記錄一次，適合新規則上線前試運行核對誤判。",
+    "filterEventHelp": "可選，留空比對該類型全部事件；填寫時每行一個條件，比對事件的攔截原因或「欄位=關鍵詞」（如 reason=missing-header、host=example.com、path=/api/login），最多 50 行、每行最多 200 個字元。",
+    "ignoreEventHelp": "可選，寫法同過濾規則（關鍵詞或「欄位=關鍵詞」）；命中的事件不計數，最多 50 行、每行最多 200 個字元。",
+    "testEventLines": "事件範例",
+    "testEventPlaceholder": "每行一條攔截原因或 欄位=值，例如 missing-header:X-Client-Id 或 host=api.example.com"
   },
   "trap": {
     "title": "誘餌連接埠",

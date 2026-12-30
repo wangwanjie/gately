@@ -102,7 +102,7 @@
     "journalMissing": "No se encuentra journalctl (dentro de un contenedor o en un sistema sin systemd), así que este origen no está disponible.",
     "command": "Ejecuta un comando que imprime registros de forma continua y lee su salida, p. ej. logread -f en OpenWrt. El comando se reinicia si termina.",
     "docker": "Lee el registro del contenedor. El módulo Docker debe poder conectarse a Docker.",
-    "event": "Cuenta eventos propios de Gately que incluyen la IP de origen. No hace falta filtro.",
+    "event": "Cuenta los eventos propios de Gately, que incluyen la IP de origen. Deja los filtros vacíos para coincidir con todos.",
     "web": "Cuenta las solicitudes que atiende el servicio web por escucha, ruta y código de estado, sin leer ningún registro. Sea cual sea la escucha que lo active, el bloqueo se aplica a todos los sitios y al cortafuegos del sistema.",
     "tls": "Cuenta los fallos de handshake TLS en los listeners HTTPS del servicio Web por tipo de fallo, listener y número de veces. Los sondeos que cortan durante el handshake nunca envían una petición HTTP, por lo que el sondeo de rutas no los ve. El bloqueo se aplica a todos los sitios y al firewall del sistema."
   },
@@ -168,7 +168,14 @@
     "sectionBan": "Condiciones de bloqueo",
     "nameRequired": "Introduce un nombre",
     "targetRequired": "Rellena: {field}",
-    "filterRequired": "Introduce al menos una regla de filtro"
+    "filterRequired": "Introduce al menos una regla de filtro",
+    "observeTag": "Observar",
+    "observe": "Modo de observación",
+    "observeHelp": "Al activarlo, al alcanzar el umbral solo registra una advertencia sin bloquear la IP ni sumar al contador de bloqueos. Cada origen se registra como máximo una vez por ventana (al menos 60 s), útil para probar reglas nuevas antes de aplicarlas.",
+    "filterEventHelp": "Opcional; déjalo vacío para coincidir con todos los eventos de este tipo. Si lo rellenas, indica una condición por línea para el motivo o campo=palabra clave (como reason=missing-header, host=example.com, path=/api/login), hasta 50 líneas y 200 caracteres por línea.",
+    "ignoreEventHelp": "Opcional, misma sintaxis que los filtros (palabra clave o campo=palabra clave). Los eventos que coincidan no se cuentan, hasta 50 líneas y 200 caracteres por línea.",
+    "testEventLines": "Eventos de ejemplo",
+    "testEventPlaceholder": "Un motivo o campo=valor por línea, p. ej. missing-header:X-Client-Id o host=api.example.com"
   },
   "trap": {
     "title": "Puertos trampa",
