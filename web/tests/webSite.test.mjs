@@ -12,7 +12,9 @@ import {
   normalizeSiteDraft,
   plainListener,
   runningCacheSite,
-  setLocationDeny,
+  cleanLocation,
+  locationMode,
+  setLocationMode,
   siteAuthState,
   siteBasicAdvCount,
   siteHasAuth,
@@ -267,13 +269,35 @@ test('runningCacheSite 只对运行中监听下已启用且开了缓存的已保
 
 test('分路径拒绝访问：设置与还原处理方式，保存前清空不生效的字段，静态站点只有拒绝规则时没有后端', () => {
   const loc = { prefix: '/login', targets: ['http://x'], stripPrefix: true, requestHeaders: ['A: 1'], upstreamH2c: true }
-  setLocationDeny(loc, '404')
+  setLocationMode(loc, '404')
   assert.equal(loc.deny, '404')
   const s = site({ type: 'static', locations: [loc] })
   assert.equal(siteAuthState(s, false).hasBackends, false)
   cleanSiteForSave(s, false)
   assert.deepEqual(s.locations, [{ prefix: '/login', targets: [], stripPrefix: false, requestHeaders: [], deny: '404' }])
-  setLocationDeny(s.locations[0], '')
+  setLocationMode(s.locations[0], '')
   assert.equal('deny' in s.locations[0], false)
   assert.equal(siteAuthState(s, false).hasBackends, true)
+})
+
+test('分路径直接输出内容（#237）：处理方式互斥，保存只带该方式用到的字段，不算作有后端', () => {
+  const loc = { prefix: '/go', targets: ['http://x'], stripPrefix: true, requestHeaders: ['A: 1'], upstreamH2c: true }
+  setLocationMode(loc, 'redirect')
+  assert.equal(locationMode(loc), 'redirect')
+  assert.deepEqual([loc.redirectCode, loc.keepPath], [302, false])
+  loc.redirectTo = 'https://a.test'
+  // 不保留路径时去前缀没有意义
+  assert.deepEqual(cleanLocation(loc), { prefix: '/go', targets: [], stripPrefix: false, requestHeaders: [], action: 'redirect', redirectTo: 'https://a.test', redirectCode: 302, keepPath: false })
+  loc.keepPath = true
+  assert.equal(cleanLocation(loc).stripPrefix, true)
+  // 切换方式：标记互斥，之前填的内容留在草稿里，保存时不带
+  setLocationMode(loc, '404')
+  assert.deepEqual([loc.deny, 'action' in loc], ['404', false])
+  setLocationMode(loc, 'panel')
+  loc.panel = 'p1'
+  assert.equal('deny' in loc, false)
+  assert.deepEqual(cleanLocation(loc), { prefix: '/go', targets: [], stripPrefix: false, requestHeaders: [], action: 'panel', panel: 'p1' })
+  assert.equal(siteAuthState(site({ type: 'panel', locations: [loc] }), false).hasBackends, false)
+  setLocationMode(loc, '')
+  assert.deepEqual(cleanLocation(loc), { prefix: '/go', targets: ['http://x'], stripPrefix: true, requestHeaders: ['A: 1'], upstreamH2c: true })
 })

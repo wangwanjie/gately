@@ -486,7 +486,7 @@ export interface ImportListener {
     enable: boolean
     type: string
     domains: string[] | null
-    locations?: { prefix: string; deny?: string }[] | null
+    locations?: { prefix: string; deny?: string; action?: string; panel?: string }[] | null
     rules?: { prefix: string }[] | null
   }[]
 }
@@ -517,16 +517,18 @@ export function withPath(base: string, path: string): string | null {
   }
 }
 
-// importableSites 列出能生成具体地址的站点（取第一个能拼出地址的域名），跳过断开连接与导航面板站点；
+// importableSites 列出能生成具体地址的站点（取第一个能拼出地址的域名），跳过断开连接站点与导航面板自身；
 // linkFor 按监听的访问协议与端口拼出域名的地址，域名是通配等无法直接访问时返回 null（见 siteUrl.ts 的 siteLink）。
 // 站点配置了分路径后端或路径规则时，根地址之后再为每个路径列出一条（前缀相同的只列一次，分路径后端在前）
 export function importableSites<L extends ImportListener>(listeners: readonly L[], linkFor: (l: L, domain: string) => string | null): ImportSite[] {
   const out: ImportSite[] = []
   for (const l of listeners) {
     for (const s of l.sites ?? []) {
-      if (s.type === 'close' || s.type === 'panel') {
+      if (s.type === 'close') {
         continue
       }
+      // 导航面板站点不列自身，只列挂在它下面的分路径（#237）
+      const isPanel = s.type === 'panel'
       for (const d of s.domains ?? []) {
         const url = linkFor(l, d)
         if (!url) {
@@ -535,11 +537,13 @@ export function importableSites<L extends ImportListener>(listeners: readonly L[
         const id = `${l.key ?? ''}/${s.key ?? ''}`
         const base = { listener: l.name || `:${l.port}`, group: s.group ?? '', domain: d, type: s.type }
         const name = s.name || d
-        out.push({ ...base, id, name, url, path: '', source: '' })
+        if (!isPanel) {
+          out.push({ ...base, id, name, url, path: '', source: '' })
+        }
         const seen = new Set<string>()
         const paths: [string, ImportSite['source']][] = [
-          ...(s.locations ?? []).filter((x) => !x.deny).map((x) => [x.prefix, 'location'] as [string, ImportSite['source']]),
-          ...(s.rules ?? []).map((x) => [x.prefix, 'rule'] as [string, ImportSite['source']]),
+          ...(s.locations ?? []).filter((x) => !x.deny && x.action !== 'panel').map((x) => [x.prefix, 'location'] as [string, ImportSite['source']]),
+          ...(isPanel ? [] : (s.rules ?? [])).map((x) => [x.prefix, 'rule'] as [string, ImportSite['source']]),
         ]
         for (const [prefix, source] of paths) {
           const p = importPath(prefix ?? '')

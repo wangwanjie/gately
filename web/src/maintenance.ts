@@ -107,7 +107,7 @@ export function siteTargets(s: Site): string[] {
   }
   const raw: string[] = s.type === 'proxy' ? [...(s.targets ?? [])] : []
   for (const l of s.locations ?? []) {
-    if (!l.deny) {
+    if (!l.deny && !l.action) {
       raw.push(...(l.targets ?? []))
     }
   }

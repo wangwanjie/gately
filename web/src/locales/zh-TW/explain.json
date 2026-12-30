@@ -104,6 +104,7 @@
       "rewrite": "路徑改寫 {pattern}：{from} 變為 {to}",
       "location": "符合分路徑 {prefix}{stripText}，後端 {targets}",
       "locationDeny": "符合分路徑 {prefix}，拒絕存取，傳回 {status}",
+      "locationContent": "符合分路徑 {prefix}，由 Gately 直接處理",
       "maintenance": "維護計畫要求顯示維護頁",
       "locationClose": "符合分路徑 {prefix}，直接中斷連線",
       "upstream": "反向代理到 {targets}（{policyText}）",

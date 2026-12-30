@@ -164,6 +164,12 @@ test('importableSites 为分路径后端与路径规则各列一条带路径的�
   ])
 })
 
+test('importableSites 列出导航面板站点下的分路径（#237），不列面板自身、拒绝访问与显示面板的路径', () => {
+  const locations = [{ prefix: '/calibre' }, { prefix: '/x', deny: '404' }, { prefix: '/nav', action: 'panel' }, { prefix: '/files', action: 'static' }]
+  const listeners = [{ key: 'l1', name: 'HTTPS', port: 443, enable: true, sites: [{ key: 's1', name: '导航', enable: true, type: 'panel', domains: ['n.example.com'], locations, rules: [{ prefix: '/calibre/opds' }] }] }]
+  assert.deepEqual(importableSites(listeners, (_, d) => `https://${d}`).map((s) => s.url), ['https://n.example.com/calibre/', 'https://n.example.com/files/'])
+})
+
 test('importPath 与 withPath 规范路径且不改变主机', () => {
   assert.equal(importPath('/app'), '/app/')
   assert.equal(importPath(' /app// '), '/app/')

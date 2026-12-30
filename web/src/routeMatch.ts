@@ -145,6 +145,11 @@ function siteConclusion(c: RouteCandidate, t: Translate): string {
       parts.push(t('explain.route.concl.upstream', { targets: loc.params.targets }))
     }
   } else {
+    // 由 Gately 直接处理的分路径：先说明命中的路径，再说明去向
+    const content = c.steps.find((s) => s.code === 'locationContent')
+    if (content) {
+      parts.push(t('explain.route.concl.location', { prefix: content.params?.prefix ?? c.location ?? '' }))
+    }
     const end = [...c.steps].reverse().find((s) => TERMINALS.has(s.code))
     if (end) {
       parts.push(terminalText(end, c, t))

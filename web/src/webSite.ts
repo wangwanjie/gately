@@ -121,15 +121,80 @@ export interface Location {
   upstreamH2c?: boolean | null
   // 拒绝该路径的请求：404、403 返回错误页，close 断开连接；空或未设置为转发到后端
   deny?: '' | '404' | '403' | 'close'
+  // 由 Gately 直接输出内容（#237）：与同名的站点类型一致，下面各字段含义与站点的同名字段相同；空或未设置为转发到后端
+  action?: '' | LocationContentAction
+  panel?: string
+  redirectTo?: string
+  redirectCode?: number
+  // 重定向保留路径时，stripPrefix 表示先去掉前缀再拼接
+  keepPath?: boolean
+  root?: string
+  listDir?: boolean
+  cleanUrls?: boolean
+  spaFallback?: boolean
+  notFoundPage?: string
+  text?: string
+  contentType?: string
+  statusCode?: number
 }
 
-// setLocationDeny 设置路径的处理方式，空为转发到后端；转发时删除字段，保存的配置里不留空值
-export function setLocationDeny(loc: Location, deny: string) {
-  if (deny === '404' || deny === '403' || deny === 'close') {
-    loc.deny = deny
-  } else {
-    delete loc.deny
+export type LocationContentAction = 'panel' | 'redirect' | 'static' | 'text'
+
+// CONTENT_FIELDS 为各处理方式用到的字段，保存时只提交这些
+const CONTENT_FIELDS: Record<LocationContentAction, (keyof Location)[]> = {
+  panel: ['panel'],
+  redirect: ['redirectTo', 'redirectCode', 'keepPath'],
+  static: ['root', 'listDir', 'cleanUrls', 'spaFallback', 'notFoundPage'],
+  text: ['text', 'contentType', 'statusCode'],
+}
+
+function isContentAction(v: string): v is LocationContentAction {
+  return v in CONTENT_FIELDS
+}
+
+// locationMode 返回路径的处理方式，供下拉框显示：拒绝访问的方式、直接输出的内容类型，或空（转发到后端）
+export function locationMode(loc: Pick<Location, 'deny' | 'action'>): string {
+  return loc.deny || loc.action || ''
+}
+
+// setLocationMode 设置路径的处理方式，空为转发到后端；不用的标记直接删除，保存的配置里不留空值。
+// 已填的其他内容保留到保存时才清理，来回切换不会丢失
+export function setLocationMode(loc: Location, mode: string) {
+  delete loc.deny
+  delete loc.action
+  if (mode === '404' || mode === '403' || mode === 'close') {
+    loc.deny = mode
+  } else if (isContentAction(mode)) {
+    loc.action = mode
+    if (mode === 'redirect') {
+      loc.redirectCode ??= 302
+      loc.keepPath ??= false
+    } else if (mode === 'text') {
+      loc.statusCode ??= 200
+    }
   }
+}
+
+// cleanLocation 返回只保留当前处理方式所需字段的规则，与后端保存时的处理一致
+export function cleanLocation(l: Location): Location {
+  const base = { prefix: l.prefix, targets: [], stripPrefix: false, requestHeaders: [] }
+  if (l.deny) {
+    return { ...base, deny: l.deny }
+  }
+  if (l.action) {
+    const out: Location = { ...base, stripPrefix: l.action === 'redirect' && !!l.keepPath && l.stripPrefix, action: l.action }
+    for (const k of CONTENT_FIELDS[l.action]) {
+      if (l[k] !== undefined) {
+        Object.assign(out, { [k]: l[k] })
+      }
+    }
+    return out
+  }
+  const out = { ...l }
+  for (const k of ['deny', 'action', ...Object.values(CONTENT_FIELDS).flat()] as (keyof Location)[]) {
+    delete out[k]
+  }
+  return out
 }
 
 // IdentityField 为身份请求头可传递的字段
@@ -451,9 +516,9 @@ export function siteHasLocations(type: string): boolean {
 }
 
 // contentHasBackends 表示非反向代理站点（导航面板、静态文件等）配置了分路径后端，此时后端连接选项放在「基本」页的
-// 分路径后端下面；拒绝访问的路径没有后端，不计入
-export function contentHasBackends(s: { type: string; locations?: { deny?: string }[] }): boolean {
-  return s.type !== 'proxy' && siteHasLocations(s.type) && (s.locations ?? []).some((l) => !l.deny)
+// 分路径后端下面；拒绝访问与直接输出内容的路径没有后端，不计入
+export function contentHasBackends(s: { type: string; locations?: { deny?: string; action?: string }[] }): boolean {
+  return s.type !== 'proxy' && siteHasLocations(s.type) && (s.locations ?? []).some((l) => !locationMode(l as Location))
 }
 
 // cleanSiteForSave 在保存前清理表单里隐藏、因而不再生效的设置（与后端保存时的处理一致），原地修改并返回站点：
@@ -464,8 +529,8 @@ export function cleanSiteForSave(s: Site, forwardAuthOn: boolean): Site {
   if (!siteHasLocations(s.type)) {
     s.locations = []
   }
-  // 拒绝访问的路径不连接后端，切换前填写的后端、请求头等不再生效
-  s.locations = s.locations.map((l) => (l.deny ? { prefix: l.prefix, targets: [], stripPrefix: false, requestHeaders: [], deny: l.deny } : l))
+  // 只提交当前处理方式用到的字段，切换前填写的后端、内容等不再生效
+  s.locations = s.locations.map(cleanLocation)
   if (!forwardAuthOn) {
     s.forwardAuth = { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] }
   }

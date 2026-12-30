@@ -34,7 +34,7 @@
       <el-checkbox v-model="site.forwardAdminCookies" data-test="opt-forward-admin">{{ t('web.optForwardAdminCookies') }}</el-checkbox>
       <div v-if="site.forwardAdminCookies" class="form-help opt-help">{{ t('web.optForwardAdminCookiesHelp') }}</div>
     </div>
-    <div v-if="site.type === 'static'" class="form-help">{{ t('web.optStaticBackendsOnly') }}</div>
+    <div v-if="site.type === 'static' || contentHasBackends(site)" class="form-help">{{ t('web.optStaticBackendsOnly') }}</div>
     <div v-else-if="site.type !== 'proxy'" class="form-help">{{ t('web.optUserRoutesOnly') }}</div>
   </el-form-item>
 </template>
@@ -43,11 +43,13 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
+import { contentHasBackends } from '../webSite'
 import ProxyOptionsHelp from './ProxyOptionsHelp.vue'
 
 // ProxyFields 是站点中连接后端的选项字段
 export interface ProxyFields {
   type: string
+  locations?: { deny?: string; action?: string }[]
   insecureSkipVerify: boolean
   useTargetHost: boolean
   disableKeepAlives: boolean

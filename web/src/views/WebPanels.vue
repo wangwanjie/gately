@@ -638,6 +638,7 @@ import {
   freeName,
   groupLinks,
   iconKind,
+  importPath,
   importableSites,
   insertLink,
   linksFromSites,
@@ -650,6 +651,7 @@ import {
   moveLinks,
   removeEngine,
   toPanel,
+  withPath,
   type ImportListener,
   type Panel,
   type PanelLink,
@@ -662,7 +664,7 @@ interface ListenerLite extends ImportListener {
   accessScheme?: string
   accessPort?: number
   sites: (ImportListener['sites'][number] & { panel?: string })[]
-  default: { enable: boolean; type: string; panel?: string }
+  default: { enable: boolean; type: string; panel?: string; locations?: ImportListener['sites'][number]['locations'] }
 }
 
 const { t } = useI18n()
@@ -758,9 +760,22 @@ function usage(p: PanelView): { label: string; url: string | null }[] {
         const d = (s.domains ?? []).find((x) => linkFor(l, x))
         out.push({ label: `${ln} / ${s.name || (s.domains ?? [])[0] || ''}`, url: d ? linkFor(l, d) : null })
       }
+      // 分路径规则中的面板（#237）：地址带上路径
+      for (const loc of s.type === 'close' ? [] : (s.locations ?? [])) {
+        if (!loc.deny && loc.action === 'panel' && loc.panel === p.key) {
+          const d = (s.domains ?? []).find((x) => linkFor(l, x))
+          const root = d ? linkFor(l, d) : null
+          out.push({ label: `${ln} / ${s.name || (s.domains ?? [])[0] || ''} ${loc.prefix}`, url: root && withPath(root, importPath(loc.prefix) ?? '/') })
+        }
+      }
     }
     if (l.default?.type === 'panel' && l.default.panel === p.key) {
       out.push({ label: `${ln} / ${t('web.defaultSite')}`, url: null })
+    }
+    for (const loc of !l.default || l.default.type === 'close' ? [] : (l.default.locations ?? [])) {
+      if (!loc.deny && loc.action === 'panel' && loc.panel === p.key) {
+        out.push({ label: `${ln} / ${t('web.defaultSite')} ${loc.prefix}`, url: null })
+      }
     }
   }
   // 监听列表读取失败时退回接口给出的引用方

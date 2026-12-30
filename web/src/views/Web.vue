@@ -287,9 +287,9 @@
                 <div class="locations">
                   <div v-for="(loc, i) in site.locations" :key="locKey(loc)" class="location">
                     <div class="location-row">
-                      <el-input v-model="loc.prefix" class="mono location-prefix" :class="{ 'is-deny': loc.deny }" :placeholder="loc.deny ? '/login' : '/api/'" />
+                      <el-input v-model="loc.prefix" class="mono location-prefix" :class="{ 'is-deny': locationMode(loc) }" :placeholder="loc.deny ? '/login' : loc.action ? '/files/' : '/api/'" />
                       <ListInput
-                        v-if="!loc.deny"
+                        v-if="!locationMode(loc)"
                         v-model="loc.targets"
                         :split="splitCsv"
                         separator=", "
@@ -298,17 +298,22 @@
                       />
                       <el-button text type="danger" :icon="Trash2" @click="site.locations.splice(i, 1)" />
                     </div>
-                    <!-- 处理方式：转发到后端，或直接拒绝（错误页 / 断开连接），拒绝时后端相关选项不适用（#222） -->
+                    <!-- 处理方式：转发到后端、由 Gately 直接输出内容（#237），或直接拒绝（错误页 / 断开连接，#222）；后两类不用后端相关选项 -->
                     <div class="location-h2c">
                       <span class="location-h2c-label">{{ t('web.locationAction') }}</span>
-                      <el-select :model-value="loc.deny ?? ''" size="small" class="location-h2c-select" data-test="loc-deny" @update:model-value="setLocationDeny(loc, $event as string)">
+                      <el-select :model-value="locationMode(loc)" size="small" class="location-h2c-select" data-test="loc-deny" @update:model-value="setLocationMode(loc, $event as string)">
                         <el-option value="" :label="t('web.locationActionProxy')" />
+                        <el-option value="panel" :label="t('web.typePanel')" />
+                        <el-option value="redirect" :label="t('web.typeRedirect')" />
+                        <el-option value="static" :label="t('web.typeStatic')" />
+                        <el-option value="text" :label="t('web.typeText')" />
                         <el-option value="404" :label="t('web.locationDeny404')" />
                         <el-option value="403" :label="t('web.locationDeny403')" />
                         <el-option value="close" :label="t('web.locationDenyClose')" />
                       </el-select>
                     </div>
-                    <template v-if="!loc.deny">
+                    <LocationContent v-if="loc.action" :loc="loc" :panels="panelOptions" />
+                    <template v-if="!locationMode(loc)">
                       <!-- 去掉路径前缀：/api/users 发往后端为 /users，相当于 nginx 的 proxy_pass 带 URI（#86） -->
                       <el-checkbox v-model="loc.stripPrefix" class="location-strip">{{ t('web.locationStrip') }}</el-checkbox>
                       <!-- 该路径的 http:// 后端是否按明文 HTTP/2（h2c）连接：沿用站点或单独指定，用于 gRPC 与网页共用一个域名（NetBird） -->
@@ -326,6 +331,7 @@
                   </div>
                   <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
                   <div class="form-help">{{ site.type === 'proxy' ? t('web.locationsHelp') : site.type === 'static' ? t('web.locationsStaticHelp') : t('web.locationsContentHelp') }}</div>
+                  <div class="form-help">{{ t('web.locationContentHelp') }}</div>
                   <div class="form-help">{{ t('web.locationActionHelp') }}</div>
                   <div class="form-help">{{ t('web.locationStripHelp') }}</div>
                   <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
@@ -614,6 +620,7 @@ import { h2cMode, setH2cMode } from '../locationH2c'
 import ListInput from '../components/ListInput.vue'
 import HeaderEditor from '../components/HeaderEditor.vue'
 import ContentTypeInput from '../components/ContentTypeInput.vue'
+import LocationContent from '../components/LocationContent.vue'
 import ProxyOptions from '../components/ProxyOptions.vue'
 import ErrorPagePicker from '../components/ErrorPagePicker.vue'
 import SiteFiles from '../components/SiteFiles.vue'
@@ -642,7 +649,8 @@ import {
   siteTypeText,
   splitCsv,
   statKey,
-  setLocationDeny,
+  locationMode,
+  setLocationMode,
   contentHasBackends,
   type IdentityField,
   type Listener,
