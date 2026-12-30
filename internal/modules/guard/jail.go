@@ -392,13 +392,13 @@ func (r *jailRunner) record(a netip.Addr, rid string, line func() string) {
 	now := time.Now()
 	window := time.Duration(r.jail.FindTime) * time.Second
 	r.mu.Lock()
+	r.lastSeen = now
 	if r.jail.Observe {
 		if until, ok := r.observed[key]; ok && now.Before(until) {
 			r.mu.Unlock()
 			return
 		}
 	}
-	r.lastSeen = now
 	list := r.attempts[key]
 	// 去掉统计窗口之外的记录
 	i := 0

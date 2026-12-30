@@ -279,3 +279,24 @@ func TestEventTestEndpoint(t *testing.T) {
 		t.Fatalf("Filter 超限应返回 400，实际 %d", rec.Code)
 	}
 }
+
+// 冷却期内的命中仍更新最近命中时间，界面上不会显得规则已停止工作。
+func TestObserveCooldownUpdatesLastSeen(t *testing.T) {
+	m := newTestModule(t)
+	j := Jail{Key: "o", Name: "o", Enable: true, Source: SourceEvent, Target: events.AuthFailed, MaxRetry: 1, FindTime: 60, Observe: true}
+	m.mu.Lock()
+	m.startJailLocked(j)
+	r := m.jails["o"]
+	m.mu.Unlock()
+	ev := events.Event{Type: events.AuthFailed, Fields: map[string]string{"ip": "203.0.113.46"}}
+	m.onEvent(ev)
+	r.mu.Lock()
+	r.lastSeen = time.Time{}
+	r.mu.Unlock()
+	m.onEvent(ev)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.lastSeen.IsZero() {
+		t.Fatal("冷却期内应更新最近命中时间")
+	}
+}
