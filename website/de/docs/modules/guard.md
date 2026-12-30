@@ -64,7 +64,7 @@ Das Image verwendet standardmäßig nftables 1.1.1, sodass die geschriebenen Tab
 | systemd-Journal | Diensteinheiten wie `ssh.service` | Gelesen über `journalctl -f` |
 | Befehlsausgabe | Ein Befehl wie `logread -f` | Wird nach dem Beenden neu gestartet |
 | Docker-Container | Containername | Gelesen über die Docker-Verbindung des Docker-Moduls |
-| Gately-Ereignis | Fehlgeschlagene Anmeldung / WAF-Blockierung / abgelehnter Knock / fehlgeschlagene Anmeldung bei Dateidiensten | Ereignisse enthalten die Quell-IP, kein Filter nötig |
+| Gately-Ereignis | Fehlgeschlagene Anmeldung / WAF-Blockierung / abgelehnter Knock / fehlgeschlagene Anmeldung bei Dateidiensten | Ereignisse enthalten die Quell-IP; leere Filter- und Ausschlussregeln erfassen alle Ereignisse, optional lassen sich pro Zeile ein Grund-Suchbegriff oder `feld=suchbegriff` (z. B. `reason=missing-header`, `host=example.com`, `path=/api/login`) angeben (je höchstens 50 Zeilen mit 200 Zeichen) |
 | Web-Pfadsondierung | Listener (optional) und Pfadregeln | Zählt Anfragen des Webdienstes, siehe unten |
 | TLS-Handshake-Fehler | Listener (optional) und Fehlertypen | Zählt Handshake-Fehler auf den HTTPS-Listenern des Webdienstes, siehe unten |
 
@@ -74,7 +74,7 @@ Filter sind reguläre Ausdrücke in Go (RE2-Syntax), einer pro Zeile; `<HOST>` s
 Failed password for (?:invalid user )?\S* ?from <HOST>
 ```
 
-Zeilen, die einer „Ausnahme“ entsprechen, werden nicht gezählt. Zeitfenster, Anzahl der Fehlschläge und Sperrdauer werden pro Regel eingestellt; die Dauer kann Standard, benutzerdefiniert oder dauerhaft sein.
+Zeilen, die einer „Ausnahme“ entsprechen, werden nicht gezählt. Zeitfenster, Anzahl der Fehlschläge und Sperrdauer werden pro Regel eingestellt; die Dauer kann Standard, benutzerdefiniert oder dauerhaft sein. Im „Beobachtungsmodus“ wird beim Erreichen des Schwellenwerts nur eine Warnung protokolliert, ohne die IP zu sperren oder den Sperrzähler zu erhöhen; jede Quelle wird höchstens einmal pro Zeitfenster (mindestens 60 s) geloggt, ideal für Probeläufe neuer Regeln.
 
 Die Quelle „Gately-Ereignis“ enthält die Vorlage „Fehlgeschlagene Anmeldungen bei Dateidiensten“ (Voreinstellung `gately-files`). Fehlgeschlagene Anmeldungen bei WebDAV, FTP und SMB sowie nach zu vielen Fehlversuchen abgelehnte Versuche werden pro Quell-IP gezählt; standardmäßig sperren 10 Treffer in 10 Minuten die Quelle, mit der Standard-Sperrdauer. Eine Quelle wird höchstens alle 5 Sekunden einmal gezählt, ein Client, der mehrere Anfragen sendet oder mit falschem Passwort wiederholt, zählt also nur einmal. Die Quelladresse stammt aus der TCP-Verbindung (WebDAV wertet weitergeleitete Header nur aus, wenn ein vertrauenswürdiger Proxy konfiguriert ist). Anfragen ohne Zugangsdaten werden nicht gezählt (WebDAV, das auf die 401-Aufforderung wartet, und die anonyme SMB-Probe des Windows-Explorers).
 

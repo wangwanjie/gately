@@ -64,7 +64,7 @@ La imagen usa nftables 1.1.1 de forma predeterminada, así que las tablas que es
 | Diario de systemd | Unidades de servicio como `ssh.service` | Se lee con `journalctl -f` |
 | Salida de un comando | Un comando como `logread -f` | Se reinicia si termina |
 | Contenedor Docker | Nombre del contenedor | Se lee a través de la conexión a Docker del módulo Docker |
-| Evento de Gately | Inicio de sesión fallido / bloqueo del WAF / llamada de Port Knocking rechazada / inicio de sesión fallido en servicios de archivos | Los eventos incluyen la IP de origen; no hace falta filtro |
+| Evento de Gately | Inicio de sesión fallido / bloqueo del WAF / llamada de Port Knocking rechazada / inicio de sesión fallido en servicios de archivos | Los eventos incluyen la IP de origen; deja los filtros y exclusiones vacíos para coincidir con todos, o indica una palabra clave o `campo=palabra` por línea (como `reason=missing-header`, `host=example.com`, `path=/api/login`), hasta 50 líneas y 200 caracteres cada una |
 | Sondeo de rutas web | Escuchas (opcional) y reglas de ruta | Cuenta las solicitudes del servicio web, ver más abajo |
 | Fallos de handshake TLS | Listeners (opcional) y tipos de fallo | Cuenta los fallos de handshake en los listeners HTTPS del servicio web, ver abajo |
 
@@ -74,7 +74,7 @@ Los filtros son expresiones regulares de Go (sintaxis RE2), una por línea, y `<
 Failed password for (?:invalid user )?\S* ?from <HOST>
 ```
 
-Las líneas que coinciden con «Excluir» no se cuentan. La ventana de tiempo, el número de fallos y la duración del bloqueo se configuran por regla; la duración puede ser la predeterminada, personalizada o permanente.
+Las líneas que coinciden con «Excluir» no se cuentan. La ventana de tiempo, el número de fallos y la duración del bloqueo se configuran por regla; la duración puede ser la predeterminada, personalizada o permanente. Con el «Modo de observación» activo, al alcanzar el umbral solo se registra una advertencia sin bloquear la IP ni incrementar el contador de bloqueos, y cada origen se registra como máximo una vez por ventana (al menos 60 s) para probar reglas nuevas sin riesgo.
 
 El origen de eventos de Gately incluye la plantilla «Inicios de sesión fallidos en servicios de archivos» (preajuste `gately-files`). Los inicios de sesión fallidos en WebDAV, FTP y SMB, y los intentos rechazados por exceso de fallos, se cuentan por IP de origen; por defecto 10 en 10 minutos bloquean el origen, con la duración de bloqueo por defecto. Un origen se cuenta como máximo una vez cada 5 segundos, así que un cliente que envía varias peticiones o reintenta con una contraseña incorrecta cuenta una sola vez. La dirección de origen sale de la conexión TCP (WebDAV solo usa las cabeceras reenviadas si hay un proxy de confianza configurado). Las peticiones sin credenciales no se cuentan (WebDAV a la espera del desafío 401, la prueba anónima del Explorador de Windows en SMB).
 

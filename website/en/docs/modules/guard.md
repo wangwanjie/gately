@@ -64,7 +64,7 @@ The image uses nftables 1.1.1 by default, so the tables it writes can still be l
 | systemd journal | Service units such as `ssh.service` | Read through `journalctl -f` |
 | Command output | One command such as `logread -f` | Restarted when it exits |
 | Docker container | Container name | Read through the Docker connection of the Docker module |
-| Gately event | Admin login failure / WAF block / port knock rejected / file service sign-in failure | Events carry the source IP, no filter needed |
+| Gately event | Admin login failure / WAF block / port knock rejected / file service sign-in failure | Events carry the source IP; leave filters and ignore rules empty to match all events, or enter one reason keyword or `field=keyword` per line (such as `reason=missing-header`, `host=example.com`, `path=/api/login`), up to 50 lines and 200 characters each |
 | Web path probing | Listeners (optional) and path rules | Counts web service requests, see below |
 | TLS handshake failures | Listeners (optional) and failure types | Counts handshake failures on web service HTTPS listeners, see below |
 
@@ -74,7 +74,7 @@ Filters are Go regular expressions (RE2 syntax), one per line, with `<HOST>` sta
 Failed password for (?:invalid user )?\S* ?from <HOST>
 ```
 
-Lines matching an "Ignore" expression are not counted. The time window, failure count and ban duration are set per jail; the duration can be the default, custom or permanent.
+Lines matching an "Ignore" expression are not counted. The time window, failure count and ban duration are set per jail; the duration can be the default, custom or permanent. With "Observe mode" enabled, reaching the threshold logs a warning without banning the IP or incrementing ban counts, and each source is logged at most once per window (at least 60 s) so new rules can be dry-run safely.
 
 The Gately event source includes the built-in template "File service sign-in failures" (preset `gately-files`). Failed WebDAV, FTP and SMB sign-ins, and attempts refused after too many failures, are counted per source IP; by default 10 within 10 minutes bans the source, with the default ban duration. A source is counted at most once every 5 seconds, so a client that sends several requests or retries with a wrong password counts once. The source address comes from the TCP connection (WebDAV honors forwarded headers only when a trusted proxy is configured). Requests without credentials are not counted (WebDAV waiting for the 401 challenge, Windows Explorer's anonymous SMB probe).
 

@@ -64,7 +64,7 @@ A imagem usa nftables 1.1.1 por padrão, então as tabelas que ela grava podem s
 | Journal do systemd | Unidades de serviço como `ssh.service` | Lido com `journalctl -f` |
 | Saída de comando | Um comando como `logread -f` | Reiniciado quando termina |
 | Contêiner Docker | Nome do contêiner | Lido pela conexão com o Docker do módulo Docker |
-| Evento do Gately | Falha de login / bloqueio do WAF / knock recusado / falha de login nos serviços de arquivos | Os eventos trazem o IP de origem; não precisa de filtro |
+| Evento do Gately | Falha de login / bloqueio do WAF / knock recusado / falha de login nos serviços de arquivos | Os eventos trazem o IP de origem; deixe filtros e exclusões vazios para corresponder a todos, ou informe uma palavra-chave ou `campo=termo` por linha (como `reason=missing-header`, `host=example.com`, `path=/api/login`), até 50 linhas e 200 caracteres por linha |
 | Sondagem de caminhos web | Listeners (opcional) e regras de caminho | Conta as requisições do serviço web, veja abaixo |
 | Falhas de handshake TLS | Listeners (opcional) e tipos de falha | Conta as falhas de handshake nos listeners HTTPS do serviço web, veja abaixo |
 
@@ -74,7 +74,7 @@ Os filtros são expressões regulares Go (sintaxe RE2), uma por linha, e `<HOST>
 Failed password for (?:invalid user )?\S* ?from <HOST>
 ```
 
-Linhas que correspondem a "Ignorar" não são contadas. A janela de tempo, o número de falhas e a duração do bloqueio são definidos por regra; a duração pode ser a padrão, personalizada ou permanente.
+Linhas que correspondem a "Ignorar" não são contadas. A janela de tempo, o número de falhas e a duração do bloqueio são definidos por regra; a duração pode ser a padrão, personalizada ou permanente. Com o "Modo de observação" ativado, atingir o limite registra apenas um aviso sem banir o IP nem somar na contagem de banimentos; cada origem é registrada no máximo uma vez por janela (mínimo de 60 s), permitindo testar novas regras com segurança.
 
 A origem de eventos do Gately inclui o modelo "Falhas de login nos serviços de arquivos" (predefinição `gately-files`). Falhas de login no WebDAV, FTP e SMB, e tentativas recusadas por excesso de falhas, são contadas por IP de origem; por padrão, 10 em 10 minutos banem a origem, com a duração de banimento padrão. Uma origem é contada no máximo uma vez a cada 5 segundos, então um cliente que envia várias requisições ou repete a tentativa com senha errada conta uma vez só. O endereço de origem vem da conexão TCP (o WebDAV só usa cabeçalhos encaminhados quando há um proxy confiável configurado). Requisições sem credenciais não são contadas (WebDAV aguardando o desafio 401, sondagem anônima do Explorador de Arquivos do Windows no SMB).
 

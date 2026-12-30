@@ -64,7 +64,7 @@ L'image utilise nftables 1.1.1 par défaut : les tables qu'elle écrit restent l
 | Journal systemd | Unités de service comme `ssh.service` | Lu via `journalctl -f` |
 | Sortie de commande | Une commande comme `logread -f` | Relancée si elle s'arrête |
 | Conteneur Docker | Nom du conteneur | Lu via la connexion Docker du module Docker |
-| Événement Gately | Échec de connexion / blocage WAF / knock refusé / échec de connexion aux services de fichiers | Les événements contiennent l'IP source, aucun filtre n'est nécessaire |
+| Événement Gately | Échec de connexion / blocage WAF / knock refusé / échec de connexion aux services de fichiers | Les événements contiennent l'IP source ; laissez les filtres et exclusions vides pour tout compter, ou indiquez un mot-clé ou `champ=mot-clé` par ligne (ex. `reason=missing-header`, `host=example.com`, `path=/api/login`), jusqu'à 50 lignes et 200 caractères par ligne |
 | Sondage de chemins web | Écouteurs (facultatif) et règles de chemin | Compte les requêtes du service web, voir plus bas |
 | Échecs de handshake TLS | Écouteurs (facultatif) et types d'échec | Compte les échecs de handshake sur les écouteurs HTTPS du service web, voir ci-dessous |
 
@@ -74,7 +74,7 @@ Les filtres sont des expressions régulières Go (syntaxe RE2), une par ligne, o
 Failed password for (?:invalid user )?\S* ?from <HOST>
 ```
 
-Les lignes correspondant à une « Exclusion » ne sont pas comptées. La fenêtre de temps, le nombre d'échecs et la durée du bannissement se règlent par règle ; la durée peut être celle par défaut, personnalisée ou permanente.
+Les lignes correspondant à une « Exclusion » ne sont pas comptées. La fenêtre de temps, le nombre d'échecs et la durée du bannissement se règlent par règle ; la durée peut être celle par défaut, personnalisée ou permanente. Avec le « Mode observation » activé, atteindre le seuil journalise un avertissement sans bannir l'IP ni incrémenter le compteur de bannissements ; chaque source n'est journalisée qu'une fois par fenêtre (au moins 60 s), idéal pour tester de nouvelles règles.
 
 La source d'événements Gately propose le modèle « Échecs de connexion aux services de fichiers » (préréglage `gately-files`). Les échecs de connexion à WebDAV, FTP et SMB, ainsi que les tentatives refusées après trop d'échecs, sont comptés par IP source ; par défaut, 10 en 10 minutes bannissent la source, avec la durée de bannissement par défaut. Une source n'est comptée qu'une fois toutes les 5 secondes au plus : un client qui envoie plusieurs requêtes ou réessaie avec un mauvais mot de passe compte une seule fois. L'adresse source provient de la connexion TCP (WebDAV n'utilise les en-têtes transmis que si un proxy de confiance est configuré). Les requêtes sans identifiants ne sont pas comptées (WebDAV qui attend le défi 401, sonde anonyme de l'Explorateur Windows sur SMB).
 
