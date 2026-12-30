@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "Returns whether logs are persisted, the log directory and capacity of its partition (`lowDisk` is true when less than 1/20 or 200 MB remains), the level from settings, in-memory entry count and file limits, the access log archive policy, and for each module with read permission: in-memory entry count and capacity, the effective lowest level, size and start time of log files (current, previous .1 and archives), time of the oldest and newest entries, the reason of the latest write failure (only given when no write succeeded afterwards) and the expiry of temporary debugging. Reads file information, so call it on demand.\n\nRequired permission: `logs:read`.",
+        "description": "Returns whether logs are persisted, the log directory and capacity of its partition (`lowDisk` is true when less than 1/20 or 200 MB remains), the level from settings, in-memory entry count and file limits, the access log archive policy, and for each module with read permission: in-memory entry count and capacity, the effective lowest level, size and start time of log files (current, previous .1 and archives), time of the oldest and newest entries, the reason of the latest write failure (only given when no write succeeded afterwards) and the expiry of temporary debugging. Reads file information, so call it on demand. `syslog` is the state of forwarding to the syslog server (numbers of lines `sent`, `pending` and `dropped`, times of the latest send and failure, and the failure reason); it requires read permission for system logs.\n\nRequired permission: `logs:read`.",
         "responses": {
           "200": {
             "description": "Success"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` lists the IDs of modules to turn off; a module that others depend on cannot be turned off, and changes take effect after a restart. In a custom build, the switches of modules that were not compiled in are kept as they are on save. `gatewaySSO` turns on Sign in with fnOS and only works in the fnOS package. `totpTrustDays` is the number of days a trusted device can skip the two-factor code (0 to 365, default 7, 0 asks at every sign-in); omit it to leave it unchanged. For `denyMode`, `denyStatus` and `denyPage`, see the read endpoint.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "description": "`disabledModules` lists the IDs of modules to turn off; a module that others depend on cannot be turned off, and changes take effect after a restart. In a custom build, the switches of modules that were not compiled in are kept as they are on save. `gatewaySSO` turns on Sign in with fnOS and only works in the fnOS package. `totpTrustDays` is the number of days a trusted device can skip the two-factor code (0 to 365, default 7, 0 asks at every sign-in); omit it to leave it unchanged. For `denyMode`, `denyStatus` and `denyPage`, see the read endpoint. `syslog` configures runtime log forwarding: `enabled`, `server` (host name or IP, optional port, default 514), `protocol` (udp, tcp), `format` (rfc5424, rfc3164), `facility` (user, daemon, local0~local7) and `level` (lowest level, empty for all); it takes effect as soon as it is saved, whether or not logs are written to disk.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "View third-party login Client Secrets in plain text",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "Login sessions only. The body is the `syslog` settings (they may be unsaved); one test log is sent with them, and 502 with the reason is returned on failure. UDP has no acknowledgement, so success only means the log was sent.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token is invalid, expired or not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token lacks the required permission"
+          }
+        },
+        "summary": "Send a syslog test log",
         "tags": [
           "System"
         ],

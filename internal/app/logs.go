@@ -107,6 +107,7 @@ func (a *App) closeLogs() {
 	}
 	// 网卡流量统计随日志一起落盘，重启与退出前都会经过这里
 	a.netTraffic.Flush()
+	a.syslog.Close(syslogCloseWait)
 	a.echo.Flush()
 }
 

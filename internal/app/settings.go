@@ -29,6 +29,7 @@ import (
 	"github.com/wangwanjie/gately/internal/outbound"
 	"github.com/wangwanjie/gately/internal/resolver"
 	"github.com/wangwanjie/gately/internal/servername"
+	"github.com/wangwanjie/gately/internal/syslogfwd"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
 )
@@ -123,6 +124,8 @@ type Settings struct {
 	// LogDir 为运行日志的保存目录（绝对路径），为空时使用配置目录下的 logs/。
 	// 修改后新日志写入新目录，原目录中的日志文件保留不动
 	LogDir string `json:"logDir"`
+	// Syslog 为运行日志转发到 syslog 服务器的设置，与是否落盘无关
+	Syslog syslogfwd.Config `json:"syslog"`
 	// GCPercent / MaxProcs 为运行时调优参数，0 表示默认
 	GCPercent int `json:"gcPercent"`
 	MaxProcs  int `json:"maxProcs"`
@@ -207,6 +210,7 @@ func (s *Settings) normalize() {
 	if s.LogDir = strings.TrimSpace(s.LogDir); s.LogDir != "" && filepath.IsAbs(s.LogDir) {
 		s.LogDir = filepath.Clean(s.LogDir)
 	}
+	s.Syslog.Normalize()
 	s.ThirdLogin.Normalize()
 	s.Language = i18n.Normalize(s.Language)
 	s.UILanguage = i18n.Normalize(s.UILanguage)
@@ -301,6 +305,9 @@ func (s *Settings) Validate() error {
 	if err := validateLogDir(s.LogDir); err != nil {
 		return err
 	}
+	if err := s.Syslog.Validate(); err != nil {
+		return err
+	}
 	if s.GCPercent < 0 || s.GCPercent > 1000 || s.MaxProcs < 0 || s.MaxProcs > 1024 {
 		return errors.New("运行时参数超出范围")
 	}
@@ -347,6 +354,7 @@ func (a *App) applyRuntime() {
 		e.logs.Resize(s.LogLines)
 	}
 	a.applyLogPersist(s)
+	a.applySyslog(s)
 	if a.netTraffic != nil {
 		a.netTraffic.SetDays(s.NetTrafficDays)
 	}

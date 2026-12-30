@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "回傳是否落盤、日誌目錄與所在分割區容量（剩餘低於 1/20 或 200 MB 時 `lowDisk` 為 true）、設定中的等級、記憶體筆數與檔案上限、存取日誌封存策略，以及每個有讀取權限的模組：記憶體中的筆數與容量、實際生效的最低等級、日誌檔案（目前、歷史 .1 與封存）的大小與開始時間、最早與最新記錄的時間、最近一次寫入失敗的原因（之後沒有成功寫入時才給出）與臨時除錯的到期時間。會讀取檔案資訊，請按需呼叫。\n\n所需權限：`logs:read`。",
+        "description": "回傳是否落盤、日誌目錄與所在分割區容量（剩餘低於 1/20 或 200 MB 時 `lowDisk` 為 true）、設定中的等級、記憶體筆數與檔案上限、存取日誌封存策略，以及每個有讀取權限的模組：記憶體中的筆數與容量、實際生效的最低等級、日誌檔案（目前、歷史 .1 與封存）的大小與開始時間、最早與最新記錄的時間、最近一次寫入失敗的原因（之後沒有成功寫入時才給出）與臨時除錯的到期時間。會讀取檔案資訊，請按需呼叫。`syslog` 為轉發到 syslog 伺服器的狀態（已傳送 `sent`、待傳送 `pending`、捨棄 `dropped` 的筆數，最近一次傳送與失敗的時間和原因），需要系統日誌的讀取權限。\n\n所需權限：`logs:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` 為關閉的功能模組 ID 清單，被其他模組相依的模組不能關閉，修改後重新啟動生效，自訂建置中沒有編譯進來的模組的開關儲存時原樣保留；`gatewaySSO` 開啟飛牛登入狀態自動登入，僅飛牛安裝套件有效。`totpTrustDays` 為受信任裝置免兩步驟驗證碼的天數（0 到 365，預設 7，0 表示每次登入都要求），省略時不修改。`denyMode`、`denyStatus`、`denyPage` 見讀取介面說明。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "description": "`disabledModules` 為關閉的功能模組 ID 清單，被其他模組相依的模組不能關閉，修改後重新啟動生效，自訂建置中沒有編譯進來的模組的開關儲存時原樣保留；`gatewaySSO` 開啟飛牛登入狀態自動登入，僅飛牛安裝套件有效。`totpTrustDays` 為受信任裝置免兩步驟驗證碼的天數（0 到 365，預設 7，0 表示每次登入都要求），省略時不修改。`denyMode`、`denyStatus`、`denyPage` 見讀取介面說明。`syslog` 為執行日誌轉發：`enabled`、`server`（主機名稱或 IP，可帶連接埠，預設 514）、`protocol`（udp、tcp）、`format`（rfc5424、rfc3164）、`facility`（user、daemon、local0~local7）與 `level`（最低級別，空為全部），儲存後立即生效，與是否寫入檔案無關。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "查看第三方登入 Client Secret 明文",
+        "tags": [
+          "系統"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "僅登入工作階段可用。請求主體為 `syslog` 設定（可以尚未儲存），依其傳送一筆測試日誌；失敗時傳回 502 與原因。UDP 沒有確認，傳回成功只表示已送出。\n\n**僅限登入工作階段使用，API 權杖無法存取此介面。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "請求參數錯誤"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖無效、已過期或未登入"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "權杖缺少所需權限"
+          }
+        },
+        "summary": "傳送 syslog 測試日誌",
         "tags": [
           "系統"
         ],

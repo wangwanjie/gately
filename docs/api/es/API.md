@@ -1291,6 +1291,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | GET | `/api/system/settings` | Solo sesión iniciada | Leer los ajustes globales |
 | PUT | `/api/system/settings` | Solo sesión iniciada | Guardar los ajustes globales |
 | GET | `/api/system/settings/secrets` | Solo sesión iniciada | Ver en texto plano los Client Secret del inicio de sesión de terceros |
+| POST | `/api/system/settings/syslog-test` | Solo sesión iniciada | Enviar un registro de prueba syslog |
 | GET | `/api/system/info` | `status:read` | Ver la información del sistema |
 | GET | `/api/system/storage` | `system:read` | Ver uso de almacenamiento |
 | GET | `/api/system/nettraffic` | `status:read` | Consultar estadísticas de tráfico de interfaces |

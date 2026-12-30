@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "Liefert, ob Protokolle gespeichert werden, das Protokollverzeichnis und die Kapazität seiner Partition (`lowDisk` ist true, wenn weniger als 1/20 oder 200 MB frei sind), die Stufe aus den Einstellungen, die Anzahl der Einträge im Speicher und die Dateigrenzen, die Archivierungsrichtlinie des Zugriffsprotokolls sowie für jedes Modul mit Leseberechtigung: Anzahl und Kapazität der Einträge im Speicher, die tatsächlich wirksame niedrigste Stufe, Größe und Startzeit der Protokolldateien (aktuell, früher .1 und Archive), Zeit des ältesten und neuesten Eintrags, Grund des letzten Schreibfehlers (nur wenn danach kein Schreibvorgang gelang) und Ablauf des temporären Debuggings. Liest Dateiinformationen, daher nur bei Bedarf aufrufen.\n\nErforderliche Berechtigung: `logs:read`.",
+        "description": "Liefert, ob Protokolle gespeichert werden, das Protokollverzeichnis und die Kapazität seiner Partition (`lowDisk` ist true, wenn weniger als 1/20 oder 200 MB frei sind), die Stufe aus den Einstellungen, die Anzahl der Einträge im Speicher und die Dateigrenzen, die Archivierungsrichtlinie des Zugriffsprotokolls sowie für jedes Modul mit Leseberechtigung: Anzahl und Kapazität der Einträge im Speicher, die tatsächlich wirksame niedrigste Stufe, Größe und Startzeit der Protokolldateien (aktuell, früher .1 und Archive), Zeit des ältesten und neuesten Eintrags, Grund des letzten Schreibfehlers (nur wenn danach kein Schreibvorgang gelang) und Ablauf des temporären Debuggings. Liest Dateiinformationen, daher nur bei Bedarf aufrufen. `syslog` ist der Status der Weiterleitung an den Syslog-Server (Anzahl `sent`, `pending` und `dropped`, Zeitpunkt des letzten Sendens und des letzten Fehlers samt Grund); erfordert Leserechte für Systemprotokolle.\n\nErforderliche Berechtigung: `logs:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` ist die Liste der IDs deaktivierter Module; ein Modul, von dem andere abhängen, kann nicht deaktiviert werden, und Änderungen gelten nach einem Neustart. In einem benutzerdefinierten Build bleiben die Schalter nicht einkompilierter Module beim Speichern unverändert erhalten. `gatewaySSO` aktiviert „Mit fnOS anmelden“ und wirkt nur im fnOS-Paket. `totpTrustDays` ist die Anzahl der Tage, die ein vertrauenswürdiges Gerät ohne Zwei-Faktor-Code auskommt (0 bis 365, Standard 7, 0 verlangt ihn bei jeder Anmeldung); ohne Angabe bleibt der Wert unverändert. Zu `denyMode`, `denyStatus` und `denyPage` siehe den Lese-Endpunkt.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "description": "`disabledModules` ist die Liste der IDs deaktivierter Module; ein Modul, von dem andere abhängen, kann nicht deaktiviert werden, und Änderungen gelten nach einem Neustart. In einem benutzerdefinierten Build bleiben die Schalter nicht einkompilierter Module beim Speichern unverändert erhalten. `gatewaySSO` aktiviert „Mit fnOS anmelden“ und wirkt nur im fnOS-Paket. `totpTrustDays` ist die Anzahl der Tage, die ein vertrauenswürdiges Gerät ohne Zwei-Faktor-Code auskommt (0 bis 365, Standard 7, 0 verlangt ihn bei jeder Anmeldung); ohne Angabe bleibt der Wert unverändert. Zu `denyMode`, `denyStatus` und `denyPage` siehe den Lese-Endpunkt. `syslog` konfiguriert die Weiterleitung der Laufzeitprotokolle: `enabled`, `server` (Hostname oder IP, optionaler Port, Standard 514), `protocol` (udp, tcp), `format` (rfc5424, rfc3164), `facility` (user, daemon, local0~local7) und `level` (niedrigste Stufe, leer für alle); wirkt sofort nach dem Speichern, unabhängig davon, ob Protokolle auf den Datenträger geschrieben werden.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "Client Secrets der Drittanbieter-Anmeldung im Klartext anzeigen",
+        "tags": [
+          "System"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "Nur für Anmeldesitzungen. Der Body enthält die `syslog`-Einstellungen (auch ungespeichert); damit wird ein Testprotokoll gesendet, bei Fehlern wird 502 mit dem Grund zurückgegeben. UDP kennt keine Bestätigung, Erfolg bedeutet nur, dass gesendet wurde.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "summary": "Syslog-Testprotokoll senden",
         "tags": [
           "System"
         ],

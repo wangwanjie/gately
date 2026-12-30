@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "返回是否落盘、日志目录与所在分区容量（剩余低于总容量的 1/20 或 200 MB 时 `lowDisk` 为 true）、设置中的级别、内存条数与文件上限、访问日志归档策略，以及每个有读权限的模块：内存中的条数与容量、实际生效的最低级别、日志文件（当前、历史 .1 与归档）的大小与开始时间、最早与最新记录的时间、最近一次写盘失败的原因（之后没有成功写盘时才给出）与临时调试的到期时间。读取文件信息，请按需调用。\n\n所需权限：`logs:read`。",
+        "description": "返回是否落盘、日志目录与所在分区容量（剩余低于总容量的 1/20 或 200 MB 时 `lowDisk` 为 true）、设置中的级别、内存条数与文件上限、访问日志归档策略，以及每个有读权限的模块：内存中的条数与容量、实际生效的最低级别、日志文件（当前、历史 .1 与归档）的大小与开始时间、最早与最新记录的时间、最近一次写盘失败的原因（之后没有成功写盘时才给出）与临时调试的到期时间。读取文件信息，请按需调用。`syslog` 为转发到 syslog 服务器的状态（已发送 `sent`、待发送 `pending`、丢弃 `dropped` 的条数，最近一次发送与失败的时间和原因），需要系统日志的读权限。\n\n所需权限：`logs:read`。",
         "responses": {
           "200": {
             "description": "成功"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` 为关闭的功能模块 ID 列表，被其他模块依赖的模块不能关闭，修改后重启生效，定制构建中没有编译进来的模块的开关保存时原样保留；`gatewaySSO` 开启飞牛登录态自动登录，仅飞牛安装包有效。`totpTrustDays` 为受信任设备免两步验证码的天数（0 到 365，默认 7，0 表示每次登录都要求），省略时不修改。`denyMode`、`denyStatus`、`denyPage` 见读取接口说明。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "description": "`disabledModules` 为关闭的功能模块 ID 列表，被其他模块依赖的模块不能关闭，修改后重启生效，定制构建中没有编译进来的模块的开关保存时原样保留；`gatewaySSO` 开启飞牛登录态自动登录，仅飞牛安装包有效。`totpTrustDays` 为受信任设备免两步验证码的天数（0 到 365，默认 7，0 表示每次登录都要求），省略时不修改。`denyMode`、`denyStatus`、`denyPage` 见读取接口说明。`syslog` 为运行日志转发：`enabled`、`server`（主机名或 IP，可带端口，默认 514）、`protocol`（udp、tcp）、`format`（rfc5424、rfc3164）、`facility`（user、daemon、local0~local7）与 `level`（最低级别，空为全部），保存后立即生效，与是否落盘无关。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "查看第三方登录 Client Secret 明文",
+        "tags": [
+          "系统"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "仅登录会话可用。请求体为 `syslog` 设置（可以尚未保存），按它发送一条测试日志；失败时返回 502 与原因。UDP 没有确认，返回成功只表示已发出。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "请求参数错误"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌无效、已过期或未登录"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "令牌缺少所需权限"
+          }
+        },
+        "summary": "发送 syslog 测试日志",
         "tags": [
           "系统"
         ],

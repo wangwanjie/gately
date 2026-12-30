@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "Retorna se os logs são gravados em disco, o diretório de logs e a capacidade da sua partição (`lowDisk` é true quando restam menos de 1/20 ou 200 MB), o nível das configurações, o número de entradas em memória e os limites de arquivo, a política de arquivamento do log de acesso e, para cada módulo com permissão de leitura: número de entradas e capacidade em memória, nível mínimo efetivo, tamanho e hora de início dos arquivos de log (atual, anterior .1 e arquivados), hora da entrada mais antiga e da mais recente, motivo da última falha de gravação (informado apenas se nenhuma gravação teve sucesso depois) e expiração da depuração temporária. Lê informações de arquivos, então chame sob demanda.\n\nPermissão necessária: `logs:read`.",
+        "description": "Retorna se os logs são gravados em disco, o diretório de logs e a capacidade da sua partição (`lowDisk` é true quando restam menos de 1/20 ou 200 MB), o nível das configurações, o número de entradas em memória e os limites de arquivo, a política de arquivamento do log de acesso e, para cada módulo com permissão de leitura: número de entradas e capacidade em memória, nível mínimo efetivo, tamanho e hora de início dos arquivos de log (atual, anterior .1 e arquivados), hora da entrada mais antiga e da mais recente, motivo da última falha de gravação (informado apenas se nenhuma gravação teve sucesso depois) e expiração da depuração temporária. Lê informações de arquivos, então chame sob demanda. `syslog` é o estado do encaminhamento ao servidor syslog (quantidade de logs `sent`, `pending` e `dropped`, horários do último envio e da última falha, e o motivo); requer permissão de leitura dos logs do sistema.\n\nPermissão necessária: `logs:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` é a lista de IDs dos módulos desativados; um módulo do qual outros dependem não pode ser desativado, e as alterações valem após reiniciar. Em uma compilação personalizada, os interruptores dos módulos não compilados são mantidos como estão ao salvar. `gatewaySSO` ativa o login com o fnOS e só funciona no pacote do fnOS. `totpTrustDays` é o número de dias em que um dispositivo confiável dispensa o código de dois fatores (0 a 365, padrão 7, 0 pede a cada login); se omitido, não é alterado. Para `denyMode`, `denyStatus` e `denyPage`, veja o endpoint de leitura.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "description": "`disabledModules` é a lista de IDs dos módulos desativados; um módulo do qual outros dependem não pode ser desativado, e as alterações valem após reiniciar. Em uma compilação personalizada, os interruptores dos módulos não compilados são mantidos como estão ao salvar. `gatewaySSO` ativa o login com o fnOS e só funciona no pacote do fnOS. `totpTrustDays` é o número de dias em que um dispositivo confiável dispensa o código de dois fatores (0 a 365, padrão 7, 0 pede a cada login); se omitido, não é alterado. Para `denyMode`, `denyStatus` e `denyPage`, veja o endpoint de leitura. `syslog` configura o encaminhamento dos logs de execução: `enabled`, `server` (nome de host ou IP, porta opcional, padrão 514), `protocol` (udp, tcp), `format` (rfc5424, rfc3164), `facility` (user, daemon, local0~local7) e `level` (nível mínimo, vazio para todos); entra em vigor ao salvar, independentemente de os logs serem gravados em disco.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "Ver Client Secrets do login de terceiros em texto puro",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "Somente sessões de login. O corpo contém as configurações `syslog` (podem não estar salvas); um log de teste é enviado com elas e, em caso de falha, retorna 502 com o motivo. O UDP não confirma o recebimento, então o sucesso indica apenas que o log foi enviado.\n\n**Disponível apenas para sessões de login; tokens de API não podem acessar este endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parâmetros da requisição inválidos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token inválido, expirado ou sem login"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "O token não tem a permissão necessária"
+          }
+        },
+        "summary": "Enviar um log de teste syslog",
         "tags": [
           "Sistema"
         ],

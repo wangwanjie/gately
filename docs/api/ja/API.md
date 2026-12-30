@@ -1291,6 +1291,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/settings` | ログインセッションのみ | グローバル設定を読み取り |
 | PUT | `/api/system/settings` | ログインセッションのみ | グローバル設定を保存 |
 | GET | `/api/system/settings/secrets` | ログインセッションのみ | サードパーティログインの Client Secret を平文で表示 |
+| POST | `/api/system/settings/syslog-test` | ログインセッションのみ | syslog テストログを送信 |
 | GET | `/api/system/info` | `status:read` | システム情報を表示 |
 | GET | `/api/system/storage` | `system:read` | ストレージ使用量を表示 |
 | GET | `/api/system/nettraffic` | `status:read` | NIC トラフィック統計を取得 |

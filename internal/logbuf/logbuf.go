@@ -75,6 +75,8 @@ type Buffer struct {
 	// echo 不为 nil 时同时输出到标准日志（同步写）；async 不为 nil 时异步回显到标准错误输出，便于 docker logs 查看
 	echo  *log.Logger
 	async *Echo
+	// forward 不为 nil 时每条日志同时交给它（转发到 syslog 服务器），见 SetForward
+	forward func(*Entry)
 	// sink 不为 nil 时日志同时写入文件，见 Persist；persisting 与它同步变化，写日志时不加锁就能知道是否需要序列化
 	sink       *fileSink
 	persisting atomic.Bool
@@ -100,6 +102,14 @@ func New(size int, echo *log.Logger) *Buffer {
 func (b *Buffer) SetEcho(e *Echo) {
 	b.mu.Lock()
 	b.async = e
+	b.mu.Unlock()
+}
+
+// SetForward 设置或取消（nil）日志转发，运行中可以随时修改。fn 在写日志的协程里、不持有锁时调用，
+// 不能阻塞，也不能修改日志的字段表。
+func (b *Buffer) SetForward(fn func(*Entry)) {
+	b.mu.Lock()
+	b.forward = fn
 	b.mu.Unlock()
 }
 
@@ -209,13 +219,18 @@ func (b *Buffer) add(e Entry) {
 			b.sink.add(e)
 		}
 	}
-	echo, async := b.echo, b.async
+	echo, async, forward := b.echo, b.async, b.forward
 	b.mu.Unlock()
 	if le != nil && le.buf.Cap() <= lineEncoderKeep {
 		lineEncoders.Put(le)
 	}
 	if async != nil {
 		async.entry(&e)
+	}
+	if forward != nil {
+		// 复制一份再取地址：直接传 &e 会让每条日志都逃逸到堆上，没有开启转发时也多一次分配
+		fe := e
+		forward(&fe)
 	}
 	if echo != nil {
 		if e.Source != "" {

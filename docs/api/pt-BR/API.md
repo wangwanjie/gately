@@ -1291,6 +1291,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | GET | `/api/system/settings` | Somente sessão de login | Ler configurações globais |
 | PUT | `/api/system/settings` | Somente sessão de login | Salvar configurações globais |
 | GET | `/api/system/settings/secrets` | Somente sessão de login | Ver Client Secrets do login de terceiros em texto puro |
+| POST | `/api/system/settings/syslog-test` | Somente sessão de login | Enviar um log de teste syslog |
 | GET | `/api/system/info` | `status:read` | Ver informações do sistema |
 | GET | `/api/system/storage` | `system:read` | Ver uso de armazenamento |
 | GET | `/api/system/nettraffic` | `status:read` | Consultar estatísticas de tráfego das interfaces |

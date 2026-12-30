@@ -1291,6 +1291,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | GET | `/api/system/settings` | Session connectée uniquement | Lire les paramètres globaux |
 | PUT | `/api/system/settings` | Session connectée uniquement | Enregistrer les paramètres globaux |
 | GET | `/api/system/settings/secrets` | Session connectée uniquement | Afficher en clair les Client Secret de la connexion tierce |
+| POST | `/api/system/settings/syslog-test` | Session connectée uniquement | Envoyer un journal de test syslog |
 | GET | `/api/system/info` | `status:read` | Consulter les informations système |
 | GET | `/api/system/storage` | `system:read` | Afficher l'utilisation du stockage |
 | GET | `/api/system/nettraffic` | `status:read` | Consulter les statistiques de trafic des interfaces |

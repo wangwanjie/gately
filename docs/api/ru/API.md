@@ -1291,6 +1291,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/settings` | Только сессия входа | Чтение глобальных настроек |
 | PUT | `/api/system/settings` | Только сессия входа | Сохранить глобальные настройки |
 | GET | `/api/system/settings/secrets` | Только сессия входа | Показать Client Secret стороннего входа открытым текстом |
+| POST | `/api/system/settings/syslog-test` | Только сессия входа | Отправить тестовую запись syslog |
 | GET | `/api/system/info` | `status:read` | Просмотр информации о системе |
 | GET | `/api/system/storage` | `system:read` | Просмотр занятого места |
 | GET | `/api/system/nettraffic` | `status:read` | Запросить статистику трафика интерфейсов |

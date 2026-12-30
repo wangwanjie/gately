@@ -41,6 +41,7 @@ import (
 	"github.com/wangwanjie/gately/internal/openports"
 	"github.com/wangwanjie/gately/internal/proxyx"
 	"github.com/wangwanjie/gately/internal/servername"
+	"github.com/wangwanjie/gately/internal/syslogfwd"
 	"github.com/wangwanjie/gately/internal/sysstat"
 	"github.com/wangwanjie/gately/internal/thirdauth"
 	"github.com/wangwanjie/gately/internal/timeline"
@@ -163,6 +164,8 @@ type App struct {
 	logger     *log.Logger
 	// echo 把运行日志异步回显到标准错误输出，退出与重启前要 Flush
 	echo *logbuf.Echo
+	// syslog 把运行日志转发到 syslog 服务器，见 syslog.go
+	syslog *syslogfwd.Forwarder
 	// pendingTOTP 是生成后尚未确认的两步验证密钥
 	loginUsed usedStates
 	// passkeyChallenges 保存已下发的 WebAuthn 登录挑战（未登录即可请求），passkeyRegChallenges 保存注册挑战（需要登录会话）
@@ -261,6 +264,8 @@ func New(opts Options) (_ *App, err error) {
 	// 先按设置开启日志落盘并恢复上次的日志，后续初始化过程中的日志也能写入文件
 	a.sysLogs.Resize(a.settings.LogLines)
 	a.persistLogs(a.sysLogs, settingsName, false, a.settings)
+	a.syslog = syslogfwd.New(a.reportSyslogError)
+	a.forwardLogs(a.sysLogs, "system", a.syslog.Configure(a.settings.Syslog))
 	if opts.CrashLog {
 		a.startCrashLog()
 		// 之后初始化失败时进程会退出：同样写进崩溃记录，下次启动不会误报为被强制结束
@@ -388,6 +393,7 @@ func New(opts Options) (_ *App, err error) {
 		entry.logs.SetMinLevel(effectiveLogLevel(a.settings))
 		_, access := m.(module.AccessLogger)
 		a.persistLogs(entry.logs, m.ID(), access, a.settings)
+		a.forwardLogs(entry.logs, m.ID(), a.settings.Syslog.Enabled)
 		if hc, ok := m.(module.HTTPClientAware); ok {
 			hc.SetHTTPClient(a.updateClient)
 		}
@@ -485,6 +491,7 @@ func (a *App) Handler() http.Handler {
 	// 查看第三方登录 Client Secret 明文，按登录方式标识索引；/api/system/settings 下的接口只允许登录会话访问，只读账号不可调用
 	rec.add("GET /api/system/settings/secrets", a.handleSettingsSecrets, "")
 	rec.docs["GET /api/system/settings/secrets"] = module.Doc{Summary: "查看第三方登录 Client Secret 明文", Resp: map[string]string{}}
+	rec.add("POST /api/system/settings/syslog-test", a.handleSyslogTest, "")
 	rec.add("GET /api/system/info", a.handleSystemInfo, "")
 	rec.add("GET /api/system/storage", a.handleStorageUsage, "")
 	rec.add("GET /api/system/nettraffic", a.handleNetTraffic, "")

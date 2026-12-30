@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "Devuelve si los registros se guardan en disco, el directorio de registros y la capacidad de su partición (`lowDisk` es true cuando queda menos del 1/20 o 200 MB), el nivel de los ajustes, el número de entradas en memoria y los límites de archivo, la política de archivado del registro de acceso y, por cada módulo con permiso de lectura: número de entradas y capacidad en memoria, nivel mínimo vigente, tamaño y hora de inicio de los archivos de registro (actual, anterior .1 y archivados), hora de la entrada más antigua y la más reciente, causa del último fallo de escritura (solo si después no hubo escrituras correctas) y caducidad de la depuración temporal. Lee información de archivos, así que llámelo solo cuando haga falta.\n\nPermiso necesario: `logs:read`.",
+        "description": "Devuelve si los registros se guardan en disco, el directorio de registros y la capacidad de su partición (`lowDisk` es true cuando queda menos del 1/20 o 200 MB), el nivel de los ajustes, el número de entradas en memoria y los límites de archivo, la política de archivado del registro de acceso y, por cada módulo con permiso de lectura: número de entradas y capacidad en memoria, nivel mínimo vigente, tamaño y hora de inicio de los archivos de registro (actual, anterior .1 y archivados), hora de la entrada más antigua y la más reciente, causa del último fallo de escritura (solo si después no hubo escrituras correctas) y caducidad de la depuración temporal. Lee información de archivos, así que llámelo solo cuando haga falta. `syslog` es el estado del reenvío al servidor syslog (número de registros `sent`, `pending` y `dropped`, hora del último envío y del último fallo, y su motivo); requiere permiso de lectura de los registros del sistema.\n\nPermiso necesario: `logs:read`.",
         "responses": {
           "200": {
             "description": "Correcto"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` es la lista de ID de módulos desactivados; un módulo del que dependen otros no se puede desactivar, y los cambios se aplican tras reiniciar. En una compilación personalizada, los interruptores de los módulos no compilados se conservan tal cual al guardar. `gatewaySSO` activa el inicio de sesión con fnOS y solo funciona en el paquete de fnOS. `totpTrustDays` es el número de días que un dispositivo de confianza puede omitir el código de dos factores (0 a 365, 7 por defecto, 0 lo pide en cada inicio de sesión); si se omite, no se modifica. Para `denyMode`, `denyStatus` y `denyPage`, consulta el endpoint de lectura.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "description": "`disabledModules` es la lista de ID de módulos desactivados; un módulo del que dependen otros no se puede desactivar, y los cambios se aplican tras reiniciar. En una compilación personalizada, los interruptores de los módulos no compilados se conservan tal cual al guardar. `gatewaySSO` activa el inicio de sesión con fnOS y solo funciona en el paquete de fnOS. `totpTrustDays` es el número de días que un dispositivo de confianza puede omitir el código de dos factores (0 a 365, 7 por defecto, 0 lo pide en cada inicio de sesión); si se omite, no se modifica. Para `denyMode`, `denyStatus` y `denyPage`, consulta el endpoint de lectura. `syslog` configura el reenvío de registros de ejecución: `enabled`, `server` (nombre de host o IP, puerto opcional, 514 por defecto), `protocol` (udp, tcp), `format` (rfc5424, rfc3164), `facility` (user, daemon, local0~local7) y `level` (nivel mínimo, vacío para todos); se aplica al guardar, se escriban o no los registros en disco.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "Ver en texto plano los Client Secret del inicio de sesión de terceros",
+        "tags": [
+          "Sistema"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "Solo sesiones iniciadas. El cuerpo es la configuración `syslog` (puede no estar guardada); con ella se envía un registro de prueba y, si falla, se devuelve 502 con el motivo. UDP no confirma la recepción, así que el éxito solo indica que se envió.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Parámetros de solicitud incorrectos"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token no válido, caducado o sin sesión iniciada"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Al token le falta el permiso necesario"
+          }
+        },
+        "summary": "Enviar un registro de prueba syslog",
         "tags": [
           "Sistema"
         ],

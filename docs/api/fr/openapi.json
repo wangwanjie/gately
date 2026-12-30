@@ -38323,7 +38323,7 @@
     },
     "/api/logs/storage": {
       "get": {
-        "description": "Renvoie l'état de l'écriture sur disque, le répertoire des journaux et la capacité de sa partition (`lowDisk` vaut true quand il reste moins de 1/20 ou 200 Mo), le niveau défini dans les paramètres, le nombre d'entrées en mémoire et les limites de fichiers, la politique d'archivage du journal d'accès, ainsi que, pour chaque module avec droit de lecture : nombre d'entrées et capacité en mémoire, niveau minimal effectif, taille et heure de début des fichiers de journal (courant, historique .1 et archives), heure de la plus ancienne et de la plus récente entrée, cause du dernier échec d'écriture (indiquée seulement si aucune écriture n'a réussi depuis) et expiration du débogage temporaire. Lit des informations de fichiers ; à appeler à la demande.\n\nPermission requise : `logs:read`.",
+        "description": "Renvoie l'état de l'écriture sur disque, le répertoire des journaux et la capacité de sa partition (`lowDisk` vaut true quand il reste moins de 1/20 ou 200 Mo), le niveau défini dans les paramètres, le nombre d'entrées en mémoire et les limites de fichiers, la politique d'archivage du journal d'accès, ainsi que, pour chaque module avec droit de lecture : nombre d'entrées et capacité en mémoire, niveau minimal effectif, taille et heure de début des fichiers de journal (courant, historique .1 et archives), heure de la plus ancienne et de la plus récente entrée, cause du dernier échec d'écriture (indiquée seulement si aucune écriture n'a réussi depuis) et expiration du débogage temporaire. Lit des informations de fichiers ; à appeler à la demande. `syslog` est l'état du transfert vers le serveur syslog (nombre de journaux `sent`, `pending` et `dropped`, heures du dernier envoi et du dernier échec, et sa raison) ; il requiert le droit de lecture des journaux système.\n\nPermission requise : `logs:read`.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -62096,7 +62096,7 @@
         "x-token-allowed": false
       },
       "put": {
-        "description": "`disabledModules` liste les identifiants des modules désactivés ; un module dont d’autres dépendent ne peut pas être désactivé, et les changements prennent effet après un redémarrage. Dans une version personnalisée, les interrupteurs des modules non compilés sont conservés tels quels à l’enregistrement. `gatewaySSO` active la connexion via fnOS et ne fonctionne que dans le paquet fnOS. `totpTrustDays` est le nombre de jours pendant lesquels un appareil de confiance est dispensé du code à deux facteurs (0 à 365, 7 par défaut, 0 le demande à chaque connexion) ; s'il est omis, la valeur reste inchangée. Pour `denyMode`, `denyStatus` et `denyPage`, voir le point de terminaison de lecture.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "description": "`disabledModules` liste les identifiants des modules désactivés ; un module dont d’autres dépendent ne peut pas être désactivé, et les changements prennent effet après un redémarrage. Dans une version personnalisée, les interrupteurs des modules non compilés sont conservés tels quels à l’enregistrement. `gatewaySSO` active la connexion via fnOS et ne fonctionne que dans le paquet fnOS. `totpTrustDays` est le nombre de jours pendant lesquels un appareil de confiance est dispensé du code à deux facteurs (0 à 365, 7 par défaut, 0 le demande à chaque connexion) ; s'il est omis, la valeur reste inchangée. Pour `denyMode`, `denyStatus` et `denyPage`, voir le point de terminaison de lecture. `syslog` configure le transfert des journaux d'exécution : `enabled`, `server` (nom d'hôte ou IP, port facultatif, 514 par défaut), `protocol` (udp, tcp), `format` (rfc5424, rfc3164), `facility` (user, daemon, local0~local7) et `level` (niveau minimal, vide pour tous) ; il prend effet dès l'enregistrement, que les journaux soient ou non écrits sur disque.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -62198,6 +62198,61 @@
           }
         },
         "summary": "Afficher en clair les Client Secret de la connexion tierce",
+        "tags": [
+          "Système"
+        ],
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
+      }
+    },
+    "/api/system/settings/syslog-test": {
+      "post": {
+        "description": "Sessions connectées uniquement. Le corps contient les paramètres `syslog` (éventuellement non enregistrés) ; un journal de test est envoyé avec ceux-ci, et 502 est renvoyé avec la raison en cas d'échec. UDP n'a pas d'accusé de réception : un succès indique seulement que le journal a été envoyé.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "summary": "Envoyer un journal de test syslog",
         "tags": [
           "Système"
         ],

@@ -1291,6 +1291,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | GET | `/api/system/settings` | Nur Anmeldesitzung | Globale Einstellungen lesen |
 | PUT | `/api/system/settings` | Nur Anmeldesitzung | Globale Einstellungen speichern |
 | GET | `/api/system/settings/secrets` | Nur Anmeldesitzung | Client Secrets der Drittanbieter-Anmeldung im Klartext anzeigen |
+| POST | `/api/system/settings/syslog-test` | Nur Anmeldesitzung | Syslog-Testprotokoll senden |
 | GET | `/api/system/info` | `status:read` | Systeminformationen anzeigen |
 | GET | `/api/system/storage` | `system:read` | Speicherbelegung anzeigen |
 | GET | `/api/system/nettraffic` | `status:read` | Verkehrsstatistik der Netzwerkschnittstellen abfragen |

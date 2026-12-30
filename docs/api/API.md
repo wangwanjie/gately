@@ -1291,6 +1291,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | GET | `/api/system/settings` | 仅登录会话 | 读取全局设置 |
 | PUT | `/api/system/settings` | 仅登录会话 | 保存全局设置 |
 | GET | `/api/system/settings/secrets` | 仅登录会话 | 查看第三方登录 Client Secret 明文 |
+| POST | `/api/system/settings/syslog-test` | 仅登录会话 | 发送 syslog 测试日志 |
 | GET | `/api/system/info` | `status:read` | 查看系统信息 |
 | GET | `/api/system/storage` | `system:read` | 查看存储占用 |
 | GET | `/api/system/nettraffic` | `status:read` | 查询网卡流量统计 |

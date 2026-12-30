@@ -9,6 +9,7 @@ import (
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/syslogfwd"
 	"github.com/wangwanjie/gately/internal/sysstat"
 )
 
@@ -177,6 +178,8 @@ type storageView struct {
 	Modules []storageModule `json:"modules"`
 	// TotalBytes 为全部日志文件合计
 	TotalBytes int64 `json:"totalBytes"`
+	// Syslog 为转发到 syslog 服务器的状态，只在有系统日志读权限时返回
+	Syslog *syslogfwd.Status `json:"syslog,omitempty"`
 }
 
 // handleLogStorage 返回运行日志的实际存储状态：是否落盘、日志目录与分区剩余空间、当前生效级别、
@@ -204,6 +207,8 @@ func (a *App) handleLogStorage(w http.ResponseWriter, r *http.Request) {
 	}
 	if auth.Allowed(r.Context(), "logs:read") {
 		add("system", a.sysLogs)
+		st := a.syslog.Status()
+		v.Syslog = &st
 	}
 	for _, e := range a.modules {
 		if e.enabled && auth.Allowed(r.Context(), e.mod.ID()+":read") {

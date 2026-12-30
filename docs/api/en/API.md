@@ -1291,6 +1291,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | GET | `/api/system/settings` | Login sessions only | Read global settings |
 | PUT | `/api/system/settings` | Login sessions only | Save global settings |
 | GET | `/api/system/settings/secrets` | Login sessions only | View third-party login Client Secrets in plain text |
+| POST | `/api/system/settings/syslog-test` | Login sessions only | Send a syslog test log |
 | GET | `/api/system/info` | `status:read` | View system information |
 | GET | `/api/system/storage` | `system:read` | View storage usage |
 | GET | `/api/system/nettraffic` | `status:read` | Query NIC traffic statistics |
