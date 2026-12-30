@@ -1161,8 +1161,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Terminer le débogage temporaire des journaux du module |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Vider les journaux d'exécution d'un module |
 | GET | `/api/uptime/monitors` | `uptime:read` | Lister Cibles de la surveillance de disponibilité |
-| POST | `/api/uptime/monitors` | `uptime:write` | Ajouter Cibles de la surveillance de disponibilité |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Dupliquer Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors` | Session connectée uniquement | Ajouter Cibles de la surveillance de disponibilité |
+| POST | `/api/uptime/monitors/{key}/copy` | Session connectée uniquement | Dupliquer Cibles de la surveillance de disponibilité |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modifier Cibles de la surveillance de disponibilité |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Supprimer Cibles de la surveillance de disponibilité |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activer ou désactiver Cibles de la surveillance de disponibilité |

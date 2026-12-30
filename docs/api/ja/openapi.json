@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "必要な権限: `uptime:write`。",
+        "description": "ログインセッションでのみ利用できます。API トークンでは 403 が返ります。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "稼働監視のターゲット を追加",
         "tags": [
           "稼働監視"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "必要な権限: `uptime:write`。",
+        "description": "API トークンではチェック対象（`type`、`target`、`method`、`expectStatus`、`keyword`、`ignoreTLS`）を変更できず、変更すると 403 を返します。その他のフィールドは変更できます。\n\n必要な権限: `uptime:write`。",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "必要な権限: `uptime:write`。",
+        "description": "ログインセッションでのみ利用できます。API トークンでは 403 が返ります。\n\n**ログインセッションでのみ利用できます。API トークンではこのエンドポイントにアクセスできません。**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "トークンに必要な権限がありません"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "稼働監視のターゲット を複製",
         "tags": [
           "稼働監視"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

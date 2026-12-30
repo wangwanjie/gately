@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "필요한 권한: `uptime:write`.",
+        "description": "로그인 세션에서만 사용할 수 있으며 API 토큰은 403을 받습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "가용성 모니터링 대상 추가",
         "tags": [
           "가용성 모니터링"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "필요한 권한: `uptime:write`.",
+        "description": "API 토큰은 검사 대상(`type`, `target`, `method`, `expectStatus`, `keyword`, `ignoreTLS`)을 변경할 수 없으며 변경하면 403을 반환합니다. 나머지 필드는 수정할 수 있습니다.\n\n필요한 권한: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "필요한 권한: `uptime:write`.",
+        "description": "로그인 세션에서만 사용할 수 있으며 API 토큰은 403을 받습니다.\n\n**로그인 세션에서만 사용할 수 있으며, API 토큰으로는 이 엔드포인트에 접근할 수 없습니다.**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "토큰에 필요한 권한이 없음"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "가용성 모니터링 대상 복제",
         "tags": [
           "가용성 모니터링"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

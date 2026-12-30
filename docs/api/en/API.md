@@ -1161,8 +1161,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | End temporary debugging of module logs |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Clear module runtime logs |
 | GET | `/api/uptime/monitors` | `uptime:read` | List Uptime monitoring targets |
-| POST | `/api/uptime/monitors` | `uptime:write` | Create Uptime monitoring targets |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Duplicate Uptime monitoring targets |
+| POST | `/api/uptime/monitors` | Login sessions only | Create Uptime monitoring targets |
+| POST | `/api/uptime/monitors/{key}/copy` | Login sessions only | Duplicate Uptime monitoring targets |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Update Uptime monitoring targets |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Delete Uptime monitoring targets |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Enable or disable Uptime monitoring targets |

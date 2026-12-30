@@ -1161,8 +1161,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Encerrar a depuração temporária dos logs do módulo |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Limpar logs de execução do módulo |
 | GET | `/api/uptime/monitors` | `uptime:read` | Listar Destinos do monitoramento de disponibilidade |
-| POST | `/api/uptime/monitors` | `uptime:write` | Adicionar Destinos do monitoramento de disponibilidade |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Duplicar Destinos do monitoramento de disponibilidade |
+| POST | `/api/uptime/monitors` | Somente sessão de login | Adicionar Destinos do monitoramento de disponibilidade |
+| POST | `/api/uptime/monitors/{key}/copy` | Somente sessão de login | Duplicar Destinos do monitoramento de disponibilidade |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modificar Destinos do monitoramento de disponibilidade |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Excluir Destinos do monitoramento de disponibilidade |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Ativar ou desativar Destinos do monitoramento de disponibilidade |

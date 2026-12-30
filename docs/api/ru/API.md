@@ -1161,8 +1161,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Завершить временную отладку журналов модуля |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Очистить журнал работы модуля |
 | GET | `/api/uptime/monitors` | `uptime:read` | Список: Цели мониторинга доступности |
-| POST | `/api/uptime/monitors` | `uptime:write` | Добавить: Цели мониторинга доступности |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Дублировать: Цели мониторинга доступности |
+| POST | `/api/uptime/monitors` | Только сессия входа | Добавить: Цели мониторинга доступности |
+| POST | `/api/uptime/monitors/{key}/copy` | Только сессия входа | Дублировать: Цели мониторинга доступности |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Изменить: Цели мониторинга доступности |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Удалить: Цели мониторинга доступности |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Включить или отключить: Цели мониторинга доступности |

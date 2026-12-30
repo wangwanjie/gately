@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "所需权限：`uptime:write`。",
+        "description": "仅登录会话可用，API 令牌返回 403。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "新增可用性监控目标",
         "tags": [
           "可用性监控"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "所需权限：`uptime:write`。",
+        "description": "API 令牌不能改动检查目标（`type`、`target`、`method`、`expectStatus`、`keyword`、`ignoreTLS`），改动时返回 403，其余字段可以修改。\n\n所需权限：`uptime:write`。",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "所需权限：`uptime:write`。",
+        "description": "仅登录会话可用，API 令牌返回 403。\n\n**仅登录会话可用，API 令牌无法访问此接口。**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "复制可用性监控目标",
         "tags": [
           "可用性监控"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

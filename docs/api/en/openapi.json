@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Required permission: `uptime:write`.",
+        "description": "Available only to signed-in sessions; API tokens get 403.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Create Uptime monitoring targets",
         "tags": [
           "Uptime monitoring"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Required permission: `uptime:write`.",
+        "description": "API tokens cannot change what is checked (`type`, `target`, `method`, `expectStatus`, `keyword`, `ignoreTLS`) and get 403 if they do; other fields can be changed.\n\nRequired permission: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "Required permission: `uptime:write`.",
+        "description": "Available only to signed-in sessions; API tokens get 403.\n\n**Available only to login sessions; API tokens cannot access this endpoint.**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "Token lacks the required permission"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Duplicate Uptime monitoring targets",
         "tags": [
           "Uptime monitoring"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

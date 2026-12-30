@@ -7,6 +7,7 @@ package uptime
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"path/filepath"
@@ -150,13 +151,14 @@ type WindowView struct {
 // Routes 实现 module.Module。
 func (m *Module) Routes(r module.Router) {
 	monitors := &crud.Collection[Monitor]{
-		Mu:       &m.mu,
-		Items:    &m.cfg.Monitors,
-		Save:     m.saveLocked,
-		Key:      func(x *Monitor) *string { return &x.Key },
-		Enabled:  func(x *Monitor) *bool { return &x.Enable },
-		Group:    func(x *Monitor) *string { return &x.Group },
-		Validate: func(x *Monitor) error { return x.Validate() },
+		Mu:        &m.mu,
+		Items:     &m.cfg.Monitors,
+		Save:      m.saveLocked,
+		Key:       func(x *Monitor) *string { return &x.Key },
+		Enabled:   func(x *Monitor) *bool { return &x.Enable },
+		Group:     func(x *Monitor) *string { return &x.Group },
+		Validate:  func(x *Monitor) error { return x.Validate() },
+		Authorize: authorizeTarget,
 		View: func(x *Monitor) any {
 			return MonitorView{Monitor: *x, Status: m.eng.status(x, m.cfg.Settings.Enable, m.cfg.Windows)}
 		},
@@ -381,6 +383,23 @@ func (m *Module) handleIncidents(w http.ResponseWriter, r *http.Request) {
 		out[i].Time = out[i].Time.In(loc)
 	}
 	httpx.OK(w, out)
+}
+
+// authorizeTarget 只允许登录会话决定检查什么：监控会定期连接目标，并把能否连通、状态码与是否含关键词写进结果，
+// 令牌若能设置目标，就能借此探测内网的主机、端口与页面内容。令牌仍可修改名称、间隔、通知等其余设置，以及启停与删除。
+func authorizeTarget(r *http.Request, old, it *Monitor) error {
+	if !auth.IsToken(r.Context()) {
+		return nil
+	}
+	if old != nil {
+		// 旧配置可能缺少后来增加的字段，规范化后再比较
+		o := *old
+		if o.Validate() == nil && o.Type == it.Type && o.Target == it.Target && o.Method == it.Method &&
+			o.ExpectStatus == it.ExpectStatus && o.Keyword == it.Keyword && o.IgnoreTLS == it.IgnoreTLS {
+			return nil
+		}
+	}
+	return errors.New("监控的检查目标只能在管理界面中设置，API 令牌不能新建监控，也不能修改类型、目标、请求方法、期望状态码、关键词与证书校验")
 }
 
 // handleCheckNow 立即检查一次已保存的监控。只返回结果，不改变调度状态与故障判定，也不写采样记录。

@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Permiso necesario: `uptime:write`.",
+        "description": "Solo disponible para sesiones iniciadas; los tokens de API reciben 403.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Añadir Destinos de la monitorización de disponibilidad",
         "tags": [
           "Monitorización de disponibilidad"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permiso necesario: `uptime:write`.",
+        "description": "Los tokens de API no pueden cambiar lo que se comprueba (`type`, `target`, `method`, `expectStatus`, `keyword`, `ignoreTLS`) y reciben 403 si lo intentan; los demás campos se pueden modificar.\n\nPermiso necesario: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "Permiso necesario: `uptime:write`.",
+        "description": "Solo disponible para sesiones iniciadas; los tokens de API reciben 403.\n\n**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Duplicar Destinos de la monitorización de disponibilidad",
         "tags": [
           "Monitorización de disponibilidad"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

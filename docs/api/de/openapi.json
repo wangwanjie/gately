@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Erforderliche Berechtigung: `uptime:write`.",
+        "description": "Nur für angemeldete Sitzungen verfügbar; API-Token erhalten 403.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ziele der Verfügbarkeitsüberwachung hinzufügen",
         "tags": [
           "Verfügbarkeitsüberwachung"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Erforderliche Berechtigung: `uptime:write`.",
+        "description": "API-Tokens können nicht ändern, was geprüft wird (`type`, `target`, `method`, `expectStatus`, `keyword`, `ignoreTLS`), und erhalten sonst 403; andere Felder lassen sich ändern.\n\nErforderliche Berechtigung: `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "Erforderliche Berechtigung: `uptime:write`.",
+        "description": "Nur für angemeldete Sitzungen verfügbar; API-Token erhalten 403.\n\n**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ziele der Verfügbarkeitsüberwachung duplizieren",
         "tags": [
           "Verfügbarkeitsüberwachung"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

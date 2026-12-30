@@ -20,7 +20,7 @@ El módulo está desactivado de forma predeterminada. El muestreo empieza al act
 | Tiempo de espera | De 1 a 60 segundos, 10 por defecto, debe ser menor que el intervalo |
 | Fallos consecutivos | 2 por defecto. El destino se declara caído solo tras ese número de fallos seguidos; basta un éxito para recuperarlo |
 
-Las comprobaciones de un mismo monitor no se solapan. "Comprobar ahora" ejecuta un monitor de inmediato. Al editar, "Probar" ejecuta una vez el contenido actual del formulario (los puntos de comprobación inmediata y de prueba solo admiten sesiones iniciadas; los tokens de API no pueden llamarlos).
+Las comprobaciones de un mismo monitor no se solapan. "Comprobar ahora" ejecuta un monitor de inmediato. Al editar, "Probar" ejecuta una vez el contenido actual del formulario (los puntos de comprobación inmediata y de prueba solo admiten sesiones iniciadas; los tokens de API no pueden llamarlos). Por el mismo motivo, los tokens de API no pueden crear ni copiar monitores, ni cambiar su tipo, destino, método de solicitud, códigos de estado esperados, palabra clave o verificación del certificado. Sí pueden cambiar otros ajustes, como el nombre, el intervalo y las notificaciones, y activar, desactivar o eliminar monitores.
 
 ## Ajustes globales
 

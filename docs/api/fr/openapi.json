@@ -66832,7 +66832,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Permission requise : `uptime:write`.",
+        "description": "Réservé aux sessions connectées ; les jetons d'API reçoivent 403.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "requestBody": {
           "content": {
             "application/json": {
@@ -66884,17 +66884,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Ajouter Cibles de la surveillance de disponibilité",
         "tags": [
           "Surveillance de disponibilité"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors-delete": {
@@ -67198,7 +67193,7 @@
         "x-token-allowed": true
       },
       "put": {
-        "description": "Permission requise : `uptime:write`.",
+        "description": "Les jetons d'API ne peuvent pas modifier ce qui est contrôlé (`type`, `target`, `method`, `expectStatus`, `keyword`, `ignoreTLS`) et reçoivent 403 dans ce cas ; les autres champs sont modifiables.\n\nPermission requise : `uptime:write`.",
         "parameters": [
           {
             "in": "path",
@@ -67343,7 +67338,7 @@
     },
     "/api/uptime/monitors/{key}/copy": {
       "post": {
-        "description": "Permission requise : `uptime:write`.",
+        "description": "Réservé aux sessions connectées ; les jetons d'API reçoivent 403.\n\n**Disponible uniquement pour les sessions de connexion ; les jetons d'API ne peuvent pas accéder à ce point d'accès.**",
         "parameters": [
           {
             "in": "path",
@@ -67405,17 +67400,12 @@
             "description": "Il manque au jeton la permission requise"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Dupliquer Cibles de la surveillance de disponibilité",
         "tags": [
           "Surveillance de disponibilité"
         ],
-        "x-required-scope": "uptime:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/uptime/monitors/{key}/enable": {

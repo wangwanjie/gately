@@ -1161,8 +1161,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | モジュールログの一時デバッグを終了 |
 | DELETE | `/api/uptime/logs` | `uptime:write` | モジュールの実行ログを消去 |
 | GET | `/api/uptime/monitors` | `uptime:read` | 稼働監視のターゲット の一覧を取得 |
-| POST | `/api/uptime/monitors` | `uptime:write` | 稼働監視のターゲット を追加 |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 稼働監視のターゲット を複製 |
+| POST | `/api/uptime/monitors` | ログインセッションのみ | 稼働監視のターゲット を追加 |
+| POST | `/api/uptime/monitors/{key}/copy` | ログインセッションのみ | 稼働監視のターゲット を複製 |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を更新 |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 稼働監視のターゲット を削除 |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 稼働監視のターゲット の有効/無効を切り替え |

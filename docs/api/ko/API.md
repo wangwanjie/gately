@@ -1161,8 +1161,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | 모듈 로그의 임시 디버그 종료 |
 | DELETE | `/api/uptime/logs` | `uptime:write` | 모듈 실행 로그 비우기 |
 | GET | `/api/uptime/monitors` | `uptime:read` | 가용성 모니터링 대상 목록 조회 |
-| POST | `/api/uptime/monitors` | `uptime:write` | 가용성 모니터링 대상 추가 |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 가용성 모니터링 대상 복제 |
+| POST | `/api/uptime/monitors` | 로그인 세션 전용 | 가용성 모니터링 대상 추가 |
+| POST | `/api/uptime/monitors/{key}/copy` | 로그인 세션 전용 | 가용성 모니터링 대상 복제 |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 수정 |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 가용성 모니터링 대상 삭제 |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 가용성 모니터링 대상 사용 설정/해제 |

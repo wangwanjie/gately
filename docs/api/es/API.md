@@ -1161,8 +1161,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Finalizar la depuración temporal de los registros del módulo |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Vaciar los registros de ejecución del módulo |
 | GET | `/api/uptime/monitors` | `uptime:read` | Listar Destinos de la monitorización de disponibilidad |
-| POST | `/api/uptime/monitors` | `uptime:write` | Añadir Destinos de la monitorización de disponibilidad |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Duplicar Destinos de la monitorización de disponibilidad |
+| POST | `/api/uptime/monitors` | Solo sesión iniciada | Añadir Destinos de la monitorización de disponibilidad |
+| POST | `/api/uptime/monitors/{key}/copy` | Solo sesión iniciada | Duplicar Destinos de la monitorización de disponibilidad |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Modificar Destinos de la monitorización de disponibilidad |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Eliminar Destinos de la monitorización de disponibilidad |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Activar o desactivar Destinos de la monitorización de disponibilidad |

@@ -1161,8 +1161,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | 结束模块日志的临时调试 |
 | DELETE | `/api/uptime/logs` | `uptime:write` | 清空模块运行日志 |
 | GET | `/api/uptime/monitors` | `uptime:read` | 获取可用性监控目标列表 |
-| POST | `/api/uptime/monitors` | `uptime:write` | 新增可用性监控目标 |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | 复制可用性监控目标 |
+| POST | `/api/uptime/monitors` | 仅登录会话 | 新增可用性监控目标 |
+| POST | `/api/uptime/monitors/{key}/copy` | 仅登录会话 | 复制可用性监控目标 |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | 修改可用性监控目标 |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | 删除可用性监控目标 |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | 启用或停用可用性监控目标 |

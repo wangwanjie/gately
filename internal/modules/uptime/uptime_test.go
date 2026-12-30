@@ -1,7 +1,9 @@
 package uptime
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
@@ -13,8 +15,11 @@ import (
 	"time"
 
 	"github.com/wangwanjie/gately/internal/auth"
+	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/jsonlstore"
+	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/module"
 	"github.com/wangwanjie/gately/internal/timeline"
 )
 
@@ -652,3 +657,72 @@ func TestCheckNowAndTestRejectTokens(t *testing.T) {
 		}
 	}
 }
+
+// API 令牌不能决定检查什么：不能新建、复制监控或改动目标相关字段；其余字段与启停不受影响，登录会话不受限制。
+func TestTokenCannotSetTarget(t *testing.T) {
+	st, err := config.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := New()
+	if err := m.Init(module.Env{Store: st, Logs: logbuf.New(50, nil)}); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	m.Routes(routeFunc(func(p string, h http.HandlerFunc) { mux.HandleFunc(p, h) }))
+	do := func(token bool, method, path string, body any) (int, Monitor) {
+		b, _ := json.Marshal(body)
+		req := httptest.NewRequest(method, path, bytes.NewReader(b))
+		req.Header.Set("Content-Type", "application/json")
+		if token {
+			req = req.WithContext(auth.WithScopeCheck(req.Context(), func(string) bool { return true }))
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		var out Monitor
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	base := Monitor{Name: "a", Type: TypeHTTP, Target: "http://10.0.0.1/", Keyword: "ok"}
+	if code, _ := do(true, "POST", "/monitors", base); code != http.StatusForbidden {
+		t.Fatalf("令牌新建应返回 403: %d", code)
+	}
+	code, saved := do(false, "POST", "/monitors", base)
+	if code != http.StatusOK {
+		t.Fatalf("登录会话新建失败: %d", code)
+	}
+	path := "/monitors/" + saved.Key
+	if code, _ := do(true, "POST", path+"/copy", saved); code != http.StatusForbidden {
+		t.Errorf("令牌复制应返回 403: %d", code)
+	}
+	for name, change := range map[string]func(*Monitor){
+		"type":         func(x *Monitor) { x.Type, x.Target = TypeTCP, "10.0.0.1:80" },
+		"target":       func(x *Monitor) { x.Target = "http://10.0.0.2/" },
+		"method":       func(x *Monitor) { x.Method, x.Keyword = "HEAD", "" },
+		"expectStatus": func(x *Monitor) { x.ExpectStatus = "500" },
+		"keyword":      func(x *Monitor) { x.Keyword = "secret" },
+		"ignoreTLS":    func(x *Monitor) { x.IgnoreTLS = true },
+	} {
+		x := saved
+		change(&x)
+		if code, _ := do(true, "PUT", path, x); code != http.StatusForbidden {
+			t.Errorf("令牌改动 %s 应返回 403: %d", name, code)
+		}
+	}
+	x := saved
+	x.Name, x.Interval, x.Notify, x.Remark = "b", 300, true, "r"
+	if code, got := do(true, "PUT", path, x); code != http.StatusOK || got.Name != "b" || got.Interval != 300 {
+		t.Errorf("令牌应可修改其余字段: %d %+v", code, got)
+	}
+	if code, _ := do(true, "PUT", path+"/enable", map[string]bool{"enable": true}); code != http.StatusOK {
+		t.Errorf("令牌应可启用监控: %d", code)
+	}
+	x.Target = "http://10.0.0.2/"
+	if code, got := do(false, "PUT", path, x); code != http.StatusOK || got.Target != x.Target {
+		t.Errorf("登录会话应可修改目标: %d %+v", code, got)
+	}
+}
+
+type routeFunc func(string, http.HandlerFunc)
+
+func (f routeFunc) HandleFunc(p string, h http.HandlerFunc) { f(p, h) }

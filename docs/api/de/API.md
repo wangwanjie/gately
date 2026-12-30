@@ -1161,8 +1161,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | DELETE | `/api/uptime/logs/debug` | `uptime:write` | Temporäres Debugging der Modulprotokolle beenden |
 | DELETE | `/api/uptime/logs` | `uptime:write` | Modulprotokolle leeren |
 | GET | `/api/uptime/monitors` | `uptime:read` | Ziele der Verfügbarkeitsüberwachung auflisten |
-| POST | `/api/uptime/monitors` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung hinzufügen |
-| POST | `/api/uptime/monitors/{key}/copy` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung duplizieren |
+| POST | `/api/uptime/monitors` | Nur Anmeldesitzung | Ziele der Verfügbarkeitsüberwachung hinzufügen |
+| POST | `/api/uptime/monitors/{key}/copy` | Nur Anmeldesitzung | Ziele der Verfügbarkeitsüberwachung duplizieren |
 | PUT | `/api/uptime/monitors/{key}` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung ändern |
 | DELETE | `/api/uptime/monitors/{key}` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung löschen |
 | PUT | `/api/uptime/monitors/{key}/enable` | `uptime:write` | Ziele der Verfügbarkeitsüberwachung aktivieren oder deaktivieren |

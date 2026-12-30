@@ -85,6 +85,8 @@ var sessionOnly = map[string]bool{
 	"POST /api/notify/channels/test-webhook": true,
 	"POST /api/stun/test-hook":               true,
 	"POST /api/cron/test":                    true,
+	// 新建监控等于指定一个会被定期连接的地址，令牌能借此探测内网；修改目标由模块按字段判断
+	"POST /api/uptime/monitors": true,
 }
 
 // sensitiveGetSuffix 列出会返回敏感内容或建立交互通道的 GET 路径片段，这些接口按写权限处理。
@@ -119,6 +121,10 @@ func Required(method, path string) string {
 	}
 	// 发送测试通知会请求渠道中填写的任意地址并返回对方的响应，与 Webhook 测试接口相同
 	if method == http.MethodPost && strings.HasPrefix(path, "/api/notify/channels/") && strings.HasSuffix(path, "/test") {
+		return Denied
+	}
+	// 复制监控时可以改成别的目标，与新建监控相同
+	if method == http.MethodPost && strings.HasPrefix(path, "/api/uptime/monitors/") && strings.HasSuffix(path, "/copy") {
 		return Denied
 	}
 	if sessionOnly[method+" "+path] {
