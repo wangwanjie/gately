@@ -39,6 +39,20 @@ export interface TopoUpstream {
   rate: Rate
 }
 
+// TopoPath 为由 Gately 直接处理、不连接后端的分路径规则（#237）
+export interface TopoPath {
+  id: string
+  prefix: string
+  // kind 为处理方式：panel、redirect、static、text，拒绝访问为 404、403、close
+  kind: string
+  // target 为面板名称、跳转地址、静态目录或固定文本的状态码
+  target?: string
+  active: number
+  requests: number
+  bytes: number
+  rate: Rate
+}
+
 export interface TopoSite {
   id: string
   key: string
@@ -61,6 +75,8 @@ export interface TopoSite {
   status: Record<string, number>
   blocked: Record<string, number>
   upstreams: TopoUpstream[]
+  // paths 在没有直接处理的分路径时省略（旧版本录制的回放帧同样没有）
+  paths?: TopoPath[]
 }
 
 export interface TopoAction {
@@ -135,8 +151,9 @@ export interface ReplayMeta {
 
 // 节点种类：internet 互联网、gately 本实例、listener 监听、site 站点、action 监听级动作、
 // upstream 后端、terminal 非代理站点的去向（跳转、静态目录、固定内容、断开连接）、
+// path 由 Gately 直接处理的分路径（导航面板、重定向、静态文件、固定文本或拒绝访问）、
 // more 子节点过多时收起其余子节点的汇总节点（展开后作为“收起”入口）
-export type NodeKind = 'internet' | 'gately' | 'listener' | 'site' | 'action' | 'upstream' | 'terminal' | 'more'
+export type NodeKind = 'internet' | 'gately' | 'listener' | 'site' | 'action' | 'upstream' | 'terminal' | 'path' | 'more'
 
 // 布局方式：tree 从左到右的树形，vertical 从上到下的竖向树，radial 以 Gately 为圆心的径向，
 // sankey 按流量分配连线粗细的桑基图，sunburst 同心环形分区的旭日图，
@@ -156,7 +173,7 @@ export interface MoreInfo {
   ids: string[]
   count: number
   expanded: boolean
-  // childKind 为被收起子节点的层级：site 为站点，upstream 为后端
+  // childKind 为被收起子节点的层级：site 为站点，upstream 为后端与直接处理的分路径
   childKind: 'site' | 'upstream'
   rate: Rate
   active: number
@@ -182,6 +199,7 @@ export interface LayoutNode {
   site?: TopoSite
   action?: TopoAction
   upstream?: TopoUpstream
+  path?: TopoPath
   more?: MoreInfo
   // merged 只在合并后的后端节点上出现；parent 为第一个使用它的站点，extra 为其余使用它的站点
   merged?: MergedInfo
@@ -279,7 +297,7 @@ export function siteMatches(s: TopoSite, q: string): boolean {
   if (s.domains.some((d) => d.toLowerCase().includes(k))) {
     return true
   }
-  return s.upstreams.some((u) => u.url.toLowerCase().includes(k))
+  return s.upstreams.some((u) => u.url.toLowerCase().includes(k)) || (s.paths ?? []).some((p) => `${p.prefix} ${p.target ?? ''}`.toLowerCase().includes(k))
 }
 
 // TopoFilter 为拓扑筛选条件：listeners 只显示这些监听（key，为空时显示全部），
@@ -318,6 +336,11 @@ export function siteActive(s: TopoSite, seen?: Set<string>): boolean {
 // upstreamActive 判断后端是否活动中：最近 60 秒有转发、有进行中的连接，或有进行中的请求经过。
 export function upstreamActive(u: TopoUpstream, seen?: Set<string>): boolean {
   return u.conns > 0 || rateActive(u.rate) || !!seen?.has(u.id)
+}
+
+// pathActive 判断直接处理的分路径是否活动中：最近 60 秒有请求，或有进行中的请求经过。
+export function pathActive(p: TopoPath, seen?: Set<string>): boolean {
+  return p.active > 0 || rateActive(p.rate) || !!seen?.has(p.id)
 }
 
 // actionActive 判断监听级动作（跳转 HTTPS、未匹配站点）最近 60 秒是否处理过请求。
@@ -377,7 +400,9 @@ export function filterView(v: TopologyView, f: TopoFilter): TopologyView {
   const listeners: TopoListener[] = []
   for (const l of out.listeners) {
     // 非反向代理站点也可能带按用户分流的后端（#79），同样只保留活动中的后端
-    const sites = l.sites.filter((s) => siteActive(s, seen)).map((s) => (s.upstreams.length ? { ...s, upstreams: s.upstreams.filter((u) => upstreamActive(u, seen)) } : s))
+    const sites = l.sites
+      .filter((s) => siteActive(s, seen))
+      .map((s) => (s.upstreams.length || s.paths?.length ? { ...s, upstreams: s.upstreams.filter((u) => upstreamActive(u, seen)), paths: s.paths?.filter((p) => pathActive(p, seen)) } : s))
     const actions = l.actions.filter((a) => actionActive(a, seen))
     if (!sites.length && !actions.length) {
       continue
@@ -441,7 +466,7 @@ type TNode = Omit<LayoutNode, 'col' | 'x' | 'y' | 'w' | 'h'> & { kids: TNode[] }
 
 // nodeRate 返回流经节点的速率（去向节点取所属站点的）。
 function nodeRate(n: Omit<LayoutNode, 'col' | 'x' | 'y' | 'w' | 'h'>): Rate {
-  return n.listener?.rate ?? n.action?.rate ?? n.upstream?.rate ?? n.more?.rate ?? n.site?.rate ?? zero
+  return n.listener?.rate ?? n.action?.rate ?? n.upstream?.rate ?? n.path?.rate ?? n.more?.rate ?? n.site?.rate ?? zero
 }
 
 // buildTree 按搜索词、折叠状态与数量上限生成要显示的监听子树，alias 收集被收起的节点。
@@ -459,7 +484,7 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
   }
   const seen = seenNodes(v)
   // busy 判断站点或后端是否活动中，收起多余节点时活动中的始终显示
-  const busy = (t: TNode) => (t.kind === 'upstream' ? upstreamActive(t.upstream!, seen) : t.kind === 'site' ? siteActive(t.site!, seen) : false)
+  const busy = (t: TNode) => (t.kind === 'upstream' ? upstreamActive(t.upstream!, seen) : t.kind === 'path' ? pathActive(t.path!, seen) : t.kind === 'site' ? siteActive(t.site!, seen) : false)
   // cap 在子节点超过上限时只保留前 limit 个，其余空闲的收进汇总节点（活动中的仍按原顺序显示，不必展开查找）；
   // 只多出一个时直接显示，避免出现“还有 1 个”
   const cap = (owner: string, list: TNode[], max: number, childKind: MoreInfo['childKind']): TNode[] => {
@@ -474,7 +499,7 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
       const r = nodeRate(t)
       return { qps: a.qps + r.qps, bps: a.bps + r.bps, upBps: (a.upBps ?? 0) + (r.upBps ?? 0), qps60: a.qps60 + r.qps60 }
     }, zero)
-    const active = rest.reduce((a, t) => a + (t.kind === 'upstream' ? (t.upstream?.conns ?? 0) : (t.site?.active ?? 0)), 0)
+    const active = rest.reduce((a, t) => a + (t.kind === 'upstream' ? (t.upstream?.conns ?? 0) : t.kind === 'path' ? (t.path?.active ?? 0) : (t.site?.active ?? 0)), 0)
     const isOpen = expanded.has(owner)
     const m: TNode = {
       id: moreId(owner),
@@ -506,14 +531,15 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
     let kids: TNode[] = []
     if (!isCollapsed) {
       for (const s of shown) {
-        let leaves: TNode[]
-        if (s.type === 'proxy') {
-          leaves = s.upstreams.map((u) => ({ id: u.id, kind: 'upstream' as const, parent: s.id, upstream: u, site: s, kids: [] }))
-          leaves = cap(s.id, leaves, upLimit, 'upstream')
-        } else {
-          // 非反向代理站点先列出自身的去向，配置了按用户分流时再列出分流到的后端（#79）
-          const ups: TNode[] = s.upstreams.map((u) => ({ id: u.id, kind: 'upstream' as const, parent: s.id, upstream: u, site: s, kids: [] }))
-          leaves = [{ id: terminalId(s.id), kind: 'terminal', parent: s.id, site: s, kids: [] }, ...cap(s.id, ups, upLimit, 'upstream')]
+        // 后端之后列出由 Gately 直接处理的分路径（#237）
+        const targets: TNode[] = [
+          ...s.upstreams.map((u) => ({ id: u.id, kind: 'upstream' as const, parent: s.id, upstream: u, site: s, kids: [] })),
+          ...(s.paths ?? []).map((p) => ({ id: p.id, kind: 'path' as const, parent: s.id, path: p, site: s, kids: [] })),
+        ]
+        let leaves = cap(s.id, targets, upLimit, 'upstream')
+        if (s.type !== 'proxy') {
+          // 非反向代理站点先列出自身的去向，再列出按用户分流（#79）与分路径的后端
+          leaves = [{ id: terminalId(s.id), kind: 'terminal', parent: s.id, site: s, kids: [] }, ...leaves]
         }
         kids.push({ id: s.id, kind: 'site', parent: l.id, site: s, kids: leaves })
       }
@@ -1117,14 +1143,14 @@ export function pathOf(layout: Layout, id: string): Set<string> | null {
   return new Set([...ancestors(layout, id), ...descendants(layout, id)])
 }
 
-// ipPath 返回一个访客地址走过的链路。地址的节点列表包含站点、监听级动作，以及进行中请求所在的后端；
+// ipPath 返回一个访客地址走过的链路。地址的节点列表包含站点、监听级动作，以及进行中请求所在的后端与直接处理的分路径；
 // 站点下没有记录到具体后端时，高亮该站点的全部后端（或去向）。被收起的节点由代替它的汇总节点高亮。
 export function ipPath(layout: Layout, ip: TopoIP | undefined): Set<string> {
   const out = new Set<string>()
   if (!ip) {
     return out
   }
-  const ups = new Set(ip.nodes.filter((n) => n.startsWith('u:')).map((n) => resolveId(layout, n)))
+  const ups = new Set(ip.nodes.filter((n) => n.startsWith('u:') || n.startsWith('p:')).map((n) => resolveId(layout, n)))
   for (const raw of ip.nodes) {
     const n = resolveId(layout, raw)
     if (!n) {

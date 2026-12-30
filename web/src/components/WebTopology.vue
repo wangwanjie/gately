@@ -243,7 +243,7 @@
                   <rect class="sbar" :width="n.w" :height="n.h" rx="3" />
                   <text class="title halo" :x="n.w + 8" :y="n.h / 2 - 3">{{ fit(n.kind === 'internet' ? t('webTopology.internet') : n.kind === 'gately' ? 'Gately' : nodeTitle(n), SANKEY_LABEL - 40) }}</text>
                   <text class="sub halo" :x="n.w + 8" :y="n.h / 2 + 12">{{ fit(n.kind === 'internet' || n.kind === 'gately' ? hubSub(n) : nodeSub(n), SANKEY_LABEL - 40) }}</text>
-                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream' && n.kind !== 'internet' && n.kind !== 'gately'" class="ipbadge">
+                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream' && n.kind !== 'path' && n.kind !== 'internet' && n.kind !== 'gately'" class="ipbadge">
                     <rect x="-30" :y="n.h / 2 - 7" width="22" height="13" rx="6.5" />
                     <text x="-19" :y="n.h / 2 + 2.5" text-anchor="middle">{{ ipCount(n.id) > 99 ? '99+' : ipCount(n.id) }}</text>
                   </g>
@@ -298,7 +298,7 @@
                     <circle :cx="n.w + 1" :cy="-1" r="7" />
                     <use :href="'#gtopo-' + foldIcon(n)" :x="n.w - 5" :y="-7" width="12" height="12" />
                   </g>
-                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream'" class="ipbadge">
+                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream' && n.kind !== 'path'" class="ipbadge">
                     <rect :x="-14" :y="-9" :width="22" height="13" rx="6.5" />
                     <text :x="-3" :y="0.5" text-anchor="middle">{{ ipCount(n.id) > 99 ? '99+' : ipCount(n.id) }}</text>
                   </g>
@@ -315,7 +315,7 @@
                     <rect :x="n.w - 26" :y="n.h - 22" width="20" height="18" rx="5" />
                     <use :href="'#gtopo-' + foldIcon(n)" :x="n.w - 23" :y="n.h - 20" width="14" height="14" />
                   </g>
-                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream'" class="ipbadge">
+                  <g v-if="ipCount(n.id) > 0 && n.kind !== 'upstream' && n.kind !== 'path'" class="ipbadge">
                     <rect :x="n.w - 30" :y="-8" :width="26" height="15" rx="7.5" />
                     <text :x="n.w - 17" :y="3" text-anchor="middle">{{ ipCount(n.id) > 99 ? '99+' : ipCount(n.id) }}</text>
                   </g>
@@ -497,6 +497,7 @@ import {
   History,
   Info,
   LayoutDashboard,
+  LayoutGrid,
   ListFilter,
   ListTree,
   LocateFixed,
@@ -572,6 +573,7 @@ import {
   type Rate,
   type TopoFilter,
   type TopoIP,
+  type TopoPath,
   type TopoSite,
   type TopologyView,
 } from '../topology'
@@ -1008,6 +1010,11 @@ function nodeState(n: LayoutNode): string {
         return 'off'
       }
       return n.site.type === 'close' ? 'expected' : 'ok'
+    case 'path':
+      if (!n.site?.running) {
+        return 'off'
+      }
+      return pathDenied(n.path!) ? 'expected' : 'ok'
     case 'upstream':
       if (n.upstream?.healthy === undefined) {
         return 'off'
@@ -1029,6 +1036,7 @@ const icons: Record<string, Component> = {
   redirect: CornerUpRight,
   folder: FolderOpen,
   file: FileText,
+  grid: LayoutGrid,
   app: AppWindow,
   https: ArrowRightLeft,
   notfound: SearchX,
@@ -1046,7 +1054,7 @@ const icons: Record<string, Component> = {
 
 // nodeIcon 返回节点图标在 icons 中的名称
 function nodeIcon(n: LayoutNode): string {
-  const byType = (type?: string, fallback = 'file') => (type === 'close' ? 'ban' : type === 'redirect' ? 'redirect' : type === 'static' ? 'folder' : type === 'text' ? 'file' : fallback)
+  const byType = (type?: string, fallback = 'file') => (type === 'close' ? 'ban' : type === 'redirect' ? 'redirect' : type === 'static' ? 'folder' : type === 'text' ? 'file' : type === 'panel' ? 'grid' : fallback)
   switch (n.kind) {
     case 'listener':
       return n.listener?.tls ? 'lock' : 'port'
@@ -1056,6 +1064,8 @@ function nodeIcon(n: LayoutNode): string {
       return n.action?.kind === 'redirect' ? 'https' : 'notfound'
     case 'terminal':
       return n.site?.type === 'close' ? 'unplug' : byType(n.site?.type)
+    case 'path':
+      return n.path?.kind === 'close' ? 'unplug' : pathDenied(n.path!) ? 'ban' : byType(n.path?.kind)
     case 'more':
       return n.more?.expanded ? 'less' : 'more'
     default:
@@ -1172,6 +1182,8 @@ function nodeTitle(n: LayoutNode): string {
       return n.action!.kind === 'redirect' ? t('webTopology.actionRedirect') : t('webTopology.actionNotFound')
     case 'terminal':
       return terminalTitle(n.site!)
+    case 'path':
+      return pathTitle(n.path!)
     case 'upstream': {
       return showURL(n.upstream!.url)
     }
@@ -1186,7 +1198,24 @@ function nodeTitle(n: LayoutNode): string {
   return ''
 }
 
-function terminalTitle(s: NonNullable<LayoutNode['site']>) {
+// pathDenied 判断直接处理的分路径是否为拒绝访问
+function pathDenied(p: TopoPath) {
+  return ['404', '403', 'close'].includes(p.kind)
+}
+
+// pathTitle 为直接处理的分路径的去向，与同类型站点的去向写法相同
+function pathTitle(p: TopoPath) {
+  switch (p.kind) {
+    case '404':
+      return t('web.locationDeny404')
+    case '403':
+      return t('web.locationDeny403')
+    default:
+      return terminalTitle({ type: p.kind, target: p.target })
+  }
+}
+
+function terminalTitle(s: Pick<NonNullable<LayoutNode['site']>, 'type' | 'target'>) {
   switch (s.type) {
     case 'close':
       return t('webTopology.terminalClose')
@@ -1195,6 +1224,8 @@ function terminalTitle(s: NonNullable<LayoutNode['site']>) {
       return s.target ? showURL(s.target) : t('web.typeRedirect')
     case 'static':
       return s.target || t('web.typeStatic')
+    case 'panel':
+      return s.target || t('web.typePanel')
     default:
       return t('webTopology.terminalText', { code: s.target || '200' })
   }
@@ -1225,6 +1256,10 @@ function nodeSub(n: LayoutNode): string {
         return t('webTopology.expected') + ' · 444'
       }
       return typeLabel(s.type) + ' · ' + rateText(s.rate)
+    }
+    case 'path': {
+      const p = n.path!
+      return [t('webTopology.scopeLocation', { m: p.prefix }), pathDenied(p) ? '' : typeLabel(p.kind), formatQps(p.rate.qps) + '/s'].filter(Boolean).join(' · ')
     }
     case 'upstream': {
       const u = n.upstream!
@@ -1474,6 +1509,22 @@ const detail = computed<Detail | undefined>(() => {
       d.metrics = [...rateMetrics(s.rate), { label: t('webTopology.requests'), value: formatCount(s.requests), help: t('webTopology.requestsHelp') }]
       break
     }
+    case 'path': {
+      const p = n.path!
+      d.title = pathTitle(p)
+      d.sub = pathDenied(p) ? siteName(n.site!) : `${typeLabel(p.kind)} · ${siteName(n.site!)}`
+      d.tags.push({ text: t('webTopology.scopeLocation', { m: p.prefix }) })
+      if (pathDenied(p)) {
+        d.tags.push({ text: t('webTopology.expected'), type: 'info' })
+      }
+      d.metrics = [...rateMetrics(p.rate), { label: t('webTopology.requests'), value: formatCount(p.requests), help: t('webTopology.requestsHelp') }]
+      // 访问日志只记录到站点，按所属站点查看
+      if (logSite.value || ipFilter.value) {
+        d.actions.push({ key: 'logs', label: ipFilter.value ? t('webTopology.openLogsIp') : t('webTopology.openLogs'), icon: FileText, run: () => openLogs(ipFilter.value) })
+      }
+      d.actions.push({ key: 'edit', label: t('common.edit'), icon: Pencil, run: () => emit('edit', n.site!.id.slice(2).split('/')[0], n.site!.key) })
+      break
+    }
     case 'upstream': {
       const u = n.upstream!
       d.title = showURL(u.url)
@@ -1539,7 +1590,7 @@ const panelIps = computed<(TopoIP & { n: number })[]>(() => {
 // 未命名的默认站点在访问日志里没有站点字段，也没有域名可匹配，无法单独过滤，按未选中站点处理
 const logSite = computed(() => {
   const n = selectedNode.value
-  const s = n && (n.kind === 'site' || n.kind === 'upstream' || n.kind === 'terminal') ? n.site : undefined
+  const s = n && (n.kind === 'site' || n.kind === 'upstream' || n.kind === 'path' || n.kind === 'terminal') ? n.site : undefined
   return s && s.default && !s.name ? undefined : s
 })
 
@@ -1626,7 +1677,7 @@ function nestTitle(n: LayoutNode) {
 // shortTitle 为小方块、小圆中的名称：后端地址去掉 http:// 或 https:// 前缀，多显示一些主机信息
 function shortTitle(n: LayoutNode) {
   const s = nodeTitle(n)
-  return n.kind === 'upstream' || n.kind === 'terminal' ? s.replace(/^https?:\/\//, '') : s
+  return n.kind === 'upstream' || n.kind === 'path' || n.kind === 'terminal' ? s.replace(/^https?:\/\//, '') : s
 }
 
 // packHeadMax 返回气泡图父节点圆内顶部（距顶边 15px 处）可放文字的宽度
@@ -1638,7 +1689,7 @@ function packHeadMax(n: LayoutNode) {
 
 // sunOpacity 按 QPS 对数增长的扇区填充不透明度，流量越大颜色越深
 function sunOpacity(n: LayoutNode) {
-  const r = n.listener?.rate ?? n.action?.rate ?? n.upstream?.rate ?? n.more?.rate ?? n.site?.rate
+  const r = n.listener?.rate ?? n.action?.rate ?? n.upstream?.rate ?? n.path?.rate ?? n.more?.rate ?? n.site?.rate
   const q = r ? Math.max(r.qps, r.qps60) : 0
   return 0.22 + 0.6 * Math.min(1, Math.log10(1 + q) / 2)
 }

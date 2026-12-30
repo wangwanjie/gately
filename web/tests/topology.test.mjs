@@ -1,7 +1,7 @@
 // 拓扑视图纯函数的单元测试：node --test tests/（Node 22.18+ 可直接加载 .ts）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROW, PAD_Y, Aliases, activeAt, actionActive, countActive, seenNodes, siteActive, upstreamActive, aliasDomain, aliasDomainText, aliasIP, aliasText, aliasURL, filterActive, filterView, buildLayout, resolveId, isColumnar, maskDomain, maskDomainText, edgeWidth, flowLevel, formatCount, formatQps, ipPath, isValidIP, maskIP, maskText, maskURL, nodeCovers, pathOf, siteMatches, terminalId } from '../src/topology.ts'
+import { ROW, PAD_Y, Aliases, activeAt, actionActive, countActive, seenNodes, siteActive, upstreamActive, pathActive, aliasDomain, aliasDomainText, aliasIP, aliasText, aliasURL, filterActive, filterView, buildLayout, resolveId, isColumnar, maskDomain, maskDomainText, edgeWidth, flowLevel, formatCount, formatQps, ipPath, isValidIP, maskIP, maskText, maskURL, nodeCovers, pathOf, siteMatches, terminalId } from '../src/topology.ts'
 
 const rate = (qps = 0, bps = 0) => ({ qps, bps, qps60: qps })
 const up = (id, url, healthy = true) => ({ id, url, weight: 1, healthy, conns: 0, requests: 0, bytes: 0, rate: rate(1, 10) })
@@ -664,4 +664,32 @@ test('buildLayout 合并相同后端：桑基图按各站点切分合并节点�
   for (const y of ends) {
     assert.ok(y > m.y && y <= m.y + m.h + 1e-6)
   }
+})
+
+test('直接处理的分路径（#237）：作为站点的末端节点，参与搜索、筛选、收起与访客链路', () => {
+  const path = (id, prefix, kind, extra = {}) => ({ id, prefix, kind, active: 0, requests: 0, bytes: 0, rate: rate(), ...extra })
+  const s = site('s:l/a', {
+    upstreams: [up('u:l/a/0', 'http://10.0.0.1')],
+    paths: [path('p:l/a/0', '/nav', 'panel', { target: '家里', rate: rate(3, 30) }), path('p:l/a/1', '/login', '404')],
+  })
+  const v = view()
+  v.listeners = [{ ...v.listeners[0], id: 'l:l', key: 'l', sites: [s, site('s:l/b', { type: 'panel', target: '家里', upstreams: [], paths: [path('p:l/b/0', '/x', 'close')] })] }]
+  v.ips = []
+  const l = buildLayout(v, new Set(), '')
+  assert.deepEqual(l.children.get('s:l/a'), ['u:l/a/0', 'p:l/a/0', 'p:l/a/1'])
+  assert.deepEqual(l.children.get('s:l/b'), ['t:l/b', 'p:l/b/0'])
+  assert.equal(l.edges.find((e) => e.to === 'p:l/a/0').rate.qps, 3)
+  assert.equal(siteMatches(s, '/nav'), true)
+  assert.equal(siteMatches(s, '家里'), true)
+  assert.equal(pathActive(s.paths[0]), true)
+  assert.deepEqual(filterView(v, { active: true }).listeners[0].sites[0].paths.map((p) => p.id), ['p:l/a/0'])
+  // 访客只走过面板路径时不点亮后端
+  const lit = ipPath(l, { ip: '1.1.1.1', nodes: ['s:l/a', 'p:l/a/0'], active: 0, last: 0 })
+  assert.equal(lit.has('p:l/a/0'), true)
+  assert.equal(lit.has('u:l/a/0'), false)
+  // 数量过多时与后端一起收起，活动中的保留
+  s.paths = Array.from({ length: 12 }, (_, i) => path(`p:l/a/${i}`, `/d${i}`, '404', i === 11 ? { active: 1 } : {}))
+  const many = buildLayout(v, new Set(), '')
+  assert.equal(many.byId.has('p:l/a/11'), true)
+  assert.equal(resolveId(many, 'p:l/a/9'), 'm:s:l/a')
 })
