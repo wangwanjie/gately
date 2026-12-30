@@ -79,7 +79,7 @@
                     <button v-if="e.object" type="button" class="obj" :title="t('timeline.onlyThis')" @click="focusObject(e)">{{ displayName(e) }}</button>
                     <span v-else-if="e.module" class="obj-plain">{{ moduleLabel(e.module) }}</span>
                     <span v-if="e.object && !filters.module" class="mod">{{ moduleLabel(e.module) }}</span>
-                    <el-tag size="small" effect="light" :type="kindTag(e)">{{ headline(e) }}</el-tag>
+                    <el-tag size="small" effect="light" :type="kindTag(e)" class="kind-tag">{{ headline(e) }}</el-tag>
                     <el-tag v-if="e.kind === 'uptime' && e.data?.suppressed === '1'" size="small" type="info" effect="plain">{{ t('timeline.suppressed') }}</el-tag>
                     <el-tag v-if="e.kind === 'audit' && e.data?.status" size="small" effect="plain" :type="Number(e.data.status) >= 400 ? 'danger' : 'success'">{{ e.data.status }}</el-tag>
                     <el-tooltip v-if="e.kind === 'log' && e.nameMatched" :content="t('timeline.nameMatchedTip')" placement="top">
@@ -525,6 +525,17 @@ watch(
 }
 .opt-tag {
   margin-left: var(--g-space-3);
+}
+/* 操作审计的接口地址可能很长，手机上在标签内换行，不撑宽页面 */
+.kind-tag {
+  max-width: 100%;
+  height: auto;
+  min-height: 20px;
+  white-space: normal;
+}
+.kind-tag :deep(.el-tag__content) {
+  overflow-wrap: anywhere;
+  line-height: var(--g-lh-tight);
 }
 .tz-note {
   display: flex;
