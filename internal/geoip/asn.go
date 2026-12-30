@@ -1,10 +1,11 @@
 package geoip
 
 import (
+	"cmp"
 	"fmt"
 	"net/netip"
 	"os"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -19,21 +20,19 @@ type ASNResult struct {
 	Org    string `json:"org,omitempty"`
 }
 
-// asnIndexEntry 是从 mmdb 全量提取的 ASN 检索项（按编号升序排列）。
-type asnIndexEntry struct {
-	number   uint32
-	org      string
-	orgLower string
-	numStr   string
-}
-
 // ASNDB 是线程安全的 ASN 查询库（支持 GeoLite2-ASN 与 DB-IP ASN Lite）。
 type ASNDB struct {
-	mu    sync.RWMutex
-	r     *maxminddb.Reader
-	size  int64
-	index []asnIndexEntry
-	byNum map[uint32]string
+	mu   sync.RWMutex
+	r    *maxminddb.Reader
+	path string
+	size int64
+
+	// indexMu 保护检索索引。索引只供界面按编号或组织名检索，首次检索时才构建：
+	// 遍历全部网段在弱设备上要数秒，启动与只做过滤的场景用不到，也省下几 MB 内存
+	indexMu sync.Mutex
+	// index 按编号升序排列，indexOf 为构建它时的数据库，更换数据库后据此重建
+	index   []ASNResult
+	indexOf *maxminddb.Reader
 }
 
 // DefaultASN 是进程级共享 ASN 库，由 Web 服务模块管理。
@@ -44,8 +43,8 @@ type asnRecord struct {
 	Org    string `maxminddb:"autonomous_system_organization"`
 }
 
-// buildASNIndex 遍历 mmdb 中所有网段，去重提取全部 ASN 编号与组织名。
-func buildASNIndex(r *maxminddb.Reader) ([]asnIndexEntry, map[uint32]string) {
+// buildASNIndex 遍历库中所有网段，去重提取全部 ASN 编号与组织名，按编号升序返回。
+func buildASNIndex(r *maxminddb.Reader) []ASNResult {
 	byNum := make(map[uint32]string, 16384)
 	for res := range r.Networks() {
 		if res.Err() != nil {
@@ -60,34 +59,51 @@ func buildASNIndex(r *maxminddb.Reader) ([]asnIndexEntry, map[uint32]string) {
 			byNum[rec.Number] = org
 		}
 	}
-	index := make([]asnIndexEntry, 0, len(byNum))
+	index := make([]ASNResult, 0, len(byNum))
 	for num, org := range byNum {
-		index = append(index, asnIndexEntry{
-			number:   num,
-			org:      org,
-			orgLower: strings.ToLower(org),
-			numStr:   strconv.FormatUint(uint64(num), 10),
-		})
+		index = append(index, ASNResult{Number: num, Org: org})
 	}
-	sort.Slice(index, func(i, j int) bool {
-		return index[i].number < index[j].number
+	slices.SortFunc(index, func(a, b ASNResult) int {
+		return cmp.Compare(a.Number, b.Number)
 	})
-	return index, byNum
+	return index
 }
 
-// Load 打开 ASN 数据库文件并构建全量索引，成功后替换并关闭旧库。
+// searchIndex 返回检索索引，尚未构建或数据库已更换时重新构建。
+// 构建时另开一份数据库文件遍历，不占用查询锁，进行中的请求照常查库。
+func (d *ASNDB) searchIndex() []ASNResult {
+	d.indexMu.Lock()
+	defer d.indexMu.Unlock()
+	d.mu.RLock()
+	cur, path := d.r, d.path
+	d.mu.RUnlock()
+	if cur == nil {
+		d.index, d.indexOf = nil, nil
+		return nil
+	}
+	if d.indexOf == cur {
+		return d.index
+	}
+	r, err := maxminddb.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer r.Close()
+	d.index, d.indexOf = buildASNIndex(r), cur
+	return d.index
+}
+
+// Load 打开 ASN 数据库文件，成功后替换并关闭旧库。
 func (d *ASNDB) Load(path string) error {
 	r, err := maxminddb.Open(path)
 	if err != nil {
 		return fmt.Errorf("读取 ASN 数据库失败: %w", err)
 	}
 	st, _ := os.Stat(path)
-	index, byNum := buildASNIndex(r)
 	d.mu.Lock()
 	old := d.r
 	d.r = r
-	d.index = index
-	d.byNum = byNum
+	d.path = path
 	d.size = 0
 	if st != nil {
 		d.size = st.Size()
@@ -99,17 +115,18 @@ func (d *ASNDB) Load(path string) error {
 	return nil
 }
 
-// Close 关闭 ASN 数据库并清空索引。
+// Close 关闭 ASN 数据库并释放索引。
 func (d *ASNDB) Close() {
 	d.mu.Lock()
-	defer d.mu.Unlock()
 	if d.r != nil {
 		_ = d.r.Close()
 		d.r = nil
 	}
-	d.index = nil
-	d.byNum = nil
 	d.size = 0
+	d.mu.Unlock()
+	d.indexMu.Lock()
+	d.index, d.indexOf = nil, nil
+	d.indexMu.Unlock()
 }
 
 // Info 返回 ASN 数据库概况。
@@ -123,86 +140,56 @@ func (d *ASNDB) Info() Info {
 	return Info{Loaded: true, Type: m.DatabaseType, BuildTime: time.Unix(int64(m.BuildEpoch), 0), Size: d.size}
 }
 
-// Count 返回当前索引中的去重 ASN 总数。
-func (d *ASNDB) Count() int {
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	return len(d.index)
-}
-
-// Resolve 按编号列表直接从内存索引查询真实组织名。
+// Resolve 按编号列表返回库中收录的编号与组织名，未收录的编号不出现。
 func (d *ASNDB) Resolve(ids []uint32) []ASNResult {
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	if len(ids) == 0 || d.byNum == nil {
-		return nil
-	}
+	index := d.searchIndex()
 	out := make([]ASNResult, 0, len(ids))
 	seen := make(map[uint32]bool, len(ids))
 	for _, n := range ids {
-		if n == 0 || seen[n] {
+		if seen[n] {
 			continue
 		}
 		seen[n] = true
-		if org, ok := d.byNum[n]; ok {
-			out = append(out, ASNResult{Number: n, Org: org})
+		i, ok := slices.BinarySearchFunc(index, n, func(e ASNResult, n uint32) int {
+			return cmp.Compare(e.Number, n)
+		})
+		if ok {
+			out = append(out, index[i])
 		}
 	}
 	return out
 }
 
-// Search 从已加载的 ASN 数据库全量索引中检索编号或组织名（大小写不敏感）。
-// 编号前缀匹配优先于组织名包含匹配，最多返回 limit 条（默认 50，上限 200）。
+// Search 按编号或组织名（大小写不敏感）检索库中的全部条目，total 为库中的 ASN 总数。
+// 编号前缀匹配优先于组织名包含匹配，最多返回 limit 条（默认 50，上限 200）；关键词为空时返回编号最小的若干条。
 func (d *ASNDB) Search(query string, limit int) (items []ASNResult, total int) {
 	if limit <= 0 {
 		limit = 50
 	}
-	if limit > 200 {
-		limit = 200
-	}
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	total = len(d.index)
-	if total == 0 {
-		return nil, 0
-	}
+	limit = min(limit, 200)
+	index := d.searchIndex()
+	total = len(index)
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
-		n := limit
-		if n > total {
-			n = total
-		}
-		items = make([]ASNResult, 0, n)
-		for i := 0; i < n; i++ {
-			items = append(items, ASNResult{Number: d.index[i].number, Org: d.index[i].org})
-		}
-		return items, total
+		return slices.Clone(index[:min(limit, total)]), total
 	}
 	qNum := strings.TrimPrefix(q, "as")
 	isNumQuery := qNum != "" && isDigits(qNum)
-	exactPrefix := make([]ASNResult, 0, limit)
-	others := make([]ASNResult, 0, limit)
-	for i := range d.index {
-		e := &d.index[i]
-		if isNumQuery && strings.HasPrefix(e.numStr, qNum) {
-			exactPrefix = append(exactPrefix, ASNResult{Number: e.number, Org: e.org})
-			if len(exactPrefix) >= limit {
-				return exactPrefix, total
+	var byNum, byOrg []ASNResult
+	for _, e := range index {
+		if isNumQuery && strings.HasPrefix(strconv.FormatUint(uint64(e.Number), 10), qNum) {
+			byNum = append(byNum, e)
+			if len(byNum) >= limit {
+				break
 			}
 			continue
 		}
-		if len(exactPrefix)+len(others) < limit {
-			if strings.Contains(e.orgLower, q) || (isNumQuery && strings.Contains(e.numStr, qNum)) {
-				others = append(others, ASNResult{Number: e.number, Org: e.org})
-			}
+		if len(byOrg) < limit && strings.Contains(strings.ToLower(e.Org), q) {
+			byOrg = append(byOrg, e)
 		}
 	}
-	out := make([]ASNResult, 0, min(limit, len(exactPrefix)+len(others)))
-	out = append(out, exactPrefix...)
-	for i := 0; i < len(others) && len(out) < limit; i++ {
-		out = append(out, others[i])
-	}
-	return out, total
+	out := append(byNum, byOrg...)
+	return out[:min(limit, len(out))], total
 }
 
 func isDigits(s string) bool {

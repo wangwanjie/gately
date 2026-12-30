@@ -186,40 +186,36 @@ type asnSearchResult struct {
 	Items  []geoip.ASNResult `json:"items"`
 }
 
+// maxASNResolve 为一次按编号查询组织名的上限。
+const maxASNResolve = 200
+
+// handleASNGeoIPSearch 检索 ASN 数据库：ids 为要查组织名的编号列表，否则按关键词 q 检索。
 func (m *Module) handleASNGeoIPSearch(w http.ResponseWriter, r *http.Request) {
-	info := geoip.DefaultASN.Info()
-	if !info.Loaded {
-		httpx.OK(w, asnSearchResult{Loaded: false, Total: 0, Items: []geoip.ASNResult{}})
+	res := asnSearchResult{Loaded: geoip.DefaultASN.Info().Loaded, Items: []geoip.ASNResult{}}
+	if !res.Loaded {
+		httpx.OK(w, res)
 		return
 	}
-	if idsParam := strings.TrimSpace(r.URL.Query().Get("ids")); idsParam != "" {
-		parts := strings.Split(idsParam, ",")
-		ids := make([]uint32, 0, len(parts))
-		for _, p := range parts {
+	q := r.URL.Query()
+	if raw := strings.TrimSpace(q.Get("ids")); raw != "" {
+		var ids []uint32
+		for p := range strings.SplitSeq(raw, ",") {
 			s := strings.TrimPrefix(strings.ToUpper(strings.TrimSpace(p)), "AS")
-			if n, err := strconv.ParseUint(s, 10, 32); err == nil && n > 0 {
+			if n, err := strconv.ParseUint(s, 10, 32); err == nil {
 				ids = append(ids, uint32(n))
 			}
-			if len(ids) >= 200 {
+			if len(ids) >= maxASNResolve {
 				break
 			}
 		}
-		items := geoip.DefaultASN.Resolve(ids)
-		if items == nil {
-			items = []geoip.ASNResult{}
-		}
-		httpx.OK(w, asnSearchResult{Loaded: true, Total: geoip.DefaultASN.Count(), Items: items})
+		res.Items = append(res.Items, geoip.DefaultASN.Resolve(ids)...)
+		_, res.Total = geoip.DefaultASN.Search("", 1)
+		httpx.OK(w, res)
 		return
 	}
-	limit := 50
-	if l := strings.TrimSpace(r.URL.Query().Get("limit")); l != "" {
-		if v, err := strconv.Atoi(l); err == nil && v > 0 {
-			limit = v
-		}
-	}
-	items, total := geoip.DefaultASN.Search(r.URL.Query().Get("q"), limit)
-	if items == nil {
-		items = []geoip.ASNResult{}
-	}
-	httpx.OK(w, asnSearchResult{Loaded: true, Total: total, Items: items})
+	// limit 无效或省略时使用默认值
+	limit, _ := strconv.Atoi(q.Get("limit"))
+	items, total := geoip.DefaultASN.Search(q.Get("q"), limit)
+	res.Items, res.Total = append(res.Items, items...), total
+	httpx.OK(w, res)
 }
