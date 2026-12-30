@@ -99,11 +99,14 @@ func (d *DB) Info() Info {
 		City: strings.Contains(strings.ToLower(m.DatabaseType), "city")}
 }
 
-// Location 是一个地址的归属地。国家库只有 Country；城市库还有 Region（省、州等一级行政区）与 City。
+// Location 是一个地址的归属地。国家库只有 Country；城市库还有 Region（省、州等一级行政区）与 City；
+// 导入 ASN 数据库时附带自治系统编号（ASN）与组织名（ASNOrg）。
 type Location struct {
 	Country string `json:"country,omitempty"`
 	Region  string `json:"region,omitempty"`
 	City    string `json:"city,omitempty"`
+	ASN     uint32 `json:"asn,omitempty"`
+	ASNOrg  string `json:"asnOrg,omitempty"`
 }
 
 // names 是库中按语言索引的名称，例如 {"en": "Guangdong", "zh-CN": "广东"}。

@@ -9,7 +9,11 @@ import (
 
 // 常用的结构化字段名。写日志时附带这些字段，前端可以按字段精确过滤。
 const (
-	FieldIP     = "ip"
+	FieldIP = "ip"
+	// FieldCountry 为客户端 IP 所属国家代码（ISO 3166-1 alpha-2；内网地址、未加载 GeoIP 库或未收录时留空）
+	FieldCountry = "country"
+	// FieldASN 为客户端 IP 所属自治系统编号（如 AS15169；内网地址、未加载 ASN 库或未收录时留空）
+	FieldASN    = "asn"
 	FieldHost   = "host"
 	FieldSite   = "site"
 	FieldStatus = "status"

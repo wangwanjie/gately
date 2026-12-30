@@ -156,28 +156,28 @@ func TestLookupCity(t *testing.T) {
 		ip, lang string
 		want     Location
 	}{
-		{"1.0.0.1", "zh-CN", Location{"CN", "广东", "广州"}},
-		{"1.0.0.1", "zh-TW", Location{"CN", "广东", "广州"}},
-		{"1.0.0.1", "en", Location{"CN", "Guangdong", "Guangzhou"}},
-		{"1.0.0.1", "ko", Location{"CN", "Guangdong", "Guangzhou"}},
-		{"::ffff:1.0.0.1", "ja", Location{"CN", "Guangdong", "Guangzhou"}},
-		{"2.0.0.1", "zh-CN", Location{"CN", "北京市", ""}},
-		{"2.0.0.1", "en", Location{"CN", "Beijing", ""}},
-		{"3.0.0.1", "zh-CN", Location{"GB", "England", "London"}},
+		{"1.0.0.1", "zh-CN", Location{Country: "CN", Region: "广东", City: "广州"}},
+		{"1.0.0.1", "zh-TW", Location{Country: "CN", Region: "广东", City: "广州"}},
+		{"1.0.0.1", "en", Location{Country: "CN", Region: "Guangdong", City: "Guangzhou"}},
+		{"1.0.0.1", "ko", Location{Country: "CN", Region: "Guangdong", City: "Guangzhou"}},
+		{"::ffff:1.0.0.1", "ja", Location{Country: "CN", Region: "Guangdong", City: "Guangzhou"}},
+		{"2.0.0.1", "zh-CN", Location{Country: "CN", Region: "北京市"}},
+		{"2.0.0.1", "en", Location{Country: "CN", Region: "Beijing"}},
+		{"3.0.0.1", "zh-CN", Location{Country: "GB", Region: "England", City: "London"}},
 		// 库里没有中文名称时按内置对照表翻译，同名城市按省份区分
-		{"4.0.0.1", "zh-CN", Location{"CN", "福建", "福州"}},
-		{"5.0.0.1", "zh-CN", Location{"CN", "江西", "抚州"}},
-		{"5.0.0.1", "zh-TW", Location{"CN", "江西", "抚州"}},
-		{"5.0.0.1", "en", Location{"CN", "Jiangxi", "Fuzhou (Guangchang County)"}},
+		{"4.0.0.1", "zh-CN", Location{Country: "CN", Region: "福建", City: "福州"}},
+		{"5.0.0.1", "zh-CN", Location{Country: "CN", Region: "江西", City: "抚州"}},
+		{"5.0.0.1", "zh-TW", Location{Country: "CN", Region: "江西", City: "抚州"}},
+		{"5.0.0.1", "en", Location{Country: "CN", Region: "Jiangxi", City: "Fuzhou (Guangchang County)"}},
 		// 街道查不到时用括号里的区县
-		{"6.0.0.1", "zh-CN", Location{"CN", "北京", "朝阳"}},
-		{"7.0.0.1", "zh-CN", Location{"CN", "上海", ""}},
+		{"6.0.0.1", "zh-CN", Location{Country: "CN", Region: "北京", City: "朝阳"}},
+		{"7.0.0.1", "zh-CN", Location{Country: "CN", Region: "上海"}},
 		// 对照表没有的地名保留英文
-		{"9.0.0.1", "zh-CN", Location{"CN", "四川", "Unknowntown"}},
-		{"11.0.0.1", "zh-CN", Location{"HK", "九龙城", "尖沙咀"}},
+		{"9.0.0.1", "zh-CN", Location{Country: "CN", Region: "四川", City: "Unknowntown"}},
+		{"11.0.0.1", "zh-CN", Location{Country: "HK", Region: "九龙城", City: "尖沙咀"}},
 		// 中国大陆与港澳台以外不查表
-		{"12.0.0.1", "zh-CN", Location{"GH", "Central", "Islands"}},
-		{"13.0.0.1", "zh-CN", Location{"TW", "台湾", "高雄"}},
+		{"12.0.0.1", "zh-CN", Location{Country: "GH", Region: "Central", City: "Islands"}},
+		{"13.0.0.1", "zh-CN", Location{Country: "TW", Region: "台湾", City: "高雄"}},
 		{"8.8.8.8", "zh-CN", Location{}},
 	}
 	for _, c := range cases {

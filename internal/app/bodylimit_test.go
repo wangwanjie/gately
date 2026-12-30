@@ -209,6 +209,7 @@ func TestIsBulkUpload(t *testing.T) {
 		"POST /api/docker/images/load", "POST /api/storage/files/k1/upload", "POST /api/webterminal/sftp/k1/upload",
 		"POST /api/webterminal/sftp/k1/write", "POST /api/docker/containers/abc/files/write", "POST /api/docker/volumes/v/import",
 		"POST /api/webservice/geoip/upload",
+		"POST /api/webservice/geoip/asn/upload",
 	}
 	no := []string{"POST /api/login", "POST /api/ddns/tasks", "PUT /api/system/settings", "GET /api/system/restore", "POST /api/account/totp/enable"}
 	for _, s := range yes {

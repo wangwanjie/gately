@@ -45,6 +45,34 @@ func loadTestCityDB(t *testing.T) {
 	t.Cleanup(geoip.Default.Close)
 }
 
+// loadTestASNDB 把只含 1.0.0.0/24（AS13335 CLOUDFLARENET）的 ASN 库加载到 geoip.DefaultASN，测试结束后关闭。
+func loadTestASNDB(t *testing.T) {
+	t.Helper()
+	w, err := mmdbwriter.New(mmdbwriter.Options{DatabaseType: "Test-ASN", RecordSize: 24})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, n, _ := net.ParseCIDR("1.0.0.0/24")
+	if err := w.Insert(n, mmdbtype.Map{
+		"autonomous_system_number":       mmdbtype.Uint32(13335),
+		"autonomous_system_organization": mmdbtype.String("CLOUDFLARENET"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if _, err := w.WriteTo(&buf); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(tempDir(t), "asn.mmdb")
+	if _, err := geoip.Save(path, &buf); err != nil {
+		t.Fatal(err)
+	}
+	if err := geoip.DefaultASN.Load(path); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(geoip.DefaultASN.Close)
+}
+
 func decodeLookup(t *testing.T, body []byte) geoLookupResult {
 	t.Helper()
 	var res geoLookupResult
@@ -108,5 +136,29 @@ func TestGeoLookup(t *testing.T) {
 	}
 	if code, body := doJSON(t, ro, "GET", url, nil); code != 200 || decodeLookup(t, body).Items["1.0.0.1"] != want {
 		t.Fatalf("只读账号应能查询: %d %s", code, body)
+	}
+
+	// 同时加载 ASN 库后，结果附带 ASN 编号与组织名；内网仍仅标记 LAN
+	loadTestASNDB(t)
+	code, body = doJSON(t, admin, "GET", url, nil)
+	res = decodeLookup(t, body)
+	wantWithASN := geoip.Location{Country: "CN", Region: "广东", City: "广州", ASN: 13335, ASNOrg: "CLOUDFLARENET"}
+	if code != 200 || !res.Loaded || !res.ASNLoaded || res.Items["1.0.0.1"] != wantWithASN || res.Items["1.0.0.0/24"] != wantWithASN {
+		t.Fatalf("国家+ASN 结果不符: %s", body)
+	}
+	if got := res.Items["192.168.1.2"]; got != (geoip.Location{Country: "LAN"}) {
+		t.Fatalf("内网地址不应附带 ASN: %+v", got)
+	}
+
+	// 仅加载 ASN 库（无国家库）时仍可返回 asn/asnOrg
+	geoip.Default.Close()
+	code, body = doJSON(t, admin, "GET", url, nil)
+	res = decodeLookup(t, body)
+	wantASNOnly := geoip.Location{ASN: 13335, ASNOrg: "CLOUDFLARENET"}
+	if code != 200 || res.Loaded || !res.ASNLoaded || res.Items["1.0.0.1"] != wantASNOnly {
+		t.Fatalf("仅 ASN 库结果不符: %s", body)
+	}
+	if _, ok := res.Items["8.8.8.8"]; ok {
+		t.Fatalf("未收录的地址不应出现: %s", body)
 	}
 }

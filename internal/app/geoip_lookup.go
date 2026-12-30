@@ -14,9 +14,10 @@ const maxGeoLookup = 200
 
 // geoLookupResult 是批量查询 IP 归属地的结果。
 type geoLookupResult struct {
-	// Loaded 为是否已导入 GeoIP 数据库，City 为是否为城市库
-	Loaded bool `json:"loaded"`
-	City   bool `json:"city,omitempty"`
+	// Loaded 为是否已导入 GeoIP 数据库，City 为是否为城市库，ASNLoaded 为是否已导入 ASN 数据库
+	Loaded    bool `json:"loaded"`
+	City      bool `json:"city,omitempty"`
+	ASNLoaded bool `json:"asnLoaded,omitempty"`
 	// Items 按查询时的地址索引；内网与本机地址的国家为 LAN，库中未收录的地址不出现
 	Items map[string]geoip.Location `json:"items"`
 }
@@ -38,7 +39,8 @@ func (a *App) handleGeoLookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	info := geoip.Default.Info()
-	res := geoLookupResult{Loaded: info.Loaded, City: info.City, Items: make(map[string]geoip.Location, len(ips))}
+	asnInfo := geoip.DefaultASN.Info()
+	res := geoLookupResult{Loaded: info.Loaded, City: info.City, ASNLoaded: asnInfo.Loaded, Items: make(map[string]geoip.Location, len(ips))}
 	lang := q.Get("lang")
 	for _, s := range ips {
 		addr, ok := parseLookupAddr(s)
@@ -49,10 +51,17 @@ func (a *App) handleGeoLookup(w http.ResponseWriter, r *http.Request) {
 			res.Items[s] = geoip.Location{Country: "LAN"}
 			continue
 		}
-		if !info.Loaded {
-			continue
+		var loc geoip.Location
+		if info.Loaded {
+			loc = geoip.Default.Lookup(addr, lang)
 		}
-		if loc := geoip.Default.Lookup(addr, lang); loc.Country != "" {
+		if asnInfo.Loaded {
+			if asn := geoip.DefaultASN.Lookup(addr); asn.Number != 0 {
+				loc.ASN = asn.Number
+				loc.ASNOrg = asn.Org
+			}
+		}
+		if loc.Country != "" || loc.ASN != 0 {
 			res.Items[s] = loc
 		}
 	}
