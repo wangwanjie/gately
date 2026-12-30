@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "Métodos isentos",
     "exemptMethodsPlaceholder": "Todos os métodos",
+    "exemptMethodsNeedPaths": "Informe antes os caminhos isentos",
     "rulePathError": {
       "format": "O caminho deve começar com / e não conter espaços, ? ou #",
       "percent": "O caminho não pode conter %; informe o caminho decodificado",

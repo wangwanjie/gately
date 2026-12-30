@@ -66,6 +66,10 @@ func (p *PreFilter) normalizeAndValidate() error {
 	default:
 		return fmt.Errorf("未知的前置快筛动作 %q（支持 403、404、close 或留空）", p.Action)
 	}
+	// 停用时保留的规则只是草稿，界面上也不显示，不能因为它没填完整而无法保存站点；重新启用时再校验
+	if !p.Enable {
+		return nil
+	}
 	var err error
 	if p.DenyPaths, err = cleanPreFilterList(p.DenyPaths, "禁止路径", true); err != nil {
 		return err
@@ -156,6 +160,9 @@ func (r *HeaderCheckRule) normalizeAndValidate() error {
 		if err := validatePreFilterRulePath(ep, "豁免路径"); err != nil {
 			return err
 		}
+	}
+	if len(r.ExemptMethods) > 0 && len(r.ExemptPaths) == 0 {
+		return errors.New("豁免方法需与豁免路径一起填写")
 	}
 	hdrs := make([]string, 0, len(r.RequiredHeaders))
 	seen := make(map[string]bool, len(r.RequiredHeaders))

@@ -4268,6 +4268,7 @@
   "调整%s排序": "%s neu anordnen",
   "调整任务内解析记录的顺序与分组": "DNS-Einträge einer Aufgabe neu anordnen und gruppieren",
   "调整排序": "Sortierung anpassen",
+  "豁免方法需与豁免路径一起填写": "Ausgenommene Methoden erfordern ausgenommene Pfade",
   "豁免路径": "Ausgenommener Pfad",
   "账号": "Konto",
   "账号 ": "Konto ",

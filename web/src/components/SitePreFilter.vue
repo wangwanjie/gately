@@ -148,7 +148,8 @@
                   multiple
                   collapse-tags
                   collapse-tags-tooltip
-                  :placeholder="t('siteAccess.preFilter.exemptMethodsPlaceholder')"
+                  :disabled="(r.exemptPaths?.length ?? 0) === 0"
+                  :placeholder="t((r.exemptPaths?.length ?? 0) === 0 ? 'siteAccess.preFilter.exemptMethodsNeedPaths' : 'siteAccess.preFilter.exemptMethodsPlaceholder')"
                   class="pf-methods"
                 >
                   <el-option v-for="m in httpMethods" :key="m" :label="m" :value="m" />

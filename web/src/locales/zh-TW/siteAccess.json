@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "豁免方法",
     "exemptMethodsPlaceholder": "全部方法",
+    "exemptMethodsNeedPaths": "先填寫豁免子路徑",
     "rulePathError": {
       "format": "路徑需以 / 開頭且不含空格、? 或 #",
       "percent": "路徑不能含 %，請直接填寫解碼後的路徑",

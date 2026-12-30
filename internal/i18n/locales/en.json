@@ -4268,6 +4268,7 @@
   "调整%s排序": "Reorder %s",
   "调整任务内解析记录的顺序与分组": "Reorder and group a task's DNS records",
   "调整排序": "Adjust order",
+  "豁免方法需与豁免路径一起填写": "Exempt methods must be combined with exempt paths",
   "豁免路径": "Exempt path",
   "账号": "Account",
   "账号 ": "Account ",

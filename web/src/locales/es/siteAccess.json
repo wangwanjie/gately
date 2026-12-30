@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "Métodos exentos",
     "exemptMethodsPlaceholder": "Todos los métodos",
+    "exemptMethodsNeedPaths": "Indique antes las rutas exentas",
     "rulePathError": {
       "format": "La ruta debe comenzar con / y no contener espacios, ? ni #",
       "percent": "La ruta no puede contener %; escriba la ruta decodificada",

@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "Исключённые методы",
     "exemptMethodsPlaceholder": "Все методы",
+    "exemptMethodsNeedPaths": "Сначала укажите исключённые пути",
     "rulePathError": {
       "format": "Путь должен начинаться с / и не содержать пробелов, ? или #",
       "percent": "Путь не может содержать %; укажите декодированный путь",

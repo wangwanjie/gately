@@ -149,3 +149,12 @@ test('mergeUniqueFold 与 applyPreFilterPreset 合并追加且不重复、不覆
   const saved = cleanPreFilterForSave(pf)
   assert.equal(saved.headerRules.length, 1)
 })
+
+test('没有豁免路径时保存前去掉豁免方法', () => {
+  const pf = { ...emptyPreFilter(), enable: true, headerRules: [
+    { path: '/api', methods: [], exemptPaths: [' '], exemptMethods: ['GET'], requiredHeaders: ['X-Client-Id'] },
+    { path: '/v2', methods: [], exemptPaths: ['/v2/pub'], exemptMethods: ['GET'], requiredHeaders: ['X-Client-Id'] },
+  ] }
+  const out = cleanPreFilterForSave(pf)
+  assert.deepEqual(out.headerRules.map((r) => r.exemptMethods), [[], ['GET']])
+})

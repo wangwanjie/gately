@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "예외 메서드",
     "exemptMethodsPlaceholder": "모든 메서드",
+    "exemptMethodsNeedPaths": "예외 하위 경로를 먼저 입력",
     "rulePathError": {
       "format": "경로는 /로 시작해야 하며 공백, ?, #를 포함할 수 없습니다",
       "percent": "경로에는 %를 포함할 수 없습니다. 디코딩된 경로를 입력하세요",

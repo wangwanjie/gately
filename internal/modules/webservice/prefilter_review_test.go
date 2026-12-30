@@ -88,3 +88,25 @@ func TestPreFilterHostHeader(t *testing.T) {
 		}
 	}
 }
+
+// TestPreFilterDisabledDraft 验证停用时保留的草稿不阻止保存站点，启用时才校验。
+func TestPreFilterDisabledDraft(t *testing.T) {
+	p := PreFilter{DenyPaths: []string{"env"}, HeaderRules: []HeaderCheckRule{{Path: "/api"}}}
+	if err := p.normalizeAndValidate(); err != nil {
+		t.Errorf("停用时不应校验草稿: %v", err)
+	}
+	p.Enable = true
+	if p.normalizeAndValidate() == nil {
+		t.Error("启用时应校验")
+	}
+}
+
+// TestPreFilterExemptMethodsAlone 验证只填豁免方法、没有豁免路径时报错：这样的设置不会生效。
+func TestPreFilterExemptMethodsAlone(t *testing.T) {
+	p := requireHeader("/api", "X-Client-Id")
+	p.Enable = true
+	p.HeaderRules[0].ExemptMethods = []string{"GET"}
+	if p.normalizeAndValidate() == nil {
+		t.Error("豁免方法没有配合豁免路径，应报错")
+	}
+}

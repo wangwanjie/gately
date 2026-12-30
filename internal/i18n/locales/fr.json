@@ -4268,6 +4268,7 @@
   "调整%s排序": "Réordonner %s",
   "调整任务内解析记录的顺序与分组": "Réordonner et grouper les enregistrements DNS d'une tâche",
   "调整排序": "Ajuster l'ordre",
+  "豁免方法需与豁免路径一起填写": "Les méthodes exemptées doivent être associées à des chemins exemptés",
   "豁免路径": "Chemin exempté",
   "账号": "Compte",
   "账号 ": "Compte ",

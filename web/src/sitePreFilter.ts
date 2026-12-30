@@ -101,7 +101,8 @@ export function cleanPreFilterForSave(pf: PreFilterSettings): PreFilterSettings 
         path: r.path.trim(),
         methods: [...(r.methods ?? [])],
         exemptPaths: trimList(r.exemptPaths ?? []),
-        exemptMethods: [...(r.exemptMethods ?? [])],
+        // 豁免方法只在填写了豁免路径时有意义，后端也会拒绝单独填写
+        exemptMethods: trimList(r.exemptPaths ?? []).length > 0 ? [...(r.exemptMethods ?? [])] : [],
         requiredHeaders: trimList(r.requiredHeaders ?? []),
       }))
       .filter(

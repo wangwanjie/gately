@@ -77,6 +77,7 @@
     "exemptPathsPlaceholder": "/api/public, /api/health",
     "exemptMethodsLabel": "Exempt methods",
     "exemptMethodsPlaceholder": "All methods",
+    "exemptMethodsNeedPaths": "Enter exempt paths first",
     "rulePathError": {
       "format": "Path must start with / and contain no spaces, ? or #",
       "percent": "Path cannot contain %; enter the decoded path",
