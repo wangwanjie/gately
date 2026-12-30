@@ -28,7 +28,9 @@ type proxyAttempt struct {
 	// active 为实时连接列表中的登记项，换后端时同步更新，拓扑视图据此高亮到实际使用的后端
 	active *activeReq
 	// in 为交给反向代理的访客请求，重试时据此重新拼接后端地址
-	in    *http.Request
+	in *http.Request
+	// out 为访客的响应，后端省略 Content-Type 时在其响应头上标记，见 keepMissingContentType
+	out   http.ResponseWriter
 	up    atomic.Pointer[upstream]
 	tried []*upstream
 }

@@ -219,6 +219,7 @@ func (f *forwardAuther) check(w http.ResponseWriter, r *http.Request, h *siteHan
 			w.Header()[k] = vs
 		}
 	}
+	keepMissingContentType(w, resp.Header)
 	w.WriteHeader(resp.StatusCode)
 	_, _ = io.Copy(w, io.LimitReader(resp.Body, maxForwardAuthBody))
 	return false

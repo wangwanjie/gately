@@ -829,6 +829,10 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 			if h.errPage.intercepts(resp) {
 				h.errPage.replace(resp)
 			}
+			// 放在自定义响应头与错误页之后：它们都可能写入 Content-Type
+			if att != nil {
+				keepMissingContentType(att.out, resp.Header)
+			}
 			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
@@ -884,7 +888,7 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		client := clientAddr(r)
 		active, _ := r.Context().Value(ctxKeyActiveReq{}).(*activeReq)
-		att := &proxyAttempt{pool: p, client: client.Addr(), clientAP: client, active: active}
+		att := &proxyAttempt{pool: p, client: client.Addr(), clientAP: client, active: active, out: w}
 		if h.errPage != nil && h.errPage.codes != nil {
 			att.visitor = r
 		}
@@ -909,6 +913,17 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 		att.in = in
 		rp.ServeHTTP(w, in)
 	})
+}
+
+// keepMissingContentType 在后端响应没有 Content-Type 时，阻止标准库按内容猜测并补上：
+// 样式表等文本会被猜成 text/plain，浏览器在标准模式下据此拒绝使用；原样省略时由浏览器按用途识别。
+// net/http 与 quic-go 约定响应头中键存在但值为 nil 表示不猜测。反向代理复制响应头时会丢掉没有值的键，
+// 所以直接写到访客的响应头；须在收到最终响应后调用，反向代理转发 1xx 响应后会清空响应头。
+func keepMissingContentType(w http.ResponseWriter, h http.Header) {
+	if w == nil || len(h["Content-Type"]) > 0 {
+		return
+	}
+	w.Header()["Content-Type"] = nil
 }
 
 // statusClientClosed 为访客在响应前断开时记入访问日志的状态码（nginx 的 499 Client Closed Request）。
