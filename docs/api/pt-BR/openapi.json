@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Até 3 imagens são baixadas ao mesmo tempo; parar o contêiner antigo, recriar e iniciar acontecem um por vez na ordem enviada, e o contêiner do próprio Gately fica por último. Retorna um ID de tarefa; o andamento está em `items` de `GET /api/docker/tasks/{id}`.\n\nPermissão necessária: `docker:write`.",
+        "description": "As imagens são baixadas em paralelo (a configuração `pullConcurrency` do módulo define quantas, padrão 3); parar o contêiner antigo, recriar e iniciar acontecem um por vez na ordem enviada, e o contêiner do próprio Gately fica por último. Retorna um ID de tarefa; o andamento está em `items` de `GET /api/docker/tasks/{id}`.\n\nPermissão necessária: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contém `host`, `mirrors`, `registries`, `proxy` e `autoCheckHours`. `proxy` é o proxy de rede em nível de módulo: vazio não usa nenhum, `direct` conecta diretamente, `update` usa o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`; com ele, o Gately baixa as imagens pelo proxy ao fazer pull e atualizar e as importa no daemon (somente referências com tag); a verificação de atualizações consulta pelo proxy sem baixar imagens.\n\nPermissão necessária: `docker:read`.",
+        "description": "Contém `host`, `mirrors`, `registries`, `proxy` e `autoCheckHours`. `proxy` é o proxy de rede em nível de módulo: vazio não usa nenhum, `direct` conecta diretamente, `update` usa o proxy de atualização global, ou um endereço `http://`, `https://` ou `socks5://`; com ele, o Gately baixa as imagens pelo proxy ao fazer pull e atualizar e as importa no daemon (somente referências com tag); a verificação de atualizações consulta pelo proxy sem baixar imagens. `pullConcurrency` é o número de imagens baixadas ao mesmo tempo em uma atualização em lote, de 1 a 10, padrão 3.\n\nPermissão necessária: `docker:read`.",
         "responses": {
           "200": {
             "description": "Sucesso"

@@ -35,6 +35,22 @@ type Settings struct {
 	Proxy string `json:"proxy"`
 	// AutoCheckHours 大于 0 时按该间隔自动检查容器镜像更新
 	AutoCheckHours int `json:"autoCheckHours"`
+	// PullConcurrency 是批量升级时同时拉取的镜像数量，1 到 10；0（旧配置没有该字段）按默认值 3
+	PullConcurrency int `json:"pullConcurrency"`
+}
+
+// 批量升级同时拉取镜像数量的默认值与上限。
+const (
+	defaultPullConcurrency = 3
+	maxPullConcurrency     = 10
+)
+
+// pullConcurrency 返回实际生效的同时拉取数量。
+func (s Settings) pullConcurrency() int {
+	if s.PullConcurrency <= 0 {
+		return defaultPullConcurrency
+	}
+	return min(s.PullConcurrency, maxPullConcurrency)
 }
 
 // Registry 是一个镜像仓库的登录信息。

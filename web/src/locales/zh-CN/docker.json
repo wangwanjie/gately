@@ -425,6 +425,8 @@
     "hostHelp": "Gately 运行在容器中时需挂载 /var/run/docker.sock",
     "autoCheck": "自动检查更新",
     "autoCheckHelp": "间隔小时数，0 表示不自动检查",
+    "pullConcurrency": "同时拉取镜像数",
+    "pullConcurrencyHelp": "批量升级时同时拉取的镜像数量，1 到 10；带宽较小时可调低，容器始终逐个切换",
     "daemonMirrors": "守护进程加速",
     "daemonMirrorsNone": "未配置",
     "daemonMirrorsHelp": "来自 Docker 守护进程的 registry-mirrors（通常在 /etc/docker/daemon.json），Docker 拉取 Docker Hub 镜像时自动使用；修改需编辑该文件并重启 Docker",

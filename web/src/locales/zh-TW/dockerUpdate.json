@@ -22,7 +22,7 @@
   "tooMany": "一次最多升級 {max} 個容器，請分批操作",
   "progress": "{done} / {total} 已完成",
   "progressFailed": "{done} / {total} 已完成，{failed} 個未成功",
-  "pullHint": "映像檔最多同時拉取 3 個，容器逐一切換",
+  "pullHint": "映像檔並行拉取，容器逐一切換",
   "pulling": "拉取映像檔中",
   "pulled": "待切換",
   "switching": "重建切換中",

@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Se descargan hasta 3 imágenes a la vez; detener el contenedor antiguo, recrearlo e iniciarlo se hace de uno en uno en el orden enviado, y el contenedor del propio Gately va al final. Devuelve un ID de tarea; el progreso está en `items` de `GET /api/docker/tasks/{id}`.\n\nPermiso necesario: `docker:write`.",
+        "description": "Las imágenes se descargan en paralelo (el ajuste del módulo `pullConcurrency` fija cuántas, 3 por defecto); detener el contenedor antiguo, recrearlo e iniciarlo se hace de uno en uno en el orden enviado, y el contenedor del propio Gately va al final. Devuelve un ID de tarea; el progreso está en `items` de `GET /api/docker/tasks/{id}`.\n\nPermiso necesario: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; con él, Gately descarga las imágenes por el proxy al hacer pull y actualizar y las importa en el daemon (solo referencias con etiqueta); la comprobación de actualizaciones consulta por el proxy sin descargar imágenes.\n\nPermiso necesario: `docker:read`.",
+        "description": "Incluye `host`, `mirrors`, `registries`, `proxy` y `autoCheckHours`. `proxy` es el proxy de red a nivel de módulo: vacío no usa ninguno, `direct` conecta directamente, `update` usa el proxy de actualización global, o bien una dirección `http://`, `https://` o `socks5://`; con él, Gately descarga las imágenes por el proxy al hacer pull y actualizar y las importa en el daemon (solo referencias con etiqueta); la comprobación de actualizaciones consulta por el proxy sin descargar imágenes. `pullConcurrency` es el número de imágenes que se descargan a la vez en una actualización por lotes, de 1 a 10, 3 por defecto.\n\nPermiso necesario: `docker:read`.",
         "responses": {
           "200": {
             "description": "Correcto"

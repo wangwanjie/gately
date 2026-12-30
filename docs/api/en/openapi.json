@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Up to 3 images are pulled at once; stopping the old container, recreating and starting happen one at a time in the submitted order, and Gately's own container comes last. Returns a task ID; see `items` in `GET /api/docker/tasks/{id}` for progress.\n\nRequired permission: `docker:write`.",
+        "description": "Images are pulled in parallel (the module setting `pullConcurrency` sets how many, default 3); stopping the old container, recreating and starting happen one at a time in the submitted order, and Gately's own container comes last. Returns a task ID; see `items` in `GET /api/docker/tasks/{id}` for progress.\n\nRequired permission: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; with it set, Gately downloads images through the proxy for pulls and upgrades and imports them into the daemon (tagged references only); update checks query through the proxy without downloading images.\n\nRequired permission: `docker:read`.",
+        "description": "Contains `host`, `mirrors`, `registries`, `proxy` and `autoCheckHours`. `proxy` is the module-level network proxy: empty means none, `direct` connects directly, `update` uses the global update proxy, or give an `http://`, `https://` or `socks5://` address; with it set, Gately downloads images through the proxy for pulls and upgrades and imports them into the daemon (tagged references only); update checks query through the proxy without downloading images. `pullConcurrency` is the number of images pulled at once in a batch upgrade, 1 to 10, default 3.\n\nRequired permission: `docker:read`.",
         "responses": {
           "200": {
             "description": "Success"

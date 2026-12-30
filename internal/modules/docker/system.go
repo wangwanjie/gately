@@ -396,6 +396,7 @@ func (m *Module) handlePrune(w http.ResponseWriter, r *http.Request) {
 func maskSettings(s Settings) Settings {
 	out := s
 	out.Mirrors = nonNil(s.Mirrors)
+	out.PullConcurrency = s.pullConcurrency()
 	out.Registries = make([]Registry, 0, len(s.Registries))
 	for _, r := range s.Registries {
 		if r.Password != "" {
@@ -448,6 +449,7 @@ func mergeSettings(old, in Settings) Settings {
 	if out.AutoCheckHours < 0 {
 		out.AutoCheckHours = 0
 	}
+	out.PullConcurrency = in.pullConcurrency()
 	return out
 }
 

@@ -12,9 +12,6 @@ import (
 // 拉取最耗时且不影响运行中的容器，因此同时进行多个；停止旧容器、重建、启动会中断服务，
 // 严格按提交顺序一个一个来，同一时刻最多只有一个容器在切换，失败时也容易定位和恢复。
 
-// upgradePullConcurrency 是批量升级同时拉取的镜像数量上限。
-const upgradePullConcurrency = 3
-
 // upgradeJob 是批量升级中的一个容器（Gately 自身除外）。
 type upgradeJob struct {
 	idx   int
@@ -117,7 +114,11 @@ func (m *Module) upgradeBatch(ctx context.Context, c *Client, ids []string, prog
 	}
 	close(queue)
 	pulls := &sharedPulls{m: map[string]*sharedPull{}}
-	for range min(upgradePullConcurrency, len(jobs)) {
+	// 数量在任务开始时确定，升级过程中修改设置从下一批起生效
+	m.mu.Lock()
+	workers := m.settings.pullConcurrency()
+	m.mu.Unlock()
+	for range min(workers, len(jobs)) {
 		go func() {
 			for j := range queue {
 				m.pullUpgradeJob(ctx, c, j, pulls, progress)

@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "镜像最多同时拉取 3 个，停止旧容器、重建与启动按提交顺序逐个进行，Gately 自身所在的容器排在最后。返回任务 ID，进度见 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需权限：`docker:write`。",
+        "description": "镜像并行拉取（数量由模块设置 `pullConcurrency` 决定，默认 3），停止旧容器、重建与启动按提交顺序逐个进行，Gately 自身所在的容器排在最后。返回任务 ID，进度见 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需权限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 与 `autoCheckHours`。`proxy` 为模块级网络代理：留空不使用，`direct` 直连，`update` 使用全局更新代理，或 `http://`、`https://`、`socks5://` 地址；设置后拉取与升级由 Gately 经代理下载镜像再导入守护进程，仅支持带标签的引用；检查更新经代理查询，不下载镜像。\n\n所需权限：`docker:read`。",
+        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 与 `autoCheckHours`。`proxy` 为模块级网络代理：留空不使用，`direct` 直连，`update` 使用全局更新代理，或 `http://`、`https://`、`socks5://` 地址；设置后拉取与升级由 Gately 经代理下载镜像再导入守护进程，仅支持带标签的引用；检查更新经代理查询，不下载镜像。`pullConcurrency` 为批量升级时同时拉取的镜像数，1 到 10，默认 3。\n\n所需权限：`docker:read`。",
         "responses": {
           "200": {
             "description": "成功"

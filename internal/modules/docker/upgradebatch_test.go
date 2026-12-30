@@ -119,8 +119,8 @@ func TestBatchPullsInParallelSwitchesInOrder(t *testing.T) {
 	if task.Status != taskDone {
 		t.Fatalf("应全部成功: %+v", task)
 	}
-	if peak != upgradePullConcurrency {
-		t.Errorf("同时拉取的峰值应为 %d，实际 %d", upgradePullConcurrency, peak)
+	if peak != defaultPullConcurrency {
+		t.Errorf("同时拉取的峰值应为 %d，实际 %d", defaultPullConcurrency, peak)
 	}
 	for i, it := range task.Items {
 		if it.State != itemDone || it.Phase != "" || !strings.HasPrefix(it.NewID, "new") || len(it.Details) == 0 {
@@ -144,6 +144,46 @@ func TestBatchPullsInParallelSwitchesInOrder(t *testing.T) {
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("切换顺序不对:\n%s", strings.Join(got, "\n"))
+	}
+}
+
+// 同时拉取的数量由设置决定：设为 1 时逐个拉取，设为 5 时 5 个一起拉
+func TestBatchPullConcurrencySetting(t *testing.T) {
+	for _, n := range []int{1, 5} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			f, host := startFake(t)
+			ids := addBatchContainers(f, 6, func(i int) string { return fmt.Sprintf("app%d:1", i) })
+			gate := make(chan struct{})
+			f.onPull = func(string, http.ResponseWriter, *http.Request) bool {
+				<-gate
+				return true
+			}
+			m, api := ctrAPI(t, host)
+			m.settings.PullConcurrency = n
+			id := startBatch(t, api, ids)
+			waitItems(t, id, "达到设置的数量", func(it []TaskItem) bool { return countPhase(it, phasePulling) == n })
+			// 多等一会儿，确认不会超过设置的数量
+			time.Sleep(50 * time.Millisecond)
+			if task, _ := tasks.snapshot(id); countPhase(task.Items, phasePulling) != n {
+				t.Errorf("拉取中的数量应保持为 %d: %+v", n, task.Items)
+			}
+			close(gate)
+			if task := ctrWaitTask(t, id); task.Status != taskDone {
+				t.Errorf("应全部成功: %+v", task)
+			}
+		})
+	}
+}
+
+// 设置缺省与越界：0 和负数按默认 3，超过上限取 10；读取接口返回实际生效的值
+func TestPullConcurrencyNormalize(t *testing.T) {
+	for in, want := range map[int]int{-1: 3, 0: 3, 1: 1, 3: 3, 10: 10, 99: 10} {
+		if got := mergeSettings(Settings{}, Settings{PullConcurrency: in}).PullConcurrency; got != want {
+			t.Errorf("保存 %d 应得到 %d，实际 %d", in, want, got)
+		}
+	}
+	if got := maskSettings(Settings{}).PullConcurrency; got != defaultPullConcurrency {
+		t.Errorf("旧配置读取时应返回默认值，实际 %d", got)
 	}
 }
 

@@ -22,7 +22,7 @@
   "tooMany": "Es können höchstens {max} Container auf einmal aktualisiert werden, bitte in Teilen ausführen",
   "progress": "{done} / {total} abgeschlossen",
   "progressFailed": "{done} / {total} abgeschlossen, {failed} nicht erfolgreich",
-  "pullHint": "Bis zu 3 Images werden gleichzeitig geladen, Container werden einzeln umgestellt",
+  "pullHint": "Images werden parallel geladen, Container einzeln umgestellt",
   "pulling": "Image wird geladen",
   "pulled": "Bereit zum Wechsel",
   "switching": "Wird neu erstellt",

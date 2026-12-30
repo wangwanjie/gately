@@ -22,7 +22,7 @@
   "tooMany": "한 번에 최대 {max}개 컨테이너를 업그레이드할 수 있습니다. 나누어 진행하세요",
   "progress": "{done} / {total} 완료",
   "progressFailed": "{done} / {total} 완료, {failed}개 실패 또는 건너뜀",
-  "pullHint": "이미지는 최대 3개까지 동시에 가져오고 컨테이너는 하나씩 전환합니다",
+  "pullHint": "이미지는 병렬로 가져오고 컨테이너는 하나씩 전환합니다",
   "pulling": "이미지 가져오는 중",
   "pulled": "전환 대기",
   "switching": "재생성 중",

@@ -425,6 +425,8 @@
     "hostHelp": "Quando o Gately roda em um contêiner, monte /var/run/docker.sock",
     "autoCheck": "Verificação automática de atualizações",
     "autoCheckHelp": "Intervalo em horas; 0 desativa a verificação automática",
+    "pullConcurrency": "Downloads de imagens em paralelo",
+    "pullConcurrencyHelp": "Imagens baixadas ao mesmo tempo em uma atualização em lote, de 1 a 10; reduza em conexões lentas. Os contêineres são sempre trocados um por vez",
     "daemonMirrors": "Espelhos do daemon",
     "daemonMirrorsNone": "Não configurado",
     "daemonMirrorsHelp": "registry-mirrors do daemon do Docker (geralmente em /etc/docker/daemon.json), usados automaticamente pelo Docker ao baixar imagens do Docker Hub; para alterá-los, edite esse arquivo e reinicie o Docker",

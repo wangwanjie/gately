@@ -425,6 +425,8 @@
     "hostHelp": "Gately가 컨테이너에서 실행 중이면 /var/run/docker.sock을 마운트해야 합니다",
     "autoCheck": "자동 업데이트 확인",
     "autoCheckHelp": "확인 간격(시간), 0이면 자동으로 확인하지 않습니다",
+    "pullConcurrency": "이미지 동시 가져오기 수",
+    "pullConcurrencyHelp": "일괄 업그레이드 시 동시에 가져오는 이미지 수(1~10). 회선이 느리면 줄이세요. 컨테이너는 항상 하나씩 전환합니다",
     "daemonMirrors": "데몬 미러",
     "daemonMirrorsNone": "설정 안 됨",
     "daemonMirrorsHelp": "Docker 데몬의 registry-mirrors(보통 /etc/docker/daemon.json)로, Docker Hub 이미지를 풀할 때 Docker가 자동으로 사용합니다. 변경하려면 해당 파일을 편집하고 Docker를 재시작하세요",

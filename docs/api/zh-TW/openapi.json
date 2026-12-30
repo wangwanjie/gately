@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "映像檔最多同時拉取 3 個，停止舊容器、重建與啟動依提交順序逐一進行，Gately 自身所在的容器排在最後。回傳任務 ID，進度見 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需權限：`docker:write`。",
+        "description": "映像檔並行拉取（數量由模組設定 `pullConcurrency` 決定，預設 3），停止舊容器、重建與啟動依提交順序逐一進行，Gately 自身所在的容器排在最後。回傳任務 ID，進度見 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需權限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 與 `autoCheckHours`。`proxy` 為模組層級的網路代理：留空不使用，`direct` 直連，`update` 使用全域更新代理，或 `http://`、`https://`、`socks5://` 位址；設定後拉取與升級由 Gately 經代理下載映像檔再匯入守護行程，僅支援帶標籤的參照；檢查更新經代理查詢，不下載映像檔。\n\n所需權限：`docker:read`。",
+        "description": "包含 `host`、`mirrors`、`registries`、`proxy` 與 `autoCheckHours`。`proxy` 為模組層級的網路代理：留空不使用，`direct` 直連，`update` 使用全域更新代理，或 `http://`、`https://`、`socks5://` 位址；設定後拉取與升級由 Gately 經代理下載映像檔再匯入守護行程，僅支援帶標籤的參照；檢查更新經代理查詢，不下載映像檔。`pullConcurrency` 為批次升級時同時拉取的映像檔數，1 到 10，預設 3。\n\n所需權限：`docker:read`。",
         "responses": {
           "200": {
             "description": "成功"

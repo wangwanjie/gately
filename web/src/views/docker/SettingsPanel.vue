@@ -14,6 +14,10 @@
           <el-input-number v-model="s.autoCheckHours" :min="0" :max="720" />
           <span class="help">{{ t('docker.settings.autoCheckHelp') }}</span>
         </el-form-item>
+        <el-form-item :label="t('docker.settings.pullConcurrency')">
+          <el-input-number v-model="s.pullConcurrency" :min="1" :max="10" :precision="0" :value-on-clear="3" data-testid="pull-concurrency" />
+          <span class="help">{{ t('docker.settings.pullConcurrencyHelp') }}</span>
+        </el-form-item>
         <!-- 守护进程自身的加速地址（daemon.json）只读展示，读取 /info 失败时不显示 -->
         <el-form-item v-if="daemonMirrors" :label="t('docker.settings.daemonMirrors')">
           <div class="full">
@@ -74,7 +78,7 @@ const { t } = useI18n()
 
 const emit = defineEmits<{ saved: [] }>()
 const { labelPosition } = useFormLayout()
-const s = reactive<DockerSettings>({ host: '', mirrors: [], registries: [], proxy: '', autoCheckHours: 0 })
+const s = reactive<DockerSettings>({ host: '', mirrors: [], registries: [], proxy: '', autoCheckHours: 0, pullConcurrency: 3 })
 const loaded = ref(false)
 const loading = ref(false)
 const saving = ref(false)

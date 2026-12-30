@@ -22,7 +22,7 @@
   "tooMany": "At most {max} containers can be upgraded at once; please do it in batches",
   "progress": "{done} / {total} completed",
   "progressFailed": "{done} / {total} completed, {failed} unsuccessful",
-  "pullHint": "Up to 3 images are pulled at once; containers are switched one at a time",
+  "pullHint": "Images are pulled in parallel; containers are switched one at a time",
   "pulling": "Pulling image",
   "pulled": "Ready to switch",
   "switching": "Recreating",

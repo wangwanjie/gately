@@ -22,7 +22,7 @@
   "tooMany": "No máximo {max} contêineres podem ser atualizados por vez; faça em lotes",
   "progress": "{done} / {total} concluídos",
   "progressFailed": "{done} / {total} concluídos, {failed} sem sucesso",
-  "pullHint": "Até 3 imagens são baixadas ao mesmo tempo; os contêineres são trocados um por vez",
+  "pullHint": "As imagens são baixadas em paralelo; os contêineres são trocados um por vez",
   "pulling": "Baixando imagem",
   "pulled": "Pronto para trocar",
   "switching": "Recriando",

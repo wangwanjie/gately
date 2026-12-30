@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Jusqu'à 3 images sont téléchargées à la fois ; l'arrêt de l'ancien conteneur, la recréation et le démarrage se font un par un dans l'ordre envoyé, le conteneur de Gately passant en dernier. Renvoie un ID de tâche ; la progression figure dans `items` de `GET /api/docker/tasks/{id}`.\n\nPermission requise : `docker:write`.",
+        "description": "Les images sont téléchargées en parallèle (nombre fixé par le réglage `pullConcurrency` du module, 3 par défaut) ; l'arrêt de l'ancien conteneur, la recréation et le démarrage se font un par un dans l'ordre envoyé, le conteneur de Gately passant en dernier. Renvoie un ID de tâche ; la progression figure dans `items` de `GET /api/docker/tasks/{id}`.\n\nPermission requise : `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Contient `host`, `mirrors`, `registries`, `proxy` et `autoCheckHours`. `proxy` est le proxy réseau au niveau du module : vide, aucun proxy ; `direct` pour une connexion directe ; `update` pour utiliser le proxy de mise à jour global ; ou une adresse `http://`, `https://` ou `socks5://`. Une fois défini, Gately télécharge les images via le proxy lors des pulls et mises à niveau et les importe dans le démon (références avec tag uniquement) ; la vérification des mises à jour interroge le registre via le proxy sans télécharger d'image.\n\nPermission requise : `docker:read`.",
+        "description": "Contient `host`, `mirrors`, `registries`, `proxy` et `autoCheckHours`. `proxy` est le proxy réseau au niveau du module : vide, aucun proxy ; `direct` pour une connexion directe ; `update` pour utiliser le proxy de mise à jour global ; ou une adresse `http://`, `https://` ou `socks5://`. Une fois défini, Gately télécharge les images via le proxy lors des pulls et mises à niveau et les importe dans le démon (références avec tag uniquement) ; la vérification des mises à jour interroge le registre via le proxy sans télécharger d'image. `pullConcurrency` est le nombre d'images téléchargées en même temps lors d'une mise à jour par lot, de 1 à 10, 3 par défaut.\n\nPermission requise : `docker:read`.",
         "responses": {
           "200": {
             "description": "Succès"

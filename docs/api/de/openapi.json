@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Bis zu 3 Images werden gleichzeitig geladen; Stoppen des alten Containers, Neuerstellen und Starten erfolgen einzeln in der übermittelten Reihenfolge, der Container von Gately selbst kommt zuletzt. Gibt eine Aufgaben-ID zurück; den Fortschritt zeigt `items` in `GET /api/docker/tasks/{id}`.\n\nErforderliche Berechtigung: `docker:write`.",
+        "description": "Images werden parallel geladen (Anzahl über die Moduleinstellung `pullConcurrency`, Standard 3); Stoppen des alten Containers, Neuerstellen und Starten erfolgen einzeln in der übermittelten Reihenfolge, der Container von Gately selbst kommt zuletzt. Gibt eine Aufgaben-ID zurück; den Fortschritt zeigt `items` in `GET /api/docker/tasks/{id}`.\n\nErforderliche Berechtigung: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; wenn gesetzt, lädt Gately Images beim Pull und Upgrade über den Proxy herunter und importiert sie in den Daemon (nur Referenzen mit Tag); die Update-Prüfung fragt über den Proxy ab, ohne Images herunterzuladen.\n\nErforderliche Berechtigung: `docker:read`.",
+        "description": "Enthält `host`, `mirrors`, `registries`, `proxy` und `autoCheckHours`. `proxy` ist der Netzwerk-Proxy auf Modulebene: leer bedeutet keiner, `direct` verbindet direkt, `update` verwendet den globalen Update-Proxy, oder eine Adresse mit `http://`, `https://` oder `socks5://`; wenn gesetzt, lädt Gately Images beim Pull und Upgrade über den Proxy herunter und importiert sie in den Daemon (nur Referenzen mit Tag); die Update-Prüfung fragt über den Proxy ab, ohne Images herunterzuladen. `pullConcurrency` ist die Anzahl der Images, die beim Sammel-Upgrade gleichzeitig geladen werden, 1 bis 10, Standard 3.\n\nErforderliche Berechtigung: `docker:read`.",
         "responses": {
           "200": {
             "description": "Erfolgreich"

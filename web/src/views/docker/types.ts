@@ -170,6 +170,8 @@ export interface DockerSettings {
   registries: { server: string; username: string; password: string }[]
   proxy: string
   autoCheckHours: number
+  // 批量升级同时拉取的镜像数，1 到 10
+  pullConcurrency: number
 }
 
 export interface DockerTask {

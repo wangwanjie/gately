@@ -22,7 +22,7 @@
   "tooMany": "一次最多升级 {max} 个容器，请分批操作",
   "progress": "{done} / {total} 已完成",
   "progressFailed": "{done} / {total} 已完成，{failed} 个未成功",
-  "pullHint": "镜像最多同时拉取 3 个，容器逐个切换",
+  "pullHint": "镜像并行拉取，容器逐个切换",
   "pulling": "拉取镜像中",
   "pulled": "待切换",
   "switching": "重建切换中",

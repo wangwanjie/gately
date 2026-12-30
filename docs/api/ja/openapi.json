@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "イメージは最大 3 個まで同時に取得し、旧コンテナの停止・再作成・起動は送信順に 1 つずつ行います。Gately 自身のコンテナは最後です。タスク ID を返し、進捗は `GET /api/docker/tasks/{id}` の `items` で確認できます。\n\n必要な権限: `docker:write`。",
+        "description": "イメージは並行して取得し（数はモジュール設定 `pullConcurrency`、既定 3）、旧コンテナの停止・再作成・起動は送信順に 1 つずつ行います。Gately 自身のコンテナは最後です。タスク ID を返し、進捗は `GET /api/docker/tasks/{id}` の `items` で確認できます。\n\n必要な権限: `docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22750,7 +22750,7 @@
     },
     "/api/docker/settings": {
       "get": {
-        "description": "`host`、`mirrors`、`registries`、`proxy`、`autoCheckHours` を含みます。`proxy` はモジュール単位のネットワークプロキシです。空欄は使用しない、`direct` は直接接続、`update` はグローバルの更新プロキシを使用、または `http://`、`https://`、`socks5://` のアドレスを指定します。 設定すると、取得とアップグレードでは Gately がプロキシ経由でイメージをダウンロードしてデーモンに取り込みます（タグ付きの参照のみ）。更新確認はプロキシ経由で照会し、イメージはダウンロードしません。\n\n必要な権限: `docker:read`。",
+        "description": "`host`、`mirrors`、`registries`、`proxy`、`autoCheckHours` を含みます。`proxy` はモジュール単位のネットワークプロキシです。空欄は使用しない、`direct` は直接接続、`update` はグローバルの更新プロキシを使用、または `http://`、`https://`、`socks5://` のアドレスを指定します。 設定すると、取得とアップグレードでは Gately がプロキシ経由でイメージをダウンロードしてデーモンに取り込みます（タグ付きの参照のみ）。更新確認はプロキシ経由で照会し、イメージはダウンロードしません。`pullConcurrency` は一括アップグレードで同時に取得するイメージ数で、1～10、既定は 3 です。\n\n必要な権限: `docker:read`。",
         "responses": {
           "200": {
             "description": "成功"
