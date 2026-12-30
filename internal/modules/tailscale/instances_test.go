@@ -248,6 +248,13 @@ func TestRestartOnlyAffected(t *testing.T) {
 
 	// 按实例的状态接口
 	var st StatusView
+	// 重启后进程在后台启动，机器繁忙时要等一会儿才显示运行中
+	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+		st = StatusView{}
+		if code := doJSON(t, "GET", base+"/b/status", nil, &st); code != 200 || st.Daemon.Running {
+			break
+		}
+	}
 	if code := doJSON(t, "GET", base+"/b/status", nil, &st); code != 200 || st.Key != "b" || !st.Daemon.Running || st.Error == "" {
 		t.Errorf("实例状态错误: %d %+v", code, st)
 	}
