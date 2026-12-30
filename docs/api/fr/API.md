@@ -2201,6 +2201,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 

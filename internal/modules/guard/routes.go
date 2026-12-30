@@ -14,7 +14,6 @@ import (
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/crud"
-	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/module"
@@ -61,6 +60,8 @@ type testRequest struct {
 	// 为 web 时 Filter、Ignore 按路径规则解析，Lines 为待测试的请求路径；
 	// 为 tls 时 Filter 为原因类别，Lines 为握手失败原因（net/http 日志中冒号之后的部分）
 	Source string `json:"source,omitempty"`
+	// Target 只用于 event 来源：事件类型，用来检查条件中的字段名，留空时接受各类事件的全部字段
+	Target string `json:"target,omitempty"`
 	Filter string `json:"filter"`
 	Ignore string `json:"ignore"`
 	// Lines 为待测试的日志内容，每行一条
@@ -362,7 +363,16 @@ func (m *Module) testTLS(w http.ResponseWriter, req testRequest) {
 
 // testEvent 用样例原因或字段行测试内部事件规则的过滤与排除条件。
 func (m *Module) testEvent(w http.ResponseWriter, req testRequest) {
-	if err := validateEventRules(req.Filter, req.Ignore); err != nil {
+	if _, ok := eventSources[req.Target]; !ok && req.Target != "" {
+		httpx.Error(w, http.StatusBadRequest, "不支持的事件类型 %q", req.Target)
+		return
+	}
+	if err := checkEventRuleSize(req.Filter, req.Ignore); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	em, err := newEventMatcher(Jail{Target: req.Target, Filter: req.Filter, Ignore: req.Ignore})
+	if err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
@@ -372,32 +382,7 @@ func (m *Module) testEvent(w http.ResponseWriter, req testRequest) {
 	}
 	out := make([]TestResult, 0, len(lines))
 	for _, l := range lines {
-		ev := parseTestEvent(l)
-		out = append(out, TestResult{Line: l, Matched: eventMatchesFilter(req.Filter, req.Ignore, ev)})
+		out = append(out, TestResult{Line: l, Matched: em.match(parseTestEvent(l))})
 	}
 	httpx.OK(w, out)
-}
-
-func parseTestEvent(l string) events.Event {
-	fields := map[string]string{}
-	parts := strings.Fields(l)
-	allKV := len(parts) > 0
-	for _, p := range parts {
-		k, v, ok := strings.Cut(p, "=")
-		if !ok || !isEventFieldKey(k) {
-			allKV = false
-			break
-		}
-		fields[k] = v
-	}
-	if allKV {
-		return events.Event{Message: l, Fields: fields}
-	}
-	if k, v, ok := strings.Cut(l, "="); ok && isEventFieldKey(k) {
-		return events.Event{Message: l, Fields: map[string]string{k: v}}
-	}
-	if strings.HasPrefix(l, "/") {
-		return events.Event{Message: l, Fields: map[string]string{"path": l}}
-	}
-	return events.Event{Message: l, Fields: map[string]string{"reason": l}}
 }

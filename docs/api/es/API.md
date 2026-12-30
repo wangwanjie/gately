@@ -2201,6 +2201,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 

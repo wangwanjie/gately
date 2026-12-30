@@ -2201,6 +2201,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 

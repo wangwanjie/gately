@@ -12,6 +12,7 @@ import (
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/logbuf"
 )
 
@@ -105,32 +106,42 @@ func TestObserveModeCooldownAndNoBan(t *testing.T) {
 	}
 }
 
+// eventMatchesFilter 按给定条件编译后匹配一次事件。
+func eventMatchesFilter(t *testing.T, filter, ignore string, e events.Event) bool {
+	t.Helper()
+	m, err := newEventMatcher(Jail{Target: e.Type, Filter: filter, Ignore: ignore})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m.match(e)
+}
+
 func TestSourceEventFilterIgnoreAndValidation(t *testing.T) {
 	// 1. URL 载荷防污染与精确字段匹配
 	wafFilter := "host=api.example.com\n/admin"
 	wafIgnore := "host=health.example.com\n/admin/health"
-	if eventMatchesFilter(wafFilter, wafIgnore, events.Event{
+	if eventMatchesFilter(t, wafFilter, wafIgnore, events.Event{
 		Type:    events.WAFBlocked,
 		Message: "GET safe.example.com/search?q=api.example.com",
 		Fields:  map[string]string{"ip": "203.0.113.20", "host": "safe.example.com", "path": "/search?q=api.example.com"},
 	}) {
 		t.Fatal("路径中的 host 关键字不应命中 host=api.example.com")
 	}
-	if eventMatchesFilter("api.example.com", "", events.Event{
+	if eventMatchesFilter(t, "api.example.com", "", events.Event{
 		Type:    events.WAFBlocked,
 		Message: "GET api.example.com/login",
 		Fields:  map[string]string{"ip": "203.0.113.20", "host": "api.example.com", "path": "/login"},
 	}) {
 		t.Fatal("存在 path 字段时纯子串不应盲扫拼了域名的 Message")
 	}
-	if !eventMatchesFilter(wafFilter, wafIgnore, events.Event{
+	if !eventMatchesFilter(t, wafFilter, wafIgnore, events.Event{
 		Type:    events.WAFBlocked,
 		Message: "GET api.example.com/login",
 		Fields:  map[string]string{"ip": "203.0.113.20", "host": "api.example.com", "path": "/login"},
 	}) {
 		t.Fatal("host=api.example.com 应命中")
 	}
-	if eventMatchesFilter(wafFilter, wafIgnore, events.Event{
+	if eventMatchesFilter(t, wafFilter, wafIgnore, events.Event{
 		Type:    events.WAFBlocked,
 		Message: "GET api.example.com/admin/health",
 		Fields:  map[string]string{"ip": "203.0.113.20", "host": "api.example.com", "path": "/admin/health"},
@@ -139,19 +150,19 @@ func TestSourceEventFilterIgnoreAndValidation(t *testing.T) {
 	}
 
 	// 2. reason 优先匹配与无 reason/path 时回退 Message
-	if !eventMatchesFilter("missing-header:", "X-Health", events.Event{
+	if !eventMatchesFilter(t, "missing-header:", "X-Health", events.Event{
 		Type:   events.KnockFailed,
 		Fields: map[string]string{"ip": "203.0.113.21", "reason": "missing-header:X-Client-Id"},
 	}) {
 		t.Fatal("plain 子串应命中 reason")
 	}
-	if eventMatchesFilter("missing-header:", "X-Health", events.Event{
+	if eventMatchesFilter(t, "missing-header:", "X-Health", events.Event{
 		Type:   events.KnockFailed,
 		Fields: map[string]string{"ip": "203.0.113.21", "reason": "missing-header:X-Health"},
 	}) {
 		t.Fatal("命中 ignore 子串应排除")
 	}
-	if !eventMatchesFilter("密码错误", "", events.Event{
+	if !eventMatchesFilter(t, "密码错误", "", events.Event{
 		Type:    events.AuthFailed,
 		Message: "管理员登录密码错误",
 		Fields:  map[string]string{"ip": "203.0.113.22"},
@@ -167,7 +178,7 @@ func TestSourceEventFilterIgnoreAndValidation(t *testing.T) {
 		Enable:   true,
 		Source:   SourceEvent,
 		Target:   events.KnockFailed,
-		Filter:   "  missing-header: \n\n host=api.example.com  ",
+		Filter:   "  missing-header: \n\n via=udp  ",
 		Ignore:   "  X-Health  \n",
 		MaxRetry: 2,
 		FindTime: 60,
@@ -175,7 +186,7 @@ func TestSourceEventFilterIgnoreAndValidation(t *testing.T) {
 	if err := j.Validate(); err != nil {
 		t.Fatalf("合法事件过滤规则校验失败: %v", err)
 	}
-	if j.Filter != "missing-header:\nhost=api.example.com" || j.Ignore != "X-Health" {
+	if j.Filter != "missing-header:\nvia=udp" || j.Ignore != "X-Health" {
 		t.Fatalf("规范化结果不符: filter=%q ignore=%q", j.Filter, j.Ignore)
 	}
 	m.mu.Lock()
@@ -277,6 +288,110 @@ func TestEventTestEndpoint(t *testing.T) {
 	m.handleTest(rec, jsonReq(bad))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("Filter 超限应返回 400，实际 %d", rec.Code)
+	}
+}
+
+// 条件中的字段名写错、缺少关键词或误填日志正则时保存与测试都应报错，否则规则看似启用却永远不命中。
+func TestEventRuleRejectsUselessConditions(t *testing.T) {
+	bad := []struct{ target, rule string }{
+		{events.WAFBlocked, "hots=example.com"},
+		{events.WAFBlocked, "service=FTP"},
+		{events.WAFBlocked, "host="},
+		{events.WAFBlocked, "ip=203.0.113.1"},
+		{events.AuthFailed, "user=admin"},
+		{events.WAFBlocked, "Failed password from <HOST>"},
+	}
+	for _, c := range bad {
+		for _, j := range []Jail{{Filter: c.rule}, {Ignore: c.rule}} {
+			j.Name, j.Source, j.Target = "x", SourceEvent, c.target
+			if err := j.Validate(); err == nil {
+				t.Errorf("%s 的条件 %q 应被拒绝", c.target, c.rule)
+			}
+		}
+	}
+	good := []struct{ target, rule string }{
+		{events.WAFBlocked, "HOST = Example.com"},
+		{events.WAFBlocked, "path=/api?id=1"},
+		{events.WAFBlocked, "/search?q=1"},
+		{events.FileAuthFailed, "service=ftp"},
+		{events.KnockFailed, "via=tcp"},
+	}
+	for _, c := range good {
+		j := Jail{Name: "x", Source: SourceEvent, Target: c.target, Filter: c.rule}
+		if err := j.Validate(); err != nil {
+			t.Errorf("%s 的条件 %q 应可保存: %v", c.target, c.rule, err)
+		}
+	}
+	if !eventMatchesFilter(t, "HOST = Example.com", "", events.Event{Type: events.WAFBlocked, Fields: map[string]string{"host": "www.example.com"}}) {
+		t.Error("字段名与关键词应不区分大小写并忽略等号两侧空白")
+	}
+
+	m := newTestModule(t)
+	for _, req := range []testRequest{
+		{Source: SourceEvent, Target: events.WAFBlocked, Filter: "service=FTP", Lines: "service=FTP"},
+		{Source: SourceEvent, Target: "ddns.changed", Lines: "a"},
+	} {
+		body, _ := json.Marshal(req)
+		rec := httptest.NewRecorder()
+		m.handleTest(rec, jsonReq(body))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("测试 %+v 应返回 400，实际 %d", req, rec.Code)
+		}
+	}
+}
+
+// 旧版本的事件规则可能带着从不生效的 <HOST> 正则，升级后必须照旧统计全部事件，不能悄悄停止封禁。
+func TestLegacyEventFilterStillBans(t *testing.T) {
+	m := startFromConfig(t, []Jail{
+		{Key: "old", Name: "old", Enable: true, Source: SourceEvent, Target: events.WAFBlocked, MaxRetry: 2, FindTime: 60, Filter: "Failed password for .* from <HOST>", Ignore: "^GET"},
+		{Key: "new", Name: "new", Enable: false, Source: SourceEvent, Target: events.WAFBlocked, MaxRetry: 2, FindTime: 60, Filter: "path=/a", Ignore: "/b"},
+		{Key: "file", Name: "file", Enable: false, Source: SourceFile, Target: "/x", MaxRetry: 2, FindTime: 60, Filter: "from <HOST>", Ignore: "y"},
+	})
+	for range 2 {
+		m.onEvent(events.Event{Type: events.WAFBlocked, Message: "GET a/b", Fields: map[string]string{"ip": "203.0.113.44", "path": "/b"}})
+	}
+	if !banlist.Default.Banned(netip.MustParseAddr("203.0.113.44")) {
+		t.Fatal("旧规则升级后应继续封禁")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if j := m.cfg.Jails[0]; j.Filter != "" || j.Ignore != "" {
+		t.Fatalf("旧正则应清掉: %+v", j)
+	}
+	if j := m.cfg.Jails[1]; j.Filter != "path=/a" || j.Ignore != "/b" {
+		t.Fatalf("新写法不应改动: %+v", j)
+	}
+	if j := m.cfg.Jails[2]; j.Filter != "from <HOST>" || j.Ignore != "y" {
+		t.Fatalf("日志规则不应改动: %+v", j)
+	}
+}
+
+// 配置文件里手工写错的条件不会让模块崩溃，规则显示错误且不计数。
+func TestInvalidEventRuleFromConfig(t *testing.T) {
+	m := startFromConfig(t, []Jail{{Key: "bad", Name: "bad", Enable: true, Source: SourceEvent, Target: events.WAFBlocked, MaxRetry: 1, FindTime: 60, Filter: "hots=x"}})
+	m.onEvent(events.Event{Type: events.WAFBlocked, Fields: map[string]string{"ip": "203.0.113.45", "path": "/"}})
+	if banlist.Default.Banned(netip.MustParseAddr("203.0.113.45")) {
+		t.Fatal("条件无效的规则不应封禁")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.jails["bad"].errorText() == "" {
+		t.Fatal("应显示错误")
+	}
+}
+
+// 服务端语言不是中文时，照着日志中的译文填写关键词也能命中。
+func TestEventKeywordMatchesTranslatedReason(t *testing.T) {
+	i18n.SetServerLang("en")
+	t.Cleanup(func() { i18n.SetServerLang("") })
+	const reason = "没有规则的密钥能通过 HMAC 认证"
+	tr := i18n.TrLines("en", reason)
+	if tr == reason {
+		t.Fatal("测试用的原因应有英文译文")
+	}
+	e := events.Event{Type: events.KnockFailed, Fields: map[string]string{"reason": reason}}
+	if !eventMatchesFilter(t, tr, "", e) || !eventMatchesFilter(t, reason, "", e) {
+		t.Fatal("原文与译文都应命中")
 	}
 }
 

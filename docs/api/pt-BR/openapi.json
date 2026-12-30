@@ -1928,6 +1928,9 @@
           },
           "source": {
             "type": "string"
+          },
+          "target": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -33569,7 +33572,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` no corpo da requisição indica a origem da regra: vazio analisa uma regra de log (`filter` como expressão regular e `lines` como linhas de log) e retorna as correspondências e o endereço extraído; `event` recebe uma palavra-chave ou `field=keyword` por linha em `filter` e `ignore` (`filter` pode ficar vazio) e motivos ou exemplos `field=value` em `lines`; `web` trata `filter` e `ignore` como regras de caminho e `lines` como caminhos de requisição; `tls` recebe tipos de falha de handshake em `filter` (um por linha: eof, reset, timeout, protocol, negotiation, nocert, alert, other) e motivos em `lines`, retornando `kind` e se houve correspondência.\n\nPermissão necessária: `guard:write`.",
+        "description": "`source` no corpo da requisição indica a origem da regra: vazio analisa uma regra de log (`filter` como expressão regular e `lines` como linhas de log), o tipo do evento em `target` (usado para verificar os nomes dos campos, pode ficar vazio) e retorna as correspondências e o endereço extraído; `event` recebe uma palavra-chave ou `field=keyword` por linha em `filter` e `ignore` (`filter` pode ficar vazio) e motivos ou exemplos `field=value` em `lines`; `web` trata `filter` e `ignore` como regras de caminho e `lines` como caminhos de requisição; `tls` recebe tipos de falha de handshake em `filter` (um por linha: eof, reset, timeout, protocol, negotiation, nocert, alert, other) e motivos em `lines`, retornando `kind` e se houve correspondência.\n\nPermissão necessária: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

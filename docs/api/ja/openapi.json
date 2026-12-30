@@ -1928,6 +1928,9 @@
           },
           "source": {
             "type": "string"
+          },
+          "target": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -33569,7 +33572,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "リクエストボディの `source` はルール種別です。空欄はログルールとして `filter`（正規表現）と `lines`（ログ行）を検証し一致結果と抽出 IP を返します。`event` は `filter`・`ignore` に 1 行 1 つのキーワードまたは `field=keyword`（`filter` は空欄可）、`lines` にイベント理由または `field=value` サンプルを取ります。`web` は `filter`・`ignore` をパスルール、`lines` をリクエストパスとして検証します。`tls` は `filter` にハンドシェイク失敗種別（1 行 1 つ: eof, reset, timeout, protocol, negotiation, nocert, alert, other）、`lines` に失敗理由を取り、種別 `kind` と一致結果を返します。\n\n必要な権限: `guard:write`。",
+        "description": "リクエストボディの `source` はルール種別です。空欄はログルールとして `filter`（正規表現）と `lines`（ログ行）を検証し一致結果と抽出 IP を返します。`event` は `filter`・`ignore` に 1 行 1 つのキーワードまたは `field=keyword`（`filter` は空欄可）、`target` はイベントの種類（フィールド名の確認に使用、省略可）、`lines` にイベント理由または `field=value` サンプルを取ります。`web` は `filter`・`ignore` をパスルール、`lines` をリクエストパスとして検証します。`tls` は `filter` にハンドシェイク失敗種別（1 行 1 つ: eof, reset, timeout, protocol, negotiation, nocert, alert, other）、`lines` に失敗理由を取り、種別 `kind` と一致結果を返します。\n\n必要な権限: `guard:write`。",
         "requestBody": {
           "content": {
             "application/json": {

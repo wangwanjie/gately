@@ -1928,6 +1928,9 @@
           },
           "source": {
             "type": "string"
+          },
+          "target": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -33569,7 +33572,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` dans le corps de la requête désigne la source de la règle : vide analyse une règle de journal (`filter` en expression régulière et `lines` en lignes de journal) et renvoie les correspondances et l'adresse extraite ; `event` attend un mot-clé ou `field=keyword` par ligne dans `filter` et `ignore` (`filter` peut être vide) et des raisons ou exemples `field=value` dans `lines` ; `web` interprète `filter` et `ignore` comme des règles de chemin et `lines` comme des chemins ; `tls` attend des types d'échec TLS dans `filter` (un par ligne : eof, reset, timeout, protocol, negotiation, nocert, alert, other) et des raisons dans `lines`, en renvoyant `kind` et le résultat.\n\nPermission requise : `guard:write`.",
+        "description": "`source` dans le corps de la requête désigne la source de la règle : vide analyse une règle de journal (`filter` en expression régulière et `lines` en lignes de journal), le type d'événement dans `target` (sert à vérifier les noms de champ, peut être vide) et renvoie les correspondances et l'adresse extraite ; `event` attend un mot-clé ou `field=keyword` par ligne dans `filter` et `ignore` (`filter` peut être vide) et des raisons ou exemples `field=value` dans `lines` ; `web` interprète `filter` et `ignore` comme des règles de chemin et `lines` comme des chemins ; `tls` attend des types d'échec TLS dans `filter` (un par ligne : eof, reset, timeout, protocol, negotiation, nocert, alert, other) et des raisons dans `lines`, en renvoyant `kind` et le résultat.\n\nPermission requise : `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

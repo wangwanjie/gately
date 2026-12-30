@@ -11,11 +11,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/crud"
-	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/logbuf"
 )
 
@@ -39,17 +37,11 @@ const (
 	SourceTLS = "tls"
 )
 
-// eventSources 是可作为规则来源的内部事件，事件中必须带有来源 IP。
-var eventSources = map[string]bool{events.AuthFailed: true, events.WAFBlocked: true, events.KnockFailed: true, events.FileAuthFailed: true}
-
 const (
 	defaultMaxRetry = 5
 	defaultFindTime = 600
 	// maxTracked 是每条规则同时跟踪的来源地址上限，超出时清理最早的记录，防止伪造地址撑大内存
 	maxTracked = 50000
-	// maxEventFilterLines 与 maxEventFilterLineLen 限制内部事件过滤/排除规则的容量，防止大配置拖慢事件分发
-	maxEventFilterLines   = 50
-	maxEventFilterLineLen = 200
 )
 
 // hostPattern 替换过滤规则中的 <HOST>：匹配 IPv4、IPv6（含 IPv4 映射形式，可带方括号），匹配结果再由 netip 校验。
@@ -66,9 +58,10 @@ type Jail struct {
 	Source string `json:"source"`
 	// Target 为来源参数：文件路径、服务单元、命令、容器名或事件类型
 	Target string `json:"target"`
-	// Filter 为失败记录的正则，每行一条，用 <HOST> 表示来源地址；内部事件来源可留空
+	// Filter 为失败记录的正则，每行一条，用 <HOST> 表示来源地址；内部事件来源可留空，
+	// 或每行填写一个关键词或「字段=关键词」，见 compileEventRules
 	Filter string `json:"filter"`
-	// Ignore 为排除的正则，每行一条，匹配的行不计数
+	// Ignore 为排除的正则（内部事件来源的写法同 Filter），每行一条，匹配的行不计数
 	Ignore string `json:"ignore"`
 	// MaxRetry 为触发封禁的失败次数
 	MaxRetry int `json:"maxRetry"`
@@ -165,7 +158,7 @@ func (j *Jail) Validate() error {
 	if err != nil {
 		return err
 	}
-	if len(filters) == 0 && j.Source != SourceEvent {
+	if len(filters) == 0 {
 		return errors.New("至少填写一条过滤规则")
 	}
 	j.Filter = strings.Join(splitLines(j.Filter), "\n")
@@ -238,40 +231,6 @@ func (j *Jail) validateWeb() error {
 	return j.validateCount()
 }
 
-// validateEvent 校验内部事件规则：Target 为受支持的事件类型，Filter 与 Ignore 为可选的关键词或 key=substr 条件。
-func (j *Jail) validateEvent() error {
-	if !eventSources[j.Target] {
-		return fmt.Errorf("不支持的事件类型 %q", j.Target)
-	}
-	if err := validateEventRules(j.Filter, j.Ignore); err != nil {
-		return err
-	}
-	j.Filter = strings.Join(splitLines(j.Filter), "\n")
-	j.Ignore = strings.Join(splitLines(j.Ignore), "\n")
-	j.AnyStatus, j.UnknownHost = false, false
-	return j.validateCount()
-}
-
-func validateEventRules(filter, ignore string) error {
-	if err := checkEventRuleLines(filter, fmt.Errorf("过滤规则最多 %d 行", maxEventFilterLines), fmt.Errorf("过滤规则每行最多 %d 个字符", maxEventFilterLineLen)); err != nil {
-		return err
-	}
-	return checkEventRuleLines(ignore, fmt.Errorf("排除规则最多 %d 行", maxEventFilterLines), fmt.Errorf("排除规则每行最多 %d 个字符", maxEventFilterLineLen))
-}
-
-func checkEventRuleLines(text string, tooMany, tooLong error) error {
-	lines := splitLines(text)
-	if len(lines) > maxEventFilterLines {
-		return tooMany
-	}
-	for _, l := range lines {
-		if utf8.RuneCountInString(l) > maxEventFilterLineLen {
-			return tooLong
-		}
-	}
-	return nil
-}
-
 // validateTLS 校验 TLS 握手失败规则：Target 为监听 key（可留空），Filter 为原因类别，至少选一类。
 func (j *Jail) validateTLS() error {
 	if err := j.validateListeners(); err != nil {
@@ -298,6 +257,8 @@ type matcher struct {
 	web *webMatcher
 	// tls 为 TLS 握手失败规则，其他来源为 nil
 	tls *tlsMatcher
+	// event 为内部事件规则，其他来源为 nil
+	event *eventMatcher
 }
 
 func newMatcher(j Jail) (*matcher, error) {
@@ -316,7 +277,11 @@ func newMatcher(j Jail) (*matcher, error) {
 		return &matcher{tls: t}, nil
 	}
 	if j.Source == SourceEvent {
-		return &matcher{}, nil
+		e, err := newEventMatcher(j)
+		if err != nil {
+			return nil, err
+		}
+		return &matcher{event: e}, nil
 	}
 	f, err := compileFilters(j.Filter, true)
 	if err != nil {

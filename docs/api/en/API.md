@@ -2201,6 +2201,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `ignore` | string |
 | `lines` | string |
 | `source` | string |
+| `target` | string |
 
 ### hooktest.Result
 
