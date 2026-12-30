@@ -59,6 +59,8 @@ Se recomienda crear una instancia aparte para las nubes personales y los sitios 
 
 curl, rclone y otros clientes envían la cabecera `Expect: 100-continue` al subir contenido de cierto tamaño, y CRS 4 la bloquea por defecto. Todas las instancias de Gately permiten esa cabecera (Gately gestiona el 100-continue por su cuenta), así que no hace falta configurar nada.
 
+Cada petición admite hasta 5000 argumentos (parámetros de consulta, campos de formulario o valores en JSON y XML) y 1000 archivos subidos; si se superan, el WAF responde 400. Si una interfaz como una importación masiva necesita más, añada un grupo de reglas SecLang personalizado con `SecArgumentsLimit 10000` (`SecUploadFileLimit` para el número de archivos) o añada su ruta a las rutas cuyo cuerpo no se inspecciona. El tiempo de inspección crece con el número de argumentos, así que aumente el límite solo lo necesario.
+
 ## Usar SafeLine
 
 [SafeLine](https://waf.chaitin.com/) es un firewall de aplicaciones web de Chaitin Tech que detecta ataques con un motor de análisis semántico y genera pocos falsos positivos. Gately puede enviar las solicitudes a tu motor de detección SafeLine autoalojado (safeline-detector) y permitirlas o bloquearlas según el resultado; los puntos de entrada, los certificados, la autenticación y los bloqueos siguen en Gately, así que SafeLine ya no necesita ser una capa más de proxy inverso.

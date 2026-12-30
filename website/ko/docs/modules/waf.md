@@ -59,6 +59,8 @@ WAF는 기본적으로 12.5 MB 이하의 요청 본문만 검사하고 더 큰 �
 
 curl, rclone 같은 클라이언트는 큰 내용을 업로드할 때 `Expect: 100-continue` 요청 헤더를 보내는데, CRS 4는 기본적으로 이를 차단합니다. Gately의 모든 인스턴스는 이 헤더를 허용하므로(100-continue는 Gately가 직접 처리) 별도 설정이 필요 없습니다.
 
+요청 하나에서 인자(쿼리 매개변수, 폼 필드, JSON·XML의 값)는 5000개, 업로드 파일은 1000개까지 검사하며 초과하면 400을 반환합니다. 대량 가져오기 같은 API에 더 필요하면 사용자 지정 SecLang 규칙 그룹에 `SecArgumentsLimit 10000`(파일 수는 `SecUploadFileLimit`)을 작성하거나 해당 경로를 요청 본문 검사를 건너뛰는 경로에 추가하십시오. 검사 시간은 인자 수에 비례하므로 필요한 만큼만 늘리십시오.
+
 ## SafeLine(雷池) 연동
 
 [SafeLine](https://waf.chaitin.com/)은 Chaitin Tech의 웹 애플리케이션 방화벽으로, 의미 분석 엔진으로 공격을 식별해 오탐이 적습니다. Gately는 요청을 직접 구축한 SafeLine 탐지 엔진(safeline-detector)으로 보내 결과에 따라 허용하거나 차단합니다. 진입점, 인증서, 인증, 차단 목록은 계속 Gately가 담당하므로 SafeLine을 리버스 프록시로 한 단계 더 둘 필요가 없습니다.

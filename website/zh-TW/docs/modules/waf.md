@@ -59,6 +59,8 @@ WAF 預設只檢查不超過 12.5 MB 的請求內容，更大的請求會被拒�
 
 curl、rclone 等用戶端上傳較大的內容時會帶 `Expect: 100-continue` 請求標頭，CRS 4 預設會攔截它。Gately 的所有實例都放行該請求標頭（由 Gately 自行處理 100-continue），不需要額外設定。
 
+每次請求最多檢查 5000 個參數（查詢參數、表單欄位或 JSON、XML 中的值）和 1000 個上傳檔案，超過時回傳 400。批次匯入這類介面需要更多時，新增一個「自訂 SecLang」規則組寫入 `SecArgumentsLimit 10000`（上傳檔案個數用 `SecUploadFileLimit`），或把介面路徑加入跳過請求主體的路徑。檢查耗時與參數個數成正比，按實際需要放寬即可。
+
 ## 接入雷池（SafeLine）
 
 [雷池](https://waf-ce.chaitin.cn/)是長亭科技的 Web 應用程式防火牆，靠語意分析引擎識別攻擊，誤判較少。Gately 可以把請求送到你自行部署的雷池偵測引擎（safeline-detector）偵測，依結果放行或攔截；入口、憑證、認證與封鎖仍由 Gately 負責，雷池不必再當一層反向代理。

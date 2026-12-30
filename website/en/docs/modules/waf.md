@@ -59,6 +59,8 @@ We recommend a separate instance for cloud drive and WebDAV sites: turn on "WebD
 
 curl, rclone and similar clients send an `Expect: 100-continue` header when uploading larger content, which CRS 4 blocks by default. All Gately instances allow this header (Gately handles 100-continue itself), so no extra setting is needed.
 
+Each request may carry up to 5000 arguments (query parameters, form fields, or values in JSON and XML) and 1000 uploaded files; beyond that the WAF answers 400. If an endpoint such as a bulk import needs more, add a custom SecLang rule group containing `SecArgumentsLimit 10000` (`SecUploadFileLimit` for the number of files), or add its path to the paths that skip body inspection. Inspection time grows with the number of arguments, so raise the limit only as far as you need.
+
 ## Using SafeLine
 
 [SafeLine](https://waf.chaitin.com/) is a web application firewall by Chaitin Tech that detects attacks with a semantic analysis engine and produces few false positives. Gately can send requests to your self-hosted SafeLine detection engine (safeline-detector) and allow or block them based on the result; entry points, certificates, authentication and bans stay in Gately, so SafeLine no longer needs to be an extra reverse proxy layer.

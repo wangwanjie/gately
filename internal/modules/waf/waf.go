@@ -59,6 +59,15 @@ const (
 	maxBodyLimitMB        = 1024
 )
 
+// 参数个数与上传文件个数的上限。Coraza 3.9 起超过上限的请求按请求体解析失败拦截（400），之前是超出部分不检查、照常放行；
+// 引擎默认的 1000 个参数、100 个文件会误拦批量接口提交的较大 JSON 与整个文件夹的上传，这里放宽。
+// 检查耗时与参数个数成正比（5000 个约 0.8 秒 CPU），再放宽容易被用来消耗 CPU；
+// 个别站点需要更多时，可在自定义规则组里写同名指令覆盖。
+const (
+	argumentsLimit  = 5000
+	uploadFileLimit = 1000
+)
+
 // CRS 4 默认的受限请求头（REQUEST-901 中 tx.restricted_headers_basic 的默认值）。
 // Expect 始终放行：curl、WebDAV 客户端上传较大的内容时会带 Expect: 100-continue，Go 的 HTTP 服务会自行处理；
 // WebDAV 兼容模式另外放行锁与断点续传用到的 Lock-Token、If、Content-Range。
@@ -288,6 +297,7 @@ func (in *Instance) directives() (string, error) {
 	} else {
 		b.WriteString("SecRequestBodyLimitAction Reject\n")
 	}
+	fmt.Fprintf(&b, "SecArgumentsLimit %d\nSecUploadFileLimit %d\n", argumentsLimit, uploadFileLimit)
 	// WebDAV 兼容模式：PUT 与 application/octet-stream 的请求体是文件内容，按表单参数解析只会产生误报，不再检查
 	if in.WebDAV {
 		fmt.Fprintf(&b, "SecRule REQUEST_METHOD \"@streq PUT\" \"id:%d,phase:1,pass,t:none,nolog,ctl:requestBodyAccess=Off\"\n", webdavRuleBaseID)
