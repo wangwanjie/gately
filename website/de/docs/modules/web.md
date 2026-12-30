@@ -637,7 +637,22 @@ Token-Bucket-Ratenbegrenzung pro Client-IP. Felder:
 | `burst` | Burst-Kapazität. Ist `rate` gesetzt und `burst` gleich 0, gilt als Standard `rate` abgerundet plus 1 |
 | `maxConns` | Maximale gleichzeitige Anfragen pro IP; 0 bedeutet unbegrenzt |
 
-Ist die Ratenbegrenzung aktiviert, muss mindestens eines von `rate` und `maxConns` gesetzt sein.
+Ist die Ratenbegrenzung aktiviert, muss mindestens einer der beiden Teile eingeschaltet sein: der site-weite Standard (mit gesetztem `rate` oder `maxConns`) oder die folgenden Pfadregeln.
+
+### Ratenbegrenzung pro Pfad
+
+Aktivieren Sie im Site-Editor auf dem Tab für Authentifizierung und Sicherheit bei der Ratenbegrenzung **Pfadregeln**, um Endpunkten wie Anmeldung oder Captcha eigene Limits zu geben (`rules`, bis zu 200). Sie werden getrennt vom **Site-weiten Standard** geschaltet: Sind nur die **Pfadregeln** aktiviert, bleiben andere Pfade unbegrenzt. Der ausgeschaltete Teil behält seine Einstellungen, wirkt aber nicht (`siteOff`, `rulesOff`).
+
+| Feld | Beschreibung |
+| --- | --- |
+| `path` | Ohne `*` Präfixabgleich nach Pfadsegmenten (`/api` passt auf `/api/x`, nicht auf `/apix`); mit `*` wird der ganze Pfad verglichen, `*` kann `/` einschließen |
+| `methods` | Begrenzte HTTP-Methoden; leer bedeutet alle |
+| `keyBy` | Zählkriterium: `ip` (Standard, bei IPv6 /64), `subnet` (IPv4 /24, IPv6 /48), `global` (alle Besucher teilen sich ein Kontingent), `header:Name`, `cookie:Name` |
+| `rate`, `burst`, `maxConns` | Wie oben, je nach Kriterium getrennt gezählt; mindestens eines von `rate` und `maxConns` muss gesetzt sein |
+
+- Alle passenden Regeln werden geprüft, jede Überschreitung führt zu 429. Die Reihenfolge der Regeln spielt keine Rolle: Zuerst wird das Kontingent des einzelnen Besuchers geprüft, danach Subnetz und global. Eine Quelle über ihrem eigenen Limit verbraucht so nicht das gemeinsame Kontingent.
+- Gegen Scanner mit ständig wechselnden IPs legen Sie für denselben Pfad eine `ip`- und eine `global`-Regel an; die Vorlage zum Anmeldeschutz macht genau das. Ist das globale Kontingent aufgebraucht, erhalten auch normale Besucher 429, planen Sie also Reserve ein.
+- Header- und Cookie-Werte bestimmt der Besucher, und jeder neue Wert erhält ein neues Kontingent. Kombinieren Sie sie daher mit einer `ip`- oder `global`-Regel. Fehlt der Wert oder ist er länger als 128 Byte, zählt die Client-IP.
 
 ### Antwort-Cache im Arbeitsspeicher
 

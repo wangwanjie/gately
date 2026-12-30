@@ -637,7 +637,22 @@ Limitação de taxa por token bucket para cada IP de cliente. Campos:
 | `burst` | Capacidade de rajada. Quando `rate` está definido e `burst` é 0, o padrão é `rate` arredondado para baixo mais 1 |
 | `maxConns` | Máximo de requisições simultâneas por IP; 0 significa ilimitado |
 
-Quando a limitação de taxa está ativada, pelo menos um entre `rate` e `maxConns` deve ser definido.
+Quando a limitação de taxa está ativada, pelo menos uma das partes deve estar ligada: o padrão do site inteiro (com `rate` ou `maxConns` definido) ou as regras por caminho abaixo.
+
+### Limitação de taxa por caminho
+
+Marque **Regras por caminho** na limitação de taxa, na aba de autenticação e segurança do editor do site, para dar limites próprios a endpoints como login ou captcha (`rules`, até 200). Ela é ligada separadamente do **Padrão do site inteiro**: com apenas **Regras por caminho** marcado, os demais caminhos não são limitados. A parte desligada mantém as configurações, mas não tem efeito (`siteOff`, `rulesOff`).
+
+| Campo | Descrição |
+| --- | --- |
+| `path` | Sem `*`, corresponde por prefixo de segmentos (`/api` corresponde a `/api/x`, não a `/apix`); com `*`, compara o caminho inteiro e `*` pode abranger `/` |
+| `methods` | Métodos HTTP limitados; vazio significa todos |
+| `keyBy` | Critério de contagem: `ip` (padrão, /64 no IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (todos os visitantes compartilham uma cota), `header:nome`, `cookie:nome` |
+| `rate`, `burst`, `maxConns` | Como acima, contados separadamente conforme o critério; pelo menos um entre `rate` e `maxConns` deve ser definido |
+
+- Todas as regras correspondentes são verificadas e exceder qualquer uma retorna 429. A ordem de escrita não importa: primeiro é verificada a cota de cada visitante, depois as de sub-rede e global, de modo que uma origem acima do próprio limite não esgota a cota compartilhada.
+- Contra scanners que trocam de IP o tempo todo, defina uma regra `ip` e uma `global` para o mesmo caminho; o modelo de proteção de login faz exatamente isso. Quando a cota global se esgota, visitantes comuns também recebem 429, então deixe uma folga.
+- Os valores de cabeçalho e cookie são escolhidos pelo visitante e cada novo valor recebe uma nova cota; combine-os com uma regra `ip` ou `global`. Se o valor faltar ou passar de 128 bytes, o IP do cliente é usado.
 
 ### Cache de respostas em memória
 

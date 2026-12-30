@@ -637,7 +637,22 @@ Token-bucket rate limiting per client IP. Fields:
 | `burst` | Burst capacity. When `rate` is set and `burst` is 0, it defaults to `rate` rounded down plus 1 |
 | `maxConns` | Maximum concurrent requests per IP; 0 means unlimited |
 
-When rate limiting is enabled, at least one of `rate` and `maxConns` must be set.
+When rate limiting is enabled, at least one of the site-wide default (with `rate` or `maxConns` set) and the per-path rules below must be on.
+
+### Per-path rate limiting
+
+Tick **Per-path rules** under **Rate limit** on the **Auth & security** tab of the site editor to give endpoints such as sign-in or captcha their own limits (`rules`, up to 200). It is switched separately from **Site-wide default**: with only **Per-path rules** ticked, other paths are not limited. The part that is off keeps its settings but has no effect (`siteOff`, `rulesOff`).
+
+| Field | Description |
+| --- | --- |
+| `path` | Without `*`, matches by path segment prefix (`/api` matches `/api/x` but not `/apix`); with `*`, matches the whole path and `*` can span `/` |
+| `methods` | HTTP methods to limit; empty means all methods |
+| `keyBy` | What to count by: `ip` (default, /64 for IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (all visitors share one allowance), `header:name`, `cookie:name` |
+| `rate`, `burst`, `maxConns` | As above, counted separately for each key; at least one of `rate` and `maxConns` must be set |
+
+- Every matching rule is checked and exceeding any of them returns 429. The order in which rules are written does not matter: per-visitor allowances are checked first, then subnet and global ones, so a single source that is over its own limit does not use up the allowance shared with others.
+- Against scanners that keep changing IPs, set both an `ip` and a `global` rule for the same path; the **Login protection** preset does this. Once the global allowance is used up, regular visitors get 429 too, so leave some headroom.
+- Header and cookie values are chosen by the visitor and every new value gets a new allowance, so combine them with an `ip` or `global` rule. When the value is missing or longer than 128 bytes, the client IP is used.
 
 ### In-memory response cache
 

@@ -637,7 +637,22 @@ Limitation de débit à jeton (token bucket) par IP cliente. Champs :
 | `burst` | Capacité de rafale. Lorsque `rate` est défini et que `burst` vaut 0, il prend par défaut la valeur de `rate` arrondie à l'inférieur plus 1 |
 | `maxConns` | Nombre maximal de requêtes simultanées par IP ; 0 signifie illimité |
 
-Lorsque la limitation de débit est activée, au moins l'un de `rate` et `maxConns` doit être défini.
+Lorsque la limitation de débit est activée, au moins l'une des deux parties doit être active : la limite globale du site (avec `rate` ou `maxConns` défini) ou les règles par chemin ci-dessous.
+
+### Limitation de débit par chemin
+
+Cochez **Règles par chemin** dans la limitation de débit, sous l'onglet d'authentification et de sécurité de l'éditeur de site, pour donner des limites propres à des points d'accès comme la connexion ou le captcha (`rules`, 200 au maximum). Ce réglage est indépendant de **Limite globale du site** : si seules les **Règles par chemin** sont cochées, les autres chemins ne sont pas limités. La partie désactivée conserve ses réglages sans s'appliquer (`siteOff`, `rulesOff`).
+
+| Champ | Description |
+| --- | --- |
+| `path` | Sans `*`, correspondance par préfixe de segments (`/api` correspond à `/api/x`, pas à `/apix`) ; avec `*`, le chemin entier est comparé et `*` peut couvrir `/` |
+| `methods` | Méthodes HTTP limitées ; vide = toutes |
+| `keyBy` | Critère de comptage : `ip` (par défaut, /64 en IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (tous les visiteurs partagent un même quota), `header:nom`, `cookie:nom` |
+| `rate`, `burst`, `maxConns` | Comme ci-dessus, comptés séparément selon le critère ; au moins l'un de `rate` et `maxConns` doit être défini |
+
+- Toutes les règles correspondantes sont vérifiées et tout dépassement renvoie 429. L'ordre d'écriture n'a pas d'importance : le quota de chaque visiteur est vérifié d'abord, puis ceux du sous-réseau et global, si bien qu'une source ayant dépassé sa propre limite n'épuise pas le quota partagé.
+- Contre les scanners qui changent sans cesse d'IP, définissez une règle `ip` et une règle `global` pour le même chemin ; le modèle de protection de la connexion fait exactement cela. Une fois le quota global épuisé, les visiteurs ordinaires reçoivent aussi 429 : gardez de la marge.
+- Les valeurs d'en-tête et de cookie sont choisies par le visiteur et chaque nouvelle valeur obtient un nouveau quota : associez-les à une règle `ip` ou `global`. Si la valeur est absente ou dépasse 128 octets, l'IP cliente est utilisée.
 
 ### Cache de réponses en mémoire
 

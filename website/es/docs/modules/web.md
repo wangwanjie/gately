@@ -637,7 +637,22 @@ Limitación de peticiones con token bucket por IP de cliente. Campos:
 | `burst` | Capacidad de ráfaga. Cuando se define `rate` y `burst` es 0, por defecto vale `rate` redondeado hacia abajo más 1 |
 | `maxConns` | Máximo de peticiones simultáneas por IP; 0 significa sin límite |
 
-Cuando el límite de peticiones está activado, se debe definir al menos uno de `rate` y `maxConns`.
+Cuando el límite de peticiones está activado, debe estar activo al menos uno de los dos: el límite global del sitio (con `rate` o `maxConns` definido) o las reglas por ruta siguientes.
+
+### Límite de peticiones por ruta
+
+Marque **Reglas por ruta** en el límite de peticiones, dentro de la pestaña de autenticación y seguridad del editor del sitio, para dar límites propios a rutas como el inicio de sesión o el captcha (`rules`, hasta 200). Se activa por separado de **Límite global del sitio**: si solo marca **Reglas por ruta**, el resto de rutas no se limita. La parte desactivada conserva su configuración, pero no se aplica (`siteOff`, `rulesOff`).
+
+| Campo | Descripción |
+| --- | --- |
+| `path` | Sin `*`, coincide por prefijo de segmentos (`/api` coincide con `/api/x`, no con `/apix`); con `*`, se compara la ruta completa y `*` puede abarcar `/` |
+| `methods` | Métodos HTTP limitados; vacío significa todos |
+| `keyBy` | Criterio de recuento: `ip` (predeterminado, /64 en IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (todos los visitantes comparten un cupo), `header:nombre`, `cookie:nombre` |
+| `rate`, `burst`, `maxConns` | Igual que arriba, con recuento separado según el criterio; se debe definir al menos uno de `rate` y `maxConns` |
+
+- Se comprueban todas las reglas que coinciden y superar cualquiera devuelve 429. El orden de escritura no influye: primero se comprueba el cupo de cada visitante y después los de subred y global, de modo que un origen que supera su propio límite no agota el cupo compartido.
+- Contra escáneres que cambian de IP, defina una regla `ip` y otra `global` para la misma ruta; el ajuste predefinido de protección del inicio de sesión hace justo eso. Cuando se agota el cupo global, los visitantes normales también reciben 429, así que deje margen.
+- El visitante elige los valores de cabeceras y cookies, y cada valor nuevo obtiene un cupo nuevo: combínelos con una regla `ip` o `global`. Si el valor falta o supera los 128 bytes, se usa la IP del cliente.
 
 ### Caché de respuestas en memoria
 
