@@ -38,6 +38,15 @@ type TaskItem struct {
 	ID    string `json:"id"`
 	State string `json:"state"` // pending / running / done / failed / skipped
 	Error string `json:"error,omitempty"`
+	// Phase 是 running 时所处的阶段：pulling 拉取镜像 / pulled 镜像已就绪、等待切换 / switching 重建切换
+	Phase string `json:"phase,omitempty"`
+	// Downloaded 与 Total 是拉取阶段已下载与已知的总字节数；Total 随 Docker 逐层上报而增长，未知时为 0
+	Downloaded int64 `json:"downloaded,omitempty"`
+	Total      int64 `json:"total,omitempty"`
+	// NewID 是重建后新容器的完整 ID
+	NewID string `json:"newId,omitempty"`
+	// Details 是该对象自己的过程记录（最多 maxItemDetails 行），不含逐层下载进度
+	Details []string `json:"details,omitempty"`
 }
 
 // 批量任务中单个对象的状态
@@ -48,6 +57,16 @@ const (
 	itemFailed  = "failed"
 	itemSkipped = "skipped"
 )
+
+// 批量升级中单个容器的阶段，对应 TaskItem.Phase
+const (
+	phasePulling   = "pulling"
+	phasePulled    = "pulled"
+	phaseSwitching = "switching"
+)
+
+// maxItemDetails 是单个对象保留的过程记录行数：任务快照每秒轮询一次，200 个容器时也要保持小体积。
+const maxItemDetails = 30
 
 // taskIDKey 在任务的 context 中记录任务 ID，任务函数据此更新自己的 Items。
 type taskIDKey struct{}
@@ -65,14 +84,38 @@ func setItems(ctx context.Context, ids []string) {
 	}
 }
 
-// setItem 更新 ctx 对应任务中某个对象的状态；found 为 false 说明列表里没有该对象。
-func setItem(ctx context.Context, idx int, state, errMsg string) {
+// updateItem 在持锁状态下修改 ctx 对应任务中的某个对象；任务不存在或下标越界时不处理。
+func updateItem(ctx context.Context, idx int, fn func(it *TaskItem)) {
 	id, _ := ctx.Value(taskIDKey{}).(string)
 	tasks.mu.Lock()
 	defer tasks.mu.Unlock()
 	if t, ok := tasks.tasks[id]; ok && idx >= 0 && idx < len(t.Items) {
-		t.Items[idx].State, t.Items[idx].Error = state, errMsg
+		fn(&t.Items[idx])
 	}
+}
+
+// setItem 更新 ctx 对应任务中某个对象的状态，同时清除阶段。
+func setItem(ctx context.Context, idx int, state, errMsg string) {
+	updateItem(ctx, idx, func(it *TaskItem) {
+		it.State, it.Error, it.Phase = state, errMsg, ""
+	})
+}
+
+// setItemPhase 把对象标为处理中的某个阶段。
+func setItemPhase(ctx context.Context, idx int, phase string) {
+	updateItem(ctx, idx, func(it *TaskItem) {
+		it.State, it.Phase = itemRunning, phase
+	})
+}
+
+// addItemDetail 追加一行该对象的过程记录，超过上限时丢弃最早的行。
+func addItemDetail(ctx context.Context, idx int, line string) {
+	updateItem(ctx, idx, func(it *TaskItem) {
+		it.Details = append(it.Details, line)
+		if len(it.Details) > maxItemDetails {
+			it.Details = it.Details[len(it.Details)-maxItemDetails:]
+		}
+	})
 }
 
 // markPendingSkipped 把 ctx 对应任务中仍为等待中的对象标为跳过；任务未被中断时不处理。
@@ -86,7 +129,7 @@ func markPendingSkipped(ctx context.Context, reason string) {
 	if t, ok := tasks.tasks[id]; ok {
 		for i := range t.Items {
 			if t.Items[i].State == itemPending || t.Items[i].State == itemRunning {
-				t.Items[i].State, t.Items[i].Error = itemSkipped, reason
+				t.Items[i].State, t.Items[i].Error, t.Items[i].Phase = itemSkipped, reason, ""
 			}
 		}
 	}

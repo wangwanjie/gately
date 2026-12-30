@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Required permission: `docker:write`.",
+        "description": "Up to 3 images are pulled at once; stopping the old container, recreating and starting happen one at a time in the submitted order, and Gately's own container comes last. Returns a task ID; see `items` in `GET /api/docker/tasks/{id}` for progress.\n\nRequired permission: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "Required permission: `docker:read`.",
+        "description": "Batch upgrade tasks include `items`, one per container: `state` is pending, running, done, failed or skipped; while running, `phase` is pulling (pulling the image), pulled (waiting to switch) or switching (recreating), and `downloaded` and `total` are the downloaded bytes and the total known so far; `newId` is the ID of the recreated container and `details` is the log for that container.\n\nRequired permission: `docker:read`.",
         "parameters": [
           {
             "in": "path",

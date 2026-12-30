@@ -63,8 +63,8 @@ type selfUpgradeResult struct {
 }
 
 // startSelfUpgrade 拉取自身容器的最新镜像，有更新时创建并启动辅助容器完成重建。
-// 返回后 Gately 会在几秒内被辅助容器停止。
-func (m *Module) startSelfUpgrade(ctx context.Context, c *Client, id string) (selfUpgradeResult, error) {
+// 返回后 Gately 会在几秒内被辅助容器停止。rep 额外接收拉取过程，进度行同时写入容器日志。
+func (m *Module) startSelfUpgrade(ctx context.Context, c *Client, id string, rep pullReporter) (selfUpgradeResult, error) {
 	raw, err := c.Inspect(ctx, id)
 	if err != nil {
 		return selfUpgradeResult{}, err
@@ -96,7 +96,7 @@ func (m *Module) startSelfUpgrade(ctx context.Context, c *Client, id string) (se
 	}
 	log := m.logs.Logger(name)
 	log.Infof("开始升级 Gately 自身，拉取 %s", ref)
-	if err := m.pullImageWithMirrors(ctx, c, ref, func(line string) { log.Infof("%s", line) }); err != nil {
+	if err := m.pullImage(ctx, c, ref, rep.tee(log)); err != nil {
 		return selfUpgradeResult{}, fmt.Errorf("拉取镜像失败: %w", err)
 	}
 	latest, err := c.ImageID(ctx, ref)

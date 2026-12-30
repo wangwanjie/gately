@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "所需权限：`docker:write`。",
+        "description": "镜像最多同时拉取 3 个，停止旧容器、重建与启动按提交顺序逐个进行，Gately 自身所在的容器排在最后。返回任务 ID，进度见 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需权限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "所需权限：`docker:read`。",
+        "description": "批量升级任务带有 `items`，每项对应一个容器：`state` 为 pending、running、done、failed、skipped；running 时 `phase` 为 pulling（拉取镜像）、pulled（等待切换）或 switching（重建切换），`downloaded` 与 `total` 为已下载与已知的总字节数；`newId` 为重建后的容器 ID，`details` 为该容器的过程记录。\n\n所需权限：`docker:read`。",
         "parameters": [
           {
             "in": "path",

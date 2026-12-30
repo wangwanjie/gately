@@ -39,6 +39,8 @@ type fakeDocker struct {
 	// extraList 追加到容器列表中（如升级辅助容器），logText 非空时作为日志的 stdout 输出
 	extraList []map[string]any
 	logText   string
+	// onPull 非空时处理拉取请求，执行期间不持有 mu，可用来让拉取停住或返回指定的进度流；返回 false 表示拉取失败
+	onPull func(ref string, w http.ResponseWriter, r *http.Request) bool
 	// stopped 中的容器在列表中显示为已停止
 	stopped map[string]bool
 }
@@ -129,6 +131,14 @@ func (f *fakeDocker) handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ref := r.URL.Query().Get("fromImage") + ":" + r.URL.Query().Get("tag")
+		if f.onPull != nil {
+			f.mu.Unlock()
+			ok := f.onPull(ref, w, r)
+			f.mu.Lock()
+			if !ok {
+				return
+			}
+		}
 		_, _ = w.Write([]byte(`{"status":"Pulling"}` + "\n" + `{"status":"Done"}` + "\n"))
 		f.images[ref] = f.pullTo
 	case len(parts) >= 3 && parts[0] == "images" && parts[len(parts)-1] == "json":

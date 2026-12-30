@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "必要な権限: `docker:write`。",
+        "description": "イメージは最大 3 個まで同時に取得し、旧コンテナの停止・再作成・起動は送信順に 1 つずつ行います。Gately 自身のコンテナは最後です。タスク ID を返し、進捗は `GET /api/docker/tasks/{id}` の `items` で確認できます。\n\n必要な権限: `docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "必要な権限: `docker:read`。",
+        "description": "一括アップグレードのタスクには `items` が含まれ、各項目が 1 つのコンテナに対応します。`state` は pending、running、done、failed、skipped、running 中の `phase` は pulling（イメージ取得）、pulled（切り替え待ち）、switching（再作成）で、`downloaded` と `total` はダウンロード済みと判明している合計のバイト数です。`newId` は再作成後のコンテナ ID、`details` はそのコンテナの処理記録です。\n\n必要な権限: `docker:read`。",
         "parameters": [
           {
             "in": "path",

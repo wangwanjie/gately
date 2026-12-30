@@ -221,10 +221,81 @@ func originalName(ref string) (repo, tag string) {
 
 // ---------- 拉取（含镜像加速） ----------
 
-// pullOnce 直接拉取一次，进度写入 progress。
-func (m *Module) pullOnce(ctx context.Context, c *Client, ref string, progress func(string)) error {
-	pt := newProgressThrottle(progress, time.Second)
-	err := c.resImagePull(ctx, ref, m.registryAuth(ref), pt.Add)
+// pullReporter 接收拉取过程：line 为可读的进度行，bytes 为已下载与已知总字节数。两个字段都可以为空。
+type pullReporter struct {
+	line  func(string)
+	bytes func(done, total int64)
+}
+
+func (r pullReporter) addLine(line string) {
+	if r.line != nil {
+		r.line(line)
+	}
+}
+
+func (r pullReporter) setBytes(done, total int64) {
+	if r.bytes != nil {
+		r.bytes(done, total)
+	}
+}
+
+// tee 返回同时把进度行写入 log 的副本。
+func (r pullReporter) tee(log rebuildLogger) pullReporter {
+	return pullReporter{bytes: r.bytes, line: func(line string) {
+		log.Infof("%s", line)
+		r.addLine(line)
+	}}
+}
+
+// pullBytes 把 Docker 逐层上报的下载进度汇总成整个镜像的字节数。只统计出现过下载进度的层：
+// 本地已有的层不上报大小，也不需要下载。
+type pullBytes struct {
+	done, total map[string]int64
+}
+
+func newPullBytes() *pullBytes {
+	return &pullBytes{done: map[string]int64{}, total: map[string]int64{}}
+}
+
+// add 处理一条消息，返回汇总是否有变化。解压等其他阶段也带 progressDetail，单位与下载不同，不计入。
+func (p *pullBytes) add(m jsonMessage) bool {
+	if m.ID == "" {
+		return false
+	}
+	switch m.Status {
+	case "Downloading":
+		if m.ProgressDetail.Total <= 0 {
+			return false
+		}
+		p.done[m.ID], p.total[m.ID] = min(m.ProgressDetail.Current, m.ProgressDetail.Total), m.ProgressDetail.Total
+		return true
+	case "Download complete", "Pull complete":
+		if t, ok := p.total[m.ID]; ok && p.done[m.ID] != t {
+			p.done[m.ID] = t
+			return true
+		}
+	}
+	return false
+}
+
+func (p *pullBytes) sum() (done, total int64) {
+	for id, t := range p.total {
+		done += p.done[id]
+		total += t
+	}
+	return done, total
+}
+
+// pullOnce 直接拉取一次，进度写入 rep。
+func (m *Module) pullOnce(ctx context.Context, c *Client, ref string, rep pullReporter) error {
+	pt := newProgressThrottle(rep.addLine, time.Second)
+	pb := newPullBytes()
+	err := c.resImagePull(ctx, ref, m.registryAuth(ref), func(msg jsonMessage) {
+		pt.Add(msg)
+		if pb.add(msg) {
+			rep.setBytes(pb.sum())
+		}
+	})
 	pt.Flush()
 	return err
 }
@@ -232,12 +303,15 @@ func (m *Module) pullOnce(ctx context.Context, c *Client, ref string, progress f
 // pullImageWithMirrors 拉取镜像；配置了模块代理时优先经代理拉取；直接拉取失败且配置了镜像加速时依次尝试各加速地址，
 // 成功后 tag 回原名并删除加速地址标签。其他功能（如检查更新）也可复用该方法。
 func (m *Module) pullImageWithMirrors(ctx context.Context, c *Client, ref string, progress func(string)) error {
-	if progress == nil {
-		progress = func(string) {}
-	}
+	return m.pullImage(ctx, c, ref, pullReporter{line: progress})
+}
+
+// pullImage 与 pullImageWithMirrors 相同，另外上报下载字节数。
+func (m *Module) pullImage(ctx context.Context, c *Client, ref string, rep pullReporter) error {
+	progress := rep.addLine
 	// 配置了代理时先由 Gately 经代理下载再导入；失败后继续走守护进程直接拉取与镜像加速
 	if proxyActive(m.proxySetting()) {
-		perr := m.pullViaProxy(ctx, c, ref, progress)
+		perr := m.pullViaProxy(ctx, c, ref, rep)
 		if perr == nil {
 			return nil
 		}
@@ -246,7 +320,7 @@ func (m *Module) pullImageWithMirrors(ctx context.Context, c *Client, ref string
 		}
 		progress(fmt.Sprintf("经代理拉取失败（%s），改为守护进程直接拉取", perr.Error()))
 	}
-	err := m.pullOnce(ctx, c, ref, progress)
+	err := m.pullOnce(ctx, c, ref, rep)
 	if err == nil {
 		return nil
 	}
@@ -263,7 +337,7 @@ func (m *Module) pullImageWithMirrors(ctx context.Context, c *Client, ref string
 			continue
 		}
 		progress("直接拉取失败（" + err.Error() + "），尝试镜像加速 " + mirror)
-		if e := m.pullOnce(ctx, c, mref, progress); e != nil {
+		if e := m.pullOnce(ctx, c, mref, rep); e != nil {
 			errs = append(errs, mirror+": "+e.Error())
 			if ctx.Err() != nil {
 				break

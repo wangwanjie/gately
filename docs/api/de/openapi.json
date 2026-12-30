@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Erforderliche Berechtigung: `docker:write`.",
+        "description": "Bis zu 3 Images werden gleichzeitig geladen; Stoppen des alten Containers, Neuerstellen und Starten erfolgen einzeln in der übermittelten Reihenfolge, der Container von Gately selbst kommt zuletzt. Gibt eine Aufgaben-ID zurück; den Fortschritt zeigt `items` in `GET /api/docker/tasks/{id}`.\n\nErforderliche Berechtigung: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "Erforderliche Berechtigung: `docker:read`.",
+        "description": "Sammel-Upgrades enthalten `items`, je Container ein Eintrag: `state` ist pending, running, done, failed oder skipped; bei running ist `phase` pulling (Image wird geladen), pulled (wartet auf Umstellung) oder switching (wird neu erstellt), `downloaded` und `total` sind die geladenen und die bisher bekannten Gesamtbytes; `newId` ist die ID des neu erstellten Containers, `details` das Protokoll dieses Containers.\n\nErforderliche Berechtigung: `docker:read`.",
         "parameters": [
           {
             "in": "path",

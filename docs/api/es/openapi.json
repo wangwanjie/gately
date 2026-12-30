@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Permiso necesario: `docker:write`.",
+        "description": "Se descargan hasta 3 imágenes a la vez; detener el contenedor antiguo, recrearlo e iniciarlo se hace de uno en uno en el orden enviado, y el contenedor del propio Gately va al final. Devuelve un ID de tarea; el progreso está en `items` de `GET /api/docker/tasks/{id}`.\n\nPermiso necesario: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "Permiso necesario: `docker:read`.",
+        "description": "Las tareas de actualización por lotes incluyen `items`, uno por contenedor: `state` es pending, running, done, failed o skipped; en running, `phase` es pulling (descargando la imagen), pulled (a la espera del cambio) o switching (recreando), y `downloaded` y `total` son los bytes descargados y el total conocido hasta el momento; `newId` es el ID del contenedor recreado y `details` el registro de ese contenedor.\n\nPermiso necesario: `docker:read`.",
         "parameters": [
           {
             "in": "path",

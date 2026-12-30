@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "所需權限：`docker:write`。",
+        "description": "映像檔最多同時拉取 3 個，停止舊容器、重建與啟動依提交順序逐一進行，Gately 自身所在的容器排在最後。回傳任務 ID，進度見 `GET /api/docker/tasks/{id}` 的 `items`。\n\n所需權限：`docker:write`。",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "所需權限：`docker:read`。",
+        "description": "批次升級任務帶有 `items`，每項對應一個容器：`state` 為 pending、running、done、failed、skipped；running 時 `phase` 為 pulling（拉取映像檔）、pulled（等待切換）或 switching（重建切換），`downloaded` 與 `total` 為已下載與已知的總位元組數；`newId` 為重建後的容器 ID，`details` 為該容器的過程記錄。\n\n所需權限：`docker:read`。",
         "parameters": [
           {
             "in": "path",

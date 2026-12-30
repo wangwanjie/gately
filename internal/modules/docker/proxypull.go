@@ -92,6 +92,9 @@ type countWriter struct {
 	n        atomic.Int64
 	progress func(string)
 	last     time.Time
+	// bytes 非空时与 progress 同步上报字节数，total 为镜像各层压缩后的总大小
+	bytes func(done, total int64)
+	total int64
 }
 
 func (cw *countWriter) Write(p []byte) (int, error) {
@@ -100,13 +103,31 @@ func (cw *countWriter) Write(p []byte) (int, error) {
 	if now := time.Now(); now.Sub(cw.last) >= time.Second {
 		cw.last = now
 		cw.progress(fmt.Sprintf("经代理下载并导入：已传输 %s", humanBytes(total)))
+		if cw.bytes != nil {
+			// 写出的 tar 带有文件头，略大于各层之和
+			cw.bytes(min(total, cw.total), cw.total)
+		}
 	}
 	return n, err
 }
 
+// layersSize 返回镜像各层压缩后的总字节数，读取清单失败时为 0。
+func layersSize(img v1.Image) int64 {
+	mf, err := img.Manifest()
+	if err != nil {
+		return 0
+	}
+	var n int64
+	for _, l := range mf.Layers {
+		n += l.Size
+	}
+	return n
+}
+
 // pullViaProxy 由 Gately 经配置的代理从镜像仓库下载镜像，再通过 /images/load 导入 Docker 守护进程。
 // 这样守护进程自身无需配置代理。导入后镜像以原引用命名。仅支持带标签的引用（含省略标签的 latest）。
-func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, progress func(string)) error {
+func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, rep pullReporter) error {
+	progress := rep.addLine
 	setting := m.proxySetting()
 	if strings.Contains(ref, "@") {
 		return errors.New("经代理拉取暂不支持摘要引用")
@@ -140,7 +161,7 @@ func (m *Module) pullViaProxy(ctx context.Context, c *Client, ref string, progre
 	tmp, _ := name.NewTag(tmpRef)
 
 	pr, pw := io.Pipe()
-	cw := &countWriter{w: pw, progress: progress, last: time.Now()}
+	cw := &countWriter{w: pw, progress: progress, last: time.Now(), bytes: rep.bytes, total: layersSize(img)}
 	go func() {
 		// 写出失败（含上下文取消）时关闭管道，让导入端立即报错
 		pw.CloseWithError(tarball.Write(tmp, img, cw))

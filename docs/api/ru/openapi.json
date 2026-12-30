@@ -19375,7 +19375,7 @@
     },
     "/api/docker/containers/upgrade-batch": {
       "post": {
-        "description": "Требуемое разрешение: `docker:write`.",
+        "description": "Одновременно загружается до 3 образов; остановка старого контейнера, пересоздание и запуск выполняются по одному в переданном порядке, контейнер самого Gately идёт последним. Возвращает ID задачи; ход выполнения — в `items` ответа `GET /api/docker/tasks/{id}`.\n\nТребуемое разрешение: `docker:write`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23020,7 +23020,7 @@
     },
     "/api/docker/tasks/{id}": {
       "get": {
-        "description": "Требуемое разрешение: `docker:read`.",
+        "description": "Задачи пакетного обновления содержат `items`, по одному на контейнер: `state` — pending, running, done, failed или skipped; при running `phase` — pulling (загрузка образа), pulled (ожидает переключения) или switching (пересоздание), `downloaded` и `total` — загруженные байты и известный на данный момент общий объём; `newId` — ID пересозданного контейнера, `details` — журнал этого контейнера.\n\nТребуемое разрешение: `docker:read`.",
         "parameters": [
           {
             "in": "path",
