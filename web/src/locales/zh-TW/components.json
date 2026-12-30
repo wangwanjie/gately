@@ -69,6 +69,8 @@
     },
     "field": {
       "ip": "IP",
+      "country": "國家/地區",
+      "asn": "ASN",
       "host": "網域",
       "site": "站點",
       "status": "狀態碼",

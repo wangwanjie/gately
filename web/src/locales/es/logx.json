@@ -96,6 +96,8 @@
   },
   "field": {
     "ip": "IP",
+    "country": "País/región",
+    "asn": "ASN",
     "host": "Dominio",
     "site": "Sitio",
     "status": "Código de estado",

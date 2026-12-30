@@ -27,5 +27,17 @@
   "copyLink": "Copy link",
   "copyAfterSave": "Available to copy after saving",
   "addShareLink": "Add share link",
-  "shareHelp": "Opening the link once grants a sign-in-free session of up to 24 hours. 0 uses means unlimited; redemption counts reset after a restart; deleting a link immediately invalidates the sessions it issued"
+  "shareHelp": "Opening the link once grants a sign-in-free session of up to 24 hours. 0 uses means unlimited; redemption counts reset after a restart; deleting a link immediately invalidates the sessions it issued",
+  "countrySelectPlaceholder": "Search or type 2-letter ISO codes (e.g. CN, HK, US)",
+  "countryGroup": {
+    "cn": "+ Mainland China",
+    "greaterChina": "+ Greater China",
+    "sea": "+ Southeast Asia"
+  },
+  "clearAll": "Clear",
+  "asnFilter": "ASN filter",
+  "asnList": "ASNs",
+  "asnSelectPlaceholder": "Pick a common provider or enter AS15169",
+  "asnLoaded": "ASN database loaded.",
+  "asnMissing": "No ASN database imported yet; filtering is inactive (import it in Global settings)."
 }

@@ -96,6 +96,8 @@
   },
   "field": {
     "ip": "IP",
+    "country": "国・地域",
+    "asn": "ASN",
     "host": "ドメイン",
     "site": "サイト",
     "status": "ステータスコード",

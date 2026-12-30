@@ -185,9 +185,14 @@ func (m *Module) Init(env module.Env) error {
 	if err := m.auth.oidc.set(m.cfg.Settings.OIDC); err != nil {
 		m.logs.Add(logbuf.LevelWarn, "", "OIDC 身份提供方未启动: "+err.Error())
 	}
-	// 已导入过 GeoIP 数据库时随模块加载，失败只记录日志
+	// 已导入过 GeoIP / ASN 数据库时随模块加载，失败只记录日志
 	if _, err := os.Stat(m.geoipPath()); err == nil {
 		if err := geoip.Default.Load(m.geoipPath()); err != nil {
+			m.logs.Add(logbuf.LevelWarn, "", err.Error())
+		}
+	}
+	if _, err := os.Stat(m.asnGeoipPath()); err == nil {
+		if err := geoip.DefaultASN.Load(m.asnGeoipPath()); err != nil {
 			m.logs.Add(logbuf.LevelWarn, "", err.Error())
 		}
 	}
@@ -629,6 +634,11 @@ func (m *Module) Routes(r module.Router) {
 	r.HandleFunc("POST /geoip/upload", m.handleGeoIPUpload)
 	r.HandleFunc("POST /geoip/download", m.handleGeoIPDownload)
 	r.HandleFunc("DELETE /geoip", m.handleGeoIPDelete)
+	r.HandleFunc("GET /geoip/asn", m.handleASNGeoIPInfo)
+	r.HandleFunc("GET /geoip/asn/search", m.handleASNGeoIPSearch)
+	r.HandleFunc("POST /geoip/asn/upload", m.handleASNGeoIPUpload)
+	r.HandleFunc("POST /geoip/asn/download", m.handleASNGeoIPDownload)
+	r.HandleFunc("DELETE /geoip/asn", m.handleASNGeoIPDelete)
 	module.DocOf(r, "GET /bans", module.Doc{Summary: "当前被封禁的 IP", Resp: []BanInfo{}})
 	module.DocOf(r, "POST /bans", module.Doc{Summary: "手动封禁 IP（seconds 为 0 表示 24 小时，-1 表示永久）", Req: &banRequest{}})
 	module.DocOf(r, "DELETE /bans", module.Doc{Summary: "解除封禁（body 为 {\"key\": 地址}）", Req: &banRequest{}})
@@ -636,6 +646,11 @@ func (m *Module) Routes(r module.Router) {
 	module.DocOf(r, "POST /geoip/upload", module.Doc{Summary: "上传 GeoIP 数据库（multipart 字段 file，.mmdb）"})
 	module.DocOf(r, "DELETE /geoip", module.Doc{Summary: "移除 GeoIP 数据库", Resp: &geoip.Info{}})
 	module.DocOf(r, "POST /geoip/download", module.Doc{Summary: "从地址下载 GeoIP 数据库（.mmdb）", Req: &geoipDownload{}})
+	module.DocOf(r, "GET /geoip/asn", module.Doc{Summary: "ASN 数据库状态", Resp: &geoip.Info{}})
+	module.DocOf(r, "GET /geoip/asn/search", module.Doc{Summary: "检索已加载 ASN 数据库中的全部编号与组织名（?q=关键词&ids=编号列表&limit=50）", Resp: &asnSearchResult{}})
+	module.DocOf(r, "POST /geoip/asn/upload", module.Doc{Summary: "上传 ASN 数据库（multipart 字段 file，.mmdb）"})
+	module.DocOf(r, "DELETE /geoip/asn", module.Doc{Summary: "移除 ASN 数据库", Resp: &geoip.Info{}})
+	module.DocOf(r, "POST /geoip/asn/download", module.Doc{Summary: "从地址下载 ASN 数据库（.mmdb）", Req: &geoipDownload{}})
 }
 
 // totpSecrets 返回共享用户的 TOTP 密钥明文，按用户名索引；未启用二次验证的用户值为空字符串。

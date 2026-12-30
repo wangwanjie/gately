@@ -1595,6 +1595,17 @@
         },
         "type": "object"
       },
+      "geoip.ASNResult": {
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "org": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "geoip.Info": {
         "properties": {
           "buildTime": {
@@ -6875,6 +6886,15 @@
           "adminPass": {
             "type": "boolean"
           },
+          "asnMode": {
+            "type": "string"
+          },
+          "asns": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "authOptional": {
             "type": "boolean"
           },
@@ -7965,6 +7985,23 @@
               "type": "string"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.asnSearchResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/geoip.ASNResult"
+            },
+            "type": "array"
+          },
+          "loaded": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
           }
         },
         "type": "object"
@@ -32930,7 +32967,7 @@
     },
     "/api/geoip/lookup": {
       "get": {
-        "description": "Recherche les adresses dans la base GeoIP importée dans le service Web. `ip` est une adresse (répétable ou séparée par des virgules, 200 au plus par requête ; un port ou une longueur de préfixe est accepté et l'adresse qu'il contient est recherchée) ; `lang` est la langue de l'interface (comme `zh-CN` ou `en`), qui choisit la langue des noms de région et de ville, avec repli sur l'anglais si la base ne la contient pas. Renvoie `loaded` (si une base est importée), `city` (s'il s'agit d'une base de villes) et `items`, indexé par l'adresse demandée, avec `country` (code pays, `LAN` pour les adresses privées et locales), `region` (État, province ou autre division de premier niveau) et `city`. Une base de pays ne donne que `country` ; les adresses absentes de la base n'apparaissent pas. Toute identité connectée et tout jeton d'API peuvent l'appeler.\n\nTout jeton d'API valide peut y accéder, sans permission spécifique.",
+        "description": "Recherche des adresses dans les bases GeoIP et ASN importées dans le service Web. `ip` est une adresse (répétable ou séparée par des virgules, jusqu’à 200 par requête ; port ou longueur de préfixe acceptés), `lang` est la langue de l’interface (`zh-CN`, `en`, etc.) pour les noms de région et de ville (anglais par défaut). Retourne `loaded` (base GeoIP importée), `city` (base ville), `asnLoaded` (base ASN importée) et `items` indexé par adresse : `country` (`LAN` pour les adresses privées/locales), `region`, `city`, `asn` et `asnOrg`. Une base pays ne fournit que `country` ; si seule la base ASN est chargée, `asn`/`asnOrg` sont tout de même retournés ; les adresses absentes sont omises. Accessible à toute session connectée et à tout jeton API.\n\nTout jeton d'API valide peut y accéder, sans permission spécifique.",
         "responses": {
           "200": {
             "description": "Succès"
@@ -72276,6 +72313,289 @@
           "Service Web"
         ],
         "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn": {
+      "delete": {
+        "description": "Permission requise : `webservice:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/geoip.Info"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Supprimer la base ASN",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Permission requise : `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/geoip.Info"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "État de la base de données ASN",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/download": {
+      "post": {
+        "description": "Permission requise : `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.geoipDownload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Télécharger la base ASN (.mmdb) depuis une URL",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/search": {
+      "get": {
+        "description": "Permission requise : `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.asnSearchResult"
+                }
+              }
+            },
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rechercher tous les numéros ASN et organisations dans la base ASN chargée (?q=mot\u0026ids=liste\u0026limit=50)",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/upload": {
+      "post": {
+        "description": "Permission requise : `webservice:write`.",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Paramètres de requête incorrects"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Jeton invalide, expiré ou non connecté"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Il manque au jeton la permission requise"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Téléverser la base ASN (champ multipart file, .mmdb)",
+        "tags": [
+          "Service Web"
+        ],
+        "x-required-scope": "webservice:write",
         "x-token-allowed": true
       }
     },

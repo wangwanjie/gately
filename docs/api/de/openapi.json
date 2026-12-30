@@ -1595,6 +1595,17 @@
         },
         "type": "object"
       },
+      "geoip.ASNResult": {
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "org": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "geoip.Info": {
         "properties": {
           "buildTime": {
@@ -6875,6 +6886,15 @@
           "adminPass": {
             "type": "boolean"
           },
+          "asnMode": {
+            "type": "string"
+          },
+          "asns": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "authOptional": {
             "type": "boolean"
           },
@@ -7965,6 +7985,23 @@
               "type": "string"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.asnSearchResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/geoip.ASNResult"
+            },
+            "type": "array"
+          },
+          "loaded": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
           }
         },
         "type": "object"
@@ -32930,7 +32967,7 @@
     },
     "/api/geoip/lookup": {
       "get": {
-        "description": "Fragt Adressen in der im Web-Dienst importierten GeoIP-Datenbank ab. `ip` ist eine Adresse (wiederholbar oder kommagetrennt, höchstens 200 pro Abfrage; Port oder Präfixlänge sind erlaubt, abgefragt wird die enthaltene Adresse); `lang` ist die Oberflächensprache (z. B. `zh-CN` oder `en`) und bestimmt die Sprache der Regions- und Städtenamen, mit Englisch als Rückfall, wenn die Datenbank sie nicht enthält. Liefert `loaded` (ob eine Datenbank importiert ist), `city` (ob es eine Städtedatenbank ist) und `items`, nach der abgefragten Adresse geordnet, mit `country` (Ländercode, `LAN` für private und lokale Adressen), `region` (Bundesland, Provinz oder andere erste Verwaltungsebene) und `city`. Eine Länderdatenbank liefert nur `country`; Adressen, die nicht in der Datenbank stehen, fehlen. Jede angemeldete Identität und jedes API-Token darf sie aufrufen.\n\nJedes gültige API-Token hat Zugriff; eine bestimmte Berechtigung ist nicht erforderlich.",
+        "description": "Schlägt Adressen in den im Webdienst importierten GeoIP- und ASN-Datenbanken nach. `ip` ist eine Adresse (wiederholbar oder kommagetrennt, bis zu 200 pro Abfrage; Port oder Präfixlänge erlaubt), `lang` die UI-Sprache (z. B. `zh-CN`, `en`) für Regions- und Stadtnamen mit Fallback auf Englisch. Gibt `loaded` (GeoIP-Datenbank importiert), `city` (Stadtdatenbank), `asnLoaded` (ASN-Datenbank importiert) und `items` nach angefragter Adresse zurück: `country` (`LAN` für private/lokale Adressen), `region`, `city`, `asn` und `asnOrg`. Eine Länderdatenbank liefert nur `country`; ist nur eine ASN-Datenbank geladen, werden dennoch `asn`/`asnOrg` zurückgegeben; unbekannte Adressen entfallen. Alle angemeldeten Identitäten und API-Tokens dürfen diesen Endpunkt aufrufen.\n\nJedes gültige API-Token hat Zugriff; eine bestimmte Berechtigung ist nicht erforderlich.",
         "responses": {
           "200": {
             "description": "Erfolgreich"
@@ -72276,6 +72313,289 @@
           "Web-Dienst"
         ],
         "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn": {
+      "delete": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/geoip.Info"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ASN-Datenbank entfernen",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      },
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/geoip.Info"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ASN-Datenbankstatus",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/download": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webservice.geoipDownload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ASN-Datenbank (.mmdb) von URL herunterladen",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/search": {
+      "get": {
+        "description": "Erforderliche Berechtigung: `webservice:read`.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webservice.asnSearchResult"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Alle ASN-Nummern und Organisationen in der geladenen ASN-Datenbank durchsuchen (?q=Suchbegriff\u0026ids=Liste\u0026limit=50)",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:read",
+        "x-token-allowed": true
+      }
+    },
+    "/api/webservice/geoip/asn/upload": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `webservice:write`.",
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ASN-Datenbank hochladen (multipart-Feld file, .mmdb)",
+        "tags": [
+          "Web-Dienst"
+        ],
+        "x-required-scope": "webservice:write",
         "x-token-allowed": true
       }
     },

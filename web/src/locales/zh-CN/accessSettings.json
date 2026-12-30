@@ -23,5 +23,10 @@
   "geoProxy": "下载代理",
   "geoCountryOnly": "当前为国家库，IP 归属地只显示国家；导入城市库（如 DB-IP City Lite）可显示到省和城市",
   "ipGeo": "显示 IP 归属地",
-  "ipGeoHelp": "在访客审计、封禁列表、实时连接、日志等显示 IP 的地方标出国家、省和城市；只对当前浏览器生效"
+  "ipGeoHelp": "在访客审计、封禁列表、实时连接、日志等显示 IP 的地方标出国家、省和城市；只对当前浏览器生效",
+  "asnDbLabel": "ASN 数据库",
+  "asnNotImported": "未导入。用于按机房/运营商 ASN 过滤（支持 GeoLite2-ASN / DB-IP ASN Lite .mmdb 或 .mmdb.gz）",
+  "asnUrlPlaceholder": "或填写 ASN .mmdb 下载地址",
+  "asnImported": "ASN 数据库已导入",
+  "asnDownloaded": "ASN 数据库已下载并加载"
 }

@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/geoip"
 	"github.com/wangwanjie/gately/internal/httpx"
 )
 
@@ -91,10 +92,34 @@ type activeReq struct {
 	upstream atomic.Pointer[upstream]
 	// locStats 为直接处理这个请求的分路径规则（拒绝或输出内容）的统计，写出响应时登记字节数；其他请求为 nil
 	locStats atomic.Pointer[upstreamStats]
+	// geoOnce 保证单次请求内最多查询一次 GeoIP/ASN 库，避免访问控制检查、拒绝日志与访问日志重复加锁查库
+	geoOnce    sync.Once
+	geoCountry string
+	geoASN     geoip.ASNResult
 }
 
 // ctxKeyActiveReq 为请求上下文中登记项的键。
 type ctxKeyActiveReq struct{}
+
+// clientGeo 返回客户端地址的国家代码与 ASN 信息；同一请求内通过 activeReq 缓存，最多查库一次。
+// 内网或无效地址直接返回零值；单测等无 activeReq 上下文时直接查询。
+func clientGeo(r *http.Request, a netip.Addr) (string, geoip.ASNResult) {
+	if !a.IsValid() || geoip.IsLocal(a) {
+		return "", geoip.ASNResult{}
+	}
+	lookup := func() (string, geoip.ASNResult) {
+		return geoip.Default.Country(a), geoip.DefaultASN.Lookup(a)
+	}
+	if r != nil {
+		if ar, _ := r.Context().Value(ctxKeyActiveReq{}).(*activeReq); ar != nil {
+			ar.geoOnce.Do(func() {
+				ar.geoCountry, ar.geoASN = lookup()
+			})
+			return ar.geoCountry, ar.geoASN
+		}
+	}
+	return lookup()
+}
 
 // close 断开请求：取消请求上下文（反向代理随之结束后端请求、关闭已升级的后端连接），
 // 并关闭已接管的连接。后续写出的响应会被丢弃，处理结束后由 ServeHTTP 中断连接或请求流。

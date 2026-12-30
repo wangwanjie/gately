@@ -69,6 +69,8 @@
     },
     "field": {
       "ip": "IP",
+      "country": "국가/지역",
+      "asn": "ASN",
       "host": "도메인",
       "site": "사이트",
       "status": "상태",

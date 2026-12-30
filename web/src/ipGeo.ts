@@ -3,9 +3,19 @@
 
 // GeoLoc 是 /api/geoip/lookup 返回的一个地址的归属地；country 为国家代码，内网与本机地址为 LAN
 export interface GeoLoc {
-  country: string
+  country?: string
   region?: string
   city?: string
+  asn?: number
+  asnOrg?: string
+}
+
+// asnLabel 把自治系统信息格式化为「AS15169 Google LLC」；无 ASN 编号时返回空串。
+export function asnLabel(loc: GeoLoc | undefined): string {
+  if (!loc?.asn) {
+    return ''
+  }
+  return loc.asnOrg ? `AS${loc.asn} ${loc.asnOrg}` : `AS${loc.asn}`
 }
 
 const ipLike = /^[0-9a-fA-F:.]+(\/\d{1,3})?$/

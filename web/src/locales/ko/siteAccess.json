@@ -27,5 +27,17 @@
   "copyLink": "링크 복사",
   "copyAfterSave": "저장 후 복사할 수 있습니다",
   "addShareLink": "공유 링크 추가",
-  "shareHelp": "링크로 한 번 접속하면 최대 24시간 동안 로그인 없이 쓸 수 있는 세션을 받습니다. 횟수가 0이면 제한이 없고, 사용 횟수는 재시작하면 초기화되며, 링크를 삭제하면 이미 발급된 세션도 즉시 무효가 됩니다"
+  "shareHelp": "링크로 한 번 접속하면 최대 24시간 동안 로그인 없이 쓸 수 있는 세션을 받습니다. 횟수가 0이면 제한이 없고, 사용 횟수는 재시작하면 초기화되며, 링크를 삭제하면 이미 발급된 세션도 즉시 무효가 됩니다",
+  "countrySelectPlaceholder": "2자리 ISO 코드 검색 또는 입력 (예: CN, HK, US)",
+  "countryGroup": {
+    "cn": "+ 중국 본토",
+    "greaterChina": "+ 중화권",
+    "sea": "+ 동남아시아"
+  },
+  "clearAll": "지우기",
+  "asnFilter": "ASN 필터",
+  "asnList": "ASN 번호",
+  "asnSelectPlaceholder": "주요 제공업체 선택 또는 AS15169 입력",
+  "asnLoaded": "ASN 데이터베이스가 로드되었습니다.",
+  "asnMissing": "ASN 데이터베이스가 아직 없어 필터가 비활성화되었습니다 (전역 설정에서 가져오기)."
 }

@@ -27,5 +27,17 @@
   "copyLink": "複製連結",
   "copyAfterSave": "儲存後可複製",
   "addShareLink": "新增分享連結",
-  "shareHelp": "持連結存取一次即可取得最長 24 小時的免登入工作階段。次數為 0 表示不限；兌換次數在重新啟動後歸零；刪除連結後已發出的工作階段立即失效"
+  "shareHelp": "持連結存取一次即可取得最長 24 小時的免登入工作階段。次數為 0 表示不限；兌換次數在重新啟動後歸零；刪除連結後已發出的工作階段立即失效",
+  "countrySelectPlaceholder": "搜尋或輸入兩位 ISO 代碼（如 CN、HK、US）",
+  "countryGroup": {
+    "cn": "+ 中國大陸",
+    "greaterChina": "+ 大中華區",
+    "sea": "+ 東南亞常用"
+  },
+  "clearAll": "清空",
+  "asnFilter": "ASN 過濾",
+  "asnList": "ASN 編號",
+  "asnSelectPlaceholder": "選擇常見雲端/電信商或輸入 AS15169",
+  "asnLoaded": "ASN 資料庫已載入。",
+  "asnMissing": "尚未匯入 ASN 資料庫，過濾暫不生效（在「全域設定」中匯入）。"
 }

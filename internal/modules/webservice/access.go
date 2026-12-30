@@ -122,13 +122,43 @@ func normalizeCountryFilter(mode string, countries []string) ([]string, error) {
 	return codes, nil
 }
 
-// validateAccess 校验并规范化站点的国家过滤、路径规则与分享链接。
+// normalizeASNFilter 校验并规范化 ASN 过滤模式与编号列表。
+func normalizeASNFilter(mode string, list []uint32) ([]uint32, error) {
+	switch mode {
+	case CountryOff, CountryAllow, CountryDeny:
+	default:
+		return nil, fmt.Errorf("未知的 ASN 过滤模式 %q", mode)
+	}
+	seen := map[uint32]bool{}
+	var out []uint32
+	for _, n := range list {
+		if n == 0 {
+			return nil, errors.New("ASN 编号必须大于 0")
+		}
+		if seen[n] {
+			continue
+		}
+		seen[n] = true
+		out = append(out, n)
+	}
+	if mode != CountryOff && len(out) == 0 {
+		return nil, errors.New("启用 ASN 过滤时至少填写一个 ASN 编号")
+	}
+	return out, nil
+}
+
+// validateAccess 校验并规范化站点的国家过滤、ASN 过滤、路径规则与分享链接。
 func (s *Site) validateAccess() error {
 	codes, err := normalizeCountryFilter(s.CountryMode, s.Countries)
 	if err != nil {
 		return err
 	}
 	s.Countries = codes
+	asns, err := normalizeASNFilter(s.ASNMode, s.ASNs)
+	if err != nil {
+		return err
+	}
+	s.ASNs = asns
 
 	rules := map[string]bool{}
 	for i := range s.Rules {
@@ -267,7 +297,18 @@ func (h *siteHandler) needAuth(rule *compiledRule) bool {
 
 // countryAllowed 按国家过滤设置判断客户端是否允许访问。
 func (h *siteHandler) countryAllowed(a netip.Addr) bool {
-	return countryPermits(h.site.CountryMode, h.countries, a)
+	return h.countryAllowedReq(nil, a)
+}
+
+func (h *siteHandler) countryAllowedReq(r *http.Request, a netip.Addr) bool {
+	if h.site.CountryMode == CountryOff || geoip.IsLocal(a) {
+		return true
+	}
+	if !geoip.Default.Info().Loaded {
+		return true
+	}
+	code, _ := clientGeo(r, a)
+	return countryCodePermits(h.site.CountryMode, h.countries, code)
 }
 
 // countryPermits 按国家过滤模式与国家代码集合判断地址是否允许访问，站点与监听器共用。
@@ -279,13 +320,53 @@ func countryPermits(mode string, countries map[string]bool, a netip.Addr) bool {
 	if !geoip.Default.Info().Loaded {
 		return true
 	}
-	code := geoip.Default.Country(a)
+	return countryCodePermits(mode, countries, geoip.Default.Country(a))
+}
+
+func countryCodePermits(mode string, countries map[string]bool, code string) bool {
 	in := countries[code]
 	if mode == CountryAllow {
 		return in
 	}
 	// 黑名单模式下，库中查不到的地址放行
 	return code == "" || !in
+}
+
+// asnAllowed 按 ASN 过滤设置判断客户端是否允许访问。
+func (h *siteHandler) asnAllowed(a netip.Addr) bool {
+	return h.asnAllowedReq(nil, a)
+}
+
+func (h *siteHandler) asnAllowedReq(r *http.Request, a netip.Addr) bool {
+	if h.site.ASNMode == CountryOff || geoip.IsLocal(a) {
+		return true
+	}
+	if !geoip.DefaultASN.Info().Loaded {
+		return true
+	}
+	_, res := clientGeo(r, a)
+	return asnNumberPermits(h.site.ASNMode, h.asns, res.Number)
+}
+
+// asnPermits 按 ASN 过滤模式与编号集合判断地址是否允许访问。
+// 内网地址始终放行；ASN 数据库未加载时放行（避免误锁全部访客），界面会提示。
+func asnPermits(mode string, asns map[uint32]bool, a netip.Addr) bool {
+	if mode == CountryOff || geoip.IsLocal(a) {
+		return true
+	}
+	if !geoip.DefaultASN.Info().Loaded {
+		return true
+	}
+	return asnNumberPermits(mode, asns, geoip.DefaultASN.Number(a))
+}
+
+func asnNumberPermits(mode string, asns map[uint32]bool, n uint32) bool {
+	in := asns[n]
+	if mode == CountryAllow {
+		return in
+	}
+	// 黑名单模式下，库中查不到的地址放行
+	return n == 0 || !in
 }
 
 // shareSession 是通过分享链接建立的会话 Cookie 内容。

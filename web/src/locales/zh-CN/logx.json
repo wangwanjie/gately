@@ -96,6 +96,8 @@
   },
   "field": {
     "ip": "IP",
+    "country": "国家/地区",
+    "asn": "ASN",
     "host": "域名",
     "site": "站点",
     "status": "状态码",

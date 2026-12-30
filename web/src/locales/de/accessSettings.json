@@ -23,5 +23,10 @@
   "geoProxy": "Download-Proxy",
   "geoCountryOnly": "Dies ist eine Länderdatenbank, IP-Standorte zeigen daher nur das Land. Importieren Sie eine Städtedatenbank (z. B. DB-IP City Lite), um Region und Stadt anzuzeigen",
   "ipGeo": "IP-Standort anzeigen",
-  "ipGeoHelp": "Zeigt Land, Region und Stadt neben IP-Adressen in Besucherprüfung, Sperrlisten, aktiven Verbindungen, Protokollen usw. Gilt nur für diesen Browser"
+  "ipGeoHelp": "Zeigt Land, Region und Stadt neben IP-Adressen in Besucherprüfung, Sperrlisten, aktiven Verbindungen, Protokollen usw. Gilt nur für diesen Browser",
+  "asnDbLabel": "ASN-Datenbank",
+  "asnNotImported": "Nicht importiert. Für ASN-Filterung (GeoLite2-ASN / DB-IP ASN Lite .mmdb oder .mmdb.gz)",
+  "asnUrlPlaceholder": "Oder Download-URL für ASN .mmdb eingeben",
+  "asnImported": "ASN-Datenbank importiert",
+  "asnDownloaded": "ASN-Datenbank heruntergeladen und geladen"
 }

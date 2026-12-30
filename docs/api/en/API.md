@@ -601,6 +601,11 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | Upload a GeoIP database (multipart field file, .mmdb) |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | Download a GeoIP database (.mmdb) from a URL |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | Remove the GeoIP database |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | ASN database status |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | Search all ASN numbers and organizations in the loaded ASN database (?q=keyword&ids=list&limit=50) |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | Upload an ASN database (multipart field file, .mmdb) |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | Download an ASN database (.mmdb) from a URL |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | Remove ASN database |
 
 ## Intrusion Prevention
 
@@ -2054,6 +2059,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `clients` | Map of `frp.ClientStatus` |
 | `servers` | Map of `frp.ServerSummary` |
+
+### geoip.ASNResult
+
+| Field | Type |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
 
 ### geoip.Info
 
@@ -4225,6 +4237,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | Array of integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4625,6 +4639,14 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `selfServicePassword` | boolean |
 | `sites` | Array of `webservice.UserSite` |
 | `ssoDomains` | Array of string |
+
+### webservice.asnSearchResult
+
+| Field | Type |
+| --- | --- |
+| `items` | Array of `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

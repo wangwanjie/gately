@@ -601,6 +601,11 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | Subir la base de datos GeoIP (campo multipart file, .mmdb) |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | Descargar la base de datos GeoIP (.mmdb) desde una dirección |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | Quitar la base de datos GeoIP |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | Estado de la base de datos ASN |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | Buscar todos los números ASN y organizaciones en la base ASN cargada (?q=palabra&ids=lista&limit=50) |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | Subir la base de datos ASN (campo multipart file, .mmdb) |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | Descargar la base de datos ASN (.mmdb) desde una URL |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | Eliminar base de datos ASN |
 
 ## Prevención de intrusiones
 
@@ -2054,6 +2059,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `clients` | Mapa de `frp.ClientStatus` |
 | `servers` | Mapa de `frp.ServerSummary` |
+
+### geoip.ASNResult
+
+| Campo | Tipo |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
 
 ### geoip.Info
 
@@ -4225,6 +4237,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | Lista de integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4625,6 +4639,14 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `selfServicePassword` | boolean |
 | `sites` | Lista de `webservice.UserSite` |
 | `ssoDomains` | Lista de string |
+
+### webservice.asnSearchResult
+
+| Campo | Tipo |
+| --- | --- |
+| `items` | Lista de `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

@@ -23,5 +23,10 @@
   "geoProxy": "다운로드 프록시",
   "geoCountryOnly": "국가 데이터베이스이므로 IP 위치는 국가만 표시됩니다. 도시 데이터베이스(DB-IP City Lite 등)를 가져오면 지역과 도시까지 표시됩니다",
   "ipGeo": "IP 위치 표시",
-  "ipGeoHelp": "방문자 감사, 차단 목록, 실시간 연결, 로그 등 IP가 표시되는 곳에 국가, 지역, 도시를 표시합니다. 이 브라우저에만 적용됩니다"
+  "ipGeoHelp": "방문자 감사, 차단 목록, 실시간 연결, 로그 등 IP가 표시되는 곳에 국가, 지역, 도시를 표시합니다. 이 브라우저에만 적용됩니다",
+  "asnDbLabel": "ASN 데이터베이스",
+  "asnNotImported": "가져오지 않음. ASN 필터링에 사용됩니다 (GeoLite2-ASN / DB-IP ASN Lite .mmdb / .mmdb.gz 지원)",
+  "asnUrlPlaceholder": "또는 ASN .mmdb 다운로드 URL 입력",
+  "asnImported": "ASN 데이터베이스를 가져왔습니다",
+  "asnDownloaded": "ASN 데이터베이스를 다운로드하고 로드했습니다"
 }

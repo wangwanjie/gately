@@ -80,6 +80,8 @@ export interface Site {
   forwardAuth: { url: string; loginUrl: string; loginFromLocation?: boolean; copyHeaders: string[] | null }
   countryMode: string
   countries: string[] | null
+  asnMode?: string
+  asns?: number[] | null
   // denyClose 为 true 时访问控制拒绝的请求直接断开连接（记为 444），不返回 403
   denyClose: boolean
   // knock 为准入的敲门规则 key：来源地址须持有该规则的有效授权才能访问；knockLan 为局域网地址免放行
@@ -318,6 +320,8 @@ export function emptySite(): Site {
     forwardAuth: { url: '', loginUrl: '', loginFromLocation: false, copyHeaders: [] },
     countryMode: '',
     countries: [],
+    asnMode: '',
+    asns: [],
     denyClose: false,
     knock: '',
     knockLan: false,
@@ -455,6 +459,8 @@ export function normalizeSiteDraft(src?: Site | null): Site {
   draft.ipDenyList = draft.ipDenyList ?? []
   draft.ipDenySets = draft.ipDenySets ?? []
   draft.countries = draft.countries ?? []
+  draft.asnMode = draft.asnMode ?? ''
+  draft.asns = draft.asns ?? []
   draft.rewrites = draft.rewrites ?? []
   draft.locations = draft.locations ?? []
   draft.userRoutes = draft.userRoutes ?? []

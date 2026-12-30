@@ -27,5 +27,17 @@
   "copyLink": "Copier le lien",
   "copyAfterSave": "Copiable après l'enregistrement",
   "addShareLink": "Ajouter un lien de partage",
-  "shareHelp": "L'ouverture du lien accorde une session sans connexion de 24 heures maximum. 0 utilisation signifie illimité ; les compteurs d'utilisation sont remis à zéro après un redémarrage ; la suppression d'un lien invalide immédiatement les sessions qu'il a émises"
+  "shareHelp": "L'ouverture du lien accorde une session sans connexion de 24 heures maximum. 0 utilisation signifie illimité ; les compteurs d'utilisation sont remis à zéro après un redémarrage ; la suppression d'un lien invalide immédiatement les sessions qu'il a émises",
+  "countrySelectPlaceholder": "Rechercher ou saisir un code ISO à 2 lettres (ex. CN, HK, US)",
+  "countryGroup": {
+    "cn": "+ Chine continentale",
+    "greaterChina": "+ Grande Chine",
+    "sea": "+ Asie du Sud-Est"
+  },
+  "clearAll": "Effacer",
+  "asnFilter": "Filtre ASN",
+  "asnList": "Numéros ASN",
+  "asnSelectPlaceholder": "Choisir un fournisseur ou saisir AS15169",
+  "asnLoaded": "Base ASN chargée.",
+  "asnMissing": "Aucune base ASN importée ; le filtre est inactif (importez-la dans Paramètres globaux)."
 }

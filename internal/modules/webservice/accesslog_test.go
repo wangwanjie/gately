@@ -1,15 +1,18 @@
 package webservice
 
 import (
+	"context"
 	"io"
 	"log"
 	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/wangwanjie/gately/internal/banlist"
+	"github.com/wangwanjie/gately/internal/geoip"
 	"github.com/wangwanjie/gately/internal/httpx"
 	"github.com/wangwanjie/gately/internal/logbuf"
 )
@@ -137,5 +140,73 @@ func TestAccessLogDenyAndAdmin(t *testing.T) {
 	shown := logs.Query(0, 0, 0, &logbuf.Filter{Status: []logbuf.StatusRange{{Min: 100, Max: 599}}, Hide: []logbuf.FieldCond{{Key: logbuf.FieldDeny, Value: logbuf.DenyBan}, {Key: logbuf.FieldAdmin}}})
 	if len(all) != 7 || len(shown) != 4 {
 		t.Errorf("全部访问日志 %d 条（期望 7），隐藏封禁与后台请求后 %d 条（期望 4）", len(all), len(shown))
+	}
+}
+
+// TestAccessLogGeoFields 验证已加载 GeoIP/ASN 库时，公网请求的日志附加 country/asn 字段，内网地址留空省略，且同一请求内缓存查询结果。
+func TestAccessLogGeoFields(t *testing.T) {
+	testCountryDB(t)
+	loadTestASNDB(t)
+	logs := logbuf.New(10, log.New(io.Discard, "", 0))
+	h := &siteHandler{
+		site: Site{Name: "测试站"},
+		log:  logs.Logger("测试站"),
+	}
+	pub := httptest.NewRequest("GET", "https://demo.test/hello", nil)
+	pub.Host = "demo.test"
+	pub.RemoteAddr = "1.0.0.1:44321"
+	h.reqLog(pub).Infof("public")
+
+	lan := httptest.NewRequest("GET", "https://demo.test/local", nil)
+	lan.Host = "demo.test"
+	lan.RemoteAddr = "127.0.0.1:44322"
+	h.reqLog(lan).Infof("local")
+
+	got := logs.Query(0, 0, 0, nil)
+	if len(got) != 2 {
+		t.Fatalf("期望 2 条日志，实际 %d", len(got))
+	}
+	// Query 返回按新到旧或旧到新？按 message 匹配最稳
+	byMsg := map[string]logbuf.Fields{}
+	for _, e := range got {
+		byMsg[e.Message] = e.Fields
+	}
+	if f := byMsg["public"]; f[logbuf.FieldCountry] != "AU" || f[logbuf.FieldASN] != "" {
+		// 1.0.0.1 在 testCountryDB 中为 AU，在 loadTestASNDB 中未收录（仅收录 8.8.8.0/24、1.1.1.0/24）
+		t.Fatalf("1.0.0.1 字段不符: %+v", f)
+	}
+	pubASN := httptest.NewRequest("GET", "https://demo.test/asn", nil)
+	pubASN.Host = "demo.test"
+	pubASN.RemoteAddr = "8.8.8.8:44323"
+	h.reqLog(pubASN).Infof("google")
+	got = logs.Query(0, 0, 0, nil)
+	for _, e := range got {
+		byMsg[e.Message] = e.Fields
+	}
+	if f := byMsg["google"]; f[logbuf.FieldASN] != "AS15169" || f["asnOrg"] != "" {
+		t.Fatalf("8.8.8.8 ASN 字段不符（不应写入 asnOrg）: %+v", f)
+	}
+	if f := byMsg["local"]; f[logbuf.FieldCountry] != "" || f[logbuf.FieldASN] != "" {
+		t.Fatalf("内网地址不应附加国家/ASN 字段: %+v", f)
+	}
+
+	// 验证请求上下文中的 activeReq 在多次调用时只查一次库并保持一致结果
+	cachedReq := httptest.NewRequest("GET", "https://demo.test/cached", nil)
+	cachedReq.Host = "demo.test"
+	cachedReq.RemoteAddr = "8.8.8.8:44324"
+	ar := &activeReq{}
+	cachedReq = cachedReq.WithContext(context.WithValue(cachedReq.Context(), ctxKeyActiveReq{}, ar))
+	if !h.countryAllowedReq(cachedReq, netip.MustParseAddr("8.8.8.8")) {
+		// country 未启用，这里确保放行；若未触发 clientGeo 则显式触发一次后再关闭库
+	}
+	c1, a1 := clientGeo(cachedReq, netip.MustParseAddr("8.8.8.8"))
+	if a1.Number != 15169 || a1.Org != "GOOGLE" {
+		t.Fatalf("首次 clientGeo 结果不符: country=%q asn=%+v", c1, a1)
+	}
+	// 关闭 ASN 库后再次通过同一请求读取，必须命中 activeReq 缓存
+	geoip.DefaultASN.Close()
+	c2, a2 := clientGeo(cachedReq, netip.MustParseAddr("8.8.8.8"))
+	if c2 != c1 || a2 != a1 {
+		t.Fatalf("activeReq 缓存未命中: got (%q, %+v), want (%q, %+v)", c2, a2, c1, a1)
 	}
 }

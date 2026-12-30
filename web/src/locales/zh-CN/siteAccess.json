@@ -27,5 +27,17 @@
   "copyLink": "复制链接",
   "copyAfterSave": "保存后可复制",
   "addShareLink": "添加分享链接",
-  "shareHelp": "持链接访问一次即可获得最长 24 小时的免登录会话。次数为 0 表示不限；兑换次数在重启后清零；删除链接后已发出的会话立即失效"
+  "shareHelp": "持链接访问一次即可获得最长 24 小时的免登录会话。次数为 0 表示不限；兑换次数在重启后清零；删除链接后已发出的会话立即失效",
+  "countrySelectPlaceholder": "搜索或输入两位 ISO 代码（如 CN、HK、US）",
+  "countryGroup": {
+    "cn": "+ 中国大陆",
+    "greaterChina": "+ 大中华区",
+    "sea": "+ 东南亚常用"
+  },
+  "clearAll": "清空",
+  "asnFilter": "ASN 过滤",
+  "asnList": "ASN 编号",
+  "asnSelectPlaceholder": "选择常见云厂/运营商或输入 AS15169",
+  "asnLoaded": "ASN 数据库已加载。",
+  "asnMissing": "尚未导入 ASN 数据库，过滤暂不生效（在「全局设置」中导入）。"
 }

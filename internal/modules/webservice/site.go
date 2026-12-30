@@ -116,9 +116,10 @@ type siteHandler struct {
 	uncached http.Handler
 	rewrites []compiledRewrite
 	metrics  *siteMetrics
-	// rules 为预编译的路径规则（最长前缀在前），countries 为国家过滤集合
+	// rules 为预编译的路径规则（最长前缀在前），countries 与 asns 为国家与 ASN 过滤集合
 	rules     []compiledRule
 	countries map[string]bool
+	asns      map[uint32]bool
 	// listener 为所属监听的 key，deflt 表示这是监听的默认站点（处理未匹配任何站点域名的请求），供路径探测上报
 	listener string
 	deflt    bool
@@ -175,19 +176,26 @@ func setClientPort(h http.Header, ap netip.AddrPort) {
 	}
 }
 
-// reqLog 返回附带本次请求结构化字段（客户端 IP、域名、站点、方法、路径）的写入器，日志页可按这些字段过滤。
+// reqLog 返回附带本次请求结构化字段（客户端 IP、国家/ASN、域名、站点、方法、路径）的写入器，日志页可按这些字段过滤。
 func (h *siteHandler) reqLog(r *http.Request) *logbuf.Logger {
 	// 地址无效（例如经 unix socket 进入）时 String() 会得到 "invalid IP"，留空让 With 忽略该字段
-	ip := ""
+	ip, country, asn := "", "", ""
 	if a := clientAddr(r).Addr(); a.IsValid() {
 		ip = a.String()
+		var res geoip.ASNResult
+		country, res = clientGeo(r, a)
+		if res.Number != 0 {
+			asn = "AS" + strconv.FormatUint(uint64(res.Number), 10)
+		}
 	}
 	return h.log.With(logbuf.Fields{
-		logbuf.FieldIP:     ip,
-		logbuf.FieldHost:   hostOnly(r.Host),
-		logbuf.FieldSite:   h.site.Name,
-		logbuf.FieldMethod: r.Method,
-		logbuf.FieldPath:   r.URL.Path,
+		logbuf.FieldIP:      ip,
+		logbuf.FieldCountry: country,
+		logbuf.FieldASN:     asn,
+		logbuf.FieldHost:    hostOnly(r.Host),
+		logbuf.FieldSite:    h.site.Name,
+		logbuf.FieldMethod:  r.Method,
+		logbuf.FieldPath:    r.URL.Path,
 		// 同一请求的访问日志、后端错误、WAF 命中与入侵防护记录使用同一个关联 ID
 		logbuf.FieldRID: logbuf.RIDFrom(r.Context()),
 	})
@@ -254,6 +262,10 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	h.countries = map[string]bool{}
 	for _, c := range s.Countries {
 		h.countries[strings.ToUpper(c)] = true
+	}
+	h.asns = map[uint32]bool{}
+	for _, n := range s.ASNs {
+		h.asns[n] = true
 	}
 	if s.ForwardAuth.URL != "" {
 		h.fwd = newForwardAuther(s.ForwardAuth)
@@ -1364,9 +1376,17 @@ func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request) (relea
 		h.deny(w)
 		return noop, false
 	}
-	if !h.countryAllowed(client.Addr()) {
+	if !h.countryAllowedReq(r, client.Addr()) {
 		h.block(w, blockCountry)
-		h.reqLog(r).Warnf("拒绝 %s 访问 %s（国家过滤：%s）", client.Addr(), r.Host, geoip.Default.Country(client.Addr()))
+		code, _ := clientGeo(r, client.Addr())
+		h.reqLog(r).Warnf("拒绝 %s 访问 %s（国家过滤：%s）", client.Addr(), r.Host, code)
+		h.deny(w)
+		return noop, false
+	}
+	if !h.asnAllowedReq(r, client.Addr()) {
+		h.block(w, blockCountry)
+		_, res := clientGeo(r, client.Addr())
+		h.reqLog(r).Warnf("拒绝 %s 访问 %s（ASN 过滤：AS%d %s）", client.Addr(), r.Host, res.Number, res.Org)
 		h.deny(w)
 		return noop, false
 	}

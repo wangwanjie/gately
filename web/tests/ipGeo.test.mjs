@@ -1,7 +1,7 @@
 // IP 归属地显示辅助函数的单元测试：node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { countryName, geoParts, lookupKey } from '../src/ipGeo.ts'
+import { asnLabel, countryName, geoParts, lookupKey } from '../src/ipGeo.ts'
 
 test('lookupKey 取出要查询的地址', () => {
   assert.equal(lookupKey('1.2.3.4'), '1.2.3.4')
@@ -34,4 +34,11 @@ test('countryName 使用短名称，无法识别时返回代码', () => {
   assert.equal(countryName('HK', 'zh-CN'), '香港')
   assert.equal(countryName('CN', 'ja'), '中国')
   assert.equal(countryName('ZZZ', 'en'), 'ZZZ')
+})
+
+test('asnLabel 格式化 ASN 编号与组织名', () => {
+  assert.equal(asnLabel(undefined), '')
+  assert.equal(asnLabel({ country: 'LAN' }), '')
+  assert.equal(asnLabel({ country: 'US', asn: 15169, asnOrg: 'Google LLC' }), 'AS15169 Google LLC')
+  assert.equal(asnLabel({ asn: 13335 }), 'AS13335')
 })

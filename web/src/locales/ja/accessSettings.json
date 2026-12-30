@@ -23,5 +23,10 @@
   "geoProxy": "ダウンロード用プロキシ",
   "geoCountryOnly": "国別データベースのため、IP の所在地は国のみ表示されます。都市別データベース（DB-IP City Lite など）をインポートすると地域と都市まで表示されます",
   "ipGeo": "IP の所在地を表示",
-  "ipGeoHelp": "訪問者監査、ブロックリスト、リアルタイム接続、ログなど IP を表示する場所に国・地域・都市を表示します。このブラウザーにのみ適用されます"
+  "ipGeoHelp": "訪問者監査、ブロックリスト、リアルタイム接続、ログなど IP を表示する場所に国・地域・都市を表示します。このブラウザーにのみ適用されます",
+  "asnDbLabel": "ASN データベース",
+  "asnNotImported": "未インポート。ASN フィルタ用（GeoLite2-ASN / DB-IP ASN Lite の .mmdb / .mmdb.gz に対応）",
+  "asnUrlPlaceholder": "または ASN .mmdb のダウンロード URL を入力",
+  "asnImported": "ASN データベースをインポートしました",
+  "asnDownloaded": "ASN データベースをダウンロードして読み込みました"
 }

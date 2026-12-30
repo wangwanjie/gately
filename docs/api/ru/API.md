@@ -601,6 +601,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | Загрузить базу данных GeoIP (поле multipart file, .mmdb) |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | Скачать базу данных GeoIP (.mmdb) по адресу |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | Удалить базу данных GeoIP |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | Статус базы данных ASN |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | Поиск по всем номерам ASN и организациям в загруженной базе ASN (?q=запрос&ids=список&limit=50) |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | Загрузить базу ASN (multipart-поле file, .mmdb) |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | Скачать базу ASN (.mmdb) по URL |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | Удалить базу ASN |
 
 ## Защита от вторжений
 
@@ -2054,6 +2059,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `clients` | Словарь из `frp.ClientStatus` |
 | `servers` | Словарь из `frp.ServerSummary` |
+
+### geoip.ASNResult
+
+| Поле | Тип |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
 
 ### geoip.Info
 
@@ -4225,6 +4237,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | Массив из integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4625,6 +4639,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `selfServicePassword` | boolean |
 | `sites` | Массив из `webservice.UserSite` |
 | `ssoDomains` | Массив из string |
+
+### webservice.asnSearchResult
+
+| Поле | Тип |
+| --- | --- |
+| `items` | Массив из `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

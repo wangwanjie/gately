@@ -601,6 +601,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | 上传 GeoIP 数据库（multipart 字段 file，.mmdb） |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | 从地址下载 GeoIP 数据库（.mmdb） |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | 移除 GeoIP 数据库 |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | ASN 数据库状态 |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | 检索已加载 ASN 数据库中的全部编号与组织名（?q=关键词&ids=编号列表&limit=50） |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | 上传 ASN 数据库（multipart 字段 file，.mmdb） |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | 从地址下载 ASN 数据库（.mmdb） |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | 移除 ASN 数据库 |
 
 ## 入侵防护
 
@@ -2054,6 +2059,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `clients` | 映射 of `frp.ClientStatus` |
 | `servers` | 映射 of `frp.ServerSummary` |
+
+### geoip.ASNResult
+
+| 字段 | 类型 |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
 
 ### geoip.Info
 
@@ -4225,6 +4237,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | 数组 of integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4625,6 +4639,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `selfServicePassword` | boolean |
 | `sites` | 数组 of `webservice.UserSite` |
 | `ssoDomains` | 数组 of string |
+
+### webservice.asnSearchResult
+
+| 字段 | 类型 |
+| --- | --- |
+| `items` | 数组 of `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

@@ -601,6 +601,11 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | POST | `/api/webservice/geoip/upload` | `webservice:write` | GeoIP データベースをアップロード（multipart フィールド file、.mmdb） |
 | POST | `/api/webservice/geoip/download` | `webservice:write` | URL から GeoIP データベース（.mmdb）をダウンロード |
 | DELETE | `/api/webservice/geoip` | `webservice:write` | GeoIP データベースを削除 |
+| GET | `/api/webservice/geoip/asn` | `webservice:read` | ASN データベースの状態 |
+| GET | `/api/webservice/geoip/asn/search` | `webservice:read` | 読み込み済み ASN データベースの全番号と組織名を検索（?q=キーワード&ids=一覧&limit=50） |
+| POST | `/api/webservice/geoip/asn/upload` | `webservice:write` | ASN データベースをアップロード（multipart フィールド file、.mmdb） |
+| POST | `/api/webservice/geoip/asn/download` | `webservice:write` | URL から ASN データベース（.mmdb）をダウンロード |
+| DELETE | `/api/webservice/geoip/asn` | `webservice:write` | ASN データベースを削除 |
 
 ## 侵入防御
 
@@ -2054,6 +2059,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `clients` | マップ of `frp.ClientStatus` |
 | `servers` | マップ of `frp.ServerSummary` |
+
+### geoip.ASNResult
+
+| フィールド | 型 |
+| --- | --- |
+| `number` | integer |
+| `org` | string |
 
 ### geoip.Info
 
@@ -4225,6 +4237,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | --- | --- |
 | `accessLog` | boolean |
 | `adminPass` | boolean |
+| `asnMode` | string |
+| `asns` | 配列 of integer |
 | `authOptional` | boolean |
 | `basicAuth` | boolean |
 | `cache` | `webservice.CacheConfig` |
@@ -4625,6 +4639,14 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `selfServicePassword` | boolean |
 | `sites` | 配列 of `webservice.UserSite` |
 | `ssoDomains` | 配列 of string |
+
+### webservice.asnSearchResult
+
+| フィールド | 型 |
+| --- | --- |
+| `items` | 配列 of `geoip.ASNResult` |
+| `loaded` | boolean |
+| `total` | integer |
 
 ### webservice.banRequest
 

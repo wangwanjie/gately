@@ -58,6 +58,24 @@
         </div>
       </div>
     </el-form-item>
+    <el-form-item :label="t('accessSettings.asnDbLabel')">
+      <div class="rows">
+        <div v-if="asnGeo.loaded">
+          {{ t('accessSettings.geoLoaded', { type: asnGeo.type, buildTime: asnGeo.buildTime ? new Date(asnGeo.buildTime).toLocaleDateString() : '-', size: (asnGeo.size / 1024 / 1024).toFixed(1) }) }}
+          <el-button text size="small" type="danger" @click="removeAsnGeo">{{ t('accessSettings.remove') }}</el-button>
+        </div>
+        <div v-else class="meta">{{ t('accessSettings.asnNotImported') }}</div>
+        <div class="row">
+          <el-upload :show-file-list="false" :http-request="uploadAsn" accept=".mmdb,.gz,.tgz">
+            <el-button size="small" :icon="Upload" :loading="asnBusy">{{ t('accessSettings.uploadMmdb') }}</el-button>
+          </el-upload>
+        </div>
+        <div class="row">
+          <el-input v-model="asnGeoUrl" :placeholder="t('accessSettings.asnUrlPlaceholder')" class="mono flex" />
+          <el-button size="small" :loading="asnBusy" :disabled="!asnGeoUrl" @click="downloadAsn">{{ t('common.download') }}</el-button>
+        </div>
+      </div>
+    </el-form-item>
     <el-form-item :label="t('accessSettings.ipGeo')">
       <div class="rows">
         <el-switch v-model="ipGeoEnabled" />
@@ -105,13 +123,16 @@ const banPager = usePager(() => bans.value, { storageKey: 'access.bans', default
 const banRows = ref<HTMLElement | null>(null)
 const guardOn = computed(() => moduleEnabled('guard'))
 const geo = ref<GeoInfo>({ loaded: false, size: 0 })
+const asnGeo = ref<GeoInfo>({ loaded: false, size: 0 })
 const newIp = ref('')
 const newHours = ref(24)
 const newPermanent = ref(false)
 const geoUrl = ref('')
+const asnGeoUrl = ref('')
 // geoProxy 为下载数据库使用的代理，默认复用全局更新代理（未设置更新代理时等同直连）
 const geoProxy = ref('update')
 const busy = ref(false)
+const asnBusy = ref(false)
 
 async function loadBans() {
   bans.value = await api.get<Ban[]>('/api/webservice/bans')
@@ -119,6 +140,10 @@ async function loadBans() {
 
 async function loadGeo() {
   geo.value = await api.get<GeoInfo>('/api/webservice/geoip')
+}
+
+async function loadAsnGeo() {
+  asnGeo.value = await api.get<GeoInfo>('/api/webservice/geoip/asn')
 }
 
 async function addBan() {
@@ -178,8 +203,45 @@ async function removeGeo() {
   }
 }
 
+async function uploadAsn(opt: { file: File }) {
+  asnBusy.value = true
+  try {
+    const fd = new FormData()
+    fd.append('file', opt.file, opt.file.name)
+    asnGeo.value = await api.post<GeoInfo>('/api/webservice/geoip/asn/upload', fd)
+    resetIpGeo()
+    ElMessage.success(t('accessSettings.asnImported'))
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    asnBusy.value = false
+  }
+}
+
+async function downloadAsn() {
+  asnBusy.value = true
+  try {
+    asnGeo.value = await api.post<GeoInfo>('/api/webservice/geoip/asn/download', { url: asnGeoUrl.value, proxy: geoProxy.value.trim() })
+    resetIpGeo()
+    ElMessage.success(t('accessSettings.asnDownloaded'))
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  } finally {
+    asnBusy.value = false
+  }
+}
+
+async function removeAsnGeo() {
+  try {
+    asnGeo.value = await api.del<GeoInfo>('/api/webservice/geoip/asn')
+    resetIpGeo()
+  } catch (e) {
+    ElMessage.error((e as Error).message)
+  }
+}
+
 onMounted(() => {
-  Promise.all([loadBans(), loadGeo()]).catch((e) => ElMessage.error((e as Error).message))
+  Promise.all([loadBans(), loadGeo(), loadAsnGeo()]).catch((e) => ElMessage.error((e as Error).message))
 })
 </script>
 
