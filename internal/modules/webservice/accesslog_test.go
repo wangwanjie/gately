@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -205,5 +206,26 @@ func TestAccessLogGeoFields(t *testing.T) {
 	c2, a2 := clientGeo(cachedReq, netip.MustParseAddr("8.8.8.8"))
 	if c2 != c1 || a2 != a1 {
 		t.Fatalf("activeReq 缓存未命中: got (%q, %+v), want (%q, %+v)", c2, a2, c1, a1)
+	}
+}
+
+// 分享链接的令牌不写入访问日志：只读账号能看日志，凭令牌就能通过站点认证。
+func TestAccessLogMasksShareToken(t *testing.T) {
+	logs := logbuf.New(50, log.New(io.Discard, "", 0))
+	l := Listener{Sites: []Site{{Enable: true, Name: "s", Domains: []string{"s.test"}, Type: TypeText, Text: "ok", AccessLog: true, BasicAuth: true, Users: []string{"a:b"},
+		ShareLinks: []ShareLink{{Key: "k", Name: "l", Token: "0123456789abcdef-secret"}}}}}
+	addr, _ := startRunnerLogs(t, l, nil, nil, logs)
+	if resp, _ := get(t, noRedirect(), addr, "s.test", "/?x=1&_gs=0123456789abcdef-secret", map[string]string{"Referer": "https://s.test/?_gs=0123456789abcdef-secret"}); resp.StatusCode != http.StatusFound {
+		t.Fatalf("兑换应跳转: %d", resp.StatusCode)
+	}
+	found := false
+	for _, e := range logs.Query(0, 0, 0, nil) {
+		found = found || strings.Contains(e.Message, "/?x=1&_gs=***")
+		if strings.Contains(e.Message, "abcdef-secret") {
+			t.Errorf("日志含令牌: %s", e.Message)
+		}
+	}
+	if !found {
+		t.Error("应有脱敏后的访问日志")
 	}
 }

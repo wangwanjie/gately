@@ -44,7 +44,7 @@ var pending sync.Map
 func trackRequest(r *http.Request) (*http.Request, func()) {
 	var b [12]byte
 	_, _ = rand.Read(b[:])
-	info := &reqInfo{id: hex.EncodeToString(b[:]), host: hostOnly(r.Host), uri: r.URL.String(), rid: logbuf.RIDFrom(r.Context())}
+	info := &reqInfo{id: hex.EncodeToString(b[:]), host: hostOnly(r.Host), uri: logbuf.MaskShareToken(r.URL.String()), rid: logbuf.RIDFrom(r.Context())}
 	if ap, err := netip.ParseAddrPort(r.RemoteAddr); err == nil {
 		info.ip = ap.Addr().Unmap().String()
 	}
@@ -54,7 +54,7 @@ func trackRequest(r *http.Request) (*http.Request, func()) {
 
 // matchFields 返回规则命中日志的结构化字段。
 func matchFields(r types.MatchedRule) logbuf.Fields {
-	f := logbuf.Fields{logbuf.FieldIP: r.ClientIPAddress(), logbuf.FieldPath: eventText(r.URI())}
+	f := logbuf.Fields{logbuf.FieldIP: r.ClientIPAddress(), logbuf.FieldPath: logbuf.MaskShareToken(eventText(r.URI()))}
 	if id := r.Rule().ID(); id > 0 {
 		f[logbuf.FieldRule] = strconv.Itoa(id)
 	}

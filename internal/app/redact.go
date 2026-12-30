@@ -14,6 +14,7 @@ import (
 	"github.com/wangwanjie/gately/internal/apitoken"
 	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/crud"
+	"github.com/wangwanjie/gately/internal/logbuf"
 )
 
 // 只读身份（只读账号、只有 read 权限的 API 令牌）不能拿到凭据明文：
@@ -103,11 +104,14 @@ func redactJSON(v any) any {
 		}
 		return t
 	case string:
+		// 旧版本写入日志的分享链接令牌没有脱敏，读取时补上
+		t = logbuf.MaskShareToken(t)
 		// 地址里常夹带凭据（后端地址 http://user:pass@…、Webhook 的 ?token=… 或路径中的令牌），
 		// 任何字段中的地址都脱敏，包括夹在日志、错误信息等文本中间的地址
 		if strings.Contains(t, "://") {
 			return urlPattern.ReplaceAllStringFunc(t, redactURL)
 		}
+		return t
 	}
 	return v
 }

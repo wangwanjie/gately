@@ -1239,6 +1239,8 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if strings.HasPrefix(origPath, authPath) {
 				uri = origPath
 			}
+			// 分享链接的令牌先脱敏再截断：凭它即可通过站点认证
+			uri, referer := logbuf.MaskShareToken(uri), logbuf.MaskShareToken(r.Referer())
 			// 末尾按 nginx combined 格式附上 Referer 与 User-Agent，便于区分同一出口 IP 后面的不同设备；
 			// %q 会转义换行等控制字符，防止伪造日志行；三者都由访客控制，先截断再写入
 			// 耗时与实际使用的后端写成字段，日志页据此筛选慢请求、按后端区分；后端地址只记主机与端口
@@ -1252,7 +1254,7 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.reqLog(r).With(logbuf.Fields{logbuf.FieldStatus: strconv.Itoa(rec.status), logbuf.FieldDeny: rec.deny, logbuf.FieldAdmin: adminTag(admin, rec.deny),
 				logbuf.FieldDur: strconv.FormatInt(dur.Milliseconds(), 10), logbuf.FieldUpstream: upstreamHost}).
 				Infof("%s %s %s%s %d %dms %q %q", client.Addr(), r.Method, r.Host, clip(uri, maxLogURI), rec.status, dur.Milliseconds(),
-					orDash(clip(r.Referer(), maxLogHeader)), orDash(clip(r.UserAgent(), maxLogHeader)))
+					orDash(clip(referer, maxLogHeader)), orDash(clip(r.UserAgent(), maxLogHeader)))
 		}
 		// 交给入侵防护的路径探测规则计数（444 断开连接同样经过这里）。普通站点上访问控制拒绝后断开的请求按 403 上报，
 		// 与未开启“拒绝时断开连接”时一致：它们是被名单或国家过滤挡下的访客，不是在探测不存在的路径。

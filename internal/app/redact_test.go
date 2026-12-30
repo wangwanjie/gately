@@ -243,3 +243,10 @@ func TestNeedsRedactionMultiScope(t *testing.T) {
 		t.Fatal("all write scopes should not redact")
 	}
 }
+
+// 旧日志里没有脱敏的分享链接令牌在只读身份读取时脱敏。
+func TestRedactShareTokenInLogs(t *testing.T) {
+	if got := redactJSON("GET s.test/?_gs=abcdef 302"); got != "GET s.test/?_gs=*** 302" {
+		t.Errorf("得到 %v", got)
+	}
+}
