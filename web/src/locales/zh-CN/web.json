@@ -214,6 +214,7 @@
   "addLocation": "添加路径",
   "locationsHelp": "按路径前缀把请求分到另一组后端，最长前缀优先，路径原样转发；相当于 nginx 的 location /api/ + proxy_pass",
   "locationsStaticHelp": "按路径前缀把请求转给后端，最长前缀优先，其余路径返回静态文件（含单页应用回退）；用于前端构建目录加接口反代，相当于 nginx 的 location / + root 加 location /api/ + proxy_pass",
+  "locationsContentHelp": "按路径前缀把请求转给后端，最长前缀优先，其余路径仍按站点类型处理；例如导航面板站点在根路径显示面板，把 /calibre 等路径转给各自的应用",
   "locationAction": "处理方式",
   "locationActionProxy": "转发到后端",
   "locationDeny404": "返回 404 错误页",

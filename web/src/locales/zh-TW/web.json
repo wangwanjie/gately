@@ -214,6 +214,7 @@
   "addLocation": "新增路徑",
   "locationsHelp": "依路徑前綴把請求分到另一組後端，最長前綴優先，路徑原樣轉發；相當於 nginx 的 location /api/ + proxy_pass",
   "locationsStaticHelp": "依路徑前綴把請求轉給後端，最長前綴優先，其餘路徑回傳靜態檔案（含單頁應用回退）；用於前端建置目錄加介面反代，相當於 nginx 的 location / + root 加 location /api/ + proxy_pass",
+  "locationsContentHelp": "按路徑前綴把請求轉給後端，最長前綴優先，其餘路徑仍依站點類型處理；例如導覽面板站點在根路徑顯示面板，把 /calibre 等路徑轉給各自的應用",
   "locationAction": "處理方式",
   "locationActionProxy": "轉送到後端",
   "locationDeny404": "傳回 404 錯誤頁",

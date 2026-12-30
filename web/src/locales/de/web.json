@@ -214,6 +214,7 @@
   "addLocation": "Pfad hinzufügen",
   "locationsHelp": "Leitet Anfragen unter einem Pfadpräfix an andere Backends. Das längste Präfix gewinnt, der Pfad bleibt unverändert. Entspricht nginx location /api/ + proxy_pass",
   "locationsStaticHelp": "Leitet Anfragen unter einem Pfadpräfix an Backends. Das längste Präfix gewinnt; alle anderen Pfade liefern die statischen Dateien (inklusive SPA-Fallback). Für einen Frontend-Build mit API-Proxy, wie nginx location / + root plus location /api/ + proxy_pass",
+  "locationsContentHelp": "Leitet Anfragen unter einem Pfadpräfix an Backends weiter. Das längste Präfix gewinnt; alle anderen Pfade werden nach dem Website-Typ behandelt. Beispiel: Eine Website mit Navigationspanel zeigt das Panel im Stammpfad und leitet /calibre und weitere Pfade an die jeweiligen Anwendungen weiter",
   "locationAction": "Aktion",
   "locationActionProxy": "An Backend weiterleiten",
   "locationDeny404": "404-Fehlerseite zurückgeben",

@@ -262,12 +262,6 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 			return nil, err
 		}
 		h.handler = h.newProxy(s, h.pool, "")
-		if len(s.Locations) > 0 {
-			if err := h.buildLocations(); err != nil {
-				return nil, err
-			}
-			h.handler = h.dispatchLocations(h.locations, h.handler)
-		}
 	case TypeRedirect:
 		h.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// 目标中的 {host}、{path}、{1}、{STUN_规则名_PORT} 等变量按本次请求替换，见 redirectvars.go
@@ -288,13 +282,6 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		})
 	case TypeStatic:
 		h.handler = h.newStatic(s)
-		// 分路径后端先于静态文件匹配：接口路径转给后端，其余路径（含单页应用回退）返回文件（#216）
-		if len(s.Locations) > 0 {
-			if err := h.buildLocations(); err != nil {
-				return nil, err
-			}
-			h.handler = h.dispatchLocations(h.locations, h.handler)
-		}
 	case TypePanel:
 		h.handler = h.newPanel(s)
 	case TypeText:
@@ -317,6 +304,13 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 			_, _ = w.Write([]byte(body))
 		})
 	}
+	// 分路径规则先于站点自身的处理方式匹配：命中的路径按规则处理，其余路径（含静态站点的单页应用回退）仍由站点类型决定（#216、#237）
+	if len(s.Locations) > 0 {
+		if err := h.buildLocations(); err != nil {
+			return nil, err
+		}
+		h.handler = h.dispatchLocations(h.locations, h.handler)
+	}
 	// 按用户分流：命中规则的用户反向代理到规则的后端，其余请求交给上面按站点类型建好的处理器（#79）
 	if len(s.UserRoutes) > 0 {
 		if err := h.buildUserRoutes(); err != nil {
@@ -331,8 +325,8 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		h.uncached = h.handler
 		h.handler = h.cache.wrap(h.handler)
 	}
-	// 重定向没有响应体，无需压缩；重定向站点配置了按用户分流时，分流到的后端响应仍可压缩
-	if s.Compress && (s.Type != TypeRedirect || len(s.UserRoutes) > 0) {
+	// 重定向没有响应体，无需压缩；重定向站点配置了按用户分流或分路径规则时，分流到的后端响应仍可压缩
+	if s.Compress && (s.Type != TypeRedirect || len(s.UserRoutes) > 0 || len(s.Locations) > 0) {
 		h.handler = httpcompress.Handler(h.handler)
 	}
 	h.robotsFile, h.faviconFile = compileSiteFiles(&s)

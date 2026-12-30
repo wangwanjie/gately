@@ -214,6 +214,7 @@
   "addLocation": "Añadir ruta",
   "locationsHelp": "Envía las peticiones de un prefijo de ruta a otros backends. Gana el prefijo más largo y la ruta se reenvía sin cambios. Equivale a location /api/ + proxy_pass de nginx",
   "locationsStaticHelp": "Envía las peticiones de un prefijo de ruta a backends. Gana el prefijo más largo; el resto de rutas sirve los archivos estáticos (incluida la alternativa SPA). Úsalo para un build de frontend con proxy de API, como location / + root más location /api/ + proxy_pass de nginx",
+  "locationsContentHelp": "Envía a backends las solicitudes bajo un prefijo de ruta. Gana el prefijo más largo; las demás rutas se gestionan según el tipo de sitio. Por ejemplo, un sitio de panel de navegación muestra el panel en la raíz y envía /calibre y otras rutas a sus propias aplicaciones",
   "locationAction": "Acción",
   "locationActionProxy": "Reenviar al backend",
   "locationDeny404": "Devolver una página de error 404",

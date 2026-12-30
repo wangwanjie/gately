@@ -518,33 +518,31 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 			}
 		}
 	}
+	// 分路径规则先于站点自身的处理方式（#216、#237）
+	if l := matchLocation(h.locations, p); l != nil {
+		out.Location = l.prefix
+		if l.deny != "" {
+			out.Status = denyStatus(l.deny)
+			code := "locationDeny"
+			if l.deny == locationDenyClose {
+				code = "locationClose"
+			}
+			add(RouteMatchStep{Code: code, Params: map[string]string{"prefix": l.prefix, "status": strconv.Itoa(out.Status)}})
+			return
+		}
+		targets := h.site.Targets
+		for _, loc := range h.site.Locations {
+			if loc.Prefix == l.prefix && len(loc.Targets) > 0 {
+				targets = loc.Targets
+			}
+		}
+		add(RouteMatchStep{Code: "location", Params: map[string]string{"prefix": l.prefix, "strip": strconv.FormatBool(l.stripPrefix), "targets": strings.Join(targets, ", ")}})
+		return
+	}
 	switch h.site.Type {
-	case TypeProxy, TypeStatic:
-		// 静态文件站点的分路径后端同样先于文件匹配（#216）
-		if l := matchLocation(h.locations, p); l != nil {
-			out.Location = l.prefix
-			if l.deny != "" {
-				out.Status = denyStatus(l.deny)
-				code := "locationDeny"
-				if l.deny == locationDenyClose {
-					code = "locationClose"
-				}
-				add(RouteMatchStep{Code: code, Params: map[string]string{"prefix": l.prefix, "status": strconv.Itoa(out.Status)}})
-				return
-			}
-			targets := h.site.Targets
-			for _, loc := range h.site.Locations {
-				if loc.Prefix == l.prefix && len(loc.Targets) > 0 {
-					targets = loc.Targets
-				}
-			}
-			add(RouteMatchStep{Code: "location", Params: map[string]string{"prefix": l.prefix, "strip": strconv.FormatBool(l.stripPrefix), "targets": strings.Join(targets, ", ")}})
-			return
-		}
-		if h.site.Type == TypeStatic {
-			add(RouteMatchStep{Code: "static", Params: map[string]string{"root": h.site.Root}})
-			return
-		}
+	case TypeStatic:
+		add(RouteMatchStep{Code: "static", Params: map[string]string{"root": h.site.Root}})
+	case TypeProxy:
 		add(RouteMatchStep{Code: "upstream", Params: map[string]string{"targets": strings.Join(h.site.Targets, ", "), "policy": h.site.LBPolicy}})
 	case TypeRedirect:
 		rr := r.Clone(r.Context())

@@ -214,6 +214,7 @@
   "addLocation": "パスを追加",
   "locationsHelp": "パスのプレフィックスごとに別のバックエンドへ送ります。最長一致が優先で、パスはそのまま転送します。nginx の location /api/ + proxy_pass に相当します",
   "locationsStaticHelp": "パスのプレフィックスごとにバックエンドへ転送します。最長一致が優先で、それ以外のパスは静的ファイル（SPA フォールバックを含む）を返します。フロントエンドのビルドと API のリバースプロキシを組み合わせる用途で、nginx の location / + root と location /api/ + proxy_pass に相当します",
+  "locationsContentHelp": "パスのプレフィックスごとにリクエストをバックエンドへ転送します。最長一致が優先され、それ以外のパスはサイトの種類に従って処理されます。例：ナビゲーションパネルのサイトでルートにパネルを表示し、/calibre などのパスをそれぞれのアプリへ転送",
   "locationAction": "処理方法",
   "locationActionProxy": "バックエンドへ転送",
   "locationDeny404": "404 エラーページを返す",

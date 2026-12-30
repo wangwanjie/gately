@@ -50,9 +50,9 @@ func (s *Site) validateUserRoutes() error {
 	switch s.Type {
 	case TypeProxy:
 	case TypeRedirect, TypeStatic, TypePanel, TypeText:
-		// 传递身份信息只写给反向代理的后端，非反向代理站点只有按用户分流的后端（以及静态文件站点的分路径后端，#216）能收到
-		if len(s.UserRoutes) == 0 && (s.Type != TypeStatic || len(s.Locations) == 0) {
-			return errors.New("非反向代理站点需要先添加按用户分流规则才能传递身份信息")
+		// 传递身份信息只写给反向代理的后端，非反向代理站点只有按用户分流的后端与分路径后端（#216、#237）能收到
+		if len(s.UserRoutes) == 0 && len(s.Locations) == 0 {
+			return errors.New("非反向代理站点需要先添加分路径后端或按用户分流规则才能传递身份信息")
 		}
 	default:
 		return errors.New("按用户分流与传递身份信息不适用于断开连接站点")

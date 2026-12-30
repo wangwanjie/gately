@@ -367,11 +367,9 @@ func siteBackends(s *Site) []string {
 	if s.Type == TypeProxy {
 		out = append(out, s.Targets...)
 	}
-	if s.Type == TypeProxy || s.Type == TypeStatic {
-		for _, l := range s.Locations {
-			if l.Deny == "" {
-				out = append(out, l.Targets...)
-			}
+	for _, l := range s.Locations {
+		if l.Deny == "" {
+			out = append(out, l.Targets...)
 		}
 	}
 	for _, u := range s.UserRoutes {

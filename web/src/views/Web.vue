@@ -279,7 +279,8 @@
             <el-form-item :label="t('web.accessLog')"><el-switch v-model="site.accessLog" /></el-form-item>
             <el-form-item :label="t('common.enable')"><el-switch v-model="site.enable" /></el-form-item>
             <!-- 分路径后端是少数站点才用的设置，收在「高级设置」里；已配置时打开编辑框自动展开。
-                 静态文件站点用它把接口路径转给后端、其余路径返回前端文件（#216） -->
+                 静态文件站点用它把接口路径转给后端、其余路径返回前端文件（#216）；
+                 导航面板站点用它把各应用挂在自己的路径下（#237） -->
             <template v-if="siteHasLocations(site.type)">
               <AdvancedToggle v-model="siteBasicAdv" :count="siteBasicAdvCount(site)" />
               <el-form-item v-show="siteBasicAdv" :label="t('web.locations')">
@@ -293,7 +294,7 @@
                         :split="splitCsv"
                         separator=", "
                         class="mono location-targets"
-                        :placeholder="site.type === 'static' ? t('web.locationTargetsRequiredPlaceholder') : t('web.locationTargetsPlaceholder')"
+                        :placeholder="site.type === 'proxy' ? t('web.locationTargetsPlaceholder') : t('web.locationTargetsRequiredPlaceholder')"
                       />
                       <el-button text type="danger" :icon="Trash2" @click="site.locations.splice(i, 1)" />
                     </div>
@@ -324,14 +325,14 @@
                     </template>
                   </div>
                   <el-button size="small" :icon="Plus" @click="site.locations.push({ prefix: '', targets: [], stripPrefix: false, requestHeaders: [] })">{{ t('web.addLocation') }}</el-button>
-                  <div class="form-help">{{ site.type === 'static' ? t('web.locationsStaticHelp') : t('web.locationsHelp') }}</div>
+                  <div class="form-help">{{ site.type === 'proxy' ? t('web.locationsHelp') : site.type === 'static' ? t('web.locationsStaticHelp') : t('web.locationsContentHelp') }}</div>
                   <div class="form-help">{{ t('web.locationActionHelp') }}</div>
                   <div class="form-help">{{ t('web.locationStripHelp') }}</div>
                   <div class="form-help">{{ t('web.locationH2cHelp') }}</div>
                 </div>
               </el-form-item>
-              <!-- 静态文件站点的后端连接选项紧跟分路径后端，作用于分路径与按用户分流的后端 -->
-              <ProxyOptions v-if="staticHasLocations(site)" v-show="siteBasicAdv" v-model:site="site" :auth-on="localAuthOn" />
+              <!-- 非反向代理站点的后端连接选项紧跟分路径后端，作用于分路径与按用户分流的后端 -->
+              <ProxyOptions v-if="contentHasBackends(site)" v-show="siteBasicAdv" v-model:site="site" :auth-on="localAuthOn" />
             </template>
           </el-tab-pane>
           <!-- 断开连接的站点不经过认证、访问控制、流量与请求头处理，只保留基本设置 -->
@@ -396,7 +397,7 @@
                   <div v-if="site.type !== 'proxy'" class="form-help" data-test="user-routes-default">{{ t('web.userRoutesDefaultHelp', { type: typeText(site.type) }) }}</div>
                 </div>
               </el-form-item>
-              <ProxyOptions v-if="site.type !== 'proxy' && hasBackends && !staticHasLocations(site)" v-model:site="site" :auth-on="localAuthOn" />
+              <ProxyOptions v-if="site.type !== 'proxy' && hasBackends && !contentHasBackends(site)" v-model:site="site" :auth-on="localAuthOn" />
               <!-- 身份请求头：每行把一项身份信息写入一个请求头；邮箱、显示名、分组只有共享用户或转发认证才有 -->
               <!-- 身份信息只写给反向代理的后端：非反向代理站点要有按用户分流规则才显示 -->
               <el-form-item v-if="hasBackends" :label="t('web.identityHeaders')" data-test="identity-headers">
@@ -642,7 +643,7 @@ import {
   splitCsv,
   statKey,
   setLocationDeny,
-  staticHasLocations,
+  contentHasBackends,
   type IdentityField,
   type Listener,
   type ListenerView,

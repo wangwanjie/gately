@@ -214,6 +214,7 @@
   "addLocation": "경로 추가",
   "locationsHelp": "경로 접두사별로 다른 백엔드로 보냅니다. 가장 긴 접두사가 우선이며 경로는 그대로 전달됩니다. nginx의 location /api/ + proxy_pass와 같습니다",
   "locationsStaticHelp": "경로 접두사별로 요청을 백엔드로 보냅니다. 가장 긴 접두사가 우선이며 나머지 경로는 정적 파일(SPA 폴백 포함)을 반환합니다. 프런트엔드 빌드와 API 리버스 프록시를 함께 쓸 때 사용하며 nginx의 location / + root 와 location /api/ + proxy_pass 조합과 같습니다",
+  "locationsContentHelp": "경로 접두사별로 요청을 백엔드로 전달합니다. 가장 긴 접두사가 우선하며 나머지 경로는 사이트 유형에 따라 처리됩니다. 예: 내비게이션 패널 사이트에서 루트에는 패널을 표시하고 /calibre 등의 경로는 각 앱으로 전달",
   "locationAction": "처리 방식",
   "locationActionProxy": "백엔드로 전달",
   "locationDeny404": "404 오류 페이지 반환",

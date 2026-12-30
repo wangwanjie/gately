@@ -277,6 +277,10 @@ func (h *siteHandler) servePanelHome(w http.ResponseWriter, r *http.Request) boo
 	if h.site.Type != TypePanel || !strings.HasPrefix(r.URL.Path, panelHomePath) {
 		return false
 	}
+	// 分路径规则先于面板匹配：覆盖了这一路径时（例如把 / 整个交给另一个面板）由规则处理
+	if matchLocation(h.locations, r.URL.Path) != nil {
+		return false
+	}
 	name := strings.TrimPrefix(r.URL.Path, panelHomePath)
 	if name != homeTouch && name != homeIcon192 && name != homeIcon512 && name != homeMaskable && name != homeManifest {
 		return false

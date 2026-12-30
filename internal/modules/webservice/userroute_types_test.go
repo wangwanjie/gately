@@ -170,11 +170,11 @@ func TestValidateUserRoutesNonProxy(t *testing.T) {
 			t.Fatalf("%s 站点分流规则后端非法时应校验失败", typ)
 		}
 	}
-	// 分路径后端只用于反向代理与静态文件站点（#216），其他类型仍不能配置
+	// 分路径后端可与按用户分流同时配置（#237）
 	s := base(TypeText)
 	s.Locations = []Location{{Prefix: "/api/", Targets: []string{"http://127.0.0.1:3"}}}
-	if err := s.validate(false); err == nil {
-		t.Fatal("固定文本站点不应能配置分路径后端")
+	if err := s.validate(false); err != nil {
+		t.Fatalf("固定文本站点应能配置分路径后端: %v", err)
 	}
 }
 

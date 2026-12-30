@@ -135,7 +135,7 @@ func TestStaticSiteLocationsUserRoutes(t *testing.T) {
 	}
 }
 
-// TestStaticSiteLocationsValidate 覆盖保存校验：静态文件站点的规则必须自带后端；其他非反向代理类型仍不能配置分路径后端；
+// TestStaticSiteLocationsValidate 覆盖保存校验：静态文件站点的规则必须自带后端；
 // 静态文件站点有分路径后端时可以传递身份信息。
 func TestStaticSiteLocationsValidate(t *testing.T) {
 	root := t.TempDir()
@@ -151,10 +151,6 @@ func TestStaticSiteLocationsValidate(t *testing.T) {
 	s.Locations = []Location{{Prefix: "/api/", Targets: []string{"http://127.0.0.1:8080"}}}
 	if err := s.validate(false); err != nil {
 		t.Errorf("静态文件站点自带后端的规则应合法: %v", err)
-	}
-	text := Site{Enable: true, Domains: []string{"a.test"}, Type: TypeText, StatusCode: 200, Locations: []Location{{Prefix: "/api/", Targets: []string{"http://127.0.0.1:8080"}}}}
-	if err := text.validate(false); err == nil {
-		t.Error("固定文本站点不应允许分路径后端")
 	}
 	s = base()
 	s.BasicAuth, s.Users = true, []string{"u:p"}

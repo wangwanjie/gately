@@ -214,6 +214,7 @@
   "addLocation": "Add path",
   "locationsHelp": "Send requests under a path prefix to other backends. Longest prefix wins; the path is forwarded unchanged. Same as nginx location /api/ + proxy_pass",
   "locationsStaticHelp": "Send requests under a path prefix to backends. Longest prefix wins; all other paths serve the static files (including the SPA fallback). Use it for a frontend build plus API proxying, like nginx location / + root with location /api/ + proxy_pass",
+  "locationsContentHelp": "Send requests under a path prefix to backends. Longest prefix wins; all other paths are handled by the site type. For example, a navigation panel site shows the panel at the root and sends /calibre and other paths to their own apps",
   "locationAction": "Action",
   "locationActionProxy": "Forward to backend",
   "locationDeny404": "Return a 404 error page",

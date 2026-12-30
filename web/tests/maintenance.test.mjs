@@ -32,9 +32,11 @@ test('站点后端包含分路径与按用户分流，跳过拒绝访问的路�
     userRoutes: [{ users: ['u'], targets: ['http://10.0.0.1:8080'] }],
   })
   assert.deepEqual(siteTargets(s), ['10.0.0.1:8080', 'nas:443', '10.0.0.2:1'])
-  // 静态站点只看分路径后端；其他类型残留的后端不算
+  // 静态站点只看分路径后端
   assert.deepEqual(siteTargets({ ...s, type: 'static', userRoutes: [] }), ['10.0.0.2:1'])
-  assert.deepEqual(siteTargets({ ...s, type: 'text', userRoutes: [] }), [])
+  // 非反向代理站点只有分路径后端（#237），站点后端不生效
+  assert.deepEqual(siteTargets({ ...s, type: 'text', userRoutes: [] }), ['10.0.0.2:1'])
+  assert.deepEqual(siteTargets({ ...s, type: 'text', userRoutes: [], locations: [] }), [])
 })
 
 test('可选站点、后端选项与影响范围', () => {
