@@ -69,7 +69,7 @@ func Echo(ctx context.Context, conn *icmp.PacketConn, target netip.Addr, v6 bool
 		if err != nil {
 			return 0, "", err
 		}
-		rm, err := icmp.ParseMessage(proto, buf[:n])
+		rm, err := icmp.ParseMessage(proto, stripIPv4Header(buf[:n], v6))
 		if err != nil {
 			continue
 		}
@@ -126,4 +126,18 @@ func Reachable(ctx context.Context, target netip.Addr, timeout time.Duration) (b
 	pid := os.Getpid() & 0xffff
 	_, _, err = Echo(ctx, conn, target, v6, pid, 1, timeout)
 	return err == nil, nil
+}
+
+// stripIPv4Header 去掉报文前可能残留的 IPv4 头。macOS 上复用套接字探测回环地址时，
+// 即使设置了 IP_STRIPHDR，内核也会从某个时刻起把 IP 头一并交上来。
+// ICMP 首字节为类型，0x45~0x4f 均未分配，不会与正常的 ICMP 报文混淆。
+func stripIPv4Header(b []byte, v6 bool) []byte {
+	if v6 || len(b) < ipv4.HeaderLen || b[0]>>4 != 4 {
+		return b
+	}
+	hdr := int(b[0]&0x0f) << 2
+	if hdr < ipv4.HeaderLen || len(b) < hdr || b[9] != 1 {
+		return b
+	}
+	return b[hdr:]
 }

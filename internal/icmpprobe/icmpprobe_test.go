@@ -1,6 +1,7 @@
 package icmpprobe
 
 import (
+	"bytes"
 	"context"
 	"net"
 	"net/netip"
@@ -75,5 +76,37 @@ func TestReachableIgnoresOtherReplies(t *testing.T) {
 	}
 	if ok {
 		t.Fatal("不可达的地址不应因其他探测的应答被判为可达")
+	}
+}
+
+// TestStripIPv4Header 验证残留的 IPv4 头（含选项）被去掉，正常的 ICMP 报文、IPv6 与不完整的头原样保留。
+func TestStripIPv4Header(t *testing.T) {
+	reply := []byte{0, 0, 0x1d, 0x9e, 0x9c, 0x40, 0, 2, 'g', 'a', 't', 'e', 'l', 'y', '-', 'p', 'i', 'n', 'g'}
+	// macOS 上抓到的回环回包所带的头
+	hdr := []byte{0x45, 0, 0x13, 0, 0xd2, 0xcc, 0, 0, 0x40, 1, 0, 0, 127, 0, 0, 1, 127, 0, 0, 1}
+	withHdr := append(bytes.Clone(hdr), reply...)
+	withOpts := append(append(bytes.Clone(hdr), 1, 1, 1, 1), reply...)
+	withOpts[0] = 0x46
+	udp := bytes.Clone(withHdr)
+	udp[9] = 17
+	short := bytes.Clone(hdr)
+	short[0] = 0x4f
+	cases := []struct {
+		name     string
+		in, want []byte
+		v6       bool
+	}{
+		{"没有头", reply, reply, false},
+		{"20 字节头", withHdr, reply, false},
+		{"带选项的头", withOpts, reply, false},
+		{"IPv6 不处理", withHdr, withHdr, true},
+		{"承载的不是 ICMP", udp, udp, false},
+		{"长度不足", short, short, false},
+		{"空报文", nil, nil, false},
+	}
+	for _, c := range cases {
+		if got := stripIPv4Header(c.in, c.v6); !bytes.Equal(got, c.want) {
+			t.Errorf("%s: 得到 % x，应为 % x", c.name, got, c.want)
+		}
 	}
 }
