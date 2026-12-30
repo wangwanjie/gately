@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "요청 본문의 `source`는 규칙 소스입니다. 비우면 로그 규칙으로 해석하며 `filter`는 정규식, `lines`는 로그 줄이고 각 줄의 일치 여부와 추출한 주소를 반환합니다. `web`이면 `filter`, `ignore`를 경로 규칙으로 해석하고 `lines`는 요청 경로입니다. `tls`이면 `filter`는 핸드셰이크 실패 유형(한 줄에 하나: eof, reset, timeout, protocol, negotiation, nocert, alert, other), `lines`는 핸드셰이크 실패 원인(로그에서 「TLS 핸드셰이크 실패」 뒤의 부분)이며, 각 줄의 유형 `kind`와 선택한 유형에 포함되는지를 반환합니다.\n\n필요한 권한: `guard:write`.",
+        "description": "요청 본문의 `source`는 규칙 출처입니다. 비어 있으면 로그 규칙으로 `filter`(정규식)와 `lines`(로그 줄)를 검사해 일치 여부와 추출된 주소를 반환합니다. `event`는 `filter`·`ignore`에 줄당 하나의 키워드 또는 `field=keyword`(`filter`는 비울 수 있음), `lines`에 이벤트 사유 또는 `field=value` 예시를 받습니다. `web`은 `filter`·`ignore`를 경로 규칙으로, `lines`를 요청 경로로 검사합니다. `tls`는 `filter`에 핸드셰이크 실패 유형(줄당 하나: eof, reset, timeout, protocol, negotiation, nocert, alert, other), `lines`에 실패 사유를 받아 `kind`와 일치 여부를 반환합니다.\n\n필요한 권한: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

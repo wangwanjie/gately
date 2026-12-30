@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "リクエストボディの `source` はルールのソースです。空の場合はログルールとして解析し、`filter` は正規表現、`lines` はログ行で、各行が一致したかと抽出したアドレスを返します。`web` の場合は `filter`、`ignore` をパスルールとして解析し、`lines` はリクエストパスです。`tls` の場合は `filter` がハンドシェイク失敗の種類（1 行に 1 つ：eof、reset、timeout、protocol、negotiation、nocert、alert、other）、`lines` がハンドシェイク失敗の理由（ログの「TLS ハンドシェイク失敗」以降の部分）で、各行の種類 `kind` と選択した種類に含まれるかを返します。\n\n必要な権限: `guard:write`。",
+        "description": "リクエストボディの `source` はルール種別です。空欄はログルールとして `filter`（正規表現）と `lines`（ログ行）を検証し一致結果と抽出 IP を返します。`event` は `filter`・`ignore` に 1 行 1 つのキーワードまたは `field=keyword`（`filter` は空欄可）、`lines` にイベント理由または `field=value` サンプルを取ります。`web` は `filter`・`ignore` をパスルール、`lines` をリクエストパスとして検証します。`tls` は `filter` にハンドシェイク失敗種別（1 行 1 つ: eof, reset, timeout, protocol, negotiation, nocert, alert, other）、`lines` に失敗理由を取り、種別 `kind` と一致結果を返します。\n\n必要な権限: `guard:write`。",
         "requestBody": {
           "content": {
             "application/json": {

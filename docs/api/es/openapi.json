@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` en el cuerpo es el origen de la regla: vacío interpreta una regla de registro, con `filter` como expresión regular y `lines` como líneas de registro, y devuelve si cada línea coincide y la dirección extraída; `web` interpreta `filter` e `ignore` como reglas de ruta y `lines` son rutas de solicitud; `tls` recibe en `filter` los tipos de fallo de negociación (uno por línea: eof, reset, timeout, protocol, negotiation, nocert, alert, other) y en `lines` los motivos del fallo (la parte tras «Fallo de negociación TLS» en el registro), y devuelve el tipo `kind` de cada línea y si está entre los tipos seleccionados.\n\nPermiso necesario: `guard:write`.",
+        "description": "`source` en el cuerpo de la petición indica el origen de la regla: vacío analiza una regla de registro (`filter` como expresión regular y `lines` como líneas de registro) y devuelve las coincidencias y la dirección extraída; `event` toma una palabra clave o `field=keyword` por línea en `filter` e `ignore` (`filter` puede quedar vacío) y motivos o ejemplos `field=value` en `lines`; `web` interpreta `filter` e `ignore` como reglas de ruta y `lines` como rutas de petición; `tls` toma tipos de fallo de handshake en `filter` (uno por línea: eof, reset, timeout, protocol, negotiation, nocert, alert, other) y motivos en `lines`, devolviendo `kind` y si coincide.\n\nPermiso necesario: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

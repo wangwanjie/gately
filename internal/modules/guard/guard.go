@@ -697,8 +697,61 @@ func (m *Module) onEvent(e events.Event) {
 	}
 	m.mu.Unlock()
 	for _, j := range hit {
+		if !eventMatchesFilter(j.jail.Filter, j.jail.Ignore, e) {
+			continue
+		}
 		j.record(a, "", func() string { return e.Message })
 	}
+}
+
+func isEventFieldKey(k string) bool {
+	if k == "" {
+		return false
+	}
+	for _, c := range k {
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+// eventMatchesFilter 判断内部事件是否匹配过滤与排除规则：
+// 每行支持 key=substr（只匹配对应 Fields[key]）或纯子串（优先匹配 reason，其次 path，均为空时回退 Message）。
+func eventMatchesFilter(filter, ignore string, e events.Event) bool {
+	filters, ignores := splitLines(filter), splitLines(ignore)
+	if len(filters) == 0 && len(ignores) == 0 {
+		return true
+	}
+	candidate := e.Fields["reason"]
+	if candidate == "" {
+		candidate = e.Fields["path"]
+	}
+	if candidate == "" {
+		candidate = e.Message
+	}
+	matchLine := func(rule string) bool {
+		if k, v, ok := strings.Cut(rule, "="); ok && isEventFieldKey(k) {
+			return v != "" && strings.Contains(strings.ToLower(e.Fields[k]), strings.ToLower(v))
+		}
+		return strings.Contains(strings.ToLower(candidate), strings.ToLower(rule))
+	}
+	matched := len(filters) == 0
+	for _, l := range filters {
+		if matchLine(l) {
+			matched = true
+			break
+		}
+	}
+	if !matched {
+		return false
+	}
+	for _, l := range ignores {
+		if matchLine(l) {
+			return false
+		}
+	}
+	return true
 }
 
 // parseAddr 解析 IP 或 host:port 形式的地址。

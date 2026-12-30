@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "請求體 `source` 為規則來源：留空按日誌規則解析，`filter` 為正規表示式、`lines` 為日誌行，回傳每行是否命中及擷取的位址；`web` 時 `filter`、`ignore` 按路徑規則解析，`lines` 為請求路徑；`tls` 時 `filter` 為交握失敗類型（每行一個：eof、reset、timeout、protocol、negotiation、nocert、alert、other），`lines` 為交握失敗原因（日誌中「TLS 交握失敗」之後的部分），回傳每行所屬的類型 `kind` 與是否在所選類型中。\n\n所需權限：`guard:write`。",
+        "description": "請求體 `source` 為規則來源：留空按日誌規則解析，`filter` 為正則、`lines` 為日誌行，返回每行是否命中及提取的位址；`event` 時 `filter`、`ignore` 為每行一條的關鍵詞或 `欄位=關鍵詞`（`filter` 可留空），`lines` 為事件原因或 `欄位=值` 範例；`web` 時 `filter`、`ignore` 按路徑規則解析，`lines` 為請求路徑；`tls` 時 `filter` 為交握失敗類型（每行一個：eof、reset、timeout、protocol、negotiation、nocert、alert、other），`lines` 為交握失敗原因（日誌中「TLS 交握失敗」之後的部分），返回每行所屬的類型 `kind` 與是否在所選類型中。\n\n所需權限：`guard:write`。",
         "requestBody": {
           "content": {
             "application/json": {

@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` in the request body is the jail source: empty parses a log jail, where `filter` is a regular expression and `lines` are log lines, and returns whether each line matches and the extracted address; `web` parses `filter` and `ignore` as path rules and `lines` are request paths; `tls` takes handshake failure types in `filter` (one per line: eof, reset, timeout, protocol, negotiation, nocert, alert, other) and handshake failure reasons in `lines` (the part after \"TLS handshake failed\" in the log), and returns the type `kind` of each line and whether it is among the selected types.\n\nRequired permission: `guard:write`.",
+        "description": "`source` in the request body is the jail source: empty parses a log jail, where `filter` is a regular expression and `lines` are log lines, and returns whether each line matches and the extracted address; `event` takes one keyword or `field=keyword` per line in `filter` and `ignore` (`filter` may be empty) and event reasons or `field=value` samples in `lines`; `web` parses `filter` and `ignore` as path rules and `lines` are request paths; `tls` takes handshake failure types in `filter` (one per line: eof, reset, timeout, protocol, negotiation, nocert, alert, other) and handshake failure reasons in `lines` (the part after \"TLS handshake failed\" in the log), and returns the type `kind` of each line and whether it is among the selected types.\n\nRequired permission: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

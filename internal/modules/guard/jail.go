@@ -11,6 +11,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/banlist"
 	"github.com/wangwanjie/gately/internal/crud"
@@ -46,6 +47,9 @@ const (
 	defaultFindTime = 600
 	// maxTracked 是每条规则同时跟踪的来源地址上限，超出时清理最早的记录，防止伪造地址撑大内存
 	maxTracked = 50000
+	// maxEventFilterLines 与 maxEventFilterLineLen 限制内部事件过滤/排除规则的容量，防止大配置拖慢事件分发
+	maxEventFilterLines   = 50
+	maxEventFilterLineLen = 200
 )
 
 // hostPattern 替换过滤规则中的 <HOST>：匹配 IPv4、IPv6（含 IPv4 映射形式，可带方括号），匹配结果再由 netip 校验。
@@ -72,6 +76,8 @@ type Jail struct {
 	FindTime int `json:"findTime"`
 	// BanTime 为封禁时长（秒），0 表示沿用默认时长，-1 表示永久
 	BanTime int `json:"banTime"`
+	// Observe 为观察模式：达到阈值时只记录警告日志，不封禁、不写入封禁表也不计入封禁次数
+	Observe bool `json:"observe,omitempty"`
 	// AnyStatus 只用于 Web 路径探测：为 true 时任何状态码都计数，默认只统计 404 与 444
 	AnyStatus bool `json:"anyStatus,omitempty"`
 	// UnknownHost 只用于 Web 路径探测：为 true 时只统计域名未匹配任何站点的请求（默认站点或没有站点）
@@ -147,9 +153,7 @@ func (j *Jail) Validate() error {
 			return errors.New("请填写容器名")
 		}
 	case SourceEvent:
-		if !eventSources[j.Target] {
-			return fmt.Errorf("不支持的事件类型 %q", j.Target)
-		}
+		return j.validateEvent()
 	case SourceWeb:
 		return j.validateWeb()
 	case SourceTLS:
@@ -234,6 +238,40 @@ func (j *Jail) validateWeb() error {
 	return j.validateCount()
 }
 
+// validateEvent 校验内部事件规则：Target 为受支持的事件类型，Filter 与 Ignore 为可选的关键词或 key=substr 条件。
+func (j *Jail) validateEvent() error {
+	if !eventSources[j.Target] {
+		return fmt.Errorf("不支持的事件类型 %q", j.Target)
+	}
+	if err := validateEventRules(j.Filter, j.Ignore); err != nil {
+		return err
+	}
+	j.Filter = strings.Join(splitLines(j.Filter), "\n")
+	j.Ignore = strings.Join(splitLines(j.Ignore), "\n")
+	j.AnyStatus, j.UnknownHost = false, false
+	return j.validateCount()
+}
+
+func validateEventRules(filter, ignore string) error {
+	if err := checkEventRuleLines(filter, fmt.Errorf("过滤规则最多 %d 行", maxEventFilterLines), fmt.Errorf("过滤规则每行最多 %d 个字符", maxEventFilterLineLen)); err != nil {
+		return err
+	}
+	return checkEventRuleLines(ignore, fmt.Errorf("排除规则最多 %d 行", maxEventFilterLines), fmt.Errorf("排除规则每行最多 %d 个字符", maxEventFilterLineLen))
+}
+
+func checkEventRuleLines(text string, tooMany, tooLong error) error {
+	lines := splitLines(text)
+	if len(lines) > maxEventFilterLines {
+		return tooMany
+	}
+	for _, l := range lines {
+		if utf8.RuneCountInString(l) > maxEventFilterLineLen {
+			return tooLong
+		}
+	}
+	return nil
+}
+
 // validateTLS 校验 TLS 握手失败规则：Target 为监听 key（可留空），Filter 为原因类别，至少选一类。
 func (j *Jail) validateTLS() error {
 	if err := j.validateListeners(); err != nil {
@@ -276,6 +314,9 @@ func newMatcher(j Jail) (*matcher, error) {
 			return nil, err
 		}
 		return &matcher{tls: t}, nil
+	}
+	if j.Source == SourceEvent {
+		return &matcher{}, nil
 	}
 	f, err := compileFilters(j.Filter, true)
 	if err != nil {
@@ -328,6 +369,8 @@ type jailRunner struct {
 
 	mu       sync.Mutex
 	attempts map[string][]time.Time
+	// observed 记录观察模式下各来源地址的冷却截止时间，窗口内不重复刷警告日志
+	observed map[string]time.Time
 	// errs 记录各日志来源当前的错误（按文件路径等区分），恢复后删除
 	errs     map[string]string
 	lastSeen time.Time
@@ -349,6 +392,12 @@ func (r *jailRunner) record(a netip.Addr, rid string, line func() string) {
 	now := time.Now()
 	window := time.Duration(r.jail.FindTime) * time.Second
 	r.mu.Lock()
+	if r.jail.Observe {
+		if until, ok := r.observed[key]; ok && now.Before(until) {
+			r.mu.Unlock()
+			return
+		}
+	}
 	r.lastSeen = now
 	list := r.attempts[key]
 	// 去掉统计窗口之外的记录
@@ -366,8 +415,17 @@ func (r *jailRunner) record(a netip.Addr, rid string, line func() string) {
 		return
 	}
 	delete(r.attempts, key)
+	if r.jail.Observe {
+		cool := window
+		if cool < 60*time.Second {
+			cool = 60 * time.Second
+		}
+		if len(r.observed) >= maxTracked {
+			r.pruneObservedLocked(now)
+		}
+		r.observed[key] = now.Add(cool)
+	}
 	r.mu.Unlock()
-	r.stats.bans.Add(1)
 	reason := fmt.Sprintf("%d 秒内失败 %d 次", r.jail.FindTime, len(list))
 	if r.jail.Source == SourceTLS {
 		reason = fmt.Sprintf("%d 秒内 TLS 握手失败 %d 次，最近一次：%s", r.jail.FindTime, len(list), clipText(line(), 200))
@@ -376,7 +434,24 @@ func (r *jailRunner) record(a netip.Addr, rid string, line func() string) {
 		// 带上最后一次请求，便于判断是否误封；路径由访客控制，截断后再写入
 		reason = fmt.Sprintf("%d 秒内路径探测 %d 次，最近一次：%s", r.jail.FindTime, len(list), clipText(line(), 200))
 	}
+	if r.jail.Observe {
+		r.log.With(logbuf.Fields{logbuf.FieldObj: r.jail.Key, logbuf.FieldIP: key, logbuf.FieldRID: rid}).Warnf("观察模式：%s 达到封禁阈值，未实际封禁（%s）", key, reason)
+		return
+	}
+	r.stats.bans.Add(1)
 	r.m.ban(a, r.jail.BanTime, reason, banlist.SourceJailPrefix+r.jail.Key, r.jail.Name, r.jail.Key, rid)
+}
+
+// pruneObservedLocked 清理已过冷却期的观察记录；仍然过多时整表清空。
+func (r *jailRunner) pruneObservedLocked(now time.Time) {
+	for k, until := range r.observed {
+		if !now.Before(until) {
+			delete(r.observed, k)
+		}
+	}
+	if len(r.observed) >= maxTracked {
+		r.observed = map[string]time.Time{}
+	}
 }
 
 // pruneLocked 清理窗口外的记录；仍然过多时整表清空。
@@ -456,7 +531,7 @@ func (m *Module) startJailLocked(j Jail) {
 	mt, err := newMatcher(j)
 	ctx, cancel := context.WithCancel(m.ctx)
 	r := &jailRunner{m: m, jail: j, match: mt, log: m.logs.Logger(j.Name).With(logbuf.Fields{logbuf.FieldObj: j.Key}), stats: stats, cancel: cancel,
-		done: make(chan struct{}), attempts: map[string][]time.Time{}, errs: map[string]string{}}
+		done: make(chan struct{}), attempts: map[string][]time.Time{}, observed: map[string]time.Time{}, errs: map[string]string{}}
 	m.jails[j.Key] = r
 	if err != nil {
 		r.setErr("", err.Error())

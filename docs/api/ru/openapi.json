@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` в теле запроса — источник правила: пустое значение разбирает правило журнала, где `filter` — регулярное выражение, а `lines` — строки журнала; возвращается, совпала ли каждая строка, и извлечённый адрес; при `web` `filter` и `ignore` разбираются как правила путей, а `lines` — пути запросов; при `tls` в `filter` указываются типы сбоев рукопожатия (по одному в строке: eof, reset, timeout, protocol, negotiation, nocert, alert, other), а в `lines` — причины сбоя (часть после «Сбой TLS-рукопожатия» в журнале); возвращается тип `kind` каждой строки и входит ли он в выбранные типы.\n\nТребуемое разрешение: `guard:write`.",
+        "description": "`source` в теле запроса задаёт источник правила: пустое значение проверяет правило журнала (`filter` — регулярное выражение, `lines` — строки журнала) и возвращает совпадения и извлечённый IP; `event` принимает по одному ключевому слову или `field=keyword` на строку в `filter` и `ignore` (`filter` может быть пустым) и примеры причин или `field=value` в `lines`; `web` разбирает `filter` и `ignore` как правила путей, а `lines` как пути запросов; `tls` принимает типы ошибок рукопожатия в `filter` (по одному на строку: eof, reset, timeout, protocol, negotiation, nocert, alert, other) и причины в `lines`, возвращая `kind` и признак совпадения.\n\nТребуемое разрешение: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {

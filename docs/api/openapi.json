@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "请求体 `source` 为规则来源：留空按日志规则解析，`filter` 为正则、`lines` 为日志行，返回每行是否命中及提取的地址；`web` 时 `filter`、`ignore` 按路径规则解析，`lines` 为请求路径；`tls` 时 `filter` 为握手失败类型（每行一个：eof、reset、timeout、protocol、negotiation、nocert、alert、other），`lines` 为握手失败原因（日志中「TLS 握手失败」之后的部分），返回每行所属的类型 `kind` 与是否在所选类型中。\n\n所需权限：`guard:write`。",
+        "description": "请求体 `source` 为规则来源：留空按日志规则解析，`filter` 为正则、`lines` 为日志行，返回每行是否命中及提取的地址；`event` 时 `filter`、`ignore` 为每行一条的关键词或 `字段=关键词`（`filter` 可留空），`lines` 为事件原因或 `字段=值` 样例；`web` 时 `filter`、`ignore` 按路径规则解析，`lines` 为请求路径；`tls` 时 `filter` 为握手失败类型（每行一个：eof、reset、timeout、protocol、negotiation、nocert、alert、other），`lines` 为握手失败原因（日志中「TLS 握手失败」之后的部分），返回每行所属的类型 `kind` 与是否在所选类型中。\n\n所需权限：`guard:write`。",
         "requestBody": {
           "content": {
             "application/json": {

@@ -1751,6 +1751,9 @@
           "name": {
             "type": "string"
           },
+          "observe": {
+            "type": "boolean"
+          },
           "preset": {
             "type": "string"
           },
@@ -33566,7 +33569,7 @@
     },
     "/api/guard/jails/test": {
       "post": {
-        "description": "`source` im Anfragekörper ist die Quelle der Regel: leer wird eine Protokollregel ausgewertet, `filter` ist ein regulärer Ausdruck und `lines` sind Protokollzeilen; zurückgegeben wird, ob jede Zeile trifft und die extrahierte Adresse; bei `web` werden `filter` und `ignore` als Pfadregeln ausgewertet und `lines` sind Anfragepfade; bei `tls` enthält `filter` die Handshake-Fehlertypen (einer pro Zeile: eof, reset, timeout, protocol, negotiation, nocert, alert, other) und `lines` die Fehlerursachen (der Teil nach „TLS-Handshake fehlgeschlagen“ im Protokoll); zurückgegeben werden der Typ `kind` jeder Zeile und ob er zu den gewählten Typen gehört.\n\nErforderliche Berechtigung: `guard:write`.",
+        "description": "`source` im Anfrage-Body gibt die Regelquelle an: leer prüft eine Log-Regel mit regulärem Ausdruck `filter` und Logzeilen `lines` und gibt Treffer sowie die erkannte Adresse zurück; `event` erwartet in `filter` und `ignore` ein Schlüsselwort oder `field=keyword` pro Zeile (`filter` darf leer sein) und in `lines` Ereignisgründe oder `field=value`-Beispiele; `web` wertet `filter` und `ignore` als Pfadregeln und `lines` als Anfragepfade aus; `tls` erwartet in `filter` Handshake-Fehlertypen (einen pro Zeile: eof, reset, timeout, protocol, negotiation, nocert, alert, other) und in `lines` Fehlergründe und gibt jeweils `kind` sowie den Trefferstatus zurück.\n\nErforderliche Berechtigung: `guard:write`.",
         "requestBody": {
           "content": {
             "application/json": {
