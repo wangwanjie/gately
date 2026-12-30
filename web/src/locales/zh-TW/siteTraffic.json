@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "請求標頭，如 X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie 名稱，如 sid",
   "rateLimitKeyNameEmpty": "請填寫請求標頭或 Cookie 名稱",
+  "rateLimitKeySpoofable": "訪客可以隨意更換請求標頭或 Cookie 的值來繞過這條限制，請為同一路徑再加一條依用戶端 IP 或全域的規則",
   "rateLimitRulesHelp": "不含 * 時按路徑前綴比對，含 * 時整條路徑萬用比對（* 可跨 /）。命中的多條規則會依序疊加校驗，任一超出即回傳 429；按請求標頭或 Cookie 限流時，缺失或超過 128 位元組自動回退為按用戶端 IP",
   "rewrite": "路徑改寫",
   "patternPlaceholder": "正規表示式，如 ^/old/(.*){'$'}",

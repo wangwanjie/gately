@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "En-tête, ex. X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie, ex. sid",
   "rateLimitKeyNameEmpty": "Saisissez un nom d'en-tête ou de cookie",
+  "rateLimitKeySpoofable": "Les visiteurs peuvent changer la valeur de l'en-tête ou du cookie pour contourner cette limite ; ajoutez aussi une règle par IP client ou globale pour le même chemin",
   "rateLimitRulesHelp": "Sans *, correspondance par préfixe de chemin ; avec *, correspondance complète (* peut couvrir /). Toutes les règles correspondantes sont vérifiées à tour de rôle et tout dépassement renvoie 429. Si l'en-tête ou le cookie est absent ou dépasse 128 octets, l'IP client est utilisée",
   "rewrite": "Réécriture de chemin",
   "patternPlaceholder": "Expression régulière, p. ex. ^/old/(.*){'$'}",

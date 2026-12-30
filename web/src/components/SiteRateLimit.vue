@@ -121,6 +121,9 @@
           <div v-if="(rlKeyMode(r.keyBy) === 'header' || rlKeyMode(r.keyBy) === 'cookie') && !rlKeyName(r.keyBy).trim()" class="rl-note is-error">
             {{ t('siteTraffic.rateLimitKeyNameEmpty') }}
           </div>
+          <div v-else-if="rlKeyMode(r.keyBy) === 'header' || rlKeyMode(r.keyBy) === 'cookie'" class="rl-note rl-warn" data-test="ratelimit-spoofable">
+            {{ t('siteTraffic.rateLimitKeySpoofable') }}
+          </div>
         </div>
 
         <div class="rl-actions">
@@ -387,6 +390,9 @@ function setRlKeyName(r: RateLimitRule, name: string) {
 .rl-note {
   font-size: var(--g-fs-sm);
   line-height: 1.5;
+}
+.rl-warn {
+  color: var(--el-color-warning);
 }
 .rl-note.is-error {
   color: var(--el-color-danger);

@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "Cabeçalho, ex.: X-Client-Id",
   "rateLimitCookiePlaceholder": "Nome do cookie, ex.: sid",
   "rateLimitKeyNameEmpty": "Informe o nome do cabeçalho ou cookie",
+  "rateLimitKeySpoofable": "Os visitantes podem trocar o valor do cabeçalho ou do cookie para contornar este limite; adicione também uma regra por IP do cliente ou global para o mesmo caminho",
   "rateLimitRulesHelp": "Sem *, corresponde por prefixo de caminho; com *, corresponde ao caminho inteiro (* pode incluir /). Todas as regras correspondentes são verificadas em sequência e qualquer excesso retorna 429. Valores de cabeçalho ou cookie ausentes ou com mais de 128 bytes recuam para o IP do cliente",
   "rewrite": "Reescrita de caminho",
   "patternPlaceholder": "Regex, ex.: ^/old/(.*){'$'}",

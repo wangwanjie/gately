@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "Header, z. B. X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie-Name, z. B. sid",
   "rateLimitKeyNameEmpty": "Header- oder Cookie-Namen eingeben",
+  "rateLimitKeySpoofable": "Besucher können den Header- oder Cookie-Wert ändern und dieses Limit so umgehen; fügen Sie für denselben Pfad zusätzlich eine Regel pro Client-IP oder eine globale Regel hinzu",
   "rateLimitRulesHelp": "Ohne * erfolgt ein Präfixabgleich; mit * gilt der gesamte Pfad (* kann / einschließen). Alle zutreffenden Regeln werden nacheinander geprüft; bei Überschreitung wird 429 zurückgegeben. Fehlende oder längere (>128 Bytes) Header-/Cookie-Werte fallen auf die Client-IP zurück",
   "rewrite": "Pfad-Rewrite",
   "patternPlaceholder": "Regex, z. B. ^/old/(.*){'$'}",

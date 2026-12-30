@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "Header, e.g. X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie name, e.g. sid",
   "rateLimitKeyNameEmpty": "Enter a header or cookie name",
+  "rateLimitKeySpoofable": "Visitors can change the header or cookie value to get around this limit, so add a per-client-IP or global rule for the same path as well",
   "rateLimitRulesHelp": "Without *, matches by path prefix; with *, matches the whole path (* can span /). Every matching rule is checked in turn and the first failure returns 429. Missing or over-128-byte header/cookie values fall back to the client IP",
   "rewrite": "Path rewrite",
   "patternPlaceholder": "Regex, e.g. ^/old/(.*){'$'}",

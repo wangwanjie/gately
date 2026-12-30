@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "Cabecera, p. ej. X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie, p. ej. sid",
   "rateLimitKeyNameEmpty": "Indique el nombre de la cabecera o cookie",
+  "rateLimitKeySpoofable": "Los visitantes pueden cambiar el valor de la cabecera o la cookie para eludir este límite; añada también una regla por IP del cliente o global para la misma ruta",
   "rateLimitRulesHelp": "Sin *, coincide por prefijo de ruta; con *, coincide con toda la ruta (* puede abarcar /). Todas las reglas que coinciden se comprueban en orden y la primera que se exceda devuelve 429. Si la cabecera o cookie falta o supera los 128 bytes, se usa la IP del cliente",
   "rewrite": "Reescritura de rutas",
   "patternPlaceholder": "Regex, p. ej. ^/old/(.*){'$'}",

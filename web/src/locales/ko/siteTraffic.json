@@ -66,6 +66,7 @@
   "rateLimitHeaderPlaceholder": "헤더 이름, 예: X-Client-Id",
   "rateLimitCookiePlaceholder": "Cookie 이름, 예: sid",
   "rateLimitKeyNameEmpty": "헤더 또는 Cookie 이름을 입력하세요",
+  "rateLimitKeySpoofable": "방문자가 헤더나 Cookie 값을 바꿔 이 제한을 우회할 수 있으므로 같은 경로에 클라이언트 IP별 또는 전체 합계 규칙도 추가하세요",
   "rateLimitRulesHelp": "*가 없으면 경로 접두사로 일치시키고, *가 있으면 전체 경로에 와일드카드를 적용합니다(*는 /를 포함). 일치하는 모든 규칙을 차례로 검사하며 하나라도 초과하면 429를 반환합니다. 헤더 또는 Cookie 값이 없거나 128바이트를 초과하면 클라이언트 IP로 대체합니다",
   "rewrite": "경로 재작성",
   "patternPlaceholder": "정규식, 예: ^/old/(.*){'$'}",
