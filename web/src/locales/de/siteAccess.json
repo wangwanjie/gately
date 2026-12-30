@@ -28,7 +28,7 @@
   "copyAfterSave": "Nach dem Speichern kopierbar",
   "addShareLink": "Freigabelink hinzufügen",
   "shareHelp": "Das einmalige Öffnen des Links gewährt eine anmeldefreie Sitzung von bis zu 24 Stunden. 0 Verwendungen bedeutet unbegrenzt; Einlösezähler werden nach einem Neustart zurückgesetzt; das Löschen eines Links macht die damit ausgestellten Sitzungen sofort ungültig",
-  "countrySelectPlaceholder": "2-stelligen ISO-Code suchen oder eingeben (z. B. CN, HK, US)",
+  "countrySelectPlaceholder": "Nach Land suchen oder Codes eingeben, auch mehrere auf einmal (z. B. CN, HK)",
   "countryGroup": {
     "cn": "+ Festlandchina",
     "greaterChina": "+ Großchina",
@@ -37,7 +37,7 @@
   "clearAll": "Leeren",
   "asnFilter": "ASN-Filter",
   "asnList": "ASNs",
-  "asnSelectPlaceholder": "Anbieter wählen oder AS15169 eingeben",
+  "asnSelectPlaceholder": "Nach Organisation suchen oder Nummern eingeben, auch mehrere auf einmal (z. B. AS15169, 13335)",
   "asnLoaded": "ASN-Datenbank geladen.",
   "asnMissing": "Keine ASN-Datenbank importiert; Filter ist inaktiv (in globalen Einstellungen importieren)."
 }

@@ -28,7 +28,7 @@
   "copyAfterSave": "Disponível para cópia após salvar",
   "addShareLink": "Adicionar link de compartilhamento",
   "shareHelp": "Abrir o link uma vez concede uma sessão sem login de até 24 horas. 0 usos significa ilimitado; a contagem de resgates é zerada ao reiniciar; excluir um link invalida imediatamente as sessões emitidas por ele",
-  "countrySelectPlaceholder": "Pesquise ou digite códigos ISO de 2 letras (ex.: CN, HK, US)",
+  "countrySelectPlaceholder": "Pesquise pelo país ou digite códigos; cole vários de uma vez (ex.: CN, HK)",
   "countryGroup": {
     "cn": "+ China continental",
     "greaterChina": "+ Grande China",
@@ -37,7 +37,7 @@
   "clearAll": "Limpar",
   "asnFilter": "Filtro ASN",
   "asnList": "ASNs",
-  "asnSelectPlaceholder": "Escolha um provedor ou digite AS15169",
+  "asnSelectPlaceholder": "Pesquise pela organização ou digite números; cole vários de uma vez (ex.: AS15169, 13335)",
   "asnLoaded": "Banco ASN carregado.",
   "asnMissing": "Nenhum banco ASN importado; o filtro está inativo (importe nas Configurações globais)."
 }

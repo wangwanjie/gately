@@ -28,16 +28,16 @@
   "copyAfterSave": "保存後にコピーできます",
   "addShareLink": "共有リンクを追加",
   "shareHelp": "リンクに一度アクセスすると、最長 24 時間ログイン不要のセッションが得られます。回数 0 は無制限です。利用回数は再起動でリセットされ、リンクを削除すると発行済みのセッションは即座に無効になります",
-  "countrySelectPlaceholder": "2 文字 ISO コードを検索または入力（例: CN, HK, US）",
+  "countrySelectPlaceholder": "国名で検索、またはコードを入力（CN, HK のように複数貼り付け可）",
   "countryGroup": {
     "cn": "+ 中国本土",
     "greaterChina": "+ 中華圏",
     "sea": "+ 東南アジア"
   },
   "clearAll": "クリア",
-  "asnFilter": "ASN フィルタ",
+  "asnFilter": "ASN フィルター",
   "asnList": "ASN 番号",
-  "asnSelectPlaceholder": "主要プロバイダを選択するか AS15169 を入力",
+  "asnSelectPlaceholder": "組織名で検索、または番号を入力（AS15169, 13335 のように複数貼り付け可）",
   "asnLoaded": "ASN データベースを読み込みました。",
   "asnMissing": "ASN データベースが未インポートのため無効です（「グローバル設定」でインポート）。"
 }
