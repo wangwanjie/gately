@@ -41,6 +41,10 @@
       "allow": "나열된 국가만 허용",
       "deny": "나열된 국가 거부"
     },
+    "asnMode": {
+      "allow": "나열된 ASN만 허용",
+      "deny": "나열된 ASN 거부"
+    },
     "authMode": {
       "basic": "기본 인증",
       "web": "웹 로그인 인증",
@@ -90,6 +94,7 @@
       "ipAccess": "IP 접근 제어 ({modeText}) {where}",
       "knock": "노크 허용: 규칙 {rule}",
       "country": "국가 필터 ({modeText}): {countries}",
+      "asn": "ASN 필터 ({modeText}): {asns}",
       "rateLimit": "속도 제한: 요청 수 카운트로 판단",
       "waf": "WAF 검사: 인스턴스 {instance}",
       "corsPreflight": "CORS 프리플라이트 요청, 사이트가 응답",

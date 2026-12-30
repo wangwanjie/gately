@@ -196,9 +196,6 @@ func TestAccessLogGeoFields(t *testing.T) {
 	cachedReq.RemoteAddr = "8.8.8.8:44324"
 	ar := &activeReq{}
 	cachedReq = cachedReq.WithContext(context.WithValue(cachedReq.Context(), ctxKeyActiveReq{}, ar))
-	if !h.countryAllowedReq(cachedReq, netip.MustParseAddr("8.8.8.8")) {
-		// country 未启用，这里确保放行；若未触发 clientGeo 则显式触发一次后再关闭库
-	}
 	c1, a1 := clientGeo(cachedReq, netip.MustParseAddr("8.8.8.8"))
 	if a1.Number != 15169 || a1.Org != "GOOGLE" {
 		t.Fatalf("首次 clientGeo 结果不符: country=%q asn=%+v", c1, a1)

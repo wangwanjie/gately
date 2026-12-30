@@ -41,6 +41,10 @@
       "allow": "仅允许列出的国家",
       "deny": "拒绝列出的国家"
     },
+    "asnMode": {
+      "allow": "仅允许所列 ASN",
+      "deny": "拒绝所列 ASN"
+    },
     "authMode": {
       "basic": "基本认证",
       "web": "网页登录认证",
@@ -90,6 +94,7 @@
       "ipAccess": "IP 访问控制（{modeText}）{where}",
       "knock": "敲门准入：规则 {rule}",
       "country": "国家过滤（{modeText}）：{countries}",
+      "asn": "ASN 过滤（{modeText}）：{asns}",
       "rateLimit": "限流：按请求计数判断",
       "waf": "WAF 检查：实例 {instance}",
       "corsPreflight": "跨域预检请求，由站点直接应答",

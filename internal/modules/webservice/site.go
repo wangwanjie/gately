@@ -44,11 +44,13 @@ const (
 	blockRateLimit
 	// blockWAF 为 WAF 拦截
 	blockWAF
+	// blockASN 为 ASN 过滤拒绝
+	blockASN
 	blockKinds
 )
 
 // blockNames 为各拦截原因在接口与 Prometheus 指标中的名称。
-var blockNames = [blockKinds]string{"ban", "ip", "country", "rateLimit", "waf"}
+var blockNames = [blockKinds]string{"ban", "ip", "country", "rateLimit", "waf", "asn"}
 
 // SiteStats 是站点的请求统计。
 type SiteStats struct {
@@ -184,9 +186,7 @@ func (h *siteHandler) reqLog(r *http.Request) *logbuf.Logger {
 		ip = a.String()
 		var res geoip.ASNResult
 		country, res = clientGeo(r, a)
-		if res.Number != 0 {
-			asn = "AS" + strconv.FormatUint(uint64(res.Number), 10)
-		}
+		asn = res.Label()
 	}
 	return h.log.With(logbuf.Fields{
 		logbuf.FieldIP:      ip,
@@ -1384,9 +1384,9 @@ func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request) (relea
 		return noop, false
 	}
 	if !h.asnAllowedReq(r, client.Addr()) {
-		h.block(w, blockCountry)
+		h.block(w, blockASN)
 		_, res := clientGeo(r, client.Addr())
-		h.reqLog(r).Warnf("拒绝 %s 访问 %s（ASN 过滤：AS%d %s）", client.Addr(), r.Host, res.Number, res.Org)
+		h.reqLog(r).Warnf("拒绝 %s 访问 %s（ASN 过滤：%s）", client.Addr(), r.Host, res)
 		h.deny(w)
 		return noop, false
 	}

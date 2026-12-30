@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/wangwanjie/gately/internal/geoip"
 	"github.com/wangwanjie/gately/internal/httpx"
 )
 
@@ -371,7 +372,7 @@ func routeSiteOf(run *listenerRunner, h *siteHandler, host string) *RouteMatchSi
 	return s
 }
 
-// accessSteps 说明站点的访问控制：封禁、IP 名单、敲门准入、国家过滤、限流。
+// accessSteps 说明站点的访问控制：封禁、IP 名单、敲门准入、国家过滤、ASN 过滤、限流。
 // 提供了访客地址时调用运行时同样的判断函数按当前状态评估；否则标为运行时决定。限流计数始终为运行时决定。
 func accessSteps(h *siteHandler, r *http.Request, client netip.Addr) []RouteMatchStep {
 	var out []RouteMatchStep
@@ -413,6 +414,17 @@ func accessSteps(h *siteHandler, r *http.Request, client netip.Addr) []RouteMatc
 		st := RouteMatchStep{Code: "country", Params: map[string]string{"mode": h.site.CountryMode, "countries": strings.Join(h.site.Countries, ",")}, Runtime: true}
 		if client.IsValid() {
 			st.Verdict = verdict(h.countryAllowed(client))
+		}
+		out = append(out, st)
+	}
+	if h.site.ASNMode != CountryOff && len(h.asns) > 0 {
+		list := make([]string, 0, len(h.site.ASNs))
+		for _, n := range h.site.ASNs {
+			list = append(list, geoip.ASNResult{Number: n}.Label())
+		}
+		st := RouteMatchStep{Code: "asn", Params: map[string]string{"mode": h.site.ASNMode, "asns": strings.Join(list, ",")}, Runtime: true}
+		if client.IsValid() {
+			st.Verdict = verdict(h.asnAllowed(client))
 		}
 		out = append(out, st)
 	}

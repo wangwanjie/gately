@@ -914,7 +914,7 @@ func diagRecent(tgt diagTarget) sitediag.Check {
 	if blocked > 0 {
 		c.Add("recent.blocked", sitediag.StatusInfo, "total", strconv.FormatInt(blocked, 10),
 			"ban", strconv.FormatInt(bl["ban"], 10), "ip", strconv.FormatInt(bl["ip"], 10),
-			"country", strconv.FormatInt(bl["country"], 10), "rateLimit", strconv.FormatInt(bl["rateLimit"], 10),
+			"country", strconv.FormatInt(bl["country"], 10), "asn", strconv.FormatInt(bl["asn"], 10), "rateLimit", strconv.FormatInt(bl["rateLimit"], 10),
 			"waf", strconv.FormatInt(bl["waf"], 10))
 	}
 	if tgt.visits != nil {

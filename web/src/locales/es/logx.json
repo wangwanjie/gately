@@ -122,6 +122,7 @@
     "ban": "Bloqueado",
     "ip": "Control de acceso por IP",
     "country": "Filtro por país",
+    "asn": "Filtro ASN",
     "rateLimit": "Límite de tasa",
     "waf": "WAF"
   },

@@ -23,6 +23,7 @@
   "block_ban": "Banned",
   "block_ip": "IP list",
   "block_country": "Country filter",
+  "block_asn": "ASN filter",
   "block_rateLimit": "Rate limit",
   "block_waf": "WAF",
   "latency": "Time to first byte (P50 / P95)",

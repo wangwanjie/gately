@@ -41,7 +41,7 @@ scrape_configs:
 | `gately_site_requests_total{listener,site}` | counter | 사이트별 요청 수 |
 | `gately_site_responses_total{listener,site,class}` | counter | 상태 분류(2xx/3xx/4xx/5xx)별 응답 수 |
 | `gately_site_response_bytes_total` / `gately_site_errors_total` / `gately_site_active_requests` | counter / counter / gauge | 응답 바이트, 백엔드 오류, 처리 중인 요청 |
-| `gately_site_blocked_total{listener,site,reason}` | counter | 원인(`ban`, `ip`, `country`, `rateLimit`, `waf`)별 차단된 요청 수 |
+| `gately_site_blocked_total{listener,site,reason}` | counter | 원인(`ban`, `ip`, `country`, `asn`, `rateLimit`, `waf`)별 차단된 요청 수 |
 | `gately_site_request_duration_seconds{listener,site,le}` | histogram | 사이트 첫 바이트 지연 히스토그램(초), `le`는 0.005~60의 13단계. WebSocket 등 프로토콜 업그레이드와 끊긴 요청은 제외 |
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | 백엔드 정상 여부. 경로별·사용자별 백엔드에는 `route` 레이블(경로 접두사 또는 `@`와 사용자 목록)도 붙음 |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | 백엔드로 전달한 요청 수 |

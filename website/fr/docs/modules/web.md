@@ -20,7 +20,7 @@ La dernière étape affiche l'adresse cliquable et ce qu'il faut faire quand le 
 
 - L'écouteur est trouvé grâce au port de l'adresse (port principal ou port HTTP supplémentaire). Si aucun écouteur de cette machine n'écoute sur ce port, un message l'indique ; pour les requêtes arrivant par redirection de ports, routage par protocole ou frp, utilisez « Écouteur » pour évaluer directement selon un écouteur donné. Un écouteur désactivé ou dont le démarrage a échoué est signalé avec la raison.
 - Les étapes sont expliquées dans l'ordre : le certificat choisi lors de la négociation HTTPS (la négociation échoue si aucun certificat ne couvre le domaine), la redirection éventuelle d'une requête en clair vers HTTPS, le site et la règle de domaine correspondants (exacte, générique ou confiée au site par défaut), la fermeture de connexion, le contrôle d'accès, le WAF, l'authentification, les réécritures de type redirection, les règles de chemin, la répartition par utilisateur, la réécriture de chemin, les backends par chemin et le backend final, la cible de redirection ou le code d'état du texte fixe. La cible de redirection est produite par la même fonction que celle utilisée à l'exécution.
-- Les bannissements, les listes d'IP, l'admission par frappe, le filtre par pays, la limitation de débit, le WAF, l'authentification et la répartition par utilisateur dépendent de l'adresse du visiteur, de l'état de connexion et de compteurs en direct, et sont marqués « Décidé à l'exécution ». Lorsque « IP du visiteur » est renseignée, les bannissements, les listes d'IP, l'admission par frappe et le filtre par pays indiquent autoriser ou refuser pour cette adresse et l'état actuel, tandis que la limitation de débit, le WAF et l'authentification restent décidés à l'exécution.
+- Les bannissements, les listes d'IP, l'admission par frappe, le filtre par pays, le filtre ASN, la limitation de débit, le WAF, l'authentification et la répartition par utilisateur dépendent de l'adresse du visiteur, de l'état de connexion et de compteurs en direct, et sont marqués « Décidé à l'exécution ». Lorsque « IP du visiteur » est renseignée, les bannissements, les listes d'IP, l'admission par frappe, le filtre par pays et le filtre ASN indiquent autoriser ou refuser pour cette adresse et l'état actuel, tandis que la limitation de débit, le WAF et l'authentification restent décidés à l'exécution.
 - Tant que la boîte de dialogue est ouverte, elle revérifie périodiquement, et le résultat se met à jour avec une notification lorsque la configuration du service web change.
 
 Le test lit uniquement l'état d'exécution : il n'écrit aucune configuration, ne compte rien dans les statistiques et n'envoie aucune requête au backend, et les comptes en lecture seule peuvent l'utiliser aussi. Le point d'accès est `GET /api/webservice/route-match?url=&method=&listener=&ip=`.
@@ -800,7 +800,7 @@ Pour un écouteur en cours d'exécution, cliquez sur « Statistiques » sur la l
 - Répartition des codes de statut (2xx / 3xx / 4xx / 5xx) et trafic cumulé des réponses ;
 - Top 10 des IP sources et top 10 des pays (les statistiques par pays nécessitent une base GeoIP importée) ;
 - Les sites en proxy inverse affichent l'état de santé, le poids, l'indicateur de secours, le nombre de connexions actuelles et le nombre de requêtes transmises de chaque backend, y compris les backends par chemin et par utilisateur (marqués de leur chemin ou de leurs utilisateurs) ;
-- Si des requêtes ont été bloquées, les totaux par motif : bannissement, liste d'IP, filtre pays, limitation de débit et WAF (les échecs de connexion ne sont pas comptés).
+- Si des requêtes ont été bloquées, les totaux par motif : bannissement, liste d'IP, filtre pays, filtre ASN, limitation de débit et WAF (les échecs de connexion ne sont pas comptés).
 
 Les statistiques sont conservées en mémoire et repartent de zéro après un redémarrage ou après la modification des paramètres de l'écouteur lui-même. Modifier un site conserve ses compteurs. Les classements suivent au plus 5000 sources distinctes.
 
@@ -892,7 +892,7 @@ curl -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/webservice/m
 | `gately_site_active_requests` | gauge | Requêtes en cours |
 | `gately_site_response_bytes_total` | counter | Octets de réponse cumulés |
 | `gately_site_responses_total` | counter | Réponses comptées par classe de statut (étiquette `class` : `2xx` à `5xx`) |
-| `gately_site_blocked_total` | counter | Requêtes bloquées par motif (étiquette `reason` : `ban` bannissement, `ip` liste d'IP, `country` filtre pays, `rateLimit` limitation de débit, `waf`) |
+| `gately_site_blocked_total` | counter | Requêtes bloquées par motif (étiquette `reason` : `ban` bannissement, `ip` liste d'IP, `country` filtre pays, `asn` filtre ASN, `rateLimit` limitation de débit, `waf`) |
 | `gately_upstream_up` | gauge | Indique si un backend est sain : 1 sain, 0 indisponible (avec l'étiquette `upstream`) |
 | `gately_upstream_requests_total` | counter | Requêtes transmises à un backend (avec l'étiquette `upstream`) |
 | `gately_upstream_response_bytes_total` | counter | Octets du corps de réponse renvoyés par un backend, hors données après passage en WebSocket (avec l'étiquette `upstream`) |

@@ -200,6 +200,9 @@ func siteGuards(s Site) []string {
 	if s.CountryMode != CountryOff && len(s.Countries) > 0 {
 		g = append(g, "country")
 	}
+	if s.ASNMode != CountryOff && len(s.ASNs) > 0 {
+		g = append(g, "asn")
+	}
 	if s.RateLimit.Enable {
 		g = append(g, "rateLimit")
 	}

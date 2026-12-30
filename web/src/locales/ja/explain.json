@@ -41,6 +41,10 @@
       "allow": "指定した国のみ許可",
       "deny": "指定した国を拒否"
     },
+    "asnMode": {
+      "allow": "指定した ASN のみ許可",
+      "deny": "指定した ASN を拒否"
+    },
     "authMode": {
       "basic": "Basic 認証",
       "web": "Web ログイン認証",
@@ -90,6 +94,7 @@
       "ipAccess": "IP アクセス制御（{modeText}）{where}",
       "knock": "ノック許可制：ルール {rule}",
       "country": "国フィルター（{modeText}）：{countries}",
+      "asn": "ASN フィルター（{modeText}）：{asns}",
       "rateLimit": "レート制限：リクエスト数のカウントで判定",
       "waf": "WAF 検査：インスタンス {instance}",
       "corsPreflight": "CORS プリフライトリクエスト。サイトが応答します",

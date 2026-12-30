@@ -177,7 +177,7 @@ function fieldLabel(key: string) {
 function clickableField(key: string) {
   return key !== 'deny' && key !== 'admin' && key !== 'dur'
 }
-const denyReasons = ['ban', 'ip', 'country', 'rateLimit', 'waf']
+const denyReasons = ['ban', 'ip', 'country', 'asn', 'rateLimit', 'waf']
 // 阶段与结果（证书签发、部署等）有界面文案，其余字段原样显示
 const stages = ['issue', 'save', 'deploy']
 function fieldValue(key: string, value: string) {

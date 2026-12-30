@@ -41,6 +41,10 @@
       "allow": "nur die aufgeführten Länder zulassen",
       "deny": "die aufgeführten Länder abweisen"
     },
+    "asnMode": {
+      "allow": "nur die aufgeführten ASNs zulassen",
+      "deny": "die aufgeführten ASNs abweisen"
+    },
     "authMode": {
       "basic": "Basic-Auth",
       "web": "Web-Auth (Anmeldeseite)",
@@ -90,6 +94,7 @@
       "ipAccess": "IP-Zugriffskontrolle ({modeText}) {where}",
       "knock": "Zugang per Klopfen: Regel {rule}",
       "country": "Länderfilter ({modeText}): {countries}",
+      "asn": "ASN-Filter ({modeText}): {asns}",
       "rateLimit": "Ratenbegrenzung: entschieden anhand der Anfragezähler",
       "waf": "WAF-Prüfung: Instanz {instance}",
       "corsPreflight": "CORS-Preflight-Anfrage, von der Website beantwortet",

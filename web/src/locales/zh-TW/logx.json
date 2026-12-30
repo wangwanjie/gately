@@ -122,6 +122,7 @@
     "ban": "已封鎖",
     "ip": "IP 存取控制",
     "country": "國家過濾",
+    "asn": "ASN 過濾",
     "rateLimit": "限流",
     "waf": "WAF"
   },

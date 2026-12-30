@@ -182,7 +182,7 @@
       "notRunning": "O listener não está em execução, não há estatísticas de requisições",
       "none": "Nenhuma requisição nos últimos {minutes} minutos",
       "requests": "{requests} requisições nos últimos {minutes} minutos: 4xx {s4xx}, 5xx {s5xx}, tempo até o primeiro byte P95 {p95} ms",
-      "blocked": "{total} requisições bloqueadas no total: banimentos {ban}, controle de acesso por IP {ip}, filtro de países {country}, limite de taxa {rateLimit}, WAF {waf}",
+      "blocked": "{total} requisições bloqueadas no total: banimentos {ban}, controle de acesso por IP {ip}, filtro de países {country}, filtro ASN {asn}, limite de taxa {rateLimit}, WAF {waf}",
       "visitors": "Hoje: {visitors} visitantes, {requests} requisições, {denied} negadas"
     }
   }

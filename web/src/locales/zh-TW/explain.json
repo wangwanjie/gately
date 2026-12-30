@@ -41,6 +41,10 @@
       "allow": "僅允許所列國家",
       "deny": "拒絕所列國家"
     },
+    "asnMode": {
+      "allow": "僅允許所列 ASN",
+      "deny": "拒絕所列 ASN"
+    },
     "authMode": {
       "basic": "基本驗證",
       "web": "網頁登入驗證",
@@ -90,6 +94,7 @@
       "ipAccess": "IP 存取控制（{modeText}）{where}",
       "knock": "敲門准入：規則 {rule}",
       "country": "國家篩選（{modeText}）：{countries}",
+      "asn": "ASN 過濾（{modeText}）：{asns}",
       "rateLimit": "限流：依請求計數判斷",
       "waf": "WAF 檢查：實例 {instance}",
       "corsPreflight": "CORS 預檢請求，由站點回應",

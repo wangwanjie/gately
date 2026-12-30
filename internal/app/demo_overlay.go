@@ -671,7 +671,7 @@ func demoSiteStats(a *App, r *http.Request) any {
 		topC = append(topC, demoMap{"key": c, "count": total / int64(3+i*4)})
 	}
 	out := demoMap{"series": series, "status": status, "bytesOut": a.demoTotal(lk+sk+"/b", rate*52000), "topIps": topIPs, "topCountries": topC,
-		"blocked": demoMap{"ban": total / 900, "ip": total / 1500, "waf": total / 700, "country": int64(0), "rateLimit": total / 4000}}
+		"blocked": demoMap{"ban": total / 900, "ip": total / 1500, "waf": total / 700, "country": int64(0), "asn": int64(0), "rateLimit": total / 4000}}
 	var ups []any
 	if s := a.demoSite(lk, sk); s != nil {
 		if ts, ok := s["targets"].([]any); ok && str(s, "type") == "proxy" {

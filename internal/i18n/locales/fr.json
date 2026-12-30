@@ -2387,6 +2387,7 @@
   "拉取镜像 %s 失败: %w": "Échec du téléchargement de l'image %s : %w",
   "拉取镜像 %s 完成": "Téléchargement de l'image %s terminé",
   "拉取镜像失败: %w": "Échec du téléchargement de l'image : %w",
+  "拒绝 %s 访问 %s（ASN 过滤：%s）": "Accès de %s à %s refusé (filtre ASN : %s)",
   "拒绝 %s 访问 %s（ASN 过滤：AS%d %s）": "Accès refusé de %s à %s (filtre ASN : AS%d %s)",
   "拒绝 %s 访问 %s（国家过滤：%s）": "Accès de %s à %s refusé (filtrage par pays : %s)",
   "拒绝 %s 访问 %s（未放行）": "Accès de %s à %s refusé (non autorisé)",

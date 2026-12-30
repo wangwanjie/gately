@@ -23,6 +23,7 @@
   "block_ban": "Бан",
   "block_ip": "Список IP",
   "block_country": "Фильтр стран",
+  "block_asn": "Фильтр ASN",
   "block_rateLimit": "Ограничение частоты",
   "block_waf": "WAF",
   "latency": "Время до первого байта (P50 / P95)",

@@ -122,6 +122,7 @@
     "ban": "Banned",
     "ip": "IP access control",
     "country": "Country filter",
+    "asn": "ASN filter",
     "rateLimit": "Rate limit",
     "waf": "WAF"
   },

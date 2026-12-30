@@ -41,7 +41,7 @@ scrape_configs:
 | `gately_site_requests_total{listener,site}` | counter | サイトごとのリクエスト数 |
 | `gately_site_responses_total{listener,site,class}` | counter | ステータスの種類（2xx/3xx/4xx/5xx）ごとのレスポンス数 |
 | `gately_site_response_bytes_total` / `gately_site_errors_total` / `gately_site_active_requests` | counter / counter / gauge | レスポンスのバイト数、バックエンドのエラー数、処理中のリクエスト数 |
-| `gately_site_blocked_total{listener,site,reason}` | counter | 理由（`ban`、`ip`、`country`、`rateLimit`、`waf`）別のブロック数 |
+| `gately_site_blocked_total{listener,site,reason}` | counter | 理由（`ban`、`ip`、`country`、`asn`、`rateLimit`、`waf`）別のブロック数 |
 | `gately_site_request_duration_seconds{listener,site,le}` | histogram | サイトの最初のバイトまでの時間のヒストグラム（秒）。`le` は 0.005〜60 の 13 段階。WebSocket などのプロトコルアップグレードと切断されたリクエストは含まない |
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | バックエンドが正常か。パス別とユーザー別のバックエンドには `route` ラベル（パスのプレフィックス、または `@` とユーザー一覧）も付く |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | バックエンドへ転送したリクエスト数 |

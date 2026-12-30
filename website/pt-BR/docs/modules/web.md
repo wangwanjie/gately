@@ -20,7 +20,7 @@ A última etapa mostra o endereço clicável e o que fazer quando o domínio ain
 
 - O listener é encontrado pela porta do endereço (porta principal ou porta HTTP extra). Se nada nesta máquina escuta essa porta, é exibido um aviso; para requisições que chegam por redirecionamento de portas, roteamento por protocolo ou frp, use «Listener» para avaliar diretamente um listener específico. Um listener desativado ou que falhou ao iniciar aparece com o motivo.
 - As etapas são explicadas em ordem: o certificado escolhido no handshake HTTPS (o handshake falha quando nenhum certificado cobre o domínio), se uma requisição em texto simples é redirecionada para HTTPS, o site e a regra de domínio correspondentes (exata, curinga ou entregue ao site padrão), encerramento da conexão, controle de acesso, WAF, autenticação, reescritas do tipo redirecionamento, regras de caminho, distribuição por usuário, reescrita de caminho, backends por caminho e o backend final, o destino do redirecionamento ou o código de status do texto fixo. O destino do redirecionamento é gerado pela mesma função usada em tempo de execução.
-- Bloqueios, listas de IP, admissão por batida, filtro de países, limite de taxa, WAF, autenticação e distribuição por usuário dependem do endereço do visitante, do estado de login e de contadores em tempo real, e são marcados como «Decidido em tempo de execução». Ao preencher «IP do visitante», bloqueios, listas de IP, admissão por batida e filtro de países indicam permitir ou negar para esse endereço e o estado atual, enquanto limite de taxa, WAF e autenticação continuam decididos em tempo de execução.
+- Bloqueios, listas de IP, admissão por batida, filtro de países, filtro ASN, limite de taxa, WAF, autenticação e distribuição por usuário dependem do endereço do visitante, do estado de login e de contadores em tempo real, e são marcados como «Decidido em tempo de execução». Ao preencher «IP do visitante», bloqueios, listas de IP, admissão por batida, filtro de países e filtro ASN indicam permitir ou negar para esse endereço e o estado atual, enquanto limite de taxa, WAF e autenticação continuam decididos em tempo de execução.
 - Enquanto a janela está aberta, ela reverifica periodicamente, e o resultado é atualizado com um aviso quando a configuração do serviço web muda.
 
 O teste apenas lê o estado em execução: não grava configuração, não conta nas estatísticas e não envia requisição ao backend, e contas somente leitura também podem usá-lo. O endpoint é `GET /api/webservice/route-match?url=&method=&listener=&ip=`.
@@ -800,7 +800,7 @@ Para um listener em execução, clique em "Estatísticas" na linha de um site pa
 - Distribuição de códigos de status (2xx / 3xx / 4xx / 5xx) e tráfego acumulado de respostas;
 - Top 10 de IPs de origem e top 10 de países (as estatísticas de países exigem um banco de dados GeoIP importado);
 - Sites de proxy reverso mostram o estado de saúde, o peso, a marca de backup, o número atual de conexões e o número de requisições encaminhadas de cada backend, incluindo os backends por caminho e por usuário (marcados com o caminho ou os usuários);
-- Quando houve requisições bloqueadas, os totais por motivo: banidos, lista de IPs, filtro de país, limite de taxa e WAF (falhas de login não contam).
+- Quando houve requisições bloqueadas, os totais por motivo: banidos, lista de IPs, filtro de país, filtro ASN, limite de taxa e WAF (falhas de login não contam).
 
 As estatísticas ficam em memória e voltam a contar do zero depois de uma reinicialização ou de uma alteração nas configurações do próprio listener. Editar um site mantém os contadores dele. Os rankings acompanham no máximo 5000 origens distintas.
 
@@ -892,7 +892,7 @@ curl -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/webservice/m
 | `gately_site_active_requests` | gauge | Requisições em andamento |
 | `gately_site_response_bytes_total` | counter | Bytes de resposta acumulados |
 | `gately_site_responses_total` | counter | Respostas contadas por classe de status (label `class`: `2xx` a `5xx`) |
-| `gately_site_blocked_total` | counter | Requisições bloqueadas por motivo (label `reason`: `ban` banidos, `ip` lista de IPs, `country` filtro de país, `rateLimit` limite de taxa, `waf`) |
+| `gately_site_blocked_total` | counter | Requisições bloqueadas por motivo (label `reason`: `ban` banidos, `ip` lista de IPs, `country` filtro de país, `asn` filtro ASN, `rateLimit` limite de taxa, `waf`) |
 | `gately_upstream_up` | gauge | Se um backend está saudável: 1 saudável, 0 indisponível (com a label `upstream`) |
 | `gately_upstream_requests_total` | counter | Requisições encaminhadas a um backend (com a label `upstream`) |
 | `gately_upstream_response_bytes_total` | counter | Bytes do corpo de resposta devolvidos por um backend, sem os dados após upgrade para WebSocket (com a label `upstream`) |

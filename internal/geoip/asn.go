@@ -20,6 +20,22 @@ type ASNResult struct {
 	Org    string `json:"org,omitempty"`
 }
 
+// Label 返回「AS15169」形式的编号，未收录时为空串。
+func (a ASNResult) Label() string {
+	if a.Number == 0 {
+		return ""
+	}
+	return "AS" + strconv.FormatUint(uint64(a.Number), 10)
+}
+
+// String 返回「AS15169 Google LLC」形式的编号与组织名，未收录时为「-」。
+func (a ASNResult) String() string {
+	if a.Number == 0 {
+		return "-"
+	}
+	return strings.TrimSpace(a.Label() + " " + a.Org)
+}
+
 // ASNDB 是线程安全的 ASN 查询库（支持 GeoLite2-ASN 与 DB-IP ASN Lite）。
 type ASNDB struct {
 	mu   sync.RWMutex
@@ -217,9 +233,4 @@ func (d *ASNDB) Lookup(addr netip.Addr) ASNResult {
 		return ASNResult{}
 	}
 	return ASNResult{Number: rec.Number, Org: rec.Org}
-}
-
-// Number 返回 IP 所属的 ASN 编号；未加载或未收录时返回 0。
-func (d *ASNDB) Number(addr netip.Addr) uint32 {
-	return d.Lookup(addr).Number
 }

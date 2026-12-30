@@ -41,6 +41,10 @@
       "allow": "allow only the listed countries",
       "deny": "reject the listed countries"
     },
+    "asnMode": {
+      "allow": "allow only the listed ASNs",
+      "deny": "reject the listed ASNs"
+    },
     "authMode": {
       "basic": "basic authentication",
       "web": "web sign-in authentication",
@@ -90,6 +94,7 @@
       "ipAccess": "IP access control ({modeText}) {where}",
       "knock": "Knock admission: rule {rule}",
       "country": "Country filter ({modeText}): {countries}",
+      "asn": "ASN filter ({modeText}): {asns}",
       "rateLimit": "Rate limit: decided by request counters",
       "waf": "WAF check: instance {instance}",
       "corsPreflight": "CORS preflight request, answered by the site",

@@ -13,7 +13,7 @@ const maxArrayItems = 100
 // verbatimKeys 是值可以原样保留的字段：只会出现固定枚举值（协议、模式、服务商 ID 等），不会包含用户自填内容。
 var verbatimKeys = toSet(
 	"type", "mode", "protocol", "protocols", "proto", "network", "provider", "kind", "family", "level", "minLevel",
-	"tlsMode", "minTls", "lbPolicy", "authType", "keyType", "method", "format", "countryMode", "proxyMode",
+	"tlsMode", "minTls", "lbPolicy", "authType", "keyType", "method", "format", "countryMode", "asnMode", "proxyMode",
 	"ipMode", "channel", "role", "state", "status", "backendState", "language", "timeZone", "schedule",
 	"repeat", "version", "os", "arch", "edgeIpVersion", "scope", "scopes", "tool", "healthStatus", "driver",
 	"contentType", "acme", "restart", "tlsVersion", "shell",

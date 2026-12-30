@@ -122,6 +122,7 @@
     "ban": "BAN 済み",
     "ip": "IP アクセス制御",
     "country": "国フィルター",
+    "asn": "ASN フィルター",
     "rateLimit": "レート制限",
     "waf": "WAF"
   },

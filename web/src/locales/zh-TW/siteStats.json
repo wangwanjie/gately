@@ -23,6 +23,7 @@
   "block_ban": "已封鎖",
   "block_ip": "IP 名單",
   "block_country": "國家過濾",
+  "block_asn": "ASN 過濾",
   "block_rateLimit": "限流",
   "block_waf": "WAF",
   "latency": "首位元組延遲（P50 / P95）",

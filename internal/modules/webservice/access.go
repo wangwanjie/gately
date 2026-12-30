@@ -300,6 +300,7 @@ func (h *siteHandler) countryAllowed(a netip.Addr) bool {
 	return h.countryAllowedReq(nil, a)
 }
 
+// countryAllowedReq 同 countryAllowed，r 不为 nil 时复用本次请求已查到的归属。
 func (h *siteHandler) countryAllowedReq(r *http.Request, a netip.Addr) bool {
 	if h.site.CountryMode == CountryOff || geoip.IsLocal(a) {
 		return true
@@ -323,6 +324,7 @@ func countryPermits(mode string, countries map[string]bool, a netip.Addr) bool {
 	return countryCodePermits(mode, countries, geoip.Default.Country(a))
 }
 
+// countryCodePermits 按过滤模式判断国家代码是否允许访问，code 为空表示库中未收录。
 func countryCodePermits(mode string, countries map[string]bool, code string) bool {
 	in := countries[code]
 	if mode == CountryAllow {
@@ -333,10 +335,12 @@ func countryCodePermits(mode string, countries map[string]bool, code string) boo
 }
 
 // asnAllowed 按 ASN 过滤设置判断客户端是否允许访问。
+// 内网地址始终放行；ASN 数据库未加载时放行（避免误锁全部访客），界面会提示。
 func (h *siteHandler) asnAllowed(a netip.Addr) bool {
 	return h.asnAllowedReq(nil, a)
 }
 
+// asnAllowedReq 同 asnAllowed，r 不为 nil 时复用本次请求已查到的归属。
 func (h *siteHandler) asnAllowedReq(r *http.Request, a netip.Addr) bool {
 	if h.site.ASNMode == CountryOff || geoip.IsLocal(a) {
 		return true
@@ -348,18 +352,7 @@ func (h *siteHandler) asnAllowedReq(r *http.Request, a netip.Addr) bool {
 	return asnNumberPermits(h.site.ASNMode, h.asns, res.Number)
 }
 
-// asnPermits 按 ASN 过滤模式与编号集合判断地址是否允许访问。
-// 内网地址始终放行；ASN 数据库未加载时放行（避免误锁全部访客），界面会提示。
-func asnPermits(mode string, asns map[uint32]bool, a netip.Addr) bool {
-	if mode == CountryOff || geoip.IsLocal(a) {
-		return true
-	}
-	if !geoip.DefaultASN.Info().Loaded {
-		return true
-	}
-	return asnNumberPermits(mode, asns, geoip.DefaultASN.Number(a))
-}
-
+// asnNumberPermits 按过滤模式判断编号是否允许访问，n 为 0 表示库中未收录。
 func asnNumberPermits(mode string, asns map[uint32]bool, n uint32) bool {
 	in := asns[n]
 	if mode == CountryAllow {

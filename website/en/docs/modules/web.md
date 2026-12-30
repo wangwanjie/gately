@@ -20,7 +20,7 @@ The last step shows the clickable address and what to do when the domain does no
 
 - The listener is found by the port in the URL (main port or extra HTTP port). If nothing on this machine listens on that port, a hint is shown; for requests arriving through port forwarding, protocol routing or frp, use "Listener" to evaluate against a specific listener directly. A disabled listener or one that failed to start is shown with the reason.
 - The steps are explained in order: the certificate chosen for the HTTPS handshake (the handshake fails when no certificate covers the domain), whether a plain request redirects to HTTPS, the matched site and domain rule (exact, wildcard or handed to the default site), disconnect, access control, WAF, authentication, redirect-type rewrites, path rules, per-user routing, path rewrites, per-path backends and the final backend, redirect target or fixed-text status code. The redirect target is produced by the same function used at runtime.
-- Bans, IP lists, knock admission, country filter, rate limiting, WAF, authentication and per-user routing depend on the visitor address, login state and live counters, and are marked "Decided at runtime". When "Visitor IP" is filled in, bans, IP lists, knock admission and the country filter give allow or deny for that address and the current state, while rate limiting, WAF and authentication remain decided at runtime.
+- Bans, IP lists, knock admission, country filter, ASN filter, rate limiting, WAF, authentication and per-user routing depend on the visitor address, login state and live counters, and are marked "Decided at runtime". When "Visitor IP" is filled in, bans, IP lists, knock admission, the country filter and the ASN filter give allow or deny for that address and the current state, while rate limiting, WAF and authentication remain decided at runtime.
 - While the dialog is open it re-checks periodically, and the result updates with a notice when the web service configuration changes.
 
 The test only reads runtime state: it writes no configuration, counts nothing in statistics and sends no request to the backend, and read-only accounts can use it too. The endpoint is `GET /api/webservice/route-match?url=&method=&listener=&ip=`.
@@ -800,7 +800,7 @@ For a running listener, click "Stats" on a site row to open the statistics windo
 - Status code distribution (2xx / 3xx / 4xx / 5xx) and cumulative response traffic;
 - Top 10 source IPs and top 10 countries (country statistics need an imported GeoIP database);
 - Reverse proxy sites show the health status, weight, backup flag, current connection count and forwarded request count of each backend, including path-based and per-user backends (marked with their path or users);
-- When requests were blocked, the totals by reason: banned, IP list, country filter, rate limit and WAF (failed sign-ins are not counted).
+- When requests were blocked, the totals by reason: banned, IP list, country filter, ASN filter, rate limit and WAF (failed sign-ins are not counted).
 
 Statistics are kept in memory and start counting again after a restart or after the listener's own settings change. Editing a site keeps its counters. The rankings track at most 5000 distinct sources.
 
@@ -892,7 +892,7 @@ curl -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/webservice/m
 | `gately_site_active_requests` | gauge | Requests in progress |
 | `gately_site_response_bytes_total` | counter | Cumulative response bytes |
 | `gately_site_responses_total` | counter | Responses counted by status class (label `class`: `2xx` to `5xx`) |
-| `gately_site_blocked_total` | counter | Blocked requests by reason (label `reason`: `ban` banned, `ip` IP list, `country` country filter, `rateLimit` rate limit, `waf`) |
+| `gately_site_blocked_total` | counter | Blocked requests by reason (label `reason`: `ban` banned, `ip` IP list, `country` country filter, `asn` ASN filter, `rateLimit` rate limit, `waf`) |
 | `gately_upstream_up` | gauge | Whether a backend is healthy: 1 healthy, 0 unavailable (with label `upstream`) |
 | `gately_upstream_requests_total` | counter | Requests forwarded to a backend (with label `upstream`) |
 | `gately_upstream_response_bytes_total` | counter | Response body bytes returned by a backend, excluding data after a WebSocket upgrade (with label `upstream`) |

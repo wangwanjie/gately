@@ -182,7 +182,7 @@
       "notRunning": "監聽未執行，沒有請求統計",
       "none": "近 {minutes} 分鐘沒有請求",
       "requests": "近 {minutes} 分鐘共 {requests} 個請求：4xx {s4xx} 個，5xx {s5xx} 個，首位元組延遲 P95 {p95} ms",
-      "blocked": "累計攔截 {total} 次：封鎖 {ban}、IP 存取控制 {ip}、國家過濾 {country}、頻率限制 {rateLimit}、WAF {waf}",
+      "blocked": "累計攔截 {total} 次：封鎖 {ban}、IP 存取控制 {ip}、國家過濾 {country}、ASN 過濾 {asn}、頻率限制 {rateLimit}、WAF {waf}",
       "visitors": "今天有 {visitors} 位訪客、{requests} 個請求，其中 {denied} 個被拒絕"
     }
   }

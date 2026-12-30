@@ -1139,6 +1139,7 @@ const blockKeys: Record<string, string> = {
   ban: 'webTopology.block_ban',
   ip: 'webTopology.block_ip',
   country: 'webTopology.block_country',
+  asn: 'webTopology.block_asn',
   rateLimit: 'webTopology.block_rateLimit',
   waf: 'webTopology.block_waf',
 }
@@ -1147,6 +1148,7 @@ const guardKeys: Record<string, string> = {
   waf: 'webTopology.guard_waf',
   ip: 'webTopology.guard_ip',
   country: 'webTopology.guard_country',
+  asn: 'webTopology.guard_asn',
   rateLimit: 'webTopology.guard_rateLimit',
   denyClose: 'webTopology.guard_denyClose',
 }

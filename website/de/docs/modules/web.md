@@ -20,7 +20,7 @@ Der letzte Schritt zeigt die anklickbare Adresse und was zu tun ist, wenn die Do
 
 - Der Listener wird über den Port in der Adresse gefunden (Hauptport oder zusätzlicher HTTP-Port). Lauscht auf diesem Rechner nichts an diesem Port, erscheint ein Hinweis; für Anfragen, die über Portweiterleitung, Protokoll-Routing oder frp ankommen, kann mit „Listener“ direkt ein bestimmter Listener ausgewertet werden. Ein deaktivierter oder nicht gestarteter Listener wird mit dem Grund angezeigt.
 - Die Schritte werden der Reihe nach erklärt: das beim HTTPS-Handshake gewählte Zertifikat (der Handshake schlägt fehl, wenn kein Zertifikat die Domain abdeckt), ob eine unverschlüsselte Anfrage auf HTTPS umgeleitet wird, die passende Site und Domainregel (exakt, Platzhalter oder an die Standard-Site übergeben), Verbindungstrennung, Zugriffskontrolle, WAF, Authentifizierung, Rewrites vom Typ Weiterleitung, Pfadregeln, Verteilung nach Benutzer, Pfad-Rewrite, Backends pro Pfad und das endgültige Backend, das Weiterleitungsziel oder der Statuscode der festen Textantwort. Die Weiterleitungsadresse wird von derselben Funktion erzeugt wie zur Laufzeit.
-- Sperren, IP-Listen, Klopf-Zugang, Länderfilter, Ratenbegrenzung, WAF, Authentifizierung und Verteilung nach Benutzer hängen von Besucheradresse, Anmeldestatus und Live-Zählern ab und sind als „Zur Laufzeit entschieden“ markiert. Ist „Besucher-IP“ ausgefüllt, geben Sperren, IP-Listen, Klopf-Zugang und Länderfilter für diese Adresse und den aktuellen Zustand Zulassen oder Ablehnen an; Ratenbegrenzung, WAF und Authentifizierung bleiben zur Laufzeit entschieden.
+- Sperren, IP-Listen, Klopf-Zugang, Länderfilter, ASN-Filter, Ratenbegrenzung, WAF, Authentifizierung und Verteilung nach Benutzer hängen von Besucheradresse, Anmeldestatus und Live-Zählern ab und sind als „Zur Laufzeit entschieden“ markiert. Ist „Besucher-IP“ ausgefüllt, geben Sperren, IP-Listen, Klopf-Zugang, Länderfilter und ASN-Filter für diese Adresse und den aktuellen Zustand Zulassen oder Ablehnen an; Ratenbegrenzung, WAF und Authentifizierung bleiben zur Laufzeit entschieden.
 - Solange der Dialog geöffnet ist, wird regelmäßig neu geprüft; ändert sich die Webdienst-Konfiguration, aktualisiert sich das Ergebnis automatisch mit einem Hinweis.
 
 Der Test liest nur den Laufzeitzustand: Er schreibt keine Konfiguration, zählt nichts in den Statistiken und sendet keine Anfrage an das Backend; auch schreibgeschützte Konten können ihn nutzen. Der Endpunkt ist `GET /api/webservice/route-match?url=&method=&listener=&ip=`.
@@ -800,7 +800,7 @@ Klicken Sie bei einem laufenden Listener in der Site-Zeile auf „Statistik“, 
 - Verteilung der Statuscodes (2xx / 3xx / 4xx / 5xx) und kumulierter Antwort-Traffic;
 - Die Top 10 der Quell-IPs und die Top 10 der Länder (für die Länderstatistik ist eine importierte GeoIP-Datenbank nötig);
 - Reverse-Proxy-Sites zeigen Health-Status, Gewichtung, Backup-Kennzeichen, aktuelle Verbindungsanzahl und Anzahl weitergeleiteter Anfragen jedes Backends, auch der Backends pro Pfad und pro Benutzer (mit ihrem Pfad bzw. ihren Benutzern gekennzeichnet);
-- Wurden Anfragen blockiert, die Summen nach Grund: gesperrt, IP-Liste, Länderfilter, Ratenbegrenzung und WAF (fehlgeschlagene Anmeldungen zählen nicht).
+- Wurden Anfragen blockiert, die Summen nach Grund: gesperrt, IP-Liste, Länderfilter, ASN-Filter, Ratenbegrenzung und WAF (fehlgeschlagene Anmeldungen zählen nicht).
 
 Die Statistiken liegen im Arbeitsspeicher und beginnen nach einem Neustart oder nach einer Änderung der eigenen Einstellungen des Listeners von vorn. Das Bearbeiten einer Site behält ihre Zähler. Die Ranglisten verfolgen höchstens 5000 verschiedene Quellen.
 
@@ -892,7 +892,7 @@ curl -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/webservice/m
 | `gately_site_active_requests` | gauge | Laufende Anfragen |
 | `gately_site_response_bytes_total` | counter | Kumulierte Antwort-Bytes |
 | `gately_site_responses_total` | counter | Antworten, gezählt nach Statusklasse (Label `class`: `2xx` bis `5xx`) |
-| `gately_site_blocked_total` | counter | Blockierte Anfragen nach Grund (Label `reason`: `ban` gesperrt, `ip` IP-Liste, `country` Länderfilter, `rateLimit` Ratenbegrenzung, `waf`) |
+| `gately_site_blocked_total` | counter | Blockierte Anfragen nach Grund (Label `reason`: `ban` gesperrt, `ip` IP-Liste, `country` Länderfilter, `asn` ASN-Filter, `rateLimit` Ratenbegrenzung, `waf`) |
 | `gately_upstream_up` | gauge | Ob ein Backend gesund ist: 1 gesund, 0 nicht verfügbar (mit Label `upstream`) |
 | `gately_upstream_requests_total` | counter | An ein Backend weitergeleitete Anfragen (mit Label `upstream`) |
 | `gately_upstream_response_bytes_total` | counter | Vom Backend gelieferte Bytes des Antwort-Bodys, ohne Daten nach einem WebSocket-Upgrade (mit Label `upstream`) |

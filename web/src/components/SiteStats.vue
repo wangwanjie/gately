@@ -119,6 +119,7 @@ const blockKinds = [
   { key: 'ban', label: 'siteStats.block_ban' },
   { key: 'ip', label: 'siteStats.block_ip' },
   { key: 'country', label: 'siteStats.block_country' },
+  { key: 'asn', label: 'siteStats.block_asn' },
   { key: 'rateLimit', label: 'siteStats.block_rateLimit' },
   { key: 'waf', label: 'siteStats.block_waf' },
 ]

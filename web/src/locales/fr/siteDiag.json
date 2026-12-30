@@ -182,7 +182,7 @@
       "notRunning": "L'écouteur n'est pas en cours d'exécution, aucune statistique de requêtes",
       "none": "Aucune requête ces {minutes} dernières minutes",
       "requests": "{requests} requêtes ces {minutes} dernières minutes : {s4xx} en 4xx, {s5xx} en 5xx, délai du premier octet P95 {p95} ms",
-      "blocked": "{total} requêtes bloquées au total : bannissements {ban}, contrôle d'accès par IP {ip}, filtre par pays {country}, limitation de débit {rateLimit}, WAF {waf}",
+      "blocked": "{total} requêtes bloquées au total : bannissements {ban}, contrôle d'accès par IP {ip}, filtre par pays {country}, filtre ASN {asn}, limitation de débit {rateLimit}, WAF {waf}",
       "visitors": "Aujourd'hui : {visitors} visiteurs, {requests} requêtes, dont {denied} refusées"
     }
   }

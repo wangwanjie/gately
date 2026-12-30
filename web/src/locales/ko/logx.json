@@ -122,6 +122,7 @@
     "ban": "차단됨",
     "ip": "IP 접근 제어",
     "country": "국가 필터",
+    "asn": "ASN 필터",
     "rateLimit": "속도 제한",
     "waf": "WAF"
   },

@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -88,14 +89,13 @@ func TestASNFilterValidationAndPermits(t *testing.T) {
 
 	// 数据库未加载时应安全放行
 	geoip.DefaultASN.Close()
-	if !asnPermits(CountryAllow, map[uint32]bool{15169: true}, netip.MustParseAddr("1.1.1.1")) {
-		t.Fatal("ASN 数据库未加载时应放行")
-	}
-
-	loadTestASNDB(t)
 	allow := &siteHandler{site: Site{ASNMode: CountryAllow, ASNs: []uint32{15169}}, asns: map[uint32]bool{15169: true}}
 	deny := &siteHandler{site: Site{ASNMode: CountryDeny, ASNs: []uint32{15169}}, asns: map[uint32]bool{15169: true}}
 
+	if !allow.asnAllowed(netip.MustParseAddr("1.1.1.1")) {
+		t.Fatal("ASN 数据库未加载时应放行")
+	}
+	loadTestASNDB(t)
 	if !allow.asnAllowed(netip.MustParseAddr("8.8.8.8")) {
 		t.Fatal("白名单命中 AS15169 应放行")
 	}
@@ -114,6 +114,9 @@ func TestASNFilterValidationAndPermits(t *testing.T) {
 	if !deny.asnAllowed(netip.MustParseAddr("203.0.113.10")) {
 		t.Fatal("黑名单模式下未收录地址应放行")
 	}
+	if allow.asnAllowed(netip.MustParseAddr("203.0.113.10")) {
+		t.Fatal("白名单模式下未收录地址应拒绝")
+	}
 
 	// 验证全量索引检索与精确编号解析
 	items, total := geoip.DefaultASN.Search("google", 10)
@@ -127,6 +130,66 @@ func TestASNFilterValidationAndPermits(t *testing.T) {
 	resolved := geoip.DefaultASN.Resolve([]uint32{13335, 99999})
 	if len(resolved) != 1 || resolved[0].Org != "CLOUDFLARENET" {
 		t.Fatalf("按编号解析 ASN 组织名失败: %+v", resolved)
+	}
+}
+
+// TestASNBlockedAccounting 验证 ASN 过滤拒绝的请求单独计数并写入 deny 字段，不混进国家过滤；日志写明编号与组织名。
+func TestASNBlockedAccounting(t *testing.T) {
+	loadTestASNDB(t)
+	h := filesTestSite(func(s *Site) { s.ASNMode, s.ASNs = CountryDeny, []uint32{15169} })
+	get := func(ip string) int {
+		r := httptest.NewRequest(http.MethodGet, "http://a.test/", nil)
+		r.RemoteAddr = ip + ":1000"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if code := get("8.8.8.8"); code != http.StatusForbidden {
+		t.Fatalf("名单内 ASN 应 403，得到 %d", code)
+	}
+	if code := get("1.1.1.1"); code == http.StatusForbidden {
+		t.Fatal("名单外 ASN 应放行")
+	}
+	if bl := h.stats.blocked(); bl["asn"] != 1 || bl["country"] != 0 {
+		t.Fatalf("应计入 asn: %v", bl)
+	}
+}
+
+// TestRouteMatchASN 验证试匹配列出 ASN 过滤，并按填写的访客地址给出判断。
+func TestRouteMatchASN(t *testing.T) {
+	loadTestASNDB(t)
+	f := newRouteFixture(t)
+	f.m.mu.Lock()
+	for i := range f.m.cfg.Listeners[0].Sites {
+		if s := &f.m.cfg.Listeners[0].Sites[i]; s.Key == "exact" {
+			s.ASNMode, s.ASNs = CountryAllow, []uint32{15169, 45102}
+			if g := siteGuards(*s); !strings.Contains(strings.Join(g, ","), "asn") {
+				t.Errorf("拓扑应标出 ASN 过滤: %v", g)
+			}
+		}
+	}
+	l := f.m.cfg.Listeners[0]
+	f.m.mu.Unlock()
+	if err := f.m.runners["plain"].reload(l, nil); err != nil {
+		t.Fatal(err)
+	}
+	for ip, want := range map[string]string{"": "", "8.8.8.8": "allow", "1.1.1.1": "deny", "192.168.1.2": "allow"} {
+		res, err := f.m.routeMatch(routeMatchQuery{URL: "http://app.example.test:" + strconv.Itoa(f.plain) + "/", ClientIP: ip})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, st := range res.Candidates[0].Steps {
+			if st.Code == "asn" {
+				found = true
+				if !st.Runtime || st.Verdict != want || st.Params["asns"] != "AS15169,AS45102" || st.Params["mode"] != "allow" {
+					t.Errorf("访客 %q 的步骤不符: %+v", ip, st)
+				}
+			}
+		}
+		if !found {
+			t.Fatalf("缺少 ASN 过滤步骤: %+v", res.Candidates[0].Steps)
+		}
 	}
 }
 

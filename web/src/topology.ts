@@ -363,7 +363,7 @@ export function countActive(v: TopologyView, query = ''): number {
 }
 
 // BLOCK_REASONS 为站点拦截计数的原因，与后端 SiteStats.blocked 的键一致
-export const BLOCK_REASONS = ['ban', 'ip', 'country', 'rateLimit', 'waf']
+export const BLOCK_REASONS = ['ban', 'ip', 'country', 'asn', 'rateLimit', 'waf']
 
 // filterActive 判断筛选条件是否生效（用于按钮高亮与空结果提示）。
 export function filterActive(f: TopoFilter): boolean {
