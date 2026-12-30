@@ -3704,6 +3704,16 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Field | Type |
+| --- | --- |
+| `exemptMethods` | Array of string |
+| `exemptPaths` | Array of string |
+| `methods` | Array of string |
+| `path` | string |
+| `requiredHeaders` | Array of string |
+
 ### webservice.HealthCheck
 
 | Field | Type |
@@ -4048,6 +4058,17 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Field | Type |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Array of string |
+| `denySubstrings` | Array of string |
+| `denyUserAgents` | Array of string |
+| `enable` | boolean |
+| `headerRules` | Array of `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Field | Type |
@@ -4282,6 +4303,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `oauthUsers` | Array of string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |

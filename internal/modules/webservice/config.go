@@ -144,6 +144,8 @@ type Site struct {
 	ASNMode string `json:"asnMode,omitempty"`
 	// ASNs 为自治系统编号列表，如 15169（Google）、13335（Cloudflare）
 	ASNs []uint32 `json:"asns,omitempty"`
+	// PreFilter 为在限流与 WAF 之前执行的确定性前置快筛规则（零正则开销）
+	PreFilter PreFilter `json:"preFilter,omitempty"`
 	// Knock 为准入的敲门规则 key：非空时来源地址必须持有该规则的有效授权（端口敲门报文，或在放行入口站点登录取得）
 	// 才能访问本站点，其余访客按 IP 访问控制拒绝（见 knockgrant.go）。准入不代替认证，留空不要求
 	Knock string `json:"knock,omitempty"`
@@ -732,6 +734,9 @@ func (s *Site) validate(isDefault bool) error {
 		return errors.New("转发认证不能与基本认证、网页认证同时启用")
 	}
 	if err := s.validateLocations(); err != nil {
+		return err
+	}
+	if err := s.PreFilter.normalizeAndValidate(); err != nil {
 		return err
 	}
 	if err := s.validateUserRoutes(); err != nil {

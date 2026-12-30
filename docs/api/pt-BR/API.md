@@ -3704,6 +3704,16 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Campo | Tipo |
+| --- | --- |
+| `exemptMethods` | Array de string |
+| `exemptPaths` | Array de string |
+| `methods` | Array de string |
+| `path` | string |
+| `requiredHeaders` | Array de string |
+
 ### webservice.HealthCheck
 
 | Campo | Tipo |
@@ -4048,6 +4058,17 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Campo | Tipo |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Array de string |
+| `denySubstrings` | Array de string |
+| `denyUserAgents` | Array de string |
+| `enable` | boolean |
+| `headerRules` | Array de `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Campo | Tipo |
@@ -4282,6 +4303,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `oauthUsers` | Array de string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |

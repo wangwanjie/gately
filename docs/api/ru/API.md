@@ -3704,6 +3704,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Поле | Тип |
+| --- | --- |
+| `exemptMethods` | Массив из string |
+| `exemptPaths` | Массив из string |
+| `methods` | Массив из string |
+| `path` | string |
+| `requiredHeaders` | Массив из string |
+
 ### webservice.HealthCheck
 
 | Поле | Тип |
@@ -4048,6 +4058,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Поле | Тип |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Массив из string |
+| `denySubstrings` | Массив из string |
+| `denyUserAgents` | Массив из string |
+| `enable` | boolean |
+| `headerRules` | Массив из `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Поле | Тип |
@@ -4282,6 +4303,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `oauthUsers` | Массив из string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |

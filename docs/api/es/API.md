@@ -3704,6 +3704,16 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Campo | Tipo |
+| --- | --- |
+| `exemptMethods` | Lista de string |
+| `exemptPaths` | Lista de string |
+| `methods` | Lista de string |
+| `path` | string |
+| `requiredHeaders` | Lista de string |
+
 ### webservice.HealthCheck
 
 | Campo | Tipo |
@@ -4048,6 +4058,17 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Campo | Tipo |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Lista de string |
+| `denySubstrings` | Lista de string |
+| `denyUserAgents` | Lista de string |
+| `enable` | boolean |
+| `headerRules` | Lista de `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Campo | Tipo |
@@ -4282,6 +4303,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `oauthUsers` | Lista de string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |

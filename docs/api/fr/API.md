@@ -3704,6 +3704,16 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| Champ | Type |
+| --- | --- |
+| `exemptMethods` | Tableau de string |
+| `exemptPaths` | Tableau de string |
+| `methods` | Tableau de string |
+| `path` | string |
+| `requiredHeaders` | Tableau de string |
+
 ### webservice.HealthCheck
 
 | Champ | Type |
@@ -4048,6 +4058,17 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| Champ | Type |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | Tableau de string |
+| `denySubstrings` | Tableau de string |
+| `denyUserAgents` | Tableau de string |
+| `enable` | boolean |
+| `headerRules` | Tableau de `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | Champ | Type |
@@ -4282,6 +4303,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `oauthUsers` | Tableau de string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |

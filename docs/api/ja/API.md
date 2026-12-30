@@ -3704,6 +3704,16 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `loginUrl` | string |
 | `url` | string |
 
+### webservice.HeaderCheckRule
+
+| フィールド | 型 |
+| --- | --- |
+| `exemptMethods` | 配列 of string |
+| `exemptPaths` | 配列 of string |
+| `methods` | 配列 of string |
+| `path` | string |
+| `requiredHeaders` | 配列 of string |
+
 ### webservice.HealthCheck
 
 | フィールド | 型 |
@@ -4048,6 +4058,17 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `s5xx` | integer |
 | `t` | integer |
 
+### webservice.PreFilter
+
+| フィールド | 型 |
+| --- | --- |
+| `action` | string |
+| `denyPaths` | 配列 of string |
+| `denySubstrings` | 配列 of string |
+| `denyUserAgents` | 配列 of string |
+| `enable` | boolean |
+| `headerRules` | 配列 of `webservice.HeaderCheckRule` |
+
 ### webservice.Rate
 
 | フィールド | 型 |
@@ -4282,6 +4303,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `oauthUsers` | 配列 of string |
 | `panel` | string |
 | `passAuthCookies` | boolean |
+| `preFilter` | `webservice.PreFilter` |
 | `rateLimit` | `webservice.RateLimit` |
 | `redirectCode` | integer |
 | `redirectTo` | string |
