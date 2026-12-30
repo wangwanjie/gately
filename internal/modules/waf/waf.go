@@ -171,6 +171,22 @@ func (in *Instance) fillDefaults() {
 
 // Validate 校验实例并补全默认值。
 func (in *Instance) Validate() error {
+	if err := in.validate(); err != nil {
+		return err
+	}
+	return in.tryCompile()
+}
+
+// tryCompile 试编译一次，尽早发现自定义规则的语法错误。编译会执行规则里的指令（如打开 SecAuditLog 指定的文件），
+// 因此经接口提交的实例要先通过 authorizeFileDirectives。
+func (in *Instance) tryCompile() error {
+	if _, err := compile(*in, nil); err != nil {
+		return fmt.Errorf("规则编译失败: %w", err)
+	}
+	return nil
+}
+
+func (in *Instance) validate() error {
 	in.fillDefaults()
 	if err := crud.NormalizeGroup(&in.Group); err != nil {
 		return err
@@ -225,14 +241,7 @@ func (in *Instance) Validate() error {
 		return err
 	}
 	_, err := in.directives()
-	if err != nil {
-		return err
-	}
-	// 试编译一次，尽早发现自定义规则的语法错误
-	if _, err := compile(*in, nil); err != nil {
-		return fmt.Errorf("规则编译失败: %w", err)
-	}
-	return nil
+	return err
 }
 
 // hasRuleSets 判断实例是否有启用的规则组。
@@ -706,10 +715,13 @@ func (m *Module) Routes(r module.Router) {
 		Key:      func(in *Instance) *string { return &in.Key },
 		Enabled:  func(in *Instance) *bool { return &in.Enable },
 		Group:    func(in *Instance) *string { return &in.Group },
-		Validate: func(in *Instance) error { return in.Validate() },
-		View:     m.viewLocked,
-		Changed:  m.buildLocked,
-		Removed:  m.buildLocked,
+		Validate: func(in *Instance) error { return in.validate() },
+		// 先确认允许使用读写文件的指令，再试编译：编译本身就会创建或打开这些文件
+		Authorize: authorizeFileDirectives,
+		Check:     func(in *Instance) error { return in.tryCompile() },
+		View:      m.viewLocked,
+		Changed:   m.buildLocked,
+		Removed:   m.buildLocked,
 	}
 	insts.Register(r, "/instances")
 	// 测试雷池检测引擎：心跳确认连接，再送检示例攻击确认能识别

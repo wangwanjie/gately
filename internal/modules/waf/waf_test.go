@@ -1,13 +1,16 @@
 package waf
 
 import (
+	"bytes"
 	"encoding/json"
+	"github.com/wangwanjie/gately/internal/auth"
 	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -516,5 +519,69 @@ func TestPrefilterKeepsMagicNumberRule(t *testing.T) {
 		if c := status(t, m.Middleware(key, ok), "/get?i=2.2250738585072011e-308"); c != 403 {
 			t.Errorf("预过滤 %s: 应被拦截: %d", key, c)
 		}
+	}
+}
+
+type muxRouter struct{ mux *http.ServeMux }
+
+func (r muxRouter) HandleFunc(p string, h http.HandlerFunc) { r.mux.HandleFunc(p, h) }
+
+// 指令名拆成多行、夹注释、改大小写都能识别；只调整日志内容的指令不算。
+func TestHasFileDirective(t *testing.T) {
+	for s, want := range map[string]bool{
+		"SecAuditLog /tmp/x": true, "  secauditlog /tmp/x": true, "SecAudit\\\nLog /tmp/x": true, "SecAudit\\\n# note\nLog /tmp/x": true, "SecAud\u0130tLog /tmp/x": true,
+		"SecRuleEngine On\r\nSecDebugLog /tmp/x": true, "SecAuditLogStorageDir /tmp": true, "SecUploadDir /tmp": true, "SecDataDir /tmp": true, "SecRemoteRules k https://x": true,
+		"SecAuditLogParts ABZ\nSecUploadFileLimit 2000\nSecArgumentsLimit 9": false, "# SecAuditLog /tmp/x": false,
+		"SecRule ARGS \"@contains a\" \"id:1,deny\"": false, "": false,
+	} {
+		if hasFileDirective(s) != want {
+			t.Errorf("%q 应为 %v", s, want)
+		}
+	}
+}
+
+// 只有 WAF 权限的令牌不能用自定义规则在服务器上创建文件；登录会话不受限制，管理员写好的规则原样保留时令牌仍可修改其他设置。
+func TestFileDirectivesNeedSession(t *testing.T) {
+	m := newModule(t)
+	mux := http.NewServeMux()
+	m.Routes(muxRouter{mux})
+	file := filepath.Join(t.TempDir(), "audit.log")
+	call := func(token bool, method, path string, in Instance) (int, Instance) {
+		t.Helper()
+		b, _ := json.Marshal(in)
+		req := httptest.NewRequest(method, path, bytes.NewReader(b))
+		req.Header.Set("Content-Type", "application/json")
+		if token {
+			req = req.WithContext(auth.WithScopeCheck(req.Context(), func(need string) bool { return need == "waf:write" }))
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		var out Instance
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	in := Instance{Name: "a", Enable: true, Mode: ModeBlock, Paranoia: 1, InboundThreshold: 5, OutboundThreshold: 4, RuleSets: []RuleSet{{Enable: true, Type: RuleCustom, Param: "SecAuditEngine On\nSecAuditLog " + file}}}
+	if code, _ := call(true, "POST", "/instances", in); code != http.StatusForbidden {
+		t.Fatalf("令牌应被拒绝: %d", code)
+	}
+	if _, err := os.Stat(file); err == nil {
+		t.Fatal("被拒绝的请求不应创建文件")
+	}
+	code, saved := call(false, "POST", "/instances", in)
+	if code != 200 {
+		t.Fatalf("登录会话应允许: %d", code)
+	}
+	in.Name = "b"
+	if code, _ := call(true, "PUT", "/instances/"+saved.Key, in); code != 200 {
+		t.Errorf("规则未改动时令牌应可修改: %d", code)
+	}
+	in.RuleSets[0].Param += "2"
+	if code, _ := call(true, "PUT", "/instances/"+saved.Key, in); code != http.StatusForbidden {
+		t.Errorf("令牌不应能修改文件路径: %d", code)
+	}
+	// 语法错误仍在保存时报告
+	in.RuleSets[0].Param = "SecBad"
+	if code, _ := call(true, "PUT", "/instances/"+saved.Key, in); code != http.StatusBadRequest {
+		t.Errorf("无效规则应返回 400: %d", code)
 	}
 }
