@@ -23,8 +23,9 @@ type bucket struct {
 const (
 	maxLimiterBuckets  = 50000
 	maxRateLimitKeyLen = 128
-	overflowBucketKey  = "ov:"
-	globalBucketKey    = "g:"
+	// evictSamples 为桶数达到上限时每次抽查的桶数
+	evictSamples    = 8
+	globalBucketKey = "g:"
 )
 
 // limiter 按给定键限制请求速率与并发数。
@@ -34,7 +35,6 @@ type limiter struct {
 	burst      float64
 	maxConns   int
 	maxBuckets int
-	isGlobal   bool
 	buckets    map[string]*bucket
 	// lastSweep 为最近一次清理过期桶的时间
 	lastSweep time.Time
@@ -52,12 +52,40 @@ func newLimiter(c RateLimit) *limiter {
 	}
 }
 
+// tokensAt 返回桶到 now 为止补充后的令牌数，不超过突发容量。
+func (l *limiter) tokensAt(b *bucket, now time.Time) float64 {
+	return min(l.burst, b.tokens+now.Sub(b.last).Seconds()*l.rate)
+}
+
+// sweepLocked 清理没有进行中请求且令牌已补满的桶：这样的桶与新建的桶状态相同，删除不会放宽限制。
 func (l *limiter) sweepLocked(now time.Time) {
 	l.lastSweep = now
 	for k, b := range l.buckets {
-		if b.conns == 0 && now.Sub(b.last) > 10*time.Minute {
+		if b.conns == 0 && (l.rate <= 0 || l.tokensAt(b, now) >= l.burst) {
 			delete(l.buckets, k)
 		}
+	}
+}
+
+// evictLocked 在桶数达到上限时腾出一个位置：抽查几个桶，淘汰没有进行中请求且剩余令牌最多的一个。
+// 新来源始终使用自己的桶，海量来源（如一个 IPv6 /48 内的大量 /64）占满表时不会连累其他访客；
+// 抽到的桶都有进行中的请求时不淘汰，此时桶数受实际并发请求数约束。
+func (l *limiter) evictLocked(now time.Time) {
+	var victim string
+	best, seen := -1.0, 0
+	for k, b := range l.buckets {
+		if b.conns == 0 {
+			if left := l.tokensAt(b, now); left > best {
+				victim, best = k, left
+			}
+		}
+		seen++
+		if seen >= evictSamples {
+			break
+		}
+	}
+	if best >= 0 {
+		delete(l.buckets, victim)
 	}
 }
 
@@ -69,31 +97,19 @@ func (l *limiter) acquire(key string) (release func(), retry time.Duration, ok b
 	now := l.now()
 	// 来源很多时清理过期桶，但最多每秒一次：分布式扫描或攻击时表里有上万个近期来源，
 	// 每个请求都遍历整张表会在限流器的全局锁内花掉几百微秒
-	if !l.isGlobal && len(l.buckets) > 10000 && now.Sub(l.lastSweep) >= time.Second {
+	if len(l.buckets) > 10000 && now.Sub(l.lastSweep) >= time.Second {
 		l.sweepLocked(now)
 	}
 	b := l.buckets[key]
 	if b == nil {
-		// 桶数达到硬上限时先尝试清扫过期桶，仍满则归入共享溢出桶，避免伪造 Header/Cookie 或海量 IP 打爆内存
-		if !l.isGlobal && l.maxBuckets > 0 && len(l.buckets) >= l.maxBuckets {
-			if now.Sub(l.lastSweep) >= time.Second {
-				l.sweepLocked(now)
-			}
-			if len(l.buckets) >= l.maxBuckets {
-				key = overflowBucketKey
-				b = l.buckets[key]
-			}
+		if len(l.buckets) >= l.maxBuckets {
+			l.evictLocked(now)
 		}
-		if b == nil {
-			b = &bucket{tokens: l.burst, last: now}
-			l.buckets[key] = b
-		}
+		b = &bucket{tokens: l.burst, last: now}
+		l.buckets[key] = b
 	}
 	if l.rate > 0 {
-		b.tokens += now.Sub(b.last).Seconds() * l.rate
-		if b.tokens > l.burst {
-			b.tokens = l.burst
-		}
+		b.tokens = l.tokensAt(b, now)
 		b.last = now
 		if b.tokens < 1 {
 			return nil, time.Duration((1 - b.tokens) / l.rate * float64(time.Second)), false
@@ -173,7 +189,6 @@ func newRateLimiter(c RateLimit) *rateLimiter {
 		for _, r := range c.Rules {
 			kind, name, _, _ := parseRateLimitKeyBy(r.KeyBy)
 			lim := newLimiter(RateLimit{Rate: r.Rate, Burst: r.Burst, MaxConns: r.MaxConns})
-			lim.isGlobal = kind == "global"
 			var methods map[string]bool
 			if len(r.Methods) > 0 {
 				methods = make(map[string]bool, len(r.Methods))

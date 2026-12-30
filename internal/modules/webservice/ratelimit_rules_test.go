@@ -258,8 +258,8 @@ func TestRateLimitRulesSubnetHeaderCookieAndFallback(t *testing.T) {
 	})
 }
 
-func TestRateLimitRulesOverflowAndRollback(t *testing.T) {
-	// 满容后不再无限增长，而是进入共享溢出桶
+func TestRateLimitRulesBucketCapAndRollback(t *testing.T) {
+	// 满容后桶数不再增长
 	l := newLimiter(RateLimit{Rate: 10, Burst: 1})
 	l.maxBuckets = 5
 	now := time.Now()
@@ -272,8 +272,8 @@ func TestRateLimitRulesOverflowAndRollback(t *testing.T) {
 	l.mu.Lock()
 	n := len(l.buckets)
 	l.mu.Unlock()
-	if n > l.maxBuckets+1 {
-		t.Fatalf("桶数超过上限+溢出桶: got=%d max=%d", n, l.maxBuckets)
+	if n > l.maxBuckets {
+		t.Fatalf("桶数超过上限: got=%d max=%d", n, l.maxBuckets)
 	}
 
 	// 后置规则拒绝时必须回滚前置规则已占用的并发槽位
@@ -299,5 +299,62 @@ func TestRateLimitRulesOverflowAndRollback(t *testing.T) {
 		t.Fatal("第二条规则拒绝后，第一条规则的并发槽位应已回滚释放")
 	} else {
 		rel()
+	}
+}
+
+// TestLimiterFullKeepsNewVisitors 验证海量来源占满桶表后，新访客仍各有自己的桶，不会被连累拒绝。
+func TestLimiterFullKeepsNewVisitors(t *testing.T) {
+	rl := newRateLimiter(RateLimit{Enable: true, Rate: 10, Burst: 20, MaxConns: 5})
+	now := time.Now()
+	rl.site.now = func() time.Time { return now }
+	req := httptest.NewRequest(http.MethodGet, "http://a.test/", nil)
+	for i := 0; i < maxLimiterBuckets; i++ {
+		rel, _, ok := rl.acquire(req, netip.MustParseAddr(fmt.Sprintf("2001:db8:1:%x::1", i)))
+		if !ok {
+			t.Fatal("首次请求应通过")
+		}
+		rel()
+	}
+	for i := 0; i < 200; i++ {
+		rel, _, ok := rl.acquire(req, netip.AddrFrom4([4]byte{198, 51, byte(i), 1}))
+		if !ok {
+			t.Fatalf("第 %d 个新访客不应被限流", i+1)
+		}
+		rel()
+	}
+	if n := len(rl.site.buckets); n > maxLimiterBuckets {
+		t.Fatalf("桶数超过上限: %d", n)
+	}
+}
+
+// TestLimiterEvictPrefersRefilled 验证淘汰时保留令牌已耗尽或有进行中请求的桶，清理只删除已补满的桶。
+func TestLimiterEvictPrefersRefilled(t *testing.T) {
+	l := newLimiter(RateLimit{Rate: 0.001, Burst: 2, MaxConns: 5})
+	l.maxBuckets = 3
+	now := time.Now()
+	l.now = func() time.Time { return now }
+	take := func(key string) func() {
+		rel, _, ok := l.acquire(key)
+		if !ok {
+			t.Fatalf("%s 应通过", key)
+		}
+		return rel
+	}
+	take("drained")()
+	take("drained")()
+	take("busy")
+	take("light")()
+	take("new")()
+	if l.buckets["drained"] == nil || l.buckets["busy"] == nil || l.buckets["light"] != nil {
+		t.Fatalf("应淘汰剩余令牌最多的空闲桶: %v", l.buckets)
+	}
+	if _, _, ok := l.acquire("drained"); ok {
+		t.Fatal("令牌耗尽的来源应继续被拒绝")
+	}
+	// new 还差 1 个令牌（1000 秒），drained 还差 2 个
+	now = now.Add(1500 * time.Second)
+	l.sweepLocked(now)
+	if l.buckets["new"] != nil || l.buckets["drained"] == nil || l.buckets["busy"] == nil {
+		t.Fatalf("清理应只删除已补满的空闲桶: %v", l.buckets)
 	}
 }
