@@ -311,8 +311,10 @@ func (in *Instance) directives() (string, error) {
 		fmt.Fprintf(&b, "SecRule REQUEST_HEADERS:Content-Type \"@beginsWith application/octet-stream\" \"id:%d,phase:1,pass,t:none,nolog,ctl:requestBodyAccess=Off\"\n", webdavRuleBaseID+1)
 	}
 	// 按路径关闭请求体检查：在阶段 1 用 ctl 关掉请求体访问，Coraza 便不再缓冲和检查请求体
+	// 含 .. 的路径（/api/upload/../login）实际指向别处，照常检查；ctl 写在链的最后一条，两个条件都满足才执行
 	for i, p := range splitLines(in.SkipBodyPaths) {
-		fmt.Fprintf(&b, "SecRule REQUEST_FILENAME \"@beginsWith %s\" \"id:%d,phase:1,pass,t:none,nolog,ctl:requestBodyAccess=Off\"\n", p, skipBodyRuleBaseID+i)
+		fmt.Fprintf(&b, "SecRule REQUEST_FILENAME \"@beginsWith %s\" \"id:%d,phase:1,pass,t:none,nolog,chain\"\n", p, skipBodyRuleBaseID+i)
+		b.WriteString("SecRule REQUEST_FILENAME \"!@rx (?i)(?:[/\\x5c]|%2f|%5c)(?:\\.|%2e){2}\" \"t:none,ctl:requestBodyAccess=Off\"\n")
 	}
 	hasCRS := false
 	for _, rs := range in.RuleSets {

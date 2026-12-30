@@ -276,6 +276,14 @@ func TestSafeLineSkipBody(t *testing.T) {
 			t.Errorf("%s %s 不应送检请求体: %d", c.method, c.path, rec.Code)
 		}
 	}
+	// 含 .. 的地址实际指向别处，请求体照常送检
+	req := httptest.NewRequest("POST", "/api/upload/..;/login", strings.NewReader("attack"))
+	req.Header.Set("Content-Type", "text/plain")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != 403 {
+		t.Errorf("含 .. 的路径应送检请求体: %d", rec.Code)
+	}
 	// 请求头仍然送检
 	if c := status(t, h, "/api/upload/attack"); c != 403 {
 		t.Fatalf("跳过请求体时 URL 仍应检查: %d", c)

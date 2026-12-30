@@ -159,8 +159,10 @@ func (s *safelineChecker) recordOK() {
 
 // skipBody 判断请求体是否不送检：与 Coraza 的设置一致，按路径跳过，WebDAV 兼容模式下文件内容不检查。
 func (s *safelineChecker) skipBody(r *http.Request) bool {
+	// 含 .. 的路径（/api/upload/../login）实际指向别处，照常检查
+	dotdot := strings.Contains(strings.ReplaceAll(r.URL.Path, `\`, "/"), "/..")
 	for _, p := range s.skipPaths {
-		if strings.HasPrefix(r.URL.Path, p) {
+		if !dotdot && strings.HasPrefix(r.URL.Path, p) {
 			return true
 		}
 	}

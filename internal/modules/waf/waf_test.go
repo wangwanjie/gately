@@ -254,6 +254,21 @@ func TestRequestBodyLimit(t *testing.T) {
 	}
 }
 
+// 以跳过路径开头、但含 .. 的地址实际指向别处，请求体照常检查。
+func TestSkipBodyDotDot(t *testing.T) {
+	m := newModule(t, Instance{Key: "skip", Name: "skip", Enable: true, SkipBodyPaths: "/upload", RuleSets: []RuleSet{
+		{Enable: true, Type: RuleCustom, Param: `SecRule ARGS_POST "@contains attack" "id:9001,phase:2,deny,status:403"`}}})
+	h := m.Middleware("skip", echo)
+	for path, want := range map[string]int{
+		"/upload/a": 200, "/upload/a..b": 200, "/other": 403,
+		"/upload/../login": 403, "/upload/..;/login": 403, "/upload/%2e%2e/login": 403, "/upload%2f..%2flogin": 403, "/upload/..%5clogin": 403, "/upload%5c..%5clogin": 403,
+	} {
+		if c := post(t, h, path, "q=attack"); c != want {
+			t.Errorf("%s 应 %d，实际 %d", path, want, c)
+		}
+	}
+}
+
 func TestBodyLimitValidate(t *testing.T) {
 	bad := []Instance{
 		{Name: "a", BodyLimitMB: -1},
