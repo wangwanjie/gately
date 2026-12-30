@@ -188,7 +188,7 @@
       },
       {
         "title": "Web-Dienste",
-        "text": "Reverse Proxy pro Domain, Weiterleitungen und statische Dateien; HTTPS, HTTP/3, WebSocket und PROXY-Protokoll; gewichtete Multi-Backend-Strategien, Health-Checks, Kompression, Ratenbegrenzung und Antwort-Caching; ersetzt nginx: Backends pro Pfad, Forward-Auth sowie gemeinsame Benutzer mit TOTP und Single Sign-on sowie ein integrierter OIDC-Identitätsanbieter."
+        "text": "Reverse Proxy pro Domain, Weiterleitungen und statische Dateien; HTTPS, HTTP/3, WebSocket und PROXY-Protokoll; gewichtete Multi-Backend-Strategien, Health-Checks, Kompression, site-weite und pfadbezogene Ratenbegrenzung und Antwort-Caching; ersetzt nginx: Backends pro Pfad, Forward-Auth sowie gemeinsame Benutzer mit TOTP und Single Sign-on sowie ein integrierter OIDC-Identitätsanbieter."
       },
       {
         "title": "WAF-Firewall",
@@ -220,7 +220,7 @@
       },
       {
         "title": "Zugriffskontrolle",
-        "text": "Pfadregeln pro Site, temporäre Freigabelinks, automatische Sperren bei wiederholten Anmeldefehlern, GeoIP-Länderfilter sowie IP-Allow- und Blocklisten; fwknop-kompatibles Port-Knocking (SPA), das SSH und andere Ports erst nach einem gültigen Knock freigibt."
+        "text": "Pfadregeln pro Site, temporäre Freigabelinks, automatische Sperren bei wiederholten Anmeldefehlern, GeoIP-Länderfilter, ASN-Filter, Anfrage-Vorfilter sowie IP-Allow- und Blocklisten; fwknop-kompatibles Port-Knocking (SPA), das SSH und andere Ports erst nach einem gültigen Knock freigibt."
       },
       {
         "title": "Zugriffsstatistik & Monitoring",

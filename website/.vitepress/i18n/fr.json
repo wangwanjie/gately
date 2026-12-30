@@ -188,7 +188,7 @@
       },
       {
         "title": "Services Web",
-        "text": "Proxy inverse par domaine, redirections et fichiers statiques ; HTTPS, HTTP/3, WebSocket et protocole PROXY ; plusieurs serveurs d'origine avec poids et stratégies, vérifications d'état, compression, limitation de débit et cache des réponses ; peut remplacer nginx : backends par chemin, authentification déléguée et utilisateurs partagés avec TOTP et authentification unique, ainsi qu'un fournisseur d'identité OIDC intégré."
+        "text": "Proxy inverse par domaine, redirections et fichiers statiques ; HTTPS, HTTP/3, WebSocket et protocole PROXY ; plusieurs serveurs d'origine avec poids et stratégies, vérifications d'état, compression, limitation de débit globale et par chemin et cache des réponses ; peut remplacer nginx : backends par chemin, authentification déléguée et utilisateurs partagés avec TOTP et authentification unique, ainsi qu'un fournisseur d'identité OIDC intégré."
       },
       {
         "title": "Pare-feu WAF",
@@ -220,7 +220,7 @@
       },
       {
         "title": "Contrôle d'accès",
-        "text": "Règles de chemins par site, liens de partage temporaires, bannissement automatique après échecs d'authentification répétés, filtrage GeoIP par pays et listes d'autorisation / blocage d'IP ; port knocking (SPA) compatible fwknop qui n'ouvre SSH et les autres ports qu'après un knock valide."
+        "text": "Règles de chemins par site, liens de partage temporaires, bannissement automatique après échecs d'authentification répétés, filtrage GeoIP par pays, filtre ASN, pré-filtre de requêtes et listes d'autorisation / blocage d'IP ; port knocking (SPA) compatible fwknop qui n'ouvre SSH et les autres ports qu'après un knock valide."
       },
       {
         "title": "Statistiques et supervision",

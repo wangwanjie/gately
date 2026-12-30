@@ -188,7 +188,7 @@
       },
       {
         "title": "Servicios web",
-        "text": "Proxy inverso, redirecciones y archivos estáticos por dominio; HTTPS, HTTP/3, WebSocket y protocolo PROXY; políticas con varios backends ponderados, comprobaciones de estado, compresión, límite de peticiones y caché de respuestas; puede sustituir a nginx: backends por ruta, autenticación delegada y usuarios compartidos con TOTP e inicio de sesión único, además de un proveedor OIDC integrado."
+        "text": "Proxy inverso, redirecciones y archivos estáticos por dominio; HTTPS, HTTP/3, WebSocket y protocolo PROXY; políticas con varios backends ponderados, comprobaciones de estado, compresión, límite de peticiones por sitio y por ruta y caché de respuestas; puede sustituir a nginx: backends por ruta, autenticación delegada y usuarios compartidos con TOTP e inicio de sesión único, además de un proveedor OIDC integrado."
       },
       {
         "title": "Cortafuegos WAF",
@@ -220,7 +220,7 @@
       },
       {
         "title": "Control de acceso",
-        "text": "Reglas por ruta en cada sitio, enlaces temporales para compartir, bloqueo automático tras fallos repetidos de autenticación, filtrado por país con GeoIP y listas de IP permitidas o bloqueadas; port knocking (SPA) compatible con fwknop que abre SSH y otros puertos solo tras un knock válido."
+        "text": "Reglas por ruta en cada sitio, enlaces temporales para compartir, bloqueo automático tras fallos repetidos de autenticación, filtrado por país con GeoIP, filtro ASN, prefiltro de solicitudes y listas de IP permitidas o bloqueadas; port knocking (SPA) compatible con fwknop que abre SSH y otros puertos solo tras un knock válido."
       },
       {
         "title": "Estadísticas y monitorización de tráfico",
