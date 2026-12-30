@@ -4090,6 +4090,7 @@
   "请求参数错误": "Paramètres de requête incorrects",
   "请求头": "En-têtes de requête",
   "请求头 %q 格式应为 名称: 值": "Le format de l'en-tête %q doit être Nom : Valeur",
+  "请求头 %s 由服务器处理，不能作为必带请求头": "L'en-tête %s est géré par le serveur et ne peut pas être requis",
   "请求头 %s 的值含有非法字符": "La valeur de l'en-tête %s contient des caractères non valides",
   "请求头 %s 的匹配值不能为空，只要求带有该请求头时填 *": "La valeur de l'en-tête %s ne peut pas être vide ; utilisez * pour exiger seulement sa présence",
   "请求头 %s 的匹配值含有控制字符": "La valeur de l'en-tête %s contient des caractères de contrôle",

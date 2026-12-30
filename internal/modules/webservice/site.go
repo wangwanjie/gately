@@ -1310,7 +1310,7 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		panic(http.ErrAbortHandler)
 	}()
 
-	release, ok := h.accessCheck(rec, r)
+	release, ok := h.accessCheck(rec, r, h.exemptReserved(r))
 	if !ok {
 		return
 	}
@@ -1355,9 +1355,10 @@ func (h *siteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// accessCheck 执行站点的访问控制：封禁、IP 名单、国家过滤与限流。不通过时已写出 403 或 429（开启拒绝时断开连接则直接断开）并返回 false；
+// accessCheck 执行站点的访问控制：封禁、IP 名单、国家过滤、ASN 过滤、请求快筛与限流。不通过时已写出 403 或 429（开启拒绝时断开连接则直接断开）并返回 false；
 // 通过时返回的 release 需在请求结束后调用，以释放限流的并发计数。签发者域名上的 OIDC 协议路径同样经过这里。
-func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request) (release func(), ok bool) {
+// reserved 表示请求由 Gately 自己应答（登录页、OIDC 协议等），不校验请求快筛的必带请求头。
+func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request, reserved bool) (release func(), ok bool) {
 	client := clientAddr(r)
 	noop := func() {}
 	if h.auth.banned(client.Addr()) {
@@ -1393,7 +1394,7 @@ func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request) (relea
 		return noop, false
 	}
 	if h.preFilter != nil {
-		if reason := h.preFilter.match(r); reason != "" {
+		if reason := h.preFilter.match(r, !reserved); reason != "" {
 			h.rejectPreFilter(w, r, reason)
 			return noop, false
 		}

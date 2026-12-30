@@ -20,8 +20,8 @@ const (
 	preFilterActionClose   = "close"
 )
 
-// PreFilter 是站点在限流与 WAF 之前执行的确定性前置快筛规则（零正则引擎开销）。
-// 命中后直接按 Action（留空跟随站点 DenyClose）拒绝请求，计入站点访问控制拦截计数（blockIP），
+// PreFilter 是站点在限流与 WAF 之前执行的确定性快筛规则（零正则引擎开销）。
+// 命中后直接按 Action（留空跟随站点 DenyClose）拒绝请求，计入站点访问控制拦截计数（blockIP）。
 // 并发布 waf.blocked 事件（Fields 附带 reason 字段）供入侵防护（guard）联动。
 type PreFilter struct {
 	Enable bool `json:"enable"`
@@ -156,9 +156,6 @@ func (r *HeaderCheckRule) normalizeAndValidate() error {
 			return err
 		}
 	}
-	if len(r.RequiredHeaders) == 0 {
-		return errors.New("至少填写一个必带请求头")
-	}
 	hdrs := make([]string, 0, len(r.RequiredHeaders))
 	seen := make(map[string]bool, len(r.RequiredHeaders))
 	for _, h := range r.RequiredHeaders {
@@ -167,6 +164,10 @@ func (r *HeaderCheckRule) normalizeAndValidate() error {
 			return fmt.Errorf("请求头名称 %q 无效", raw)
 		}
 		h = textproto.CanonicalMIMEHeaderKey(raw)
+		// net/http 读取请求时已把这两个头移走，规则中永远读不到，填写后会拦下全部请求
+		if h == "Transfer-Encoding" || h == "Trailer" {
+			return fmt.Errorf("请求头 %s 由服务器处理，不能作为必带请求头", h)
+		}
 		if !seen[h] {
 			seen[h] = true
 			hdrs = append(hdrs, h)
@@ -304,9 +305,33 @@ func cleanPreFilterPath(p string) string {
 	return c
 }
 
-// match 返回命中的拦截原因，空串表示放行。
+// exemptReserved 判断请求是否为本站点由 Gately 自己应答的登录与放行页面。这些页面由浏览器直接打开，
+// 不会带自定义请求头，必带请求头规则写在 / 时不能把它们拦下。只在对应功能启用时豁免：
+// 未启用时这些路径会转发到后端。
+func (h *siteHandler) exemptReserved(r *http.Request) bool {
+	p := r.URL.Path
+	if h.site.WebAuth && strings.HasPrefix(p, authPath) {
+		return true
+	}
+	return h.site.KnockGrant.Rule != "" && (p == knockProbePath || p == knockPagePath)
+}
+
+// isPreflight 判断是否为浏览器的跨域预检请求。预检由浏览器自动发出，不带自定义请求头。
+func isPreflight(r *http.Request) bool {
+	return r.Method == http.MethodOptions && r.Header.Get("Origin") != "" && r.Header.Get("Access-Control-Request-Method") != ""
+}
+
+// requestHeader 返回请求头的值；net/http 把 Host 从 Header 移到了 r.Host，单独处理。
+func requestHeader(r *http.Request, name string) string {
+	if name == "Host" {
+		return r.Host
+	}
+	return r.Header.Get(name)
+}
+
+// match 返回命中的拦截原因，空串表示放行。checkHeaders 为 false 时跳过必带请求头规则。
 // 路径类规则同时做标准 cleanReqPath 与兼容 Tomcat/Windows 的 loosePath 归一化：拦截取宽，豁免取严。
-func (c *compiledPreFilter) match(r *http.Request) string {
+func (c *compiledPreFilter) match(r *http.Request, checkHeaders bool) string {
 	rawPath := r.URL.Path
 	var cleanPath, looseCleanPath string
 	ensurePaths := func() {
@@ -350,7 +375,7 @@ func (c *compiledPreFilter) match(r *http.Request) string {
 			}
 		}
 	}
-	if len(c.headerRules) > 0 {
+	if checkHeaders && len(c.headerRules) > 0 && !isPreflight(r) {
 		ensurePaths()
 		hasDirty := strings.ContainsAny(rawPath, `;\`)
 		lowerClean := strings.ToLower(cleanPath)
@@ -371,7 +396,7 @@ func (c *compiledPreFilter) match(r *http.Request) string {
 				continue
 			}
 			for _, name := range hr.requiredHeaders {
-				if strings.TrimSpace(r.Header.Get(name)) == "" {
+				if strings.TrimSpace(requestHeader(r, name)) == "" {
 					return "missing-header:" + name
 				}
 			}
@@ -408,7 +433,7 @@ func segmentPrefixMatch(path, prefix string) bool {
 	return strings.HasPrefix(path, p) && len(path) > len(p) && path[len(p)] == '/'
 }
 
-// rejectPreFilter 按前置快筛的 Action（留空跟随站点 DenyClose）拒绝请求，计入站点访问控制拦截计数（blockIP）。
+// rejectPreFilter 按前置快筛的 Action（留空跟随站点 DenyClose）拒绝请求。
 func (h *siteHandler) rejectPreFilter(w http.ResponseWriter, r *http.Request, reason string) {
 	client := clientAddr(r)
 	h.block(w, blockIP)
@@ -432,7 +457,6 @@ func (h *siteHandler) rejectPreFilter(w http.ResponseWriter, r *http.Request, re
 	case preFilterActionClose:
 		if rec, ok := w.(*statusRecorder); ok {
 			rec.status = statusClosed
-			rec.denied = true
 		}
 		panic(http.ErrAbortHandler)
 	default:

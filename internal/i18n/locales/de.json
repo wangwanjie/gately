@@ -4090,6 +4090,7 @@
   "请求参数错误": "Anfrageparameter fehlerhaft",
   "请求头": "Request-Header",
   "请求头 %q 格式应为 名称: 值": "Das Format des Anfrage-Headers %q muss Name: Wert lauten",
+  "请求头 %s 由服务器处理，不能作为必带请求头": "Der Header %s wird vom Server verarbeitet und kann kein Pflicht-Header sein",
   "请求头 %s 的值含有非法字符": "Der Wert des Headers %s enthält ungültige Zeichen",
   "请求头 %s 的匹配值不能为空，只要求带有该请求头时填 *": "Der Wert für den Header %s darf nicht leer sein; mit * wird nur das Vorhandensein verlangt",
   "请求头 %s 的匹配值含有控制字符": "Der Wert für den Header %s enthält Steuerzeichen",

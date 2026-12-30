@@ -4090,6 +4090,7 @@
   "请求参数错误": "Parâmetros da requisição inválidos",
   "请求头": "Cabeçalhos da requisição",
   "请求头 %q 格式应为 名称: 值": "O formato do cabeçalho %q deve ser Nome: Valor",
+  "请求头 %s 由服务器处理，不能作为必带请求头": "O cabeçalho %s é tratado pelo servidor e não pode ser obrigatório",
   "请求头 %s 的值含有非法字符": "O valor do cabeçalho %s contém caracteres inválidos",
   "请求头 %s 的匹配值不能为空，只要求带有该请求头时填 *": "O valor do cabeçalho %s não pode ficar vazio; use * para exigir apenas que ele exista",
   "请求头 %s 的匹配值含有控制字符": "O valor do cabeçalho %s contém caracteres de controle",

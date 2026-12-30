@@ -4090,6 +4090,7 @@
   "请求参数错误": "Parámetros de solicitud incorrectos",
   "请求头": "Cabeceras de solicitud",
   "请求头 %q 格式应为 名称: 值": "El formato del encabezado %q debe ser Nombre: Valor",
+  "请求头 %s 由服务器处理，不能作为必带请求头": "La cabecera %s la gestiona el servidor y no puede ser obligatoria",
   "请求头 %s 的值含有非法字符": "El valor del encabezado %s contiene caracteres no válidos",
   "请求头 %s 的匹配值不能为空，只要求带有该请求头时填 *": "El valor de la cabecera %s no puede estar vacío; use * para exigir solo que exista",
   "请求头 %s 的匹配值含有控制字符": "El valor de la cabecera %s contiene caracteres de control",

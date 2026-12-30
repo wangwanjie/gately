@@ -277,7 +277,7 @@ func (l *listenerRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case stepOIDC:
 		// 签发者域名配有站点时，先执行该站点的访问控制（IP 名单、国家过滤、限流），不能借协议路径绕过
 		if d.site != nil {
-			release, ok := d.site.accessCheck(w, r)
+			release, ok := d.site.accessCheck(w, r, true)
 			if !ok {
 				return
 			}
