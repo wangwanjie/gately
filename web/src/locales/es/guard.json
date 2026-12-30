@@ -172,10 +172,10 @@
     "observeTag": "Observar",
     "observe": "Modo de observación",
     "observeHelp": "Al activarlo, al alcanzar el umbral solo registra una advertencia sin bloquear la IP ni sumar al contador de bloqueos. Cada origen se registra como máximo una vez por ventana (al menos 60 s), útil para probar reglas nuevas antes de aplicarlas.",
-    "filterEventHelp": "Opcional; déjalo vacío para coincidir con todos los eventos de este tipo. Si lo rellenas, indica una condición por línea para el motivo o campo=palabra clave (como reason=missing-header, host=example.com, path=/api/login), hasta 50 líneas y 200 caracteres por línea.",
+    "filterEventHelp": "Opcional; déjalo vacío para coincidir con todos los eventos de este tipo. Si lo rellenas, indica una condición por línea para el motivo o campo=palabra clave (como service=FTP, host=example.com, path=/api/login), hasta 50 líneas y 200 caracteres por línea.",
     "ignoreEventHelp": "Opcional, misma sintaxis que los filtros (palabra clave o campo=palabra clave). Los eventos que coincidan no se cuentan, hasta 50 líneas y 200 caracteres por línea.",
     "testEventLines": "Eventos de ejemplo",
-    "testEventPlaceholder": "Un motivo o campo=valor por línea, p. ej. missing-header:X-Client-Id o host=api.example.com"
+    "testEventPlaceholder": "Un motivo o campo=valor por línea, p. ej. /api/login o host=api.example.com"
   },
   "trap": {
     "title": "Puertos trampa",

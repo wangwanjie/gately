@@ -172,10 +172,10 @@
     "observeTag": "觀察",
     "observe": "觀察模式",
     "observeHelp": "開啟後達到閾值僅記錄警告日誌，不實際封鎖 IP 也不計入封鎖次數；同一來源在一個統計週期（不少於 60 秒）內只記錄一次，適合新規則上線前試運行核對誤判。",
-    "filterEventHelp": "可選，留空比對該類型全部事件；填寫時每行一個條件，比對事件的攔截原因或「欄位=關鍵詞」（如 reason=missing-header、host=example.com、path=/api/login），最多 50 行、每行最多 200 個字元。",
+    "filterEventHelp": "可選，留空比對該類型全部事件；填寫時每行一個條件，比對事件的攔截原因或「欄位=關鍵詞」（如 service=FTP、host=example.com、path=/api/login），最多 50 行、每行最多 200 個字元。",
     "ignoreEventHelp": "可選，寫法同過濾規則（關鍵詞或「欄位=關鍵詞」）；命中的事件不計數，最多 50 行、每行最多 200 個字元。",
     "testEventLines": "事件範例",
-    "testEventPlaceholder": "每行一條攔截原因或 欄位=值，例如 missing-header:X-Client-Id 或 host=api.example.com"
+    "testEventPlaceholder": "每行一條攔截原因或 欄位=值，例如 /api/login 或 host=api.example.com"
   },
   "trap": {
     "title": "誘餌連接埠",

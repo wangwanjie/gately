@@ -172,10 +172,10 @@
     "observeTag": "Observar",
     "observe": "Modo de observação",
     "observeHelp": "Quando ativado, atingir o limite registra apenas um aviso sem banir o IP nem somar na contagem de banimentos. Cada origem é registrada no máximo uma vez por janela (mínimo de 60 s), ideal para testar novas regras antes de aplicar.",
-    "filterEventHelp": "Opcional; deixe vazio para corresponder a todos os eventos desse tipo. Caso contrário, informe uma condição por linha para o motivo ou campo=termo (como reason=missing-header, host=example.com, path=/api/login), até 50 linhas e 200 caracteres por linha.",
+    "filterEventHelp": "Opcional; deixe vazio para corresponder a todos os eventos desse tipo. Caso contrário, informe uma condição por linha para o motivo ou campo=termo (como service=FTP, host=example.com, path=/api/login), até 50 linhas e 200 caracteres por linha.",
     "ignoreEventHelp": "Opcional, mesma sintaxe dos filtros (termo ou campo=termo). Eventos correspondentes não são contados, até 50 linhas e 200 caracteres por linha.",
     "testEventLines": "Eventos de exemplo",
-    "testEventPlaceholder": "Um motivo ou campo=valor por linha, ex.: missing-header:X-Client-Id ou host=api.example.com"
+    "testEventPlaceholder": "Um motivo ou campo=valor por linha, ex.: /api/login ou host=api.example.com"
   },
   "trap": {
     "title": "Portas armadilha",

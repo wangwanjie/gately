@@ -172,10 +172,10 @@
     "observeTag": "監視",
     "observe": "監視モード（ドライラン）",
     "observeHelp": "有効にすると、しきい値に達しても IP を遮断せず遮断回数にも加算せず警告ログのみを記録します。同じ送信元は 1 ウィンドウ（最低 60 秒）に 1 回だけ記録されるため、新ルールの事前検証に適しています。",
-    "filterEventHelp": "任意。空欄でこの種類の全イベントに一致します。指定する場合は 1 行に 1 条件（イベントの理由または フィールド=キーワード、例: reason=missing-header、host=example.com、path=/api/login）を記述します（最大 50 行、各行 200 文字まで）。",
+    "filterEventHelp": "任意。空欄でこの種類の全イベントに一致します。指定する場合は 1 行に 1 条件（イベントの理由または フィールド=キーワード、例: service=FTP、host=example.com、path=/api/login）を記述します（最大 50 行、各行 200 文字まで）。",
     "ignoreEventHelp": "任意。フィルタルールと同じ書式（キーワードまたは フィールド=キーワード）で、一致したイベントを集計から除外します（最大 50 行、各行 200 文字まで）。",
     "testEventLines": "イベント例",
-    "testEventPlaceholder": "1 行に 1 つの理由または フィールド=値（例: missing-header:X-Client-Id、host=api.example.com）"
+    "testEventPlaceholder": "1 行に 1 つの理由または フィールド=値（例: /api/login、host=api.example.com）"
   },
   "trap": {
     "title": "おとりポート",

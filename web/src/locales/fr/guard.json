@@ -172,10 +172,10 @@
     "observeTag": "Observer",
     "observe": "Mode observation",
     "observeHelp": "Lorsqu'il est activé, atteindre le seuil journalise un avertissement sans bannir l'IP ni incrémenter le compteur de bannissements. Chaque source n'est journalisée qu'une fois par fenêtre (au moins 60 s), idéal pour tester de nouvelles règles avant de bloquer.",
-    "filterEventHelp": "Optionnel ; laisser vide pour correspondre à tous les événements de ce type. Sinon, indiquez une condition par ligne sur la raison ou champ=mot-clé (ex. reason=missing-header, host=example.com, path=/api/login), jusqu'à 50 lignes et 200 caractères par ligne.",
+    "filterEventHelp": "Optionnel ; laisser vide pour correspondre à tous les événements de ce type. Sinon, indiquez une condition par ligne sur la raison ou champ=mot-clé (ex. service=FTP, host=example.com, path=/api/login), jusqu'à 50 lignes et 200 caractères par ligne.",
     "ignoreEventHelp": "Optionnel, même syntaxe que les filtres (mot-clé ou champ=mot-clé). Les événements correspondants sont ignorés, jusqu'à 50 lignes et 200 caractères par ligne.",
     "testEventLines": "Exemples d'événements",
-    "testEventPlaceholder": "Une raison ou champ=valeur par ligne, ex. missing-header:X-Client-Id ou host=api.example.com"
+    "testEventPlaceholder": "Une raison ou champ=valeur par ligne, ex. /api/login ou host=api.example.com"
   },
   "trap": {
     "title": "Ports pièges",

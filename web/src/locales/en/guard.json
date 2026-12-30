@@ -172,10 +172,10 @@
     "observeTag": "Observe",
     "observe": "Observe mode",
     "observeHelp": "When enabled, reaching the threshold logs a warning without banning the IP or incrementing ban counts. Each source is logged at most once per window (at least 60 s), useful for dry-running new rules before enforcing.",
-    "filterEventHelp": "Optional; leave empty to match all events of this type. Otherwise enter one condition per line matching the event reason or field=keyword (such as reason=missing-header, host=example.com, path=/api/login), up to 50 lines and 200 characters each.",
+    "filterEventHelp": "Optional; leave empty to match all events of this type. Otherwise enter one condition per line matching the event reason or field=keyword (such as service=FTP, host=example.com, path=/api/login), up to 50 lines and 200 characters each.",
     "ignoreEventHelp": "Optional, same syntax as Filters (keyword or field=keyword). Matching events are not counted, up to 50 lines and 200 characters each.",
     "testEventLines": "Sample events",
-    "testEventPlaceholder": "One failure reason or field=value per line, e.g. missing-header:X-Client-Id or host=api.example.com"
+    "testEventPlaceholder": "One failure reason or field=value per line, e.g. /api/login or host=api.example.com"
   },
   "trap": {
     "title": "Trap ports",

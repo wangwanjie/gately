@@ -172,10 +172,10 @@
     "observeTag": "观察",
     "observe": "观察模式",
     "observeHelp": "开启后达到阈值只记录警告日志，不实际封禁 IP 也不计入封禁次数；同一来源在一个统计周期（不少于 60 秒）内只记录一次，适合新规则上线前试运行核对误报。",
-    "filterEventHelp": "可选，留空匹配该类型全部事件；填写时每行一个条件，匹配事件的拦截原因或「字段=关键词」（如 reason=missing-header、host=example.com、path=/api/login），最多 50 行、每行最多 200 个字符。",
+    "filterEventHelp": "可选，留空匹配该类型全部事件；填写时每行一个条件，匹配事件的拦截原因或「字段=关键词」（如 service=FTP、host=example.com、path=/api/login），最多 50 行、每行最多 200 个字符。",
     "ignoreEventHelp": "可选，写法同过滤规则（关键词或「字段=关键词」）；命中的事件不计数，最多 50 行、每行最多 200 个字符。",
     "testEventLines": "事件样例",
-    "testEventPlaceholder": "每行一条拦截原因或 字段=值，例如 missing-header:X-Client-Id 或 host=api.example.com"
+    "testEventPlaceholder": "每行一条拦截原因或 字段=值，例如 /api/login 或 host=api.example.com"
   },
   "trap": {
     "title": "诱饵端口",

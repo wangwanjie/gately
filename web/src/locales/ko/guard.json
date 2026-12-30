@@ -172,10 +172,10 @@
     "observeTag": "관찰",
     "observe": "관찰 모드",
     "observeHelp": "켜면 임계값에 도달해도 IP를 차단하거나 차단 횟수에 합산하지 않고 경고 로그만 남깁니다. 같은 출처는 통계 창(최소 60초)마다 한 번만 기록되어 새 규칙 적용 전 오탐 확인에 적합합니다.",
-    "filterEventHelp": "선택 사항입니다. 비워 두면 해당 유형의 모든 이벤트에 적용됩니다. 입력할 때는 줄마다 하나의 조건(차단 사유 또는 필드=키워드, 예: reason=missing-header, host=example.com, path=/api/login)을 적으며 최대 50줄, 줄당 200자까지 허용됩니다.",
+    "filterEventHelp": "선택 사항입니다. 비워 두면 해당 유형의 모든 이벤트에 적용됩니다. 입력할 때는 줄마다 하나의 조건(차단 사유 또는 필드=키워드, 예: service=FTP, host=example.com, path=/api/login)을 적으며 최대 50줄, 줄당 200자까지 허용됩니다.",
     "ignoreEventHelp": "선택 사항이며 필터 규칙과 같은 형식(키워드 또는 필드=키워드)입니다. 일치하는 이벤트는 집계하지 않으며 최대 50줄, 줄당 200자까지 허용됩니다.",
     "testEventLines": "이벤트 예시",
-    "testEventPlaceholder": "줄마다 사유 또는 필드=값 입력(예: missing-header:X-Client-Id 또는 host=api.example.com)"
+    "testEventPlaceholder": "줄마다 사유 또는 필드=값 입력(예: /api/login 또는 host=api.example.com)"
   },
   "trap": {
     "title": "미끼 포트",
