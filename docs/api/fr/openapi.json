@@ -6413,6 +6413,38 @@
           },
           "rate": {
             "type": "number"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/webservice.RateLimitRule"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "webservice.RateLimitRule": {
+        "properties": {
+          "burst": {
+            "type": "integer"
+          },
+          "keyBy": {
+            "type": "string"
+          },
+          "maxConns": {
+            "type": "integer"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "path": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "number"
           }
         },
         "type": "object"

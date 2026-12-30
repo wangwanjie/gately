@@ -4038,6 +4038,18 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `enable` | boolean |
 | `maxConns` | integer |
 | `rate` | number |
+| `rules` | Array de `webservice.RateLimitRule` |
+
+### webservice.RateLimitRule
+
+| Campo | Tipo |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | Array de string |
+| `path` | string |
+| `rate` | number |
 
 ### webservice.RatePoint
 

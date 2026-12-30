@@ -4038,6 +4038,18 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `enable` | boolean |
 | `maxConns` | integer |
 | `rate` | number |
+| `rules` | Array von `webservice.RateLimitRule` |
+
+### webservice.RateLimitRule
+
+| Feld | Typ |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | Array von string |
+| `path` | string |
+| `rate` | number |
 
 ### webservice.RatePoint
 

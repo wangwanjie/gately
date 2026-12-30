@@ -4038,6 +4038,18 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `enable` | boolean |
 | `maxConns` | integer |
 | `rate` | number |
+| `rules` | Tableau de `webservice.RateLimitRule` |
+
+### webservice.RateLimitRule
+
+| Champ | Type |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | Tableau de string |
+| `path` | string |
+| `rate` | number |
 
 ### webservice.RatePoint
 

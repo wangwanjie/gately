@@ -4038,6 +4038,18 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `enable` | boolean |
 | `maxConns` | integer |
 | `rate` | number |
+| `rules` | Lista de `webservice.RateLimitRule` |
+
+### webservice.RateLimitRule
+
+| Campo | Tipo |
+| --- | --- |
+| `burst` | integer |
+| `keyBy` | string |
+| `maxConns` | integer |
+| `methods` | Lista de string |
+| `path` | string |
+| `rate` | number |
 
 ### webservice.RatePoint
 

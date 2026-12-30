@@ -158,6 +158,53 @@
         <el-input-number v-model="site.rateLimit.maxConns" :min="0" />
         <span class="inline-help">{{ t('siteTraffic.maxConnsHelp') }}</span>
       </el-form-item>
+      <!-- 按路径细粒度限流规则：所有命中的规则依次叠加校验，任一超出即返回 429 -->
+      <el-form-item :label="t('siteTraffic.rateLimitRules')">
+        <div class="rows">
+          <div v-for="(r, i) in site.rateLimit.rules" :key="i" class="rl-rule" data-test="ratelimit-rule">
+            <div class="rl-row-top">
+              <el-input v-model="r.path" :placeholder="t('siteTraffic.rateLimitPathPlaceholder')" class="mono cache-path" :class="{ 'is-error': !!cachePathError(r.path) }" />
+              <el-select v-model="r.methods" multiple collapse-tags collapse-tags-tooltip :placeholder="t('siteTraffic.rateLimitMethodsPlaceholder')" class="w-150">
+                <el-option v-for="m in httpMethods" :key="m" :label="m" :value="m" />
+              </el-select>
+              <el-select :model-value="rlKeyMode(r.keyBy)" class="w-160" data-test="ratelimit-key-mode" @update:model-value="(m: RateLimitKeyMode) => setRlKeyMode(r, m)">
+                <el-option :label="t('siteTraffic.rateLimitKeyIp')" value="ip" />
+                <el-option :label="t('siteTraffic.rateLimitKeySubnet')" value="subnet" />
+                <el-option :label="t('siteTraffic.rateLimitKeyGlobal')" value="global" />
+                <el-option :label="t('siteTraffic.rateLimitKeyHeader')" value="header" />
+                <el-option :label="t('siteTraffic.rateLimitKeyCookie')" value="cookie" />
+              </el-select>
+              <el-input
+                v-if="rlKeyMode(r.keyBy) === 'header' || rlKeyMode(r.keyBy) === 'cookie'"
+                :model-value="rlKeyName(r.keyBy)"
+                :placeholder="rlKeyMode(r.keyBy) === 'header' ? t('siteTraffic.rateLimitHeaderPlaceholder') : t('siteTraffic.rateLimitCookiePlaceholder')"
+                class="mono w-150"
+                :class="{ 'is-error': !rlKeyName(r.keyBy).trim() }"
+                @update:model-value="(v: string) => setRlKeyName(r, v)"
+              />
+              <el-button text type="danger" :icon="Trash2" class="rl-del" :aria-label="t('siteTraffic.deleteRule')" @click="site.rateLimit.rules.splice(i, 1)" />
+            </div>
+            <div class="rl-row-bottom">
+              <span class="timeout-item">
+                <el-input-number v-model="r.rate" :min="0" :step="1" :precision="1" controls-position="right" class="w-110" />
+                <span class="timeout-unit">{{ t('siteTraffic.perSecond') }}</span>
+              </span>
+              <span class="timeout-item">
+                <span class="timeout-label">{{ t('siteTraffic.burst') }}</span>
+                <el-input-number v-model="r.burst" :min="0" controls-position="right" class="w-100" />
+              </span>
+              <span class="timeout-item">
+                <span class="timeout-label">{{ t('siteTraffic.maxConns') }}</span>
+                <el-input-number v-model="r.maxConns" :min="0" controls-position="right" class="w-100" />
+              </span>
+            </div>
+            <div v-if="cachePathError(r.path)" class="cache-note is-error">{{ t(`siteTraffic.cachePathError.${cachePathError(r.path)}`) }}</div>
+            <div v-if="(rlKeyMode(r.keyBy) === 'header' || rlKeyMode(r.keyBy) === 'cookie') && !rlKeyName(r.keyBy).trim()" class="cache-note is-error">{{ t('siteTraffic.rateLimitKeyNameEmpty') }}</div>
+          </div>
+          <el-button text :icon="Plus" data-test="ratelimit-rule-add" @click="site.rateLimit.rules.push({ path: '', methods: [], keyBy: '', rate: 1, burst: 5, maxConns: 0 })">{{ t('siteTraffic.addRule') }}</el-button>
+          <div class="form-help">{{ t('siteTraffic.rateLimitRulesHelp') }}</div>
+        </div>
+      </el-form-item>
     </template>
 
     <el-form-item :label="t('siteTraffic.rewrite')">
@@ -217,9 +264,61 @@ export interface TrafficFields {
   // 对访客的读写空闲超时（秒），0 为默认值
   clientTimeouts: ClientTimeouts
   compress: boolean
-  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number }
+  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number; rules: RateLimitRule[] }
   cache: CacheSettings
   rewrites: Rewrite[]
+}
+
+// RateLimitRule 为按路径与维度生效的限流规则
+export interface RateLimitRule {
+  path: string
+  methods?: string[]
+  keyBy?: string
+  rate: number
+  burst: number
+  maxConns: number
+}
+
+type RateLimitKeyMode = 'ip' | 'subnet' | 'global' | 'header' | 'cookie'
+
+const httpMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
+
+function rlKeyMode(keyBy?: string): RateLimitKeyMode {
+  const s = (keyBy ?? '').trim().toLowerCase()
+  if (s === 'subnet' || s === 'global') {
+    return s
+  }
+  if (s.startsWith('header:')) {
+    return 'header'
+  }
+  if (s.startsWith('cookie:')) {
+    return 'cookie'
+  }
+  return 'ip'
+}
+
+function rlKeyName(keyBy?: string): string {
+  const s = (keyBy ?? '').trim()
+  const idx = s.indexOf(':')
+  return idx >= 0 ? s.slice(idx + 1) : ''
+}
+
+function setRlKeyMode(r: RateLimitRule, mode: RateLimitKeyMode) {
+  if (mode === 'ip') {
+    r.keyBy = ''
+  } else if (mode === 'subnet' || mode === 'global') {
+    r.keyBy = mode
+  } else {
+    const prev = rlKeyName(r.keyBy)
+    r.keyBy = `${mode}:${prev}`
+  }
+}
+
+function setRlKeyName(r: RateLimitRule, name: string) {
+  const mode = rlKeyMode(r.keyBy)
+  if (mode === 'header' || mode === 'cookie') {
+    r.keyBy = `${mode}:${name}`
+  }
 }
 
 // CacheRule 是某个路径的缓存规则：noCache 为不缓存；ttl 为 0 时沿用站点默认；override 忽略后端的 Cache-Control
@@ -334,14 +433,60 @@ watch(() => [props.cacheTarget?.listener, props.cacheTarget?.site], loadCacheSta
 .w-200 {
   width: 200px;
 }
+.w-100 {
+  width: 100px;
+}
 .w-110 {
   width: 110px;
 }
 .w-120 {
   width: 120px;
 }
+.w-150 {
+  width: 150px;
+}
 .w-160 {
   width: 160px;
+}
+/* 按路径限流规则：桌面端两行紧凑排列，窄屏自动折行并加边框 */
+.rl-rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2) var(--g-space-3);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--g-radius-sm);
+}
+.rl-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-2);
+  align-items: center;
+}
+.rl-row-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-2) var(--g-space-5);
+  align-items: center;
+}
+.rl-del {
+  margin-left: auto;
+}
+@media (max-width: 767.98px) {
+  .rl-row-top .cache-path {
+    order: -2;
+    flex: 1 1 calc(100% - 44px);
+    min-width: 0;
+  }
+  .rl-row-top .rl-del {
+    order: -1;
+    margin-left: 0;
+  }
+  .rl-row-top .w-150,
+  .rl-row-top .w-160 {
+    flex: 1 1 140px;
+    width: auto;
+  }
 }
 /* 缓存规则一行：路径占满剩余宽度，窄屏时路径独占一行，其余控件换到下一行 */
 .cache-rule {

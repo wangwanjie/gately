@@ -1,6 +1,6 @@
 // Web 服务（监听与站点）页面的数据结构与纯函数：默认值、草稿规范化、保存前清理、列表摘要与筛选。
 // 不依赖 Vue 与界面，便于 node --test 直接测试；文案由调用方传入或在组件中处理。
-import type { BackendTimeouts, CacheSettings, ClientTimeouts, Rewrite } from './components/SiteTraffic.vue'
+import type { BackendTimeouts, CacheSettings, ClientTimeouts, RateLimitRule, Rewrite } from './components/SiteTraffic.vue'
 import type { PathRule, ShareLink } from './components/SiteAccess.vue'
 import { emptyKnockGrant, type KnockGrant } from './siteKnock.ts'
 // errorPages.ts 引入了接口封装（运行时依赖浏览器），这里只取类型，默认值与 emptyErrorPage 保持一致
@@ -97,7 +97,7 @@ export interface Site {
   // 对访客的读写空闲超时（秒），0 为默认值
   clientTimeouts: ClientTimeouts
   compress: boolean
-  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number }
+  rateLimit: { enable: boolean; rate: number; burst: number; maxConns: number; rules: RateLimitRule[] }
   cache: CacheSettings
   rewrites: Rewrite[]
   // errorPage 为 404 与 5xx 错误页的样式与拦截后端错误的设置
@@ -264,7 +264,7 @@ export function emptySite(): Site {
     timeouts: { connect: 0, tlsHandshake: 0, responseHeader: 0 },
     clientTimeouts: { readIdle: 0, writeIdle: 0 },
     compress: false,
-    rateLimit: { enable: false, rate: 10, burst: 20, maxConns: 0 },
+    rateLimit: { enable: false, rate: 10, burst: 20, maxConns: 0, rules: [] },
     cache: { enable: false, ttl: 0, maxMb: 64, rules: [] },
     rewrites: [],
     errorPage: { style: '', page: '', intercept: false, codes: '' },
@@ -403,6 +403,7 @@ export function normalizeSiteDraft(src?: Site | null): Site {
   draft.timeouts = { ...defaults.timeouts, ...(draft.timeouts ?? {}) }
   draft.clientTimeouts = { ...defaults.clientTimeouts, ...(draft.clientTimeouts ?? {}) }
   draft.rateLimit = { ...defaults.rateLimit, ...(draft.rateLimit ?? {}) }
+  draft.rateLimit.rules = (draft.rateLimit.rules ?? []).map((r) => ({ ...r, methods: [...(r.methods ?? [])] }))
   draft.cache = { ...defaults.cache, ...(draft.cache ?? {}) }
   draft.cache.rules = (draft.cache.rules ?? []).map((r) => ({ ...r }))
   const ep: Partial<ErrorPageOptions> = draft.errorPage ?? {}
