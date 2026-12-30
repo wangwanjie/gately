@@ -536,6 +536,10 @@ function denyName(d: string): string {
       return t('components.logViewer.deny.ip')
     case 'country':
       return t('components.logViewer.deny.country')
+    case 'asn':
+      return t('logx.deny.asn')
+    case 'preFilter':
+      return t('logx.deny.preFilter')
     case 'rateLimit':
       return t('components.logViewer.deny.rateLimit')
     case 'waf':
