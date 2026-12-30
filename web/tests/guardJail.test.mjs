@@ -7,6 +7,7 @@ import {
   jailFilterHelpKey,
   jailIgnoreHelpKey,
   jailIsObserve,
+  jailKeepsRules,
   jailNeedsFilter,
   jailNeedsTarget,
   jailTestLabelKey,
@@ -34,7 +35,7 @@ test('jailAdvancedDiffs：忽略规则', () => {
 
 test('jailCanTest：事件与 Web 来源允许过滤规则留空测试', () => {
   assert.equal(jailCanTest('event', '', ''), false)
-  assert.equal(jailCanTest('event', '', 'missing-header:X-Client-Id'), true)
+  assert.equal(jailCanTest('event', '', '/api/login'), true)
   assert.equal(jailCanTest('event', 'host=api.example.com', 'host=api.example.com'), true)
   assert.equal(jailCanTest('web', '', '/.env'), true)
   assert.equal(jailCanTest('file', '', 'line'), false)
@@ -53,4 +54,13 @@ test('事件来源文案键与观察模式状态辅助函数', () => {
   assert.equal(jailIsObserve({}), false)
   assert.equal(jailIsObserve({ observe: false }), false)
   assert.equal(jailIsObserve({ observe: true }), true)
+})
+
+test('jailKeepsRules：只有日志类来源之间切换时保留规则', () => {
+  assert.equal(jailKeepsRules('file', 'journal'), true)
+  assert.equal(jailKeepsRules('docker', 'command'), true)
+  assert.equal(jailKeepsRules('event', 'event'), true)
+  for (const [a, b] of [['file', 'event'], ['event', 'file'], ['event', 'web'], ['web', 'docker'], ['tls', 'web']]) {
+    assert.equal(jailKeepsRules(a, b), false, `${a} -> ${b}`)
+  }
 })

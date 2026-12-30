@@ -70,3 +70,9 @@ export function jailTestPlaceholderKey(source: string): string {
 export function jailIsObserve(j: { observe?: boolean }): boolean {
   return Boolean(j.observe)
 }
+
+// jailKeepsRules 返回切换来源时能否保留已填写的目标、过滤规则与排除规则：
+// 日志类来源（文件、systemd、命令、容器）都用正则，可以保留；事件条件、路径规则与 TLS 原因类别的写法各不相同，需要清空。
+export function jailKeepsRules(prev: string, next: string): boolean {
+  return prev === next || (jailNeedsTarget(prev) && jailNeedsTarget(next))
+}

@@ -429,7 +429,7 @@ import { useEditGuard } from '../composables/useEditGuard'
 import { useAdvancedFields } from '../composables/useAdvancedFields'
 import { validateForm } from '../composables/useFormValidate'
 import { isReadonly as readonly } from '../nav'
-import { jailAdvancedDiffs, jailCanTest, jailFilterHelpKey, jailIgnoreHelpKey, jailIsObserve, jailNeedsFilter, jailNeedsTarget, jailTestLabelKey, jailTestPlaceholderKey } from '../guardJail'
+import { jailAdvancedDiffs, jailCanTest, jailFilterHelpKey, jailIgnoreHelpKey, jailIsObserve, jailKeepsRules, jailNeedsFilter, jailNeedsTarget, jailTestLabelKey, jailTestPlaceholderKey } from '../guardJail'
 
 interface Settings {
   firewall: boolean
@@ -689,18 +689,15 @@ function webScopeText(j: Jail) {
   return j.unknownHost ? `${status} · ${t('guard.jail.scopeUnknownHost')}` : status
 }
 
-// setSource 切换来源；涉及事件或 Web 来源时目标的含义不同，清空后重新选择
+// setSource 切换来源；目标与规则的写法不通用时清空，重新填写
 function setSource(v: string | number | boolean | undefined) {
   const next = String(v)
-  const prev = editing.value.source
-  if (prev !== next && [prev, next].some((s) => s === 'web' || s === 'tls' || s === 'event')) {
+  if (!jailKeepsRules(editing.value.source, next)) {
     editing.value.target = next === 'event' ? eventTypes[0] : ''
     editing.value.preset = undefined
-    // 路径规则、日志正则与原因类别互不通用，切换来源时清空
-    if (prev === 'tls' || next === 'tls') {
-      editing.value.filter = ''
-      editing.value.ignore = ''
-    }
+    editing.value.filter = ''
+    editing.value.ignore = ''
+    testResults.value = undefined
   }
   editing.value.source = next
 }
@@ -973,7 +970,7 @@ async function removeJail(j: JailView) {
 async function runTest() {
   testing.value = true
   try {
-    testResults.value = await api.post<TestResult[]>('/api/guard/jails/test', { source: editing.value.source, filter: editing.value.filter, ignore: editing.value.ignore, lines: testLines.value })
+    testResults.value = await api.post<TestResult[]>('/api/guard/jails/test', { source: editing.value.source, target: editing.value.source === 'event' ? editing.value.target : undefined, filter: editing.value.filter, ignore: editing.value.ignore, lines: testLines.value })
   } catch (e) {
     ElMessage.error((e as Error).message)
   } finally {
