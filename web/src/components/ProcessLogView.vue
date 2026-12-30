@@ -47,7 +47,7 @@
       <template v-for="(r, i) in rendered" :key="i">
       <div v-if="r.kind === 'gap'" class="gap">{{ t('dockerUx.logs.gap', { count: r.gap }) }}</div>
       <div v-else :class="['pl', { err: r.l.stream === 'stderr', hit: r.hit }]" :title="r.l.stream === 'stderr' ? t('logx.proc.stderr') : undefined">
-        <span v-if="timestamps && r.l.time" class="pt" :title="r.l.time">{{ formatTime(r.l.time, { ms: true }) }}</span>
+        <span v-if="timestamps && r.l.time" class="pt" :title="r.l.time">{{ formatTime(r.l.time, { ms: true, date: true }) }}</span>
         <span v-if="r.l.service" class="ps">{{ r.l.service }}</span>
         <span v-if="r.l.stream === 'stderr'" class="pe">{{ t('logx.proc.stderrShort') }}</span>
         <span class="px">

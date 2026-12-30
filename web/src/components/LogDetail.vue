@@ -87,7 +87,7 @@
           :title="fullTime(c.time)"
           @click="c.seq !== entry.seq && emit('navigate', c)"
         >
-          <span class="ctx-time">{{ formatTime(c.time, { ms: true }) }}</span>
+          <span class="ctx-time">{{ formatTime(c.time, { ms: true, date: true }) }}</span>
           <span class="ctx-lvl">{{ levelText(c.level) }}</span>
           <span class="ctx-msg">{{ c.source ? `[${c.source}] ` : '' }}{{ c.message }}</span>
         </button>

@@ -5,6 +5,7 @@ import type { LogEntry } from './api'
 export type Part = { text: string; hit: boolean }
 
 export interface Row extends LogEntry {
+  // 行内时间，始终带日期：日志不连续或全部在同一天（没有分隔行）时也能看出是哪天
   timeText: string
   parts: Part[]
   // 消息中没有出现、可用于筛选的字段标签
@@ -151,7 +152,7 @@ export function dayKey(d: Date): string {
 export interface TimeOptions {
   // 显示毫秒
   ms?: boolean
-  // 显示日期：默认只显示时分秒，日期由按日分隔行给出
+  // 显示日期：默认只显示时分秒
   date?: boolean
   locale?: string
 }
@@ -185,6 +186,12 @@ export function fullTime(iso: string): string {
   return `${formatTime(iso, { ms: true, date: true })} ${sign}${p(off / 60)}:${p(off % 60)}`
 }
 
+// rangeText 返回合并组的起止时间；首尾在同一天时结尾省略日期
+export function rangeText(first: Row, last: Row): string {
+  const sameDay = first.day !== '' && first.day === last.day
+  return `${first.timeText} – ${sameDay ? last.timeText.slice(last.day.length + 1) : last.timeText}`
+}
+
 export interface RowOptions {
   terms: string[]
   ms?: boolean
@@ -201,7 +208,7 @@ export function toRow(e: LogEntry, re: RegExp | null, opt: { ms?: boolean } = {}
   return {
     ...e,
     message: msg,
-    timeText: formatTime(e.time, { ms: opt.ms }),
+    timeText: formatTime(e.time, { ms: opt.ms, date: true }),
     parts: splitParts(msg, re),
     extra,
     long: isLong(msg),

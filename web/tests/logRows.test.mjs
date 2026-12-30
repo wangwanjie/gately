@@ -1,7 +1,7 @@
 // 日志行显示转换与复制格式的单元测试
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { displayItems, extractJSON, highlightTerms, isLong, mergeKey, splitParts, termsRegExp, toRows, formatTime, fullTime } from '../src/logRows.ts'
+import { displayItems, extractJSON, highlightTerms, isLong, mergeKey, splitParts, rangeText, termsRegExp, toRows, formatTime, fullTime } from '../src/logRows.ts'
 import { entriesText, entryJSON, entryLine, fieldText, groupText, orderedFields } from '../src/logCopy.ts'
 
 const e = (seq, message, extra = {}) => ({ seq, time: `2026-12-22T06:00:${String(seq % 60).padStart(2, '0')}.123Z`, level: 'info', source: 'r', message, ...extra })
@@ -52,6 +52,20 @@ test('displayItems 合并相邻重复，插入分隔线与缺口，按日分隔'
   assert.deepEqual(displayItems(days, { merge: false, days: true }).map((i) => i.kind), ['row', 'day', 'row'])
   // 分隔线在全部日志之后
   assert.equal(displayItems(rows, { merge: false, markers: [{ id: 9, afterSeq: 99, label: '', time: '' }] }).at(-1).kind, 'marker')
+})
+
+// issue 234：日志全部在同一天时没有分隔行，行内时间必须自带日期
+test('行内时间始终带日期，合并组同一天时结尾省略日期', () => {
+  const at = (seq, time) => ({ ...e(seq, 'x'), time })
+  const [a, b, c, bad] = toRows([at(1, '2026-12-24T22:20:48'), at(2, '2026-12-24T22:20:53'), at(3, '2026-12-25T00:00:01'), at(4, 'bad')], '')
+  assert.equal(a.timeText, '2026-12-24 22:20:48')
+  assert.deepEqual(displayItems([a, b], { merge: false, days: true }).map((i) => i.kind), ['row', 'row'])
+  assert.equal(rangeText(a, b), '2026-12-24 22:20:48 – 22:20:53')
+  assert.equal(rangeText(a, c), '2026-12-24 22:20:48 – 2026-12-25 00:00:01')
+  assert.equal(bad.timeText, 'bad')
+  assert.equal(rangeText(bad, bad), 'bad – bad')
+  const [m, n] = toRows([at(1, '2026-12-24T22:20:48.007'), at(2, '2026-12-24T22:20:53.120')], '', { ms: true })
+  assert.equal(rangeText(m, n), '2026-12-24 22:20:48.007 – 22:20:53.120')
 })
 
 test('formatTime 与 fullTime', () => {

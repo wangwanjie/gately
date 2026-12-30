@@ -24,7 +24,7 @@
             <component :is="levelIcon(it.rows[0].level)" :size="12" aria-hidden="true" />{{ levelText(it.rows[0].level) }}
           </span>
           <span class="count">×{{ it.rows.length }}</span>
-          <span class="time" :title="fullTime(it.rows[0].time) + ' – ' + fullTime(it.rows[it.rows.length - 1].time)">{{ it.rows[0].timeText }} – {{ it.rows[it.rows.length - 1].timeText }}</span>
+          <span class="time" :title="fullTime(it.rows[0].time) + ' – ' + fullTime(it.rows[it.rows.length - 1].time)">{{ rangeText(it.rows[0], it.rows[it.rows.length - 1]) }}</span>
           <span v-if="it.rows[0].source" class="src">[{{ it.rows[0].source }}]</span>
           <span class="msg-inline">{{ it.rows[0].message }}</span>
           <span class="group-actions">
@@ -115,7 +115,7 @@ import { reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bug, CircleX, Copy, Info, PanelRightOpen, Pencil, TriangleAlert, X } from 'lucide-vue-next'
 import IpGeo from './IpGeo.vue'
-import { FIELD_KEYS, fullTime, type DisplayItem, type Gap, type Row } from '../logRows'
+import { FIELD_KEYS, fullTime, rangeText, type DisplayItem, type Gap, type Row } from '../logRows'
 import { entryLine } from '../logCopy'
 
 const props = defineProps<{
@@ -433,6 +433,7 @@ function onContext(_r: Row, e: MouseEvent) {
   overflow: hidden;
 }
 .time {
+  white-space: nowrap;
   color: var(--el-text-color-secondary);
   font-variant-numeric: tabular-nums;
 }
