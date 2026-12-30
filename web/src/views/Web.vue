@@ -301,7 +301,7 @@
                     <!-- 处理方式：转发到后端、由 Gately 直接输出内容（#237），或直接拒绝（错误页 / 断开连接，#222）；后两类不用后端相关选项 -->
                     <div class="location-h2c">
                       <span class="location-h2c-label">{{ t('web.locationAction') }}</span>
-                      <el-select :model-value="locationMode(loc)" size="small" class="location-h2c-select" data-test="loc-deny" @update:model-value="setLocationMode(loc, $event as string)">
+                      <el-select :model-value="locationMode(loc)" :empty-values="[null, undefined]" size="small" class="location-h2c-select" data-test="loc-deny" @update:model-value="setLocationMode(loc, $event as string)">
                         <el-option value="" :label="t('web.locationActionProxy')" />
                         <el-option value="panel" :label="t('web.typePanel')" />
                         <el-option value="redirect" :label="t('web.typeRedirect')" />
