@@ -461,7 +461,7 @@ La lista de bloqueos se comparte con [Prevención de intrusiones](/es/docs/modul
 
 ### Filtro de países con GeoIP
 
-El «Filtro de países» de un sitio tiene tres modos: desactivado, permitir solo y denegar. Introduce códigos de país ISO de dos letras separados por comas, como `CN, HK, US`. Cuando está activado se requiere al menos un país.
+El «Filtro de países» de un sitio tiene tres modos: desactivado, permitir solo y denegar. Permite buscar y seleccionar varios elementos por código de país ISO de dos letras o nombre de país, o usar grupos rápidos por región (China continental, Gran China, Sudeste Asiático). Cuando está activado se requiere al menos un país.
 
 - El filtrado depende de una base de datos GeoIP, que debes importar antes en «Ajustes globales → Base de datos GeoIP»: sube un archivo `.mmdb` (también sirve un `.mmdb.gz` o el archivo `.tar.gz` que ofrece MaxMind) o introduce una URL de descarga («Proxy de descarga» usa por defecto el proxy global de actualizaciones; sin proxy de actualizaciones configurado, la conexión es directa). Se admiten MaxMind GeoLite2, DB-IP y otras bases de datos de países o ciudades; el límite de subida es de 257 MB, y la base descomprimida puede ocupar hasta 256 MB;
 - Si no hay ninguna base de datos cargada, el filtrado no tiene efecto (todos los visitantes pasan) y la interfaz muestra un aviso;
@@ -477,11 +477,20 @@ La configuración avanzada del listener también tiene un filtro de países. Se 
 - Las entradas que pueden recibir HTTP sin cifrar (listener HTTP, puerto HTTP adicional, HTTP sin cifrar en el mismo puerto) responden primero a las validaciones ACME HTTP-01 en curso y después aplican el filtro;
 - Las conexiones rechazadas solo se registran en nivel debug y se cuentan en `gately_listener_requests_total{action="country_blocked"}`; la prueba de rutas muestra este paso. Las direcciones bloqueadas que descarta el cortafuegos del sistema y la detección de escaneos del kernel siguen actuando antes.
 
+#### Filtro de ASN (sistema autónomo / nube y operadores)
+
+El «Filtro de ASN» de un sitio también ofrece tres modos —desactivado, permitir solo y denegar— para bloquear o permitir tráfico por número de sistema autónomo (proveedores cloud, centros de datos u operadores):
+
+- El filtrado utiliza una base ASN independiente importada en «Ajustes globales → Base de datos ASN» (compatible con MaxMind `GeoLite2-ASN.mmdb` y `DB-IP ASN Lite`; admite subida de `.mmdb`, `.mmdb.gz`, `.tar.gz` o URL de descarga con los mismos límites de tamaño que la base de países);
+- Una vez importada, el selector permite buscar todas las entradas de la base por número AS (como `15169` o `AS15169`) o por nombre de organización, introducir números manualmente o elegir entre proveedores habituales; al activarlo se requiere al menos un ASN;
+- Sin base ASN cargada, el filtrado no surte efecto (pasan todos los visitantes) y la interfaz muestra un aviso; las redes privadas y `100.64.0.0/10` siempre se permiten; en modo «Denegar» se permiten las direcciones que no figuran en la base.
+
 ### Ubicación de IP {#ip-geo}
 
 Con una base GeoIP importada, la interfaz de administración muestra la ubicación de las direcciones IP allí donde las lista: auditoría de visitantes, IP de origen principales en las estadísticas del sitio, conexiones en vivo, listas de bloqueo (también en la protección contra intrusiones), registros de los módulos, IP activas en la topología de red (ocultas mientras el enmascarado está activo), la auditoría de operaciones y las direcciones permitidas por el golpeo de puertos.
 
 - Una base de países muestra solo el país; una base de ciudades (como DB-IP City Lite o MaxMind GeoLite2-City) muestra además la región y la ciudad. Los nombres siguen el idioma de la interfaz y, si la base no lo tiene, se usa el inglés. La base de ciudades de DB-IP solo trae nombres en inglés; en la interfaz en chino, las provincias y ciudades (y distritos y calles frecuentes) de China continental, Hong Kong, Macao y Taiwán se muestran en chino mediante una tabla integrada, y los nombres que no están en ella quedan en inglés;
+- Con una base ASN importada, las etiquetas de ubicación de IP muestran también el número AS y el nombre de la organización, y pueden mostrar la atribución ASN aunque no haya base de países o ciudades. Los registros de acceso del sitio guardan los campos estructurados compactos `country` y `asn` (omitidos en direcciones LAN o no registradas) para hacer clic o filtrar en el visor de registros;
 - Las direcciones privadas y locales se marcan como «LAN» sin necesidad de base; en los registros no se marcan;
 - Las consultas usan solo la base importada en esta máquina; las direcciones de los visitantes no se envían a terceros;
 - Se desactiva en «Ajustes globales → Mostrar ubicación de IP»; el ajuste solo afecta a este navegador;

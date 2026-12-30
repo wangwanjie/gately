@@ -461,7 +461,7 @@ La liste de bannissement est partagée avec la [prévention d'intrusion](/fr/doc
 
 ### Filtre de pays GeoIP
 
-Le « Filtre de pays » d'un site propose trois modes : désactivé, autoriser uniquement et refuser. Saisissez des codes pays ISO à deux lettres séparés par des virgules, comme `CN, HK, US`. Au moins un pays est requis lorsque le filtre est activé.
+Le « Filtre de pays » d'un site propose trois modes : désactivé, autoriser uniquement et refuser. Vous pouvez rechercher et sélectionner plusieurs entrées par code pays ISO à deux lettres ou par nom de pays, ou utiliser des groupes rapides par région (Chine continentale, Grande Chine, Asie du Sud-Est). Au moins un pays est requis lorsque le filtre est activé.
 
 - Le filtrage dépend d'une base GeoIP, que vous devez d'abord importer sous « Paramètres globaux → Base GeoIP » : téléversez un fichier `.mmdb` (un `.mmdb.gz` ou l'archive `.tar.gz` fournie par MaxMind conviennent aussi), ou saisissez une URL de téléchargement (« Proxy de téléchargement » utilise par défaut le proxy global de mise à jour ; sans proxy de mise à jour configuré, la connexion est directe). MaxMind GeoLite2, DB-IP et d'autres bases de pays ou de villes sont pris en charge ; la limite de téléversement est de 257 Mo, et la base décompressée peut atteindre 256 Mo ;
 - Lorsqu'aucune base n'est chargée, le filtrage n'a aucun effet (tous les visiteurs passent) et l'interface affiche un avertissement ;
@@ -477,11 +477,20 @@ Les paramètres avancés de l'écouteur proposent aussi un filtre pays. Il s'app
 - Les entrées pouvant recevoir du HTTP en clair (écouteur HTTP, port HTTP supplémentaire, HTTP en clair sur le même port) répondent d'abord aux défis ACME HTTP-01 en cours, puis appliquent le filtre ;
 - Les connexions refusées ne sont journalisées qu'au niveau debug et comptées dans `gately_listener_requests_total{action="country_blocked"}` ; le test de route affiche cette étape. Les adresses bannies rejetées par le pare-feu système et la détection de scan du noyau agissent toujours plus tôt.
 
+#### Filtre ASN (système autonome / fournisseurs cloud et opérateurs)
+
+Le « Filtre ASN » d'un site propose également trois modes (désactivé, autoriser uniquement et refuser) pour bloquer ou autoriser le trafic selon le numéro de système autonome (fournisseurs cloud, centres de données ou FAI) :
+
+- Le filtrage repose sur une base ASN distincte importée dans « Paramètres globaux → Base ASN » (compatible avec MaxMind `GeoLite2-ASN.mmdb` et `DB-IP ASN Lite` ; accepte le téléversement `.mmdb`, `.mmdb.gz`, `.tar.gz` ou une URL de téléchargement avec les mêmes limites de taille que la base de pays) ;
+- Une fois la base importée, le sélecteur permet de rechercher toutes les entrées par numéro AS (par exemple `15169` ou `AS15169`) ou nom d'organisation, de saisir un numéro manuellement ou de choisir parmi des fournisseurs courants ; au moins un ASN est requis lorsque le filtre est activé ;
+- Lorsqu'aucune base ASN n'est chargée, le filtrage est sans effet (tous les visiteurs passent) et l'interface affiche un avertissement ; les réseaux privés et `100.64.0.0/10` sont toujours autorisés ; en mode « Refuser », les adresses absentes de la base sont autorisées.
+
 ### Localisation des IP {#ip-geo}
 
 Avec une base GeoIP importée, l'interface d'administration indique la localisation des adresses IP partout où elle les affiche : audit des visiteurs, principales IP sources des statistiques de site, connexions en cours, listes de bannissement (y compris la protection contre les intrusions), journaux des modules, IP actives de la topologie réseau (masquées pendant l'anonymisation), audit des opérations et adresses autorisées par le port knocking.
 
 - Une base de pays n'affiche que le pays ; une base de villes (comme DB-IP City Lite ou MaxMind GeoLite2-City) affiche aussi la région et la ville. Les noms suivent la langue de l'interface, avec repli sur l'anglais quand la base ne la fournit pas. La base de villes DB-IP ne contient que des noms anglais ; dans l'interface en chinois, les provinces et villes (ainsi que les districts et rues courants) de Chine continentale, Hong Kong, Macao et Taïwan s'affichent en chinois grâce à une table intégrée, les noms absents de la table restent en anglais ;
+- Lorsqu'une base ASN est importée, les étiquettes de localisation IP affichent aussi le numéro AS et le nom de l'organisation, même sans base de pays ou de villes. Les journaux d'accès du site enregistrent les champs structurés compacts `country` et `asn` (omis pour les adresses LAN ou absentes de la base) pour le filtrage ou le clic dans la vue des journaux ;
 - Les adresses privées et locales sont marquées « LAN » sans base ; les journaux ne les marquent pas ;
 - Les recherches utilisent uniquement la base importée sur cette machine : les adresses des visiteurs ne sont transmises à aucun tiers ;
 - Désactivable dans « Paramètres globaux → Afficher la localisation des IP » ; le réglage s'applique à ce navigateur uniquement ;

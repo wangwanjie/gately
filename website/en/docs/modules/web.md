@@ -461,7 +461,7 @@ The ban list is shared with [Intrusion Prevention](/en/docs/modules/guard): when
 
 ### GeoIP country filter
 
-A site's "Country filter" has three modes: off, allow only, and deny. Enter two-letter ISO country codes separated by commas, such as `CN, HK, US`. At least one country is required when enabled.
+A site's "Country filter" has three modes: off, allow only, and deny. You can search and select multiple entries by two-letter ISO country code or country name, or use quick region groups (Mainland China, Greater China, Southeast Asia). At least one country is required when enabled.
 
 - Filtering depends on a GeoIP database, which you must first import under "Global settings → GeoIP database": upload a `.mmdb` file (a `.mmdb.gz` or the `.tar.gz` archive MaxMind provides also works), or enter a download URL ("Download proxy" defaults to the global update proxy, and connects directly when no update proxy is set). MaxMind GeoLite2, DB-IP and other country or city databases are supported; the upload limit is 257 MB, and the database may be up to 256 MB once decompressed;
 - When no database is loaded, filtering has no effect (all visitors pass) and the UI shows a notice;
@@ -477,11 +477,20 @@ The listener's Advanced settings also have a Country filter. It applies to every
 - Entry points that may receive plain HTTP (HTTP listeners, the extra HTTP port, plain HTTP on the same port) answer ACME HTTP-01 challenges first while one is in progress, then apply the filter;
 - Blocked connections are logged only at debug level and counted in `gately_listener_requests_total{action="country_blocked"}`; Route test lists this step. Banned addresses dropped by the system firewall and the kernel scan detection still act earlier.
 
+#### ASN filter (Autonomous System / cloud & carrier networks)
+
+A site's "ASN filter" also offers three modes — off, allow only, and deny — to block or allow traffic by Autonomous System Number (cloud providers, hosting data centers, or ISPs):
+
+- Filtering uses a separate ASN database imported under "Global settings → ASN database" (compatible with MaxMind `GeoLite2-ASN.mmdb` and `DB-IP ASN Lite`; accepts `.mmdb`, `.mmdb.gz`, `.tar.gz` uploads or a download URL with the same size limits as the country database);
+- Once imported, the selector lets you search all entries in the database by AS number (such as `15169` or `AS15169`) or organization name, enter numbers manually, or pick from common cloud/carrier presets; at least one ASN is required when enabled;
+- When no ASN database is loaded, filtering has no effect (all visitors pass) and the UI shows a notice; private network and `100.64.0.0/10` addresses are always allowed; in "Deny" mode, addresses missing from the database are allowed.
+
 ### IP location {#ip-geo}
 
 With a GeoIP database imported, the admin UI shows where an IP address is located wherever it lists addresses: visitor audit, top source IPs in site statistics, live connections, ban lists (including intrusion protection), module logs, active IPs in the network topology (hidden while masking is on), the operation audit, and addresses allowed by port knocking.
 
 - A country database shows the country only; a city database (such as DB-IP City Lite or MaxMind GeoLite2-City) also shows the region and city. Names follow the UI language and fall back to English when the database has no name in that language. The DB-IP city database has English names only; in the Chinese UI, provinces and cities (and common districts and streets) in mainland China, Hong Kong, Macao and Taiwan are shown in Chinese from a built-in table, and names not in the table stay in English;
+- With an ASN database imported, IP location labels also show the AS number and organization name, and can display ASN attribution even without a country or city database. Site access logs record compact `country` and `asn` structured fields (omitted for LAN or unlisted addresses) for clicking or filtering in the log viewer;
 - Private and local addresses are marked "LAN" without a database; logs leave them unmarked;
 - Lookups use the database on this machine only, so visitor addresses are never sent to a third party;
 - Turn it off under "Global settings → Show IP location"; the setting applies to the current browser only;

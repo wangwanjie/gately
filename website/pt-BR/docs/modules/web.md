@@ -461,7 +461,7 @@ A lista de bloqueio é compartilhada com a [Prevenção de intrusão](/pt-BR/doc
 
 ### Filtro de países por GeoIP
 
-O "Filtro de países" de um site tem três modos: desativado, permitir apenas e negar. Informe códigos de país ISO de duas letras separados por vírgula, como `CN, HK, US`. Pelo menos um país é obrigatório quando ativado.
+O "Filtro de países" de um site tem três modos: desativado, permitir apenas e negar. Você pode pesquisar e selecionar vários países pelo código ISO de duas letras ou pelo nome, ou usar grupos rápidos de região (China continental, Grande China, Sudeste Asiático). Pelo menos um país é obrigatório quando ativado.
 
 - A filtragem depende de um banco de dados GeoIP, que você precisa importar antes em "Configurações globais → Banco de dados GeoIP": envie um arquivo `.mmdb` (um `.mmdb.gz` ou o arquivo `.tar.gz` da MaxMind também servem) ou informe uma URL de download (o "Proxy de download" usa por padrão o proxy global de atualização e conecta direto enquanto nenhum estiver definido). MaxMind GeoLite2, DB-IP e outros bancos de países ou cidades são compatíveis; o limite de envio é 257 MB, e o banco descompactado pode ter até 256 MB;
 - Quando nenhum banco de dados está carregado, a filtragem não tem efeito (todos os visitantes passam) e a interface mostra um aviso;
@@ -477,11 +477,20 @@ As configurações avançadas do listener também têm um filtro de países. Ele
 - Entradas que podem receber HTTP sem criptografia (listener HTTP, porta HTTP extra, HTTP sem criptografia na mesma porta) respondem primeiro às validações ACME HTTP-01 em andamento e depois aplicam o filtro;
 - Conexões bloqueadas só são registradas em nível debug e contadas em `gately_listener_requests_total{action="country_blocked"}`; o teste de rota mostra esta etapa. Endereços banidos descartados pelo firewall do sistema e a detecção de varredura no kernel continuam agindo antes.
 
+#### Filtro de ASN (sistema autônomo / nuvem e operadoras)
+
+O "Filtro de ASN" de um site também oferece três modos — desativado, permitir apenas e negar — para bloquear ou permitir o tráfego pelo número de sistema autônomo (provedores de nuvem, data centers ou operadoras):
+
+- A filtragem usa um banco ASN separado importado em "Configurações globais → Banco de dados ASN" (compatível com MaxMind `GeoLite2-ASN.mmdb` e `DB-IP ASN Lite`; aceita envio de `.mmdb`, `.mmdb.gz`, `.tar.gz` ou URL de download com os mesmos limites de tamanho do banco de países);
+- Após a importação, o seletor permite pesquisar todas as entradas do banco pelo número AS (como `15169` ou `AS15169`) ou nome da organização, digitar números manualmente ou escolher provedores comuns; pelo menos um ASN é obrigatório quando ativado;
+- Quando nenhum banco ASN está carregado, o filtro não tem efeito (todos os visitantes passam) e a interface exibe um aviso; endereços de rede privada e `100.64.0.0/10` são sempre permitidos; no modo "Negar", endereços ausentes do banco são permitidos.
+
 ### Localização de IP {#ip-geo}
 
 Com um banco GeoIP importado, a interface de administração mostra a localização dos endereços IP onde quer que os liste: auditoria de visitantes, principais IPs de origem nas estatísticas do site, conexões ativas, listas de bloqueio (inclusive na proteção contra intrusão), logs dos módulos, IPs ativos na topologia de rede (ocultos enquanto o mascaramento está ativo), auditoria de operações e endereços liberados por port knocking.
 
 - Um banco de países mostra só o país; um banco de cidades (como DB-IP City Lite ou MaxMind GeoLite2-City) mostra também a região e a cidade. Os nomes seguem o idioma da interface e, quando o banco não o tem, usam o inglês. O banco de cidades da DB-IP só tem nomes em inglês; na interface em chinês, províncias e cidades (e distritos e ruas comuns) da China continental, Hong Kong, Macau e Taiwan aparecem em chinês por meio de uma tabela embutida, e nomes fora dela ficam em inglês;
+- Com um banco ASN importado, os rótulos de localização de IP também mostram o número AS e o nome da organização, podendo exibir a atribuição ASN mesmo sem banco de países ou cidades. Os logs de acesso do site gravam os campos estruturados compactos `country` e `asn` (omitidos para endereços LAN ou não listados) para clicar ou filtrar no visualizador de logs;
 - Endereços privados e locais aparecem como «LAN» sem precisar de banco; nos logs não são marcados;
 - As consultas usam apenas o banco importado nesta máquina; os endereços dos visitantes não são enviados a terceiros;
 - Desative em "Configurações globais → Mostrar localização de IP"; a opção vale só para este navegador;

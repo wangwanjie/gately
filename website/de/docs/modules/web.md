@@ -461,7 +461,7 @@ Die Sperrliste wird mit dem [Einbruchschutz](/de/docs/modules/guard) geteilt: Is
 
 ### GeoIP-Länderfilter
 
-Der „Länderfilter“ einer Site hat drei Modi: aus, nur erlauben und verweigern. Geben Sie zweistellige ISO-Ländercodes kommagetrennt ein, etwa `CN, HK, US`. Bei Aktivierung ist mindestens ein Land erforderlich.
+Der „Länderfilter“ einer Site hat drei Modi: aus, nur erlauben und verweigern. Sie können mehrere Einträge nach zweistelligen ISO-Ländercodes oder Ländernamen suchen und auswählen oder schnelle Regionsgruppen (Festlandchina, Großchina, Südostasien) verwenden. Bei Aktivierung ist mindestens ein Land erforderlich.
 
 - Die Filterung hängt von einer GeoIP-Datenbank ab, die Sie zuerst unter „Globale Einstellungen → GeoIP-Datenbank“ importieren müssen: Laden Sie eine `.mmdb`-Datei hoch (auch als `.mmdb.gz` oder als `.tar.gz`-Archiv von MaxMind) oder geben Sie eine Download-URL ein („Download-Proxy“ verwendet standardmäßig den globalen Update-Proxy und verbindet direkt, solange keiner gesetzt ist). MaxMind GeoLite2, DB-IP und andere Länder- oder Städte-Datenbanken werden unterstützt; die Upload-Grenze beträgt 257 MB, entpackt darf die Datenbank bis zu 256 MB groß sein;
 - Ist keine Datenbank geladen, hat die Filterung keine Wirkung (alle Besucher passieren) und die Oberfläche zeigt einen Hinweis;
@@ -477,11 +477,20 @@ Auch die erweiterten Einstellungen des Listeners haben einen Länderfilter. Er g
 - Eingänge, die Klartext-HTTP erhalten können (HTTP-Listener, zusätzlicher HTTP-Port, Klartext auf demselben Port), beantworten während einer laufenden ACME-HTTP-01-Prüfung zuerst die Prüfanfragen und filtern danach;
 - Abgewiesene Verbindungen werden nur auf Debug-Ebene protokolliert und in `gately_listener_requests_total{action="country_blocked"}` gezählt; der Routentest zeigt diesen Schritt. Von der System-Firewall verworfene gesperrte Adressen und die Scan-Erkennung im Kernel greifen weiterhin früher.
 
+#### ASN-Filter (Autonome Systeme / Cloud- und Carrier-Netze)
+
+Der „ASN-Filter“ einer Site bietet ebenfalls drei Modi – aus, nur erlauben und verweigern – um Datenverkehr anhand der autonomen Systemnummer (Cloud-Anbieter, Rechenzentren oder Internetanbieter) zuzulassen oder zu blockieren:
+
+- Die Filterung nutzt eine separate ASN-Datenbank, die unter „Globale Einstellungen → ASN-Datenbank“ importiert wird (kompatibel mit MaxMind `GeoLite2-ASN.mmdb` und `DB-IP ASN Lite`; akzeptiert `.mmdb`, `.mmdb.gz` oder `.tar.gz`-Uploads sowie Download-URLs mit denselben Größenbeschränkungen wie die Länderdatenbank);
+- Nach dem Import durchsucht die Auswahl alle Einträge der Datenbank nach AS-Nummer (etwa `15169` oder `AS15169`) oder Organisationsnamen; zudem sind manuelle Eingaben und gängige Cloud-/Carrier-Vorgaben möglich. Bei Aktivierung ist mindestens eine ASN erforderlich;
+- Ohne geladene ASN-Datenbank hat der Filter keine Wirkung (alle Besucher passieren) und die Oberfläche zeigt einen Hinweis; private Netze sowie `100.64.0.0/10` sind immer erlaubt; im Modus „Verweigern“ werden nicht in der Datenbank geführte Adressen erlaubt.
+
 ### IP-Standort {#ip-geo}
 
 Mit importierter GeoIP-Datenbank zeigt die Verwaltungsoberfläche überall, wo IP-Adressen aufgelistet werden, deren Standort: Besucherprüfung, häufigste Quell-IPs in der Site-Statistik, aktive Verbindungen, Sperrlisten (auch im Einbruchschutz), Modulprotokolle, aktive IPs in der Netzwerktopologie (bei aktivierter Maskierung ausgeblendet), Betriebsprüfung und per Port-Knocking freigegebene Adressen.
 
 - Eine Länderdatenbank zeigt nur das Land, eine Städtedatenbank (z. B. DB-IP City Lite oder MaxMind GeoLite2-City) zusätzlich Region und Stadt. Namen folgen der Oberflächensprache; fehlt diese in der Datenbank, wird Englisch verwendet. Die DB-IP-Städtedatenbank enthält nur englische Namen; in der chinesischen Oberfläche werden Provinzen und Städte (sowie häufige Bezirke und Straßen) in Festlandchina, Hongkong, Macau und Taiwan über eine eingebaute Tabelle auf Chinesisch angezeigt, Namen außerhalb der Tabelle bleiben englisch;
+- Bei importierter ASN-Datenbank zeigen die IP-Standort-Etiketten zusätzlich AS-Nummer und Organisationsnamen und können ASN-Angaben auch ohne Länder- oder Städtedatenbank darstellen. Die Site-Zugriffsprotokolle erfassen die kompakten strukturierten Felder `country` und `asn` (bei LAN- oder nicht gelisteten Adressen weggelassen) zum Anklicken und Filtern in der Protokollansicht;
 - Private und lokale Adressen werden ohne Datenbank als „LAN“ markiert, in Protokollen nicht;
 - Abfragen nutzen ausschließlich die auf diesem Gerät importierte Datenbank, Besucheradressen gehen an keinen Dritten;
 - Abschalten unter „Globale Einstellungen → IP-Standort anzeigen“; die Einstellung gilt nur für den aktuellen Browser;
