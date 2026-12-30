@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -173,6 +174,18 @@ func (rule *rateLimitRule) matches(method, cleanedPath string) bool {
 	return cachePathMatch(rule.path, cleanedPath)
 }
 
+// keyScope 返回限流维度的范围大小，数值越大由越多访客共享。
+func keyScope(kind string) int {
+	switch kind {
+	case "global":
+		return 2
+	case "subnet":
+		return 1
+	default:
+		return 0
+	}
+}
+
 // rateLimiter 组合站点默认单 IP 限流器与按路径规则限流器（每条规则独立限流器，避免桶键冲突）。
 type rateLimiter struct {
 	site  *limiter
@@ -204,6 +217,10 @@ func newRateLimiter(c RateLimit) *rateLimiter {
 				lim:     lim,
 			})
 		}
+		// 先校验范围小的维度：单个来源被自己的额度拒绝时，不会继续消耗网段或全局额度而影响其他访客
+		slices.SortStableFunc(rl.rules, func(a, b rateLimitRule) int {
+			return keyScope(a.keyKind) - keyScope(b.keyKind)
+		})
 	}
 	return rl
 }
@@ -227,6 +244,10 @@ func (rl *rateLimiter) applies(r *http.Request) bool {
 
 // acquire 依次校验站点默认限流与所有命中的路径规则；任一拒绝时逆序释放已占用的并发槽位。
 func (rl *rateLimiter) acquire(r *http.Request, addr netip.Addr) (release func(), retry time.Duration, ok bool) {
+	// 只有整站默认限流时直接返回，不为每个请求额外分配
+	if rl.site != nil && len(rl.rules) == 0 {
+		return rl.site.acquire(limitKeyAddr(addr))
+	}
 	rels := make([]func(), 0, 1+len(rl.rules))
 	releaseAll := func() {
 		for i := len(rels) - 1; i >= 0; i-- {

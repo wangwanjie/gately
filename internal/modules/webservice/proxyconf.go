@@ -97,7 +97,8 @@ type RateLimit struct {
 	Burst int     `json:"burst"`
 	// MaxConns 为站点默认单个 IP 的并发请求上限，0 表示不限
 	MaxConns int `json:"maxConns"`
-	// Rules 为按路径的细粒度限流规则；所有命中的规则会依次叠加校验，任一不通过即返回 429
+	// Rules 为按路径的细粒度限流规则；所有命中的规则会叠加校验，任一不通过即返回 429。
+	// 校验按维度范围从小到大（ip、header、cookie → subnet → global）进行，与书写顺序无关
 	Rules []RateLimitRule `json:"rules,omitempty"`
 }
 

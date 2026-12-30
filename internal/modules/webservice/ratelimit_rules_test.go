@@ -358,3 +358,30 @@ func TestLimiterEvictPrefersRefilled(t *testing.T) {
 		t.Fatalf("清理应只删除已补满的空闲桶: %v", l.buckets)
 	}
 }
+
+// TestRateLimitRulesNarrowFirst 验证无论书写顺序如何，单个来源被自己的额度拒绝后不会耗尽网段与全局额度。
+func TestRateLimitRulesNarrowFirst(t *testing.T) {
+	rules := []RateLimitRule{
+		{Path: "/login", KeyBy: "global", Rate: 0.01, Burst: 20},
+		{Path: "/login", KeyBy: "subnet", Rate: 0.01, Burst: 10},
+		{Path: "/login", KeyBy: "ip", Rate: 0.01, Burst: 2},
+	}
+	req := httptest.NewRequest(http.MethodPost, "http://rl.test/login", nil)
+	for _, order := range [][]int{{0, 1, 2}, {2, 1, 0}, {1, 0, 2}} {
+		c := RateLimit{Enable: true}
+		for _, i := range order {
+			c.Rules = append(c.Rules, rules[i])
+		}
+		rl := newRateLimiter(c)
+		for i := 0; i < 50; i++ {
+			if rel, _, ok := rl.acquire(req, netip.MustParseAddr("203.0.113.1")); ok {
+				rel()
+			}
+		}
+		for _, ip := range []string{"203.0.113.2", "198.51.100.9"} {
+			if _, _, ok := rl.acquire(req, netip.MustParseAddr(ip)); !ok {
+				t.Errorf("顺序 %v：单个来源刷请求后 %s 不应被拒绝", order, ip)
+			}
+		}
+	}
+}
