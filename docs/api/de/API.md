@@ -3798,11 +3798,24 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `action` | string |
+| `cleanUrls` | boolean |
+| `contentType` | string |
 | `deny` | string |
+| `keepPath` | boolean |
+| `listDir` | boolean |
+| `notFoundPage` | string |
+| `panel` | string |
 | `prefix` | string |
+| `redirectCode` | integer |
+| `redirectTo` | string |
 | `requestHeaders` | Array von string |
+| `root` | string |
+| `spaFallback` | boolean |
+| `statusCode` | integer |
 | `stripPrefix` | boolean |
 | `targets` | Array von string |
+| `text` | string |
 | `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
@@ -4471,6 +4484,19 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `sites` | Array von `webservice.TopoSite` |
 | `tls` | boolean |
 
+### webservice.TopoPath
+
+| Feld | Typ |
+| --- | --- |
+| `active` | integer |
+| `bytes` | integer |
+| `id` | string |
+| `kind` | string |
+| `prefix` | string |
+| `rate` | `webservice.Rate` |
+| `requests` | integer |
+| `target` | string |
+
 ### webservice.TopoSite
 
 | Feld | Typ |
@@ -4488,6 +4514,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `id` | string |
 | `key` | string |
 | `name` | string |
+| `paths` | Array von `webservice.TopoPath` |
 | `rate` | `webservice.Rate` |
 | `requests` | integer |
 | `running` | boolean |

@@ -3798,11 +3798,24 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `action` | string |
+| `cleanUrls` | boolean |
+| `contentType` | string |
 | `deny` | string |
+| `keepPath` | boolean |
+| `listDir` | boolean |
+| `notFoundPage` | string |
+| `panel` | string |
 | `prefix` | string |
+| `redirectCode` | integer |
+| `redirectTo` | string |
 | `requestHeaders` | Массив из string |
+| `root` | string |
+| `spaFallback` | boolean |
+| `statusCode` | integer |
 | `stripPrefix` | boolean |
 | `targets` | Массив из string |
+| `text` | string |
 | `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
@@ -4471,6 +4484,19 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `sites` | Массив из `webservice.TopoSite` |
 | `tls` | boolean |
 
+### webservice.TopoPath
+
+| Поле | Тип |
+| --- | --- |
+| `active` | integer |
+| `bytes` | integer |
+| `id` | string |
+| `kind` | string |
+| `prefix` | string |
+| `rate` | `webservice.Rate` |
+| `requests` | integer |
+| `target` | string |
+
 ### webservice.TopoSite
 
 | Поле | Тип |
@@ -4488,6 +4514,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `key` | string |
 | `name` | string |
+| `paths` | Массив из `webservice.TopoPath` |
 | `rate` | `webservice.Rate` |
 | `requests` | integer |
 | `running` | boolean |

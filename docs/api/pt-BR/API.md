@@ -3798,11 +3798,24 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `action` | string |
+| `cleanUrls` | boolean |
+| `contentType` | string |
 | `deny` | string |
+| `keepPath` | boolean |
+| `listDir` | boolean |
+| `notFoundPage` | string |
+| `panel` | string |
 | `prefix` | string |
+| `redirectCode` | integer |
+| `redirectTo` | string |
 | `requestHeaders` | Array de string |
+| `root` | string |
+| `spaFallback` | boolean |
+| `statusCode` | integer |
 | `stripPrefix` | boolean |
 | `targets` | Array de string |
+| `text` | string |
 | `upstreamH2c` | boolean |
 
 ### webservice.LoginPage
@@ -4471,6 +4484,19 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `sites` | Array de `webservice.TopoSite` |
 | `tls` | boolean |
 
+### webservice.TopoPath
+
+| Campo | Tipo |
+| --- | --- |
+| `active` | integer |
+| `bytes` | integer |
+| `id` | string |
+| `kind` | string |
+| `prefix` | string |
+| `rate` | `webservice.Rate` |
+| `requests` | integer |
+| `target` | string |
+
 ### webservice.TopoSite
 
 | Campo | Tipo |
@@ -4488,6 +4514,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `id` | string |
 | `key` | string |
 | `name` | string |
+| `paths` | Array de `webservice.TopoPath` |
 | `rate` | `webservice.Rate` |
 | `requests` | integer |
 | `running` | boolean |

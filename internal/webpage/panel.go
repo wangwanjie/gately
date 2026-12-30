@@ -31,8 +31,10 @@ type PanelView struct {
 	Favicon     PanelIcon
 	Description string
 	// HomeVer 非空时页面声明主屏幕图标（apple-touch-icon 与 manifest），值为图标内容指纹，用作地址的版本参数；
-	// 图标文件由 Web 服务在 /__gately_panel/ 下输出
+	// 图标文件由 Web 服务在 /__gately_panel/ 下输出，面板不在根路径时在 Base 之下
 	HomeVer string
+	// Base 为面板所在的路径前缀（不带末尾斜杠），面板在根路径时为空
+	Base string
 	// Footer 为页脚文字（为空时显示 Gately 标志与名称），FooterURL 为文字的链接，HideFooter 为不显示页脚
 	Footer     string
 	FooterURL  string
@@ -347,7 +349,7 @@ const panelSrc = `<!doctype html>
 <title>{{.TabTitle}}</title>
 {{if .MetaDesc}}<meta name="description" content="{{.MetaDesc}}">{{end}}
 <link rel="icon" href="{{.Favicon}}">
-{{if .HomeVer}}<link rel="apple-touch-icon" href="/__gately_panel/touch.png?v={{.HomeVer}}"><link rel="manifest" href="/__gately_panel/manifest.webmanifest?v={{.HomeVer}}">{{end}}
+{{if .HomeVer}}<link rel="apple-touch-icon" href="{{.Base}}/__gately_panel/touch.png?v={{.HomeVer}}"><link rel="manifest" href="{{.Base}}/__gately_panel/manifest.webmanifest?v={{.HomeVer}}">{{end}}
 <style nonce="{{.Nonce}}">{{.SkinCSS}}` + panelCSS + panelUICSS + panelLayoutStyleCSS + panelSkinCSS + `{{range $i, $c := .Colors}}.c{{$i}}{--c:{{$c}}}{{end}}{{.BgCSS}}{{.LayoutCSS}}</style>
 {{if not .Preview}}<script type="application/json" id="ui-data">{{.UIData}}</script><script type="application/json" id="skin-data">{{.Skins}}</script><script nonce="{{.Nonce}}">` + panelSkinJS + panelLayoutHeadJS + `</script>{{end}}</head>
 <body><div class="bg{{if .Background}} has{{end}}" aria-hidden="true">{{if .Background}}<img src="{{.Background}}" alt="" decoding="async" referrerpolicy="no-referrer">{{end}}</div>
@@ -669,7 +671,7 @@ func RenderPanel(r *http.Request, v PanelView) ([]byte, string) {
 		"Langs": langs, "ChevronIcon": template.HTML(panelChevronIcon), "GoIcon": template.HTML(panelGoIcon), "LangIcon": template.HTML(panelLangIcon), "HideFooter": v.HideFooter, "Footer": v.Footer, "FooterLink": template.URL(v.FooterURL), "UserInitial": iconInitial(v.User), "User": v.User, "GearIcon": template.HTML(panelGearIcon),
 		"LoginURL": v.LoginURL, "LogoutURL": v.LogoutURL, "Hidden": v.Hidden, "LockIcon": template.HTML(panelLockIcon),
 		"Lang": lang, "T": Localize(lang, panelTexts), "Nonce": nonce,
-		"Title": v.Title, "TabTitle": tabTitle, "MetaDesc": v.Description, "Subtitle": v.Subtitle, "Icon": head, "Favicon": favicon, "HomeVer": v.HomeVer, "GridIcon": template.HTML(panelGridIcon),
+		"Title": v.Title, "TabTitle": tabTitle, "MetaDesc": v.Description, "Subtitle": v.Subtitle, "Icon": head, "Favicon": favicon, "HomeVer": v.HomeVer, "Base": v.Base, "GridIcon": template.HTML(panelGridIcon),
 		"Theme": theme, "Groups": groups,
 		"SkinCSS": template.CSS(skinCSS(skin)), "Skins": skinScriptData(lang, skin, theme, v.HideSkin), "HideSkin": v.HideSkin, "AltDirect": v.AltDirect, "SkinT": skinLangTexts(lang).UI, "SkinIcon": template.HTML(skinIconPalette), "Empty": total == 0, "Colors": colors,
 		"LAN": v.LAN, "Switchable": v.Switchable, "Forced": v.Forced, "Preview": v.Preview,

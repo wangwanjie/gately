@@ -178,8 +178,13 @@ func pathScan(cfgs map[string][]byte, dir string, effect string, skipStorage boo
 			Enable bool   `json:"enable"`
 			Sites  []struct {
 				wsSite
-				Type string `json:"type"`
-				Root string `json:"root"`
+				Type      string `json:"type"`
+				Root      string `json:"root"`
+				Locations []struct {
+					Action string `json:"action"`
+					Deny   string `json:"deny"`
+					Root   string `json:"root"`
+				} `json:"locations"`
 			} `json:"sites"`
 		} `json:"listeners"`
 	}](cfgs, "webservice")
@@ -187,6 +192,14 @@ func pathScan(cfgs map[string][]byte, dir string, effect string, skipStorage boo
 		for _, s := range l.Sites {
 			if s.Type == "static" && overlaps(pathKey(s.Root), dir) {
 				add(Ref{Module: "webservice", Type: "site", Key: s.Key, Name: siteName(s.wsSite), Parent: l.Key, ParentName: l.Name, Field: "root", Enabled: l.Enable && s.Enable}, s.Root)
+				continue
+			}
+			// 分路径规则也可以提供静态文件（#237），同一站点只列一次
+			for _, loc := range s.Locations {
+				if s.Type != "close" && loc.Deny == "" && loc.Action == "static" && overlaps(pathKey(loc.Root), dir) {
+					add(Ref{Module: "webservice", Type: "site", Key: s.Key, Name: siteName(s.wsSite), Parent: l.Key, ParentName: l.Name, Field: "root", Enabled: l.Enable && s.Enable}, loc.Root)
+					break
+				}
 			}
 		}
 	}

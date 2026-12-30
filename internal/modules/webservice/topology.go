@@ -17,6 +17,7 @@ import (
 //   - 监听 l:<监听 key>
 //   - 站点 s:<监听 key>/<站点 key>，默认站点的站点 key 为 default
 //   - 后端 u:<站点编号去掉 s: 前缀>/<序号>，序号为站点全部后端组（站点、分路径、按用户分流）展开后的位置
+//   - 直接处理的分路径规则 p:<站点编号去掉 s: 前缀>/<规则在配置中的序号>
 //   - 监听级动作 a:<监听 key>/redirect（明文跳转 HTTPS）、a:<监听 key>/notfound（未匹配站点返回 404）
 //
 // 速率口径：qps、bps 为最近 10 个完整秒的均值，qps60 为最近 60 秒均值；累计数为监听（站点）启动以来的值。
@@ -107,7 +108,7 @@ type TopoSite struct {
 	Enable  bool     `json:"enable"`
 	// Running 表示站点正在所属监听上生效（监听运行中且站点已启用）
 	Running bool `json:"running"`
-	// Target 为非代理站点的去向：跳转地址、静态目录或固定内容的状态码
+	// Target 为非代理站点的去向：跳转地址、静态目录、导航面板名称或固定内容的状态码
 	Target string `json:"target,omitempty"`
 	// Guards 为站点启用的防护：auth、waf、ip、country、rateLimit、denyClose
 	Guards []string `json:"guards"`
@@ -122,6 +123,22 @@ type TopoSite struct {
 	Blocked   map[string]int64 `json:"blocked"`
 	// Upstreams 为反向代理站点的后端（站点后端、分路径后端、按用户分流后端依次展开）
 	Upstreams []TopoUpstream `json:"upstreams"`
+	// Paths 为由 Gately 直接处理的分路径规则（#237）：显示导航面板、重定向、静态文件、固定文本或拒绝访问，没有时省略
+	Paths []TopoPath `json:"paths,omitempty"`
+}
+
+// TopoPath 是一条由 Gately 直接处理、不连接后端的分路径规则，节点编号为 p:<站点编号去掉 s: 前缀>/<规则序号>。
+type TopoPath struct {
+	ID     string `json:"id"`
+	Prefix string `json:"prefix"`
+	// Kind 为处理方式：panel、redirect、static、text，拒绝访问为 404、403、close
+	Kind string `json:"kind"`
+	// Target 为去向：导航面板名称、跳转地址、静态目录或固定文本的状态码
+	Target   string `json:"target,omitempty"`
+	Active   int64  `json:"active"`
+	Requests int64  `json:"requests"`
+	Bytes    int64  `json:"bytes"`
+	Rate     Rate   `json:"rate"`
 }
 
 // TopoUpstream 是一个后端。
@@ -157,6 +174,8 @@ type topoSiteRef struct {
 	h      *siteHandler
 	// ups 为与 TopoSite.Upstreams 一一对应的后端
 	ups []topoUp
+	// paths 为与 TopoSite.Paths 一一对应的统计
+	paths []*upstreamStats
 }
 
 type topoUp struct {
@@ -188,6 +207,29 @@ func siteGuards(s Site) []string {
 		g = append(g, "denyClose")
 	}
 	return g
+}
+
+// sitePaths 列出站点中由 Gately 直接处理的分路径规则（无运行状态），panelName 把面板 key 换成名称。
+func sitePaths(s Site, siteID string, panelName func(string) string) []TopoPath {
+	if s.Type == TypeClose {
+		return nil
+	}
+	var out []TopoPath
+	for i, l := range s.Locations {
+		p := TopoPath{ID: "p:" + strings.TrimPrefix(siteID, "s:") + "/" + strconv.Itoa(i), Prefix: l.Prefix}
+		switch {
+		case l.Deny != "":
+			p.Kind = l.Deny
+		case l.Action == TypePanel:
+			p.Kind, p.Target = l.Action, panelName(l.Panel)
+		case l.Action != "":
+			p.Kind, p.Target = l.Action, siteTarget(l.apply(s))
+		default:
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
 }
 
 func siteTarget(s Site) string {
@@ -284,6 +326,12 @@ func (m *Module) topology(now int64, focus string, wantIP netip.Addr, window int
 
 	// 持有模块锁时只复制配置与处理器指针，计数在释放锁后读取（各计数自带锁或为原子量）
 	m.mu.Lock()
+	panelName := func(key string) string {
+		if p := m.findPanelLocked(key); p != nil {
+			return clip(p.Name, 256)
+		}
+		return ""
+	}
 	v.Enabled = m.cfg.Settings.Enable
 	for li, l := range m.cfg.Listeners {
 		tl := TopoListener{
@@ -307,6 +355,10 @@ func (m *Module) topology(now int64, focus string, wantIP netip.Addr, window int
 		}
 		addSite := func(s Site, h *siteHandler, isDefault bool) {
 			ts := newTopoSite(l.Key, s, isDefault)
+			if s.Type == TypePanel {
+				ts.Target = panelName(s.Panel)
+			}
+			ts.Paths = sitePaths(s, ts.ID, panelName)
 			if h == nil {
 				ts.Upstreams = configUpstreams(s)
 				for i := range ts.Upstreams {
@@ -321,6 +373,15 @@ func (m *Module) topology(now int64, focus string, wantIP netip.Addr, window int
 				for _, u := range p.ups {
 					ref.ups = append(ref.ups, topoUp{u: u, scope: p.scope, match: p.match})
 				}
+			}
+			for _, p := range ts.Paths {
+				var st *upstreamStats
+				for _, l := range h.locations {
+					if l.prefix == p.Prefix {
+						st = l.stats
+					}
+				}
+				ref.paths = append(ref.paths, st)
 			}
 			tl.Sites = append(tl.Sites, ts)
 			refs = append(refs, ref)
@@ -414,6 +475,26 @@ func (m *Module) topology(now int64, focus string, wantIP netip.Addr, window int
 				v.IPTruncated = true
 			}
 		}
+		pathIDs := map[*upstreamStats]int{}
+		for i, st := range ref.paths {
+			// 配置刚改、新处理器尚未生效时可能对不上，按没有统计处理
+			if st == nil {
+				continue
+			}
+			tp := &ts.Paths[i]
+			pathIDs[st] = i
+			tp.Requests, tp.Bytes, tp.Rate = st.requests.Load(), st.bytes.Load(), st.rate.rate(now, window)
+			if focus == tp.ID {
+				v.Series = addSeries(v.Series, st.rate.series(now, rateSeriesSeconds))
+			}
+			if st.recent.each(now, func(a netip.Addr, last int64) {
+				if x := agg(a, false); x != nil {
+					x.nodes[tp.ID] = true
+				}
+			}) {
+				v.IPTruncated = true
+			}
+		}
 		if h.metrics.recent.each(now, func(a netip.Addr, last int64) {
 			x := agg(a, false)
 			if x == nil {
@@ -443,6 +524,12 @@ func (m *Module) topology(now int64, focus string, wantIP netip.Addr, window int
 					x.nodes[id] = true
 					x.activeAt[id]++
 				}
+			}
+			if i, ok := pathIDs[a.locStats.Load()]; ok {
+				tp := &ts.Paths[i]
+				tp.Active++
+				x.nodes[tp.ID] = true
+				x.activeAt[tp.ID]++
 			}
 			if s := a.start.Unix(); s > x.last {
 				x.last = s

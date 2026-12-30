@@ -452,7 +452,7 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 			return
 		}
 	}
-	if h.site.Type == TypePanel && strings.HasPrefix(p, panelHomePath) {
+	if _, base, ok := h.panelAt(p); ok && strings.HasPrefix(p, base+panelHomePath) {
 		add(RouteMatchStep{Code: "panelHome", Params: map[string]string{"path": p}, Runtime: true})
 	}
 	if h.site.WebAuth && strings.HasPrefix(p, authPath) {
@@ -530,6 +530,22 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 			add(RouteMatchStep{Code: code, Params: map[string]string{"prefix": l.prefix, "status": strconv.Itoa(out.Status)}})
 			return
 		}
+		if l.action != "" {
+			add(RouteMatchStep{Code: "locationContent", Params: map[string]string{"prefix": l.prefix}})
+			for _, loc := range h.site.Locations {
+				if loc.Prefix == l.prefix {
+					s := loc.apply(h.site)
+					s.fillDefaults()
+					rr := r.Clone(r.Context())
+					rr.URL.Path = p
+					if s.Type == TypeRedirect {
+						stripLocationPrefix(rr.URL, stripPrefixOf(loc))
+					}
+					explainContent(out, &s, rr)
+				}
+			}
+			return
+		}
 		targets := h.site.Targets
 		for _, loc := range h.site.Locations {
 			if loc.Prefix == l.prefix && len(loc.Targets) > 0 {
@@ -539,25 +555,35 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		add(RouteMatchStep{Code: "location", Params: map[string]string{"prefix": l.prefix, "strip": strconv.FormatBool(l.stripPrefix), "targets": strings.Join(targets, ", ")}})
 		return
 	}
-	switch h.site.Type {
-	case TypeStatic:
-		add(RouteMatchStep{Code: "static", Params: map[string]string{"root": h.site.Root}})
-	case TypeProxy:
+	if h.site.Type == TypeProxy {
 		add(RouteMatchStep{Code: "upstream", Params: map[string]string{"targets": strings.Join(h.site.Targets, ", "), "policy": h.site.LBPolicy}})
+		return
+	}
+	rr := r.Clone(r.Context())
+	rr.URL.Path = p
+	explainContent(out, &h.site, rr)
+}
+
+// explainContent 说明由 Gately 直接输出内容的处理方式，站点类型与分路径规则（#237）共用。
+func explainContent(out *RouteMatchListener, s *Site, r *http.Request) {
+	add := func(st RouteMatchStep) {
+		out.Steps = append(out.Steps, st)
+	}
+	switch s.Type {
+	case TypeStatic:
+		add(RouteMatchStep{Code: "static", Params: map[string]string{"root": s.Root}})
 	case TypeRedirect:
-		rr := r.Clone(r.Context())
-		rr.URL.Path = p
-		to, err := redirectTarget(&h.site, rr)
+		to, err := redirectTarget(s, r)
 		if err != nil {
 			add(RouteMatchStep{Code: "redirectPending", Runtime: true})
 			return
 		}
-		out.Status, out.RedirectTo = h.site.RedirectCode, to
-		add(RouteMatchStep{Code: "redirect", Params: map[string]string{"to": to, "code": strconv.Itoa(h.site.RedirectCode)}})
+		out.Status, out.RedirectTo = s.RedirectCode, to
+		add(RouteMatchStep{Code: "redirect", Params: map[string]string{"to": to, "code": strconv.Itoa(s.RedirectCode)}})
 	case TypeText:
-		out.Status = h.site.StatusCode
-		add(RouteMatchStep{Code: "text", Params: map[string]string{"status": strconv.Itoa(h.site.StatusCode)}})
+		out.Status = s.StatusCode
+		add(RouteMatchStep{Code: "text", Params: map[string]string{"status": strconv.Itoa(s.StatusCode)}})
 	case TypePanel:
-		add(RouteMatchStep{Code: "panel", Params: map[string]string{"panel": h.site.Panel}})
+		add(RouteMatchStep{Code: "panel", Params: map[string]string{"panel": s.Panel}})
 	}
 }

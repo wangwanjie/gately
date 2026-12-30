@@ -85,7 +85,8 @@ func pathFixture() map[string][]byte {
 			{"key":"f2","name":"无关","enable":true,"sources":[{"path":"/opt"}]}]}`),
 		"webservice": []byte(`{"listeners":[{"key":"l1","name":"HTTPS","enable":true,"sites":[
 			{"key":"st","name":"静态","enable":true,"type":"static","root":"/mnt/data/www"},
-			{"key":"px","name":"代理","enable":true,"type":"proxy","root":"/mnt/data/ignored"}]}]}`),
+			{"key":"px","name":"代理","enable":true,"type":"proxy","root":"/mnt/data/ignored"},
+			{"key":"lc","name":"分路径","enable":true,"type":"panel","locations":[{"prefix":"/a","deny":"404","root":"/mnt/data/x"},{"prefix":"/files","action":"static","root":"/mnt/data/files"}]}]}]}`),
 		"rclone": []byte(`{"mounts":[
 			{"key":"r1","name":"网盘挂载","enable":true,"mountPoint":"/mnt/cloud","password":"rc-secret"},
 			{"key":"r2","name":"Windows","enable":true,"mountPoint":"X:"},
@@ -113,6 +114,7 @@ func TestAnalyzeStorageLocal(t *testing.T) {
 		"fileusers:sharedUser:shared:dirShared",
 		"filebrowser:instance:f1:dirShared",
 		"webservice:site:st:dirShared",
+		"webservice:site:lc:dirShared",
 		"ssl:certDeploy:c1:dirShared",
 	}
 	got := refIDs(im)

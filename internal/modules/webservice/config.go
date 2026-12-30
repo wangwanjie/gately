@@ -597,6 +597,55 @@ func (l *Listener) fillDefaults() {
 	l.Default.fillDefaults()
 }
 
+// validateRedirect 校验重定向设置，站点类型与分路径规则（#237）共用；下面几个同理。
+func (s *Site) validateRedirect() error {
+	s.RedirectTo = strings.TrimSpace(s.RedirectTo)
+	// 变量换成示例值后再检查，例如 https://{1}.example.com:{STUN_web_PORT}{path}{args}
+	sample, err := expandVars(s.RedirectTo, sampleVar)
+	if err != nil {
+		return err
+	}
+	u, err := url.Parse(sample)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return errors.New("重定向地址需为完整 URL")
+	}
+	switch s.RedirectCode {
+	case 301, 302, 307, 308:
+		return nil
+	}
+	return errors.New("重定向状态码只能是 301/302/307/308")
+}
+
+func (s *Site) validateStatic() error {
+	if !filepath.IsAbs(s.Root) {
+		return errors.New("静态文件目录需为绝对路径")
+	}
+	if err := checkStaticRoot(s.Root); err != nil {
+		return err
+	}
+	s.NotFoundPage = strings.TrimSpace(s.NotFoundPage)
+	if strings.Contains(s.NotFoundPage, "..") {
+		return errors.New("404 页面需为站点目录内的相对路径")
+	}
+	return nil
+}
+
+func (s *Site) validatePanelRef() error {
+	// 引用的面板是否存在由 checkPanelRefsLocked 检查
+	s.Panel = strings.TrimSpace(s.Panel)
+	if s.Panel == "" {
+		return errors.New("请选择导航面板")
+	}
+	return nil
+}
+
+func (s *Site) validateText() error {
+	if s.StatusCode < 100 || s.StatusCode > 599 {
+		return errors.New("状态码无效")
+	}
+	return nil
+}
+
 func (s *Site) validate(isDefault bool) error {
 	s.Name = strings.TrimSpace(s.Name)
 	s.fillDefaults()
@@ -639,41 +688,20 @@ func (s *Site) validate(isDefault bool) error {
 			}
 		}
 	case TypeRedirect:
-		s.RedirectTo = strings.TrimSpace(s.RedirectTo)
-		// 变量换成示例值后再检查，例如 https://{1}.example.com:{STUN_web_PORT}{path}{args}
-		sample, err := expandVars(s.RedirectTo, sampleVar)
-		if err != nil {
+		if err := s.validateRedirect(); err != nil {
 			return err
-		}
-		u, err := url.Parse(sample)
-		if err != nil || u.Scheme == "" || u.Host == "" {
-			return errors.New("重定向地址需为完整 URL")
-		}
-		switch s.RedirectCode {
-		case 301, 302, 307, 308:
-		default:
-			return errors.New("重定向状态码只能是 301/302/307/308")
 		}
 	case TypeStatic:
-		if !filepath.IsAbs(s.Root) {
-			return errors.New("静态文件目录需为绝对路径")
-		}
-		if err := checkStaticRoot(s.Root); err != nil {
+		if err := s.validateStatic(); err != nil {
 			return err
 		}
-		s.NotFoundPage = strings.TrimSpace(s.NotFoundPage)
-		if strings.Contains(s.NotFoundPage, "..") {
-			return errors.New("404 页面需为站点目录内的相对路径")
-		}
 	case TypePanel:
-		// 引用的面板是否存在由 checkPanelRefsLocked 检查
-		s.Panel = strings.TrimSpace(s.Panel)
-		if s.Panel == "" {
-			return errors.New("请选择导航面板")
+		if err := s.validatePanelRef(); err != nil {
+			return err
 		}
 	case TypeText:
-		if s.StatusCode < 100 || s.StatusCode > 599 {
-			return errors.New("状态码无效")
+		if err := s.validateText(); err != nil {
+			return err
 		}
 	case TypeClose:
 		// 断开连接的站点不经过认证、访问控制、重写与请求头等处理，其余设置都不生效，不再校验，

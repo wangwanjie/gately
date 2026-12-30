@@ -1008,14 +1008,16 @@ func panelIcon(icon, color string) webpage.PanelIcon {
 	return webpage.PanelIcon{Text: icon, Color: color}
 }
 
-// newPanel 返回导航面板站点的处理器：只在根路径（与 /index.html）输出页面，?net= 切换内外网后跳回原路径。
-func (h *siteHandler) newPanel(s Site) http.Handler {
+// newPanel 返回导航面板的处理器：只在 base 对应的路径（与其下的 /index.html）输出页面，?net= 切换内外网后跳回原路径。
+// base 为面板所在的路径前缀（不带末尾斜杠），面板站点为空；分路径规则把面板放在 /nav 时为 /nav，背景图片等资源也在它下面（#237）。
+func (h *siteHandler) newPanel(s Site, base string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == panelBgPath {
+		// 与原样路径比较：//nav 之类的写法不输出页面，下面跳回 r.URL.Path 时就不会带到别的站点
+		if r.URL.Path == base+panelBgPath {
 			h.servePanelBackground(w, r, s)
 			return
 		}
-		if r.URL.Path != "/" && r.URL.Path != "/index.html" {
+		if r.URL.Path != base+"/" && r.URL.Path != base+"/index.html" && (base == "" || r.URL.Path != base) {
 			writeNotFound(h.errPage, w, r, "页面不存在", "请求的页面不存在。")
 			return
 		}
@@ -1034,7 +1036,7 @@ func (h *siteHandler) newPanel(s Site) http.Handler {
 		}
 		if r.URL.Query().Has("net") {
 			setPanelNet(w, r, r.URL.Query().Get("net"))
-			// 跳回不带查询串的固定路径，刷新或收藏时不会再次切换；路径只可能是 / 或 /index.html，不会跳到别处
+			// 跳回不带查询串的固定路径，刷新或收藏时不会再次切换；路径只可能是面板自身的地址，不会跳到别处
 			http.Redirect(w, r, r.URL.Path, http.StatusSeeOther)
 			return
 		}
@@ -1042,6 +1044,10 @@ func (h *siteHandler) newPanel(s Site) http.Handler {
 		q := redirectRequest{r: r, wildcard: wildcardPart(s.Domains, hostOnly(r.Host))}
 		authed := panelAuthed(r)
 		v := p.view(q, lan, forced, false, authed)
+		v.Base = base
+		if p.bg != nil {
+			v.Background = base + v.Background
+		}
 		if authed {
 			v.User, _ = r.Context().Value(ctxKeyPanelUser{}).(string)
 		}
@@ -1051,11 +1057,11 @@ func (h *siteHandler) newPanel(s Site) http.Handler {
 		}
 		// 面板对未登录访客开放且站点启用了网页认证时，页面提供登录入口；登录后回到面板，退出后回到登录页
 		if h.site.WebAuth && !h.needAuth(h.matchRule(r.URL.Path)) {
-			base := h.site.authPrefix()
+			auth := h.site.authPrefix()
 			if authed {
-				v.LogoutURL = base + "/logout"
+				v.LogoutURL = auth + "/logout"
 			} else {
-				v.LoginURL = base + "/login?next=" + url.QueryEscape("/")
+				v.LoginURL = auth + "/login?next=" + url.QueryEscape(base+"/")
 			}
 		}
 		body, csp := webpage.RenderPanel(r, v)

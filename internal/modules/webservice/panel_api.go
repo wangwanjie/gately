@@ -3,6 +3,7 @@ package webservice
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/wangwanjie/gately/internal/crud"
@@ -28,17 +29,39 @@ type PanelPreview struct {
 	HTML string `json:"html"`
 }
 
+// panelRefs 返回站点引用的全部导航面板：导航面板站点自身的与分路径规则中的（#237）。
+func (s *Site) panelRefs() []string {
+	if s.Type == TypeClose {
+		return nil
+	}
+	var out []string
+	if s.Type == TypePanel {
+		out = append(out, s.Panel)
+	}
+	for _, l := range s.Locations {
+		if l.Deny == "" && l.Action == TypePanel {
+			out = append(out, l.Panel)
+		}
+	}
+	return out
+}
+
+// missingPanelLocked 判断站点是否引用了不存在的导航面板。
+func (m *Module) missingPanelLocked(s *Site) bool {
+	return slices.ContainsFunc(s.panelRefs(), func(key string) bool { return m.findPanelLocked(key) == nil })
+}
+
 // panelUsersLocked 返回引用面板的站点（含默认站点）。
 func (m *Module) panelUsersLocked(key string) []string {
 	var out []string
 	for i := range m.cfg.Listeners {
 		l := &m.cfg.Listeners[i]
 		for j := range l.Sites {
-			if s := &l.Sites[j]; s.Type == TypePanel && s.Panel == key {
+			if s := &l.Sites[j]; slices.Contains(s.panelRefs(), key) {
 				out = append(out, listenerSiteLabel(l, s))
 			}
 		}
-		if l.Default.Type == TypePanel && l.Default.Panel == key {
+		if slices.Contains(l.Default.panelRefs(), key) {
 			out = append(out, defaultSiteLabel(l, defaultSiteMarker))
 		}
 	}
@@ -57,11 +80,11 @@ func (m *Module) findPanelLocked(key string) *Panel {
 // checkPanelRefsLocked 检查监听器中导航面板站点引用的面板都存在。
 func (m *Module) checkPanelRefsLocked(l *Listener) error {
 	for i := range l.Sites {
-		if s := &l.Sites[i]; s.Type == TypePanel && m.findPanelLocked(s.Panel) == nil {
+		if s := &l.Sites[i]; m.missingPanelLocked(s) {
 			return fmt.Errorf("站点 %s 引用的导航面板不存在", listenerSiteLabel(l, s))
 		}
 	}
-	if l.Default.Type == TypePanel && l.Default.Enable && m.findPanelLocked(l.Default.Panel) == nil {
+	if l.Default.Enable && m.missingPanelLocked(&l.Default) {
 		return fmt.Errorf("站点 %s 引用的导航面板不存在", defaultSiteLabel(l, "默认站点"))
 	}
 	return nil

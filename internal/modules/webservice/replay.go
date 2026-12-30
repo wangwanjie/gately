@@ -417,6 +417,11 @@ func topoNodeStat(v *TopologyView, id string) (int64, Rate, bool) {
 					return u.Requests, u.Rate, true
 				}
 			}
+			for _, p := range st.Paths {
+				if p.ID == id {
+					return p.Requests, p.Rate, true
+				}
+			}
 		}
 	}
 	return 0, Rate{}, false

@@ -89,6 +89,8 @@ type activeReq struct {
 	user atomic.Pointer[string]
 	// upstream 为反向代理为这个请求选中的后端（非代理站点为 nil），拓扑视图据此把访客地址归到具体后端
 	upstream atomic.Pointer[upstream]
+	// locStats 为直接处理这个请求的分路径规则（拒绝或输出内容）的统计，写出响应时登记字节数；其他请求为 nil
+	locStats atomic.Pointer[upstreamStats]
 }
 
 // ctxKeyActiveReq 为请求上下文中登记项的键。

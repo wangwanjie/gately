@@ -29,6 +29,31 @@ type Location struct {
 	// Deny 非空时拒绝该路径的请求，不连接任何后端：404 或 403 返回对应状态码的错误页（404 使用站点的错误页设置），
 	// close 不返回响应直接断开连接。设置后其余字段不生效，保存时清空
 	Deny string `json:"deny,omitempty"`
+	LocationContent
+}
+
+// LocationContent 为分路径规则由 Gately 直接输出的内容（issue #237），各字段的含义与同类型站点的同名设置相同，
+// 站点的认证、访问控制、响应头与错误页设置照常生效。
+type LocationContent struct {
+	// Action 为该路径的处理方式：空为转发到后端，panel、redirect、static、text 与同名的站点类型一致；
+	// 设置后 targets、requestHeaders、upstreamH2c 与其他处理方式的字段不生效，保存时清空
+	Action string `json:"action,omitempty"`
+	// Panel 为导航面板的 key，面板显示在路径前缀处
+	Panel string `json:"panel,omitempty"`
+	// RedirectTo、RedirectCode、KeepPath 为重定向设置；KeepPath 开启时可用 stripPrefix 先去掉路径前缀再拼接
+	RedirectTo   string `json:"redirectTo,omitempty"`
+	RedirectCode int    `json:"redirectCode,omitempty"`
+	KeepPath     bool   `json:"keepPath,omitempty"`
+	// Root 为静态文件目录，请求路径去掉前缀后在其中查找：/files/a.txt 对应 <root>/a.txt（相当于 nginx 的 alias）
+	Root         string `json:"root,omitempty"`
+	ListDir      bool   `json:"listDir,omitempty"`
+	CleanURLs    bool   `json:"cleanUrls,omitempty"`
+	SPAFallback  bool   `json:"spaFallback,omitempty"`
+	NotFoundPage string `json:"notFoundPage,omitempty"`
+	// Text、ContentType、StatusCode 为固定文本设置
+	Text        string `json:"text,omitempty"`
+	ContentType string `json:"contentType,omitempty"`
+	StatusCode  int    `json:"statusCode,omitempty"`
 }
 
 // 分路径规则拒绝访问的方式（Location.Deny）。
@@ -63,8 +88,21 @@ type locationHandler struct {
 	// h2c 为该路径对 h2c 的覆盖（nil 沿用站点），按用户分流重建沿用站点后端的路径时需要
 	h2c *bool
 	// deny 为拒绝方式，非空时 handler 直接拒绝请求
-	deny    string
+	deny string
+	// action 为直接输出内容的处理方式（见 LocationContent.Action），panel 为其中导航面板的 key
+	action, panel string
+	// stats 为由 Gately 直接处理（拒绝或输出内容）的请求的统计，转发到后端的路径统计在后端上，此处为 nil
+	stats   *upstreamStats
 	handler http.Handler
+}
+
+// base 返回去掉末尾斜杠的规范化前缀，前缀为 / 时为空，用于拼接该路径下的地址。
+func (l *locationHandler) base() string {
+	return locationBase(l.prefix)
+}
+
+func locationBase(prefix string) string {
+	return strings.TrimSuffix(cleanReqPath(prefix), "/")
 }
 
 // validateLocations 校验分路径规则。
@@ -96,6 +134,14 @@ func (s *Site) validateLocations() error {
 		default:
 			return fmt.Errorf("路径 %s 的拒绝方式 %q 无效", l.Prefix, l.Deny)
 		}
+		l.Action = strings.TrimSpace(l.Action)
+		if l.Action != "" {
+			if err := l.validateContent(s); err != nil {
+				return err
+			}
+			continue
+		}
+		l.LocationContent = LocationContent{}
 		l.Targets = cleanList(l.Targets)
 		for _, t := range l.Targets {
 			if _, err := parseUpstream(t); err != nil {
@@ -122,8 +168,13 @@ func (h *siteHandler) buildLocations() error {
 	for _, loc := range h.site.Locations {
 		if loc.Deny != "" {
 			// 按自带后端处理：按用户分流时原样沿用，对所有用户都拒绝
-			h.locations = append(h.locations, &locationHandler{prefix: loc.Prefix, ownTargets: true, deny: loc.Deny, handler: h.denyLocation(loc.Deny)})
+			h.locations = append(h.locations, &locationHandler{prefix: loc.Prefix, ownTargets: true, deny: loc.Deny, stats: newLocationStats(), handler: h.denyLocation(loc.Deny)})
 			h.hasDenyLocation = true
+			continue
+		}
+		if loc.Action != "" {
+			// 同样按自带后端处理：按用户分流的用户也看到同样的内容
+			h.locations = append(h.locations, &locationHandler{prefix: loc.Prefix, stripPrefix: loc.StripPrefix, ownTargets: true, action: loc.Action, panel: loc.Panel, stats: newLocationStats(), handler: h.contentLocation(loc)})
 			continue
 		}
 		s := h.site
@@ -181,7 +232,7 @@ func (h *siteHandler) serveDenied(w http.ResponseWriter, r *http.Request) bool {
 	if l == nil || l.deny == "" {
 		return false
 	}
-	l.handler.ServeHTTP(w, r)
+	l.serve(w, r)
 	return true
 }
 
@@ -189,7 +240,7 @@ func (h *siteHandler) serveDenied(w http.ResponseWriter, r *http.Request) bool {
 func (h *siteHandler) dispatchLocations(locs []*locationHandler, fallback http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if l := matchLocation(locs, r.URL.Path); l != nil {
-			l.handler.ServeHTTP(w, r)
+			l.serve(w, r)
 			return
 		}
 		fallback.ServeHTTP(w, r)

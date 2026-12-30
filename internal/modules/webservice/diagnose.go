@@ -703,6 +703,20 @@ func diagBackend(tgt diagTarget, results []backendResult, reply siteReply) sited
 			c.Add("backend.none", sitediag.StatusSkip, "type", s.Type)
 		}
 	}
+	// 分路径规则中的静态文件目录同样检查是否存在（#237）
+	if s.Type != TypeClose {
+		for _, l := range s.Locations {
+			if l.Deny != "" || l.Action != TypeStatic {
+				continue
+			}
+			if st, err := os.Stat(l.Root); err != nil || !st.IsDir() {
+				c.Add("backend.staticMissing", sitediag.StatusError, "root", l.Root)
+				c.Link(sitediag.LinkSite, "")
+			} else {
+				c.Add("backend.staticOk", sitediag.StatusOK, "root", l.Root)
+			}
+		}
+	}
 	if s.Type != TypeProxy && !pathBackends {
 		return c.Finish()
 	}

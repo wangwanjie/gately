@@ -234,8 +234,8 @@ func resizeSquare(src *image.RGBA, size int) *image.RGBA {
 }
 
 // homeManifest 返回面板的 Web App Manifest：安卓 Chrome 添加到主屏幕时据此取名称与图标。
-// display 用 browser：面板里的链接多为其他网站，在独立窗口中打开反而不便；起始地址为面板站点根路径。
-func (p *compiledPanel) homeManifest() []byte {
+// display 用 browser：面板里的链接多为其他网站，在独立窗口中打开反而不便；起始地址为面板所在的路径，base 见 newPanel。
+func (p *compiledPanel) homeManifest(base string) []byte {
 	name := p.TabTitle
 	if name == "" {
 		name = p.Title
@@ -257,31 +257,49 @@ func (p *compiledPanel) homeManifest() []byte {
 	m := map[string]any{
 		"name":             name,
 		"short_name":       string(short),
-		"start_url":        "/",
-		"scope":            "/",
+		"start_url":        base + "/",
+		"scope":            base + "/",
 		"display":          "browser",
 		"background_color": "#ffffff",
 		"theme_color":      homeBrandHex,
 		"icons": []icon{
-			{Src: panelHomePath + homeIcon192 + v, Sizes: "192x192", Type: "image/png", Purpose: "any"},
-			{Src: panelHomePath + homeIcon512 + v, Sizes: "512x512", Type: "image/png", Purpose: "any"},
-			{Src: panelHomePath + homeMaskable + v, Sizes: "512x512", Type: "image/png", Purpose: "maskable"},
+			{Src: base + panelHomePath + homeIcon192 + v, Sizes: "192x192", Type: "image/png", Purpose: "any"},
+			{Src: base + panelHomePath + homeIcon512 + v, Sizes: "512x512", Type: "image/png", Purpose: "any"},
+			{Src: base + panelHomePath + homeMaskable + v, Sizes: "512x512", Type: "image/png", Purpose: "maskable"},
 		},
 	}
 	out, _ := json.Marshal(m)
 	return out
 }
 
-// servePanelHome 响应导航面板站点的主屏幕图标与 manifest（不需要认证），命中时返回 true。
+// panelAt 返回请求路径对应的导航面板与它所在的路径前缀：分路径规则先于站点类型匹配，
+// 命中的规则不是导航面板，或站点本身不是导航面板时 ok 为 false。
+func (h *siteHandler) panelAt(reqPath string) (key, base string, ok bool) {
+	if h.site.Type != TypePanel && !h.hasPanelLocation {
+		return "", "", false
+	}
+	if l := matchLocation(h.locations, reqPath); l != nil {
+		return l.panel, l.base(), l.action == TypePanel
+	}
+	return h.site.Panel, "", h.site.Type == TypePanel
+}
+
+// showsPanel 判断请求是否可能显示导航面板，需要识别已登录的访客。有路径重写时面板可能由改写后的路径命中，一律按可能处理。
+func (h *siteHandler) showsPanel(reqPath string) bool {
+	if len(h.rewrites) > 0 {
+		return h.site.Type == TypePanel || h.hasPanelLocation
+	}
+	_, _, ok := h.panelAt(reqPath)
+	return ok
+}
+
+// servePanelHome 响应导航面板的主屏幕图标与 manifest（不需要认证），命中时返回 true。
 func (h *siteHandler) servePanelHome(w http.ResponseWriter, r *http.Request) bool {
-	if h.site.Type != TypePanel || !strings.HasPrefix(r.URL.Path, panelHomePath) {
+	key, base, ok := h.panelAt(r.URL.Path)
+	if !ok || !strings.HasPrefix(r.URL.Path, base+panelHomePath) {
 		return false
 	}
-	// 分路径规则先于面板匹配：覆盖了这一路径时（例如把 / 整个交给另一个面板）由规则处理
-	if matchLocation(h.locations, r.URL.Path) != nil {
-		return false
-	}
-	name := strings.TrimPrefix(r.URL.Path, panelHomePath)
+	name := strings.TrimPrefix(r.URL.Path, base+panelHomePath)
 	if name != homeTouch && name != homeIcon192 && name != homeIcon512 && name != homeMaskable && name != homeManifest {
 		return false
 	}
@@ -290,7 +308,7 @@ func (h *siteHandler) servePanelHome(w http.ResponseWriter, r *http.Request) boo
 	}
 	var p *compiledPanel
 	if h.auth != nil {
-		p, _ = h.auth.panels.get(h.site.Panel)
+		p, _ = h.auth.panels.get(key)
 	}
 	if p == nil || !p.Enable || p.home == nil {
 		return false
@@ -298,7 +316,7 @@ func (h *siteHandler) servePanelHome(w http.ResponseWriter, r *http.Request) boo
 	var body []byte
 	ctype := "image/png"
 	if name == homeManifest {
-		body, ctype = p.homeManifest(), "application/manifest+json; charset=utf-8"
+		body, ctype = p.homeManifest(base), "application/manifest+json; charset=utf-8"
 	} else {
 		body = p.home.files[name]
 	}

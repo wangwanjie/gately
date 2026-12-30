@@ -96,6 +96,8 @@ type siteHandler struct {
 	locations []*locationHandler
 	// hasDenyLocation 表示分路径规则中有拒绝访问的规则，没有时不为每个请求多做一次匹配
 	hasDenyLocation bool
+	// hasPanelLocation、hasContentLocation 表示分路径规则中有显示导航面板、直接输出内容的规则
+	hasPanelLocation, hasContentLocation bool
 	// userRoutes 为按认证用户分流的后端，顺序与配置一致
 	userRoutes []*userRouteHandler
 	// fwd 为外部转发认证，未启用时为 nil
@@ -263,46 +265,13 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		}
 		h.handler = h.newProxy(s, h.pool, "")
 	case TypeRedirect:
-		h.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// 目标中的 {host}、{path}、{1}、{STUN_规则名_PORT} 等变量按本次请求替换，见 redirectvars.go
-			to, err := redirectTarget(&s, r)
-			if errors.Is(err, errBadHost) {
-				writeErrorPage(h.errPage, w, r, http.StatusBadRequest, "请求无效", "请求的域名不合法")
-				return
-			}
-			if err != nil {
-				// 引用的 STUN 规则暂无公网地址，或变量展开后缺少主机，跳到半成品地址没有意义。
-				// 原因（含规则名）只写日志，不展示给访客
-				h.reqLog(r).Warnf("重定向目标暂不可用: %v", err)
-				writeErrorPage(h.errPage, w, r, http.StatusServiceUnavailable, "重定向目标暂不可用", "跳转地址暂时无法确定，请稍后重试。")
-				return
-			}
-			applyHeaders(w.Header(), s.ResponseHeaders)
-			http.Redirect(w, r, to, s.RedirectCode)
-		})
+		h.handler = h.newRedirect(s)
 	case TypeStatic:
 		h.handler = h.newStatic(s)
 	case TypePanel:
-		h.handler = h.newPanel(s)
+		h.handler = h.newPanel(s, "")
 	case TypeText:
-		escape := textEscaper(s.ContentType)
-		h.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// 正文与响应头中的变量按本次请求展开（{host}、{1}、{path}、{ClientIP} 等），见 redirectvars.go
-			body, err := expandRequestVars(&s, r, s.Text, escape)
-			if errors.Is(err, errBadHost) {
-				writeErrorPage(h.errPage, w, r, http.StatusBadRequest, "请求无效", "请求的域名不合法")
-				return
-			}
-			if err != nil {
-				h.reqLog(r).Warnf("固定文本暂不可用: %v", err)
-				writeErrorPage(h.errPage, w, r, http.StatusServiceUnavailable, "内容暂不可用", "页面内容暂时无法确定，请稍后重试。")
-				return
-			}
-			applyHeadersVars(w.Header(), s.ResponseHeaders, &s, r)
-			w.Header().Set("Content-Type", s.ContentType)
-			w.WriteHeader(s.StatusCode)
-			_, _ = w.Write([]byte(body))
-		})
+		h.handler = h.newText(s)
 	}
 	// 分路径规则先于站点自身的处理方式匹配：命中的路径按规则处理，其余路径（含静态站点的单页应用回退）仍由站点类型决定（#216、#237）
 	if len(s.Locations) > 0 {
@@ -323,7 +292,7 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		h.cache = newRespCache(s.Cache)
 		h.cache.gatelyCookie = gatelyCookieMatcher(s, auth)
 		h.uncached = h.handler
-		h.handler = h.cache.wrap(h.handler)
+		h.handler = h.bypassCacheForContent(h.cache.wrap(h.handler))
 	}
 	// 重定向没有响应体，无需压缩；重定向站点配置了按用户分流或分路径规则时，分流到的后端响应仍可压缩
 	if s.Compress && (s.Type != TypeRedirect || len(s.UserRoutes) > 0 || len(s.Locations) > 0) {
@@ -337,6 +306,49 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 		h.pipeline = waf.Middleware(s.WAF, h.pipeline)
 	}
 	return h, nil
+}
+
+// newRedirect 返回重定向处理器，站点类型与分路径规则（#237）共用。
+func (h *siteHandler) newRedirect(s Site) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 目标中的 {host}、{path}、{1}、{STUN_规则名_PORT} 等变量按本次请求替换，见 redirectvars.go
+		to, err := redirectTarget(&s, r)
+		if errors.Is(err, errBadHost) {
+			writeErrorPage(h.errPage, w, r, http.StatusBadRequest, "请求无效", "请求的域名不合法")
+			return
+		}
+		if err != nil {
+			// 引用的 STUN 规则暂无公网地址，或变量展开后缺少主机，跳到半成品地址没有意义。
+			// 原因（含规则名）只写日志，不展示给访客
+			h.reqLog(r).Warnf("重定向目标暂不可用: %v", err)
+			writeErrorPage(h.errPage, w, r, http.StatusServiceUnavailable, "重定向目标暂不可用", "跳转地址暂时无法确定，请稍后重试。")
+			return
+		}
+		applyHeaders(w.Header(), s.ResponseHeaders)
+		http.Redirect(w, r, to, s.RedirectCode)
+	})
+}
+
+// newText 返回固定文本处理器，站点类型与分路径规则（#237）共用。
+func (h *siteHandler) newText(s Site) http.Handler {
+	escape := textEscaper(s.ContentType)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 正文与响应头中的变量按本次请求展开（{host}、{1}、{path}、{ClientIP} 等），见 redirectvars.go
+		body, err := expandRequestVars(&s, r, s.Text, escape)
+		if errors.Is(err, errBadHost) {
+			writeErrorPage(h.errPage, w, r, http.StatusBadRequest, "请求无效", "请求的域名不合法")
+			return
+		}
+		if err != nil {
+			h.reqLog(r).Warnf("固定文本暂不可用: %v", err)
+			writeErrorPage(h.errPage, w, r, http.StatusServiceUnavailable, "内容暂不可用", "页面内容暂时无法确定，请稍后重试。")
+			return
+		}
+		applyHeadersVars(w.Header(), s.ResponseHeaders, &s, r)
+		w.Header().Set("Content-Type", s.ContentType)
+		w.WriteHeader(s.StatusCode)
+		_, _ = w.Write([]byte(body))
+	})
 }
 
 type ctxKeyUpstream struct{}
@@ -517,6 +529,15 @@ func (h *siteHandler) inherit(old *siteHandler) {
 		for _, u := range p.ups {
 			if st := prev[key(p, u, seen)]; st != nil {
 				u.stats = st
+			}
+		}
+	}
+	// 由 Gately 直接处理的分路径规则同样沿用统计：前缀与处理方式都没变才算同一条
+	for _, l := range h.locations {
+		for _, o := range old.locations {
+			if l.stats != nil && o.stats != nil && o.prefix == l.prefix && o.deny == l.deny && o.action == l.action {
+				l.stats = o.stats
+				break
 			}
 		}
 	}
@@ -1090,6 +1111,10 @@ func (s *statusRecorder) Write(p []byte) (int, error) {
 	s.bytes += int64(n)
 	if s.req != nil {
 		s.req.down.Add(int64(n))
+		if st := s.req.locStats.Load(); st != nil && n > 0 {
+			st.bytes.Add(int64(n))
+			st.rate.add(time.Now().Unix(), 0, int64(n))
+		}
 	}
 	if s.rate != nil && n > 0 {
 		s.rate.add(time.Now().Unix(), 0, int64(n))
@@ -1475,13 +1500,13 @@ func (h *siteHandler) serveInner(rec http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-	} else if (h.usesIdentity() || h.site.Type == TypePanel) && h.fwd == nil {
+	} else if (h.usesIdentity() || h.showsPanel(r.URL.Path)) && h.fwd == nil {
 		// 无需认证的路径上，已网页登录的访客仍按身份分流，同一应用的页面不会落到不同后端；
 		// 导航面板也靠它识别已登录的访客
 		id = h.auth.sessionIdentity(r, h.site)
 		authed = len(id.names) > 0
 	}
-	if h.site.Type == TypePanel {
+	if h.showsPanel(r.URL.Path) {
 		ctx := context.WithValue(r.Context(), ctxKeyPanelAuthed{}, authed)
 		if len(id.names) > 0 {
 			ctx = context.WithValue(ctx, ctxKeyPanelUser{}, id.names[0])
