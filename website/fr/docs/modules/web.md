@@ -681,7 +681,7 @@ Cochez **Règles par chemin** dans la limitation de débit, sous l'onglet d'auth
 
 | Champ | Description |
 | --- | --- |
-| `path` | Sans `*`, correspondance par préfixe de segments (`/api` correspond à `/api/x`, pas à `/apix`) ; avec `*`, le chemin entier est comparé et `*` peut couvrir `/` |
+| `path` | Sans `*`, correspondance par préfixe de segments (`/api` correspond à `/api/x`, pas à `/apix`) ; avec `*`, le chemin entier est comparé et `*` peut couvrir `/`. La casse est ignorée ; les variantes avec `;paramètres` ou antislashs correspondent aussi |
 | `methods` | Méthodes HTTP limitées ; vide = toutes |
 | `keyBy` | Critère de comptage : `ip` (par défaut, /64 en IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (tous les visiteurs partagent un même quota), `header:nom`, `cookie:nom` |
 | `rate`, `burst`, `maxConns` | Comme ci-dessus, comptés séparément selon le critère ; au moins l'un de `rate` et `maxConns` doit être défini |

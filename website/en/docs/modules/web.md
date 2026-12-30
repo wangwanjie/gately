@@ -681,7 +681,7 @@ Tick **Per-path rules** under **Rate limit** on the **Auth & security** tab of t
 
 | Field | Description |
 | --- | --- |
-| `path` | Without `*`, matches by path segment prefix (`/api` matches `/api/x` but not `/apix`); with `*`, matches the whole path and `*` can span `/` |
+| `path` | Without `*`, matches by path segment prefix (`/api` matches `/api/x` but not `/apix`); with `*`, matches the whole path and `*` can span `/`. Case-insensitive; variants with `;parameters` or backslashes match as well |
 | `methods` | HTTP methods to limit; empty means all methods |
 | `keyBy` | What to count by: `ip` (default, /64 for IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (all visitors share one allowance), `header:name`, `cookie:name` |
 | `rate`, `burst`, `maxConns` | As above, counted separately for each key; at least one of `rate` and `maxConns` must be set |

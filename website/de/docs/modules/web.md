@@ -681,7 +681,7 @@ Aktivieren Sie im Site-Editor auf dem Tab für Authentifizierung und Sicherheit 
 
 | Feld | Beschreibung |
 | --- | --- |
-| `path` | Ohne `*` Präfixabgleich nach Pfadsegmenten (`/api` passt auf `/api/x`, nicht auf `/apix`); mit `*` wird der ganze Pfad verglichen, `*` kann `/` einschließen |
+| `path` | Ohne `*` Präfixabgleich nach Pfadsegmenten (`/api` passt auf `/api/x`, nicht auf `/apix`); mit `*` wird der ganze Pfad verglichen, `*` kann `/` einschließen. Groß-/Kleinschreibung spielt keine Rolle; Varianten mit `;Parametern` oder Backslashes passen ebenfalls |
 | `methods` | Begrenzte HTTP-Methoden; leer bedeutet alle |
 | `keyBy` | Zählkriterium: `ip` (Standard, bei IPv6 /64), `subnet` (IPv4 /24, IPv6 /48), `global` (alle Besucher teilen sich ein Kontingent), `header:Name`, `cookie:Name` |
 | `rate`, `burst`, `maxConns` | Wie oben, je nach Kriterium getrennt gezählt; mindestens eines von `rate` und `maxConns` muss gesetzt sein |

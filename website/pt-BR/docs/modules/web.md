@@ -681,7 +681,7 @@ Marque **Regras por caminho** na limitação de taxa, na aba de autenticação e
 
 | Campo | Descrição |
 | --- | --- |
-| `path` | Sem `*`, corresponde por prefixo de segmentos (`/api` corresponde a `/api/x`, não a `/apix`); com `*`, compara o caminho inteiro e `*` pode abranger `/` |
+| `path` | Sem `*`, corresponde por prefixo de segmentos (`/api` corresponde a `/api/x`, não a `/apix`); com `*`, compara o caminho inteiro e `*` pode abranger `/`. Não diferencia maiúsculas; variantes com `;parâmetros` ou barras invertidas também correspondem |
 | `methods` | Métodos HTTP limitados; vazio significa todos |
 | `keyBy` | Critério de contagem: `ip` (padrão, /64 no IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (todos os visitantes compartilham uma cota), `header:nome`, `cookie:nome` |
 | `rate`, `burst`, `maxConns` | Como acima, contados separadamente conforme o critério; pelo menos um entre `rate` e `maxConns` deve ser definido |

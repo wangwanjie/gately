@@ -681,7 +681,7 @@ Marque **Reglas por ruta** en el límite de peticiones, dentro de la pestaña de
 
 | Campo | Descripción |
 | --- | --- |
-| `path` | Sin `*`, coincide por prefijo de segmentos (`/api` coincide con `/api/x`, no con `/apix`); con `*`, se compara la ruta completa y `*` puede abarcar `/` |
+| `path` | Sin `*`, coincide por prefijo de segmentos (`/api` coincide con `/api/x`, no con `/apix`); con `*`, se compara la ruta completa y `*` puede abarcar `/`. No distingue mayúsculas; las variantes con `;parámetros` o barras invertidas también coinciden |
 | `methods` | Métodos HTTP limitados; vacío significa todos |
 | `keyBy` | Criterio de recuento: `ip` (predeterminado, /64 en IPv6), `subnet` (IPv4 /24, IPv6 /48), `global` (todos los visitantes comparten un cupo), `header:nombre`, `cookie:nombre` |
 | `rate`, `burst`, `maxConns` | Igual que arriba, con recuento separado según el criterio; se debe definir al menos uno de `rate` y `maxConns` |

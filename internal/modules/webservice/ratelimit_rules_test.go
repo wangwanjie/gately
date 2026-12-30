@@ -434,3 +434,25 @@ func TestRateLimitSwitches(t *testing.T) {
 		t.Error("停用站点默认限流且没有规则时应校验失败")
 	}
 }
+
+// 换大小写、附加 ; 参数或反斜杠不能绕过登录接口的限流；试匹配使用同样的判断。
+func TestRateLimitRulesPathVariants(t *testing.T) {
+	rl := newRateLimiter(RateLimit{Enable: true, SiteOff: true, Rules: []RateLimitRule{{Path: "/api/Login", KeyBy: "ip", Rate: 1, Burst: 1}}})
+	addr := netip.MustParseAddr("203.0.113.9")
+	first := true
+	for _, p := range []string{"/api/login", "/api/login;x=1", "/api;x/login", `/api/login\`, "/api/LOGIN", "/x/..;/api/login"} {
+		r := httptest.NewRequest(http.MethodPost, "/", nil)
+		r.URL.Path = p
+		if !rl.applies(r) {
+			t.Errorf("%s 应命中规则", p)
+		}
+		if _, _, ok := rl.acquire(r, addr); ok != first {
+			t.Errorf("%s 放行 %v，应为 %v", p, ok, first)
+		}
+		first = false
+	}
+	r := httptest.NewRequest(http.MethodPost, "/api/other;login", nil)
+	if rl.applies(r) {
+		t.Error("其他路径不应命中")
+	}
+}

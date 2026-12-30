@@ -132,6 +132,7 @@ func (l *limiter) acquire(key string) (release func(), retry time.Duration, ok b
 
 // rateLimitRule 是编译后的按路径限流规则。
 type rateLimitRule struct {
+	// path 为小写的规则路径
 	path    string
 	methods map[string]bool
 	keyKind string
@@ -167,11 +168,27 @@ func (rule *rateLimitRule) key(r *http.Request, addr netip.Addr) string {
 	}
 }
 
-func (rule *rateLimitRule) matches(method, cleanedPath string) bool {
+// limitPath 是用于匹配限流规则的请求路径。后端可能不区分大小写、忽略 ; 参数或把 \ 当作 /，
+// 只按原样匹配时，/api/LOGIN、/api/login;x 就能绕过登录接口的限流。
+type limitPath struct {
+	path string
+	// loose 为按忽略 ; 参数、\ 当作 / 理解的路径，与 path 相同时为空
+	loose string
+}
+
+func newLimitPath(reqPath string) limitPath {
+	p := limitPath{path: strings.ToLower(cleanReqPath(reqPath))}
+	if hasLooseChars(reqPath) {
+		p.loose = strings.ToLower(cleanReqPath(loosePath(reqPath)))
+	}
+	return p
+}
+
+func (rule *rateLimitRule) matches(method string, p limitPath) bool {
 	if len(rule.methods) > 0 && !rule.methods[method] {
 		return false
 	}
-	return cachePathMatch(rule.path, cleanedPath)
+	return cachePathMatch(rule.path, p.path) || (p.loose != "" && cachePathMatch(rule.path, p.loose))
 }
 
 // keyScope 返回限流维度的范围大小，数值越大由越多访客共享。
@@ -210,7 +227,7 @@ func newRateLimiter(c RateLimit) *rateLimiter {
 				}
 			}
 			rl.rules = append(rl.rules, rateLimitRule{
-				path:    r.Path,
+				path:    strings.ToLower(r.Path),
 				methods: methods,
 				keyKind: kind,
 				keyName: name,
@@ -233,7 +250,7 @@ func (rl *rateLimiter) applies(r *http.Request) bool {
 	if r == nil || len(rl.rules) == 0 {
 		return false
 	}
-	p := cleanReqPath(r.URL.Path)
+	p := newLimitPath(r.URL.Path)
 	for i := range rl.rules {
 		if rl.rules[i].matches(r.Method, p) {
 			return true
@@ -262,7 +279,7 @@ func (rl *rateLimiter) acquire(r *http.Request, addr netip.Addr) (release func()
 		rels = append(rels, rel)
 	}
 	if len(rl.rules) > 0 && r != nil {
-		p := cleanReqPath(r.URL.Path)
+		p := newLimitPath(r.URL.Path)
 		for i := range rl.rules {
 			rule := &rl.rules[i]
 			if !rule.matches(r.Method, p) {
