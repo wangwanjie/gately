@@ -48,13 +48,14 @@
         <div class="form-help">{{ t('siteAccess.preFilter.denyPathsHelp') }}</div>
       </el-form-item>
 
+      <!-- URI 特征与 User-Agent 只按换行拆分：完整的 UA 与查询串里常有逗号，按逗号拆开后，
+           「Mozilla/5.0 (…KHTML」这样的片段会命中几乎所有浏览器 -->
       <el-form-item :label="t('siteAccess.preFilter.denySubstrings')">
         <ListInput
           v-model="pf.denySubstrings"
           type="textarea"
-          :autosize="{ minRows: 1, maxRows: 3 }"
-          :split="splitLinesOrCommas"
-          separator=", "
+          :autosize="{ minRows: 1, maxRows: 6 }"
+          :split="splitLines"
           class="mono"
           :placeholder="t('siteAccess.preFilter.denySubstringsPlaceholder')"
           data-test="prefilter-deny-substrings"
@@ -66,9 +67,8 @@
         <ListInput
           v-model="pf.denyUserAgents"
           type="textarea"
-          :autosize="{ minRows: 1, maxRows: 3 }"
-          :split="splitLinesOrCommas"
-          separator=", "
+          :autosize="{ minRows: 1, maxRows: 6 }"
+          :split="splitLines"
           class="mono"
           :placeholder="t('siteAccess.preFilter.denyUserAgentsPlaceholder')"
           data-test="prefilter-deny-uas"
@@ -188,7 +188,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-vue-next'
 import ListInput from './ListInput.vue'
-import { splitCommasOrSpaces, splitLinesOrCommas } from '../composables/useListText'
+import { splitCommasOrSpaces, splitLines, splitLinesOrCommas } from '../composables/useListText'
 import {
   applyPreFilterPreset,
   emptyHeaderRule,
