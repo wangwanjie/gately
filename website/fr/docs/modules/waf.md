@@ -46,6 +46,8 @@ Les groupes de règles d'une instance se chargent de haut en bas ; les boutons m
 - Les règles d'autorisation ou d'exclusion à l'exécution (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById`, etc.) doivent être au-dessus du groupe OWASP CRS, sinon CRS peut bloquer la requête avant ;
 - Les directives de configuration comme `SecRuleRemoveById` et `SecRuleUpdateTargetById` n'agissent que sur les règles déjà chargées : placez-les sous le groupe CRS, au-dessus elles sont sans effet.
 
+Dans les règles personnalisées, `REQUEST_URI` contient l'adresse après un décodage pourcent : `/%61dmin` est donc comparé comme `/admin`. Pour comparer le texte encodé lui-même (par exemple `%2e%2e`), utilisez `REQUEST_URI_RAW`.
+
 ## Sites recevant de gros fichiers
 
 Par défaut, le WAF n'inspecte que les corps de requête jusqu'à 12,5 Mo et rejette les requêtes plus volumineuses (413) : les clouds personnels, WebDAV ou gestionnaires de fichiers ne peuvent alors pas recevoir de gros fichiers. Réglez-le dans « Inspection du corps de requête » de l'instance :

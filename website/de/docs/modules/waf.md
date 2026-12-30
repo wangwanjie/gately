@@ -46,6 +46,8 @@ Die Regelgruppen einer Instanz werden von oben nach unten geladen; mit den Schal
 - Laufzeit-Freigaben oder -Ausnahmen (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById` usw.) müssen über der OWASP-CRS-Gruppe stehen, sonst kann CRS die Anfrage vorher sperren;
 - Konfigurationsdirektiven wie `SecRuleRemoveById` und `SecRuleUpdateTargetById` wirken nur auf bereits geladene Regeln und müssen daher unter der CRS-Gruppe stehen; darüber bleiben sie wirkungslos.
 
+In eigenen Regeln enthält `REQUEST_URI` die einmal prozentdekodierte Adresse, `/%61dmin` wird also als `/admin` verglichen. Um den kodierten Text selbst zu vergleichen (etwa `%2e%2e`), verwenden Sie `REQUEST_URI_RAW`.
+
 ## Sites mit großen Uploads
 
 Standardmäßig prüft die WAF Request-Bodys bis 12,5 MB; größere Anfragen werden abgelehnt (413). Cloud-Speicher, WebDAV oder Dateimanager können deshalb keine großen Dateien hochladen. In der „Prüfung des Request-Bodys“ einer Instanz lässt sich das anpassen:

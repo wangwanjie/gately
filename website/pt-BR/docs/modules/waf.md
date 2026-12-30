@@ -46,6 +46,8 @@ Os grupos de regras de uma instância são carregados de cima para baixo; use os
 - Regras de liberação ou exclusão em tempo de execução (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById` etc.) devem ficar acima do grupo OWASP CRS, senão o CRS pode bloquear a requisição antes;
 - Diretivas de configuração como `SecRuleRemoveById` e `SecRuleUpdateTargetById` só afetam regras já carregadas, então devem ficar abaixo do grupo CRS; acima delas não têm efeito.
 
+Nas regras personalizadas, `REQUEST_URI` é o endereço após uma decodificação de porcentagem, então `/%61dmin` é comparado como `/admin`. Para comparar o texto codificado (como `%2e%2e`), use `REQUEST_URI_RAW`.
+
 ## Sites com upload de arquivos grandes
 
 Por padrão, o WAF só inspeciona corpos de requisição de até 12,5 MB e rejeita requisições maiores (413), o que impede o upload de arquivos grandes em nuvens pessoais, WebDAV e gerenciadores de arquivos. Ajuste isso em "Inspeção do corpo da requisição" da instância:

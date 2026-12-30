@@ -26,6 +26,9 @@ type reqInfo struct {
 	id   string
 	host string
 	ip   string
+	// uri 为访客发来的原始地址（未解码）。Coraza 3.9 起命中信息里的 URI 已做百分号解码，
+	// 直接写进日志会出现换行等控制字符，也与访问日志中的路径对不上
+	uri string
 	// rid 为站点给本次请求生成的关联 ID，写进命中日志，日志页据此找到同一请求的访问日志
 	rid string
 	// tx 为本次请求的 Coraza 事务，创建时登记；Middleware 在写出响应头时据此判断是否被规则中断
@@ -41,7 +44,7 @@ var pending sync.Map
 func trackRequest(r *http.Request) (*http.Request, func()) {
 	var b [12]byte
 	_, _ = rand.Read(b[:])
-	info := &reqInfo{id: hex.EncodeToString(b[:]), host: hostOnly(r.Host), rid: logbuf.RIDFrom(r.Context())}
+	info := &reqInfo{id: hex.EncodeToString(b[:]), host: hostOnly(r.Host), uri: r.URL.String(), rid: logbuf.RIDFrom(r.Context())}
 	if ap, err := netip.ParseAddrPort(r.RemoteAddr); err == nil {
 		info.ip = ap.Addr().Unmap().String()
 	}
@@ -51,13 +54,14 @@ func trackRequest(r *http.Request) (*http.Request, func()) {
 
 // matchFields 返回规则命中日志的结构化字段。
 func matchFields(r types.MatchedRule) logbuf.Fields {
-	f := logbuf.Fields{logbuf.FieldIP: r.ClientIPAddress(), logbuf.FieldPath: r.URI()}
+	f := logbuf.Fields{logbuf.FieldIP: r.ClientIPAddress(), logbuf.FieldPath: eventText(r.URI())}
 	if id := r.Rule().ID(); id > 0 {
 		f[logbuf.FieldRule] = strconv.Itoa(id)
 	}
 	if v, ok := pending.Load(r.TransactionID()); ok {
 		info := v.(*reqInfo)
 		f[logbuf.FieldHost] = info.host
+		f[logbuf.FieldPath] = info.uri
 		if info.rid != "" {
 			f[logbuf.FieldRID] = info.rid
 		}

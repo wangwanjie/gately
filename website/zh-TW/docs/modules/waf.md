@@ -46,6 +46,8 @@
 - 執行期的放行或排除規則（`allow`、`ctl:ruleRemoveById`、`ctl:ruleRemoveTargetById` 等）要放在 OWASP CRS 規則組之前，否則請求可能已被 CRS 攔截；
 - `SecRuleRemoveById`、`SecRuleUpdateTargetById` 這類設定期指令只作用於已經載入的規則，要放在 CRS 規則組之後，放在之前不起作用。
 
+自訂規則中的 `REQUEST_URI` 是百分號解碼一次後的位址，例如 `/%61dmin` 會按 `/admin` 比對；要比對編碼後的原文（如 `%2e%2e`）時使用 `REQUEST_URI_RAW`。
+
 ## 上傳大型檔案的站台
 
 WAF 預設只檢查不超過 12.5 MB 的請求內容，更大的請求會被拒絕（413），網盤、WebDAV、檔案管理這類站台因此無法上傳大型檔案。在實例的「請求內容檢查」中可以調整：

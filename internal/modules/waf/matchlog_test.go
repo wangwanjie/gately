@@ -1,6 +1,7 @@
 package waf
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/wangwanjie/gately/internal/logbuf"
@@ -24,5 +25,27 @@ func TestMatchLogSkipsScoreSummary(t *testing.T) {
 	}
 	if rules["980170"] {
 		t.Error("不应记录异常分汇总规则 980170")
+	}
+}
+
+// 命中日志的路径保持访客发来的原样：编码的字符不解码，换行不会写进日志。
+func TestMatchLogKeepsRawPath(t *testing.T) {
+	m := newModule(t, Instance{Key: "k", Name: "k", Enable: true, RuleSets: []RuleSet{{Enable: true, Type: RuleCustom,
+		Param: `SecRule REQUEST_URI "@beginsWith /admin" "id:10001,phase:1,deny,status:403,msg:'adm'"`}}})
+	target := "/%61dmin?a=1%0Ab"
+	if c := status(t, m.Middleware("k", ok), target); c != 403 {
+		t.Fatalf("编码后的路径也应命中规则: %d", c)
+	}
+	logs := m.logs.Since(0)
+	if len(logs) == 0 {
+		t.Fatal("应记录命中日志")
+	}
+	for _, e := range logs {
+		if e.Fields[logbuf.FieldPath] != target {
+			t.Errorf("路径应为原始地址: %q", e.Fields[logbuf.FieldPath])
+		}
+		if strings.Contains(e.Message, "\n") {
+			t.Errorf("命中日志不应含换行: %q", e.Message)
+		}
 	}
 }

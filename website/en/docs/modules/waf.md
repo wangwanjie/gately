@@ -46,6 +46,8 @@ The rule groups of an instance load from top to bottom; use the move up and move
 - Runtime allow or exclusion rules (`allow`, `ctl:ruleRemoveById`, `ctl:ruleRemoveTargetById`, etc.) must sit above the OWASP CRS group, or CRS may block the request first;
 - Configuration-time directives such as `SecRuleRemoveById` and `SecRuleUpdateTargetById` only affect rules that are already loaded, so they must sit below the CRS group; above it they have no effect.
 
+In custom rules, `REQUEST_URI` is the address after one round of percent-decoding, so `/%61dmin` matches as `/admin`. To match the encoded text itself (such as `%2e%2e`), use `REQUEST_URI_RAW`.
+
 ## Sites that take large uploads
 
 By default the WAF inspects request bodies of up to 12.5 MB and rejects larger requests (413), so cloud drives, WebDAV and file managers cannot upload big files. Adjust this in the instance's "Request body inspection":
