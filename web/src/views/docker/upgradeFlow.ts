@@ -9,6 +9,22 @@ export interface TaskItem {
   id: string
   state: ItemState
   error?: string
+  // running 时所处的阶段；旧版本后端不带该字段
+  phase?: 'pulling' | 'pulled' | 'switching'
+  // 拉取阶段已下载与已知的总字节数
+  downloaded?: number
+  total?: number
+  // 重建后的新容器 ID
+  newId?: string
+  // 该容器自己的过程记录
+  details?: string[]
+}
+
+// FlowStage 是状态牌的牌面：在 ItemState 基础上把 running 细分为拉取、待切换、切换
+export type FlowStage = ItemState | 'pulling' | 'pulled' | 'switching'
+
+export function flowStage(it: TaskItem): FlowStage {
+  return it.state === 'running' && it.phase ? it.phase : it.state
 }
 
 // FlowItem 在 TaskItem 基础上补充容器名：升级会重建容器并换新 ID，列表行按名称对应
@@ -25,8 +41,6 @@ export interface FlowSummary {
   pending: number
   // 已处理（成功、失败、跳过）的数量
   finished: number
-  // 正在升级的容器名，没有时为空
-  current: string
 }
 
 // upgradableIds 返回有新版本、可以升级的容器 ID；检查失败的不算。
@@ -40,7 +54,7 @@ export function toFlowItems(items: TaskItem[] | undefined, names: Record<string,
 }
 
 export function summarize(items: FlowItem[]): FlowSummary {
-  const s: FlowSummary = { total: items.length, done: 0, failed: 0, skipped: 0, running: 0, pending: 0, finished: 0, current: '' }
+  const s: FlowSummary = { total: items.length, done: 0, failed: 0, skipped: 0, running: 0, pending: 0, finished: 0 }
   for (const it of items) {
     switch (it.state) {
       case 'done':
@@ -54,7 +68,6 @@ export function summarize(items: FlowItem[]): FlowSummary {
         break
       case 'running':
         s.running++
-        s.current = s.current || it.name
         break
       default:
         s.pending++
@@ -95,6 +108,24 @@ export interface Flow {
   error: string
   lines: string[]
   items: TaskItem[]
+  // 重试时为上一轮的全部容器：重试的那几个原位更新，其余保留上一轮的结果
+  prior?: TaskItem[]
+}
+
+// mergeItems 把重试任务的进度并入上一轮的结果。重试同名新容器时 ID 已变，按名称替换原来的那一行。
+export function mergeItems(prior: TaskItem[] | undefined, items: TaskItem[], names: Record<string, string>): TaskItem[] {
+  if (!prior?.length) {
+    return items
+  }
+  const rest = [...items]
+  const out = prior.map((p) => {
+    let i = rest.findIndex((it) => it.id === p.id)
+    if (i < 0 && p.state !== 'done') {
+      i = rest.findIndex((it) => names[it.id] !== undefined && names[it.id] === names[p.id])
+    }
+    return i < 0 ? p : rest.splice(i, 1)[0]
+  })
+  return [...out, ...rest]
 }
 
 // dockerFlow 放在模块级：离开 Docker 页再回来时横幅与行内进度继续显示，
@@ -110,5 +141,5 @@ export function syncFlow(task: DockerTask & { items?: TaskItem[] }) {
   f.status = task.status as Flow['status']
   f.error = task.error ?? ''
   f.lines = [...(task.lines ?? [])]
-  f.items = (task.items ?? []).map((it) => ({ ...it }))
+  f.items = mergeItems(f.prior, (task.items ?? []).map((it) => ({ ...it })), f.names)
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { checkProgress, percent, retryIds, summarize, toFlowItems, upgradableIds } from '../src/views/docker/upgradeFlow.ts'
+import { checkProgress, dockerFlow, flowStage, mergeItems, percent, retryIds, summarize, syncFlow, toFlowItems, upgradableIds } from '../src/views/docker/upgradeFlow.ts'
 
 const c = (id, over = {}) => ({ id, name: id, image: 'x', state: 'running', status: '', ports: null, busy: false, ...over })
 
@@ -25,7 +25,7 @@ test('任务进度按容器名对应，未知 ID 退回短 ID', () => {
   assert.deepEqual(toFlowItems(undefined, {}), [])
 })
 
-test('汇总各状态数量与当前容器', () => {
+test('汇总各状态数量', () => {
   const items = toFlowItems(
     [
       { id: 'a', state: 'done' },
@@ -38,8 +38,8 @@ test('汇总各状态数量与当前容器', () => {
   )
   const s = summarize(items)
   assert.deepEqual(
-    { total: s.total, done: s.done, failed: s.failed, skipped: s.skipped, running: s.running, pending: s.pending, finished: s.finished, current: s.current },
-    { total: 5, done: 1, failed: 1, skipped: 1, running: 1, pending: 1, finished: 3, current: 'B' },
+    { total: s.total, done: s.done, failed: s.failed, skipped: s.skipped, running: s.running, pending: s.pending, finished: s.finished },
+    { total: 5, done: 1, failed: 1, skipped: 1, running: 1, pending: 1, finished: 3 },
   )
 })
 
@@ -66,6 +66,34 @@ test('百分比取整并限制在 0 到 100', () => {
   assert.equal(percent(1, 3), 33)
   assert.equal(percent(5, 3), 100)
   assert.equal(percent(0, 0), 0)
+})
+
+test('牌面：running 按阶段细分，没有阶段时保持升级中，其余状态不受阶段影响', () => {
+  assert.equal(flowStage({ id: 'a', state: 'running', phase: 'pulling' }), 'pulling')
+  assert.equal(flowStage({ id: 'a', state: 'running', phase: 'switching' }), 'switching')
+  assert.equal(flowStage({ id: 'a', state: 'running' }), 'running')
+  assert.equal(flowStage({ id: 'a', state: 'done', phase: 'switching' }), 'done')
+})
+
+test('重试并入上一轮：重试项原位更新，其余保留结果；同名新容器替换原行，其他新项追加', () => {
+  const prior = [
+    { id: 'a', state: 'done', newId: 'a2' },
+    { id: 'b', state: 'failed', error: 'x' },
+    { id: 'c', state: 'failed', error: 'y' },
+  ]
+  const names = { a: 'A', b: 'B', c: 'C', c2: 'C', z: 'Z', a2: 'A' }
+  const got = mergeItems(prior, [{ id: 'c2', state: 'pending' }, { id: 'z', state: 'pending' }], names)
+  assert.deepEqual(got.map((x) => `${x.id}:${x.state}`), ['a:done', 'b:failed', 'c2:pending', 'z:pending'])
+  // 已成功的行不会被同名的新一轮替换掉
+  assert.deepEqual(mergeItems(prior, [{ id: 'a2', state: 'pending' }], names).map((x) => x.id), ['a', 'b', 'c', 'a2'])
+  assert.deepEqual(mergeItems(undefined, [{ id: 'b', state: 'done' }], names), [{ id: 'b', state: 'done' }])
+})
+
+test('轮询重试任务时保留上一轮其它容器的结果', () => {
+  dockerFlow.value = { kind: 'upgrade', taskId: 't2', names: { a: 'A', b: 'B' }, runningTotal: 0, status: 'running', error: '', lines: [], items: [], prior: [{ id: 'a', state: 'done' }, { id: 'b', state: 'failed', error: 'x' }] }
+  syncFlow({ id: 't2', kind: 'upgrade', title: '', status: 'done', started: '', items: [{ id: 'b', state: 'done', newId: 'b2' }] })
+  assert.deepEqual(dockerFlow.value.items.map((x) => x.state), ['done', 'done'])
+  dockerFlow.value = null
 })
 
 // ---------- A1：批量升级的名单（勾选范围、冻结清单、提交前复核） ----------
@@ -155,7 +183,7 @@ test('提交前复核：预览时已经正忙的容器不拦截提交（确认�
 
 test('确认批量升级时以生成预览时的列表快照为复核基准，确认框打开期间的后台刷新不改变名单', () => {
   const src = readFileSync(fileURLToPath(new URL('../src/views/docker/ContainersTab.vue', import.meta.url)), 'utf8')
-  assert.match(src, /batchRequest = \{ kind, ids, reasons, names \}\s*batchBase = containers\.value/)
+  assert.match(src, /batchRequest = \{ kind, ids, reasons, names, prior \}\s*batchBase = containers\.value/)
   assert.match(src, /const before = batchBase\s*const finalPlan = withRebuilt\(plan, picked, before\)/)
   // 名单变化后重新生成的预览同样记下快照
   assert.match(src, /batchPlan\.value = buildBatchPlan\(finalPlan\.kind, ids, fresh[^\n]*\n\s*batchBase = fresh/)

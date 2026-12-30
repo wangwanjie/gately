@@ -11,13 +11,15 @@
       </div>
       <div class="b-ops">
         <el-button v-if="phase === 'checked' && upgradable > 0" type="primary" size="small" :icon="ArrowUpCircle" data-testid="upgrade-all" @click="emit('upgradeAll')">{{ t('dockerUpdate.upgradeAllCount', { count: upgradable }) }}</el-button>
-        <el-button v-if="phase === 'finished' && retryCount > 0" type="primary" size="small" :icon="RotateCw" data-testid="retry-failed" @click="emit('retry')">{{ t('dockerUpdate.retryFailed') }}</el-button>
+        <el-button v-if="!readonly && phase === 'finished' && retryCount > 0" type="primary" size="small" :icon="RotateCw" data-testid="retry-failed" @click="emit('retry')">{{ t('dockerUpdate.retryFailed') }}</el-button>
         <el-popconfirm v-if="phase === 'upgrading' || phase === 'checking'" :title="t('docker.task.cancelConfirm')" width="260" @confirm="emit('cancel')">
           <template #reference>
             <el-button text size="small" type="danger" :icon="Square">{{ t('docker.task.cancel') }}</el-button>
           </template>
         </el-popconfirm>
-        <el-button v-if="lines.length" text size="small" @click="showOutput = !showOutput">{{ showOutput ? t('dockerUpdate.hideOutput') : t('dockerUpdate.showOutput') }}</el-button>
+        <!-- 批量升级默认展开状态牌，检查更新的输出默认收起 -->
+        <el-button v-if="items.length" text size="small" data-testid="toggle-board" @click="showBoard = !showBoard">{{ showBoard ? t('dockerUpdate.hideItems') : t('dockerUpdate.showItems') }}</el-button>
+        <el-button v-else-if="lines.length" text size="small" @click="showOutput = !showOutput">{{ showOutput ? t('dockerUpdate.hideOutput') : t('dockerUpdate.showOutput') }}</el-button>
         <el-button v-if="phase !== 'checking' && phase !== 'upgrading'" text size="small" :icon="X" :aria-label="t('common.close')" @click="emit('close')" />
       </div>
     </div>
@@ -25,7 +27,9 @@
       <div class="bar-fill" :style="{ width: progress + '%' }" />
     </div>
     <div v-if="phase === 'checking'" class="b-sub">{{ checkDone }} / {{ checkTotal }}</div>
-    <pre v-if="showOutput" class="b-lines mono">{{ lines.join('\n') || t('dockerUpdate.noOutput') }}</pre>
+    <div v-if="phase === 'upgrading' && summary.total > 1" class="b-sub">{{ t('dockerUpdate.pullHint') }}</div>
+    <UpgradeBoard v-if="items.length && showBoard" :items="items" :can-retry="!readonly && phase === 'finished'" @retry="(id) => emit('retryOne', id)" />
+    <pre v-else-if="showOutput && !items.length" class="b-lines mono">{{ lines.join('\n') || t('dockerUpdate.noOutput') }}</pre>
   </div>
 </template>
 
@@ -33,7 +37,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowUpCircle, CircleCheck, CircleX, Loader, RotateCw, Square, X } from 'lucide-vue-next'
-import { percent, type FlowSummary } from './upgradeFlow'
+import UpgradeBoard from './UpgradeBoard.vue'
+import { percent, type FlowItem, type FlowSummary } from './upgradeFlow'
 
 export type BannerPhase = 'checking' | 'checked' | 'upgrading' | 'finished' | 'error'
 
@@ -51,10 +56,14 @@ const props = defineProps<{
   aborted: boolean
   error: string
   lines: string[]
+  // 批量升级的逐个容器进度，检查更新时为空
+  items: FlowItem[]
+  readonly?: boolean
 }>()
-const emit = defineEmits<{ upgradeAll: []; retry: []; cancel: []; close: [] }>()
+const emit = defineEmits<{ upgradeAll: []; retry: []; retryOne: [id: string]; cancel: []; close: [] }>()
 
 const showOutput = ref(false)
+const showBoard = ref(true)
 const retryCount = computed(() => props.summary.failed + props.summary.skipped)
 const progress = computed(() => (props.phase === 'checking' ? percent(props.checkDone, props.checkTotal) : percent(props.summary.finished, props.summary.total)))
 
@@ -66,12 +75,13 @@ const title = computed(() => {
     case 'checked':
       return props.upgradable > 0 ? t('dockerUpdate.checkedSome', { count: props.upgradable, total: props.running }) : t('dockerUpdate.checkedNone', { total: props.running })
     case 'upgrading':
-      return s.current ? t('dockerUpdate.upgradingName', { current: Math.min(s.finished + 1, s.total), total: s.total, name: s.current }) : t('dockerUpdate.upgrading', { current: Math.min(s.finished + 1, s.total), total: s.total })
+      // 只数已经更新成功的，正在处理的不算
+      return s.failed + s.skipped > 0 ? t('dockerUpdate.progressFailed', { done: s.done, total: s.total, failed: s.failed + s.skipped }) : t('dockerUpdate.progress', { done: s.done, total: s.total })
     case 'finished':
       if (props.aborted) {
         return t('dockerUpdate.finishedAborted', { done: s.done })
       }
-      return s.failed + s.skipped > 0 ? t('dockerUpdate.finishedFailed', { done: s.done, failed: s.failed + s.skipped }) : t('dockerUpdate.finished', { done: s.done })
+      return s.failed + s.skipped > 0 ? t('dockerUpdate.finishedFailed', { done: s.done, failed: s.failed + s.skipped }) : t('dockerUpdate.finished', { done: s.done, total: s.total })
     default:
       return t('dockerUpdate.checkFailed', { error: props.error })
   }

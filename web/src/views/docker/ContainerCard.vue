@@ -13,8 +13,8 @@
       <span class="stat">
         <!-- 升级流程与检查更新的状态放在标题右侧：紧凑视图下镜像一栏会被截断，这里始终可见 -->
         <template v-if="flow">
-          <StatusBadge v-if="flow.state === 'pending'" type="pending" :text="t('dockerUpdate.pending')" />
-          <StatusBadge v-else-if="flow.state === 'running'" type="running" :text="t('dockerUpdate.running')" />
+          <StatusBadge v-if="flow.state === 'pending'" type="off" :text="t('dockerUpdate.pending')" />
+          <StatusBadge v-else-if="flow.state === 'running'" :type="flow.phase === 'pulling' ? 'pending' : 'warn'" :text="t(`dockerUpdate.${flowStage(flow)}`)" />
           <StatusBadge v-else-if="flow.state === 'done'" type="ok" :text="t('dockerUpdate.done')" />
           <StatusBadge v-else-if="flow.state === 'skipped'" type="warn" :text="t('dockerUpdate.skipped')" :title="flow.error" />
           <StatusBadge v-else type="error" :text="t('dockerUpdate.failed')" :title="flow.error" />
@@ -74,7 +74,7 @@ import { containerBadge, isUnhealthy } from './format'
 import PortLink from './PortLink.vue'
 import { foldPorts, shortImage } from './engineError'
 import type { ContainerView } from './types'
-import type { FlowItem } from './upgradeFlow'
+import { flowStage, type FlowItem } from './upgradeFlow'
 
 const { t } = useI18n()
 

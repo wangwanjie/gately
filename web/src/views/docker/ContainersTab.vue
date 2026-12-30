@@ -42,8 +42,11 @@
       :aborted="banner.aborted"
       :error="banner.error"
       :lines="banner.lines"
+      :items="flowItems"
+      :readonly="readonly"
       @upgrade-all="upgradeAll"
-      @retry="retryFailed"
+      @retry="retryFailed()"
+      @retry-one="(id: string) => retryFailed([id])"
       @cancel="cancelFlow"
       @close="closeFlow"
     />
@@ -127,7 +130,7 @@ import MoreActions, { type MoreItem } from '../../components/MoreActions.vue'
 import { cancelTask, trackedTasks, trackTask } from './tasks'
 import type { ContainerView, DockerTask } from './types'
 import UpdateBanner, { type BannerPhase } from './UpdateBanner.vue'
-import { checkProgress, dockerFlow, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary, type TaskItem } from './upgradeFlow'
+import { checkProgress, dockerFlow, mergeItems, retryIds, summarize, syncFlow, toFlowItems, upgradableIds, type FlowItem, type FlowSummary, type TaskItem } from './upgradeFlow'
 import EmptyState from '../../components/EmptyState.vue'
 import ListSkeleton from '../../components/ListSkeleton.vue'
 
@@ -231,7 +234,7 @@ const flowBusy = computed(() => submitting.value || flow.value?.status === 'runn
 const flowItems = computed<FlowItem[]>(() => (flow.value?.kind === 'upgrade' ? toFlowItems(flow.value.items, flow.value.names) : []))
 const flowByName = computed(() => new Map(flowItems.value.map((it) => [it.name, it])))
 
-const emptySummary: FlowSummary = { total: 0, done: 0, failed: 0, skipped: 0, running: 0, pending: 0, finished: 0, current: '' }
+const emptySummary: FlowSummary = { total: 0, done: 0, failed: 0, skipped: 0, running: 0, pending: 0, finished: 0 }
 
 const banner = computed(() => {
   const f = flow.value
@@ -564,13 +567,13 @@ const batchPlan = ref<BatchPlan | null>(null)
 // batchChanged 为提交前复核发现名单变化时的说明，展示在确认框里
 const batchChanged = ref('')
 // batchRequest 记录本次确认的范围与原始请求，复核失败时据此重新生成预览
-let batchRequest: { kind: BatchKind; ids: string[]; reasons: Record<string, string>; names: Record<string, string> } | null = null
+let batchRequest: { kind: BatchKind; ids: string[]; reasons: Record<string, string>; names: Record<string, string>; prior?: TaskItem[] } | null = null
 // batchBase 为生成当前预览时用的容器列表快照：确认框打开期间后台刷新 containers 不影响复核基准，
 // 否则已消失的 ID 会在并入同名新容器时被悄悄剔出名单，复核也看不到
 let batchBase: ContainerView[] = []
 
 // openBatch 冻结名单并打开确认框；不发任何写请求，取消即零请求
-function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, string> = {}, names: Record<string, string> = {}) {
+function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, string> = {}, names: Record<string, string> = {}, prior?: TaskItem[]) {
   if (flowBusy.value || batchVisible.value) {
     return
   }
@@ -584,7 +587,7 @@ function openBatch(kind: BatchKind, ids: string[], reasons: Record<string, strin
     ElMessage.info(t('dockerUx.batch.nothing'))
     return
   }
-  batchRequest = { kind, ids, reasons, names }
+  batchRequest = { kind, ids, reasons, names, prior }
   batchBase = containers.value
   batchChanged.value = ''
   batchPlan.value = plan
@@ -600,8 +603,8 @@ function upgradeAll() {
   openBatch('all', upgradable.value)
 }
 
-// 重试上一轮失败或被跳过的容器：按原 ID 重新校验，显示上轮原因；同名新 ID 交给用户重新选择
-function retryFailed() {
+// 重试上一轮失败或被跳过的容器（only 非空时只重试其中指定的）：按原 ID 重新校验，显示上轮原因；同名新 ID 交给用户重新选择
+function retryFailed(only?: string[]) {
   const f = flow.value
   if (!f) {
     return
@@ -612,7 +615,7 @@ function retryFailed() {
       reasons[it.id] = it.error
     }
   }
-  openBatch('retry', retryIds(flowItems.value), reasons, f.names)
+  openBatch('retry', only ?? retryIds(flowItems.value), reasons, f.names, f.items)
 }
 
 // retryTask 从任务记录重试：先读取最新列表，再按原 ID 生成名单（带上轮原因），同名新 ID 交给用户重新选择
@@ -631,7 +634,7 @@ async function retryTask(task: DockerTask & { items?: TaskItem[] }) {
   for (const c of containers.value) {
     names[c.id] = names[c.id] ?? c.name
   }
-  openBatch('retry', ids, reasons, names)
+  openBatch('retry', ids, reasons, names, flow.value?.taskId === task.id ? flow.value.items : undefined)
 }
 
 // confirmBatch 提交前重新读取列表，复核冻结名单的目标、忙碌状态与自身标记；有变化时回到预览让用户重新确认
@@ -665,7 +668,7 @@ async function confirmBatch(picked: Set<string>) {
       batchChanged.value = t('dockerUx.batch.changed', { missing: v.missing.length, busy: v.busy.length, self: v.selfChanged.length })
       return
     }
-    const ok = await submitBatch(finalPlan.ids, fresh)
+    const ok = await submitBatch(finalPlan.ids, fresh, batchRequest?.prior)
     if (ok) {
       batchVisible.value = false
       if (finalPlan.kind === 'selected') {
@@ -678,7 +681,7 @@ async function confirmBatch(picked: Set<string>) {
 }
 
 // submitBatch 按确认过的 ID 清单提交批量升级任务，返回是否已提交
-async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolean> {
+async function submitBatch(ids: string[], list: ContainerView[], prior?: TaskItem[]): Promise<boolean> {
   if (!ids.length) {
     return false
   }
@@ -690,11 +693,12 @@ async function submitBatch(ids: string[], list: ContainerView[]): Promise<boolea
   const withSelf = list.some((c) => c.self && ids.includes(c.id))
   try {
     const r = await api.post<{ task: string }>('/api/docker/containers/upgrade-batch', { ids })
-    const names: Record<string, string> = {}
+    // 保留上一轮的结果时，旧 ID 的名称也要留着
+    const names: Record<string, string> = prior ? { ...flow.value?.names } : {}
     for (const c of list) {
       names[c.id] = c.name
     }
-    flow.value = { kind: 'upgrade', taskId: r.task, names, runningTotal: 0, status: 'running', error: '', lines: [], items: ids.map((id) => ({ id, state: 'pending' as const })) }
+    flow.value = { kind: 'upgrade', taskId: r.task, names, runningTotal: 0, status: 'running', error: '', lines: [], items: mergeItems(prior, ids.map((id) => ({ id, state: 'pending' as const })), names), prior }
     trackTask(r.task, t('docker.container.list.batchTask'), (task) => {
       syncFlow(task)
       // 包含自身且任务成功时 Gately 会随后重启（自身已是最新时等待层几秒后直接刷新）
