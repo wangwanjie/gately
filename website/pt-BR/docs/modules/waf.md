@@ -25,7 +25,7 @@ Antes de excluir ou desativar uma instância de WAF, a janela de confirmação l
 
 ## Pré-filtro de expressões regulares
 
-Cada instância tem um interruptor «Pré-filtro de expressões regulares», ativado por padrão (instâncias existentes antes da atualização contam como ativadas). Ativado, o WAF descarta primeiro, por palavras-chave literais das regras, as expressões que não podem corresponder, reduzindo em cerca de 16% a CPU da detecção. Sabe-se que no nível de proteção padrão (nível de paranoia 1) uma amostra do teste de regressão CRS 942220 #2 não é detectada. Desative o interruptor para restaurar a detecção completa.
+Cada instância tem um interruptor «Pré-filtro de expressões regulares», ativado por padrão (instâncias existentes antes da atualização contam como ativadas). Ativado, o WAF descarta primeiro, por palavras-chave literais das regras, as expressões que não podem corresponder, reduzindo em cerca de 16% a CPU da detecção.
 
 ## Requisições do painel de administração
 

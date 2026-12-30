@@ -25,7 +25,7 @@ Avant de supprimer ou de désactiver une instance WAF, la boîte de confirmation
 
 ## Préfiltre des expressions régulières
 
-Chaque instance dispose d'un interrupteur « Préfiltre des expressions régulières », activé par défaut (les instances existant avant la mise à jour comptent comme activées). Activé, le WAF écarte d'abord, grâce aux mots-clés littéraux des règles, les expressions qui ne peuvent pas correspondre, ce qui réduit d'environ 16 % le CPU de détection. Au niveau de protection par défaut (niveau de paranoïa 1), un échantillon du test de régression CRS 942220 #2 n'est pas détecté. Désactivez l'interrupteur pour retrouver la détection complète.
+Chaque instance dispose d'un interrupteur « Préfiltre des expressions régulières », activé par défaut (les instances existant avant la mise à jour comptent comme activées). Activé, le WAF écarte d'abord, grâce aux mots-clés littéraux des règles, les expressions qui ne peuvent pas correspondre, ce qui réduit d'environ 16 % le CPU de détection.
 
 ## Requêtes de l'interface d'administration
 

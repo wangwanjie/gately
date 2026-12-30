@@ -25,7 +25,7 @@ Antes de eliminar o desactivar una instancia de WAF, el cuadro de confirmación 
 
 ## Prefiltro de expresiones regulares
 
-Cada instancia tiene un interruptor «Prefiltro de expresiones regulares», activado por defecto (las instancias existentes antes de la actualización cuentan como activadas). Al activarlo, el WAF descarta primero, con palabras clave literales de las reglas, las expresiones que no pueden coincidir, y reduce la CPU de detección en torno a un 16 %. Se sabe que con el nivel de protección por defecto (nivel de paranoia 1) una muestra de la prueba de regresión CRS 942220 #2 no se detecta. Desactive el interruptor para recuperar la detección completa.
+Cada instancia tiene un interruptor «Prefiltro de expresiones regulares», activado por defecto (las instancias existentes antes de la actualización cuentan como activadas). Al activarlo, el WAF descarta primero, con palabras clave literales de las reglas, las expresiones que no pueden coincidir, y reduce la CPU de detección en torno a un 16 %.
 
 ## Solicitudes del panel de administración
 

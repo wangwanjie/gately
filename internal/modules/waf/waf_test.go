@@ -488,3 +488,18 @@ func TestResponsePhaseDropIsBlocked(t *testing.T) {
 		t.Fatalf("响应阶段拦截应计入拦截数: %+v", v.Blocked)
 	}
 }
+
+// 开启正则预过滤不影响 CRS 回归用例 942220 #2（Coraza 3.8 会漏判）。
+func TestPrefilterKeepsMagicNumberRule(t *testing.T) {
+	off := false
+	crs := []RuleSet{{Enable: true, Type: RuleCRS}}
+	m := newModule(t,
+		Instance{Key: "on", Name: "on", Enable: true, RuleSets: crs},
+		Instance{Key: "off", Name: "off", Enable: true, RegexPrefilter: &off, RuleSets: crs},
+	)
+	for _, key := range []string{"on", "off"} {
+		if c := status(t, m.Middleware(key, ok), "/get?i=2.2250738585072011e-308"); c != 403 {
+			t.Errorf("预过滤 %s: 应被拦截: %d", key, c)
+		}
+	}
+}

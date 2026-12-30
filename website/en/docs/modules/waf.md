@@ -25,7 +25,7 @@ Before deleting or disabling a WAF instance, the confirmation dialog lists the s
 
 ## Regex pre-filter
 
-Each instance has a "Regex pre-filter" switch, on by default (instances that existed before the upgrade count as on). When on, the WAF first uses literal keywords from the rules to skip regular expressions that cannot match, cutting detection CPU by about 16%. Known: at the default protection level (paranoia level 1) one sample of CRS regression test 942220 #2 is missed. Turn the switch off to restore full detection.
+Each instance has a "Regex pre-filter" switch, on by default (instances that existed before the upgrade count as on). When on, the WAF first uses literal keywords from the rules to skip regular expressions that cannot match, cutting detection CPU by about 16%.
 
 ## Admin UI requests
 

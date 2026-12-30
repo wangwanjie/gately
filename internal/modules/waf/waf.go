@@ -115,7 +115,7 @@ type Instance struct {
 	// WebDAV 为 true 时放行 WebDAV 与上传用到的方法、请求头与任意内容类型，供网盘、WebDAV 等站点使用
 	WebDAV bool `json:"webdav"`
 	// RegexPrefilter 控制是否启用 Coraza 的正则预过滤（SecRxPreFilter）：先用字面量快速排除不可能命中的正则，
-	// 可降低约 16% 的检测 CPU。nil（存量配置）视为开启；已知默认防护等级下 CRS 回归用例 942220 #2 的一条样例会漏判，关闭可恢复完整检测
+	// 可降低约 16% 的检测 CPU。nil（存量配置）视为开启
 	RegexPrefilter *bool `json:"regexPrefilter"`
 	// SafeLine 为接入雷池检测引擎的设置，可与规则组同时使用：先经雷池检测，再经规则组检查
 	SafeLine SafeLine `json:"safeline"`

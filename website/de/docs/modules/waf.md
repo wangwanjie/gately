@@ -25,7 +25,7 @@ Vor dem Löschen oder Deaktivieren einer WAF-Instanz listet der Bestätigungsdia
 
 ## Regex-Vorfilter
 
-Jede Instanz hat einen Schalter „Regex-Vorfilter“, standardmäßig an (vor dem Upgrade vorhandene Instanzen gelten als eingeschaltet). Eingeschaltet schließt die WAF Reguläre Ausdrücke, die nicht passen können, vorab über Literal-Schlüsselwörter der Regeln aus und senkt die Erkennungs-CPU um etwa 16 %. Bekannt: Bei der Standard-Schutzstufe (Paranoia-Level 1) wird ein Beispiel des CRS-Regressionstests 942220 #2 nicht erkannt. Für die vollständige Erkennung den Schalter ausschalten.
+Jede Instanz hat einen Schalter „Regex-Vorfilter“, standardmäßig an (vor dem Upgrade vorhandene Instanzen gelten als eingeschaltet). Eingeschaltet schließt die WAF Reguläre Ausdrücke, die nicht passen können, vorab über Literal-Schlüsselwörter der Regeln aus und senkt die Erkennungs-CPU um etwa 16 %.
 
 ## Anfragen der Verwaltungsoberfläche
 
