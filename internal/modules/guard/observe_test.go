@@ -2,6 +2,7 @@ package guard
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -14,6 +15,7 @@ import (
 	"github.com/wangwanjie/gately/internal/events"
 	"github.com/wangwanjie/gately/internal/i18n"
 	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/module"
 )
 
 func TestObserveModeCooldownAndNoBan(t *testing.T) {
@@ -413,5 +415,33 @@ func TestObserveCooldownUpdatesLastSeen(t *testing.T) {
 	defer r.mu.Unlock()
 	if r.lastSeen.IsZero() {
 		t.Fatal("冷却期内应更新最近命中时间")
+	}
+}
+
+// 旧版本允许只填排除规则（同样从未生效）：升级后不能报错停用，也不能把全部事件排除掉。新版本保存的排除条件保持不变。
+func TestLegacyEventIgnoreStillBans(t *testing.T) {
+	for i, ignore := range []string{"user=admin", "from <HOST>", "."} {
+		m := startFromConfig(t, []Jail{{Key: "old", Name: "old", Enable: true, Source: SourceEvent, Target: events.AuthFailed, MaxRetry: 1, FindTime: 60, Ignore: ignore}})
+		ip := fmt.Sprintf("203.0.113.%d", 60+i)
+		m.onEvent(events.Event{Type: events.AuthFailed, Message: "登录失败 " + ip, Fields: map[string]string{"ip": ip}})
+		if !banlist.Default.Banned(netip.MustParseAddr(ip)) {
+			t.Errorf("排除规则为 %q 的旧规则应继续封禁", ignore)
+		}
+		// 保存后带上写法版本，之后填写的排除条件不再清除
+		m.mu.Lock()
+		m.cfg.Jails[0].Ignore = "192.168."
+		err := m.saveLocked()
+		store := m.store
+		m.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		m2 := New(Deps{})
+		if err := m2.Init(module.Env{Store: store, Logs: logbuf.New(10, nil)}); err != nil {
+			t.Fatal(err)
+		}
+		if got := m2.cfg.Jails[0].Ignore; got != "192.168." {
+			t.Errorf("新版本保存的排除条件应保留，实际 %q", got)
+		}
 	}
 }

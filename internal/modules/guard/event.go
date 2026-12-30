@@ -199,11 +199,17 @@ func checkEventRuleLines(text string, tooMany, tooLong error) error {
 	return nil
 }
 
+// eventRulesVersion 是事件规则条件的写法版本：1 起为关键词或「字段=关键词」，更早的版本保存的是从未生效的日志正则。
+const eventRulesVersion = 1
+
 // dropLegacyEventFilter 清掉旧版本保存在事件规则里的日志正则，返回是否有改动。
-// 旧版本要求事件规则的过滤规则带 <HOST>，但计数时并不使用它；按关键词解释后这类内容永远不会命中，
-// 规则会在升级后悄悄停止封禁。同时存在的排除规则也是从未生效的正则，一并清掉，行为与升级前相同。
+// 旧版本计数时既不使用过滤规则也不使用排除规则；按关键词解释后，过滤规则永远不会命中，排除规则可能报错或命中全部事件，
+// 规则会在升级后悄悄停止封禁。旧版本的过滤规则只能留空或带 <HOST>，填了其他内容的是新写法，保持不变。
 func (j *Jail) dropLegacyEventFilter() bool {
-	if j.Source != SourceEvent || !slices.ContainsFunc(splitLines(j.Filter), hasHostPlaceholder) {
+	if j.Source != SourceEvent || (j.Filter == "" && j.Ignore == "") {
+		return false
+	}
+	if lines := splitLines(j.Filter); len(lines) > 0 && !slices.ContainsFunc(lines, hasHostPlaceholder) {
 		return false
 	}
 	j.Filter, j.Ignore = "", ""

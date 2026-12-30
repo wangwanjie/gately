@@ -2175,6 +2175,7 @@
   "已注册开机自启服务 %s": "Service %s enregistré pour démarrer au boot",
   "已注册的 Passkey": "Passkeys enregistrées",
   "已清空 %d 条待补推的通知": "%d notifications en attente supprimées",
+  "已清除旧版本中从未生效的过滤或排除规则，封禁行为不变": "Règles de filtre ou d'exclusion d'une ancienne version, jamais appliquées, supprimées ; les bannissements fonctionnent comme avant",
   "已生效": "Actif",
   "已生效，所有已登录会话已失效。": "Appliqué. Toutes les sessions ouvertes ont été invalidées.",
   "已移除服务 %s，配置目录保持不变": "Service %s supprimé, le répertoire de configuration est inchangé",

@@ -2175,6 +2175,7 @@
   "已注册开机自启服务 %s": "Registered service %s to start at boot",
   "已注册的 Passkey": "Registered Passkeys",
   "已清空 %d 条待补推的通知": "Cleared %d pending notifications",
+  "已清除旧版本中从未生效的过滤或排除规则，封禁行为不变": "Removed filter or ignore rules from an older version that never took effect; banning works as before",
   "已生效": "Active",
   "已生效，所有已登录会话已失效。": "Done. All signed-in sessions have been invalidated.",
   "已移除服务 %s，配置目录保持不变": "Removed service %s, the config directory is unchanged",
