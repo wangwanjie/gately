@@ -329,7 +329,7 @@ func matchOnListener(cfg Listener, run *listenerRunner, startErr, entry string, 
 		out.Steps = append(out.Steps, RouteMatchStep{Code: "oidc"})
 		if d.site != nil {
 			out.Site = routeSiteOf(run, d.site, r.Host)
-			out.Steps = append(out.Steps, accessSteps(d.site, r, client)...)
+			out.Steps = append(out.Steps, accessSteps(d.site, r, client, true)...)
 		}
 		return out
 	case stepMisdirected:
@@ -374,7 +374,7 @@ func routeSiteOf(run *listenerRunner, h *siteHandler, host string) *RouteMatchSi
 
 // accessSteps 说明站点的访问控制：封禁、IP 名单、敲门准入、国家过滤、ASN 过滤、限流。
 // 提供了访客地址时调用运行时同样的判断函数按当前状态评估；否则标为运行时决定。限流计数始终为运行时决定。
-func accessSteps(h *siteHandler, r *http.Request, client netip.Addr) []RouteMatchStep {
+func accessSteps(h *siteHandler, r *http.Request, client netip.Addr, reserved bool) []RouteMatchStep {
 	var out []RouteMatchStep
 	verdict := func(ok bool) string {
 		if ok {
@@ -428,6 +428,16 @@ func accessSteps(h *siteHandler, r *http.Request, client netip.Addr) []RouteMatc
 		}
 		out = append(out, st)
 	}
+	if h.preFilter != nil {
+		// 路径与 URI 特征只看请求地址，命中即可判定拒绝；User-Agent 与必带请求头取决于访客，留待运行时决定
+		st := RouteMatchStep{Code: "preFilter", Runtime: true}
+		if reason, probe := h.preFilter.match(r, !reserved); probe {
+			st.Verdict = verdict(false)
+		} else if reason == "" && len(h.preFilter.denyUserAgents) == 0 {
+			st.Verdict = verdict(true)
+		}
+		out = append(out, st)
+	}
 	if h.limiter != nil && h.limiter.applies(r) {
 		out = append(out, RouteMatchStep{Code: "rateLimit", Runtime: true})
 	}
@@ -444,7 +454,7 @@ func explainSite(out *RouteMatchListener, h *siteHandler, r *http.Request, clien
 		add(RouteMatchStep{Code: "close"})
 		return
 	}
-	out.Steps = append(out.Steps, accessSteps(h, r, client)...)
+	out.Steps = append(out.Steps, accessSteps(h, r, client, h.exemptReserved(r))...)
 	if h.site.WAF != "" {
 		// 带管理员登录态、或开启信任已认证用户时带本站点有效凭据的请求不经过 WAF，见 ServeHTTP
 		add(RouteMatchStep{Code: "waf", Params: map[string]string{"instance": h.site.WAF}, Runtime: true})

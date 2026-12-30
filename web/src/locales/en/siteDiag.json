@@ -182,7 +182,7 @@
       "notRunning": "The listener is not running, so there are no request statistics",
       "none": "No requests in the last {minutes} minutes",
       "requests": "{requests} requests in the last {minutes} minutes: 4xx {s4xx}, 5xx {s5xx}, time to first byte P95 {p95} ms",
-      "blocked": "{total} requests blocked in total: bans {ban}, IP access control {ip}, country filter {country}, ASN filter {asn}, rate limiting {rateLimit}, WAF {waf}",
+      "blocked": "{total} requests blocked in total: bans {ban}, IP access control {ip}, country filter {country}, ASN filter {asn}, request pre-filter {preFilter}, rate limiting {rateLimit}, WAF {waf}",
       "visitors": "Today: {visitors} visitors, {requests} requests, {denied} denied"
     }
   }

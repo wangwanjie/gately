@@ -95,6 +95,7 @@
       "knock": "노크 허용: 규칙 {rule}",
       "country": "국가 필터 ({modeText}): {countries}",
       "asn": "ASN 필터 ({modeText}): {asns}",
+      "preFilter": "요청 사전 필터: 경로, URI 문자열, User-Agent, 필수 헤더 확인",
       "rateLimit": "속도 제한: 요청 수 카운트로 판단",
       "waf": "WAF 검사: 인스턴스 {instance}",
       "corsPreflight": "CORS 프리플라이트 요청, 사이트가 응답",

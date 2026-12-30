@@ -1140,6 +1140,7 @@ const blockKeys: Record<string, string> = {
   ip: 'webTopology.block_ip',
   country: 'webTopology.block_country',
   asn: 'webTopology.block_asn',
+  preFilter: 'webTopology.block_preFilter',
   rateLimit: 'webTopology.block_rateLimit',
   waf: 'webTopology.block_waf',
 }
@@ -1149,6 +1150,7 @@ const guardKeys: Record<string, string> = {
   ip: 'webTopology.guard_ip',
   country: 'webTopology.guard_country',
   asn: 'webTopology.guard_asn',
+  preFilter: 'webTopology.guard_preFilter',
   rateLimit: 'webTopology.guard_rateLimit',
   denyClose: 'webTopology.guard_denyClose',
 }

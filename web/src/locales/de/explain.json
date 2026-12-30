@@ -95,6 +95,7 @@
       "knock": "Zugang per Klopfen: Regel {rule}",
       "country": "Länderfilter ({modeText}): {countries}",
       "asn": "ASN-Filter ({modeText}): {asns}",
+      "preFilter": "Anfrage-Vorfilter: prüft Pfad, URI-Muster, User-Agent und Pflicht-Header",
       "rateLimit": "Ratenbegrenzung: entschieden anhand der Anfragezähler",
       "waf": "WAF-Prüfung: Instanz {instance}",
       "corsPreflight": "CORS-Preflight-Anfrage, von der Website beantwortet",

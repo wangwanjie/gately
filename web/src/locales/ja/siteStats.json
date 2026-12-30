@@ -24,6 +24,7 @@
   "block_ip": "IP リスト",
   "block_country": "国フィルター",
   "block_asn": "ASN フィルター",
+  "block_preFilter": "リクエスト事前フィルター",
   "block_rateLimit": "レート制限",
   "block_waf": "WAF",
   "latency": "最初のバイトまでの時間（P50 / P95）",

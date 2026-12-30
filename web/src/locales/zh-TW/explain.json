@@ -95,6 +95,7 @@
       "knock": "敲門准入：規則 {rule}",
       "country": "國家篩選（{modeText}）：{countries}",
       "asn": "ASN 過濾（{modeText}）：{asns}",
+      "preFilter": "請求快篩：依路徑、URI 特徵、User-Agent 與必帶請求標頭檢查",
       "rateLimit": "限流：依請求計數判斷",
       "waf": "WAF 檢查：實例 {instance}",
       "corsPreflight": "CORS 預檢請求，由站點回應",

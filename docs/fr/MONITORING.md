@@ -41,7 +41,7 @@ scrape_configs:
 | `gately_site_requests_total{listener,site}` | counter | Requêtes par site |
 | `gately_site_responses_total{listener,site,class}` | counter | Réponses par classe de statut (2xx/3xx/4xx/5xx) |
 | `gately_site_response_bytes_total` / `gately_site_errors_total` / `gately_site_active_requests` | counter / counter / gauge | Octets de réponse, erreurs de backend, requêtes en cours |
-| `gately_site_blocked_total{listener,site,reason}` | counter | Requêtes bloquées par motif (`ban`, `ip`, `country`, `asn`, `rateLimit`, `waf`) |
+| `gately_site_blocked_total{listener,site,reason}` | counter | Requêtes bloquées par motif (`ban`, `ip`, `country`, `asn`, `preFilter`, `rateLimit`, `waf`) |
 | `gately_site_request_duration_seconds{listener,site,le}` | histogram | Histogramme du temps jusqu'au premier octet du site en secondes, 13 tranches `le` de 0,005 à 60 ; hors WebSocket et autres changements de protocole et requêtes coupées |
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Indique si le serveur amont est en bonne santé ; les backends par chemin et par utilisateur portent en plus une étiquette `route` (préfixe de chemin, ou `@` suivi de la liste des utilisateurs) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Requêtes transmises au serveur amont |

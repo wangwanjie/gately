@@ -123,6 +123,7 @@
     "ip": "IP 访问控制",
     "country": "国家过滤",
     "asn": "ASN 过滤",
+    "preFilter": "请求快筛",
     "rateLimit": "限流",
     "waf": "WAF"
   },

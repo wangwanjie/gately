@@ -182,7 +182,7 @@
       "notRunning": "Der Listener läuft nicht, es gibt keine Anfragestatistik",
       "none": "Keine Anfragen in den letzten {minutes} Minuten",
       "requests": "{requests} Anfragen in den letzten {minutes} Minuten: 4xx {s4xx}, 5xx {s5xx}, Zeit bis zum ersten Byte P95 {p95} ms",
-      "blocked": "Insgesamt {total} Anfragen blockiert: Sperren {ban}, IP-Zugriffskontrolle {ip}, Länderfilter {country}, ASN-Filter {asn}, Ratenbegrenzung {rateLimit}, WAF {waf}",
+      "blocked": "Insgesamt {total} Anfragen blockiert: Sperren {ban}, IP-Zugriffskontrolle {ip}, Länderfilter {country}, ASN-Filter {asn}, Anfrage-Vorfilter {preFilter}, Ratenbegrenzung {rateLimit}, WAF {waf}",
       "visitors": "Heute: {visitors} Besucher, {requests} Anfragen, {denied} abgelehnt"
     }
   }

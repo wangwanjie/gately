@@ -41,7 +41,7 @@ scrape_configs:
 | `gately_site_requests_total{listener,site}` | counter | Peticiones por sitio |
 | `gately_site_responses_total{listener,site,class}` | counter | Respuestas por clase de estado (2xx/3xx/4xx/5xx) |
 | `gately_site_response_bytes_total` / `gately_site_errors_total` / `gately_site_active_requests` | counter / counter / gauge | Bytes de respuesta, errores del backend, peticiones en curso |
-| `gately_site_blocked_total{listener,site,reason}` | counter | Peticiones bloqueadas por motivo (`ban`, `ip`, `country`, `asn`, `rateLimit`, `waf`) |
+| `gately_site_blocked_total{listener,site,reason}` | counter | Peticiones bloqueadas por motivo (`ban`, `ip`, `country`, `asn`, `preFilter`, `rateLimit`, `waf`) |
 | `gately_site_request_duration_seconds{listener,site,le}` | histogram | Histograma del tiempo hasta el primer byte del sitio en segundos, 13 tramos `le` de 0.005 a 60; excluye WebSocket y otras peticiones con cambio de protocolo y las peticiones cortadas |
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Si el upstream está sano; los backends por ruta y por usuario llevan además una etiqueta `route` (prefijo de ruta, o `@` más la lista de usuarios) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Peticiones reenviadas al upstream |

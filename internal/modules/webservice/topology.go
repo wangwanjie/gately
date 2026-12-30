@@ -203,6 +203,9 @@ func siteGuards(s Site) []string {
 	if s.ASNMode != CountryOff && len(s.ASNs) > 0 {
 		g = append(g, "asn")
 	}
+	if compilePreFilter(s.PreFilter) != nil {
+		g = append(g, "preFilter")
+	}
 	if s.RateLimit.Enable {
 		g = append(g, "rateLimit")
 	}

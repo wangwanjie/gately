@@ -161,16 +161,16 @@ func TestPreFilterShortCircuitsBeforeWAF(t *testing.T) {
 			t.Fatalf("WAFBlocked 事件字段异常: %+v", ev)
 		}
 	default:
-		t.Fatal("前置快筛拦截应发布 waf.blocked 事件")
+		t.Fatal("请求快筛拦截应发布 waf.blocked 事件")
 	}
 
-	// 验证拦截计数归入 blockIP，而不污染 blockWAF
+	// 验证拦截单独计入 blockPreFilter，而不污染 blockWAF
 	h := rt.table.Load().sites[0]
-	if gotIP := h.stats.Blocked[blockIP].Load(); gotIP == 0 {
-		t.Fatalf("前置快筛拦截应计入 blockIP")
+	if got := h.stats.Blocked[blockPreFilter].Load(); got == 0 {
+		t.Fatalf("请求快筛拦截应计入 blockPreFilter")
 	}
 	if gotWAF := h.stats.Blocked[blockWAF].Load(); gotWAF != 0 {
-		t.Fatalf("前置快筛拦截不应计入 blockWAF，实际 %d", gotWAF)
+		t.Fatalf("请求快筛拦截不应计入 blockWAF，实际 %d", gotWAF)
 	}
 }
 

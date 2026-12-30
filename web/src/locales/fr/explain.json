@@ -95,6 +95,7 @@
       "knock": "Admission par frappe : règle {rule}",
       "country": "Filtre par pays ({modeText}) : {countries}",
       "asn": "Filtre ASN ({modeText}) : {asns}",
+      "preFilter": "Pré-filtre de requêtes : vérifie le chemin, les motifs d'URI, le User-Agent et les en-têtes requis",
       "rateLimit": "Limitation de débit : décidée d'après le compteur de requêtes",
       "waf": "Contrôle WAF : instance {instance}",
       "corsPreflight": "Requête de pré-vérification CORS, traitée directement par le site",

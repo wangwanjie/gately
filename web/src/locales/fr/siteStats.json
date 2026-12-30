@@ -24,6 +24,7 @@
   "block_ip": "Liste d’IP",
   "block_country": "Filtre pays",
   "block_asn": "Filtre ASN",
+  "block_preFilter": "Pré-filtre de requêtes",
   "block_rateLimit": "Limitation de débit",
   "block_waf": "WAF",
   "latency": "Temps jusqu'au premier octet (P50 / P95)",

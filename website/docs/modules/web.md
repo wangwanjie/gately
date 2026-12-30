@@ -20,7 +20,7 @@
 
 - 按地址中的端口找到监听（主端口或额外 HTTP 端口）；本机没有监听这个端口时会提示，经端口转发、协议分流或 frp 进入的请求可以用「指定监听」直接按某个监听评估。监听停用或启动失败时标出原因。
 - 依次说明：HTTPS 握手会选用的证书（没有覆盖该域名的证书时握手失败）、明文请求是否跳转到 HTTPS、命中的站点与域名规则（精确、通配或交给默认站点）、断开连接、访问控制、WAF、认证、跳转类重写、路径规则、按用户分流、路径重写、分路径后端与最终的后端、重定向目标或固定文本状态码。跳转地址由运行时的同一个函数生成。
-- 封禁、IP 名单、敲门准入、国家过滤、ASN 过滤、限流、WAF、认证与按用户分流取决于访客地址、登录状态与实时计数，标为「运行时决定」。填写「访客 IP」后，封禁、IP 名单、敲门准入、国家过滤与 ASN 过滤按该地址和当前状态给出放行或拒绝，限流、WAF 与认证仍为运行时决定。
+- 封禁、IP 名单、敲门准入、国家过滤、ASN 过滤、请求快筛、限流、WAF、认证与按用户分流取决于访客地址、登录状态与实时计数，标为「运行时决定」。填写「访客 IP」后，封禁、IP 名单、敲门准入、国家过滤与 ASN 过滤按该地址和当前状态给出放行或拒绝，限流、WAF 与认证仍为运行时决定。
 - 对话框打开期间定时重新核对，Web 服务配置变化后结果自动更新并提示。
 
 试匹配只读取运行状态，不写配置、不计入统计、不向后端发请求，只读账号同样可用。接口为 `GET /api/webservice/route-match?url=&method=&listener=&ip=`。
@@ -509,7 +509,8 @@ https://auth.example.com/__gately_auth/oauth/callback
 | `action` | 命中后的响应方式：留空跟随站点「拒绝方式」，或单独指定 `403`、`404`、`close`（直接断开，记为 444） |
 
 - **路径防绕过设计（「拦截取宽、豁免取严」）**：请求快筛对路径同时执行标准路径清理（消除 `..`、`.` 与连续 `/`）和兼容 Tomcat/Windows 的宽松清理（将 `\` 转为 `/` 并剥离每段 `;` 矩阵参数）。`denyPaths` 与 `headerRules.path` 对原始路径、两种归一化路径及小写形式任一命中即拦截（阻止 `/public/../.env`、`/.env;jsessionid=1`、`/api;v=1/ping`、`/API/ping` 等变形绕过）；而 `exemptPaths` 必须两种归一化路径同时精确命中且路径本身不含 `;` 与 `\` 才予以豁免，防止 `/api/public/..;/secret` 借豁免前缀穿越。
-- **统计与联动**：命中请求计入站点访问控制拦截计数（`ip`），不污染 WAF 计数；同时发布 `waf.blocked` 事件，在 `Fields` 中附带 `ip`、`host`、`path` 与 `reason` 字段（如 `path:/.env`、`uri:..;`、`ua:sqlmap`、`missing-header:X-Client-Id`），[入侵防护](/docs/modules/guard)的「WAF 拦截」预设与通知规则可直接联动，也可按 `reason` 细分过滤。
+- **统计与联动**：命中请求单独计入「请求快筛」拦截次数（`preFilter`），站点统计、拓扑、访问日志与 Prometheus 指标都按这个原因列出。命中禁止路径、URI 特征与 User-Agent 时发布 `waf.blocked` 事件，附带 `ip`、`host`、`path` 与 `reason` 字段（如 `path:/.env`、`uri:..;`、`ua:sqlmap`），[入侵防护](/docs/modules/guard)的「WAF 拦截」预设与通知规则可直接使用，也可写 `reason=ua:sqlmap` 细分。缺少必带请求头多半是客户端没有配置好，只拒绝并计数，不发布事件，不会让访客被封禁。
+- **不校验必带请求头的请求**：浏览器的跨域预检（带 `Origin` 与 `Access-Control-Request-Method` 的 `OPTIONS`），以及站点启用对应功能时的 Gately 登录页、OIDC 协议地址与敲门放行页。这些请求仍受禁止路径、URI 特征与 User-Agent 限制。
 - 请求头可由脚本自行构造，必带请求头规则适合拦截通用盲扫工具，不能替代身份认证。
 
 ## 按路径分流后端
@@ -816,7 +817,7 @@ http://10.0.0.3:8080 backup
 - 状态码分布 2xx / 3xx / 4xx / 5xx，累计响应流量；
 - 来源 IP Top 10 与国家 Top 10（国家统计需要已导入 GeoIP 数据库）；
 - 反向代理站点显示每个后端（含分路径与按用户分流的后端，标注路径或用户）的健康状态、权重、是否备用、当前连接数与累计转发请求数；
-- 有请求被拦截时，按原因列出累计拦截次数：已封禁、IP 名单、国家过滤、ASN 过滤、限流、WAF（认证失败不计入）。
+- 有请求被拦截时，按原因列出累计拦截次数：已封禁、IP 名单、国家过滤、ASN 过滤、请求快筛、限流、WAF（认证失败不计入）。
 
 统计保存在内存中，重启或修改该监听自身的设置后重新计数；修改站点会保留其计数。排行榜最多统计 5000 个不同来源。
 
@@ -908,7 +909,7 @@ curl -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/webservice/m
 | `gately_site_active_requests` | gauge | 进行中的请求数 |
 | `gately_site_response_bytes_total` | counter | 累计响应字节数 |
 | `gately_site_responses_total` | counter | 按状态类别（标签 `class`：`2xx` 至 `5xx`）统计的响应数 |
-| `gately_site_blocked_total` | counter | 按原因（标签 `reason`：`ban` 已封禁、`ip` IP 名单、`country` 国家过滤、`asn` ASN 过滤、`rateLimit` 限流、`waf`）统计的拦截次数 |
+| `gately_site_blocked_total` | counter | 按原因（标签 `reason`：`ban` 已封禁、`ip` IP 名单、`country` 国家过滤、`asn` ASN 过滤、`preFilter` 请求快筛、`rateLimit` 限流、`waf`）统计的拦截次数 |
 | `gately_upstream_up` | gauge | 后端是否健康，1 健康、0 不可用（附标签 `upstream`） |
 | `gately_upstream_requests_total` | counter | 转发到后端的累计请求数（附标签 `upstream`） |
 | `gately_upstream_response_bytes_total` | counter | 后端返回的累计响应体字节数，不含 WebSocket 升级后的数据（附标签 `upstream`） |

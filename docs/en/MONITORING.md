@@ -41,7 +41,7 @@ scrape_configs:
 | `gately_site_requests_total{listener,site}` | counter | Requests per site |
 | `gately_site_responses_total{listener,site,class}` | counter | Responses by status class (2xx/3xx/4xx/5xx) |
 | `gately_site_response_bytes_total` / `gately_site_errors_total` / `gately_site_active_requests` | counter / counter / gauge | Response bytes, backend errors, in-flight requests |
-| `gately_site_blocked_total{listener,site,reason}` | counter | Blocked requests by reason (`ban`, `ip`, `country`, `asn`, `rateLimit`, `waf`) |
+| `gately_site_blocked_total{listener,site,reason}` | counter | Blocked requests by reason (`ban`, `ip`, `country`, `asn`, `preFilter`, `rateLimit`, `waf`) |
 | `gately_site_request_duration_seconds{listener,site,le}` | histogram | Histogram of the site's time to first byte in seconds, 13 `le` buckets from 0.005 to 60; WebSocket and other upgraded requests and aborted requests are excluded |
 | `gately_upstream_up{listener,site,upstream[,route]}` | gauge | Whether the upstream is healthy; path-based and per-user backends also carry a `route` label (path prefix or `@` plus the user list) |
 | `gately_upstream_requests_total{listener,site,upstream[,route]}` | counter | Requests forwarded to the upstream |

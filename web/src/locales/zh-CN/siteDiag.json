@@ -182,7 +182,7 @@
       "notRunning": "监听没有运行，没有请求统计",
       "none": "近 {minutes} 分钟没有请求",
       "requests": "近 {minutes} 分钟共 {requests} 个请求：4xx {s4xx} 个，5xx {s5xx} 个，首字节延迟 P95 {p95} ms",
-      "blocked": "累计拦截 {total} 次：封禁 {ban}、IP 访问控制 {ip}、国家过滤 {country}、ASN 过滤 {asn}、频率限制 {rateLimit}、WAF {waf}",
+      "blocked": "累计拦截 {total} 次：封禁 {ban}、IP 访问控制 {ip}、国家过滤 {country}、ASN 过滤 {asn}、请求快筛 {preFilter}、频率限制 {rateLimit}、WAF {waf}",
       "visitors": "今天有 {visitors} 位访客、{requests} 个请求，其中 {denied} 个被拒绝"
     }
   }

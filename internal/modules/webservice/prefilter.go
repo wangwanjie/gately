@@ -12,7 +12,7 @@ import (
 	"github.com/wangwanjie/gately/internal/events"
 )
 
-// 前置快筛动作（PreFilter.Action）
+// 请求快筛动作（PreFilter.Action）
 const (
 	preFilterActionDefault = ""
 	preFilterAction403     = "403"
@@ -21,7 +21,7 @@ const (
 )
 
 // PreFilter 是站点在限流与 WAF 之前执行的确定性快筛规则（零正则引擎开销）。
-// 命中后直接按 Action（留空跟随站点 DenyClose）拒绝请求，计入站点访问控制拦截计数（blockIP）。
+// 命中后直接按 Action（留空跟随站点 DenyClose）拒绝请求，单独计入请求快筛的拦截次数（blockPreFilter）。
 // 命中禁止路径、URI 特征与 User-Agent 时发布 waf.blocked 事件（Fields 附带 reason 字段）供入侵防护（guard）联动；
 // 缺少必带请求头多半是客户端没有配置好，不发布事件，避免把正常访客封禁。
 type PreFilter struct {
@@ -64,7 +64,7 @@ func (p *PreFilter) normalizeAndValidate() error {
 	case preFilterActionDefault, preFilterAction403, preFilterAction404, preFilterActionClose:
 		p.Action = strings.TrimSpace(p.Action)
 	default:
-		return fmt.Errorf("未知的前置快筛动作 %q（支持 403、404、close 或留空）", p.Action)
+		return fmt.Errorf("未知的请求快筛动作 %q（支持 403、404、close 或留空）", p.Action)
 	}
 	// 停用时保留的规则只是草稿，界面上也不显示，不能因为它没填完整而无法保存站点；重新启用时再校验
 	if !p.Enable {
@@ -442,23 +442,27 @@ func segmentPrefixMatch(path, prefix string) bool {
 	return strings.HasPrefix(path, p) && len(path) > len(p) && path[len(p)] == '/'
 }
 
-// rejectPreFilter 按前置快筛的 Action（留空跟随站点 DenyClose）拒绝请求；probe 为 true 时发布事件供入侵防护计数。
+// rejectPreFilter 按请求快筛的 Action（留空跟随站点 DenyClose）拒绝请求；probe 为 true 时发布事件供入侵防护计数。
 func (h *siteHandler) rejectPreFilter(w http.ResponseWriter, r *http.Request, reason string, probe bool) {
 	client := clientAddr(r)
-	h.block(w, blockIP)
+	h.block(w, blockPreFilter)
 	host := safeEventText(r.Host)
 	path := safeEventText(r.URL.Path)
 	safeReason := safeEventText(reason)
-	h.reqLog(r).Warnf("拒绝 %s 访问 %s（前置快筛：%s）", client.Addr(), host, safeReason)
+	h.reqLog(r).Warnf("拒绝 %s 访问 %s（请求快筛：%s）", client.Addr(), host, safeReason)
 	if probe {
 		events.Publish(events.Event{
 			Type:    events.WAFBlocked,
 			Source:  h.site.Name,
 			Level:   events.LevelWarn,
-			Title:   "前置快筛拦截了请求",
+			Title:   "请求快筛拦截了请求",
 			Message: r.Method + " " + host + path + " (" + safeReason + ")",
 			Fields:  map[string]string{"ip": r.RemoteAddr, "host": host, "path": path, "reason": safeReason},
 		})
+	}
+	// 与其他访问控制一致，路径探测规则按 403 计数，见 ServeHTTP
+	if rec, ok := w.(*statusRecorder); ok {
+		rec.denied = true
 	}
 	switch h.preFilter.action {
 	case preFilterAction403:

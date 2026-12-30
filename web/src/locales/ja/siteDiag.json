@@ -182,7 +182,7 @@
       "notRunning": "リスナーが動作していないため、リクエスト統計がありません",
       "none": "直近 {minutes} 分間のリクエストはありません",
       "requests": "直近 {minutes} 分間で {requests} 件のリクエスト：4xx {s4xx} 件、5xx {s5xx} 件、最初のバイトまでの遅延 P95 {p95} ms",
-      "blocked": "累計 {total} 件を遮断：ブロック {ban}、IP アクセス制御 {ip}、国フィルター {country}、ASN フィルター {asn}、レート制限 {rateLimit}、WAF {waf}",
+      "blocked": "累計 {total} 件を遮断：ブロック {ban}、IP アクセス制御 {ip}、国フィルター {country}、ASN フィルター {asn}、リクエスト事前フィルター {preFilter}、レート制限 {rateLimit}、WAF {waf}",
       "visitors": "本日の訪問者 {visitors} 人、リクエスト {requests} 件、うち {denied} 件を拒否"
     }
   }

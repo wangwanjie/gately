@@ -123,6 +123,7 @@
     "ip": "IP アクセス制御",
     "country": "国フィルター",
     "asn": "ASN フィルター",
+    "preFilter": "リクエスト事前フィルター",
     "rateLimit": "レート制限",
     "waf": "WAF"
   },

@@ -182,7 +182,7 @@
       "notRunning": "리스너가 실행 중이 아니어서 요청 통계가 없습니다",
       "none": "최근 {minutes}분 동안 요청이 없습니다",
       "requests": "최근 {minutes}분 동안 요청 {requests}건: 4xx {s4xx}건, 5xx {s5xx}건, 첫 바이트 지연 P95 {p95} ms",
-      "blocked": "누적 {total}건 차단: 차단 목록 {ban}, IP 접근 제어 {ip}, 국가 필터 {country}, ASN 필터 {asn}, 속도 제한 {rateLimit}, WAF {waf}",
+      "blocked": "누적 {total}건 차단: 차단 목록 {ban}, IP 접근 제어 {ip}, 국가 필터 {country}, ASN 필터 {asn}, 요청 사전 필터 {preFilter}, 속도 제한 {rateLimit}, WAF {waf}",
       "visitors": "오늘 방문자 {visitors}명, 요청 {requests}건, 그중 {denied}건 거부"
     }
   }

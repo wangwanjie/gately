@@ -95,6 +95,7 @@
       "knock": "Knock admission: rule {rule}",
       "country": "Country filter ({modeText}): {countries}",
       "asn": "ASN filter ({modeText}): {asns}",
+      "preFilter": "Request pre-filter: checks the path, URI tokens, User-Agent and required headers",
       "rateLimit": "Rate limit: decided by request counters",
       "waf": "WAF check: instance {instance}",
       "corsPreflight": "CORS preflight request, answered by the site",

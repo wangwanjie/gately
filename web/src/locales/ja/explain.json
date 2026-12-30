@@ -95,6 +95,7 @@
       "knock": "ノック許可制：ルール {rule}",
       "country": "国フィルター（{modeText}）：{countries}",
       "asn": "ASN フィルター（{modeText}）：{asns}",
+      "preFilter": "リクエスト事前フィルター：パス、URI の文字列、User-Agent、必須ヘッダーを確認",
       "rateLimit": "レート制限：リクエスト数のカウントで判定",
       "waf": "WAF 検査：インスタンス {instance}",
       "corsPreflight": "CORS プリフライトリクエスト。サイトが応答します",

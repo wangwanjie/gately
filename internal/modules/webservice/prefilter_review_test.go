@@ -3,7 +3,13 @@ package webservice
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/wangwanjie/gately/internal/events"
+	"github.com/wangwanjie/gately/internal/webprobe"
 )
 
 // preFilterSite 返回启用了请求快筛的测试站点处理器。
@@ -108,5 +114,85 @@ func TestPreFilterExemptMethodsAlone(t *testing.T) {
 	p.HeaderRules[0].ExemptMethods = []string{"GET"}
 	if p.normalizeAndValidate() == nil {
 		t.Error("豁免方法没有配合豁免路径，应报错")
+	}
+}
+
+// TestPreFilterAccounting 验证请求快筛单独计数，并区分是否交给入侵防护：
+// 探测特征发布 waf.blocked 事件；缺少请求头多半是客户端没有配置好，不发布，避免把正常访客封禁。
+// 按 404 拒绝时，路径探测规则收到的仍是 403，与其他访问控制一致。
+func TestPreFilterAccounting(t *testing.T) {
+	evs := make(chan events.Event, 8)
+	t.Cleanup(events.Subscribe(func(e events.Event) {
+		if e.Type == events.WAFBlocked {
+			evs <- e
+		}
+	}))
+	var hits []webprobe.Hit
+	webprobe.SetHandler(func(x webprobe.Hit) { hits = append(hits, x) })
+	t.Cleanup(func() { webprobe.SetHandler(nil) })
+	p := requireHeader("/api", "X-Client-Id")
+	p.DenyPaths, p.Action = []string{"/.env"}, "404"
+	h := preFilterSite(t, p, nil)
+	if code := preFilterDo(h, http.MethodGet, "/api/ping", nil); code != http.StatusNotFound {
+		t.Fatalf("应按设置返回 404，得到 %d", code)
+	}
+	preFilterDo(h, http.MethodGet, "/.env", nil)
+	// 事件按发布顺序送达：第一个就是探测路径，说明缺少请求头没有发布
+	select {
+	case e := <-evs:
+		if e.Fields["reason"] != "path:/.env" {
+			t.Errorf("缺少请求头不应发布事件: %+v", e)
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("探测路径应发布事件")
+	}
+	if bl := h.stats.blocked(); bl["preFilter"] != 2 || bl["ip"] != 0 {
+		t.Errorf("应单独计入 preFilter: %v", bl)
+	}
+	for _, x := range hits {
+		if x.Status != http.StatusForbidden {
+			t.Errorf("路径探测应收到 403: %+v", x)
+		}
+	}
+	if len(hits) != 2 {
+		t.Errorf("应上报 2 次，得到 %d", len(hits))
+	}
+}
+
+// TestRouteMatchPreFilter 验证试匹配按同一套规则给出请求快筛的判断。
+func TestRouteMatchPreFilter(t *testing.T) {
+	f := newRouteFixture(t)
+	f.m.mu.Lock()
+	for i := range f.m.cfg.Listeners[0].Sites {
+		if s := &f.m.cfg.Listeners[0].Sites[i]; s.Key == "exact" {
+			s.PreFilter = requireHeader("/api", "X-Client-Id")
+			s.PreFilter.Enable, s.PreFilter.DenyPaths = true, []string{"/.env"}
+			if g := siteGuards(*s); !strings.Contains(strings.Join(g, ","), "preFilter") {
+				t.Errorf("拓扑应标出请求快筛: %v", g)
+			}
+		}
+	}
+	l := f.m.cfg.Listeners[0]
+	f.m.mu.Unlock()
+	if err := f.m.runners["plain"].reload(l, nil); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{"/": "allow", "/.env": "deny", "/api/x": ""} {
+		res, err := f.m.routeMatch(routeMatchQuery{URL: "http://app.example.test:" + strconv.Itoa(f.plain) + path})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, st := range res.Candidates[0].Steps {
+			if st.Code == "preFilter" {
+				found = true
+				if st.Verdict != want || !st.Runtime {
+					t.Errorf("%s 的步骤不符: %+v", path, st)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s 缺少请求快筛步骤", path)
+		}
 	}
 }

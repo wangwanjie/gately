@@ -95,6 +95,7 @@
       "knock": "Admissão por port knocking: regra {rule}",
       "country": "Filtro de países ({modeText}): {countries}",
       "asn": "Filtro ASN ({modeText}): {asns}",
+      "preFilter": "Pré-filtro de requisições: verifica o caminho, trechos da URI, o User-Agent e os cabeçalhos obrigatórios",
       "rateLimit": "Limite de taxa: decidido pelos contadores de requisições",
       "waf": "Verificação do WAF: instância {instance}",
       "corsPreflight": "Requisição preflight de CORS, respondida pelo site",

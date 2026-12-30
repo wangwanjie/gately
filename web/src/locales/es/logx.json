@@ -123,6 +123,7 @@
     "ip": "Control de acceso por IP",
     "country": "Filtro por país",
     "asn": "Filtro ASN",
+    "preFilter": "Prefiltro de solicitudes",
     "rateLimit": "Límite de tasa",
     "waf": "WAF"
   },

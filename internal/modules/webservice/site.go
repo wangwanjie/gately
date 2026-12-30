@@ -46,11 +46,13 @@ const (
 	blockWAF
 	// blockASN 为 ASN 过滤拒绝
 	blockASN
+	// blockPreFilter 为请求快筛拒绝
+	blockPreFilter
 	blockKinds
 )
 
 // blockNames 为各拦截原因在接口与 Prometheus 指标中的名称。
-var blockNames = [blockKinds]string{"ban", "ip", "country", "rateLimit", "waf", "asn"}
+var blockNames = [blockKinds]string{"ban", "ip", "country", "rateLimit", "waf", "asn", "preFilter"}
 
 // SiteStats 是站点的请求统计。
 type SiteStats struct {
