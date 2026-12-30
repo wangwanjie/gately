@@ -25,13 +25,8 @@ func (s *Server) SetMapAddr(f func(observed netip.AddrPort) netip.AddrPort) {
 
 // ListenServer 在 addr 上同时启动 TCP 与 UDP 服务。
 func ListenServer(addr string) (*Server, error) {
-	ln, err := net.Listen("tcp", addr)
+	ln, pc, err := listenPair(addr)
 	if err != nil {
-		return nil, err
-	}
-	pc, err := net.ListenPacket("udp", ln.Addr().String())
-	if err != nil {
-		ln.Close()
 		return nil, err
 	}
 	s := &Server{TCP: ln, UDP: pc}
@@ -39,6 +34,26 @@ func ListenServer(addr string) (*Server, error) {
 	go s.serveTCP()
 	go s.serveUDP()
 	return s, nil
+}
+
+// listenPair 在同一端口上监听 TCP 与 UDP。端口为 0 时由系统按 TCP 分配，
+// 同号 UDP 端口可能已被占用，此时换一个端口重试；指定端口被占用则直接返回错误。
+func listenPair(addr string) (net.Listener, net.PacketConn, error) {
+	_, port, _ := net.SplitHostPort(addr)
+	for attempt := 0; ; attempt++ {
+		ln, err := net.Listen("tcp", addr)
+		if err != nil {
+			return nil, nil, err
+		}
+		pc, err := net.ListenPacket("udp", ln.Addr().String())
+		if err == nil {
+			return ln, pc, nil
+		}
+		ln.Close()
+		if port != "0" || attempt >= 9 {
+			return nil, nil, err
+		}
+	}
 }
 
 // Addr 返回服务地址（TCP 与 UDP 端口相同）。
