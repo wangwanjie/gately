@@ -19,20 +19,46 @@ type bucket struct {
 	conns  int
 }
 
-// limiter 按客户端 IP 限制请求速率与并发数。
+// 限流桶与键的上限
+const (
+	maxLimiterBuckets  = 50000
+	maxRateLimitKeyLen = 128
+	overflowBucketKey  = "ov:"
+	globalBucketKey    = "g:"
+)
+
+// limiter 按给定键限制请求速率与并发数。
 type limiter struct {
-	mu       sync.Mutex
-	rate     float64
-	burst    float64
-	maxConns int
-	buckets  map[string]*bucket
+	mu         sync.Mutex
+	rate       float64
+	burst      float64
+	maxConns   int
+	maxBuckets int
+	isGlobal   bool
+	buckets    map[string]*bucket
 	// lastSweep 为最近一次清理过期桶的时间
 	lastSweep time.Time
 	now       func() time.Time
 }
 
 func newLimiter(c RateLimit) *limiter {
-	return &limiter{rate: c.Rate, burst: float64(c.Burst), maxConns: c.MaxConns, buckets: map[string]*bucket{}, now: time.Now}
+	return &limiter{
+		rate:       c.Rate,
+		burst:      float64(c.Burst),
+		maxConns:   c.MaxConns,
+		maxBuckets: maxLimiterBuckets,
+		buckets:    map[string]*bucket{},
+		now:        time.Now,
+	}
+}
+
+func (l *limiter) sweepLocked(now time.Time) {
+	l.lastSweep = now
+	for k, b := range l.buckets {
+		if b.conns == 0 && now.Sub(b.last) > 10*time.Minute {
+			delete(l.buckets, k)
+		}
+	}
 }
 
 // acquire 申请处理一个请求。成功时返回 release，调用方必须在请求结束后调用；
@@ -43,18 +69,25 @@ func (l *limiter) acquire(key string) (release func(), retry time.Duration, ok b
 	now := l.now()
 	// 来源很多时清理过期桶，但最多每秒一次：分布式扫描或攻击时表里有上万个近期来源，
 	// 每个请求都遍历整张表会在限流器的全局锁内花掉几百微秒
-	if len(l.buckets) > 10000 && now.Sub(l.lastSweep) >= time.Second {
-		l.lastSweep = now
-		for k, b := range l.buckets {
-			if b.conns == 0 && now.Sub(b.last) > 10*time.Minute {
-				delete(l.buckets, k)
-			}
-		}
+	if !l.isGlobal && len(l.buckets) > 10000 && now.Sub(l.lastSweep) >= time.Second {
+		l.sweepLocked(now)
 	}
 	b := l.buckets[key]
 	if b == nil {
-		b = &bucket{tokens: l.burst, last: now}
-		l.buckets[key] = b
+		// 桶数达到硬上限时先尝试清扫过期桶，仍满则归入共享溢出桶，避免伪造 Header/Cookie 或海量 IP 打爆内存
+		if !l.isGlobal && l.maxBuckets > 0 && len(l.buckets) >= l.maxBuckets {
+			if now.Sub(l.lastSweep) >= time.Second {
+				l.sweepLocked(now)
+			}
+			if len(l.buckets) >= l.maxBuckets {
+				key = overflowBucketKey
+				b = l.buckets[key]
+			}
+		}
+		if b == nil {
+			b = &bucket{tokens: l.burst, last: now}
+			l.buckets[key] = b
+		}
 	}
 	if l.rate > 0 {
 		b.tokens += now.Sub(b.last).Seconds() * l.rate
@@ -78,6 +111,139 @@ func (l *limiter) acquire(key string) (release func(), retry time.Duration, ok b
 		b.conns--
 		l.mu.Unlock()
 	}, 0, true
+}
+
+// rateLimitRule 是编译后的按路径限流规则。
+type rateLimitRule struct {
+	path    string
+	methods map[string]bool
+	keyKind string
+	keyName string
+	lim     *limiter
+}
+
+// key 计算当前请求在规则下对应的限流键。
+// 当维度为 header 或 cookie 且请求未携带或取值超过 128 字节时，回退按客户端 IP 入桶，防止伪造空值或超长串绕过。
+func (rule *rateLimitRule) key(r *http.Request, addr netip.Addr) string {
+	switch rule.keyKind {
+	case "global":
+		return globalBucketKey
+	case "subnet":
+		return "s:" + subnetLimitKeyAddr(addr)
+	case "header":
+		if r != nil {
+			v := strings.TrimSpace(r.Header.Get(rule.keyName))
+			if v != "" && len(v) <= maxRateLimitKeyLen {
+				return "v:" + v
+			}
+		}
+		return "ip:" + limitKeyAddr(addr)
+	case "cookie":
+		if r != nil {
+			if c, err := r.Cookie(rule.keyName); err == nil && c.Value != "" && len(c.Value) <= maxRateLimitKeyLen {
+				return "v:" + c.Value
+			}
+		}
+		return "ip:" + limitKeyAddr(addr)
+	default:
+		return "ip:" + limitKeyAddr(addr)
+	}
+}
+
+func (rule *rateLimitRule) matches(method, cleanedPath string) bool {
+	if len(rule.methods) > 0 && !rule.methods[method] {
+		return false
+	}
+	return cachePathMatch(rule.path, cleanedPath)
+}
+
+// rateLimiter 组合站点默认单 IP 限流器与按路径规则限流器（每条规则独立限流器，避免桶键冲突）。
+type rateLimiter struct {
+	site  *limiter
+	rules []rateLimitRule
+}
+
+func newRateLimiter(c RateLimit) *rateLimiter {
+	rl := &rateLimiter{}
+	if c.Rate > 0 || c.MaxConns > 0 {
+		rl.site = newLimiter(c)
+	}
+	if len(c.Rules) > 0 {
+		rl.rules = make([]rateLimitRule, 0, len(c.Rules))
+		for _, r := range c.Rules {
+			kind, name, _, _ := parseRateLimitKeyBy(r.KeyBy)
+			lim := newLimiter(RateLimit{Rate: r.Rate, Burst: r.Burst, MaxConns: r.MaxConns})
+			lim.isGlobal = kind == "global"
+			var methods map[string]bool
+			if len(r.Methods) > 0 {
+				methods = make(map[string]bool, len(r.Methods))
+				for _, m := range r.Methods {
+					methods[strings.ToUpper(strings.TrimSpace(m))] = true
+				}
+			}
+			rl.rules = append(rl.rules, rateLimitRule{
+				path:    r.Path,
+				methods: methods,
+				keyKind: kind,
+				keyName: name,
+				lim:     lim,
+			})
+		}
+	}
+	return rl
+}
+
+// applies 判断给定请求是否会命中站点默认限流或任一路径规则。
+func (rl *rateLimiter) applies(r *http.Request) bool {
+	if rl.site != nil {
+		return true
+	}
+	if r == nil || len(rl.rules) == 0 {
+		return false
+	}
+	p := cleanReqPath(r.URL.Path)
+	for i := range rl.rules {
+		if rl.rules[i].matches(r.Method, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// acquire 依次校验站点默认限流与所有命中的路径规则；任一拒绝时逆序释放已占用的并发槽位。
+func (rl *rateLimiter) acquire(r *http.Request, addr netip.Addr) (release func(), retry time.Duration, ok bool) {
+	rels := make([]func(), 0, 1+len(rl.rules))
+	releaseAll := func() {
+		for i := len(rels) - 1; i >= 0; i-- {
+			rels[i]()
+		}
+	}
+	if rl.site != nil {
+		rel, wait, pass := rl.site.acquire(limitKeyAddr(addr))
+		if !pass {
+			return nil, wait, false
+		}
+		rels = append(rels, rel)
+	}
+	if len(rl.rules) > 0 && r != nil {
+		p := cleanReqPath(r.URL.Path)
+		for i := range rl.rules {
+			rule := &rl.rules[i]
+			if !rule.matches(r.Method, p) {
+				continue
+			}
+			rel, wait, pass := rule.lim.acquire(rule.key(r, addr))
+			if !pass {
+				releaseAll()
+				return nil, wait, false
+			}
+			rels = append(rels, rel)
+		}
+	}
+	if len(rels) == 0 {
+		return func() {}, 0, true
+	}
+	return releaseAll, 0, true
 }
 
 // ---- 重写 ----
@@ -173,3 +339,20 @@ func retryAfterSeconds(d time.Duration) string {
 
 // limitKeyAddr 返回限流键。
 func limitKeyAddr(a netip.Addr) string { return limitKey(a.String()) }
+
+// subnetLimitKeyAddr 返回按网段聚合的限流键：IPv4 按 /24、IPv6 按 /48。
+func subnetLimitKeyAddr(a netip.Addr) string {
+	if !a.IsValid() {
+		return ""
+	}
+	a = a.Unmap()
+	if a.Is4() {
+		p, _ := a.Prefix(24)
+		return p.String()
+	}
+	if a.Is6() {
+		p, _ := a.Prefix(48)
+		return p.String()
+	}
+	return a.String()
+}

@@ -89,14 +89,147 @@ func (t BackendTimeouts) responseHeader() time.Duration {
 	return time.Duration(t.ResponseHeader) * time.Second
 }
 
-// RateLimit 按客户端 IP 限流。
+// RateLimit 按客户端维度或按路径规则限流。
 type RateLimit struct {
 	Enable bool `json:"enable"`
-	// Rate 为每秒允许的请求数，Burst 为突发容量
+	// Rate 为站点默认每秒允许的请求数，Burst 为突发容量；配置了 Rules 时允许留空（0）只按路径规则限流
 	Rate  float64 `json:"rate"`
 	Burst int     `json:"burst"`
-	// MaxConns 为单个 IP 的并发请求上限，0 表示不限
+	// MaxConns 为站点默认单个 IP 的并发请求上限，0 表示不限
 	MaxConns int `json:"maxConns"`
+	// Rules 为按路径的细粒度限流规则；所有命中的规则会依次叠加校验，任一不通过即返回 429
+	Rules []RateLimitRule `json:"rules,omitempty"`
+}
+
+// RateLimitRule 是一条按路径与维度生效的限流规则。
+type RateLimitRule struct {
+	// Path 为匹配的路径：不含 * 时按路径段边界做前缀匹配（/api 匹配 /api 与 /api/x，不匹配 /apix）；
+	// 含 * 时整条路径按通配匹配，* 匹配任意字符（包括 /），如 /api/admin/auth/login-entry/*
+	Path string `json:"path"`
+	// Methods 为限定的 HTTP 方法（大写，如 POST）；为空时匹配全部方法
+	Methods []string `json:"methods,omitempty"`
+	// KeyBy 为限流维度：""/"ip"（默认 IPv4 /32、IPv6 /64）、"subnet"（IPv4 /24、IPv6 /48）、
+	// "global"（整条规则共享单桶）、"header:<名称>" 或 "cookie:<名称>"
+	KeyBy string `json:"keyBy,omitempty"`
+	// Rate 为每秒允许的请求数，Burst 为突发容量，MaxConns 为单桶并发请求上限（0 表示不限）
+	Rate     float64 `json:"rate"`
+	Burst    int     `json:"burst"`
+	MaxConns int     `json:"maxConns"`
+}
+
+// 限流规则的上限
+const maxRateLimitRules = 200
+
+// validateRateLimitPath 校验限流规则使用的路径。
+func validateRateLimitPath(p string) error {
+	if !strings.HasPrefix(p, "/") || strings.ContainsAny(p, " \t?#") {
+		return fmt.Errorf("限流路径 %q 需以 / 开头且不含空格、? 或 #", p)
+	}
+	if strings.Contains(p, "%") {
+		return fmt.Errorf("限流路径 %q 不能含 %%，请直接填写解码后的路径", p)
+	}
+	if strings.Contains(p, "//") || strings.Contains(p+"/", "/./") || strings.Contains(p+"/", "/../") {
+		return fmt.Errorf("限流路径 %q 不能含 .、.. 路径段或连续的 /", p)
+	}
+	return nil
+}
+
+// parseRateLimitKeyBy 解析并规范化限流维度配置，返回维度类型（ip/subnet/global/header/cookie）、
+// header/cookie 名称以及规范化后的字符串。
+func parseRateLimitKeyBy(raw string) (kind, name, normalized string, err error) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return "ip", "", "", nil
+	}
+	lower := strings.ToLower(s)
+	switch {
+	case lower == "ip":
+		return "ip", "", "ip", nil
+	case lower == "subnet":
+		return "subnet", "", "subnet", nil
+	case lower == "global":
+		return "global", "", "global", nil
+	case strings.HasPrefix(lower, "header:"):
+		name = strings.TrimSpace(s[len("header:"):])
+		if !validKeyFieldName(name) {
+			return "", "", "", fmt.Errorf("限流维度 %q 中的请求头名称无效", s)
+		}
+		return "header", name, "header:" + name, nil
+	case strings.HasPrefix(lower, "cookie:"):
+		name = strings.TrimSpace(s[len("cookie:"):])
+		if !validKeyFieldName(name) {
+			return "", "", "", fmt.Errorf("限流维度 %q 中的 Cookie 名称无效", s)
+		}
+		return "cookie", name, "cookie:" + name, nil
+	default:
+		return "", "", "", fmt.Errorf("未知的限流维度 %q（支持 ip、subnet、global、header:名称、cookie:名称）", s)
+	}
+}
+
+// validKeyFieldName 判断请求头或 Cookie 名称是否非空且仅含可见 ASCII token 字符。
+func validKeyFieldName(name string) bool {
+	if name == "" || len(name) > 128 {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if c <= 0x20 || c >= 0x7f || strings.ContainsRune("()<>@,;:\\\"/[]?={}", rune(c)) {
+			return false
+		}
+	}
+	return true
+}
+
+// validateRateLimitRules 校验并规范化按路径的限流规则。
+func (rl *RateLimit) validateRateLimitRules() error {
+	if len(rl.Rules) > maxRateLimitRules {
+		return fmt.Errorf("限流规则不能超过 %d 条", maxRateLimitRules)
+	}
+	for i := range rl.Rules {
+		r := &rl.Rules[i]
+		r.Path = strings.TrimSpace(r.Path)
+		if err := validateRateLimitPath(r.Path); err != nil {
+			return err
+		}
+		_, _, normKey, err := parseRateLimitKeyBy(r.KeyBy)
+		if err != nil {
+			return err
+		}
+		r.KeyBy = normKey
+		if len(r.Methods) > 0 {
+			seen := make(map[string]bool, len(r.Methods))
+			methods := make([]string, 0, len(r.Methods))
+			for _, m := range r.Methods {
+				u := strings.ToUpper(strings.TrimSpace(m))
+				if u == "" || !isASCIIAlpha(u) {
+					return fmt.Errorf("路径 %s 的限流方法 %q 无效", r.Path, m)
+				}
+				if !seen[u] {
+					seen[u] = true
+					methods = append(methods, u)
+				}
+			}
+			r.Methods = methods
+		}
+		if r.Rate < 0 || r.MaxConns < 0 || r.Burst < 0 {
+			return errors.New("限流参数不能为负数")
+		}
+		if r.Rate <= 0 && r.MaxConns <= 0 {
+			return fmt.Errorf("路径 %s 的限流规则需要设置每秒请求数或并发上限", r.Path)
+		}
+	}
+	return nil
+}
+
+// isASCIIAlpha 判断字符串是否全由英文字母组成。
+func isASCIIAlpha(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+			return false
+		}
+	}
+	return true
 }
 
 // CacheConfig 是反向代理的响应缓存（内存）。
@@ -250,8 +383,16 @@ func (s *Site) fillProxyDefaults() {
 		}
 	}
 	rl := &s.RateLimit
-	if rl.Enable && rl.Rate > 0 && rl.Burst == 0 {
-		rl.Burst = int(rl.Rate) + 1
+	if rl.Enable {
+		if rl.Rate > 0 && rl.Burst == 0 {
+			rl.Burst = int(rl.Rate) + 1
+		}
+		for i := range rl.Rules {
+			r := &rl.Rules[i]
+			if r.Rate > 0 && r.Burst == 0 {
+				r.Burst = int(r.Rate) + 1
+			}
+		}
 	}
 	if s.Cache.Enable && s.Cache.MaxMB == 0 {
 		s.Cache.MaxMB = 64
@@ -294,11 +435,14 @@ func (s *Site) validateProxyExtras() error {
 	}
 	rl := &s.RateLimit
 	if rl.Enable {
-		if rl.Rate <= 0 && rl.MaxConns <= 0 {
-			return errors.New("限流需要设置每秒请求数或并发上限")
-		}
 		if rl.Rate < 0 || rl.MaxConns < 0 || rl.Burst < 0 {
 			return errors.New("限流参数不能为负数")
+		}
+		if rl.Rate <= 0 && rl.MaxConns <= 0 && len(rl.Rules) == 0 {
+			return errors.New("限流需要设置每秒请求数、并发上限或路径规则")
+		}
+		if err := rl.validateRateLimitRules(); err != nil {
+			return err
 		}
 	}
 	c := &s.Cache

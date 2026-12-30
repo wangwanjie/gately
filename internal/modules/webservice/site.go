@@ -108,7 +108,7 @@ type siteHandler struct {
 	// shared 为同一站点表内各站点共用的连接池（按连接设置索引），构建期间有效、构建完成后清空：
 	// 很多站点反代到同一后端时只保留一份空闲连接，避免每个站点各自囤积空闲连接（1000 个站点时内存成倍增长）
 	shared  map[transportKey]*http.Transport
-	limiter *limiter
+	limiter *rateLimiter
 	cache   *respCache
 	// uncached 为启用响应缓存时缓存内层的处理器，维护计划要求一律显示维护页时直接使用；未启用缓存时为 nil
 	uncached http.Handler
@@ -234,8 +234,8 @@ func buildSiteHandlerShared(s Site, log *logbuf.Logger, auth *authenticator, waf
 	if h.rewrites, err = compileRewrites(s.Rewrites); err != nil {
 		return nil, err
 	}
-	if s.RateLimit.Enable {
-		h.limiter = newLimiter(s.RateLimit)
+	if s.RateLimit.Enable && (s.RateLimit.Rate > 0 || s.RateLimit.MaxConns > 0 || len(s.RateLimit.Rules) > 0) {
+		h.limiter = newRateLimiter(s.RateLimit)
 	}
 	if h.ipList, err = parsePrefixes(s.IPList); err != nil {
 		return nil, err
@@ -1352,7 +1352,7 @@ func (h *siteHandler) accessCheck(w http.ResponseWriter, r *http.Request) (relea
 		return noop, false
 	}
 	if h.limiter != nil {
-		rel, retry, ok := h.limiter.acquire(limitKeyAddr(client.Addr()))
+		rel, retry, ok := h.limiter.acquire(r, client.Addr())
 		if !ok {
 			h.block(w, blockRateLimit)
 			w.Header().Set("Retry-After", retryAfterSeconds(retry))

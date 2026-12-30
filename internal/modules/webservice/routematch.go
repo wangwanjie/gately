@@ -416,7 +416,7 @@ func accessSteps(h *siteHandler, r *http.Request, client netip.Addr) []RouteMatc
 		}
 		out = append(out, st)
 	}
-	if h.limiter != nil {
+	if h.limiter != nil && h.limiter.applies(r) {
 		out = append(out, RouteMatchStep{Code: "rateLimit", Runtime: true})
 	}
 	return out
