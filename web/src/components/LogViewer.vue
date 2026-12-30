@@ -350,6 +350,7 @@ import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
 import { useScrollLock } from '../composables/useScrollLock'
 import { copyText } from '../composables/useClipboard'
+import { useSnugScroll } from '../composables/useSnugScroll'
 import { MIN_HEIGHT, atBottom, clampHeight, keyHeight, loadHeight, loadView, maxHeight, saveHeight, saveView, type LogViewPrefs } from '../logView'
 import {
   RANGES,
@@ -470,6 +471,7 @@ watch(view, (v) => saveView(storage(), isMobile.value, v))
 const entries = shallowRef<Row[]>([])
 const box = ref<HTMLElement>()
 const inner = ref<HTMLElement>()
+useSnugScroll(box, inner)
 // 缓冲中可能还有更早的日志
 const hasMore = ref(false)
 const loadingMore = ref(false)

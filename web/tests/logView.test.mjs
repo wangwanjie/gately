@@ -1,7 +1,7 @@
 // 日志面板高度调整与贴底判断的单元测试：node --test tests/（Node 22.18+ 可直接加载 .ts）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BOTTOM_SLACK, KEY_STEP, MIN_HEIGHT, VIEWPORT_MARGIN, atBottom, clampHeight, heightKey, keyHeight, loadHeight, maxHeight, saveHeight } from '../src/logView.ts'
+import { BOTTOM_SLACK, KEY_STEP, MIN_HEIGHT, VIEWPORT_MARGIN, atBottom, clampHeight, heightKey, keyHeight, loadHeight, maxHeight, saveHeight, snugPadding } from '../src/logView.ts'
 
 // 内存版 localStorage；broken 为真时每次读写都抛错，模拟隐私模式或存储被禁用
 function fakeStorage(init = {}, broken = false) {
@@ -113,4 +113,21 @@ test('显示偏好：手机与桌面分开记，默认手机舒适、桌面紧�
   assert.deepEqual(loadView(bad, false), { density: 'compact', wrap: true, ms: true, merge: true })
   assert.deepEqual(loadView(fakeStorage({}, true), false), defaultView(false))
   saveView(fakeStorage({}, true), false, defaultView(false))
+})
+
+test('snugPadding：只超出几像素时用底部内边距吸收', () => {
+  // 可用 298，上下内边距各 12：内容 274 刚好放下
+  assert.equal(snugPadding(200, 298, 12), null)
+  assert.equal(snugPadding(274, 298, 12), null)
+  assert.equal(snugPadding(274.02, 298, 12), null)
+  assert.equal(snugPadding(275, 298, 12), 11)
+  assert.equal(snugPadding(275.4, 298, 12), 10)
+  assert.equal(snugPadding(286, 298, 12), 0)
+  // 真正放不下时保留内边距，照常滚动
+  assert.equal(snugPadding(287, 298, 12), null)
+  assert.equal(snugPadding(275, 298, 0), null)
+  // 吸收后内容与内边距之和不超过可用高度
+  for (let c = 274.1; c <= 286; c += 0.3) {
+    assert.ok(c + 12 + snugPadding(c, 298, 12) <= 298)
+  }
 })

@@ -40,25 +40,27 @@
     </div>
     <div class="box-wrap">
       <div ref="box" class="box mono" @scroll.passive="onScroll">
-        <div v-if="next" class="more">
-          <el-button size="small" text :loading="loadingMore" data-test="log-multi-earlier" @click="loadEarlier">{{ t('components.logViewer.loadEarlier') }}</el-button>
-        </div>
-        <LogLines
-          v-if="rows.length"
-          :items="items"
-          :density="view.density === 'raw' || view.density === 'requests' ? 'compact' : view.density"
-          :wrap="true"
-          :mobile="isMobile"
-          :module-label="moduleLabel"
-          @field="applyField"
-          @open="openDetail"
-          @copy="(r: Row) => copyText(entryLine(r, { module: moduleLabel(r.module ?? '') }))"
-          @copy-group="(rs: Row[], whole: boolean) => copyText(groupText(rs, whole))"
-        />
-        <div v-else class="empty" data-test="log-multi-empty">
-          {{ loaded ? (error || t('components.logViewer.noMatch')) : t('logx.empty.loading') }}
-          <!-- 首屏加载失败后轮询不会再跑，给出重试入口重新加载 -->
-          <el-button v-if="loaded && error" size="small" link type="primary" data-test="log-multi-retry" @click="reload">{{ t('common.retry') }}</el-button>
+        <div ref="inner">
+          <div v-if="next" class="more">
+            <el-button size="small" text :loading="loadingMore" data-test="log-multi-earlier" @click="loadEarlier">{{ t('components.logViewer.loadEarlier') }}</el-button>
+          </div>
+          <LogLines
+            v-if="rows.length"
+            :items="items"
+            :density="view.density === 'raw' || view.density === 'requests' ? 'compact' : view.density"
+            :wrap="true"
+            :mobile="isMobile"
+            :module-label="moduleLabel"
+            @field="applyField"
+            @open="openDetail"
+            @copy="(r: Row) => copyText(entryLine(r, { module: moduleLabel(r.module ?? '') }))"
+            @copy-group="(rs: Row[], whole: boolean) => copyText(groupText(rs, whole))"
+          />
+          <div v-else class="empty" data-test="log-multi-empty">
+            {{ loaded ? (error || t('components.logViewer.noMatch')) : t('logx.empty.loading') }}
+            <!-- 首屏加载失败后轮询不会再跑，给出重试入口重新加载 -->
+            <el-button v-if="loaded && error" size="small" link type="primary" data-test="log-multi-retry" @click="reload">{{ t('common.retry') }}</el-button>
+          </div>
         </div>
       </div>
     </div>
@@ -76,6 +78,7 @@ import { api, errorText, type LogEntry } from '../api'
 import { usePolling } from '../composables/usePolling'
 import { useIsMobile } from '../composables/useIsMobile'
 import { copyText } from '../composables/useClipboard'
+import { useSnugScroll } from '../composables/useSnugScroll'
 import { RANGES, emptyFilters, filterQuery, type LogFilters } from '../logFilters'
 import { advanceHeads, cursorParam, trimHead, withDisplaySeq, type DisplayMulti, type MultiResponse } from '../logMulti'
 import { displayItems, formatTime, toRow, termsRegExp, highlightTerms, type Row } from '../logRows'
@@ -104,6 +107,8 @@ const lastError = ref('')
 const lastOk = ref(0)
 const paused = ref(false)
 const box = ref<HTMLElement>()
+const inner = ref<HTMLElement>()
+useSnugScroll(box, inner)
 const away = ref(false)
 const detail = shallowRef<(LogEntry & { module?: string }) | null>(null)
 let seen = new Set<string>()

@@ -37,26 +37,28 @@
       <el-button v-if="pending" size="small" type="primary" plain data-testid="log-latest" @click="applyPending">{{ t('dockerUx.logs.paused') }}</el-button>
     </div>
     <div ref="box" :class="['box', 'mono', { nowrap: !wrap }]" data-test="proc-box">
-      <div v-if="phase === 'loading'" class="empty">{{ t('logx.empty.loading') }}</div>
-      <div v-else-if="phase === 'error'" class="empty">{{ t('docker.container.logs.noLogs') }}</div>
-      <div v-else-if="phase === 'empty'" class="empty" data-testid="log-empty">{{ t('dockerUx.logs.empty') }}</div>
-      <div v-else-if="phase === 'nomatch'" class="empty" data-testid="log-nomatch">
-        {{ keyword.trim() ? t('dockerUx.logs.noMatch', { keyword: keyword.trim() }) : t('docker.container.logs.noLogs') }}
-        <el-button text type="primary" @click="clearFilter">{{ t('dockerUx.list.clearFilters') }}</el-button>
+      <div ref="inner">
+        <div v-if="phase === 'loading'" class="empty">{{ t('logx.empty.loading') }}</div>
+        <div v-else-if="phase === 'error'" class="empty">{{ t('docker.container.logs.noLogs') }}</div>
+        <div v-else-if="phase === 'empty'" class="empty" data-testid="log-empty">{{ t('dockerUx.logs.empty') }}</div>
+        <div v-else-if="phase === 'nomatch'" class="empty" data-testid="log-nomatch">
+          {{ keyword.trim() ? t('dockerUx.logs.noMatch', { keyword: keyword.trim() }) : t('docker.container.logs.noLogs') }}
+          <el-button text type="primary" @click="clearFilter">{{ t('dockerUx.list.clearFilters') }}</el-button>
+        </div>
+        <template v-for="(r, i) in rendered" :key="i">
+        <div v-if="r.kind === 'gap'" class="gap">{{ t('dockerUx.logs.gap', { count: r.gap }) }}</div>
+        <div v-else :class="['pl', { err: r.l.stream === 'stderr', hit: r.hit }]" :title="r.l.stream === 'stderr' ? t('logx.proc.stderr') : undefined">
+          <span v-if="timestamps && r.l.time" class="pt" :title="r.l.time">{{ formatTime(r.l.time, { ms: true, date: true }) }}</span>
+          <span v-if="r.l.service" class="ps">{{ r.l.service }}</span>
+          <span v-if="r.l.stream === 'stderr'" class="pe">{{ t('logx.proc.stderrShort') }}</span>
+          <span class="px">
+            <span v-for="(sg, j) in r.l.segs" :key="j" :class="[sg.fg, { b: sg.bold }]">{{ sg.text }}</span>
+          </span>
+          <button v-if="r.l.json !== undefined" type="button" class="jb" :aria-expanded="open.has(r.l.key)" @click="toggle(r.l.key)">JSON</button>
+          <pre v-if="r.l.json !== undefined && open.has(r.l.key)" class="pj">{{ prettyJSON(r.l.json) }}</pre>
+        </div>
+        </template>
       </div>
-      <template v-for="(r, i) in rendered" :key="i">
-      <div v-if="r.kind === 'gap'" class="gap">{{ t('dockerUx.logs.gap', { count: r.gap }) }}</div>
-      <div v-else :class="['pl', { err: r.l.stream === 'stderr', hit: r.hit }]" :title="r.l.stream === 'stderr' ? t('logx.proc.stderr') : undefined">
-        <span v-if="timestamps && r.l.time" class="pt" :title="r.l.time">{{ formatTime(r.l.time, { ms: true, date: true }) }}</span>
-        <span v-if="r.l.service" class="ps">{{ r.l.service }}</span>
-        <span v-if="r.l.stream === 'stderr'" class="pe">{{ t('logx.proc.stderrShort') }}</span>
-        <span class="px">
-          <span v-for="(sg, j) in r.l.segs" :key="j" :class="[sg.fg, { b: sg.bold }]">{{ sg.text }}</span>
-        </span>
-        <button v-if="r.l.json !== undefined" type="button" class="jb" :aria-expanded="open.has(r.l.key)" @click="toggle(r.l.key)">JSON</button>
-        <pre v-if="r.l.json !== undefined && open.has(r.l.key)" class="pj">{{ prettyJSON(r.l.json) }}</pre>
-      </div>
-      </template>
     </div>
   </div>
 </template>
@@ -67,6 +69,7 @@ import { useI18n } from 'vue-i18n'
 import { ArrowDownToLine, Copy, Download, RefreshCw, Search } from 'lucide-vue-next'
 import { errorText } from '../api'
 import { copyText } from '../composables/useClipboard'
+import { useSnugScroll } from '../composables/useSnugScroll'
 import { usePolling } from '../composables/usePolling'
 import { parseAnsi, stripAnsi, type AnsiSegment } from '../ansi'
 import { extractJSON, formatTime } from '../logRows'
@@ -93,6 +96,8 @@ const error = ref('')
 const lines = ref<Line[]>([])
 const state = ref<ProcState | null>(null)
 const box = ref<HTMLElement>()
+const inner = ref<HTMLElement>()
+useSnugScroll(box, inner)
 // 已展开 JSON 的行，按时间、输出流与原文记录：改筛选、自动刷新后仍展开同一行
 const open = reactive(new Set<string>())
 // 自动刷新：标记为轮询触发，滚离底部或正在选择文本时冻结画面

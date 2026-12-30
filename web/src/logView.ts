@@ -133,3 +133,15 @@ export function saveView(store: Storage | undefined, mobile: boolean, v: LogView
     // 存储不可用时只在本页生效
   }
 }
+
+// snugPadding 计算日志区的底部内边距（px），返回 null 表示用样式表里的值。
+// 日志区高度固定而行高是小数，行数刚好填满时内容会超出一两像素，出现一条几乎拖不动的滚动条；
+// 超出量不大于底部内边距时，用内边距吸收掉。content 为内容高度，avail 为内边距与内容可用的高度，base 为上下各自的内边距。
+export function snugPadding(content: number, avail: number, base: number): number | null {
+  const over = content + base * 2 - avail
+  // 高度随内容伸缩的日志区差值为 0，容许浮点误差，避免内边距与高度互相影响、反复变化
+  if (!(over > 0.05) || over > base) {
+    return null
+  }
+  return Math.max(0, Math.floor(base - over))
+}
