@@ -43134,7 +43134,7 @@
     },
     "/api/notify/channels/{key}/test": {
       "post": {
-        "description": "所需权限：`notify:write`。",
+        "description": "**仅登录会话可用，API 令牌无法访问此接口。**",
         "parameters": [
           {
             "in": "path",
@@ -43180,17 +43180,12 @@
             "description": "令牌缺少所需权限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "向渠道发送测试通知",
         "tags": [
           "通知中心"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/event-types": {

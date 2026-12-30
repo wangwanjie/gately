@@ -68,6 +68,7 @@ func TestRequiredSessionOnly(t *testing.T) {
 		// Webhook 测试接口会请求任意地址并回显响应正文，与 /api/system/probe 一样只允许登录会话
 		{"POST", "/api/ddns/test-webhook", Denied},
 		{"POST", "/api/notify/channels/test-webhook", Denied},
+		{"POST", "/api/notify/channels/abc/test", Denied},
 		{"POST", "/api/stun/test-hook", Denied},
 		{"POST", "/api/cron/test", Denied},
 		{"GET", "/api/easytier/settings", "easytier:read"},

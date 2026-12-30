@@ -1086,7 +1086,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/notify/settings` | `notify:write` | Salvar as configurações de notificação |
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento que podem ser assinados |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recentes |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar notificação de teste ao canal |
+| POST | `/api/notify/channels/{key}/test` | Somente sessão de login | Enviar notificação de teste ao canal |
 | POST | `/api/notify/channels/test-webhook` | Somente sessão de login | Envia uma notificação de teste com a configuração (ainda não salva) de um canal webhook; retorna os valores das variáveis, a requisição gerada e a resposta |
 | GET | `/api/notify/pending` | `notify:read` | Notificações pendentes |
 | DELETE | `/api/notify/pending` | `notify:write` | Limpar notificações pendentes |

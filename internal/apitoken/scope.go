@@ -117,6 +117,10 @@ func Required(method, path string) string {
 			return Denied
 		}
 	}
+	// 发送测试通知会请求渠道中填写的任意地址并返回对方的响应，与 Webhook 测试接口相同
+	if method == http.MethodPost && strings.HasPrefix(path, "/api/notify/channels/") && strings.HasSuffix(path, "/test") {
+		return Denied
+	}
 	if sessionOnly[method+" "+path] {
 		return Denied
 	}

@@ -1086,7 +1086,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/notify/settings` | `notify:write` | Сохранить настройки уведомлений |
 | GET | `/api/notify/event-types` | `notify:read` | Типы событий, на которые можно подписаться |
 | GET | `/api/notify/history` | `notify:read` | Последние записи доставки |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Отправить тестовое уведомление в канал |
+| POST | `/api/notify/channels/{key}/test` | Только сессия входа | Отправить тестовое уведомление в канал |
 | POST | `/api/notify/channels/test-webhook` | Только сессия входа | Отправляет тестовое уведомление по (возможно, ещё не сохранённой) настройке канала Webhook; возвращает значения переменных, сформированный запрос и ответ |
 | GET | `/api/notify/pending` | `notify:read` | Ожидающие уведомления |
 | DELETE | `/api/notify/pending` | `notify:write` | Очистить ожидающие уведомления |

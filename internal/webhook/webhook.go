@@ -232,6 +232,27 @@ func build(ctx context.Context, c Config, vars map[string]string) (*http.Request
 	return req, text, nil
 }
 
+// ResponseError 表示请求已送达但对方返回了失败的响应，Body 为响应正文的开头部分。
+// 正文来自配置中的任意地址，可能是内网服务的内容，写入日志与展示给受限身份前应去掉，见 Summary。
+type ResponseError struct {
+	Summary string
+	Body    string
+}
+
+func (e *ResponseError) Error() string { return e.Summary + ": " + e.Body }
+
+// Summary 返回不含对方响应正文的错误说明。
+func Summary(err error) string {
+	if err == nil {
+		return ""
+	}
+	var re *ResponseError
+	if !errors.As(err, &re) || re.Body == "" {
+		return err.Error()
+	}
+	return strings.Replace(err.Error(), ": "+re.Body, "", 1)
+}
+
 // do 发送已渲染的请求并按配置判断是否成功。
 func do(ctx context.Context, c Config, req *http.Request) (*Result, error) {
 	timeout := time.Duration(c.Timeout) * time.Second
@@ -250,7 +271,7 @@ func do(ctx context.Context, c Config, req *http.Request) (*Result, error) {
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	res := &Result{StatusCode: resp.StatusCode, Body: string(data)}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return res, fmt.Errorf("HTTP %d: %s", resp.StatusCode, truncate(res.Body, 200))
+		return res, &ResponseError{Summary: fmt.Sprintf("HTTP %d", resp.StatusCode), Body: truncate(res.Body, 200)}
 	}
 	if len(c.SuccessContent) > 0 {
 		for _, s := range c.SuccessContent {
@@ -258,7 +279,7 @@ func do(ctx context.Context, c Config, req *http.Request) (*Result, error) {
 				return res, nil
 			}
 		}
-		return res, errors.New("响应中未包含成功标识: " + truncate(res.Body, 200))
+		return res, &ResponseError{Summary: "响应中未包含成功标识", Body: truncate(res.Body, 200)}
 	}
 	return res, nil
 }

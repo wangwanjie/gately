@@ -43134,7 +43134,7 @@
     },
     "/api/notify/channels/{key}/test": {
       "post": {
-        "description": "所需權限：`notify:write`。",
+        "description": "**僅限登入工作階段使用，API 權杖無法存取此介面。**",
         "parameters": [
           {
             "in": "path",
@@ -43180,17 +43180,12 @@
             "description": "權杖缺少所需權限"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "向管道傳送測試通知",
         "tags": [
           "通知中心"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/event-types": {

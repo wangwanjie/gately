@@ -14,6 +14,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/wangwanjie/gately/internal/webhook"
 )
 
 const (
@@ -95,13 +97,13 @@ func feishuPost(ctx context.Context, target, token string, body, out any) error 
 		Msg  string `json:"msg"`
 	}
 	if json.Unmarshal(raw, &st) != nil || st.Code == nil {
-		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
+		return &webhook.ResponseError{Summary: fmt.Sprintf("HTTP %d", resp.StatusCode), Body: shorten(string(raw))}
 	}
 	if *st.Code != 0 {
 		return &feishuAPIError{code: *st.Code, msg: shorten(st.Msg)}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
+		return &webhook.ResponseError{Summary: fmt.Sprintf("HTTP %d", resp.StatusCode), Body: shorten(string(raw))}
 	}
 	if out == nil {
 		return nil
@@ -160,7 +162,7 @@ func sendFeishuApp(ctx context.Context, ch Channel, msg Message) error {
 	if err != nil {
 		return err
 	}
-	var fails []string
+	var fails, summaries []string
 	re := &receiverError{rejected: true}
 	for _, id := range splitFeishuReceivers(ch.Target) {
 		// 等待补推期间从渠道中删除的接收者不再发送
@@ -173,6 +175,7 @@ func sendFeishuApp(ctx context.Context, ch Channel, msg Message) error {
 		}, nil)
 		if err != nil {
 			fails = append(fails, id+": "+err.Error())
+			summaries = append(summaries, id+": "+webhook.Summary(err))
 			re.failed = append(re.failed, id)
 			var ae *feishuAPIError
 			if !errors.As(err, &ae) {
@@ -181,7 +184,7 @@ func sendFeishuApp(ctx context.Context, ch Channel, msg Message) error {
 		}
 	}
 	if len(fails) > 0 {
-		re.text = strings.Join(fails, "; ")
+		re.text, re.summary = strings.Join(fails, "; "), strings.Join(summaries, "; ")
 		return re
 	}
 	return nil

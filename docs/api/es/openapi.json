@@ -43134,7 +43134,7 @@
     },
     "/api/notify/channels/{key}/test": {
       "post": {
-        "description": "Permiso necesario: `notify:write`.",
+        "description": "**Solo disponible para sesiones de inicio de sesión; los tokens de API no pueden acceder a este endpoint.**",
         "parameters": [
           {
             "in": "path",
@@ -43180,17 +43180,12 @@
             "description": "Al token le falta el permiso necesario"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Enviar una notificación de prueba al canal",
         "tags": [
           "Centro de notificaciones"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/event-types": {

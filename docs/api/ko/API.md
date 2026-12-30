@@ -1086,7 +1086,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/notify/settings` | `notify:write` | 알림 설정 저장 |
 | GET | `/api/notify/event-types` | `notify:read` | 구독 가능한 이벤트 유형 |
 | GET | `/api/notify/history` | `notify:read` | 최근 전달 기록 |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | 채널로 테스트 알림 전송 |
+| POST | `/api/notify/channels/{key}/test` | 로그인 세션 전용 | 채널로 테스트 알림 전송 |
 | POST | `/api/notify/channels/test-webhook` | 로그인 세션 전용 | (저장 전이어도 되는) Webhook 채널 설정으로 테스트 알림을 한 번 보내고 변수 값, 렌더링된 요청과 응답을 반환 |
 | GET | `/api/notify/pending` | `notify:read` | 재전송 대기 알림 |
 | DELETE | `/api/notify/pending` | `notify:write` | 재전송 대기 알림 비우기 |

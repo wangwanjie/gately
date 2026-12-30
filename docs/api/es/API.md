@@ -1086,7 +1086,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | PUT | `/api/notify/settings` | `notify:write` | Guardar los ajustes de notificación |
 | GET | `/api/notify/event-types` | `notify:read` | Tipos de evento a los que se puede suscribir |
 | GET | `/api/notify/history` | `notify:read` | Registros de entrega recientes |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Enviar una notificación de prueba al canal |
+| POST | `/api/notify/channels/{key}/test` | Solo sesión iniciada | Enviar una notificación de prueba al canal |
 | POST | `/api/notify/channels/test-webhook` | Solo sesión iniciada | Envía una notificación de prueba con la configuración (aún sin guardar) de un canal webhook; devuelve los valores de las variables, la solicitud generada y la respuesta |
 | GET | `/api/notify/pending` | `notify:read` | Notificaciones pendientes |
 | DELETE | `/api/notify/pending` | `notify:write` | Borrar notificaciones pendientes |

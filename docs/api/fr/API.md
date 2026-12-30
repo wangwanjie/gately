@@ -1086,7 +1086,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | PUT | `/api/notify/settings` | `notify:write` | Enregistrer les paramètres de notification |
 | GET | `/api/notify/event-types` | `notify:read` | Types d'événements auxquels s'abonner |
 | GET | `/api/notify/history` | `notify:read` | Dernières livraisons |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Envoyer une notification de test au canal |
+| POST | `/api/notify/channels/{key}/test` | Session connectée uniquement | Envoyer une notification de test au canal |
 | POST | `/api/notify/channels/test-webhook` | Session connectée uniquement | Envoie une notification de test avec la configuration (éventuellement non enregistrée) d'un canal webhook ; renvoie les valeurs des variables, la requête générée et la réponse |
 | GET | `/api/notify/pending` | `notify:read` | Notifications en attente |
 | DELETE | `/api/notify/pending` | `notify:write` | Vider les notifications en attente |

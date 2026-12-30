@@ -43134,7 +43134,7 @@
     },
     "/api/notify/channels/{key}/test": {
       "post": {
-        "description": "Erforderliche Berechtigung: `notify:write`.",
+        "description": "**Nur für Anmeldesitzungen verfügbar; API-Tokens können auf diesen Endpunkt nicht zugreifen.**",
         "parameters": [
           {
             "in": "path",
@@ -43180,17 +43180,12 @@
             "description": "Dem Token fehlt die erforderliche Berechtigung"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Testbenachrichtigung an einen Kanal senden",
         "tags": [
           "Benachrichtigungszentrale"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/event-types": {

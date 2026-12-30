@@ -92,6 +92,8 @@ type pendingItem struct {
 	// Attempts 为进入队列后的补推尝试次数
 	Attempts int    `json:"attempts"`
 	Error    string `json:"error,omitempty"`
+	// detail 为含对方响应正文的完整错误，只在内存中，见 visibleError
+	detail string
 }
 
 func (p pendingItem) message() Message {
@@ -365,7 +367,7 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 		} else {
 			if idx >= 0 {
 				q.items[idx].Attempts++
-				q.items[idx].Error = err.Error()
+				q.items[idx].Error, q.items[idx].detail = errSummary(err), errDetail(err)
 				if re != nil {
 					q.items[idx].Receivers = re.failed
 				}
@@ -383,7 +385,7 @@ func (m *Module) backfillChannel(ctx context.Context, ch Channel) {
 		q.mu.Unlock()
 
 		if err != nil {
-			m.msgLog(ch.Key, it.Event).Debugf("经渠道 %s 补推「%s」失败，稍后再试: %v", ch.Name, it.Title, err)
+			m.msgLog(ch.Key, it.Event).Debugf("经渠道 %s 补推「%s」失败，稍后再试: %v", ch.Name, it.Title, errSummary(err))
 			if skip {
 				rejected[it.ID] = true
 				continue
@@ -410,13 +412,13 @@ type pendingView struct {
 	NextTry *time.Time `json:"nextTry,omitempty"`
 }
 
-func (m *Module) handlePending(w http.ResponseWriter, _ *http.Request) {
+func (m *Module) handlePending(w http.ResponseWriter, r *http.Request) {
 	q := &m.pend
 	q.mu.Lock()
 	out := make([]pendingView, 0, len(q.items))
 	for _, it := range q.items {
 		v := pendingView{ID: it.ID, Channel: it.ChannelName, Rule: it.Rule, Type: it.Event.Type, Title: it.Title,
-			Queued: it.Queued, Attempts: it.Attempts, Error: it.Error}
+			Queued: it.Queued, Attempts: it.Attempts, Error: visibleError(r, it.Error, it.detail)}
 		if next, ok := q.next[it.Channel]; ok {
 			v.NextTry = &next
 		}

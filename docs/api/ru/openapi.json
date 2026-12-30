@@ -43134,7 +43134,7 @@
     },
     "/api/notify/channels/{key}/test": {
       "post": {
-        "description": "Требуемое разрешение: `notify:write`.",
+        "description": "**Доступно только для сессий входа; API-токены не имеют доступа к этому эндпоинту.**",
         "parameters": [
           {
             "in": "path",
@@ -43180,17 +43180,12 @@
             "description": "У токена нет необходимого права"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "summary": "Отправить тестовое уведомление в канал",
         "tags": [
           "Центр уведомлений"
         ],
-        "x-required-scope": "notify:write",
-        "x-token-allowed": true
+        "x-required-scope": "!denied",
+        "x-token-allowed": false
       }
     },
     "/api/notify/event-types": {

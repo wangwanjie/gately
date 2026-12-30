@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wangwanjie/gately/internal/auth"
 	"github.com/wangwanjie/gately/internal/config"
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/events"
@@ -138,6 +139,8 @@ type Record struct {
 	Channel string    `json:"channel"`
 	OK      bool      `json:"ok"`
 	Error   string    `json:"error,omitempty"`
+	// detail 为含对方响应正文的完整错误，见 visibleError
+	detail string
 	// Attempts 为本次投递共尝试的次数，大于 1 表示经过了重试
 	Attempts int `json:"attempts,omitempty"`
 	// Queued 表示重试用尽仍失败，已排队等待渠道恢复后补推
@@ -557,22 +560,60 @@ func redactSecretErr(ch Channel, err error) error {
 	if err == nil || ch.Secret == "" && ch.CipherKey == "" {
 		return err
 	}
-	text := err.Error()
-	out := text
 	// 地址中的密钥可能经过路径或查询参数转义；Bark 加密密钥一并替换
-	for _, s := range []string{ch.Secret, url.PathEscape(ch.Secret), url.QueryEscape(ch.Secret), ch.CipherKey} {
-		if s != "" {
-			out = strings.ReplaceAll(out, s, "***")
+	mask := func(text string) string {
+		for _, s := range []string{ch.Secret, url.PathEscape(ch.Secret), url.QueryEscape(ch.Secret), ch.CipherKey} {
+			if s != "" {
+				text = strings.ReplaceAll(text, s, "***")
+			}
 		}
+		return text
 	}
+	text := err.Error()
+	out := mask(text)
 	if out == text {
 		return err
 	}
 	var re *receiverError
 	if errors.As(err, &re) {
-		return &receiverError{failed: re.failed, rejected: re.rejected, text: out}
+		return &receiverError{failed: re.failed, rejected: re.rejected, text: out, summary: mask(re.summary)}
 	}
-	return errors.New(out)
+	return &maskedError{text: out, summary: mask(errSummary(err))}
+}
+
+// maskedError 是替换过渠道密钥的错误，summary 不含对方的响应正文。
+type maskedError struct{ text, summary string }
+
+func (e *maskedError) Error() string { return e.text }
+
+// errSummary 返回不含对方响应正文的错误说明，用于日志与令牌可见的记录。渠道地址可以指向内网服务，
+// 只有通知权限的令牌若能看到正文，就能借失败的通知读取内网服务的内容。
+func errSummary(err error) string {
+	var re *receiverError
+	if errors.As(err, &re) {
+		return re.summary
+	}
+	var me *maskedError
+	if errors.As(err, &me) {
+		return me.summary
+	}
+	return webhook.Summary(err)
+}
+
+// errDetail 返回含响应正文的完整错误，与 errSummary 相同时为空。
+func errDetail(err error) string {
+	if s := err.Error(); s != errSummary(err) {
+		return s
+	}
+	return ""
+}
+
+// visibleError 返回给当前身份看的错误：登录会话看到含响应正文的完整错误，API 令牌只看到说明。
+func visibleError(r *http.Request, summary, detail string) string {
+	if detail != "" && !auth.IsToken(r.Context()) {
+		return detail
+	}
+	return summary
 }
 
 // deliver 投递一条消息：失败时按设置重试，重试用尽仍失败则排队等渠道恢复后补推。
@@ -601,7 +642,7 @@ func (m *Module) deliver(rule string, ch Channel, msg Message) error {
 			break
 		}
 		d := retryDelay(attempts)
-		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（第 %d 次），%s 后重试: %v", ch.Name, msg.Title, attempts, d, err)
+		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（第 %d 次），%s 后重试: %v", ch.Name, msg.Title, attempts, d, errSummary(err))
 		if !m.sleep(stop, d) {
 			// 程序正在停止，不再等待，直接转入补推队列
 			break
@@ -612,12 +653,12 @@ func (m *Module) deliver(rule string, ch Channel, msg Message) error {
 		m.msgLog(ch.Key, msg.Event).Infof("经渠道 %s 推送「%s」成功（共尝试 %d 次）", ch.Name, msg.Title, attempts)
 	}
 	if err != nil {
-		rec.Error = err.Error()
+		rec.Error, rec.detail = errSummary(err), errDetail(err)
 		if backfill > 0 && m.enqueue(rule, ch, msg) {
 			rec.Queued = true
-			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（共 %d 次），已排队，渠道恢复后补推: %v", ch.Name, msg.Title, attempts, err)
+			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败（共 %d 次），已排队，渠道恢复后补推: %v", ch.Name, msg.Title, attempts, errSummary(err))
 		} else {
-			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
+			m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, errSummary(err))
 		}
 	} else if m.pend.has(ch.Key) {
 		// 该渠道已恢复，立即补推之前积压的消息
@@ -733,13 +774,15 @@ func (m *Module) handleEventTypes(w http.ResponseWriter, _ *http.Request) {
 	httpx.OK(w, events.Catalog)
 }
 
-func (m *Module) handleHistory(w http.ResponseWriter, _ *http.Request) {
+func (m *Module) handleHistory(w http.ResponseWriter, r *http.Request) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	out := make([]Record, 0, len(m.history))
 	// 新记录在前
 	for i := len(m.history) - 1; i >= 0; i-- {
-		out = append(out, m.history[i])
+		rec := m.history[i]
+		rec.Error = visibleError(r, rec.Error, rec.detail)
+		out = append(out, rec)
 	}
 	httpx.OK(w, out)
 }
@@ -767,8 +810,8 @@ func (m *Module) handleTest(w http.ResponseWriter, r *http.Request) {
 	err := m.sendOnce(*ch, msg)
 	rec := Record{Time: m.now(), Type: msg.Event.Type, Title: msg.Title, Rule: "测试", Channel: ch.Name, OK: err == nil, Attempts: 1}
 	if err != nil {
-		rec.Error = err.Error()
-		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, err)
+		rec.Error, rec.detail = errSummary(err), errDetail(err)
+		m.msgLog(ch.Key, msg.Event).Warnf("经渠道 %s 推送「%s」失败: %v", ch.Name, msg.Title, errSummary(err))
 	}
 	m.record(rec)
 	if err != nil {

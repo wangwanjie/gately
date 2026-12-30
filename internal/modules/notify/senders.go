@@ -73,6 +73,8 @@ type receiverError struct {
 	// rejected 为 true 表示失败都是平台对接收者的明确答复（如机器人对该用户不可用），渠道本身可用
 	rejected bool
 	text     string
+	// summary 与 text 相同，但不含对方的响应正文，见 errSummary
+	summary string
 }
 
 func (e *receiverError) Error() string { return e.text }
@@ -223,7 +225,7 @@ func postJSON(ctx context.Context, target string, body any, okField string, okVa
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
+		return &webhook.ResponseError{Summary: fmt.Sprintf("HTTP %d", resp.StatusCode), Body: shorten(string(raw))}
 	}
 	if okField == "" {
 		return nil
@@ -237,7 +239,7 @@ func postJSON(ctx context.Context, target string, body any, okField string, okVa
 		return nil
 	}
 	if n, isNum := v.(float64); isNum && n != okValue {
-		return fmt.Errorf("渠道返回错误: %s", shorten(string(raw)))
+		return &webhook.ResponseError{Summary: "渠道返回错误", Body: shorten(string(raw))}
 	}
 	return nil
 }
@@ -487,7 +489,7 @@ func doRequest(req *http.Request) ([]byte, error) {
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return raw, fmt.Errorf("HTTP %d: %s", resp.StatusCode, shorten(string(raw)))
+		return raw, &webhook.ResponseError{Summary: fmt.Sprintf("HTTP %d", resp.StatusCode), Body: shorten(string(raw))}
 	}
 	return raw, nil
 }
@@ -584,7 +586,7 @@ func sendServerChan(ctx context.Context, ch Channel, msg Message) error {
 		Message string `json:"message"`
 	}
 	if json.Unmarshal(raw, &parsed) == nil && parsed.Code != 0 {
-		return fmt.Errorf("渠道返回错误: %s", shorten(string(raw)))
+		return &webhook.ResponseError{Summary: "渠道返回错误", Body: shorten(string(raw))}
 	}
 	return nil
 }

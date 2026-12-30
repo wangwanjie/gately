@@ -1086,7 +1086,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/notify/settings` | `notify:write` | 儲存通知設定 |
 | GET | `/api/notify/event-types` | `notify:read` | 可訂閱的事件類型 |
 | GET | `/api/notify/history` | `notify:read` | 最近的投遞記錄 |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | 向管道傳送測試通知 |
+| POST | `/api/notify/channels/{key}/test` | 僅登入工作階段 | 向管道傳送測試通知 |
 | POST | `/api/notify/channels/test-webhook` | 僅登入工作階段 | 用（可以尚未儲存的）Webhook 渠道設定傳送一則測試通知，回傳變數取值、渲染後的請求與回應 |
 | GET | `/api/notify/pending` | `notify:read` | 等待補推的通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 清空等待補推的通知 |

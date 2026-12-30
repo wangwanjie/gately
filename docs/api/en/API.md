@@ -1086,7 +1086,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | PUT | `/api/notify/settings` | `notify:write` | Save notification settings |
 | GET | `/api/notify/event-types` | `notify:read` | Event types that can be subscribed to |
 | GET | `/api/notify/history` | `notify:read` | Recent delivery records |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | Send a test notification to a channel |
+| POST | `/api/notify/channels/{key}/test` | Login sessions only | Send a test notification to a channel |
 | POST | `/api/notify/channels/test-webhook` | Login sessions only | Send a test notification with a (possibly unsaved) webhook channel configuration; returns the variable values, the rendered request and the response |
 | GET | `/api/notify/pending` | `notify:read` | Pending notifications |
 | DELETE | `/api/notify/pending` | `notify:write` | Clear pending notifications |

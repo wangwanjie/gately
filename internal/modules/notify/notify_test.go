@@ -2,6 +2,9 @@ package notify
 
 import (
 	"context"
+	"github.com/wangwanjie/gately/internal/auth"
+	"github.com/wangwanjie/gately/internal/logbuf"
+	"github.com/wangwanjie/gately/internal/webhook"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -133,5 +136,47 @@ func TestChannelSecrets(t *testing.T) {
 	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/channels/nope/secrets", nil))
 	if rec.Code != 404 {
 		t.Fatalf("渠道不存在应返回 404，实际 %d", rec.Code)
+	}
+}
+
+// 渠道地址可以指向内网服务：对方的响应正文不写入日志与待补推文件，API 令牌读取投递记录时也看不到，登录会话仍可查看。
+func TestResponseBodyHiddenFromTokens(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "INTERNAL-MARK s3cret", 500) }))
+	defer srv.Close()
+	logs := logbuf.New(50, nil)
+	for _, ch := range []Channel{
+		{Key: "c", Name: "w", Kind: KindWebhook, Webhook: webhook.Config{URL: srv.URL, Method: "GET"}},
+		{Key: "c", Name: "n", Kind: KindNtfy, URL: srv.URL, Target: "t"},
+		{Key: "c", Name: "d", Kind: KindDiscord, URL: srv.URL},
+		{Key: "c", Name: "f", Kind: KindFeishuApp, URL: srv.URL, User: "u", Secret: "s3cret", Target: "ou_1"},
+	} {
+		m, _ := newTestModule(fileConfig{Channels: []Channel{ch}})
+		m.sender = send
+		m.log = logs.Logger("")
+		mux := http.NewServeMux()
+		m.Routes(testRouter{mux})
+		do := func(method, path string, token bool) string {
+			req := httptest.NewRequest(method, path, nil)
+			if token {
+				req = req.WithContext(auth.WithScopeCheck(req.Context(), func(string) bool { return true }))
+			}
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, req)
+			return rec.Body.String()
+		}
+		if out := do("POST", "/channels/c/test", false); !strings.Contains(out, "INTERNAL-MARK") {
+			t.Errorf("%s: 登录会话测试时应看到响应: %s", ch.Kind, out)
+		}
+		if out := do("GET", "/history", false); !strings.Contains(out, "INTERNAL-MARK") {
+			t.Errorf("%s: 登录会话应看到完整错误: %s", ch.Kind, out)
+		}
+		if out := do("GET", "/history", true); strings.Contains(out, "INTERNAL-MARK") || !strings.Contains(out, "HTTP 500") {
+			t.Errorf("%s: 令牌只应看到状态码: %s", ch.Kind, out)
+		}
+	}
+	for _, e := range logs.Query(0, 0, 0, nil) {
+		if strings.Contains(e.Message, "INTERNAL-MARK") {
+			t.Errorf("日志不应含响应正文: %s", e.Message)
+		}
 	}
 }

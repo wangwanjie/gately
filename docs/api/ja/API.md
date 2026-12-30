@@ -1086,7 +1086,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/notify/settings` | `notify:write` | 通知設定を保存 |
 | GET | `/api/notify/event-types` | `notify:read` | 購読可能なイベントタイプ |
 | GET | `/api/notify/history` | `notify:read` | 最近の配信履歴 |
-| POST | `/api/notify/channels/{key}/test` | `notify:write` | チャネルにテスト通知を送信 |
+| POST | `/api/notify/channels/{key}/test` | ログインセッションのみ | チャネルにテスト通知を送信 |
 | POST | `/api/notify/channels/test-webhook` | ログインセッションのみ | （未保存でもよい）Webhook チャネル設定でテスト通知を 1 件送信し、変数の値・展開後のリクエスト・レスポンスを返す |
 | GET | `/api/notify/pending` | `notify:read` | 再送待ちの通知 |
 | DELETE | `/api/notify/pending` | `notify:write` | 再送待ちの通知をクリア |
