@@ -18,7 +18,6 @@ import (
 	"sync/atomic"
 	"unicode"
 
-	coreruleset "github.com/corazawaf/coraza-coreruleset/v4"
 	"github.com/corazawaf/coraza/v3"
 	txhttp "github.com/corazawaf/coraza/v3/http"
 	"github.com/corazawaf/coraza/v3/types"
@@ -128,7 +127,7 @@ type fileConfig struct {
 
 // CRSFiles 返回内置 CRS 的规则文件列表。
 func CRSFiles() []string {
-	entries, _ := fs.ReadDir(coreruleset.FS, "@owasp_crs")
+	entries, _ := fs.ReadDir(crsFS, crsDir)
 	var out []string
 	for _, e := range entries {
 		if strings.HasSuffix(e.Name(), ".conf") {
@@ -286,7 +285,7 @@ func (in *Instance) directives() (string, error) {
 	if in.prefilterOn() {
 		b.WriteString("SecRxPreFilter On\n")
 	}
-	b.WriteString("Include @coraza.conf-recommended\n")
+	b.WriteString("Include " + corazaConfigFile + "\n")
 	if in.Mode == ModeDetect {
 		b.WriteString("SecRuleEngine DetectionOnly\n")
 	} else {
@@ -322,7 +321,7 @@ func (in *Instance) directives() (string, error) {
 		}
 	}
 	if hasCRS {
-		b.WriteString("Include @crs-setup.conf.example\n")
+		b.WriteString("Include " + crsSetupFile + "\n")
 		fmt.Fprintf(&b, "SecAction \"id:900000,phase:1,pass,t:none,nolog,setvar:tx.blocking_paranoia_level=%d\"\n", in.Paranoia)
 		fmt.Fprintf(&b, "SecAction \"id:900110,phase:1,pass,t:none,nolog,setvar:tx.inbound_anomaly_score_threshold=%d,setvar:tx.outbound_anomaly_score_threshold=%d\"\n",
 			in.InboundThreshold, in.OutboundThreshold)
@@ -338,7 +337,7 @@ func (in *Instance) directives() (string, error) {
 	include := func(f string) {
 		if !included[f] {
 			included[f] = true
-			b.WriteString("Include @owasp_crs/" + f + "\n")
+			b.WriteString("Include " + crsDir + "/" + f + "\n")
 			if f == lfiRulesFile {
 				b.WriteString(jsonNamesLFIExclusion)
 			}
@@ -730,7 +729,7 @@ func (m *Module) Routes(r module.Router) {
 	})
 	r.HandleFunc("GET /crs/{file}", func(w http.ResponseWriter, req *http.Request) {
 		name := path.Base(req.PathValue("file"))
-		data, err := fs.ReadFile(coreruleset.FS, "@owasp_crs/"+name)
+		data, err := fs.ReadFile(crsFS, crsDir+"/"+name)
 		if err != nil {
 			httpx.Error(w, http.StatusNotFound, "规则文件不存在")
 			return
