@@ -369,7 +369,10 @@ func (s *sender) dial() (net.Conn, error) {
 		return nil, err
 	}
 	s.refreshHost()
+	// 关闭超时后立即断开，不等服务器慢慢读完或写超时
+	stop := context.AfterFunc(s.ctx, func() { _ = conn.Close() })
 	go func() {
+		defer stop()
 		_, err := io.Copy(io.Discard, conn)
 		if err != nil && !errors.Is(err, net.ErrClosed) {
 			s.fail(err)
@@ -394,7 +397,7 @@ func (s *sender) run() {
 	wait := backoffMin
 	for {
 		line := s.next()
-		if line == nil {
+		if line == nil || s.ctx.Err() != nil {
 			return
 		}
 		if conn != nil && s.cfg.Protocol == ProtocolUDP && time.Since(dialed) > udpRedial {

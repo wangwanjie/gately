@@ -295,3 +295,47 @@ func TestTest(t *testing.T) {
 		t.Error("对端关闭连接时应失败")
 	}
 }
+
+// 服务器收得很慢或完全不读时，关闭也不超过时限。
+func TestCloseWithSlowServer(t *testing.T) {
+	for name, delay := range map[string]time.Duration{"读得慢": 20 * time.Millisecond, "不读": time.Hour} {
+		t.Run(name, func(t *testing.T) {
+			ln, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			stop := make(chan struct{})
+			defer close(stop)
+			defer ln.Close()
+			go func() {
+				c, err := ln.Accept()
+				if err != nil {
+					return
+				}
+				defer c.Close()
+				_ = c.(*net.TCPConn).SetReadBuffer(1024)
+				buf := make([]byte, 1024)
+				for {
+					select {
+					case <-stop:
+						return
+					case <-time.After(delay):
+					}
+					if _, err := c.Read(buf); err != nil {
+						return
+					}
+				}
+			}()
+			f := New(nil)
+			f.Configure(config("tcp", ln.Addr().String()))
+			for range 130 {
+				f.Send(rec(strings.Repeat("x", 7000)))
+			}
+			start := time.Now()
+			f.Close(300 * time.Millisecond)
+			if d := time.Since(start); d > 2*time.Second {
+				t.Errorf("关闭用了 %v", d)
+			}
+		})
+	}
+}
