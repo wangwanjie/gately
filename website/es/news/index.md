@@ -7,6 +7,10 @@ description: Anuncios y notas de cada versión de Gately.
 
 A continuación se listan los anuncios de las versiones principales. Consulta [GitHub Releases](https://github.com/wangwanjie/gately/releases) para ver todos los cambios y las descargas de cada versión.
 
+## [v0.8.3](/es/news/v0.8.3)
+
+31 de diciembre de 2026 · Límites de tasa por ruta, filtro ASN y prefiltro de solicitudes para los sitios; las reglas de ruta pueden servir un panel de navegación, una redirección o archivos estáticos; Tailscale Services da a cada aplicación su propio nombre; los registros de ejecución se pueden reenviar a syslog; certificados comodín con DuckDNS; las actualizaciones por lotes de Docker descargan en paralelo y muestran cada contenedor; el motor del WAF se actualiza a coraza 3.9.0.
+
 ## [v0.8.2](/es/news/v0.8.2)
 
 26 de diciembre de 2026 · Los planes de mantenimiento muestran una página de mantenimiento durante las paradas programadas; las reglas de ruta pueden rechazar una ruta; las instancias favoritas resumen el estado de varios equipos mediante tokens de solo lectura; la búsqueda de actualizaciones de Docker ya no descarga imágenes; la verificación en dos pasos puede confiar en un dispositivo; un canal de aplicación propia de Feishu y nombres de dominio en la lista blanca de la prevención de intrusiones.

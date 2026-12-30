@@ -7,6 +7,10 @@ description: Gately 各版本的發布公告與更新說明。
 
 重要版本的發布公告如下，每個版本的完整變更與下載檔案見 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.8.3](/zh-TW/news/v0.8.3)
+
+2026 年 12 月 31 日 · Web 服務新增按路徑限流、ASN 過濾與請求快篩，分路徑規則可以掛導覽面板、重新導向或靜態檔案；Tailscale Services 讓每個應用程式有自己的名稱；執行日誌可轉發到 syslog；DuckDNS 可申請萬用字元憑證；Docker 批次升級並行拉取並逐個顯示狀態；WAF 引擎更新到 coraza 3.9.0。
+
 ## [v0.8.2](/zh-TW/news/v0.8.2)
 
 2026 年 12 月 26 日 · Web 服務新增維護計畫，升級停機時顯示維護頁；分路徑規則可以直接拒絕存取；實例收藏綁定唯讀權杖後彙總多台狀態；Docker 檢查更新不再下載映像；兩步驟驗證可信任常用裝置；新增飛書自建應用通知管道，入侵防護白名單支援網域。

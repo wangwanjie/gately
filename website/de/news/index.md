@@ -7,6 +7,10 @@ description: Release-Ankündigungen und Versionshinweise zu jeder Gately-Version
 
 Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Downloads jeder Version finden Sie unter [GitHub Releases](https://github.com/wangwanjie/gately/releases).
 
+## [v0.8.3](/de/news/v0.8.3)
+
+31. Dezember 2026 · Ratenbegrenzung pro Pfad, ASN-Filter und ein Anfrage-Vorfilter für Sites; Pfadregeln können ein Navigationspanel, eine Weiterleitung oder statische Dateien ausliefern; Tailscale Services geben jeder Anwendung einen eigenen Namen; Laufzeitprotokolle lassen sich an syslog weiterleiten; Wildcard-Zertifikate mit DuckDNS; Docker-Sammelupdates laden Images parallel und zeigen jeden Container einzeln; die WAF-Engine ist auf coraza 3.9.0 aktualisiert.
+
 ## [v0.8.2](/de/news/v0.8.2)
 
 26. Dezember 2026 · Wartungspläne zeigen während geplanter Ausfälle eine Wartungsseite; Pfadregeln können einen Pfad abweisen; Instanz-Favoriten fassen den Status mehrerer Rechner über schreibgeschützte Tokens zusammen; die Docker-Update-Prüfung lädt keine Images mehr herunter; die Zwei-Faktor-Anmeldung kann einem Gerät vertrauen; dazu ein Kanal für eigene Feishu-Apps und Domainnamen in der Whitelist des Einbruchschutzes.

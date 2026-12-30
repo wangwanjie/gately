@@ -7,6 +7,10 @@ description: Release announcements and notes for each Gately version.
 
 Announcements for major releases are listed below. See [GitHub Releases](https://github.com/wangwanjie/gately/releases) for the full changes and downloads of every version.
 
+## [v0.8.3](/en/news/v0.8.3)
+
+December 31, 2026 · Per-path rate limits, ASN filtering and a request pre-filter for sites; path rules can serve a panel, a redirect or static files; Tailscale Services give each app its own name; runtime logs can be forwarded to syslog; wildcard certificates with DuckDNS; Docker batch upgrades pull in parallel and show each container; the WAF engine is updated to coraza 3.9.0.
+
 ## [v0.8.2](/en/news/v0.8.2)
 
 December 26, 2026 · Maintenance plans show a maintenance page during planned downtime; path rules can reject a path; saved instances summarize the status of several machines through read-only tokens; Docker update checks no longer download images; two-factor sign-in can trust a device; a Feishu custom app channel and domain names in the intrusion protection whitelist.
