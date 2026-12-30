@@ -271,6 +271,14 @@ func (in *Instance) prefilterOn() bool {
 	return in.RegexPrefilter == nil || *in.RegexPrefilter
 }
 
+// correlationRulesFile 是 CRS 的汇总报告规则文件。
+const correlationRulesFile = "RESPONSE-980-CORRELATION.conf"
+
+// quietCorrelation 关掉 980170 的命中日志。它在请求结束后汇总各项异常分，不参与拦截；
+// Coraza 3.9 起各阶段的规则默认都写日志，保留它会让每个命中规则的请求多记一条、命中次数多算一次。
+// 只改日志动作、不移除规则，用户自定义规则里引用它的指令仍然有效。
+const quietCorrelation = "SecRuleUpdateActionById 980170 \"nolog\"\n"
+
 // directives 生成实例的 SecLang 指令。
 func (in *Instance) directives() (string, error) {
 	var b strings.Builder
@@ -333,6 +341,9 @@ func (in *Instance) directives() (string, error) {
 			b.WriteString("Include @owasp_crs/" + f + "\n")
 			if f == lfiRulesFile {
 				b.WriteString(jsonNamesLFIExclusion)
+			}
+			if f == correlationRulesFile {
+				b.WriteString(quietCorrelation)
 			}
 		}
 	}
