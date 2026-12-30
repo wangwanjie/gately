@@ -1,6 +1,7 @@
 // Web 服务（监听与站点）页面的数据结构与纯函数：默认值、草稿规范化、保存前清理、列表摘要与筛选。
 // 不依赖 Vue 与界面，便于 node --test 直接测试；文案由调用方传入或在组件中处理。
-import type { BackendTimeouts, CacheSettings, ClientTimeouts, RateLimitRule, Rewrite } from './components/SiteTraffic.vue'
+import type { BackendTimeouts, CacheSettings, ClientTimeouts, Rewrite } from './components/SiteTraffic.vue'
+import type { RateLimitRule } from './components/SiteRateLimit.vue'
 import type { PathRule, ShareLink } from './components/SiteAccess.vue'
 import { emptyKnockGrant, type KnockGrant } from './siteKnock.ts'
 // errorPages.ts 引入了接口封装（运行时依赖浏览器），这里只取类型，默认值与 emptyErrorPage 保持一致

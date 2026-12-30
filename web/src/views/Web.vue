@@ -451,6 +451,8 @@
                 <el-option v-if="site.waf && !wafInstances.some((w) => w.key === site.waf)" :label="site.waf + t('web.wafMissingSuffix')" :value="site.waf" />
               </el-select>
             </el-form-item>
+            <!-- 限流与 IP 访问控制、WAF 归入同一安全视图，支持整站与按路径独立开关 -->
+            <SiteRateLimit v-model:site="site" />
             <!-- 不常用的访问控制与认证细节收在「高级设置」里；有改动时打开编辑框自动展开 -->
             <AdvancedToggle v-model="siteSecAdv" :count="siteSecurityAdvCount(site, forwardAuthOn)" />
             <div v-show="siteSecAdv">
@@ -588,6 +590,7 @@ import NginxImport from '../components/NginxImport.vue'
 import QuickSite from '../components/QuickSite.vue'
 import RouteMatch from '../components/RouteMatch.vue'
 import SiteTraffic, { type CacheTarget } from '../components/SiteTraffic.vue'
+import SiteRateLimit from '../components/SiteRateLimit.vue'
 import SiteStats from '../components/SiteStats.vue'
 import SiteDiagnose from '../components/SiteDiagnose.vue'
 import SiteConns from '../components/SiteConns.vue'
