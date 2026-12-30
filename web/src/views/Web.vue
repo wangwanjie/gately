@@ -452,6 +452,7 @@
             <!-- 敲门准入与登录后放行：敲门模块未启用且站点没有设置时不显示 -->
             <SiteKnock v-if="knockAvailable || site.knock || site.knockGrant.rule" v-model:site="site" :listener="siteAccessListener" :is-default="siteIsDefault" />
             <SiteAccess v-model:site="site" :tls="siteTls" :port="sitePort" :ip-lists="ipLists" />
+            <SitePreFilter v-model:site="site" />
             <el-form-item v-if="wafAvailable" :label="t('web.wafInstance')">
               <el-select v-model="site.waf" clearable value-on-clear="" :placeholder="t('web.wafNone')" class="w-260">
                 <el-option v-for="w in wafInstances" :key="w.key" :label="w.name" :value="w.key" />
@@ -598,6 +599,7 @@ import QuickSite from '../components/QuickSite.vue'
 import RouteMatch from '../components/RouteMatch.vue'
 import SiteTraffic, { type CacheTarget } from '../components/SiteTraffic.vue'
 import SiteRateLimit from '../components/SiteRateLimit.vue'
+import SitePreFilter from '../components/SitePreFilter.vue'
 import SiteStats from '../components/SiteStats.vue'
 import SiteDiagnose from '../components/SiteDiagnose.vue'
 import SiteConns from '../components/SiteConns.vue'
