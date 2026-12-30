@@ -3,6 +3,7 @@ package thirdauth
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -403,5 +404,39 @@ func TestSubClaimUnsafeSubError(t *testing.T) {
 	_, err := buildOIDCIdentity("oidc", ClaimSub, "a b", "", "", "")
 	if err == nil || !strings.Contains(err.Error(), "含空白") {
 		t.Errorf("应报 sub 含非法字符: %v", err)
+	}
+}
+
+// GitHub 用户名可以是纯数字：把用户名改成他人的数字 ID 不能命中允许列表里他人的 ID 条目，按自己的 ID 列出时仍可登录。
+func TestGitHubNumericLogin(t *testing.T) {
+	old := Endpoints
+	t.Cleanup(func() { Endpoints = old })
+	body := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, body) }))
+	defer srv.Close()
+	Endpoints.GitHub.User = srv.URL
+	p := Provider{Key: "github", Type: "github"}
+	for _, c := range []struct {
+		user, entry string
+		want        bool
+	}{
+		{`{"login":"octo-owner","id":900000123}`, "github:900000123", true},
+		{`{"login":"octo-owner","id":900000123}`, "github:octo-owner", true},
+		{`{"login":"900000123","id":900000789}`, "github:900000123", false},
+		{`{"login":"900000123","id":900000789}`, "github:900000789", true},
+		{`{"login":"900000123","id":900000789}`, "github:*", true},
+	} {
+		body = c.user
+		id, err := p.githubIdentity(t.Context(), "t")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if Allowed([]string{c.entry}, id) != c.want {
+			t.Errorf("%s 对 %s 应为 %v", c.user, c.entry, c.want)
+		}
+	}
+	body = `{"login":"900000123"}`
+	if _, err := p.githubIdentity(t.Context(), "t"); err == nil {
+		t.Error("没有 ID 的纯数字用户名应拒绝")
 	}
 }

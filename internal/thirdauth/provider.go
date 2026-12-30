@@ -322,9 +322,21 @@ func (p Provider) githubIdentity(ctx context.Context, token string) (Identity, e
 	if u.Login == "" {
 		return Identity{}, errors.New("未获取到 GitHub 用户名")
 	}
-	id := Identity{Provider: p.Key, Primary: u.Login}
+	num := ""
 	if u.ID != 0 {
-		id.Aliases = []string{strconv.FormatInt(u.ID, 10)}
+		num = strconv.FormatInt(u.ID, 10)
+	}
+	// GitHub 允许纯数字的用户名，它可能等于他人的数字 ID，从而命中允许列表里他人的 ID 条目：
+	// 这类账号只按自己的数字 ID 识别
+	if isAllDigits(u.Login) {
+		if num == "" {
+			return Identity{}, errors.New("未获取到 GitHub 数字 ID，用户名为纯数字时无法识别")
+		}
+		return Identity{Provider: p.Key, Primary: num}, nil
+	}
+	id := Identity{Provider: p.Key, Primary: u.Login}
+	if num != "" {
+		id.Aliases = []string{num}
 	}
 	return id, nil
 }
