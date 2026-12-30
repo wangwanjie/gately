@@ -284,6 +284,10 @@ function onPreset(kind: 'probes' | 'uas' | 'header') {
   gap: var(--g-space-2);
   align-items: center;
 }
+/* 间距由 gap 控制，去掉相邻按钮默认的左边距，换行后左侧对齐 */
+.pf-presets .el-button + .el-button {
+  margin-left: 0;
+}
 .pf-list {
   width: 100%;
   display: flex;
