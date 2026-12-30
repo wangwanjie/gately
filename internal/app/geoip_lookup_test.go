@@ -36,7 +36,7 @@ func loadTestCityDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(tempDir(t), "city.mmdb")
-	if _, err := geoip.Save(path, &buf); err != nil {
+	if _, err := geoip.Save(path, &buf, geoip.KindCountry); err != nil {
 		t.Fatal(err)
 	}
 	if err := geoip.Default.Load(path); err != nil {
@@ -64,7 +64,7 @@ func loadTestASNDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(tempDir(t), "asn.mmdb")
-	if _, err := geoip.Save(path, &buf); err != nil {
+	if _, err := geoip.Save(path, &buf, geoip.KindASN); err != nil {
 		t.Fatal(err)
 	}
 	if err := geoip.DefaultASN.Load(path); err != nil {

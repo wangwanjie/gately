@@ -202,7 +202,7 @@ func testCountryDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "c.mmdb")
-	if _, err := geoip.Save(path, &buf); err != nil {
+	if _, err := geoip.Save(path, &buf, geoip.KindCountry); err != nil {
 		t.Fatal(err)
 	}
 	if err := geoip.Default.Load(path); err != nil {

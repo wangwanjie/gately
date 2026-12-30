@@ -39,7 +39,7 @@ func buildDB(t *testing.T) []byte {
 
 func TestLookupAndFallback(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.mmdb")
-	if _, err := Save(path, bytes.NewReader(buildDB(t))); err != nil {
+	if _, err := Save(path, bytes.NewReader(buildDB(t)), KindCountry); err != nil {
 		t.Fatal(err)
 	}
 	d := &DB{}
@@ -69,10 +69,10 @@ func TestLookupAndFallback(t *testing.T) {
 func TestSaveRejectsInvalidAndKeepsOld(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.mmdb")
 	good := buildDB(t)
-	if _, err := Save(path, bytes.NewReader(good)); err != nil {
+	if _, err := Save(path, bytes.NewReader(good), KindCountry); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Save(path, bytes.NewReader([]byte("garbage"))); err == nil {
+	if _, err := Save(path, bytes.NewReader([]byte("garbage")), KindCountry); err == nil {
 		t.Fatal("无效文件应被拒绝")
 	}
 	data, _ := os.ReadFile(path)
@@ -141,7 +141,7 @@ func buildCityDB(t *testing.T) []byte {
 
 func TestLookupCity(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.mmdb")
-	if _, err := Save(path, bytes.NewReader(buildCityDB(t))); err != nil {
+	if _, err := Save(path, bytes.NewReader(buildCityDB(t)), KindCountry); err != nil {
 		t.Fatal(err)
 	}
 	d := &DB{}
@@ -192,7 +192,7 @@ func TestLookupCity(t *testing.T) {
 
 func TestLookupCountryDB(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.mmdb")
-	if _, err := Save(path, bytes.NewReader(buildDB(t))); err != nil {
+	if _, err := Save(path, bytes.NewReader(buildDB(t)), KindCountry); err != nil {
 		t.Fatal(err)
 	}
 	d := &DB{}
@@ -236,7 +236,7 @@ func TestSaveCompressed(t *testing.T) {
 
 	for name, data := range map[string][]byte{"gz": gz.Bytes(), "tar.gz": tgz.Bytes()} {
 		path := filepath.Join(t.TempDir(), "c.mmdb")
-		n, err := Save(path, bytes.NewReader(data))
+		n, err := Save(path, bytes.NewReader(data), KindCountry)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -245,10 +245,10 @@ func TestSaveCompressed(t *testing.T) {
 			t.Fatalf("%s: 解压结果不符", name)
 		}
 	}
-	if _, err := Save(filepath.Join(t.TempDir(), "c.mmdb"), bytes.NewReader(noMMDB.Bytes())); err == nil {
+	if _, err := Save(filepath.Join(t.TempDir(), "c.mmdb"), bytes.NewReader(noMMDB.Bytes()), KindCountry); err == nil {
 		t.Fatal("不含 .mmdb 的压缩包应被拒绝")
 	}
-	if _, err := Save(filepath.Join(t.TempDir(), "c.mmdb"), bytes.NewReader([]byte{0x1f, 0x8b, 0, 0})); err == nil {
+	if _, err := Save(filepath.Join(t.TempDir(), "c.mmdb"), bytes.NewReader([]byte{0x1f, 0x8b, 0, 0}), KindCountry); err == nil {
 		t.Fatal("损坏的 gzip 应被拒绝")
 	}
 }

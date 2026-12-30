@@ -256,9 +256,54 @@ func unpack(r io.Reader) (io.Reader, error) {
 	return br, nil
 }
 
-// Save 把数据库内容原子写入 path 并校验可读，返回写入的字节数。内容可以是 .mmdb，
+// Kind 是数据库的用途，导入时据此确认库中有需要的数据。
+type Kind int
+
+const (
+	// KindCountry 为国家或城市库
+	KindCountry Kind = iota
+	// KindASN 为 ASN 库
+	KindASN
+)
+
+// maxKindScan 限制确认用途时检查的网段数：用途相符的库前几条就有需要的字段。
+const maxKindScan = 20000
+
+// checkKind 确认库中有 kind 需要的字段。国家库与 ASN 库都是有效的 .mmdb，传错位置后每个地址都查不到结果，
+// 「仅允许」模式会因此拒绝全部公网访客，所以在导入时就拒绝。
+func checkKind(r *maxminddb.Reader, kind Kind) error {
+	hasCountry, hasASN := false, false
+	n := 0
+	for res := range r.Networks() {
+		if n++; n > maxKindScan {
+			break
+		}
+		var c record
+		if res.Decode(&c) == nil && (c.Country.ISOCode != "" || c.Registered.ISOCode != "") {
+			hasCountry = true
+		}
+		var a asnRecord
+		if res.Decode(&a) == nil && a.Number != 0 {
+			hasASN = true
+		}
+		if (kind == KindCountry && hasCountry) || (kind == KindASN && hasASN) {
+			return nil
+		}
+	}
+	switch {
+	case kind == KindASN && hasCountry:
+		return errors.New("这是国家或城市库，请在「GeoIP 数据库」中导入")
+	case kind == KindASN:
+		return errors.New("数据库中没有 ASN 数据")
+	case hasASN:
+		return errors.New("这是 ASN 库，请在「ASN 数据库」中导入")
+	}
+	return errors.New("数据库中没有国家数据")
+}
+
+// Save 把数据库内容原子写入 path 并校验可读、内容与用途 kind 相符，返回写入的字节数。内容可以是 .mmdb，
 // 也可以是 gzip 压缩的 .mmdb.gz 或含 .mmdb 的 .tar.gz。校验失败时不会覆盖已有文件。
-func Save(path string, r io.Reader) (int64, error) {
+func Save(path string, r io.Reader, kind Kind) (int64, error) {
 	r, err := unpack(r)
 	if err != nil {
 		return 0, err
@@ -285,7 +330,11 @@ func Save(path string, r io.Reader) (int64, error) {
 	if err != nil {
 		return 0, errors.New("不是有效的 MaxMind 数据库（.mmdb）")
 	}
+	err = checkKind(check, kind)
 	_ = check.Close()
+	if err != nil {
+		return 0, err
+	}
 	if err := os.Chmod(tmp.Name(), 0o600); err != nil {
 		return 0, err
 	}
@@ -293,7 +342,7 @@ func Save(path string, r io.Reader) (int64, error) {
 }
 
 // Download 用 client 从 url 下载数据库到 path；client 为 nil 时使用 5 分钟超时的默认客户端。
-func Download(client *http.Client, url, path string) (int64, error) {
+func Download(client *http.Client, url, path string, kind Kind) (int64, error) {
 	if client == nil {
 		client = outbound.NewClient(5 * time.Minute)
 	}
@@ -305,5 +354,5 @@ func Download(client *http.Client, url, path string) (int64, error) {
 	if resp.StatusCode != http.StatusOK {
 		return 0, fmt.Errorf("下载失败: HTTP %d", resp.StatusCode)
 	}
-	return Save(path, resp.Body)
+	return Save(path, resp.Body, kind)
 }

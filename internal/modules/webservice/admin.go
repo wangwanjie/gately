@@ -97,7 +97,8 @@ func (m *Module) loadGeoIP(w http.ResponseWriter) {
 	httpx.OK(w, geoip.Default.Info())
 }
 
-func (m *Module) saveUploadedMMDB(w http.ResponseWriter, r *http.Request, dst string, load func(http.ResponseWriter)) {
+// saveUploadedMMDB 保存上传的数据库到 dst 并加载，kind 为它的用途。
+func (m *Module) saveUploadedMMDB(w http.ResponseWriter, r *http.Request, dst string, kind geoip.Kind, load func(http.ResponseWriter)) {
 	r.Body = http.MaxBytesReader(w, r.Body, 257<<20)
 	f, _, err := r.FormFile("file")
 	if err != nil {
@@ -105,14 +106,15 @@ func (m *Module) saveUploadedMMDB(w http.ResponseWriter, r *http.Request, dst st
 		return
 	}
 	defer f.Close()
-	if _, err := geoip.Save(dst, f); err != nil {
+	if _, err := geoip.Save(dst, f, kind); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
 	load(w)
 }
 
-func (m *Module) downloadMMDB(w http.ResponseWriter, r *http.Request, dst string, load func(http.ResponseWriter)) {
+// downloadMMDB 从请求中的地址下载数据库到 dst 并加载，kind 为它的用途。
+func (m *Module) downloadMMDB(w http.ResponseWriter, r *http.Request, dst string, kind geoip.Kind, load func(http.ResponseWriter)) {
 	var req geoipDownload
 	if err := httpx.ReadJSON(r, &req); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
@@ -127,7 +129,7 @@ func (m *Module) downloadMMDB(w http.ResponseWriter, r *http.Request, dst string
 		httpx.Error(w, http.StatusBadRequest, "%v", err)
 		return
 	}
-	if _, err := geoip.Download(proxyx.Client(req.Proxy, 5*time.Minute, false), u, dst); err != nil {
+	if _, err := geoip.Download(proxyx.Client(req.Proxy, 5*time.Minute, false), u, dst, kind); err != nil {
 		httpx.Error(w, http.StatusBadGateway, "%v", err)
 		return
 	}
@@ -135,11 +137,11 @@ func (m *Module) downloadMMDB(w http.ResponseWriter, r *http.Request, dst string
 }
 
 func (m *Module) handleGeoIPUpload(w http.ResponseWriter, r *http.Request) {
-	m.saveUploadedMMDB(w, r, m.geoipPath(), m.loadGeoIP)
+	m.saveUploadedMMDB(w, r, m.geoipPath(), geoip.KindCountry, m.loadGeoIP)
 }
 
 func (m *Module) handleGeoIPDownload(w http.ResponseWriter, r *http.Request) {
-	m.downloadMMDB(w, r, m.geoipPath(), m.loadGeoIP)
+	m.downloadMMDB(w, r, m.geoipPath(), geoip.KindCountry, m.loadGeoIP)
 }
 
 func (m *Module) handleGeoIPDelete(w http.ResponseWriter, _ *http.Request) {
@@ -166,11 +168,11 @@ func (m *Module) loadASNGeoIP(w http.ResponseWriter) {
 }
 
 func (m *Module) handleASNGeoIPUpload(w http.ResponseWriter, r *http.Request) {
-	m.saveUploadedMMDB(w, r, m.asnGeoipPath(), m.loadASNGeoIP)
+	m.saveUploadedMMDB(w, r, m.asnGeoipPath(), geoip.KindASN, m.loadASNGeoIP)
 }
 
 func (m *Module) handleASNGeoIPDownload(w http.ResponseWriter, r *http.Request) {
-	m.downloadMMDB(w, r, m.asnGeoipPath(), m.loadASNGeoIP)
+	m.downloadMMDB(w, r, m.asnGeoipPath(), geoip.KindASN, m.loadASNGeoIP)
 }
 
 func (m *Module) handleASNGeoIPDelete(w http.ResponseWriter, _ *http.Request) {

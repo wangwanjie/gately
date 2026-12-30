@@ -2,9 +2,15 @@ package webservice
 
 import (
 	"bytes"
+	"encoding/json"
+	"mime/multipart"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"net/netip"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/maxmind/mmdbwriter"
@@ -44,7 +50,7 @@ func loadTestASNDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := filepath.Join(t.TempDir(), "asn.mmdb")
-	if _, err := geoip.Save(p, &buf); err != nil {
+	if _, err := geoip.Save(p, &buf, geoip.KindASN); err != nil {
 		t.Fatal(err)
 	}
 	if err := geoip.DefaultASN.Load(p); err != nil {
@@ -121,5 +127,70 @@ func TestASNFilterValidationAndPermits(t *testing.T) {
 	resolved := geoip.DefaultASN.Resolve([]uint32{13335, 99999})
 	if len(resolved) != 1 || resolved[0].Org != "CLOUDFLARENET" {
 		t.Fatalf("按编号解析 ASN 组织名失败: %+v", resolved)
+	}
+}
+
+// TestUploadWrongKind 验证国家库与 ASN 库传错位置时拒绝导入，且不影响已导入的数据库。
+func TestUploadWrongKind(t *testing.T) {
+	testCountryDB(t)
+	loadTestASNDB(t)
+	f := newRouteFixture(t)
+	upload := func(h http.HandlerFunc, data []byte) (int, string) {
+		var body bytes.Buffer
+		mw := multipart.NewWriter(&body)
+		fw, _ := mw.CreateFormFile("file", "x.mmdb")
+		_, _ = fw.Write(data)
+		_ = mw.Close()
+		r := httptest.NewRequest(http.MethodPost, "/", &body)
+		r.Header.Set("Content-Type", mw.FormDataContentType())
+		w := httptest.NewRecorder()
+		h(w, r)
+		return w.Code, w.Body.String()
+	}
+	build := func(rec mmdbtype.Map) []byte {
+		w, err := mmdbwriter.New(mmdbwriter.Options{DatabaseType: "X", RecordSize: 24})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, n, _ := net.ParseCIDR("9.9.9.0/24")
+		if err := w.Insert(n, rec); err != nil {
+			t.Fatal(err)
+		}
+		var buf bytes.Buffer
+		if _, err := w.WriteTo(&buf); err != nil {
+			t.Fatal(err)
+		}
+		return buf.Bytes()
+	}
+	country := build(mmdbtype.Map{"country": mmdbtype.Map{"iso_code": mmdbtype.String("US")}})
+	asn := build(mmdbtype.Map{"autonomous_system_number": mmdbtype.Uint32(19281)})
+	if code, body := upload(f.m.handleASNGeoIPUpload, country); code != http.StatusBadRequest || !strings.Contains(body, "GeoIP 数据库") {
+		t.Errorf("国家库传到 ASN 位置应拒绝: %d %s", code, body)
+	}
+	if code, body := upload(f.m.handleGeoIPUpload, asn); code != http.StatusBadRequest || !strings.Contains(body, "ASN 数据库") {
+		t.Errorf("ASN 库传到国家位置应拒绝: %d %s", code, body)
+	}
+	if _, err := os.Stat(f.m.asnGeoipPath()); err == nil {
+		t.Error("拒绝的数据库不应落盘")
+	}
+	if geoip.DefaultASN.Lookup(netip.MustParseAddr("8.8.8.8")).Number != 15169 {
+		t.Error("拒绝导入后原数据库应继续生效")
+	}
+	if code, body := upload(f.m.handleASNGeoIPUpload, asn); code != http.StatusOK {
+		t.Fatalf("ASN 库应导入成功: %d %s", code, body)
+	}
+	// 更换数据库后检索结果随之更新；编号没有组织名时也能查到
+	w := httptest.NewRecorder()
+	f.m.handleASNGeoIPSearch(w, httptest.NewRequest(http.MethodGet, "/?ids=AS19281,x,15169", nil))
+	var res asnSearchResult
+	if err := json.Unmarshal(w.Body.Bytes(), &res); err != nil || !res.Loaded || res.Total != 1 || len(res.Items) != 1 || res.Items[0].Number != 19281 {
+		t.Fatalf("更换数据库后的检索结果不符: %s", w.Body)
+	}
+	w = httptest.NewRecorder()
+	f.m.handleASNGeoIPDelete(w, httptest.NewRequest(http.MethodDelete, "/", nil))
+	w = httptest.NewRecorder()
+	f.m.handleASNGeoIPSearch(w, httptest.NewRequest(http.MethodGet, "/?q=19281", nil))
+	if !strings.Contains(w.Body.String(), `"loaded":false`) || !strings.Contains(w.Body.String(), `"items":[]`) {
+		t.Fatalf("移除后应返回未加载: %s", w.Body)
 	}
 }
