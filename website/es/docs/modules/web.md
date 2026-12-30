@@ -496,6 +496,22 @@ Con una base GeoIP importada, la interfaz de administración muestra la ubicaci�
 - Se desactiva en «Ajustes globales → Mostrar ubicación de IP»; el ajuste solo afecta a este navegador;
 - La región y la ciudad proceden de bases de direcciones públicas. Las direcciones IPv6 y de redes móviles suelen ubicarse donde las registró el operador, así que tómalas como orientación.
 
+### Prefiltro de solicitudes {#pre-filter}
+
+Active **Prefiltro de solicitudes** (`preFilter`) en la pestaña **Seguridad** del editor del sitio para descartar sondeos de escáneres y peticiones sin cabeceras obligatorias mediante patrones literales **después del filtro de país y antes del límite de tasa y el WAF**, sin sobrecarga de expresiones regulares (funciona incluso en compilaciones con `-tags no_waf`). Al desactivar el interruptor se conservan las reglas en borrador.
+
+| Campo | Descripción |
+| --- | --- |
+| `denyPaths` | Prefijos de ruta bloqueados sin distinguir mayúsculas (`/` no permitido), como `/.env`, `/.git/`, `/wp-login.php` |
+| `denySubstrings` | Subcadenas literales prohibidas en la URI original y la consulta (sin distinguir mayúsculas), como `..;`, `%2eenv`, `169.254.169.254` |
+| `denyUserAgents` | Palabras clave prohibidas en `User-Agent` (sin distinguir mayúsculas), como `sqlmap`, `nikto`, `nuclei` |
+| `headerRules` | Reglas de cabeceras obligatorias por límites de segmento y método HTTP (`path`, `requiredHeaders`, opcional `methods`, `exemptPaths`, `exemptMethods`) |
+| `action` | Respuesta al bloquear: vacío sigue el rechazo del sitio, o elija `403`, `404` o `close` (cierra la conexión, registrado como 444) |
+
+- **Normalización anti-evasión («amplio al bloquear, estricto al eximir»)**: las rutas se normalizan tanto con limpieza estándar (`.`, `..`, `/` repetidas) como con limpieza laxa compatible con Tomcat/Windows (`\` a `/` y eliminación de parámetros `;`). `denyPaths` y `headerRules.path` actúan si coincide la ruta original, cualquiera de las dos normalizaciones o su forma en minúsculas, impidiendo evasiones como `/public/../.env`, `/.env;jsessionid=1`, `/api;v=1/ping` o `/API/ping`. En cambio, `exemptPaths` exige que ambas normalizaciones coincidan y no haya `;` ni `\`, bloqueando rutas como `/api/public/..;/secret`.
+- **Métricas e integración**: los bloqueos suman en el contador de control de acceso (`ip`) sin alterar las métricas de `waf`, y emiten un evento `waf.blocked` con `ip`, `host`, `path` y `reason` (como `path:/.env`, `uri:..;`, `ua:sqlmap`, `missing-header:X-Client-Id`), compatible de inmediato con los preajustes de [Prevención de intrusiones](/es/docs/modules/guard) y reglas de notificación filtrables por `reason`.
+- Las cabeceras pueden falsificarse con scripts; úselas contra escáneres genéricos, nunca en lugar de la autenticación.
+
 ## Backends por ruta
 
 Envía a otros backends las peticiones de un sitio bajo un prefijo de ruta, como `location /api/ { proxy_pass ...; }` de nginx. Añádelos en «Backends por ruta», en la página «Básico» del editor del sitio. Está disponible en todos los tipos de sitio excepto el de cierre de conexión.

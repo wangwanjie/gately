@@ -496,6 +496,22 @@ Avec une base GeoIP importée, l'interface d'administration indique la localisat
 - Désactivable dans « Paramètres globaux → Afficher la localisation des IP » ; le réglage s'applique à ce navigateur uniquement ;
 - La région et la ville proviennent de bases d'adresses publiques. Les adresses IPv6 et mobiles sont souvent rattachées au lieu d'enregistrement de l'opérateur : considérez-les comme une indication.
 
+### Pré-filtre de requêtes {#pre-filter}
+
+Activez **Pré-filtre de requêtes** (`preFilter`) dans l'onglet **Sécurité** de l'éditeur de site pour bloquer les sondes de scanners et requêtes sans en-tête requis par motifs littéraux **après le filtrage par pays et avant le limiteur de débit et le WAF**, sans moteur regex (reste actif même dans les builds `-tags no_waf`). Désactiver l'interrupteur conserve vos règles en brouillon.
+
+| Champ | Description |
+| --- | --- |
+| `denyPaths` | Préfixes de chemin bloqués insensibles à la casse (`/` interdit), ex. `/.env`, `/.git/`, `/wp-login.php` |
+| `denySubstrings` | Sous-chaînes littérales interdites dans l'URI brute et la requête (insensible à la casse), ex. `..;`, `%2eenv`, `169.254.169.254` |
+| `denyUserAgents` | Mots-clés interdits dans `User-Agent` (insensible à la casse), ex. `sqlmap`, `nikto`, `nuclei` |
+| `headerRules` | Règles d'en-têtes requis par frontière de segment et méthode HTTP (`path`, `requiredHeaders`, optionnel `methods`, `exemptPaths`, `exemptMethods`) |
+| `action` | Réponse en cas de blocage : vide suit le refus du site, ou `403`, `404`, `close` (ferme la connexion, journalisé 444) |
+
+- **Normalisation anti-contournement (« large au blocage, stricte à l'exemption »)** : les chemins subissent à la fois un nettoyage standard (`.`, `..`, `/` consécutifs) et un nettoyage tolérant Tomcat/Windows (`\` vers `/` et suppression des paramètres `;`). `denyPaths` et `headerRules.path` bloquent dès qu'une des formes (brute, standard, tolérante ou minuscule) correspond, neutralisant `/public/../.env`, `/.env;jsessionid=1`, `/api;v=1/ping` et `/API/ping`. À l'inverse, `exemptPaths` exige l'accord des deux normalisations sans `;` ni `\`, empêchant `/api/public/..;/secret`.
+- **Métriques et intégration** : les blocages s'ajoutent au compteur de contrôle d'accès (`ip`) sans polluer `waf`, et publient un événement `waf.blocked` avec `ip`, `host`, `path` et `reason` (ex. `path:/.env`, `uri:..;`, `ua:sqlmap`, `missing-header:X-Client-Id`), exploitable directement par la [Prévention d'intrusion](/fr/docs/modules/guard) et les notifications filtrables par `reason`.
+- Les en-têtes pouvant être forgés par script, ces règles stoppent les scanners aveugles sans remplacer l'authentification.
+
 ## Backends par chemin
 
 Envoyez vers d'autres backends les requêtes d'un site sous un préfixe de chemin, comme `location /api/ { proxy_pass ...; }` de nginx. Ajoutez-les sous « Backends par chemin » dans la page « Général » de l'éditeur de site. Tous les types de site les prennent en charge, sauf celui qui ferme la connexion.

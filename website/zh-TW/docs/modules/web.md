@@ -496,6 +496,22 @@ https://auth.example.com/__gately_auth/oauth/callback
 - 「全域設定 → 顯示 IP 歸屬地」可關閉，只對目前瀏覽器生效；
 - 省市來自公開的位址庫，IPv6 與行動網路位址常被歸到電信商登記地（例如許多家用寬頻 IPv6 顯示為北京），僅供參考。
 
+### 請求快篩 {#pre-filter}
+
+在站點編輯框「安全」頁中啟用「請求快篩」（`preFilter`），可在**國家過濾之後、限流與 WAF 之前**依純字面特徵攔截掃描探測與缺標頭請求，零正則引擎開銷（即使使用 `-tags no_waf` 裁剪建置未編譯 WAF 模組，請求快篩依然獨立生效）。關閉開關時保留已填規則草稿。
+
+| 欄位 | 說明 |
+| --- | --- |
+| `denyPaths` | 禁止造訪的路徑前綴（不分大小寫，不能為 `/`），如 `/.env`、`/.git/`、`/wp-login.php` |
+| `denySubstrings` | 原始請求 URI 與查詢字串禁止包含的字面特徵（不分大小寫），如 `..;`、`%2eenv`、`169.254.169.254` |
+| `denyUserAgents` | User-Agent 禁止包含的關鍵字（不分大小寫），如 `sqlmap`、`nikto`、`nuclei` |
+| `headerRules` | 依路徑段邊界與 HTTP 方法校驗必帶請求標頭（`path`、`requiredHeaders`，可選 `methods`、`exemptPaths`、`exemptMethods`） |
+| `action` | 命中後的回應方式：留空跟隨站點「拒絕方式」，或單獨指定 `403`、`404`、`close`（直接中斷連線，記為 444） |
+
+- **路徑防繞過設計（「攔截取寬、豁免取嚴」）**：請求快篩對路徑同時執行標準路徑清理（消除 `..`、`.` 與連續 `/`）與相容 Tomcat/Windows 的寬鬆清理（將 `\` 轉為 `/` 並剝離每段 `;` 矩陣參數）。`denyPaths` 與 `headerRules.path` 對原始路徑、兩種正規化路徑及小寫形式任一命中即攔截（阻止 `/public/../.env`、`/.env;jsessionid=1`、`/api;v=1/ping`、`/API/ping` 等變形繞過）；而 `exemptPaths` 必須兩種正規化路徑同時精確命中且路徑本身不含 `;` 與 `\` 才予以豁免，防止 `/api/public/..;/secret` 借豁免前綴穿越。
+- **統計與聯動**：命中請求計入站點存取控制攔截計數（`ip`），不污染 WAF 計數；同時發布 `waf.blocked` 事件，在 `Fields` 中附帶 `ip`、`host`、`path` 與 `reason` 欄位（如 `path:/.env`、`uri:..;`、`ua:sqlmap`、`missing-header:X-Client-Id`），[入侵防護](/zh-TW/docs/modules/guard)的「WAF 攔截」預設與通知規則可直接聯動，也可依 `reason` 細分過濾。
+- 請求標頭可由腳本自行構造，必帶請求標頭規則適合攔截通用盲掃工具，不能取代身分認證。
+
 ## 依路徑分流後端
 
 把站台某個路徑前綴下的請求送到其他後端，適用於「中斷連線」以外的全部站台類型，相當於 nginx 的 `location /api/ { proxy_pass ...; }`。在站台編輯視窗「基本」頁的「分路徑後端」中新增。

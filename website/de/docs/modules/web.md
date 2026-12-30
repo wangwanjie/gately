@@ -496,6 +496,22 @@ Mit importierter GeoIP-Datenbank zeigt die Verwaltungsoberfläche überall, wo I
 - Abschalten unter „Globale Einstellungen → IP-Standort anzeigen“; die Einstellung gilt nur für den aktuellen Browser;
 - Region und Stadt stammen aus öffentlichen Adressdatenbanken. IPv6- und Mobilfunkadressen werden oft dem Registrierungsort des Providers zugeordnet, betrachten Sie sie daher als Anhaltspunkt.
 
+### Anfrage-Vorfilter {#pre-filter}
+
+Aktivieren Sie den **Anfrage-Vorfilter** (`preFilter`) auf dem Tab **Sicherheit** des Website-Editors, um Scanner-Probes und Anfragen ohne Pflicht-Header **nach dem Länderfilter und vor Ratenbegrenzung sowie WAF** anhand fester Muster abzuweisen – ganz ohne Regex-Overhead (funktioniert auch in Builds mit `-tags no_waf`). Beim Deaktivieren bleiben Ihre Entwurfsregeln erhalten.
+
+| Feld | Beschreibung |
+| --- | --- |
+| `denyPaths` | Blockierte Pfadpräfixe ohne Groß-/Kleinschreibung (`/` ist unzulässig), z. B. `/.env`, `/.git/`, `/wp-login.php` |
+| `denySubstrings` | Verbotene Teilstrings in roher Anfrage-URI und Query-String (ohne Groß-/Kleinschreibung), z. B. `..;`, `%2eenv`, `169.254.169.254` |
+| `denyUserAgents` | Verbotene Stichwörter im `User-Agent` (ohne Groß-/Kleinschreibung), z. B. `sqlmap`, `nikto`, `nuclei` |
+| `headerRules` | Pflicht-Header-Regeln nach Pfadsegmentgrenzen und HTTP-Methoden (`path`, `requiredHeaders`, optional `methods`, `exemptPaths`, `exemptMethods`) |
+| `action` | Sperrantwort: leer folgt der Website-Ablehnung, oder explizit `403`, `404` bzw. `close` (Verbindung trennen, protokolliert als 444) |
+
+- **Traversal-sichere Normalisierung („breit blockieren, streng ausnehmen“)**: Pfade werden sowohl standardmäßig (`.`/`..`/doppelte `/`) als auch tolerant für Tomcat/Windows (`\` zu `/`, `;`-Matrixparameter entfernt) normalisiert. `denyPaths` und `headerRules.path` greifen, sobald der Rohpfad, eine der beiden Normalisierungen oder die Kleinschreibung passt – so werden `/public/../.env`, `/.env;jsessionid=1`, `/api;v=1/ping` und `/API/ping` blockiert. `exemptPaths` gilt hingegen nur, wenn beide Normalisierungen übereinstimmen und weder `;` noch `\` vorkommen, was Umgehungen wie `/api/public/..;/secret` verhindert.
+- **Statistik und Integration**: Treffer zählen zur Zugriffskontrolle (`ip`), ohne `waf`-Zähler zu verfälschen, und senden ein `waf.blocked`-Ereignis mit `ip`, `host`, `path` und `reason` (z. B. `path:/.env`, `uri:..;`, `ua:sqlmap`, `missing-header:X-Client-Id`), sodass [Angriffsschutz](/de/docs/modules/guard)-Vorlagen und Benachrichtigungen direkt funktionieren und nach `reason` filtern können.
+- Anfrage-Header lassen sich per Skript fälschen; Pflicht-Header-Regeln dienen gegen blinde Scanner, nicht als Ersatz für Authentifizierung.
+
 ## Backends pro Pfad
 
 Leiten Sie Anfragen einer Site unter einem Pfadpräfix an andere Backends weiter, wie nginx `location /api/ { proxy_pass ...; }`. Fügen Sie sie unter „Backends pro Pfad“ auf der Seite „Allgemein“ des Site-Editors hinzu. Alle Site-Typen außer „Verbindung schließen“ unterstützen sie.

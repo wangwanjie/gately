@@ -496,6 +496,22 @@ With a GeoIP database imported, the admin UI shows where an IP address is locate
 - Turn it off under "Global settings → Show IP location"; the setting applies to the current browser only;
 - Regions and cities come from public address databases. IPv6 and mobile network addresses are often placed where the carrier registered them, so treat them as a hint.
 
+### Request pre-filter {#pre-filter}
+
+Enable **Request pre-filter** (`preFilter`) on the site editor's **Security** tab to drop scanner probes and requests missing required headers by literal patterns **after country filtering and before rate limiting and the WAF**, with zero regex engine overhead (it also works when Gately is built with `-tags no_waf`). Turning the toggle off keeps your draft rules.
+
+| Field | Description |
+| --- | --- |
+| `denyPaths` | Case-insensitive blocked path prefixes (root `/` is disallowed), such as `/.env`, `/.git/`, `/wp-login.php` |
+| `denySubstrings` | Case-insensitive literal substrings blocked in the raw request URI and query string, such as `..;`, `%2eenv`, `169.254.169.254` |
+| `denyUserAgents` | Case-insensitive keywords blocked in `User-Agent`, such as `sqlmap`, `nikto`, `nuclei` |
+| `headerRules` | Required-header rules matched on path segment boundaries and HTTP methods (`path`, `requiredHeaders`, optional `methods`, `exemptPaths`, `exemptMethods`) |
+| `action` | Response on match: empty follows the site's deny action, or choose `403`, `404`, or `close` (drop connection, logged as 444) |
+
+- **Traversal-safe normalization ("permissive on block, strict on exempt")**: paths are normalized with both standard path cleaning (resolving `.`, `..`, and duplicate `/`) and loose Tomcat/Windows cleaning (turning `\` into `/` and stripping `;` matrix parameters). `denyPaths` and `headerRules.path` trigger if any of the raw path, standard cleaned path, loose cleaned path, or lowercase variants matches—blocking `/public/../.env`, `/.env;jsessionid=1`, `/api;v=1/ping`, and `/API/ping`. By contrast, `exemptPaths` applies only when both normalized paths fall inside the exempt prefix and the path contains neither `;` nor `\`, preventing traversal bypasses like `/api/public/..;/secret`.
+- **Metrics and integration**: blocks count toward the site's access-control counter (`ip`) without polluting `waf` metrics, and publish a `waf.blocked` event with `ip`, `host`, `path`, and `reason` fields (such as `path:/.env`, `uri:..;`, `ua:sqlmap`, `missing-header:X-Client-Id`) so [Intrusion Prevention](/en/docs/modules/guard) presets and notification rules work out of the box and can filter by `reason`.
+- Request headers can be forged by custom scripts; required-header rules are meant to stop blind scanners, not to replace authentication.
+
 ## Path backends
 
 Send a site's requests under a path prefix to other backends, like nginx `location /api/ { proxy_pass ...; }`. Add them under "Path backends" on the "Basic" page of the site editor. Every site type except Close connection supports them.

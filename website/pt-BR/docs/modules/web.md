@@ -496,6 +496,22 @@ Com um banco GeoIP importado, a interface de administração mostra a localizaç
 - Desative em "Configurações globais → Mostrar localização de IP"; a opção vale só para este navegador;
 - Região e cidade vêm de bancos de endereços públicos. Endereços IPv6 e de redes móveis costumam aparecer no local de registro da operadora, então use-os como referência.
 
+### Pré-filtro de requisições {#pre-filter}
+
+Ative **Pré-filtro de requisições** (`preFilter`) na aba **Segurança** do editor do site para bloquear sondas de scanners e requisições sem cabeçalhos obrigatórios por padrões literais **após o filtro de país e antes do limite de taxa e do WAF**, sem custo de regex (continua ativo mesmo em builds `-tags no_waf`). Desligar a chave preserva as regras em rascunho.
+
+| Campo | Descrição |
+| --- | --- |
+| `denyPaths` | Prefixos de caminho bloqueados sem distinção de maiúsculas (`/` proibido), como `/.env`, `/.git/`, `/wp-login.php` |
+| `denySubstrings` | Trechos literais proibidos na URI bruta e query string (sem distinção de maiúsculas), como `..;`, `%2eenv`, `169.254.169.254` |
+| `denyUserAgents` | Palavras-chave proibidas no `User-Agent` (sem distinção de maiúsculas), como `sqlmap`, `nikto`, `nuclei` |
+| `headerRules` | Regras de cabeçalhos obrigatórios por limite de segmento e método HTTP (`path`, `requiredHeaders`, opcional `methods`, `exemptPaths`, `exemptMethods`) |
+| `action` | Resposta ao bloquear: vazio segue a recusa do site, ou `403`, `404`, `close` (fecha a conexão, registrado como 444) |
+
+- **Normalização contra desvios ("amplo ao bloquear, estrito ao isentar")**: os caminhos passam tanto pela limpeza padrão (`.`, `..`, `/` repetidas) quanto pela limpeza compatível com Tomcat/Windows (`\` para `/` e remoção de parâmetros `;`). `denyPaths` e `headerRules.path` bloqueiam se o caminho bruto, qualquer normalização ou a forma em minúsculas corresponder, barrando `/public/../.env`, `/.env;jsessionid=1`, `/api;v=1/ping` e `/API/ping`. Já `exemptPaths` exige que ambas as normalizações coincidam sem `;` nem `\`, impedindo desvios como `/api/public/..;/secret`.
+- **Métricas e integração**: bloqueios somam no contador de controle de acesso (`ip`) sem poluir o contador de `waf`, e publicam o evento `waf.blocked` com `ip`, `host`, `path` e `reason` (ex.: `path:/.env`, `uri:..;`, `ua:sqlmap`, `missing-header:X-Client-Id`), pronto para as predefinições de [Prevenção de intrusão](/pt-BR/docs/modules/guard) e alertas filtráveis por `reason`.
+- Cabeçalhos podem ser forjados por scripts; use para conter scanners genéricos, não como substituto da autenticação.
+
 ## Backends por caminho
 
 Envie para outros backends as requisições de um site sob um prefixo de caminho, como o `location /api/ { proxy_pass ...; }` do nginx. Adicione-os em "Backends por caminho", na página "Básico" do editor do site. Todos os tipos de site oferecem suporte, exceto o que fecha a conexão.

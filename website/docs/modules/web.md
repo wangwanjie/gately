@@ -496,6 +496,22 @@ https://auth.example.com/__gately_auth/oauth/callback
 - 「全局设置 → 显示 IP 归属地」可关闭，只对当前浏览器生效；
 - 省市来自公开的地址库，IPv6 与移动网络地址常被归到运营商登记地（例如很多家宽 IPv6 显示为北京），仅供参考。
 
+### 请求快筛 {#pre-filter}
+
+在站点编辑框「安全」页中启用「请求快筛」（`preFilter`），可在**国家过滤之后、限流与 WAF 之前**按纯字面特征拦截扫描探测与缺头请求，零正则引擎开销（即使使用 `-tags no_waf` 裁剪构建未编译 WAF 模块，请求快筛依然独立生效）。关闭开关时保留已填规则草稿。
+
+| 字段 | 说明 |
+| --- | --- |
+| `denyPaths` | 禁止访问的路径前缀（大小写不敏感，不能为 `/`），如 `/.env`、`/.git/`、`/wp-login.php` |
+| `denySubstrings` | 原始请求 URI 与查询串禁止包含的字面特征（大小写不敏感），如 `..;`、`%2eenv`、`169.254.169.254` |
+| `denyUserAgents` | User-Agent 禁止包含的关键字（大小写不敏感），如 `sqlmap`、`nikto`、`nuclei` |
+| `headerRules` | 按路径段边界与 HTTP 方法校验必带请求头（`path`、`requiredHeaders`，可选 `methods`、`exemptPaths`、`exemptMethods`） |
+| `action` | 命中后的响应方式：留空跟随站点「拒绝方式」，或单独指定 `403`、`404`、`close`（直接断开，记为 444） |
+
+- **路径防绕过设计（「拦截取宽、豁免取严」）**：请求快筛对路径同时执行标准路径清理（消除 `..`、`.` 与连续 `/`）和兼容 Tomcat/Windows 的宽松清理（将 `\` 转为 `/` 并剥离每段 `;` 矩阵参数）。`denyPaths` 与 `headerRules.path` 对原始路径、两种归一化路径及小写形式任一命中即拦截（阻止 `/public/../.env`、`/.env;jsessionid=1`、`/api;v=1/ping`、`/API/ping` 等变形绕过）；而 `exemptPaths` 必须两种归一化路径同时精确命中且路径本身不含 `;` 与 `\` 才予以豁免，防止 `/api/public/..;/secret` 借豁免前缀穿越。
+- **统计与联动**：命中请求计入站点访问控制拦截计数（`ip`），不污染 WAF 计数；同时发布 `waf.blocked` 事件，在 `Fields` 中附带 `ip`、`host`、`path` 与 `reason` 字段（如 `path:/.env`、`uri:..;`、`ua:sqlmap`、`missing-header:X-Client-Id`），[入侵防护](/docs/modules/guard)的「WAF 拦截」预设与通知规则可直接联动，也可按 `reason` 细分过滤。
+- 请求头可由脚本自行构造，必带请求头规则适合拦截通用盲扫工具，不能替代身份认证。
+
 ## 按路径分流后端
 
 把站点某个路径前缀下的请求发到其他后端，适用于「断开连接」以外的全部站点类型，相当于 nginx 的 `location /api/ { proxy_pass ...; }`。在站点编辑框「基本」页的「分路径后端」中添加。
