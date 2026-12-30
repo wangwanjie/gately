@@ -283,3 +283,39 @@ func TestServicesRetiredWhileStopped(t *testing.T) {
 	})
 	time.Sleep(50 * time.Millisecond)
 }
+
+// 停用实例时先撤销对公网开放的 Funnel：撤销 Service 很慢、用完时限时也不能把它留下。
+func TestDisableWithdrawsFunnelFirst(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	m, url, calls := startServeModule(t, `case "$*" in
+*"serve status --json"*) echo '{"TCP":{"443":{"HTTPS":true}},"AllowFunnel":{"n.tail1.ts.net:443":true},"Services":{"svc:app":{"TCP":{"443":{"HTTPS":true}}}}}'; exit 0;;
+*"status --json"*) echo '{"BackendState":"Running","MagicDNSSuffix":"tail1.ts.net","CertDomains":["n.tail1.ts.net"],"Self":{"HostName":"n","DNSName":"n.tail1.ts.net.","Tags":["tag:server"]}}';;
+esac
+exit 0`, true)
+	waitUp(t, calls)
+	if code := doJSON(t, "PUT", url+"/serve", map[string]any{"rules": []ServeRule{{Enable: true, Funnel: true, Port: 443, Target: "3000"}}}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	body := map[string]any{"services": []Service{{Enable: true, Name: "app", Endpoints: []ServiceEndpoint{{Proto: "https", Port: 443, Target: "3000"}}}}}
+	if code := doJSON(t, "PUT", url+"/services", body, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitServices(t, m)
+	waitFor(t, "规则应用完成", func() bool {
+		rt := runOf(m, "a")
+		rt.serveMu.Lock()
+		defer rt.serveMu.Unlock()
+		return !rt.serve.at.IsZero() && !rt.serve.busy
+	})
+	n := len(serveCalls(calls))
+	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": false}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	all := strings.Join(serveCalls(calls)[n:], "\n")
+	off, clear := strings.Index(all, "--https=443 off"), strings.Index(all, "svc:app")
+	if off < 0 || clear < 0 || off > clear {
+		t.Errorf("应先撤销节点的 Serve / Funnel，再撤销 Service:\n%s", all)
+	}
+}

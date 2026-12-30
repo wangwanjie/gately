@@ -445,26 +445,27 @@ func (m *Module) resetServeLocked(rt *instRuntime) {
 		}
 		return err.Error()
 	}
-	if len(names) > 0 {
-		raw, err := queryServeConfig(cli, global)
-		if err != nil {
-			log.Warnf("撤销 Service 失败: %s", proc.MaskURLPaths(err.Error()))
-			return
-		}
-		for _, name := range names {
-			if msg := run(withdrawArgs(raw, name)...); msg != "" {
-				log.Warnf("撤销 Service %s 失败: %s", name, proc.MaskURLPaths(msg))
-			}
+	// 先撤销节点名称下的配置：其中可能有对公网开放的 Funnel，不能因 Service 撤销得慢、用完时限而保留
+	if n > 0 {
+		if msg := clearNodeServe(cli, global, run); msg != "" {
+			log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(msg))
+		} else {
+			log.Infof("已撤销 Serve / Funnel 配置")
 		}
 	}
-	if n == 0 {
+	if len(names) == 0 {
 		return
 	}
-	if msg := clearNodeServe(cli, global, run); msg != "" {
-		log.Warnf("撤销 Serve / Funnel 配置失败: %s", proc.MaskURLPaths(msg))
+	raw, err := queryServeConfig(cli, global)
+	if err != nil {
+		log.Warnf("撤销 Service 失败: %s", proc.MaskURLPaths(err.Error()))
 		return
 	}
-	log.Infof("已撤销 Serve / Funnel 配置")
+	for _, name := range names {
+		if msg := run(withdrawArgs(raw, name)...); msg != "" {
+			log.Warnf("撤销 Service %s 失败: %s", name, proc.MaskURLPaths(msg))
+		}
+	}
 }
 
 // kickServeLocked 在规则变化后异步重新应用。实例未运行（停用、冲突、启动失败）时规则只保存，
