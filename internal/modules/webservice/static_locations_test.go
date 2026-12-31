@@ -204,7 +204,7 @@ func TestStaticSiteLocationsRouteMatch(t *testing.T) {
 	if len(ups) != 1 || ups[0].Scope != scopeLocation || ups[0].Match != "/api/" {
 		t.Errorf("拓扑应列出静态文件站点的分路径后端: %+v", ups)
 	}
-	if res := diagBackends(t.Context(), site); len(res) != 1 || res[0].err != nil {
+	if res := diagBackends(t.Context(), site, ""); len(res) != 1 || res[0].err != nil {
 		t.Errorf("站点体检应探测静态文件站点的分路径后端: %+v", res)
 	}
 }

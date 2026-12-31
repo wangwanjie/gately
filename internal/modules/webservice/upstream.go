@@ -103,6 +103,8 @@ type pool struct {
 	siteRef string
 	maint   *maintStore
 	skipTLS bool
+	// sni 不为空时 HTTPS 后端的健康检查用它作 TLS SNI（站点开启 upstreamSniFromHost 时设置，取名规则见 probeSNIName）
+	sni string
 	// h2c 为 true 时 http:// 后端的 HTTP 检查按明文 HTTP/2 发送（后端只讲 h2c 时 HTTP/1.1 检查必然失败）
 	h2c bool
 	// proxyProto 为 true 时后端要求 PROXY 头，HTTP 检查改用 TCP
@@ -117,8 +119,35 @@ type pool struct {
 	dial func(ctx context.Context, network, addr string) (net.Conn, error)
 }
 
+// probeSNIName 返回健康检查代替访客域名使用的 SNI：健康检查没有访客请求，优先取站点第一个不含通配符的域名；
+// 只有通配域名时换成一个具体子域名（*.example.com 用 gately-check.example.com，与证书检查、站点体检一致）。
+// 只有 IP、兜底的 * 或后缀不固定的域名（audiobook.*）时返回空串，沿用后端地址。
+func probeSNIName(domains []string) string {
+	fallback := ""
+	for _, d := range domains {
+		name, ok := certCheckName(d)
+		if !ok {
+			continue
+		}
+		h := upstreamSNIName(name)
+		if h == "" {
+			continue
+		}
+		if !strings.Contains(d, "*") {
+			return h
+		}
+		if fallback == "" {
+			fallback = h
+		}
+	}
+	return fallback
+}
+
 func newPool(s Site, log *logbuf.Logger) (*pool, error) {
 	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), siteKey: s.Key, siteRef: s.scope, skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
+	if s.UpstreamSNIFromHost {
+		p.sni = probeSNIName(s.Domains)
+	}
 	for _, t := range s.Targets {
 		spec, err := parseUpstream(t)
 		if err != nil {
@@ -382,7 +411,11 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 		return err
 	}
 	req.Header.Set("User-Agent", "Gately-HealthCheck")
-	tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: p.skipTLS}, DisableKeepAlives: true}
+	tlsCfg := &tls.Config{InsecureSkipVerify: p.skipTLS}
+	if p.sni != "" && u.url.Scheme == "https" {
+		tlsCfg.ServerName = p.sni
+	}
+	tr := &http.Transport{TLSClientConfig: tlsCfg, DisableKeepAlives: true}
 	if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
 		// 后端只能经代理到达时，健康检查也经代理
 		tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {

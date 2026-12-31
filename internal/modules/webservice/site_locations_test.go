@@ -102,7 +102,7 @@ func TestSiteLocationsTypes(t *testing.T) {
 		if ups := configUpstreams(s); len(ups) != 1 || ups[0].Match != "/api/" {
 			t.Errorf("%s 站点的拓扑应列出分路径后端: %+v", typ, ups)
 		}
-		if res := diagBackends(t.Context(), s); len(res) != 1 {
+		if res := diagBackends(t.Context(), s, ""); len(res) != 1 {
 			t.Errorf("%s 站点的体检应探测分路径后端: %+v", typ, res)
 		}
 		s.Locations = []Location{{Prefix: "/api/", StripPrefix: true}}

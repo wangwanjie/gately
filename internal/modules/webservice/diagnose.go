@@ -276,7 +276,7 @@ func runDiagnose(ctx context.Context, tgt diagTarget, domain string, public []ne
 			}
 		},
 		func(ctx context.Context) {
-			backends = diagBackends(ctx, tgt.site)
+			backends = diagBackends(ctx, tgt.site, domain)
 		},
 	)
 	if dns.ID == "" {
@@ -615,7 +615,8 @@ type backendResult struct {
 
 // diagBackends 探测反向代理站点的后端（站点后端与分路径后端，最多 diagMaxBackends 个）与其他类型站点的分路径后端：
 // 与主动健康检查走同一条路径（同样的代理、TLS 与 h2c 设置），超时取 diagProbeTimeout。
-func diagBackends(ctx context.Context, s Site) []backendResult {
+// domain 为本次体检的域名，站点开启 upstreamSniFromHost 时用它作 SNI，与访客经该域名访问时一致。
+func diagBackends(ctx context.Context, s Site, domain string) []backendResult {
 	if s.Type == TypeClose || (s.Type != TypeProxy && len(s.Locations) == 0) {
 		return nil
 	}
@@ -640,6 +641,9 @@ func diagBackends(ctx context.Context, s Site) []backendResult {
 		}
 		// 后端可能就是本实例的另一个监听，探测连接同样登记，不计入入侵防护
 		p.dial = diagDial
+		if name := upstreamSNIName(domain); s.UpstreamSNIFromHost && name != "" {
+			p.sni = name
+		}
 		for _, u := range p.ups {
 			if len(jobs) >= diagMaxBackends {
 				return

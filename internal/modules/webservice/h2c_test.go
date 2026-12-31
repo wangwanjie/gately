@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -295,5 +296,89 @@ func TestH2CBackendWebSocketUpgrade(t *testing.T) {
 	_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
 	if line, _ := br.ReadString('\n'); line != "echo:hi\n" {
 		t.Fatalf("升级后数据转发失败: %q", line)
+	}
+}
+
+// 站点开启 upstreamSniFromHost 时，HTTPS 后端的健康检查与转发一样用站点域名作 SNI；
+// 后端按 SNI 拒绝 IP 的场景（反代到本机管理口）否则恒报 TLS 失败
+func TestHealthProbeUsesSiteSNI(t *testing.T) {
+	b := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	b.EnableHTTP2 = false
+	b.StartTLS()
+	defer b.Close()
+	b.TLS.GetConfigForClient = func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+		if h.ServerName != "s.test" {
+			return nil, errors.New("sni " + h.ServerName)
+		}
+		return nil, nil
+	}
+	for _, on := range []bool{true, false} {
+		p := mustPool(t, Site{Domains: []string{"*.x.test", "s.test"}, Targets: []string{b.URL}, InsecureSkipVerify: true, UpstreamSNIFromHost: on, Health: HealthCheck{Enable: true, Mode: "http", Path: "/", Timeout: 2}})
+		err := p.probe(context.Background(), p.ups[0])
+		if on && err != nil {
+			t.Fatalf("应以站点域名作 SNI: %v", err)
+		}
+		if !on && err == nil {
+			t.Fatal("未开启时应沿用后端 IP 作 SNI")
+		}
+	}
+}
+
+// 站点体检（diagBackends）与主动健康检查走同一条探测路径；指定了体检域名时用该域名，
+// 没有确定域名（IP、兜底的 *）时沿用后端地址
+func TestDiagBackendsUsesSiteSNI(t *testing.T) {
+	b := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	b.EnableHTTP2 = false
+	b.StartTLS()
+	defer b.Close()
+	b.TLS.GetConfigForClient = func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+		if h.ServerName != "s.test" {
+			return nil, errors.New("sni " + h.ServerName)
+		}
+		return nil, nil
+	}
+	site := Site{Type: TypeProxy, Targets: []string{b.URL}, InsecureSkipVerify: true, UpstreamSNIFromHost: true}
+	for _, c := range []struct {
+		domains []string
+		domain  string
+		ok      bool
+	}{
+		{[]string{"*.x.test", "s.test"}, "", true},
+		{[]string{"127.0.0.1", "s.test"}, "", true},
+		{[]string{"*.x.test"}, "", false},
+		{[]string{"127.0.0.1"}, "", false},
+		{[]string{"*"}, "", false},
+		// 体检第二个域名：后端只认这个域名，不能用站点的第一个域名去探测
+		{[]string{"a.test", "s.test"}, "s.test", true},
+		{[]string{"s.test", "a.test"}, "a.test", false},
+		// 通配站点选择实际使用的子域名
+		{[]string{"*.test"}, "s.test", true},
+	} {
+		site.Domains = c.domains
+		res := diagBackends(t.Context(), site, c.domain)
+		if len(res) != 1 || (res[0].err == nil) != c.ok {
+			t.Errorf("域名 %v（体检 %q）: 期望成功=%v，得到 %+v", c.domains, c.domain, c.ok, res)
+		}
+	}
+}
+
+// 健康检查代替访客域名的取名规则：具体域名优先，只有通配域名时换成具体子域名
+func TestProbeSNIName(t *testing.T) {
+	for _, c := range []struct {
+		domains []string
+		want    string
+	}{
+		{nil, ""},
+		{[]string{"*"}, ""},
+		{[]string{"192.168.1.2", "fd00::1"}, ""},
+		{[]string{"audiobook.*"}, ""},
+		{[]string{"*.example.com"}, "gately-check.example.com"},
+		{[]string{"api-*.example.com"}, "api-x.example.com"},
+		{[]string{"*.example.com", "s.test"}, "s.test"},
+		{[]string{"*", "192.168.1.2", "S.Test"}, "s.test"},
+	} {
+		if got := probeSNIName(c.domains); got != c.want {
+			t.Errorf("probeSNIName(%v) = %q，期望 %q", c.domains, got, c.want)
+		}
 	}
 }
