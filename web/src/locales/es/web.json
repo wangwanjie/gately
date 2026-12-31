@@ -326,5 +326,9 @@
   "siteActionStopped": "escucha detenida",
   "listenerCountryHelp": "Cierra las conexiones según el país de origen en cuanto se aceptan, antes del handshake TLS, por delante de todos los sitios y de la prevención de intrusiones: los visitantes rechazados no activan reglas de bloqueo como fallos de handshake o sondeo de rutas. Si un CDN envía la dirección del visitante en una cabecera, las conexiones del CDN pasan y la dirección del visitante se comprueba en cada petición, respondiendo 403.",
   "listenerCountryProxyNote": "El protocolo PROXY está activado: las conexiones con cabecera PROXY se comprueban por su dirección real tras leer la petición, respondiendo 403.",
-  "listenerCountryTag": "Filtro de países {codes}"
+  "listenerCountryTag": "Filtro de países {codes}",
+  "logHeadersDivider": "Registro de acceso",
+  "logRequestHeaders": "Encabezados de solicitud adicionales",
+  "logRequestHeadersPlaceholder": "Ninguno por defecto; elige o escribe nombres personalizados",
+  "logRequestHeadersHelp": "Con el registro de acceso del sitio activado, guarda también estos encabezados como campos estructurados req.<nombre-en-minúsculas> (p. ej. req.x-client-id) para trazabilidad, identificación de dispositivos y auditoría de riesgos; pueden verse y filtrarse en el detalle del registro. Se rechazan encabezados con credenciales como Authorization, Cookie o Sec-WebSocket-Protocol."
 }

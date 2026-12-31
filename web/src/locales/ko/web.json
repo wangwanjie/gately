@@ -326,5 +326,9 @@
   "siteActionStopped": "리스너 중지됨",
   "listenerCountryHelp": "연결을 수락하는 즉시(TLS 핸드셰이크 전) 출발지 국가에 따라 끊습니다. 모든 사이트와 침입 방지보다 먼저 동작하므로 거부된 방문자는 핸드셰이크 실패·경로 탐색 같은 차단 규칙을 발동시키지 않습니다. CDN이 헤더로 방문자 주소를 전달하는 경우 CDN 노드의 연결은 통과시키고 요청 단계에서 방문자 주소로 판단해 403을 반환합니다.",
   "listenerCountryProxyNote": "PROXY 프로토콜 수신이 켜져 있습니다. PROXY 헤더가 있는 연결은 요청을 읽은 뒤 실제 주소로 판단해 403을 반환합니다.",
-  "listenerCountryTag": "국가 필터 {codes}"
+  "listenerCountryTag": "국가 필터 {codes}",
+  "logHeadersDivider": "액세스 로그",
+  "logRequestHeaders": "추가 요청 헤더",
+  "logRequestHeadersPlaceholder": "기본값은 추가 기록 없음, 선택하거나 사용자 지정 헤더 이름 입력",
+  "logRequestHeadersHelp": "사이트 액세스 로그가 켜져 있을 때 이 헤더 값을 구조화 필드 req.<소문자 헤더명>(예: req.x-client-id)으로 함께 기록하여 추적, 기기 식별 및 위험 감사에 활용할 수 있습니다(로그 상세에서 확인 및 필드 필터링 가능). Authorization, Cookie, Sec-WebSocket-Protocol 등 자격 증명을 포함할 수 있는 헤더는 기록할 수 없습니다."
 }

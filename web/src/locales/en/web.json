@@ -326,5 +326,9 @@
   "siteActionStopped": "listener not running",
   "listenerCountryHelp": "Closes connections by source country as soon as they are accepted, before the TLS handshake, ahead of every site and of intrusion prevention: blocked visitors never trigger ban rules such as handshake failures or path probes. When a CDN passes the visitor address in a header, connections from the CDN are let through and the visitor address is checked per request, returning 403.",
   "listenerCountryProxyNote": "PROXY protocol is on: connections that arrive with a PROXY header are checked by their real address once the request is read, returning 403.",
-  "listenerCountryTag": "Country filter {codes}"
+  "listenerCountryTag": "Country filter {codes}",
+  "logHeadersDivider": "Access log",
+  "logRequestHeaders": "Extra request headers",
+  "logRequestHeadersPlaceholder": "None by default; pick or type custom header names",
+  "logRequestHeadersHelp": "When site access logs are enabled, also record these headers as structured fields req.<lowercase-name> (e.g. req.x-client-id) for request tracing, device identification and risk auditing; view and filter by them in log details. Headers that may carry credentials such as Authorization, Cookie and Sec-WebSocket-Protocol are rejected."
 }

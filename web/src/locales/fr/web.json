@@ -326,5 +326,9 @@
   "siteActionStopped": "écouteur arrêté",
   "listenerCountryHelp": "Ferme les connexions selon le pays d'origine dès leur acceptation, avant la négociation TLS, en amont de tous les sites et de la prévention d'intrusion : les visiteurs refusés ne déclenchent aucune règle de bannissement (échecs de négociation, sondage de chemins…). Quand un CDN transmet l'adresse du visiteur dans un en-tête, les connexions du CDN passent et l'adresse du visiteur est vérifiée à chaque requête, avec une réponse 403.",
   "listenerCountryProxyNote": "Le protocole PROXY est activé : les connexions avec un en-tête PROXY sont vérifiées selon l'adresse réelle une fois la requête lue, avec une réponse 403.",
-  "listenerCountryTag": "Filtre pays {codes}"
+  "listenerCountryTag": "Filtre pays {codes}",
+  "logHeadersDivider": "Journal d'accès",
+  "logRequestHeaders": "En-têtes de requête supplémentaires",
+  "logRequestHeadersPlaceholder": "Aucun par défaut ; choisissez ou saisissez des noms personnalisés",
+  "logRequestHeadersHelp": "Lorsque le journal d'accès du site est activé, enregistre aussi ces en-têtes dans des champs structurés req.<nom-en-minuscules> (p. ex. req.x-client-id) pour le traçage, l'identification d'appareils et l'audit de risques ; consultables et filtrables dans le détail d'une entrée. Les en-têtes pouvant contenir des identifiants tels qu'Authorization, Cookie et Sec-WebSocket-Protocol sont refusés."
 }

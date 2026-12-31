@@ -13,6 +13,8 @@ export interface WebSettings {
   realIPHeaders: string[] | null
   // realPortHeader 为可信代理写入访客源端口的请求头，为空表示代理不提供端口
   realPortHeader?: string
+  // logRequestHeaders 为额外写入访问日志结构化字段（req.<小写头名>）的请求头名称列表
+  logRequestHeaders?: string[] | null
   oauthCallbackBase: string
   oauthProviders: OAuthProvider[]
   autoBanSeconds: number

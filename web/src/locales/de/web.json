@@ -326,5 +326,9 @@
   "siteActionStopped": "Listener läuft nicht",
   "listenerCountryHelp": "Schließt Verbindungen nach Herkunftsland direkt beim Annehmen, noch vor dem TLS-Handshake – vor allen Sites und vor dem Einbruchschutz: Abgewiesene Besucher lösen keine Sperrregeln wie Handshake-Fehler oder Pfadscans aus. Übergibt ein CDN die Besucheradresse per Header, werden Verbindungen vom CDN durchgelassen und die Besucheradresse pro Anfrage geprüft (Antwort 403).",
   "listenerCountryProxyNote": "PROXY-Protokoll ist aktiv: Verbindungen mit PROXY-Header werden nach dem Lesen der Anfrage anhand der echten Adresse geprüft und mit 403 beantwortet.",
-  "listenerCountryTag": "Länderfilter {codes}"
+  "listenerCountryTag": "Länderfilter {codes}",
+  "logHeadersDivider": "Zugriffsprotokoll",
+  "logRequestHeaders": "Zusätzliche Anfrage-Header",
+  "logRequestHeadersPlaceholder": "Standardmäßig keine; auswählen oder eigene Header-Namen eingeben",
+  "logRequestHeadersHelp": "Ist das Zugriffsprotokoll der Site aktiviert, werden diese Header zusätzlich als strukturierte Felder req.<kleinbuchstaben-name> (z. B. req.x-client-id) für Ablaufverfolgung, Gerätekennung und Risikoanalyse gespeichert und lassen sich in den Protokolldetails einsehen und filtern. Header mit Zugangsdaten wie Authorization, Cookie oder Sec-WebSocket-Protocol werden abgelehnt."
 }

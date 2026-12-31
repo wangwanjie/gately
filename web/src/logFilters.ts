@@ -34,6 +34,8 @@ export interface LogFilters {
   rule: string
   // 最小耗时（毫秒），筛选慢请求
   minDur: string
+  // 结构化字段精确匹配，每项为 key:value（如 req.x-client-id:abc），最多 8 项
+  fields: string[]
 }
 
 // ModuleKinds 描述模块日志带有哪些结构化字段：host 域名、status 状态码、access 访问日志（显示隐藏开关）
@@ -78,6 +80,7 @@ export function emptyFilters(): LogFilters {
     rid: '',
     rule: '',
     minDur: '',
+    fields: [],
   }
 }
 
@@ -126,6 +129,11 @@ export function filterQuery(f: LogFilters, opt: QueryOptions): string {
   }
   add('rid', f.rid)
   add('rule', f.rule)
+  for (const fv of f.fields) {
+    if (fv.trim()) {
+      q.append('field', fv.trim())
+    }
+  }
   if (opt.kinds.access) {
     add('site', f.site)
     add('listener', f.listener)
@@ -187,6 +195,7 @@ export function filtersActive(f: LogFilters, kinds: ModuleKinds): boolean {
     !!f.objName ||
     !!f.rid ||
     !!f.rule ||
+    f.fields.length > 0 ||
     (!!kinds.status && !!f.minDur) ||
     rangeActive(f)
   )
@@ -211,7 +220,7 @@ export function resetFilters(scope: Partial<LogFilters>): LogFilters {
 export const SCOPE_KEYS = ['site', 'listener', 'listenerLabel', 'source', 'host', 'ip', 'objKey', 'objName', 'objText', 'rid', 'rule', 'status'] as const
 
 // 切换模块时可以带过去的公共条件；其余条件只适用于特定模块
-export const COMMON_KEYS = ['level', 'q', 'exclude', 'ip', 'range', 'custom'] as const
+export const COMMON_KEYS = ['level', 'q', 'exclude', 'ip', 'range', 'custom', 'fields'] as const
 
 export interface CarryResult {
   filters: LogFilters
@@ -265,7 +274,7 @@ export function carryFilters(prev: LogFilters, next: ModuleKinds): CarryResult {
 
 // FilterChip 为应用后显示在结果上方、可单独移除的条件摘要
 export interface FilterChip {
-  key: keyof LogFilters | 'range'
+  key: keyof LogFilters | 'range' | `field:${string}`
   value: string
 }
 
@@ -299,6 +308,12 @@ export function filterChips(f: LogFilters, kinds: ModuleKinds, scope: Partial<Lo
   if (f.rule.trim() && f.rule !== scope.rule) {
     out.push({ key: 'rule', value: f.rule.trim() })
   }
+  for (const fv of f.fields) {
+    const s = fv.trim()
+    if (s) {
+      out.push({ key: `field:${s}`, value: s })
+    }
+  }
   if (rangeActive(f)) {
     out.push({ key: 'range', value: f.range })
   }
@@ -307,6 +322,11 @@ export function filterChips(f: LogFilters, kinds: ModuleKinds, scope: Partial<Lo
 
 // clearChip 移除一项条件
 export function clearChip(f: LogFilters, key: FilterChip['key']): void {
+  if (key.startsWith('field:')) {
+    const target = key.slice('field:'.length)
+    f.fields = f.fields.filter((x) => x.trim() !== target)
+    return
+  }
   if (key === 'range') {
     f.range = 'all'
     f.custom = null
@@ -319,6 +339,8 @@ export function clearChip(f: LogFilters, key: FilterChip['key']): void {
     f.objKey = ''
     f.objName = ''
     f.objText = ''
+  } else if (key === 'fields') {
+    f.fields = []
   } else if (key !== 'custom') {
     ;(f as unknown as Record<string, string>)[key] = ''
   }

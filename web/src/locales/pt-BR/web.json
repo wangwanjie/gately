@@ -326,5 +326,9 @@
   "siteActionStopped": "escuta parada",
   "listenerCountryHelp": "Fecha conexões pelo país de origem assim que são aceitas, antes do handshake TLS, à frente de todos os sites e da prevenção de intrusão: visitantes bloqueados não acionam regras de banimento como falhas de handshake ou sondagem de caminhos. Quando um CDN envia o endereço do visitante em um cabeçalho, as conexões do CDN passam e o endereço do visitante é verificado a cada requisição, respondendo 403.",
   "listenerCountryProxyNote": "O protocolo PROXY está ativado: conexões com cabeçalho PROXY são verificadas pelo endereço real depois que a requisição é lida, respondendo 403.",
-  "listenerCountryTag": "Filtro de países {codes}"
+  "listenerCountryTag": "Filtro de países {codes}",
+  "logHeadersDivider": "Registro de acesso",
+  "logRequestHeaders": "Cabeçalhos extras da requisição",
+  "logRequestHeadersPlaceholder": "Nenhum por padrão; escolha ou digite nomes personalizados",
+  "logRequestHeadersHelp": "Com o registro de acesso do site ativado, grava também esses cabeçalhos como campos estruturados req.<nome-em-minúsculas> (ex.: req.x-client-id) para rastreamento, identificação de dispositivos e auditoria de risco; podem ser vistos e filtrados nos detalhes do registro. Cabeçalhos que possam conter credenciais como Authorization, Cookie e Sec-WebSocket-Protocol são recusados."
 }

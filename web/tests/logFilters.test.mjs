@@ -86,6 +86,17 @@ test('filterChips 与 clearChip', () => {
   assert.equal(f.q, '')
   // 入口带入的来源不作为用户条件列出
   assert.equal(filterChips({ ...emptyFilters(), source: 'r1' }, plain, { source: 'r1' }).length, 0)
+  // 结构化字段精确匹配 ?field=k:v 与逐项移除
+  const ff = { ...emptyFilters(), fields: ['req.x-client-id:abc', 'req.x-tenant-code:t1'] }
+  assert.equal(filtersActive(ff, web), true)
+  const fq = new URLSearchParams(filterQuery(ff, { kinds: web }).slice(1))
+  assert.deepEqual(fq.getAll('field'), ['req.x-client-id:abc', 'req.x-tenant-code:t1'])
+  const fChips = filterChips(ff, web)
+  assert.deepEqual(fChips.map((c) => c.key), ['field:req.x-client-id:abc', 'field:req.x-tenant-code:t1'])
+  clearChip(ff, 'field:req.x-client-id:abc')
+  assert.deepEqual(ff.fields, ['req.x-tenant-code:t1'])
+  clearChip(ff, 'fields')
+  assert.deepEqual(ff.fields, [])
 })
 
 test('isPastFixedRange 与 rangeStart', () => {

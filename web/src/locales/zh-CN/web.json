@@ -326,5 +326,9 @@
   "siteActionStopped": "监听未运行",
   "listenerCountryHelp": "连接建立时（TLS 握手之前）按来源国家断开，先于所有站点与入侵防护：被拒绝的访客不会触发握手失败、路径探测等封禁规则。经 CDN 按请求头传访客地址时，CDN 节点的连接放行，在请求阶段按访客地址返回 403。",
   "listenerCountryProxyNote": "已开启接收 PROXY 协议：经 PROXY 协议接入的连接在读到请求后按真实地址判断并返回 403。",
-  "listenerCountryTag": "国家过滤 {codes}"
+  "listenerCountryTag": "国家过滤 {codes}",
+  "logHeadersDivider": "访问日志",
+  "logRequestHeaders": "附加请求头",
+  "logRequestHeadersPlaceholder": "默认不额外记录，可选择或输入自定义头名",
+  "logRequestHeadersHelp": "开启站点访问日志时，把这些请求头的值一并写入结构化字段 req.<小写头名>（如 req.x-client-id），便于链路追踪、设备标识与风控检索；可在日志详情中查看并按字段过滤。禁止记录 Authorization、Cookie、Sec-WebSocket-Protocol 等可能包含凭据的请求头。"
 }
