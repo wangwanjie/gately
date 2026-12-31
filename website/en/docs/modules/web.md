@@ -246,8 +246,10 @@ ECH protects only the TLS handshake over TCP; the HTTP/3 (QUIC) handshake still 
 Under "Global Settings → Access log", pick or type extra request headers (such as `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` or `X-Tenant-Code`). Sites with access logs enabled then record non-empty values of those headers as structured fields `req.<lowercase-name>` (for example `req.x-client-id`) across both allowed and blocked requests (including access control, country/ASN filtering, pre-filter and rate limiting):
 
 - The access log message line stays unchanged; inspect, copy and filter by exact field match in log details. Persisted JSON Lines files and RFC 5424 syslog forwarding include these fields automatically;
-- Up to 16 headers can be configured (each name at most 28 characters); values longer than 256 characters are truncated and control characters are sanitized;
+- Up to 16 headers can be configured (each name at most 28 characters); values longer than 256 bytes are truncated and control characters are sanitized;
 - Headers that may carry credentials or are handled by the server—such as `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` and `Sec-WebSocket-Protocol`—are rejected.
+- Headers whose name contains a word such as `Token`, `Secret`, `Password`, `JWT` or `Api-Key` are rejected as well; share link tokens inside values are replaced with `***`;
+- When a site has its access log turned off, log entries for blocked requests and backend errors still carry these fields. JSON Lines exports include them, CSV exports do not.
 
 ### Visitor real IP (behind a CDN / WAF) {#real-ip}
 

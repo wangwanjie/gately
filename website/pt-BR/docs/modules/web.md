@@ -246,8 +246,10 @@ O ECH protege apenas o handshake TLS sobre TCP; o handshake do HTTP/3 (QUIC) ain
 Em «Configurações globais → Registro de acesso», ao selecionar ou digitar cabeçalhos extras da requisição (como `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` ou `X-Tenant-Code`), os sites com registro de acesso ativado passam a gravar seus valores não vazios em campos estruturados `req.<nome-em-minúsculas>` (por exemplo `req.x-client-id`) tanto nas requisições permitidas quanto nas bloqueadas (controle de acesso, país/ASN, pré-filtro e limite de taxa):
 
 - A linha de texto do registro de acesso permanece inalterada; é possível visualizar, copiar e filtrar por correspondência exata nos detalhes do registro, além de constarem nos arquivos JSON Lines e no encaminhamento syslog RFC 5424;
-- Podem ser configurados até 16 cabeçalhos (máximo de 28 caracteres por nome); valores acima de 256 caracteres são truncados e caracteres de controle são higienizados;
+- Podem ser configurados até 16 cabeçalhos (máximo de 28 caracteres por nome); valores acima de 256 bytes são truncados e caracteres de controle são higienizados;
 - Cabeçalhos que possam conter credenciais ou tratados pelo servidor, como `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` e `Sec-WebSocket-Protocol`, são recusados.
+- Cabeçalhos cujo nome contenha uma palavra como `Token`, `Secret`, `Password`, `JWT` ou `Api-Key` também são recusados; tokens de links de compartilhamento dentro dos valores são substituídos por `***`;
+- Se o registro de acesso de um site estiver desativado, as entradas de requisições bloqueadas e erros do backend ainda trazem esses campos. As exportações JSON Lines os incluem; as CSV, não.
 
 ### IP real do visitante (atrás de CDN / WAF) {#real-ip}
 

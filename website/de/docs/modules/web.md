@@ -246,8 +246,10 @@ ECH schützt nur den TLS-Handshake über TCP; der HTTP/3-(QUIC-)Handshake enthä
 Unter „Globale Einstellungen → Zugriffsprotokoll“ ausgewählte oder eingegebene Anfrage-Header (etwa `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` oder `X-Tenant-Code`) werden bei Sites mit aktiviertem Zugriffsprotokoll sowohl für zugelassene als auch für blockierte Anfragen (Zugriffskontrolle, Länder-/ASN-Filter, Vorfilter und Ratenbegrenzung) mit ihren nicht-leeren Werten als strukturierte Felder `req.<kleinbuchstaben-name>` (z. B. `req.x-client-id`) gespeichert:
 
 - Die Textzeile des Zugriffsprotokolls bleibt unverändert; in den Protokolldetails lassen sich die Felder einsehen, kopieren und exakt filtern, außerdem sind sie in JSON-Lines-Dateien und der RFC-5424-Syslog-Weiterleitung enthalten;
-- Es sind bis zu 16 Header (Name höchstens 28 Zeichen) möglich; Werte über 256 Zeichen werden gekürzt und Steuerzeichen bereinigt;
+- Es sind bis zu 16 Header (Name höchstens 28 Zeichen) möglich; Werte über 256 Byte werden gekürzt und Steuerzeichen bereinigt;
 - Header mit möglichen Zugangsdaten oder vom Server verarbeitete Header wie `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` und `Sec-WebSocket-Protocol` werden abgelehnt.
+- Header, deren Name ein Wort wie `Token`, `Secret`, `Password`, `JWT` oder `Api-Key` enthält, werden ebenfalls abgelehnt; Tokens von Freigabelinks in den Werten werden durch `***` ersetzt;
+- Ist das Zugriffsprotokoll einer Site ausgeschaltet, tragen Einträge zu blockierten Anfragen und Backend-Fehlern diese Felder trotzdem. JSON-Lines-Exporte enthalten sie, CSV-Exporte nicht.
 
 ### Echte Besucher-IP (hinter CDN / WAF) {#real-ip}
 

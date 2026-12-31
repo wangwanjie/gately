@@ -246,8 +246,10 @@ ECH ne protège que la poignée de main TLS sur TCP ; celle de HTTP/3 (QUIC) tra
 Dans « Paramètres globaux → Journal d'accès », choisissez ou saisissez des en-têtes de requête supplémentaires (tels que `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` ou `X-Tenant-Code`). Les sites ayant activé le journal d'accès enregistrent alors leurs valeurs non vides dans des champs structurés `req.<nom-en-minuscules>` (par exemple `req.x-client-id`), aussi bien pour les requêtes autorisées que bloquées (contrôle d'accès, pays/ASN, préfiltre et limitation de débit) :
 
 - La ligne de message du journal d'accès reste inchangée ; ces champs peuvent être consultés, copiés et filtrés exactement dans le détail d'une entrée, et sont inclus dans les fichiers JSON Lines ainsi que le transfert syslog RFC 5424 ;
-- Jusqu'à 16 en-têtes peuvent être configurés (28 caractères maximum par nom) ; les valeurs dépassant 256 caractères sont tronquées et les caractères de contrôle nettoyés ;
+- Jusqu'à 16 en-têtes peuvent être configurés (28 caractères maximum par nom) ; les valeurs dépassant 256 octets sont tronquées et les caractères de contrôle nettoyés ;
 - Les en-têtes susceptibles de transporter des identifiants ou gérés par le serveur (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key`, `Sec-WebSocket-Protocol`, etc.) sont refusés.
+- Les en-têtes dont le nom contient un mot tel que `Token`, `Secret`, `Password`, `JWT` ou `Api-Key` sont également refusés ; les jetons de liens de partage présents dans les valeurs sont remplacés par `***` ;
+- Si le journal d'accès d'un site est désactivé, les entrées relatives aux requêtes bloquées et aux erreurs du backend portent quand même ces champs. Les exports JSON Lines les contiennent, pas les exports CSV.
 
 ### IP réelle du visiteur (derrière un CDN / WAF) {#real-ip}
 

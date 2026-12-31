@@ -246,8 +246,10 @@ ECH 只保护 TCP 上的 TLS 握手，HTTP/3（QUIC）握手仍携带明文 SNI�
 在「全局设置 → 访问日志」中选择或输入附加请求头（如 `X-Client-Id`、`X-Trace-Id`、`X-Request-Id`、`X-Tenant-Code`）后，开启了访问日志的站点在记录请求（包括访问控制、国家/ASN 过滤、请求快筛与限流拦截）时，会把这些请求头的非空值一并写入结构化字段 `req.<小写头名>`（如 `req.x-client-id`）：
 
 - 不改变原有访问日志文本行，可在日志详情中查看、复制并点击按该字段精确过滤，落盘 JSON Lines 与 RFC 5424 syslog 转发也会携带这些字段；
-- 最多填写 16 个请求头，单个头名不超过 28 个字符，值超过 256 个字符时截断并清洗换行与控制字符；
+- 最多填写 16 个请求头，单个头名不超过 28 个字符，值超过 256 字节时截断并清洗换行与控制字符；
 - 禁止记录 `Authorization`、`Proxy-Authorization`、`Cookie`、`Set-Cookie`、`X-Api-Key`、`Sec-WebSocket-Key`、`Sec-WebSocket-Protocol` 等可能携带凭据或由服务器处理的请求头。
+- 名称中含 `Token`、`Secret`、`Password`、`JWT`、`Api-Key` 等单词的请求头同样不能记录；值里的分享链接令牌会替换为 `***`；
+- 站点未开启访问日志时，访问控制等拦截与后端错误产生的日志仍会带上这些字段；导出时 JSON Lines 含这些字段，CSV 不含。
 
 ### 访客真实 IP（CDN / WAF 之后） {#real-ip}
 

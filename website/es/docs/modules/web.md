@@ -246,8 +246,10 @@ ECH solo protege el handshake TLS sobre TCP; el handshake de HTTP/3 (QUIC) sigue
 En «Configuración global → Registro de acceso», al elegir o escribir encabezados de solicitud adicionales (como `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` o `X-Tenant-Code`), los sitios con el registro de acceso activado guardan sus valores no vacíos en campos estructurados `req.<nombre-en-minúsculas>` (por ejemplo `req.x-client-id`), tanto en solicitudes permitidas como bloqueadas (control de acceso, país/ASN, prefiltro y límite de tasa):
 
 - El texto de la línea de acceso no cambia; puedes verlos, copiarlos y filtrar por coincidencia exacta desde el detalle del registro, y se incluyen en los archivos JSON Lines y en el reenvío syslog RFC 5424;
-- Se admiten hasta 16 encabezados (máximo 28 caracteres por nombre); los valores de más de 256 caracteres se truncan y se limpian los caracteres de control;
+- Se admiten hasta 16 encabezados (máximo 28 caracteres por nombre); los valores de más de 256 bytes se truncan y se limpian los caracteres de control;
 - Se rechazan encabezados que puedan contener credenciales o gestionados por el servidor, como `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` y `Sec-WebSocket-Protocol`.
+- También se rechazan los encabezados cuyo nombre contenga una palabra como `Token`, `Secret`, `Password`, `JWT` o `Api-Key`; los tokens de enlaces compartidos dentro de los valores se sustituyen por `***`;
+- Si un sitio tiene desactivado el registro de acceso, las entradas de solicitudes bloqueadas y errores del backend siguen llevando estos campos. Las exportaciones JSON Lines los incluyen; las CSV, no.
 
 ### IP real del visitante (detrás de una CDN / WAF) {#real-ip}
 

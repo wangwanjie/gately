@@ -246,8 +246,10 @@ ECH 只保護 TCP 上的 TLS 握手，HTTP/3（QUIC）握手仍攜帶明文 SNI�
 在「全域設定 → 存取日誌」中選擇或輸入附加請求標頭（如 `X-Client-Id`、`X-Trace-Id`、`X-Request-Id`、`X-Tenant-Code`）後，開啟了存取日誌的站點在記錄請求（包含存取控制、國家/ASN 過濾、請求快篩與限流攔截）時，會把這些請求標頭的非空值一併寫入結構化欄位 `req.<小寫標頭名>`（如 `req.x-client-id`）：
 
 - 不改變原有存取日誌文字行，可在日誌詳情中檢視、複製並點擊依該欄位精確過濾，落盤 JSON Lines 與 RFC 5424 syslog 轉發也會攜帶這些欄位；
-- 最多填寫 16 個請求標頭，單個標頭名不超過 28 個字元，值超過 256 個字元時截斷並清洗換行與控制字元；
+- 最多填寫 16 個請求標頭，單個標頭名不超過 28 個字元，值超過 256 位元組時截斷並清洗換行與控制字元；
 - 禁止記錄 `Authorization`、`Proxy-Authorization`、`Cookie`、`Set-Cookie`、`X-Api-Key`、`Sec-WebSocket-Key`、`Sec-WebSocket-Protocol` 等可能攜帶憑證或由伺服器處理的請求標頭。
+- 名稱中含 `Token`、`Secret`、`Password`、`JWT`、`Api-Key` 等單字的請求標頭同樣不能記錄；值裡的分享連結權杖會替換為 `***`；
+- 站點未開啟存取日誌時，存取控制等攔截與後端錯誤產生的日誌仍會帶上這些欄位；匯出時 JSON Lines 含這些欄位，CSV 不含。
 
 ### 訪客真實 IP（CDN / WAF 之後） {#real-ip}
 
