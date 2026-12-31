@@ -14,29 +14,52 @@ import (
 
 const (
 	// logHeaderFieldPrefix 为访问日志附加请求头在结构化字段表中的键前缀，避免与内置字段重名
-	logHeaderFieldPrefix = "req."
+	logHeaderFieldPrefix = logbuf.FieldReqPrefix
 	// maxLogRequestHeaders 限制可配置的访问日志附加请求头数量
 	maxLogRequestHeaders = 16
 	// maxLogHeaderFieldKey 为 syslog RFC 5424 SD-PARAM-NAME 允许的最大长度（32 字节）
 	maxLogHeaderFieldKey = 32
-	// maxLogCustomHeaderLen 限制单个附加请求头记录的字符数，防止超长头膨胀日志
+	// maxLogCustomHeaderLen 限制单个附加请求头记录的字节数，防止超长头膨胀日志
 	maxLogCustomHeaderLen = 256
 )
 
-// sensitiveLogHeaders 为禁止写入访问日志的敏感或系统特殊请求头（按小写匹配）。
-// 其中 sec-websocket-protocol 常被浏览器应用用来在 WebSocket 握手时携带会话令牌。
-var sensitiveLogHeaders = map[string]bool{
-	"authorization":          true,
-	"proxy-authorization":    true,
-	"cookie":                 true,
-	"set-cookie":             true,
-	"x-api-key":              true,
-	"api-key":                true,
-	"x-auth-token":           true,
+// forbiddenLogHeaders 为名称本身看不出问题、但不能写入访问日志的请求头（小写）：
+// sec-websocket-protocol 常被浏览器应用用来在 WebSocket 握手时携带会话令牌，其余由服务器处理。
+var forbiddenLogHeaders = map[string]bool{
 	"sec-websocket-key":      true,
 	"sec-websocket-protocol": true,
 	"transfer-encoding":      true,
 	"trailer":                true,
+}
+
+// sensitiveLogWords 为名称中出现即视为凭据的单词（按 - 与 _ 分隔后逐个比较），
+// 覆盖 X-Access-Token、Cf-Access-Jwt-Assertion、X-Amz-Security-Token 等无法逐一列举的头。
+var sensitiveLogWords = map[string]bool{
+	"authorization": true, "cookie": true, "cookie2": true, "token": true, "secret": true,
+	"password": true, "passwd": true, "jwt": true, "credential": true, "credentials": true, "apikey": true,
+}
+
+// sensitiveLogKeys 为以 key 结尾的凭据名称；单独的 key 不算（如 Idempotency-Key 适合用来排障）。
+var sensitiveLogKeys = []string{"api-key", "access-key", "auth-key", "private-key"}
+
+// sensitiveLogHeader 判断请求头是否可能携带凭据或由服务器处理，name 为小写。
+// 日志对只读账号与只有读权限的令牌可见，还会转发到 syslog，这些头一律不允许记录。
+func sensitiveLogHeader(name string) bool {
+	if forbiddenLogHeaders[name] {
+		return true
+	}
+	name = strings.ReplaceAll(name, "_", "-")
+	for _, w := range strings.Split(name, "-") {
+		if sensitiveLogWords[w] {
+			return true
+		}
+	}
+	for _, k := range sensitiveLogKeys {
+		if name == k || strings.HasSuffix(name, "-"+k) {
+			return true
+		}
+	}
+	return false
 }
 
 type compiledLogHeader struct {
@@ -67,7 +90,7 @@ func normalizeLogRequestHeaders(headers []string) ([]string, error) {
 		}
 		canon := textproto.CanonicalMIMEHeaderKey(h)
 		lower := strings.ToLower(h)
-		if sensitiveLogHeaders[lower] {
+		if sensitiveLogHeader(lower) {
 			return nil, fmt.Errorf("请求头 %s 可能包含凭据或由服务器处理，不能记录到访问日志", canon)
 		}
 		fieldKey := logHeaderFieldPrefix + lower
@@ -137,8 +160,10 @@ func (l *logHeaderHolder) appendTo(r *http.Request, fields logbuf.Fields) {
 }
 
 // safeLogHeaderValue 截断附加请求头的值并清洗换行与控制字符，防止伪造日志或破坏行格式。
+// Referer、X-Original-URL 等头带有地址，其中的分享链接令牌先脱敏再截断，与访问日志正文一致；
+// 无效的 UTF-8 换成 ?，否则接口返回的值与内存里的不同，按字段筛选匹配不到。
 func safeLogHeaderValue(s string) string {
-	s = clip(s, maxLogCustomHeaderLen)
+	s = clip(strings.ToValidUTF8(logbuf.MaskShareToken(s), "?"), maxLogCustomHeaderLen)
 	hasCtrl := false
 	for i := 0; i < len(s); i++ {
 		if s[i] < 0x20 || s[i] == 0x7f {

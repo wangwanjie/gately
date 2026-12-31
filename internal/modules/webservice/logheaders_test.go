@@ -168,3 +168,33 @@ func TestLogRequestHeadersRecordedOnAllowAndDeny(t *testing.T) {
 		}
 	}
 }
+
+// 凭据头无法逐一列举：响应缓存认定的凭据头必须全部拒绝，另按名称中的单词识别
+func TestLogRequestHeadersRejectCredentials(t *testing.T) {
+	bad := append([]string{"Cf-Access-Jwt-Assertion", "X-Forwarded-Access-Token", "X-Amz-Security-Token", "X_Api_Key",
+		"X-ApiKey", "X-Client-Secret", "X-Goog-Api-Key", "Cookie2", "x-vault-token"}, credentialHeaders...)
+	for _, h := range bad {
+		if _, err := normalizeLogRequestHeaders([]string{h}); err == nil {
+			t.Errorf("%s 应被拒绝", h)
+		}
+	}
+	// 名称相近但不是凭据的头仍可记录
+	good := []string{"Idempotency-Key", "X-Tokenizer", "X-Keyboard", "Referer", "Host", "Traceparent"}
+	if got, err := normalizeLogRequestHeaders(good); err != nil || len(got) != len(good) {
+		t.Errorf("应全部接受: %v %v", got, err)
+	}
+}
+
+// 分享链接的令牌凭它即可通过站点认证，经 Referer 等头写入日志时必须脱敏，截断处也不能留下半截令牌
+func TestSafeLogHeaderValueMasksAndValidates(t *testing.T) {
+	if got := safeLogHeaderValue("https://a.test/x?_gs=secret-token&b=1"); got != "https://a.test/x?_gs=***&b=1" {
+		t.Errorf("令牌未脱敏: %q", got)
+	}
+	long := "https://a.test/" + strings.Repeat("p", 220) + "?_gs=" + strings.Repeat("s", 200)
+	if got := safeLogHeaderValue(long); strings.Contains(got, "sss") {
+		t.Errorf("截断后残留令牌: %q", got)
+	}
+	if got := safeLogHeaderValue("a\xff\xfeb"); !utf8.ValidString(got) || !strings.HasPrefix(got, "a?") {
+		t.Errorf("无效 UTF-8 未替换: %q", got)
+	}
+}
