@@ -66,3 +66,12 @@ test('开启跨模块查看时把 apply 换成当前条件，关闭后重新挂�
   const src = readFileSync(new URL('../src/views/Logs.vue', import.meta.url), 'utf8')
   assert.match(src, /watch\(multi, \(on\) => \{\s*if \(on && current\.value\) \{\s*apply\.value = \{ token: \+\+applyToken, filters: \{ \.\.\.current\.value \}, all: true \}/)
 })
+
+test('字段条件只在保存完整条件时保存，还原时丢弃损坏内容', () => {
+  const g = { ...emptyFilters(), fields: ['req.referer:https://a.test/?x=1,2', 'req.x-client-id:a'] }
+  assert.equal(pickFilters(g, false).fields, undefined)
+  assert.deepEqual(applySaved(pickFilters(g, true)).fields, g.fields)
+  assert.deepEqual(applySaved({ fields: '{bad' }).fields, [])
+  assert.deepEqual(applySaved({ fields: '["x",1,"a:b"]' }).fields, ['a:b'])
+  assert.equal(shareQuery('webservice', g).fields, undefined)
+})

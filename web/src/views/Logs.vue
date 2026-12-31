@@ -58,6 +58,7 @@ import LogViewer from '../components/LogViewer.vue'
 import LogSourcePicker from '../components/LogSourcePicker.vue'
 import LogQueryMenu from '../components/LogQueryMenu.vue'
 import { loadRecent, pushRecent, resolveLogSource } from '../logSources'
+import { FIELD_KEYS } from '../logRows'
 import { carryFilters, filterQuery, kindsOf, type LogApply, type LogFilters, type LogMoreItem } from '../logFilters'
 import { parseShared } from '../logQueries'
 import LogSettingsDialog from '../components/LogSettingsDialog.vue'
@@ -126,7 +127,11 @@ watch(source, (next) => {
 })
 
 function fieldName(k: string): string {
-  return k === 'source' ? t('logx.detail.source') : t(`logx.field.${k}`)
+  if (k === 'source') {
+    return t('logx.detail.source')
+  }
+  // 附加请求头等自定义字段没有界面名称，显示字段名
+  return FIELD_KEYS.includes(k) ? t(`logx.field.${k}`) : k
 }
 
 // 常用查询：切到保存的模块并整体替换筛选条件

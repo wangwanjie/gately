@@ -357,6 +357,7 @@ import {
   advancedCount,
   applyFilters,
   clearChip,
+  addFieldCond,
   emptyFilters,
   filterChips,
   filterQuery as buildQuery,
@@ -738,7 +739,7 @@ function applyDrawer() {
   void scrollToEnd(true)
 }
 
-// applyField 点击来源或字段标签时按该值过滤；没有专门过滤项的字段作为关键词追加
+// applyField 点击来源或字段标签时按该值过滤；没有专门过滤项的字段按字段值精确匹配
 function applyField(key: string, value: string) {
   if (key === 'source') {
     filters.source = value
@@ -771,13 +772,7 @@ function applyField(key: string, value: string) {
     return
   } else {
     // 自定义或未在顶部工具栏提供专用输入框的结构化字段（如 req.x-client-id），走 ?field=k:v 精确匹配，避免短值子串误命中
-    const cond = `${key}:${value}`
-    const prefix = `${key}:`
-    const next = filters.fields.filter((x) => !x.startsWith(prefix))
-    if (!filters.fields.includes(cond) && next.length < 8) {
-      next.push(cond)
-    }
-    filters.fields = next
+    addFieldCond(filters, key, value)
     return
   }
   if (!isMobile.value) {

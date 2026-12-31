@@ -5,7 +5,7 @@
 //   - 关键词、排除词、IP、域名、站点、监听器、来源等可能含个人信息的条件，只在用户明确勾选「保存完整条件」时保存；
 //   - 按账户隔离（存储键带用户名），浏览器存储本身按实例来源隔离；
 //   - 查询链接只带白名单字段（模块、级别、时间范围、状态码），不带任何自由文本。
-import { RANGES, emptyFilters, type LogFilters, type Range } from './logFilters.ts'
+import { FIELDS_MAX, RANGES, emptyFilters, type LogFilters, type Range } from './logFilters.ts'
 
 // 安全字段：可以写进链接、默认保存
 export const SAFE_KEYS = ['level', 'range', 'status'] as const
@@ -53,6 +53,10 @@ export function pickFilters(f: LogFilters, full: boolean): Partial<Record<string
         out[k] = v.trim().slice(0, 500)
       }
     }
+    // 字段条件是列表，值里可能含任意分隔符，按 JSON 保存
+    if (f.fields.length) {
+      out.fields = JSON.stringify(f.fields)
+    }
   }
   return out
 }
@@ -77,7 +81,18 @@ export function applySaved(saved: Partial<Record<string, string>>): LogFilters {
       f[k] = v.slice(0, 500)
     }
   }
+  f.fields = parseFields(saved.fields)
   return f
+}
+
+// parseFields 还原保存的字段条件，格式不对的项丢弃
+function parseFields(raw: string | undefined): string[] {
+  try {
+    const v: unknown = JSON.parse(raw || '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.indexOf(':') > 0).slice(0, FIELDS_MAX) : []
+  } catch {
+    return []
+  }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>

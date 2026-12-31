@@ -222,6 +222,18 @@ export const SCOPE_KEYS = ['site', 'listener', 'listenerLabel', 'source', 'host'
 // 切换模块时可以带过去的公共条件；其余条件只适用于特定模块
 export const COMMON_KEYS = ['level', 'q', 'exclude', 'ip', 'range', 'custom', 'fields'] as const
 
+// 字段条件最多 8 项，与后端 field 参数的上限一致
+export const FIELDS_MAX = 8
+
+// addFieldCond 按结构化字段的值精确筛选：同一字段只保留最后选的值，已满时去掉最早的一项
+export function addFieldCond(f: LogFilters, key: string, value: string): void {
+  const rest = f.fields.filter((x) => !x.startsWith(`${key}:`))
+  f.fields = [...rest, `${key}:${value}`].slice(-FIELDS_MAX)
+}
+
+// 附加请求头字段（req.<头名>）只出现在 Web 服务的日志里
+const REQ_PREFIX = 'req.'
+
 export interface CarryResult {
   filters: LogFilters
   // 没有带到新模块的条件（新模块不支持或属于原模块的对象），界面上提示用户
@@ -264,6 +276,11 @@ export function carryFilters(prev: LogFilters, next: ModuleKinds): CarryResult {
     } else {
       dropped.push('listener')
     }
+  }
+  // 附加请求头只有 Web 服务的日志才有，带到其他模块只会得到空结果
+  if (!next.access) {
+    out.fields = prev.fields.filter((x) => !x.startsWith(REQ_PREFIX))
+    dropped.push(...prev.fields.filter((x) => x.startsWith(REQ_PREFIX)).map((x) => x.split(':', 1)[0]!))
   }
   // 来源标签属于原模块的对象（规则名、监听器名），换了模块就没有意义
   if (prev.source) {
