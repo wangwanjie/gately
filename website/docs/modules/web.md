@@ -481,7 +481,7 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 站点「ASN 过滤」同样支持关闭、仅允许、拒绝三种模式，用于按自治系统编号拦截或放行特定云厂商、机房或运营商网络：
 
-- 过滤依赖独立的 ASN 数据库，需先在「全局设置 → ASN 数据库」导入（支持 MaxMind `GeoLite2-ASN.mmdb` 或 `DB-IP ASN Lite`，上传 `.mmdb` / `.mmdb.gz` / `.tar.gz` 或从地址下载，大小限制同国家库）；
+- 过滤依赖独立的 ASN 数据库，需先在「全局设置 → ASN 数据库」导入（支持 MaxMind `GeoLite2-ASN.mmdb`、`DB-IP ASN Lite` 或 [IP2Location LITE ASN](https://download.ip2location.com/lite/ip2location/asn/IP2LOCATION-LITE-ASN.MMDB.ZIP)，上传 `.mmdb` / `.mmdb.gz` / `.tar.gz` 或从地址下载，大小限制同国家库）。IP2Location LITE ASN 以 `.zip` 压缩包提供，需先解压再上传其中的 `.mmdb` 文件；该数据库采用 CC BY-SA 4.0 许可，使用时需署名；
 - 导入后支持在多选框中按 AS 编号（如 `15169` 或 `AS15169`）或组织名称关键词检索库中收录的全部条目，也可手动输入或从常见云厂商与运营商中选择；启用时至少填写一个 ASN 编号；
 - 数据库未加载时过滤不生效（放行所有访客），界面会提示；内网与 `100.64.0.0/10` 地址始终放行；「拒绝」模式下，库中未收录的地址放行。
 

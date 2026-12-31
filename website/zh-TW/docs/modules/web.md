@@ -481,7 +481,7 @@ https://auth.example.com/__gately_auth/oauth/callback
 
 站台「ASN 過濾」同樣支援關閉、僅允許、拒絕三種模式，用於依自治系統編號攔截或放行特定雲端廠商、機房或電信商網路：
 
-- 過濾依賴獨立的 ASN 資料庫，需先在「全域設定 → ASN 資料庫」匯入（支援 MaxMind `GeoLite2-ASN.mmdb` 或 `DB-IP ASN Lite`，上傳 `.mmdb` / `.mmdb.gz` / `.tar.gz` 或從位址下載，大小限制同國家庫）；
+- 過濾依賴獨立的 ASN 資料庫，需先在「全域設定 → ASN 資料庫」匯入（支援 MaxMind `GeoLite2-ASN.mmdb`、`DB-IP ASN Lite` 或 [IP2Location LITE ASN](https://download.ip2location.com/lite/ip2location/asn/IP2LOCATION-LITE-ASN.MMDB.ZIP)，上傳 `.mmdb` / `.mmdb.gz` / `.tar.gz` 或從位址下載，大小限制同國家庫）。IP2Location LITE ASN 以 `.zip` 壓縮檔提供，需先解壓縮再上傳其中的 `.mmdb` 檔案；該資料庫採用 CC BY-SA 4.0 授權，使用時需署名；
 - 匯入後支援在多選框中依 AS 編號（如 `15169` 或 `AS15169`）或組織名稱關鍵字檢索庫中收錄的全部項目，也可手動輸入或從常見雲端廠商與電信商中選擇；啟用時至少填寫一個 ASN 編號；
 - 資料庫未載入時過濾不生效（放行所有訪客），介面會提示；內網與 `100.64.0.0/10` 位址一律放行；「拒絕」模式下，庫中未收錄的位址放行。
 

@@ -481,7 +481,7 @@ Gitea, OpenList, Grafana 등의 앱이 어떤 사용자가 로그인했는지 �
 
 사이트 「ASN 필터」도 끄기, 허용만, 거부의 세 가지 모드를 제공해 자율 시스템 번호(ASN) 기준으로 특정 클라우드 업체, 데이터센터, 통신사 트래픽을 차단하거나 허용합니다.
 
-- 필터링에는 별도의 ASN 데이터베이스가 필요하며 먼저 「전역 설정 → ASN 데이터베이스」에서 가져와야 합니다(MaxMind `GeoLite2-ASN.mmdb` 및 `DB-IP ASN Lite` 지원, `.mmdb` / `.mmdb.gz` / `.tar.gz` 업로드 또는 주소 다운로드 가능, 크기 제한은 국가 DB와 동일).
+- 필터링에는 별도의 ASN 데이터베이스가 필요하며 먼저 「전역 설정 → ASN 데이터베이스」에서 가져와야 합니다(MaxMind `GeoLite2-ASN.mmdb`, `DB-IP ASN Lite` 및 [IP2Location LITE ASN](https://download.ip2location.com/lite/ip2location/asn/IP2LOCATION-LITE-ASN.MMDB.ZIP) 지원, `.mmdb` / `.mmdb.gz` / `.tar.gz` 업로드 또는 주소 다운로드 가능, 크기 제한은 국가 DB와 동일). IP2Location LITE ASN은 `.zip` 압축 파일로 배포되므로 압축을 푼 뒤 그 안의 `.mmdb` 파일을 업로드해야 합니다. 라이선스는 CC BY-SA 4.0이며 저작자 표시가 필요합니다.
 - 가져온 뒤에는 선택기에서 AS 번호(`15169` 또는 `AS15169`)나 조직명 키워드로 데이터베이스의 전체 항목을 검색할 수 있고, 직접 입력하거나 주요 클라우드·통신사 프리셋에서 고를 수도 있습니다. 사용하려면 ASN을 하나 이상 지정해야 합니다.
 - 데이터베이스가 로드되지 않았으면 필터가 동작하지 않고(모든 방문자 통과) UI에 안내가 표시됩니다. 내부망과 `100.64.0.0/10` 주소는 항상 통과하며, 「거부」 모드에서 DB에 없는 주소는 통과합니다.
 

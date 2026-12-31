@@ -481,7 +481,7 @@ As configurações avançadas do listener também têm um filtro de países. Ele
 
 O "Filtro de ASN" de um site também oferece três modos — desativado, permitir apenas e negar — para bloquear ou permitir o tráfego pelo número de sistema autônomo (provedores de nuvem, data centers ou operadoras):
 
-- A filtragem usa um banco ASN separado importado em "Configurações globais → Banco de dados ASN" (compatível com MaxMind `GeoLite2-ASN.mmdb` e `DB-IP ASN Lite`; aceita envio de `.mmdb`, `.mmdb.gz`, `.tar.gz` ou URL de download com os mesmos limites de tamanho do banco de países);
+- A filtragem usa um banco ASN separado importado em "Configurações globais → Banco de dados ASN" (compatível com MaxMind `GeoLite2-ASN.mmdb`, `DB-IP ASN Lite` e [IP2Location LITE ASN](https://download.ip2location.com/lite/ip2location/asn/IP2LOCATION-LITE-ASN.MMDB.ZIP); aceita envio de `.mmdb`, `.mmdb.gz`, `.tar.gz` ou URL de download com os mesmos limites de tamanho do banco de países). O IP2Location LITE ASN é distribuído como arquivo `.zip`, então é preciso descompactá-lo e enviar o arquivo `.mmdb`; ele usa a licença CC BY-SA 4.0, que exige atribuição;
 - Após a importação, o seletor permite pesquisar todas as entradas do banco pelo número AS (como `15169` ou `AS15169`) ou nome da organização, digitar números manualmente ou escolher provedores comuns; pelo menos um ASN é obrigatório quando ativado;
 - Quando nenhum banco ASN está carregado, o filtro não tem efeito (todos os visitantes passam) e a interface exibe um aviso; endereços de rede privada e `100.64.0.0/10` são sempre permitidos; no modo "Negar", endereços ausentes do banco são permitidos.
 
