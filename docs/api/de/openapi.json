@@ -4167,6 +4167,12 @@
           "daemonExtraArgs": {
             "type": "string"
           },
+          "deletedServices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4289,6 +4295,17 @@
           },
           "txBytes": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.PendingDefinition": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -4483,8 +4500,14 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definition": {
+            "type": "string"
+          },
           "definitionError": {
             "type": "string"
+          },
+          "definitionMismatch": {
+            "type": "boolean"
           },
           "enable": {
             "type": "boolean"
@@ -4548,12 +4571,24 @@
           "httpsReady": {
             "type": "boolean"
           },
+          "pendingDefinitions": {
+            "items": {
+              "$ref": "#/components/schemas/tailscale.PendingDefinition"
+            },
+            "type": "array"
+          },
           "running": {
             "type": "boolean"
           },
           "services": {
             "items": {
               "$ref": "#/components/schemas/tailscale.ServiceView"
+            },
+            "type": "array"
+          },
+          "tagSuggestions": {
+            "items": {
+              "type": "string"
             },
             "type": "array"
           },
@@ -64311,6 +64346,226 @@
           }
         ],
         "summary": "Die von einer Instanz bereitgestellten Tailscale Services speichern und anwenden",
+        "tags": [
+          "Tailscale-Netzwerk"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/sync": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `tailscale:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Service-Definitionen jetzt erneut synchronisieren, einschließlich fehlgeschlagener Löschvorgänge",
+        "tags": [
+          "Tailscale-Netzwerk"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/claim": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `tailscale:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eine vorhandene gleichnamige Service-Definition übernehmen; die Instanz aktualisiert sie danach und löscht sie zusammen mit dem Service",
+        "tags": [
+          "Tailscale-Netzwerk"
+        ],
+        "x-required-scope": "tailscale:write",
+        "x-token-allowed": true
+      }
+    },
+    "/api/tailscale/instances/{key}/services/{name}/keep-definition": {
+      "post": {
+        "description": "Erforderliche Berechtigung: `tailscale:write`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tailscale.ServicesView"
+                }
+              }
+            },
+            "description": "Erfolgreich"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Anfrageparameter fehlerhaft"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Token ungültig, abgelaufen oder nicht angemeldet"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Dem Token fehlt die erforderliche Berechtigung"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Das Löschen einer Service-Definition aufgeben und sie im Tailnet behalten",
         "tags": [
           "Tailscale-Netzwerk"
         ],

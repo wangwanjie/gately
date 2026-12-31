@@ -38,7 +38,7 @@ type Options struct {
 	Socks5 string `json:"socks5"`
 	// AuthKey 为认证密钥，留空时需要在状态面板中打开登录链接完成认证
 	AuthKey string `json:"authKey"`
-	// APIClientID 与 APIClientSecret 为 Tailscale OAuth 客户端凭据，填写后自动创建与更新 Service 定义；
+	// APIClientID 与 APIClientSecret 为 Tailscale OAuth 客户端凭据，填写后自动创建、更新与删除 Service 定义；
 	// 只支持官方控制服务器，修改后立即生效，不重启 tailscaled
 	APIClientID     string `json:"apiClientId"`
 	APIClientSecret string `json:"apiClientSecret"`
@@ -80,6 +80,8 @@ type Instance struct {
 	Services []Service `json:"services"`
 	// RetiredServices 是已停用或删除、但还没有从 tailscaled 撤销的 Service 名称，撤销成功后移除。由服务端维护
 	RetiredServices []string `json:"retiredServices,omitempty"`
+	// DeletedServices 是已删除、但定义还没有从 tailnet 删除的 Service 名称，删除成功后移除。由服务端维护
+	DeletedServices []string `json:"deletedServices,omitempty"`
 	Remark          string   `json:"remark"`
 	// LegacyStateDir 表示实例由 0.6.4 及更早版本的单实例配置迁移而来：stateDir 留空时沿用升级前的默认目录
 	// <配置目录>/tailscale，节点身份不变。由服务端维护，修改时保留原值，复制时清除
@@ -171,8 +173,17 @@ func (in *Instance) Validate() error {
 		return err
 	}
 	// 该字段会用于拼接命令参数，只保留有效的名称
-	in.RetiredServices = slices.DeleteFunc(in.RetiredServices, func(n string) bool { return !serviceNameRe.MatchString(n) })
-	return in.Options.Validate()
+	invalid := func(n string) bool { return !serviceNameRe.MatchString(n) }
+	in.RetiredServices = slices.DeleteFunc(in.RetiredServices, invalid)
+	in.DeletedServices = slices.DeleteFunc(in.DeletedServices, invalid)
+	if err := in.Options.Validate(); err != nil {
+		return err
+	}
+	// 清除凭据后无法再删除定义，不保留记录
+	if in.APIClientID == "" {
+		in.DeletedServices = nil
+	}
+	return nil
 }
 
 // Validate 校验并规范化单个 tailscaled 的参数。

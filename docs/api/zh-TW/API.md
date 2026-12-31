@@ -221,6 +221,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | 儲存實例的 Serve / Funnel 規則並套用 |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | 檢視實例發布的 Tailscale Services 與狀態 |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | 儲存實例發布的 Tailscale Services 並套用 |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | 立即重新同步 Service 定義，包括重試刪除失敗的定義 |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | 接管已有的同名 Service 定義，之後由該實例更新，刪除 Service 時一併刪除 |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | 放棄刪除 Service 定義，把它保留在 tailnet 中 |
 | GET | `/api/tailscale/settings` | `tailscale:read` | 讀取 Tailscale 程式設定 |
 | PUT | `/api/tailscale/settings` | 僅登入工作階段 | 儲存 Tailscale 程式設定 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 檢視託管程式的安裝資訊與進度 |
@@ -3105,6 +3108,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | 陣列 of string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3143,6 +3147,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rxBytes` | integer |
 | `tags` | 陣列 of string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| 欄位 | 類型 |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3230,7 +3241,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | 欄位 | 類型 |
 | --- | --- |
+| `definition` | string |
 | `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | 陣列 of `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3251,8 +3264,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `foreign` | 陣列 of string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | 陣列 of `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | 陣列 of `tailscale.ServiceView` |
+| `tagSuggestions` | 陣列 of string |
 | `tagged` | boolean |
 
 ### tailscale.Settings

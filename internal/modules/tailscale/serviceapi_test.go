@@ -51,6 +51,16 @@ func newFakeServiceAPI(t *testing.T) *fakeServiceAPI {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]string{"access_token": "tok"})
 	})
+	mux.HandleFunc("GET /api/v2/tailnet/{tailnet}/services", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.calls = append(f.calls, "LIST")
+		list := []map[string]any{}
+		for _, d := range f.defs {
+			list = append(list, d)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"vipServices": list})
+	})
 	mux.HandleFunc("/api/v2/tailnet/{tailnet}/services/{name}", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
@@ -73,6 +83,9 @@ func newFakeServiceAPI(t *testing.T) *fakeServiceAPI {
 			return
 		}
 		_ = json.NewEncoder(w).Encode(f.defs[name])
+		if r.Method == http.MethodDelete {
+			delete(f.defs, name)
+		}
 	})
 	srv := httptest.NewServer(mux)
 	old := serviceAPIBase
@@ -84,7 +97,7 @@ func newFakeServiceAPI(t *testing.T) *fakeServiceAPI {
 	return f
 }
 
-// TestEnsureService 验证定义的创建与更新：一致时不写，更新时保留后台的备注、地址与未知字段，标签只补充。
+// TestEnsureService 验证定义的创建、归属与更新：外部创建的不改动，接管后只改端口与标签，其他字段保留。
 func TestEnsureService(t *testing.T) {
 	f := newFakeServiceAPI(t)
 	ctx := context.Background()
@@ -93,50 +106,142 @@ func TestEnsureService(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := &Service{Name: "app", Remark: "备注", Tags: []string{"tag:web"}, Endpoints: []ServiceEndpoint{{Proto: "https", Port: 443}, {Proto: "tcp", Port: 22}}}
-	ensure := func(want ...string) {
+	claim := false
+	ensure := func(state string, mismatch bool, want ...string) {
 		t.Helper()
 		f.take()
-		if err := api.ensureService(ctx, s); err != nil {
-			t.Fatal(err)
+		got, mis, err := api.ensureService(ctx, s, "k1", claim)
+		if err != nil || got != state || mis != mismatch {
+			t.Fatalf("结果错误: %q %v %v", got, mis, err)
 		}
-		if got := f.take(); !slices.Equal(got, want) {
-			t.Errorf("请求应为 %v: %v", want, got)
+		if calls := f.take(); !slices.Equal(calls, want) {
+			t.Errorf("请求应为 %v: %v", want, calls)
 		}
 	}
 	str := func(key string) string { b, _ := json.Marshal(f.defs["svc:app"][key]); return string(b) }
+	owners := func() string {
+		a, _ := f.defs["svc:app"]["annotations"].(map[string]any)
+		v, _ := a[ownerAnnotation].(string)
+		return v
+	}
 
-	ensure("GET svc:app", "PUT svc:app")
-	if str("ports") != `["tcp:22","tcp:443"]` || str("tags") != `["tag:web"]` || str("comment") != `"备注"` {
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("ports") != `["tcp:22","tcp:443"]` || str("tags") != `["tag:web"]` || str("comment") != `"备注"` || owners() != `{"k1":["tag:web"]}` {
 		t.Errorf("新建的定义错误: %v", f.defs["svc:app"])
 	}
-	ensure("GET svc:app") // 已一致，不再写
+	ensure(definitionManaged, false, "GET svc:app") // 已一致，不再写
 
-	// 后台改过备注、标签与其他字段，端口顺序不同：不应写
-	f.defs["svc:app"] = map[string]any{"id": "vrf1", "name": "svc:app", "comment": "后台备注", "addrs": []string{"100.1.1.1", "fd7a::1"},
-		"ports": []string{"tcp:443", "tcp:22"}, "tags": []string{"tag:prod", "tag:web"}, "annotations": map[string]string{"k": "v"}, "future": 1}
-	ensure("GET svc:app")
-
-	// 端口与标签变化：只改这两项
-	s.Endpoints, s.Tags = s.Endpoints[:1], []string{"tag:web", "tag:new"}
-	ensure("GET svc:app", "PUT svc:app")
-	if str("ports") != `["tcp:443"]` || str("tags") != `["tag:prod","tag:web","tag:new"]` {
-		t.Errorf("端口或标签错误: %v", f.defs["svc:app"])
+	// 后台加了标签后，在 Gately 中更换标签：只移除 Gately 加的
+	f.defs["svc:app"]["tags"] = []string{"tag:prod", "tag:web"}
+	s.Tags = []string{"tag:new", "tag:prod"}
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("tags") != `["tag:prod","tag:new"]` || owners() != `{"k1":["tag:new"]}` {
+		t.Errorf("标签错误: %v", f.defs["svc:app"])
 	}
-	if str("comment") != `"后台备注"` || str("addrs") != `["100.1.1.1","fd7a::1"]` || str("annotations") != `{"k":"v"}` || str("future") != "1" || str("id") != "null" {
+	// 后台原有的标签即使在 Gately 中填写过再去掉，也保留
+	s.Tags = nil
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("tags") != `["tag:prod"]` || owners() != `{"k1":[]}` {
+		t.Errorf("标签错误: %v", f.defs["svc:app"])
+	}
+	f.defs["svc:app"]["tags"], s.Tags = nil, []string{"tag:web"}
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	s.Tags = nil
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("tags") != `[]` {
+		t.Errorf("最后一个标签应能移除: %v", f.defs["svc:app"])
+	}
+
+	// 外部创建的定义不改动，并报告端口是否一致；归属注解无法识别时同样按外部处理
+	external := func(annotations map[string]string) {
+		f.defs["svc:app"] = map[string]any{"id": "vrf1", "name": "svc:app", "comment": "后台备注", "addrs": []string{"100.1.1.1", "fd7a::1"},
+			"ports": []string{"tcp:443", "tcp:22"}, "tags": []string{"tag:prod"}, "annotations": annotations, "future": 1}
+	}
+	s.Tags = []string{"tag:web"}
+	for _, a := range []map[string]string{nil, {ownerAnnotation: "oops"}, {ownerAnnotation: `{"k2":[]}`}, {"k": "v"}} {
+		external(a)
+		ensure(definitionExternal, false, "GET svc:app")
+	}
+	s.Endpoints = s.Endpoints[:1]
+	ensure(definitionExternal, true, "GET svc:app")
+
+	// 接管后更新端口与标签，其他内容保留
+	claim = true
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	claim = false
+	if str("ports") != `["tcp:443"]` || str("tags") != `["tag:prod","tag:web"]` || owners() != `{"k1":["tag:web"]}` {
+		t.Errorf("接管后的定义错误: %v", f.defs["svc:app"])
+	}
+	if a := f.defs["svc:app"]["annotations"].(map[string]any); str("comment") != `"后台备注"` || str("addrs") != `["100.1.1.1","fd7a::1"]` || a["k"] != "v" || str("future") != "1" || str("id") != "null" {
 		t.Errorf("其他字段应保留、只读的 id 应去掉: %v", f.defs["svc:app"])
 	}
 
-	// 其他工具设为不校验端口的定义不改端口
+	// 不校验端口的定义不改端口
 	f.defs["svc:app"]["ports"] = []string{portsNotValidated}
-	ensure("GET svc:app")
+	ensure(definitionManaged, false, "GET svc:app")
 
 	f.deny["svc:app"] = true
-	if err := api.ensureService(ctx, s); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
+	if _, _, err := api.ensureService(ctx, s, "k1", false); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
 		t.Errorf("应返回接口的错误说明: %v", err)
 	}
 	f.defs["svc:app"], f.deny["svc:app"] = map[string]any{"name": "svc:app", "ports": "oops"}, false
-	if err := api.ensureService(ctx, s); err == nil {
+	if _, _, err := api.ensureService(ctx, s, "k1", true); err == nil {
 		t.Error("无法识别的定义不应被覆盖")
+	}
+}
+
+// TestDeleteService 验证只删除自己管理的定义，多个实例共用时只去掉自己的记录与标签。
+func TestDeleteService(t *testing.T) {
+	f := newFakeServiceAPI(t)
+	ctx := context.Background()
+	api, err := newServiceAPI(ctx, http.DefaultClient, "me@example.com", "cid", "csecret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := func(owners string) map[string]any {
+		return map[string]any{"name": "svc:app", "ports": []string{"tcp:443"}, "tags": []string{"tag:admin", "tag:a", "tag:both"}, "annotations": map[string]string{ownerAnnotation: owners}}
+	}
+	check := func(what string, wantKept bool, want ...string) {
+		t.Helper()
+		f.take()
+		kept, err := api.deleteService(ctx, "svc:app", "k1")
+		if got := f.take(); err != nil || kept != wantKept || !slices.Equal(got, want) {
+			t.Errorf("%s: kept=%v err=%v 请求 %v", what, kept, err, got)
+		}
+	}
+	check("已不存在", false, "GET svc:app")
+	f.defs["svc:app"] = map[string]any{"name": "svc:app", "ports": []string{"tcp:443"}}
+	check("外部创建", true, "GET svc:app")
+	f.defs["svc:app"] = def(`{"k2":[]}`)
+	check("其他实例的", true, "GET svc:app")
+	f.defs["svc:app"] = def(`{"k1":["tag:a","tag:both"],"k2":["tag:both"]}`)
+	check("共用", true, "GET svc:app", "PUT svc:app")
+	b, _ := json.Marshal(f.defs["svc:app"])
+	if !strings.Contains(string(b), `"tags":["tag:admin","tag:both"]`) || strings.Contains(string(b), "k1") || !strings.Contains(string(b), "k2") {
+		t.Errorf("应只去掉自己的记录与标签: %s", b)
+	}
+	f.defs["svc:app"] = def(`{"k1":[]}`)
+	check("自己管理", false, "GET svc:app", "DELETE svc:app")
+	if f.defs["svc:app"] != nil {
+		t.Error("定义应已删除")
+	}
+	f.defs["svc:app"], f.deny["svc:app"] = def(`{"k1":[]}`), true
+	if _, err := api.deleteService(ctx, "svc:app", "k1"); err == nil || f.defs["svc:app"] == nil {
+		t.Errorf("没有权限时应报错并保留: %v", err)
+	}
+}
+
+func TestDeletedServices(t *testing.T) {
+	list := func(names ...string) (out []Service) {
+		for _, n := range names {
+			out = append(out, Service{Name: n})
+		}
+		return
+	}
+	// b 删除，c 改名为 d，e 停用（仍在列表中），x 上次未删除成功，y 重新添加
+	got := deletedServices([]string{"x", "y"}, list("a", "b", "c", "e"), list("a", "d", "e", "y"))
+	if !slices.Equal(got, []string{"x", "b", "c"}) {
+		t.Errorf("待删除列表错误: %v", got)
 	}
 }
 
@@ -163,7 +268,7 @@ func TestSyncDefinitionsUnreachable(t *testing.T) {
 	if !errors.Is(err, errServiceAPIUnreachable) || strings.Contains(err.Error(), "csecret") {
 		t.Errorf("应为连接失败且不含凭据: %v", err)
 	}
-	if msg, _ := syncDefinitions(context.Background(), http.DefaultClient, "", apiCredentials{}, nil, func() bool { return false }); msg == "" {
+	if res := syncDefinitions(context.Background(), http.DefaultClient, "", definitionSync{}); res.err == "" {
 		t.Error("不知道 tailnet 时应说明原因")
 	}
 }
@@ -237,7 +342,7 @@ exit 0`, false)
 	if runOf(m, "a") != ra {
 		t.Error("修改 OAuth 凭据不应重启 tailscaled")
 	}
-	if got := f.take(); !slices.Equal(got, []string{"token", "GET svc:app", "PUT svc:app", "GET svc:deny"}) {
+	if got := f.take(); !slices.Equal(got, []string{"token", "GET svc:app", "PUT svc:app", "GET svc:deny", "LIST"}) {
 		t.Errorf("请求错误，停用的 Service 不应同步: %v", got)
 	}
 	v = ServicesView{}
@@ -263,5 +368,125 @@ exit 0`, false)
 		if strings.Contains(e.Message, "csecret") {
 			t.Errorf("日志不应包含密钥: %q", e.Message)
 		}
+	}
+}
+
+// TestServicesDefinitionLifecycle 走完整流程：外部定义不改动、接管、标签建议、停用保留、删除失败后重试与放弃。
+func TestServicesDefinitionLifecycle(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("使用 shell 脚本模拟程序")
+	}
+	f := newFakeServiceAPI(t)
+	f.defs["svc:app"] = map[string]any{"name": "svc:app", "ports": []string{"tcp:8443"}, "tags": []string{"tag:prod"}}
+	m, url, _ := startServeModule(t, `case "$*" in
+*"serve status --json"*) echo '{}'; exit 0;;
+*"status --json"*) echo '{"BackendState":"Running","MagicDNSSuffix":"tail1.ts.net","CurrentTailnet":{"Name":"me@example.com"},"Self":{"HostName":"n","DNSName":"n.tail1.ts.net.","Tags":["tag:server"]}}';;
+esac
+exit 0`, false)
+	m.mu.Lock()
+	in := &m.cfg.Instances[0]
+	in.APIClientID, in.APIClientSecret, in.AdvertiseTags = "cid", "csecret", []string{"tag:server"}
+	m.mu.Unlock()
+	svc := func(id, name string, enable bool, tags ...string) Service {
+		return Service{ID: id, Name: name, Enable: enable, Tags: tags, Endpoints: []ServiceEndpoint{{Proto: "https", Port: 443, Target: "http://127.0.0.1:80"}}}
+	}
+	put := func(list ...Service) {
+		t.Helper()
+		if code := doJSON(t, "PUT", url+"/services", map[string]any{"services": append([]Service{}, list...)}, nil); code != 200 {
+			t.Fatal(code)
+		}
+	}
+	view := func() (v ServicesView) {
+		doJSON(t, "GET", url+"/services", nil, &v)
+		return
+	}
+	until := func(what string, cond func(v ServicesView) bool) {
+		t.Helper()
+		waitFor(t, what, func() bool { v := view(); return !v.Busy && cond(v) })
+	}
+	put(svc("1", "app", true, "tag:web"), svc("2", "own", true, "tag:own"))
+	if code := doJSON(t, "POST", url+"/services/app/claim", nil, nil); code != 409 {
+		t.Errorf("实例未运行时不能接管: %d", code)
+	}
+	if code := doJSON(t, "PUT", url+"/enable", map[string]bool{"enable": true}, nil); code != 200 {
+		t.Fatal(code)
+	}
+	until("首次同步", func(v ServicesView) bool { return v.Services[1].Definition == definitionManaged })
+	v := view()
+	if v.Services[0].Definition != definitionExternal || !v.Services[0].DefinitionMismatch {
+		t.Errorf("已有定义应视为外部创建且端口不同: %+v", v.Services[0])
+	}
+	if !slices.Equal(v.TagSuggestions, []string{"tag:own", "tag:prod", "tag:server", "tag:web"}) {
+		t.Errorf("标签建议错误: %v", v.TagSuggestions)
+	}
+	if slices.Contains(f.take(), "PUT svc:app") {
+		t.Error("外部创建的定义不应被修改")
+	}
+	if code := doJSON(t, "POST", url+"/services/none/claim", nil, nil); code != 404 {
+		t.Errorf("不存在的 Service 不能接管: %d", code)
+	}
+	if code := doJSON(t, "POST", url+"/services/app/claim", nil, nil); code != 200 {
+		t.Fatal(code)
+	}
+	until("接管", func(v ServicesView) bool { return v.Services[0].Definition == definitionManaged })
+
+	// 停用后保留定义；删除 own 时接口拒绝，留待重试
+	put(svc("1", "app", false, "tag:web"), svc("2", "own", true))
+	waitServices(t, m)
+	f.mu.Lock()
+	f.deny["svc:own"] = true
+	f.mu.Unlock()
+	put(svc("1", "app", false, "tag:web"))
+	until("删除失败", func(v ServicesView) bool {
+		return len(v.PendingDefinitions) == 1 && v.PendingDefinitions[0].Name == "own" && strings.Contains(v.PendingDefinitions[0].Error, "not allowed")
+	})
+	f.mu.Lock()
+	if f.defs["svc:app"] == nil || f.defs["svc:own"] == nil {
+		t.Errorf("停用的与删除失败的定义都应还在: %v", f.defs)
+	}
+	f.deny["svc:own"] = false
+	f.mu.Unlock()
+	// 待删除列表已写入配置，修改实例时保留
+	inst := *m.findInstance("a")
+	inst.Remark, inst.DeletedServices = "x", nil
+	if code := doJSON(t, "PUT", url, inst, nil); code != 200 {
+		t.Fatal(code)
+	}
+	if code := doJSON(t, "POST", url+"/services/sync", nil, nil); code != 200 {
+		t.Fatal(code)
+	}
+	until("重试删除", func(v ServicesView) bool { return len(v.PendingDefinitions) == 0 })
+	f.mu.Lock()
+	if f.defs["svc:own"] != nil {
+		t.Error("own 的定义应已删除")
+	}
+	f.deny["svc:app"] = true
+	f.mu.Unlock()
+
+	// 删除停用的 Service 也删除定义；失败后可以放弃
+	put()
+	until("删除失败", func(v ServicesView) bool {
+		return len(v.PendingDefinitions) == 1 && v.PendingDefinitions[0].Error != ""
+	})
+	if code := doJSON(t, "POST", url+"/services/app/keep-definition", nil, nil); code != 200 {
+		t.Fatal(code)
+	}
+	if v := view(); len(v.PendingDefinitions) != 0 {
+		t.Errorf("放弃后不应再有待删除的定义: %+v", v)
+	}
+	if code := doJSON(t, "POST", url+"/services/app/keep-definition", nil, nil); code != 404 {
+		t.Errorf("没有待删除的定义时应返回 404: %d", code)
+	}
+}
+
+// TestDeletedServicesNeedCredentials 验证清除凭据后不保留待删除的记录。
+func TestDeletedServicesNeedCredentials(t *testing.T) {
+	in := Instance{Name: "a", Options: Options{ManageDaemon: true, APIClientID: "cid", APIClientSecret: "s"}, DeletedServices: []string{"app", "--bad"}}
+	if err := in.Validate(); err != nil || !slices.Equal(in.DeletedServices, []string{"app"}) {
+		t.Errorf("应只保留有效名称: %v %v", in.DeletedServices, err)
+	}
+	in.APIClientID, in.APIClientSecret = "", ""
+	if err := in.Validate(); err != nil || in.DeletedServices != nil {
+		t.Errorf("没有凭据时应清空: %v %v", in.DeletedServices, err)
 	}
 }

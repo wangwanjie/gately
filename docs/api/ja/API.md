@@ -221,6 +221,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | インスタンスの Serve / Funnel ルールを保存して適用 |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | インスタンスが公開する Tailscale Services と状態を表示 |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | インスタンスが公開する Tailscale Services を保存して適用 |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | Service 定義を今すぐ再同期します。削除に失敗した定義の再試行も含みます |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | 既存の同名の Service 定義を引き継ぎます。以後はこのインスタンスが更新し、Service の削除時に定義も削除します |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | Service 定義の削除をやめ、tailnet に残します |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Tailscale のプログラム設定を取得 |
 | PUT | `/api/tailscale/settings` | ログインセッションのみ | Tailscale のプログラム設定を保存 |
 | GET | `/api/tailscale/install` | `tailscale:read` | 管理プログラムのインストール情報と進捗を表示 |
@@ -3105,6 +3108,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | 配列 of string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3143,6 +3147,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rxBytes` | integer |
 | `tags` | 配列 of string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| フィールド | 型 |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3230,7 +3241,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `definition` | string |
 | `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | 配列 of `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3251,8 +3264,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `foreign` | 配列 of string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | 配列 of `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | 配列 of `tailscale.ServiceView` |
+| `tagSuggestions` | 配列 of string |
 | `tagged` | boolean |
 
 ### tailscale.Settings

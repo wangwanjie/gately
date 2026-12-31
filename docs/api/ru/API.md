@@ -221,6 +221,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Сохранить и применить правила Serve / Funnel экземпляра |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Показать Tailscale Services, публикуемые экземпляром, и их состояние |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Сохранить и применить Tailscale Services, публикуемые экземпляром |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | Повторно синхронизировать определения Service сейчас, включая те, что не удалось удалить |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | Взять под управление существующее одноимённое определение Service; затем экземпляр обновляет его и удаляет вместе с Service |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | Отказаться от удаления определения Service и оставить его в tailnet |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Получить настройки программы Tailscale |
 | PUT | `/api/tailscale/settings` | Только сессия входа | Сохранить настройки программы Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Просмотр сведений об установке и хода установки управляемой программы |
@@ -3105,6 +3108,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | Массив из string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3143,6 +3147,13 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `rxBytes` | integer |
 | `tags` | Массив из string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| Поле | Тип |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3230,7 +3241,9 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `definition` | string |
 | `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | Массив из `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3251,8 +3264,10 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `error` | string |
 | `foreign` | Массив из string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | Массив из `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | Массив из `tailscale.ServiceView` |
+| `tagSuggestions` | Массив из string |
 | `tagged` | boolean |
 
 ### tailscale.Settings

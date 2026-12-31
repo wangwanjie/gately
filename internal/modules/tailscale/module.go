@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -77,7 +76,9 @@ type instRuntime struct {
 	serviceGen atomic.Int64
 	services   []Service
 	retired    []string
-	// apiClient 为同步 Service 定义使用的 OAuth 凭据，由 serveMu 保护
+	// deletes 为待删除定义的 Service，claims 为用户确认接管定义的 Service，apiClient 为同步定义使用的 OAuth 凭据，由 serveMu 保护
+	deletes      []string
+	claims       map[string]bool
 	apiClient    apiCredentials
 	serviceState serviceApplyState
 }
@@ -247,7 +248,7 @@ func (m *Module) signature(in *Instance) string {
 	// 自动放行只影响防火墙，切换开关不重启 tailscaled
 	v.Group, v.Remark, v.AutoFirewall = "", "", false
 	// Serve / Funnel 规则与 Services 通过命令热应用，修改不重启 tailscaled
-	v.Serves, v.Services, v.RetiredServices = nil, nil, nil
+	v.Serves, v.Services, v.RetiredServices, v.DeletedServices = nil, nil, nil, nil
 	// OAuth 凭据只用于调用管理接口
 	v.APIClientID, v.APIClientSecret = "", ""
 	b, _ := json.Marshal(struct {
@@ -329,7 +330,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	rt.serveCtx, rt.serveStop = context.WithCancel(context.Background())
 	rt.serveRules = append([]ServeRule(nil), in.Serves...)
-	rt.services, rt.retired, rt.apiClient = slices.Clone(in.Services), slices.Clone(in.RetiredServices), in.apiCredentials()
+	rt.setPending(in)
 	m.runs[in.Key] = rt
 	if sig == "" {
 		m.fw.Want(in.Key, nil, nil)
@@ -387,7 +388,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		// 登录完成后应用 Serve / Funnel 规则与 Services
 		if ctx.Err() == nil && rt.getErr() == "" {
 			rt.runServe(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serveGen.Add(1), false)
-			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
+			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), m.httpClient(), rt.serviceGen.Add(1), inst.Key, m.pendingDone(inst.Key, rt))
 		}
 	}()
 }
@@ -760,7 +761,7 @@ func (m *Module) Routes(r module.Router) {
 			updated.LegacyStateDir = old.LegacyStateDir
 			// 规则通过专门的接口维护，实例表单不带规则，保存时沿用原有的
 			updated.Serves = old.Serves
-			updated.Services, updated.RetiredServices = old.Services, old.RetiredServices
+			updated.Services, updated.RetiredServices, updated.DeletedServices = old.Services, old.RetiredServices, old.DeletedServices
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
@@ -769,7 +770,7 @@ func (m *Module) Routes(r module.Router) {
 			dst.LegacyStateDir = false
 			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
 			dst.Serves = nil
-			dst.Services, dst.RetiredServices = nil, nil
+			dst.Services, dst.RetiredServices, dst.DeletedServices = nil, nil, nil
 		},
 		View: func(in *Instance) any { return m.instanceView(in) },
 		Secrets: func(in *Instance) map[string]string {

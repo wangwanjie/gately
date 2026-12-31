@@ -221,6 +221,9 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | PUT | `/api/tailscale/instances/{key}/serve` | `tailscale:write` | Salvar e aplicar as regras de Serve / Funnel de uma instância |
 | GET | `/api/tailscale/instances/{key}/services` | `tailscale:read` | Ver os Tailscale Services hospedados por uma instância e seu estado |
 | PUT | `/api/tailscale/instances/{key}/services` | `tailscale:write` | Salvar e aplicar os Tailscale Services hospedados por uma instância |
+| POST | `/api/tailscale/instances/{key}/services/sync` | `tailscale:write` | Sincronizar novamente agora as definições de Services, incluindo as que não puderam ser excluídas |
+| POST | `/api/tailscale/instances/{key}/services/{name}/claim` | `tailscale:write` | Assumir uma definição de Service existente com o mesmo nome; depois disso a instância a atualiza e a exclui junto com o Service |
+| POST | `/api/tailscale/instances/{key}/services/{name}/keep-definition` | `tailscale:write` | Desistir de excluir uma definição de Service e mantê-la na tailnet |
 | GET | `/api/tailscale/settings` | `tailscale:read` | Ler as configurações do programa Tailscale |
 | PUT | `/api/tailscale/settings` | Somente sessão de login | Salvar as configurações do programa Tailscale |
 | GET | `/api/tailscale/install` | `tailscale:read` | Ver as informações de instalação e o progresso de um programa gerenciado |
@@ -3105,6 +3108,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
 | `daemonExtraArgs` | string |
+| `deletedServices` | Array de string |
 | `enable` | boolean |
 | `extraUpArgs` | string |
 | `group` | string |
@@ -3143,6 +3147,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `rxBytes` | integer |
 | `tags` | Array de string |
 | `txBytes` | integer |
+
+### tailscale.PendingDefinition
+
+| Campo | Tipo |
+| --- | --- |
+| `error` | string |
+| `name` | string |
 
 ### tailscale.ServeApplied
 
@@ -3230,7 +3241,9 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `definition` | string |
 | `definitionError` | string |
+| `definitionMismatch` | boolean |
 | `enable` | boolean |
 | `endpoints` | Array de `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3251,8 +3264,10 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `error` | string |
 | `foreign` | Array de string |
 | `httpsReady` | boolean |
+| `pendingDefinitions` | Array de `tailscale.PendingDefinition` |
 | `running` | boolean |
 | `services` | Array de `tailscale.ServiceView` |
+| `tagSuggestions` | Array de string |
 | `tagged` | boolean |
 
 ### tailscale.Settings

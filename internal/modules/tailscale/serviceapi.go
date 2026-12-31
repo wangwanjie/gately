@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -108,53 +109,77 @@ func apiError(status int, body []byte) error {
 	return fmt.Errorf("HTTP %d: %s", status, msg)
 }
 
-// ensureService 创建缺少的 Service 定义；已存在时只在端口或标签不一致时更新，备注、地址、注解等其他内容原样保留。
-// 定义中的端口要求发布它的节点全部配置，因此与 Gately 中的端口保持一致；标签只补充，不移除后台已有的。
-func (a *serviceAPI) ensureService(ctx context.Context, s *Service) error {
-	path := "/api/v2/tailnet/" + url.PathEscape(a.tailnet) + "/services/" + url.PathEscape(s.svc())
-	status, body, err := a.do(ctx, http.MethodGet, path, "", "")
+// ownerAnnotation 是 Service 定义中记录归属的注解，值为 {"实例 key": ["该实例添加的标签"]}。
+// 只有记录了本实例的定义才会被修改或删除；注解不参与访问控制，不需要在 tagOwners 中定义。
+const ownerAnnotation = "gately.cn/owners"
+
+// Service 定义的归属。
+const (
+	// definitionManaged 由本实例创建或接管，端口与标签随 Gately 更新，删除 Service 时一并删除
+	definitionManaged = "managed"
+	// definitionExternal 由管理后台、其他工具或其他实例创建，不改动，接管后才由本实例管理
+	definitionExternal = "external"
+)
+
+// serviceDef 是 tailnet 中的一个 Service 定义。
+type serviceDef struct {
+	// raw 保存原始字段，更新时不会丢掉这里不认识的内容
+	raw         map[string]json.RawMessage
+	ports, tags []string
+	annotations map[string]string
+	// owners 为 ownerAnnotation 的内容，无法识别时为空，按外部创建处理
+	owners map[string][]string
+}
+
+func (a *serviceAPI) servicePath(svc string) string {
+	return "/api/v2/tailnet/" + url.PathEscape(a.tailnet) + "/services/" + url.PathEscape(svc)
+}
+
+// getService 读取定义，不存在时返回 nil。
+func (a *serviceAPI) getService(ctx context.Context, svc string) (*serviceDef, error) {
+	status, body, err := a.do(ctx, http.MethodGet, a.servicePath(svc), "", "")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	// 用原始字段保存，更新时不会丢掉这里不认识的内容
-	def := map[string]json.RawMessage{}
-	var ports, tags []string
-	switch status {
-	case http.StatusOK:
-		if err := json.Unmarshal(body, &def); err != nil {
-			return fmt.Errorf("无法解析 Service 定义: %w", err)
-		}
-		for key, dst := range map[string]*[]string{"ports": &ports, "tags": &tags} {
-			if v, ok := def[key]; ok {
-				if err := json.Unmarshal(v, dst); err != nil {
-					return fmt.Errorf("无法解析 Service 定义: %w", err)
-				}
+	if status == http.StatusNotFound {
+		return nil, nil
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, body)
+	}
+	d := &serviceDef{}
+	if err := json.Unmarshal(body, &d.raw); err != nil {
+		return nil, fmt.Errorf("无法解析 Service 定义: %w", err)
+	}
+	for key, dst := range map[string]any{"ports": &d.ports, "tags": &d.tags, "annotations": &d.annotations} {
+		if v, ok := d.raw[key]; ok {
+			if err := json.Unmarshal(v, dst); err != nil {
+				return nil, fmt.Errorf("无法解析 Service 定义: %w", err)
 			}
 		}
-	case http.StatusNotFound:
-		def["name"] = mustJSON(s.svc())
-		if s.Remark != "" {
-			def["comment"] = mustJSON(s.Remark)
-		}
-	default:
-		return apiError(status, body)
 	}
-	wantPorts, wantTags := servicePorts(s, ports), slices.Clone(tags)
-	for _, tag := range s.Tags {
-		if !slices.Contains(wantTags, tag) {
-			wantTags = append(wantTags, tag)
-		}
+	if json.Unmarshal([]byte(d.annotations[ownerAnnotation]), &d.owners) != nil {
+		d.owners = nil
 	}
-	if status == http.StatusOK && slices.Equal(wantPorts, ports) && slices.Equal(wantTags, tags) {
-		return nil
+	return d, nil
+}
+
+// putService 写入定义：端口、标签与归属以外的字段原样保留。
+func (a *serviceAPI) putService(ctx context.Context, svc string, d *serviceDef) error {
+	annotations := maps.Clone(d.annotations)
+	if annotations == nil {
+		annotations = map[string]string{}
 	}
-	def["ports"] = mustJSON(wantPorts)
-	if len(wantTags) > 0 {
-		def["tags"] = mustJSON(wantTags)
+	annotations[ownerAnnotation] = string(mustJSON(d.owners))
+	d.raw["annotations"] = mustJSON(annotations)
+	d.raw["ports"] = mustJSON(d.ports)
+	// 标签全部移除时要写入空列表，新建且没有标签时省略
+	if _, ok := d.raw["tags"]; ok || len(d.tags) > 0 {
+		d.raw["tags"] = mustJSON(append([]string{}, d.tags...))
 	}
 	// id 为只读字段
-	delete(def, "id")
-	status, body, err = a.do(ctx, http.MethodPut, path, "application/json", string(mustJSON(def)))
+	delete(d.raw, "id")
+	status, body, err := a.do(ctx, http.MethodPut, a.servicePath(svc), "application/json", string(mustJSON(d.raw)))
 	if err != nil {
 		return err
 	}
@@ -162,6 +187,120 @@ func (a *serviceAPI) ensureService(ctx context.Context, s *Service) error {
 		return apiError(status, body)
 	}
 	return nil
+}
+
+func (d *serviceDef) ownedBy(owner string) bool {
+	_, ok := d.owners[owner]
+	return ok
+}
+
+// setTags 让 owner 添加的标签变为 want：只移除它自己添加、且没有其他实例在用的标签，后台设置的标签保留。
+func (d *serviceDef) setTags(owner string, want []string) {
+	mine := d.owners[owner]
+	others := map[string]bool{}
+	for o, tags := range d.owners {
+		if o != owner {
+			for _, tag := range tags {
+				others[tag] = true
+			}
+		}
+	}
+	tags, record := []string{}, []string{}
+	for _, tag := range d.tags {
+		if !slices.Contains(mine, tag) || slices.Contains(want, tag) || others[tag] {
+			tags = append(tags, tag)
+		}
+	}
+	for _, tag := range want {
+		if exists := slices.Contains(d.tags, tag); !exists || slices.Contains(mine, tag) || others[tag] {
+			record = append(record, tag)
+		}
+		if !slices.Contains(tags, tag) {
+			tags = append(tags, tag)
+		}
+	}
+	if d.owners == nil {
+		d.owners = map[string][]string{}
+	}
+	d.tags, d.owners[owner] = tags, record
+}
+
+// ensureService 创建缺少的 Service 定义；由 owner 管理的定义在端口或标签不一致时更新，备注、地址等其他内容原样保留。
+// 不由 owner 管理的定义不改动，claim 为 true 时先接管。mismatch 表示未改动的定义与 Gately 中的端口不同。
+// 定义中的端口要求发布它的节点全部配置，因此与 Gately 中的端口保持一致。
+func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string, claim bool) (state string, mismatch bool, err error) {
+	d, err := a.getService(ctx, s.svc())
+	if err != nil {
+		return "", false, err
+	}
+	created := d == nil
+	if created {
+		d = &serviceDef{raw: map[string]json.RawMessage{"name": mustJSON(s.svc())}}
+		if s.Remark != "" {
+			d.raw["comment"] = mustJSON(s.Remark)
+		}
+	}
+	ports := servicePorts(s, d.ports)
+	owned := d.ownedBy(owner)
+	if !created && !owned && !claim {
+		return definitionExternal, !slices.Equal(ports, d.ports), nil
+	}
+	oldPorts, oldTags, oldRecord := d.ports, d.tags, d.owners[owner]
+	d.ports = ports
+	d.setTags(owner, s.Tags)
+	if owned && slices.Equal(d.ports, oldPorts) && slices.Equal(d.tags, oldTags) && slices.Equal(d.owners[owner], oldRecord) {
+		return definitionManaged, false, nil
+	}
+	if err := a.putService(ctx, s.svc(), d); err != nil {
+		return "", false, err
+	}
+	return definitionManaged, false, nil
+}
+
+// deleteService 删除由 owner 管理的定义；还有其他实例在用时只去掉 owner 的记录与标签。
+// 定义已不存在视为成功；不由 owner 管理的不改动，kept 为 true。
+func (a *serviceAPI) deleteService(ctx context.Context, svc, owner string) (kept bool, err error) {
+	d, err := a.getService(ctx, svc)
+	if err != nil || d == nil {
+		return false, err
+	}
+	if !d.ownedBy(owner) {
+		return true, nil
+	}
+	if len(d.owners) > 1 {
+		d.setTags(owner, nil)
+		delete(d.owners, owner)
+		return true, a.putService(ctx, svc, d)
+	}
+	status, body, err := a.do(ctx, http.MethodDelete, a.servicePath(svc), "", "")
+	if err != nil {
+		return false, err
+	}
+	if status != http.StatusOK && status != http.StatusNoContent && status != http.StatusNotFound {
+		return false, apiError(status, body)
+	}
+	return false, nil
+}
+
+// listTags 返回 tailnet 中各个 Service 已使用的标签，只用于界面的输入建议，失败时为空。
+func (a *serviceAPI) listTags(ctx context.Context) []string {
+	status, body, err := a.do(ctx, http.MethodGet, "/api/v2/tailnet/"+url.PathEscape(a.tailnet)+"/services", "", "")
+	if err != nil || status != http.StatusOK {
+		return nil
+	}
+	var list struct {
+		Services []struct {
+			Tags []string `json:"tags"`
+		} `json:"vipServices"`
+	}
+	if json.Unmarshal(body, &list) != nil {
+		return nil
+	}
+	var out []string
+	for _, s := range list.Services {
+		out = append(out, s.Tags...)
+	}
+	return out
 }
 
 // servicePorts 返回定义应有的端口。cur 与期望一致（不计顺序）或设为不校验端口时原样返回，避免无意义的更新。
@@ -188,29 +327,87 @@ func mustJSON(v any) json.RawMessage {
 	return b
 }
 
-// syncDefinitions 同步启用的 Service 的定义，返回整体失败的原因与各个 Service 失败的原因（key 为名称）。
-// 失败只影响定义，不影响本机的发布与撤销。stale 返回 true 时提前结束。
-func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, creds apiCredentials, services []Service, stale func() bool) (string, map[string]string) {
+// definitionSync 是一次同步定义的输入。
+type definitionSync struct {
+	creds apiCredentials
+	// owner 为实例 key，写入归属注解
+	owner    string
+	services []Service
+	// deletes 为待删除定义的 Service 名称，claim 判断是否接管已有的同名定义
+	deletes []string
+	claim   func(name string) bool
+	// claimed 与 deleted 在接管、删除完成后调用；kept 表示定义仍保留在 tailnet 中
+	claimed func(name string)
+	deleted func(name string, kept bool)
+	// stale 返回 true 时提前结束
+	stale func() bool
+}
+
+// definitionResult 是同步定义的结果，各个 map 的 key 为 Service 名称。
+type definitionResult struct {
+	// err 为整体失败的原因，例如凭据无效
+	err string
+	// svcErr 与 delErr 为各个 Service 同步、删除定义失败的原因
+	svcErr, delErr map[string]string
+	// state 为定义的归属，mismatch 表示外部创建的定义与 Gately 中的端口不同
+	state    map[string]string
+	mismatch map[string]bool
+	// tags 为 tailnet 中已使用的标签
+	tags []string
+}
+
+// syncDefinitions 删除待删除的定义，再同步启用的 Service 的定义。失败只影响定义，不影响本机的发布与撤销。
+func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, in definitionSync) definitionResult {
+	res := definitionResult{svcErr: map[string]string{}, delErr: map[string]string{}, state: map[string]string{}, mismatch: map[string]bool{}}
 	if tailnet == "" {
-		return "无法确定当前的 tailnet", nil
+		res.err = "无法确定当前的 tailnet"
+		return res
 	}
-	api, err := newServiceAPI(ctx, client, tailnet, creds.id, creds.secret)
+	api, err := newServiceAPI(ctx, client, tailnet, in.creds.id, in.creds.secret)
 	if err != nil {
-		return err.Error(), nil
+		res.err = err.Error()
+		return res
 	}
-	errs := map[string]string{}
-	for i := range services {
-		if !services[i].Enable {
+	for _, name := range in.deletes {
+		if in.stale() {
+			return res
+		}
+		kept, err := api.deleteService(ctx, "svc:"+name, in.owner)
+		if errors.Is(err, errServiceAPIUnreachable) {
+			res.err = err.Error()
+			return res
+		}
+		if err != nil {
+			res.delErr[name] = err.Error()
 			continue
 		}
-		if stale() {
-			break
+		in.deleted(name, kept)
+	}
+	for i := range in.services {
+		s := &in.services[i]
+		if !s.Enable {
+			continue
 		}
-		if err := api.ensureService(ctx, &services[i]); errors.Is(err, errServiceAPIUnreachable) {
-			return err.Error(), errs
-		} else if err != nil {
-			errs[services[i].Name] = err.Error()
+		if in.stale() {
+			return res
+		}
+		claim := in.claim(s.Name)
+		state, mismatch, err := api.ensureService(ctx, s, in.owner, claim)
+		if errors.Is(err, errServiceAPIUnreachable) {
+			res.err = err.Error()
+			return res
+		}
+		if err != nil {
+			res.svcErr[s.Name] = err.Error()
+			continue
+		}
+		res.state[s.Name], res.mismatch[s.Name] = state, mismatch
+		if claim {
+			in.claimed(s.Name)
 		}
 	}
-	return "", errs
+	if !in.stale() {
+		res.tags = api.listTags(ctx)
+	}
+	return res
 }

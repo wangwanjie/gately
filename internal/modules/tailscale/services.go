@@ -22,7 +22,7 @@ import (
 )
 
 // Service 是一个 Tailscale Service：应用在 tailnet 内以 <name>.<tailnet>.ts.net 访问，与节点名称无关。
-// 实例填写了 OAuth 凭据时，Service 的定义通过 Tailscale 管理接口自动创建与更新，否则在管理后台手动定义；这里负责由本节点发布。
+// 实例填写了 OAuth 凭据时，Service 的定义通过 Tailscale 管理接口自动创建、更新与删除，否则在管理后台手动定义；这里负责由本节点发布。
 type Service struct {
 	// ID 由服务端分配，用于把应用结果对应到 Service
 	ID     string `json:"id"`
@@ -30,7 +30,7 @@ type Service struct {
 	// Name 为 Service 名称，不带 svc: 前缀，在 tailnet 内作为主机名使用
 	Name   string `json:"name"`
 	Remark string `json:"remark"`
-	// Tags 为补充到 Service 定义的标签，只在实例填写了 OAuth 凭据时使用
+	// Tags 为写入 Service 定义的标签，只在实例填写了 OAuth 凭据时使用
 	Tags []string `json:"tags,omitempty"`
 	// Endpoints 为对外的端口，同一个 Service 内端口不能重复
 	Endpoints []ServiceEndpoint `json:"endpoints"`
@@ -223,10 +223,9 @@ type serviceApplyState struct {
 	err string
 	// svcErr 为各个 Service 应用失败的原因，key 为名称
 	svcErr map[string]string
-	// defErr 为通过管理接口同步定义时整体失败的原因，svcDefErr 为各个 Service 的，key 为名称
-	defErr    string
-	svcDefErr map[string]string
-	at        time.Time
+	// def 为通过管理接口同步定义的结果
+	def definitionResult
+	at  time.Time
 }
 
 // enabledServices 返回启用的 Service 名称。
@@ -252,6 +251,26 @@ func retireServices(retired []string, old, updated []Service) []string {
 	return out
 }
 
+// deletedServices 计算保存后需要删除定义的 Service 名称：原有待删除的加上这次删除或改名的，去掉重新添加的。
+// 停用的 Service 保留定义。
+func deletedServices(pending []string, old, updated []Service) []string {
+	keep := map[string]bool{}
+	for _, s := range updated {
+		keep[s.Name] = true
+	}
+	names := slices.Clone(pending)
+	for _, s := range old {
+		names = append(names, s.Name)
+	}
+	var out []string
+	for _, n := range names {
+		if !keep[n] && !slices.Contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
 // serviceHint 给常见的失败原因补一句说明。
 func serviceHint(msg string) string {
 	switch {
@@ -265,8 +284,8 @@ func serviceHint(msg string) string {
 
 // runServices 让 tailscaled 中由 Gately 管理的 Service 与配置一致：先撤销已停用或删除的，再逐个比较端口，只执行有差异的命令，
 // 未改动的 Service 不会中断。节点上其他来源的 Service 不受影响。填写了 OAuth 凭据时用 httpClient 同步定义。
-// forget 在撤销成功后调用。不使用模块锁。
-func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli string, global []string, httpClient *http.Client, gen int64, forget func(name string)) {
+// owner 为实例 key，用于识别由本实例管理的定义；done 在撤销或删除定义成功后调用。不使用模块锁。
+func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli string, global []string, httpClient *http.Client, gen int64, owner string, done pendingDone) {
 	rt.serveRun.Lock()
 	defer rt.serveRun.Unlock()
 	stale := func() bool { return rt.serviceGen.Load() != gen || ctx.Err() != nil }
@@ -275,12 +294,14 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 	}
 	rt.serveMu.Lock()
 	services, retired, creds := slices.Clone(rt.services), slices.Clone(rt.retired), rt.apiClient
+	lastDef := rt.serviceState.def
 	rt.serveMu.Unlock()
-	if len(retired) == 0 && len(enabledServices(services)) == 0 {
+	// 填写了凭据时没有 Service 也同步一次，取得可选的标签
+	if len(retired) == 0 && len(enabledServices(services)) == 0 && creds.id == "" {
 		rt.setServices(serviceApplyState{at: time.Now()})
 		return
 	}
-	rt.setServices(serviceApplyState{busy: true})
+	rt.setServices(serviceApplyState{busy: true, def: lastDef})
 	st := serviceApplyState{svcErr: map[string]string{}}
 	defer func() {
 		st.at = time.Now()
@@ -314,17 +335,11 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 			continue
 		}
 		log.Infof("已停止发布 Service %s", name)
-		forget(name)
+		done.withdrawn(name)
 	}
 	// 先有定义再发布，自动批准策略才能在宣告时生效；失败时只记录原因，已有定义的 Service 仍正常发布
-	if creds.id != "" && len(enabledServices(services)) > 0 {
-		st.defErr, st.svcDefErr = syncDefinitions(ctx, httpClient, tailnet, creds, services, stale)
-		if st.defErr != "" {
-			log.Errorf("同步 Service 定义失败: %s", st.defErr)
-		}
-		for name, msg := range st.svcDefErr {
-			log.Errorf("同步 Service %s 的定义失败: %s", name, msg)
-		}
+	if creds.id != "" {
+		st.def = rt.syncServiceDefinitions(ctx, log, httpClient, tailnet, definitionSync{creds: creds, owner: owner, services: services, stale: stale}, done)
 	}
 	for _, s := range services {
 		if !s.Enable {
@@ -345,6 +360,47 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 			return
 		}
 	}
+}
+
+// syncServiceDefinitions 同步定义并记录日志。仍在发布的 Service（撤销失败）暂不删除定义，留到下次。
+func (rt *instRuntime) syncServiceDefinitions(ctx context.Context, log *logbuf.Logger, httpClient *http.Client, tailnet string, in definitionSync, done pendingDone) definitionResult {
+	rt.serveMu.Lock()
+	for _, name := range rt.deletes {
+		if !slices.Contains(rt.retired, name) {
+			in.deletes = append(in.deletes, name)
+		}
+	}
+	rt.serveMu.Unlock()
+	in.claim = func(name string) bool {
+		rt.serveMu.Lock()
+		defer rt.serveMu.Unlock()
+		return rt.claims[name]
+	}
+	in.claimed = func(name string) {
+		rt.serveMu.Lock()
+		delete(rt.claims, name)
+		rt.serveMu.Unlock()
+		log.Infof("已接管 Service %s 的定义", name)
+	}
+	in.deleted = func(name string, kept bool) {
+		if kept {
+			log.Infof("Service %s 的定义还有其他来源在使用，已保留", name)
+		} else {
+			log.Infof("已删除 Service %s 的定义", name)
+		}
+		done.undefined(name)
+	}
+	res := syncDefinitions(ctx, httpClient, tailnet, in)
+	if res.err != "" {
+		log.Errorf("同步 Service 定义失败: %s", res.err)
+	}
+	for name, msg := range res.svcErr {
+		log.Errorf("同步 Service %s 的定义失败: %s", name, msg)
+	}
+	for name, msg := range res.delErr {
+		log.Errorf("删除 Service %s 的定义失败: %s", name, msg)
+	}
+	return res
 }
 
 // withdrawArgs 返回停止发布一个 Service 的命令：有配置时 clear 同时清除配置与宣告；
@@ -408,50 +464,69 @@ func (rt *instRuntime) setServices(s serviceApplyState) {
 	rt.serveMu.Unlock()
 }
 
-// forgetRetired 返回撤销成功后从待撤销列表移除名称的函数。实例运行时已被替换（重启、停止）时不再改动配置，
-// 下次应用会再撤销一次。应用协程不能使用模块锁，因此在单独的协程里执行。
-func (m *Module) forgetRetired(key string, rt *instRuntime) func(name string) {
-	return func(name string) {
+// pendingDone 在待处理的名称处理完成后把它从列表移除。
+type pendingDone struct {
+	// withdrawn 在本机撤销成功后调用，undefined 在定义删除成功后调用
+	withdrawn, undefined func(name string)
+}
+
+// pendingDone 返回处理完成后更新运行时与配置的函数。实例运行时已被替换（重启、停止）时不再改动配置，
+// 下次应用会再处理一次。应用协程不能使用模块锁，因此在单独的协程里保存。
+func (m *Module) pendingDone(key string, rt *instRuntime) pendingDone {
+	remove := func(list *[]string, name string) {
 		rt.serveMu.Lock()
-		rt.retired = slices.DeleteFunc(slices.Clone(rt.retired), func(n string) bool { return n == name })
+		*list = slices.DeleteFunc(slices.Clone(*list), func(n string) bool { return n == name })
 		rt.serveMu.Unlock()
-		go func() {
-			m.mu.Lock()
-			defer m.mu.Unlock()
-			in := m.findInstance(key)
-			if in == nil || m.runs[key] != rt {
-				return
-			}
-			// 撤销期间可能又被停用一次，以运行时里的列表为准
-			rt.serveMu.Lock()
-			left := slices.Clone(rt.retired)
-			rt.serveMu.Unlock()
-			if slices.Equal(left, in.RetiredServices) {
-				return
-			}
-			in.RetiredServices = left
-			if err := m.saveLocked(); err != nil {
-				m.logs.Logger("tailscale").Warnf("保存失败: %v", err)
-			}
-		}()
+		go m.savePending(key, rt)
+	}
+	return pendingDone{
+		withdrawn: func(name string) { remove(&rt.retired, name) },
+		undefined: func(name string) { remove(&rt.deletes, name) },
 	}
 }
 
-// kickServicesLocked 在 Service 变化后异步重新应用；实例未运行时只保存，启动完成后应用。调用方持有 mu。
-func (m *Module) kickServicesLocked(key string) {
-	rt, in := m.runs[key], m.findInstance(key)
-	if rt == nil || in == nil || rt.sig == "" || rt.conflict != "" || rt.serveCtx == nil {
+// savePending 把运行时里剩余的待撤销、待删除列表写入配置。处理期间列表可能又有变化，以运行时里的为准。
+func (m *Module) savePending(key string, rt *instRuntime) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	in := m.findInstance(key)
+	if in == nil || m.runs[key] != rt {
 		return
 	}
 	rt.serveMu.Lock()
-	rt.services, rt.retired, rt.apiClient = slices.Clone(in.Services), slices.Clone(in.RetiredServices), in.apiCredentials()
+	retired, deletes := slices.Clone(rt.retired), slices.Clone(rt.deletes)
+	rt.serveMu.Unlock()
+	if slices.Equal(retired, in.RetiredServices) && slices.Equal(deletes, in.DeletedServices) {
+		return
+	}
+	in.RetiredServices, in.DeletedServices = retired, deletes
+	if err := m.saveLocked(); err != nil {
+		m.logs.Logger("tailscale").Warnf("保存失败: %v", err)
+	}
+}
+
+// kickServicesLocked 在 Service 变化后异步重新应用；实例未运行时只保存，启动完成后应用，此时返回 false。调用方持有 mu。
+func (m *Module) kickServicesLocked(key string) bool {
+	rt, in := m.runs[key], m.findInstance(key)
+	if rt == nil || in == nil || rt.sig == "" || rt.conflict != "" || rt.serveCtx == nil {
+		return false
+	}
+	rt.serveMu.Lock()
+	rt.setPending(in)
 	rt.serveMu.Unlock()
 	cli, err := proc.Resolve(m.cfg.Settings.TailscalePath, m.store.Dir(), "tailscale")
 	if err != nil {
-		return
+		return false
 	}
 	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
-	go rt.runServices(rt.serveCtx, log, cli, in.CLIArgs(m.store.Dir()), m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(key, rt))
+	go rt.runServices(rt.serveCtx, log, cli, in.CLIArgs(m.store.Dir()), m.httpClient(), rt.serviceGen.Add(1), key, m.pendingDone(key, rt))
+	return true
+}
+
+// setPending 把配置中与 Service 有关的内容复制到运行时。调用方持有 serveMu，或运行时尚未共享。
+func (rt *instRuntime) setPending(in *Instance) {
+	rt.services, rt.retired, rt.deletes = slices.Clone(in.Services), slices.Clone(in.RetiredServices), slices.Clone(in.DeletedServices)
+	rt.apiClient = in.apiCredentials()
 }
 
 // Service 的状态。
@@ -487,8 +562,19 @@ type ServiceView struct {
 	Error string `json:"error,omitempty"`
 	// DefinitionError 为通过管理接口同步该 Service 定义失败的原因
 	DefinitionError string `json:"definitionError,omitempty"`
+	// Definition 为定义的归属：managed 由本实例管理，external 为外部创建、不会改动；尚未同步时为空
+	Definition string `json:"definition,omitempty"`
+	// DefinitionMismatch 表示外部创建的定义与这里的端口不同
+	DefinitionMismatch bool `json:"definitionMismatch,omitempty"`
 	// IPs 为控制服务器给该 Service 分配的地址，批准后才有
 	IPs []string `json:"ips,omitempty"`
+}
+
+// PendingDefinition 是已在 Gately 中删除、定义还没有从 tailnet 删除的 Service。
+type PendingDefinition struct {
+	Name string `json:"name"`
+	// Error 为最近一次删除失败的原因，尚未执行时为空
+	Error string `json:"error,omitempty"`
 }
 
 // ServicesView 是 GET /instances/{key}/services 的返回内容。
@@ -505,10 +591,14 @@ type ServicesView struct {
 	Tagged bool `json:"tagged"`
 	// HTTPSReady 表示 tailnet 已开启 HTTPS 证书
 	HTTPSReady bool `json:"httpsReady"`
-	// AutoDefine 表示实例填写了 OAuth 凭据，Service 定义会自动创建与更新
+	// AutoDefine 表示实例填写了 OAuth 凭据，Service 定义会自动创建、更新与删除
 	AutoDefine bool `json:"autoDefine"`
 	// DefinitionError 为同步 Service 定义整体失败的原因，例如凭据无效
 	DefinitionError string `json:"definitionError,omitempty"`
+	// PendingDefinitions 为待删除定义的 Service
+	PendingDefinitions []PendingDefinition `json:"pendingDefinitions"`
+	// TagSuggestions 为可选的标签：各实例使用过的与 tailnet 中其他 Service 的
+	TagSuggestions []string `json:"tagSuggestions"`
 }
 
 func (e *ServiceEndpoint) url(host string) string {
@@ -530,10 +620,17 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		return ServicesView{}, false
 	}
 	inst, rt := *in, m.runs[key]
+	var tags []string
+	for i := range m.cfg.Instances {
+		tags = append(tags, m.cfg.Instances[i].AdvertiseTags...)
+		for _, s := range m.cfg.Instances[i].Services {
+			tags = append(tags, s.Tags...)
+		}
+	}
 	tsPath, dir := m.cfg.Settings.TailscalePath, m.store.Dir()
 	m.mu.Unlock()
 
-	v := ServicesView{Services: []ServiceView{}, Foreign: []string{}}
+	v := ServicesView{Services: []ServiceView{}, Foreign: []string{}, PendingDefinitions: []PendingDefinition{}}
 	var st serviceApplyState
 	if rt != nil {
 		rt.serveMu.Lock()
@@ -541,7 +638,14 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		rt.serveMu.Unlock()
 	}
 	v.Busy, v.Error = st.busy, maskAuthLinks(st.err, canSeeURL)
-	v.AutoDefine, v.DefinitionError = inst.APIClientID != "", st.defErr
+	v.AutoDefine, v.DefinitionError = inst.APIClientID != "", st.def.err
+	for _, name := range inst.DeletedServices {
+		v.PendingDefinitions = append(v.PendingDefinitions, PendingDefinition{Name: name, Error: st.def.delErr[name]})
+	}
+	v.TagSuggestions = append([]string{}, tags...)
+	v.TagSuggestions = append(v.TagSuggestions, st.def.tags...)
+	slices.Sort(v.TagSuggestions)
+	v.TagSuggestions = slices.Compact(v.TagSuggestions)
 	raw, status := &rawServeStatus{}, StatusView{}
 	if inst.Enable {
 		status, _ = m.status(key)
@@ -564,7 +668,8 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		}
 		sv := s.view(raw, &status, maskAuthLinks(st.svcErr[s.Name], canSeeURL))
 		if s.Enable {
-			sv.DefinitionError = st.svcDefErr[s.Name]
+			sv.DefinitionError = st.def.svcErr[s.Name]
+			sv.Definition, sv.DefinitionMismatch = st.def.state[s.Name], st.def.mismatch[s.Name]
 		}
 		v.Services = append(v.Services, sv)
 	}
@@ -652,10 +757,14 @@ func (m *Module) serviceRoutes(r module.Router, withInstance func(fn func(w http
 			httpx.Error(w, http.StatusNotFound, "实例不存在")
 			return
 		}
-		oldServices, oldRetired := in.Services, in.RetiredServices
+		oldServices, oldRetired, oldDeleted := in.Services, in.RetiredServices, in.DeletedServices
 		in.Services, in.RetiredServices = services, retireServices(oldRetired, oldServices, services)
+		// 没有凭据时无法判断定义的归属，不留待删除记录
+		if in.APIClientID != "" {
+			in.DeletedServices = deletedServices(oldDeleted, oldServices, services)
+		}
 		if err := m.saveLocked(); err != nil {
-			in.Services, in.RetiredServices = oldServices, oldRetired
+			in.Services, in.RetiredServices, in.DeletedServices = oldServices, oldRetired, oldDeleted
 			m.mu.Unlock()
 			httpx.Error(w, http.StatusInternalServerError, "保存失败: %v", err)
 			return
@@ -671,4 +780,77 @@ func (m *Module) serviceRoutes(r module.Router, withInstance func(fn func(w http
 	module.DocOf(r, "PUT /instances/{key}/services", module.Doc{Summary: "保存实例发布的 Tailscale Services 并应用", Req: &struct {
 		Services []Service `json:"services"`
 	}{}, Resp: &ServicesView{}})
+
+	// action 注册对单个实例的定义执行操作的接口，fn 持有模块锁，返回错误时附带状态码；成功后重新应用并返回最新状态
+	action := func(path, summary string, fn func(in *Instance, name string) (int, error)) {
+		r.HandleFunc(path, withInstance(func(w http.ResponseWriter, req *http.Request, key string) {
+			m.mu.Lock()
+			in := m.findInstance(key)
+			code, err := http.StatusNotFound, errors.New("实例不存在")
+			if in != nil {
+				code, err = fn(in, req.PathValue("name"))
+			}
+			m.mu.Unlock()
+			if err != nil {
+				httpx.Error(w, code, "%v", err)
+				return
+			}
+			v, _ := m.servicesView(key, auth.Allowed(req.Context(), ID+":write"))
+			httpx.OK(w, v)
+		}))
+		module.DocOf(r, path, module.Doc{Summary: summary, Resp: &ServicesView{}})
+	}
+	// kick 立即重新应用，实例没有运行或没有填写凭据时返回错误
+	kick := func(in *Instance) (int, error) {
+		if in.APIClientID == "" {
+			return http.StatusBadRequest, errors.New("请先在实例的高级设置中填写 OAuth 凭据")
+		}
+		if !m.kickServicesLocked(in.Key) {
+			return http.StatusConflict, errors.New("实例未运行")
+		}
+		return 0, nil
+	}
+	action("POST /instances/{key}/services/sync", "立即重新同步 Service 定义，包括重试删除失败的定义", func(in *Instance, _ string) (int, error) {
+		return kick(in)
+	})
+	action("POST /instances/{key}/services/{name}/claim", "接管已有的同名 Service 定义，之后由该实例更新，删除 Service 时一并删除", func(in *Instance, name string) (int, error) {
+		if !slices.Contains(enabledServices(in.Services), name) {
+			return http.StatusNotFound, errors.New("Service 不存在或未启用")
+		}
+		rt := m.runs[in.Key]
+		if rt == nil {
+			return http.StatusConflict, errors.New("实例未运行")
+		}
+		rt.serveMu.Lock()
+		if rt.claims == nil {
+			rt.claims = map[string]bool{}
+		}
+		rt.claims[name] = true
+		rt.serveMu.Unlock()
+		code, err := kick(in)
+		if err != nil {
+			rt.serveMu.Lock()
+			delete(rt.claims, name)
+			rt.serveMu.Unlock()
+		}
+		return code, err
+	})
+	action("POST /instances/{key}/services/{name}/keep-definition", "放弃删除 Service 定义，把它保留在 tailnet 中", func(in *Instance, name string) (int, error) {
+		if !slices.Contains(in.DeletedServices, name) {
+			return http.StatusNotFound, errors.New("没有待删除的定义")
+		}
+		old := in.DeletedServices
+		in.DeletedServices = slices.DeleteFunc(slices.Clone(old), func(n string) bool { return n == name })
+		if err := m.saveLocked(); err != nil {
+			in.DeletedServices = old
+			return http.StatusInternalServerError, fmt.Errorf("保存失败: %w", err)
+		}
+		if rt := m.runs[in.Key]; rt != nil {
+			rt.inst = *in
+			rt.serveMu.Lock()
+			rt.deletes = slices.Clone(in.DeletedServices)
+			rt.serveMu.Unlock()
+		}
+		return 0, nil
+	})
 }
