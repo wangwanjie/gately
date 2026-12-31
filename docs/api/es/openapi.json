@@ -4149,6 +4149,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4425,6 +4431,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4471,6 +4483,9 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definitionError": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4500,14 +4515,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -63208,7 +63235,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Cada instancia ejecuta su propio tailscaled y puede unirse a una tailnet distinta. Campos del cuerpo: `name` (no se puede repetir); `enable`; `manageDaemon` true hace que Gately ejecute tailscaled, false se conecta a un tailscaled del sistema ya existente (solo se ejecuta `tailscale up`); `userspace` true usa la red en espacio de usuario (`--tun=userspace-networking`), false usa TUN del kernel. Estos dos no tienen valor predeterminado y son false si se omiten, así que indícalos explícitamente. `stateDir` es el directorio de estado, vacío para `tailscale/\u003cclave de instancia\u003e` dentro del directorio de configuración; apúntalo a un directorio de estado existente para conservar la identidad del nodo sin volver a registrarlo. `socket` es el socket de control, vacío para `tailscaled.sock` en el directorio de estado cuando Gately lo gestiona. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` y `extraUpArgs` corresponden a opciones de `tailscale up`; `port` es el puerto UDP de WireGuard (0 para automático), `socks5` la dirección de escucha SOCKS5 en la red en espacio de usuario, y `daemonExtraArgs` y `daemonEnv` (un `KEY=VALUE` por línea) se pasan a tailscaled. Como máximo puede haber una instancia en modo kernel (gestionada y sin espacio de usuario) habilitada a la vez; los sockets de control, los directorios de estado y los puertos distintos de 0 no pueden compartirse entre dos instancias, y los conflictos devuelven 400. `legacyStateDir` lo mantiene el servidor y marca una instancia migrada de la antigua configuración de instancia única, que usa `\u003cdirectorio de configuración\u003e/tailscale` cuando `stateDir` está vacío.\n\nPermiso necesario: `tailscale:write`.",
+        "description": "Cada instancia ejecuta su propio tailscaled y puede unirse a una tailnet distinta. Campos del cuerpo: `name` (no se puede repetir); `enable`; `manageDaemon` true hace que Gately ejecute tailscaled, false se conecta a un tailscaled del sistema ya existente (solo se ejecuta `tailscale up`); `userspace` true usa la red en espacio de usuario (`--tun=userspace-networking`), false usa TUN del kernel. Estos dos no tienen valor predeterminado y son false si se omiten, así que indícalos explícitamente. `stateDir` es el directorio de estado, vacío para `tailscale/\u003cclave de instancia\u003e` dentro del directorio de configuración; apúntalo a un directorio de estado existente para conservar la identidad del nodo sin volver a registrarlo. `socket` es el socket de control, vacío para `tailscaled.sock` en el directorio de estado cuando Gately lo gestiona. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` y `extraUpArgs` corresponden a opciones de `tailscale up`; `port` es el puerto UDP de WireGuard (0 para automático), `socks5` la dirección de escucha SOCKS5 en la red en espacio de usuario, y `daemonExtraArgs` y `daemonEnv` (un `KEY=VALUE` por línea) se pasan a tailscaled. Como máximo puede haber una instancia en modo kernel (gestionada y sin espacio de usuario) habilitada a la vez; los sockets de control, los directorios de estado y los puertos distintos de 0 no pueden compartirse entre dos instancias, y los conflictos devuelven 400. `legacyStateDir` lo mantiene el servidor y marca una instancia migrada de la antigua configuración de instancia única, que usa `\u003cdirectorio de configuración\u003e/tailscale` cuando `stateDir` está vacío. `apiClientId` y `apiClientSecret` son las credenciales de un cliente OAuth de Tailscale (con permiso de escritura en Services); con ellas las definiciones de Services se crean y actualizan automáticamente. No se admiten con un servidor de control propio.\n\nPermiso necesario: `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

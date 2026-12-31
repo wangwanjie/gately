@@ -3099,6 +3099,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Массив из string |
 | `advertiseTags` | Массив из string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Массив из string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | Поле | Тип |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Массив из `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Массив из string |
 
 ### tailscale.ServicesView
 
 | Поле | Тип |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Массив из string |
 | `httpsReady` | boolean |

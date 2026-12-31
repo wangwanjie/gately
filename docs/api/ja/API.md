@@ -3099,6 +3099,8 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | 配列 of string |
 | `advertiseTags` | 配列 of string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | 配列 of string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 
 | フィールド | 型 |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | 配列 of `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | 配列 of string |
 
 ### tailscale.ServicesView
 
 | フィールド | 型 |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | 配列 of string |
 | `httpsReady` | boolean |

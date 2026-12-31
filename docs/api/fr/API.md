@@ -3099,6 +3099,8 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Tableau de string |
 | `advertiseTags` | Tableau de string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Tableau de string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 
 | Champ | Type |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Tableau de `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Tableau de string |
 
 ### tailscale.ServicesView
 
 | Champ | Type |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Tableau de string |
 | `httpsReady` | boolean |

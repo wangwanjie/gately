@@ -3099,6 +3099,8 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array of string |
 | `advertiseTags` | Array of string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Array of string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 
 | Field | Type |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Array of `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Array of string |
 
 ### tailscale.ServicesView
 
 | Field | Type |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Array of string |
 | `httpsReady` | boolean |

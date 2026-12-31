@@ -3099,6 +3099,8 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array von string |
 | `advertiseTags` | Array von string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Array von string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 
 | Feld | Typ |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Array von `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Array von string |
 
 ### tailscale.ServicesView
 
 | Feld | Typ |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Array von string |
 | `httpsReady` | boolean |

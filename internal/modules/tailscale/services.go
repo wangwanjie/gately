@@ -2,16 +2,12 @@ package tailscale
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
-	"net/url"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -26,7 +22,7 @@ import (
 )
 
 // Service 是一个 Tailscale Service：应用在 tailnet 内以 <name>.<tailnet>.ts.net 访问，与节点名称无关。
-// 配置 OAuth 凭据后，定义由 Tailscale API 自动创建/更新；本模块负责由本节点发布。
+// 实例填写了 OAuth 凭据时，Service 的定义通过 Tailscale 管理接口自动创建与更新，否则在管理后台手动定义；这里负责由本节点发布。
 type Service struct {
 	// ID 由服务端分配，用于把应用结果对应到 Service
 	ID     string `json:"id"`
@@ -34,7 +30,7 @@ type Service struct {
 	// Name 为 Service 名称，不带 svc: 前缀，在 tailnet 内作为主机名使用
 	Name   string `json:"name"`
 	Remark string `json:"remark"`
-	// Tags 是同步到 Tailscale Service 定义的标签。
+	// Tags 为补充到 Service 定义的标签，只在实例填写了 OAuth 凭据时使用
 	Tags []string `json:"tags,omitempty"`
 	// Endpoints 为对外的端口，同一个 Service 内端口不能重复
 	Endpoints []ServiceEndpoint `json:"endpoints"`
@@ -59,8 +55,6 @@ const (
 )
 
 // serviceNameRe 是 Service 名称的格式：小写的 DNS 标签。
-var serviceTagRe = regexp.MustCompile(`^tag:[a-z][a-z0-9-]*$`)
-
 var serviceNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // svc 返回命令行使用的名称。
@@ -101,19 +95,10 @@ func validateServices(list []Service) ([]Service, error) {
 			return nil, fmt.Errorf("Service 名称 %s 重复", s.Name)
 		}
 		names[s.Name] = true
-		tags := make([]string, 0, len(s.Tags))
-		seenTags := map[string]bool{}
-		for _, tag := range s.Tags {
-			tag = strings.TrimSpace(tag)
-			if !serviceTagRe.MatchString(tag) {
-				return nil, fmt.Errorf("Service %s 的标签 %q 格式无效，请使用 tag:name", s.Name, tag)
-			}
-			if !seenTags[tag] {
-				tags = append(tags, tag)
-				seenTags[tag] = true
-			}
+		var err error
+		if s.Tags, err = normalizeTags(s.Tags); err != nil {
+			return nil, fmt.Errorf("Service %s：%w", s.Name, err)
 		}
-		s.Tags = tags
 		s.Remark = strings.TrimSpace(s.Remark)
 		if utf8.RuneCountInString(s.Remark) > 200 {
 			return nil, fmt.Errorf("Service %s 的备注不能超过 200 个字符", s.Name)
@@ -238,7 +223,10 @@ type serviceApplyState struct {
 	err string
 	// svcErr 为各个 Service 应用失败的原因，key 为名称
 	svcErr map[string]string
-	at     time.Time
+	// defErr 为通过管理接口同步定义时整体失败的原因，svcDefErr 为各个 Service 的，key 为名称
+	defErr    string
+	svcDefErr map[string]string
+	at        time.Time
 }
 
 // enabledServices 返回启用的 Service 名称。
@@ -275,161 +263,10 @@ func serviceHint(msg string) string {
 	return serveHint(msg)
 }
 
-// tailscaleServiceAPI 通过 Tailscale OAuth API 管理 tailnet 中的 Service 定义。
-// 本地 tailscale serve 仍负责发布节点端点；这里仅负责创建/更新控制平面资源。
-type tailscaleServiceAPI struct {
-	client  *http.Client
-	tailnet string
-	token   string
-}
-
-type tailscaleOAuthToken struct {
-	AccessToken string `json:"access_token"`
-}
-
-type tailscaleServiceDefinition struct {
-	Name        string            `json:"name"`
-	DisplayName string            `json:"displayName,omitempty"`
-	Addrs       []string          `json:"addrs,omitempty"`
-	Comment     string            `json:"comment,omitempty"`
-	Annotations map[string]string `json:"annotations,omitempty"`
-	Ports       []string          `json:"ports,omitempty"`
-	Tags        []string          `json:"tags,omitempty"`
-	ServiceType string            `json:"serviceType,omitempty"`
-	Config      json.RawMessage   `json:"config,omitempty"`
-}
-
-func newTailscaleServiceAPI(ctx context.Context, client *http.Client, tailnet, clientID, clientSecret string) (*tailscaleServiceAPI, error) {
-	if client == nil {
-		client = http.DefaultClient
-	}
-	form := url.Values{
-		"grant_type":    {"client_credentials"},
-		"client_id":     {clientID},
-		"client_secret": {clientSecret},
-		"scope":         {"services"},
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.tailscale.com/api/v2/oauth/token", strings.NewReader(form.Encode()))
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	tokenCtx, cancel := context.WithTimeout(req.Context(), 20*time.Second)
-	defer cancel()
-	req = req.WithContext(tokenCtx)
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("OAuth token 请求失败: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("OAuth token 请求返回 HTTP %d（请检查凭据与 services 写入权限）", resp.StatusCode)
-	}
-	var token tailscaleOAuthToken
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&token); err != nil {
-		return nil, fmt.Errorf("OAuth token 响应无法解析: %w", err)
-	}
-	if token.AccessToken == "" {
-		return nil, errors.New("OAuth token 响应缺少 access_token")
-	}
-	return &tailscaleServiceAPI{client: client, tailnet: tailnet, token: token.AccessToken}, nil
-}
-
-func (a *tailscaleServiceAPI) request(ctx context.Context, method, name string, body any) (*http.Response, error) {
-	endpoint := "https://api.tailscale.com/api/v2/tailnet/" + url.PathEscape(a.tailnet) + "/vip-services/" + url.PathEscape(name)
-	var payload io.Reader
-	if body != nil {
-		data, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		payload = strings.NewReader(string(data))
-	}
-	req, err := http.NewRequestWithContext(ctx, method, endpoint, payload)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+a.token)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	return a.client.Do(req)
-}
-
-func tailscaleAPIError(resp *http.Response) error {
-	defer resp.Body.Close()
-	var detail struct {
-		Message string `json:"message"`
-		Error   string `json:"error"`
-	}
-	_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&detail)
-	msg := strings.TrimSpace(detail.Message)
-	if msg == "" {
-		msg = strings.TrimSpace(detail.Error)
-	}
-	if msg == "" {
-		msg = http.StatusText(resp.StatusCode)
-	}
-	if len(msg) > 300 {
-		msg = msg[:300]
-	}
-	return fmt.Errorf("HTTP %d: %s", resp.StatusCode, msg)
-}
-
-// upsertService creates a missing Service or updates its advertised ports. Existing tags,
-// addresses, annotations and other metadata are retained instead of being overwritten.
-func (a *tailscaleServiceAPI) upsertService(ctx context.Context, s Service) error {
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	resp, err := a.request(ctx, http.MethodGet, s.svc(), nil)
-	if err != nil {
-		return err
-	}
-	definition := tailscaleServiceDefinition{Name: s.svc(), DisplayName: s.Name}
-	switch resp.StatusCode {
-	case http.StatusOK:
-		err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&definition)
-		resp.Body.Close()
-		if err != nil {
-			return fmt.Errorf("读取现有 Service 定义失败: %w", err)
-		}
-	case http.StatusNotFound:
-		resp.Body.Close()
-	default:
-		return tailscaleAPIError(resp)
-	}
-	ports := make([]string, 0, len(s.Endpoints))
-	for _, endpoint := range s.Endpoints {
-		// Tailscale Service 的资源端口是 TCP；HTTPS/HTTP/TCP 的本地终止方式由 Serve 配置决定。
-		ports = append(ports, fmt.Sprintf("tcp:%d", endpoint.Port))
-	}
-	sort.Strings(ports)
-	definition.Name = s.svc()
-	if definition.DisplayName == "" {
-		definition.DisplayName = s.Name
-	}
-	definition.Comment = s.Remark
-	// 保留控制平面已有标签，只添加本实例配置的标签。
-	for _, tag := range s.Tags {
-		if !slices.Contains(definition.Tags, tag) {
-			definition.Tags = append(definition.Tags, tag)
-		}
-	}
-	definition.Ports = ports
-	resp, err = a.request(ctx, http.MethodPut, s.svc(), definition)
-	if err != nil {
-		return err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return tailscaleAPIError(resp)
-	}
-	resp.Body.Close()
-	return nil
-}
-
 // runServices 让 tailscaled 中由 Gately 管理的 Service 与配置一致：先撤销已停用或删除的，再逐个比较端口，只执行有差异的命令，
-// 未改动的 Service 不会中断。节点上其他来源的 Service 不受影响。forget 在撤销成功后调用。不使用模块锁。
-func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli string, global []string, inst Instance, httpClient *http.Client, gen int64, forget func(name string)) {
+// 未改动的 Service 不会中断。节点上其他来源的 Service 不受影响。填写了 OAuth 凭据时用 httpClient 同步定义。
+// forget 在撤销成功后调用。不使用模块锁。
+func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli string, global []string, httpClient *http.Client, gen int64, forget func(name string)) {
 	rt.serveRun.Lock()
 	defer rt.serveRun.Unlock()
 	stale := func() bool { return rt.serviceGen.Load() != gen || ctx.Err() != nil }
@@ -437,7 +274,7 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 		return
 	}
 	rt.serveMu.Lock()
-	services, retired := slices.Clone(rt.services), slices.Clone(rt.retired)
+	services, retired, creds := slices.Clone(rt.services), slices.Clone(rt.retired), rt.apiClient
 	rt.serveMu.Unlock()
 	if len(retired) == 0 && len(enabledServices(services)) == 0 {
 		rt.setServices(serviceApplyState{at: time.Now()})
@@ -460,25 +297,11 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 		return
 	}
 	suffix := ""
-	var status *rawStatus
+	tailnet := ""
 	if s, err := runStatus(cli, global); err == nil {
-		status, suffix = s, s.MagicDNSSuffix
-	}
-	var api *tailscaleServiceAPI
-	if inst.APIClientID != "" || inst.APIClientSecret != "" {
-		if inst.APIClientID == "" || inst.APIClientSecret == "" {
-			st.err = "自动创建 Tailscale Service 需要同时填写 OAuth Client ID 和 Client Secret"
-			return
-		}
-		if status == nil || status.CurrentTailnet == nil || strings.TrimSpace(status.CurrentTailnet.Name) == "" {
-			st.err = "无法确定当前 tailnet，不能通过 Tailscale API 创建 Service"
-			return
-		}
-		api, err = newTailscaleServiceAPI(ctx, httpClient, status.CurrentTailnet.Name, inst.APIClientID, inst.APIClientSecret)
-		if err != nil {
-			st.err = "连接 Tailscale API 失败: " + err.Error()
-			log.Errorf("%s", st.err)
-			return
+		suffix = s.MagicDNSSuffix
+		if s.CurrentTailnet != nil {
+			tailnet = s.CurrentTailnet.Name
 		}
 	}
 	for _, name := range retired {
@@ -493,19 +316,22 @@ func (rt *instRuntime) runServices(ctx context.Context, log *logbuf.Logger, cli 
 		log.Infof("已停止发布 Service %s", name)
 		forget(name)
 	}
+	// 先有定义再发布，自动批准策略才能在宣告时生效；失败时只记录原因，已有定义的 Service 仍正常发布
+	if creds.id != "" && len(enabledServices(services)) > 0 {
+		st.defErr, st.svcDefErr = syncDefinitions(ctx, httpClient, tailnet, creds, services, stale)
+		if st.defErr != "" {
+			log.Errorf("同步 Service 定义失败: %s", st.defErr)
+		}
+		for name, msg := range st.svcDefErr {
+			log.Errorf("同步 Service %s 的定义失败: %s", name, msg)
+		}
+	}
 	for _, s := range services {
 		if !s.Enable {
 			continue
 		}
 		if stale() {
 			return
-		}
-		if api != nil {
-			if err := api.upsertService(ctx, s); err != nil {
-				st.svcErr[s.Name] = "同步 Tailscale Service 定义失败: " + err.Error()
-				log.Errorf("同步 Tailscale Service %s 定义失败: %v", s.Name, err)
-				continue
-			}
 		}
 		cur := serviceEndpoints(raw.Services[s.svc()], s.Name+"."+suffix)
 		msg, timedOut := s.apply(cur, run)
@@ -618,14 +444,14 @@ func (m *Module) kickServicesLocked(key string) {
 		return
 	}
 	rt.serveMu.Lock()
-	rt.services, rt.retired = slices.Clone(in.Services), slices.Clone(in.RetiredServices)
+	rt.services, rt.retired, rt.apiClient = slices.Clone(in.Services), slices.Clone(in.RetiredServices), in.apiCredentials()
 	rt.serveMu.Unlock()
 	cli, err := proc.Resolve(m.cfg.Settings.TailscalePath, m.store.Dir(), "tailscale")
 	if err != nil {
 		return
 	}
 	log := m.logs.Logger(cliSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})
-	go rt.runServices(rt.serveCtx, log, cli, in.CLIArgs(m.store.Dir()), *in, m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(key, rt))
+	go rt.runServices(rt.serveCtx, log, cli, in.CLIArgs(m.store.Dir()), m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(key, rt))
 }
 
 // Service 的状态。
@@ -659,6 +485,8 @@ type ServiceView struct {
 	State string `json:"state"`
 	// Error 为最近一次应用失败的原因
 	Error string `json:"error,omitempty"`
+	// DefinitionError 为通过管理接口同步该 Service 定义失败的原因
+	DefinitionError string `json:"definitionError,omitempty"`
 	// IPs 为控制服务器给该 Service 分配的地址，批准后才有
 	IPs []string `json:"ips,omitempty"`
 }
@@ -677,6 +505,10 @@ type ServicesView struct {
 	Tagged bool `json:"tagged"`
 	// HTTPSReady 表示 tailnet 已开启 HTTPS 证书
 	HTTPSReady bool `json:"httpsReady"`
+	// AutoDefine 表示实例填写了 OAuth 凭据，Service 定义会自动创建与更新
+	AutoDefine bool `json:"autoDefine"`
+	// DefinitionError 为同步 Service 定义整体失败的原因，例如凭据无效
+	DefinitionError string `json:"definitionError,omitempty"`
 }
 
 func (e *ServiceEndpoint) url(host string) string {
@@ -709,6 +541,7 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		rt.serveMu.Unlock()
 	}
 	v.Busy, v.Error = st.busy, maskAuthLinks(st.err, canSeeURL)
+	v.AutoDefine, v.DefinitionError = inst.APIClientID != "", st.defErr
 	raw, status := &rawServeStatus{}, StatusView{}
 	if inst.Enable {
 		status, _ = m.status(key)
@@ -729,7 +562,11 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		if s.Enable {
 			mine[s.svc()] = true
 		}
-		v.Services = append(v.Services, s.view(raw, &status, maskAuthLinks(st.svcErr[s.Name], canSeeURL)))
+		sv := s.view(raw, &status, maskAuthLinks(st.svcErr[s.Name], canSeeURL))
+		if s.Enable {
+			sv.DefinitionError = st.svcDefErr[s.Name]
+		}
+		v.Services = append(v.Services, sv)
 	}
 	for name := range raw.Services {
 		if !mine[name] {

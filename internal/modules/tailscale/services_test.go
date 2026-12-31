@@ -35,6 +35,9 @@ func TestValidateServices(t *testing.T) {
 	if got[0].Name != "forgejo" || !slices.Equal(got[0].Endpoints, want) {
 		t.Errorf("规范化错误: %+v", got[0])
 	}
+	if tagged, err := validateServices([]Service{{Name: "a", Tags: []string{"web", "tag:web"}, Endpoints: []ServiceEndpoint{{Target: "80"}}}}); err != nil || !slices.Equal(tagged[0].Tags, []string{"tag:web"}) {
+		t.Errorf("标签应补前缀并去重: %+v %v", tagged, err)
+	}
 	if got[0].ID == "" || got[0].ID == got[1].ID {
 		t.Errorf("ID 应非空且唯一: %+v", got)
 	}
@@ -52,6 +55,7 @@ func TestValidateServices(t *testing.T) {
 		"未知协议":          {{Name: "a", Endpoints: []ServiceEndpoint{{Proto: "udp", Port: 1, Target: "1"}}}},
 		"PROXY 版本":      {{Name: "a", Endpoints: []ServiceEndpoint{{Proto: "tcp", Port: 1, Target: "1", ProxyProtocol: 3}}}},
 		"PROXY 用于 http": {{Name: "a", Endpoints: []ServiceEndpoint{{Target: "1", ProxyProtocol: 1}}}},
+		"标签无效":          {{Name: "a", Tags: []string{"a b"}, Endpoints: ep}},
 		"后端含账号":         {{Name: "a", Endpoints: []ServiceEndpoint{{Target: "http://u:p@h:1"}}}},
 		"备注过长":          {{Name: "a", Remark: strings.Repeat("中", 201), Endpoints: ep}},
 		"数量超限":          make([]Service, maxServices+1),

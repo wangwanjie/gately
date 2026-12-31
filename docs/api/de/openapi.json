@@ -4149,6 +4149,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4425,6 +4431,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4471,6 +4483,9 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definitionError": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4500,14 +4515,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -63208,7 +63235,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Jede Instanz führt einen eigenen tailscaled aus und kann einem anderen Tailnet beitreten. Felder im Body: `name` (eindeutig); `enable`; `manageDaemon` true lässt Gately tailscaled ausführen, false bindet einen vorhandenen System-tailscaled an (nur `tailscale up` wird ausgeführt); `userspace` true verwendet Userspace-Netzwerk (`--tun=userspace-networking`), false Kernel-TUN. Diese beiden haben keinen Standardwert und sind ohne Angabe false, geben Sie sie daher ausdrücklich an. `stateDir` ist das Statusverzeichnis, leer für `tailscale/\u003cInstanz-Key\u003e` im Konfigurationsverzeichnis; verweisen Sie auf ein vorhandenes Statusverzeichnis, um die Knotenidentität ohne erneute Registrierung zu behalten. `socket` ist der Steuersocket, leer für `tailscaled.sock` im Statusverzeichnis bei verwaltetem Daemon. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` und `extraUpArgs` entsprechen Optionen von `tailscale up`; `port` ist der WireGuard-UDP-Port (0 für automatisch), `socks5` die SOCKS5-Adresse im Userspace-Netzwerk, und `daemonExtraArgs` und `daemonEnv` (ein `KEY=VALUE` pro Zeile) werden an tailscaled übergeben. Es kann höchstens eine Instanz im Kernel-Modus (verwaltet, nicht Userspace) gleichzeitig aktiviert sein; Steuersockets, Statusverzeichnisse und Ports ungleich 0 können nicht von zwei Instanzen gemeinsam genutzt werden, Konflikte liefern 400. `legacyStateDir` wird vom Server gepflegt und kennzeichnet eine aus der alten Einzelinstanz-Konfiguration migrierte Instanz, die bei leerem `stateDir` `\u003cKonfigurationsverzeichnis\u003e/tailscale` verwendet.\n\nErforderliche Berechtigung: `tailscale:write`.",
+        "description": "Jede Instanz führt einen eigenen tailscaled aus und kann einem anderen Tailnet beitreten. Felder im Body: `name` (eindeutig); `enable`; `manageDaemon` true lässt Gately tailscaled ausführen, false bindet einen vorhandenen System-tailscaled an (nur `tailscale up` wird ausgeführt); `userspace` true verwendet Userspace-Netzwerk (`--tun=userspace-networking`), false Kernel-TUN. Diese beiden haben keinen Standardwert und sind ohne Angabe false, geben Sie sie daher ausdrücklich an. `stateDir` ist das Statusverzeichnis, leer für `tailscale/\u003cInstanz-Key\u003e` im Konfigurationsverzeichnis; verweisen Sie auf ein vorhandenes Statusverzeichnis, um die Knotenidentität ohne erneute Registrierung zu behalten. `socket` ist der Steuersocket, leer für `tailscaled.sock` im Statusverzeichnis bei verwaltetem Daemon. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` und `extraUpArgs` entsprechen Optionen von `tailscale up`; `port` ist der WireGuard-UDP-Port (0 für automatisch), `socks5` die SOCKS5-Adresse im Userspace-Netzwerk, und `daemonExtraArgs` und `daemonEnv` (ein `KEY=VALUE` pro Zeile) werden an tailscaled übergeben. Es kann höchstens eine Instanz im Kernel-Modus (verwaltet, nicht Userspace) gleichzeitig aktiviert sein; Steuersockets, Statusverzeichnisse und Ports ungleich 0 können nicht von zwei Instanzen gemeinsam genutzt werden, Konflikte liefern 400. `legacyStateDir` wird vom Server gepflegt und kennzeichnet eine aus der alten Einzelinstanz-Konfiguration migrierte Instanz, die bei leerem `stateDir` `\u003cKonfigurationsverzeichnis\u003e/tailscale` verwendet. `apiClientId` und `apiClientSecret` sind Zugangsdaten eines Tailscale-OAuth-Clients (mit Schreibberechtigung für Services); damit werden Service-Definitionen automatisch angelegt und aktualisiert. Mit einem eigenen Steuerserver sind sie nicht zulässig.\n\nErforderliche Berechtigung: `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

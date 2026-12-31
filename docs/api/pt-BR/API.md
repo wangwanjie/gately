@@ -3099,6 +3099,8 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Array de string |
 | `advertiseTags` | Array de string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Array de string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 
 | Campo | Tipo |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Array de `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Array de string |
 
 ### tailscale.ServicesView
 
 | Campo | Tipo |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Array de string |
 | `httpsReady` | boolean |

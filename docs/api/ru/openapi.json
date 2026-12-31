@@ -4149,6 +4149,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4425,6 +4431,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4471,6 +4483,9 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definitionError": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4500,14 +4515,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -63208,7 +63235,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "Каждый экземпляр запускает собственный tailscaled и может подключаться к своей tailnet. Поля тела запроса: `name` (уникальное); `enable`; `manageDaemon` = true — Gately запускает tailscaled, false — подключение к уже работающему системному tailscaled (выполняется только `tailscale up`); `userspace` = true — сеть в пространстве пользователя (`--tun=userspace-networking`), false — TUN ядра. У этих двух полей нет значения по умолчанию, без указания они равны false, поэтому задавайте их явно. `stateDir` — каталог состояния, пустой — `tailscale/\u003cключ экземпляра\u003e` в каталоге конфигурации; укажите существующий каталог состояния, чтобы сохранить идентичность узла без повторной регистрации. `socket` — управляющий сокет, пустой при управлении демоном — `tailscaled.sock` в каталоге состояния. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` и `extraUpArgs` соответствуют параметрам `tailscale up`; `port` — UDP-порт WireGuard (0 — автоматически), `socks5` — адрес SOCKS5 в сети пространства пользователя, `daemonExtraArgs` и `daemonEnv` (по одному `KEY=VALUE` в строке) передаются tailscaled. Одновременно может быть включён не более одного экземпляра в режиме ядра (управляемого и не в пространстве пользователя); управляющие сокеты, каталоги состояния и ненулевые порты не могут использоваться двумя экземплярами, при конфликте возвращается 400. `legacyStateDir` поддерживается сервером и отмечает экземпляр, перенесённый из старой конфигурации с одним экземпляром, который при пустом `stateDir` использует `\u003cкаталог конфигурации\u003e/tailscale`.\n\nТребуемое разрешение: `tailscale:write`.",
+        "description": "Каждый экземпляр запускает собственный tailscaled и может подключаться к своей tailnet. Поля тела запроса: `name` (уникальное); `enable`; `manageDaemon` = true — Gately запускает tailscaled, false — подключение к уже работающему системному tailscaled (выполняется только `tailscale up`); `userspace` = true — сеть в пространстве пользователя (`--tun=userspace-networking`), false — TUN ядра. У этих двух полей нет значения по умолчанию, без указания они равны false, поэтому задавайте их явно. `stateDir` — каталог состояния, пустой — `tailscale/\u003cключ экземпляра\u003e` в каталоге конфигурации; укажите существующий каталог состояния, чтобы сохранить идентичность узла без повторной регистрации. `socket` — управляющий сокет, пустой при управлении демоном — `tailscaled.sock` в каталоге состояния. `authKey`, `hostname`, `loginServer`, `advertiseRoutes`, `advertiseExitNode`, `advertiseTags`, `acceptRoutes`, `acceptDns` и `extraUpArgs` соответствуют параметрам `tailscale up`; `port` — UDP-порт WireGuard (0 — автоматически), `socks5` — адрес SOCKS5 в сети пространства пользователя, `daemonExtraArgs` и `daemonEnv` (по одному `KEY=VALUE` в строке) передаются tailscaled. Одновременно может быть включён не более одного экземпляра в режиме ядра (управляемого и не в пространстве пользователя); управляющие сокеты, каталоги состояния и ненулевые порты не могут использоваться двумя экземплярами, при конфликте возвращается 400. `legacyStateDir` поддерживается сервером и отмечает экземпляр, перенесённый из старой конфигурации с одним экземпляром, который при пустом `stateDir` использует `\u003cкаталог конфигурации\u003e/tailscale`. `apiClientId` и `apiClientSecret` — учётные данные OAuth-клиента Tailscale (с правом записи для Services); с ними определения Service создаются и обновляются автоматически. С собственным сервером управления они не допускаются.\n\nТребуемое разрешение: `tailscale:write`.",
         "requestBody": {
           "content": {
             "application/json": {

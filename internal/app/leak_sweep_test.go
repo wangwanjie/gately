@@ -44,7 +44,7 @@ var leakSeeds = []struct{ method, path, body string }{
 	{"POST", "/api/frp/clients", `{"name":"fc","enable":false,"serverAddr":"127.0.0.1","serverPort":19436,"token":"LEAKMARK-frpctoken"}`},
 	{"POST", "/api/easytier/instances", `{"name":"e1","enable":false,"networkName":"n","networkSecret":"LEAKMARK-etsecret","extraArgs":"--foo LEAKMARK-etargs","env":"A=LEAKMARK-etenv"}`},
 	{"POST", "/api/netbird/instances", `{"name":"nb","enable":false,"setupKey":"LEAKMARK-nbsetup","daemonEnv":"A=LEAKMARK-nbenv","extraUpArgs":"--x LEAKMARK-nbargs","daemonExtraArgs":"--y LEAKMARK-nbdargs"}`},
-	{"POST", "/api/tailscale/instances", `{"name":"ts","enable":false,"authKey":"tskey-auth-LEAKMARK-tsauth","daemonEnv":"A=LEAKMARK-tsenv","extraUpArgs":"--x LEAKMARK-tsargs","daemonExtraArgs":"--y LEAKMARK-tsdargs"}`},
+	{"POST", "/api/tailscale/instances", `{"name":"ts","enable":false,"authKey":"tskey-auth-LEAKMARK-tsauth","apiClientId":"cid","apiClientSecret":"tskey-client-LEAKMARK-tsoauth","daemonEnv":"A=LEAKMARK-tsenv","extraUpArgs":"--x LEAKMARK-tsargs","daemonExtraArgs":"--y LEAKMARK-tsdargs"}`},
 	{"POST", "/api/cloudflared/tunnels", `{"name":"cf","enable":false,"mode":"token","token":"LEAKMARK-cftoken","apiToken":"LEAKMARK-cfapi"}`},
 	{"POST", "/api/wol/devices", `{"name":"w","enable":true,"macs":["00:11:22:33:44:55"],"agentToken":"LEAKMARK-agenttoken","shutdownMode":"http",
 	  "shutdownHttp":{"url":"https://x.example/off?key=LEAKMARKq2","method":"POST","headers":["X-Key: LEAKMARK-wolhdr"],"body":"k=LEAKMARK-wolbody"}}`},

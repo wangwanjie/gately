@@ -44,7 +44,7 @@ func TrDeep(lang string, v any) any {
 var messageKeys = map[string]bool{
 	"error": true, "errors": true, "lastError": true, "ipError": true, "errorDetail": true,
 	"detail": true, "details": true, "message": true, "reason": true, "warnings": true,
-	"mappingNote": true, "hint": true, "title": true, "label": true, "issues": true,
+	"mappingNote": true, "definitionError": true, "hint": true, "title": true, "label": true, "issues": true,
 }
 
 // stringMessageKeys 只在值为字符串时按说明字段翻译：同名字段在别处是用户配置对象，

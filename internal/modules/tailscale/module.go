@@ -74,9 +74,11 @@ type instRuntime struct {
 	serveRules []ServeRule
 	serve      serveState
 	// serviceGen 的作用同 serveGen，用于 Services；services、retired 与 serviceState 由 serveMu 保护
-	serviceGen   atomic.Int64
-	services     []Service
-	retired      []string
+	serviceGen atomic.Int64
+	services   []Service
+	retired    []string
+	// apiClient 为同步 Service 定义使用的 OAuth 凭据，由 serveMu 保护
+	apiClient    apiCredentials
 	serviceState serviceApplyState
 }
 
@@ -246,6 +248,8 @@ func (m *Module) signature(in *Instance) string {
 	v.Group, v.Remark, v.AutoFirewall = "", "", false
 	// Serve / Funnel 规则与 Services 通过命令热应用，修改不重启 tailscaled
 	v.Serves, v.Services, v.RetiredServices = nil, nil, nil
+	// OAuth 凭据只用于调用管理接口
+	v.APIClientID, v.APIClientSecret = "", ""
 	b, _ := json.Marshal(struct {
 		Instance
 		TailscaledPath string
@@ -271,8 +275,12 @@ func (m *Module) syncLocked(force func(key string) bool) {
 		}
 		rt := m.runs[in.Key]
 		if rt != nil && !force(in.Key) && rt.sig == sig && rt.conflict == conflict {
-			// 运行参数未变，只同步分组、备注等展示字段与防火墙放行
+			// 运行参数未变，只同步分组、备注等展示字段与防火墙放行；OAuth 凭据有变化时重新同步 Service 定义
+			credsChanged := rt.inst.apiCredentials() != in.apiCredentials()
 			rt.inst = *in
+			if credsChanged {
+				m.kickServicesLocked(in.Key)
+			}
 			if sig != "" && conflict == "" {
 				m.syncFirewallLocked(in)
 			}
@@ -321,7 +329,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 	rt = &instRuntime{daemon: proc.New(m.logs.Logger(daemonSource(in.Name)).With(logbuf.Fields{logbuf.FieldObj: in.Key})), sig: sig, conflict: conflict, inst: *in}
 	rt.serveCtx, rt.serveStop = context.WithCancel(context.Background())
 	rt.serveRules = append([]ServeRule(nil), in.Serves...)
-	rt.services, rt.retired = slices.Clone(in.Services), slices.Clone(in.RetiredServices)
+	rt.services, rt.retired, rt.apiClient = slices.Clone(in.Services), slices.Clone(in.RetiredServices), in.apiCredentials()
 	m.runs[in.Key] = rt
 	if sig == "" {
 		m.fw.Want(in.Key, nil, nil)
@@ -379,7 +387,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		// 登录完成后应用 Serve / Funnel 规则与 Services
 		if ctx.Err() == nil && rt.getErr() == "" {
 			rt.runServe(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serveGen.Add(1), false)
-			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), inst, m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
+			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
 		}
 	}()
 }
@@ -695,7 +703,6 @@ type InstanceView struct {
 func (m *Module) instanceView(in *Instance) InstanceView {
 	v := InstanceView{Instance: *in, DefaultStateDir: in.defaultStateDir(m.store.Dir())}
 	v.AuthKey = crud.Mask(v.AuthKey)
-	v.APIClientID = crud.Mask(v.APIClientID)
 	v.APIClientSecret = crud.Mask(v.APIClientSecret)
 	if v.AdvertiseRoutes == nil {
 		v.AdvertiseRoutes = []string{}
@@ -748,7 +755,6 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Merge: func(old, updated *Instance) {
 			crud.KeepSecret(old.AuthKey, &updated.AuthKey)
-			crud.KeepSecret(old.APIClientID, &updated.APIClientID)
 			crud.KeepSecret(old.APIClientSecret, &updated.APIClientSecret)
 			// 是否沿用旧版默认状态目录由服务端维护
 			updated.LegacyStateDir = old.LegacyStateDir
@@ -758,7 +764,7 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
-			dst.APIClientID, dst.APIClientSecret = "", "" // OAuth 凭据不随实例复制
+			crud.KeepSecret(src.APIClientSecret, &dst.APIClientSecret)
 			// 副本使用自己的默认状态目录，不与模板共用节点身份
 			dst.LegacyStateDir = false
 			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
@@ -767,7 +773,7 @@ func (m *Module) Routes(r module.Router) {
 		},
 		View: func(in *Instance) any { return m.instanceView(in) },
 		Secrets: func(in *Instance) map[string]string {
-			return map[string]string{"authKey": in.AuthKey, "apiClientId": in.APIClientID, "apiClientSecret": in.APIClientSecret}
+			return map[string]string{"authKey": in.AuthKey, "apiClientSecret": in.APIClientSecret}
 		},
 		Changed: m.applyLocked,
 		Removed: m.removeLocked,

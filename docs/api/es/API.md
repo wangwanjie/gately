@@ -3099,6 +3099,8 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `advertiseExitNode` | boolean |
 | `advertiseRoutes` | Lista de string |
 | `advertiseTags` | Lista de string |
+| `apiClientId` | string |
+| `apiClientSecret` | string |
 | `authKey` | string |
 | `autoFirewall` | boolean |
 | `daemonEnv` | string |
@@ -3202,6 +3204,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `id` | string |
 | `name` | string |
 | `remark` | string |
+| `tags` | Lista de string |
 
 ### tailscale.ServiceEndpoint
 
@@ -3227,6 +3230,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 
 | Campo | Tipo |
 | --- | --- |
+| `definitionError` | string |
 | `enable` | boolean |
 | `endpoints` | Lista de `tailscale.ServiceEndpointView` |
 | `error` | string |
@@ -3235,12 +3239,15 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `name` | string |
 | `remark` | string |
 | `state` | string |
+| `tags` | Lista de string |
 
 ### tailscale.ServicesView
 
 | Campo | Tipo |
 | --- | --- |
+| `autoDefine` | boolean |
 | `busy` | boolean |
+| `definitionError` | string |
 | `error` | string |
 | `foreign` | Lista de string |
 | `httpsReady` | boolean |

@@ -38,7 +38,8 @@ type Options struct {
 	Socks5 string `json:"socks5"`
 	// AuthKey 为认证密钥，留空时需要在状态面板中打开登录链接完成认证
 	AuthKey string `json:"authKey"`
-	// APIClientID 与 APIClientSecret 用于通过 Tailscale OAuth API 自动创建/更新 Service 定义。
+	// APIClientID 与 APIClientSecret 为 Tailscale OAuth 客户端凭据，填写后自动创建与更新 Service 定义；
+	// 只支持官方控制服务器，修改后立即生效，不重启 tailscaled
 	APIClientID     string `json:"apiClientId"`
 	APIClientSecret string `json:"apiClientSecret"`
 	Hostname        string `json:"hostname"`
@@ -181,9 +182,7 @@ func (s *Options) Validate() error {
 	s.Socks5 = strings.TrimSpace(s.Socks5)
 	s.AuthKey = strings.TrimSpace(s.AuthKey)
 	s.APIClientID = strings.TrimSpace(s.APIClientID)
-	if (s.APIClientID == "") != (s.APIClientSecret == "") {
-		return errors.New("Tailscale OAuth Client ID 和 Client Secret 必须同时填写")
-	}
+	s.APIClientSecret = strings.TrimSpace(s.APIClientSecret)
 	s.Hostname = strings.TrimSpace(s.Hostname)
 	s.LoginServer = strings.TrimSpace(s.LoginServer)
 	s.ExtraUpArgs = strings.TrimSpace(s.ExtraUpArgs)
@@ -220,6 +219,13 @@ func (s *Options) Validate() error {
 		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 			return errors.New("控制服务器地址格式应为 https://headscale.example.com")
 		}
+	}
+	if (s.APIClientID == "") != (s.APIClientSecret == "") {
+		return errors.New("Tailscale OAuth Client ID 和 Client Secret 必须同时填写")
+	}
+	// 自建控制服务器没有这个接口，凭据也不能发给与该网络无关的 Tailscale 官方
+	if s.APIClientID != "" && (s.LoginServer != "" || strings.Contains(s.ExtraUpArgs, "--login-server")) {
+		return errors.New("自动创建 Service 定义只支持 Tailscale 官方控制服务器，使用自建控制服务器时请清空 OAuth 凭据")
 	}
 	var routes []string
 	for _, r := range s.AdvertiseRoutes {

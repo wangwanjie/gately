@@ -4149,6 +4149,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4425,6 +4431,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4471,6 +4483,9 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definitionError": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4500,14 +4515,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -63208,7 +63235,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "各インスタンスは独立した tailscaled を実行し、それぞれ別の tailnet に参加できます。リクエストボディのフィールド：`name` 名前（重複不可）、`enable` 有効にするか、`manageDaemon` が true なら Gately が tailscaled を実行し、false ならシステム既存の tailscaled に接続します（`tailscale up` のみ実行）。`userspace` が true ならユーザースペースネットワーク（`--tun=userspace-networking`）、false ならカーネル TUN を使用します。この 2 つには既定値がなく、省略すると false になるため明示的に指定してください。`stateDir` は状態ディレクトリで、空なら設定ディレクトリ下の `tailscale/\u003cインスタンス key\u003e` です。既存の状態ディレクトリを指定すると、ノード ID をそのまま使え再登録は不要です。`socket` は制御ソケットで、管理時に空なら状態ディレクトリ内の `tailscaled.sock` です。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` は `tailscale up` のオプションに対応します。`port` は WireGuard の UDP ポート（0 は自動）、`socks5` はユーザースペースネットワークでの SOCKS5 待ち受けアドレスで、`daemonExtraArgs`、`daemonEnv`（1 行に 1 つの `KEY=VALUE`）は tailscaled に渡されます。同時に有効にできるカーネルモード（管理対象かつユーザースペースでない）インスタンスは 1 つまでです。制御ソケット、状態ディレクトリ、0 以外のポートは 2 つのインスタンスで共有できず、競合時は 400 を返します。`legacyStateDir` はサーバーが管理し、旧バージョンの単一インスタンス設定から移行したインスタンスを示します。`stateDir` が空のときは `\u003c設定ディレクトリ\u003e/tailscale` を使用します。\n\n必要な権限: `tailscale:write`。",
+        "description": "各インスタンスは独立した tailscaled を実行し、それぞれ別の tailnet に参加できます。リクエストボディのフィールド：`name` 名前（重複不可）、`enable` 有効にするか、`manageDaemon` が true なら Gately が tailscaled を実行し、false ならシステム既存の tailscaled に接続します（`tailscale up` のみ実行）。`userspace` が true ならユーザースペースネットワーク（`--tun=userspace-networking`）、false ならカーネル TUN を使用します。この 2 つには既定値がなく、省略すると false になるため明示的に指定してください。`stateDir` は状態ディレクトリで、空なら設定ディレクトリ下の `tailscale/\u003cインスタンス key\u003e` です。既存の状態ディレクトリを指定すると、ノード ID をそのまま使え再登録は不要です。`socket` は制御ソケットで、管理時に空なら状態ディレクトリ内の `tailscaled.sock` です。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` は `tailscale up` のオプションに対応します。`port` は WireGuard の UDP ポート（0 は自動）、`socks5` はユーザースペースネットワークでの SOCKS5 待ち受けアドレスで、`daemonExtraArgs`、`daemonEnv`（1 行に 1 つの `KEY=VALUE`）は tailscaled に渡されます。同時に有効にできるカーネルモード（管理対象かつユーザースペースでない）インスタンスは 1 つまでです。制御ソケット、状態ディレクトリ、0 以外のポートは 2 つのインスタンスで共有できず、競合時は 400 を返します。`legacyStateDir` はサーバーが管理し、旧バージョンの単一インスタンス設定から移行したインスタンスを示します。`stateDir` が空のときは `\u003c設定ディレクトリ\u003e/tailscale` を使用します。`apiClientId`、`apiClientSecret` は Tailscale の OAuth クライアント認証情報（Services の書き込み権限が必要）です。設定すると Service 定義を自動で作成・更新します。自前の制御サーバーでは使えません。\n\n必要な権限: `tailscale:write`。",
         "requestBody": {
           "content": {
             "application/json": {

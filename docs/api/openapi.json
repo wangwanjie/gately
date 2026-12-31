@@ -4149,6 +4149,12 @@
             },
             "type": "array"
           },
+          "apiClientId": {
+            "type": "string"
+          },
+          "apiClientSecret": {
+            "type": "string"
+          },
           "authKey": {
             "type": "string"
           },
@@ -4425,6 +4431,12 @@
           },
           "remark": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -4471,6 +4483,9 @@
       },
       "tailscale.ServiceView": {
         "properties": {
+          "definitionError": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4500,14 +4515,26 @@
           },
           "state": {
             "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "tailscale.ServicesView": {
         "properties": {
+          "autoDefine": {
+            "type": "boolean"
+          },
           "busy": {
             "type": "boolean"
+          },
+          "definitionError": {
+            "type": "string"
           },
           "error": {
             "type": "string"
@@ -63208,7 +63235,7 @@
         "x-token-allowed": true
       },
       "post": {
-        "description": "每个实例运行一个独立的 tailscaled，可分别加入不同的 tailnet。请求体字段：`name` 名称（不能重复）；`enable` 是否启用；`manageDaemon` 为 true 时由 Gately 运行 tailscaled，为 false 时接入系统已有的 tailscaled（只执行 `tailscale up`）；`userspace` 为 true 时使用用户态网络（`--tun=userspace-networking`），为 false 时使用内核 TUN；这两项没有默认值，省略即为 false，请显式填写。`stateDir` 为状态目录，留空为配置目录下的 `tailscale/\u003c实例 key\u003e`，填写已有的状态目录可沿用原节点身份、无需重新注册；`socket` 为控制套接字，托管时留空为状态目录下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 对应 `tailscale up` 的参数；`port` 为 WireGuard UDP 端口（0 为自动），`socks5` 为用户态网络下的 SOCKS5 监听地址，`daemonExtraArgs`、`daemonEnv`（每行一个 `KEY=VALUE`）传给 tailscaled。同时启用的内核模式（托管且非用户态）实例最多一个；控制套接字、状态目录与非 0 端口不能被两个实例共用，冲突时返回 400。`legacyStateDir` 由服务端维护，表示实例迁移自旧版单实例配置、留空 `stateDir` 时沿用 `\u003c配置目录\u003e/tailscale`。\n\n所需权限：`tailscale:write`。",
+        "description": "每个实例运行一个独立的 tailscaled，可分别加入不同的 tailnet。请求体字段：`name` 名称（不能重复）；`enable` 是否启用；`manageDaemon` 为 true 时由 Gately 运行 tailscaled，为 false 时接入系统已有的 tailscaled（只执行 `tailscale up`）；`userspace` 为 true 时使用用户态网络（`--tun=userspace-networking`），为 false 时使用内核 TUN；这两项没有默认值，省略即为 false，请显式填写。`stateDir` 为状态目录，留空为配置目录下的 `tailscale/\u003c实例 key\u003e`，填写已有的状态目录可沿用原节点身份、无需重新注册；`socket` 为控制套接字，托管时留空为状态目录下的 `tailscaled.sock`。`authKey`、`hostname`、`loginServer`、`advertiseRoutes`、`advertiseExitNode`、`advertiseTags`、`acceptRoutes`、`acceptDns`、`extraUpArgs` 对应 `tailscale up` 的参数；`port` 为 WireGuard UDP 端口（0 为自动），`socks5` 为用户态网络下的 SOCKS5 监听地址，`daemonExtraArgs`、`daemonEnv`（每行一个 `KEY=VALUE`）传给 tailscaled。同时启用的内核模式（托管且非用户态）实例最多一个；控制套接字、状态目录与非 0 端口不能被两个实例共用，冲突时返回 400。`legacyStateDir` 由服务端维护，表示实例迁移自旧版单实例配置、留空 `stateDir` 时沿用 `\u003c配置目录\u003e/tailscale`。`apiClientId`、`apiClientSecret` 为 Tailscale OAuth 客户端凭据（需要 Services 写入权限），填写后自动创建与更新 Service 定义，使用自建控制服务器时不能填写。\n\n所需权限：`tailscale:write`。",
         "requestBody": {
           "content": {
             "application/json": {
