@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "このノードから公開済みで、承認待ちです。Tailscale 管理コンソールの Services ページでこのノードを承認するか、アクセス制御の autoApprovers で自動承認してください",
   "svcDefinitionFailed": "Service 定義の同期に失敗しました：{error}",
   "svcTags": "Service のタグ",
-  "svcTagsHelp": "Service 定義に追加するタグです。複数ある場合はカンマで区切ります。autoApprovers でタグごとに自動承認できます。管理コンソールで設定済みのタグは残ります",
+  "svcTagsHelp": "Service 定義に書き込むタグです。使用済みのタグから選ぶか、直接入力します。autoApprovers でタグごとに自動承認できます。ここで外したタグは定義からも削除され、管理コンソールで追加したタグは残ります",
   "svcApiCredentials": "Service 定義の自動作成",
-  "svcApiCredentialsHelp": "任意。Tailscale 管理コンソールで Services の書き込み権限だけを持つ OAuth クライアントを作成して入力します。Service の保存時に定義を作成し、ポートが変わると更新します。Gately で Service を無効化・削除しても定義は削除されません。Headscale など自前の制御サーバーでは使えません"
+  "svcApiCredentialsHelp": "任意。Tailscale 管理コンソールで Services の書き込み権限だけを持つ OAuth クライアントを作成して入力します。Gately が Service の定義を作成し、ポートとタグを同期します。Service を削除すると定義も削除し、無効化した場合は残します。外部で作成された定義は、引き継がない限り変更しません。Headscale など自前の制御サーバーでは使えません",
+  "svcExternal": "この定義は外部で作成されたもので、Gately は変更も削除もしません",
+  "svcExternalMismatch": "この定義は外部で作成されたもので、Gately は変更も削除もしません。定義のポートがここの設定と異なるため、管理コンソールで調整するか、引き継いでください",
+  "svcClaim": "引き継ぐ",
+  "svcClaimConfirm": "引き継ぐと、定義のポートとタグを Gately が更新し、Gately でこの Service を削除すると定義も削除されます。続行しますか？",
+  "svcPendingDelete": "{name} は削除済みですが、定義がまだ tailnet に残っています",
+  "svcKeepDefinition": "定義を残す",
+  "svcConfirmDeleteAuto": "この Service の公開を停止して削除しますか？Gately が管理する定義も tailnet から削除されます"
 }

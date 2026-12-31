@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "已由本节点发布，等待批准。请在 Tailscale 管理后台的 Services 页面批准本节点，也可以在访问控制中配置 autoApprovers 自动批准",
   "svcDefinitionFailed": "Service 定义同步失败：{error}",
   "svcTags": "Service 标签",
-  "svcTagsHelp": "补充到 Service 定义的标签，多个用逗号分隔，可在 autoApprovers 中按标签自动批准。后台已有的标签会保留",
+  "svcTagsHelp": "写入 Service 定义的标签，可从已用过的标签中选择或直接输入，在 autoApprovers 中可按标签自动批准。这里去掉的标签会从定义中移除，在管理后台添加的标签会保留",
   "svcApiCredentials": "自动创建 Service 定义",
-  "svcApiCredentialsHelp": "可选。在 Tailscale 管理后台创建只有 Services 写入权限的 OAuth 客户端并填写在这里，保存 Service 时自动创建定义，端口变化时同步更新；在 Gately 中停用或删除 Service 不会删除定义。使用 Headscale 等自建控制服务器时不能填写"
+  "svcApiCredentialsHelp": "可选。在 Tailscale 管理后台创建只有 Services 写入权限的 OAuth 客户端并填写在这里。Gately 会创建 Service 的定义并同步端口与标签，删除 Service 时一并删除定义，停用时保留。外部创建的定义不会改动，除非手动接管。使用 Headscale 等自建控制服务器时不能填写",
+  "svcExternal": "定义由外部创建，Gately 不会修改或删除",
+  "svcExternalMismatch": "定义由外部创建，Gately 不会修改或删除。定义中的端口与这里不同，请在管理后台调整或接管",
+  "svcClaim": "接管",
+  "svcClaimConfirm": "接管后，定义的端口与标签由 Gately 更新，在 Gately 中删除这个 Service 时会一并删除定义。继续？",
+  "svcPendingDelete": "{name} 已删除，但它的定义还没有从 tailnet 删除",
+  "svcKeepDefinition": "保留定义",
+  "svcConfirmDeleteAuto": "停止发布并删除这个 Service？由 Gately 管理的定义会一并从 tailnet 删除"
 }

@@ -19,7 +19,14 @@
       </template>
     </template>
     <!-- 定义同步失败不影响本机发布，用警告级别 -->
-    <el-alert v-if="hasEnabled && view?.definitionError" type="warning" :closable="false" show-icon class="gap error-text" data-testid="ts-service-definition-error" :title="t('tailscale.svcDefinitionFailed', { error: view.definitionError })" />
+    <el-alert v-if="(hasEnabled || view?.pendingDefinitions.length) && view?.definitionError" type="warning" :closable="false" show-icon class="gap error-text" data-testid="ts-service-definition-error" :title="t('tailscale.svcDefinitionFailed', { error: view.definitionError })" />
+    <div v-for="p in pending" :key="p.name" class="pending" data-testid="ts-service-pending">
+      <span class="rule-main error-text">{{ t('tailscale.svcPendingDelete', { name: p.name }) }}<template v-if="p.error"><br />{{ p.error }}</template></span>
+      <div v-if="!isReadonly" class="rule-actions">
+        <el-button v-if="view?.running" text size="small" :icon="RotateCw" data-testid="ts-service-pending-retry" @click="act('sync')">{{ t('common.retry') }}</el-button>
+        <el-button text size="small" data-testid="ts-service-pending-keep" @click="act(`${p.name}/keep-definition`)">{{ t('tailscale.svcKeepDefinition') }}</el-button>
+      </div>
+    </div>
     <el-alert v-if="view?.error" type="error" :closable="false" show-icon class="gap error-text" :title="view.error" />
 
     <div v-if="view?.services.length" class="rules">
@@ -28,6 +35,7 @@
           <div class="rule-line">
             <span class="svc-name mono">{{ s.name }}</span>
             <StatusBadge v-if="s.enable" :type="badges[s.state].type" :text="badges[s.state].text" />
+            <el-tag v-for="tag in s.tags ?? []" :key="tag" size="small" type="info" class="mono">{{ tag }}</el-tag>
           </div>
           <div v-for="e in s.endpoints" :key="e.port" class="rule-sub mono">
             <UrlLink v-if="e.url && e.proto !== 'tcp'" :href="e.url" />
@@ -35,13 +43,21 @@
             → {{ e.target }}<template v-if="e.proxyProtocol"> · PROXY v{{ e.proxyProtocol }}</template>
           </div>
           <div v-if="s.ips?.length || s.remark" class="rule-sub">{{ [s.ips?.join(', '), s.remark].filter(Boolean).join(' · ') }}</div>
+          <div v-if="s.definition === 'external'" class="rule-sub external" data-testid="ts-service-external">
+            <span>{{ s.definitionMismatch ? t('tailscale.svcExternalMismatch') : t('tailscale.svcExternal') }}</span>
+            <el-popconfirm v-if="!isReadonly" :title="t('tailscale.svcClaimConfirm')" width="280" @confirm="act(`${s.name}/claim`)">
+              <template #reference>
+                <el-button link type="primary" size="small" data-testid="ts-service-claim">{{ t('tailscale.svcClaim') }}</el-button>
+              </template>
+            </el-popconfirm>
+          </div>
           <div v-if="s.error" class="rule-error error-text">{{ s.error }}</div>
           <div v-if="s.definitionError" class="rule-error error-text">{{ t('tailscale.svcDefinitionFailed', { error: s.definitionError }) }}</div>
         </div>
         <div v-if="!isReadonly" class="rule-actions">
           <el-switch :model-value="s.enable" size="small" :aria-label="t('common.toggleItem', { name: s.name })" @change="(x: boolean | string | number) => toggle(s.id, Boolean(x))" />
           <el-button text size="small" :icon="Pencil" @click="openEditor(s)">{{ t('common.edit') }}</el-button>
-          <el-popconfirm :title="t('tailscale.svcConfirmDelete')" width="240" @confirm="remove(s.id)">
+          <el-popconfirm :title="view.autoDefine ? t('tailscale.svcConfirmDeleteAuto') : t('tailscale.svcConfirmDelete')" width="260" @confirm="remove(s.id)">
             <template #reference>
               <el-button text size="small" type="danger" :icon="Trash2">{{ t('common.delete') }}</el-button>
             </template>
@@ -82,7 +98,9 @@
         </el-form-item>
         <!-- 标签写入 Service 定义，只在自动创建定义时有用 -->
         <el-form-item v-if="view?.autoDefine" :label="t('tailscale.svcTags')">
-          <el-input v-model="tagsText" placeholder="tag:web" class="mono" data-testid="ts-service-tags" />
+          <el-select v-model="editing.tags" multiple filterable allow-create default-first-option :reserve-keyword="false" class="tags-select" placeholder="tag:web" data-testid="ts-service-tags">
+            <el-option v-for="tag in view.tagSuggestions" :key="tag" :label="tag" :value="tag" />
+          </el-select>
           <div class="form-help">{{ t('tailscale.svcTagsHelp') }}</div>
         </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
@@ -98,17 +116,16 @@
 
 <script setup lang="ts">
 // TailscaleServices 管理一个 Tailscale 实例发布的 Services：每个应用在 tailnet 内有独立的名称。
-// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；实例填写了 OAuth 凭据时服务端自动创建与更新 Service 定义，否则在 Tailscale 管理后台手动定义。
+// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；实例填写了 OAuth 凭据时服务端自动创建、更新与删除 Service 定义，否则在 Tailscale 管理后台手动定义。
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { Boxes, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Boxes, Pencil, Plus, RotateCw, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
 import { isReadonly } from '../nav'
 import StatusBadge, { type StatusType } from './StatusBadge.vue'
 import UrlLink from './UrlLink.vue'
 import { useFormLayout } from '../composables/useIsMobile'
-import { useListText, splitCommasOrSpaces } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
 
 type Proto = 'https' | 'http' | 'tcp'
@@ -124,7 +141,7 @@ interface Service {
   enable: boolean
   name: string
   remark: string
-  // tags 补充到 Service 定义，只在自动创建定义时使用
+  // tags 写入 Service 定义，只在自动创建定义时使用
   tags?: string[]
   endpoints: Endpoint[]
 }
@@ -135,6 +152,9 @@ interface ServiceView extends Service {
   error?: string
   // definitionError 为自动同步该 Service 定义失败的原因
   definitionError?: string
+  // definition 为定义的归属：external 由外部创建，不会改动；definitionMismatch 表示它与这里的端口不同
+  definition?: 'managed' | 'external'
+  definitionMismatch?: boolean
   ips?: string[]
 }
 interface ServicesView {
@@ -145,9 +165,12 @@ interface ServicesView {
   running: boolean
   tagged: boolean
   httpsReady: boolean
-  // autoDefine 表示实例填写了 OAuth 凭据，定义自动创建与更新
+  // autoDefine 表示实例填写了 OAuth 凭据，定义自动创建、更新与删除
   autoDefine: boolean
   definitionError?: string
+  // pendingDefinitions 为已删除、定义还没有从 tailnet 删除的 Service
+  pendingDefinitions: { name: string; error?: string }[]
+  tagSuggestions: string[]
 }
 
 const props = defineProps<{ instanceKey: string }>()
@@ -170,6 +193,11 @@ const badges = computed<Record<State, { type: StatusType; text: string }>>(() =>
 const enabled = computed(() => (view.value?.services ?? []).filter((s) => s.enable))
 const hasEnabled = computed(() => enabled.value.length > 0)
 const hasWaiting = computed(() => enabled.value.some((s) => s.state === 'waiting'))
+// 正常删除只需片刻，失败或实例没有运行时才提示
+const pending = computed(() => {
+  const v = view.value
+  return (v?.pendingDefinitions ?? []).filter((p) => p.error || v?.definitionError || !v?.running)
+})
 const usesHttps = computed(() => enabled.value.some((s) => s.endpoints.some((e) => e.proto === 'https')))
 
 async function load() {
@@ -206,6 +234,15 @@ async function put(services: Service[]): Promise<boolean> {
   }
 }
 
+// act 对定义执行操作：重新同步、接管或放弃删除
+async function act(path: string) {
+  try {
+    view.value = await api.post<ServicesView>(`${base.value}/${path}`)
+  } catch (e) {
+    ElMessage.error(errorText(e))
+  }
+}
+
 async function toggle(id: string, enable: boolean) {
   await put((view.value?.services ?? []).map((s) => ({ ...plain(s), enable: s.id === id ? enable : s.enable })))
 }
@@ -217,7 +254,6 @@ async function remove(id: string) {
 // ---- 编辑 ----
 const editorVisible = ref(false)
 const editing = ref<Service>(emptyService())
-const tagsText = useListText(() => editing.value.tags, (v) => (editing.value.tags = v), { split: splitCommasOrSpaces, separator: ', ' })
 
 function emptyService(): Service {
   return { id: '', enable: true, name: '', remark: '', tags: [], endpoints: [{ proto: 'https', port: 443, target: '', proxyProtocol: 0 }] }
@@ -272,6 +308,24 @@ onMounted(() => {
 
 <style scoped src="./tailscaleRules.css"></style>
 <style scoped>
+.pending {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--g-space-2) var(--g-space-5);
+  margin-top: var(--g-space-4);
+  font-size: var(--g-fs-sm);
+  color: var(--el-color-warning);
+}
+.external {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--g-space-0) var(--g-space-3);
+}
+.tags-select {
+  width: 100%;
+}
 .svc-name {
   font-weight: 600;
   overflow-wrap: anywhere;

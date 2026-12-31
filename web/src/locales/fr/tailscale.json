@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "Publié depuis ce nœud, en attente d'approbation. Approuvez ce nœud sur la page Services de la console d'administration Tailscale, ou utilisez autoApprovers dans les contrôles d'accès",
   "svcDefinitionFailed": "Échec de la synchronisation de la définition du Service : {error}",
   "svcTags": "Tags du Service",
-  "svcTagsHelp": "Tags ajoutés à la définition du Service, séparés par des virgules ; autoApprovers peut approuver par tag. Les tags déjà définis dans la console sont conservés",
+  "svcTagsHelp": "Tags inscrits dans la définition du Service. Choisissez un tag déjà utilisé ou saisissez-en un nouveau ; autoApprovers peut approuver par tag. Les tags retirés ici sont retirés de la définition, ceux ajoutés dans la console sont conservés",
   "svcApiCredentials": "Créer automatiquement les définitions de Services",
-  "svcApiCredentialsHelp": "Facultatif. Créez dans la console d'administration Tailscale un client OAuth disposant seulement du droit d'écriture sur Services et saisissez-le ici. Les définitions sont créées à l'enregistrement d'un Service et mises à jour quand ses ports changent ; désactiver ou supprimer un Service dans Gately ne supprime pas la définition. Non disponible avec Headscale ou un autre serveur de contrôle auto-hébergé"
+  "svcApiCredentialsHelp": "Facultatif. Créez dans la console d'administration Tailscale un client OAuth disposant seulement du droit d'écriture sur Services et saisissez-le ici. Gately crée les définitions des Services, synchronise leurs ports et leurs tags, et supprime une définition quand vous supprimez son Service ; désactiver un Service la conserve. Les définitions créées ailleurs ne sont pas modifiées, sauf si vous les reprenez. Non disponible avec Headscale ou un autre serveur de contrôle auto-hébergé",
+  "svcExternal": "La définition a été créée ailleurs. Gately ne la modifie pas et ne la supprime pas",
+  "svcExternalMismatch": "La définition a été créée ailleurs. Gately ne la modifie pas et ne la supprime pas. Ses ports diffèrent de ceux indiqués ici : ajustez-les dans la console d'administration ou reprenez la définition",
+  "svcClaim": "Reprendre",
+  "svcClaimConfirm": "Une fois la définition reprise, Gately met à jour ses ports et ses tags et la supprime lorsque vous supprimez ce Service dans Gately. Continuer ?",
+  "svcPendingDelete": "{name} a été supprimé, mais sa définition est toujours dans le tailnet",
+  "svcKeepDefinition": "Garder la définition",
+  "svcConfirmDeleteAuto": "Arrêter la publication et supprimer ce Service ? Une définition gérée par Gately est aussi supprimée du tailnet"
 }

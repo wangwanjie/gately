@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "已由本節點發布，等待核准。請在 Tailscale 管理後台的 Services 頁面核准本節點，也可以在存取控制中設定 autoApprovers 自動核准",
   "svcDefinitionFailed": "Service 定義同步失敗：{error}",
   "svcTags": "Service 標籤",
-  "svcTagsHelp": "補充到 Service 定義的標籤，多個以逗號分隔，可在 autoApprovers 中依標籤自動核准。後台已有的標籤會保留",
+  "svcTagsHelp": "寫入 Service 定義的標籤，可從用過的標籤中選擇或直接輸入，在 autoApprovers 中可依標籤自動核准。這裡移除的標籤會從定義中移除，在管理後台新增的標籤會保留",
   "svcApiCredentials": "自動建立 Service 定義",
-  "svcApiCredentialsHelp": "選填。在 Tailscale 管理後台建立只有 Services 寫入權限的 OAuth 用戶端並填寫在這裡，儲存 Service 時自動建立定義，連接埠變化時同步更新；在 Gately 中停用或刪除 Service 不會刪除定義。使用 Headscale 等自建控制伺服器時不能填寫"
+  "svcApiCredentialsHelp": "選填。在 Tailscale 管理後台建立只有 Services 寫入權限的 OAuth 用戶端並填寫在這裡。Gately 會建立 Service 的定義並同步連接埠與標籤，刪除 Service 時一併刪除定義，停用時保留。外部建立的定義不會更動，除非手動接管。使用 Headscale 等自建控制伺服器時不能填寫",
+  "svcExternal": "定義由外部建立，Gately 不會修改或刪除",
+  "svcExternalMismatch": "定義由外部建立，Gately 不會修改或刪除。定義中的連接埠與這裡不同，請在管理後台調整或接管",
+  "svcClaim": "接管",
+  "svcClaimConfirm": "接管後，定義的連接埠與標籤由 Gately 更新，在 Gately 中刪除這個 Service 時會一併刪除定義。要繼續嗎？",
+  "svcPendingDelete": "{name} 已刪除，但它的定義還沒有從 tailnet 刪除",
+  "svcKeepDefinition": "保留定義",
+  "svcConfirmDeleteAuto": "停止發布並刪除這個 Service？由 Gately 管理的定義會一併從 tailnet 刪除"
 }

@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "Von diesem Knoten veröffentlicht, Freigabe steht aus. Geben Sie den Knoten auf der Services-Seite der Tailscale-Verwaltungskonsole frei oder nutzen Sie autoApprovers in der Zugriffssteuerung",
   "svcDefinitionFailed": "Service-Definition konnte nicht synchronisiert werden: {error}",
   "svcTags": "Service-Tags",
-  "svcTagsHelp": "Tags, die der Service-Definition hinzugefügt werden, durch Kommas getrennt; autoApprovers kann nach Tag freigeben. In der Verwaltungskonsole gesetzte Tags bleiben erhalten",
+  "svcTagsHelp": "Tags, die in die Service-Definition geschrieben werden. Wählen Sie ein bereits verwendetes oder geben Sie ein neues ein; autoApprovers kann nach Tag freigeben. Hier entfernte Tags werden aus der Definition entfernt, in der Verwaltungskonsole hinzugefügte bleiben erhalten",
   "svcApiCredentials": "Service-Definitionen automatisch anlegen",
-  "svcApiCredentialsHelp": "Optional. Legen Sie in der Tailscale-Verwaltungskonsole einen OAuth-Client nur mit Schreibberechtigung für Services an und tragen Sie ihn hier ein. Definitionen werden beim Speichern eines Service angelegt und bei geänderten Ports aktualisiert; das Deaktivieren oder Löschen eines Service in Gately löscht die Definition nicht. Nicht verfügbar mit Headscale oder anderen eigenen Steuerservern"
+  "svcApiCredentialsHelp": "Optional. Legen Sie in der Tailscale-Verwaltungskonsole einen OAuth-Client nur mit Schreibberechtigung für Services an und tragen Sie ihn hier ein. Gately legt die Service-Definitionen an, gleicht Ports und Tags ab und löscht eine Definition, wenn Sie den Service löschen; beim Deaktivieren bleibt sie erhalten. Außerhalb angelegte Definitionen bleiben unverändert, solange Sie sie nicht übernehmen. Nicht verfügbar mit Headscale oder anderen eigenen Steuerservern",
+  "svcExternal": "Die Definition wurde außerhalb angelegt. Gately ändert oder löscht sie nicht",
+  "svcExternalMismatch": "Die Definition wurde außerhalb angelegt. Gately ändert oder löscht sie nicht. Ihre Ports weichen von den hier eingetragenen ab: Passen Sie sie in der Verwaltungskonsole an oder übernehmen Sie die Definition",
+  "svcClaim": "Übernehmen",
+  "svcClaimConfirm": "Nach der Übernahme aktualisiert Gately Ports und Tags der Definition und löscht sie, wenn Sie diesen Service in Gately löschen. Fortfahren?",
+  "svcPendingDelete": "{name} wurde gelöscht, die Definition ist aber noch im Tailnet vorhanden",
+  "svcKeepDefinition": "Definition behalten",
+  "svcConfirmDeleteAuto": "Diesen Service nicht mehr veröffentlichen und löschen? Eine von Gately verwaltete Definition wird ebenfalls aus dem Tailnet gelöscht"
 }

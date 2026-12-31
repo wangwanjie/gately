@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "Published from this node and waiting for approval. Approve this node on the Services page of the Tailscale admin console, or let autoApprovers in the access controls do it",
   "svcDefinitionFailed": "Service definition could not be synced: {error}",
   "svcTags": "Service tags",
-  "svcTagsHelp": "Tags added to the Service definition, separated by commas; autoApprovers can approve by tag. Tags already set in the admin console are kept",
+  "svcTagsHelp": "Tags written to the Service definition. Pick one already in use or type a new one; autoApprovers can approve by tag. Tags removed here are removed from the definition, tags added in the admin console are kept",
   "svcApiCredentials": "Create Service definitions automatically",
-  "svcApiCredentialsHelp": "Optional. Create an OAuth client with only the Services write permission in the Tailscale admin console and enter it here. Definitions are created when a Service is saved and updated when its ports change; disabling or deleting a Service in Gately does not delete the definition. Not available with Headscale or other self-hosted control servers"
+  "svcApiCredentialsHelp": "Optional. Create an OAuth client with only the Services write permission in the Tailscale admin console and enter it here. Gately creates the Service definitions, keeps their ports and tags in sync, and deletes a definition when you delete its Service; disabling a Service keeps it. Definitions created elsewhere are left untouched unless you take them over. Not available with Headscale or other self-hosted control servers",
+  "svcExternal": "The definition was created elsewhere. Gately does not change or delete it",
+  "svcExternalMismatch": "The definition was created elsewhere. Gately does not change or delete it. Its ports differ from the ones here: adjust them in the admin console or take over the definition",
+  "svcClaim": "Take over",
+  "svcClaimConfirm": "After taking over, Gately updates the ports and tags of the definition and deletes it when you delete this Service in Gately. Continue?",
+  "svcPendingDelete": "{name} was deleted, but its definition is still in the tailnet",
+  "svcKeepDefinition": "Keep definition",
+  "svcConfirmDeleteAuto": "Stop publishing and delete this Service? A definition managed by Gately is also deleted from the tailnet"
 }

@@ -122,7 +122,14 @@
   "svcWaitingHelpAuto": "Publicado desde este nodo y pendiente de aprobación. Aprueba este nodo en la página Services de la consola de administración de Tailscale o usa autoApprovers en los controles de acceso",
   "svcDefinitionFailed": "No se pudo sincronizar la definición del Service: {error}",
   "svcTags": "Etiquetas del Service",
-  "svcTagsHelp": "Etiquetas que se añaden a la definición del Service, separadas por comas; autoApprovers puede aprobar por etiqueta. Las que ya existan en la consola se conservan",
+  "svcTagsHelp": "Etiquetas que se escriben en la definición del Service. Elige una ya usada o escribe una nueva; autoApprovers puede aprobar por etiqueta. Las que quites aquí se quitan de la definición; las añadidas en la consola se conservan",
   "svcApiCredentials": "Crear definiciones de Services automáticamente",
-  "svcApiCredentialsHelp": "Opcional. Crea en la consola de administración de Tailscale un cliente OAuth solo con permiso de escritura en Services e introdúcelo aquí. Las definiciones se crean al guardar un Service y se actualizan cuando cambian sus puertos; desactivar o eliminar un Service en Gately no elimina la definición. No disponible con Headscale ni otros servidores de control propios"
+  "svcApiCredentialsHelp": "Opcional. Crea en la consola de administración de Tailscale un cliente OAuth solo con permiso de escritura en Services e introdúcelo aquí. Gately crea las definiciones de los Services, sincroniza sus puertos y etiquetas, y elimina una definición cuando eliminas su Service; al desactivarlo se conserva. Las definiciones creadas fuera no se modifican salvo que las asumas. No disponible con Headscale ni otros servidores de control propios",
+  "svcExternal": "La definición se creó fuera de Gately, que no la modifica ni la elimina",
+  "svcExternalMismatch": "La definición se creó fuera de Gately, que no la modifica ni la elimina. Sus puertos no coinciden con los de aquí: ajústalos en la consola de administración o asume la definición",
+  "svcClaim": "Asumir",
+  "svcClaimConfirm": "Al asumirla, Gately actualiza los puertos y las etiquetas de la definición y la elimina cuando elimines este Service en Gately. ¿Continuar?",
+  "svcPendingDelete": "{name} se eliminó, pero su definición sigue en la tailnet",
+  "svcKeepDefinition": "Conservar definición",
+  "svcConfirmDeleteAuto": "¿Dejar de publicar y eliminar este Service? Si Gately gestiona su definición, también se elimina de la tailnet"
 }
