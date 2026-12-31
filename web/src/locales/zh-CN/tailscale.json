@@ -114,8 +114,15 @@
   "svcNotTagged": "本节点没有标签，Tailscale 不允许它发布 Service。请编辑实例填写「节点标签」并重新登录",
   "svcNoHttps": "tailnet 尚未开启 HTTPS 证书，HTTPS 端口无法使用。请在 Tailscale 管理后台的 DNS 页面开启",
   "svcForeign": "节点上还有不由 Gately 管理的 Service：{names}，不会改动",
-  "svcPrereq": "需要 Tailscale 1.86 或更高版本与带标签的节点；Service 的定义与批准在 Tailscale 管理后台完成。Headscale 不支持 Services，单个 Service 也不能开启 Funnel。",
+  "svcPrereq": "需要 Tailscale 1.86 或更高版本与带标签的节点。Service 的定义默认在 Tailscale 管理后台手动创建；在实例的高级设置中填写 OAuth 凭据后自动创建与更新。Headscale 不支持 Services，单个 Service 也不能开启 Funnel。",
   "svcConfirmDelete": "停止发布并删除这个 Service？",
   "tags": "节点标签",
-  "tagsHelp": "多个用逗号分隔。发布 Services 的节点必须带标签；标签要先在访问控制的 tagOwners 中定义，修改后可能需要重新登录"
+  "tagsHelp": "多个用逗号分隔。发布 Services 的节点必须带标签；标签要先在访问控制的 tagOwners 中定义，修改后可能需要重新登录",
+  "svcNameHelpAuto": "在 tailnet 内作为主机名使用，只能包含小写字母、数字和连字符",
+  "svcWaitingHelpAuto": "已由本节点发布，等待批准。请在 Tailscale 管理后台的 Services 页面批准本节点，也可以在访问控制中配置 autoApprovers 自动批准",
+  "svcDefinitionFailed": "Service 定义同步失败：{error}",
+  "svcTags": "Service 标签",
+  "svcTagsHelp": "补充到 Service 定义的标签，多个用逗号分隔，可在 autoApprovers 中按标签自动批准。后台已有的标签会保留",
+  "svcApiCredentials": "自动创建 Service 定义",
+  "svcApiCredentialsHelp": "可选。在 Tailscale 管理后台创建只有 Services 写入权限的 OAuth 客户端并填写在这里，保存 Service 时自动创建定义，端口变化时同步更新；在 Gately 中停用或删除 Service 不会删除定义。使用 Headscale 等自建控制服务器时不能填写"
 }

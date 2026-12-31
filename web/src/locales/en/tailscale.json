@@ -114,8 +114,15 @@
   "svcNotTagged": "This node has no tag, so Tailscale does not let it host Services. Edit the instance, fill in \"Node tags\" and sign in again",
   "svcNoHttps": "HTTPS certificates are not enabled for this tailnet, so HTTPS endpoints will not work. Enable them on the DNS page of the Tailscale admin console",
   "svcForeign": "This node also hosts Services not managed by Gately: {names}. They are left untouched",
-  "svcPrereq": "Requires Tailscale 1.86 or later and a tagged node. Services are defined and approved in the Tailscale admin console. Headscale does not support Services, and Funnel cannot be turned on for a Service.",
+  "svcPrereq": "Requires Tailscale 1.86 or later and a tagged node. Service definitions are created by hand in the Tailscale admin console, or automatically once OAuth credentials are set in the advanced settings of the instance. Headscale does not support Services, and Funnel cannot be turned on for a Service.",
   "svcConfirmDelete": "Stop publishing and delete this Service?",
   "tags": "Node tags",
-  "tagsHelp": "Separate several with commas. A node must be tagged to host Services; define the tag under tagOwners in the access controls first. Changing tags may require signing in again"
+  "tagsHelp": "Separate several with commas. A node must be tagged to host Services; define the tag under tagOwners in the access controls first. Changing tags may require signing in again",
+  "svcNameHelpAuto": "Used as the hostname inside the tailnet. Lowercase letters, digits and hyphens only",
+  "svcWaitingHelpAuto": "Published from this node and waiting for approval. Approve this node on the Services page of the Tailscale admin console, or let autoApprovers in the access controls do it",
+  "svcDefinitionFailed": "Service definition could not be synced: {error}",
+  "svcTags": "Service tags",
+  "svcTagsHelp": "Tags added to the Service definition, separated by commas; autoApprovers can approve by tag. Tags already set in the admin console are kept",
+  "svcApiCredentials": "Create Service definitions automatically",
+  "svcApiCredentialsHelp": "Optional. Create an OAuth client with only the Services write permission in the Tailscale admin console and enter it here. Definitions are created when a Service is saved and updated when its ports change; disabling or deleting a Service in Gately does not delete the definition. Not available with Headscale or other self-hosted control servers"
 }

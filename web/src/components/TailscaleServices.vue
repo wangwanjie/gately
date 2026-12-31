@@ -15,9 +15,11 @@
       <template v-else>
         <el-alert v-if="!view.tagged" type="warning" :closable="false" show-icon class="gap" data-testid="ts-service-untagged" :title="t('tailscale.svcNotTagged')" />
         <el-alert v-if="!view.httpsReady && usesHttps" type="warning" :closable="false" show-icon class="gap" :title="t('tailscale.svcNoHttps')" />
-        <el-alert v-if="hasWaiting" type="info" :closable="false" show-icon class="gap" data-testid="ts-service-waiting" :title="t('tailscale.svcWaitingHelp')" />
+        <el-alert v-if="hasWaiting" type="info" :closable="false" show-icon class="gap" data-testid="ts-service-waiting" :title="view.autoDefine ? t('tailscale.svcWaitingHelpAuto') : t('tailscale.svcWaitingHelp')" />
       </template>
     </template>
+    <!-- 定义同步失败不影响本机发布，用警告级别 -->
+    <el-alert v-if="hasEnabled && view?.definitionError" type="warning" :closable="false" show-icon class="gap error-text" data-testid="ts-service-definition-error" :title="t('tailscale.svcDefinitionFailed', { error: view.definitionError })" />
     <el-alert v-if="view?.error" type="error" :closable="false" show-icon class="gap error-text" :title="view.error" />
 
     <div v-if="view?.services.length" class="rules">
@@ -34,6 +36,7 @@
           </div>
           <div v-if="s.ips?.length || s.remark" class="rule-sub">{{ [s.ips?.join(', '), s.remark].filter(Boolean).join(' · ') }}</div>
           <div v-if="s.error" class="rule-error error-text">{{ s.error }}</div>
+          <div v-if="s.definitionError" class="rule-error error-text">{{ t('tailscale.svcDefinitionFailed', { error: s.definitionError }) }}</div>
         </div>
         <div v-if="!isReadonly" class="rule-actions">
           <el-switch :model-value="s.enable" size="small" :aria-label="t('common.toggleItem', { name: s.name })" @change="(x: boolean | string | number) => toggle(s.id, Boolean(x))" />
@@ -54,7 +57,7 @@
         <el-form-item :label="t('common.enable')"><el-switch v-model="editing.enable" /></el-form-item>
         <el-form-item :label="t('common.name')">
           <el-input v-model="editing.name" placeholder="flowplan" class="mono" data-testid="ts-service-name" />
-          <div class="form-help">{{ t('tailscale.svcNameHelp') }}</div>
+          <div class="form-help">{{ view?.autoDefine ? t('tailscale.svcNameHelpAuto') : t('tailscale.svcNameHelp') }}</div>
         </el-form-item>
         <el-form-item :label="t('tailscale.svcEndpoints')">
           <div class="endpoints">
@@ -77,10 +80,9 @@
           </div>
           <div class="form-help">{{ t('tailscale.svcEndpointsHelp') }}</div>
         </el-form-item>
-        <el-form-item :label="t('tailscale.svcTags')">
-          <el-select v-model="editing.tags" multiple filterable allow-create default-first-option :placeholder="t('tailscale.svcTagsPlaceholder')" class="full-width">
-            <el-option v-for="tag in editing.tags" :key="tag" :label="tag" :value="tag" />
-          </el-select>
+        <!-- 标签写入 Service 定义，只在自动创建定义时有用 -->
+        <el-form-item v-if="view?.autoDefine" :label="t('tailscale.svcTags')">
+          <el-input v-model="tagsText" placeholder="tag:web" class="mono" data-testid="ts-service-tags" />
           <div class="form-help">{{ t('tailscale.svcTagsHelp') }}</div>
         </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
@@ -96,7 +98,7 @@
 
 <script setup lang="ts">
 // TailscaleServices 管理一个 Tailscale 实例发布的 Services：每个应用在 tailnet 内有独立的名称。
-// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；配置 OAuth 凭据后，服务端也会自动创建/更新控制平面定义。
+// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；实例填写了 OAuth 凭据时服务端自动创建与更新 Service 定义，否则在 Tailscale 管理后台手动定义。
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
@@ -106,6 +108,7 @@ import { isReadonly } from '../nav'
 import StatusBadge, { type StatusType } from './StatusBadge.vue'
 import UrlLink from './UrlLink.vue'
 import { useFormLayout } from '../composables/useIsMobile'
+import { useListText, splitCommasOrSpaces } from '../composables/useListText'
 import { usePolling } from '../composables/usePolling'
 
 type Proto = 'https' | 'http' | 'tcp'
@@ -121,6 +124,7 @@ interface Service {
   enable: boolean
   name: string
   remark: string
+  // tags 补充到 Service 定义，只在自动创建定义时使用
   tags?: string[]
   endpoints: Endpoint[]
 }
@@ -129,6 +133,8 @@ interface ServiceView extends Service {
   endpoints: (Endpoint & { active: boolean; url?: string })[]
   state: State
   error?: string
+  // definitionError 为自动同步该 Service 定义失败的原因
+  definitionError?: string
   ips?: string[]
 }
 interface ServicesView {
@@ -139,6 +145,9 @@ interface ServicesView {
   running: boolean
   tagged: boolean
   httpsReady: boolean
+  // autoDefine 表示实例填写了 OAuth 凭据，定义自动创建与更新
+  autoDefine: boolean
+  definitionError?: string
 }
 
 const props = defineProps<{ instanceKey: string }>()
@@ -208,6 +217,7 @@ async function remove(id: string) {
 // ---- 编辑 ----
 const editorVisible = ref(false)
 const editing = ref<Service>(emptyService())
+const tagsText = useListText(() => editing.value.tags, (v) => (editing.value.tags = v), { split: splitCommasOrSpaces, separator: ', ' })
 
 function emptyService(): Service {
   return { id: '', enable: true, name: '', remark: '', tags: [], endpoints: [{ proto: 'https', port: 443, target: '', proxyProtocol: 0 }] }

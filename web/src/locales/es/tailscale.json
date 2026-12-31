@@ -114,8 +114,15 @@
   "svcNotTagged": "Este nodo no tiene etiqueta, por lo que Tailscale no le permite alojar Services. Edita la instancia, rellena «Etiquetas del nodo» y vuelve a iniciar sesión",
   "svcNoHttps": "Esta tailnet no tiene activados los certificados HTTPS, así que los puntos de acceso HTTPS no funcionarán. Actívalos en la página DNS de la consola de administración de Tailscale",
   "svcForeign": "Este nodo también aloja Services que Gately no gestiona: {names}. No se modifican",
-  "svcPrereq": "Requiere Tailscale 1.86 o posterior y un nodo con etiqueta. Los Services se definen y aprueban en la consola de administración de Tailscale. Headscale no admite Services y no se puede activar Funnel en un Service.",
+  "svcPrereq": "Requiere Tailscale 1.86 o posterior y un nodo con etiqueta. Las definiciones de Services se crean a mano en la consola de administración de Tailscale, o automáticamente si se indican credenciales OAuth en los ajustes avanzados de la instancia. Headscale no admite Services y no se puede activar Funnel en un Service.",
   "svcConfirmDelete": "¿Dejar de publicar y eliminar este Service?",
   "tags": "Etiquetas del nodo",
-  "tagsHelp": "Separa varias con comas. Un nodo necesita etiqueta para alojar Services; define antes la etiqueta en tagOwners, en los controles de acceso. Al cambiarlas puede ser necesario volver a iniciar sesión"
+  "tagsHelp": "Separa varias con comas. Un nodo necesita etiqueta para alojar Services; define antes la etiqueta en tagOwners, en los controles de acceso. Al cambiarlas puede ser necesario volver a iniciar sesión",
+  "svcNameHelpAuto": "Se usa como nombre de host dentro de la tailnet. Solo minúsculas, dígitos y guiones",
+  "svcWaitingHelpAuto": "Publicado desde este nodo y pendiente de aprobación. Aprueba este nodo en la página Services de la consola de administración de Tailscale o usa autoApprovers en los controles de acceso",
+  "svcDefinitionFailed": "No se pudo sincronizar la definición del Service: {error}",
+  "svcTags": "Etiquetas del Service",
+  "svcTagsHelp": "Etiquetas que se añaden a la definición del Service, separadas por comas; autoApprovers puede aprobar por etiqueta. Las que ya existan en la consola se conservan",
+  "svcApiCredentials": "Crear definiciones de Services automáticamente",
+  "svcApiCredentialsHelp": "Opcional. Crea en la consola de administración de Tailscale un cliente OAuth solo con permiso de escritura en Services e introdúcelo aquí. Las definiciones se crean al guardar un Service y se actualizan cuando cambian sus puertos; desactivar o eliminar un Service en Gately no elimina la definición. No disponible con Headscale ni otros servidores de control propios"
 }

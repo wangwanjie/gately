@@ -114,8 +114,15 @@
   "svcNotTagged": "Dieser Knoten hat kein Tag, daher darf er bei Tailscale keine Services bereitstellen. Bearbeiten Sie die Instanz, füllen Sie „Knoten-Tags“ aus und melden Sie sich neu an",
   "svcNoHttps": "Für dieses Tailnet sind keine HTTPS-Zertifikate aktiviert, HTTPS-Endpunkte funktionieren daher nicht. Aktivieren Sie sie auf der DNS-Seite der Tailscale-Verwaltungskonsole",
   "svcForeign": "Auf diesem Knoten gibt es auch Services, die Gately nicht verwaltet: {names}. Sie bleiben unverändert",
-  "svcPrereq": "Erfordert Tailscale 1.86 oder neuer und einen Knoten mit Tag. Services werden in der Tailscale-Verwaltungskonsole definiert und freigegeben. Headscale unterstützt keine Services, und Funnel lässt sich nicht für einzelne Services einschalten.",
+  "svcPrereq": "Erfordert Tailscale 1.86 oder neuer und einen Knoten mit Tag. Service-Definitionen werden in der Tailscale-Verwaltungskonsole von Hand angelegt oder automatisch, sobald in den erweiterten Einstellungen der Instanz OAuth-Zugangsdaten eingetragen sind. Headscale unterstützt keine Services, und Funnel lässt sich nicht für einzelne Services einschalten.",
   "svcConfirmDelete": "Diesen Service nicht mehr veröffentlichen und löschen?",
   "tags": "Knoten-Tags",
-  "tagsHelp": "Mehrere durch Kommas trennen. Nur Knoten mit Tag können Services bereitstellen; definieren Sie das Tag zuerst unter tagOwners in der Zugriffssteuerung. Nach Änderungen ist eventuell eine neue Anmeldung nötig"
+  "tagsHelp": "Mehrere durch Kommas trennen. Nur Knoten mit Tag können Services bereitstellen; definieren Sie das Tag zuerst unter tagOwners in der Zugriffssteuerung. Nach Änderungen ist eventuell eine neue Anmeldung nötig",
+  "svcNameHelpAuto": "Dient im Tailnet als Hostname. Nur Kleinbuchstaben, Ziffern und Bindestriche",
+  "svcWaitingHelpAuto": "Von diesem Knoten veröffentlicht, Freigabe steht aus. Geben Sie den Knoten auf der Services-Seite der Tailscale-Verwaltungskonsole frei oder nutzen Sie autoApprovers in der Zugriffssteuerung",
+  "svcDefinitionFailed": "Service-Definition konnte nicht synchronisiert werden: {error}",
+  "svcTags": "Service-Tags",
+  "svcTagsHelp": "Tags, die der Service-Definition hinzugefügt werden, durch Kommas getrennt; autoApprovers kann nach Tag freigeben. In der Verwaltungskonsole gesetzte Tags bleiben erhalten",
+  "svcApiCredentials": "Service-Definitionen automatisch anlegen",
+  "svcApiCredentialsHelp": "Optional. Legen Sie in der Tailscale-Verwaltungskonsole einen OAuth-Client nur mit Schreibberechtigung für Services an und tragen Sie ihn hier ein. Definitionen werden beim Speichern eines Service angelegt und bei geänderten Ports aktualisiert; das Deaktivieren oder Löschen eines Service in Gately löscht die Definition nicht. Nicht verfügbar mit Headscale oder anderen eigenen Steuerservern"
 }

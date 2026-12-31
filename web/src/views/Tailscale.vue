@@ -171,14 +171,6 @@
         <!-- 附加参数、状态目录、控制套接字与环境变量很少需要改，默认收起；改动过时打开编辑框自动展开 -->
         <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
         <div v-show="adv.open.value">
-          <el-divider content-position="left">{{ t('tailscale.svcApiCredentials') }}</el-divider>
-          <el-form-item :label="t('tailscale.svcApiClientId')">
-            <SecretInput v-model="editing.apiClientId" :placeholder="t('tailscale.svcApiClientIdPlaceholder')" :reveal="secretOf(secretKey && `/api/tailscale/instances/${secretKey}/secrets`, 'apiClientId')" />
-          </el-form-item>
-          <el-form-item :label="t('tailscale.svcApiClientSecret')">
-            <SecretInput v-model="editing.apiClientSecret" :placeholder="t('tailscale.svcApiClientSecretPlaceholder')" :reveal="secretOf(secretKey && `/api/tailscale/instances/${secretKey}/secrets`, 'apiClientSecret')" />
-            <div class="form-help">{{ t('tailscale.svcApiCredentialsHelp') }}</div>
-          </el-form-item>
           <el-form-item :label="t('tailscale.extraArgs')">
             <el-input v-model="editing.extraUpArgs" :placeholder="t('tailscale.extraArgsPlaceholder')" class="mono" />
           </el-form-item>
@@ -200,6 +192,15 @@
           </template>
           <el-form-item v-else :label="t('tailscale.socket')">
             <el-input v-model="editing.socket" :placeholder="t('tailscale.socketPlaceholder')" class="mono" />
+          </el-form-item>
+
+          <el-divider content-position="left">{{ t('tailscale.svcApiCredentials') }}</el-divider>
+          <div class="form-help api-help">{{ t('tailscale.svcApiCredentialsHelp') }}</div>
+          <el-form-item label="Client ID">
+            <el-input v-model="editing.apiClientId" class="mono" autocomplete="off" data-testid="ts-api-client-id" />
+          </el-form-item>
+          <el-form-item label="Client Secret">
+            <SecretInput v-model="editing.apiClientSecret" placeholder="tskey-client-…" :reveal="secretOf(secretKey && `/api/tailscale/instances/${secretKey}/secrets`, 'apiClientSecret')" data-testid="ts-api-client-secret" />
           </el-form-item>
         </div>
       </el-form>
@@ -267,6 +268,7 @@ interface Instance {
   userspace: boolean
   socks5: string
   authKey: string
+  // apiClientId、apiClientSecret 为 Tailscale OAuth 客户端凭据，用于自动创建 Service 定义
   apiClientId: string
   apiClientSecret: string
   hostname: string
@@ -642,6 +644,9 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--g-space-2);
+}
+.api-help {
+  margin-bottom: var(--g-space-4);
 }
 .socks-warn {
   margin-top: var(--g-space-2);

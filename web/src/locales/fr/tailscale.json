@@ -114,8 +114,15 @@
   "svcNotTagged": "Ce nœud n'a pas de tag : Tailscale ne l'autorise pas à héberger des Services. Modifiez l'instance, renseignez « Tags du nœud » et reconnectez-vous",
   "svcNoHttps": "Les certificats HTTPS ne sont pas activés pour ce tailnet, les points de terminaison HTTPS ne fonctionneront pas. Activez-les sur la page DNS de la console d'administration Tailscale",
   "svcForeign": "Ce nœud héberge aussi des Services non gérés par Gately : {names}. Ils ne sont pas modifiés",
-  "svcPrereq": "Nécessite Tailscale 1.86 ou plus récent et un nœud avec tag. Les Services sont définis et approuvés dans la console d'administration Tailscale. Headscale ne prend pas en charge les Services, et Funnel ne peut pas être activé pour un Service.",
+  "svcPrereq": "Nécessite Tailscale 1.86 ou plus récent et un nœud avec tag. Les définitions de Services se créent à la main dans la console d'administration Tailscale, ou automatiquement si des identifiants OAuth sont renseignés dans les paramètres avancés de l'instance. Headscale ne prend pas en charge les Services, et Funnel ne peut pas être activé pour un Service.",
   "svcConfirmDelete": "Arrêter la publication et supprimer ce Service ?",
   "tags": "Tags du nœud",
-  "tagsHelp": "Séparez-les par des virgules. Un nœud doit avoir un tag pour héberger des Services ; définissez d'abord le tag sous tagOwners dans les contrôles d'accès. Une modification peut exiger une nouvelle connexion"
+  "tagsHelp": "Séparez-les par des virgules. Un nœud doit avoir un tag pour héberger des Services ; définissez d'abord le tag sous tagOwners dans les contrôles d'accès. Une modification peut exiger une nouvelle connexion",
+  "svcNameHelpAuto": "Sert de nom d'hôte dans le tailnet. Lettres minuscules, chiffres et tirets uniquement",
+  "svcWaitingHelpAuto": "Publié depuis ce nœud, en attente d'approbation. Approuvez ce nœud sur la page Services de la console d'administration Tailscale, ou utilisez autoApprovers dans les contrôles d'accès",
+  "svcDefinitionFailed": "Échec de la synchronisation de la définition du Service : {error}",
+  "svcTags": "Tags du Service",
+  "svcTagsHelp": "Tags ajoutés à la définition du Service, séparés par des virgules ; autoApprovers peut approuver par tag. Les tags déjà définis dans la console sont conservés",
+  "svcApiCredentials": "Créer automatiquement les définitions de Services",
+  "svcApiCredentialsHelp": "Facultatif. Créez dans la console d'administration Tailscale un client OAuth disposant seulement du droit d'écriture sur Services et saisissez-le ici. Les définitions sont créées à l'enregistrement d'un Service et mises à jour quand ses ports changent ; désactiver ou supprimer un Service dans Gately ne supprime pas la définition. Non disponible avec Headscale ou un autre serveur de contrôle auto-hébergé"
 }

@@ -114,8 +114,15 @@
   "svcNotTagged": "このノードにはタグがないため、Tailscale は Service の公開を許可しません。インスタンスを編集して「ノードのタグ」を入力し、再ログインしてください",
   "svcNoHttps": "この tailnet では HTTPS 証明書が有効になっていないため、HTTPS エンドポイントは使えません。Tailscale 管理コンソールの DNS ページで有効にしてください",
   "svcForeign": "このノードには Gately が管理していない Service もあります：{names}。変更は加えません",
-  "svcPrereq": "Tailscale 1.86 以降とタグ付きのノードが必要です。Service の定義と承認は Tailscale 管理コンソールで行います。Headscale は Services に対応しておらず、Service 単位で Funnel を有効にすることもできません。",
+  "svcPrereq": "Tailscale 1.86 以降とタグ付きのノードが必要です。Service の定義は Tailscale 管理コンソールで手動で作成するか、インスタンスの詳細設定に OAuth 認証情報を入力すると自動で作成・更新されます。Headscale は Services に対応しておらず、Service 単位で Funnel を有効にすることもできません。",
   "svcConfirmDelete": "この Service の公開を停止して削除しますか？",
   "tags": "ノードのタグ",
-  "tagsHelp": "複数ある場合はカンマで区切ります。Services を公開するノードにはタグが必要です。先にアクセス制御の tagOwners でタグを定義してください。変更後は再ログインが必要になる場合があります"
+  "tagsHelp": "複数ある場合はカンマで区切ります。Services を公開するノードにはタグが必要です。先にアクセス制御の tagOwners でタグを定義してください。変更後は再ログインが必要になる場合があります",
+  "svcNameHelpAuto": "tailnet 内のホスト名として使われます。使えるのは小文字の英字、数字、ハイフンだけです",
+  "svcWaitingHelpAuto": "このノードから公開済みで、承認待ちです。Tailscale 管理コンソールの Services ページでこのノードを承認するか、アクセス制御の autoApprovers で自動承認してください",
+  "svcDefinitionFailed": "Service 定義の同期に失敗しました：{error}",
+  "svcTags": "Service のタグ",
+  "svcTagsHelp": "Service 定義に追加するタグです。複数ある場合はカンマで区切ります。autoApprovers でタグごとに自動承認できます。管理コンソールで設定済みのタグは残ります",
+  "svcApiCredentials": "Service 定義の自動作成",
+  "svcApiCredentialsHelp": "任意。Tailscale 管理コンソールで Services の書き込み権限だけを持つ OAuth クライアントを作成して入力します。Service の保存時に定義を作成し、ポートが変わると更新します。Gately で Service を無効化・削除しても定義は削除されません。Headscale など自前の制御サーバーでは使えません"
 }
