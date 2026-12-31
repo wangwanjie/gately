@@ -100,6 +100,13 @@ Tailscale은 macOS와 Windows용으로 바로 실행 가능한 패키지가 없�
 - 같은 노드에서 명령줄이나 다른 도구가 게시한 Service는 이름만 표시하고 변경하지 않으며, Serve / Funnel 규칙을 적용할 때도 유지합니다.
 - Tailscale 1.86 이상이 필요합니다. Headscale은 Services를 지원하지 않으며, Tailscale은 개별 Service의 Funnel을 지원하지 않습니다.
 
+정의 자동 생성: 기본적으로 Tailscale 관리 콘솔에서 Service를 직접 정의합니다. 관리 콘솔에서 Services 쓰기 권한만 있는 OAuth 클라이언트를 만들고 Client ID와 Client Secret을 인스턴스 고급 설정의 "Service 정의 자동 생성"에 입력할 수도 있습니다.
+
+- Service를 저장할 때 없는 정의를 만들고 포트가 바뀌면 업데이트하며, 콘솔에서 입력한 설명과 주소 등은 유지합니다. Service를 게시하는 노드는 정의에 있는 모든 포트를 설정해야 하므로 정의의 포트는 항상 Gately와 같게 유지합니다. 여러 노드가 같은 Service를 게시할 때는 같은 포트를 사용하세요.
+- Service에 태그를 지정하면 `autoApprovers.services`에서 태그별로 자동 승인할 수 있습니다(예: `"tag:web": ["tag:server"]`). 자동 승인 정책이 없으면 콘솔에서 노드를 승인해야 합니다.
+- 자격 증명이 잘못되었거나 Tailscale API를 사용할 수 없으면 목록에 이유를 표시하며, 이 기기의 게시와 중지에는 영향이 없습니다.
+- Service를 비활성화하거나 삭제해도 정의는 삭제되지 않습니다. Headscale 등 자체 제어 서버에서는 OAuth 자격 증명을 사용할 수 없습니다.
+
 ## NetBird
 
 여러 인스턴스를 지원합니다. 각 인스턴스는 독립된 NetBird 데몬(상태 디렉터리, 제어 주소, WireGuard 포트, 프로세스가 각각 다름)을 실행하므로 한 기기를 서로 다른 NetBird 네트워크에 참여시킬 수 있습니다. 예를 들어 커널 모드 인스턴스는 NetBird 클라우드에, 사용자 공간 인스턴스는 자체 관리 서버에 연결할 수 있습니다.

@@ -100,6 +100,13 @@ Observações:
 - Services publicados no mesmo nó pela linha de comando ou por outras ferramentas aparecem pelo nome e não são alterados; eles também são mantidos ao aplicar regras de Serve / Funnel;
 - É necessário o Tailscale 1.86 ou mais recente. O Headscale não oferece suporte a Services, e o Tailscale não oferece Funnel para um Service.
 
+Criar definições automaticamente: por padrão, cada Service é definido manualmente no console de administração do Tailscale. Você também pode criar lá um cliente OAuth apenas com permissão de escrita em Services e informar o Client ID e o Client Secret em "Criar definições de Services automaticamente", nas configurações avançadas da instância:
+
+- As definições ausentes são criadas ao salvar um Service e atualizadas quando as portas mudam; o comentário, os endereços e o restante preenchido no console são mantidos. As portas da definição sempre correspondem às do Gately, porque cada nó que hospeda um Service precisa configurar todas as portas da definição. Se vários nós hospedam o mesmo Service, use as mesmas portas em todos;
+- Um Service pode receber tags para que `autoApprovers.services` o aprove por tag, por exemplo `"tag:web": ["tag:server"]`. Sem essa política, o nó ainda precisa ser aprovado no console;
+- Se as credenciais forem inválidas ou a API do Tailscale estiver indisponível, a lista mostra o motivo; publicar e retirar nesta máquina continua funcionando normalmente;
+- Desativar ou excluir um Service não exclui a definição. As credenciais OAuth não podem ser usadas com o Headscale ou outros servidores de controle próprios.
+
 ## NetBird
 
 Há suporte a várias instâncias: cada instância executa seu próprio daemon do NetBird (diretório de estado, endereço do daemon, porta do WireGuard e processo separados), então uma mesma máquina pode entrar em redes NetBird diferentes, por exemplo uma instância em modo kernel para o NetBird Cloud e uma instância em espaço de usuário para um servidor de gerenciamento próprio.

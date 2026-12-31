@@ -100,6 +100,13 @@ Tailscale 在 macOS 與 Windows 上沒有可直接執行的程式套件，請使
 - 同一節點上由命令列或其他工具發布的 Service 會列出名稱，不會被更動，套用 Serve / Funnel 規則時也會保留；
 - 需要 Tailscale 1.86 或更高版本。Headscale 不支援 Services；Tailscale 不支援為單一 Service 開啟 Funnel。
 
+自動建立定義：預設需要在 Tailscale 管理後台手動定義 Service。也可以在管理後台建立一個只有 Services 寫入權限的 OAuth 用戶端，把 Client ID 與 Client Secret 填入實例進階設定的「自動建立 Service 定義」：
+
+- 儲存 Service 時自動建立缺少的定義，連接埠變化時同步更新，後台填寫的備註、位址等內容保留。定義中的連接埠與 Gately 保持一致，因為發布同一個 Service 的節點必須設定定義中的全部連接埠；多個節點發布同一個 Service 時請使用相同的連接埠；
+- 可以為 Service 填寫標籤，搭配 `autoApprovers.services` 依標籤自動核准，例如 `"tag:web": ["tag:server"]`。沒有自動核准策略時仍需在後台核准節點；
+- 憑證無效或 Tailscale 介面無法使用時，清單會顯示原因，本機的發布與停用不受影響；
+- 停用或刪除 Service 不會刪除後台的定義。使用 Headscale 等自建控制伺服器時不能填寫 OAuth 憑證。
+
 ## NetBird
 
 支援多個實例：每個實例執行一個獨立的 NetBird 常駐程式（狀態目錄、控制位址、WireGuard 連接埠與行程互不相同），可以把同一台機器分別加入不同的 NetBird 網路，例如一個核心模式實例連官方雲、一個使用者態實例連自建管理服務。

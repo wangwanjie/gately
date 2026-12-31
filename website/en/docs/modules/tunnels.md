@@ -100,6 +100,13 @@ Notes:
 - Services published on the same node from the command line or by other tools are listed by name and left untouched, and they are kept when Serve / Funnel rules are applied;
 - Tailscale 1.86 or later is required. Headscale does not support Services, and Tailscale does not support Funnel for a Service.
 
+Creating definitions automatically: by default you define each Service by hand in the Tailscale admin console. Alternatively, create an OAuth client there with only the Services write permission and enter its Client ID and Client Secret under "Create Service definitions automatically" in the advanced settings of the instance:
+
+- Missing definitions are created when you save a Service and updated when its ports change; the comment, addresses and other content set in the console are kept. The ports in the definition always match Gately, because every node hosting a Service must configure all ports in its definition. When several nodes host the same Service, use the same ports on each;
+- A Service can be given tags, so that `autoApprovers.services` approves it by tag, for example `"tag:web": ["tag:server"]`. Without such a policy the node still needs approval in the console;
+- If the credentials are invalid or the Tailscale API is unavailable, the list shows the reason; publishing and withdrawing on this machine carry on as usual;
+- Disabling or deleting a Service does not delete its definition. OAuth credentials cannot be used with Headscale or other self-hosted control servers.
+
 ## NetBird
 
 Multiple instances are supported: each instance runs its own NetBird daemon (separate state directory, daemon address, WireGuard port and process), so one machine can join different NetBird networks, for example a kernel-mode instance for NetBird Cloud and a userspace instance for a self-hosted management server.

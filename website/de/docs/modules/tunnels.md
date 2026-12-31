@@ -100,6 +100,13 @@ Hinweise:
 - Services, die auf demselben Knoten per Kommandozeile oder von anderen Werkzeugen veröffentlicht wurden, werden mit Namen aufgeführt und nicht verändert; sie bleiben auch beim Anwenden von Serve-/Funnel-Regeln erhalten;
 - Erforderlich ist Tailscale 1.86 oder neuer. Headscale unterstützt keine Services, und Tailscale unterstützt kein Funnel für einzelne Services.
 
+Definitionen automatisch anlegen: Standardmäßig definieren Sie jeden Service von Hand in der Tailscale-Verwaltungskonsole. Alternativ legen Sie dort einen OAuth-Client nur mit Schreibberechtigung für Services an und tragen Client ID und Client Secret in den erweiterten Einstellungen der Instanz unter „Service-Definitionen automatisch anlegen“ ein:
+
+- Fehlende Definitionen werden beim Speichern eines Service angelegt und bei geänderten Ports aktualisiert; Kommentar, Adressen und andere Angaben aus der Konsole bleiben erhalten. Die Ports der Definition entsprechen immer Gately, weil jeder Knoten eines Service alle Ports der Definition konfigurieren muss. Stellen mehrere Knoten denselben Service bereit, verwenden Sie überall dieselben Ports;
+- Ein Service kann Tags erhalten, damit `autoApprovers.services` ihn nach Tag freigibt, zum Beispiel `"tag:web": ["tag:server"]`. Ohne eine solche Regel muss der Knoten weiterhin in der Konsole freigegeben werden;
+- Sind die Zugangsdaten ungültig oder ist die Tailscale-API nicht erreichbar, zeigt die Liste den Grund; Veröffentlichen und Zurückziehen auf diesem Rechner laufen normal weiter;
+- Das Deaktivieren oder Löschen eines Service löscht die Definition nicht. Mit Headscale oder anderen eigenen Steuerservern sind OAuth-Zugangsdaten nicht zulässig.
+
 ## NetBird
 
 Mehrere Instanzen werden unterstützt: Jede Instanz betreibt einen eigenen NetBird-Daemon (eigenes Statusverzeichnis, eigene Daemon-Adresse, eigener WireGuard-Port und Prozess), sodass ein Rechner verschiedenen NetBird-Netzwerken beitreten kann, etwa eine Kernel-Instanz für die NetBird Cloud und eine Userspace-Instanz für einen selbst gehosteten Management-Server.

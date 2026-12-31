@@ -100,6 +100,13 @@ Remarques :
 - Les Services publiés sur le même nœud en ligne de commande ou par d'autres outils sont affichés par leur nom et ne sont pas modifiés ; ils sont conservés lors de l'application des règles Serve / Funnel ;
 - Tailscale 1.86 ou plus récent est requis. Headscale ne prend pas en charge les Services, et Tailscale ne prend pas en charge Funnel pour un Service.
 
+Création automatique des définitions : par défaut, chaque Service se définit à la main dans la console d'administration Tailscale. Vous pouvez aussi y créer un client OAuth disposant seulement du droit d'écriture sur Services et saisir son Client ID et son Client Secret dans « Créer automatiquement les définitions de Services », dans les paramètres avancés de l'instance :
+
+- Les définitions manquantes sont créées à l'enregistrement d'un Service et mises à jour quand ses ports changent ; le commentaire, les adresses et les autres informations de la console sont conservés. Les ports de la définition correspondent toujours à ceux de Gately, car chaque nœud qui héberge un Service doit configurer tous les ports de sa définition. Si plusieurs nœuds hébergent le même Service, utilisez les mêmes ports partout ;
+- Un Service peut recevoir des tags pour que `autoApprovers.services` l'approuve par tag, par exemple `"tag:web": ["tag:server"]`. Sans cette règle, le nœud doit toujours être approuvé dans la console ;
+- Si les identifiants sont invalides ou l'API Tailscale indisponible, la liste affiche la raison ; la publication et le retrait sur cette machine continuent normalement ;
+- Désactiver ou supprimer un Service ne supprime pas sa définition. Les identifiants OAuth ne sont pas utilisables avec Headscale ou un autre serveur de contrôle auto-hébergé.
+
 ## NetBird
 
 Plusieurs instances sont prises en charge : chaque instance exécute son propre démon NetBird (répertoire d'état, adresse du démon, port WireGuard et processus distincts), si bien qu'une même machine peut rejoindre plusieurs réseaux NetBird, par exemple une instance en mode noyau pour NetBird Cloud et une instance en espace utilisateur pour un serveur de gestion auto-hébergé.
