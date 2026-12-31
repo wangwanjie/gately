@@ -241,6 +241,14 @@ ECH (Encrypted Client Hello, RFC 9849) verschlüsselt den echten Servernamen (SN
 
 ECH schützt nur den TLS-Handshake über TCP; der HTTP/3-(QUIC-)Handshake enthält weiterhin eine unverschlüsselte SNI. Außerdem muss der DNS-Resolver der Besucher HTTPS-Einträge liefern (DoH/DoT-Resolver empfohlen, sonst verrät schon die Abfrage den Namen).
 
+### Zusätzliche Anfrage-Header im Zugriffsprotokoll {#log-headers}
+
+Unter „Globale Einstellungen → Zugriffsprotokoll“ ausgewählte oder eingegebene Anfrage-Header (etwa `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` oder `X-Tenant-Code`) werden bei Sites mit aktiviertem Zugriffsprotokoll sowohl für zugelassene als auch für blockierte Anfragen (Zugriffskontrolle, Länder-/ASN-Filter, Vorfilter und Ratenbegrenzung) mit ihren nicht-leeren Werten als strukturierte Felder `req.<kleinbuchstaben-name>` (z. B. `req.x-client-id`) gespeichert:
+
+- Die Textzeile des Zugriffsprotokolls bleibt unverändert; in den Protokolldetails lassen sich die Felder einsehen, kopieren und exakt filtern, außerdem sind sie in JSON-Lines-Dateien und der RFC-5424-Syslog-Weiterleitung enthalten;
+- Es sind bis zu 16 Header (Name höchstens 28 Zeichen) möglich; Werte über 256 Zeichen werden gekürzt und Steuerzeichen bereinigt;
+- Header mit möglichen Zugangsdaten oder vom Server verarbeitete Header wie `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` und `Sec-WebSocket-Protocol` werden abgelehnt.
+
 ### Echte Besucher-IP (hinter CDN / WAF) {#real-ip}
 
 Liegt eine Site hinter einem HTTP-Proxy wie Cloudflare, Alibaba Cloud CDN oder Tencent Cloud CDN, kommen die Verbindungen von den Origin-Pull-Adressen des Proxys. Tragen Sie unter **Globale Einstellungen → Echte Besucher-IP** die vertrauenswürdigen Proxys ein (Origin-Pull-IPs oder -Bereiche, mehrere Anbieter möglich) und wählen Sie die Real-IP-Header. Gately liest dann die Besucheradresse aus den Request-Headern und verwendet sie für Zugriffsprotokolle, IP-Allow-/Blocklisten, Nur-LAN-Zugriff, Länderfilter, Sperren nach Anmeldefehlern, Statistiken, Pfad-Probing sowie das an Backends gesendete `X-Real-IP` / `X-Forwarded-For`.

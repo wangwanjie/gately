@@ -241,6 +241,14 @@ ECH(Encrypted Client Hello, RFC 9849)는 TLS 핸드셰이크의 실제 도메인
 
 ECH는 TCP 위의 TLS 핸드셰이크만 보호하며 HTTP/3(QUIC) 핸드셰이크에는 평문 SNI가 그대로 남습니다. 방문자의 DNS도 HTTPS 레코드를 조회할 수 있어야 합니다(DoH/DoT 리졸버 권장, 그렇지 않으면 조회 자체가 도메인을 노출합니다).
 
+### 액세스 로그 추가 요청 헤더 {#log-headers}
+
+「전역 설정 → 액세스 로그」에서 추가 요청 헤더(`X-Client-Id`, `X-Trace-Id`, `X-Request-Id`, `X-Tenant-Code` 등)를 선택하거나 입력하면, 액세스 로그가 켜진 사이트는 허용된 요청과 차단된 요청(접근 제어, 국가/ASN 필터, 사전 필터, 속도 제한 포함) 모두에서 비어 있지 않은 헤더 값을 구조화 필드 `req.<소문자 헤더명>`(예: `req.x-client-id`)으로 함께 기록합니다.
+
+- 기존 액세스 로그 본문 줄은 그대로 유지되며, 로그 상세에서 확인·복사하고 해당 필드로 정확히 필터링할 수 있습니다. JSON Lines 파일 저장과 RFC 5424 syslog 전달에도 자동으로 포함됩니다.
+- 최대 16개(헤더 이름 최대 28자)까지 설정할 수 있으며, 256자를 넘는 값은 잘리고 제어 문자는 정리됩니다.
+- `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key`, `Sec-WebSocket-Protocol` 등 자격 증명을 포함할 수 있거나 서버에서 처리하는 헤더는 거부됩니다.
+
 ### 방문자 실제 IP (CDN / WAF 뒤) {#real-ip}
 
 Cloudflare, Alibaba Cloud CDN, Tencent Cloud CDN 같은 HTTP 프록시 뒤에 사이트를 두면 연결은 프록시의 원본 접속 주소에서 들어옵니다. **전역 설정 → 방문자 실제 IP** 에 신뢰 프록시(프록시의 원본 접속 IP 또는 대역, 여러 업체 가능)를 입력하고 실제 IP 헤더를 고르면, Gately 가 요청 헤더에서 방문자 주소를 얻어 접근 로그, IP 허용/차단 목록, 내부망 전용 접근, 국가 필터, 인증 실패 차단, 접근 통계, 경로 탐지, 백엔드로 보내는 `X-Real-IP` / `X-Forwarded-For` 에 사용합니다.

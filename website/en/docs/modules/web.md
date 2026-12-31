@@ -241,6 +241,14 @@ ECH (Encrypted Client Hello, RFC 9849) encrypts the real server name (SNI) in th
 
 ECH protects only the TLS handshake over TCP; the HTTP/3 (QUIC) handshake still carries a plaintext SNI. Visitors also need a DNS resolver that returns HTTPS records (DoH/DoT resolvers are recommended, otherwise the lookup itself exposes the name).
 
+### Extra access log request headers {#log-headers}
+
+Under "Global Settings → Access log", pick or type extra request headers (such as `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` or `X-Tenant-Code`). Sites with access logs enabled then record non-empty values of those headers as structured fields `req.<lowercase-name>` (for example `req.x-client-id`) across both allowed and blocked requests (including access control, country/ASN filtering, pre-filter and rate limiting):
+
+- The access log message line stays unchanged; inspect, copy and filter by exact field match in log details. Persisted JSON Lines files and RFC 5424 syslog forwarding include these fields automatically;
+- Up to 16 headers can be configured (each name at most 28 characters); values longer than 256 characters are truncated and control characters are sanitized;
+- Headers that may carry credentials or are handled by the server—such as `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` and `Sec-WebSocket-Protocol`—are rejected.
+
 ### Visitor real IP (behind a CDN / WAF) {#real-ip}
 
 When a site sits behind an HTTP proxy such as Cloudflare, Alibaba Cloud CDN or Tencent Cloud CDN, connections come from the proxy's origin-pull addresses. Fill in the trusted proxies (the proxy's origin-pull IPs or ranges, several providers allowed) under **Global settings → Visitor real IP** and choose the real IP headers. Gately then takes the visitor address from the request headers and uses it for access logs, IP allow/block lists, LAN-only access, country filtering, auth failure bans, statistics, path probing, and the `X-Real-IP` / `X-Forwarded-For` sent to backends.

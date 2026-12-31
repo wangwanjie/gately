@@ -241,6 +241,14 @@ ECH (Encrypted Client Hello, RFC 9849) cifra el nombre real del servidor (SNI) e
 
 ECH solo protege el handshake TLS sobre TCP; el handshake de HTTP/3 (QUIC) sigue llevando un SNI en claro. Los visitantes también necesitan un resolvedor DNS que devuelva registros HTTPS (se recomiendan resolvedores DoH/DoT; de lo contrario la propia consulta revela el nombre).
 
+### Encabezados adicionales en el registro de acceso {#log-headers}
+
+En «Configuración global → Registro de acceso», al elegir o escribir encabezados de solicitud adicionales (como `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` o `X-Tenant-Code`), los sitios con el registro de acceso activado guardan sus valores no vacíos en campos estructurados `req.<nombre-en-minúsculas>` (por ejemplo `req.x-client-id`), tanto en solicitudes permitidas como bloqueadas (control de acceso, país/ASN, prefiltro y límite de tasa):
+
+- El texto de la línea de acceso no cambia; puedes verlos, copiarlos y filtrar por coincidencia exacta desde el detalle del registro, y se incluyen en los archivos JSON Lines y en el reenvío syslog RFC 5424;
+- Se admiten hasta 16 encabezados (máximo 28 caracteres por nombre); los valores de más de 256 caracteres se truncan y se limpian los caracteres de control;
+- Se rechazan encabezados que puedan contener credenciales o gestionados por el servidor, como `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key` y `Sec-WebSocket-Protocol`.
+
 ### IP real del visitante (detrás de una CDN / WAF) {#real-ip}
 
 Cuando un sitio está detrás de un proxy HTTP como Cloudflare, Alibaba Cloud CDN o Tencent Cloud CDN, las conexiones llegan desde las direcciones de origen del proxy. Indica los proxies de confianza (las IP o rangos de origen del proxy; se admiten varios proveedores) en **Configuración global → IP real del visitante** y elige los encabezados de IP real. Gately toma entonces la dirección del visitante de los encabezados y la usa en los registros de acceso, listas de IP permitidas/bloqueadas, acceso solo LAN, filtro por país, bloqueos por fallos de autenticación, estadísticas, sondeo de rutas y en los `X-Real-IP` / `X-Forwarded-For` enviados a los backends.

@@ -241,6 +241,14 @@ ECH（Encrypted Client Hello，RFC 9849）把 TLS 握手中的真實網域（SNI
 
 ECH 只保護 TCP 上的 TLS 握手，HTTP/3（QUIC）握手仍攜帶明文 SNI；ECH 還需要訪客使用的 DNS 能查詢到 HTTPS 記錄（建議使用 DoH/DoT 解析器，否則查詢本身會暴露網域）。
 
+### 存取日誌附加請求標頭 {#log-headers}
+
+在「全域設定 → 存取日誌」中選擇或輸入附加請求標頭（如 `X-Client-Id`、`X-Trace-Id`、`X-Request-Id`、`X-Tenant-Code`）後，開啟了存取日誌的站點在記錄請求（包含存取控制、國家/ASN 過濾、請求快篩與限流攔截）時，會把這些請求標頭的非空值一併寫入結構化欄位 `req.<小寫標頭名>`（如 `req.x-client-id`）：
+
+- 不改變原有存取日誌文字行，可在日誌詳情中檢視、複製並點擊依該欄位精確過濾，落盤 JSON Lines 與 RFC 5424 syslog 轉發也會攜帶這些欄位；
+- 最多填寫 16 個請求標頭，單個標頭名不超過 28 個字元，值超過 256 個字元時截斷並清洗換行與控制字元；
+- 禁止記錄 `Authorization`、`Proxy-Authorization`、`Cookie`、`Set-Cookie`、`X-Api-Key`、`Sec-WebSocket-Key`、`Sec-WebSocket-Protocol` 等可能攜帶憑證或由伺服器處理的請求標頭。
+
 ### 訪客真實 IP（CDN / WAF 之後） {#real-ip}
 
 站點放在 Cloudflare、阿里雲 CDN、騰訊雲 CDN 等 HTTP 代理後面時，連線來自代理的回源位址。在「全域設定 → 訪客真實 IP」中填寫可信代理（代理的回源 IP 或網段，可填多家）並選擇真實 IP 請求標頭後，Gately 從請求標頭取得訪客位址，存取日誌、IP 黑白名單、僅內網存取、國家過濾、認證失敗封鎖、存取統計、路徑探測，以及轉發給後端的 `X-Real-IP` / `X-Forwarded-For` 都使用該位址。

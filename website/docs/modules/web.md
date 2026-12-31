@@ -241,6 +241,14 @@ ECH（Encrypted Client Hello，RFC 9849）把 TLS 握手中的真实域名（SNI
 
 ECH 只保护 TCP 上的 TLS 握手，HTTP/3（QUIC）握手仍携带明文 SNI；ECH 还需要访客使用的 DNS 能查询到 HTTPS 记录（建议使用 DoH/DoT 的解析器，否则查询本身会暴露域名）。
 
+### 访问日志附加请求头 {#log-headers}
+
+在「全局设置 → 访问日志」中选择或输入附加请求头（如 `X-Client-Id`、`X-Trace-Id`、`X-Request-Id`、`X-Tenant-Code`）后，开启了访问日志的站点在记录请求（包括访问控制、国家/ASN 过滤、请求快筛与限流拦截）时，会把这些请求头的非空值一并写入结构化字段 `req.<小写头名>`（如 `req.x-client-id`）：
+
+- 不改变原有访问日志文本行，可在日志详情中查看、复制并点击按该字段精确过滤，落盘 JSON Lines 与 RFC 5424 syslog 转发也会携带这些字段；
+- 最多填写 16 个请求头，单个头名不超过 28 个字符，值超过 256 个字符时截断并清洗换行与控制字符；
+- 禁止记录 `Authorization`、`Proxy-Authorization`、`Cookie`、`Set-Cookie`、`X-Api-Key`、`Sec-WebSocket-Key`、`Sec-WebSocket-Protocol` 等可能携带凭据或由服务器处理的请求头。
+
 ### 访客真实 IP（CDN / WAF 之后） {#real-ip}
 
 站点放在 Cloudflare、阿里云 CDN、腾讯云 CDN 等 HTTP 代理后面时，连接来自代理的回源地址。在「全局设置 → 访客真实 IP」中填写可信代理（代理的回源 IP 或网段，可填多家）并选择真实 IP 请求头后，Gately 从请求头取得访客地址，访问日志、IP 黑白名单、仅内网访问、国家过滤、认证失败封禁、访问统计、路径探测，以及转发给后端的 `X-Real-IP` / `X-Forwarded-For` 都使用该地址。

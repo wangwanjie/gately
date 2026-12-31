@@ -241,6 +241,14 @@ ECH (Encrypted Client Hello, RFC 9849) chiffre le vrai nom du serveur (SNI) dans
 
 ECH ne protège que la poignée de main TLS sur TCP ; celle de HTTP/3 (QUIC) transporte toujours un SNI en clair. Les visiteurs doivent aussi disposer d'un résolveur DNS qui renvoie les enregistrements HTTPS (résolveurs DoH/DoT recommandés, sinon la requête elle-même révèle le nom).
 
+### En-têtes supplémentaires du journal d'accès {#log-headers}
+
+Dans « Paramètres globaux → Journal d'accès », choisissez ou saisissez des en-têtes de requête supplémentaires (tels que `X-Client-Id`, `X-Trace-Id`, `X-Request-Id` ou `X-Tenant-Code`). Les sites ayant activé le journal d'accès enregistrent alors leurs valeurs non vides dans des champs structurés `req.<nom-en-minuscules>` (par exemple `req.x-client-id`), aussi bien pour les requêtes autorisées que bloquées (contrôle d'accès, pays/ASN, préfiltre et limitation de débit) :
+
+- La ligne de message du journal d'accès reste inchangée ; ces champs peuvent être consultés, copiés et filtrés exactement dans le détail d'une entrée, et sont inclus dans les fichiers JSON Lines ainsi que le transfert syslog RFC 5424 ;
+- Jusqu'à 16 en-têtes peuvent être configurés (28 caractères maximum par nom) ; les valeurs dépassant 256 caractères sont tronquées et les caractères de contrôle nettoyés ;
+- Les en-têtes susceptibles de transporter des identifiants ou gérés par le serveur (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Sec-WebSocket-Key`, `Sec-WebSocket-Protocol`, etc.) sont refusés.
+
 ### IP réelle du visiteur (derrière un CDN / WAF) {#real-ip}
 
 Lorsqu'un site est derrière un proxy HTTP comme Cloudflare, Alibaba Cloud CDN ou Tencent Cloud CDN, les connexions proviennent des adresses de retour à l'origine du proxy. Renseignez les proxys de confiance (IP ou plages de retour à l'origine du proxy, plusieurs fournisseurs possibles) dans **Paramètres globaux → IP réelle du visiteur** et choisissez les en-têtes d'IP réelle. Gately lit alors l'adresse du visiteur dans les en-têtes et l'utilise pour les journaux d'accès, les listes d'IP autorisées/bloquées, l'accès LAN uniquement, le filtrage par pays, les bannissements après échecs d'authentification, les statistiques, la détection de sondes et les `X-Real-IP` / `X-Forwarded-For` envoyés aux backends.
