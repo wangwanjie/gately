@@ -268,6 +268,8 @@ function onContext(_r: Row, e: MouseEvent) {
 <style scoped>
 .log-lines {
   min-width: 0;
+  /* 末项是合并的重复日志、标记等带外边距的行时，外边距要算进列表高度，否则 useSnugScroll 少算两像素，留下滚动条 */
+  display: flow-root;
 }
 .line {
   position: relative;
