@@ -98,7 +98,12 @@ func redactShareEntry(red *diag.Redactor, e shareEntry) shareEntry {
 		case "upstream":
 			nv = red.Addr(v)
 		default:
-			nv = red.Text(v)
+			if strings.HasPrefix(k, logbuf.FieldReqPrefix) {
+				// 附加请求头的值是客户端、租户等业务标识，换成代号；相同的值代号相同，仍可对照
+				nv = red.Alias("<header>", v)
+			} else {
+				nv = red.Text(v)
+			}
 		}
 		fields[k] = nv
 		if nv != v && len(v) >= 3 {

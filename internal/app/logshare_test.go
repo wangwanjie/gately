@@ -51,6 +51,21 @@ func TestRedactShareEntries(t *testing.T) {
 }
 
 // 脱敏接口：只读账号可以调用（只处理请求带来的文本）；条数超限 400。
+// 附加请求头的值是客户端、租户等业务标识：脱敏后不含原值，相同的值代号相同，正文里的同一个值一并替换
+func TestRedactShareEntryRequestHeaders(t *testing.T) {
+	red := diag.NewRedactor(t.TempDir()).WithAliases()
+	entry := func(id string) shareEntry {
+		return redactShareEntry(red, shareEntry{Message: "请求 " + id, Fields: map[string]string{"req.x-client-id": id}})
+	}
+	a, b, c := entry("client-0001"), entry("client-0001"), entry("client-0002")
+	if strings.Contains(a.Fields["req.x-client-id"]+a.Message, "client-0001") {
+		t.Errorf("原值未脱敏: %+v", a)
+	}
+	if a.Fields["req.x-client-id"] != b.Fields["req.x-client-id"] || a.Fields["req.x-client-id"] == c.Fields["req.x-client-id"] {
+		t.Errorf("代号应与原值一一对应: %+v %+v %+v", a, b, c)
+	}
+}
+
 func TestLogRedactAPI(t *testing.T) {
 	_, srv, admin := loginApp(t)
 	if need := apitoken.Required(http.MethodPost, "/api/logs/redact"); need != "logs:read" {

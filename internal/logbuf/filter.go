@@ -37,6 +37,8 @@ const (
 	FieldRID = "rid"
 	// FieldObj 为写日志的对象的稳定 ID（配置里的 key），对象改名后仍能精确找到它的日志；旧日志没有该字段
 	FieldObj = "obj"
+	// FieldReqPrefix 为访问日志附加请求头的字段前缀，完整字段名为 req.<小写头名>；值由访客控制
+	FieldReqPrefix = "req."
 )
 
 // DenyBan 是来源地址已被封禁时 FieldDeny 的取值。
