@@ -379,7 +379,7 @@ func (m *Module) runInstanceLocked(in *Instance, sig, conflict string) {
 		// 登录完成后应用 Serve / Funnel 规则与 Services
 		if ctx.Err() == nil && rt.getErr() == "" {
 			rt.runServe(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serveGen.Add(1), false)
-			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
+			rt.runServices(rt.serveCtx, log, cli, inst.CLIArgs(dir), inst, m.httpClient(), rt.serviceGen.Add(1), m.forgetRetired(inst.Key, rt))
 		}
 	}()
 }
@@ -695,6 +695,8 @@ type InstanceView struct {
 func (m *Module) instanceView(in *Instance) InstanceView {
 	v := InstanceView{Instance: *in, DefaultStateDir: in.defaultStateDir(m.store.Dir())}
 	v.AuthKey = crud.Mask(v.AuthKey)
+	v.APIClientID = crud.Mask(v.APIClientID)
+	v.APIClientSecret = crud.Mask(v.APIClientSecret)
 	if v.AdvertiseRoutes == nil {
 		v.AdvertiseRoutes = []string{}
 	}
@@ -746,6 +748,8 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Merge: func(old, updated *Instance) {
 			crud.KeepSecret(old.AuthKey, &updated.AuthKey)
+			crud.KeepSecret(old.APIClientID, &updated.APIClientID)
+			crud.KeepSecret(old.APIClientSecret, &updated.APIClientSecret)
 			// 是否沿用旧版默认状态目录由服务端维护
 			updated.LegacyStateDir = old.LegacyStateDir
 			// 规则通过专门的接口维护，实例表单不带规则，保存时沿用原有的
@@ -754,14 +758,17 @@ func (m *Module) Routes(r module.Router) {
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
+			dst.APIClientID, dst.APIClientSecret = "", "" // OAuth 凭据不随实例复制
 			// 副本使用自己的默认状态目录，不与模板共用节点身份
 			dst.LegacyStateDir = false
 			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
 			dst.Serves = nil
 			dst.Services, dst.RetiredServices = nil, nil
 		},
-		View:    func(in *Instance) any { return m.instanceView(in) },
-		Secrets: func(in *Instance) map[string]string { return map[string]string{"authKey": in.AuthKey} },
+		View: func(in *Instance) any { return m.instanceView(in) },
+		Secrets: func(in *Instance) map[string]string {
+			return map[string]string{"authKey": in.AuthKey, "apiClientId": in.APIClientID, "apiClientSecret": in.APIClientSecret}
+		},
 		Changed: m.applyLocked,
 		Removed: m.removeLocked,
 	}

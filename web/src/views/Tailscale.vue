@@ -171,6 +171,14 @@
         <!-- 附加参数、状态目录、控制套接字与环境变量很少需要改，默认收起；改动过时打开编辑框自动展开 -->
         <AdvancedToggle v-model="adv.open.value" :count="adv.count.value" />
         <div v-show="adv.open.value">
+          <el-divider content-position="left">{{ t('tailscale.svcApiCredentials') }}</el-divider>
+          <el-form-item :label="t('tailscale.svcApiClientId')">
+            <SecretInput v-model="editing.apiClientId" :placeholder="t('tailscale.svcApiClientIdPlaceholder')" :reveal="secretOf(secretKey && `/api/tailscale/instances/${secretKey}/secrets`, 'apiClientId')" />
+          </el-form-item>
+          <el-form-item :label="t('tailscale.svcApiClientSecret')">
+            <SecretInput v-model="editing.apiClientSecret" :placeholder="t('tailscale.svcApiClientSecretPlaceholder')" :reveal="secretOf(secretKey && `/api/tailscale/instances/${secretKey}/secrets`, 'apiClientSecret')" />
+            <div class="form-help">{{ t('tailscale.svcApiCredentialsHelp') }}</div>
+          </el-form-item>
           <el-form-item :label="t('tailscale.extraArgs')">
             <el-input v-model="editing.extraUpArgs" :placeholder="t('tailscale.extraArgsPlaceholder')" class="mono" />
           </el-form-item>
@@ -259,6 +267,8 @@ interface Instance {
   userspace: boolean
   socks5: string
   authKey: string
+  apiClientId: string
+  apiClientSecret: string
   hostname: string
   loginServer: string
   advertiseRoutes: string[] | null
@@ -436,7 +446,7 @@ const editing = ref<Instance>(emptyInstance())
 // 高级设置：附加参数、状态目录、控制套接字、守护进程参数与环境变量，与默认值不同时计数并自动展开
 const adv = useAdvancedFields(() => {
   const e = editing.value
-  return [e.extraUpArgs?.trim(), e.manageDaemon && e.stateDir?.trim(), e.socket?.trim(), e.manageDaemon && e.daemonExtraArgs?.trim(), e.manageDaemon && e.daemonEnv?.trim()]
+  return [e.apiClientId?.trim(), e.apiClientSecret?.trim(), e.extraUpArgs?.trim(), e.manageDaemon && e.stateDir?.trim(), e.socket?.trim(), e.manageDaemon && e.daemonExtraArgs?.trim(), e.manageDaemon && e.daemonEnv?.trim()]
 })
 // 卡片操作：重启、编辑、复制、删除；只读账号只能查看
 const { actionsOf } = useInstanceActions<InstanceView>({ module: 'tailscale', restart, edit: openEditor, remove, confirmDelete: t('tailscale.confirmDelete') })
@@ -468,6 +478,8 @@ function emptyInstance(): Instance {
     userspace: true,
     socks5: '',
     authKey: '',
+    apiClientId: '',
+    apiClientSecret: '',
     hostname: '',
     loginServer: '',
     advertiseRoutes: [],

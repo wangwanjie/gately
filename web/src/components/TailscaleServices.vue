@@ -77,6 +77,12 @@
           </div>
           <div class="form-help">{{ t('tailscale.svcEndpointsHelp') }}</div>
         </el-form-item>
+        <el-form-item :label="t('tailscale.svcTags')">
+          <el-select v-model="editing.tags" multiple filterable allow-create default-first-option :placeholder="t('tailscale.svcTagsPlaceholder')" class="full-width">
+            <el-option v-for="tag in editing.tags" :key="tag" :label="tag" :value="tag" />
+          </el-select>
+          <div class="form-help">{{ t('tailscale.svcTagsHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <div class="form-help prereq">{{ t('tailscale.svcPrereq') }}</div>
       </el-form>
@@ -90,7 +96,7 @@
 
 <script setup lang="ts">
 // TailscaleServices 管理一个 Tailscale 实例发布的 Services：每个应用在 tailnet 内有独立的名称。
-// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；Service 的定义与批准在 Tailscale 管理后台完成。
+// 列表整体保存，服务端校验后只把有变化的端口应用到 tailscaled；配置 OAuth 凭据后，服务端也会自动创建/更新控制平面定义。
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
@@ -115,6 +121,7 @@ interface Service {
   enable: boolean
   name: string
   remark: string
+  tags?: string[]
   endpoints: Endpoint[]
 }
 type State = 'disabled' | 'pending' | 'error' | 'waiting' | 'active'
@@ -174,6 +181,7 @@ function plain(s: Service): Service {
     enable: s.enable,
     name: s.name,
     remark: s.remark,
+    tags: [...(s.tags ?? [])],
     endpoints: s.endpoints.map((e) => ({ proto: e.proto, port: e.port, target: e.target, proxyProtocol: e.proto === 'tcp' ? e.proxyProtocol : 0 })),
   }
 }
@@ -202,7 +210,7 @@ const editorVisible = ref(false)
 const editing = ref<Service>(emptyService())
 
 function emptyService(): Service {
-  return { id: '', enable: true, name: '', remark: '', endpoints: [{ proto: 'https', port: 443, target: '', proxyProtocol: 0 }] }
+  return { id: '', enable: true, name: '', remark: '', tags: [], endpoints: [{ proto: 'https', port: 443, target: '', proxyProtocol: 0 }] }
 }
 
 function openEditor(s?: Service) {

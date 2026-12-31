@@ -37,9 +37,12 @@ type Options struct {
 	// Socks5 为用户态网络下的 SOCKS5 代理监听地址，例如 localhost:1055
 	Socks5 string `json:"socks5"`
 	// AuthKey 为认证密钥，留空时需要在状态面板中打开登录链接完成认证
-	AuthKey     string `json:"authKey"`
-	Hostname    string `json:"hostname"`
-	LoginServer string `json:"loginServer"`
+	AuthKey string `json:"authKey"`
+	// APIClientID 与 APIClientSecret 用于通过 Tailscale OAuth API 自动创建/更新 Service 定义。
+	APIClientID     string `json:"apiClientId"`
+	APIClientSecret string `json:"apiClientSecret"`
+	Hostname        string `json:"hostname"`
+	LoginServer     string `json:"loginServer"`
 	// AdvertiseRoutes 是向 tailnet 发布的子网路由（CIDR）
 	AdvertiseRoutes   []string `json:"advertiseRoutes"`
 	AdvertiseExitNode bool     `json:"advertiseExitNode"`
@@ -177,6 +180,10 @@ func (s *Options) Validate() error {
 	s.Socket = strings.TrimSpace(s.Socket)
 	s.Socks5 = strings.TrimSpace(s.Socks5)
 	s.AuthKey = strings.TrimSpace(s.AuthKey)
+	s.APIClientID = strings.TrimSpace(s.APIClientID)
+	if (s.APIClientID == "") != (s.APIClientSecret == "") {
+		return errors.New("Tailscale OAuth Client ID 和 Client Secret 必须同时填写")
+	}
 	s.Hostname = strings.TrimSpace(s.Hostname)
 	s.LoginServer = strings.TrimSpace(s.LoginServer)
 	s.ExtraUpArgs = strings.TrimSpace(s.ExtraUpArgs)
