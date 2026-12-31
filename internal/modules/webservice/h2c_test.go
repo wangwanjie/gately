@@ -323,3 +323,33 @@ func TestHealthProbeUsesSiteSNI(t *testing.T) {
 		}
 	}
 }
+
+// 站点体检（diagBackends）与主动健康检查走同一条探测路径；全是通配符域名时没有可用域名，沿用后端地址
+func TestDiagBackendsUsesSiteSNI(t *testing.T) {
+	b := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	b.EnableHTTP2 = false
+	b.StartTLS()
+	defer b.Close()
+	b.TLS.GetConfigForClient = func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+		if h.ServerName != "s.test" {
+			return nil, errors.New("sni " + h.ServerName)
+		}
+		return nil, nil
+	}
+	site := Site{Type: TypeProxy, Targets: []string{b.URL}, InsecureSkipVerify: true, UpstreamSNIFromHost: true}
+	for _, c := range []struct {
+		domains []string
+		ok      bool
+	}{
+		{[]string{"*.x.test", "s.test"}, true},
+		{[]string{"127.0.0.1", "s.test"}, true},
+		{[]string{"*.x.test"}, false},
+		{[]string{"127.0.0.1"}, false},
+	} {
+		site.Domains = c.domains
+		res := diagBackends(t.Context(), site)
+		if len(res) != 1 || (res[0].err == nil) != c.ok {
+			t.Errorf("域名 %v: 期望成功=%v，得到 %+v", c.domains, c.ok, res)
+		}
+	}
+}

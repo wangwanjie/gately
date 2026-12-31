@@ -123,7 +123,8 @@ func newPool(s Site, log *logbuf.Logger) (*pool, error) {
 	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), siteKey: s.Key, siteRef: s.scope, skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
 	if s.UpstreamSNIFromHost {
 		for _, d := range s.Domains {
-			if h := hostOnly(d); h != "" && !strings.ContainsAny(h, "*?") && net.ParseIP(h) == nil {
+			// 健康检查没有访客请求，取站点第一个不含通配符的域名代替访客域名
+			if h := upstreamSNIName(d); h != "" && !strings.ContainsAny(h, "*?") {
 				p.sni = h
 				break
 			}

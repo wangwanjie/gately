@@ -752,6 +752,16 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 	}
 }
 
+// upstreamSNIName 返回开启 upstreamSniFromHost 时用作 SNI 的主机名；Host 为空或是 IP 地址时返回空串（沿用后端地址）。
+// 转发与健康检查共用，两处的取名规则一致。
+func upstreamSNIName(host string) string {
+	h := hostOnly(host)
+	if h == "" || net.ParseIP(h) != nil {
+		return ""
+	}
+	return h
+}
+
 // newProxy 创建反向代理处理器，s 为生效的站点配置（分路径规则会传入合并后的配置），p 为其后端集合。
 // strip 非空时在转发前去掉该路径前缀（分路径后端的 stripPrefix）。
 func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
@@ -767,7 +777,7 @@ func (h *siteHandler) newProxy(s Site, p *pool, strip string) http.Handler {
 		}
 		if s.UpstreamSNIFromHost && up.url.Scheme == "https" {
 			// 把 URL 主机名换成访问域名，TLS 握手的 SNI 与证书校验都使用它；拨号地址仍是后端地址（见 newTransport）
-			if host := hostOnly(pr.In.Host); host != "" && net.ParseIP(host) == nil {
+			if host := upstreamSNIName(pr.In.Host); host != "" {
 				port := up.url.Port()
 				if port == "" {
 					port = "443"
