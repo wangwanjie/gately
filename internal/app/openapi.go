@@ -352,6 +352,7 @@ var logQueryDesc = map[string]string{
 	"from":       "开始时间，RFC 3339 格式或毫秒时间戳",
 	"to":         "结束时间，RFC 3339 格式或毫秒时间戳",
 	"site":       "站点名称，不区分大小写完整匹配，只返回该站点的访问日志",
+	"field":      "按结构化字段精确匹配，格式为 key:value（value 为空表示该字段非空），可重复传入最多 8 项，例如 req.x-client-id:abc",
 	"format":     "导出格式：jsonl（默认，每行一条 JSON）或 csv",
 	"lang":       "导出内容的语言，例如 en；不填时按 Accept-Language",
 }

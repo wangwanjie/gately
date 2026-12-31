@@ -4251,6 +4251,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
 | `lanCidrs` | Tableau de string |
+| `logRequestHeaders` | Tableau de string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Tableau de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

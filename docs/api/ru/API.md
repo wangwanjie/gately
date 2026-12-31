@@ -4251,6 +4251,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
 | `lanCidrs` | Массив из string |
+| `logRequestHeaders` | Массив из string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Массив из `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |

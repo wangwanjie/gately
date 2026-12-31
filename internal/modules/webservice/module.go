@@ -158,6 +158,12 @@ func (m *Module) Init(env module.Env) error {
 	} else {
 		m.auth.setLANNets(m.cfg.Settings.LANCIDRs)
 	}
+	if logHdrs, err := normalizeLogRequestHeaders(m.cfg.Settings.LogRequestHeaders); err != nil {
+		m.logs.Logger("").Errorf("访问日志附加请求头无效，未启用: %v", err)
+		m.auth.logHeaders.set(nil)
+	} else {
+		m.auth.logHeaders.set(logHdrs)
+	}
 	m.refreshAdminPass()
 	// 手工编辑配置填入过短的认证标记密钥时不启用，避免弱密钥被猜出后伪造标记
 	if k := m.cfg.Settings.AuthMarkerKey; k != "" && len(k) < minAuthMarkerKey {
@@ -715,6 +721,12 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.RealIPFrom, s.RealIPHeaders, s.RealPortHeader = from, headers, port
+	logHdrs, err := normalizeLogRequestHeaders(s.LogRequestHeaders)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "%v", err)
+		return
+	}
+	s.LogRequestHeaders = logHdrs
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old := m.cfg.Settings
@@ -815,6 +827,7 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	m.realIP.set(s.RealIPFrom, s.RealIPHeaders, s.RealPortHeader)
 	// 全局内网网段同样在每个请求判断时读取，替换即生效
 	m.auth.setLANNets(s.LANCIDRs)
+	m.auth.logHeaders.set(s.LogRequestHeaders)
 	// 可信代理在监听层校验 PROXY 协议来源，变化时接收 PROXY 协议的监听器需要重新监听；
 	// 其余设置只需热替换站点表，避免断开正经由这些监听器访问的管理界面（包括本次保存请求）
 	trustedChanged := !slices.Equal(old.TrustedProxies, s.TrustedProxies)

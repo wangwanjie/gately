@@ -298,6 +298,9 @@ type Settings struct {
 	// RealPortHeader 为可信代理写入访客源端口的请求头（如 X-Real-Port），为空表示代理不提供端口。
 	// 从请求头取得访客地址时，源端口只能来自这个头；取不到时端口未知，不向后端传递端口头
 	RealPortHeader string `json:"realPortHeader"`
+	// LogRequestHeaders 为额外写入访问日志结构化字段（req.<小写头名>）的请求头名称列表，默认为空；
+	// 用于记录业务链路 ID、设备标识等非凭据头，禁止填写 Authorization、Cookie 等敏感头，见 logheaders.go
+	LogRequestHeaders []string `json:"logRequestHeaders,omitempty"`
 	// LANCIDRs 为全局额外视为内网的访客网段（IP 或 CIDR），例如 Tailscale、NetBird 等组网使用的 100.64.0.0/10。
 	// 回环、私有与链路本地地址始终算内网；这里的网段同时作用于导航面板的内外网判断与站点准入的“局域网地址无需放行”
 	LANCIDRs []string `json:"lanCidrs"`

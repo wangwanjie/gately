@@ -6932,6 +6932,12 @@
             },
             "type": "array"
           },
+          "logRequestHeaders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "oauthCallbackBase": {
             "type": "string"
           },
@@ -10275,7 +10281,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -10728,7 +10734,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12460,7 +12466,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -12913,7 +12919,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14379,7 +14385,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -14832,7 +14838,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16232,7 +16238,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -16685,7 +16691,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -21942,7 +21948,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -22395,7 +22401,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25024,7 +25030,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -25477,7 +25483,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27207,7 +27213,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -27660,7 +27666,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -29564,7 +29570,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -30017,7 +30023,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32207,7 +32213,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -32660,7 +32666,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34330,7 +34336,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -34783,7 +34789,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36143,7 +36149,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -36596,7 +36602,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -37844,7 +37850,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -38297,7 +38303,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40290,7 +40296,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -40743,7 +40749,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41362,7 +41368,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -41815,7 +41821,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -43610,7 +43616,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -44063,7 +44069,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -45671,7 +45677,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -46124,7 +46130,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -47003,7 +47009,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -47456,7 +47462,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -48742,7 +48748,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -49195,7 +49201,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50349,7 +50355,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -50802,7 +50808,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -52286,7 +52292,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -52739,7 +52745,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54117,7 +54123,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -54570,7 +54576,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -56250,7 +56256,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -56703,7 +56709,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -57761,7 +57767,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -58214,7 +58220,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -59330,7 +59336,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -59783,7 +59789,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -64879,7 +64885,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -65332,7 +65338,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -66442,7 +66448,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -66895,7 +66901,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -69664,7 +69670,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -70117,7 +70123,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -70573,7 +70579,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -71026,7 +71032,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -74845,7 +74851,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -75298,7 +75304,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -80366,7 +80372,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -80819,7 +80825,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -84102,7 +84108,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -84555,7 +84561,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -86410,7 +86416,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {
@@ -86863,7 +86869,7 @@
             }
           },
           {
-            "description": "",
+            "description": "依結構化欄位精確比對，格式為 key:value（value 為空表示該欄位非空），可重複傳入最多 8 項，例如 req.x-client-id:abc",
             "in": "query",
             "name": "field",
             "schema": {

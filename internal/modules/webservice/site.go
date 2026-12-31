@@ -193,7 +193,7 @@ func (h *siteHandler) reqLog(r *http.Request) *logbuf.Logger {
 		country, res = clientGeo(r, a)
 		asn = res.Label()
 	}
-	return h.log.With(logbuf.Fields{
+	fields := logbuf.Fields{
 		logbuf.FieldIP:      ip,
 		logbuf.FieldCountry: country,
 		logbuf.FieldASN:     asn,
@@ -203,7 +203,11 @@ func (h *siteHandler) reqLog(r *http.Request) *logbuf.Logger {
 		logbuf.FieldPath:    r.URL.Path,
 		// 同一请求的访问日志、后端错误、WAF 命中与入侵防护记录使用同一个关联 ID
 		logbuf.FieldRID: logbuf.RIDFrom(r.Context()),
-	})
+	}
+	if h.auth != nil {
+		h.auth.logHeaders.appendTo(r, fields)
+	}
+	return h.log.With(fields)
 }
 
 func newSiteHandler(s Site, log *logbuf.Logger, auth *authenticator, waf WAFProvider) (*siteHandler, error) {

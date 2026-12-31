@@ -4251,6 +4251,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `autoBanSeconds` | integer |
 | `enable` | boolean |
 | `lanCidrs` | Array von string |
+| `logRequestHeaders` | Array von string |
 | `oauthCallbackBase` | string |
 | `oauthProviders` | Array von `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
