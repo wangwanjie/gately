@@ -133,6 +133,17 @@ func TestFormat(t *testing.T) {
 	if s := string(formatLine(&c, "h", 7, &Record{Time: at, Message: "正文", Fields: logbuf.Fields{"a": big, "b": "1"}})); !strings.HasSuffix(s, `[gately@32473 b="1"] 正文`) {
 		t.Errorf("超长字段: %s", s)
 	}
+	// 访客用很长的附加请求头占满结构化数据时，先略去请求头，状态码、站点等字段必须保留
+	fields := logbuf.Fields{"rid": "r1", "site": "nas", "status": "403", "user": "u"}
+	for i := range 16 {
+		fields["req.x-h"+string(rune('a'+i))] = strings.Repeat("v", 300)
+	}
+	s := string(formatLine(&c, "h", 7, &Record{Time: at, Message: "正文", Fields: fields}))
+	for _, k := range []string{`rid="r1"`, `site="nas"`, `status="403"`, `user="u"`, `req.x-ha="`} {
+		if !strings.Contains(s, k) {
+			t.Errorf("缺少 %s: %s", k, s)
+		}
+	}
 }
 
 func TestUDPAndLevel(t *testing.T) {

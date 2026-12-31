@@ -107,8 +107,15 @@ func appendFields(b []byte, fields logbuf.Fields) []byte {
 	if len(keys) == 0 {
 		return append(b, '-')
 	}
-	// 顺序固定，便于服务器端按文本匹配
-	sort.Strings(keys)
+	// 顺序固定，便于服务器端按文本匹配。附加请求头排在最后：值由访客控制，
+	// 总长超出 maxFields 时只略去它们，访客不能靠加长请求头挤掉状态码、站点等字段
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := strings.HasPrefix(keys[i], logbuf.FieldReqPrefix), strings.HasPrefix(keys[j], logbuf.FieldReqPrefix)
+		if a != b {
+			return b
+		}
+		return keys[i] < keys[j]
+	})
 	b = append(b, '[')
 	b = append(b, sdID...)
 	start := len(b)
