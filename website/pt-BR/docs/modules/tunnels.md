@@ -102,10 +102,12 @@ Observações:
 
 Criar definições automaticamente: por padrão, cada Service é definido manualmente no console de administração do Tailscale. Você também pode criar lá um cliente OAuth apenas com permissão de escrita em Services e informar o Client ID e o Client Secret em "Criar definições de Services automaticamente", nas configurações avançadas da instância:
 
-- As definições ausentes são criadas ao salvar um Service e atualizadas quando as portas mudam; o comentário, os endereços e o restante preenchido no console são mantidos. As portas da definição sempre correspondem às do Gately, porque cada nó que hospeda um Service precisa configurar todas as portas da definição. Se vários nós hospedam o mesmo Service, use as mesmas portas em todos;
-- Um Service pode receber tags para que `autoApprovers.services` o aprove por tag, por exemplo `"tag:web": ["tag:server"]`. Sem essa política, o nó ainda precisa ser aprovado no console;
+- As definições ausentes são criadas ao salvar um Service e atualizadas quando as portas ou tags mudam; o comentário, os endereços e o restante preenchido no console são mantidos. As portas da definição sempre correspondem às do Gately, porque cada nó que hospeda um Service precisa configurar todas as portas da definição. Se vários nós hospedam o mesmo Service, use as mesmas portas em todos;
+- Um Service pode receber tags para que `autoApprovers.services` o aprove por tag, por exemplo `"tag:web": ["tag:server"]`. Sem essa política, o nó ainda precisa ser aprovado no console. As tags removidas no Gately saem da definição, e as adicionadas no console são mantidas;
 - Se as credenciais forem inválidas ou a API do Tailscale estiver indisponível, a lista mostra o motivo; publicar e retirar nesta máquina continua funcionando normalmente;
-- Desativar ou excluir um Service não exclui a definição. As credenciais OAuth não podem ser usadas com o Headscale ou outros servidores de controle próprios.
+- Excluir ou renomear um Service também exclui a definição antiga da tailnet; desativar um Service ou excluir a instância inteira a mantém. Se a exclusão falhar, a lista mostra o motivo e você pode tentar de novo ou manter a definição;
+- O Gately registra na anotação `gately.cn/owners` qual instância gerencia cada definição e só altera ou exclui as que gerencia. Uma definição de mesmo nome criada no console, por outra ferramenta ou por outra instância do Gately aparece como criada fora e só passa a ser gerenciada por esta instância depois de clicar em "Assumir";
+- As credenciais OAuth não podem ser usadas com o Headscale ou outros servidores de controle próprios.
 
 ## NetBird
 

@@ -102,10 +102,12 @@ Remarques :
 
 Création automatique des définitions : par défaut, chaque Service se définit à la main dans la console d'administration Tailscale. Vous pouvez aussi y créer un client OAuth disposant seulement du droit d'écriture sur Services et saisir son Client ID et son Client Secret dans « Créer automatiquement les définitions de Services », dans les paramètres avancés de l'instance :
 
-- Les définitions manquantes sont créées à l'enregistrement d'un Service et mises à jour quand ses ports changent ; le commentaire, les adresses et les autres informations de la console sont conservés. Les ports de la définition correspondent toujours à ceux de Gately, car chaque nœud qui héberge un Service doit configurer tous les ports de sa définition. Si plusieurs nœuds hébergent le même Service, utilisez les mêmes ports partout ;
-- Un Service peut recevoir des tags pour que `autoApprovers.services` l'approuve par tag, par exemple `"tag:web": ["tag:server"]`. Sans cette règle, le nœud doit toujours être approuvé dans la console ;
+- Les définitions manquantes sont créées à l'enregistrement d'un Service et mises à jour quand ses ports ou ses tags changent ; le commentaire, les adresses et les autres informations de la console sont conservés. Les ports de la définition correspondent toujours à ceux de Gately, car chaque nœud qui héberge un Service doit configurer tous les ports de sa définition. Si plusieurs nœuds hébergent le même Service, utilisez les mêmes ports partout ;
+- Un Service peut recevoir des tags pour que `autoApprovers.services` l'approuve par tag, par exemple `"tag:web": ["tag:server"]`. Sans cette règle, le nœud doit toujours être approuvé dans la console. Les tags retirés dans Gately sont retirés de la définition, ceux ajoutés dans la console sont conservés ;
 - Si les identifiants sont invalides ou l'API Tailscale indisponible, la liste affiche la raison ; la publication et le retrait sur cette machine continuent normalement ;
-- Désactiver ou supprimer un Service ne supprime pas sa définition. Les identifiants OAuth ne sont pas utilisables avec Headscale ou un autre serveur de contrôle auto-hébergé.
+- Supprimer ou renommer un Service supprime aussi son ancienne définition du tailnet ; désactiver un Service ou supprimer toute l'instance la conserve. En cas d'échec, la liste affiche la raison et vous pouvez réessayer ou garder la définition ;
+- Gately note dans l'annotation `gately.cn/owners` quelle instance gère une définition, et ne modifie ou ne supprime que celles qu'il gère. Une définition du même nom créée dans la console, par un autre outil ou par une autre instance de Gately est signalée comme créée ailleurs ; elle n'est gérée par cette instance qu'après un clic sur « Reprendre » ;
+- Les identifiants OAuth ne sont pas utilisables avec Headscale ou un autre serveur de contrôle auto-hébergé.
 
 ## NetBird
 
