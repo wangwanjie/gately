@@ -11,7 +11,7 @@
         <el-input v-model="lanCidrsText" type="textarea" :rows="2" class="mono" placeholder="100.64.0.0/10" />
         <div class="form-help">{{ t('web.lanCidrsHelp') }}</div>
       </el-form-item>
-      <!-- 站点在 CDN / WAF 之后时，按可信代理的请求头取得访客真实地址 -->
+      <!-- 额外写进访问日志字段 req.<小写头名> 的请求头 -->
       <el-divider content-position="left">{{ t('web.logHeadersDivider') }}</el-divider>
       <el-form-item :label="t('web.logRequestHeaders')" data-test="log-request-headers">
         <el-select
@@ -28,6 +28,7 @@
         </el-select>
         <div class="form-help">{{ t('web.logRequestHeadersHelp') }}</div>
       </el-form-item>
+      <!-- 站点在 CDN / WAF 之后时，按可信代理的请求头取得访客真实地址 -->
       <el-divider content-position="left">{{ t('web.realIPDivider') }}</el-divider>
       <el-form-item :label="t('web.realIPFrom')">
         <el-input v-model="realIPFromText" type="textarea" :rows="3" class="mono" :placeholder="t('web.realIPFromPlaceholder')" />
@@ -188,7 +189,7 @@ const realPortHeader = computed({
     }
   },
 })
-// 常见业务链路、设备标识与边缘网关节律头，也可输入任意非凭据自定义头名
+// 常见业务链路、设备标识与边缘网关请求头，也可输入任意非凭据自定义头名
 const logRequestHeaderOptions = ['X-Client-Id', 'X-Trace-Id', 'X-Request-Id', 'X-Tenant-Code', 'CF-RAY', 'Origin']
 const logRequestHeaders = computed({
   get: () => settings.value?.logRequestHeaders ?? [],
