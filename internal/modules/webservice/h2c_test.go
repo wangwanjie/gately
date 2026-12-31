@@ -324,7 +324,8 @@ func TestHealthProbeUsesSiteSNI(t *testing.T) {
 	}
 }
 
-// 站点体检（diagBackends）与主动健康检查走同一条探测路径；全是通配符域名时没有可用域名，沿用后端地址
+// 站点体检（diagBackends）与主动健康检查走同一条探测路径；指定了体检域名时用该域名，
+// 没有确定域名（IP、兜底的 *）时沿用后端地址
 func TestDiagBackendsUsesSiteSNI(t *testing.T) {
 	b := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	b.EnableHTTP2 = false
@@ -339,17 +340,24 @@ func TestDiagBackendsUsesSiteSNI(t *testing.T) {
 	site := Site{Type: TypeProxy, Targets: []string{b.URL}, InsecureSkipVerify: true, UpstreamSNIFromHost: true}
 	for _, c := range []struct {
 		domains []string
+		domain  string
 		ok      bool
 	}{
-		{[]string{"*.x.test", "s.test"}, true},
-		{[]string{"127.0.0.1", "s.test"}, true},
-		{[]string{"*.x.test"}, false},
-		{[]string{"127.0.0.1"}, false},
+		{[]string{"*.x.test", "s.test"}, "", true},
+		{[]string{"127.0.0.1", "s.test"}, "", true},
+		{[]string{"*.x.test"}, "", false},
+		{[]string{"127.0.0.1"}, "", false},
+		{[]string{"*"}, "", false},
+		// 体检第二个域名：后端只认这个域名，不能用站点的第一个域名去探测
+		{[]string{"a.test", "s.test"}, "s.test", true},
+		{[]string{"s.test", "a.test"}, "a.test", false},
+		// 通配站点选择实际使用的子域名
+		{[]string{"*.test"}, "s.test", true},
 	} {
 		site.Domains = c.domains
-		res := diagBackends(t.Context(), site)
+		res := diagBackends(t.Context(), site, c.domain)
 		if len(res) != 1 || (res[0].err == nil) != c.ok {
-			t.Errorf("域名 %v: 期望成功=%v，得到 %+v", c.domains, c.ok, res)
+			t.Errorf("域名 %v（体检 %q）: 期望成功=%v，得到 %+v", c.domains, c.domain, c.ok, res)
 		}
 	}
 }
