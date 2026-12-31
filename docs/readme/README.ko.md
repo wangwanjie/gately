@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://gately.cn/ko/sponsor"><img src="https://img.shields.io/badge/Gately%20%ED%9B%84%EC%9B%90-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Gately 후원" height="32"></a><br>
-  <sub>Gately는 개인이 여가 시간에 개발하는 무료 오픈소스입니다. 도움이 되었다면 커피 한 잔으로 개발을 이어가게 해 주세요.</sub>
+  <sub>Gately는 여가 시간을 들여 개발·유지하는 무료 오픈소스입니다. 도움이 되었다면 커피 한 잔으로 개발을 이어가게 해 주세요.</sub>
 </p>
 
 # Gately

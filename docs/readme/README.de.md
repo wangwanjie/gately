@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://gately.cn/de/sponsor"><img src="https://img.shields.io/badge/Gately%20unterst%C3%BCtzen-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Gately unterstützen" height="32"></a><br>
-  <sub>Gately ist kostenlos und wird von einer Person in der Freizeit entwickelt. Wenn es Ihnen Zeit spart, hilft ein Kaffee, die Entwicklung fortzusetzen.</sub>
+  <sub>Gately ist kostenlos, Open Source und wird in der Freizeit gepflegt. Wenn es Ihnen Zeit spart, hilft ein Kaffee, die Entwicklung fortzusetzen.</sub>
 </p>
 
 # Gately

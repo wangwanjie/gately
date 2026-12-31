@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://gately.cn/ja/sponsor"><img src="https://img.shields.io/badge/Gately%20%E3%82%92%E6%94%AF%E6%8F%B4-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Gately を支援" height="32"></a><br>
-  <sub>Gately は無料のオープンソースで、個人が余暇に開発しています。役に立ったら、コーヒー一杯分の支援が開発の継続を支えます。</sub>
+  <sub>Gately は無料のオープンソースで、余暇の時間を使って開発・保守されています。役に立ったら、コーヒー一杯分の支援が開発の継続を支えます。</sub>
 </p>
 
 # Gately

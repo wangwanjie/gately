@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://gately.cn/sponsor"><img src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9%20Gately-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="赞助 Gately" height="32"></a><br>
-  <sub>Gately 免费开源，由个人业余开发维护，每个版本都要投入大量时间。如果它帮到了你，请作者喝杯咖啡，支持它持续更新。</sub>
+  <sub>Gately 免费开源，由维护者利用业余时间开发，每个版本都要投入大量时间。如果它帮到了你，请作者喝杯咖啡，支持它持续更新。</sub>
 </p>
 
 # Gately
