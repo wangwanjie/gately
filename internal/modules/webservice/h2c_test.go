@@ -353,3 +353,24 @@ func TestDiagBackendsUsesSiteSNI(t *testing.T) {
 		}
 	}
 }
+
+// 健康检查代替访客域名的取名规则：具体域名优先，只有通配域名时换成具体子域名
+func TestProbeSNIName(t *testing.T) {
+	for _, c := range []struct {
+		domains []string
+		want    string
+	}{
+		{nil, ""},
+		{[]string{"*"}, ""},
+		{[]string{"192.168.1.2", "fd00::1"}, ""},
+		{[]string{"audiobook.*"}, ""},
+		{[]string{"*.example.com"}, "gately-check.example.com"},
+		{[]string{"api-*.example.com"}, "api-x.example.com"},
+		{[]string{"*.example.com", "s.test"}, "s.test"},
+		{[]string{"*", "192.168.1.2", "S.Test"}, "s.test"},
+	} {
+		if got := probeSNIName(c.domains); got != c.want {
+			t.Errorf("probeSNIName(%v) = %q，期望 %q", c.domains, got, c.want)
+		}
+	}
+}

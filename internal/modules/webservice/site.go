@@ -755,6 +755,10 @@ func (rt *upstreamRoundTripper) RoundTrip(req *http.Request) (*http.Response, er
 // upstreamSNIName 返回开启 upstreamSniFromHost 时用作 SNI 的主机名；Host 为空或是 IP 地址时返回空串（沿用后端地址）。
 // 转发与健康检查共用，两处的取名规则一致。
 func upstreamSNIName(host string) string {
+	// 站点域名里的 IPv6 不带方括号，先判断整串，否则 hostOnly 会把末段当成端口去掉
+	if net.ParseIP(host) != nil {
+		return ""
+	}
 	h := hostOnly(host)
 	if h == "" || net.ParseIP(h) != nil {
 		return ""
