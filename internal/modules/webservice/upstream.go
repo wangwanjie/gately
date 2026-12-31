@@ -103,6 +103,8 @@ type pool struct {
 	siteRef string
 	maint   *maintStore
 	skipTLS bool
+	// sni 不为空时 HTTPS 后端的健康检查用它作 TLS SNI（站点开启 upstreamSniFromHost 时取站点的第一个域名）
+	sni string
 	// h2c 为 true 时 http:// 后端的 HTTP 检查按明文 HTTP/2 发送（后端只讲 h2c 时 HTTP/1.1 检查必然失败）
 	h2c bool
 	// proxyProto 为 true 时后端要求 PROXY 头，HTTP 检查改用 TCP
@@ -119,6 +121,14 @@ type pool struct {
 
 func newPool(s Site, log *logbuf.Logger) (*pool, error) {
 	p := &pool{policy: s.LBPolicy, hc: s.Health, site: siteLabel(s), siteKey: s.Key, siteRef: s.scope, skipTLS: s.InsecureSkipVerify, h2c: s.UpstreamH2C, proxyProto: s.SendProxyProtocol, proxy: s.UpstreamProxy, log: log}
+	if s.UpstreamSNIFromHost {
+		for _, d := range s.Domains {
+			if h := hostOnly(d); h != "" && !strings.ContainsAny(h, "*?") && net.ParseIP(h) == nil {
+				p.sni = h
+				break
+			}
+		}
+	}
 	for _, t := range s.Targets {
 		spec, err := parseUpstream(t)
 		if err != nil {
@@ -382,7 +392,11 @@ func (p *pool) probe(ctx context.Context, u *upstream) error {
 		return err
 	}
 	req.Header.Set("User-Agent", "Gately-HealthCheck")
-	tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: p.skipTLS}, DisableKeepAlives: true}
+	tlsCfg := &tls.Config{InsecureSkipVerify: p.skipTLS}
+	if p.sni != "" && u.url.Scheme == "https" {
+		tlsCfg.ServerName = p.sni
+	}
+	tr := &http.Transport{TLSClientConfig: tlsCfg, DisableKeepAlives: true}
 	if pu, _ := proxyx.Resolve(p.proxy); pu != nil {
 		// 后端只能经代理到达时，健康检查也经代理
 		tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {

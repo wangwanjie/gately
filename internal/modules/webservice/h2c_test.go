@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -295,5 +296,30 @@ func TestH2CBackendWebSocketUpgrade(t *testing.T) {
 	_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
 	if line, _ := br.ReadString('\n'); line != "echo:hi\n" {
 		t.Fatalf("升级后数据转发失败: %q", line)
+	}
+}
+
+// 站点开启 upstreamSniFromHost 时，HTTPS 后端的健康检查与转发一样用站点域名作 SNI；
+// 后端按 SNI 拒绝 IP 的场景（反代到本机管理口）否则恒报 TLS 失败
+func TestHealthProbeUsesSiteSNI(t *testing.T) {
+	b := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	b.EnableHTTP2 = false
+	b.StartTLS()
+	defer b.Close()
+	b.TLS.GetConfigForClient = func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+		if h.ServerName != "s.test" {
+			return nil, errors.New("sni " + h.ServerName)
+		}
+		return nil, nil
+	}
+	for _, on := range []bool{true, false} {
+		p := mustPool(t, Site{Domains: []string{"*.x.test", "s.test"}, Targets: []string{b.URL}, InsecureSkipVerify: true, UpstreamSNIFromHost: on, Health: HealthCheck{Enable: true, Mode: "http", Path: "/", Timeout: 2}})
+		err := p.probe(context.Background(), p.ups[0])
+		if on && err != nil {
+			t.Fatalf("应以站点域名作 SNI: %v", err)
+		}
+		if !on && err == nil {
+			t.Fatal("未开启时应沿用后端 IP 作 SNI")
+		}
 	}
 }
