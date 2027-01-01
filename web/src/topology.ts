@@ -77,6 +77,8 @@ export interface TopoSite {
   upstreams: TopoUpstream[]
   // paths 在没有直接处理的分路径时省略（旧版本录制的回放帧同样没有）
   paths?: TopoPath[]
+  // mergeKey 由 filterView 在裁剪后端之前写入（接口不返回）：裁剪后仍按完整的去向判断站点能否合并
+  mergeKey?: string
 }
 
 export interface TopoAction {
@@ -186,6 +188,15 @@ export interface MergedInfo {
   members: { site: TopoSite; upstream: TopoUpstream }[]
 }
 
+// Front 为合并后的站点（及其后端、去向、分路径）在某个监听下对应的原节点（#255）
+export interface Front {
+  id: string
+  listener: TopoListener
+  site: TopoSite
+  upstream?: TopoUpstream
+  path?: TopoPath
+}
+
 export interface LayoutNode {
   id: string
   kind: NodeKind
@@ -203,7 +214,11 @@ export interface LayoutNode {
   more?: MoreInfo
   // merged 只在合并后的后端节点上出现；parent 为第一个使用它的站点，extra 为其余使用它的站点
   merged?: MergedInfo
+  // fronts 只在合并后的站点及其下游节点上出现，按监听列出原节点；站点的 parent 为第一个监听，extra 为其余监听
+  fronts?: Front[]
   extra?: string[]
+  // via 为有多个上游的节点从各上游流入的速率（键为上游节点编号）
+  via?: Record<string, Rate>
   // collapsed 表示监听已折叠，hidden 为折叠或筛选后未显示的子节点数
   collapsed?: boolean
   hidden?: number
@@ -251,6 +266,8 @@ export interface LayoutOptions {
   upstreamLimit?: number
   // merge 把多个站点使用的同一个后端地址合并为一个节点，只对有连线的布局（树形、竖向、径向、桑基图）生效
   merge?: boolean
+  // mergeSites 把多个监听下域名与去向都相同的站点合并为一个节点，适用的布局与 merge 相同
+  mergeSites?: boolean
 }
 
 // mergeable 判断布局能否显示合并后的后端：嵌套布局（旭日图、矩形树图、气泡图）只能表示树
@@ -266,6 +283,28 @@ export function mergedId(url: string): string {
 // backendKey 为后端地址的合并依据：忽略首尾空白、末尾斜杠与大小写
 function backendKey(url: string): string {
   return url.trim().replace(/\/+$/, '').toLowerCase()
+}
+
+// siteMergeKey 返回站点的合并依据：域名（忽略大小写与顺序）、类型、启用与运行状态、去向、全部后端与分路径都相同才合并，
+// 去向不同的同名站点合并后会看成负载均衡，保持分开。没有域名的站点（默认站点）返回空串，不参与合并。
+export function siteMergeKey(s: TopoSite): string {
+  if (s.mergeKey !== undefined) {
+    return s.mergeKey
+  }
+  const domains = [...new Set(s.domains.map((d) => d.trim().toLowerCase()).filter(Boolean))].sort()
+  if (!domains.length || s.default) {
+    return ''
+  }
+  return JSON.stringify([domains, s.type, s.enable, s.running, s.target ?? '', s.upstreams.map(upstreamKey).sort(), (s.paths ?? []).map(pathKey).sort()])
+}
+
+// upstreamKey、pathKey 判断两个站点中的后端、分路径是否对应同一项
+function upstreamKey(u: TopoUpstream): string {
+  return JSON.stringify([u.scope ?? '', u.match ?? '', backendKey(u.url), !!u.backup])
+}
+
+function pathKey(p: TopoPath): string {
+  return JSON.stringify([p.prefix, p.kind, p.target ?? ''])
 }
 
 // 画布尺寸：列的左边缘与宽度，行高
@@ -402,7 +441,7 @@ export function filterView(v: TopologyView, f: TopoFilter): TopologyView {
     // 非反向代理站点也可能带按用户分流的后端（#79），同样只保留活动中的后端
     const sites = l.sites
       .filter((s) => siteActive(s, seen))
-      .map((s) => (s.upstreams.length || s.paths?.length ? { ...s, upstreams: s.upstreams.filter((u) => upstreamActive(u, seen)), paths: s.paths?.filter((p) => pathActive(p, seen)) } : s))
+      .map((s) => (s.upstreams.length || s.paths?.length ? { ...s, mergeKey: siteMergeKey(s), upstreams: s.upstreams.filter((u) => upstreamActive(u, seen)), paths: s.paths?.filter((p) => pathActive(p, seen)) } : s))
     const actions = l.actions.filter((a) => actionActive(a, seen))
     if (!sites.length && !actions.length) {
       continue
@@ -461,12 +500,124 @@ function curve(x1: number, y1: number, x2: number, y2: number): string {
 
 const zero: Rate = { qps: 0, bps: 0, upBps: 0, qps60: 0 }
 
+const addRate = (a: Rate, b: Rate): Rate => ({ qps: a.qps + b.qps, bps: a.bps + b.bps, upBps: (a.upBps ?? 0) + (b.upBps ?? 0), qps60: a.qps60 + b.qps60 })
+
 // TNode 为排版前的抽象树节点：先按搜索、折叠与数量上限决定显示哪些节点，再交给具体布局计算坐标
 type TNode = Omit<LayoutNode, 'col' | 'x' | 'y' | 'w' | 'h'> & { kids: TNode[] }
 
 // nodeRate 返回流经节点的速率（去向节点取所属站点的）。
 function nodeRate(n: Omit<LayoutNode, 'col' | 'x' | 'y' | 'w' | 'h'>): Rate {
   return n.listener?.rate ?? n.action?.rate ?? n.upstream?.rate ?? n.path?.rate ?? n.more?.rate ?? n.site?.rate ?? zero
+}
+
+// coveredIds 返回节点代表的原始节点编号：汇总节点与合并后的节点代表多个，其余节点返回 undefined
+export function coveredIds(n: Pick<LayoutNode, 'more' | 'merged' | 'fronts'>): string[] | undefined {
+  return n.more?.ids ?? n.merged?.ids ?? n.fronts?.map((f) => f.id)
+}
+
+const sum = <T>(list: T[], f: (t: T) => number): number => list.reduce((n, t) => n + f(t), 0)
+
+// addCounts 按键相加多组计数（状态码、拦截原因）
+function addCounts(list: Record<string, number>[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const m of list) {
+    for (const [k, n] of Object.entries(m ?? {})) {
+      out[k] = (out[k] ?? 0) + n
+    }
+  }
+  return out
+}
+
+// mergeUpstreams 合计多个后端的速率与计数，地址、权重等取第一个；任一健康检查失败即为异常
+function mergeUpstreams(id: string, ups: TopoUpstream[]): TopoUpstream {
+  return {
+    ...ups[0],
+    id,
+    healthy: ups.some((u) => u.healthy === false) ? false : ups.some((u) => u.healthy === true) ? true : undefined,
+    conns: sum(ups, (u) => u.conns),
+    requests: sum(ups, (u) => u.requests),
+    bytes: sum(ups, (u) => u.bytes),
+    rate: ups.reduce((r, u) => addRate(r, u.rate), zero),
+  }
+}
+
+// groupFronts 把各监听下对应同一项的后端或分路径归为一组；同一站点内重复的项各自成组，组内不会有两项来自同一站点
+function groupFronts(fronts: Front[], items: (f: Front) => { key: string; front: Front }[]): Front[][] {
+  const groups = new Map<string, Front[]>()
+  for (const f of fronts) {
+    const times = new Map<string, number>()
+    for (const { key, front } of items(f)) {
+      const n = times.get(key) ?? 0
+      times.set(key, n + 1)
+      const k = n + '|' + key
+      groups.set(k, [...(groups.get(k) ?? []), front])
+    }
+  }
+  return [...groups.values()]
+}
+
+// mergeSiteFronts 把多个监听下的同一站点合成一个站点节点（编号沿用第一个），后端与分路径逐项合计，
+// 其余原编号映射到合成后的节点，访客链路与活动 IP 计数随之落到它们上面。
+function mergeSiteFronts(fronts: Front[], alias: Map<string, string>): { site: TopoSite; targets: TNode[] } {
+  const first = fronts[0].site
+  const sites = fronts.map((f) => f.site)
+  const point = (group: Front[]) => {
+    for (const f of group.slice(1)) {
+      alias.set(f.id, group[0].id)
+    }
+  }
+  point(fronts)
+  const upGroups = groupFronts(fronts, (f) => f.site.upstreams.map((u) => ({ key: upstreamKey(u), front: { ...f, id: u.id, upstream: u } })))
+  const pathGroups = groupFronts(fronts, (f) => (f.site.paths ?? []).map((p) => ({ key: pathKey(p), front: { ...f, id: p.id, path: p } })))
+  upGroups.forEach(point)
+  pathGroups.forEach(point)
+  const upstreams = upGroups.map((g) => mergeUpstreams(g[0].id, g.map((f) => f.upstream!)))
+  const paths = pathGroups.map((g): TopoPath => {
+    const ps = g.map((f) => f.path!)
+    return { ...ps[0], active: sum(ps, (p) => p.active), requests: sum(ps, (p) => p.requests), bytes: sum(ps, (p) => p.bytes), rate: ps.reduce((r, p) => addRate(r, p.rate), zero) }
+  })
+  const site: TopoSite = {
+    ...first,
+    guards: [...new Set(sites.flatMap((s) => s.guards))],
+    accessLog: sites.some((s) => s.accessLog),
+    requests: sum(sites, (s) => s.requests),
+    active: sum(sites, (s) => s.active),
+    errors: sum(sites, (s) => s.errors),
+    closed: sum(sites, (s) => s.closed),
+    rate: sites.reduce((r, s) => addRate(r, s.rate), zero),
+    status: addCounts(sites.map((s) => s.status)),
+    blocked: addCounts(sites.map((s) => s.blocked)),
+    upstreams,
+    paths,
+  }
+  const targets: TNode[] = [
+    ...upstreams.map((u, i): TNode => ({ id: u.id, kind: 'upstream', parent: site.id, upstream: u, site, fronts: upGroups[i], kids: [] })),
+    ...paths.map((p, i): TNode => ({ id: p.id, kind: 'path', parent: site.id, path: p, site, fronts: pathGroups[i], kids: [] })),
+  ]
+  return { site, targets }
+}
+
+// groupSites 找出分在至少两个监听下的相同站点，键为第一个站点的编号。同一监听内的重复站点不合并。
+function groupSites(rows: { l: TopoListener; shown: TopoSite[] }[]): Map<string, Front[]> {
+  const groups = new Map<string, Front[]>()
+  for (const { l, shown } of rows) {
+    for (const s of shown) {
+      const key = siteMergeKey(s)
+      const list = groups.get(key) ?? []
+      if (!key || list.some((f) => f.listener.id === l.id)) {
+        continue
+      }
+      list.push({ id: s.id, listener: l, site: s })
+      groups.set(key, list)
+    }
+  }
+  const out = new Map<string, Front[]>()
+  for (const list of groups.values()) {
+    if (list.length > 1) {
+      out.set(list[0].id, list)
+    }
+  }
+  return out
 }
 
 // buildTree 按搜索词、折叠状态与数量上限生成要显示的监听子树，alias 收集被收起的节点。
@@ -484,7 +635,9 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
   }
   const seen = seenNodes(v)
   // busy 判断站点或后端是否活动中，收起多余节点时活动中的始终显示
-  const busy = (t: TNode) => (t.kind === 'upstream' ? upstreamActive(t.upstream!, seen) : t.kind === 'path' ? pathActive(t.path!, seen) : t.kind === 'site' ? siteActive(t.site!, seen) : false)
+  const busy = (t: TNode): boolean =>
+    !!t.fronts?.some((f) => seen.has(f.id)) ||
+    (t.kind === 'upstream' ? upstreamActive(t.upstream!, seen) : t.kind === 'path' ? pathActive(t.path!, seen) : t.kind === 'site' ? siteActive(t.site!, seen) : false)
   // cap 在子节点超过上限时只保留前 limit 个，其余空闲的收进汇总节点（活动中的仍按原顺序显示，不必展开查找）；
   // 只多出一个时直接显示，避免出现“还有 1 个”
   const cap = (owner: string, list: TNode[], max: number, childKind: MoreInfo['childKind']): TNode[] => {
@@ -495,17 +648,14 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
     if (rest.length <= 1) {
       return list
     }
-    const sum = rest.reduce((a, t) => {
-      const r = nodeRate(t)
-      return { qps: a.qps + r.qps, bps: a.bps + r.bps, upBps: (a.upBps ?? 0) + (r.upBps ?? 0), qps60: a.qps60 + r.qps60 }
-    }, zero)
+    const total = rest.reduce((a, t) => addRate(a, nodeRate(t)), zero)
     const active = rest.reduce((a, t) => a + (t.kind === 'upstream' ? (t.upstream?.conns ?? 0) : t.kind === 'path' ? (t.path?.active ?? 0) : (t.site?.active ?? 0)), 0)
     const isOpen = expanded.has(owner)
     const m: TNode = {
       id: moreId(owner),
       kind: 'more',
       parent: owner,
-      more: { owner, ids: rest.map((t) => t.id), count: rest.length, expanded: isOpen, childKind, rate: sum, active },
+      more: { owner, ids: rest.flatMap((t) => coveredIds(t) ?? [t.id]), count: rest.length, expanded: isOpen, childKind, rate: total, active },
       kids: [],
     }
     if (isOpen) {
@@ -515,10 +665,22 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
     for (const t of rest) {
       aliasAll(t, m.id)
     }
+    // 收起的站点中有合并站点时，汇总节点同样连到它们所在的其余监听
+    if (rest.some((t) => t.extra?.length)) {
+      const via: Record<string, Rate> = { [owner]: zero }
+      for (const t of rest) {
+        for (const [id, r] of Object.entries(t.via ?? { [owner]: nodeRate(t) })) {
+          via[id] = addRate(via[id] ?? zero, r)
+        }
+      }
+      m.via = via
+      m.extra = Object.keys(via).filter((id) => id !== owner)
+    }
     return [...list.filter((t) => !hidden.has(t)), m]
   }
 
-  const roots: TNode[] = []
+  // 先确定各监听要显示的站点，再跨监听合并，最后逐个监听生成子树
+  const rows: { l: TopoListener; shown: TopoSite[]; selfMatch: boolean; isCollapsed: boolean }[] = []
   for (const l of v.listeners) {
     const sites = l.sites.filter((s) => siteMatches(s, query))
     // 搜索时隐藏没有匹配站点的监听（监听名称或端口匹配时仍显示）
@@ -527,21 +689,41 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
       continue
     }
     const shown = selfMatch && query && !sites.length ? l.sites : sites
-    const isCollapsed = collapsed.has(l.key)
+    rows.push({ l, shown, selfMatch, isCollapsed: collapsed.has(l.key) })
+  }
+  // 折叠的监听不显示站点，不参与合并
+  const groups = opts.mergeSites && mergeable(opts.mode ?? 'tree') ? groupSites(rows.filter((r) => !r.isCollapsed)) : new Map<string, Front[]>()
+  // moved 为并入其他监听下同一站点的站点，不再单独显示
+  const moved = new Set([...groups.values()].flatMap((g) => g.slice(1).map((f) => f.id)))
+
+  const roots: TNode[] = []
+  for (const { l, shown, selfMatch, isCollapsed } of rows) {
     let kids: TNode[] = []
     if (!isCollapsed) {
-      for (const s of shown) {
+      for (const raw of shown) {
+        if (moved.has(raw.id)) {
+          continue
+        }
+        const fronts = groups.get(raw.id)
+        const merged = fronts ? mergeSiteFronts(fronts, alias) : undefined
+        const s = merged?.site ?? raw
         // 后端之后列出由 Gately 直接处理的分路径（#237）
-        const targets: TNode[] = [
+        const targets: TNode[] = merged?.targets ?? [
           ...s.upstreams.map((u) => ({ id: u.id, kind: 'upstream' as const, parent: s.id, upstream: u, site: s, kids: [] })),
           ...(s.paths ?? []).map((p) => ({ id: p.id, kind: 'path' as const, parent: s.id, path: p, site: s, kids: [] })),
         ]
         let leaves = cap(s.id, targets, upLimit, 'upstream')
         if (s.type !== 'proxy') {
           // 非反向代理站点先列出自身的去向，再列出按用户分流（#79）与分路径的后端
-          leaves = [{ id: terminalId(s.id), kind: 'terminal', parent: s.id, site: s, kids: [] }, ...leaves]
+          leaves = [{ id: terminalId(s.id), kind: 'terminal', parent: s.id, site: s, fronts: fronts?.map((f) => ({ ...f, id: terminalId(f.id) })), kids: [] }, ...leaves]
         }
-        kids.push({ id: s.id, kind: 'site', parent: l.id, site: s, kids: leaves })
+        const node: TNode = { id: s.id, kind: 'site', parent: l.id, site: s, kids: leaves }
+        if (fronts) {
+          node.fronts = fronts
+          node.extra = fronts.slice(1).map((f) => f.listener.id)
+          node.via = Object.fromEntries(fronts.map((f) => [f.listener.id, f.site.rate]))
+        }
+        kids.push(node)
       }
       // 只收起站点；监听级动作最多两个，始终显示在汇总节点之后
       kids = cap(l.id, kids, limit, 'site')
@@ -555,8 +737,6 @@ function buildTree(v: TopologyView, collapsed: Set<string>, query: string, opts:
   }
   return roots
 }
-
-const addRate = (a: Rate, b: Rate): Rate => ({ qps: a.qps + b.qps, bps: a.bps + b.bps, upBps: (a.upBps ?? 0) + (b.upBps ?? 0), qps60: a.qps60 + b.qps60 })
 
 // mergeBackends 把多个站点下地址相同的已显示后端合并为一个节点：节点放在第一个使用它的站点下（按显示顺序），
 // 其余站点记在 extra 中另画连线；原后端编号映射到合并节点，访客链路与活动 IP 计数随之落到合并节点上。
@@ -582,18 +762,15 @@ function mergeBackends(roots: TNode[], alias: Map<string, string>) {
       continue
     }
     const first = list[0]
-    const ups = list.map((e) => e.node.upstream!)
-    const healthy = ups.some((u) => u.healthy === false) ? false : ups.some((u) => u.healthy === true) ? true : undefined
     const id = 'b:' + key
-    const upstream: TopoUpstream = {
-      id,
-      url: first.node.upstream!.url,
-      weight: 0,
-      healthy,
-      conns: ups.reduce((n, u) => n + u.conns, 0),
-      requests: ups.reduce((n, u) => n + u.requests, 0),
-      bytes: ups.reduce((n, u) => n + u.bytes, 0),
-      rate: ups.reduce((r, u) => addRate(r, u.rate), zero),
+    const base = first.node.upstream!
+    // 各站点中的范围、权重、备用标记可能不同，合并后不再显示
+    const upstream = mergeUpstreams(id, [{ ...base, scope: undefined, match: undefined, backup: undefined, weight: 0 }, ...list.slice(1).map((e) => e.node.upstream!)])
+    // 站点已跨监听合并时按原站点列出，详情面板仍能区分各监听
+    const members = list.flatMap((e) => e.node.fronts?.map((f) => ({ site: f.site, upstream: f.upstream! })) ?? [{ site: e.owner.site!, upstream: e.node.upstream! }])
+    const via: Record<string, Rate> = {}
+    for (const e of list) {
+      via[e.owner.id] = addRate(via[e.owner.id] ?? zero, e.node.upstream!.rate)
     }
     const extra = [...new Set(list.map((e) => e.owner.id))].filter((sid) => sid !== first.owner.id)
     const m: TNode = {
@@ -601,8 +778,9 @@ function mergeBackends(roots: TNode[], alias: Map<string, string>) {
       kind: 'upstream',
       parent: first.owner.id,
       upstream,
-      merged: { ids: ups.map((u) => u.id), members: list.map((e) => ({ site: e.owner.site!, upstream: e.node.upstream! })) },
+      merged: { ids: members.map((m) => m.upstream.id), members },
       extra,
+      via,
       kids: [],
     }
     const drop = new Set(list.map((e) => e.node))
@@ -616,8 +794,8 @@ function mergeBackends(roots: TNode[], alias: Map<string, string>) {
   }
 }
 
-// links 返回布局中全部连线的两端：每个节点连到父节点，合并后的后端再连到其余使用它的站点。
-// rate 为流经这条连线的速率：合并后的后端取该站点中对应后端的速率之和
+// links 返回布局中全部连线的两端：每个节点连到父节点，合并后的后端、站点再连到其余上游（站点、监听）。
+// rate 为流经这条连线的速率：有多个上游的节点取从该上游流入的部分
 function links(out: Layout, v: TopologyView): { p: LayoutNode; n: LayoutNode; rate: Rate }[] {
   const list: { p: LayoutNode; n: LayoutNode; rate: Rate }[] = []
   for (const n of out.nodes) {
@@ -636,10 +814,7 @@ function edgeRate(v: TopologyView, p: LayoutNode, n: LayoutNode): Rate {
   if (n.kind === 'gately') {
     return v.rate
   }
-  if (n.merged) {
-    return n.merged.members.filter((m) => m.site.id === p.id).reduce((r, m) => addRate(r, m.upstream.rate), zero)
-  }
-  return nodeRate(n)
+  return n.via?.[p.id] ?? nodeRate(n)
 }
 
 // buildLayout 生成拓扑布局：collapsed 为折叠的监听 key，query 为站点搜索词，opts 选择布局方式与展开状态。
@@ -855,7 +1030,7 @@ function layoutSankey(v: TopologyView, roots: TNode[], out: Layout) {
   out.width = SANKEY_COLS[4] + SANKEY_BAR + SANKEY_LABEL
   out.height = PAD_Y * 2 + spanAll
 
-  // 合并后的后端有多个上游站点：竖条按各站点连线的 QPS 占比切分，每条连线带连到其中一段
+  // 合并后的节点有多个上游：竖条按各上游连线的 QPS 占比切分，每条连线带连到其中一段
   const share = (n: LayoutNode, pid: string): [number, number] => {
     const ps = [n.parent!, ...(n.extra ?? [])].map((id) => out.byId.get(id)).filter((x): x is LayoutNode => !!x)
     const qs = ps.map((x) => Math.max(0, edgeRate(v, x, n).qps))
@@ -895,7 +1070,7 @@ function layoutSankey(v: TopologyView, roots: TNode[], out: Layout) {
       const py0 = off
       const py1 = off + th
       off = py1
-      const [cy0, cy1] = n.merged ? share(n, p.id) : [n.y, n.y + n.h]
+      const [cy0, cy1] = n.extra?.length ? share(n, p.id) : [n.y, n.y + n.h]
       const d = `M${x1},${py0} C${xm},${py0} ${xm},${cy0} ${x2},${cy0} L${x2},${cy1} C${xm},${cy1} ${xm},${py1} ${x1},${py1} Z`
       const a = (py0 + py1) / 2
       const b = (cy0 + cy1) / 2
@@ -1097,7 +1272,7 @@ export function resolveId(layout: Layout, id: string): string {
 }
 
 // ancestors 返回节点及其全部上游节点。
-// 合并后的后端有多个上游站点，返回全部站点各自的上游。
+// 合并后的后端、站点有多个上游，返回全部上游各自的链路。
 export function ancestors(layout: Layout, id: string): string[] {
   const out: string[] = []
   const seen = new Set<string>()
@@ -1161,8 +1336,12 @@ export function ipPath(layout: Layout, ip: TopoIP | undefined): Set<string> {
       out.add(n)
       continue
     }
+    // 合并后的站点连着多个监听，只点亮该地址实际经过的那个
+    const own = 'l:' + raw.slice(2).split('/')[0]
     for (const a of ancestors(layout, n)) {
-      out.add(a)
+      if (!a.startsWith('l:') || a === own) {
+        out.add(a)
+      }
     }
     if (n.startsWith('s:')) {
       const kids = layout.children.get(n) ?? []
@@ -1176,12 +1355,12 @@ export function ipPath(layout: Layout, ip: TopoIP | undefined): Set<string> {
 }
 
 // nodeCovers 判断地址的节点列表是否经过节点 id（id 为监听、互联网或 Gately 时按包含关系判断）。
-// 汇总节点（m:）需传入它收起的子节点 more、合并后的后端（b:）需传入被合并的原后端编号，任一经过即算经过。
+// 汇总节点与合并后的节点需传入它代表的原节点编号 more（见 coveredIds），任一经过即算经过。
 export function nodeCovers(ip: TopoIP, id: string, more?: string[]): boolean {
   if (id === 'internet' || id === 'gately') {
     return true
   }
-  if (id.startsWith('m:') || id.startsWith('b:')) {
+  if (more || id.startsWith('m:') || id.startsWith('b:')) {
     return (more ?? []).some((c) => nodeCovers(ip, c))
   }
   if (id.startsWith('l:')) {
@@ -1195,12 +1374,12 @@ export function nodeCovers(ip: TopoIP, id: string, more?: string[]): boolean {
 }
 
 // activeAt 返回地址在节点 id 上进行中的请求数：互联网与 Gately 为总数，监听为其下各站点之和，去向节点取所属站点，
-// 汇总节点为它收起的子节点之和，合并后的后端为被合并的原后端之和。
+// 汇总节点与合并后的节点为它代表的原节点 more 之和。
 export function activeAt(ip: TopoIP, id: string, more?: string[]): number {
   if (id === 'internet' || id === 'gately') {
     return ip.active
   }
-  if (id.startsWith('m:') || id.startsWith('b:')) {
+  if (more || id.startsWith('m:') || id.startsWith('b:')) {
     return (more ?? []).reduce((n, c) => n + activeAt(ip, c), 0)
   }
   const m = ip.activeAt ?? {}

@@ -116,6 +116,14 @@
                   <span class="lm-desc">{{ t('webTopology.mergeBackendsDesc') }}</span>
                 </span>
               </el-dropdown-item>
+              <!-- 合并相同域名：同一站点分在多个监听下时显示为一个节点 -->
+              <el-dropdown-item command="mergeSites" :disabled="!mergeable(layoutMode)">
+                <span class="mm-box" :class="{ on: mergeSitesOn }"><Check v-if="mergeSitesOn" :size="12" /></span>
+                <span class="lm-text">
+                  <span class="lm-name">{{ t('webTopology.mergeSites') }}</span>
+                  <span class="lm-desc">{{ t('webTopology.mergeSitesDesc') }}</span>
+                </span>
+              </el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -375,6 +383,14 @@
             </div>
             <div v-if="detail.error" class="panel-error">{{ detail.error }}</div>
           </div>
+          <!-- 合并后的站点：选择监听后只看该监听下的站点，并可查看曲线、统计与编辑 -->
+          <div v-if="selectedNode?.fronts" class="rate-win front-win">
+            <span class="rw-label">{{ t('webTopology.colListener') }}</span>
+            <el-select v-model="front" size="small" class="rw-select front-select" :aria-label="t('webTopology.colListener')">
+              <el-option :value="ALL_FRONTS" :label="t('webTopology.allListeners', { n: selectedNode.fronts.length })" />
+              <el-option v-for="f in selectedNode.fronts" :key="f.listener.key" :value="f.listener.key" :label="frontLabel(f)" />
+            </el-select>
+          </div>
           <!-- 速率统计时间段：QPS、上行、下行取所选秒数内的均值；回放快照固定为录制时的时间段 -->
           <div class="rate-win">
             <span class="rw-label">{{ t('webTopology.rateWindow') }}</span>
@@ -536,6 +552,7 @@ import {
   SANKEY_ROW,
   Aliases,
   activeAt,
+  coveredIds,
   aliasDomain,
   aliasDomainText,
   aliasHost,
@@ -566,6 +583,7 @@ import {
   nodeCovers,
   pathOf,
   resolveId,
+  type Front,
   type LayoutEdge,
   type LayoutMode,
   type LayoutNode,
@@ -806,25 +824,28 @@ function readLayoutMode(): LayoutMode {
 
 // 合并相同后端（#218），默认开启，记住上次的选择
 const mergeKey = 'gately.topology.mergeBackends'
-const mergeOn = ref(readMerge())
-watch(mergeOn, (v) => {
+const mergeOn = ref(readMerge(mergeKey))
+watch(mergeOn, (v) => writeFlag(mergeKey, v))
+// 合并相同域名（#255），同样默认开启
+const mergeSitesKey = 'gately.topology.mergeSites'
+const mergeSitesOn = ref(readMerge(mergeSitesKey))
+watch(mergeSitesOn, (v) => writeFlag(mergeSitesKey, v))
+// readMerge 读取合并开关，没有保存过时为开启
+function readMerge(k: string): boolean {
   try {
-    localStorage.setItem(mergeKey, v ? '1' : '0')
-  } catch {
-    // 存储不可用时仅本次会话生效
-  }
-})
-function readMerge(): boolean {
-  try {
-    return localStorage.getItem(mergeKey) !== '0'
+    return localStorage.getItem(k) !== '0'
   } catch {
     return true
   }
 }
 
-function onLayoutCommand(c: LayoutMode | 'merge') {
+function onLayoutCommand(c: LayoutMode | 'merge' | 'mergeSites') {
   if (c === 'merge') {
     mergeOn.value = !mergeOn.value
+    return
+  }
+  if (c === 'mergeSites') {
+    mergeSitesOn.value = !mergeSitesOn.value
     return
   }
   layoutMode.value = c
@@ -871,9 +892,9 @@ const layout = computed(() => {
   }
   const v = filterView(data.value, { ...filter.value, active: activeOnly.value })
   if (activeOnly.value) {
-    return buildLayout(v, new Set(), query.value, { mode: layoutMode.value, limit: Infinity, upstreamLimit: Infinity, merge: mergeOn.value })
+    return buildLayout(v, new Set(), query.value, { mode: layoutMode.value, limit: Infinity, upstreamLimit: Infinity, merge: mergeOn.value, mergeSites: mergeSitesOn.value })
   }
-  return buildLayout(v, collapsedSet.value, query.value, { mode: layoutMode.value, expanded: expanded.value, merge: mergeOn.value })
+  return buildLayout(v, collapsedSet.value, query.value, { mode: layoutMode.value, expanded: expanded.value, merge: mergeOn.value, mergeSites: mergeSitesOn.value })
 })
 
 // noHover 为触屏等没有悬停的设备
@@ -1250,6 +1271,9 @@ function nodeSub(n: LayoutNode): string {
       if (!s.running) {
         return s.enable ? t('webTopology.notRunning') : t('webTopology.disabled')
       }
+      if (n.fronts) {
+        return `${t('webTopology.mergedListeners', { n: n.fronts.length })} · ${formatQps(s.rate.qps)}/s · ${t('webTopology.activeShort', { n: s.active })}`
+      }
       return `${matchLabel(s)} · ${formatQps(s.rate.qps)}/s · ${t('webTopology.activeShort', { n: s.active })}`
     }
     case 'action':
@@ -1314,13 +1338,17 @@ function mergedSites(n: LayoutNode): TopoSite[] {
 
 // mergedSiteLabel 返回合并后端详情中站点的名称：使用它的站点分在多个监听时前面加上监听名称，区分同名站点
 function mergedSiteLabel(n: LayoutNode, s: TopoSite): string {
-  const lk = (id: string) => id.slice(2).split('/')[0]
-  const keys = new Set(mergedSites(n).map((x) => lk(x.id)))
+  const keys = new Set(mergedSites(n).map(siteListenerKey))
   if (keys.size < 2) {
     return siteName(s)
   }
-  const l = data.value?.listeners.find((x) => x.key === lk(s.id))
+  const l = data.value?.listeners.find((x) => x.key === siteListenerKey(s))
   return l ? `${l.name || listenerAddr(l)} · ${siteName(s)}` : siteName(s)
+}
+
+// frontLabel 返回合并站点的某个监听的名称，未命名时为监听地址
+function frontLabel(f: Front): string {
+  return f.listener.name || listenerAddr(f.listener)
 }
 
 // fit 按估算宽度截断文本（SVG 文本不会自动省略）：ASCII 约 6.6px，其余字符约 12px
@@ -1360,9 +1388,29 @@ interface Detail {
 }
 
 const selectedNode = computed(() => layout.value?.byId.get(selected.value) ?? layout.value?.byId.get('gately'))
-// detailFocus 为接口 focus 参数：去向节点的曲线用所属站点的，互联网与 Gately 都是整个实例
+// front 为详情面板中选定的监听（key），ALL_FRONTS 为合计；换节点时恢复为合计。
+// 下拉框把空串当作未选择，合计用监听 key 中不会出现的字符表示
+const ALL_FRONTS = '*'
+const front = ref(ALL_FRONTS)
+watch(selected, () => {
+  front.value = ALL_FRONTS
+})
+// panelNode 为详情面板展示的节点：合并后的节点选定监听时换成该监听下的原节点
+const panelNode = computed<LayoutNode | undefined>(() => {
+  const n = selectedNode.value
+  const f = n?.fronts?.find((x) => x.listener.key === front.value)
+  if (!n || !f) {
+    return n
+  }
+  return { ...n, id: f.id, site: f.site, upstream: f.upstream, path: f.path, fronts: undefined, extra: undefined, via: undefined }
+})
+// detailFocus 为接口 focus 参数：去向节点的曲线用所属站点的，互联网与 Gately 都是整个实例。
+// 接口只提供单个节点的曲线，合并后的节点看合计时用不存在的编号，不显示曲线
 const detailFocus = computed(() => {
-  const id = selectedNode.value?.id ?? 'gately'
+  const id = panelNode.value?.id ?? 'gately'
+  if (panelNode.value?.fronts) {
+    return 'merged:' + id
+  }
   if (id.startsWith('t:')) {
     return 's:' + id.slice(2)
   }
@@ -1395,8 +1443,28 @@ function rateMetrics(r: Rate, upstream = false): Metric[] {
   ]
 }
 
+// siteListenerKey 返回站点所在监听的 key（站点编号为 s:<监听>/<站点>）
+function siteListenerKey(s: TopoSite): string {
+  return s.id.slice(2).split('/')[0]
+}
+
+// pushFrontRows 为合并后的节点按监听列出各自的速率
+function pushFrontRows(d: Detail, n: LayoutNode) {
+  for (const f of n.fronts ?? []) {
+    d.rows.push({ label: frontLabel(f), value: formatQps((f.upstream ?? f.path ?? f.site).rate.qps) + '/s' })
+  }
+}
+
+// pushEdit 添加编辑按钮：合并后的节点为每个监听下的站点各给一个
+function pushEdit(d: Detail, n: LayoutNode) {
+  const list = n.fronts?.map((f) => ({ site: f.site, label: t('common.edit') + ' · ' + frontLabel(f) })) ?? [{ site: n.site!, label: t('common.edit') }]
+  for (const { site, label } of list) {
+    d.actions.push({ key: 'edit:' + site.id, label, icon: Pencil, run: () => emit('edit', siteListenerKey(site), site.key) })
+  }
+}
+
 const detail = computed<Detail | undefined>(() => {
-  const n = selectedNode.value
+  const n = panelNode.value
   const v = data.value
   if (!n || !v) {
     return undefined
@@ -1451,15 +1519,18 @@ const detail = computed<Detail | undefined>(() => {
     }
     case 'site': {
       const s = n.site!
-      const lk = n.parent!.slice(2)
+      const lk = siteListenerKey(s)
       d.title = siteName(s)
-      d.sub = `${typeLabel(s.type)} · ${matchLabel(s)}${s.group ? ' · ' + s.group : ''}`
+      d.sub = `${typeLabel(s.type)} · ${n.fronts ? t('webTopology.mergedListeners', { n: n.fronts.length }) : matchLabel(s)}${s.group ? ' · ' + s.group : ''}`
       d.tags.push(s.running ? { text: t('webTopology.running'), type: 'success' } : { text: s.enable ? t('webTopology.notRunning') : t('webTopology.disabled'), type: 'info' })
       if (s.type === 'close') {
         d.tags.push({ text: t('webTopology.expected'), type: 'info' })
       }
       for (const g of s.guards) {
-        d.tags.push({ text: guardKeys[g] ? t(guardKeys[g]) : g, type: 'primary' })
+        // 只有部分监听下的站点开启该防护时标出数量，避免误以为全部监听都有
+        const on = n.fronts?.filter((f) => f.site.guards.includes(g)).length ?? 0
+        const partial = !!n.fronts && on < n.fronts.length
+        d.tags.push({ text: (guardKeys[g] ? t(guardKeys[g]) : g) + (partial ? ` ${on}/${n.fronts!.length}` : ''), type: partial ? 'warning' : 'primary' })
       }
       d.metrics = [
         ...rateMetrics(s.rate),
@@ -1481,7 +1552,9 @@ const detail = computed<Detail | undefined>(() => {
       if (s.domains.length && !s.default) {
         d.rows.push({ label: t('webTopology.domains'), value: s.domains.map(showHost).join(', ') })
       }
-      if (s.running) {
+      pushFrontRows(d, n)
+      // 统计与连接按单个站点查看，合并后的站点先在面板中选定监听
+      if (s.running && !n.fronts) {
         d.actions.push({ key: 'stats', label: t('webTopology.openStats'), icon: BarChart3, run: () => emit('stats', lk, s.key, siteName(s)) })
         // 连接列表是当前的实时状态，回放时不提供，以免当成回放时刻的连接
         if (!data.value?.replay) {
@@ -1492,7 +1565,7 @@ const detail = computed<Detail | undefined>(() => {
       if (logSite.value || ipFilter.value) {
         d.actions.push({ key: 'logs', label: ipFilter.value ? t('webTopology.openLogsIp') : t('webTopology.openLogs'), icon: FileText, run: () => openLogs(ipFilter.value) })
       }
-      d.actions.push({ key: 'edit', label: t('common.edit'), icon: Pencil, run: () => emit('edit', lk, s.key) })
+      pushEdit(d, n)
       break
     }
     case 'action': {
@@ -1511,6 +1584,7 @@ const detail = computed<Detail | undefined>(() => {
         d.tags.push({ text: t('webTopology.expected'), type: 'info' })
       }
       d.metrics = [...rateMetrics(s.rate), { label: t('webTopology.requests'), value: formatCount(s.requests), help: t('webTopology.requestsHelp') }]
+      pushFrontRows(d, n)
       break
     }
     case 'path': {
@@ -1522,11 +1596,12 @@ const detail = computed<Detail | undefined>(() => {
         d.tags.push({ text: t('webTopology.expected'), type: 'info' })
       }
       d.metrics = [...rateMetrics(p.rate), { label: t('webTopology.requests'), value: formatCount(p.requests), help: t('webTopology.requestsHelp') }]
+      pushFrontRows(d, n)
       // 访问日志只记录到站点，按所属站点查看
       if (logSite.value || ipFilter.value) {
         d.actions.push({ key: 'logs', label: ipFilter.value ? t('webTopology.openLogsIp') : t('webTopology.openLogs'), icon: FileText, run: () => openLogs(ipFilter.value) })
       }
-      d.actions.push({ key: 'edit', label: t('common.edit'), icon: Pencil, run: () => emit('edit', n.site!.id.slice(2).split('/')[0], n.site!.key) })
+      pushEdit(d, n)
       break
     }
     case 'upstream': {
@@ -1563,13 +1638,16 @@ const detail = computed<Detail | undefined>(() => {
         }
         break
       }
-      d.rows.push({ label: t('webTopology.weight'), value: String(u.weight) })
+      if (!n.fronts) {
+        d.rows.push({ label: t('webTopology.weight'), value: String(u.weight) })
+      }
+      pushFrontRows(d, n)
       // 访问日志只记录到站点，按后端所属站点查看
       // 未命名默认站点无法按站点过滤，只在已按 IP 筛选时提供（查看该 IP 在全部站点的日志）
       if (logSite.value || ipFilter.value) {
         d.actions.push({ key: 'logs', label: ipFilter.value ? t('webTopology.openLogsIp') : t('webTopology.openLogs'), icon: FileText, run: () => openLogs(ipFilter.value) })
       }
-      d.actions.push({ key: 'edit', label: t('common.edit'), icon: Pencil, run: () => emit('edit', n.site!.id.slice(2).split('/')[0], n.site!.key) })
+      pushEdit(d, n)
       break
     }
   }
@@ -1578,11 +1656,11 @@ const detail = computed<Detail | undefined>(() => {
 
 // 详情面板的活动 IP：经过选中节点的地址，n 为它在该节点上进行中的请求数；进行中的排在前面
 const panelIps = computed<(TopoIP & { n: number })[]>(() => {
-  const node = selectedNode.value
+  const node = panelNode.value
   if (!node) {
     return []
   }
-  const ids = node.more?.ids ?? node.merged?.ids
+  const ids = coveredIds(node)
   const list = (data.value?.ips ?? []).filter((ip) => nodeCovers(ip, node.id, ids)).map((ip) => ({ ...ip, n: activeAt(ip, node.id, ids) }))
   // 接口已按总进行中数与最后出现时间排序，这里只把该节点上进行中的提到前面（稳定排序保留原顺序）
   return list.sort((a, b) => (b.n > 0 ? 1 : 0) - (a.n > 0 ? 1 : 0))
@@ -1593,29 +1671,33 @@ const panelIps = computed<(TopoIP & { n: number })[]>(() => {
 // logSite 为当前选中节点所属的站点：站点、后端与终点节点都对应一个站点，其余节点没有。
 // 未命名的默认站点在访问日志里没有站点字段，也没有域名可匹配，无法单独过滤，按未选中站点处理
 const logSite = computed(() => {
-  const n = selectedNode.value
+  const n = panelNode.value
   const s = n && (n.kind === 'site' || n.kind === 'upstream' || n.kind === 'path' || n.kind === 'terminal') ? n.site : undefined
+  // 合并后的站点看合计时按名称查看全部监听的日志，各监听下名称不同则需先选定监听
+  if (s && n?.fronts?.some((f) => f.site.name !== s.name)) {
+    return undefined
+  }
   return s && s.default && !s.name ? undefined : s
 })
 
-// logListener 为选中站点类节点所在的监听器节点，沿父节点向上查找
+// logListener 为选中站点类节点所在的监听，合并后的站点看合计时没有（日志不限监听）
 const logListener = computed(() => {
-  let n = selectedNode.value
-  while (n && n.kind !== 'listener') {
-    n = n.parent ? layout.value?.byId.get(n.parent) : undefined
+  const s = logSite.value
+  if (!s || panelNode.value?.fronts) {
+    return undefined
   }
-  return n
+  return data.value?.listeners.find((l) => l.key === siteListenerKey(s))
 })
 
 // openLogs 打开访问日志：选中站点类节点时按该站点过滤，ip 非空时再按访客地址过滤；
 // 未选中站点时只按地址查看全部站点的访问日志
 function openLogs(ip: string) {
   const s = logSite.value
-  const ln = s ? logListener.value : undefined
+  const ln = logListener.value
   emit('logs', {
     // 只看站点所在监听器的日志：同名站点分在多个监听器（如分开监听 IPv4、IPv6）时不会混在一起
-    listener: ln?.listener?.key,
-    listenerLabel: ln?.listener ? (ln.listener.name ? ln.listener.name + ' · ' : '') + listenerAddr(ln.listener) : undefined,
+    listener: ln?.key,
+    listenerLabel: ln ? (ln.name ? ln.name + ' · ' : '') + listenerAddr(ln) : undefined,
     // 默认站点有名称时访问日志同样带站点字段，按名称过滤；否则会把全部站点的日志当成默认站点的显示
     name: s ? s.name : '',
     label: s ? siteName(s) : '',
@@ -3149,6 +3231,9 @@ defineExpose({ reload })
 .rw-select {
   width: 112px;
   margin-left: auto;
+}
+.front-select {
+  width: 176px;
 }
 .metrics {
   display: grid;

@@ -1,7 +1,7 @@
 // 拓扑视图纯函数的单元测试：node --test tests/（Node 22.18+ 可直接加载 .ts）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROW, PAD_Y, Aliases, activeAt, actionActive, countActive, seenNodes, siteActive, upstreamActive, pathActive, aliasDomain, aliasDomainText, aliasIP, aliasText, aliasURL, filterActive, filterView, buildLayout, resolveId, isColumnar, maskDomain, maskDomainText, edgeWidth, flowLevel, formatCount, formatQps, ipPath, isValidIP, maskIP, maskText, maskURL, nodeCovers, pathOf, siteMatches, terminalId } from '../src/topology.ts'
+import { ROW, PAD_Y, Aliases, activeAt, actionActive, countActive, seenNodes, siteActive, upstreamActive, pathActive, aliasDomain, aliasDomainText, aliasIP, aliasText, aliasURL, filterActive, filterView, buildLayout, resolveId, isColumnar, maskDomain, maskDomainText, edgeWidth, flowLevel, formatCount, formatQps, ipPath, isValidIP, maskIP, maskText, maskURL, nodeCovers, pathOf, siteMatches, siteMergeKey, terminalId, coveredIds } from '../src/topology.ts'
 
 const rate = (qps = 0, bps = 0) => ({ qps, bps, qps60: qps })
 const up = (id, url, healthy = true) => ({ id, url, weight: 1, healthy, conns: 0, requests: 0, bytes: 0, rate: rate(1, 10) })
@@ -692,4 +692,125 @@ test('直接处理的分路径（#237）：作为站点的末端节点，参与�
   const many = buildLayout(v, new Set(), '')
   assert.equal(many.byId.has('p:l/a/11'), true)
   assert.equal(resolveId(many, 'p:l/a/9'), 'm:s:l/a')
+})
+
+// twinView 生成两个监听下同一批站点的视图（#255）：同一域名在 a、b 两个监听各配一份
+const twin = (lk, key, extra = {}) =>
+  site(`s:${lk}/${key}`, { domains: [`${key}.example.com`], upstreams: [{ ...up(`u:${lk}/${key}/0`, 'http://10.0.0.9:80'), rate: rate(lk === 'a' ? 1 : 3, 10) }], rate: rate(lk === 'a' ? 1 : 3, 10), ...extra })
+const twinView = () => {
+  const v = view()
+  v.listeners[0].actions = []
+  v.listeners[0].sites = [twin('a', 'pic', { guards: ['waf'], status: { '2xx': 1 } }), twin('a', 'solo')]
+  v.listeners[1].sites = [twin('b', 'pic', { domains: ['PIC.example.com'], status: { '2xx': 2, '5xx': 1 } })]
+  return v
+}
+const MERGE_MODES = ['tree', 'vertical', 'radial', 'sankey']
+
+test('buildLayout 合并相同域名：多个监听下的同一站点合并为一个节点（#255）', () => {
+  for (const mode of MERGE_MODES) {
+    const l = buildLayout(twinView(), new Set(), '', { mode, mergeSites: true })
+    const n = l.byId.get('s:a/pic')
+    assert.deepEqual(n.extra, ['l:b'], mode)
+    assert.deepEqual(coveredIds(n), ['s:a/pic', 's:b/pic'])
+    assert.equal(l.byId.has('s:b/pic'), false)
+    assert.equal(resolveId(l, 's:b/pic'), 's:a/pic')
+    // 计数与速率为各监听之和，连线各取本监听的部分
+    assert.equal(n.site.rate.qps, 4)
+    assert.deepEqual(n.site.status, { '2xx': 3, '5xx': 1 })
+    assert.deepEqual(n.site.guards, ['waf'])
+    assert.deepEqual(l.edges.filter((e) => e.to === n.id).map((e) => [e.from, e.rate.qps]).sort(), [['l:a', 1], ['l:b', 3]], mode)
+    // 两个监听的同一后端只显示一次
+    assert.deepEqual(l.children.get('s:a/pic'), ['u:a/pic/0'])
+    assert.equal(l.byId.get('u:a/pic/0').upstream.rate.qps, 4)
+    assert.equal(resolveId(l, 'u:b/pic/0'), 'u:a/pic/0')
+  }
+  // 桑基图中两条连线带落在合并站点竖条的不同段
+  const l = buildLayout(twinView(), new Set(), '', { mode: 'sankey', mergeSites: true })
+  const ends = l.edges.filter((e) => e.to === 's:a/pic').map((e) => e.d.match(/L[\d.]+,([\d.]+)/)[1])
+  assert.equal(new Set(ends).size, 2)
+})
+
+test('buildLayout 合并相同域名：默认关闭、嵌套布局与折叠的监听不参与，去向或状态不同时分开', () => {
+  const merged = (v, opts = {}, collapsed = new Set()) => buildLayout(v, collapsed, '', { mergeSites: true, ...opts }).nodes.some((n) => n.fronts)
+  assert.equal(merged(twinView(), { mergeSites: false }), false)
+  for (const mode of ['sunburst', 'treemap', 'pack']) {
+    assert.equal(merged(twinView(), { mode }), false, mode)
+  }
+  assert.equal(merged(twinView(), {}, new Set(['b'])), false)
+  const change = (extra) => {
+    const v = twinView()
+    Object.assign(v.listeners[1].sites[0], extra)
+    return v
+  }
+  assert.equal(merged(twinView()), true)
+  assert.equal(merged(change({ upstreams: [up('u:b/pic/0', 'http://10.0.0.8:80')] })), false)
+  assert.equal(merged(change({ domains: ['pic.example.com', 'b.example.com'] })), false)
+  assert.equal(merged(change({ running: false })), false)
+  // 同一监听下的重复站点不合并，没有域名的站点没有合并依据
+  const same = twinView()
+  same.listeners[0].sites[1] = twin('a', 'dup', { domains: ['pic.example.com'] })
+  same.listeners[1].sites = []
+  assert.equal(merged(same), false)
+  assert.equal(siteMergeKey(site('s:a/x')), '')
+})
+
+test('合并后的站点：悬停点亮全部监听，访客链路只点亮实际经过的监听', () => {
+  const l = buildLayout(twinView(), new Set(), '', { merge: true, mergeSites: true })
+  const p = pathOf(l, 's:a/pic')
+  assert.ok(p.has('l:a') && p.has('l:b') && !p.has('s:a/solo'))
+  const ip = { ip: '1.2.3.4', nodes: ['s:b/pic', 'u:b/pic/0'], active: 1, activeAt: { 's:b/pic': 1, 'u:b/pic/0': 1 }, last: 1 }
+  const lit = ipPath(l, ip)
+  assert.ok(lit.has('s:a/pic') && lit.has('l:b') && lit.has('b:http://10.0.0.9:80'))
+  assert.ok(!lit.has('l:a') && !lit.has('s:a/solo'))
+  const ids = coveredIds(l.byId.get('s:a/pic'))
+  assert.equal(nodeCovers(ip, 's:a/pic', ids), true)
+  assert.equal(activeAt(ip, 's:a/pic', ids), 1)
+})
+
+test('合并相同域名与合并相同后端同时生效：后端按原站点列出，连线为各监听合计', () => {
+  const l = buildLayout(twinView(), new Set(), '', { merge: true, mergeSites: true })
+  const b = l.byId.get('b:http://10.0.0.9:80')
+  assert.deepEqual(b.merged.ids, ['u:a/pic/0', 'u:b/pic/0', 'u:a/solo/0'])
+  assert.deepEqual(b.merged.members.map((m) => m.site.id), ['s:a/pic', 's:b/pic', 's:a/solo'])
+  assert.deepEqual(l.edges.filter((e) => e.to === b.id).map((e) => [e.from, e.rate.qps]), [['s:a/pic', 4], ['s:a/solo', 1]])
+  assert.equal(b.upstream.rate.qps, 5)
+})
+
+test('合并相同域名：聚焦活动裁剪后端后仍能合并', () => {
+  const v = twinView()
+  v.listeners[1].sites[0].upstreams[0].rate = rate()
+  const l = buildLayout(filterView(v, { active: true }), new Set(), '', { mergeSites: true })
+  assert.equal(l.byId.get('s:a/pic').fronts.length, 2)
+  assert.deepEqual(l.children.get('s:a/pic'), ['u:a/pic/0'])
+})
+
+test('合并相同域名：站点过多时只收起一次，汇总节点连到各监听；任一监听活动即保留', () => {
+  const v = twinView()
+  const idle = (lk, i) => twin(lk, 'n' + i, { rate: rate(), upstreams: [idleUp(`u:${lk}/n${i}/0`, 'http://10.0.1.' + i)] })
+  v.listeners[0].sites = Array.from({ length: 13 }, (_, i) => idle('a', i))
+  v.listeners[1].sites = Array.from({ length: 13 }, (_, i) => idle('b', i))
+  // 第 13 个站点只在 b 监听下有流量，不应被收起
+  v.listeners[1].sites[12].rate = rate(2, 20)
+  const l = buildLayout(v, new Set(), '', { mergeSites: true })
+  const more = l.nodes.filter((n) => n.kind === 'more')
+  assert.equal(more.length, 1)
+  assert.equal(more[0].more.count, 4)
+  assert.equal(more[0].more.ids.length, 8)
+  assert.deepEqual(more[0].extra, ['l:b'])
+  assert.ok(l.byId.has('s:a/n12'))
+  assert.equal(resolveId(l, 's:b/n9'), 'm:l:a')
+  assert.equal(resolveId(l, 'u:b/n9/0'), 'm:l:a')
+  const open = buildLayout(v, new Set(), '', { mergeSites: true, expanded: new Set(['l:a']) })
+  assert.equal(open.nodes.filter((n) => n.kind === 'site').length, 13)
+})
+
+test('合并相同域名：非代理站点的去向与分路径逐项合并', () => {
+  const v = twinView()
+  const path = (id, active) => ({ id, prefix: '/login', kind: '404', active, requests: 2, bytes: 1, rate: rate(1, 1) })
+  v.listeners[0].sites = [twin('a', 'go', { type: 'redirect', target: 'https://x.example.com', upstreams: [], paths: [path('p:a/go/0', 1)] })]
+  v.listeners[1].sites = [twin('b', 'go', { type: 'redirect', target: 'https://x.example.com', upstreams: [], paths: [path('p:b/go/0', 2)] })]
+  const l = buildLayout(v, new Set(), '', { mergeSites: true })
+  assert.deepEqual(l.children.get('s:a/go'), ['t:a/go', 'p:a/go/0'])
+  assert.equal(l.byId.get('p:a/go/0').path.active, 3)
+  assert.deepEqual(coveredIds(l.byId.get('t:a/go')), ['t:a/go', 't:b/go'])
 })
