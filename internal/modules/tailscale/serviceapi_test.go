@@ -107,12 +107,14 @@ func TestEnsureService(t *testing.T) {
 	}
 	s := &Service{Name: "app", Remark: "备注", Tags: []string{"tag:web"}, Endpoints: []ServiceEndpoint{{Proto: "https", Port: 443}, {Proto: "tcp", Port: 22}}}
 	claim := false
+	var info definitionInfo
 	ensure := func(state string, mismatch bool, want ...string) {
 		t.Helper()
 		f.take()
-		got, mis, err := api.ensureService(ctx, s, "k1", claim)
-		if err != nil || got != state || mis != mismatch {
-			t.Fatalf("结果错误: %q %v %v", got, mis, err)
+		var err error
+		info, err = api.ensureService(ctx, s, "k1", claim)
+		if err != nil || info.state != state || info.mismatch != mismatch {
+			t.Fatalf("结果错误: %+v %v", info, err)
 		}
 		if calls := f.take(); !slices.Equal(calls, want) {
 			t.Errorf("请求应为 %v: %v", want, calls)
@@ -131,18 +133,44 @@ func TestEnsureService(t *testing.T) {
 	}
 	ensure(definitionManaged, false, "GET svc:app") // 已一致，不再写
 
-	// 后台加了标签后，在 Gately 中更换标签：只移除 Gately 加的
+	// 后台加了标签后，在 Gately 中更换标签：只移除 Gately 管理的，后台加的列为外部标签
 	f.defs["svc:app"]["tags"] = []string{"tag:prod", "tag:web"}
-	s.Tags = []string{"tag:new", "tag:prod"}
+	s.Tags = []string{"tag:new"}
 	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
-	if str("tags") != `["tag:prod","tag:new"]` || owners() != `{"k1":["tag:new"]}` {
+	if str("tags") != `["tag:prod","tag:new"]` || owners() != `{"k1":["tag:new"]}` || !slices.Equal(info.externalTags, []string{"tag:prod"}) {
 		t.Errorf("标签错误: %v", f.defs["svc:app"])
 	}
-	// 后台原有的标签即使在 Gately 中填写过再去掉，也保留
 	s.Tags = nil
 	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
 	if str("tags") != `["tag:prod"]` || owners() != `{"k1":[]}` {
-		t.Errorf("标签错误: %v", f.defs["svc:app"])
+		t.Errorf("没有在 Gately 中填写过的标签应保留: %v", f.defs["svc:app"])
+	}
+	// 后台已有的标签在 Gately 中填写后归 Gately 管理，去掉时移除
+	s.Tags = []string{"tag:prod"}
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if owners() != `{"k1":["tag:prod"]}` || len(info.externalTags) != 0 {
+		t.Errorf("填写的标签应归 Gately 管理: %v %+v", f.defs["svc:app"], info)
+	}
+	s.Tags = nil
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("tags") != `[]` {
+		t.Errorf("去掉后应移除: %v", f.defs["svc:app"])
+	}
+	// 后台编辑定义会清掉归属注解（#246 反馈）：重新接管后，Gately 加过的标签仍能去掉，后台新加的保留
+	s.Tags = []string{"tag:web"}
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	f.defs["svc:app"]["tags"] = []string{"tag:web", "tag:console"}
+	delete(f.defs["svc:app"], "annotations")
+	ensure(definitionExternal, false, "GET svc:app")
+	if !slices.Equal(info.externalTags, []string{"tag:console"}) {
+		t.Errorf("外部标签错误: %+v", info)
+	}
+	claim = true
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	claim, s.Tags = false, nil
+	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
+	if str("tags") != `["tag:console"]` || !slices.Equal(info.externalTags, []string{"tag:console"}) {
+		t.Errorf("重新接管后标签错误: %v %+v", f.defs["svc:app"], info)
 	}
 	f.defs["svc:app"]["tags"], s.Tags = nil, []string{"tag:web"}
 	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
@@ -181,11 +209,11 @@ func TestEnsureService(t *testing.T) {
 	ensure(definitionManaged, false, "GET svc:app")
 
 	f.deny["svc:app"] = true
-	if _, _, err := api.ensureService(ctx, s, "k1", false); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
+	if _, err := api.ensureService(ctx, s, "k1", false); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
 		t.Errorf("应返回接口的错误说明: %v", err)
 	}
 	f.defs["svc:app"], f.deny["svc:app"] = map[string]any{"name": "svc:app", "ports": "oops"}, false
-	if _, _, err := api.ensureService(ctx, s, "k1", true); err == nil {
+	if _, err := api.ensureService(ctx, s, "k1", true); err == nil {
 		t.Error("无法识别的定义不应被覆盖")
 	}
 }
@@ -429,6 +457,14 @@ exit 0`, false)
 		t.Fatal(code)
 	}
 	until("接管", func(v ServicesView) bool { return v.Services[0].Definition == definitionManaged })
+	// 后台原有的标签列为外部标签；读回视图原样保存后不会混进 Service 自己的标签
+	v = view()
+	if !slices.Equal(v.Services[0].ExternalTags, []string{"tag:prod"}) || len(v.Services[1].ExternalTags) != 0 {
+		t.Errorf("外部标签错误: %+v", v.Services)
+	}
+	if code := doJSON(t, "PUT", url+"/services", map[string]any{"services": v.Services}, nil); code != 200 || !slices.Equal(m.findInstance("a").Services[0].Tags, []string{"tag:web"}) {
+		t.Errorf("读回视图保存错误: %d %+v", code, m.findInstance("a").Services[0])
+	}
 
 	// 停用后保留定义；删除 own 时接口拒绝，留待重试
 	put(svc("1", "app", false, "tag:web"), svc("2", "own", true))

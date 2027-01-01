@@ -194,7 +194,9 @@ func (d *serviceDef) ownedBy(owner string) bool {
 	return ok
 }
 
-// setTags 让 owner 添加的标签变为 want：只移除它自己添加、且没有其他实例在用的标签，后台设置的标签保留。
+// setTags 让 owner 管理的标签变为 want：在 Gately 中填写过的标签都归 owner 管理，包括定义里原本就有的，
+// 去掉后移除，其他实例在用的除外；没有在 Gately 中填写过的标签保留。后台编辑定义会清掉归属注解，
+// 重新接管时填写着的标签要重新记入，否则之后再也去不掉。
 func (d *serviceDef) setTags(owner string, want []string) {
 	mine := d.owners[owner]
 	others := map[string]bool{}
@@ -205,16 +207,13 @@ func (d *serviceDef) setTags(owner string, want []string) {
 			}
 		}
 	}
-	tags, record := []string{}, []string{}
+	tags := []string{}
 	for _, tag := range d.tags {
 		if !slices.Contains(mine, tag) || slices.Contains(want, tag) || others[tag] {
 			tags = append(tags, tag)
 		}
 	}
 	for _, tag := range want {
-		if exists := slices.Contains(d.tags, tag); !exists || slices.Contains(mine, tag) || others[tag] {
-			record = append(record, tag)
-		}
 		if !slices.Contains(tags, tag) {
 			tags = append(tags, tag)
 		}
@@ -222,16 +221,31 @@ func (d *serviceDef) setTags(owner string, want []string) {
 	if d.owners == nil {
 		d.owners = map[string][]string{}
 	}
-	d.tags, d.owners[owner] = tags, record
+	d.tags, d.owners[owner] = tags, append([]string{}, want...)
+}
+
+// definitionInfo 是同步一个 Service 定义后的情况。
+type definitionInfo struct {
+	// state 为定义的归属
+	state string
+	// mismatch 表示未改动的外部定义与 Gately 中的端口不同
+	mismatch bool
+	// externalTags 为定义中有、但没有在 Gately 中填写的标签：在后台或由其他实例添加，不会移除
+	externalTags []string
+}
+
+// info 整理定义的情况，s 为 Gately 中的配置。
+func (d *serviceDef) info(s *Service, state string, mismatch bool) definitionInfo {
+	return definitionInfo{state: state, mismatch: mismatch, externalTags: slices.DeleteFunc(slices.Clone(d.tags), func(tag string) bool { return slices.Contains(s.Tags, tag) })}
 }
 
 // ensureService 创建缺少的 Service 定义；由 owner 管理的定义在端口或标签不一致时更新，备注、地址等其他内容原样保留。
-// 不由 owner 管理的定义不改动，claim 为 true 时先接管。mismatch 表示未改动的定义与 Gately 中的端口不同。
+// 不由 owner 管理的定义不改动，claim 为 true 时先接管。
 // 定义中的端口要求发布它的节点全部配置，因此与 Gately 中的端口保持一致。
-func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string, claim bool) (state string, mismatch bool, err error) {
+func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string, claim bool) (definitionInfo, error) {
 	d, err := a.getService(ctx, s.svc())
 	if err != nil {
-		return "", false, err
+		return definitionInfo{}, err
 	}
 	created := d == nil
 	if created {
@@ -243,18 +257,18 @@ func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string
 	ports := servicePorts(s, d.ports)
 	owned := d.ownedBy(owner)
 	if !created && !owned && !claim {
-		return definitionExternal, !slices.Equal(ports, d.ports), nil
+		return d.info(s, definitionExternal, !slices.Equal(ports, d.ports)), nil
 	}
 	oldPorts, oldTags, oldRecord := d.ports, d.tags, d.owners[owner]
 	d.ports = ports
 	d.setTags(owner, s.Tags)
 	if owned && slices.Equal(d.ports, oldPorts) && slices.Equal(d.tags, oldTags) && slices.Equal(d.owners[owner], oldRecord) {
-		return definitionManaged, false, nil
+		return d.info(s, definitionManaged, false), nil
 	}
 	if err := a.putService(ctx, s.svc(), d); err != nil {
-		return "", false, err
+		return definitionInfo{}, err
 	}
-	return definitionManaged, false, nil
+	return d.info(s, definitionManaged, false), nil
 }
 
 // deleteService 删除由 owner 管理的定义；还有其他实例在用时只去掉 owner 的记录与标签。
@@ -349,16 +363,15 @@ type definitionResult struct {
 	err string
 	// svcErr 与 delErr 为各个 Service 同步、删除定义失败的原因
 	svcErr, delErr map[string]string
-	// state 为定义的归属，mismatch 表示外部创建的定义与 Gately 中的端口不同
-	state    map[string]string
-	mismatch map[string]bool
+	// info 为已同步的定义的情况
+	info map[string]definitionInfo
 	// tags 为 tailnet 中已使用的标签
 	tags []string
 }
 
 // syncDefinitions 删除待删除的定义，再同步启用的 Service 的定义。失败只影响定义，不影响本机的发布与撤销。
 func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, in definitionSync) definitionResult {
-	res := definitionResult{svcErr: map[string]string{}, delErr: map[string]string{}, state: map[string]string{}, mismatch: map[string]bool{}}
+	res := definitionResult{svcErr: map[string]string{}, delErr: map[string]string{}, info: map[string]definitionInfo{}}
 	if tailnet == "" {
 		res.err = "无法确定当前的 tailnet"
 		return res
@@ -392,7 +405,7 @@ func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, i
 			return res
 		}
 		claim := in.claim(s.Name)
-		state, mismatch, err := api.ensureService(ctx, s, in.owner, claim)
+		info, err := api.ensureService(ctx, s, in.owner, claim)
 		if errors.Is(err, errServiceAPIUnreachable) {
 			res.err = err.Error()
 			return res
@@ -401,7 +414,7 @@ func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, i
 			res.svcErr[s.Name] = err.Error()
 			continue
 		}
-		res.state[s.Name], res.mismatch[s.Name] = state, mismatch
+		res.info[s.Name] = info
 		if claim {
 			in.claimed(s.Name)
 		}

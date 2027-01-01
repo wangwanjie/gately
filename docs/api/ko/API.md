@@ -3248,6 +3248,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `enable` | boolean |
 | `endpoints` | Array of `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Array of string |
 | `id` | string |
 | `ips` | Array of string |
 | `name` | string |

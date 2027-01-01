@@ -4524,6 +4524,12 @@
           "error": {
             "type": "string"
           },
+          "externalTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "type": "string"
           },

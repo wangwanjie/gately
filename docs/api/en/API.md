@@ -3248,6 +3248,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `enable` | boolean |
 | `endpoints` | Array of `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Array of string |
 | `id` | string |
 | `ips` | Array of string |
 | `name` | string |

@@ -566,6 +566,8 @@ type ServiceView struct {
 	Definition string `json:"definition,omitempty"`
 	// DefinitionMismatch 表示外部创建的定义与这里的端口不同
 	DefinitionMismatch bool `json:"definitionMismatch,omitempty"`
+	// ExternalTags 为最近一次同步时定义中有、但没有在这里填写的标签：在管理后台或由其他实例添加，只能在原处移除
+	ExternalTags []string `json:"externalTags,omitempty"`
 	// IPs 为控制服务器给该 Service 分配的地址，批准后才有
 	IPs []string `json:"ips,omitempty"`
 }
@@ -669,7 +671,8 @@ func (m *Module) servicesView(key string, canSeeURL bool) (ServicesView, bool) {
 		sv := s.view(raw, &status, maskAuthLinks(st.svcErr[s.Name], canSeeURL))
 		if s.Enable {
 			sv.DefinitionError = st.def.svcErr[s.Name]
-			sv.Definition, sv.DefinitionMismatch = st.def.state[s.Name], st.def.mismatch[s.Name]
+			info := st.def.info[s.Name]
+			sv.Definition, sv.DefinitionMismatch, sv.ExternalTags = info.state, info.mismatch, info.externalTags
 		}
 		v.Services = append(v.Services, sv)
 	}

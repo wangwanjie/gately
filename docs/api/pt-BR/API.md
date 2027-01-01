@@ -3248,6 +3248,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `enable` | boolean |
 | `endpoints` | Array de `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Array de string |
 | `id` | string |
 | `ips` | Array de string |
 | `name` | string |

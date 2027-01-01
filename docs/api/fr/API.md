@@ -3248,6 +3248,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `enable` | boolean |
 | `endpoints` | Tableau de `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Tableau de string |
 | `id` | string |
 | `ips` | Tableau de string |
 | `name` | string |

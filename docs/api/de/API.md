@@ -3248,6 +3248,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `enable` | boolean |
 | `endpoints` | Array von `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Array von string |
 | `id` | string |
 | `ips` | Array von string |
 | `name` | string |

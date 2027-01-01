@@ -3248,6 +3248,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `enable` | boolean |
 | `endpoints` | Lista de `tailscale.ServiceEndpointView` |
 | `error` | string |
+| `externalTags` | Lista de string |
 | `id` | string |
 | `ips` | Lista de string |
 | `name` | string |
