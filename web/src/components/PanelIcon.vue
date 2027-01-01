@@ -41,7 +41,6 @@ const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim()
 }
 .panel-icon.img {
   background: var(--el-fill-color-light);
-  border: 1px solid var(--g-border);
 }
 .panel-icon img {
   width: 72%;

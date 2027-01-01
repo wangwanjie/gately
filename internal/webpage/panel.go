@@ -192,7 +192,7 @@ type PanelAlt struct {
 
 // PanelIcon 是链接或页面的图标：Image 为已校验的图片地址（http/https 或 data:image），
 // 否则显示 Text（文字或 emoji，为空时取名称首字）；Color 为 #rrggbb 的背景色，为空时按名称挑选。
-// Tile 为 true 时图片画在 Color 底色的方块上（内置图标），否则画在浅色框中
+// Tile 为 true 时图片画在 Color 底色的方块上（内置图标），否则画在浅色底上
 type PanelIcon struct {
 	Image string
 	Text  string
@@ -269,7 +269,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .logo{width:48px;height:48px;flex:none;border-radius:var(--r);display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand-2),var(--brand));box-shadow:0 8px 20px -10px var(--brand);font-size:22px;font-weight:650;overflow:hidden}
 .logo svg{width:24px;height:24px}
-.logo.img{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.logo.img{background:var(--card);box-shadow:none}
 .logo img{width:34px;height:34px;object-fit:contain}
 .logo.tile{background:var(--c)}
 .logo.tile img{width:26px;height:26px}
@@ -313,7 +313,7 @@ html.nf .net .on{cursor:pointer}
 .icw{position:relative;flex:none;display:grid}
 .mb{position:absolute;top:-6px;right:-7px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:650;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--card),0 2px 6px -1px rgba(0,0,0,.3);pointer-events:none}
 .ic{--s:var(--is,40px);width:var(--s);height:var(--s);flex:none;border-radius:calc(var(--r-sm) + 1px);display:grid;place-items:center;color:#fff;background:var(--c,var(--brand));font-size:calc(var(--s)*.42);font-weight:650;overflow:hidden}
-.ic.img{background:var(--input);border:1px solid var(--line)}
+.ic.img{background:var(--input)}
 .ic img{width:70%;height:70%;object-fit:contain}
 .ic.tile img{width:55%;height:55%}
 .tx{display:flex;flex-direction:column;min-width:0}
