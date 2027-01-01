@@ -2957,6 +2957,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Zeit (RFC 3339) |

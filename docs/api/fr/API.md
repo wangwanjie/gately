@@ -2957,6 +2957,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Heure (RFC 3339) |

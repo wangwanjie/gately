@@ -2957,6 +2957,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Hora (RFC 3339) |

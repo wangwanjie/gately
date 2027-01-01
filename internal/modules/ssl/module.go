@@ -190,7 +190,16 @@ func (m *Module) findLocked(key string) *Cert {
 	return nil
 }
 
+// label 返回证书的显示名：显示名称优先，没有填写时用 fileLabel。
 func label(c *Cert) string {
+	if c.Name != "" {
+		return c.Name
+	}
+	return fileLabel(c)
+}
+
+// fileLabel 返回不含显示名称的证书标识：文件名、第一个 ACME 域名、key。导入其他配置时按它判断是否重复。
+func fileLabel(c *Cert) string {
 	if c.Remark != "" {
 		return c.Remark
 	}
@@ -621,8 +630,11 @@ func selectCerts(certs []Cert, skip string, now time.Time) (exact, wild map[stri
 		if now.After(info.NotAfter) {
 			continue
 		}
-		// 显示名用备注，没有备注时用证书的第一个域名
-		name := c.Remark
+		// 显示名称优先，其次文件名，都没有时用证书的第一个域名
+		name := c.Name
+		if name == "" {
+			name = c.Remark
+		}
 		if name == "" && len(info.Domains) > 0 {
 			name = info.Domains[0]
 		}

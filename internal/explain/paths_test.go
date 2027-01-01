@@ -141,6 +141,10 @@ func TestAnalyzeStorageRemoteKeyRefsOnly(t *testing.T) {
 	if got := refIDs(im); strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Fatalf("远端挂载只按 key 引用：得到 %v", got)
 	}
+	// 证书有显示名称时优先显示，没有时用文件名
+	if (sslCert{Name: "家里", Remark: "nas"}).label() != "家里" || (sslCert{Remark: "nas"}).label() != "nas" {
+		t.Fatal("证书引用应优先使用显示名称")
+	}
 }
 
 func TestAnalyzeStorageNoRefsAndMissing(t *testing.T) {

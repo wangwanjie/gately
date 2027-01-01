@@ -304,7 +304,7 @@ function listenerText(l: ListenerBrief) {
 }
 
 function certName(c: CertLike) {
-  return c.remark || (c.info?.domains ?? c.acme?.domains ?? []).join(', ')
+  return c.name || c.remark || (c.info?.domains ?? c.acme?.domains ?? []).join(', ')
 }
 
 const probeText = computed(() => {

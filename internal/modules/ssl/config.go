@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/wangwanjie/gately/internal/crud"
 	"github.com/wangwanjie/gately/internal/dnscreds"
@@ -109,7 +110,10 @@ type Mapping struct {
 
 // Cert 是一张证书。
 type Cert struct {
-	Key    string `json:"key"`
+	Key string `json:"key"`
+	// Name 为显示名称，可以是中文等任意文字，只用于界面、日志与通知；留空时显示 Remark
+	Name string `json:"name,omitempty"`
+	// Remark 为文件名：写入目录与部署时使用，字符受 reRemark 限制
 	Remark string `json:"remark"`
 	// Group 为列表中的分组名称，只影响管理界面的展示，留空为未分组
 	Group  string `json:"group"`
@@ -189,7 +193,10 @@ func (s *Settings) normalize() {
 	}
 }
 
-// 备注用作映射文件名，限制字符集防止路径穿越
+// maxNameLen 为显示名称的最大字符数。
+const maxNameLen = 64
+
+// Remark 用作映射文件名，限制字符集防止路径穿越
 var reRemark = regexp.MustCompile(`^[A-Za-z0-9*_.@-]+$`)
 
 // fileBase 返回映射文件名前缀，通配符替换为下划线。
@@ -213,10 +220,15 @@ func (c *Cert) Validate(settings Settings) error {
 	if err := crud.NormalizeGroup(&c.Group); err != nil {
 		return err
 	}
+	// 显示名称会写进日志与通知标题，换行等空白统一折叠为一个空格
+	c.Name = strings.Join(strings.Fields(c.Name), " ")
+	if utf8.RuneCountInString(c.Name) > maxNameLen {
+		return fmt.Errorf("显示名称不能超过 %d 个字符", maxNameLen)
+	}
 	c.Remark = strings.TrimSpace(c.Remark)
 	if c.Mapping.Enable {
 		if c.Remark == "" {
-			return errors.New("启用证书映射时名称不能为空（用作文件名）")
+			return errors.New("启用证书映射时文件名不能为空")
 		}
 		c.Mapping.Dir = strings.TrimSpace(c.Mapping.Dir)
 		if c.Mapping.Dir == "" || !filepath.IsAbs(c.Mapping.Dir) {
@@ -224,7 +236,7 @@ func (c *Cert) Validate(settings Settings) error {
 		}
 	}
 	if c.Remark != "" && !reRemark.MatchString(c.Remark) {
-		return errors.New("名称只能包含字母、数字以及 . _ - * @（用作文件名）")
+		return errors.New("文件名只能包含字母、数字以及 . _ - * @")
 	}
 	for i := range c.Deploys {
 		if err := c.Deploys[i].validate(c.Remark); err != nil {

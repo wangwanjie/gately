@@ -3782,6 +3782,9 @@
           "mapping": {
             "$ref": "#/components/schemas/ssl.Mapping"
           },
+          "name": {
+            "type": "string"
+          },
           "remark": {
             "type": "string"
           },

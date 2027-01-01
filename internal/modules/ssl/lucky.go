@@ -173,11 +173,11 @@ func (m *Module) ImportLucky(doc luckyimport.Document, opts luckyimport.Options)
 	defer m.mu.Unlock()
 	existing := map[string]bool{}
 	for i := range m.cfg.Certs {
-		existing[label(&m.cfg.Certs[i])] = true
+		existing[fileLabel(&m.cfg.Certs[i])] = true
 	}
 	var fresh []Cert
 	for _, c := range certs {
-		if name := label(&c); name != "" && existing[name] {
+		if name := fileLabel(&c); name != "" && existing[name] {
 			rep.Warnings = append(rep.Warnings, luckyimport.Skipped(name))
 			continue
 		}

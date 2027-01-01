@@ -116,6 +116,7 @@ export function certCovers(certDomains: string[], host: string): boolean {
 // CertLike 为证书列表接口中判断覆盖所需的字段：已签发的看证书实际域名，尚未签发的看申请的域名
 export interface CertLike {
   key: string
+  name?: string
   remark?: string
   enable: boolean
   acme?: { domains: string[] | null } | null

@@ -2957,6 +2957,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Hora (RFC 3339) |

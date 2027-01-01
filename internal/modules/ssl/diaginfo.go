@@ -71,7 +71,10 @@ func (m *Module) CertMissingReason(name string) (reason, cert, detail string) {
 		}
 		if rank[r] > rank[reason] {
 			reason, detail = r, d
-			cert = c.Remark
+			cert = c.Name
+			if cert == "" {
+				cert = c.Remark
+			}
 			if cert == "" {
 				cert = c.Key
 			}

@@ -2957,6 +2957,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `keyPem` | string |
 | `keyUrl` | string |
 | `mapping` | `ssl.Mapping` |
+| `name` | string |
 | `remark` | string |
 | `source` | string |
 | `updatedAt` | Time (RFC 3339) |

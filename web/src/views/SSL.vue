@@ -27,10 +27,10 @@
         <EntityCard v-bind="bind" dense :off="!c.enable" :compact="compact || sorting" :clickable="!sorting" :click-label="t('common.edit')" @open="openEditor(c)">
           <template #lead>
             <SortCheck v-if="sorting" :gl="gl" :id="it.id" />
-            <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: c.remark || c.acme?.domains?.[0] || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
+            <el-switch v-else :model-value="c.enable" :disabled="readonly" :aria-label="t('common.toggleItem', { name: labelOf(c) || '-' })" @change="(v: string | number | boolean) => toggle(c, Boolean(v))" />
           </template>
           <template #title>
-            <span>{{ c.remark || t('ssl.unnamed') }}</span>
+            <span>{{ c.name || c.remark || t('ssl.unnamed') }}</span>
             <el-tag size="small" effect="plain">{{ sourceText(c.source) }}</el-tag>
             <el-tag v-if="isShortLived(c)" size="small" effect="plain" type="warning">{{ t('ssl.shortLivedTag') }}</el-tag>
           </template>
@@ -266,6 +266,10 @@
           </el-form-item>
         </template>
 
+        <el-form-item :label="t('ssl.displayName')">
+          <el-input v-model="editing.name" maxlength="64" data-test="ssl-display-name" :placeholder="t('ssl.displayNamePlaceholder')" />
+          <div class="form-help">{{ t('ssl.displayNameHelp') }}</div>
+        </el-form-item>
         <el-form-item :label="t('ssl.fileName')">
           <el-input v-model="editing.remark" :placeholder="t('ssl.remarkPlaceholder')" />
           <div class="form-help">{{ t('ssl.fileNameHelp') }}</div>
@@ -430,6 +434,8 @@ interface ProviderMeta {
 
 interface Cert {
   key?: string
+  // name 为显示名称，可用任意文字，留空时显示文件名；remark 为写入目录与部署时的文件名
+  name?: string
   remark: string
   enable: boolean
   // group 为列表中的分组名称，只影响展示，留空为未分组
@@ -525,7 +531,7 @@ const gl = useGroupedList<CertView>({
   items: () => certs.value,
   base: '/api/ssl/certs',
   reload: load,
-  matches: (c, q) => [c.remark, c.group ?? '', sourceText(c.source), ...domainsOf(c)].join('\n').toLowerCase().includes(q),
+  matches: (c, q) => [c.name ?? '', c.remark, c.group ?? '', sourceText(c.source), ...domainsOf(c)].join('\n').toLowerCase().includes(q),
 })
 const editorVisible = ref(false)
 const saving = ref(false)
@@ -611,8 +617,14 @@ const resolversText = useListText(() => editing.value.acme.resolvers, (v) => (ed
   separator: ', ',
 })
 
+// labelOf 返回证书的显示名：显示名称优先，其次文件名与第一个 ACME 域名，与后端 label 一致
+function labelOf(c: Cert) {
+  return c.name || c.remark || c.acme?.domains?.[0] || ''
+}
+
 function emptyCert(): Cert {
   return {
+    name: '',
     remark: '',
     enable: true,
     source: 'acme',
@@ -687,9 +699,9 @@ function addDeploy() {
   editing.value.deploys.push({ enable: true, type: 'local', remark: '', connection: '', dir: '', certName: '', keyName: '', command: '', containers: [] })
 }
 
-// defaultFileName 返回未自定义文件名时使用的默认文件名（备注中的 * 替换为 _，与后端一致）
+// defaultFileName 返回未自定义文件名时使用的默认文件名（文件名中的 * 替换为 _，与后端一致）
 function defaultFileName(ext: string) {
-  const base = editing.value.remark.trim().replaceAll('*', '_') || t('common.remark')
+  const base = editing.value.remark.trim().replaceAll('*', '_') || t('ssl.fileName')
   return base + ext
 }
 
@@ -866,13 +878,16 @@ function openEditor(row?: CertView, copy = false) {
     // 旧配置没有验证方式字段，视为 DNS 验证
     editing.value.acme.challenge ||= 'dns'
     editing.value.acme.profile ??= ''
+    // 没有显示名称时后端省略该字段
+    editing.value.name ??= ''
     // 自动网络在后端省略该字段，补成空串让下拉框选中「自动」
     editing.value.acme.network ??= ''
     editing.value.deploys = (editing.value.deploys ?? []).map((d) => ({ ...d, certName: d.certName ?? '', keyName: d.keyName ?? '', containers: d.containers ?? [] }))
     if (copy) {
-      copyFrom.value = { key: row.key, name: row.remark || domainsOf(row)[0] || '' }
+      copyFrom.value = { key: row.key, name: row.name || row.remark || domainsOf(row)[0] || '' }
       editing.value.key = ''
-      // 备注用作映射文件名，只能是 ASCII 字符；没有备注时留空
+      editing.value.name = uniqueName(row.name, certs.value.map((x) => x.name))
+      // remark 用作映射文件名，只能是 ASCII 字符；没有填写时留空
       editing.value.remark = uniqueName(row.remark, certs.value.map((x) => x.remark), asciiCopyName)
       // 签发记录与部署记录属于模板，副本重新签发、重新部署（上传的证书内容是配置本身，予以保留）
       editing.value.updatedAt = undefined
@@ -973,7 +988,7 @@ async function save() {
 }
 
 async function toggle(row: CertView, enable: boolean) {
-  if (!enable && !(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'disable' }))) {
+  if (!enable && !(await confirmImpact({ kind: 'cert', key: row.key, name: labelOf(row) || row.key, action: 'disable' }))) {
     return
   }
   try {
@@ -984,9 +999,9 @@ async function toggle(row: CertView, enable: boolean) {
   }
 }
 
-// logTarget 返回证书的对象日志目标；日志来源名称与后端一致：备注 > 首个 ACME 域名 > key
+// logTarget 返回证书的对象日志目标；日志来源名称与后端一致：显示名称 > 文件名 > 首个 ACME 域名 > key
 function logTarget(c: CertView) {
-  return objectTarget('ssl', { key: c.key, name: c.remark || c.acme?.domains?.[0] || c.key || '' })
+  return objectTarget('ssl', { key: c.key, name: labelOf(c) || c.key || '' })
 }
 
 // openRun 本轮签发：签发、保存与随后各部署目标的日志带同一个执行 ID，按阶段与结果标注，区分签发成功与部署失败。
@@ -1051,7 +1066,7 @@ function download(row: CertView, type: string) {
 }
 
 async function remove(row: CertView) {
-  if (!(await confirmImpact({ kind: 'cert', key: row.key, name: row.remark || row.acme?.domains?.[0] || row.key, action: 'delete', message: t('ssl.confirmDelete') }))) {
+  if (!(await confirmImpact({ kind: 'cert', key: row.key, name: labelOf(row) || row.key, action: 'delete', message: t('ssl.confirmDelete') }))) {
     return
   }
   try {

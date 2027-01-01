@@ -85,7 +85,12 @@ test('端口转发、DDNS 与证书条目', () => {
     { key: 'c1', remark: '泛域名', acme: { domains: ['example.com', '*.example.com'] } },
     { key: 'c2', remark: '', acme: { domains: null }, info: { domains: ['upload.example.org'] } },
     { key: 'c3', remark: '' },
+    { key: 'c4', name: '家里 NAS', remark: 'nas-file', acme: { domains: ['nas.example.net'] } },
   ])
+  // 显示名称优先于文件名展示，按文件名也能搜到
+  assert.equal(c[3].sub, '家里 NAS')
+  assert.ok(score(c[3], '家里') > 0)
+  assert.ok(score(c[3], 'nas-file') > 0)
   assert.equal(c[0].title, 'example.com')
   assert.equal(c[0].sub, '泛域名 · +1')
   assert.deepEqual(c[0].query, { q: 'example.com' })

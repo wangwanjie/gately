@@ -207,7 +207,7 @@ func pathScan(cfgs map[string][]byte, dir string, effect string, skipStorage boo
 	for _, c := range sslCerts(cfgs) {
 		for _, d := range c.Deploys {
 			if d.Type == "local" && overlaps(pathKey(d.Dir), dir) {
-				add(Ref{Module: "ssl", Type: "certDeploy", Key: c.Key, Name: c.Remark, Field: "deploys", Enabled: c.Enable && d.Enable}, d.Dir)
+				add(Ref{Module: "ssl", Type: "certDeploy", Key: c.Key, Name: c.label(), Field: "deploys", Enabled: c.Enable && d.Enable}, d.Dir)
 				break
 			}
 		}
@@ -227,6 +227,7 @@ func pathScan(cfgs map[string][]byte, dir string, effect string, skipStorage boo
 
 type sslCert struct {
 	Key     string `json:"key"`
+	Name    string `json:"name"`
 	Remark  string `json:"remark"`
 	Enable  bool   `json:"enable"`
 	Deploys []struct {
@@ -235,6 +236,14 @@ type sslCert struct {
 		Connection string `json:"connection"`
 		Dir        string `json:"dir"`
 	} `json:"deploys"`
+}
+
+// label 返回证书的显示名：显示名称优先，没有填写时用文件名。
+func (c sslCert) label() string {
+	if c.Name != "" {
+		return c.Name
+	}
+	return c.Remark
 }
 
 func sslCerts(cfgs map[string][]byte) []sslCert {
@@ -276,7 +285,7 @@ func analyzeStorage(cfgs map[string][]byte, out *Impact) {
 	for _, c := range sslCerts(cfgs) {
 		for _, d := range c.Deploys {
 			if d.Type == "storage" && d.Connection == out.Key {
-				out.Refs = append(out.Refs, Ref{Module: "ssl", Type: "certDeploy", Key: c.Key, Name: c.Remark, Field: "deploys", Enabled: c.Enable && d.Enable, Effect: EffectDeployLost})
+				out.Refs = append(out.Refs, Ref{Module: "ssl", Type: "certDeploy", Key: c.Key, Name: c.label(), Field: "deploys", Enabled: c.Enable && d.Enable, Effect: EffectDeployLost})
 				break
 			}
 		}

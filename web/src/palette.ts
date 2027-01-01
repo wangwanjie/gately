@@ -208,6 +208,7 @@ export function ddnsEntries(tasks: DDNSTaskLike[] | null | undefined): PaletteEn
 
 interface CertLike {
   key: string
+  name?: string
   remark?: string
   acme?: { domains?: string[] | null } | null
   info?: { domains?: string[] | null } | null
@@ -218,15 +219,17 @@ export function certEntries(certs: CertLike[] | null | undefined): PaletteEntry[
   return (certs ?? [])
     .map((c) => {
       const domains = [...new Set([...(c.acme?.domains ?? []), ...(c.info?.domains ?? [])].filter(Boolean))]
-      const title = domains[0] || c.remark || c.key
+      const label = c.name || c.remark || ''
+      const title = domains[0] || label || c.key
       return {
         id: `cert:${c.key}`,
         kind: 'cert' as const,
         title,
-        sub: [c.remark && c.remark !== title ? c.remark : '', domains.length > 1 ? `+${domains.length - 1}` : ''].filter(Boolean).join(' · '),
+        sub: [label && label !== title ? label : '', domains.length > 1 ? `+${domains.length - 1}` : ''].filter(Boolean).join(' · '),
         path: '/ssl',
         query: domains[0] ? { q: domains[0] } : undefined,
-        keywords: domains.slice(1).join(' '),
+        // 显示名称与文件名不同时，按文件名也能搜到
+        keywords: [...domains.slice(1), c.name && c.remark ? c.remark : ''].filter(Boolean).join(' '),
       }
     })
 }
