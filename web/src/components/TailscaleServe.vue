@@ -5,7 +5,7 @@
         <Globe :size="15" />{{ t('tailscale.serveTitle') }}
         <el-tag v-if="view?.busy" size="small" type="info">{{ t('tailscale.serveApplying') }}</el-tag>
       </div>
-      <el-button size="small" :icon="Plus" data-testid="ts-serve-add" @click="openEditor()">{{ t('tailscale.serveAdd') }}</el-button>
+      <el-button v-if="!isReadonly" size="small" :icon="Plus" data-testid="ts-serve-add" @click="openEditor()">{{ t('tailscale.serveAdd') }}</el-button>
     </div>
     <div class="form-help">{{ t('tailscale.serveDesc') }}</div>
 
@@ -27,7 +27,7 @@
           <div class="rule-sub mono">→ {{ r.target }}<template v-if="r.remark"> · {{ r.remark }}</template></div>
           <div v-if="r.error" class="rule-error error-text">{{ r.error }}</div>
         </div>
-        <div class="rule-actions">
+        <div v-if="!isReadonly" class="rule-actions">
           <el-switch :model-value="r.enable" size="small" :aria-label="t('common.toggleItem', { name: r.path })" @change="(x: boolean | string | number) => toggle(r.id, Boolean(x))" />
           <el-button text size="small" :icon="Pencil" @click="openEditor(r)">{{ t('common.edit') }}</el-button>
           <el-popconfirm :title="t('tailscale.serveConfirmDelete')" width="240" @confirm="remove(r.id)">
@@ -84,6 +84,7 @@ import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { Globe, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { api, errorText } from '../api'
+import { isReadonly } from '../nav'
 import StatusBadge from './StatusBadge.vue'
 import UrlLink from './UrlLink.vue'
 import { useFormLayout } from '../composables/useIsMobile'
