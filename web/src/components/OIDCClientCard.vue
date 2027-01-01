@@ -6,7 +6,7 @@
       <el-input v-model="model.id" :placeholder="t('oidc.idPlaceholder')" class="mono grow">
         <template #prepend>Client ID</template>
         <template #append>
-          <el-button :icon="Copy" :aria-label="t('oidc.copy')" @click="copyText(model.id)" />
+          <el-button :icon="Copy" :disabled="false" :aria-label="t('oidc.copy')" @click="copyText(model.id)" />
         </template>
       </el-input>
     </div>

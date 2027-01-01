@@ -12,7 +12,7 @@
         <div class="g-card-body">
           <div class="notice">{{ t('web.sharedUsersHelp') }}</div>
           <SharedUsers v-model="form.authUsers" />
-          <el-form :model="form" label-width="130px" :label-position="labelPosition" class="sub-form" @submit.prevent>
+          <el-form :model="form" label-width="130px" :label-position="labelPosition" :disabled="isReadonly" class="sub-form" @submit.prevent>
             <el-form-item :label="t('web.ssoDomain')">
               <ListInput v-model="form.ssoDomains" :split="splitCommasOrSpaces" separator=", " class="w-420 mono" placeholder="example.com, example.org" data-test="sso-domains" />
               <div class="form-help">{{ t('web.ssoDomainHelp') }}</div>
@@ -45,8 +45,8 @@
           <div class="notice">{{ t('webUsers.sites.help') }}</div>
           <div v-if="sites.length" class="toolbar g-sticky-bar">
             <el-input v-model="keyword" clearable :prefix-icon="Search" :placeholder="t('webUsers.sites.search')" class="w-260" />
-            <el-button size="small" :disabled="!selectable.length" @click="setVisible(true)">{{ t('webUsers.sites.checkVisible') }}</el-button>
-            <el-button size="small" :disabled="!selectable.length" @click="setVisible(false)">{{ t('webUsers.sites.uncheckVisible') }}</el-button>
+            <el-button v-if="!isReadonly" size="small" :disabled="!selectable.length" @click="setVisible(true)">{{ t('webUsers.sites.checkVisible') }}</el-button>
+            <el-button v-if="!isReadonly" size="small" :disabled="!selectable.length" @click="setVisible(false)">{{ t('webUsers.sites.uncheckVisible') }}</el-button>
             <el-button size="small" :icon="allFolded ? ChevronsUpDown : ChevronsDownUp" @click="foldAll(!allFolded)">
               {{ allFolded ? t('common.expandAll') : t('common.collapseAll') }}
             </el-button>
@@ -72,7 +72,7 @@
                 @toggle="fold.setCollapsed(`${g.listener}/${sec.name}`, !fold.isCollapsed(`${g.listener}/${sec.name}`))"
               />
             <div v-for="s in isFolded(`${g.listener}/${sec.name}`) && sec.grouped ? [] : sec.items" :key="s.site" class="site-row" :class="{ 'is-grouped': sec.grouped }">
-              <el-checkbox v-model="checked[keyOf(s)]" :disabled="lockReason(s) !== ''">
+              <el-checkbox v-model="checked[keyOf(s)]" :disabled="isReadonly || lockReason(s) !== ''">
                 <span class="site-name">{{ siteName(s) }}</span>
               </el-checkbox>
               <span class="site-domains mono">{{ s.domains?.join(', ') }}</span>
@@ -104,7 +104,7 @@
         </div>
         <div class="g-card-body look-row">
           <span>{{ t('loginPage.current') }}<b>{{ t(`loginPage.styles.${lookStyle || LOGIN_STYLE_DEFAULT}`) }}</b></span>
-          <el-button size="small" type="primary" plain data-test="edit-login-page" @click="lookVisible = true">{{ t('loginPage.edit') }}</el-button>
+          <el-button v-if="!isReadonly" size="small" type="primary" plain data-test="edit-login-page" @click="lookVisible = true">{{ t('loginPage.edit') }}</el-button>
         </div>
       </div>
       <LoginPageEditor v-if="lookVisible" v-model="lookVisible" @saved="(s) => (lookStyle = s)" @closed="lookVisible = false" />
@@ -115,13 +115,13 @@
         </div>
         <div class="g-card-body">
           <div class="notice">{{ t('web.oidcIntro') }}</div>
-          <el-form :model="form" label-width="130px" :label-position="labelPosition" @submit.prevent>
+          <el-form :model="form" label-width="130px" :label-position="labelPosition" :disabled="isReadonly" @submit.prevent>
             <OIDCProvider v-model="form.oidc" />
           </el-form>
         </div>
       </div>
 
-      <SaveBar :dirty="dirty" :saving="saving" @save="save" @reset="reset" />
+      <SaveBar v-if="!isReadonly" :dirty="dirty" :saving="saving" @save="save" @reset="reset" />
     </template>
   </div>
 </template>
@@ -133,6 +133,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Globe, KeyRound, Palette, Search, SearchX, UserCog, UsersRound } from 'lucide-vue-next'
 import { api } from '../api'
+import { isReadonly } from '../nav'
 import PageHeader from '../components/PageHeader.vue'
 import GroupHeader from '../components/GroupHeader.vue'
 import { useCollapsed } from '../composables/useCollapsed'

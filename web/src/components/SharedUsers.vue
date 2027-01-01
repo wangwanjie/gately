@@ -10,8 +10,9 @@
         <el-tag v-if="!u.password && !u.hasPassword" size="small" type="warning">{{ t('sharedUsers.noPassword') }}</el-tag>
         <el-tag v-for="g in u.groups ?? []" :key="g" size="small" type="info">{{ g }}</el-tag>
         <span class="actions">
-          <el-button text size="small" :icon="Pencil" @click="openEditor(i)">{{ t('common.edit') }}</el-button>
-          <el-button text size="small" type="danger" :icon="Trash2" @click="model.splice(i, 1)">{{ t('common.delete') }}</el-button>
+          <!-- 只读账号打开同一个弹窗查看详情，表单全部禁用 -->
+          <el-button text size="small" :icon="isReadonly ? Eye : Pencil" @click="openEditor(i)">{{ isReadonly ? t('viewState.view') : t('common.edit') }}</el-button>
+          <el-button v-if="!isReadonly" text size="small" type="danger" :icon="Trash2" @click="model.splice(i, 1)">{{ t('common.delete') }}</el-button>
         </span>
       </div>
       <div v-if="profileOf(u) || u.remark" class="meta">
@@ -20,11 +21,11 @@
         <span v-if="u.remark">{{ u.remark }}</span>
       </div>
     </div>
-    <el-button size="small" :icon="Plus" @click="openEditor(-1)">{{ t('sharedUsers.add') }}</el-button>
+    <el-button v-if="!isReadonly" size="small" :icon="Plus" @click="openEditor(-1)">{{ t('sharedUsers.add') }}</el-button>
 
     <el-dialog
       v-model="editorVisible"
-      :title="editingIndex < 0 ? t('sharedUsers.add') : t('sharedUsers.editTitle')"
+      :title="isReadonly ? t('viewState.viewItem') : editingIndex < 0 ? t('sharedUsers.add') : t('sharedUsers.editTitle')"
       width="560px"
       append-to-body
       :fullscreen="isMobile"
@@ -32,7 +33,7 @@
       :close-on-press-escape="!totpLoading"
       :show-close="!totpLoading"
     >
-      <el-form v-if="draft" :model="draft" label-width="100px" :label-position="labelPosition" @submit.prevent>
+      <el-form v-if="draft" :model="draft" label-width="100px" :label-position="labelPosition" :disabled="isReadonly" @submit.prevent>
         <el-form-item :label="t('sharedUsers.nameLabel')" required>
           <el-input v-model="draft.name" :placeholder="t('sharedUsers.namePlaceholder')" />
         </el-form-item>
@@ -94,11 +95,11 @@
           <el-input v-model="draft.remark" :placeholder="t('common.remark')" />
         </el-form-item>
       </el-form>
-      <div class="form-help">{{ t('sharedUsers.applyHelp') }}</div>
+      <div v-if="!isReadonly" class="form-help">{{ t('sharedUsers.applyHelp') }}</div>
       <template #footer>
         <!-- 生成 TOTP 密钥的请求返回前不能关闭，否则新密钥只写进被丢弃的副本，二维码却照常弹出 -->
-        <el-button :disabled="totpLoading" @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" :disabled="totpLoading" @click="applyEditor">{{ t('common.confirm') }}</el-button>
+        <el-button :disabled="totpLoading" @click="editorVisible = false">{{ isReadonly ? t('common.close') : t('common.cancel') }}</el-button>
+        <el-button v-if="!isReadonly" type="primary" :disabled="totpLoading" @click="applyEditor">{{ t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
 
@@ -119,9 +120,10 @@
 import { computed, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import QRCode from 'qrcode'
 import { api } from '../api'
+import { isReadonly } from '../nav'
 import { useFormLayout } from '../composables/useIsMobile'
 import { SECRET_MASK, fetchSecret } from '../secrets'
 import type { AuthUser, PasskeyInfo } from '../sharedUsers'

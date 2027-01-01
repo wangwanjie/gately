@@ -11,7 +11,7 @@
       <div class="endpoints">
         <div class="ep main">
           <code ref="discoveryEl" class="mono">{{ issuer + OIDC_DISCOVERY }}</code>
-          <el-button size="small" text :icon="Copy" :aria-label="t('oidc.copy')" @click="copyText(issuer + OIDC_DISCOVERY, { el: discoveryEl })" />
+          <el-button size="small" text :icon="Copy" :disabled="false" :aria-label="t('oidc.copy')" @click="copyText(issuer + OIDC_DISCOVERY, { el: discoveryEl })" />
         </div>
         <div class="form-help">{{ t('oidc.discoveryHelp') }}</div>
         <el-collapse class="more">
@@ -19,7 +19,7 @@
             <div v-for="(path, key) in OIDC_ENDPOINTS" :key="key" class="ep">
               <span class="ep-name">{{ t(`oidc.ep.${key}`) }}</span>
               <code class="mono">{{ issuer + path }}</code>
-              <el-button size="small" text :icon="Copy" :aria-label="t('oidc.copy')" @click="copyText(issuer + path)" />
+              <el-button size="small" text :icon="Copy" :disabled="false" :aria-label="t('oidc.copy')" @click="copyText(issuer + path)" />
             </div>
             <div class="form-help">{{ t('oidc.scopesHelp') }}</div>
           </el-collapse-item>
@@ -37,20 +37,21 @@
             <el-tag v-if="!c.public && c.secret" size="small" type="warning">{{ t('oidc.secretUnsaved') }}</el-tag>
             <el-tag v-if="!c.redirectUris.length" size="small" type="danger">{{ t('oidc.noRedirect') }}</el-tag>
             <span class="item-actions">
-              <el-button text size="small" :icon="Pencil" @click="openEditor(i)">{{ t('common.edit') }}</el-button>
-              <el-button text size="small" type="danger" :icon="Trash2" @click="model.clients.splice(i, 1)">{{ t('common.delete') }}</el-button>
+              <!-- 只读账号所在的表单整体禁用，查看与复制单独保持可用 -->
+              <el-button text size="small" :icon="isReadonly ? Eye : Pencil" :disabled="false" @click="openEditor(i)">{{ isReadonly ? t('viewState.view') : t('common.edit') }}</el-button>
+              <el-button v-if="!isReadonly" text size="small" type="danger" :icon="Trash2" @click="model.clients.splice(i, 1)">{{ t('common.delete') }}</el-button>
             </span>
           </div>
           <div class="meta">
             <span class="mono">Client ID: {{ c.id }}</span>
-            <el-button size="small" text :icon="Copy" :aria-label="t('oidc.copy')" class="copy" @click="copyText(c.id)" />
+            <el-button size="small" text :icon="Copy" :disabled="false" :aria-label="t('oidc.copy')" class="copy" @click="copyText(c.id)" />
             <span v-if="c.redirectUris.length"> · {{ t('oidc.redirectCount', { count: c.redirectUris.length }) }}</span>
             <span> · {{ c.allow.length ? t('oidc.allowCount', { count: c.allow.length }) : t('oidc.allowAll') }}</span>
             <span v-if="c.remark"> · {{ c.remark }}</span>
           </div>
         </div>
         <div class="actions">
-          <el-button size="small" :icon="Plus" @click="openEditor(-1)">{{ t('oidc.addClient') }}</el-button>
+          <el-button v-if="!isReadonly" size="small" :icon="Plus" @click="openEditor(-1)">{{ t('oidc.addClient') }}</el-button>
           <a :href="docs" target="_blank" rel="noopener" class="doc-link">{{ t('oidc.docs') }}</a>
         </div>
       </div>
@@ -58,17 +59,17 @@
 
     <el-dialog
       v-model="editorVisible"
-      :title="editingIndex < 0 ? t('oidc.addClient') : t('oidc.editClient')"
+      :title="isReadonly ? t('viewState.viewItem') : editingIndex < 0 ? t('oidc.addClient') : t('oidc.editClient')"
       width="600px"
       append-to-body
       :fullscreen="isMobile"
       :close-on-click-modal="false"
     >
       <OIDCClientCard v-if="draft" v-model="draft" />
-      <div class="form-help apply-help">{{ t('oidc.applyHelp') }}</div>
+      <div v-if="!isReadonly" class="form-help apply-help">{{ t('oidc.applyHelp') }}</div>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('common.cancel') }}</el-button>
-        <el-button type="primary" @click="applyEditor">{{ t('common.confirm') }}</el-button>
+        <el-button :disabled="false" @click="editorVisible = false">{{ isReadonly ? t('common.close') : t('common.cancel') }}</el-button>
+        <el-button v-if="!isReadonly" type="primary" @click="applyEditor">{{ t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -78,8 +79,9 @@
 import { computed, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Copy, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Copy, Eye, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import OIDCClientCard from './OIDCClientCard.vue'
+import { isReadonly } from '../nav'
 import { copyText } from '../composables/useClipboard'
 import { useFormLayout } from '../composables/useIsMobile'
 import { docsUrl } from '../docsUrl'
