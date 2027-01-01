@@ -94,7 +94,7 @@
           </template>
         </el-dropdown>
         <!-- 布局切换：下拉菜单列出各布局的图标与一句话说明，按钮只显示当前布局 -->
-        <el-dropdown trigger="click" placement="bottom-end" @command="onLayoutCommand">
+        <el-dropdown trigger="click" placement="bottom-end" :max-height="menuMaxH" @command="onLayoutCommand">
           <el-button>
             <component :is="layoutMeta[layoutMode].icon" :size="14" class="btn-ic" />{{ layoutMeta[layoutMode].label }}<ChevronDown :size="14" class="btn-caret" />
           </el-button>
@@ -838,6 +838,9 @@ function readMerge(k: string): boolean {
     return true
   }
 }
+
+// menuMaxH 为窄屏下布局菜单的最大高度：菜单比按钮下方的空间高时在菜单内滚动，底部的合并开关才够得着
+const menuMaxH = computed(() => (rootW.value < 640 ? Math.round(winH.value * 0.45) : undefined))
 
 function onLayoutCommand(c: LayoutMode | 'merge' | 'mergeSites') {
   if (c === 'merge') {
