@@ -101,8 +101,8 @@
   "home": {
     "pill": "Gratuit et open source · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 disponible : limitation de débit par chemin et filtre ASN, Tailscale Services, transmission des journaux vers syslog →",
-      "link": "/fr/news/v0.8.3"
+      "text": "v0.8.4 disponible : connexion par Passkey uniquement, définitions automatiques des Services Tailscale, en-têtes supplémentaires dans les journaux d'accès →",
+      "link": "/fr/news/v0.8.4"
     },
     "titleLine1": "Une seule entrée pour vos services auto-hébergés",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, traversée de NAT, WAF et bannissements, en un seul binaire",

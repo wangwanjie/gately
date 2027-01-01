@@ -101,8 +101,8 @@
   "home": {
     "pill": "無料・オープンソース · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 リリース：パス別レート制限と ASN フィルター、Tailscale Services、syslog へのログ転送 →",
-      "link": "/ja/news/v0.8.3"
+      "text": "v0.8.4 リリース：Passkey のみでログイン、Tailscale Service 定義の自動作成、アクセスログの追加リクエストヘッダー →",
+      "link": "/ja/news/v0.8.4"
     },
     "titleLine1": "セルフホストサービスの統一された入口",
     "titleLine2": "リバースプロキシ、HTTPS、DDNS、NAT 越え、WAF、BAN をひとつのバイナリで",

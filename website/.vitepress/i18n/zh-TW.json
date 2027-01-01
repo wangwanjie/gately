@@ -101,8 +101,8 @@
   "home": {
     "pill": "開源免費 · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 發佈：按路徑限流與 ASN 過濾、Tailscale Services、日誌轉發到 syslog →",
-      "link": "/zh-TW/news/v0.8.3"
+      "text": "v0.8.4 發佈：共用使用者僅 Passkey 登入、Tailscale Service 自動定義、存取日誌附加請求標頭 →",
+      "link": "/zh-TW/news/v0.8.4"
     },
     "titleLine1": "自架服務的統一入口",
     "titleLine2": "反向代理、憑證、動態網域、穿透、WAF 與封鎖，一個程式",

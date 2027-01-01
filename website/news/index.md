@@ -7,6 +7,10 @@ description: Gately 各版本的发布公告与更新说明。
 
 重要版本的发布公告如下，每个版本的完整变更与下载文件见 [GitHub Releases](https://github.com/wangwanjie/gately/releases)。
 
+## [v0.8.4](/news/v0.8.4)
+
+2027 年 1 月 2 日 · 共享用户可以只用 Passkey 登录；Tailscale Service 的定义自动创建、更新与删除；访问日志可附加业务请求头；网络拓扑合并多个端口下的相同域名；证书可以填写中文显示名称；SMB 客户端断线后不再占住文件；修复 API 令牌可借可用性监控探测内网的问题。
+
 ## [v0.8.3](/news/v0.8.3)
 
 2026 年 12 月 31 日 · 修复 GitHub 登录冒用、特殊路径写法绕过站点认证两个高危漏洞，建议尽快升级；Web 服务新增按路径限流、ASN 过滤与请求快筛，分路径规则可以挂导航面板、重定向或静态文件；Tailscale Services 让每个应用有自己的名称；运行日志可转发到 syslog；DuckDNS 可申请通配符证书；Docker 批量升级并行拉取并逐个显示状态；WAF 引擎更新到 coraza 3.9.0。

@@ -101,8 +101,8 @@
   "home": {
     "pill": "Gratuito e de código aberto · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 lançada: limites por caminho e filtro ASN, Tailscale Services, encaminhamento de logs ao syslog →",
-      "link": "/pt-BR/news/v0.8.3"
+      "text": "v0.8.4 lançada: login somente com Passkey, definições automáticas de Tailscale Services, cabeçalhos extras nos logs de acesso →",
+      "link": "/pt-BR/news/v0.8.4"
     },
     "titleLine1": "Uma única entrada para os seus serviços auto-hospedados",
     "titleLine2": "Proxy reverso, HTTPS, DDNS, travessia de NAT, WAF e bloqueios em um único binário",

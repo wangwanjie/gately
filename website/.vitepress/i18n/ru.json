@@ -101,8 +101,8 @@
   "home": {
     "pill": "Бесплатно и с открытым кодом · Apache-2.0",
     "announce": {
-      "text": "Вышла v0.8.3: лимиты по пути и фильтр ASN, Tailscale Services, пересылка журналов в syslog →",
-      "link": "/ru/news/v0.8.3"
+      "text": "Вышла v0.8.4: вход только по Passkey, автоматические определения Tailscale Services, дополнительные заголовки в журнале доступа →",
+      "link": "/ru/news/v0.8.4"
     },
     "titleLine1": "Единый вход для ваших self-hosted сервисов",
     "titleLine2": "Обратный прокси, HTTPS, DDNS, обход NAT, WAF и блокировки в одном бинарном файле",

@@ -7,6 +7,10 @@ description: Anúncios e notas de cada versão do Gately.
 
 Abaixo estão os anúncios das versões principais. Veja as [GitHub Releases](https://github.com/wangwanjie/gately/releases) para as mudanças completas e os downloads de cada versão.
 
+## [v0.8.4](/pt-BR/news/v0.8.4)
+
+2 de janeiro de 2027 · Usuários compartilhados podem entrar somente com Passkey; as definições de Tailscale Services são criadas, atualizadas e excluídas automaticamente; os logs de acesso podem registrar cabeçalhos extras; a topologia de rede agrupa domínios iguais em várias portas; certificados ganham um nome de exibição livre; um cliente SMB desconectado não prende mais arquivos; corrigido: tokens de API podiam sondar a rede interna pelo monitoramento de disponibilidade.
+
 ## [v0.8.3](/pt-BR/news/v0.8.3)
 
 31 de dezembro de 2026 · Corrige duas vulnerabilidades de gravidade alta (falsificação de identidade no login com GitHub e desvio da autenticação de sites por variantes de caminho), atualize o quanto antes; limites de taxa por caminho, filtro ASN e pré-filtro de requisições para os sites; regras de caminho podem servir um painel de navegação, um redirecionamento ou arquivos estáticos; o Tailscale Services dá a cada aplicativo um nome próprio; os logs de execução podem ser encaminhados ao syslog; certificados curinga com DuckDNS; atualizações em lote do Docker baixam em paralelo e mostram cada contêiner; o motor do WAF foi atualizado para o coraza 3.9.0.

@@ -101,8 +101,8 @@
   "home": {
     "pill": "무료 오픈소스 · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 출시: 경로별 속도 제한과 ASN 필터, Tailscale Services, syslog 로그 전달 →",
-      "link": "/ko/news/v0.8.3"
+      "text": "v0.8.4 출시: Passkey 전용 로그인, Tailscale Service 정의 자동 생성, 액세스 로그 추가 요청 헤더 →",
+      "link": "/ko/news/v0.8.4"
     },
     "titleLine1": "셀프 호스팅 서비스를 위한 단일 관문",
     "titleLine2": "리버스 프록시, HTTPS, DDNS, NAT 통과, WAF, 차단을 하나의 바이너리로",

@@ -101,8 +101,8 @@
   "home": {
     "pill": "Free and open source · Apache-2.0",
     "announce": {
-      "text": "v0.8.3 released: per-path rate limits and ASN filtering, Tailscale Services, syslog forwarding →",
-      "link": "/en/news/v0.8.3"
+      "text": "v0.8.4 released: Passkey-only sign-in, automatic Tailscale Service definitions, extra request headers in access logs →",
+      "link": "/en/news/v0.8.4"
     },
     "titleLine1": "One gateway for your self-hosted services",
     "titleLine2": "Reverse proxy, HTTPS, DDNS, NAT traversal, WAF and bans, in one binary",
