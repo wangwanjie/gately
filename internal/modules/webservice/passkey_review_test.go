@@ -40,12 +40,23 @@ func TestPasskeyExactDomainOnly(t *testing.T) {
 		resp.Body.Close()
 		return resp.StatusCode
 	}
+	// 登录页的入口与接口是否可用保持一致：接口返回 404 的域名不显示按钮
+	button := func(host string) bool {
+		_, page := get(t, noRedirect(), addr, host, authPath+"/login", map[string]string{"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
+		return strings.Contains(page, `id="pk-login"`)
+	}
 	if c := try("app.sso.test"); c != http.StatusOK {
 		t.Fatalf("精确域名应可用: %d", c)
+	}
+	if !button("app.sso.test") {
+		t.Fatal("精确域名的登录页应显示 Passkey 入口")
 	}
 	for _, h := range []string{"evil.w.sso.test", "evil.sso.test"} {
 		if c := try(h); c != http.StatusNotFound {
 			t.Fatalf("%s 应返回 404: %d", h, c)
+		}
+		if button(h) {
+			t.Fatalf("%s 的登录页不应显示 Passkey 入口", h)
 		}
 	}
 }

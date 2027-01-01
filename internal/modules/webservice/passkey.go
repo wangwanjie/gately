@@ -668,8 +668,9 @@ func (a *authenticator) passkeyEvent(msg string) {
 }
 
 // passkeyOffered 判断登录页是否展示 Passkey 入口：功能开启、站点使用共享用户，且访问地址可作为 RP ID（不是 IP）。
+// 域名条件与 handlePasskey 一致：默认站点与通配域名站点的接口返回 404，登录页也不显示入口。
 func (a *authenticator) passkeyOffered(r *http.Request, s Site) bool {
-	if !a.passkeyOn.Load() || !s.SharedUsers {
+	if !a.passkeyOn.Load() || !s.SharedUsers || !passkeyHostAllowed(r, s) {
 		return false
 	}
 	_, err := a.passkeyRP(r)
