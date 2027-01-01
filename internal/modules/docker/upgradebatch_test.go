@@ -100,6 +100,18 @@ func TestBatchPullsInParallelSwitchesInOrder(t *testing.T) {
 	if task.Items[3].State != itemPending || task.Items[4].State != itemPending {
 		t.Errorf("超出并发上限的应为等待中: %+v", task.Items)
 	}
+	// 任务先标记为拉取中才发出请求，等三个请求都到达假 Docker 后再放行，否则慢机器上峰值会少算
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		mu.Lock()
+		n := active
+		mu.Unlock()
+		if n == defaultPullConcurrency {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("应有 %d 个拉取请求同时进行，实际 %d", defaultPullConcurrency, n)
+		}
+	}
 	// 放行除第一个以外的全部：它们应停在「镜像已就绪」，不能越过第一个先切换
 	for i := 1; i < len(ids); i++ {
 		close(gates[fmt.Sprintf("app%d:1", i)])
