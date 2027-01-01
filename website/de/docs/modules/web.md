@@ -349,6 +349,16 @@ Wenn auf der Seite Authentifizierungsbenutzer „Passkey-Anmeldung“ aktiviert 
 - Bei Geräteverlust kann ein Administrator den Benutzer auf der Seite Authentifizierungsbenutzer bearbeiten und dessen Passkey löschen (sofort wirksam). Passkeys können nur die Benutzer selbst registrieren. Ändert ein Administrator auf der Seite Authentifizierungsbenutzer das Passwort oder den TOTP-Schlüssel eines Benutzers und speichert, werden alle Passkeys dieses Benutzers gelöscht und müssen neu registriert werden; ändert der Benutzer sein Passwort selbst, bleiben die Passkeys erhalten;
 - Das Web-Dienst-Protokoll hält Registrierung, Löschung, Anmeldung und fehlgeschlagene Versuche mit Passkeys samt Quell-IP fest.
 
+#### Nur Passkey-Anmeldung {#passkey-only}
+
+Ist die Passkey-Anmeldung aktiviert, können Sie zusätzlich „Nur Passkey-Anmeldung“ einschalten, sodass die Passwörter gemeinsamer Benutzer nicht mehr zur Anmeldung taugen:
+
+- Die Anmeldeseite zeigt kein Passwortformular. Basic Auth (auch der Rückgriff für Clients ohne Browser auf Sites mit Web-Authentifizierung) weist Passwörter gemeinsamer Benutzer mit 401 ab, und deren eigenständige Passwortänderung ist abgeschaltet. Skripte, WebDAV- und andere Clients mit gemeinsamen Benutzern können sich nicht mehr anmelden; verwenden Sie dafür Site-Benutzer;
+- Der erste Passkey wird weiterhin unter `/__gately_auth/passkey` mit Benutzername, Passwort (und Bestätigungscode) registriert. Bis dahin kann jeder, der das Passwort kennt, einen registrieren – erledigen Sie dies daher bald. Danach erfordert jedes Hinzufügen oder Löschen eine Bestätigung per Passkey, und den letzten Passkey der aktuellen Domain kann der Benutzer nicht selbst löschen;
+- „Der erste“ gilt je Domain: Mit einer Single-Sign-On-Domain teilt ihn sich die gesamte Domain, sonst registrieren Benutzer auf jeder Site-Domain einen. Eine Single-Sign-On-Domain wird daher empfohlen;
+- Die Standard-Site, Sites mit ausschließlich Wildcard-Domains oder IP-Adressen und Sites nur mit Basic Auth unterstützen keine Passkeys; gemeinsame Benutzer können sich dort nicht anmelden. Die Seite listet diese Sites und Benutzer ohne Passkey vor dem Speichern auf;
+- Site-Benutzer, die Anmeldung über Drittanbieter, gemeinsame Benutzer der Dateidienste und bestehende Sitzungen sind nicht betroffen. Verliert ein Benutzer alle Geräte, löscht der Administrator dessen Passkeys, und der Benutzer kann sich mit seinem Passwort neu registrieren.
+
 ### Erscheinungsbild der Anmeldeseite {#login-page}
 
 Die Anmelde-, Passwortänderungs- und Passkey-Verwaltungsseiten der Web-Authentifizierung (einschließlich der Anmeldeseite auf der [OIDC](/de/docs/modules/oidc)-Aussteller-Domain) lassen sich umgestalten. Öffnen Sie auf der Seite „Auth-Benutzer“ „Erscheinungsbild der Anmeldeseite → Anpassen“:

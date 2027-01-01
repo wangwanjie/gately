@@ -349,6 +349,16 @@ Al activar Inicio de sesión con Passkey en la página Usuarios de autenticació
 - Si se pierde un dispositivo, un administrador puede editar al usuario en la página Usuarios de autenticación y eliminar su Passkey (efecto inmediato). Las Passkeys solo las registran los propios usuarios. Cuando un administrador cambia la contraseña o la clave TOTP de un usuario en la página Usuarios de autenticación y guarda, se eliminan todas las Passkeys de ese usuario, que tendrá que registrarlas de nuevo; el cambio de contraseña hecho por el propio usuario no elimina las Passkeys;
 - El registro del servicio web anota el alta, la eliminación y el inicio de sesión con Passkey, así como los intentos fallidos con la IP de origen.
 
+#### Solo Passkey {#passkey-only}
+
+Con el inicio de sesión con Passkey activado, puede activar también «Solo Passkey» para que las contraseñas de los usuarios compartidos dejen de servir para iniciar sesión:
+
+- La página de acceso no muestra el formulario de contraseña. La autenticación básica (incluida la alternativa para clientes que no son navegadores en sitios con autenticación web) rechaza las contraseñas de los usuarios compartidos con 401, y se desactiva el cambio de contraseña por esos usuarios. Los scripts, clientes WebDAV y similares que usen un usuario compartido ya no podrán acceder; use usuarios del sitio para ellos;
+- La primera Passkey se sigue registrando en `/__gately_auth/passkey` con usuario, contraseña (y código de verificación). Hasta entonces, quien conozca la contraseña puede registrar una, así que hágalo pronto. Cuando ya existe una, añadir o eliminar exige verificarse con una Passkey, y el usuario no puede eliminar la última del dominio actual;
+- «La primera» se cuenta por dominio: con un dominio de inicio de sesión único la comparte todo el dominio; sin él, hay que registrar una en cada dominio de sitio, por lo que se recomienda configurarlo;
+- El sitio predeterminado, los sitios con solo dominios comodín o IP y los que solo usan autenticación básica no admiten Passkeys, así que los usuarios compartidos no podrán iniciar sesión en ellos. Antes de guardar, la página muestra esos sitios y los usuarios sin Passkey;
+- No afecta a los usuarios del sitio, el acceso con terceros, los usuarios compartidos de los servicios de archivos ni las sesiones abiertas. Si un usuario pierde todos sus dispositivos, el administrador puede eliminar sus Passkeys y el usuario podrá registrarse de nuevo con su contraseña.
+
 ### Apariencia de la página de inicio de sesión {#login-page}
 
 Las páginas de inicio de sesión, cambio de contraseña y gestión de Passkey de la autenticación web (incluida la página de inicio de sesión del dominio emisor [OIDC](/es/docs/modules/oidc)) pueden cambiar de apariencia. En la página «Usuarios de autenticación», abre «Apariencia de la página de inicio de sesión → Personalizar»:

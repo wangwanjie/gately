@@ -349,6 +349,16 @@ Turn on Passkey sign-in on the Auth users page and shared users can sign in with
 - When a device is lost, an administrator can open the user on the Auth users page and delete its Passkey (effective immediately). Passkeys can only be registered by the users themselves. When an administrator changes a user's password or TOTP secret on the Auth users page and saves, all of that user's Passkeys are deleted and must be registered again; a self-service password change does not delete Passkeys;
 - The web service log records the registration, deletion, sign-in and failed attempts of Passkeys with the source IP.
 
+#### Passkey-only sign-in {#passkey-only}
+
+With Passkey sign-in on, you can also turn on "Passkey-only sign-in" so shared users' passwords can no longer be used to sign in:
+
+- The login page has no password form. Basic auth (including the fallback for non-browser clients on web auth sites) rejects shared users' passwords with 401, and self-service password changes for shared users are turned off. Scripts, WebDAV and other clients that use a shared user can no longer sign in; use site users for them;
+- The first Passkey is still registered at `/__gately_auth/passkey` with the username, password (and verification code). Until then anyone who knows the password can register one, so do it soon. Once a user has a Passkey, adding or deleting one requires verifying with a Passkey, and the last one for the current domain cannot be deleted by the user;
+- "First" is counted per domain: with a single sign-on domain the whole domain shares it, otherwise users register once on each site domain, so configuring a single sign-on domain is recommended;
+- The default site, sites with only wildcard domains or IP addresses, and sites with only basic auth do not support Passkeys, so shared users cannot sign in there. The page lists these sites, and users without a Passkey, before you save;
+- Site users, third-party sign-in, file service shared users and existing sessions are not affected. If a user loses every device, delete their Passkeys as the administrator and they can register again with their password.
+
 ### Sign-in page appearance {#login-page}
 
 The sign-in, password change and Passkey management pages of web authentication (including the sign-in page on the [OIDC](/en/docs/modules/oidc) issuer domain) can be restyled. On the Auth users page, open "Sign-in page appearance → Customize":

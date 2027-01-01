@@ -349,6 +349,16 @@ Une fois « Connexion par Passkey » activée sur la page Utilisateurs d'authent
 - En cas de perte d'un appareil, un administrateur peut modifier l'utilisateur sur la page Utilisateurs d'authentification et supprimer sa Passkey (effet immédiat). Seuls les utilisateurs peuvent enregistrer leurs Passkeys. Lorsqu'un administrateur modifie le mot de passe ou la clé TOTP d'un utilisateur sur la page Utilisateurs d'authentification et enregistre, toutes les Passkeys de cet utilisateur sont supprimées et doivent être réenregistrées ; le changement de mot de passe en libre-service par l'utilisateur conserve ses Passkeys ;
 - Le journal du service web enregistre l'ajout, la suppression, la connexion et les échecs des Passkeys avec l'adresse IP d'origine.
 
+#### Passkey uniquement {#passkey-only}
+
+Une fois la connexion par Passkey activée, vous pouvez aussi activer « Passkey uniquement » pour que les mots de passe des utilisateurs partagés ne permettent plus de se connecter :
+
+- La page de connexion n'affiche plus le formulaire de mot de passe. L'authentification basique (y compris le repli pour les clients autres que les navigateurs sur les sites à authentification web) refuse les mots de passe des utilisateurs partagés avec un 401, et leur changement de mot de passe en libre-service est désactivé. Les scripts, clients WebDAV et autres qui utilisent un utilisateur partagé ne peuvent plus se connecter ; utilisez des utilisateurs du site ;
+- La première Passkey s'enregistre toujours sur `/__gately_auth/passkey` avec le nom d'utilisateur, le mot de passe (et le code de vérification). D'ici là, toute personne connaissant le mot de passe peut en enregistrer une ; faites-le au plus tôt. Ensuite, tout ajout ou suppression exige une vérification par Passkey, et l'utilisateur ne peut pas supprimer la dernière du domaine actuel ;
+- « La première » se compte par domaine : avec un domaine d'authentification unique, elle vaut pour tout le domaine ; sinon, il faut en enregistrer une sur chaque domaine de site. Il est donc recommandé d'en configurer un ;
+- Le site par défaut, les sites n'ayant que des domaines génériques ou des IP et ceux limités à l'authentification basique ne prennent pas en charge les Passkeys : les utilisateurs partagés ne pourront pas s'y connecter. La page liste ces sites et les utilisateurs sans Passkey avant l'enregistrement ;
+- Les utilisateurs du site, la connexion tierce, les utilisateurs partagés des services de fichiers et les sessions ouvertes ne sont pas concernés. Si un utilisateur perd tous ses appareils, l'administrateur supprime ses Passkeys et l'utilisateur peut en enregistrer une nouvelle avec son mot de passe.
+
 ### Apparence de la page de connexion {#login-page}
 
 Les pages de connexion, de changement de mot de passe et de gestion des Passkeys de l’authentification web (y compris la page de connexion du domaine émetteur [OIDC](/fr/docs/modules/oidc)) peuvent changer d’apparence. Sur la page « Utilisateurs d'auth », ouvrez « Apparence de la page de connexion → Personnaliser » :

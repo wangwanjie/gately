@@ -349,6 +349,16 @@ Ao ativar Login com Passkey na página Usuários de autenticação, os usuários
 - Se um dispositivo for perdido, um administrador pode editar o usuário na página Usuários de autenticação e excluir sua Passkey (efeito imediato). As Passkeys só podem ser registradas pelos próprios usuários. Quando um administrador altera e salva a senha ou a chave TOTP de um usuário na página Usuários de autenticação, todas as Passkeys desse usuário são excluídas e ele precisa registrá-las de novo; a troca de senha feita pelo próprio usuário não exclui as Passkeys;
 - O log do serviço web registra cadastro, exclusão, login e tentativas com falha de Passkeys com o IP de origem.
 
+#### Somente Passkey {#passkey-only}
+
+Com o login com Passkey ativado, você também pode ativar "Somente Passkey" para que as senhas dos usuários compartilhados não sirvam mais para entrar:
+
+- A página de login não mostra o formulário de senha. A autenticação básica (inclusive a alternativa para clientes que não são navegadores em sites com autenticação web) recusa as senhas dos usuários compartilhados com 401, e a troca de senha por esses usuários é desativada. Scripts, clientes WebDAV e outros que usam um usuário compartilhado não conseguirão mais entrar; use usuários do site para eles;
+- A primeira Passkey continua sendo registrada em `/__gately_auth/passkey` com usuário, senha (e código de verificação). Até lá, quem souber a senha pode registrar uma, então faça isso logo. Depois, adicionar ou excluir exige verificação com uma Passkey, e o usuário não pode excluir a última do domínio atual;
+- "A primeira" é contada por domínio: com um domínio de login único, ela vale para todo o domínio; sem ele, é preciso registrar uma em cada domínio de site, por isso recomendamos configurá-lo;
+- O site padrão, os sites só com domínios curinga ou IPs e os sites só com autenticação básica não oferecem suporte a Passkeys, e os usuários compartilhados não conseguirão entrar neles. Antes de salvar, a página lista esses sites e os usuários sem Passkey;
+- Usuários do site, login de terceiros, usuários compartilhados dos serviços de arquivos e sessões abertas não são afetados. Se um usuário perder todos os dispositivos, o administrador exclui as Passkeys dele e o usuário pode registrar de novo com a senha.
+
 ### Aparência da página de login {#login-page}
 
 As páginas de login, alteração de senha e gerenciamento de Passkey da autenticação web (incluindo a página de login do domínio emissor [OIDC](/pt-BR/docs/modules/oidc)) podem mudar de aparência. Na página «Usuários de autenticação», abra «Aparência da página de login → Personalizar»:
