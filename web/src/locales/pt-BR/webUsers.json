@@ -2,6 +2,12 @@
   "title": "Usuários de autenticação",
   "desc": "Usuários compartilhados e provedor de identidade OIDC do serviço web: a autenticação web e básica dos sites e os apps que entram via OIDC usam estas contas",
   "usersDesc": "Vale para todos os sites e apps OIDC assim que salvar",
+  "passkeyOnly": {
+    "noPasskey": "Usuários compartilhados sem Passkey: {users}. Até que a primeira seja registrada, quem souber a senha pode registrar uma; conclua isso o quanto antes.",
+    "unsupported": "Estes sites não oferecem suporte a Passkeys (site padrão, somente domínios curinga ou IPs, ou somente autenticação básica), e os usuários compartilhados não conseguirão entrar: {sites}.",
+    "confirmTitle": "Ativar somente Passkey",
+    "confirmOk": "Ativar e salvar"
+  },
   "sites": {
     "title": "Sites que usam usuários compartilhados",
     "count": "{on} de {total} selecionados",

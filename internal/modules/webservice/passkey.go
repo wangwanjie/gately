@@ -32,6 +32,8 @@ import (
 //   - 挑战随机、一次性、3 分钟有效，并绑定用途（登录/注册）、域名与注册的用户；挂起数量全局与按来源地址都有上限
 //   - 登录失败与密码登录共用限流与自动封禁；跨站请求（Origin 缺失或与域名不一致）一律拒绝
 //   - 注册、查看与删除先在页面验证用户名、密码与动态验证码，换得 5 分钟有效、绑定凭据指纹的令牌
+//   - 仅 Passkey 登录（passkeyOnly）时密码只能用来在当前 RP ID 下注册第一个 Passkey：已有 Passkey 的用户须用它验证身份，
+//     否则拿到密码的人仍可自行注册 Passkey 再登录，绕过限制
 //   - 签名计数必须递增（有计数的验证器），并按原子方式落盘，克隆的凭据无法重放
 
 const (
@@ -55,6 +57,8 @@ const (
 const (
 	pkLogin    = "login"
 	pkRegister = "register"
+	// pkManage 为仅 Passkey 登录时，用已注册的 Passkey 进入管理页
+	pkManage = "manage"
 )
 
 type passkeyChallenge struct {
@@ -236,23 +240,55 @@ type pkStep struct {
 	Cred  string `json:"c"`
 	Host  string `json:"h"`
 	Scope string `json:"s"`
+	// Key 为验证身份所用 Passkey 的标识，用密码验证时为空；该 Passkey 被删除后令牌失效
+	Key string `json:"k,omitempty"`
 }
 
-func (a *authenticator) pkStepUser(token, host string, s Site) (AuthUser, bool) {
+// sharedPasswordOff 判断共享用户是否只能用 Passkey 登录。两个开关都打开才生效：
+// 手工编辑配置只留下 passkeyOnly 时仍按密码登录，避免所有共享用户都无法登录。
+func (a *authenticator) sharedPasswordOff() bool {
+	return a.passkeyOn.Load() && a.passkeyOnly.Load()
+}
+
+// hasPasskeyFor 判断用户在 rp 下是否已有 Passkey。凭据只能在注册时的 RP ID 下使用，
+// 没有单点登录域时用户需要在每个站点域名分别注册，所以「首个」按 RP ID 判断。
+func hasPasskeyFor(u AuthUser, rp string) bool {
+	return slices.ContainsFunc(u.Passkeys, func(c webauthn.Credential) bool { return c.RPID == rp })
+}
+
+// stepAllowed 判断管理令牌能否继续使用：用 Passkey 验证的令牌要求该 Passkey 仍存在；
+// 仅 Passkey 登录时，用密码验证的令牌只在用户于 rp 下还没有 Passkey 时有效。
+func (a *authenticator) stepAllowed(u AuthUser, key, rp string) bool {
+	if key != "" {
+		return slices.ContainsFunc(u.Passkeys, func(c webauthn.Credential) bool { return c.ID == key })
+	}
+	return !a.sharedPasswordOff() || !hasPasskeyFor(u, rp)
+}
+
+// issuePKStep 签发管理令牌，key 为验证身份所用的 Passkey 标识（密码验证时为空）。
+func (a *authenticator) issuePKStep(r *http.Request, s Site, u AuthUser, key string) string {
+	return a.signBlob("pk-step", pkStep{User: u.ID, Cred: a.sharedCred(u), Host: hostOnly(r.Host), Scope: s.scope, Key: key}, passkeyStepTTL)
+}
+
+// pkStepUser 校验管理令牌，返回对应的用户与验证身份所用的 Passkey 标识。
+func (a *authenticator) pkStepUser(token, host, rp string, s Site) (AuthUser, string, bool) {
 	var st pkStep
 	if err := a.verifyBlob("pk-step", token, &st); err != nil || st.Host != host || st.Scope != s.scope {
-		return AuthUser{}, false
+		return AuthUser{}, "", false
 	}
 	env := a.shared.get()
 	name, ok := env.byID[st.User]
 	if !ok {
-		return AuthUser{}, false
+		return AuthUser{}, "", false
 	}
 	u := env.users[name]
 	if !hmac.Equal([]byte(st.Cred), []byte(a.sharedCred(u))) {
-		return AuthUser{}, false
+		return AuthUser{}, "", false
 	}
-	return u, true
+	if !a.stepAllowed(u, st.Key, rp) {
+		return AuthUser{}, "", false
+	}
+	return u, st.Key, true
 }
 
 // pkError 写出 JSON 错误，提示按访客语言翻译。
@@ -308,25 +344,36 @@ func (a *authenticator) handlePasskey(w http.ResponseWriter, r *http.Request, s 
 	}
 	switch sub {
 	case "/login/begin":
-		a.passkeyLoginBegin(w, r, rp, ip)
+		a.passkeyAssertBegin(w, r, pkLogin, rp, ip)
 	case "/login/finish":
 		a.passkeyLoginFinish(w, r, s, rp, origin, ip)
 	case "/manage/auth":
-		a.passkeyManageAuth(w, r, s, ip)
+		a.passkeyManageAuth(w, r, s, rp, ip)
+	case "/manage/verify/begin", "/manage/verify/finish":
+		// 只在仅 Passkey 登录时提供：其余情况沿用密码与动态验证码验证身份
+		if !a.sharedPasswordOff() {
+			http.NotFound(w, r)
+			return
+		}
+		if sub == "/manage/verify/begin" {
+			a.passkeyAssertBegin(w, r, pkManage, rp, ip)
+		} else {
+			a.passkeyManageVerify(w, r, s, rp, origin, ip)
+		}
 	case "/manage/begin":
 		a.passkeyRegisterBegin(w, r, s, rp, ip)
 	case "/manage/finish":
 		a.passkeyRegisterFinish(w, r, s, rp, origin, ip)
 	case "/manage/delete":
-		a.passkeyDelete(w, r, s, ip)
+		a.passkeyDelete(w, r, s, rp, ip)
 	default:
 		http.NotFound(w, r)
 	}
 }
 
-// passkeyLoginBegin 下发登录参数：不指定凭据，由验证器列出该域名下可用的 Passkey（可发现凭据）。
-func (a *authenticator) passkeyLoginBegin(w http.ResponseWriter, r *http.Request, rp, ip string) {
-	ch, ok := a.pkChal.issue(pkLogin, "", hostOnly(r.Host), limitKey(ip))
+// passkeyAssertBegin 下发验证参数，kind 为用途（登录或进入管理页）：不指定凭据，由验证器列出该域名下可用的 Passkey（可发现凭据）。
+func (a *authenticator) passkeyAssertBegin(w http.ResponseWriter, r *http.Request, kind, rp, ip string) {
+	ch, ok := a.pkChal.issue(kind, "", hostOnly(r.Host), limitKey(ip))
 	if !ok {
 		pkError(w, r, http.StatusTooManyRequests, "请求过于频繁，请稍后再试")
 		return
@@ -358,18 +405,15 @@ func (a *authenticator) passkeyLoginFinish(w http.ResponseWriter, r *http.Reques
 		pkError(w, r, http.StatusTooManyRequests, reserveDenyText(res))
 		return
 	}
-	u, cred, err := a.passkeyVerifyLogin(r, req, rp, origin)
-	if err == nil {
-		// 落盘新的签名计数；重放（计数未递增）、Passkey 已在此期间被删除、保存失败都拒绝登录：
-		// 新计数没有保存时，克隆的凭据可以重放同一个计数
-		if perr := a.persistPasskeyUse(u, cred); perr != nil {
-			err = fmt.Errorf("用户 %s: %w", u.Name, perr)
-		}
-	}
+	u, _, err := a.passkeyAssert(r, req, pkLogin, rp, origin)
 	a.release(key, err == nil)
 	if err != nil {
 		a.passkeyEvent(fmt.Sprintf("来自 %s 的共享用户 Passkey 登录失败: %v", ip, err))
-		pkError(w, r, http.StatusUnauthorized, "Passkey 验证失败，请重试或改用密码登录")
+		msg := "Passkey 验证失败，请重试或改用密码登录"
+		if a.sharedPasswordOff() {
+			msg = "Passkey 验证失败，请重试"
+		}
+		pkError(w, r, http.StatusUnauthorized, msg)
 		return
 	}
 	a.issueSharedSession(w, r, s, u)
@@ -380,9 +424,22 @@ func (a *authenticator) passkeyLoginFinish(w http.ResponseWriter, r *http.Reques
 // errPasskeyReplay 表示签名计数没有递增，凭据可能被克隆。
 var errPasskeyReplay = errors.New("签名计数未递增，凭据可能被克隆")
 
-// passkeyVerifyLogin 校验挑战、查找凭据所属用户并验证断言，返回用户与带有新签名计数的凭据副本。
-func (a *authenticator) passkeyVerifyLogin(r *http.Request, req passkeyLoginRequest, rp, origin string) (AuthUser, webauthn.Credential, error) {
-	if _, ok := a.pkChal.consume(req.Challenge, pkLogin, hostOnly(r.Host)); !ok {
+// passkeyAssert 验证断言并记录凭据的使用，返回用户与凭据标识。
+// 重放（计数未递增）、Passkey 已在此期间被删除、保存失败都视为验证失败：新计数没有保存时，克隆的凭据可以重放同一个计数。
+func (a *authenticator) passkeyAssert(r *http.Request, req passkeyLoginRequest, kind, rp, origin string) (AuthUser, string, error) {
+	u, cred, err := a.passkeyVerify(r, req, kind, rp, origin)
+	if err != nil {
+		return AuthUser{}, "", err
+	}
+	if err := a.persistPasskeyUse(u, cred); err != nil {
+		return AuthUser{}, "", fmt.Errorf("用户 %s: %w", u.Name, err)
+	}
+	return u, cred.ID, nil
+}
+
+// passkeyVerify 校验挑战（用途须为 kind）、查找凭据所属用户并验证断言，返回用户与带有新签名计数的凭据副本。
+func (a *authenticator) passkeyVerify(r *http.Request, req passkeyLoginRequest, kind, rp, origin string) (AuthUser, webauthn.Credential, error) {
+	if _, ok := a.pkChal.consume(req.Challenge, kind, hostOnly(r.Host)); !ok {
 		return AuthUser{}, webauthn.Credential{}, errors.New("挑战不存在或已过期")
 	}
 	env := a.shared.get()
@@ -448,7 +505,9 @@ type passkeyAuthRequest struct {
 }
 
 // passkeyManageAuth 验证用户名、密码与动态验证码（与自助改密相同的限流与封禁），成功后返回管理令牌与已注册的 Passkey。
-func (a *authenticator) passkeyManageAuth(w http.ResponseWriter, r *http.Request, s Site, ip string) {
+// 仅 Passkey 登录时只接受在 rp 下还没有 Passkey 的用户（注册首个）；已有 Passkey 的用户与密码错误返回相同的提示，
+// 并同样计入失败次数，不能借此试出密码是否正确。
+func (a *authenticator) passkeyManageAuth(w http.ResponseWriter, r *http.Request, s Site, rp, ip string) {
 	var req passkeyAuthRequest
 	if err := httpx.ReadJSON(r, &req); err != nil {
 		pkError(w, r, http.StatusBadRequest, "请求格式错误")
@@ -465,9 +524,13 @@ func (a *authenticator) passkeyManageAuth(w http.ResponseWriter, r *http.Request
 		return
 	}
 	u, ok := a.shared.get().checkPassword(name, req.Password)
-	if !ok {
+	if !ok || !a.stepAllowed(u, "", rp) {
 		a.release(key, false)
-		pkError(w, r, http.StatusUnauthorized, "用户名或密码错误")
+		msg := "用户名或密码错误"
+		if a.sharedPasswordOff() {
+			msg = "用户名或密码错误，或该账号已注册 Passkey（请用 Passkey 验证身份）"
+		}
+		pkError(w, r, http.StatusUnauthorized, msg)
 		return
 	}
 	if u.TOTPSecret != "" {
@@ -478,8 +541,30 @@ func (a *authenticator) passkeyManageAuth(w http.ResponseWriter, r *http.Request
 		}
 	}
 	a.release(key, true)
-	token := a.signBlob("pk-step", pkStep{User: u.ID, Cred: a.sharedCred(u), Host: hostOnly(r.Host), Scope: s.scope}, passkeyStepTTL)
-	pkJSON(w, map[string]any{"token": token, "username": u.Name, "passkeys": passkeyInfos(u.Passkeys)})
+	pkJSON(w, map[string]any{"token": a.issuePKStep(r, s, u, ""), "username": u.Name, "passkeys": passkeyInfos(u.Passkeys)})
+}
+
+// passkeyManageVerify 用已注册的 Passkey 验证身份（仅 Passkey 登录时），成功后返回管理令牌与已注册的 Passkey。
+// 与登录使用不同用途的挑战，限流与封禁相同。
+func (a *authenticator) passkeyManageVerify(w http.ResponseWriter, r *http.Request, s Site, rp, origin, ip string) {
+	var req passkeyLoginRequest
+	if err := httpx.ReadJSON(r, &req); err != nil {
+		pkError(w, r, http.StatusBadRequest, "请求格式错误")
+		return
+	}
+	key := limitKey(ip)
+	if res := a.reserve(r.Context(), key); res != reserveOK {
+		pkError(w, r, http.StatusTooManyRequests, reserveDenyText(res))
+		return
+	}
+	u, cred, err := a.passkeyAssert(r, req, pkManage, rp, origin)
+	a.release(key, err == nil)
+	if err != nil {
+		a.passkeyEvent(fmt.Sprintf("来自 %s 的共享用户 Passkey 身份验证失败: %v", ip, err))
+		pkError(w, r, http.StatusUnauthorized, "Passkey 验证失败，请重试")
+		return
+	}
+	pkJSON(w, map[string]any{"token": a.issuePKStep(r, s, u, cred), "username": u.Name, "passkeys": passkeyInfos(u.Passkeys)})
 }
 
 type passkeyTokenRequest struct {
@@ -493,7 +578,7 @@ func (a *authenticator) passkeyRegisterBegin(w http.ResponseWriter, r *http.Requ
 		pkError(w, r, http.StatusBadRequest, "请求格式错误")
 		return
 	}
-	u, ok := a.pkStepUser(req.Token, hostOnly(r.Host), s)
+	u, _, ok := a.pkStepUser(req.Token, hostOnly(r.Host), rp, s)
 	if !ok {
 		pkError(w, r, http.StatusUnauthorized, "验证已超时，请重新验证身份")
 		return
@@ -553,7 +638,7 @@ func (a *authenticator) passkeyRegisterFinish(w http.ResponseWriter, r *http.Req
 		pkError(w, r, http.StatusBadRequest, "请求格式错误")
 		return
 	}
-	u, ok := a.pkStepUser(req.Token, hostOnly(r.Host), s)
+	u, stepKey, ok := a.pkStepUser(req.Token, hostOnly(r.Host), rp, s)
 	if !ok {
 		pkError(w, r, http.StatusUnauthorized, "验证已超时，请重新验证身份")
 		return
@@ -583,6 +668,10 @@ func (a *authenticator) passkeyRegisterFinish(w http.ResponseWriter, r *http.Req
 		if all[i].Name != u.Name || a.sharedCred(all[i]) != a.sharedCred(u) {
 			return nil, errPasswordChanged
 		}
+		// 在配置锁内再检查一次：同一个密码令牌并发注册时，只有第一个能成功（仅 Passkey 登录时）
+		if !a.stepAllowed(all[i], stepKey, rp) {
+			return nil, errPasswordChanged
+		}
 		if len(all[i].Passkeys) >= maxUserPasskeys {
 			return nil, errPasskeyLimit
 		}
@@ -600,7 +689,12 @@ func (a *authenticator) passkeyRegisterFinish(w http.ResponseWriter, r *http.Req
 		return
 	}
 	a.passkeyEvent(fmt.Sprintf("共享用户 %s 从 %s 注册了 Passkey: %s", u.Name, ip, name))
-	pkJSON(w, map[string]any{"passkeys": passkeyInfos(updated)})
+	out := map[string]any{"passkeys": passkeyInfos(updated)}
+	if a.sharedPasswordOff() && stepKey == "" {
+		// 密码令牌在注册首个 Passkey 后失效；本次注册已用新 Passkey 做过用户验证，换发绑定它的令牌以便继续管理
+		out["token"] = a.issuePKStep(r, s, u, cred.ID)
+	}
+	pkJSON(w, out)
 }
 
 type passkeyDeleteRequest struct {
@@ -608,13 +702,13 @@ type passkeyDeleteRequest struct {
 	ID    string `json:"id"`
 }
 
-func (a *authenticator) passkeyDelete(w http.ResponseWriter, r *http.Request, s Site, ip string) {
+func (a *authenticator) passkeyDelete(w http.ResponseWriter, r *http.Request, s Site, rp, ip string) {
 	var req passkeyDeleteRequest
 	if err := httpx.ReadJSON(r, &req); err != nil {
 		pkError(w, r, http.StatusBadRequest, "请求格式错误")
 		return
 	}
-	u, ok := a.pkStepUser(req.Token, hostOnly(r.Host), s)
+	u, stepKey, ok := a.pkStepUser(req.Token, hostOnly(r.Host), rp, s)
 	if !ok {
 		pkError(w, r, http.StatusUnauthorized, "验证已超时，请重新验证身份")
 		return
@@ -632,6 +726,17 @@ func (a *authenticator) passkeyDelete(w http.ResponseWriter, r *http.Request, s 
 		if j < 0 {
 			return nil, errPasskeyNotFound
 		}
+		if a.sharedPasswordOff() {
+			// 密码令牌只用于注册首个 Passkey，不能删除（用户在其他域名下可能已有 Passkey）
+			if stepKey == "" {
+				return nil, errPasskeyNeedVerify
+			}
+			left := slices.Delete(slices.Clone(all[i].Passkeys), j, j+1)
+			if all[i].Passkeys[j].RPID == rp && !hasPasskeyFor(AuthUser{Passkeys: left}, rp) {
+				// 删掉后无法再登录，且又能凭密码注册
+				return nil, errPasskeyLast
+			}
+		}
 		updated = slices.Delete(slices.Clone(all[i].Passkeys), j, j+1)
 		return updated, nil
 	})
@@ -646,6 +751,12 @@ func (a *authenticator) passkeyDelete(w http.ResponseWriter, r *http.Request, s 
 // errPasskeyNotFound 表示要删除的 Passkey 不存在。
 var errPasskeyNotFound = errors.New("Passkey 不存在")
 
+// 仅 Passkey 登录时删除被拒绝的原因
+var (
+	errPasskeyNeedVerify = errors.New("请先用 Passkey 验证身份，再删除 Passkey")
+	errPasskeyLast       = errors.New("只能使用 Passkey 登录时，不能删除此域名下的最后一个 Passkey")
+)
+
 // passkeySaveError 把保存回调的错误转成访客提示；其余错误只给统一提示，详细原因写日志。
 func (a *authenticator) passkeySaveError(w http.ResponseWriter, r *http.Request, u AuthUser, ip string, err error) {
 	switch {
@@ -653,7 +764,7 @@ func (a *authenticator) passkeySaveError(w http.ResponseWriter, r *http.Request,
 		pkError(w, r, http.StatusUnauthorized, "验证已超时，请重新验证身份")
 	case errors.Is(err, errPasskeyNotFound):
 		pkError(w, r, http.StatusNotFound, err.Error())
-	case errors.Is(err, errPasskeyLimit), errors.Is(err, errPasskeyDup):
+	case errors.Is(err, errPasskeyLimit), errors.Is(err, errPasskeyDup), errors.Is(err, errPasskeyNeedVerify), errors.Is(err, errPasskeyLast):
 		pkError(w, r, http.StatusBadRequest, err.Error())
 	default:
 		a.passkeyEvent(fmt.Sprintf("共享用户 %s 从 %s 保存 Passkey 时失败: %v", u.Name, ip, err))
@@ -682,7 +793,7 @@ func (a *authenticator) passkeyPage(w http.ResponseWriter, r *http.Request, s Si
 	lang := i18n.RequestLang(r)
 	host := hostOnly(r.Host)
 	base := s.authPrefix()
-	data := map[string]any{"Host": host, "Base": base + passkeyPath, "LoginURL": base + "/login"}
+	data := map[string]any{"Host": host, "Base": base + passkeyPath, "LoginURL": base + "/login", "Only": a.sharedPasswordOff()}
 	if _, err := a.passkeyRP(r); err != nil {
 		data["Error"] = i18n.Tr(lang, err.Error())
 	}

@@ -4257,6 +4257,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `oauthProviders` | 配列 of `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | 配列 of string |
 | `realIPHeaders` | 配列 of string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | 配列 of `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | 配列 of `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | 配列 of `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | 配列 of `webservice.UserSite` |
 | `ssoDomains` | 配列 of string |

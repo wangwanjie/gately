@@ -4257,6 +4257,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `oauthProviders` | Массив из `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Массив из string |
 | `realIPHeaders` | Массив из string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | Массив из `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Массив из `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | `authUsers` | Массив из `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Массив из `webservice.UserSite` |
 | `ssoDomains` | Массив из string |

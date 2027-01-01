@@ -2,6 +2,12 @@
   "title": "Auth users",
   "desc": "Shared users and the OIDC identity provider of the Web service: site web auth, basic auth and apps signing in through OIDC all use these accounts",
   "usersDesc": "Takes effect on all sites and OIDC apps once saved",
+  "passkeyOnly": {
+    "noPasskey": "Shared users without a Passkey: {users}. Until the first Passkey is registered, anyone who knows the password can register one, so have them do it soon.",
+    "unsupported": "These sites do not support Passkeys (default site, only wildcard domains or IP addresses, or basic auth only), so shared users will not be able to sign in: {sites}.",
+    "confirmTitle": "Turn on Passkey-only sign-in",
+    "confirmOk": "Turn on and save"
+  },
   "sites": {
     "title": "Sites using shared users",
     "count": "{on} of {total} selected",

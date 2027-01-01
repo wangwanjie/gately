@@ -4257,6 +4257,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `oauthProviders` | Array de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Array de string |
 | `realIPHeaders` | Array de string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `authUsers` | Array de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array de `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `authUsers` | Array de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array de `webservice.UserSite` |
 | `ssoDomains` | Array de string |

@@ -2,6 +2,12 @@
   "title": "认证用户",
   "desc": "Web 服务的共享认证用户与 OIDC 身份提供方：站点的网页认证、基本认证与接入 OIDC 的应用共用这里的账号",
   "usersDesc": "保存后各站点与 OIDC 应用立即生效",
+  "passkeyOnly": {
+    "noPasskey": "还没有 Passkey 的共享用户：{users}。注册第一个 Passkey 之前，知道其密码的人可以抢先注册，请尽快完成。",
+    "unsupported": "以下站点不支持 Passkey（默认站点、只填写了通配域名或 IP，或只开启了基本认证），共享用户将无法登录：{sites}。",
+    "confirmTitle": "开启仅 Passkey 登录",
+    "confirmOk": "开启并保存"
+  },
   "sites": {
     "title": "使用共享用户的站点",
     "count": "已勾选 {on} / {total}",

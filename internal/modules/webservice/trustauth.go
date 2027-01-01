@@ -49,9 +49,9 @@ func (a *authenticator) basicTrustKey(s Site, name, pass string) [32]byte {
 }
 
 // sharedBasicCred 返回共享用户当前用于基本认证的凭据指纹；站点未开启共享用户、用户不存在或启用了 TOTP
-// （基本认证无法输入验证码）时返回空
+// （基本认证无法输入验证码）、或只允许 Passkey 登录时返回空，此前缓存的凭据也随之失效
 func (a *authenticator) sharedBasicCred(s Site, name string) string {
-	if !s.SharedUsers {
+	if !s.SharedUsers || a.sharedPasswordOff() {
 		return ""
 	}
 	u, ok := a.shared.get().users[name]

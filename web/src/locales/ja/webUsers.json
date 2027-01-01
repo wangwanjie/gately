@@ -2,6 +2,12 @@
   "title": "認証ユーザー",
   "desc": "Web サービスの共有ユーザーと OIDC ID プロバイダー。サイトの Web 認証・Basic 認証と OIDC でログインするアプリがここのアカウントを共用します",
   "usersDesc": "保存すると全サイトと OIDC アプリに即時反映されます",
+  "passkeyOnly": {
+    "noPasskey": "Passkey をまだ登録していない共有ユーザー：{users}。最初の Passkey が登録されるまでは、パスワードを知っている人が先に登録できるため、早めに登録してください。",
+    "unsupported": "次のサイトは Passkey に対応していないため（デフォルトサイト、ワイルドカードドメインまたは IP のみ、Basic 認証のみ）、共有ユーザーはログインできなくなります：{sites}。",
+    "confirmTitle": "Passkey のみのログインを有効化",
+    "confirmOk": "有効にして保存"
+  },
   "sites": {
     "title": "共有ユーザーを使うサイト",
     "count": "{total} 件中 {on} 件を選択",

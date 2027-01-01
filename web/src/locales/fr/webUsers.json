@@ -2,6 +2,12 @@
   "title": "Utilisateurs d'auth",
   "desc": "Utilisateurs partagés et fournisseur d'identité OIDC du service web : l'auth Web et Basic des sites et les applications connectées via OIDC utilisent ces comptes",
   "usersDesc": "S'applique à tous les sites et applications OIDC dès l'enregistrement",
+  "passkeyOnly": {
+    "noPasskey": "Utilisateurs partagés sans Passkey : {users}. Tant que la première n'est pas enregistrée, toute personne connaissant le mot de passe peut en enregistrer une ; faites-le au plus tôt.",
+    "unsupported": "Ces sites ne prennent pas en charge les Passkeys (site par défaut, uniquement des domaines génériques ou des IP, ou authentification basique seule) ; les utilisateurs partagés ne pourront pas s'y connecter : {sites}.",
+    "confirmTitle": "Activer la connexion par Passkey uniquement",
+    "confirmOk": "Activer et enregistrer"
+  },
   "sites": {
     "title": "Sites utilisant les utilisateurs partagés",
     "count": "{on} sur {total} sélectionnés",

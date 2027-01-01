@@ -6956,6 +6956,9 @@
           "passkeyLogin": {
             "type": "boolean"
           },
+          "passkeyOnly": {
+            "type": "boolean"
+          },
           "realIPFrom": {
             "items": {
               "type": "string"
@@ -8077,6 +8080,9 @@
           "passkeyLogin": {
             "type": "boolean"
           },
+          "passkeyOnly": {
+            "type": "boolean"
+          },
           "selfServicePassword": {
             "type": "boolean"
           },
@@ -8110,6 +8116,9 @@
             "$ref": "#/components/schemas/webservice.OIDCSettings"
           },
           "passkeyLogin": {
+            "type": "boolean"
+          },
+          "passkeyOnly": {
             "type": "boolean"
           },
           "selfServicePassword": {

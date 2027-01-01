@@ -32,7 +32,8 @@ type fileUserStore interface {
 
 // selfServiceKinds 返回站点上可以自助修改密码的账号类型：共享认证用户要求站点开启了“使用共享用户”。
 func (a *authenticator) selfServiceKinds(s Site) (auth, file bool) {
-	auth = a.selfAuth.Load() && s.SharedUsers
+	// 仅 Passkey 登录时共享用户的密码不再用于登录，改密入口一并关闭
+	auth = a.selfAuth.Load() && s.SharedUsers && !a.sharedPasswordOff()
 	file = a.files != nil && a.files.SelfService()
 	return auth, file
 }

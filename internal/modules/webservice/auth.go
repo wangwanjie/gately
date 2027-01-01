@@ -64,6 +64,8 @@ type authenticator struct {
 	files    fileUserStore
 	// passkeyOn 为是否允许共享用户使用 Passkey；pkChal 为已下发的挑战，见 passkey.go
 	passkeyOn atomic.Bool
+	// passkeyOnly 为共享用户只能用 Passkey 登录，判断时用 sharedPasswordOff
+	passkeyOnly atomic.Bool
 	// lanNets 为全局额外内网网段（Settings.LANCIDRs），设置保存时整体替换，见 lan.go
 	lanNets atomic.Pointer[[]netip.Prefix]
 	// logHeaders 为额外写入访问日志的请求头设置（Settings.LogRequestHeaders），设置保存时整体替换，见 logheaders.go
@@ -491,8 +493,10 @@ func (a *authenticator) checkUser(w http.ResponseWriter, r *http.Request, s Site
 			return visitor{}, false
 		}
 	}
-	// 基本认证（网页认证对非浏览器的回退）；只配置了第三方身份时非浏览器无法登录
-	if len(s.Users) == 0 && !s.SharedUsers {
+	// 基本认证（网页认证对非浏览器的回退）；只配置了第三方身份时非浏览器无法登录。
+	// 共享用户只能用 Passkey 登录时不接受其密码（基本认证无法完成 Passkey 验证），站点用户不受影响
+	sharedBasic := s.SharedUsers && !a.sharedPasswordOff()
+	if len(s.Users) == 0 && !sharedBasic {
 		http.Error(w, "401 Unauthorized", http.StatusUnauthorized)
 		return visitor{}, false
 	}
@@ -511,7 +515,7 @@ func (a *authenticator) checkUser(w http.ResponseWriter, r *http.Request, s Site
 		v := visitor{names: []string{name}}
 		// shared 表示按共享用户通过
 		shared := false
-		if !valid && s.SharedUsers {
+		if !valid && sharedBasic {
 			// 基本认证无法输入动态验证码，启用了 TOTP 的共享用户只能通过网页登录
 			if u, ok := a.shared.get().checkPassword(name, pass); ok && u.TOTPSecret == "" {
 				valid, shared = true, true
@@ -555,8 +559,9 @@ const loginSrc = `{{define "body"}}<section class="card login"{{if .Pending}} ar
 <div class="oauth">{{range .Providers}}<a class="btn ghost" href="{{$.StartURL}}?p={{.Key}}&next={{$.Next}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>{{printf $.T.loginWith .Name}}</a>{{end}}</div>{{end}}
 {{if .Passkey}}<div class="pk" id="pk-box" hidden>{{if not .Providers}}{{if .HasPassword}}<div class="or">{{.T.or}}</div>{{else}}<div class="gap"></div>{{end}}{{end}}
 <div class="alert" id="pk-err" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span id="pk-msg"></span></div>
-<button type="button" class="btn ghost" id="pk-login" data-base="{{.PasskeyBase}}" data-next="{{.Next}}" data-fail="{{.T.passkeyFail}}" data-cancel="{{.T.passkeyCancel}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>{{.T.passkeyLogin}}</button>
-<a class="back" href="{{.PasskeyBase}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>{{.T.passkeyManage}}</a></div>{{end}}
+<button type="button" class="btn {{if and .PasskeyOnly (not .HasPassword)}}primary{{else}}ghost{{end}}" id="pk-login" data-base="{{.PasskeyBase}}" data-next="{{.Next}}" data-fail="{{if .PasskeyOnly}}{{.T.passkeyOnlyFail}}{{else}}{{.T.passkeyFail}}{{end}}" data-cancel="{{.T.passkeyCancel}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>{{.T.passkeyLogin}}</button>
+<a class="back" href="{{.PasskeyBase}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>{{if .PasskeyOnly}}{{.T.passkeyFirst}}{{else}}{{.T.passkeyManage}}{{end}}</a></div>
+{{if and .PasskeyOnly (not .HasPassword)}}<div class="alert" id="pk-none" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>{{.T.passkeyUnsupported}}</span></div>{{end}}{{end}}
 </section>
 {{if .Pending}}<div class="modal" role="dialog" aria-modal="true" aria-labelledby="totp-title">
 <form class="card sheet" method="post" action="{{.Action}}" data-once>
@@ -604,14 +609,12 @@ body:has(.modal){overflow:hidden}
   var pkb=document.getElementById('pk-login');
   if(pkb&&pk.ok()){
     document.getElementById('pk-box').hidden=false;
+    var none=document.getElementById('pk-none');if(none){none.hidden=true;}
     pkb.addEventListener('click',function(){
       var box=document.getElementById('pk-err'),msg=document.getElementById('pk-msg'),base=pkb.dataset.base;
       box.hidden=true;pkb.disabled=true;
       pk.post(base+'/login/begin',{}).then(function(o){
-        return navigator.credentials.get({publicKey:{challenge:pk.d(o.challenge),rpId:o.rpId,userVerification:o.userVerification,timeout:o.timeout,allowCredentials:[]}}).then(function(c){
-          var r=c.response;
-          return pk.post(base+'/login/finish',{challenge:o.challenge,next:pkb.dataset.next,credential:{id:c.id,type:c.type,response:{clientDataJSON:pk.e(r.clientDataJSON),authenticatorData:pk.e(r.authenticatorData),signature:pk.e(r.signature)}}});
-        });
+        return pk.get(o).then(function(c){return pk.post(base+'/login/finish',{challenge:o.challenge,next:pkb.dataset.next,credential:c});});
       }).then(function(j){location.replace(j.next||'/');}).catch(function(e){
         pkb.disabled=false;
         msg.textContent=e&&e.server&&e.message?e.message:(e&&e.name==='NotAllowedError'?pkb.dataset.cancel:pkb.dataset.fail);
@@ -662,6 +665,10 @@ var loginTexts = map[string]string{
 	"passkeyManage":  "管理 Passkey",
 	"passkeyFail":    "Passkey 登录失败，请重试或改用密码登录",
 	"passkeyCancel":  "已取消 Passkey 验证",
+	// 以下用于共享用户只能用 Passkey 登录时
+	"passkeyOnlyFail":    "Passkey 登录失败，请重试",
+	"passkeyFirst":       "首次使用？注册 Passkey",
+	"passkeyUnsupported": "此站点只能使用 Passkey 登录。当前浏览器不支持 Passkey，请换用较新的浏览器，并通过 HTTPS 访问",
 }
 
 func init() {
@@ -730,9 +737,12 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 		a.handlePasskey(w, r, s, ip)
 		return
 	}
+	// 站点用户始终可用密码登录；共享用户只能用 Passkey 登录时不提供密码表单
+	hasPassword := len(s.Users) > 0 || (s.SharedUsers && !a.sharedPasswordOff())
+	providers := a.siteProviders(s)
 	data := map[string]any{
 		"Host": host, "Action": base + "/login", "Next": safeNext(r.URL.Query().Get("next")), "Client": s.loginClient,
-		"HasPassword": len(s.Users) > 0 || s.SharedUsers, "Providers": a.siteProviders(s), "StartURL": oauthStart,
+		"HasPassword": hasPassword, "Providers": providers, "StartURL": oauthStart,
 		// 从验证码对话框返回时带回用户名，免得重新输入
 		"Username": r.URL.Query().Get("u"),
 	}
@@ -741,6 +751,10 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 	}
 	if a.passkeyOffered(r, s) {
 		data["Passkey"], data["PasskeyBase"] = true, base+passkeyPath
+		data["PasskeyOnly"] = a.sharedPasswordOff()
+	} else if s.SharedUsers && a.sharedPasswordOff() && !hasPassword && len(providers) == 0 {
+		// 用 IP 访问，或默认站点、通配域名站点：不能使用 Passkey，登录页没有任何可用的登录方式，说明原因
+		data["Error"] = "此站点只能使用 Passkey 登录，当前访问地址不支持 Passkey，请联系管理员"
 	}
 	if r.URL.Path == base+"/logout" {
 		// 放行入口：退出登录时一并撤销该用户为当前地址登记的放行
@@ -758,7 +772,10 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 		return
 	}
 	status := http.StatusOK
-	if r.Method == http.MethodPost {
+	if r.Method == http.MethodPost && !hasPassword {
+		// 登录页没有密码表单（只能用 Passkey 或第三方登录）：不校验提交的密码与验证码步骤，也不计入失败次数
+		data["Error"], status = "此站点不支持密码登录", http.StatusForbidden
+	} else if r.Method == http.MethodPost {
 		_ = r.ParseForm()
 		data["Next"] = safeNext(r.PostForm.Get("next"))
 		next, _ := data["Next"].(string)
@@ -774,7 +791,7 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 				status = http.StatusTooManyRequests
 				w.Header().Set("Retry-After", "1")
 			}
-		} else if token := r.PostForm.Get("pending"); token != "" && s.SharedUsers {
+		} else if token := r.PostForm.Get("pending"); token != "" && s.SharedUsers && !a.sharedPasswordOff() {
 			// 第二步：校验动态验证码
 			u, msg, expired := a.finishTOTPStep(token, host, s, r.PostForm.Get("code"))
 			a.release(key, msg == "")
@@ -795,7 +812,7 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 			msg := "用户名或密码错误"
 			var shared AuthUser
 			needCode := false
-			if !valid && s.SharedUsers {
+			if !valid && s.SharedUsers && !a.sharedPasswordOff() {
 				var errMsg string
 				shared, errMsg, needCode = a.loginShared(user, pass, r.PostForm.Get("code"))
 				valid = errMsg == ""
@@ -823,7 +840,7 @@ func (a *authenticator) handleLogin(w http.ResponseWriter, r *http.Request, s Si
 			}
 		}
 	}
-	if _, failed := data["Error"]; failed && status == http.StatusOK {
+	if _, failed := data["Error"]; failed && r.Method == http.MethodPost && status == http.StatusOK {
 		status = http.StatusUnauthorized
 	}
 	lang := i18n.RequestLang(r)

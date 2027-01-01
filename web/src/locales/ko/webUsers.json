@@ -2,6 +2,12 @@
   "title": "인증 사용자",
   "desc": "웹 서비스의 공유 사용자와 OIDC ID 공급자: 사이트의 웹 인증, 기본 인증과 OIDC로 로그인하는 앱이 여기 계정을 함께 씁니다",
   "usersDesc": "저장하면 모든 사이트와 OIDC 앱에 바로 적용됩니다",
+  "passkeyOnly": {
+    "noPasskey": "아직 Passkey가 없는 공유 사용자: {users}. 첫 Passkey를 등록하기 전에는 비밀번호를 아는 사람이 먼저 등록할 수 있으니 서둘러 등록하세요.",
+    "unsupported": "다음 사이트는 Passkey를 지원하지 않아(기본 사이트, 와일드카드 도메인 또는 IP만 입력, 기본 인증만 사용) 공유 사용자가 로그인할 수 없게 됩니다: {sites}.",
+    "confirmTitle": "Passkey 전용 로그인 켜기",
+    "confirmOk": "켜고 저장"
+  },
   "sites": {
     "title": "공유 사용자를 쓰는 사이트",
     "count": "{total}개 중 {on}개 선택",

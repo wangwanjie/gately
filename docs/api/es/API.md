@@ -4257,6 +4257,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `oauthProviders` | Lista de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Lista de string |
 | `realIPHeaders` | Lista de string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `authUsers` | Lista de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Lista de `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `authUsers` | Lista de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Lista de `webservice.UserSite` |
 | `ssoDomains` | Lista de string |

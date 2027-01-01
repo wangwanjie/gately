@@ -173,6 +173,7 @@ func (m *Module) Init(env module.Env) error {
 	}
 	m.auth.selfAuth.Store(m.cfg.Settings.SelfServicePassword)
 	m.auth.passkeyOn.Store(m.cfg.Settings.PasskeyLogin)
+	m.auth.passkeyOnly.Store(m.cfg.Settings.PasskeyOnly)
 	m.auth.changeShared = m.changeSharedPassword
 	m.auth.savePasskeys = m.saveSharedPasskeys
 	m.auth.onPasskeyEvent = func(msg string) {
@@ -688,6 +689,7 @@ type settingsPut struct {
 	SSODomain           *string       `json:"ssoDomain"`
 	SelfServicePassword *bool         `json:"selfServicePassword"`
 	PasskeyLogin        *bool         `json:"passkeyLogin"`
+	PasskeyOnly         *bool         `json:"passkeyOnly"`
 	OIDC                *OIDCSettings `json:"oidc"`
 	// AdminPassEntry 是已移除的跨父域后台入口地址：升级前打开的页面或脚本仍可能带上它，接受后忽略，避免因未知字段拒绝保存
 	AdminPassEntry *string `json:"adminPassEntry,omitempty"`
@@ -768,12 +770,19 @@ func (m *Module) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	// 省略的认证用户相关字段沿用原值（原值已规范化），提供的字段照常校验
 	s.AuthUsers, s.SSODomains, s.SelfServicePassword, s.OIDC = old.AuthUsers, old.SSODomains, old.SelfServicePassword, old.OIDC
 	s.SSODomain = ""
-	s.PasskeyLogin = old.PasskeyLogin
+	s.PasskeyLogin, s.PasskeyOnly = old.PasskeyLogin, old.PasskeyOnly
 	if put.SelfServicePassword != nil {
 		s.SelfServicePassword = *put.SelfServicePassword
 	}
 	if put.PasskeyLogin != nil {
 		s.PasskeyLogin = *put.PasskeyLogin
+	}
+	if put.PasskeyOnly != nil {
+		s.PasskeyOnly = *put.PasskeyOnly
+	}
+	if s.PasskeyOnly && !s.PasskeyLogin {
+		httpx.Error(w, http.StatusBadRequest, "%v", errPasskeyOnlyNeedsLogin)
+		return
 	}
 	if put.AuthUsers != nil {
 		users, err := normalizeAuthUsers(*put.AuthUsers, old.AuthUsers)

@@ -21,8 +21,10 @@ type UsersSettings struct {
 	SSODomains          []string   `json:"ssoDomains"`
 	SelfServicePassword bool       `json:"selfServicePassword"`
 	// PasskeyLogin 为是否允许共享用户注册 Passkey 并用它登录
-	PasskeyLogin bool         `json:"passkeyLogin"`
-	OIDC         OIDCSettings `json:"oidc"`
+	PasskeyLogin bool `json:"passkeyLogin"`
+	// PasskeyOnly 为共享用户只能用 Passkey 登录（关闭密码登录），要求同时开启 passkeyLogin
+	PasskeyOnly bool         `json:"passkeyOnly"`
+	OIDC        OIDCSettings `json:"oidc"`
 }
 
 // UserSite 是可以使用共享用户的站点（断开连接类型的站点不经过认证，不列出）。
@@ -74,7 +76,12 @@ type UsersRequest struct {
 	Sites []SiteSharedUsers `json:"sites"`
 	// SSODomain 为早期版本的单个单点登录域，仍然接受，与 ssoDomains 合并
 	SSODomain string `json:"ssoDomain,omitempty"`
+	// PasskeyOnly 省略时保留原值：不认识该字段的旧脚本保存用户时，不会悄悄重新开启密码登录。优先于内嵌的同名字段解码
+	PasskeyOnly *bool `json:"passkeyOnly,omitempty"`
 }
+
+// errPasskeyOnlyNeedsLogin 表示只开启了仅 Passkey 登录而没有开启 Passkey 登录，这样共享用户将无法登录。
+var errPasskeyOnlyNeedsLogin = errors.New("仅 Passkey 登录需要同时开启 Passkey 登录")
 
 func (m *Module) registerUsers(r module.Router) {
 	r.HandleFunc("GET /users", func(w http.ResponseWriter, req *http.Request) {
@@ -97,6 +104,7 @@ func (m *Module) usersViewLocked() UsersView {
 			SSODomains:          s.SSODomains,
 			SelfServicePassword: s.SelfServicePassword,
 			PasskeyLogin:        s.PasskeyLogin,
+			PasskeyOnly:         s.PasskeyOnly,
 			OIDC:                maskOIDC(s.OIDC),
 		},
 		Sites: []UserSite{},
@@ -189,6 +197,7 @@ func (m *Module) applyUsersLocked(s Settings) {
 	m.auth.shared.set(s.AuthUsers, s.SSODomains)
 	m.auth.selfAuth.Store(s.SelfServicePassword)
 	m.auth.passkeyOn.Store(s.PasskeyLogin)
+	m.auth.passkeyOnly.Store(s.PasskeyOnly)
 	if err := m.auth.oidc.set(s.OIDC); err != nil {
 		m.logs.Add(logbuf.LevelWarn, "", "OIDC 身份提供方未启动: "+err.Error())
 	}
@@ -255,6 +264,13 @@ func (m *Module) handlePutUsers(w http.ResponseWriter, r *http.Request) {
 	s.SSODomains, s.SSODomain = req.SSODomains, ""
 	s.SelfServicePassword = req.SelfServicePassword
 	s.PasskeyLogin = req.PasskeyLogin
+	if req.PasskeyOnly != nil {
+		s.PasskeyOnly = *req.PasskeyOnly
+	}
+	if s.PasskeyOnly && !s.PasskeyLogin {
+		httpx.Error(w, http.StatusBadRequest, "%v", errPasskeyOnlyNeedsLogin)
+		return
+	}
 	s.OIDC = req.OIDC
 	m.cfg.Settings = s
 	m.cfg.Listeners = listeners

@@ -4257,6 +4257,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `oauthProviders` | Tableau de `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Tableau de string |
 | `realIPHeaders` | Tableau de string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `authUsers` | Tableau de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Tableau de `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `authUsers` | Tableau de `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Tableau de `webservice.UserSite` |
 | `ssoDomains` | Tableau de string |

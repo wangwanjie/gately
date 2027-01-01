@@ -2,6 +2,12 @@
   "title": "認證使用者",
   "desc": "Web 服務的共用認證使用者與 OIDC 身分提供者：站點的網頁驗證、基本驗證與接入 OIDC 的應用程式共用這裡的帳號",
   "usersDesc": "儲存後各站點與 OIDC 應用程式立即生效",
+  "passkeyOnly": {
+    "noPasskey": "還沒有 Passkey 的共享使用者：{users}。註冊第一個 Passkey 之前，知道其密碼的人可以搶先註冊，請盡快完成。",
+    "unsupported": "以下站點不支援 Passkey（預設站點、只填寫了萬用網域或 IP，或只開啟了基本認證），共享使用者將無法登入：{sites}。",
+    "confirmTitle": "開啟僅 Passkey 登入",
+    "confirmOk": "開啟並儲存"
+  },
   "sites": {
     "title": "使用共用使用者的站點",
     "count": "已勾選 {on} / {total}",

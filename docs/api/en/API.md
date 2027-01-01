@@ -4257,6 +4257,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `oauthProviders` | Array of `thirdauth.Provider` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `realIPFrom` | Array of string |
 | `realIPHeaders` | Array of string |
 | `realPortHeader` | string |
@@ -4670,6 +4671,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `authUsers` | Array of `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array of `webservice.SiteSharedUsers` |
 | `ssoDomain` | string |
@@ -4682,6 +4684,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `authUsers` | Array of `webservice.AuthUser` |
 | `oidc` | `webservice.OIDCSettings` |
 | `passkeyLogin` | boolean |
+| `passkeyOnly` | boolean |
 | `selfServicePassword` | boolean |
 | `sites` | Array of `webservice.UserSite` |
 | `ssoDomains` | Array of string |

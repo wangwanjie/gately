@@ -2,6 +2,12 @@
   "title": "Auth-Benutzer",
   "desc": "Gemeinsame Benutzer und OIDC-Identitätsanbieter des Webdienstes: Web- und Basic-Auth der Sites sowie per OIDC angemeldete Apps verwenden diese Konten",
   "usersDesc": "Gilt nach dem Speichern sofort für alle Sites und OIDC-Apps",
+  "passkeyOnly": {
+    "noPasskey": "Gemeinsame Benutzer ohne Passkey: {users}. Bis zur Registrierung des ersten Passkeys kann jeder, der das Passwort kennt, einen registrieren – dies sollte daher bald geschehen.",
+    "unsupported": "Diese Sites unterstützen keine Passkeys (Standard-Site, nur Wildcard-Domains oder IP-Adressen, oder nur Basic Auth); gemeinsame Benutzer können sich dort nicht mehr anmelden: {sites}.",
+    "confirmTitle": "Nur Passkey-Anmeldung aktivieren",
+    "confirmOk": "Aktivieren und speichern"
+  },
   "sites": {
     "title": "Sites mit gemeinsamen Benutzern",
     "count": "{on} von {total} ausgewählt",
