@@ -346,7 +346,8 @@ func TestSiteBatchOversizedInput(t *testing.T) {
 	if _, err := normalizeBatchDomains(domains); err == nil {
 		t.Fatal("超大域名数组应被拒绝")
 	}
-	if d := time.Since(start); d > 2*time.Second {
+	// 平方级处理要几十秒以上；上限留足余量，竞态检测下的慢 CI 光解析这份 JSON 就要两秒
+	if d := time.Since(start); d > 10*time.Second {
 		t.Fatalf("拒绝超大输入耗时过长: %v", d)
 	}
 }
