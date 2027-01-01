@@ -1,4 +1,4 @@
-// Gately 修改：仅在 Linux 与 macOS 编译（构建约束）。
+// Gately 修改：仅在 Linux 与 macOS 编译（构建约束）；冲突方是断线句柄时先作废它（见 gately_durable.go）。
 
 //go:build linux || darwin
 
@@ -126,6 +126,12 @@ func (d *Dispatcher) waitForShareMode(try func() (bool, *shareWaiter)) bool {
 // acquireShareMode reserves open's deny mode, waiting out a transient conflict.
 func (d *Dispatcher) acquireShareMode(key fileKey, open *Open, desired, share uint32) bool {
 	return d.waitForShareMode(func() (bool, *shareWaiter) {
+		ok, w := sharedShareModes.acquireOrWait(key, open, desired, share)
+		if ok || !d.evictDetachedHolders(key, desired, share) {
+			return ok, w
+		}
+		// 断线句柄已作废，立即重试；上面的等待登记通常已被释放动作唤醒并移除，这里确保不残留
+		sharedShareModes.unwait(w)
 		return sharedShareModes.acquireOrWait(key, open, desired, share)
 	})
 }

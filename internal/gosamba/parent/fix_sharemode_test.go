@@ -587,7 +587,10 @@ func TestFixShareMode_DurableReclaimKeepsOneEntry(t *testing.T) {
 	// --- the connection drops: the durable entry detaches and KEEPS the mode ---
 	sess.RemoveOpen(resp.FileID)
 	tbl.Detach(d.Conn.ClientGuid, createGuid)
-	rival.assertViolation("reclaim.txt", wantRead, shareAll)
+	// Gately 修改：冲突的打开会作废断线句柄（见 gately_durable_test.go），这里直接查表确认占用仍在
+	if got := sharedShareModes.len(); got != f.baseline+1 {
+		t.Fatalf("table holds %d reservations after the drop, want %d", got, f.baseline+1)
+	}
 
 	// --- reconnect with DH2C ---
 	var dh2c [36]byte

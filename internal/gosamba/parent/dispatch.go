@@ -1224,7 +1224,7 @@ func (d *Dispatcher) handleCreate(rw io.ReadWriter, hdr smb2.Header, body []byte
 	// was built for depends on this pre-check waiting too.)
 	if truncatingDisposition(req.CreateDisposition) && exists && !isDir {
 		if key, ok := shareKeyForPath(osPath); ok &&
-			!sharedShareModes.check(key, req.DesiredAccess, req.ShareAccess) {
+			!d.checkShareMode(key, req.DesiredAccess, req.ShareAccess) {
 			d.respondError(rw, hdr, smb2.StatusSharingViolation, sess)
 			return true
 		}
