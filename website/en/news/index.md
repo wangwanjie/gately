@@ -9,7 +9,7 @@ Announcements for major releases are listed below. See [GitHub Releases](https:/
 
 ## [v0.8.3](/en/news/v0.8.3)
 
-December 31, 2026 · Per-path rate limits, ASN filtering and a request pre-filter for sites; path rules can serve a panel, a redirect or static files; Tailscale Services give each app its own name; runtime logs can be forwarded to syslog; wildcard certificates with DuckDNS; Docker batch upgrades pull in parallel and show each container; the WAF engine is updated to coraza 3.9.0.
+December 31, 2026 · Fixes two high-severity vulnerabilities, GitHub sign-in impersonation and a site authentication bypass through path variants, so upgrade as soon as possible; per-path rate limits, ASN filtering and a request pre-filter for sites; path rules can serve a panel, a redirect or static files; Tailscale Services give each app its own name; runtime logs can be forwarded to syslog; wildcard certificates with DuckDNS; Docker batch upgrades pull in parallel and show each container; the WAF engine is updated to coraza 3.9.0.
 
 ## [v0.8.2](/en/news/v0.8.2)
 

@@ -9,7 +9,7 @@ Les annonces des versions majeures sont listées ci-dessous. Consultez [GitHub R
 
 ## [v0.8.3](/fr/news/v0.8.3)
 
-31 décembre 2026 · Limitation de débit par chemin, filtre ASN et pré-filtre de requêtes pour les sites ; les règles de chemin peuvent servir un panneau de navigation, une redirection ou des fichiers statiques ; Tailscale Services donne à chaque application son propre nom ; les journaux d’exécution peuvent être transmis à syslog ; certificats génériques avec DuckDNS ; les mises à niveau Docker groupées téléchargent en parallèle et affichent chaque conteneur ; le moteur du WAF passe à coraza 3.9.0.
+31 décembre 2026 · Corrige deux vulnérabilités de gravité élevée (usurpation lors de la connexion GitHub et contournement de l’authentification des sites par des variantes de chemin), mettez à niveau dès que possible ; limitation de débit par chemin, filtre ASN et pré-filtre de requêtes pour les sites ; les règles de chemin peuvent servir un panneau de navigation, une redirection ou des fichiers statiques ; Tailscale Services donne à chaque application son propre nom ; les journaux d’exécution peuvent être transmis à syslog ; certificats génériques avec DuckDNS ; les mises à niveau Docker groupées téléchargent en parallèle et affichent chaque conteneur ; le moteur du WAF passe à coraza 3.9.0.
 
 ## [v0.8.2](/fr/news/v0.8.2)
 

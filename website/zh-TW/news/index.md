@@ -9,7 +9,7 @@ description: Gately 各版本的發布公告與更新說明。
 
 ## [v0.8.3](/zh-TW/news/v0.8.3)
 
-2026 年 12 月 31 日 · Web 服務新增按路徑限流、ASN 過濾與請求快篩，分路徑規則可以掛導覽面板、重新導向或靜態檔案；Tailscale Services 讓每個應用程式有自己的名稱；執行日誌可轉發到 syslog；DuckDNS 可申請萬用字元憑證；Docker 批次升級並行拉取並逐個顯示狀態；WAF 引擎更新到 coraza 3.9.0。
+2026 年 12 月 31 日 · 修復 GitHub 登入冒用、特殊路徑寫法繞過網站認證兩個高風險漏洞，建議儘快升級；Web 服務新增按路徑限流、ASN 過濾與請求快篩，分路徑規則可以掛導覽面板、重新導向或靜態檔案；Tailscale Services 讓每個應用程式有自己的名稱；執行日誌可轉發到 syslog；DuckDNS 可申請萬用字元憑證；Docker 批次升級並行拉取並逐個顯示狀態；WAF 引擎更新到 coraza 3.9.0。
 
 ## [v0.8.2](/zh-TW/news/v0.8.2)
 

@@ -9,7 +9,7 @@ Unten stehen die Ankündigungen zu wichtigen Releases. Alle Änderungen und Down
 
 ## [v0.8.3](/de/news/v0.8.3)
 
-31. Dezember 2026 · Ratenbegrenzung pro Pfad, ASN-Filter und ein Anfrage-Vorfilter für Sites; Pfadregeln können ein Navigationspanel, eine Weiterleitung oder statische Dateien ausliefern; Tailscale Services geben jeder Anwendung einen eigenen Namen; Laufzeitprotokolle lassen sich an syslog weiterleiten; Wildcard-Zertifikate mit DuckDNS; Docker-Sammelupdates laden Images parallel und zeigen jeden Container einzeln; die WAF-Engine ist auf coraza 3.9.0 aktualisiert.
+31. Dezember 2026 · Behebt zwei schwerwiegende Sicherheitslücken (Identitätsvortäuschung bei der GitHub-Anmeldung und Umgehung der Site-Authentifizierung über Pfadvarianten), ein baldiges Upgrade wird empfohlen; Ratenbegrenzung pro Pfad, ASN-Filter und ein Anfrage-Vorfilter für Sites; Pfadregeln können ein Navigationspanel, eine Weiterleitung oder statische Dateien ausliefern; Tailscale Services geben jeder Anwendung einen eigenen Namen; Laufzeitprotokolle lassen sich an syslog weiterleiten; Wildcard-Zertifikate mit DuckDNS; Docker-Sammelupdates laden Images parallel und zeigen jeden Container einzeln; die WAF-Engine ist auf coraza 3.9.0 aktualisiert.
 
 ## [v0.8.2](/de/news/v0.8.2)
 
