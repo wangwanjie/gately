@@ -36,6 +36,8 @@
             <span class="svc-name mono">{{ s.name }}</span>
             <StatusBadge v-if="s.enable" :type="badges[s.state].type" :text="badges[s.state].text" />
             <el-tag v-for="tag in s.tags ?? []" :key="tag" size="small" type="info" class="mono">{{ tag }}</el-tag>
+            <!-- 定义中不由 Gately 管理的标签：灰显，只能在管理后台移除 -->
+            <el-tag v-for="tag in s.externalTags ?? []" :key="`ext-${tag}`" size="small" type="info" class="mono tag-external" :title="t('tailscale.svcExternalTags')" data-testid="ts-service-external-tag">{{ tag }}</el-tag>
           </div>
           <div v-for="e in s.endpoints" :key="e.port" class="rule-sub mono">
             <UrlLink v-if="e.url && e.proto !== 'tcp'" :href="e.url" />
@@ -99,9 +101,11 @@
         <!-- 标签写入 Service 定义，只在自动创建定义时有用 -->
         <el-form-item v-if="view?.autoDefine" :label="t('tailscale.svcTags')">
           <el-select v-model="editing.tags" multiple filterable allow-create default-first-option :reserve-keyword="false" class="tags-select" placeholder="tag:web" data-testid="ts-service-tags">
-            <el-option v-for="tag in view.tagSuggestions" :key="tag" :label="tag" :value="tag" />
+            <!-- 禁用的选项在输入框中显示为没有关闭按钮的标签 -->
+            <el-option v-for="tag in tagOptions" :key="tag" :label="tag" :value="tag" :disabled="editingExternal.includes(tag)" />
           </el-select>
           <div class="form-help">{{ t('tailscale.svcTagsHelp') }}</div>
+          <div v-if="editingExternal.length" class="form-help" data-testid="ts-service-external-help">{{ t('tailscale.svcExternalTags') }}</div>
         </el-form-item>
         <el-form-item :label="t('common.remark')"><el-input v-model="editing.remark" /></el-form-item>
         <div class="form-help prereq">{{ t('tailscale.svcPrereq') }}</div>
@@ -155,6 +159,8 @@ interface ServiceView extends Service {
   // definition 为定义的归属：external 由外部创建，不会改动；definitionMismatch 表示它与这里的端口不同
   definition?: 'managed' | 'external'
   definitionMismatch?: boolean
+  // externalTags 为定义中有、但没有在 Gately 中填写的标签，Gately 不会移除
+  externalTags?: string[]
   ips?: string[]
 }
 interface ServicesView {
@@ -254,13 +260,18 @@ async function remove(id: string) {
 // ---- 编辑 ----
 const editorVisible = ref(false)
 const editing = ref<Service>(emptyService())
+// editingExternal 为正在编辑的 Service 的外部标签：和自己的标签一起显示在输入框里，保存时去掉
+const editingExternal = ref<string[]>([])
+const tagOptions = computed(() => [...new Set([...(view.value?.tagSuggestions ?? []), ...editingExternal.value])])
 
 function emptyService(): Service {
   return { id: '', enable: true, name: '', remark: '', tags: [], endpoints: [{ proto: 'https', port: 443, target: '', proxyProtocol: 0 }] }
 }
 
-function openEditor(s?: Service) {
+function openEditor(s?: ServiceView) {
   editing.value = s ? plain(s) : emptyService()
+  editingExternal.value = [...(s?.externalTags ?? [])]
+  editing.value.tags = [...editingExternal.value, ...(editing.value.tags ?? [])]
   editorVisible.value = true
 }
 
@@ -284,6 +295,7 @@ function addEndpoint() {
 async function save() {
   const list = (view.value?.services ?? []).map(plain)
   const item = plain(editing.value)
+  item.tags = (item.tags ?? []).filter((tag) => !editingExternal.value.includes(tag))
   const i = list.findIndex((s) => s.id === item.id)
   if (item.id && i >= 0) {
     list[i] = item
@@ -325,6 +337,10 @@ onMounted(() => {
 }
 .tags-select {
   width: 100%;
+}
+.tag-external,
+.tags-select :deep(.el-tag:not(.is-closable)) {
+  opacity: 0.6;
 }
 .svc-name {
   font-weight: 600;
