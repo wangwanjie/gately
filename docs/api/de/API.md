@@ -3118,6 +3118,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Map von `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3305,6 +3306,13 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Feld | Typ |
+| --- | --- |
+| `id` | string |
+| `tags` | Array von string |
 
 ### thirdauth.Provider
 

@@ -77,7 +77,9 @@ type instRuntime struct {
 	services   []Service
 	retired    []string
 	// deletes 为待删除定义的 Service，claims 为用户确认接管定义的 Service，apiClient 为同步定义使用的 OAuth 凭据，由 serveMu 保护
-	deletes      []string
+	deletes []string
+	// managed 为由本实例管理的定义，更新时整个替换，由 serveMu 保护
+	managed      map[string]managedDefinition
 	claims       map[string]bool
 	apiClient    apiCredentials
 	serviceState serviceApplyState
@@ -248,7 +250,7 @@ func (m *Module) signature(in *Instance) string {
 	// 自动放行只影响防火墙，切换开关不重启 tailscaled
 	v.Group, v.Remark, v.AutoFirewall = "", "", false
 	// Serve / Funnel 规则与 Services 通过命令热应用，修改不重启 tailscaled
-	v.Serves, v.Services, v.RetiredServices, v.DeletedServices = nil, nil, nil, nil
+	v.Serves, v.Services, v.RetiredServices, v.DeletedServices, v.ManagedDefinitions = nil, nil, nil, nil, nil
 	// OAuth 凭据只用于调用管理接口
 	v.APIClientID, v.APIClientSecret = "", ""
 	b, _ := json.Marshal(struct {
@@ -761,7 +763,8 @@ func (m *Module) Routes(r module.Router) {
 			updated.LegacyStateDir = old.LegacyStateDir
 			// 规则通过专门的接口维护，实例表单不带规则，保存时沿用原有的
 			updated.Serves = old.Serves
-			updated.Services, updated.RetiredServices, updated.DeletedServices = old.Services, old.RetiredServices, old.DeletedServices
+			updated.Services, updated.RetiredServices = old.Services, old.RetiredServices
+			updated.DeletedServices, updated.ManagedDefinitions = old.DeletedServices, old.ManagedDefinitions
 		},
 		Copy: func(src, dst *Instance) {
 			crud.KeepSecret(src.AuthKey, &dst.AuthKey)
@@ -770,7 +773,7 @@ func (m *Module) Routes(r module.Router) {
 			dst.LegacyStateDir = false
 			// 副本不带规则：同样的端口与路径会与模板抢占 tailnet 上的同一个入口
 			dst.Serves = nil
-			dst.Services, dst.RetiredServices, dst.DeletedServices = nil, nil, nil
+			dst.Services, dst.RetiredServices, dst.DeletedServices, dst.ManagedDefinitions = nil, nil, nil, nil
 		},
 		View: func(in *Instance) any { return m.instanceView(in) },
 		Secrets: func(in *Instance) map[string]string {

@@ -4200,6 +4200,12 @@
           "manageDaemon": {
             "type": "boolean"
           },
+          "managedDefinitions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/tailscale.managedDefinition"
+            },
+            "type": "object"
+          },
           "name": {
             "type": "string"
           },
@@ -4681,6 +4687,20 @@
           },
           "version": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "tailscale.managedDefinition": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"

@@ -3118,6 +3118,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Mapa de `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3305,6 +3306,13 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Campo | Tipo |
+| --- | --- |
+| `id` | string |
+| `tags` | Lista de string |
 
 ### thirdauth.Provider
 

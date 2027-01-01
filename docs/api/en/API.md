@@ -3118,6 +3118,7 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Map of `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3305,6 +3306,13 @@ Wildcards: `*:read` means read-only access to all modules; `*:write` or `*` mean
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Field | Type |
+| --- | --- |
+| `id` | string |
+| `tags` | Array of string |
 
 ### thirdauth.Provider
 

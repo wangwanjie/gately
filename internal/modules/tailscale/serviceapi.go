@@ -121,10 +121,20 @@ const (
 	definitionExternal = "external"
 )
 
+// managedDefinition 是本地保存的、由本实例管理的定义。在 Tailscale 管理后台编辑定义会丢掉注解，
+// 此时 ID 相同说明仍是同一个定义，据此恢复归属；后台删除重建的定义 ID 不同，按外部创建处理。
+type managedDefinition struct {
+	ID string `json:"id"`
+	// Tags 为归本实例管理的标签
+	Tags []string `json:"tags,omitempty"`
+}
+
 // serviceDef 是 tailnet 中的一个 Service 定义。
 type serviceDef struct {
 	// raw 保存原始字段，更新时不会丢掉这里不认识的内容
-	raw         map[string]json.RawMessage
+	raw map[string]json.RawMessage
+	// id 为控制服务器分配的稳定标识
+	id          string
 	ports, tags []string
 	annotations map[string]string
 	// owners 为 ownerAnnotation 的内容，无法识别时为空，按外部创建处理
@@ -151,7 +161,7 @@ func (a *serviceAPI) getService(ctx context.Context, svc string) (*serviceDef, e
 	if err := json.Unmarshal(body, &d.raw); err != nil {
 		return nil, fmt.Errorf("无法解析 Service 定义: %w", err)
 	}
-	for key, dst := range map[string]any{"ports": &d.ports, "tags": &d.tags, "annotations": &d.annotations} {
+	for key, dst := range map[string]any{"id": &d.id, "ports": &d.ports, "tags": &d.tags, "annotations": &d.annotations} {
 		if v, ok := d.raw[key]; ok {
 			if err := json.Unmarshal(v, dst); err != nil {
 				return nil, fmt.Errorf("无法解析 Service 定义: %w", err)
@@ -164,7 +174,7 @@ func (a *serviceAPI) getService(ctx context.Context, svc string) (*serviceDef, e
 	return d, nil
 }
 
-// putService 写入定义：端口、标签与归属以外的字段原样保留。
+// putService 写入定义：端口、标签与归属以外的字段原样保留。新建时从响应取得 id。
 func (a *serviceAPI) putService(ctx context.Context, svc string, d *serviceDef) error {
 	annotations := maps.Clone(d.annotations)
 	if annotations == nil {
@@ -186,6 +196,14 @@ func (a *serviceAPI) putService(ctx context.Context, svc string, d *serviceDef) 
 	if status != http.StatusOK {
 		return apiError(status, body)
 	}
+	if d.id == "" {
+		var saved struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(body, &saved) == nil {
+			d.id = saved.ID
+		}
+	}
 	return nil
 }
 
@@ -194,9 +212,19 @@ func (d *serviceDef) ownedBy(owner string) bool {
 	return ok
 }
 
+// restoreOwner 在归属注解整个丢失、而 id 与本地记录一致时恢复 owner 的归属，返回是否恢复。
+// 注解还在但没有 owner 时说明已由其他实例管理，不恢复。
+func (d *serviceDef) restoreOwner(owner string, rec managedDefinition) bool {
+	if _, ok := d.annotations[ownerAnnotation]; ok || d.id == "" || d.id != rec.ID {
+		return false
+	}
+	d.owners = map[string][]string{owner: rec.Tags}
+	return true
+}
+
 // setTags 让 owner 管理的标签变为 want：在 Gately 中填写过的标签都归 owner 管理，包括定义里原本就有的，
-// 去掉后移除，其他实例在用的除外；没有在 Gately 中填写过的标签保留。后台编辑定义会清掉归属注解，
-// 重新接管时填写着的标签要重新记入，否则之后再也去不掉。
+// 去掉后移除，其他实例在用的除外；没有在 Gately 中填写过的标签保留。接管已有的定义时，
+// 填写着的标签同样记入，否则之后再也去不掉。
 func (d *serviceDef) setTags(owner string, want []string) {
 	mine := d.owners[owner]
 	others := map[string]bool{}
@@ -232,6 +260,8 @@ type definitionInfo struct {
 	mismatch bool
 	// externalTags 为定义中有、但没有在 Gately 中填写的标签：在后台或由其他实例添加，不会移除
 	externalTags []string
+	// record 为由本实例管理的定义，用于保存到本地；外部创建的为空
+	record managedDefinition
 }
 
 // info 整理定义的情况，s 为 Gately 中的配置。
@@ -240,9 +270,9 @@ func (d *serviceDef) info(s *Service, state string, mismatch bool) definitionInf
 }
 
 // ensureService 创建缺少的 Service 定义；由 owner 管理的定义在端口或标签不一致时更新，备注、地址等其他内容原样保留。
-// 不由 owner 管理的定义不改动，claim 为 true 时先接管。
+// 不由 owner 管理的定义不改动，claim 为 true 时先接管；rec 为本地保存的记录，注解丢失时据此恢复归属。
 // 定义中的端口要求发布它的节点全部配置，因此与 Gately 中的端口保持一致。
-func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string, claim bool) (definitionInfo, error) {
+func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string, claim bool, rec managedDefinition) (definitionInfo, error) {
 	d, err := a.getService(ctx, s.svc())
 	if err != nil {
 		return definitionInfo{}, err
@@ -256,29 +286,31 @@ func (a *serviceAPI) ensureService(ctx context.Context, s *Service, owner string
 	}
 	ports := servicePorts(s, d.ports)
 	owned := d.ownedBy(owner)
-	if !created && !owned && !claim {
+	// 恢复归属后 owned 仍为 false，下面会重新写入注解
+	if !created && !owned && !d.restoreOwner(owner, rec) && !claim {
 		return d.info(s, definitionExternal, !slices.Equal(ports, d.ports)), nil
 	}
 	oldPorts, oldTags, oldRecord := d.ports, d.tags, d.owners[owner]
 	d.ports = ports
 	d.setTags(owner, s.Tags)
-	if owned && slices.Equal(d.ports, oldPorts) && slices.Equal(d.tags, oldTags) && slices.Equal(d.owners[owner], oldRecord) {
-		return d.info(s, definitionManaged, false), nil
+	if !owned || !slices.Equal(d.ports, oldPorts) || !slices.Equal(d.tags, oldTags) || !slices.Equal(d.owners[owner], oldRecord) {
+		if err := a.putService(ctx, s.svc(), d); err != nil {
+			return definitionInfo{}, err
+		}
 	}
-	if err := a.putService(ctx, s.svc(), d); err != nil {
-		return definitionInfo{}, err
-	}
-	return d.info(s, definitionManaged, false), nil
+	info := d.info(s, definitionManaged, false)
+	info.record = managedDefinition{ID: d.id, Tags: d.owners[owner]}
+	return info, nil
 }
 
 // deleteService 删除由 owner 管理的定义；还有其他实例在用时只去掉 owner 的记录与标签。
 // 定义已不存在视为成功；不由 owner 管理的不改动，kept 为 true。
-func (a *serviceAPI) deleteService(ctx context.Context, svc, owner string) (kept bool, err error) {
+func (a *serviceAPI) deleteService(ctx context.Context, svc, owner string, rec managedDefinition) (kept bool, err error) {
 	d, err := a.getService(ctx, svc)
 	if err != nil || d == nil {
 		return false, err
 	}
-	if !d.ownedBy(owner) {
+	if !d.ownedBy(owner) && !d.restoreOwner(owner, rec) {
 		return true, nil
 	}
 	if len(d.owners) > 1 {
@@ -350,6 +382,9 @@ type definitionSync struct {
 	// deletes 为待删除定义的 Service 名称，claim 判断是否接管已有的同名定义
 	deletes []string
 	claim   func(name string) bool
+	// managed 为本地保存的记录，key 为 Service 名称；saved 在记录有变化时调用
+	managed map[string]managedDefinition
+	saved   func(name string, rec managedDefinition)
 	// claimed 与 deleted 在接管、删除完成后调用；kept 表示定义仍保留在 tailnet 中
 	claimed func(name string)
 	deleted func(name string, kept bool)
@@ -385,7 +420,7 @@ func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, i
 		if in.stale() {
 			return res
 		}
-		kept, err := api.deleteService(ctx, "svc:"+name, in.owner)
+		kept, err := api.deleteService(ctx, "svc:"+name, in.owner, in.managed[name])
 		if errors.Is(err, errServiceAPIUnreachable) {
 			res.err = err.Error()
 			return res
@@ -405,7 +440,7 @@ func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, i
 			return res
 		}
 		claim := in.claim(s.Name)
-		info, err := api.ensureService(ctx, s, in.owner, claim)
+		info, err := api.ensureService(ctx, s, in.owner, claim, in.managed[s.Name])
 		if errors.Is(err, errServiceAPIUnreachable) {
 			res.err = err.Error()
 			return res
@@ -415,6 +450,9 @@ func syncDefinitions(ctx context.Context, client *http.Client, tailnet string, i
 			continue
 		}
 		res.info[s.Name] = info
+		if old := in.managed[s.Name]; info.state == definitionManaged && (old.ID != info.record.ID || !slices.Equal(old.Tags, info.record.Tags)) {
+			in.saved(s.Name, info.record)
+		}
 		if claim {
 			in.claimed(s.Name)
 		}

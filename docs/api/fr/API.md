@@ -3118,6 +3118,7 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Table de correspondance de `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3305,6 +3306,13 @@ Syntaxe générique : `*:read` désigne la lecture seule sur tous les modules, `
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Champ | Type |
+| --- | --- |
+| `id` | string |
+| `tags` | Tableau de string |
 
 ### thirdauth.Provider
 

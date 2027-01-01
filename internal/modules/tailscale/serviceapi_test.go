@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -21,6 +22,8 @@ type fakeServiceAPI struct {
 	defs map[string]map[string]any
 	// calls 为收到的请求，形如 PUT svc:app
 	calls []string
+	// seq 用于给新建的定义分配 id
+	seq int
 	// deny 中的 Service 返回 403
 	deny map[string]bool
 }
@@ -76,6 +79,13 @@ func newFakeServiceAPI(t *testing.T) *fakeServiceAPI {
 				fail(w, 400, "bad body")
 				return
 			}
+			// 同真实接口：新建时分配 id，更新时保持不变
+			if old := f.defs[name]; old != nil {
+				def["id"] = old["id"]
+			} else {
+				f.seq++
+				def["id"] = fmt.Sprintf("vrf%d", f.seq)
+			}
 			f.defs[name] = def
 		}
 		if f.defs[name] == nil {
@@ -112,7 +122,7 @@ func TestEnsureService(t *testing.T) {
 		t.Helper()
 		f.take()
 		var err error
-		info, err = api.ensureService(ctx, s, "k1", claim)
+		info, err = api.ensureService(ctx, s, "k1", claim, managedDefinition{})
 		if err != nil || info.state != state || info.mismatch != mismatch {
 			t.Fatalf("结果错误: %+v %v", info, err)
 		}
@@ -156,7 +166,7 @@ func TestEnsureService(t *testing.T) {
 	if str("tags") != `[]` {
 		t.Errorf("去掉后应移除: %v", f.defs["svc:app"])
 	}
-	// 后台编辑定义会清掉归属注解（#246 反馈）：重新接管后，Gately 加过的标签仍能去掉，后台新加的保留
+	// 没有本地记录时，后台编辑清掉归属注解后视为外部创建（#246 反馈）：重新接管后，Gately 加过的标签仍能去掉，后台新加的保留
 	s.Tags = []string{"tag:web"}
 	ensure(definitionManaged, false, "GET svc:app", "PUT svc:app")
 	f.defs["svc:app"]["tags"] = []string{"tag:web", "tag:console"}
@@ -200,8 +210,8 @@ func TestEnsureService(t *testing.T) {
 	if str("ports") != `["tcp:443"]` || str("tags") != `["tag:prod","tag:web"]` || owners() != `{"k1":["tag:web"]}` {
 		t.Errorf("接管后的定义错误: %v", f.defs["svc:app"])
 	}
-	if a := f.defs["svc:app"]["annotations"].(map[string]any); str("comment") != `"后台备注"` || str("addrs") != `["100.1.1.1","fd7a::1"]` || a["k"] != "v" || str("future") != "1" || str("id") != "null" {
-		t.Errorf("其他字段应保留、只读的 id 应去掉: %v", f.defs["svc:app"])
+	if a := f.defs["svc:app"]["annotations"].(map[string]any); str("comment") != `"后台备注"` || str("addrs") != `["100.1.1.1","fd7a::1"]` || a["k"] != "v" || str("future") != "1" || str("id") != `"vrf1"` {
+		t.Errorf("其他字段应保留: %v", f.defs["svc:app"])
 	}
 
 	// 不校验端口的定义不改端口
@@ -209,12 +219,62 @@ func TestEnsureService(t *testing.T) {
 	ensure(definitionManaged, false, "GET svc:app")
 
 	f.deny["svc:app"] = true
-	if _, err := api.ensureService(ctx, s, "k1", false); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
+	if _, err := api.ensureService(ctx, s, "k1", false, managedDefinition{}); err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "not allowed") {
 		t.Errorf("应返回接口的错误说明: %v", err)
 	}
 	f.defs["svc:app"], f.deny["svc:app"] = map[string]any{"name": "svc:app", "ports": "oops"}, false
-	if _, err := api.ensureService(ctx, s, "k1", true); err == nil {
+	if _, err := api.ensureService(ctx, s, "k1", true, managedDefinition{}); err == nil {
 		t.Error("无法识别的定义不应被覆盖")
+	}
+}
+
+// TestRestoreOwner 验证在管理后台编辑定义丢掉注解后，按 id 恢复归属；重建的定义与由其他实例管理的不恢复。
+func TestRestoreOwner(t *testing.T) {
+	f := newFakeServiceAPI(t)
+	ctx := context.Background()
+	api, err := newServiceAPI(ctx, http.DefaultClient, "me@example.com", "cid", "csecret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{Name: "app", Tags: []string{"tag:web"}, Endpoints: []ServiceEndpoint{{Proto: "https", Port: 443}}}
+	st, err := api.ensureService(ctx, s, "k1", false, managedDefinition{})
+	rec := st.record
+	if err != nil || rec.ID != "vrf1" || !slices.Equal(rec.Tags, []string{"tag:web"}) || len(st.externalTags) != 0 {
+		t.Fatalf("新建后应返回记录: %+v %v", st, err)
+	}
+	// 后台加了标签，注解丢失
+	edit := func(id string, annotations map[string]any) {
+		f.defs["svc:app"] = map[string]any{"id": id, "name": "svc:app", "ports": []string{"tcp:443"}, "tags": []string{"tag:web", "tag:prod"}, "annotations": annotations}
+	}
+	edit("vrf1", nil)
+	s.Tags = nil
+	st, err = api.ensureService(ctx, s, "k1", false, rec)
+	b, _ := json.Marshal(f.defs["svc:app"])
+	if err != nil || st.state != definitionManaged || !slices.Equal(st.externalTags, []string{"tag:prod"}) ||
+		!strings.Contains(string(b), `"tags":["tag:prod"]`) || !strings.Contains(string(b), ownerAnnotation) {
+		t.Errorf("应恢复归属，并能移除自己加的标签: %+v %v %s", st, err, b)
+	}
+	for name, set := range map[string]func(){
+		"重建的定义":    func() { edit("vrf9", nil) },
+		"已由其他实例管理": func() { edit("vrf1", map[string]any{ownerAnnotation: `{"k2":[]}`}) },
+		"没有 id":    func() { edit("", nil) },
+	} {
+		set()
+		f.take()
+		st, err := api.ensureService(ctx, s, "k1", false, rec)
+		if err != nil || st.state != definitionExternal || !slices.Equal(st.externalTags, []string{"tag:web", "tag:prod"}) {
+			t.Errorf("%s 应视为外部创建: %+v %v", name, st, err)
+		}
+		if kept, err := api.deleteService(ctx, "svc:app", "k1", rec); !kept || err != nil {
+			t.Errorf("%s 不应被删除: %v", name, err)
+		}
+		if got := f.take(); !slices.Equal(got, []string{"GET svc:app", "GET svc:app"}) {
+			t.Errorf("%s 不应被改动: %v", name, got)
+		}
+	}
+	edit("vrf1", nil)
+	if kept, err := api.deleteService(ctx, "svc:app", "k1", rec); kept || err != nil || f.defs["svc:app"] != nil {
+		t.Errorf("注解丢失但 id 相同的定义应能删除: %v %v", kept, err)
 	}
 }
 
@@ -232,7 +292,7 @@ func TestDeleteService(t *testing.T) {
 	check := func(what string, wantKept bool, want ...string) {
 		t.Helper()
 		f.take()
-		kept, err := api.deleteService(ctx, "svc:app", "k1")
+		kept, err := api.deleteService(ctx, "svc:app", "k1", managedDefinition{})
 		if got := f.take(); err != nil || kept != wantKept || !slices.Equal(got, want) {
 			t.Errorf("%s: kept=%v err=%v 请求 %v", what, kept, err, got)
 		}
@@ -254,7 +314,7 @@ func TestDeleteService(t *testing.T) {
 		t.Error("定义应已删除")
 	}
 	f.defs["svc:app"], f.deny["svc:app"] = def(`{"k1":[]}`), true
-	if _, err := api.deleteService(ctx, "svc:app", "k1"); err == nil || f.defs["svc:app"] == nil {
+	if _, err := api.deleteService(ctx, "svc:app", "k1", managedDefinition{}); err == nil || f.defs["svc:app"] == nil {
 		t.Errorf("没有权限时应报错并保留: %v", err)
 	}
 }
@@ -405,7 +465,7 @@ func TestServicesDefinitionLifecycle(t *testing.T) {
 		t.Skip("使用 shell 脚本模拟程序")
 	}
 	f := newFakeServiceAPI(t)
-	f.defs["svc:app"] = map[string]any{"name": "svc:app", "ports": []string{"tcp:8443"}, "tags": []string{"tag:prod"}}
+	f.defs["svc:app"] = map[string]any{"id": "vrfapp", "name": "svc:app", "ports": []string{"tcp:8443"}, "tags": []string{"tag:prod"}}
 	m, url, _ := startServeModule(t, `case "$*" in
 *"serve status --json"*) echo '{}'; exit 0;;
 *"status --json"*) echo '{"BackendState":"Running","MagicDNSSuffix":"tail1.ts.net","CurrentTailnet":{"Name":"me@example.com"},"Self":{"HostName":"n","DNSName":"n.tail1.ts.net.","Tags":["tag:server"]}}';;
@@ -466,6 +526,26 @@ exit 0`, false)
 		t.Errorf("读回视图保存错误: %d %+v", code, m.findInstance("a").Services[0])
 	}
 
+	// 记录写入配置，修改实例时保留；后台编辑丢掉注解后重新同步即恢复
+	saved := func() map[string]managedDefinition {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.findInstance("a").ManagedDefinitions
+	}
+	waitFor(t, "保存记录", func() bool { return saved()["own"].ID != "" && saved()["app"].Tags != nil })
+	f.mu.Lock()
+	delete(f.defs["svc:own"], "annotations")
+	f.mu.Unlock()
+	if code := doJSON(t, "POST", url+"/services/sync", nil, nil); code != 200 {
+		t.Fatal(code)
+	}
+	waitFor(t, "恢复归属", func() bool {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		return f.defs["svc:own"]["annotations"] != nil
+	})
+	until("恢复后的状态", func(v ServicesView) bool { return v.Services[1].Definition == definitionManaged })
+
 	// 停用后保留定义；删除 own 时接口拒绝，留待重试
 	put(svc("1", "app", false, "tag:web"), svc("2", "own", true))
 	waitServices(t, m)
@@ -484,7 +564,7 @@ exit 0`, false)
 	f.mu.Unlock()
 	// 待删除列表已写入配置，修改实例时保留
 	inst := *m.findInstance("a")
-	inst.Remark, inst.DeletedServices = "x", nil
+	inst.Remark, inst.DeletedServices, inst.ManagedDefinitions = "x", nil, nil
 	if code := doJSON(t, "PUT", url, inst, nil); code != 200 {
 		t.Fatal(code)
 	}
@@ -513,6 +593,7 @@ exit 0`, false)
 	if code := doJSON(t, "POST", url+"/services/app/keep-definition", nil, nil); code != 404 {
 		t.Errorf("没有待删除的定义时应返回 404: %d", code)
 	}
+	waitFor(t, "清理记录", func() bool { return len(saved()) == 0 })
 }
 
 // TestDeletedServicesNeedCredentials 验证清除凭据后不保留待删除的记录。

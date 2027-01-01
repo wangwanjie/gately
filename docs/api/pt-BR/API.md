@@ -3118,6 +3118,7 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `legacyStateDir` | boolean |
 | `loginServer` | string |
 | `manageDaemon` | boolean |
+| `managedDefinitions` | Mapa de `tailscale.managedDefinition` |
 | `name` | string |
 | `port` | integer |
 | `remark` | string |
@@ -3305,6 +3306,13 @@ Curingas: `*:read` significa somente leitura em todos os módulos; `*:write` ou 
 | `self` | `tailscale.PeerView` |
 | `tailnet` | string |
 | `version` | string |
+
+### tailscale.managedDefinition
+
+| Campo | Tipo |
+| --- | --- |
+| `id` | string |
+| `tags` | Array de string |
 
 ### thirdauth.Provider
 

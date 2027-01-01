@@ -82,7 +82,9 @@ type Instance struct {
 	RetiredServices []string `json:"retiredServices,omitempty"`
 	// DeletedServices 是已删除、但定义还没有从 tailnet 删除的 Service 名称，删除成功后移除。由服务端维护
 	DeletedServices []string `json:"deletedServices,omitempty"`
-	Remark          string   `json:"remark"`
+	// ManagedDefinitions 是由本实例管理的 Service 定义，key 为 Service 名称。由服务端维护
+	ManagedDefinitions map[string]managedDefinition `json:"managedDefinitions,omitempty"`
+	Remark             string                       `json:"remark"`
 	// LegacyStateDir 表示实例由 0.6.4 及更早版本的单实例配置迁移而来：stateDir 留空时沿用升级前的默认目录
 	// <配置目录>/tailscale，节点身份不变。由服务端维护，修改时保留原值，复制时清除
 	LegacyStateDir bool `json:"legacyStateDir,omitempty"`

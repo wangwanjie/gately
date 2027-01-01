@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"regexp"
@@ -370,7 +371,9 @@ func (rt *instRuntime) syncServiceDefinitions(ctx context.Context, log *logbuf.L
 			in.deletes = append(in.deletes, name)
 		}
 	}
+	in.managed = maps.Clone(rt.managed)
 	rt.serveMu.Unlock()
+	in.saved = done.managed
 	in.claim = func(name string) bool {
 		rt.serveMu.Lock()
 		defer rt.serveMu.Unlock()
@@ -468,6 +471,8 @@ func (rt *instRuntime) setServices(s serviceApplyState) {
 type pendingDone struct {
 	// withdrawn 在本机撤销成功后调用，undefined 在定义删除成功后调用
 	withdrawn, undefined func(name string)
+	// managed 保存由本实例管理的定义
+	managed func(name string, rec managedDefinition)
 }
 
 // pendingDone 返回处理完成后更新运行时与配置的函数。实例运行时已被替换（重启、停止）时不再改动配置，
@@ -481,11 +486,34 @@ func (m *Module) pendingDone(key string, rt *instRuntime) pendingDone {
 	}
 	return pendingDone{
 		withdrawn: func(name string) { remove(&rt.retired, name) },
-		undefined: func(name string) { remove(&rt.deletes, name) },
+		undefined: func(name string) {
+			rt.setManaged(name, nil)
+			remove(&rt.deletes, name)
+		},
+		managed: func(name string, rec managedDefinition) {
+			rt.setManaged(name, &rec)
+			go m.savePending(key, rt)
+		},
 	}
 }
 
-// savePending 把运行时里剩余的待撤销、待删除列表写入配置。处理期间列表可能又有变化，以运行时里的为准。
+// setManaged 更新由本实例管理的定义的记录，rec 为空时移除。已取出的 map 可能还在使用，更新时换成新的。
+func (rt *instRuntime) setManaged(name string, rec *managedDefinition) {
+	rt.serveMu.Lock()
+	defer rt.serveMu.Unlock()
+	next := maps.Clone(rt.managed)
+	if next == nil {
+		next = map[string]managedDefinition{}
+	}
+	if rec != nil {
+		next[name] = *rec
+	} else {
+		delete(next, name)
+	}
+	rt.managed = next
+}
+
+// savePending 把运行时里剩余的待撤销、待删除列表与定义记录写入配置。处理期间列表可能又有变化，以运行时里的为准。
 func (m *Module) savePending(key string, rt *instRuntime) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -494,12 +522,17 @@ func (m *Module) savePending(key string, rt *instRuntime) {
 		return
 	}
 	rt.serveMu.Lock()
-	retired, deletes := slices.Clone(rt.retired), slices.Clone(rt.deletes)
+	retired, deletes, managed := slices.Clone(rt.retired), slices.Clone(rt.deletes), maps.Clone(rt.managed)
 	rt.serveMu.Unlock()
-	if slices.Equal(retired, in.RetiredServices) && slices.Equal(deletes, in.DeletedServices) {
+	// 清除凭据期间删除的 Service 不会再处理，去掉它们的记录
+	maps.DeleteFunc(managed, func(name string, _ managedDefinition) bool {
+		return !slices.Contains(deletes, name) && !slices.ContainsFunc(in.Services, func(s Service) bool { return s.Name == name })
+	})
+	same := maps.EqualFunc(managed, in.ManagedDefinitions, func(a, b managedDefinition) bool { return a.ID == b.ID && slices.Equal(a.Tags, b.Tags) })
+	if same && slices.Equal(retired, in.RetiredServices) && slices.Equal(deletes, in.DeletedServices) {
 		return
 	}
-	in.RetiredServices, in.DeletedServices = retired, deletes
+	in.RetiredServices, in.DeletedServices, in.ManagedDefinitions = retired, deletes, managed
 	if err := m.saveLocked(); err != nil {
 		m.logs.Logger("tailscale").Warnf("保存失败: %v", err)
 	}
@@ -527,6 +560,10 @@ func (m *Module) kickServicesLocked(key string) bool {
 func (rt *instRuntime) setPending(in *Instance) {
 	rt.services, rt.retired, rt.deletes = slices.Clone(in.Services), slices.Clone(in.RetiredServices), slices.Clone(in.DeletedServices)
 	rt.apiClient = in.apiCredentials()
+	// 记录只由运行时更新，配置里的可能还没有跟上，只在建立运行时的时候读取
+	if rt.managed == nil {
+		rt.managed = maps.Clone(in.ManagedDefinitions)
+	}
 }
 
 // Service 的状态。
@@ -853,6 +890,8 @@ func (m *Module) serviceRoutes(r module.Router, withInstance func(fn func(w http
 			rt.serveMu.Lock()
 			rt.deletes = slices.Clone(in.DeletedServices)
 			rt.serveMu.Unlock()
+			rt.setManaged(name, nil)
+			go m.savePending(in.Key, rt)
 		}
 		return 0, nil
 	})
