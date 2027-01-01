@@ -176,7 +176,7 @@ func (s *server) updatePasswords(accounts []account, changed []string) int {
 	return len(list)
 }
 
-// acceptWatcher 包装监听，Accept 出现不可恢复的错误时记录错误并取消服务上下文。
+// acceptWatcher 包装监听，为新连接设置断网检测，Accept 出现不可恢复的错误时记录错误并取消服务上下文。
 // gosamba 的 Serve 遇到这种错误后会等全部连接结束才返回，期间状态仍会显示为运行中；
 // 取消上下文让现有连接随之断开，Serve 尽快返回，状态也能立即反映服务已停止。
 type acceptWatcher struct {
@@ -191,6 +191,9 @@ func (w *acceptWatcher) Accept() (net.Conn, error) {
 	if err != nil && w.ctx.Err() == nil && !parent.IsTemporaryAcceptError(err) {
 		w.failed.CompareAndSwap(nil, &err)
 		w.cancel()
+	}
+	if err == nil {
+		setDeadPeerDetection(c)
 	}
 	return c, err
 }
