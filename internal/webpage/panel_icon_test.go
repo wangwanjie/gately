@@ -65,3 +65,21 @@ func TestPanelImageIconFillsSlot(t *testing.T) {
 		}
 	}
 }
+
+// “应用图标”样式中透明图片的阴影跟随图形轮廓，不在图标位四周画方块阴影（#257）。
+func TestPanelImageIconAppShadow(t *testing.T) {
+	icon := PanelIcon{Image: "https://example.com/logo.png"}
+	page, _ := RenderPanel(httptest.NewRequest("GET", "/", nil), PanelView{
+		Title: "Home", Layout: PanelLayout{Style: "app"},
+		Groups: []PanelGroup{{Links: []PanelLink{{Name: "NAS", Href: "https://nas.example.com/", Icon: icon}}}},
+	})
+	rules := regexp.MustCompile(`[^{}]*\.ic\.img:not\(\.plate\)\{[^}]*\}`).FindAllString(string(page), -1)
+	if len(rules) != 3 {
+		t.Fatalf("图片图标的阴影规则应有默认、悬停、1×2 大块三条: %q", rules)
+	}
+	for _, rule := range rules[:2] {
+		if !strings.Contains(rule, "box-shadow:none") || !strings.Contains(rule, "filter:drop-shadow(") {
+			t.Fatalf("阴影应跟随图形轮廓: %s", rule)
+		}
+	}
+}
