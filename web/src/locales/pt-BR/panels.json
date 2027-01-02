@@ -82,6 +82,7 @@
   "iconBuiltin": "Ícone embutido: {name}. Mude a cor de fundo abaixo.",
   "iconBuiltinMissing": "Este ícone embutido não existe nesta versão",
   "colorBuiltin": "Cor própria do ícone",
+  "colorImage": "Sem fundo, a imagem preenche o ícone",
   "alts": "Outras formas de acesso",
   "altsHelp": "Outras entradas para o mesmo serviço, como IPv6, frp, travessia STUN ou um túnel Cloudflare. O visitante escolhe o endereço padrão ou uma dessas entradas numa lista de endereços, aberta em nova aba; a lista aparece ao clicar ou, se em Layout estiver definido abrir diretamente, com clique direito ou toque longo. Exibido a visitantes da LAN e da WAN.",
   "altNamePlaceholder": "IPv6, frp…",

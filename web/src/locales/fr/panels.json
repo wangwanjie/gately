@@ -82,6 +82,7 @@
   "iconBuiltin": "Icône intégrée : {name}. Modifiez la couleur de fond ci-dessous.",
   "iconBuiltinMissing": "Cette icône intégrée n’existe pas dans cette version",
   "colorBuiltin": "Couleur propre à l’icône",
+  "colorImage": "Sans fond, l’image remplit l’icône",
   "alts": "Autres modes d’accès",
   "altsHelp": "Autres entrées vers le même service, comme IPv6, frp, traversée STUN ou un tunnel Cloudflare. Le visiteur choisit l'adresse par défaut ou l'une d'elles dans une liste d'adresses, ouverte dans un nouvel onglet ; la liste s'affiche au clic ou, si la Disposition est réglée sur l'ouverture directe, au clic droit ou à l'appui long. Affiché aux visiteurs LAN et WAN.",
   "altNamePlaceholder": "IPv6, frp…",

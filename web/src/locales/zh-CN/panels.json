@@ -82,6 +82,7 @@
   "iconBuiltin": "内置图标：{name}。底色可在下方修改。",
   "iconBuiltinMissing": "这个内置图标在当前版本中不存在",
   "colorBuiltin": "使用图标自带颜色",
+  "colorImage": "不画底色，图片铺满",
   "alts": "其他访问方式",
   "altsHelp": "同一个服务的其他入口，例如 IPv6、frp、STUN 穿透、Cloudflare 隧道。访客可从地址列表中选择默认地址或其中一个入口，在新标签页打开；列表在点击链接时弹出，或在“布局”中设为点击直接打开、右键或长按时弹出。内网与外网访客都会显示。",
   "altNamePlaceholder": "IPv6、frp…",

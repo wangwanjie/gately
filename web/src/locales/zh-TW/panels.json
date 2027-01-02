@@ -82,6 +82,7 @@
   "iconBuiltin": "內建圖示：{name}。底色可在下方修改。",
   "iconBuiltinMissing": "這個內建圖示在目前版本中不存在",
   "colorBuiltin": "使用圖示自帶顏色",
+  "colorImage": "不畫底色，圖片填滿",
   "alts": "其他存取方式",
   "altsHelp": "同一個服務的其他入口，例如 IPv6、frp、STUN 穿透、Cloudflare 通道。訪客可從位址清單中選擇預設位址或其中一個入口，在新分頁開啟；清單在點擊連結時彈出，或在「版面」中設為點擊直接開啟、按右鍵或長按時彈出。內網與外網訪客都會顯示。",
   "altNamePlaceholder": "IPv6、frp…",

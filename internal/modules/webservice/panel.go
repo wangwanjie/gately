@@ -210,7 +210,7 @@ type PanelLink struct {
 	Alts []PanelAlt `json:"alts"`
 	// Icon 为内置图标（builtin:编号）、http(s) 图片地址、data:image 内联图片，或不超过 8 个字符的文字（如 emoji），留空时显示名称首字
 	Icon string `json:"icon"`
-	// Color 为文字图标与内置图标的底色（#rrggbb），留空时文字图标按名称挑选、内置图标用图标自带的颜色
+	// Color 为图标底色（#rrggbb），留空时文字图标按名称挑选、内置图标用图标自带的颜色、图片图标不画底色并铺满图标位
 	Color string `json:"color"`
 	// SameTab 为 true 时在当前页打开，默认在新标签页打开
 	SameTab bool `json:"sameTab"`
@@ -991,7 +991,8 @@ func expandPanelURL(raw string, q redirectRequest) (string, bool) {
 }
 
 // panelIcon 把配置中的图标写法转换为页面图标。图片地址已在保存与载入时校验。
-// 内置图标画在底色方块上：底色为链接设置的颜色，未设置时用图标自带的颜色；底色较浅时图形用深色
+// 内置图标画在底色方块上：底色为链接设置的颜色，未设置时用图标自带的颜色；底色较浅时图形用深色。
+// 自定义图片只在链接设置了颜色时才有底色
 func panelIcon(icon, color string) webpage.PanelIcon {
 	if id, ok := strings.CutPrefix(icon, panelBuiltinPrefix); ok {
 		if ic, found := webpage.FindBuiltinIcon(id); found {
@@ -1003,7 +1004,7 @@ func panelIcon(icon, color string) webpage.PanelIcon {
 		return webpage.PanelIcon{Color: color}
 	}
 	if strings.HasPrefix(icon, "data:") || hasHTTPPrefix(icon) {
-		return webpage.PanelIcon{Image: icon}
+		return webpage.PanelIcon{Image: icon, Color: color}
 	}
 	return webpage.PanelIcon{Text: icon, Color: color}
 }

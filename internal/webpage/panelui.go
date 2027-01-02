@@ -134,11 +134,12 @@ html.app.lc .grid{grid-template-columns:repeat(auto-fill,minmax(max(calc(var(--i
 }
 html.app .grid .card,html.app .grid .card.link:hover{grid-column:span 1;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:0;padding:6px 2px 4px;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;text-align:center}
 html.app .card .icw{width:min(var(--is,64px),100%)}
-html.app .card .ic{--s:var(--is,64px);width:100%;height:auto;aspect-ratio:1;border-radius:calc(var(--s) * .24);font-size:calc(var(--s) * .4);box-shadow:0 8px 18px -12px rgba(0,0,0,.55);transition:transform .18s,box-shadow .18s}
-html.app .card .ic.img{background:var(--card)}
+html.app .card .ic{--s:var(--is,64px);width:100%;height:auto;aspect-ratio:1;border-radius:calc(var(--s) * .24);font-size:calc(var(--s) * .4);box-shadow:0 8px 18px -12px rgba(0,0,0,.55);transition:transform .18s,box-shadow .18s,filter .18s}
+html.app .card .ic.img:not(.plate){box-shadow:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.28))}
 html.app .card .mb{transition:transform .18s}
 html.app .card.link:hover .ic,html.app .card.multi:hover .ic,html.app .card.link:hover .mb,html.app .card.multi:hover .mb{transform:translateY(-3px)}
 html.app .card.link:hover .ic,html.app .card.multi:hover .ic{box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}
+html.app .card.link:hover .ic.img:not(.plate),html.app .card.multi:hover .ic.img:not(.plate){box-shadow:none;filter:drop-shadow(0 8px 7px rgba(0,0,0,.32))}
 html.app .card .hit:focus-visible{box-shadow:0 0 0 3px var(--soft),inset 0 0 0 2px var(--brand)}
 html.app .tx{width:100%;align-items:center}
 html.app .nm{max-width:100%;font-size:12.5px;font-weight:500;line-height:1.35}
@@ -152,6 +153,7 @@ html.app .grid .card.wd.link:hover,html.app .grid .card.wd.multi:hover{transform
 html.app .grid .card.wd,html.app .grid .card.xl{--ins:max(0px,calc((100% - var(--gap,10px)) / 4 - var(--is,64px) / 2))}
 html.app .card.wd .icw{width:var(--is,64px);height:100%;flex:none}
 html.app .grid .card.wd .ic,html.app .grid .card.wd:hover .ic,html.app .grid .card.wd:hover .mb{box-shadow:none;transform:none}
+html.app .grid .card.wd .ic.img:not(.plate),html.app .grid .card.wd:hover .ic.img:not(.plate){filter:none}
 html.app .card.wd .tx{flex:1;width:auto;min-width:0;align-items:flex-start}
 html.app .card.wd .nm{font-size:13.5px;font-weight:600}
 html.app .card.wd .ds{display:block;max-width:100%}

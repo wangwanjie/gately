@@ -1,6 +1,6 @@
 <template>
-  <!-- 导航面板链接的图标预览，与访客页面的显示规则一致：内置图标（底色方块上的图形）、图片、文字（emoji），或名称首字配底色 -->
-  <span class="panel-icon" :class="{ img: !!src && !builtin }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.42)}px`, background: src && !builtin ? undefined : bg }">
+  <!-- 导航面板链接的图标预览，与访客页面的显示规则一致：内置图标（底色方块上的图形）、图片（铺满，设置了颜色时缩小画在底色上）、文字（emoji），或名称首字配底色 -->
+  <span class="panel-icon" :class="{ img: isImage, plate: isImage && !!validColor }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.42)}px`, background: isImage ? validColor || undefined : bg }">
     <img v-if="src" :src="src" alt="" referrerpolicy="no-referrer" :class="{ glyph: !!builtin }" />
     <template v-else>{{ text }}</template>
   </span>
@@ -25,6 +25,8 @@ const src = computed(() => {
   // 只显示 http(s) 与 data:image 图片，其余写法按文字显示
   return iconKind(props.icon) === 'image' ? safeIconSrc(props.icon) : null
 })
+// 自定义图片：没有设置颜色时不画底色
+const isImage = computed(() => !!src.value && !builtin.value)
 const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim() : initial(props.name)))
 </script>
 
@@ -39,13 +41,18 @@ const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim()
   line-height: 1;
   overflow: hidden;
 }
-.panel-icon.img {
-  background: var(--el-fill-color-light);
-}
 .panel-icon img {
-  width: 72%;
-  height: 72%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+}
+.panel-icon.img img {
+  border-radius: inherit;
+}
+.panel-icon.plate img {
+  width: 70%;
+  height: 70%;
+  border-radius: 0;
 }
 .panel-icon img.glyph {
   width: 56%;

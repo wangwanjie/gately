@@ -620,6 +620,11 @@ export function freeName(base: string, taken: Iterable<string>): string {
 
 export type IconKind = 'none' | 'builtin' | 'image' | 'text'
 
+// 更换图标后链接应使用的底色：换成图片时清空原来为文字或内置图标挑的颜色，图片默认不带底色；其余情况保留
+export function colorForIcon(prev: string, next: string, color: string): string {
+  return iconKind(next) === 'image' && iconKind(prev) !== 'image' ? '' : color
+}
+
 export function iconKind(icon: string): IconKind {
   const v = icon.trim()
   if (!v) {

@@ -82,6 +82,7 @@
   "iconBuiltin": "Eingebautes Symbol: {name}. Die Hintergrundfarbe lässt sich unten ändern.",
   "iconBuiltinMissing": "Dieses eingebaute Symbol gibt es in dieser Version nicht",
   "colorBuiltin": "Eigene Farbe des Symbols",
+  "colorImage": "Kein Hintergrund, das Bild füllt das Symbol",
   "alts": "Weitere Zugriffswege",
   "altsHelp": "Weitere Zugänge zum selben Dienst, etwa IPv6, frp, STUN-Traversal oder ein Cloudflare-Tunnel. Besucher wählen die Standardadresse oder einen dieser Zugänge aus einer Adressliste, geöffnet in einem neuen Tab; die Liste erscheint beim Klick oder, wenn im Layout „direkt öffnen“ eingestellt ist, per Rechtsklick oder langem Drücken. Wird LAN- und WAN-Besuchern angezeigt.",
   "altNamePlaceholder": "IPv6, frp…",

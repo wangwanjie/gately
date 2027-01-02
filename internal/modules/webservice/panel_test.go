@@ -331,6 +331,14 @@ func TestPanelBuiltinIcons(t *testing.T) {
 	if ic = panelIcon("builtin:jellyfin", "#ffee00"); ic.Color != "#ffee00" || ic.Image != webpage.BuiltinIconURL(jf, true) {
 		t.Fatal("浅色底色应使用深色图形")
 	}
+	// 自定义图片保留链接设置的颜色作底色，没有设置时不补颜色
+	for _, img := range []string{"https://example.com/a.png", "data:image/png;base64,AAAA"} {
+		for _, color := range []string{"", "#123456"} {
+			if ic = panelIcon(img, color); ic.Image != img || ic.Color != color || ic.Tile {
+				t.Fatalf("图片图标 %q 颜色 %q: %+v", img, color, ic)
+			}
+		}
+	}
 	h, _ := panelHandler(t, []Panel{{Key: "p1", Name: "家", Enable: true, Icon: "builtin:gately", Links: []PanelLink{{Name: "JF", URL: "https://jf.example.com", Icon: "builtin:jellyfin"}}}})
 	body := panelGet(h, "/", "192.168.1.9:4000").Body.String()
 	if !strings.Contains(body, `class="ic tile c`) || !strings.Contains(body, `class="logo tile c`) || !strings.Contains(body, "--c:"+jf.Color) {
