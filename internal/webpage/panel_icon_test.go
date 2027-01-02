@@ -44,7 +44,14 @@ func TestPanelImageIconFillsSlot(t *testing.T) {
 		if !strings.Contains(html, `.ic img{width:100%;height:100%;object-fit:contain;border-radius:inherit}`) {
 			t.Fatalf("样式 %q：图片图标没有铺满图标位", style)
 		}
-		for _, rule := range regexp.MustCompile(`[^{}]*\.ic\.img\{[^}]*\}`).FindAllString(html, -1) {
+		if !strings.Contains(html, `.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}`) {
+			t.Fatalf("样式 %q：标题图标没有铺满图标位", style)
+		}
+		rules := append(
+			regexp.MustCompile(`[^{}]*\.ic\.img\{[^}]*\}`).FindAllString(html, -1),
+			regexp.MustCompile(`[^{}]*\.logo\.img\{[^}]*\}`).FindAllString(html, -1)...,
+		)
+		for _, rule := range rules {
 			i := strings.Index(rule, "background:")
 			if i < 0 {
 				continue

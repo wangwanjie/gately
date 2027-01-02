@@ -269,8 +269,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .logo{width:48px;height:48px;flex:none;border-radius:var(--r);display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand-2),var(--brand));box-shadow:0 8px 20px -10px var(--brand);font-size:22px;font-weight:650;overflow:hidden}
 .logo svg{width:24px;height:24px}
-.logo.img{background:var(--card);box-shadow:none}
-.logo img{width:34px;height:34px;object-fit:contain}
+.logo.img{background:none;box-shadow:none}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .logo.tile{background:var(--c)}
 .logo.tile img{width:26px;height:26px}
 .brand h1{margin:0;font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
