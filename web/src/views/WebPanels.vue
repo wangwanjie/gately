@@ -507,7 +507,7 @@
         </el-form-item>
         <el-form-item :label="t('panels.description')"><el-input v-model="link.description" maxlength="200" /></el-form-item>
         <el-form-item :label="t('panels.icon')">
-          <PanelIconInput v-model="link.icon" :name="link.name" :color="link.color" :urls="faviconUrls(link)" />
+          <PanelIconInput :model-value="link.icon" :name="link.name" :color="link.color" :urls="faviconUrls(link)" @update:model-value="setLinkIcon" />
         </el-form-item>
         <el-form-item :label="t('panels.color')" data-test="link-color">
           <el-color-picker v-model="colorModel" :predefine="palette" />
@@ -637,6 +637,7 @@ import {
   emptyPanel,
   freeName,
   groupLinks,
+  colorForIcon,
   iconKind,
   importPath,
   importableSites,
@@ -1142,6 +1143,10 @@ const linkIndex = ref(-1)
 const palette = ['#0e7c66', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#b45309', '#15803d', '#0e7490', '#4f46e5', '#dc2626']
 // 没有设置颜色时的说明，随图标类型不同
 const COLOR_HINT = { none: 'panels.colorAuto', text: 'panels.colorAuto', builtin: 'panels.colorBuiltin', image: 'panels.colorImage' } as const
+function setLinkIcon(icon: string) {
+  link.value.color = colorForIcon(link.value.icon, icon, link.value.color)
+  link.value.icon = icon
+}
 // el-color-picker 清空时给 null，这里换成空字符串（使用默认底色）
 const colorModel = computed<string | null>({
   get: () => link.value.color || null,

@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  emptyLink, groupLinks, moveLink, moveLinks, moveGroup, insertLink, importableSites, linksFromSites, importPath, withPath, iconKind, safeIconSrc,
+  emptyLink, groupLinks, moveLink, moveLinks, moveGroup, insertLink, importableSites, linksFromSites, importPath, withPath, iconKind, colorForIcon, safeIconSrc,
   initial, paletteColor, textIconOk, hasVars, toPanel, mergeLinks, freeName, MAX_LINKS,
   emptyPanel, layoutDefaults, normalizeLayoutValue, LAYOUT_LIMITS,
   sizeChoice, sizeValue, faviconUrls, SIZE_CHOICES, renameLinkGroup,
@@ -488,4 +488,14 @@ test('搜索引擎登录后可见：toPanel 保留 authOnly，旧数据缺省为
   assert.equal(moved.engines[1].name, 'A')
   assert.equal(moved.engines[1].authOnly, true)
   assert.equal(moved.def, 2)
+})
+
+test('colorForIcon 换成图片时清空原来的底色，其余保留', () => {
+  const img = 'https://cdn.example.com/a.png'
+  assert.equal(colorForIcon('', img, '#112233'), '')
+  assert.equal(colorForIcon('builtin:docker', 'data:image/png;base64,AA==', '#112233'), '')
+  // 图片之间更换（含去除留白）、换回文字或内置图标时保留
+  assert.equal(colorForIcon(img, 'data:image/png;base64,AA==', '#112233'), '#112233')
+  assert.equal(colorForIcon(img, 'builtin:docker', '#112233'), '#112233')
+  assert.equal(colorForIcon('NAS', 'N', '#112233'), '#112233')
 })
