@@ -82,6 +82,7 @@
   "iconBuiltin": "Icono integrado: {name}. Cambia el color de fondo abajo.",
   "iconBuiltinMissing": "Este icono integrado no existe en esta versión",
   "colorBuiltin": "Color propio del icono",
+  "colorImage": "Sin fondo, la imagen llena el icono",
   "alts": "Otras formas de acceso",
   "altsHelp": "Otras entradas al mismo servicio, como IPv6, frp, travesía STUN o un túnel de Cloudflare. El visitante elige la dirección predeterminada o una de estas en una lista de direcciones y se abre en una pestaña nueva; la lista aparece al hacer clic o, si en Diseño se configura abrir directamente, con clic derecho o pulsación larga. Se muestra a visitantes de LAN y WAN.",
   "altNamePlaceholder": "IPv6, frp…",

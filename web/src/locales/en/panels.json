@@ -82,6 +82,7 @@
   "iconBuiltin": "Built-in icon: {name}. Change the background color below.",
   "iconBuiltinMissing": "This built-in icon doesn't exist in this version",
   "colorBuiltin": "Icon's own color",
+  "colorImage": "No background, the image fills the icon",
   "alts": "Other access methods",
   "altsHelp": "Other entrances to the same service, such as IPv6, frp, STUN traversal or a Cloudflare tunnel. Visitors pick the default address or one of these from an address list, opened in a new tab; the list shows on click, or, when Layout is set to open directly, on right-click or long-press. Shown to both LAN and WAN visitors.",
   "altNamePlaceholder": "IPv6, frp…",

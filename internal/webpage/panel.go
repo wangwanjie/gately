@@ -191,8 +191,8 @@ type PanelAlt struct {
 }
 
 // PanelIcon 是链接或页面的图标：Image 为已校验的图片地址（http/https 或 data:image），
-// 否则显示 Text（文字或 emoji，为空时取名称首字）；Color 为 #rrggbb 的背景色，为空时按名称挑选。
-// Tile 为 true 时图片画在 Color 底色的方块上（内置图标），否则画在浅色底上
+// 否则显示 Text（文字或 emoji，为空时取名称首字）；Color 为 #rrggbb 的背景色，为空时文字图标按名称挑选。
+// Tile 为 true 时图片是内置图标的图形，画在 Color 底色的方块上；否则是自定义图片，Color 为空时不画底色并铺满图标位
 type PanelIcon struct {
 	Image string
 	Text  string
@@ -315,8 +315,10 @@ html.nf .net .on{cursor:pointer}
 .mb{position:absolute;top:-6px;right:-7px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:650;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--card),0 2px 6px -1px rgba(0,0,0,.3);pointer-events:none}
 .ic{--s:var(--is,40px);width:var(--s);height:var(--s);flex:none;border-radius:calc(var(--r-sm) + 1px);display:grid;place-items:center;color:#fff;background:var(--c,var(--brand));font-size:calc(var(--s)*.42);font-weight:650;overflow:hidden}
 .ic.img{background:none}
+.ic.img.plate{background:var(--c)}
 .ic img{object-fit:contain}
 .ic.img img{width:100%;height:100%;border-radius:inherit}
+.ic.img.plate img{width:70%;height:70%;border-radius:0}
 .ic.tile img{width:55%;height:55%}
 .tx{display:flex;flex-direction:column;min-width:0}
 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -372,7 +374,7 @@ const panelSrc = `<!doctype html>
 {{range .Links}}<div class="card{{if .Small}} sm{{end}}{{if .Wide}} wd{{end}}{{if .Big}} xl{{end}}{{if .Href}} link{{else}} off{{end}}{{if .Alts}} multi{{end}}" data-s="{{.Search}}" data-k="{{.Key}}"{{if not .Href}} title="{{$.T.off}}"{{end}}>
 {{if .Locked}}<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>{{$.T.locked}}</title><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{end}}
 {{if .Href}}<a class="hit" href="{{.Href}}"{{if .NewTab}} target="_blank" rel="noopener noreferrer"{{end}} title="{{.HitTitle}}" aria-label="{{.Name}}"{{if and .Alts (not $.AltDirect)}} aria-haspopup="dialog"{{end}}></a>{{else if .Alts}}<button class="hit" type="button" title="{{.Name}}" aria-label="{{.Name}}" aria-haspopup="dialog"></button>{{end}}
-<span class="icw">{{with .Icon}}{{if and .Image .Class}}<span class="ic tile {{.Class}}"><img src="{{.Image}}" alt="" loading="lazy"></span>{{else if .Image}}<span class="ic img"><img src="{{.Image}}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>{{else}}<span class="ic {{.Class}}">{{.Text}}</span>{{end}}{{end}}{{if and $.AltBadge .Alts}}<span class="mb" title="{{.AddrTitle}}">{{.AddrCount}}</span>{{end}}</span>
+<span class="icw">{{with .Icon}}{{if and .Image .Class}}<span class="ic tile {{.Class}}"><img src="{{.Image}}" alt="" loading="lazy"></span>{{else if .Image}}<span class="ic img{{with .Plate}} plate {{.}}{{end}}"><img src="{{.Image}}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>{{else}}<span class="ic {{.Class}}">{{.Text}}</span>{{end}}{{end}}{{if and $.AltBadge .Alts}}<span class="mb" title="{{.AddrTitle}}">{{.AddrCount}}</span>{{end}}</span>
 {{if .Small}}{{if not .HideName}}<span class="tx"><span class="nm">{{.Name}}</span></span>{{end}}{{else}}<span class="tx">{{if not .HideName}}<span class="nm">{{.Name}}</span>{{end}}{{if not .Href}}<span class="ds">{{$.T.off}}</span>{{else if .HideDesc}}{{else if .Description}}<span class="ds">{{.Description}}</span>{{else if .Address}}<span class="ds mono">{{.Address}}</span>{{end}}</span>{{end}}
 {{if .Alts}}<span class="alts" hidden>{{range .Alts}}{{if .Href}}<a class="alt" href="{{.Href}}" target="_blank" rel="noopener noreferrer" title="{{.Title}}">{{.Name}}</a>{{else}}<span class="alt off" title="{{$.T.off}}">{{.Name}}</span>{{end}}{{end}}</span>{{end}}
 </div>
@@ -392,8 +394,10 @@ var panelTpl = newLazyTemplate("panel", panelSrc)
 type panelIconData struct {
 	Image template.URL
 	Text  string
-	// Class 为底色类名；图片图标只有画在底色方块上（内置图标）时才有
+	// Class 为底色类名；图片图标只有内置图标才有
 	Class string
+	// Plate 为自定义图片的底色类名，链接没有设置颜色时为空，图片直接铺满图标位
+	Plate string
 }
 
 type panelAltData struct {
@@ -539,7 +543,11 @@ func RenderPanel(r *http.Request, v PanelView) ([]byte, string) {
 			if ic.Tile {
 				return panelIconData{Image: template.URL(ic.Image), Class: colorClass(c)}
 			}
-			return panelIconData{Image: template.URL(ic.Image)}
+			d := panelIconData{Image: template.URL(ic.Image)}
+			if ic.Color != "" {
+				d.Plate = colorClass(ic.Color)
+			}
+			return d
 		}
 		text := ic.Text
 		if text == "" {

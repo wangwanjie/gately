@@ -82,6 +82,7 @@
   "iconBuiltin": "내장 아이콘: {name}. 배경색은 아래에서 바꿀 수 있습니다.",
   "iconBuiltinMissing": "이 내장 아이콘은 현재 버전에 없습니다",
   "colorBuiltin": "아이콘 기본 색상",
+  "colorImage": "배경 없음, 이미지가 아이콘을 채움",
   "alts": "다른 접속 방식",
   "altsHelp": "같은 서비스의 다른 입구(IPv6, frp, STUN 통과, Cloudflare 터널 등). 방문자는 주소 목록에서 기본 주소나 입구 하나를 골라 새 탭에서 엽니다. 목록은 클릭하면 열리며, '레이아웃'에서 바로 열기로 설정하면 오른쪽 클릭이나 길게 눌러 엽니다. 내부망과 외부망 방문자 모두에게 표시됩니다.",
   "altNamePlaceholder": "IPv6, frp…",

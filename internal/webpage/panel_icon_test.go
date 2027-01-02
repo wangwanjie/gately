@@ -66,6 +66,29 @@ func TestPanelImageIconFillsSlot(t *testing.T) {
 	}
 }
 
+// 自定义图片设置了颜色时画在该颜色的底色上，没有设置时不带底色；内置图标仍用自己的样式，图形不随图标位裁圆角（#257）。
+func TestPanelImageIconPlate(t *testing.T) {
+	img := "https://example.com/logo.png"
+	page, _ := RenderPanel(httptest.NewRequest("GET", "/", nil), PanelView{
+		Title: "Home", Icon: PanelIcon{Image: img},
+		Groups: []PanelGroup{{Links: []PanelLink{
+			{Name: "plain", Href: "https://a.example.com/", Icon: PanelIcon{Image: img}},
+			{Name: "plate", Href: "https://b.example.com/", Icon: PanelIcon{Image: img, Color: "#123456"}},
+			{Name: "builtin", Href: "https://c.example.com/", Icon: PanelIcon{Image: img, Color: "#654321", Tile: true}},
+		}}},
+	})
+	html := string(page)
+	for _, want := range []string{`<span class="ic img"><img`, `<span class="ic img plate c0"><img`, `<span class="ic tile c1"><img`, "--c:#123456"} {
+		if strings.Count(html, want) != 1 {
+			t.Fatalf("页面中 %q 应出现一次，实际 %d 次", want, strings.Count(html, want))
+		}
+	}
+	// 铺满与裁圆角只作用于自定义图片，内置图标的图形不受影响
+	if regexp.MustCompile(`\.(?:ic|logo)(?:\.tile)? img\{[^}]*border-radius`).MatchString(html) {
+		t.Fatal("内置图标的图形不应裁圆角")
+	}
+}
+
 // “应用图标”样式中透明图片的阴影跟随图形轮廓，不在图标位四周画方块阴影（#257）。
 func TestPanelImageIconAppShadow(t *testing.T) {
 	icon := PanelIcon{Image: "https://example.com/logo.png"}
