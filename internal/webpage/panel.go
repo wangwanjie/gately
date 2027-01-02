@@ -314,7 +314,7 @@ html.nf .net .on{cursor:pointer}
 .mb{position:absolute;top:-6px;right:-7px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:650;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--card),0 2px 6px -1px rgba(0,0,0,.3);pointer-events:none}
 .ic{--s:var(--is,40px);width:var(--s);height:var(--s);flex:none;border-radius:calc(var(--r-sm) + 1px);display:grid;place-items:center;color:#fff;background:var(--c,var(--brand));font-size:calc(var(--s)*.42);font-weight:650;overflow:hidden}
 .ic.img{background:none}
-.ic img{width:100%;height:100%;object-fit:contain}
+.ic img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .ic.tile img{width:55%;height:55%}
 .tx{display:flex;flex-direction:column;min-width:0}
 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

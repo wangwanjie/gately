@@ -46,6 +46,7 @@ const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim()
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: inherit;
 }
 .panel-icon img.glyph {
   width: 56%;
