@@ -277,3 +277,70 @@ func TestGatelyDurable_FailedReclaimReleases(t *testing.T) {
 	}
 	r.assertNoReservations("重连失败")
 }
+
+// 断线期间原路径换成了另一个文件时拒绝重连，避免把原文件的写入落到新文件上。
+func TestGatelyDurable_ReplacedFileRefused(t *testing.T) {
+	cases := []struct {
+		name    string
+		replace func(path string) error
+	}{
+		{"改名覆盖", func(path string) error {
+			if err := os.WriteFile(path+".tmp", []byte("new"), 0o644); err != nil {
+				return err
+			}
+			return os.Rename(path+".tmp", path)
+		}},
+		{"原文件移走后新建", func(path string) error {
+			if err := os.Rename(path, path+".bak"); err != nil {
+				return err
+			}
+			return os.WriteFile(path, []byte("new"), 0o644)
+		}},
+		{"删除后新建", func(path string) error {
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+			return os.WriteFile(path, []byte("new"), 0o644)
+		}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := newDurableRig(t)
+			r.writeFile("f.txt", "body")
+			saved, fid := r.openDurable("f.txt", 1, wantReadWrite, shareAll)
+			r.drop()
+			if err := c.replace(saved.Path); err != nil {
+				t.Fatal(err)
+			}
+			if st, _, _ := r.reconnect(fid, 1); st != smb2.StatusObjectNameNotFound {
+				t.Errorf("重连返回 %#x，期望 OBJECT_NAME_NOT_FOUND", uint32(st))
+			}
+			if r.tbl.len() != 0 {
+				t.Error("拒绝重连后句柄仍在表中")
+			}
+			if _, err := saved.File.Stat(); err == nil {
+				t.Error("拒绝重连后旧描述符没有关闭")
+			}
+			r.assertNoReservations("拒绝重连")
+			// 客户端随后重新打开，得到的是新文件
+			r.rival.close(r.rival.mustOpen("f.txt", wantReadWrite, shareNone))
+		})
+	}
+}
+
+// 断线期间只是内容被改动，文件还是原来那个，重连照常成功。
+func TestGatelyDurable_ModifiedInPlaceStillReclaims(t *testing.T) {
+	r := newDurableRig(t)
+	r.writeFile("f.txt", "body")
+	saved, fid := r.openDurable("f.txt", 1, wantReadWrite, shareAll)
+	r.drop()
+	if err := os.WriteFile(saved.Path, []byte("changed in place"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, f2, newFid := r.reconnect(fid, 1)
+	if st != smb2.StatusSuccess {
+		t.Fatalf("重连返回 %#x，期望成功", uint32(st))
+	}
+	f2.close(newFid)
+	r.assertNoReservations("重连后的句柄关闭")
+}

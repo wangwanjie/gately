@@ -2,6 +2,8 @@
 
 package parent
 
+import "os"
+
 // 本文件为 Gately 新增，不属于上游 gosamba。
 //
 // 断线后保留的 durable 句柄仍占着共享模式。MS-SMB2 只为持有 batch oplock 或 handle lease 的句柄保留断线续用，
@@ -81,4 +83,15 @@ func (d *Dispatcher) checkShareMode(key fileKey, desired, share uint32) bool {
 		return true
 	}
 	return d.evictDetachedHolders(key, desired, share) && sharedShareModes.check(key, desired, share)
+}
+
+// sameFile 判断两个描述符是否指向同一个文件（设备号与 inode 相同），任何一方取不到标识都视为不同。
+// 调用期间两个描述符都开着，inode 不会被系统回收复用，比对结果可靠。
+func sameFile(a, b *os.File) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	ka, okA := shareKeyForFd(int(a.Fd()))
+	kb, okB := shareKeyForFd(int(b.Fd()))
+	return okA && okB && ka == kb
 }

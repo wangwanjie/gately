@@ -607,6 +607,14 @@ func (d *Dispatcher) handleDurableReconnect(rw io.ReadWriter, hdr smb2.Header, s
 				return false
 			}
 		}
+		// Gately 修改：断线期间原路径可能已换成另一个文件，收回后会把原文件的写入落到它上面，
+		// 共享模式也仍记在原文件名下。此时拒绝重连，由客户端重新打开文件。
+		if !sameFile(saved.File, f) {
+			f.Close()
+			d.Log.Warn("durable reconnect refused: the path now refers to a different file",
+				"path", open.Path, "share", tree.Share.Name)
+			return false
+		}
 		open.File = f
 		st, _ = f.Stat()
 	} else {
