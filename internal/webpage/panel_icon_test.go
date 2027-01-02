@@ -31,3 +31,30 @@ func TestPanelImageIconNoBorder(t *testing.T) {
 		}
 	}
 }
+
+// 自定义图片图标铺满图标位且不画浅色底板，避免看起来像仍有边框、比内置图标小一圈（#257）。
+func TestPanelImageIconFillsSlot(t *testing.T) {
+	icon := PanelIcon{Image: "https://example.com/logo.png"}
+	for _, style := range []string{"", "app"} {
+		page, _ := RenderPanel(httptest.NewRequest("GET", "/", nil), PanelView{
+			Title: "Home", Icon: icon, Layout: PanelLayout{Style: style},
+			Groups: []PanelGroup{{Links: []PanelLink{{Name: "NAS", Href: "https://nas.example.com/", Icon: icon}}}},
+		})
+		html := string(page)
+		if !strings.Contains(html, `.ic img{width:100%;height:100%;object-fit:contain}`) {
+			t.Fatalf("样式 %q：图片图标没有铺满图标位", style)
+		}
+		for _, rule := range regexp.MustCompile(`[^{}]*\.ic\.img\{[^}]*\}`).FindAllString(html, -1) {
+			i := strings.Index(rule, "background:")
+			if i < 0 {
+				continue
+			}
+			rest := rule[i+len("background:"):]
+			j := strings.IndexAny(rest, ";}")
+
+			if j > 0 && rest[:j] != "none" && rest[:j] != "transparent" {
+				t.Fatalf("样式 %q：图片图标不应带底色: %s", style, strings.TrimSpace(rule))
+			}
+		}
+	}
+}

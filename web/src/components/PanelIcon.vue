@@ -40,11 +40,11 @@ const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim()
   overflow: hidden;
 }
 .panel-icon.img {
-  background: var(--el-fill-color-light);
+  background: none;
 }
 .panel-icon img {
-  width: 72%;
-  height: 72%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .panel-icon img.glyph {
