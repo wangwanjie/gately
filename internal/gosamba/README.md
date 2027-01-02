@@ -21,6 +21,7 @@ Gately 的改动（改动过的文件开头有注明）：
 - 连接隔离（`parent/gately_recover.go`）：连接的读循环、工作池协程、写协程、CHANGE_NOTIFY 与阻塞锁等待协程、监听的连接处理协程都捕获 panic，记录错误日志（含调用栈）后只断开该连接，不让进程退出。涉及 `parent/conn.go`、`parent/listener.go`、`parent/writer.go`、`parent/dispatch.go`、`parent/lock.go`
 - 认证前限制（`parent/gately_preauth.go`，`ConnOptions.PreAuth`）：认证完成前（含协商阶段，上游这里不设截止时间）按每帧超时与总时限设置读截止时间，单帧上限可调小（`NegotiatorOptions.MaxFrame`），并按全局与单个来源（IPv6 按 /64）限制同时处于认证前的连接数；认证成功后恢复原有的空闲超时与帧大小。认证前的超时断开按 Info 记录。为空时与上游行为一致
 - 断线句柄让位（`parent/gately_durable.go`，调用点在 `parent/sharewait.go`、`parent/dispatch.go`）：断线后保留的 durable 句柄仍占着共享模式，别人的打开请求只与这类句柄冲突时，立即作废它们并放行；没有冲突时照常保留供重连。上游会一直拒绝到句柄过期（60～90 秒），例如 Linux 客户端断线后，Mac 删除不了它打开过的文件。上游用例 `TestFixShareMode_DurableReclaimKeepsOneEntry` 中断线后的一处断言随之修改
+- 重连领回句柄（`parent/durable.go`）：先打开新描述符并转移共享模式占用，再关闭旧描述符。上游先关闭旧描述符，转移前占用会被当作失效条目清除，冲突的打开可能与重连同时成功，领回的句柄也不再占用共享模式
 - 动态用户列表（`ConnOptions.UsersFunc`、`SessionSetupHandler.UsersFunc`）：设置后每次认证都重新读取用户列表，服务运行中修改密码不必重启
 
 上游只支持 Linux 与 macOS 作为服务端，Gately 在其他系统上不编译这些包（见 `internal/modules/smb/server_other.go`）。

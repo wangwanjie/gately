@@ -211,3 +211,69 @@ func TestGatelyDurable_ReclaimRace(t *testing.T) {
 		r.assertNoReservations("竞争结束")
 	}
 }
+
+// 重连期间共享模式占用不能出现空档：旧描述符先关闭、新描述符后打开时，占用会被当作失效条目清除，
+// 冲突的打开随之成功，重连得到的句柄也不再占用共享模式。这里在重连全程不断检查，冲突的打开始终应被拒绝。
+func TestGatelyDurable_ReclaimKeepsReservation(t *testing.T) {
+	for i := 0; i < 50; i++ {
+		r := newDurableRig(t)
+		key, ok := shareKeyForPath(r.writeFile("f.txt", "body"))
+		if !ok {
+			t.Fatal("取不到文件标识")
+		}
+		saved, fid := r.openDurable("f.txt", 1, wantRead, shareAll)
+		r.drop()
+
+		started, stop, done := make(chan struct{}), make(chan struct{}), make(chan int)
+		go func() {
+			gaps := 0
+			for first := true; ; first = false {
+				if sharedShareModes.check(key, macDeleteAccess, shareNone) {
+					gaps++
+				}
+				if first {
+					close(started)
+				}
+				select {
+				case <-stop:
+					done <- gaps
+					return
+				default:
+				}
+			}
+		}()
+		<-started
+		st, f2, newFid := r.reconnect(fid, 1)
+		close(stop)
+		gaps := <-done
+		if st != smb2.StatusSuccess {
+			t.Fatalf("第 %d 轮：重连返回 %#x，期望成功", i, uint32(st))
+		}
+		if gaps != 0 {
+			t.Fatalf("第 %d 轮：重连期间有 %d 次检查未发现占用", i, gaps)
+		}
+		if _, err := saved.File.Stat(); err == nil {
+			t.Fatalf("第 %d 轮：重连后旧文件描述符没有关闭", i)
+		}
+		f2.close(newFid)
+		r.assertNoReservations("重连后关闭")
+	}
+}
+
+// 重连在重新打开文件时失败，旧描述符与共享模式占用都要释放。
+func TestGatelyDurable_FailedReclaimReleases(t *testing.T) {
+	r := newDurableRig(t)
+	p := r.writeFile("f.txt", "body")
+	saved, fid := r.openDurable("f.txt", 1, wantRead, shareNone)
+	r.drop()
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	if st, _, _ := r.reconnect(fid, 1); st != smb2.StatusObjectNameNotFound {
+		t.Errorf("文件已删除时重连返回 %#x，期望 OBJECT_NAME_NOT_FOUND", uint32(st))
+	}
+	if _, err := saved.File.Stat(); err == nil {
+		t.Error("重连失败后旧文件描述符没有关闭")
+	}
+	r.assertNoReservations("重连失败")
+}

@@ -1,4 +1,4 @@
-// Gately 修改：仅在 Linux 与 macOS 编译（构建约束）。
+// Gately 修改：仅在 Linux 与 macOS 编译（构建约束）；重连领回句柄时先转移共享模式占用，再关闭旧描述符。
 
 //go:build linux || darwin
 
@@ -251,20 +251,14 @@ func releaseOpen(o *Open) {
 	}
 	// Every caller of releaseOpen is disposing of the handle permanently —
 	// durable expiry, a superseded detached entry, lazy eviction — so its
-	// share-mode reservation dies with it. The one path that is NOT a disposal,
-	// a DH2C/DHnC reclaim, uses releaseOpenKeepShareMode instead and hands the
-	// reservation to the replacement handle.
+	// share-mode reservation dies with it. A DH2C/DHnC reclaim also ends here,
+	// but only after transferring the reservation to the replacement handle,
+	// which makes the release below a no-op for it.
+	//
+	// Gately：占用必须在关闭描述符之前释放或转移。entryLive 会对占用者的描述符做 Fstat，
+	// 描述符先关闭时，占用会被当作失效条目清除，并与 Close 构成数据竞争。
 	sharedShareModes.release(o)
-	releaseOpenKeepShareMode(o)
-}
-
-// releaseOpenKeepShareMode is releaseOpen without the share-mode drop: it frees
-// the descriptor and byte-range locks but leaves the open's reservation in the
-// process-global table. Only the durable-reclaim path may use it, and only
-// because it transfers that reservation to the replacement Open (or releases it
-// explicitly if the reclaim fails).
-func releaseOpenKeepShareMode(o *Open) {
-	if o == nil || o.File == nil {
+	if o.File == nil {
 		return
 	}
 	sharedLockManager.releaseAll(o)
@@ -550,25 +544,21 @@ func (d *Dispatcher) handleDurableReconnect(rw io.ReadWriter, hdr smb2.Header, s
 	// preconditions — same share, same user, and the owning connection gone —
 	// so saved is non-nil only for a legitimate reconnect.
 
-	// The saved descriptor belonged to the dropped connection; close it so we
-	// don't leak the fd, then re-open fresh below. Release its byte-range
-	// locks first: on darwin, locks do not survive a durable reclaim (unlike
-	// linux OFD locks, which live in the kernel and are unaffected by which
-	// *os.File we're using); this is an accepted darwin limitation. Doing
-	// this also prevents the global lock table from leaking entries.
+	// The saved descriptor belonged to the dropped connection and is replaced by
+	// a fresh one below. Its byte-range locks go with it: on darwin, locks do
+	// not survive a durable reclaim; this is an accepted limitation.
 	//
 	// The share-mode reservation is the exception: a reclaimed durable handle
 	// is the SAME open continuing, so it must keep its deny mode rather than
-	// drop it and race some other client for it again. It is handed to the
-	// replacement Open once the reclaim is certain to succeed; the deferred
-	// release below covers every way this function can still bail out, so a
-	// failed reclaim can never strand a reservation on a handle that no longer
-	// exists.
-	releaseOpenKeepShareMode(saved)
+	// drop it and race some other client for it again.
+	//
+	// Gately：旧描述符要保持打开，直到占用转移给新句柄。上游先关闭旧描述符再重新打开文件，
+	// 这段空档里占用会被 entryLive 判为失效并清除，冲突的打开与重连同时成功。
+	// 下面的 defer 覆盖转移之前的所有失败出口，释放旧描述符、字节范围锁与占用。
 	reclaimed := false
 	defer func() {
 		if !reclaimed {
-			sharedShareModes.release(saved)
+			releaseOpen(saved)
 		}
 	}()
 
@@ -629,6 +619,8 @@ func (d *Dispatcher) handleDurableReconnect(rw io.ReadWriter, hdr smb2.Header, s
 	// can slip a conflicting deny mode in, and no duplicate entry is created.
 	sharedShareModes.transfer(saved, open)
 	reclaimed = true
+	// 占用已归新句柄，这里只关闭旧描述符并释放字节范围锁；须在新句柄公布给客户端之前完成。
+	releaseOpen(saved)
 
 	// Held from before publication until the response is built; see the
 	// equivalent comment in handleCreate. This path writes open.IsDurable after
