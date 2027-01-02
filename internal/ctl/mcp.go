@@ -55,7 +55,8 @@ var nonAlnum = regexp.MustCompile(`[^a-zA-Z0-9]+`)
 
 // BuildTools 把接口清单转换为工具列表。
 func BuildTools(ops []Operation, opts MCPOptions) []Tool {
-	var tools []Tool
+	// 没有可用接口时也要输出空数组，tools/list 的 tools 不能为 null
+	tools := []Tool{}
 	used := map[string]bool{}
 	for _, o := range ops {
 		if !opts.AllowWrite && !o.IsReadOnly() {

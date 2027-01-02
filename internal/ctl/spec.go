@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/wangwanjie/gately/internal/apitoken"
 )
 
 // Operation 是 OpenAPI 文档中的一个接口。
@@ -43,10 +45,49 @@ func (c *Client) FetchOperations(ctx context.Context) ([]Operation, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ParseOperations(data)
+	ops, err := ParseOperations(data)
+	if err != nil {
+		return nil, err
+	}
+	scopes, err := c.tokenScopes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return filterByScopes(ops, scopes), nil
 }
 
-// ParseOperations 解析 OpenAPI JSON。
+// tokenScopes 返回当前令牌自身的权限列表。v0.8.2 之前的实例不返回权限，
+// 使用登录会话凭据时也没有这个列表，两种情况都返回 nil。
+func (c *Client) tokenScopes(ctx context.Context) ([]string, error) {
+	data, err := c.Do(ctx, "GET", "/api/session", nil)
+	if err != nil {
+		return nil, err
+	}
+	var sess struct {
+		Scopes []string `json:"scopes"`
+	}
+	if err := json.Unmarshal(data, &sess); err != nil {
+		return nil, err
+	}
+	return sess.Scopes, nil
+}
+
+// filterByScopes 只保留令牌权限允许访问的接口，判定规则与服务端鉴权相同（写权限包含读权限、
+// 通配模块、逗号分隔的多项权限须全部具备）。scopes 为 nil 表示权限未知，不做过滤，由服务端判定。
+func filterByScopes(ops []Operation, scopes []string) []Operation {
+	if scopes == nil {
+		return ops
+	}
+	var out []Operation
+	for _, o := range ops {
+		if apitoken.Match(scopes, o.Scope) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// ParseOperations 解析 OpenAPI JSON，去掉任何令牌都不能访问的接口；不涉及具体令牌的权限。
 func ParseOperations(data []byte) ([]Operation, error) {
 	var doc struct {
 		Paths      map[string]map[string]json.RawMessage `json:"paths"`
