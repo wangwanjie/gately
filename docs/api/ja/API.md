@@ -3453,6 +3453,7 @@ curl -X POST -H "Authorization: Bearer gtl_xxxx" http://localhost:16680/api/ddns
 | フィールド | 型 |
 | --- | --- |
 | `enable` | boolean |
+| `exclude` | boolean |
 | `param` | string |
 | `remark` | string |
 | `type` | string |

@@ -90,6 +90,30 @@ type RuleSet struct {
 	Type   string `json:"type"`
 	// Param：CRS 类型为规则文件名列表（每行一个，留空表示全部）；自定义类型为 SecLang 指令
 	Param string `json:"param"`
+	// Exclude 只用于 CRS 类型：为 true 时启用 Param 所列文件以外的全部规则文件，为 false 时只启用所列文件
+	Exclude bool `json:"exclude"`
+}
+
+// crsFiles 返回 CRS 类型规则组要加载的规则文件。没有列出文件时，两种方式都是全部启用。
+func (rs *RuleSet) crsFiles() []string {
+	listed := splitLines(rs.Param)
+	if len(listed) == 0 {
+		return CRSFiles()
+	}
+	if !rs.Exclude {
+		return listed
+	}
+	skip := map[string]bool{}
+	for _, f := range listed {
+		skip[f] = true
+	}
+	var out []string
+	for _, f := range CRSFiles() {
+		if !skip[f] {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // Instance 是一个 WAF 实例。
@@ -233,6 +257,8 @@ func (in *Instance) validate() error {
 				}
 			}
 		case RuleCustom:
+			// 排除只对 CRS 规则文件有意义
+			rs.Exclude = false
 		default:
 			return fmt.Errorf("未知的规则类型 %q", rs.Type)
 		}
@@ -365,10 +391,7 @@ func (in *Instance) directives() (string, error) {
 			b.WriteString(rs.Param + "\n")
 			continue
 		}
-		files := splitLines(rs.Param)
-		if len(files) == 0 {
-			files = CRSFiles()
-		}
+		files := rs.crsFiles()
 		// 初始化与阻断判定规则是 CRS 工作的前提，按需自动补上并保持正确顺序
 		include("REQUEST-901-INITIALIZATION.conf")
 		for _, f := range files {

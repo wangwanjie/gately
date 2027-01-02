@@ -4,7 +4,7 @@ Eine Web Application Firewall auf Basis von [Coraza](https://coraza.io/) und OWA
 
 ## Funktionen
 
-- Integriertes OWASP-CRS-v4-Regelwerk, dessen Regeldateien einzeln aktiviert werden können;
+- Integriertes OWASP-CRS-v4-Regelwerk, bei dem Sie nur ausgewählte Regeldateien aktivieren oder einzelne ausschließen und alle übrigen behalten können;
 - Eigene SecLang-Regeln; offizielle Builds enthalten den Operator `@validateSchema` aus Platzgründen nicht, eine Regel, die ihn verwendet, wird mit dem Hinweis gemeldet, sie zu entfernen oder umzuschreiben;
 - Regelgruppen lassen sich umsortieren; Treffer-Logs enthalten Client-IP, Domain, Pfad und Regel-ID und lassen sich nach Domain, IP oder Stichwörtern filtern;
 - Blockiermodus und reiner Erkennungsmodus;
@@ -20,7 +20,7 @@ Vor dem Löschen oder Deaktivieren einer WAF-Instanz listet der Bestätigungsdia
 ## Empfehlungen
 
 1. Starten Sie bei einer neuen Site mit „Nur erkennen“ und beobachten Sie die Logs eine Weile, um Fehlalarme auszuschließen;
-2. Passen Sie bei Fehlalarmen die Regeldateien an oder fügen Sie eigene Ausnahmen hinzu;
+2. Schließen Sie bei Fehlalarmen Regeldateien aus oder fügen Sie eigene Ausnahmen hinzu: Betrifft es eine ganze Kategorie (etwa SQL-Injection), stellen Sie die Regelgruppe auf „Alle außer ausgewählte“ und wählen die zugehörige Datei (`REQUEST-942-APPLICATION-ATTACK-SQLI.conf`); betrifft es nur einzelne Regeln, fügen Sie mit der Regel-ID aus dem Log nach der CRS-Gruppe eine Regelgruppe „Benutzerdefiniertes SecLang“ mit `SecRuleRemoveById 942100` hinzu, die übrigen Prüfungen bleiben aktiv;
 3. Wechseln Sie danach auf „Blockieren“.
 
 ## Regex-Vorfilter

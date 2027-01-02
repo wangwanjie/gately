@@ -5029,6 +5029,9 @@
           "enable": {
             "type": "boolean"
           },
+          "exclude": {
+            "type": "boolean"
+          },
           "param": {
             "type": "string"
           },

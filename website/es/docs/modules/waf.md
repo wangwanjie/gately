@@ -4,7 +4,7 @@ Un cortafuegos de aplicaciones web basado en [Coraza](https://coraza.io/) y OWAS
 
 ## Capacidades
 
-- Conjunto de reglas OWASP CRS v4 integrado, con archivos de reglas que se pueden activar individualmente;
+- Conjunto de reglas OWASP CRS v4 integrado, en el que puedes activar solo los archivos de reglas seleccionados o excluir algunos y mantener todos los demás;
 - Reglas SecLang personalizadas; las compilaciones oficiales omiten el operador `@validateSchema` para ocupar menos, y una regla que lo use se señala para que la quites o la reescribas;
 - Los grupos de reglas se pueden reordenar; los registros de coincidencias guardan la IP del cliente, el dominio, la ruta y el ID de regla, y se pueden filtrar por dominio, IP o palabras clave;
 - Modo de bloqueo y modo de solo detección;
@@ -20,7 +20,7 @@ Antes de eliminar o desactivar una instancia de WAF, el cuadro de confirmación 
 ## Recomendaciones
 
 1. En un sitio nuevo, empieza con «Solo detectar» y observa los registros durante un tiempo para confirmar que no hay falsos positivos;
-2. Ajusta los archivos de reglas o añade excepciones personalizadas para los falsos positivos;
+2. Ante falsos positivos, excluye archivos de reglas o añade excepciones personalizadas: si falla toda una categoría (como la inyección SQL), cambia el grupo de reglas a «Todos menos los seleccionados» y selecciona su archivo (`REQUEST-942-APPLICATION-ATTACK-SQLI.conf`); si solo fallan reglas concretas, toma el ID de regla del registro y añade después del grupo CRS un grupo «SecLang personalizado» con `SecRuleRemoveById 942100`, las demás comprobaciones siguen activas;
 3. Después cambia a «Bloquear».
 
 ## Prefiltro de expresiones regulares

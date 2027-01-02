@@ -3453,6 +3453,7 @@ Comodines: `*:read` equivale a solo lectura en todos los módulos; `*:write` o `
 | Campo | Tipo |
 | --- | --- |
 | `enable` | boolean |
+| `exclude` | boolean |
 | `param` | string |
 | `remark` | string |
 | `type` | string |

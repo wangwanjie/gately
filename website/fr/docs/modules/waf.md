@@ -4,7 +4,7 @@ Un pare-feu applicatif web basé sur [Coraza](https://coraza.io/) et OWASP CRS v
 
 ## Fonctions
 
-- Jeu de règles OWASP CRS v4 intégré, dont les fichiers de règles s'activent individuellement ;
+- Jeu de règles OWASP CRS v4 intégré, avec activation des seuls fichiers de règles sélectionnés, ou exclusion de certains fichiers en gardant tous les autres ;
 - Règles SecLang personnalisées ; les builds officiels omettent l'opérateur `@validateSchema` pour gagner de la place, et une règle qui l'utilise est signalée pour que vous la supprimiez ou la réécriviez ;
 - Les groupes de règles peuvent être réordonnés ; les journaux de détection enregistrent l'IP du client, le domaine, le chemin et l'ID de règle, filtrables par domaine, IP ou mots-clés ;
 - Mode blocage et mode détection seule ;
@@ -20,7 +20,7 @@ Avant de supprimer ou de désactiver une instance WAF, la boîte de confirmation
 ## Recommandations
 
 1. Pour un nouveau site, commencez par « Détection seule » et surveillez les journaux pendant un certain temps pour vous assurer qu'il n'y a pas de faux positifs ;
-2. Ajustez les fichiers de règles ou ajoutez des exceptions personnalisées en cas de faux positifs ;
+2. En cas de faux positifs, excluez des fichiers de règles ou ajoutez des exceptions personnalisées : si toute une catégorie est concernée (injection SQL par exemple), passez le groupe de règles sur « Tout sauf la sélection » et sélectionnez son fichier (`REQUEST-942-APPLICATION-ATTACK-SQLI.conf`) ; si seules quelques règles sont en cause, relevez l'ID de règle dans le journal et ajoutez après le groupe CRS un groupe « SecLang personnalisé » contenant `SecRuleRemoveById 942100`, les autres contrôles restent actifs ;
 3. Passez ensuite en « Blocage ».
 
 ## Préfiltre des expressions régulières

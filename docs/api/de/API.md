@@ -3453,6 +3453,7 @@ Wildcard-Schreibweise: `*:read` bedeutet Lesezugriff auf alle Module, `*:write` 
 | Feld | Typ |
 | --- | --- |
 | `enable` | boolean |
+| `exclude` | boolean |
 | `param` | string |
 | `remark` | string |
 | `type` | string |

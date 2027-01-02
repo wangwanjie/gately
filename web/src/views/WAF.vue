@@ -30,7 +30,7 @@
             <div v-for="(r, i) in w.ruleSets ?? []" :key="i" class="ruleset-line" :class="{ off: !r.enable }">
               <span class="dot" />
               {{ r.type === 'crs' ? 'OWASP CRS' : t('waf.custom') }}{{ r.remark ? t('waf.remarkSuffix', { remark: r.remark }) : '' }}
-              <span v-if="r.type === 'crs'" class="meta">{{ r.param ? t('waf.ruleFiles', { count: r.param.split('\n').filter(Boolean).length }) : t('waf.allRules') }}</span>
+              <span v-if="r.type === 'crs'" class="meta">{{ crsSummary(r) }}</span>
             </div>
             <span v-if="!(w.ruleSets ?? []).length" class="muted">{{ t('common.none') }}</span>
           </Field>
@@ -95,18 +95,23 @@
               <el-button text type="danger" size="small" :icon="Trash2" :aria-label="t('waf.deleteRuleSet')" @click="editing.ruleSets.splice(i, 1)" />
             </span>
           </div>
+          <el-radio-group v-if="r.type === 'crs'" :model-value="!!r.exclude" size="small" class="rs-scope" :aria-label="t('waf.crsScope')" @update:model-value="(v: string | number | boolean | undefined) => setExclude(r, Boolean(v))">
+            <el-radio-button :value="false">{{ t('waf.crsInclude') }}</el-radio-button>
+            <el-radio-button :value="true">{{ t('waf.crsExclude') }}</el-radio-button>
+          </el-radio-group>
           <el-select
             v-if="r.type === 'crs'"
             :model-value="crsSelected(r)"
             multiple
             filterable
+            clearable
             collapse-tags
             collapse-tags-tooltip
-            :placeholder="t('waf.crsPlaceholder')"
+            :placeholder="r.exclude ? t('waf.crsExcludePlaceholder') : t('waf.crsPlaceholder')"
             style="width: 100%"
             @update:model-value="(v: string[]) => (r.param = v.join('\n'))"
           >
-            <el-option v-for="f in crsFiles" :key="f" :label="f" :value="f" />
+            <el-option v-for="f in crsOptions(r)" :key="f" :label="f" :value="f" />
           </el-select>
           <el-input v-else v-model="r.param" type="textarea" :rows="4" class="mono" placeholder='SecRule REQUEST_URI "@beginsWith /admin" "id:10001,phase:1,deny,status:403"' />
           <div v-if="r.type === 'custom'" class="help block">{{ t('waf.customHelp') }}</div>
@@ -225,6 +230,8 @@ interface RuleSet {
   remark: string
   type: string
   param: string
+  // exclude 只用于 CRS：为 true 时启用 param 所列文件以外的全部规则文件；存量配置没有此字段，按 false 处理
+  exclude?: boolean
 }
 
 interface Instance {
@@ -346,6 +353,30 @@ function instStatus(w: InstanceView): { type: StatusType; text: string; title?: 
 
 function crsSelected(r: RuleSet) {
   return r.param.split('\n').map((s) => s.trim()).filter(Boolean)
+}
+
+// 初始化与阻断判定是 CRS 工作的前提，后端总会加载，排除时不提供这两个选项
+const crsRequired = ['REQUEST-901-INITIALIZATION.conf', 'REQUEST-949-BLOCKING-EVALUATION.conf']
+
+function crsOptions(r: RuleSet) {
+  return r.exclude ? crsFiles.value.filter((f) => !crsRequired.includes(f)) : crsFiles.value
+}
+
+// setExclude 切换「仅启用所选 / 排除所选」，保留已选文件，只去掉不能排除的
+function setExclude(r: RuleSet, exclude: boolean) {
+  r.exclude = exclude
+  if (exclude) {
+    r.param = crsSelected(r).filter((f) => !crsRequired.includes(f)).join('\n')
+  }
+}
+
+// crsSummary 概括规则组启用的规则文件
+function crsSummary(r: RuleSet) {
+  const count = crsSelected(r).length
+  if (!count) {
+    return t('waf.allRules')
+  }
+  return r.exclude ? t('waf.ruleFilesExcluded', { count }) : t('waf.ruleFiles', { count })
 }
 
 // 规则组按列表顺序加载，同一阶段内排在前面的先执行，交换相邻两项即可调整顺序
@@ -526,6 +557,9 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: var(--g-space-3) var(--g-space-4);
   align-items: center;
+  margin-bottom: var(--g-space-3);
+}
+.rs-scope {
   margin-bottom: var(--g-space-3);
 }
 .rs-remark {

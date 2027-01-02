@@ -4,7 +4,7 @@ A web application firewall based on [Coraza](https://coraza.io/) and OWASP CRS v
 
 ## Capabilities
 
-- Built-in OWASP CRS v4 rule set, with rule files that can be enabled individually;
+- Built-in OWASP CRS v4 rule set, enable only the selected rule files, or exclude a few and keep all the others;
 - Custom SecLang rules; official builds leave out the `@validateSchema` operator to save size, and a rule that uses it is reported so you can remove or rewrite it;
 - Rule groups can be reordered; match logs record the client IP, domain, path and rule ID, and can be filtered by domain, IP or keywords;
 - Blocking mode and detection-only mode;
@@ -20,7 +20,7 @@ Before deleting or disabling a WAF instance, the confirmation dialog lists the s
 ## Recommendations
 
 1. For a new site, start with "Detect only" and watch the logs for a while to confirm there are no false positives;
-2. Adjust rule files or add custom exceptions for any false positives;
+2. For false positives, exclude rule files or add custom exceptions: if a whole category misfires (such as SQL injection), switch the rule group to "All except selected" and select its file (`REQUEST-942-APPLICATION-ATTACK-SQLI.conf`); if only single rules misfire, take the rule ID from the log and add a "Custom SecLang" rule group after the CRS group with `SecRuleRemoveById 942100`, which keeps the other checks active;
 3. Then switch to "Block".
 
 ## Regex pre-filter

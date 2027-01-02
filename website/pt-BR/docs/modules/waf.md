@@ -4,7 +4,7 @@ Um firewall de aplicações web baseado no [Coraza](https://coraza.io/) e no OWA
 
 ## Recursos
 
-- Conjunto de regras OWASP CRS v4 embutido, com arquivos de regras que podem ser ativados individualmente;
+- Conjunto de regras OWASP CRS v4 embutido, em que você pode ativar só os arquivos de regras selecionados ou excluir alguns e manter todos os outros;
 - Regras SecLang personalizadas; as builds oficiais deixam de fora o operador `@validateSchema` para reduzir o tamanho, e uma regra que o use é sinalizada para ser removida ou reescrita;
 - Os grupos de regras podem ser reordenados; os logs de detecção registram IP do cliente, domínio, caminho e ID da regra, e podem ser filtrados por domínio, IP ou palavras-chave;
 - Modo de bloqueio e modo apenas de detecção;
@@ -20,7 +20,7 @@ Antes de excluir ou desativar uma instância de WAF, a janela de confirmação l
 ## Recomendações
 
 1. Em um site novo, comece com "Apenas detectar" e acompanhe os logs por algum tempo para confirmar que não há falsos positivos;
-2. Ajuste os arquivos de regras ou adicione exceções personalizadas para os falsos positivos;
+2. Para falsos positivos, exclua arquivos de regras ou adicione exceções personalizadas: se uma categoria inteira falhar (como injeção de SQL), mude o grupo de regras para "Todos, exceto os selecionados" e selecione o arquivo dela (`REQUEST-942-APPLICATION-ATTACK-SQLI.conf`); se só algumas regras falharem, pegue o ID da regra no log e adicione depois do grupo CRS um grupo "SecLang personalizado" com `SecRuleRemoveById 942100`, as demais verificações continuam ativas;
 3. Depois mude para "Bloquear".
 
 ## Pré-filtro de expressões regulares
