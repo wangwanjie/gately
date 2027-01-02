@@ -41,10 +41,10 @@ func TestPanelImageIconFillsSlot(t *testing.T) {
 			Groups: []PanelGroup{{Links: []PanelLink{{Name: "NAS", Href: "https://nas.example.com/", Icon: icon}}}},
 		})
 		html := string(page)
-		if !strings.Contains(html, `.ic img{width:100%;height:100%;object-fit:contain;border-radius:inherit}`) {
+		if !strings.Contains(html, `.ic.img img{width:100%;height:100%;border-radius:inherit}`) {
 			t.Fatalf("样式 %q：图片图标没有铺满图标位", style)
 		}
-		if !strings.Contains(html, `.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}`) {
+		if !strings.Contains(html, `.logo.img img{width:100%;height:100%;border-radius:inherit}`) {
 			t.Fatalf("样式 %q：标题图标没有铺满图标位", style)
 		}
 		rules := append(

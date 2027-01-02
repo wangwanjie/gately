@@ -39,13 +39,12 @@ const text = computed(() => (iconKind(props.icon) === 'text' ? props.icon.trim()
   line-height: 1;
   overflow: hidden;
 }
-.panel-icon.img {
-  background: none;
-}
 .panel-icon img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.panel-icon.img img {
   border-radius: inherit;
 }
 .panel-icon img.glyph {
